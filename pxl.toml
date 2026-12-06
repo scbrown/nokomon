@@ -48,3 +48,23 @@ out = "assets/gen/gloamoth_idle_0.png"
 scale = 1
 sprite = "gloamoth_idle_1"
 out = "assets/gen/gloamoth_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "town_house"
+out = "assets/gen/town_house.png"
+
+[[images]]
+scale = 1
+sprite = "town_clinic"
+out = "assets/gen/town_clinic.png"
+
+[[images]]
+scale = 1
+sprite = "town_rail"
+out = "assets/gen/town_rail.png"
+
+[[images]]
+scale = 1
+sprite = "town_fence"
+out = "assets/gen/town_fence.png"
