@@ -40,8 +40,7 @@ widths if colors are added or removed (four pixels per color). Named image targe
 are used because Pixelsrc 0.11.3 reports successful atlas/export targets without
 writing their files. The Godot export settings are ready for future atlas builds.
 Godot and browser builds consume those committed assets without running Pixelsrc.
-The existing procedural world rendering retains its current colors; these palette
-sources establish the shared colors for future authored art.
+The world sprites reuse these palette colors alongside the remaining terrain drawing.
 
 ## Mossling prototype art
 
@@ -101,3 +100,34 @@ needed an equivalent scaled-circle shadow because its original `draw_ellipse`
 call does not exist in that engine version. Browser checks exercised WASD in
 all directions; the Godot test checks frame advancement, idle facing, texture
 sizes and input locking.
+
+## Town sprite art
+
+`art/pxl/world/town.pxl` authors the timber cottage, clinic, repeating rail section,
+and path fence with the shared earthy palette. `pxl build` regenerates their
+committed PNGs. The world places three cottages, one clinic, sixteen rail sections,
+and four fences as nearest-filtered `Sprite2D` nodes; buildings and railway no
+longer use procedural drawing. Ground tints, paths, and labels retain their
+existing drawing, and the remaining vendor scenery is still temporary.
+
+Validate the sources together so Pixelsrc can resolve the shared palette:
+
+```sh
+cat art/pxl/palettes/earthy.pxl art/pxl/world/town.pxl > /tmp/town.pxl
+pxl validate --strict /tmp/town.pxl
+pxl build
+godot --headless --path . --script tests/test_town_sprites.gd
+godot --headless --path . --export-release Web build/web/index.html
+```
+
+[Before](design/verification/town/before.png) and
+[after](design/verification/town/after.png) show the same town overview in Godot
+4.5.1 Compatibility rendering at 1280×1088. Reproduce the overview with
+`godot --path . --script tests/tools/capture_town.gd -- /tmp/town.png`.
+The capture disables movement and centers the camera to show all four buildings.
+The sprite test checks node counts, source margins, integer placement, and
+nearest filtering. The web release export includes the committed sprite textures.
+
+[Web smoke capture](design/verification/town/web.png) shows the release export
+running in Chromium at 1280×720 after moving right. The browser reported no
+JavaScript or console errors.
