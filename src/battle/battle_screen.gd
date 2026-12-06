@@ -9,6 +9,7 @@ enum Phase { COMMAND, RESOLVING, FINISHED }
 
 const AMPUST: CreatureDefinition = preload("res://src/data/creatures/ampust.tres")
 const SRMIMILGHEL: CreatureDefinition = preload("res://src/data/creatures/srmimilghel.tres")
+const MOSSLING: CreatureDefinition = preload("res://src/data/creatures/mossling.tres")
 const CREAM := Color("#f0e2bd")
 const GREEN := Color("#1d5948")
 const TEAL := Color("#123f38")
@@ -30,8 +31,8 @@ var enemy_hp_bar: ProgressBar
 var enemy_hp_label: Label
 var message_label: Label
 var command_grid: GridContainer
-var creature_texture: TextureRect
-var enemy_texture: TextureRect
+var creature_texture: CreaturePortrait
+var enemy_texture: CreaturePortrait
 
 
 func _ready() -> void:
@@ -42,7 +43,7 @@ func _ready() -> void:
 func start_battle(enemy_name: String, enemy_behavior: String) -> void:
 	var definition := _enemy_definition(enemy_name, enemy_behavior)
 	enemy_creature = CreatureInstance.new(definition, 4)
-	enemy_texture.texture = definition.battle_texture
+	enemy_texture.display(definition)
 	self.enemy_behavior = enemy_behavior
 	_befriended = false
 	phase = Phase.COMMAND
@@ -77,15 +78,15 @@ func _build_interface() -> void:
 	var field := Control.new()
 	field.custom_minimum_size.y = 320
 	arena.add_child(field)
-	creature_texture = TextureRect.new()
+	creature_texture = CreaturePortrait.new()
 	creature_texture.position = Vector2(35, 5)
 	creature_texture.size = Vector2(430, 310)
-	creature_texture.texture = AMPUST.battle_texture
+	creature_texture.display(AMPUST)
 	creature_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	creature_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	field.add_child(creature_texture)
-	enemy_texture = TextureRect.new()
-	enemy_texture.position = Vector2(820, 140)
+	enemy_texture = CreaturePortrait.new()
+	enemy_texture.position = Vector2(470, 20)
 	enemy_texture.size = Vector2(220, 145)
 	enemy_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	enemy_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -303,6 +304,8 @@ func _update_hud() -> void:
 
 
 func _enemy_definition(enemy_name: String, behavior: String) -> CreatureDefinition:
+	if enemy_name == MOSSLING.species_name:
+		return MOSSLING
 	if enemy_name == SRMIMILGHEL.species_name:
 		return SRMIMILGHEL
 	var definition := CreatureDefinition.new()

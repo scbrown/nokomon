@@ -10,6 +10,7 @@ extends Resource
 @export var defense := 10
 @export var speed := 10
 @export var battle_texture: Texture2D
+@export var battle_idle: SpriteFrames
 
 
 func affinity_label() -> String:

@@ -18,3 +18,13 @@ enabled = true
 resource_path = "res://assets/gen"
 animation_player = false
 sprite_frames = false
+
+[[images]]
+scale = 1
+sprite = "mossling_idle_0"
+out = "assets/gen/mossling_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_idle_1"
+out = "assets/gen/mossling_idle_1.png"
