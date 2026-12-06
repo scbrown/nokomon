@@ -28,3 +28,23 @@ out = "assets/gen/mossling_idle_0.png"
 scale = 1
 sprite = "mossling_idle_1"
 out = "assets/gen/mossling_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_idle_0"
+out = "assets/gen/cindervole_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_idle_1"
+out = "assets/gen/cindervole_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_idle_0"
+out = "assets/gen/gloamoth_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_idle_1"
+out = "assets/gen/gloamoth_idle_1.png"
