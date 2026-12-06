@@ -101,6 +101,39 @@ call does not exist in that engine version. Browser checks exercised WASD in
 all directions; the Godot test checks frame advancement, idle facing, texture
 sizes and input locking.
 
+## Cindervole and Gloamoth prototype art
+
+The existing Fernwood encounters now use authored creature resources and pixel
+art: Fire-affinity **Cindervole**, a warm clay-brown burrower with ember-red paws,
+and Ghost-affinity **Gloamoth**, a dusk moth with pale wing eyespots. These are
+provisional visual designs; detailed ecology and recruitment remain open.
+Their `.pxl` sources live beside Mossling in `art/pxl/creatures/`. Each has two
+32×32 frames at two frames per second: Cindervole breathes above planted paws,
+while Gloamoth raises its wings around a steady body. Resting frames also appear
+in their existing overworld locations. No new runtime dependencies are needed.
+
+```sh
+pxl validate --strict art/pxl/creatures/*.pxl
+pxl build
+godot --headless --path . --script tests/test_pixel_creatures.gd
+```
+
+The test loads the main scene and verifies resource identity, affinities, native
+resolution, arena bounds, distinct frames, looping, pause and reset behavior.
+With a display available, append `-- --screenshots` to regenerate both idle
+poses in the actual battle layout at 1280×720:
+
+- [Cindervole resting](design/screenshots/cindervole-battle-0.png) and
+  [breathing](design/screenshots/cindervole-battle-1.png)
+- [Gloamoth resting](design/screenshots/gloamoth-battle-0.png) and
+  [wings raised](design/screenshots/gloamoth-battle-1.png)
+
+Verification used Godot 4.5.1 with Compatibility rendering. All five GDScript
+suites and both Python palette checks passed. The Web release exported and loaded
+in Chromium with no JavaScript or console errors; walking to Cindervole and
+interacting displayed its animated battle portrait. The screenshots above were
+captured from the main scene with deterministic idle advancement.
+
 ## Town sprite art
 
 `art/pxl/world/town.pxl` authors the timber cottage, clinic, repeating rail section,
