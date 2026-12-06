@@ -32,7 +32,9 @@ pxl build --dry-run
 pxl build
 ```
 
-Commit regenerated PNGs under `assets/gen/` with palette changes. The accompanying
+Commit regenerated PNGs under `assets/gen/` with palette changes. The
+GitHub Actions check rebuilds with Pixelsrc 0.11.3 and rejects stale or untracked
+generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
 widths if colors are added or removed (four pixels per color). Named image targets
 are used because Pixelsrc 0.11.3 reports successful atlas/export targets without
@@ -53,10 +55,49 @@ nearest-neighbor filtering. Creatures without an idle retain their static art.
 The overworld uses the first frame. Ecology, recruitment details, and final
 species design remain open.
 
-Verify with Godot 4.7 or newer (the existing player drawing uses `draw_ellipse`):
+Verify with Godot 4.5.1 or newer:
 
 ```sh
 pxl validate --strict art/pxl/creatures/mossling.pxl
 pxl build
 godot --headless --path . --script tests/test_creature_portrait.gd
 ```
+
+## Player sprite
+
+The 24×24 explorer in `art/pxl/characters/player.pxl` uses the shared earthy
+palette. It has a resting pose and two stepping poses per direction; walk cycles
+alternate rest/step/rest/opposite step at eight frames per second. Stopping
+retains the last facing direction, including when encounter input is disabled.
+
+Regenerate the committed atlas and `SpriteFrames` resource with:
+
+```sh
+python3 scripts/export_player.py /path/to/pxl
+```
+
+The exporter loads colors from `earthy.pxl`, validates the combined source, uses
+Pixelsrc to render a composition with stable frame placement, and writes the
+Godot resource. Pixelsrc 0.11.3's CLI atlas export does not emit `SpriteFrames`,
+so this small standard-library adapter supplies the resource. No runtime tool or
+plugin is required. Generated assets belong under `assets/gen/player/`.
+
+With Godot 4.5.1 and its matching export templates installed:
+
+```sh
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tests/test_player_animation.gd
+godot --headless --path . --export-release Web build/web/index.html
+```
+
+Serve `build/web/` over HTTP and move with WASD. Check all four directions,
+release a direction to idle, and enter an encounter to check the input lock.
+The Web preset uses Compatibility rendering without threads.
+
+[Before](design/verification/player/before.png) and
+[after](design/verification/player/after.png) capture the same opening scene
+at 1280×720 in Chromium using a Godot 4.5.1 web release export. The baseline
+needed an equivalent scaled-circle shadow because its original `draw_ellipse`
+call does not exist in that engine version. Browser checks exercised WASD in
+all directions; the Godot test checks frame advancement, idle facing, texture
+sizes and input locking.
