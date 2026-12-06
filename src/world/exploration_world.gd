@@ -8,6 +8,10 @@ const FLOOR_TILE: Texture2D = preload("res://assets/world/floor.png")
 const FERNWOOD_FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
 const SRMIMILGHEL_TEXTURE: Texture2D = preload("res://assets/creatures/srmimilghel/battle.png")
 const MOSSLING_TEXTURE: Texture2D = preload("res://assets/gen/mossling_idle_0.png")
+const TOWN_HOUSE: Texture2D = preload("res://assets/gen/town_house.png")
+const TOWN_CLINIC: Texture2D = preload("res://assets/gen/town_clinic.png")
+const TOWN_RAIL: Texture2D = preload("res://assets/gen/town_rail.png")
+const TOWN_FENCE: Texture2D = preload("res://assets/gen/town_fence.png")
 const ATLAS_STEP := 17
 const TILE_SIZE := 16
 const GRID_SIZE := 32
@@ -108,6 +112,7 @@ func _build_boundaries() -> void:
 
 
 func _build_scenery() -> void:
+	_build_town()
 	# Vendor tiles are temporary scaffolding. Their placement establishes density,
 	# layers, and scale while original Nokomon environment art is developed.
 	for position_value: Vector2 in [
@@ -127,7 +132,7 @@ func _build_scenery() -> void:
 		_add_atlas_tile(Vector2i(23, 10), position_value, 3.0, Color("#9dbc73"), 1)
 
 	for position_value: Vector2 in [Vector2(885, 470), Vector2(935, 470), Vector2(985, 470), Vector2(1035, 470)]:
-		_add_atlas_tile(Vector2i(43, 14), position_value, 3.0, Color("#d0a466"), 1)
+		_add_town_sprite(TOWN_FENCE, position_value - Vector2(24, 36), 3, 1)
 
 	for position_value: Vector2 in [
 		Vector2(125, 330), Vector2(360, 350), Vector2(705, 335),
@@ -140,6 +145,26 @@ func _build_scenery() -> void:
 
 	for position_value: Vector2 in [Vector2(540, 845), Vector2(600, 845), Vector2(660, 845)]:
 		_add_atlas_tile(Vector2i(45, 13), position_value, 3.0, Color("#d8b27b"), 3)
+
+
+func _build_town() -> void:
+	# Buildings and rails share a four-world-pixel source pixel.
+	for origin: Vector2 in [Vector2(80, 88), Vector2(396, 88), Vector2(160, 588)]:
+		_add_town_sprite(TOWN_HOUSE, origin, 4, 0)
+	_add_town_sprite(TOWN_CLINIC, Vector2(492, 568), 4, 0)
+	for x in range(40, 808, 48):
+		_add_town_sprite(TOWN_RAIL, Vector2(x, 465), 4, 0)
+
+
+func _add_town_sprite(texture: Texture2D, origin: Vector2, pixel_scale: int, layer: int) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.position = origin
+	sprite.scale = Vector2.ONE * pixel_scale
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.z_index = layer
+	add_child(sprite)
 
 
 func _add_atlas_tile(cell: Vector2i, position_value: Vector2, scale_value: float, tint: Color, z: int) -> void:
@@ -198,29 +223,5 @@ func _draw() -> void:
 	draw_rect(Rect2(780, 421, 380, 158), Color(0.12, 0.16, 0.11, 0.35))
 	draw_rect(Rect2(790, 430, 360, 140), Color("#926741"))
 	draw_line(Vector2(810, 447), Vector2(1130, 447), Color("#bd8b57"), 3)
-	# Settlement buildings and clinic.
-	for rect: Rect2 in [Rect2(110, 150, 230, 150), Rect2(410, 130, 260, 180), Rect2(170, 650, 270, 180)]:
-		draw_rect(Rect2(rect.position + Vector2(12, 18), rect.size), Color(0.08, 0.06, 0.05, 0.52))
-		draw_rect(rect, Color("#3d281f"))
-		draw_colored_polygon(PackedVector2Array([rect.position + Vector2(-18, 18), rect.position + Vector2(rect.size.x * 0.5, -42), rect.position + Vector2(rect.size.x + 18, 18)]), Color("#8d4b31"))
-		draw_rect(Rect2(rect.position + Vector2(12, 20), rect.size - Vector2(24, 32)), Color("#9b5a36"))
-		draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.5 - 22, rect.size.y - 62), Vector2(44, 62)), Color("#38271f"))
-		draw_rect(Rect2(rect.position + Vector2(28, 55), Vector2(42, 36)), Color("#edbd60"))
-	draw_rect(Rect2(500, 620, 270, 190), Color("#e2d3ad"))
-	draw_rect(Rect2(516, 636, 238, 158), Color("#cbbd98"), false, 5)
-	draw_rect(Rect2(530, 650, 210, 130), Color("#396858"))
-	draw_colored_polygon(PackedVector2Array([Vector2(485, 650), Vector2(635, 580), Vector2(785, 650)]), Color("#4d3025"))
-	draw_circle(Vector2(635, 638), 26, Color("#e7d59e"))
-	draw_rect(Rect2(628, 620, 14, 36), Color("#3b725f"))
-	draw_rect(Rect2(617, 631, 36, 14), Color("#3b725f"))
-	draw_string(ThemeDB.fallback_font, Vector2(557, 717), "CLINIC", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#f1dfad"))
-	# Railway and forest detail.
-	draw_rect(Rect2(40, 465, 780, 104), Color("#302c27"))
-	for x in range(50, 800, 48):
-		draw_rect(Rect2(x, 470, 28, 90), Color("#5a4534"))
-	draw_line(Vector2(40, 485), Vector2(820, 485), Color("#b88b4d"), 8)
-	draw_line(Vector2(40, 545), Vector2(820, 545), Color("#b88b4d"), 8)
-	draw_line(Vector2(40, 482), Vector2(820, 482), Color("#e0b96c"), 2)
-	draw_line(Vector2(40, 542), Vector2(820, 542), Color("#e0b96c"), 2)
 	draw_string(ThemeDB.fallback_font, Vector2(110, 75), "BRASSLEAF SETTLEMENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#f0d390"))
 	draw_string(ThemeDB.fallback_font, Vector2(1150, 210), "FERNWOOD MARGIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#dce7bd"))
