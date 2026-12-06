@@ -1,0 +1,20 @@
+[project]
+name = "nokomon"
+src = "art/pxl"
+out = "assets/gen"
+
+[[images]]
+scale = 1
+sprite = "earthy_swatches"
+out = "assets/gen/earthy_swatches.png"
+
+[[images]]
+scale = 1
+sprite = "battle_ui_swatches"
+out = "assets/gen/battle_ui_swatches.png"
+
+[export.godot]
+enabled = true
+resource_path = "res://assets/gen"
+animation_player = false
+sprite_frames = false

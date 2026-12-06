@@ -1,0 +1,369 @@
+{
+  "type": "palette",
+  "name": "earthy",
+  "colors": {
+    "plant": "#6f9d55",
+    "fire": "#b86537",
+    "ghost": "#75638f",
+    "earth": "#9a7448",
+    "foliage_light": "#bdd28c",
+    "foliage_mid": "#9dbc73",
+    "dry_grass": "#d0a466",
+    "mushroom": "#b77942",
+    "flower_gold": "#ffd16a",
+    "stone_warm": "#d8b27b",
+    "soil": "#926741",
+    "soil_light": "#bd8b57",
+    "timber_dark": "#3d281f",
+    "roof": "#8d4b31",
+    "timber": "#9b5a36",
+    "door": "#38271f",
+    "lamplight": "#edbd60",
+    "plaster": "#e2d3ad",
+    "plaster_shadow": "#cbbd98",
+    "clinic_green": "#396858",
+    "roof_dark": "#4d3025",
+    "clinic_sign": "#e7d59e",
+    "clinic_cross": "#3b725f",
+    "clinic_text": "#f1dfad",
+    "rail_iron": "#302c27",
+    "rail_tie": "#5a4534",
+    "rail_brass": "#b88b4d",
+    "rail_highlight": "#e0b96c",
+    "town_label": "#f0d390",
+    "forest_label": "#dce7bd",
+    "coat": "#285f52",
+    "skin": "#d7aa62",
+    "leather": "#4a2c23",
+    "hat": "#7f4b2d",
+    "eye": "#241b18",
+    "boots": "#173f39",
+    "creature_green": "#71a45b",
+    "outline": "#172422",
+    "eye_light": "#f3e6bd"
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "earthy_swatches",
+  "size": [
+    156,
+    4
+  ],
+  "palette": "earthy",
+  "regions": {
+    "plant": {
+      "rect": [
+        0,
+        0,
+        4,
+        4
+      ]
+    },
+    "fire": {
+      "rect": [
+        4,
+        0,
+        4,
+        4
+      ]
+    },
+    "ghost": {
+      "rect": [
+        8,
+        0,
+        4,
+        4
+      ]
+    },
+    "earth": {
+      "rect": [
+        12,
+        0,
+        4,
+        4
+      ]
+    },
+    "foliage_light": {
+      "rect": [
+        16,
+        0,
+        4,
+        4
+      ]
+    },
+    "foliage_mid": {
+      "rect": [
+        20,
+        0,
+        4,
+        4
+      ]
+    },
+    "dry_grass": {
+      "rect": [
+        24,
+        0,
+        4,
+        4
+      ]
+    },
+    "mushroom": {
+      "rect": [
+        28,
+        0,
+        4,
+        4
+      ]
+    },
+    "flower_gold": {
+      "rect": [
+        32,
+        0,
+        4,
+        4
+      ]
+    },
+    "stone_warm": {
+      "rect": [
+        36,
+        0,
+        4,
+        4
+      ]
+    },
+    "soil": {
+      "rect": [
+        40,
+        0,
+        4,
+        4
+      ]
+    },
+    "soil_light": {
+      "rect": [
+        44,
+        0,
+        4,
+        4
+      ]
+    },
+    "timber_dark": {
+      "rect": [
+        48,
+        0,
+        4,
+        4
+      ]
+    },
+    "roof": {
+      "rect": [
+        52,
+        0,
+        4,
+        4
+      ]
+    },
+    "timber": {
+      "rect": [
+        56,
+        0,
+        4,
+        4
+      ]
+    },
+    "door": {
+      "rect": [
+        60,
+        0,
+        4,
+        4
+      ]
+    },
+    "lamplight": {
+      "rect": [
+        64,
+        0,
+        4,
+        4
+      ]
+    },
+    "plaster": {
+      "rect": [
+        68,
+        0,
+        4,
+        4
+      ]
+    },
+    "plaster_shadow": {
+      "rect": [
+        72,
+        0,
+        4,
+        4
+      ]
+    },
+    "clinic_green": {
+      "rect": [
+        76,
+        0,
+        4,
+        4
+      ]
+    },
+    "roof_dark": {
+      "rect": [
+        80,
+        0,
+        4,
+        4
+      ]
+    },
+    "clinic_sign": {
+      "rect": [
+        84,
+        0,
+        4,
+        4
+      ]
+    },
+    "clinic_cross": {
+      "rect": [
+        88,
+        0,
+        4,
+        4
+      ]
+    },
+    "clinic_text": {
+      "rect": [
+        92,
+        0,
+        4,
+        4
+      ]
+    },
+    "rail_iron": {
+      "rect": [
+        96,
+        0,
+        4,
+        4
+      ]
+    },
+    "rail_tie": {
+      "rect": [
+        100,
+        0,
+        4,
+        4
+      ]
+    },
+    "rail_brass": {
+      "rect": [
+        104,
+        0,
+        4,
+        4
+      ]
+    },
+    "rail_highlight": {
+      "rect": [
+        108,
+        0,
+        4,
+        4
+      ]
+    },
+    "town_label": {
+      "rect": [
+        112,
+        0,
+        4,
+        4
+      ]
+    },
+    "forest_label": {
+      "rect": [
+        116,
+        0,
+        4,
+        4
+      ]
+    },
+    "coat": {
+      "rect": [
+        120,
+        0,
+        4,
+        4
+      ]
+    },
+    "skin": {
+      "rect": [
+        124,
+        0,
+        4,
+        4
+      ]
+    },
+    "leather": {
+      "rect": [
+        128,
+        0,
+        4,
+        4
+      ]
+    },
+    "hat": {
+      "rect": [
+        132,
+        0,
+        4,
+        4
+      ]
+    },
+    "eye": {
+      "rect": [
+        136,
+        0,
+        4,
+        4
+      ]
+    },
+    "boots": {
+      "rect": [
+        140,
+        0,
+        4,
+        4
+      ]
+    },
+    "creature_green": {
+      "rect": [
+        144,
+        0,
+        4,
+        4
+      ]
+    },
+    "outline": {
+      "rect": [
+        148,
+        0,
+        4,
+        4
+      ]
+    },
+    "eye_light": {
+      "rect": [
+        152,
+        0,
+        4,
+        4
+      ]
+    }
+  }
+}
