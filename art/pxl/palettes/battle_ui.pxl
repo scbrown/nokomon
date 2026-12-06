@@ -1,0 +1,117 @@
+{
+  "type": "palette",
+  "name": "battle_ui",
+  "colors": {
+    "cream": "#f0e2bd",
+    "forest": "#1d5948",
+    "teal": "#123f38",
+    "brass": "#d2a44f",
+    "ink": "#202c27",
+    "backdrop": "#102a25",
+    "arena": "#376c55",
+    "dialogue": "#080b0a",
+    "leather": "#4a2c23",
+    "emerald": "#26866a",
+    "mint": "#a4d6ad"
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "battle_ui_swatches",
+  "size": [
+    44,
+    4
+  ],
+  "palette": "battle_ui",
+  "regions": {
+    "cream": {
+      "rect": [
+        0,
+        0,
+        4,
+        4
+      ]
+    },
+    "forest": {
+      "rect": [
+        4,
+        0,
+        4,
+        4
+      ]
+    },
+    "teal": {
+      "rect": [
+        8,
+        0,
+        4,
+        4
+      ]
+    },
+    "brass": {
+      "rect": [
+        12,
+        0,
+        4,
+        4
+      ]
+    },
+    "ink": {
+      "rect": [
+        16,
+        0,
+        4,
+        4
+      ]
+    },
+    "backdrop": {
+      "rect": [
+        20,
+        0,
+        4,
+        4
+      ]
+    },
+    "arena": {
+      "rect": [
+        24,
+        0,
+        4,
+        4
+      ]
+    },
+    "dialogue": {
+      "rect": [
+        28,
+        0,
+        4,
+        4
+      ]
+    },
+    "leather": {
+      "rect": [
+        32,
+        0,
+        4,
+        4
+      ]
+    },
+    "emerald": {
+      "rect": [
+        36,
+        0,
+        4,
+        4
+      ]
+    },
+    "mint": {
+      "rect": [
+        40,
+        0,
+        4,
+        4
+      ]
+    }
+  }
+}
