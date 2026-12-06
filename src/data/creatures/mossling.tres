@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_1.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"mossling"
+species_name = "Mossling"
+affinity = &"Plant"
+base_max_hp = 28
+attack = 10
+defense = 9
+speed = 8
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")

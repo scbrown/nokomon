@@ -40,3 +40,23 @@ writing their files. The Godot export settings are ready for future atlas builds
 Godot and browser builds consume those committed assets without running Pixelsrc.
 The existing procedural world rendering retains its current colors; these palette
 sources establish the shared colors for future authored art.
+
+## Mossling prototype art
+
+`art/pxl/creatures/mossling.pxl` authors a provisional Plant creature for the
+existing curious Mossling encounter in Fernwood (near world position 1180, 430).
+Its two 32×32 idle frames keep the feet planted while the body breathes and the
+leaf crown sways. `pxl build` regenerates both PNGs in `assets/gen/`.
+The creature resource supplies a looping `SpriteFrames` idle at two frames per
+second; battle portraits fit it inside the existing 220×145 enemy area with
+nearest-neighbor filtering. Creatures without an idle retain their static art.
+The overworld uses the first frame. Ecology, recruitment details, and final
+species design remain open.
+
+Verify with Godot 4.7 or newer (the existing player drawing uses `draw_ellipse`):
+
+```sh
+pxl validate --strict art/pxl/creatures/mossling.pxl
+pxl build
+godot --headless --path . --script tests/test_creature_portrait.gd
+```

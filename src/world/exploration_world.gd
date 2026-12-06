@@ -7,6 +7,7 @@ const ATLAS: Texture2D = preload("res://assets/vendor/kenney_roguelike_rpg/atlas
 const FLOOR_TILE: Texture2D = preload("res://assets/world/floor.png")
 const FERNWOOD_FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
 const SRMIMILGHEL_TEXTURE: Texture2D = preload("res://assets/creatures/srmimilghel/battle.png")
+const MOSSLING_TEXTURE: Texture2D = preload("res://assets/gen/mossling_idle_0.png")
 const ATLAS_STEP := 17
 const TILE_SIZE := 16
 const GRID_SIZE := 32
@@ -39,7 +40,7 @@ func _ready() -> void:
 	camera.limit_bottom = WORLD_SIZE.y
 	player.add_child(camera)
 
-	_spawn_creature("Mossling", "curious", Vector2(1180, 430), Color("#6f9d55"))
+	_spawn_creature("Mossling", "curious", Vector2(1180, 430), Color("#6f9d55"), MOSSLING_TEXTURE)
 	_spawn_creature("Cindervole", "wary", Vector2(1460, 720), Color("#b86537"))
 	_spawn_creature("Gloamoth", "aggressive", Vector2(1670, 330), Color("#75638f"))
 	_spawn_creature("Srmimilghel", "wary", Vector2(1376, 512), Color("#9a7448"), SRMIMILGHEL_TEXTURE)
