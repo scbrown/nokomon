@@ -32,7 +32,9 @@ pxl build --dry-run
 pxl build
 ```
 
-Commit regenerated PNGs under `assets/gen/` with palette changes. The accompanying
+Commit regenerated PNGs under `assets/gen/` with palette changes. The
+GitHub Actions check rebuilds with Pixelsrc 0.11.3 and rejects stale or untracked
+generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
 widths if colors are added or removed (four pixels per color). Named image targets
 are used because Pixelsrc 0.11.3 reports successful atlas/export targets without
