@@ -12,6 +12,7 @@ const SRMIMILGHEL: CreatureDefinition = preload("res://src/data/creatures/srmimi
 const MOSSLING: CreatureDefinition = preload("res://src/data/creatures/mossling.tres")
 const CINDERVOLE: CreatureDefinition = preload("res://src/data/creatures/cindervole.tres")
 const GLOAMOTH: CreatureDefinition = preload("res://src/data/creatures/gloamoth.tres")
+const BRACKENEWT: CreatureDefinition = preload("res://src/data/creatures/brackenewt.tres")
 const CREAM := Color("#f0e2bd")
 const GREEN := Color("#1d5948")
 const TEAL := Color("#123f38")
@@ -306,7 +307,7 @@ func _update_hud() -> void:
 
 
 func _enemy_definition(enemy_name: String, behavior: String) -> CreatureDefinition:
-	for definition: CreatureDefinition in [MOSSLING, CINDERVOLE, GLOAMOTH]:
+	for definition: CreatureDefinition in [MOSSLING, CINDERVOLE, GLOAMOTH, BRACKENEWT]:
 		if enemy_name == definition.species_name:
 			return definition
 	if enemy_name == SRMIMILGHEL.species_name:

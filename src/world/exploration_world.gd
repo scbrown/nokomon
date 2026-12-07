@@ -10,6 +10,7 @@ const SRMIMILGHEL_TEXTURE: Texture2D = preload("res://assets/creatures/srmimilgh
 const MOSSLING_TEXTURE: Texture2D = preload("res://assets/gen/mossling_idle_0.png")
 const CINDERVOLE_TEXTURE: Texture2D = preload("res://assets/gen/cindervole_idle_0.png")
 const GLOAMOTH_TEXTURE: Texture2D = preload("res://assets/gen/gloamoth_idle_0.png")
+const BRACKENEWT_TEXTURE: Texture2D = preload("res://assets/gen/brackenewt_idle_0.png")
 const TOWN_HOUSE: Texture2D = preload("res://assets/gen/town_house.png")
 const TOWN_CLINIC: Texture2D = preload("res://assets/gen/town_clinic.png")
 const TOWN_RAIL: Texture2D = preload("res://assets/gen/town_rail.png")
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_spawn_creature("Cindervole", "wary", Vector2(1460, 720), Color("#b86537"), CINDERVOLE_TEXTURE)
 	_spawn_creature("Gloamoth", "aggressive", Vector2(1670, 330), Color("#75638f"), GLOAMOTH_TEXTURE)
 	_spawn_creature("Srmimilghel", "wary", Vector2(1376, 512), Color("#9a7448"), SRMIMILGHEL_TEXTURE)
+	_spawn_creature("Brackenewt", "wary", Vector2(1650, 650), Color("#396858"), BRACKENEWT_TEXTURE)
 	queue_redraw()
 
 

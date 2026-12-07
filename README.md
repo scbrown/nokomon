@@ -194,3 +194,31 @@ web release exports without threads. Both browser runs loaded and moved east
 without JavaScript or console errors. All seven Godot suites and both Python
 palette checks passed. The tile test checks full world coverage, the town/path
 selection, shrub count, valid tile data, filtering, and layer order.
+
+## Brackenewt prototype
+
+**Brackenewt** is a provisional Water-affinity woodland newt, bringing the
+prototype roster to six species. Its fern-shaped tail and pale throat use only
+colors from the shared earthy palette. It waits warily in eastern Fernwood at
+world position (1650, 650); approaching and interacting opens its battle.
+The resting overworld pose and two-frame battle idle are authored in
+`art/pxl/creatures/brackenewt.pxl`. At two frames per second, the throat expands
+and the tail tip lifts while the feet stay planted. Detailed ecology and
+recruitment conditions remain proposals for later design work.
+
+```sh
+cat art/pxl/palettes/earthy.pxl art/pxl/creatures/brackenewt.pxl > /tmp/brackenewt.pxl
+pxl validate --strict /tmp/brackenewt.pxl
+python3 scripts/build_pixel_assets.py
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tests/test_brackenewt.gd
+```
+
+The focused test checks the world encounter signal, resource identity, Water
+affinity, shared resting art, frame dimensions, visible pose differences,
+looping, pause, and reset. With a display, append `-- --screenshots` to capture
+the [resting](design/screenshots/brackenewt-battle-0.png) and
+[breathing](design/screenshots/brackenewt-battle-1.png) battle poses.
+The [before](design/screenshots/brackenewt-before.png) and
+[after](design/screenshots/brackenewt-after.png) route views use the same camera
+center (1570, 610), with smoothing disabled and player movement locked.
