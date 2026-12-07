@@ -18,7 +18,7 @@ The current product vision is documented in [VISION.md](VISION.md).
 
 ## Palette assets
 
-[Pixelsrc](https://github.com/scbrown/pixelsrc) 0.11.3 authors the palettes in
+[Pixelsrc](https://github.com/scbrown/pixelsrc) 0.12.0 authors the palettes in
 `art/pxl/palettes/`. `earthy.pxl` preserves every hex color in `src/world/*.gd`;
 `battle_ui.pxl` preserves the battle screen colors and adds emerald and mint
 swatches from the visual direction in `VISION.md`. Each file includes a four-pixel
@@ -29,16 +29,15 @@ From the repository root:
 ```sh
 pxl validate --strict art/pxl/palettes/*.pxl
 pxl build --dry-run
-pxl build
+python3 scripts/build_pixel_assets.py
 ```
 
 Commit regenerated PNGs under `assets/gen/` with palette changes. The
-GitHub Actions check rebuilds with Pixelsrc 0.11.3 and rejects stale or untracked
+GitHub Actions check rebuilds with Pixelsrc 0.12.0 and rejects stale or untracked
 generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
-widths if colors are added or removed (four pixels per color). Named image targets
-are used because Pixelsrc 0.11.3 reports successful atlas/export targets without
-writing their files. The Godot export settings are ready for future atlas builds.
+widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs. The Fernwood
+atlas also exports a native Godot TileSet.
 Godot and browser builds consume those committed assets without running Pixelsrc.
 The world sprites reuse these palette colors alongside the remaining terrain drawing.
 
@@ -58,7 +57,7 @@ Verify with Godot 4.5.1 or newer:
 
 ```sh
 pxl validate --strict art/pxl/creatures/mossling.pxl
-pxl build
+python3 scripts/build_pixel_assets.py
 godot --headless --path . --script tests/test_creature_portrait.gd
 ```
 
@@ -77,7 +76,7 @@ python3 scripts/export_player.py /path/to/pxl
 
 The exporter loads colors from `earthy.pxl`, validates the combined source, uses
 Pixelsrc to render a composition with stable frame placement, and writes the
-Godot resource. Pixelsrc 0.11.3's CLI atlas export does not emit `SpriteFrames`,
+Godot resource. Pixelsrc 0.12.0's CLI atlas export does not emit `SpriteFrames`,
 so this small standard-library adapter supplies the resource. No runtime tool or
 plugin is required. Generated assets belong under `assets/gen/player/`.
 
@@ -114,7 +113,7 @@ in their existing overworld locations. No new runtime dependencies are needed.
 
 ```sh
 pxl validate --strict art/pxl/creatures/*.pxl
-pxl build
+python3 scripts/build_pixel_assets.py
 godot --headless --path . --script tests/test_pixel_creatures.gd
 ```
 
@@ -148,7 +147,7 @@ Validate the sources together so Pixelsrc can resolve the shared palette:
 ```sh
 cat art/pxl/palettes/earthy.pxl art/pxl/world/town.pxl > /tmp/town.pxl
 pxl validate --strict /tmp/town.pxl
-pxl build
+python3 scripts/build_pixel_assets.py
 godot --headless --path . --script tests/test_town_sprites.gd
 godot --headless --path . --export-release Web build/web/index.html
 ```
@@ -164,3 +163,34 @@ nearest filtering. The web release export includes the committed sprite textures
 [Web smoke capture](design/verification/town/web.png) shows the release export
 running in Chromium at 1280×720 after moving right. The browser reported no
 JavaScript or console errors.
+
+## Fernwood terrain
+
+`art/pxl/world/fernwood.pxl` authors five 32×32 tiles using the shared earthy
+palette: grass, moss, settlement soil, worn path, and a layered shrub. Pixelsrc
+0.12.0 packs them into `assets/gen/fernwood.png` and exports the native Godot
+TileSet at `assets/gen/godot/fernwood_tileset.tres`. The build wrapper sorts JSON
+metadata keys because the exporter emits frame keys in varying order; it leaves
+pixel and Godot resource output untouched.
+
+The world fills its 60×34 grid through a `Terrain` TileMapLayer and replaces
+nine vendor atlas shrubs through `FernwoodShrubs`. Both use nearest filtering
+and native 32 px cells. The authored creature clearing remains above the ground;
+remaining vendor trees and town props are still temporary. Tile placement uses
+atlas coordinates from the generated metadata; update those coordinates if the
+atlas sprite names or packing change.
+
+```sh
+python3 scripts/build_pixel_assets.py --force
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tests/test_fernwood_tiles.gd
+godot --headless --path . --export-release Web build/web/index.html
+```
+
+[Before](design/verification/fernwood/before.png) and
+[after](design/verification/fernwood/after.png) show the same route east from the
+opening scene in Chromium at 1280×720. Verification used Godot 4.5.1 Compatibility
+web release exports without threads. Both browser runs loaded and moved east
+without JavaScript or console errors. All seven Godot suites and both Python
+palette checks passed. The tile test checks full world coverage, the town/path
+selection, shrub count, valid tile data, filtering, and layer order.
