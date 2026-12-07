@@ -74,3 +74,13 @@ out = "assets/gen/town_fence.png"
 sources = ["world/fernwood.pxl"]
 max_size = [256, 256]
 padding = 0
+
+[[images]]
+scale = 1
+sprite = "brackenewt_idle_0"
+out = "assets/gen/brackenewt_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_idle_1"
+out = "assets/gen/brackenewt_idle_1.png"
