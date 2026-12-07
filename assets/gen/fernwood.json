@@ -1,0 +1,39 @@
+{
+  "frames": {
+    "fernwood_grass": {
+      "h": 32,
+      "w": 32,
+      "x": 0,
+      "y": 0
+    },
+    "fernwood_moss": {
+      "h": 32,
+      "w": 32,
+      "x": 32,
+      "y": 0
+    },
+    "fernwood_path": {
+      "h": 32,
+      "w": 32,
+      "x": 96,
+      "y": 0
+    },
+    "fernwood_shrub": {
+      "h": 32,
+      "w": 32,
+      "x": 128,
+      "y": 0
+    },
+    "fernwood_soil": {
+      "h": 32,
+      "w": 32,
+      "x": 64,
+      "y": 0
+    }
+  },
+  "image": "fernwood.png",
+  "size": [
+    160,
+    32
+  ]
+}

@@ -14,19 +14,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Install Pixelsrc 0.11.3
+      - name: Install Pixelsrc 0.12.0
         shell: bash
         run: |
-          archive=pxl-v0.11.3-x86_64-unknown-linux-gnu.tar.gz
+          archive=pxl-v0.12.0-x86_64-unknown-linux-gnu.tar.gz
           curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/scbrown/pixelsrc/releases/download/v0.11.3/$archive" \
+            "https://github.com/scbrown/pixelsrc/releases/download/v0.12.0/$archive" \
             --output "$RUNNER_TEMP/$archive"
-          echo "0fd2d9d4d97a94b3c5701548206ff6fd39faac6638484ba13318c785007c9850  $RUNNER_TEMP/$archive" | sha256sum --check
+          echo "93b35f29f8cad2a2ee1677cb51412b5691dd9e280a7bba042018dcd0702c584f  $RUNNER_TEMP/$archive" | sha256sum --check
           mkdir -p "$RUNNER_TEMP/pixelsrc"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/pixelsrc" pxl
           echo "$RUNNER_TEMP/pixelsrc" >> "$GITHUB_PATH"
       - name: Build pixel assets
-        run: pxl build
+        run: python3 scripts/build_pixel_assets.py
       - name: Check committed assets are current
         shell: bash
         run: |

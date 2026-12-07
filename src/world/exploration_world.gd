@@ -4,7 +4,7 @@ extends Node2D
 signal encounter_requested(creature_name: String, behavior: String)
 
 const ATLAS: Texture2D = preload("res://assets/vendor/kenney_roguelike_rpg/atlas.png")
-const FLOOR_TILE: Texture2D = preload("res://assets/world/floor.png")
+const FERNWOOD_TILESET: TileSet = preload("res://assets/gen/godot/fernwood_tileset.tres")
 const FERNWOOD_FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
 const SRMIMILGHEL_TEXTURE: Texture2D = preload("res://assets/creatures/srmimilghel/battle.png")
 const MOSSLING_TEXTURE: Texture2D = preload("res://assets/gen/mossling_idle_0.png")
@@ -18,8 +18,6 @@ const ATLAS_STEP := 17
 const TILE_SIZE := 16
 const GRID_SIZE := 32
 const WORLD_SIZE := Vector2i(1920, 1088)
-# The source image has a one-pixel border around its 32 px tile artwork.
-const FLOOR_SOURCE_REGION := Rect2(1, 1, GRID_SIZE, GRID_SIZE)
 const FERNWOOD_SOURCE_REGION := Rect2(161, 61, 346, 495)
 const FERNWOOD_FLOOR_RECT := Rect2(1216, 288, 352, 512)
 
@@ -28,6 +26,7 @@ var _creatures: Array[VisibleCreature] = []
 
 
 func _ready() -> void:
+	_build_terrain()
 	_build_boundaries()
 	_build_scenery()
 	player = PlayerController.new()
@@ -113,6 +112,38 @@ func _build_boundaries() -> void:
 		add_child(body)
 
 
+func _build_terrain() -> void:
+	var terrain := TileMapLayer.new()
+	terrain.name = "Terrain"
+	terrain.tile_set = FERNWOOD_TILESET
+	terrain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	terrain.z_index = -2
+	add_child(terrain)
+	for y in range(WORLD_SIZE.y / GRID_SIZE):
+		for x in range(WORLD_SIZE.x / GRID_SIZE):
+			var tile := 0
+			if x < 27:
+				tile = 2
+			elif (x * 7 + y * 11) % 9 < 3:
+				tile = 1
+			if x >= 24 and x < 36 and y >= 13 and y < 18:
+				tile = 3
+			terrain.set_cell(Vector2i(x, y), 0, Vector2i(tile, 0))
+
+	var shrubs := TileMapLayer.new()
+	shrubs.name = "FernwoodShrubs"
+	shrubs.tile_set = FERNWOOD_TILESET
+	shrubs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shrubs.z_index = 1
+	add_child(shrubs)
+	for cell: Vector2i in [
+		Vector2i(30, 11), Vector2i(34, 9), Vector2i(41, 9),
+		Vector2i(47, 9), Vector2i(54, 11), Vector2i(36, 25),
+		Vector2i(43, 25), Vector2i(50, 24), Vector2i(56, 21),
+	]:
+		shrubs.set_cell(cell, 0, Vector2i(4, 0))
+
+
 func _build_scenery() -> void:
 	_build_town()
 	# Vendor tiles are temporary scaffolding. Their placement establishes density,
@@ -126,12 +157,6 @@ func _build_scenery() -> void:
 		_add_shadow(position_value + Vector2(0, 22), Vector2(48, 18))
 		_add_atlas_tile(Vector2i(18, 10), position_value, 4.0, Color("#bdd28c"), 2)
 
-	for position_value: Vector2 in [
-		Vector2(970, 360), Vector2(1110, 310), Vector2(1320, 300),
-		Vector2(1520, 290), Vector2(1740, 380), Vector2(1160, 810),
-		Vector2(1390, 830), Vector2(1600, 790), Vector2(1800, 680),
-	]:
-		_add_atlas_tile(Vector2i(23, 10), position_value, 3.0, Color("#9dbc73"), 1)
 
 	for position_value: Vector2 in [Vector2(885, 470), Vector2(935, 470), Vector2(985, 470), Vector2(1035, 470)]:
 		_add_town_sprite(TOWN_FENCE, position_value - Vector2(24, 36), 3, 1)
@@ -197,33 +222,8 @@ func _add_shadow(position_value: Vector2, size_value: Vector2) -> void:
 
 
 func _draw() -> void:
-	for y in range(0, WORLD_SIZE.y, GRID_SIZE):
-		for x in range(0, WORLD_SIZE.x, GRID_SIZE):
-			draw_texture_rect_region(
-				FLOOR_TILE,
-				Rect2(x, y, GRID_SIZE, GRID_SIZE),
-				FLOOR_SOURCE_REGION
-			)
 	# This authored clearing sits on the same 32 px layout grid. Its transparent
 	# source margins are excluded so only the painted forest floor is visible.
 	draw_texture_rect_region(FERNWOOD_FLOOR, FERNWOOD_FLOOR_RECT, FERNWOOD_SOURCE_REGION)
-	# Transparent regional tints preserve the floor texture while distinguishing
-	# the settlement soil and deeper woodland.
-	draw_rect(Rect2(40, 90, 820, 900), Color(0.35, 0.19, 0.12, 0.48))
-	draw_rect(Rect2(860, 250, 1060, 610), Color(0.08, 0.18, 0.09, 0.34))
-	draw_rect(Rect2(790, 430, 360, 140), Color("#926741"))
-	# Small deterministic marks break up broad flat fields without visual noise.
-	var random := RandomNumberGenerator.new()
-	random.seed = 1900
-	for index in 260:
-		var point := Vector2(random.randi_range(65, 830), random.randi_range(110, 970))
-		draw_rect(Rect2(point, Vector2(3, 3)), Color(0.24, 0.15, 0.11, 0.28))
-	for index in 420:
-		var point := Vector2(random.randi_range(875, 1900), random.randi_range(265, 845))
-		draw_rect(Rect2(point, Vector2(3, 5)), Color(0.45, 0.62, 0.32, 0.24))
-	# Paths layer lighter edges over darker soil to suggest wear and height.
-	draw_rect(Rect2(780, 421, 380, 158), Color(0.12, 0.16, 0.11, 0.35))
-	draw_rect(Rect2(790, 430, 360, 140), Color("#926741"))
-	draw_line(Vector2(810, 447), Vector2(1130, 447), Color("#bd8b57"), 3)
 	draw_string(ThemeDB.fallback_font, Vector2(110, 75), "BRASSLEAF SETTLEMENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#f0d390"))
 	draw_string(ThemeDB.fallback_font, Vector2(1150, 210), "FERNWOOD MARGIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#dce7bd"))

@@ -18,6 +18,7 @@ enabled = true
 resource_path = "res://assets/gen"
 animation_player = false
 sprite_frames = false
+tileset = { tile_size = [32, 32] }
 
 [[images]]
 scale = 1
@@ -68,3 +69,8 @@ out = "assets/gen/town_rail.png"
 scale = 1
 sprite = "town_fence"
 out = "assets/gen/town_fence.png"
+
+[atlases.fernwood]
+sources = ["world/fernwood.pxl"]
+max_size = [256, 256]
+padding = 0
