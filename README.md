@@ -33,7 +33,7 @@ python3 scripts/build_pixel_assets.py
 ```
 
 Commit regenerated PNGs under `assets/gen/` with palette changes. The
-GitHub Actions check rebuilds with Pixelsrc 0.14.0 and rejects stale or untracked
+GitHub Actions check rebuilds with Pixelsrc 0.14.1 and rejects stale or untracked
 generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
 widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs. The Fernwood
@@ -249,4 +249,16 @@ godot --headless --path . --script tests/test_attachment_points.gd
 
 The test checks that every creature frame has both points inside its canvas
 and on the creature, and that both accessories land on every creature frame.
+
+## Hand-drawn art sources
+
+Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`
+is exported from `source.aseprite` in the same folder. `scripts/check_art_sources.sh`
+imports both into Pixelsrc and compares the renders, and CI runs it, so the
+shipped PNG cannot drift from its source. After editing either file, update the
+other to match before committing:
+
+```sh
+scripts/check_art_sources.sh
+```
 
