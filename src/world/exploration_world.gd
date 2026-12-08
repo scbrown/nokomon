@@ -229,3 +229,19 @@ func _draw() -> void:
 	draw_texture_rect_region(FERNWOOD_FLOOR, FERNWOOD_FLOOR_RECT, FERNWOOD_SOURCE_REGION)
 	draw_string(ThemeDB.fallback_font, Vector2(110, 75), "BRASSLEAF SETTLEMENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#f0d390"))
 	draw_string(ThemeDB.fallback_font, Vector2(1150, 210), "FERNWOOD MARGIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#dce7bd"))
+
+
+## Show worn cosmetics on the overworld creature of that species.
+func dress_creature(creature_name: String, worn: Dictionary) -> bool:
+	for creature in _creatures:
+		if creature.creature_name == creature_name:
+			creature.set_cosmetics(worn)
+			return true
+	return false
+
+
+func creature_named(creature_name: String) -> VisibleCreature:
+	for creature in _creatures:
+		if creature.creature_name == creature_name:
+			return creature
+	return null

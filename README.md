@@ -250,6 +250,22 @@ godot --headless --path . --script tests/test_attachment_points.gd
 The test checks that every creature frame has both points inside its canvas
 and on the creature, and that both accessories land on every creature frame.
 
+### Wearing a cosmetic
+
+Use a cosmetic from the satchel and your most recently befriended companion
+that has the accessory's point wears it. Each point holds one cosmetic, and
+cosmetics do not change stats. A worn cosmetic is drawn on that species in the
+world and on its battle portrait, where it follows the idle animation. Ampust
+has no attachment points, so it wears nothing; with no companion the satchel
+says so.
+
+![A Cindervole wearing goggles and a neckerchief, in the world and in battle](design/screenshots/cosmetics-worn.png)
+
+```sh
+godot --headless --path . --script tests/test_cosmetics.gd
+godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
+```
+
 ## Hand-drawn art sources
 
 Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`

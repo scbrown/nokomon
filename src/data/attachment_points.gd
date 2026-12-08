@@ -58,3 +58,66 @@ static func accessory_position(
 
 static func accessory_texture_path(accessory_id: StringName) -> String:
 	return "res://assets/gen/%s.png" % accessory_id
+
+
+## The creature point an accessory attaches to, or an empty name.
+static func accessory_point(accessory_id: StringName) -> StringName:
+	var accessory = data().get("accessories", {}).get(String(accessory_id))
+	return StringName(accessory["point"]) if accessory is Dictionary else &""
+
+
+## Where worn cosmetics are drawn when the creature texture fills `rect`:
+## [[accessory_id, Rect2], ...] in point order, skipping hidden points.
+static func cosmetic_rects(
+	rect: Rect2,
+	texture_size: Vector2,
+	creature_id: StringName,
+	animation: StringName,
+	frame: int,
+	cosmetics: Dictionary
+) -> Array:
+	var result := []
+	if texture_size.x <= 0 or texture_size.y <= 0:
+		return result
+	var scale := rect.size / texture_size
+	# Sort as strings: StringName ordering is not alphabetical.
+	var points: Array[String] = []
+	for point_name in cosmetics.keys():
+		points.append(String(point_name))
+	points.sort()
+	for point_name in points:
+		var accessory := StringName(cosmetics.get(StringName(point_name), cosmetics.get(point_name, &"")))
+		var at = accessory_position(creature_id, animation, frame, accessory)
+		var size = data().get("accessories", {}).get(String(accessory), {}).get("size")
+		if at == null or not size is Array:
+			continue
+		var accessory_size := Vector2(float(size[0]), float(size[1]))
+		result.append([accessory, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
+	return result
+
+
+## Draw worn cosmetics on `canvas` over a creature texture drawn into `rect`.
+static func draw_cosmetics(
+	canvas: CanvasItem,
+	rect: Rect2,
+	texture_size: Vector2,
+	creature_id: StringName,
+	animation: StringName,
+	frame: int,
+	cosmetics: Dictionary
+) -> void:
+	for placed in cosmetic_rects(rect, texture_size, creature_id, animation, frame, cosmetics):
+		var texture := accessory_texture(placed[0])
+		if texture != null:
+			canvas.draw_texture_rect(texture, placed[1], false)
+
+
+static var _accessory_textures := {}
+
+
+## The accessory's texture, kept alive: a canvas only holds the texture's RID,
+## so a texture freed after _draw renders as a blank white rectangle.
+static func accessory_texture(accessory_id: StringName) -> Texture2D:
+	if not _accessory_textures.has(accessory_id):
+		_accessory_textures[accessory_id] = load(accessory_texture_path(accessory_id))
+	return _accessory_textures[accessory_id]

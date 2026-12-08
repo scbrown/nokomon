@@ -452,6 +452,11 @@ func consume_item(item_id: StringName, amount := 1) -> bool:
 	return true
 
 
+func item_definition(item_id: StringName) -> InventoryItemDefinition:
+	var entry := _model.find_entry(item_id)
+	return entry.definition if entry != null else null
+
+
 func item_quantity(item_id: StringName) -> int:
 	var entry := _model.find_entry(item_id)
 	return entry.quantity if entry != null else 0

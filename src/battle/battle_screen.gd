@@ -43,10 +43,11 @@ func _ready() -> void:
 	hide()
 
 
-func start_battle(enemy_name: String, enemy_behavior: String) -> void:
+func start_battle(enemy_name: String, enemy_behavior: String, worn: Dictionary = {}) -> void:
 	var definition := _enemy_definition(enemy_name, enemy_behavior)
 	enemy_creature = CreatureInstance.new(definition, 4)
-	enemy_texture.display(definition)
+	enemy_creature.cosmetics = worn.duplicate()
+	enemy_texture.display(definition, worn)
 	self.enemy_behavior = enemy_behavior
 	_befriended = false
 	phase = Phase.COMMAND
