@@ -19,6 +19,7 @@
     32
   ],
   "palette": "gloamoth",
+  "metadata": {"points": {"head": [15, 7], "neck": [15, 10]}},
   "regions": {
     "o": {
       "union": [
@@ -1619,6 +1620,7 @@
     32
   ],
   "palette": "gloamoth",
+  "metadata": {"points": {"head": [15, 7], "neck": [15, 10]}},
   "regions": {
     "o": {
       "union": [

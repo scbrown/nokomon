@@ -1,0 +1,71 @@
+extends SceneTree
+
+const POINTS := [&"head", &"neck"]
+
+var failures := 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var ids := AttachmentPoints.creature_ids()
+	_expect(ids.size() == 4, "every creature has attachment points")
+	_expect(AttachmentPoints.accessory_ids().size() == 2, "goggles and neckerchief anchors")
+	for id: String in ids:
+		var definition: CreatureDefinition = load("res://src/data/creatures/%s.tres" % id)
+		_expect(definition != null and definition.id == StringName(id), "%s resource" % id)
+		if definition == null:
+			continue
+		var idle := definition.battle_idle
+		for frame in idle.get_frame_count(&"idle"):
+			var image := _image(idle.get_frame_texture(&"idle", frame).resource_path)
+			var size := image.get_size()
+			for point_name: StringName in POINTS:
+				var at = AttachmentPoints.point(StringName(id), &"idle", frame, point_name)
+				_expect(at != null, "%s frame %d has %s" % [id, frame, point_name])
+				if at == null:
+					continue
+				_expect(Rect2i(Vector2i.ZERO, size).has_point(at), "%s %s inside canvas" % [id, point_name])
+				_expect(image.get_pixelv(at).a > 0.0, "%s %s sits on the creature" % [id, point_name])
+			for accessory: String in AttachmentPoints.accessory_ids():
+				var position = AttachmentPoints.accessory_position(
+					StringName(id), &"idle", frame, StringName(accessory)
+				)
+				_expect(position != null, "%s places %s" % [id, accessory])
+				if position != null:
+					var art := _image(AttachmentPoints.accessory_texture_path(StringName(accessory)))
+					_expect(_overlaps(image, art, position), "%s on %s frame %d" % [accessory, id, frame])
+	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 9, &"head") == null, "no frame 9")
+	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 0, &"tail") == null, "no tail point")
+	_expect(
+		AttachmentPoints.accessory_position(&"brackenewt", &"idle", 0, &"copper_goggles")
+		== Vector2i(7, 5),
+		"goggles origin [4, 2] on head [11, 7]"
+	)
+	print("attachment points: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _image(path: String) -> Image:
+	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+## Does any opaque accessory pixel land on an opaque creature pixel?
+func _overlaps(creature: Image, accessory: Image, at: Vector2i) -> bool:
+	for y in accessory.get_height():
+		for x in accessory.get_width():
+			var p := at + Vector2i(x, y)
+			if accessory.get_pixel(x, y).a > 0.0 and Rect2i(Vector2i.ZERO, creature.get_size()).has_point(p):
+				if creature.get_pixelv(p).a > 0.0:
+					return true
+	return false
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

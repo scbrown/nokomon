@@ -6,6 +6,7 @@
     32
   ],
   "palette": "earthy",
+  "metadata": {"points": {"head": [11, 7], "neck": [12, 16]}},
   "regions": {
     "outline": {
       "union": [
@@ -1266,6 +1267,7 @@
     32
   ],
   "palette": "earthy",
+  "metadata": {"points": {"head": [11, 7], "neck": [12, 16]}},
   "regions": {
     "outline": {
       "union": [
