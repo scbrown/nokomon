@@ -10,6 +10,17 @@ Import `project.godot` in Godot 4, then run the main scene. The current project
 foundation opens at a 16:9 reference resolution and scales its 2D interface with
 the window.
 
+## Run the tests
+
+Run every `tests/test_*.gd` script headlessly, the same way CI does:
+
+```sh
+scripts/run_godot_tests.sh path/to/godot
+```
+
+The script imports the project first, so it works on a fresh checkout. CI runs
+it on every pull request with the official Godot 4.7.1 Linux build.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.
