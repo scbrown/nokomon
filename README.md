@@ -33,7 +33,7 @@ python3 scripts/build_pixel_assets.py
 ```
 
 Commit regenerated PNGs under `assets/gen/` with palette changes. The
-GitHub Actions check rebuilds with Pixelsrc 0.12.0 and rejects stale or untracked
+GitHub Actions check rebuilds with Pixelsrc 0.14.0 and rejects stale or untracked
 generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
 widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs. The Fernwood
@@ -222,3 +222,31 @@ the [resting](design/screenshots/brackenewt-battle-0.png) and
 The [before](design/screenshots/brackenewt-before.png) and
 [after](design/screenshots/brackenewt-after.png) route views use the same camera
 center (1570, 610), with smoothing disabled and player movement locked.
+
+## Attachment points for cosmetics
+
+Every creature idle frame names a `head` and a `neck` point in its Pixelsrc
+metadata (`"metadata": {"points": {...}}`): `head` is the top of the head at its
+center, and `neck` is where the head meets the body. The cosmetic sprites in
+`art/pxl/accessories/` set an `origin`, the pixel that sits on the point.
+
+`scripts/build_pixel_assets.py` renders a Pixelsrc atlas of the sources and
+writes `assets/gen/creature_points.json`: one per-frame track per point for each
+creature animation, and each accessory's origin and point. `AttachmentPoints`
+(`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
+through its animation without a combined sprite for every pairing:
+
+```gdscript
+var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
+```
+
+Wearing cosmetics in battle or the world is not wired up yet.
+
+```sh
+python3 scripts/build_pixel_assets.py
+godot --headless --path . --script tests/test_attachment_points.gd
+```
+
+The test checks that every creature frame has both points inside its canvas
+and on the creature, and that both accessories land on every creature frame.
+

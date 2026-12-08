@@ -84,3 +84,13 @@ out = "assets/gen/brackenewt_idle_0.png"
 scale = 1
 sprite = "brackenewt_idle_1"
 out = "assets/gen/brackenewt_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "copper_goggles"
+out = "assets/gen/copper_goggles.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief"
+out = "assets/gen/green_neckerchief.png"

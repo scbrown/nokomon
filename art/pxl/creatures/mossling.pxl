@@ -17,6 +17,7 @@
   "name": "mossling_idle_0",
   "size": [32, 32],
   "palette": "mossling",
+  "metadata": {"points": {"head": [15, 9], "neck": [14, 21]}},
   "regions": {
     "outline": {"union": [
       {"rect": [20, 2, 2, 1]},
@@ -180,6 +181,7 @@
   "name": "mossling_idle_1",
   "size": [32, 32],
   "palette": "mossling",
+  "metadata": {"points": {"head": [15, 8], "neck": [14, 20]}},
   "regions": {
     "outline": {"union": [
       {"rect": [21, 2, 2, 1]},

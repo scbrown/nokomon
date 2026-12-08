@@ -21,6 +21,7 @@
     32
   ],
   "palette": "cindervole",
+  "metadata": {"points": {"head": [18, 6], "neck": [17, 17]}},
   "regions": {
     "o": {
       "union": [
@@ -1061,6 +1062,7 @@
     32
   ],
   "palette": "cindervole",
+  "metadata": {"points": {"head": [18, 5], "neck": [17, 16]}},
   "regions": {
     "o": {
       "union": [
