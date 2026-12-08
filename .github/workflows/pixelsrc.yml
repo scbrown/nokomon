@@ -14,17 +14,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Install Pixelsrc 0.14.0
+      - name: Install Pixelsrc 0.14.1
         shell: bash
         run: |
-          archive=pxl-v0.14.0-x86_64-unknown-linux-gnu.tar.gz
+          archive=pxl-v0.14.1-x86_64-unknown-linux-gnu.tar.gz
           curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/scbrown/pixelsrc/releases/download/v0.14.0/$archive" \
+            "https://github.com/scbrown/pixelsrc/releases/download/v0.14.1/$archive" \
             --output "$RUNNER_TEMP/$archive"
-          echo "ff5df5a1e616f1a8bd5eca043016739b2b2bcd2c529be7e4b532912b50226eb4  $RUNNER_TEMP/$archive" | sha256sum --check
+          echo "713bee5fd0c07af02065569efca2c8a6387afcd74b8adf103abd7c1eff29a348  $RUNNER_TEMP/$archive" | sha256sum --check
           mkdir -p "$RUNNER_TEMP/pixelsrc"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/pixelsrc" pxl
           echo "$RUNNER_TEMP/pixelsrc" >> "$GITHUB_PATH"
+      - name: Check hand-drawn art matches its sources
+        run: scripts/check_art_sources.sh
       - name: Build pixel assets
         run: python3 scripts/build_pixel_assets.py
       - name: Check committed assets are current
