@@ -8,6 +8,8 @@ extends Node
 @onready var notice: Label = $Interface/Hud/Notice
 
 var _known_companions: Array[CreatureInstance] = []
+## Keeps an item result on the HUD when the satchel closes.
+var _item_result_shown := false
 
 
 func _ready() -> void:
@@ -45,7 +47,9 @@ func _open_inventory() -> void:
 func _close_inventory() -> void:
 	inventory.hide()
 	world.set_player_input_enabled(true)
-	notice.text = "Satchel closed."
+	if not _item_result_shown:
+		notice.text = "Satchel closed."
+	_item_result_shown = false
 
 
 func _on_encounter_requested(creature_name: String, behavior: String) -> void:
@@ -84,11 +88,18 @@ func _on_item_action_requested(item_id: StringName) -> void:
 		return
 	var wearer := _latest_wearer(item_id)
 	if wearer == null:
-		notice.text = "No companion can wear %s yet. Befriend a Nokomon first." % definition.display_name
+		_report_item_result("No companion can wear %s yet. Befriend a Nokomon first." % definition.display_name)
 		return
 	wearer.wear(item_id)
 	world.dress_creature(wearer.definition.species_name, wearer.cosmetics)
-	notice.text = "%s now wears %s." % [wearer.nickname, definition.display_name]
+	_report_item_result("%s now wears %s." % [wearer.nickname, definition.display_name])
+
+
+## The satchel covers the HUD while open, so show the result in both.
+func _report_item_result(message: String) -> void:
+	inventory.show_status(message)
+	notice.text = message
+	_item_result_shown = true
 
 
 ## The most recently befriended companion that can wear the accessory.

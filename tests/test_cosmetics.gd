@@ -79,6 +79,27 @@ func _run() -> void:
 	main._on_encounter_requested("Gloamoth", "aggressive")
 	_expect(main.battle.enemy_texture.cosmetic_layer.cosmetics.is_empty(), "wild creature wears nothing")
 
+	# The real USE path with the satchel open: the result is visible there and kept on close.
+	main.battle.hide()
+	var moss := CreatureInstance.new(load("res://src/data/creatures/mossling.tres"), 4)
+	main._on_creature_befriended(moss)
+	main._open_inventory()
+	var satchel: InventoryScreen = main.inventory
+	satchel._on_category_pressed(InventoryItemDefinition.Category.COSMETICS)
+	var goggles_index := -1
+	for index in satchel._visible_entries.size():
+		if satchel._visible_entries[index].definition.id == &"copper_goggles":
+			goggles_index = index
+	_expect(goggles_index >= 0, "goggles listed in the cosmetics pocket")
+	satchel._select_entry(goggles_index)
+	satchel._action_button.pressed.emit()
+	_expect(satchel._status_label.text == "Mossling now wears Copper Goggles.", "satchel status shows the wearer")
+	main._close_inventory()
+	_expect(main.notice.text == "Mossling now wears Copper Goggles.", "result kept on the HUD after closing")
+	main._open_inventory()
+	main._close_inventory()
+	_expect(main.notice.text == "Satchel closed.", "plain close still says so")
+
 	print("cosmetics: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 

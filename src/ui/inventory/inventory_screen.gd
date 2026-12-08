@@ -430,8 +430,14 @@ func _on_action_pressed() -> void:
 	var entry := _visible_entries[_selected_index]
 	if not entry.definition.can_use:
 		return
-	item_action_requested.emit(entry.definition.id)
+	# Placeholder first, so a handler of the signal can replace it with the result.
 	_set_status("Selected %s. The surrounding game decides its effect." % entry.definition.display_name)
+	item_action_requested.emit(entry.definition.id)
+
+
+## Show the result of an item action in the satchel's status line.
+func show_status(message: String) -> void:
+	_set_status(message)
 
 
 func _focus_first_item() -> void:
