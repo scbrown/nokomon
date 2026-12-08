@@ -7,6 +7,8 @@ signal approached(creature_name: String, behavior: String)
 @export_enum("curious", "wary", "aggressive") var behavior := "curious"
 @export var affinity_color := Color("#71a45b")
 @export var creature_texture: Texture2D
+## Worn cosmetics: attachment point -> accessory item id.
+var cosmetics: Dictionary = {}
 var _player_nearby := false
 
 
@@ -35,9 +37,10 @@ func _on_body_exited(body: Node2D) -> void:
 func _draw() -> void:
 	_draw_ellipse(Vector2(0, 21), Vector2(24, 9), Color(0.02, 0.05, 0.04, 0.48))
 	if creature_texture != null:
-		var display_height := 75.0
-		var display_width := display_height * creature_texture.get_width() / creature_texture.get_height()
-		draw_texture_rect(creature_texture, Rect2(-display_width * 0.5, -54, display_width, display_height), false)
+		draw_texture_rect(creature_texture, texture_rect(), false)
+		AttachmentPoints.draw_cosmetics(
+			self, texture_rect(), creature_texture.get_size(), creature_id(), &"idle", 0, cosmetics
+		)
 		return
 	draw_circle(Vector2.ZERO, 22.0, Color("#172422"))
 	draw_circle(Vector2(0, 2), 18.0, affinity_color)
@@ -55,3 +58,21 @@ func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
 		var angle := TAU * float(index) / 20.0
 		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
 	draw_colored_polygon(points, color)
+
+
+func creature_id() -> StringName:
+	return StringName(creature_name.to_lower())
+
+
+## Where the resting texture is drawn, 75 pixels tall above the shadow.
+func texture_rect() -> Rect2:
+	if creature_texture == null:
+		return Rect2()
+	var display_height := 75.0
+	var display_width := display_height * creature_texture.get_width() / creature_texture.get_height()
+	return Rect2(-display_width * 0.5, -54, display_width, display_height)
+
+
+func set_cosmetics(worn: Dictionary) -> void:
+	cosmetics = worn.duplicate()
+	queue_redraw()
