@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Run every Godot test script under tests/ headlessly.
+#
+# Usage: scripts/run_godot_tests.sh [path/to/godot]
+#   GODOT=/path/to/godot scripts/run_godot_tests.sh
+#
+# Imports the project first (a fresh checkout has no .godot/ cache, so
+# class_name scripts and imported assets cannot load without it), then runs
+# each tests/test_*.gd with `--headless --path . --script`. A script fails if
+# it exits non-zero, times out (an error before quit() leaves the SceneTree
+# running), or prints a script/parse error or failed assertion.
+set -uo pipefail
+
+godot="${1:-${GODOT:-godot}}"
+timeout_seconds="${GODOT_TEST_TIMEOUT:-60}"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+if ! command -v "$godot" >/dev/null 2>&1; then
+	echo "Godot executable not found: $godot" >&2
+	exit 2
+fi
+
+echo "Using $("$godot" --version 2>/dev/null | head -n 1) ($godot)"
+
+echo "::group::Import project"
+timeout 600 "$godot" --headless --path . --editor --import --quit
+import_status=$?
+echo "::endgroup::"
+if [[ $import_status -ne 0 ]]; then
+	echo "Project import failed with exit $import_status" >&2
+	exit 1
+fi
+
+shopt -s nullglob
+tests=(tests/test_*.gd)
+if [[ ${#tests[@]} -eq 0 ]]; then
+	echo "No Godot test scripts found under tests/test_*.gd" >&2
+	exit 1
+fi
+
+error_pattern='SCRIPT ERROR|Parse Error|Assertion failed|Failed to load script|Can'"'"'t load script'
+log_dir="$(mktemp -d)"
+trap 'rm -rf "$log_dir"' EXIT
+
+passed=0
+failed=()
+for test in "${tests[@]}"; do
+	log="$log_dir/$(basename "$test").log"
+	echo "::group::$test"
+	timeout "$timeout_seconds" "$godot" --headless --path . --script "res://$test" 2>&1 | tee "$log"
+	status=${PIPESTATUS[0]}
+	echo "::endgroup::"
+	reason=""
+	if [[ $status -eq 124 ]]; then
+		reason="timed out after ${timeout_seconds}s"
+	elif [[ $status -ne 0 ]]; then
+		reason="exit $status"
+	elif grep -Eq "$error_pattern" "$log"; then
+		reason="error in output: $(grep -Em1 "$error_pattern" "$log")"
+	fi
+	if [[ -z $reason ]]; then
+		echo "PASS $test"
+		passed=$((passed + 1))
+	else
+		echo "FAIL $test ($reason)"
+		echo "::error file=$test::$test failed: $reason"
+		failed+=("$test")
+	fi
+done
+
+echo
+echo "Godot tests: $passed/${#tests[@]} passed"
+if [[ ${#failed[@]} -gt 0 ]]; then
+	printf 'Failed: %s\n' "${failed[@]}"
+	exit 1
+fi
