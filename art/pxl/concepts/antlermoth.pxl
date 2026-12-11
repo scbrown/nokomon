@@ -1,0 +1,54 @@
+// Concept from a hand drawing (2026-12-08). Working name "antlermoth"; the artist names it.
+// 32x32 like the other creatures. Left half is drawn; symmetric:'x' mirrors it.
+{type:'palette',name:'antlermoth_dusk',colors:{
+  outline:'#23212e', cloak:'#544a6b', cloak_shade:'#3d3552', face:'#cfd0b4',
+  eye_ring:'#f0d67a', pupil:'#23212e', beak:'#e2b866', fur:'#9186a0', fur_dark:'#3d3552',
+  trim:'#e2b866', stud:'#f6ecc0', antler:'#cfd0b4', antler_edge:'#23212e', claw:'#23212e'}}
+{type:'sprite',name:'antlermoth',size:[32,32],palette:'antlermoth_dusk',regions:{
+  // two pairs of antlers: a twin-peaked spike and a drooping outer prong
+  antler:{union:[
+    {polygon:[[8,9],[5,3],[8,6],[10,1],[12,9]]},
+    {line:[[7,7],[4,7],[3,5]]}
+  ],symmetric:'x',z:2},
+  antler_edge:{'auto-outline':'antler',thickness:1,z:1},
+  // hooked arms
+  claw:{union:[
+    {line:[[8,16],[6,18],[4,17],[3,14]]},
+    {line:[[3,14],[5,13]]},
+    {line:[[6,18],[5,20]]}
+  ],symmetric:'x',z:1},
+  // bell-shaped body, flaring into two wing lobes
+  cloak:{polygon:[[11,9],[20,9],[22,11],[22,17],[24,21],[27,27],[25,30],[19,30],[16,26],[15,26],[12,30],[6,30],[4,27],[7,21],[9,17],[9,11]],z:3},
+  outline:{'auto-outline':'cloak',thickness:1,z:2},
+  cloak_shade:{polygon:[[5,28],[26,28],[25,30],[19,30],[17,28],[14,28],[12,30],[6,30]],z:4},
+  face:{rect:[10,10,12,8],round:2,z:4},
+  // four eyes: an upper pair and a lower cheek pair
+  eye_ring:{union:[{rect:[11,11,3,3]},{rect:[10,15,3,3]}],symmetric:'x',z:5},
+  pupil:{points:[[12,12],[11,16]],symmetric:'x',z:6},
+  // ridge of the nose opening into the chest ruff
+  beak:{polygon:[[15,12],[16,12],[18,17],[13,17]],z:6},
+  fur:{union:[{polygon:[[13,17],[18,17],[22,24],[9,24]]},{points:[[10,25],[13,25],[15,25],[16,25],[18,25],[21,25]]}],z:5},
+  fur_dark:{points:[[14,19],[17,19],[12,21],[15,21],[16,20],[19,21],[11,23],[14,23],[17,23],[20,23]],z:6},
+  // scalloped hem with studs
+  trim:{line:[[5,27],[7,28],[9,27],[11,28],[13,27],[14,27]],symmetric:'x',z:5},
+  stud:{points:[[7,29],[10,29]],symmetric:'x',z:6},
+}}
+{type:'variant',name:'antlermoth_ember',base:'antlermoth',palette:{
+  outline:'#2a1614', cloak:'#8f3a2a', cloak_shade:'#642418', face:'#f3ddb0',
+  eye_ring:'#ffd24a', pupil:'#2a1614', beak:'#2a1614', fur:'#e0832f', fur_dark:'#642418',
+  trim:'#ffd24a', stud:'#fff3c4', antler:'#f3ddb0', antler_edge:'#2a1614', claw:'#2a1614'}}
+{type:'variant',name:'antlermoth_moss',base:'antlermoth',palette:{
+  outline:'#1f2a1c', cloak:'#4c6b3c', cloak_shade:'#35502b', face:'#e1e8c6',
+  eye_ring:'#f29f58', pupil:'#1f2a1c', beak:'#a8743a', fur:'#b9a36a', fur_dark:'#6b5a34',
+  trim:'#e1e8c6', stud:'#f29f58', antler:'#a8743a', antler_edge:'#1f2a1c', claw:'#1f2a1c'}}
+{type:'variant',name:'antlermoth_ghost',base:'antlermoth',palette:{
+  outline:'#27304a', cloak:'#dfe8f2', cloak_shade:'#aebcd4', face:'#ffffff',
+  eye_ring:'#4fd6e0', pupil:'#27304a', beak:'#7a88b8', fur:'#aebcd4', fur_dark:'#7a88b8',
+  trim:'#4fd6e0', stud:'#27304a', antler:'#7a88b8', antler_edge:'#27304a', claw:'#27304a'}}
+{type:'sprite',name:'idea_card',size:[36,36],palette:{card:'#f4efe2',edge:'#d9cfb8'},regions:{card:{rect:[0,0,36,36],round:2},edge:{stroke:[0,0,36,36],round:2,z:1}}}
+{type:'composition',name:'antlermoth_ideas',size:[154,38],layers:[
+  {sprite:'idea_card',x:1,y:1},{sprite:'antlermoth',x:3,y:3},
+  {sprite:'idea_card',x:39,y:1},{sprite:'antlermoth_ember',x:41,y:3},
+  {sprite:'idea_card',x:77,y:1},{sprite:'antlermoth_moss',x:79,y:3},
+  {sprite:'idea_card',x:115,y:1},{sprite:'antlermoth_ghost',x:117,y:3},
+]}
