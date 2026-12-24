@@ -321,7 +321,9 @@ func _test_lesson() -> void:
 	main.world.place_player(BY_GUARDIAN)
 	await _seconds(ListeningLesson.BEGINS_AFTER + 0.3)
 	_expect(_words() == Listening.ITS_TURN, "it lowers its crown: %s" % _words())
-	_expect(_antlermoth() == WorldArt.generated(Listening.LOWERED), "to be seen")
+	main.session.world_state.set_fact(&"journal_watched_antlermoth", true)
+	await _seconds(0.1)
+	_expect(_antlermoth() == WorldArt.generated(Listening.LOWERED), "to be seen, whatever is noted meanwhile")
 	await _step()
 	_expect(_words() == Listening.BROKEN, "a step in its turn: %s" % _words())
 	for turn in ListeningLesson.ROUNDS:
@@ -355,6 +357,7 @@ func _test_question() -> void:
 	await _listen(4)
 	_expect(OldTalk.heard(OldTalk.ANTLERMOTH, main.session.world_state) == _ids([&"water_town", &"crown", &"snow", &"empty"]), "the journal has the pictures")
 	_expect(_box()._is_choosing, "and it waits for one")
+	_expect(_antlermoth() == WorldArt.generated(Listening.LOWERED), "with its crown down")
 	_box()._answered.emit(0)
 	await _seconds(0.2)
 	_expect(OldTalk.answer(main.session.world_state).is_empty() and not listening._stone.visible, "saying nothing changes nothing")

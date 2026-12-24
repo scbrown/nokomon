@@ -17,7 +17,7 @@ const MARGIN_UPRIGHT := 24
 const GAP := 12
 const FROM_EDGE := 24
 ## Below the line with the hint.
-const FROM_TOP := 96
+const FROM_TOP := 108
 ## Around a picture that can be chosen.
 const FRAME := Vector2(18, 18)
 const STEPS: Dictionary[StringName, int] = {

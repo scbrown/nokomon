@@ -18,7 +18,7 @@ const PUPIL := Vector2(-96, 42)
 const EARS := 78.0
 const BESIDE := 54.0
 ## Farther down in the window than this share of it, the player stands behind the box.
-const LOW := 0.6
+const LOW := 0.63
 const LOWERED := "poses/antlermoth_spent"
 const LIFTED := "antlermoth_guardian_calmed"
 const LINE_SECONDS := 0.3
@@ -53,7 +53,7 @@ const GROUND: Dictionary[String, Vector2] = {
 	PathDecision.AROUND: Vector2(452, 326), PathDecision.THROUGH: Vector2(452, 326), PathDecision.LANE: Vector2(452, 326),
 }
 const GROUND_REACH := 78.0
-const GROUND_LINES: Dictionary[String, PackedStringArray] = {
+const GROUND_LINES := {
 	PathDecision.AROUND: ["Snail shells, small and white, in a long bow. This was the edge of a lake, and the path goes straight over it.", "So once before somebody had to go around here. It did not stay that way."],
 	PathDecision.THROUGH: ["Under the grass the ground is pressed into a trough, far wider than the path. The prints in it are old, and all of them go south.", "So it was theirs before. And after that it was not."],
 	PathDecision.LANE: ["The feet of two walls, side by side, just as far apart as your stakes. The stones are worn on the inside, by shoulders and by hands.", "So somebody had that thought before. Nobody here remembers it."],
@@ -72,6 +72,8 @@ var _ground: Sprite2D
 ## The key goes to whoever else answers here.
 var _passes := false
 var _busy := false
+## Its crown is down. Its own feature lifts it with every new fact.
+var _is_lowered := false
 
 
 func setup() -> void:
@@ -144,7 +146,7 @@ func interact(place: Vector2) -> bool:
 		dialogue.say("The stone", STONE_LINES)
 		return true
 	if _is_at_ground(place):
-		dialogue.say("The ground", GROUND_LINES[PathDecision.made(session.world_state)])
+		dialogue.say("The ground", PackedStringArray(GROUND_LINES[PathDecision.made(session.world_state)]))
 		return true
 	var who := _who_is_at(place)
 	if who.is_empty():
@@ -215,11 +217,9 @@ func _turn_to(who: StringName, place: Vector2) -> void:
 	_familiar.send_to(self, old_place + to_player.limit_length(EARS) + aside, "idle_" + _facing_to(old_place))
 	_box.is_at_top = world.player.get_global_transform_with_canvas().origin.y > LOW * world.get_viewport_rect().size.y
 	Sound.play_stream(ContentCatalog.creature(who).voice)
-	if who == OldTalk.ANTLERMOTH:
-		_guardian._antlermoth.texture = WorldArt.generated(LOWERED)
+	_is_lowered = who == OldTalk.ANTLERMOTH
 	await _listen(who)
-	if who == OldTalk.ANTLERMOTH:
-		_guardian._antlermoth.texture = WorldArt.generated(LIFTED)
+	_lift()
 	_familiar.call_back(self)
 	_busy = false
 	if not dialogue.visible:
@@ -281,7 +281,15 @@ func _all_named(lines: PackedStringArray) -> PackedStringArray:
 # --- The lesson ---------------------------------------------------------------
 
 
+func _lift() -> void:
+	if _is_lowered:
+		_is_lowered = false
+		_guardian._antlermoth.texture = WorldArt.generated(LIFTED)
+
+
 func _physics_process(delta: float) -> void:
+	if _is_lowered:
+		_guardian._antlermoth.texture = WorldArt.generated(LOWERED)
 	if session.familiar.listens() or _busy or not world.player.input_enabled:
 		return
 	_words.pass_time(delta)
@@ -291,13 +299,14 @@ func _physics_process(delta: float) -> void:
 	var is_near := player.position.distance_to(Guardian.ASIDE) <= LESSON_REACH
 	if not is_near and _lesson.turn == ListeningLesson.Turn.NOBODYS:
 		return
-	var before := _lesson.turn
 	var has_learned := _lesson.advance(delta, is_near, player.velocity != Vector2.ZERO)
 	if has_learned:
 		_learn()
 		return
-	if _lesson.turn != before:
-		_guardian._antlermoth.texture = WorldArt.generated(LOWERED if _lesson.turn == ListeningLesson.Turn.ITS else LIFTED)
+	if _lesson.turn == ListeningLesson.Turn.ITS:
+		_is_lowered = true
+	else:
+		_lift()
 	match _lesson.turn:
 		ListeningLesson.Turn.NOBODYS:
 			_words.be_quiet()
@@ -318,7 +327,7 @@ func _pose_in_its_turn() -> String:
 
 func _learn() -> void:
 	_words.be_quiet()
-	_guardian._antlermoth.texture = WorldArt.generated(LIFTED)
+	_lift()
 	_familiar.call_back(self)
 	session.world_state.set_fact(Familiar.LISTEN_FACT, true)
 	session.save()
