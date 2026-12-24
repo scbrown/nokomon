@@ -290,7 +290,7 @@ func _add_skills(learned: Array) -> void:
 	for adaptation: AdaptationDefinition in learned:
 		var button := Button.new()
 		button.name = String(adaptation.id).to_pascal_case()
-		button.theme_type_variation = &"KeyButton"
+		button.theme_type_variation = &"CardButton"
 		button.text = adaptation.display_name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size.y = SKILL_HEIGHT
