@@ -22,6 +22,8 @@ func _init() -> void:
 	_test_save_that_cannot_be_moved()
 	_test_migration()
 	_test_version_1_file()
+	_test_first_version_2_file()
+	_test_damaged_letters()
 	_folder = null
 	print("save store: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -316,6 +318,49 @@ func _test_version_1_file() -> void:
 	]:
 		var raw: Dictionary = JSON.parse_string(text)
 		_expect(SaveData.decode(_with(raw, damage[0], damage[1])).problem != SaveData.Problem.NONE, "damaged %s" % [damage[0]])
+
+
+## tests/fixtures/save_v2_first.json was written by the first build with version 2,
+## which knew no familiar, no sanctuary screen and no water: every species of that
+## time at a high level, dressed where it can be.
+func _test_first_version_2_file() -> void:
+	var text := FileAccess.get_file_as_string("res://tests/fixtures/save_v2_first.json")
+	var store := _new_store()
+	_write_text(store.path, text)
+	var save := store.load_save()
+	_expect(save != null and store.notice.is_empty(), "the first version 2 save loads: " + store.notice)
+	if save != null:
+		# HP above what a species has today is the one thing that may change.
+		var now: Dictionary = JSON.parse_string(JSON.stringify(save.encode()))
+		var then: Dictionary = JSON.parse_string(text)
+		for group: String in ["party", "sanctuary"]:
+			for index in then[group].size():
+				then[group][index]["hp"] = minf(then[group][index]["hp"], save.get(group)[index].max_hp())
+		for key: String in then:
+			_expect(now[key] == then[key], "its %s is the same: %s, was %s" % [key, now[key], then[key]])
+
+
+## One wrong letter anywhere: the save loads or is refused, without an error.
+func _test_damaged_letters() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 1
+	var whole := JSON.stringify(_sample().encode())
+	var letters := "0123456789abcxyz\"{}[]:,.- "
+	var loaded := 0
+	for attempt in 2000:
+		var text := whole
+		text[random.randi_range(0, text.length() - 1)] = letters[random.randi_range(0, letters.length() - 1)]
+		var json := JSON.new()
+		var save := SaveData.decode(json.data if json.parse(text) == OK else null)
+		if save.problem != SaveData.Problem.NONE:
+			continue
+		loaded += 1
+		_expect(SaveData.decode(save.encode()).problem == SaveData.Problem.NONE, "what loads can be saved and loaded: " + text)
+		StoryGuide.line(save.party, save.world)
+		WaterDecision.familiar_name(save.world)
+		StartMenu.describe(save)
+		Familiar.new(save.world)
+	_expect(loaded > 100 and loaded < 1900, "some load, some do not: %d" % loaded)
 
 
 func _sample() -> SaveData:

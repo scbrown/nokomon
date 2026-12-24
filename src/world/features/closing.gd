@@ -39,7 +39,8 @@ func _on_fact_changed(key: StringName) -> void:
 func _play(goes_to: String) -> void:
 	# The sluice still has something to tell.
 	while not world.player.input_enabled:
-		await get_tree().process_frame
+		# A tween ends with this node; the tree's own signals still come afterwards.
+		await create_tween().tween_interval(0.01).finished
 	world.set_player_input_enabled(false)
 	_build_cover()
 	_hud = dialogue.get_node("../Hud")

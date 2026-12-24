@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_without_treats()
 	await _test_nobody_can_battle()
 	await _test_unknown_water()
+	await _test_leaving_before_the_closing_scene()
 	OS.remove_logger(_errors)
 	if current_scene != null:
 		current_scene.free()
@@ -111,6 +112,19 @@ func _test_unknown_water() -> void:
 	_expect(WaterDecision.made(main.session.world_state) == WaterDecision.UNDECIDED, "an unknown answer is none")
 	_expect(main.world.player.input_enabled, "the player can walk")
 	_expect_quiet("unknown water")
+
+
+## The closing scene waits for the last word at the sluice. The game may be left
+## before it comes.
+func _test_leaving_before_the_closing_scene() -> void:
+	var main := await _open_main({})
+	main.dialogue.say("", ["The water goes."])
+	main.world.set_player_input_enabled(false)
+	main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
+	await _frames(4)
+	main.free()
+	await _frames(4)
+	_expect_quiet("leaving before the closing scene")
 
 
 func _open_main(facts: Dictionary) -> Main:

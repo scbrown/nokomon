@@ -13,7 +13,7 @@ extends SceneTree
 const DEFAULT_SEED := 1
 const DEFAULT_INPUTS := 4000
 ## So many inputs, about, until the game is closed.
-const EPISODE_INPUTS := 120
+const EPISODE_INPUTS := 80
 ## So many frames without anything on the screen that takes keys, and the player
 ## still held: nothing in the game takes that long.
 const HELD_FRAMES := 240
@@ -40,6 +40,7 @@ const BEGINNINGS: Array[Dictionary] = [
 	{"at": Vector2(1100, 470), "party": {"ampust": 5}},
 	{"at": Vector2(1014, 560), "party": {"ampust": 14, "mossling": 9}, "facts": {"befriended_mossling": true}},
 	{"at": Vector2(1014, 560), "party": {"ampust": 5, "mossling": 3}, "facts": {"befriended_mossling": true}},
+	{"at": Vector2(1014, 560), "party": {"ampust": 20, "mirewarden": 20}, "facts": {"adaptation_glow": true, "guardian_calmed": true}},
 	{"at": Vector2(1660, 850), "party": {"ampust": 6}},
 	{"at": Vector2(1660, 850), "party": {"ampust": 6, "mossling": 6, "gloamoth": 7, "cindervole": 7, "srmimilghel": 7, "kilnvole": 9}, "facts": {"pool_snags_cleared": 2}},
 	{"at": Vector2(1656, 480), "party": {"ampust": 7, "cindervole": 7}},
@@ -112,11 +113,14 @@ func _play_episode() -> void:
 	_write_beginning(BEGINNINGS[_episode % BEGINNINGS.size()])
 	_episode += 1
 	await _open_game()
+	if _random.randf() < 0.7:
+		# Most beginnings are beside somebody.
+		_send_key(KEY_F)
 	for part in 2:
 		for index in _random.randi_range(EPISODE_INPUTS / 4, EPISODE_INPUTS * 3 / 4):
 			await _press_something()
 		# Now and then a battle or a talk comes to its end before it goes on.
-		if part == 0 and current_scene is Main and _random.randf() < 0.7:
+		if current_scene is Main and _random.randf() < 0.6:
 			await _go_back_to_walking()
 	await _close_and_compare()
 	await _open_game()
@@ -189,6 +193,12 @@ func _press_something() -> void:
 		_press_in_start_menu()
 		await _frames(3)
 		return
+	var choices := _choices()
+	if not choices.is_empty() and _random.randf() < 0.4:
+		# Or the first choice would be taken nearly every time.
+		_click_at((choices[_random.randi_range(0, choices.size() - 1)] as Button).get_global_rect().get_center())
+		await _frames(_random.randi_range(1, 24))
+		return
 	match _random.randi_range(0, 19):
 		0, 1, 2, 3, 4, 5:
 			_walk_somewhere()
@@ -239,6 +249,19 @@ func _click() -> void:
 	)
 	if not buttons.is_empty() and _random.randf() < 0.5:
 		place = (buttons[_random.randi_range(0, buttons.size() - 1)] as Button).get_global_rect().get_center()
+	_click_at(place)
+
+
+## What a battle or a talk asks the player to choose from.
+func _choices() -> Array[Node]:
+	var main := current_scene as Main
+	if main == null:
+		return []
+	var choices := main.dialogue._options.get_children() if main.dialogue.visible else main.battle.menu.get_children()
+	return choices.filter(func(choice: Node) -> bool: return choice is Button)
+
+
+func _click_at(place: Vector2) -> void:
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -312,7 +335,7 @@ func _note_what_is_shown(main: Main) -> void:
 	var shown := {
 		"battle": main.battle.visible, "progress": main.progress.visible, "talk": main.dialogue.visible,
 		"satchel": main.inventory.visible, "party": main.party_screen.visible, "pause": main.pause.visible,
-		"closing scene": main.has_node("Interface/Closing"),
+		"naming": _is_naming(main), "closing scene": main.has_node("Interface/Closing"),
 		"indoors": ClinicInside.area_at(main.world.player.position) != ClinicInside.Area.OUTSIDE,
 		"battle won": result == "won", "battle lost": result == "lost",
 		"battle withdrawn": result == "withdrawn", "battle befriended": result == "befriended",
@@ -324,7 +347,11 @@ func _note_what_is_shown(main: Main) -> void:
 
 
 func _takes_keys(main: Main) -> bool:
-	return main._is_covered() or main.pause.visible or not main.get_node("Interface").find_children("*", "NamingBox", false, false).is_empty()
+	return main._is_covered() or main.pause.visible or _is_naming(main)
+
+
+func _is_naming(main: Main) -> bool:
+	return main.get_node("Interface").get_children().any(func(node: Node) -> bool: return node is NamingBox and node.visible)
 
 
 ## Sensible keys only: every talk, menu and battle must come to an end, and then
@@ -340,6 +367,9 @@ func _go_back_to_walking() -> void:
 		if main.pause.visible or main.inventory.visible or main.party_screen.visible and not main.dialogue.visible:
 			_send_key(KEY_ESCAPE)
 		else:
+			if _is_naming(main):
+				# A letter also moves on to Done, wherever the cursor was left.
+				_send_key(KEY_A)
 			_send_key(KEY_ENTER)
 		await _frames(6)
 		frames += 6
@@ -368,4 +398,17 @@ func _fault(label: String) -> void:
 		return
 	_told.append(label)
 	faults += 1
-	print("FAULT game %d, input %d: %s\n      after %s" % [_episode, _inputs, label, ", ".join(_last)])
+	print("FAULT game %d, input %d: %s\n      after %s\n      with %s" % [_episode, _inputs, label, ", ".join(_last), _describe()])
+
+
+func _describe() -> String:
+	var main := current_scene as Main
+	if main == null:
+		return "the start menu"
+	var shown := _was_shown.keys().filter(func(thing: String) -> bool: return _was_shown[thing])
+	var party := main.session.party.map(func(creature: CreatureInstance) -> String:
+		return "%s %d (%d HP)" % [creature.definition.id, creature.level, creature.current_hp])
+	return "%s; party %s; at %s; facts %s; notice '%s'; talk '%s'; focus %s" % [
+		shown, party, main.world.player.position.round(), main.session.world_state.encode(), main.notice.text,
+		main.dialogue._message.text, root.gui_get_focus_owner(),
+	]
