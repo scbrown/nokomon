@@ -25,7 +25,7 @@ const NOOK := Rect2(1842, 0, 78, 72)
 ## The player reaches what is near them, and then a little farther the way they look.
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 ## Whoever stands so near to the player may be talking to them.
-const TALKS := 110.0
+const TALKS := 80.0
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.

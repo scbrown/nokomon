@@ -28,6 +28,8 @@ const TALKING := &"talks"
 const ABOVE := &"talks_above"
 ## Between the box and the edge of the window at which it stands.
 const FROM_EDGE := 24.0
+## So many frames after it was opened it has the size that its words need.
+const SIZED_AFTER := 2
 ## Left and right of the box.
 const MARGIN := 120
 const MARGIN_UPRIGHT := 24
@@ -46,6 +48,11 @@ var who_talks: Callable
 
 var _panel: PanelContainer
 var _is_above := false
+## Where it stood when it was opened, and in which frame that was.
+var _began_above := false
+var _opened_at := 0
+## On the way from one edge to the other its size says nothing.
+var _is_moving := false
 ## The frame in which it was last closed.
 var _closed_at := -1
 ## The portrait beside the words, or above them in an upright window.
@@ -160,7 +167,9 @@ func _open() -> void:
 	show()
 	add_to_group(TALKING)
 	# In the middle of a talk it stays where it is.
-	_stand_above(_is_above and Engine.get_process_frames() - _closed_at <= 1)
+	_opened_at = Engine.get_process_frames()
+	_began_above = _is_above and _opened_at - _closed_at <= 1
+	_stand_above(_began_above)
 	_clear_the_way()
 	opened.emit()
 
@@ -182,31 +191,40 @@ func _process(delta: float) -> void:
 		_clear_the_way()
 
 
-## Goes up, if fewer of those who talk are covered there. It does not come down again before
-## the talk is over.
+## Goes up, if less of those who talk is covered there. As soon as it has the size for its
+## words it does not come down again before the talk is over.
 func _clear_the_way() -> void:
-	if _is_above or not visible or not who_talks.is_valid():
+	var is_new := Engine.get_process_frames() - _opened_at <= SIZED_AFTER
+	if _is_moving or not visible or not who_talks.is_valid() or (_is_above and not is_new):
 		return
-	var below := _panel.get_global_rect()
-	var above := Rect2(Vector2(below.position.x, FROM_EDGE), below.size)
+	var box := _panel.get_global_rect()
+	var above := Rect2(Vector2(box.position.x, FROM_EDGE), box.size)
+	var below := Rect2(Vector2(box.position.x, size.y - FROM_EDGE - box.size.y), box.size)
 	var covered_below := 0.0
 	var covered_above := 0.0
 	for body: Rect2 in who_talks.call():
 		covered_below += below.intersection(body).get_area()
 		covered_above += above.intersection(body).get_area()
-	if covered_above < covered_below:
-		_stand_above(true)
+	var goes_up := covered_above < covered_below
+	if is_new and covered_above == covered_below:
+		goes_up = _began_above
+	if goes_up != _is_above:
+		_stand_above(goes_up)
 
 
 func _stand_above(is_above: bool) -> void:
+	_is_moving = true
 	_is_above = is_above
 	_panel.anchor_top = 0.0 if is_above else 1.0
 	_panel.anchor_bottom = _panel.anchor_top
 	_panel.grow_vertical = Control.GROW_DIRECTION_END if is_above else Control.GROW_DIRECTION_BEGIN
 	_panel.offset_top = FROM_EDGE if is_above else -FROM_EDGE
 	_panel.offset_bottom = _panel.offset_top
+	_is_moving = false
 	if is_above:
 		add_to_group(ABOVE)
+	elif is_in_group(ABOVE):
+		remove_from_group(ABOVE)
 
 
 ## Keys and gamepad. Handled before the focused button sees them, so that every
