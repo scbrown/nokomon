@@ -37,6 +37,8 @@ class SummaryRow:
 	var level: Label
 	var bar: ProgressBar
 	var news: Label
+	## Its new moves, on lines of their own, or null.
+	var moves: Label
 
 	## Show the row as it is after this share of the EXP, from 0 to 1.
 	func fill(share: float) -> void:
@@ -48,6 +50,9 @@ class SummaryRow:
 				break
 			left -= step.to - step.from
 		news.visible = share >= 1.0
+		if moves != null:
+			# The room is there from the beginning, so that nothing jumps.
+			moves.modulate.a = float(share >= 1.0)
 
 	func _show(step: ProgressGain.Step, experience: int) -> void:
 		level.text = "Lv. %d" % step.level
@@ -284,17 +289,17 @@ func _add_row(parent: Control, gain: ProgressGain) -> void:
 	row.news = _add_label(facts, _news(gain), &"MintLabel")
 	row.news.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.news.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.news.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if not gain.new_moves.is_empty():
+		var names := gain.new_moves.map(func(id: StringName) -> String: return ContentCatalog.move(id).display_name)
+		row.moves = _add_label(column, "Learned " + " and ".join(names), &"MintLabel")
+		row.moves.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rows.append(row)
 
 
 func _news(gain: ProgressGain) -> String:
 	if gain.levels() == 0:
 		return ""
-	var parts: PackedStringArray = ["Level up!  +%d HP" % gain.hp if gain.hp > 0 else "Level up!"]
-	for move_id in gain.new_moves:
-		parts.append(ContentCatalog.move(move_id).display_name)
-	return "   ".join(parts)
+	return "Level up!  +%d HP" % gain.hp if gain.hp > 0 else "Level up!"
 
 
 func _add_move_card(parent: Control, move: MoveDefinition, is_new: bool) -> void:

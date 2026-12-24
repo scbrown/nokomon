@@ -210,7 +210,11 @@ func _test_approach_and_befriend() -> void:
 	await _until(func() -> bool: return mossling.behavior_rules.state == State.WAIT, 4.0, "it waits near the player")
 	_expect(_distance(mossling) < 70, "within reach: %d" % _distance(mossling))
 	await _press(KEY_F)
-	_expect(main.battle.visible, "they meet")
+	# It could be fed right here, see tests/test_hand_feeding.gd.
+	_expect(main.dialogue.visible and not main.battle.visible, "they meet")
+	await _press(KEY_S)
+	await _press(KEY_F)
+	_expect(main.battle.visible, "and battle, because the player wants it")
 	await _choose("Offer Food")
 	await main.battle.hidden
 	await _settle()

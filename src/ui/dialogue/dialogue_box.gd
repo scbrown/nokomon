@@ -35,6 +35,8 @@ var _board: NamingBoard
 var _hint: PromptLabel
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
+## Seconds until the entry takes a confirming key, see HeldKeys.
+var _settling := 0.0
 
 
 func _ready() -> void:
@@ -104,6 +106,7 @@ func ask(question: String, suggestion: String) -> String:
 		"TAP THE LETTERS, THEN DONE"
 	)
 	_entry.text = suggestion
+	_settling = HeldKeys.SETTLE_SECONDS
 	_entry.show()
 	_board.open()
 	_entry.grab_focus()
@@ -121,6 +124,7 @@ func _open() -> void:
 	while visible:
 		await closed
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	HeldKeys.let_go_first()
 	show()
 	opened.emit()
 
@@ -128,6 +132,10 @@ func _open() -> void:
 func _close() -> void:
 	hide()
 	closed.emit()
+
+
+func _process(delta: float) -> void:
+	_settling = maxf(0.0, _settling - delta)
 
 
 ## Keys and gamepad. Handled before the focused button sees them, so that every
@@ -164,6 +172,10 @@ func _input(event: InputEvent) -> void:
 
 ## Every key writes, apart from these. A gamepad moves on the board of letters.
 func _input_while_typing(event: InputEvent) -> void:
+	if _settling > 0.0 and HeldKeys.is_confirming(event):
+		HeldKeys.let_go_first()
+		get_viewport().set_input_as_handled()
+		return
 	if _board.handle(event):
 		get_viewport().set_input_as_handled()
 		return

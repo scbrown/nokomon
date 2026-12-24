@@ -72,6 +72,10 @@ func _test_wild_battle() -> void:
 	_expect(_focused() == "Offer Food", "D moves the focus: %s" % _focused())
 	var treats := _treats()
 	await _key(KEY_F)
+	# A refusal stays until a key is pressed.
+	while not _screen._sign.text.contains("GO ON"):
+		await process_frame
+	await _key(KEY_F)
 	await _until_menu()
 	_expect(_treats() == treats - 1, "the food is taken out of the satchel")
 	_expect(_lines.has(vole.definition.recruitment.hint), "a refusal explains itself: %s" % _lines)
@@ -214,6 +218,8 @@ func _test_six_against_three() -> void:
 			if turns == 2 and not _button("Switch").disabled:
 				_button("Switch").grab_focus()
 				await _key(KEY_ENTER)
+				# It starts at the one that is in, so go on to the next one.
+				await _key(KEY_RIGHT)
 				await _key(KEY_ENTER)
 			else:
 				await _choose_technique()
@@ -323,8 +329,9 @@ func _choose_technique() -> void:
 	await _key(KEY_ENTER)
 
 
+## Until a menu is open and takes the confirming key.
 func _until_menu() -> void:
-	while _screen.visible and _screen.menu.get_child_count() == 0:
+	while _screen.visible and (_screen.menu.get_child_count() == 0 or _screen._settling > 0.0):
 		await process_frame
 
 

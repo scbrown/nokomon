@@ -34,6 +34,8 @@ var _letters: Array[Button] = []
 var _done: Button
 ## Which way the stick was last pushed.
 var _stick := Vector2i.ZERO
+## Seconds until it takes a confirming key, see HeldKeys.
+var _settling := 0.0
 
 
 func _ready() -> void:
@@ -51,12 +53,18 @@ func ask(question: String, suggestion := "", portrait: Texture2D = null) -> Stri
 	_name = suggestion.left(MAX_LENGTH)
 	_untouched = not _name.is_empty()
 	_stick = _stick_direction()
+	_settling = HeldKeys.SETTLE_SECONDS
+	HeldKeys.let_go_first()
 	_show_name()
 	show()
 	_done.grab_focus()
 	var given: String = await _answered
 	hide()
 	return given
+
+
+func _process(delta: float) -> void:
+	_settling = maxf(0.0, _settling - delta)
 
 
 func _type(text: String) -> void:
@@ -103,6 +111,10 @@ func _show_name(warning := "") -> void:
 ## and Backspace does not open the satchel.
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _settling > 0.0 and HeldKeys.is_confirming(event):
+		HeldKeys.let_go_first()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey:
 		get_viewport().set_input_as_handled()

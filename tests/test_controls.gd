@@ -61,6 +61,7 @@ func _play_with_keys() -> void:
 		await _key(KEY_F)
 	_expect(_naming() != null, "keys: the familiar is named")
 	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
+	await _settle_name()
 	await _key(KEY_ENTER)
 	await _key(KEY_F)
 	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY    ESC  PAUSE")
@@ -96,6 +97,7 @@ func _play_with_gamepad() -> void:
 	await _button(JOY_BUTTON_A)
 	await _button(JOY_BUTTON_A)
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
+	await _settle_name()
 	await _button(JOY_BUTTON_START)
 	await _button(JOY_BUTTON_A)
 	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    START  PAUSE")
@@ -199,7 +201,7 @@ func _play_by_touch() -> void:
 func _test_battle_with_gamepad() -> void:
 	await _start()
 	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)], BattleState.Kind.WILD)
-	while main.battle.menu.get_child_count() == 0:
+	while main.battle.menu.get_child_count() == 0 or main.battle._settling > 0.0:
 		await process_frame
 	await _button(JOY_BUTTON_A)
 	_expect(main.battle.menu.has_node("Back"), "gamepad: A opens the techniques")
@@ -473,6 +475,11 @@ func _push() -> Vector2:
 
 func _middle(control: Control) -> Vector2:
 	return control.get_global_rect().get_center()
+
+
+## A box for a name takes no confirming key at first.
+func _settle_name() -> void:
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 
 
 func _settle() -> void:

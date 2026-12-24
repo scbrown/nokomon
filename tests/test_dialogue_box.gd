@@ -82,7 +82,7 @@ func _run() -> void:
 
 	# Asking for a name: letters write, also the ones that move or accept elsewhere.
 	_ask()
-	await _settle()
+	await _open_entry()
 	_key(KEY_F, "f")
 	_key(KEY_W, "w")
 	_key(KEY_SPACE, " ")
@@ -97,7 +97,7 @@ func _run() -> void:
 	await _settle()
 	_expect(not _box.visible and _name == "fw s", "Enter accepts: '%s'" % _name)
 	_ask()
-	await _settle()
+	await _open_entry()
 	_key(KEY_BACKSPACE)
 	await _settle()
 	_expect(_box._entry.text.is_empty(), "Backspace clears the suggestion")
@@ -130,7 +130,7 @@ func _run() -> void:
 ## The same name written with a gamepad only, with touch and with the mouse.
 func _test_naming_board() -> void:
 	_ask()
-	await _settle()
+	await _open_entry()
 	_expect(root.get_visible_rect().encloses(_box._message.get_parent().get_parent().get_global_rect()), "the letters fit the smallest window")
 	# From DONE up to the Z, in the third row.
 	_pad(JOY_BUTTON_DPAD_UP)
@@ -158,7 +158,7 @@ func _test_naming_board() -> void:
 
 	# A held direction repeats.
 	_ask()
-	await _settle()
+	await _open_entry()
 	_box._board._hold(Vector2i.UP)
 	_box._board._process(0.5)
 	_expect(_box._board._cursor.y == 1, "a held direction repeats")
@@ -171,7 +171,7 @@ func _test_naming_board() -> void:
 
 	for press: Callable in [_click, _touch]:
 		_ask()
-		await _settle()
+		await _open_entry()
 		for place: Vector2i in [Vector2i(5, 0), Vector2i(8, 0), Vector2i(1, 3), Vector2i(0, 0), Vector2i(2, 3), Vector2i(4, 0)]:
 			press.call(_key_at(place))
 			await _settle()
@@ -206,6 +206,12 @@ func _choose() -> void:
 func _ask() -> void:
 	_name = ""
 	_name = await _box.ask("What is its name?", "Wick")
+
+
+## The entry takes no confirming key at first, see tests/test_reader_pace.gd.
+func _open_entry() -> void:
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
+	await _settle()
 
 
 func _settle() -> void:

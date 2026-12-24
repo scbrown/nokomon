@@ -168,7 +168,11 @@ func _wild(species: StringName) -> VisibleCreature:
 func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Dictionary:
 	var hands = player.hands
 	var count: int = player.battles.size()
+	var friends: int = _friend_count()
 	goal = wanted
+	# A creature with a heart asks first; a friend is won over by hand.
+	if wanted == BattleMind.Goal.WIN:
+		hands.answers.append("Battle it")
 	for attempt in 6:
 		if hands.is_late() or creature.is_away:
 			break
@@ -183,10 +187,16 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			await hands.press(KEY_F)
 			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
 		await hands.finish_talking(300.0)
-		if player.battles.size() > count:
+		if player.battles.size() > count or _friend_count() > friends:
 			break
+	hands.answers.erase("Battle it")
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
+
+
+func _friend_count() -> int:
+	var session: GameSession = player.hands.main.session
+	return session.party.size() + session.sanctuary.size()
 
 
 ## Wait for a creature to come back, in the quiet of the town.
@@ -206,9 +216,10 @@ func _befriend(species: StringName, name: String) -> String:
 		if not await _rest_if_weak():
 			return "cannot get to the clinic"
 		player.hands.names = [name] if not name.is_empty() else []
-		var battle := await _battle_with(creature, BattleMind.Goal.BEFRIEND)
+		var friends := _friend_count()
+		await _battle_with(creature, BattleMind.Goal.BEFRIEND)
 		player.hands.names = []
-		if battle.get("result") == "befriended":
+		if _friend_count() > friends:
 			return ""
 		if player.hands.is_late():
 			break
