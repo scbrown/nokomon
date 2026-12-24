@@ -50,7 +50,7 @@ func _shoot(shot: String) -> void:
 			var listening: WorldFeature = main.world.get_node("Listening")
 			listening._lesson.rounds = 1 if shot != "3-learned" else 2
 			if shot == "1-its-turn":
-				await _seconds(3.3)
+				await _seconds(2.2)
 			else:
 				await _seconds(4.2)
 			if shot == "3-learned":
@@ -114,14 +114,14 @@ func _shoot(shot: String) -> void:
 			await _seconds(0.4)
 			await _take(main, shot)
 		"16-they-come", "17-they-pass", "18-around-few", "21-evening":
-			var main := _start(WaterDecision.POOL, PathDecision.AROUND if shot == "18-around-few" else PathDecision.THROUGH)
+			var main := _start(WaterDecision.POOL, PathDecision.AROUND if shot in ["18-around-few", "21-evening"] else PathDecision.THROUGH)
 			_join(main, &"drovewyrm")
 			var facts := main.session.world_state
 			OldTalk.note_heard(OldTalk.DROVEWYRM, facts, OldTalk.pictures(OldTalk.DROVEWYRM, main.session))
 			if shot == "18-around-few":
 				facts.set_fact(&"habitat_beaten_fernwood", 7)
 				facts.set_fact(&"habitat_beaten_day_fernwood", main.session.clock.day)
-			main.session.clock.seconds = 10.0 if shot != "21-evening" else 545.0
+			main.session.clock.seconds = 10.0 if shot != "21-evening" else 430.0
 			main.session.clock.turned.emit()
 			main.world.place_player(RowWalk.HOME + Vector2(-20, 15))
 			await _seconds(0.3)
@@ -144,6 +144,7 @@ func _shoot(shot: String) -> void:
 			var main := _start(WaterDecision.POOL, PathDecision.LANE)
 			_join(main, &"drovewyrm")
 			_join(main, &"hodmadross")
+			main.session.world_state.set_fact(&"pool_snags_cleared", 3)
 			for who in OldTalk.ALL:
 				OldTalk.note_heard(who, main.session.world_state, OldTalk.pictures(who, main.session))
 			main.session.world_state.set_fact(OldTalk.ANSWER, "both")
@@ -188,8 +189,8 @@ func _start(water: String, goes: String, listens := true) -> Main:
 	facts.set_fact(&"familiar_name", "Wick")
 	facts.set_fact(FarmsLayout.FOUND, true)
 	facts.set_fact(Guardian.CALMED, true)
-	facts.set_fact(&"adaptation_track", true)
-	facts.set_fact(Familiar.GLOW_FACT, true)
+	for fact: StringName in Familiar.MARKS.values() + [&"den_found", &"shelter_open", &"pond_found", &"pond_line_across", &"pond_stone_read", &"pond_ferry_seen", PathDecision.FARMER_HEARD, PathDecision.KEEPER_HEARD, PathDecision.HERD_SEEN] + FarmsLayout.LANDMARKS:
+		facts.set_fact(fact, true)
 	facts.set_fact(Familiar.LISTEN_FACT, listens)
 	facts.set_fact(WaterDecision.FACT, water)
 	if not goes.is_empty():

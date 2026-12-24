@@ -257,6 +257,7 @@ func _test_start_is_free() -> void:
 func _test_box() -> void:
 	_start(WaterDecision.POOL, "")
 	main.world.set_player_input_enabled(false)
+	await _seconds(0.1)
 	var box: ListeningBox = listening._box
 	var pictures: Array[StringName] = [&"water_pool", &"crown", &"empty"]
 	for by: String in ["key", "pad", "finger"]:
@@ -304,6 +305,7 @@ func _test_box() -> void:
 		_expect(root.get_visible_rect().encloses(box._panel.get_global_rect()), "%s: the box is on the screen: %s" % [size, box._panel.get_global_rect()])
 		for button: Control in box._pictures.get_children():
 			_expect(box._panel.get_global_rect().encloses(button.get_global_rect()), "%s: and every picture in it" % size)
+			_expect(button.get_global_rect().encloses((button.get_child(0) as Control).get_global_rect()), "%s: each in its frame" % size)
 		box._answered.emit(0)
 		await _seconds(0.1)
 	root.size = Vector2i(1280, 720)
@@ -327,6 +329,7 @@ func _test_lesson() -> void:
 		await _seconds(0.1)
 		_expect(_antlermoth() == WorldArt.generated(Listening.LIFTED) and _words() == Listening.YOUR_TURN, "it lifts it: %s" % _words())
 		await _step()
+		await _until(func() -> bool: return listening._lesson.turn != ListeningLesson.Turn.YOURS or main.session.familiar.listens(), 3.0, "round %d is over" % turn)
 	await _until(func() -> bool: return main.dialogue.visible, 3.0, "after the third it is learned")
 	_expect(main.session.familiar.listens(), "the familiar listens")
 	await _read_to_the_end()
@@ -368,6 +371,7 @@ func _test_question() -> void:
 	await _seconds(0.1)
 	_expect(main.world.mark_place() == WorldArt.over(listening._stone), "a mark hangs over the stone")
 	main.world.try_interact()
+	await _seconds(0.1)
 	_expect(main.dialogue._speaker.text == "The stone", "which can be looked at")
 	await _read_to_the_end()
 	main.free()
@@ -404,7 +408,8 @@ func _test_line() -> void:
 		main.world.player.face("up")
 		await _seconds(0.1)
 		main.world.try_interact()
-		_expect(main.dialogue._message.text == Listening.GROUND_LINES[goes][0], "'%s': to be looked at" % goes)
+		await _seconds(0.1)
+		_expect(main.dialogue._message.text == Listening.GROUND_LINES[goes][0], "'%s': to be looked at: %s" % [goes, main.dialogue._message.text])
 		await _read_to_the_end()
 		main.journal.open()
 		main.journal.turn_to(main.journal.page_count() - 1)

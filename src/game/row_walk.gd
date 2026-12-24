@@ -31,6 +31,9 @@ const SEEN_SOUTH := 130.0
 ## So far from the player they go past, and there the last one stops.
 const BESIDE := 57.0
 const LAST_STOPS := 84.0
+const PAST := 40.0
+## So far from the bed they begin to be seen, and there they are seen whole.
+const OUT_FROM := 40.0
 
 const YOUNG := &"young"
 ## Somebody is missing, and they keep the place free.
@@ -90,7 +93,8 @@ func advance(delta: float, player: Vector2, is_still: bool) -> void:
 	if phase == Phase.PASSES:
 		if is_still:
 			_passed += SPEED * delta
-			if place_of(row.size() - 1).x <= _stop_x:
+			# The last one is there, and the one before it has gone past, too.
+			if place_of(row.size() - 1).x <= _stop_x and (row.size() == 1 or place_of(row.size() - 2).x <= player.x - PAST):
 				phase = Phase.DONE
 		# Otherwise they wait where they are.
 		return
@@ -125,5 +129,5 @@ func place_of(index: int) -> Vector2:
 func opacity_of(index: int) -> float:
 	var x := _lead + index * APART
 	if phase == Phase.WALKS or phase == Phase.LOST:
-		return 1.0 if index == row.size() - 1 else clampf((HOME.x - x) / 60.0, 0.0, 1.0)
+		return 1.0 if index == row.size() - 1 else clampf((HOME.x - x - OUT_FROM) / (APART - OUT_FROM), 0.0, 1.0)
 	return 1.0 if index == row.size() - 1 else clampf(1.0 - (TURN_X - x + _passed) / SEEN_SOUTH, 0.0, 1.0)

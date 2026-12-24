@@ -15,12 +15,18 @@ const STICK_THRESHOLD := 0.5
 const MARGIN := 120
 const MARGIN_UPRIGHT := 24
 const GAP := 12
+const FROM_EDGE := 24
+## Below the line with the hint.
+const FROM_TOP := 96
 ## Around a picture that can be chosen.
 const FRAME := Vector2(18, 18)
 const STEPS: Dictionary[StringName, int] = {
 	&"move_left": -1, &"ui_left": -1, &"move_up": -1, &"ui_up": -1,
 	&"move_right": 1, &"ui_right": 1, &"move_down": 1, &"ui_down": 1,
 }
+
+## Set it before opening, where the talk would hide those whom it is about.
+var is_at_top := false
 
 var _panel: PanelContainer
 ## The portrait beside the pictures, or above them in an upright window.
@@ -72,7 +78,7 @@ func choose(portrait: Texture2D, pictures: Array[StringName], word: String) -> i
 		button.theme_type_variation = &"CardButton"
 		button.custom_minimum_size = picture.custom_minimum_size + FRAME
 		button.pressed.connect(_answered.emit.bind(index))
-		picture.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(FRAME.x / 2.0))
 		button.add_child(picture)
 		_pictures.add_child(button)
 	_word.modulate.a = 1.0
@@ -95,6 +101,11 @@ func _open(portrait: Texture2D, word: String) -> void:
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_X))
 	_settling = 0.0
 	HeldKeys.let_go_first()
+	_panel.set_anchors_preset(Control.PRESET_TOP_WIDE if is_at_top else Control.PRESET_BOTTOM_WIDE)
+	_panel.grow_vertical = Control.GROW_DIRECTION_END if is_at_top else Control.GROW_DIRECTION_BEGIN
+	_panel.offset_top = FROM_TOP if is_at_top else -FROM_EDGE
+	_panel.offset_bottom = _panel.offset_top
+	_arrange(_row.vertical)
 	show()
 
 
@@ -174,10 +185,6 @@ static func _picture_of(id: StringName) -> TextureRect:
 
 func _build_interface() -> void:
 	_panel = PanelContainer.new()
-	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_panel.offset_bottom = -24
-	_panel.offset_top = -24
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.theme_type_variation = &"MenuFrame"
 	add_child(_panel)

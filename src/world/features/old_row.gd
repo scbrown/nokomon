@@ -30,7 +30,11 @@ const DONE_YOUNG := "One of them had long legs and no antlers yet. It must have 
 const DONE_ALONE := "Nobody else has come. It has walked last all the same, behind you."
 const DONE_LAST := "{old} is the last. It looks back along the path once, and there is nobody left on it."
 
+## The familiar goes here meanwhile, ahead of the player and out of the row.
+const AHEAD := Vector2(-60, 3)
+
 var _drove: WorldFeature
+var _familiar: WorldFeature
 var _walk: RowWalk
 var _walkers: Array[Node2D] = []
 var _before: Array[Vector2] = []
@@ -43,6 +47,7 @@ var _fading := 0.0
 func setup() -> void:
 	y_sort_enabled = true
 	_drove = world.get_node("Drove")
+	_familiar = world.get_node("Familiar")
 	add_child(_words)
 
 
@@ -117,6 +122,7 @@ func _go_on(delta: float) -> void:
 	var phase := _walk.phase
 	_walk.advance(delta, player.position, player.velocity == Vector2.ZERO)
 	_show_walkers()
+	_familiar.send_to(self, player.position + AHEAD, "idle_right" if _walk.phase == RowWalk.Phase.PASSES else "idle_left")
 	if _walk.is_far and not was_far:
 		_say(FALLS_BEHIND)
 	elif phase == RowWalk.Phase.WALKS and _walk.phase == RowWalk.Phase.PASSES:
@@ -177,6 +183,7 @@ func _finish() -> void:
 
 
 func _fade(delta: float) -> void:
+	_familiar.call_back(self)
 	_fading -= delta
 	for walker in _walkers:
 		walker.modulate.a = minf(walker.modulate.a, maxf(0.0, _fading / FADE_SECONDS))

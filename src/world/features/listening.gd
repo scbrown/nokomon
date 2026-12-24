@@ -13,8 +13,12 @@ const Drove := preload("res://src/world/features/drove.gd")
 const LESSON_REACH := 210.0
 ## It sits here while they take turns, from Antlermoth.
 const PUPIL := Vector2(-96, 42)
-## Between somebody very old and the familiar that listens to them.
+## Between somebody very old and the familiar that listens to them, and how far it sits to
+## the side, so that the player does not stand in front of it.
 const EARS := 78.0
+const BESIDE := 54.0
+## Farther down in the window than this share of it, the player stands behind the box.
+const LOW := 0.6
 const LOWERED := "poses/antlermoth_spent"
 const LIFTED := "antlermoth_guardian_calmed"
 const LINE_SECONDS := 0.3
@@ -46,7 +50,7 @@ const STONE_LINES: PackedStringArray = ["Your picture, scratched into the stone 
 
 ## The upper left corner of the old line in the ground, in source pixels of the farms.
 const GROUND: Dictionary[String, Vector2] = {
-	PathDecision.AROUND: Vector2(452, 300), PathDecision.THROUGH: Vector2(452, 300), PathDecision.LANE: Vector2(452, 300),
+	PathDecision.AROUND: Vector2(452, 326), PathDecision.THROUGH: Vector2(452, 326), PathDecision.LANE: Vector2(452, 326),
 }
 const GROUND_REACH := 78.0
 const GROUND_LINES: Dictionary[String, PackedStringArray] = {
@@ -205,7 +209,11 @@ func _turn_to(who: StringName, place: Vector2) -> void:
 		_passes = false
 		return
 	world.set_player_input_enabled(false)
-	_familiar.send_to(self, _place_of(who, place).move_toward(world.player.position, EARS), "idle_" + _facing_to(_place_of(who, place)))
+	var old_place := _place_of(who, place)
+	var to_player := world.player.position - old_place
+	var aside := Vector2(-BESIDE, 0) if absf(to_player.y) >= absf(to_player.x) else Vector2(0, BESIDE)
+	_familiar.send_to(self, old_place + to_player.limit_length(EARS) + aside, "idle_" + _facing_to(old_place))
+	_box.is_at_top = world.player.get_global_transform_with_canvas().origin.y > LOW * world.get_viewport_rect().size.y
 	Sound.play_stream(ContentCatalog.creature(who).voice)
 	if who == OldTalk.ANTLERMOTH:
 		_guardian._antlermoth.texture = WorldArt.generated(LOWERED)
