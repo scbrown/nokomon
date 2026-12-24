@@ -20,7 +20,7 @@ Taken with, for each of the parts `lesson`, `across`, `evening`, `rain`, `looks`
 
     godot --path . --fixed-fps 60 --script res://tests/tools/capture_swimming.gd -- <folder> <part>
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_swimming.gd` plays the same with a temporary save, with restarts between, after both
 answers of the sluice, and `tests/play/play_story.py --way water` plays it from a new game
 with keys alone.

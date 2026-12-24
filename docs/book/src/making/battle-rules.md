@@ -1,0 +1,115 @@
+# Battle rules
+
+All rules are deterministic. The same state and the same choices give the same
+result, so there are no misses, critical hits or damage rolls (**Proposal**).
+
+- **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
+  attacker's list names the defender, and half if the *defender's* list names the
+  attacker. Both can apply. With two affinities the factors multiply.
+- **Damage:**
+  `max(1, round(max(1, power + attack - defense) * attack stage / defense stage * affinity * other))`,
+  where attack and defense include the level. Speed includes level and stage.
+- **Stages:** attack, defense and speed each go from -3 to +3. The factor is
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for attack multiplies
+  the damage and the one for defense divides it. So one stage is worth the same
+  share of the damage whichever technique is used: attack up or defense down adds
+  half, attack down or defense up takes off a third (**Proposal**). They end with
+  the battle or when the creature leaves the field.
+- **Turn order:** withdraw, then switch, then moves by priority, then by speed.
+  On an exact tie the player's side goes first (**Proposal**).
+- **Moves:** three techniques and one Instinct, which never deals damage. There
+  are no uses to run out of (**Proposal**).
+- **Switching** uses the turn. After a faint the replacement is free. Some
+  techniques strike a creature that is switching out before it leaves.
+- **Withdrawing** always works in a wild encounter unless the creature is Rooted.
+  It is not offered against the rival or the guardian. Losing costs nothing but
+  the walk: the party wakes at the clinic, healed.
+- **Offering food** uses the turn and is only possible in a wild encounter. It
+  comes before all moves. The creature's recruitment condition decides; if it
+  accepts, the battle is over. A refusal says why and stays until a key is pressed.
+  Food can also be given in the world, see [Food from the hand](wild-creatures.md).
+- **End of a turn:** the player's creature first, then the opponent's: healing,
+  then what the status takes. If both parties are then down, the player has lost.
+- **Status:** one at a time. A new one does not replace the old. Its turns, and
+  the growth of Poisoned, count only on the field. The turn in which it is given
+  counts only if it already cost a move (**Proposal**).
+
+| Status | Effect |
+| --- | --- |
+| Scorched | Loses 1/12 of maximum HP each turn; its techniques deal 3/4 of the damage |
+| Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
+| Soaked | Speed is halved; takes 1.5x from Electric, and the battle says so. Ends Scorched |
+| Rooted | Cannot switch or withdraw for 3 turns |
+| Dazed | Cannot use an Instinct for 3 turns |
+| Drowsy | Misses its next turn, then recovers |
+
+  Scorched and Poisoned last after the battle until the clinic, a rest or a
+  cleansing move. The others end with it (**Proposal**).
+- **Enemy intent (Proposal):** the game shows the kind of move the opponent is
+  about to make (strike, guard, hinder, recover), never which one. Every technique
+  is a strike; an Instinct that raises its own stages is a guard.
+- **The opponent's choice (Proposal):** it uses its Instinct when that helps now
+  (heals or guards when it is hurt, ends its status, raises a stage once,
+  hinders a creature that it can hinder), but never twice in a row and at most
+  three times for each creature: without that limit a healer holds out for ever.
+  Wild creatures do not recover, so that those battles stay short (**Proposal**).
+  Otherwise it uses the technique with the most power, counting affinity and a status
+  that makes it worse (Soaked against Electric), plus a few points
+  if its status or lowered stage would work. How hurt, and how many points, depends on
+  its [temper](#tempers). It knows only what a player could
+  see. It never switches by choice, because no intent would announce that; its
+  next creature is the next in its party.
+- **Healing** comes from creature moves, the clinic and rest. No item heals.
+  Between battles friends can tend each other, see [Progress](progress.md).
+- **Every move is worth a turn** against somebody, and none is always the best. A
+  technique that punishes a switch has the power to be used without one, because the
+  opponent never switches by choice. `test_move_balance.gd` searches for the best line
+  of play and holds this (**Proposal**).
+
+## Tempers
+
+Each species has one of four tempers, so a snail does not battle like a stoat (all of this
+is a **Proposal**). It is data: `temper` in the creature's file names one in
+`src/data/tempers/`. A creature in the player's party does what the player says; it has its
+temper when Corin or the wild sends one like it.
+
+| Temper | A status or lowered stage is worth | Guards from | Heals from | Likes | Once it has half its HP |
+| --- | --- | --- | --- | --- | --- |
+| Careful | 4 power | 3/4 HP | 6/10 HP | no blow that costs it a stage (4 less for each) | hinders more: 8 |
+| Fierce | nothing | never | never | the hardest blow | uses no Instinct any more, only strikes |
+| Stubborn | 3 power | 1/2 HP | 1/2 HP | the blow it used last (4 more) | goes on as before, and guards or rests |
+| Playful | 8 power | 9/10 HP | 9/10 HP | a change (6 less for the last blow) | the game is over: no Instinct, no tricks |
+
+Wild creatures still never heal. The choice hangs only on what is on the field, so the same
+position gives the same move and the shown intent stays true. `tests/test_tempers.gd` puts
+every species into the same 5700 positions with each temper: any two tempers choose
+differently in 27 to 65 of 100. The odds against Corin and Antlermoth stay where they were
+(66 and 63 of 100 for three, before 67 and 65).
+
+| Species | Temper | Because |
+| --- | --- | --- |
+| Ampust | careful | It has a jackal's patience, and seems to be counting |
+| Antlermoth | stubborn | It drank from the spring before anyone had named it, and stays |
+| Brackenewt | stubborn | It keeps one pool all its life |
+| Cindervole | careful | It runs from every footstep |
+| Drovewyrm | stubborn | Where no herd comes any more, it waits |
+| Frazel | fierce | It hunts under the ice |
+| Galewit | playful | It leads others astray with a wing that is quite sound |
+| Gloamoth | fierce | It hunts the edges of lamplight |
+| Hodmadross | careful | It keeps what it drinks, shut in its shell |
+| Kilnvole | careful | Smaller creatures sleep against it |
+| Lambcap | playful | It slips in among the flock, and the shepherd counts one too many |
+| Levinback | fierce | It climbs up to meet the storm |
+| Mirewarden | stubborn | Streams bend to pass the place where it lies |
+| Mossbarrow | careful | It moves carefully because of the birds on its back |
+| Mossling | careful | It tends whatever others trample |
+| Ringram | stubborn | It adds one ring each autumn, and foxes walk around it |
+| Sparchin | playful | It brushes through dry barley until its quills crackle |
+| Srmimilghel | stubborn | It sits so long in one place that the ground grows over it |
+| Tarrier | stubborn | It was told to stay |
+
+**How the player learns it.** After three battles against or beside one, the Field Journal
+has a few words about it. Before that, the way it stands in a battle is a hint: the fierce
+breathe almost three times as fast as the stubborn, the others in between (`idle_pace`).
+Whoever has a [stance of its own](battle-animation.md) keeps the time of that one, because
+its sparks must not come faster; its stance can show the temper instead.

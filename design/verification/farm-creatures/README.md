@@ -1,7 +1,7 @@
 # Creatures of the farmland
 
 From the running game, 1280 x 720. Who they are and why:
-[`docs/design/farm-creatures.md`](../../../docs/design/farm-creatures.md).
+[Creatures of the farmland](../../../docs/book/src/making/farm-creatures.md).
 
 Where they live is in [the pictures of the farms](../farms/README.md).
 

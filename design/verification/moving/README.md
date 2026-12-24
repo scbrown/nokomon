@@ -17,7 +17,7 @@ One run through the lesson and past the four things that can be moved, in the ru
 | [21](21-the-log-on-the-path.png), [22](22-better-left.png), [23](23-three-days-later.png) | The log with small Mosslings in its moss. The first answer leaves it there, and they grow |
 | [24](24-only-a-straight-path.png) | What is left of it when somebody pushes all the same |
 | [25](25-party-screen.png), [26](26-journal.png), [27](27-journal-decisions.png) | The party screen and the Field Journal afterwards |
-| [28](28-upright-together.png), [29](29-party-screen-upright.png) | The boulder and the party screen in an upright window |
+| [28](28-upright-together.png) | The boulder in an upright window |
 
 Taken with, for each of the parts `first`, `lesson`, `tree`, `ditch`, `log`, `broken`, `looks`
 and `upright`,
@@ -40,5 +40,5 @@ Gliding came to the same way of drawing at the same time, so there are 64 looks 
 The sixteen looks that existed before were compared with the new ones: no pixel is different.
 Putting one together takes about 7 ms, once.
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_moving.gd` plays the same with a temporary save and restarts between.

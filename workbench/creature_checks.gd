@@ -24,7 +24,7 @@ const MIN_OUTLINE := 0.88
 ## Of the pixels of a picture, how many differ between two poses.
 const MIN_DIFFERENCE := 0.08
 ## How it moves in battle, where it has frames for that: how few and how many different
-## ones. What each is for is in docs/design/battle-animation.md.
+## ones. What each is for is in docs/book/src/making/battle-animation.md.
 const MOTIONS: Dictionary[StringName, Array] = {
 	&"stance": [4, 6], &"calm": [2, 2], &"back": [2, 4],
 	&"windup": [2, 4], &"strike": [2, 4], &"hit": [2, 4], &"instinct": [2, 4], &"spent": [2, 4],

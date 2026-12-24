@@ -1,7 +1,7 @@
 # Hodmadross, and what the slag leaves behind
 
 From the running game, 1280 x 720. Who it is and why it is of Poison:
-[the design](../../../docs/design/mechanics.md#what-the-slag-leaves-behind).
+[the design](../../../docs/book/src/making/hodmadross.md).
 
 | Picture | What it shows |
 | --- | --- |

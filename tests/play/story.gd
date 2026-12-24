@@ -1,5 +1,5 @@
 extends RefCounted
-## The route through the story, from docs/design/mechanics.md, in small steps.
+## The route through the story, from docs/book/src/making/story.md, in small steps.
 ##
 ## Each step has an ID, a title, the seconds of play it may take, the steps it
 ## builds on (`needs`) and two functions. `missing` returns why the step cannot be

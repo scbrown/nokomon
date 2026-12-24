@@ -34,7 +34,7 @@ second is after.
 `tests/test_art_style.gd` holds most of this: the outline of every person and creature
 and of the locomotive, no gaps, no creature and no neckerchief in the color of the
 forest floor, shadows of whole pixels, and all that was corrected later. The rules are in the Art section of
-`docs/design/mechanics.md`.
+`docs/book/src/making/art.md`.
 
 ## Corrected later
 

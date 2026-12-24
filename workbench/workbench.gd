@@ -6,7 +6,7 @@ extends Control
 ##     godot --path . res://workbench/workbench.tscn -- mossling
 ##
 ## It is a tool for the desktop, reads and writes no saved game, and is not in the
-## exported game. How to add a creature: docs/design/new-creature.md.
+## exported game. How to add a creature: docs/book/src/making/new-creature.md.
 
 const Checks := preload("res://workbench/creature_checks.gd")
 const Maker := preload("res://workbench/creature_maker.gd")
