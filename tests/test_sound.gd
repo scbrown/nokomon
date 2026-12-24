@@ -7,7 +7,7 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Look := preload("res://tests/test_battle_look.gd")
 const Pool := preload("res://src/world/features/pool.gd")
 ## The same number as in test_sounds.py, which compares what scripts/make_sounds.py packs.
-const PACKED_BY_GODOT := "c08ad6c71fb3404cc1032e38380287b062bece0c86a5de068ecf11b7468e6240"
+const PACKED_BY_GODOT := "83de02d2650c5e6329483a3ae51c0615e1232df873b0c0ee6ec2a6a3d906e092"
 const ENGINE_SCRIPT := "res://src/battle/engine/battle_state.gd"
 ## Events that BattleArt shows without an effect, and their sound.
 const MORE_EVENTS: Dictionary[StringName, String] = {&"left": "battle/switch", &"counter_ready": "battle/guard"}
@@ -82,7 +82,8 @@ func _test_files() -> void:
 		var is_place := sound.begins_with("places/")
 		_expect(stream.loop_mode == (AudioStreamWAV.LOOP_FORWARD if is_place else AudioStreamWAV.LOOP_DISABLED), "%s loops only if it is a place" % sound)
 		if is_place:
-			_expect(stream.loop_begin == 0 and stream.loop_end == roundi(stream.get_length() * stream.mix_rate), "%s loops from end to end" % sound)
+			# One sample is behind the end; see resource() in make_sounds.py.
+			_expect(stream.loop_begin == 0 and stream.loop_end + 1 == roundi(stream.get_length() * stream.mix_rate), "%s loops from end to end" % sound)
 		if not sound.begins_with("calls/") and not sound.begins_with("strikes/"):
 			_expect(code.contains('"%s"' % sound) or code.contains('"%s"' % sound.get_file()), "%s is used" % sound)
 
@@ -91,8 +92,8 @@ func _test_files() -> void:
 ## way, this fails, and they would differ from what an imported .wav sounds like.
 func _test_packing() -> void:
 	var samples := PackedByteArray()
-	samples.resize(12000)
-	for index in 6000:
+	samples.resize(12002)
+	for index in 6001:
 		samples.encode_s16(index * 2, index * index * 7 % 20011 - 10005)
 	var plain := AudioStreamWAV.new()
 	plain.format = AudioStreamWAV.FORMAT_16_BITS
@@ -109,6 +110,7 @@ func _test_packing() -> void:
 
 
 ## What the engine plays over the end of a loop: no step there is larger than those around.
+## The files alone do not show it, because the engine plays one sample from behind the end.
 func _test_loops() -> void:
 	var rate := AudioServer.get_mix_rate()
 	var around := int(rate / 4)

@@ -1448,6 +1448,10 @@ A new sound is a function and a line in `SOUNDS` in the script, then
   a `.wav`, a fifth of the size, or a quarter as text. The game plays the same samples
   either way. `Sound.path_of(name)` knows the ending, so code only names the sound. What is
   longer than about 2.4 seconds belongs in `PACKED`, in the script and in `Sound`.
+- **The end of a loop:** Godot 4.7 plays one sample from behind it, and in a packed sound
+  that is a wrong one, which clicks. So the script puts the first sample there once more.
+  `tests/test_sound.gd` listens to the seam as the engine plays it. A loop therefore has to
+  be among `PACKED`.
 - **The limit** is 6.2 MB for all files in `assets/sound/` (`tests/test_sounds.py`). It is for
   the repository, which keeps every version of every file for ever. A short sound is about
   24 kB there, a place 65 kB.

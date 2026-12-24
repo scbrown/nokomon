@@ -42,19 +42,19 @@ EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "
 
 # What Godot 4.7.1 itself makes of packing_signal(). tests/test_sound.gd has the same number
 # and asks the engine for it.
-PACKED_BY_GODOT = "c08ad6c71fb3404cc1032e38380287b062bece0c86a5de068ecf11b7468e6240"
+PACKED_BY_GODOT = "83de02d2650c5e6329483a3ae51c0615e1232df873b0c0ee6ec2a6a3d906e092"
 
 
 def packing_signal():
-    """Loud, rough, and longer than one frame of the packed form."""
-    return [index * index * 7 % 20011 - 10005 for index in range(6000)]
+    """Loud, rough, longer than one frame of the packed form, and no even number of slices."""
+    return [index * index * 7 % 20011 - 10005 for index in range(6001)]
 
 
 @functools.lru_cache(maxsize=None)
 def read(name):
     path = make_sounds.path_of(name)
     if path.suffix == ".tres":
-        return make_sounds.unpacked(make_sounds.data_of(path))
+        return make_sounds.read_resource(path)
     with wave.open(str(path)) as file:
         assert file.getsampwidth() == 2 and file.getnchannels() == 1
         samples = array.array("h", file.readframes(file.getnframes()))

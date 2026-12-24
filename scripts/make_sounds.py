@@ -11,7 +11,8 @@ when a committed file differs, is missing, or has no source.
 
 Short sounds are .wav files, which Godot packs to a fifth when it imports them. The
 places and the music are long, so their files (.tres) hold them packed already, with
-the very bytes that Godot's import would make. The game plays the same either way.
+the very bytes that Godot's import would make. The game plays the same either way,
+apart from a click at the end of a loop, which resource() avoids.
 
 Tone: 1900, wood, brass, reeds, water, leaves. Soft and short, nothing shrill, so
 hardly anything lies above 2500 Hz.
@@ -333,19 +334,25 @@ def unpacked(data):
 
 
 def resource(samples, rate, loop):
-    """A sound as a Godot resource, written as Godot itself would."""
+    """A sound as a Godot resource, written as Godot itself would. Behind the end of a loop
+    Godot 4.7 plays one sample more, and finds there what it unpacked before: a click. So
+    the first sample stands there once more."""
+    kept = [*samples, samples[0]] if loop else samples
     lines = [
         '[gd_resource type="AudioStreamWAV" format=4]', "", "[resource]",
-        f'data = PackedByteArray("{base64.b64encode(qoa(samples, rate)).decode()}")', "format = 3",
+        f'data = PackedByteArray("{base64.b64encode(qoa(kept, rate)).decode()}")', "format = 3",
     ]
     if loop:
         lines += ["loop_mode = 1", f"loop_end = {len(samples)}"]
     return "\n".join([*lines, f"mix_rate = {rate}", ""]).encode()
 
 
-def data_of(path):
-    """What qoa() made, out of a file of resource()."""
-    return base64.b64decode(re.search(rb'PackedByteArray\("([^"]*)"\)', path.read_bytes())[1])
+def read_resource(path):
+    """The rate and the samples in a file of resource(), without the one behind a loop."""
+    text = path.read_bytes()
+    rate, samples = unpacked(base64.b64decode(re.search(rb'PackedByteArray\("([^"]*)"\)', text)[1]))
+    end = re.search(rb"loop_end = (\d+)", text)
+    return rate, samples[:int(end[1])] if end else samples
 
 
 # --- The sounds. Each function fills a sheet; the table at the end names them. ---

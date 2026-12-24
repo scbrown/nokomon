@@ -27,7 +27,7 @@ CELL = (250, 240)
 
 def read(path):
     if path.suffix == ".tres":
-        rate, samples = make_sounds.unpacked(make_sounds.data_of(path))
+        rate, samples = make_sounds.read_resource(path)
         return rate, numpy.array(samples) / 32768
     with wave.open(str(path)) as file:
         data = file.readframes(file.getnframes())
