@@ -9,23 +9,30 @@ const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
 const TRACK_FACT := &"adaptation_track"
 const SWIM_FACT := &"adaptation_swim"
-## What it can learn, in the order in which the pictures name it. What it has learned shows
-## at once, and one thing never hides the other: light on its ears, paws brown with earth, a
-## snout green with moss, and a tail blue as deep water.
+const GLIDE_FACT := &"adaptation_glide"
+## What it can learn. What it has learned shows at once, and one thing never hides the
+## other: light on its ears, paws brown with earth, a snout green with moss, a tail blue as
+## deep water, and ears with the sheen of a wing.
 const MARKS: Dictionary[String, StringName] = {
-	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT,
+	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT, "_glide": GLIDE_FACT,
 }
-const FRAMES_PATH := "res://assets/gen/familiar/familiar%s_frames.tres"
-const PORTRAIT_PATH := "res://assets/gen/familiar_portrait%s.png"
+## How it looks before it has learned anything.
+const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
+const PLAIN_SHEET: Texture2D = preload("res://assets/gen/familiar/familiar.png")
+const PLAIN_PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
+## What a mark changes and nothing else, to be laid over the sheet and over the portrait.
+const MARK_PATH := "res://assets/gen/familiar/mark%s.png"
+const PORTRAIT_MARK_PATH := "res://assets/gen/familiar/portrait_mark%s.png"
 ## Attachment point -> the fact with the ID of what is worn there, or "".
 const OUTFIT_FACTS: Dictionary[StringName, StringName] = {
 	&"head": &"familiar_head", &"neck": &"familiar_neck",
 }
 
-## The pictures of every look, by the names of its marks, like "_glow_track".
-## All looks have the same animations.
-static var FRAMES := _frames_of_all()
-static var PORTRAITS := _portraits_of_all()
+## The looks that were shown so far, by the names of their marks, like "_glow_track". There
+## would be 32 of them in all, and twice as many with the next mark, so each is put together
+## only when it is needed. All have the same animations.
+static var _frames: Dictionary[String, SpriteFrames] = {"": PLAIN}
+static var _portraits: Dictionary[String, Texture2D] = {"": PLAIN_PORTRAIT}
 
 var _facts: WorldState
 
@@ -64,12 +71,17 @@ func swims() -> bool:
 	return _facts.get_fact(SWIM_FACT) == true
 
 
+## It takes a line over a gap, where the air carries it.
+func glides() -> bool:
+	return _facts.get_fact(GLIDE_FACT) == true
+
+
 func frames() -> SpriteFrames:
-	return FRAMES[_look()]
+	return frames_of(_look())
 
 
 func portrait() -> Texture2D:
-	return PORTRAITS[_look()]
+	return portrait_of(_look())
 
 
 func _look() -> String:
@@ -89,17 +101,49 @@ static func looks() -> Array[String]:
 	return result
 
 
-static func _frames_of_all() -> Dictionary[String, SpriteFrames]:
-	var result: Dictionary[String, SpriteFrames] = {}
-	for look in looks():
-		result[look] = load(FRAMES_PATH % look)
-	return result
+static func frames_of(look: String) -> SpriteFrames:
+	if not _frames.has(look):
+		_frames[look] = _frames_on(_with_marks(PLAIN_SHEET, look, MARK_PATH))
+	return _frames[look]
 
 
-static func _portraits_of_all() -> Dictionary[String, Texture2D]:
-	var result: Dictionary[String, Texture2D] = {}
-	for look in looks():
-		result[look] = load(PORTRAIT_PATH % look)
+static func portrait_of(look: String) -> Texture2D:
+	if not _portraits.has(look):
+		_portraits[look] = _with_marks(PLAIN_PORTRAIT, look, PORTRAIT_MARK_PATH)
+	return _portraits[look]
+
+
+static func _with_marks(plain: Texture2D, look: String, mark_path: String) -> Texture2D:
+	var image := _pixels(plain)
+	for mark in MARKS:
+		if mark in look:
+			image.blend_rect(_pixels(load(mark_path % mark)), Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
+	return ImageTexture.create_from_image(image)
+
+
+## A copy, because without a renderer a texture hands out its own image.
+static func _pixels(texture: Texture2D) -> Image:
+	var image: Image = texture.get_image().duplicate()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+## The animations of PLAIN with the pictures of another sheet.
+static func _frames_on(sheet: Texture2D) -> SpriteFrames:
+	var result := SpriteFrames.new()
+	result.remove_animation(&"default")
+	var pictures: Dictionary[Rect2, AtlasTexture] = {}
+	for animation in PLAIN.get_animation_names():
+		result.add_animation(animation)
+		result.set_animation_speed(animation, PLAIN.get_animation_speed(animation))
+		result.set_animation_loop(animation, PLAIN.get_animation_loop(animation))
+		for index in PLAIN.get_frame_count(animation):
+			var region := (PLAIN.get_frame_texture(animation, index) as AtlasTexture).region
+			if not pictures.has(region):
+				pictures[region] = AtlasTexture.new()
+				pictures[region].atlas = sheet
+				pictures[region].region = region
+			result.add_frame(animation, pictures[region], PLAIN.get_frame_duration(animation, index))
 	return result
 
 

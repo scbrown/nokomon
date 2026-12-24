@@ -119,7 +119,7 @@ func _lesson() -> void:
 	_expect(poses.has("swim"), "by swimming: %s" % [poses.keys()])
 	_expect(_saved(Familiar.SWIM_FACT) == true, "and it is saved")
 	_expect(_main.dialogue.visible, "the game explains it")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_swim"], "and it shows")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_swim"), "and it shows")
 	_expect(_main.session.journal.has_watched(Pond.SPECIES), "the journal knows how a Mirewarden lives")
 	_expect(_main.session.party.size() == 1 and not _main.battle.visible, "nobody joined, and nobody battled")
 	await _finish_talk()
@@ -131,7 +131,7 @@ func _lesson() -> void:
 func _learned_and_restarted() -> void:
 	await _start()
 	_expect(_main.world.player.position == PondInside.DOOR, "the game goes on in front of the pond")
-	_expect(_main.session.familiar.swims() and _familiar.companion.sprite_frames == Familiar.FRAMES["_swim"], "it still swims")
+	_expect(_main.session.familiar.swims() and _familiar.companion.sprite_frames == Familiar.frames_of("_swim"), "it still swims")
 	_expect(not _place.is_line_fast, "the line still lies in its coil")
 
 
@@ -306,7 +306,7 @@ func _whatever_became_of_the_pool(goes_to: String) -> void:
 	await _walk("move_down", 100)
 	await _until(func() -> bool: return _main.session.familiar.swims(), 1800)
 	_expect(_main.session.familiar.swims(), "%s: it learns to swim" % goes_to)
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_glow_burrow_track_swim"], "%s: beside all the rest" % goes_to)
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_glow_burrow_track_swim"), "%s: beside all the rest" % goes_to)
 	await _finish_talk()
 	await _press(KEY_F)
 	await _until(func() -> bool: return _place.is_line_fast, 900)
