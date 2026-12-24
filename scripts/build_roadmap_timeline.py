@@ -42,7 +42,7 @@ ALT = (
 )
 
 # The familiar with all that it can learn so far: its sheet, and the marks over it.
-LEARNED = ("familiar/familiar", *(f"familiar/mark_{mark}" for mark in ("glow", "burrow", "track", "swim", "glide")))
+LEARNED = ("familiar/familiar", *(f"familiar/mark_{mark}" for mark in ("glow", "burrow", "track", "swim", "move", "glide")))
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [

@@ -9,12 +9,14 @@ const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
 const TRACK_FACT := &"adaptation_track"
 const SWIM_FACT := &"adaptation_swim"
+const MOVE_FACT := &"adaptation_move"
 const GLIDE_FACT := &"adaptation_glide"
 ## What it can learn. What it has learned shows at once, and one thing never hides the
 ## other: light on its ears, paws brown with earth, a snout green with moss, a tail blue as
-## deep water, and ears with the sheen of a wing.
+## deep water, a back as pale as the stone it has leaned on, and ears with the sheen of a wing.
 const MARKS: Dictionary[String, StringName] = {
-	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT, "_glide": GLIDE_FACT,
+	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT, "_move": MOVE_FACT,
+	"_glide": GLIDE_FACT,
 }
 ## How it looks before it has learned anything.
 const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
@@ -29,7 +31,7 @@ const OUTFIT_FACTS: Dictionary[StringName, StringName] = {
 }
 
 ## The looks that were shown so far, by the names of their marks, like "_glow_track". There
-## would be 32 of them in all, and twice as many with the next mark, so each is put together
+## would be 64 of them in all, and twice as many with the next mark, so each is put together
 ## only when it is needed. All have the same animations.
 static var _frames: Dictionary[String, SpriteFrames] = {"": PLAIN}
 static var _portraits: Dictionary[String, Texture2D] = {"": PLAIN_PORTRAIT}
@@ -69,6 +71,10 @@ func follows_tracks() -> bool:
 
 func swims() -> bool:
 	return _facts.get_fact(SWIM_FACT) == true
+
+
+func moves_things() -> bool:
+	return _facts.get_fact(MOVE_FACT) == true
 
 
 ## It takes a line over a gap, where the air carries it.

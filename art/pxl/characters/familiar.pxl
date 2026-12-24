@@ -103,6 +103,15 @@
 
 {
   "type": "palette",
+  "name": "familiar_move",
+  "colors": {
+    "body": "#cbbd98",
+    "body_shade": "#9a8f7c"
+  }
+}
+
+{
+  "type": "palette",
   "name": "familiar_glide",
   "colors": {
     "ears": "#7d6a9c",
@@ -1625,6 +1634,288 @@
   }
 }
 
+{
+  "type": "sprite",
+  "name": "familiar_right_push_1",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [15, 11], "neck": [13, 15]}},
+  "regions": {
+    "far_ear": {"union": [{"rect": [14, 8, 3, 3]}, {"rect": [12, 6, 4, 2]}, {"rect": [11, 4, 4, 2]}, {"rect": [10, 3, 3, 2]}], "z": 2},
+    "far_paws": {"union": [{"rect": [6, 17, 2, 1]}, {"rect": [11, 17, 2, 2]}, {"rect": [7, 18, 2, 1]}], "z": 3},
+    "tail": {"union": [{"rect": [2, 7, 2, 1]}, {"rect": [1, 8, 3, 3]}, {"rect": [1, 11, 4, 1]}, {"rect": [2, 12, 3, 1]}, {"rect": [2, 13, 4, 1]}, {"rect": [3, 14, 3, 1]}], "z": 4},
+    "body": {"union": [{"rect": [6, 13, 8, 1]}, {"rect": [5, 14, 10, 1]}, {"rect": [4, 15, 12, 2]}, {"rect": [5, 17, 11, 1]}], "z": 5},
+    "paws": {"union": [{"rect": [3, 17, 4, 1]}, {"rect": [13, 17, 4, 1]}, {"rect": [3, 18, 2, 1]}, {"rect": [15, 18, 2, 1]}, {"rect": [2, 19, 2, 2]}, {"rect": [16, 19, 2, 2]}], "z": 6},
+    "ears": {"union": [{"rect": [11, 9, 4, 2]}, {"rect": [9, 7, 4, 2]}, {"rect": [7, 5, 4, 2]}, {"rect": [6, 4, 3, 2]}], "z": 7},
+    "head": {"union": [{"rect": [13, 11, 6, 1]}, {"rect": [12, 12, 8, 1]}, {"rect": [12, 13, 9, 2]}, {"rect": [12, 15, 10, 1]}, {"rect": [12, 16, 9, 1]}, {"rect": [13, 17, 7, 1]}], "z": 8},
+    "body_light": {"union": [{"rect": [6, 13, 4, 1]}, {"rect": [5, 14, 2, 1]}], "z": 9},
+    "body_shade": {"union": [{"rect": [12, 13, 2, 1]}, {"rect": [12, 14, 3, 1]}, {"rect": [14, 15, 2, 2]}, {"rect": [7, 17, 6, 1]}], "z": 10},
+    "flank_mark": {"union": [{"rect": [8, 14, 1, 1]}, {"rect": [11, 14, 1, 1]}, {"rect": [7, 15, 2, 1]}, {"rect": [10, 15, 2, 1]}, {"rect": [7, 16, 1, 1]}, {"rect": [10, 16, 1, 1]}], "z": 14},
+    "tail_light": {"union": [{"rect": [1, 10, 1, 2]}, {"rect": [2, 12, 1, 2]}], "z": 15},
+    "tail_shade": {"union": [{"rect": [3, 10, 1, 1]}, {"rect": [4, 11, 1, 2]}, {"rect": [5, 13, 1, 2]}], "z": 16},
+    "tail_mark": {"union": [{"rect": [2, 7, 2, 1]}, {"rect": [1, 8, 3, 2]}], "z": 17},
+    "ear_light": {"union": [{"rect": [9, 7, 2, 1]}, {"rect": [11, 9, 2, 1]}], "z": 18},
+    "ear_inner": {"union": [{"rect": [10, 8, 3, 1]}, {"rect": [12, 10, 2, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [7, 6, 3, 1]}, {"rect": [11, 5, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [6, 4, 3, 2]}, {"rect": [10, 3, 3, 2]}], "z": 22},
+    "face_light": {"union": [{"rect": [13, 11, 2, 1]}, {"rect": [12, 12, 2, 1]}, {"rect": [12, 13, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [12, 15, 1, 1]}, {"rect": [12, 16, 2, 1]}, {"rect": [13, 17, 4, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [14, 11, 4, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [15, 11, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [19, 15, 2, 1]}, {"rect": [18, 16, 3, 1]}, {"rect": [17, 17, 3, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [17, 13, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [18, 13, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [21, 15, 1, 1]}], "z": 30},
+    "claws": {"union": [{"rect": [2, 20, 1, 1]}, {"rect": [16, 20, 1, 1]}], "z": 36},
+    "silhouette": {"union": [{"from": "far_ear"}, {"from": "far_paws"}, {"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_right_push_2",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [16, 12], "neck": [14, 15]}},
+  "regions": {
+    "far_ear": {"union": [{"rect": [15, 9, 3, 3]}, {"rect": [13, 7, 4, 2]}, {"rect": [12, 5, 4, 2]}, {"rect": [11, 4, 3, 2]}], "z": 2},
+    "far_paws": {"union": [{"rect": [7, 17, 2, 1]}, {"rect": [11, 17, 2, 2]}, {"rect": [8, 18, 2, 1]}], "z": 3},
+    "tail": {"union": [{"rect": [3, 7, 2, 1]}, {"rect": [2, 8, 3, 3]}, {"rect": [2, 11, 4, 1]}, {"rect": [3, 12, 3, 1]}, {"rect": [3, 13, 4, 1]}, {"rect": [4, 14, 3, 1]}], "z": 4},
+    "body": {"union": [{"rect": [7, 13, 8, 1]}, {"rect": [6, 14, 10, 1]}, {"rect": [5, 15, 12, 2]}, {"rect": [6, 17, 11, 1]}], "z": 5},
+    "paws": {"union": [{"rect": [4, 17, 4, 1]}, {"rect": [13, 17, 4, 1]}, {"rect": [4, 18, 2, 1]}, {"rect": [15, 18, 2, 1]}, {"rect": [3, 19, 2, 2]}, {"rect": [16, 19, 2, 2]}], "z": 6},
+    "ears": {"union": [{"rect": [12, 10, 4, 2]}, {"rect": [10, 8, 4, 2]}, {"rect": [8, 6, 4, 2]}, {"rect": [7, 5, 3, 2]}], "z": 7},
+    "head": {"union": [{"rect": [14, 12, 6, 1]}, {"rect": [13, 13, 8, 1]}, {"rect": [13, 14, 9, 2]}, {"rect": [13, 16, 10, 1]}, {"rect": [13, 17, 9, 1]}, {"rect": [14, 18, 7, 1]}], "z": 8},
+    "body_light": {"union": [{"rect": [7, 13, 4, 1]}, {"rect": [6, 14, 2, 1]}], "z": 9},
+    "body_shade": {"union": [{"rect": [13, 13, 2, 1]}, {"rect": [13, 14, 3, 1]}, {"rect": [15, 15, 2, 2]}, {"rect": [8, 17, 6, 1]}], "z": 10},
+    "flank_mark": {"union": [{"rect": [9, 14, 1, 1]}, {"rect": [12, 14, 1, 1]}, {"rect": [8, 15, 2, 1]}, {"rect": [11, 15, 2, 1]}, {"rect": [8, 16, 1, 1]}, {"rect": [11, 16, 1, 1]}], "z": 14},
+    "tail_light": {"union": [{"rect": [2, 10, 1, 2]}, {"rect": [3, 12, 1, 2]}], "z": 15},
+    "tail_shade": {"union": [{"rect": [4, 10, 1, 1]}, {"rect": [5, 11, 1, 2]}, {"rect": [6, 13, 1, 2]}], "z": 16},
+    "tail_mark": {"union": [{"rect": [3, 7, 2, 1]}, {"rect": [2, 8, 3, 2]}], "z": 17},
+    "ear_light": {"union": [{"rect": [10, 8, 2, 1]}, {"rect": [12, 10, 2, 1]}], "z": 18},
+    "ear_inner": {"union": [{"rect": [11, 9, 3, 1]}, {"rect": [13, 11, 2, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [8, 7, 3, 1]}, {"rect": [12, 6, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [7, 5, 3, 2]}, {"rect": [11, 4, 3, 2]}], "z": 22},
+    "face_light": {"union": [{"rect": [14, 12, 2, 1]}, {"rect": [13, 13, 2, 1]}, {"rect": [13, 14, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [13, 16, 1, 1]}, {"rect": [13, 17, 2, 1]}, {"rect": [14, 18, 4, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [15, 12, 4, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [16, 12, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [20, 16, 2, 1]}, {"rect": [19, 17, 3, 1]}, {"rect": [18, 18, 3, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [18, 14, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [19, 14, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [22, 16, 1, 1]}], "z": 30},
+    "claws": {"union": [{"rect": [3, 20, 1, 1]}, {"rect": [16, 20, 1, 1]}], "z": 36},
+    "silhouette": {"union": [{"from": "far_ear"}, {"from": "far_paws"}, {"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_left_push_1",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [8, 11], "neck": [10, 15]}},
+  "regions": {
+    "far_ear": {"union": [{"rect": [7, 8, 3, 3]}, {"rect": [8, 6, 4, 2]}, {"rect": [9, 4, 4, 2]}, {"rect": [11, 3, 3, 2]}], "z": 2},
+    "far_paws": {"union": [{"rect": [16, 17, 2, 1]}, {"rect": [12, 17, 2, 2]}, {"rect": [15, 18, 2, 1]}], "z": 3},
+    "tail": {"union": [{"rect": [20, 7, 2, 1]}, {"rect": [20, 8, 3, 3]}, {"rect": [19, 11, 4, 1]}, {"rect": [19, 12, 3, 1]}, {"rect": [18, 13, 4, 1]}, {"rect": [18, 14, 3, 1]}], "z": 4},
+    "body": {"union": [{"rect": [10, 13, 8, 1]}, {"rect": [9, 14, 10, 1]}, {"rect": [8, 15, 12, 2]}, {"rect": [8, 17, 11, 1]}], "z": 5},
+    "paws": {"union": [{"rect": [17, 17, 4, 1]}, {"rect": [7, 17, 4, 1]}, {"rect": [19, 18, 2, 1]}, {"rect": [7, 18, 2, 1]}, {"rect": [20, 19, 2, 2]}, {"rect": [6, 19, 2, 2]}], "z": 6},
+    "ears": {"union": [{"rect": [9, 9, 4, 2]}, {"rect": [11, 7, 4, 2]}, {"rect": [13, 5, 4, 2]}, {"rect": [15, 4, 3, 2]}], "z": 7},
+    "head": {"union": [{"rect": [5, 11, 6, 1]}, {"rect": [4, 12, 8, 1]}, {"rect": [3, 13, 9, 2]}, {"rect": [2, 15, 10, 1]}, {"rect": [3, 16, 9, 1]}, {"rect": [4, 17, 7, 1]}], "z": 8},
+    "body_light": {"union": [{"rect": [14, 13, 4, 1]}, {"rect": [17, 14, 2, 1]}], "z": 9},
+    "body_shade": {"union": [{"rect": [10, 13, 2, 1]}, {"rect": [9, 14, 3, 1]}, {"rect": [8, 15, 2, 2]}, {"rect": [11, 17, 6, 1]}], "z": 10},
+    "flank_mark": {"union": [{"rect": [15, 14, 1, 1]}, {"rect": [12, 14, 1, 1]}, {"rect": [15, 15, 2, 1]}, {"rect": [12, 15, 2, 1]}, {"rect": [16, 16, 1, 1]}, {"rect": [13, 16, 1, 1]}], "z": 14},
+    "tail_light": {"union": [{"rect": [22, 10, 1, 2]}, {"rect": [21, 12, 1, 2]}], "z": 15},
+    "tail_shade": {"union": [{"rect": [20, 10, 1, 1]}, {"rect": [19, 11, 1, 2]}, {"rect": [18, 13, 1, 2]}], "z": 16},
+    "tail_mark": {"union": [{"rect": [20, 7, 2, 1]}, {"rect": [20, 8, 3, 2]}], "z": 17},
+    "ear_light": {"union": [{"rect": [13, 7, 2, 1]}, {"rect": [11, 9, 2, 1]}], "z": 18},
+    "ear_inner": {"union": [{"rect": [11, 8, 3, 1]}, {"rect": [10, 10, 2, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [14, 6, 3, 1]}, {"rect": [10, 5, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [15, 4, 3, 2]}, {"rect": [11, 3, 3, 2]}], "z": 22},
+    "face_light": {"union": [{"rect": [9, 11, 2, 1]}, {"rect": [10, 12, 2, 1]}, {"rect": [11, 13, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [11, 15, 1, 1]}, {"rect": [10, 16, 2, 1]}, {"rect": [7, 17, 4, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [6, 11, 4, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [7, 11, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [3, 15, 2, 1]}, {"rect": [3, 16, 3, 1]}, {"rect": [4, 17, 3, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [5, 13, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [5, 13, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [2, 15, 1, 1]}], "z": 30},
+    "claws": {"union": [{"rect": [21, 20, 1, 1]}, {"rect": [7, 20, 1, 1]}], "z": 36},
+    "silhouette": {"union": [{"from": "far_ear"}, {"from": "far_paws"}, {"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_left_push_2",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [7, 12], "neck": [9, 15]}},
+  "regions": {
+    "far_ear": {"union": [{"rect": [6, 9, 3, 3]}, {"rect": [7, 7, 4, 2]}, {"rect": [8, 5, 4, 2]}, {"rect": [10, 4, 3, 2]}], "z": 2},
+    "far_paws": {"union": [{"rect": [15, 17, 2, 1]}, {"rect": [11, 17, 2, 2]}, {"rect": [14, 18, 2, 1]}], "z": 3},
+    "tail": {"union": [{"rect": [19, 7, 2, 1]}, {"rect": [19, 8, 3, 3]}, {"rect": [18, 11, 4, 1]}, {"rect": [18, 12, 3, 1]}, {"rect": [17, 13, 4, 1]}, {"rect": [17, 14, 3, 1]}], "z": 4},
+    "body": {"union": [{"rect": [9, 13, 8, 1]}, {"rect": [8, 14, 10, 1]}, {"rect": [7, 15, 12, 2]}, {"rect": [7, 17, 11, 1]}], "z": 5},
+    "paws": {"union": [{"rect": [16, 17, 4, 1]}, {"rect": [7, 17, 4, 1]}, {"rect": [18, 18, 2, 1]}, {"rect": [7, 18, 2, 1]}, {"rect": [19, 19, 2, 2]}, {"rect": [6, 19, 2, 2]}], "z": 6},
+    "ears": {"union": [{"rect": [8, 10, 4, 2]}, {"rect": [10, 8, 4, 2]}, {"rect": [12, 6, 4, 2]}, {"rect": [14, 5, 3, 2]}], "z": 7},
+    "head": {"union": [{"rect": [4, 12, 6, 1]}, {"rect": [3, 13, 8, 1]}, {"rect": [2, 14, 9, 2]}, {"rect": [1, 16, 10, 1]}, {"rect": [2, 17, 9, 1]}, {"rect": [3, 18, 7, 1]}], "z": 8},
+    "body_light": {"union": [{"rect": [13, 13, 4, 1]}, {"rect": [16, 14, 2, 1]}], "z": 9},
+    "body_shade": {"union": [{"rect": [9, 13, 2, 1]}, {"rect": [8, 14, 3, 1]}, {"rect": [7, 15, 2, 2]}, {"rect": [10, 17, 6, 1]}], "z": 10},
+    "flank_mark": {"union": [{"rect": [14, 14, 1, 1]}, {"rect": [11, 14, 1, 1]}, {"rect": [14, 15, 2, 1]}, {"rect": [11, 15, 2, 1]}, {"rect": [15, 16, 1, 1]}, {"rect": [12, 16, 1, 1]}], "z": 14},
+    "tail_light": {"union": [{"rect": [21, 10, 1, 2]}, {"rect": [20, 12, 1, 2]}], "z": 15},
+    "tail_shade": {"union": [{"rect": [19, 10, 1, 1]}, {"rect": [18, 11, 1, 2]}, {"rect": [17, 13, 1, 2]}], "z": 16},
+    "tail_mark": {"union": [{"rect": [19, 7, 2, 1]}, {"rect": [19, 8, 3, 2]}], "z": 17},
+    "ear_light": {"union": [{"rect": [12, 8, 2, 1]}, {"rect": [10, 10, 2, 1]}], "z": 18},
+    "ear_inner": {"union": [{"rect": [10, 9, 3, 1]}, {"rect": [9, 11, 2, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [13, 7, 3, 1]}, {"rect": [9, 6, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [14, 5, 3, 2]}, {"rect": [10, 4, 3, 2]}], "z": 22},
+    "face_light": {"union": [{"rect": [8, 12, 2, 1]}, {"rect": [9, 13, 2, 1]}, {"rect": [10, 14, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [10, 16, 1, 1]}, {"rect": [9, 17, 2, 1]}, {"rect": [6, 18, 4, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [5, 12, 4, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [6, 12, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [2, 16, 2, 1]}, {"rect": [2, 17, 3, 1]}, {"rect": [3, 18, 3, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [4, 14, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [4, 14, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [1, 16, 1, 1]}], "z": 30},
+    "claws": {"union": [{"rect": [20, 20, 1, 1]}, {"rect": [7, 20, 1, 1]}], "z": 36},
+    "silhouette": {"union": [{"from": "far_ear"}, {"from": "far_paws"}, {"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_down_push_1",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [11, 14], "neck": [12, 13]}},
+  "regions": {
+    "tail": {"union": [{"rect": [14, 4, 2, 1]}, {"rect": [13, 5, 4, 3]}, {"rect": [14, 8, 2, 2]}], "z": 4},
+    "tail_mark": {"union": [{"rect": [14, 4, 2, 1]}, {"rect": [13, 5, 4, 1]}], "z": 17},
+    "tail_shade": {"union": [{"rect": [16, 6, 1, 2]}, {"rect": [15, 8, 1, 2]}], "z": 16},
+    "body": {"union": [{"rect": [9, 9, 6, 1]}, {"rect": [8, 10, 8, 2]}, {"rect": [7, 12, 10, 7]}], "z": 5},
+    "body_light": {"union": [{"rect": [9, 9, 3, 1]}, {"rect": [8, 10, 2, 1]}, {"rect": [7, 12, 1, 3]}], "z": 9},
+    "body_shade": {"union": [{"rect": [15, 10, 1, 2]}, {"rect": [15, 12, 2, 2]}, {"rect": [16, 14, 1, 4]}], "z": 10},
+    "paws": {"union": [{"rect": [6, 18, 2, 3]}, {"rect": [16, 18, 2, 2]}], "z": 6},
+    "claws": {"union": [{"rect": [6, 20, 1, 1]}, {"rect": [17, 19, 1, 1]}], "z": 36},
+    "head": {"union": [{"rect": [7, 14, 8, 1]}, {"rect": [6, 15, 10, 4]}, {"rect": [7, 19, 8, 1]}], "z": 8},
+    "face_light": {"union": [{"rect": [7, 14, 3, 1]}, {"rect": [6, 15, 2, 1]}, {"rect": [6, 16, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [15, 15, 1, 3]}, {"rect": [14, 18, 2, 1]}, {"rect": [13, 19, 2, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [9, 14, 1, 2]}, {"rect": [12, 14, 1, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [10, 14, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [9, 18, 4, 1]}, {"rect": [10, 19, 2, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [7, 16, 2, 2]}, {"rect": [13, 16, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [8, 16, 1, 2]}, {"rect": [13, 16, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [10, 18, 2, 1]}], "z": 30},
+    "ears": {"union": [{"rect": [4, 7, 2, 1]}, {"rect": [16, 7, 2, 1]}, {"rect": [4, 8, 3, 3]}, {"rect": [15, 8, 3, 3]}, {"rect": [5, 11, 3, 2]}, {"rect": [14, 11, 3, 2]}, {"rect": [6, 13, 3, 1]}, {"rect": [13, 13, 3, 1]}, {"rect": [7, 14, 2, 1]}, {"rect": [13, 14, 2, 1]}], "z": 7},
+    "ear_light": {"union": [{"rect": [4, 10, 1, 1]}, {"rect": [5, 11, 1, 2]}, {"rect": [6, 13, 1, 1]}], "z": 18},
+    "ear_shade": {"union": [{"rect": [17, 10, 1, 1]}, {"rect": [16, 11, 1, 2]}, {"rect": [15, 13, 1, 1]}], "z": 19},
+    "ear_inner": {"union": [{"rect": [5, 10, 1, 1]}, {"rect": [16, 10, 1, 1]}, {"rect": [6, 11, 1, 2]}, {"rect": [15, 11, 1, 2]}, {"rect": [7, 13, 1, 1]}, {"rect": [14, 13, 1, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [4, 9, 3, 1]}, {"rect": [15, 9, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [4, 7, 2, 1]}, {"rect": [16, 7, 2, 1]}, {"rect": [4, 8, 3, 1]}, {"rect": [15, 8, 3, 1]}], "z": 22},
+    "silhouette": {"union": [{"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_down_push_2",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [13, 14], "neck": [12, 13]}},
+  "regions": {
+    "tail": {"union": [{"rect": [14, 4, 2, 1]}, {"rect": [13, 5, 4, 3]}, {"rect": [14, 8, 2, 2]}], "z": 4},
+    "tail_mark": {"union": [{"rect": [14, 4, 2, 1]}, {"rect": [13, 5, 4, 1]}], "z": 17},
+    "tail_shade": {"union": [{"rect": [16, 6, 1, 2]}, {"rect": [15, 8, 1, 2]}], "z": 16},
+    "body": {"union": [{"rect": [9, 9, 6, 1]}, {"rect": [8, 10, 8, 2]}, {"rect": [7, 12, 10, 7]}], "z": 5},
+    "body_light": {"union": [{"rect": [9, 9, 3, 1]}, {"rect": [8, 10, 2, 1]}, {"rect": [7, 12, 1, 3]}], "z": 9},
+    "body_shade": {"union": [{"rect": [15, 10, 1, 2]}, {"rect": [15, 12, 2, 2]}, {"rect": [16, 14, 1, 4]}], "z": 10},
+    "paws": {"union": [{"rect": [6, 18, 2, 2]}, {"rect": [16, 18, 2, 3]}], "z": 6},
+    "claws": {"union": [{"rect": [6, 19, 1, 1]}, {"rect": [17, 20, 1, 1]}], "z": 36},
+    "head": {"union": [{"rect": [9, 14, 8, 1]}, {"rect": [8, 15, 10, 4]}, {"rect": [9, 19, 8, 1]}], "z": 8},
+    "face_light": {"union": [{"rect": [9, 14, 3, 1]}, {"rect": [8, 15, 2, 1]}, {"rect": [8, 16, 1, 1]}], "z": 23},
+    "face_shade": {"union": [{"rect": [17, 15, 1, 3]}, {"rect": [16, 18, 2, 1]}, {"rect": [15, 19, 2, 1]}], "z": 24},
+    "brow_warm": {"union": [{"rect": [11, 14, 1, 2]}, {"rect": [14, 14, 1, 2]}], "z": 25},
+    "brow_mark": {"union": [{"rect": [12, 14, 2, 2]}], "z": 26},
+    "muzzle": {"union": [{"rect": [11, 18, 4, 1]}, {"rect": [12, 19, 2, 1]}], "z": 27},
+    "eye": {"union": [{"rect": [9, 16, 2, 2]}, {"rect": [15, 16, 2, 2]}], "z": 28},
+    "pupil": {"union": [{"rect": [10, 16, 1, 2]}, {"rect": [15, 16, 1, 2]}], "z": 29},
+    "nose": {"union": [{"rect": [12, 18, 2, 1]}], "z": 30},
+    "ears": {"union": [{"rect": [6, 7, 2, 1]}, {"rect": [18, 7, 2, 1]}, {"rect": [6, 8, 3, 3]}, {"rect": [17, 8, 3, 3]}, {"rect": [7, 11, 3, 2]}, {"rect": [16, 11, 3, 2]}, {"rect": [8, 13, 3, 1]}, {"rect": [15, 13, 3, 1]}, {"rect": [9, 14, 2, 1]}, {"rect": [15, 14, 2, 1]}], "z": 7},
+    "ear_light": {"union": [{"rect": [6, 10, 1, 1]}, {"rect": [7, 11, 1, 2]}, {"rect": [8, 13, 1, 1]}], "z": 18},
+    "ear_shade": {"union": [{"rect": [19, 10, 1, 1]}, {"rect": [18, 11, 1, 2]}, {"rect": [17, 13, 1, 1]}], "z": 19},
+    "ear_inner": {"union": [{"rect": [7, 10, 1, 1]}, {"rect": [18, 10, 1, 1]}, {"rect": [8, 11, 1, 2]}, {"rect": [17, 11, 1, 2]}, {"rect": [9, 13, 1, 1]}, {"rect": [16, 13, 1, 1]}], "z": 20},
+    "ear_warm": {"union": [{"rect": [6, 9, 3, 1]}, {"rect": [17, 9, 3, 1]}], "z": 21},
+    "ear_tip": {"union": [{"rect": [6, 7, 2, 1]}, {"rect": [18, 7, 2, 1]}, {"rect": [6, 8, 3, 1]}, {"rect": [17, 8, 3, 1]}], "z": 22},
+    "silhouette": {"union": [{"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_up_push_1",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [11, 12], "neck": [12, 14]}},
+  "regions": {
+    "ears": {"union": [{"rect": [6, 5, 2, 2]}, {"rect": [6, 7, 3, 3]}, {"rect": [7, 10, 3, 4]}, {"rect": [14, 5, 2, 2]}, {"rect": [13, 7, 3, 3]}, {"rect": [12, 10, 3, 4]}], "z": 1},
+    "ear_tip": {"union": [{"rect": [6, 5, 2, 2]}, {"rect": [14, 5, 2, 2]}, {"rect": [6, 7, 3, 1]}, {"rect": [13, 7, 3, 1]}], "z": 3},
+    "ear_warm": {"union": [{"rect": [6, 8, 3, 1]}, {"rect": [13, 8, 3, 1]}], "z": 2},
+    "ear_light": {"union": [{"rect": [6, 9, 1, 1]}, {"rect": [7, 10, 1, 3]}], "z": 2},
+    "ear_shade": {"union": [{"rect": [15, 9, 1, 1]}, {"rect": [14, 10, 1, 3]}], "z": 2},
+    "head": {"union": [{"rect": [8, 12, 6, 2]}], "z": 1},
+    "body": {"union": [{"rect": [9, 13, 6, 1]}, {"rect": [8, 14, 8, 1]}, {"rect": [7, 15, 10, 4]}], "z": 5},
+    "body_light": {"union": [{"rect": [9, 13, 3, 1]}, {"rect": [8, 14, 2, 1]}, {"rect": [7, 15, 1, 3]}], "z": 9},
+    "body_shade": {"union": [{"rect": [15, 14, 1, 1]}, {"rect": [15, 15, 2, 1]}, {"rect": [16, 16, 1, 3]}, {"rect": [13, 18, 3, 1]}], "z": 10},
+    "paws": {"union": [{"rect": [8, 19, 3, 2]}, {"rect": [13, 19, 3, 1]}], "z": 6},
+    "claws": {"union": [{"rect": [8, 20, 1, 1]}, {"rect": [10, 20, 1, 1]}, {"rect": [13, 19, 1, 1]}, {"rect": [15, 19, 1, 1]}], "z": 36},
+    "tail": {"union": [{"rect": [12, 11, 2, 1]}, {"rect": [11, 12, 4, 3]}, {"rect": [12, 15, 2, 2]}], "z": 12},
+    "tail_mark": {"union": [{"rect": [12, 11, 2, 1]}, {"rect": [11, 12, 4, 1]}], "z": 17},
+    "tail_shade": {"union": [{"rect": [14, 13, 1, 2]}, {"rect": [13, 15, 1, 2]}], "z": 16},
+    "silhouette": {"union": [{"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
+{
+  "type": "sprite",
+  "name": "familiar_up_push_2",
+  "size": [24, 24],
+  "palette": "familiar",
+  "metadata": {"points": {"head": [13, 12], "neck": [12, 14]}},
+  "regions": {
+    "ears": {"union": [{"rect": [8, 5, 2, 2]}, {"rect": [8, 7, 3, 3]}, {"rect": [9, 10, 3, 4]}, {"rect": [16, 5, 2, 2]}, {"rect": [15, 7, 3, 3]}, {"rect": [14, 10, 3, 4]}], "z": 1},
+    "ear_tip": {"union": [{"rect": [8, 5, 2, 2]}, {"rect": [16, 5, 2, 2]}, {"rect": [8, 7, 3, 1]}, {"rect": [15, 7, 3, 1]}], "z": 3},
+    "ear_warm": {"union": [{"rect": [8, 8, 3, 1]}, {"rect": [15, 8, 3, 1]}], "z": 2},
+    "ear_light": {"union": [{"rect": [8, 9, 1, 1]}, {"rect": [9, 10, 1, 3]}], "z": 2},
+    "ear_shade": {"union": [{"rect": [17, 9, 1, 1]}, {"rect": [16, 10, 1, 3]}], "z": 2},
+    "head": {"union": [{"rect": [10, 12, 6, 2]}], "z": 1},
+    "body": {"union": [{"rect": [9, 13, 6, 1]}, {"rect": [8, 14, 8, 1]}, {"rect": [7, 15, 10, 4]}], "z": 5},
+    "body_light": {"union": [{"rect": [9, 13, 3, 1]}, {"rect": [8, 14, 2, 1]}, {"rect": [7, 15, 1, 3]}], "z": 9},
+    "body_shade": {"union": [{"rect": [15, 14, 1, 1]}, {"rect": [15, 15, 2, 1]}, {"rect": [16, 16, 1, 3]}, {"rect": [13, 18, 3, 1]}], "z": 10},
+    "paws": {"union": [{"rect": [8, 19, 3, 1]}, {"rect": [13, 19, 3, 2]}], "z": 6},
+    "claws": {"union": [{"rect": [8, 19, 1, 1]}, {"rect": [10, 19, 1, 1]}, {"rect": [13, 20, 1, 1]}, {"rect": [15, 20, 1, 1]}], "z": 36},
+    "tail": {"union": [{"rect": [12, 11, 2, 1]}, {"rect": [11, 12, 4, 3]}, {"rect": [12, 15, 2, 2]}], "z": 12},
+    "tail_mark": {"union": [{"rect": [12, 11, 2, 1]}, {"rect": [11, 12, 4, 1]}], "z": 17},
+    "tail_shade": {"union": [{"rect": [14, 13, 1, 2]}, {"rect": [13, 15, 1, 2]}], "z": 16},
+    "silhouette": {"union": [{"from": "tail"}, {"from": "body"}, {"from": "paws"}, {"from": "ears"}, {"from": "head"}], "z": 0},
+    "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": 0},
+    "ear_rim": {"base": {"union": [{"from": "ear_tip", "transform": "translate(0, -1)"}, {"from": "ear_tip", "transform": "translate(-1, 0)"}, {"from": "ear_tip", "transform": "translate(1, 0)"}, {"from": "ear_tip", "transform": "translate(0, 1)"}]}, "subtract": [{"from": "silhouette"}], "z": 1}
+  }
+}
+
 {"type": "animation", "name": "idle_down", "frames": ["familiar_down_stand"], "duration": 125, "loop": true}
 
 {"type": "animation", "name": "walk_down", "frames": ["familiar_down_stand", "familiar_down_step_1", "familiar_down_stand", "familiar_down_step_2"], "duration": 125, "loop": true}
@@ -1674,6 +1965,14 @@
 {"type": "animation", "name": "swim_right", "frames": ["familiar_right_swim_1", "familiar_right_swim_2"], "duration": 250, "loop": true}
 
 {"type": "animation", "name": "swim_left", "frames": ["familiar_left_swim_1", "familiar_left_swim_2"], "duration": 250, "loop": true}
+
+{"type": "animation", "name": "push_down", "frames": ["familiar_down_push_1", "familiar_down_push_2"], "duration": 300, "loop": true}
+
+{"type": "animation", "name": "push_up", "frames": ["familiar_up_push_1", "familiar_up_push_2"], "duration": 300, "loop": true}
+
+{"type": "animation", "name": "push_right", "frames": ["familiar_right_push_1", "familiar_right_push_2"], "duration": 300, "loop": true}
+
+{"type": "animation", "name": "push_left", "frames": ["familiar_left_push_1", "familiar_left_push_2"], "duration": 300, "loop": true}
 
 {
   "type": "sprite",

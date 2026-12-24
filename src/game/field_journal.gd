@@ -47,6 +47,7 @@ const WAYS: Dictionary[String, String] = {
 	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"ferried": "It rose beside you and took your familiar out onto the water.",
+	"leaned": "You leaned on the same boulder, until it rolled away.",
 	"taught": "It let your familiar jump along with its young.",
 	"followed": "You walked ahead, and it came along behind you.",
 	"herd": "You went with the herd, both of you, to the end of the old path.",

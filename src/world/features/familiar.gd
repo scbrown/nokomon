@@ -1,7 +1,8 @@
 extends WorldFeature
 ## The familiar: how it is found and named, how it follows, what it says, and how
 ## watching Gloamoth from the ferns teaches it to glow. Where it digs is decided by
-## the features burrow, buried and tunnel, which send it there.
+## the features burrow, buried and tunnel, which send it there. What it helps to move is up to
+## HeavyFeature, and boulder teaches it.
 
 const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
@@ -177,6 +178,13 @@ func carry(sender: WorldFeature, place: Vector2, pose: String) -> void:
 		_errand_pose = pose
 
 
+## Frees it from whoever has it now, for somebody whom the player wants it to help at once.
+## The others ask for it again by themselves.
+func hurry_to(sender: WorldFeature) -> void:
+	if _sender != null and _sender != sender:
+		call_back(_sender)
+
+
 ## It is in the air, so many source pixels over this place, and in front of whatever stands
 ## there. Only for who has sent it, and until it is sent on or called back.
 func fly(sender: WorldFeature, place: Vector2, height: float, pose: String) -> void:
@@ -268,6 +276,12 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.digs():
 			return "{name} looks down the burrow, and then at its own paws."
 		return "{name} will not leave those stones alone. Something scratches underneath, and it scratches back."
+	if Rect2(930, 54, 270, 276).has_point(place):
+		if session.familiar.moves_things():
+			return "{name} looks up at the nests and keeps its ears flat, so that nobody takes them for branches."
+		if glows():
+			return "{name} looks from the boulder to the Mossbarrow and back. It would like to know when exactly one has to push."
+		return "{name} leans on the boulder, slides down, and pretends that it only wanted to sit there."
 	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
 		return "{name} hides behind your boots. The clinic smells of soap."
 	if Rect2(120, 400, 300, 200).has_point(place):
@@ -375,7 +389,7 @@ func _show_look() -> void:
 	_outfit.queue_redraw()
 
 
-## On the frame that is shown now. Both looks share their attachment points.
+## On the frame that is shown now. All looks share their attachment points.
 func _draw_outfit() -> void:
 	var picture := companion.sprite_frames.get_frame_texture(companion.animation, companion.frame)
 	if picture == null:

@@ -57,6 +57,8 @@ func setup() -> void:
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
 	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
+	for heavy: String in ["Boulder", "DeadTree", "DitchStone", "NurseLog"]:
+		world.get_node(heavy).moved.connect(Sound.play.bind(&"world/snag", 0.7))
 	for gap: StringName in [&"BankGap", &"CleftGap", &"SandGap", &"AirLesson"]:
 		world.get_node(NodePath(gap)).jumped.connect(Sound.play.bind(&"strikes/air", 1.3))
 	_part = session.clock.part()
@@ -197,7 +199,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.GLIDE_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.MOVE_FACT, Familiar.GLIDE_FACT:
 			Sound.play(&"battle/friend")
 		SlagWater.DRUNK:
 			if session.world_state.get_fact(key) >= SlagWater.Kind.CLEAR:

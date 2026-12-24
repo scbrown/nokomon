@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-73 lines, 5616 letters, about 7 minutes.
+75 lines, 5735 letters, about 7 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -25,11 +25,13 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/shelter` | 60 | 5 | In the morning, stand still by the prints before the Hollow. |
 | `narration/guide/swim` | 60 | 5 | Stand still on the jetty at the ice pond, south of the town. |
 | `narration/guide/ferry` | 57 | 5 | In the evening, look out over the ice pond south of town. |
+| `narration/guide/boulder` | 59 | 5 | Lean on the boulder with the Mossbarrow, north of the path. |
 | `narration/guide/farms` | 60 | 5 | Walk west out of Brassleaf, past the signpost, to the farms. |
 | `narration/guide/farm_folk` | 58 | 5 | Ask at the farms about the old path: farmyard and orchard. |
 | `narration/guide/old_path` | 58 | 5 | Wait for dusk in the hay at the farms. Watch the old path. |
 | `narration/guide/gate` | 60 | 5 | Go to the tied gate at the farms, south of the railway bank. |
 | `narration/guide/landmarks` | 59 | 5 | Look closely at what stands out at the farms, west of town. |
+| `narration/guide/ditch` | 60 | 5 | Push the stone out of the ditch at the farms, by the barley. |
 | `narration/guide/glide` | 57 | 5 | By day, watch the birds on the railway bank at the farms. |
 | `narration/guide/cleft` | 59 | 5 | In the evening, cross the cleft in the north of the Hollow. |
 | `narration/guide/free_play` | 61 | 5 | Look around Brassleaf and Fernwood, and see what has changed. |
