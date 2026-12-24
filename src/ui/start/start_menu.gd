@@ -1,0 +1,129 @@
+class_name StartMenu
+extends Control
+## The first thing the player sees: continue the saved game or begin a new one.
+## Main also runs without this menu, so a test or tool can start it directly.
+
+const MAIN := "res://src/main/main.tscn"
+const TITLE: Texture2D = preload("res://assets/gen/title.png")
+const CONTINUE := &"continue"
+const NEW_GAME := &"new_game"
+const START_OVER := &"start_over"
+const BACK := &"back"
+const QUIT := &"quit"
+const CORNER := Vector2(66, 57)
+const WIDTH := 468
+
+## Where the game is saved. A test or tool has to set it before adding the menu
+## to the tree; only the running game uses the player's save.
+var store: SaveStore
+
+var _save: SaveData
+var _list: MenuList
+var _message: Label
+
+
+func _ready() -> void:
+	if not OS.has_feature("web"):
+		get_window().min_size = Vector2i(640, 360)
+	if store == null and get_tree().current_scene == self:
+		store = SaveStore.new()
+	assert(store != null)
+	_build_interface()
+	# So that the game begins with the prompts of the device used here.
+	add_child(InputGuard.new())
+	_save = store.load_save()
+	_show_first_page()
+
+
+func _show_first_page() -> void:
+	var options: Dictionary[StringName, String] = {}
+	if _save != null:
+		options[CONTINUE] = "Continue"
+	options[NEW_GAME] = "New Game"
+	options[MenuList.FULL_SCREEN] = ""
+	if OS.has_feature("pc"):
+		options[QUIT] = "Quit"
+	_list.show_options(options)
+	_say(describe(_save) if _save != null else store.notice)
+
+
+## The careful answer comes first, so that pressing on by habit changes nothing.
+func _ask_to_start_over() -> void:
+	_say("Begin again from the start? Your present game is kept beside it as a backup file.")
+	_list.show_options({BACK: "No, Go Back", START_OVER: "Yes, New Game"})
+
+
+func _say(message: String) -> void:
+	_message.text = message
+	_message.visible = not message.is_empty()
+
+
+## Where the saved party is and how far it has come.
+static func describe(save: SaveData) -> String:
+	var place := "Fernwood"
+	if save.player_position.x < ExplorationWorld.SETTLEMENT_RIGHT:
+		place = "Brassleaf"
+	elif save.player_position.x >= ExplorationWorld.HOLLOW_X:
+		place = "The Hollow"
+	var levels := save.party.map(func(creature: CreatureInstance) -> int: return creature.level)
+	var lowest: int = levels.min()
+	var highest: int = levels.max()
+	var who := save.party[0].nickname if levels.size() == 1 else "Party of %d" % levels.size()
+	var level := "level %d" % lowest if lowest == highest else "level %d to %d" % [lowest, highest]
+	return "%s\n%s, %s" % [place, who, level]
+
+
+func _on_picked(id: StringName) -> void:
+	match id:
+		CONTINUE:
+			_play()
+		NEW_GAME:
+			if _save != null:
+				_ask_to_start_over()
+			else:
+				_play()
+		START_OVER:
+			if store.keep_backup():
+				_play()
+			else:
+				_show_first_page()
+				_say(store.notice)
+		BACK:
+			_show_first_page()
+		QUIT:
+			get_tree().quit()
+
+
+func _on_cancelled() -> void:
+	if _list.has_option(BACK):
+		_show_first_page()
+
+
+## Main reads the save itself; without one it begins a new game.
+func _play() -> void:
+	var main: Main = load(MAIN).instantiate()
+	main.save_store = store
+	get_tree().change_scene_to_node(main)
+
+
+func _build_interface() -> void:
+	var column := VBoxContainer.new()
+	column.position = CORNER
+	column.custom_minimum_size.x = WIDTH
+	column.add_theme_constant_override("separation", 24)
+	add_child(column)
+	column.add_child(InventoryScreen.make_picture(TITLE))
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", InventoryScreen.make_frame("frame_pockets", Vector2i(8, 8), Vector2i(30, 30)))
+	column.add_child(plate)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 18)
+	plate.add_child(inside)
+	_message = InventoryScreen.make_label(26, InventoryScreen.PARCHMENT)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inside.add_child(_message)
+	_list = MenuList.new()
+	_list.picked.connect(_on_picked)
+	_list.cancelled.connect(_on_cancelled)
+	inside.add_child(_list)

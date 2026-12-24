@@ -56,6 +56,9 @@ func capture() -> void:
 		main._update_player_input()
 		await _save("touch-party")
 		main._close_party()
+		main.pause.open()
+		await _save("touch-pause")
+		main.pause._resume()
 		main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)], BattleState.Kind.WILD)
 		while main.battle.menu.get_child_count() == 0:
 			await process_frame

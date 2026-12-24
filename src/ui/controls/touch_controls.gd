@@ -1,7 +1,7 @@
 class_name TouchControls
 extends CanvasLayer
-## A ring to walk with and buttons for interact, the satchel and the party, for
-## playing by touch. They send the normal input actions, so nothing else knows of
+## A ring to walk with and buttons for interact, the satchel, the party and the
+## pause menu, for playing by touch. They send the normal input actions, so nothing else knows of
 ## them.
 ##
 ## They show after a touch, until a key or a button is pressed, and only while
@@ -15,6 +15,7 @@ const BUTTON: Texture2D = preload("res://assets/gen/controls_button.png")
 const BUTTON_DOWN: Texture2D = preload("res://assets/gen/controls_button_down.png")
 const HAND: Texture2D = preload("res://assets/gen/controls_hand.png")
 const SATCHEL: Texture2D = preload("res://assets/gen/satchel_badge.png")
+const BARS: Texture2D = preload("res://assets/gen/controls_pause.png")
 const PAW: Texture2D = preload("res://assets/gen/pocket_treats.png")
 ## Screen pixels to one source pixel, as in the rest of the interface.
 const PIXEL := 3
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_add_button(&"interact", HAND, 1)
 	_add_button(&"open_inventory", SATCHEL, PIXEL)
 	_add_button(&"open_party", PAW, PIXEL)
+	_add_button(&"pause", BARS, 1)
 	_add_back()
 	get_viewport().size_changed.connect(_place)
 	_place()
@@ -159,6 +161,9 @@ func _place() -> void:
 	satchel.position = interact.position - Vector2(satchel.size.x * 0.35, satchel.size.y + GAP)
 	var party := _buttons[&"open_party"]
 	party.position = Vector2(interact.position.x, satchel.position.y - party.size.y - GAP)
+	# Out of the way of the thumb.
+	var pause := _buttons[&"pause"]
+	pause.position = Vector2(interact.position.x, area.position.y)
 	_walk(Vector2.ZERO)
 
 

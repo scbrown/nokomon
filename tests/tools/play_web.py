@@ -3,7 +3,7 @@
 
 Usage: tests/tools/play_web.py [chrome] [firefox] [--pictures FOLDER]
 
-Run scripts/build_game.sh web first. Each browser plays a new game: name the
+Run scripts/build_game.sh web first. Each browser starts a new game: name the
 familiar, talk with the doctor, befriend the Mossling with a treat and give it an
 accessory from the satchel. The save in the browser shows whether that worked.
 Then a walk is cut short by switching to another tab, and the player must stand
@@ -37,6 +37,7 @@ TO_CLINIC = [(470, 500), (470, 820), (634, 820)]
 TO_CLEARING = [(634, 850), (1130, 850), (1130, 470)]
 # Where things are on the 1280 x 720 canvas.
 RING, HAND, BAG = (150, 570), (1178, 618), (1128, 456)
+NEW_GAME = (300, 220)
 NAMING_DONE, FRIEND_DONE = (904, 521), (1017, 609)
 SORT, BACK, COSMETICS, GOGGLES, USE = (962, 675), (1142, 675), (160, 464), (539, 243), (1019, 586)
 SECOND_FRIEND = (514, 210)
@@ -80,6 +81,9 @@ class TouchGame(WebGame):
 
     def talk_on(self):
         self.tap(BESIDE)
+
+    def new_game(self):
+        self.tap(NEW_GAME)
 
     def accept_name(self):
         self.tap(NAMING_DONE)
@@ -214,7 +218,7 @@ class KeyGame(WebGame):
     def accept_name(self):
         self.press(self.ENTER)
 
-    accept_friend_name = accept_name
+    new_game = accept_friend_name = accept_name
 
     def hold(self, way):
         self._keys({"type": "keyDown", "value": self.WALK[way]})
@@ -326,6 +330,9 @@ def play(game, pictures):
     if game.save():
         raise Failure("a new game already has a save")
     time.sleep(0.5)
+    picture("start")
+    game.new_game()
+    time.sleep(2)  # The world is built now.
     for _line in range(3):
         game.talk_on()
     picture("naming")

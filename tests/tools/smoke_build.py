@@ -5,8 +5,8 @@ Usage: tests/tools/smoke_build.py [web] [linux] [--pictures FOLDER]
 
 Run scripts/build_game.sh first. For each build this checks, from inside the
 exported game, that every resource of the project is there. Then it plays the
-untouched build with real key presses: name the familiar, walk right, open the satchel, sort a
-pocket (which saves), quit, start again, and save again without walking. The
+untouched build with real key presses: choose New Game, name the familiar, walk right, open the
+satchel, sort a pocket (which saves), quit, start again, choose Continue, and save again without walking. The
 second save must equal the first, so the position was kept. Any error or warning
 in the log fails the run.
 
@@ -460,6 +460,14 @@ def saved_since(game, before):
     return saved if saved and saved[0] != before else None
 
 
+def leave_start_menu(game, picture):
+    """New Game without a save, Continue with one: the first button either way."""
+    time.sleep(0.5)
+    picture("start-menu")
+    game.key("Return")
+    time.sleep(1)  # The world is built now.
+
+
 def meet_familiar(game, picture):
     """The opening scene: three lines, the suggested name, one more line."""
     time.sleep(0.5)
@@ -484,6 +492,7 @@ def play(game, name, pictures):
     game.start()
     if game.save():
         raise Failure("a new game already has a save")
+    leave_start_menu(game, picture)
     named_time = meet_familiar(game, picture)
     game.key("d", 1.5)
     time.sleep(1)  # The camera glides after the player.
@@ -502,7 +511,7 @@ def play(game, name, pictures):
     game.stop()
 
     game.start()
-    time.sleep(0.5)
+    leave_start_menu(game, lambda _moment: None)
     picture("continued")
     game.key(satchel_key())
     time.sleep(0.5)

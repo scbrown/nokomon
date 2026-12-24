@@ -21,7 +21,8 @@ change it.
 7. The glow opens the dark Hollow. Its guardian, Antlermoth, blocks the spring.
 8. Behind it is an old sluice. The player sends the water to the drought-stricken
    town or back to the pool. Both places visibly change, and neither choice is
-   free.
+   free. A short closing scene shows both and thanks the party, and the world stays
+   open.
 
 **Proposals**
 
@@ -383,6 +384,42 @@ func blocks(position_value: Vector2) -> bool      # true where the player may no
 Features get the interact key before creatures do. The player slides along a
 blocked place, and may always walk out of one they already stand in.
 
+**Start and pause** (`src/ui/start/`, `src/ui/pause/`): the game starts in
+`start_menu.tscn`, which gives `Main` its `save_store`. New Game over an existing
+save asks once more and first calls `SaveStore.keep_backup()`, which renames the
+save to `save.backup-1.json` and so on. The pause menu opens only while
+`world.player.input_enabled`, so a feature or screen that stops the player also
+keeps it shut. Leaving saves; if that fails, the menu says so and offers to leave
+without saving (**Proposal**). `Main` started directly has no menu, and without a
+`save_store` its pause menu has no way out to one.
+
+**The guide** (`src/game/story_guide.gd`): `StoryGuide.line(party, world_state)`
+returns one short hint for the present step, from the party and facts alone. The
+steps follow the play-through above:
+
+| Step | Present while |
+| --- | --- |
+| Meet the familiar | there is no `familiar_name` |
+| First friend | nobody has joined yet |
+| Two fit | fewer than two in the party can battle |
+| The pool | not `brackenewt_joined`, and not yet past the rival |
+| The lesson | not `adaptation_glow` |
+| The rival | not `rival_beaten` |
+| The Hollow | not `guardian_calmed` |
+| The sluice | no `water_goes_to`; needs no fit party |
+| Free play | the water is decided |
+
+The first one that holds counts, but a calm guardian leads straight to the sluice.
+The pool may be left out (**Proposal**). A line hints and gives no orders, has at
+most 62 letters so that it fits into the satchel, and says nothing of the decision.
+`notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
+for six seconds of play; when it is empty, a changed hint takes its place.
+
+**The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
+had its say after `water_goes_to` is set: the town, the pool, then the party by
+name. It is played once and not saved; whoever quits during it goes on in the open
+world (**Proposal**).
+
 A new game is one without a save: the familiar feature then plays the opening
 scene and sets `familiar_name`. A save without that fact gets the default name.
 A test or tool that starts `Main` without a save and wants no opening scene sets
@@ -424,6 +461,7 @@ a button:
 | `interact` | F | A | hand |
 | `open_inventory` | Tab, Backspace | Y | bag |
 | `open_party` | P | X | paw |
+| `pause` | Escape | Start | two bars |
 | `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
 | `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
 | `sort_items` | S | Start | a SORT button |
@@ -433,13 +471,14 @@ a button:
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
-- The ring and the three buttons (`src/ui/controls/touch_controls.gd`) show after
+- The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
   A screen that covers the world therefore stops the player, and needs buttons of
   its own for touch, at least 48 units high. The party screen has no way back by
   touch, so the controls add a BACK button to it.
 - `InputGuard` lets go of what is held when the window or browser tab loses the
-  focus and when a gamepad is unplugged.
+  focus and when a gamepad is unplugged. The start menu has one too, so that the
+  game begins with the prompts of the device used there.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and

@@ -8,7 +8,7 @@ const COSMETICS := 3
 const GAMEPAD_BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"interact": JOY_BUTTON_A, &"open_inventory": JOY_BUTTON_Y, &"open_party": JOY_BUTTON_X,
 	&"page_previous": JOY_BUTTON_LEFT_SHOULDER, &"page_next": JOY_BUTTON_RIGHT_SHOULDER,
-	&"sort_items": JOY_BUTTON_START, &"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
+	&"sort_items": JOY_BUTTON_START, &"pause": JOY_BUTTON_START, &"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
 	&"move_up": JOY_BUTTON_DPAD_UP, &"move_down": JOY_BUTTON_DPAD_DOWN,
 	&"move_left": JOY_BUTTON_DPAD_LEFT, &"move_right": JOY_BUTTON_DPAD_RIGHT,
 	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
@@ -44,6 +44,7 @@ func _run() -> void:
 	await _play_with_gamepad()
 	await _play_by_touch()
 	await _test_battle_with_gamepad()
+	await _test_start_menu()
 	await _start()
 	await _test_gamepad_actions()
 	await _test_letting_go()
@@ -62,7 +63,7 @@ func _play_with_keys() -> void:
 	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
 	await _key(KEY_ENTER)
 	await _key(KEY_F)
-	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY")
+	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY    ESC  PAUSE")
 	await _walk_to_doctor(func(way: Vector2, held: bool) -> void: _send_key(WALK_KEYS[way], held))
 	await _key(KEY_F)
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "keys: the doctor talks")
@@ -97,7 +98,7 @@ func _play_with_gamepad() -> void:
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
 	await _button(JOY_BUTTON_START)
 	await _button(JOY_BUTTON_A)
-	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY")
+	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    START  PAUSE")
 	# The stick to the sides, and the cross up and down.
 	await _walk_to_doctor(func(way: Vector2, held: bool) -> void:
 		if way.x != 0:
@@ -123,6 +124,10 @@ func _play_with_gamepad() -> void:
 	await _button(JOY_BUTTON_B)
 	_expect(not main.inventory.visible, "gamepad: B closes the satchel")
 	_expect(not touch.visible, "gamepad: no controls on the screen")
+	await _button(JOY_BUTTON_START)
+	_expect(main.pause.visible, "gamepad: Start pauses")
+	await _button(JOY_BUTTON_B)
+	_expect(not main.pause.visible and main.world.player.input_enabled, "gamepad: B goes on")
 	main.free()
 
 
@@ -188,6 +193,10 @@ func _play_by_touch() -> void:
 	await _tap(_middle(touch._back))
 	await _tap(_middle(touch._back))
 	_expect(not main.party_screen.visible and touch._ring.visible, "touch: BACK closes the party")
+	await _tap(_middle(touch._buttons[&"pause"]))
+	_expect(main.pause.visible and not touch.visible, "touch: the bars pause, and the controls are gone")
+	await _tap(_middle(main.pause._list._buttons[PauseMenu.RESUME]))
+	_expect(not main.pause.visible and touch.visible, "touch: Resume goes on")
 	main.free()
 
 
@@ -213,6 +222,25 @@ func _test_battle_with_gamepad() -> void:
 	main.free()
 
 
+## The game begins with the prompts of the device that chose New Game.
+func _test_start_menu() -> void:
+	var folder := DirAccess.create_temp("nokomon_controls_test")
+	for by_touch: bool in [true, false]:
+		Prompts.device = Prompts.Device.KEYS
+		var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
+		menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+		change_scene_to_node(menu)
+		await _settle()
+		if by_touch:
+			await _tap(_middle(menu._list._buttons[StartMenu.NEW_GAME]))
+		else:
+			await _button(JOY_BUTTON_A)
+		await _settle()
+		_expect_text((current_scene as Main).dialogue._hint, "TAP  CONTINUE" if by_touch else "A  CONTINUE")
+	current_scene.free()
+	folder = null
+
+
 ## Also on a second gamepad, which has another device number.
 func _test_gamepad_actions() -> void:
 	for device in 2:
@@ -234,6 +262,7 @@ func _test_gamepad_actions() -> void:
 		await _settle()
 	main._close_party()
 	main.inventory.hide()
+	main.pause.hide()
 	main._update_player_input()
 	await _settle()
 	# Every action of the game can be done with a gamepad.
@@ -251,7 +280,7 @@ func _test_letting_go() -> void:
 	Input.joy_connection_changed.emit(0, false)
 	await _settle()
 	_expect(_push() == Vector2.ZERO, "unplugged: nothing is held: %s" % _push())
-	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY")
+	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY    ESC  PAUSE")
 	_send_key(KEY_A, true)
 	_send_stick(JOY_AXIS_LEFT_Y, 1.0)
 	await _settle()

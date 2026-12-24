@@ -99,3 +99,14 @@
     cuff_light: {rect: [7, 20, 10, 1]},
   },
 }
+
+// Two bars, for the pause menu.
+{
+  type: "sprite", name: "controls_pause", size: [18, 20],
+  palette: {edge: "#172422", light: "#e7d59e", shade: "#d0a466"},
+  regions: {
+    edge: {union: [{rect: [0, 0, 8, 20]}, {rect: [10, 0, 8, 20]}]},
+    light: {union: [{rect: [1, 1, 6, 18]}, {rect: [11, 1, 6, 18]}]},
+    shade: {union: [{rect: [5, 1, 2, 18]}, {rect: [15, 1, 2, 18]}]},
+  },
+}

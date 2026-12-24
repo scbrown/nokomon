@@ -9,7 +9,8 @@ extends Node
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: PromptLabel = $Interface/Hud/Prompt
 @onready var touch_controls: TouchControls = $TouchControls
-@onready var notice: Label = $Interface/Hud/Notice
+@onready var notice: NoticeLine = $Interface/Hud/Notice
+@onready var pause: PauseMenu = $Interface/PauseMenu
 
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
 ## tree to use another file.
@@ -33,10 +34,11 @@ func _ready() -> void:
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.sanctuary_requested.connect(_open_sanctuary)
-	prompt.show_prompt("{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY")
+	var actions := "{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY"
+	# The two bars on the screen need no words.
+	prompt.show_prompt(actions + "    {pause}  PAUSE", "", actions)
 	touch_controls.player = world.player
 	touch_controls.needs_back = func() -> bool: return party_screen.visible and not dialogue.visible
-	notice.text = "Explore Brassleaf and approach a visible Nokomon."
 	# Only the running game uses the player's save. A test or tool that adds this
 	# scene itself is not the current scene, so it cannot touch that file.
 	if save_store == null and get_tree().current_scene == self:
@@ -51,6 +53,8 @@ func _ready() -> void:
 	inventory.contents_changed.connect(_on_satchel_changed)
 	session.friends_changed.connect(_dress_world)
 	progress.setup(session, dialogue, world)
+	notice.setup(session, world)
+	pause.setup(session, world)
 	world.add_features(session, dialogue)
 
 
@@ -105,6 +109,7 @@ func _close_party() -> void:
 
 func _open_inventory() -> void:
 	inventory.show()
+	inventory.show_status(StoryGuide.line(session.party, session.world_state))
 	world.set_player_input_enabled(false)
 
 

@@ -1263,3 +1263,17 @@ out = "assets/gen/controls_button_down.png"
 scale = 3
 sprite = "controls_hand"
 out = "assets/gen/controls_hand.png"
+
+[[images]]
+scale = 3
+sprite = "controls_pause"
+out = "assets/gen/controls_pause.png"
+#
+# === set: title ===
+[[images]]
+scale = 1
+composition = "title"
+out = "assets/gen/title.png"
+#
+#
+#
