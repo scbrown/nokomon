@@ -334,7 +334,8 @@ func _note_what_is_shown(main: Main) -> void:
 	var result := String(main.battle.state.result()) if main.battle.state != null else ""
 	var shown := {
 		"battle": main.battle.visible, "progress": main.progress.visible, "talk": main.dialogue.visible,
-		"satchel": main.inventory.visible, "party": main.party_screen.visible, "pause": main.pause.visible,
+		"satchel": main.inventory.visible, "journal": main.journal.visible, "party": main.party_screen.visible,
+		"pause": main.pause.visible,
 		"naming": _is_naming(main), "closing scene": main.has_node("Interface/Closing"),
 		"indoors": ClinicInside.area_at(main.world.player.position) != ClinicInside.Area.OUTSIDE,
 		"battle won": result == "won", "battle lost": result == "lost",
@@ -364,7 +365,10 @@ func _go_back_to_walking() -> void:
 			_fault("the player does not get back to walking")
 			return
 		var main := current_scene as Main
-		if main.pause.visible or main.inventory.visible or main.party_screen.visible and not main.dialogue.visible:
+		if (
+			main.pause.visible or main.inventory.visible or main.journal.visible
+			or main.party_screen.visible and not main.dialogue.visible
+		):
 			_send_key(KEY_ESCAPE)
 		else:
 			if _is_naming(main):

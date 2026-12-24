@@ -61,6 +61,8 @@ const WALK_KEYS: Dictionary[StringName, Side] = {
 var state: BattleState
 ## The player's creatures that have stood on the field in this battle.
 var fought: Array[CreatureInstance] = []
+## The opponents that have stood there.
+var faced: Array[CreatureInstance] = []
 ## Card and creature of each side.
 var cards: Array[BattleCard] = []
 var actors: Array[BattleActor] = []
@@ -122,6 +124,7 @@ func fight(
 	_parties = [party.duplicate(), opponents.duplicate()]
 	_satchel = satchel
 	fought.clear()
+	faced.clear()
 	for side in [PLAYER, OPPONENT]:
 		cards[side].hide()
 		actors[side].hide()
@@ -247,8 +250,9 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 	match event.kind:
 		&"entered":
 			var creature: CreatureInstance = _parties[side][data.index]
-			if side == PLAYER and not fought.has(creature):
-				fought.append(creature)
+			var stood := fought if side == PLAYER else faced
+			if not stood.has(creature):
+				stood.append(creature)
 			card.show_creature(creature, data.hp, data.status)
 			card.show()
 			actor.stand(creature)

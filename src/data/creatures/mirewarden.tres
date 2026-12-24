@@ -23,6 +23,8 @@ script = ExtResource("1")
 id = &"mirewarden"
 species_name = "Mirewarden"
 species_text = "It has outlived the maps of its own marsh. Streams bend to pass the place where it lies."
+habits = "Calm. It lies on the bank for so long that reeds lean on it."
+diet = "It eats leaves and eels, and refuses every treat."
 affinity = &"Water"
 habitat = Array[StringName]([&"forest", &"pool"])
 rarity = 1
@@ -42,6 +44,7 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "wary"
 battle_texture = ExtResource("2")
+face = Vector2i(17, 18)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
 battle_poses = Dictionary[StringName, Texture2D]({

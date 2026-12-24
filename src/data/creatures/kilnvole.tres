@@ -23,6 +23,8 @@ script = ExtResource("1")
 id = &"kilnvole"
 species_name = "Kilnvole"
 species_text = "Its fur has baked hard as brick. In winter, smaller creatures sleep against it."
+habits = "Calm. It digs itself into warm ash and lets smaller animals lean on it."
+diet = "It eats charcoal, and roots that a fire has dried."
 affinity = &"Fire"
 habitat = Array[StringName]([&"forest", &"railway"])
 rarity = 1
@@ -42,6 +44,7 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "wary"
 battle_texture = ExtResource("2")
+face = Vector2i(15, 25)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
 battle_poses = Dictionary[StringName, Texture2D]({

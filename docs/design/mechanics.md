@@ -241,6 +241,36 @@ stronger one of their kind moves in. These have `always_another`: they come agai
 when they were befriended, so that whoever befriends everybody can still find a battle.
 Levels start again after a restart (**Proposal**).
 
+## The Field Journal
+
+USE on the Field Journal in the satchel opens it: two pages for each species and two
+for what the player has decided. Learning about creatures is worth something here,
+because what a page says helps the next time (all of this is a **Proposal**).
+
+| What the player does | What the journal then knows |
+| --- | --- |
+| See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
+| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, the rival sent it out |
+| Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
+| Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
+| Win its friendship | Its story, its trait and what it grows into |
+
+- **Three ways, not one.** Watching, battling and befriending each fill a part that
+  the others leave open, so no page is full after one battle. Watching asks for the
+  same thing that wins a wary creature: to stand still. Walking on interrupts it and
+  loses nothing. A small notebook over the player's head shows that it counts.
+- **No numbers.** The page says "Stand still for a moment", not how long, and names
+  affinities instead of factors.
+- **Hints in pencil.** An empty part says how to fill it, and never what will be there.
+- **A pressed leaf** goes into a page once nothing is missing. Antlermoth belongs to
+  nobody, so its page is full without friendship.
+- **What the player decided** is told with whom it was for, what came of it and what it
+  cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
+- **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
+  journal are only a first proposal for the owner, taken from their `species_text`.
+- **Older saves** know the friendships and the battles with Corin and Antlermoth from
+  the facts they already have. Those pages say that they were met earlier.
+
 ## Data and code: who may touch what
 
 Content is data. Files are found by listing their folder with
@@ -413,7 +443,20 @@ Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of wh
 it wears there, or empty), `party_explained`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
-the spawn ID, such as `befriended_mossling`.
+the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
+ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
+`journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
+
+**The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
+and is replaced with the world state when a save is loaded. The world feature
+`field_notes.gd` notes who is seen and watched: every `VisibleCreature` in the group
+`VisibleCreature.WILD`. `world.creature_met` tells it of encounters, and `main.gd` notes
+each battle. Friends are noted before every save. A new species gets its page
+by itself; give it `habits` and `diet` in its `CreatureDefinition`, and check that they
+say what the engine does. A new decision is a file in `src/data/decisions/`
+(`DecisionDefinition`): the fact, its value, and the words. The screen
+(`src/ui/journal/journal_screen.gd`) only shows what is there. `notice.add(line)` shows
+a line on the HUD once the present one is gone.
 
 **The water decision.** `WaterDecision` (`src/game/water_decision.gd`) reads
 `water_goes_to` and holds what the rival and the familiar say about each result,
