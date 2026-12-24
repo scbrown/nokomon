@@ -165,16 +165,16 @@ func _draw_picture() -> void:
 		Rect2(rect.position + Vector2(0, height), Vector2(rect.size.x, rect.size.y - height)),
 		Rect2(0, waist, size.x, size.y - waist)
 	)
-	rect.position += ahead
-	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics)
+	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics, ahead, waist)
 
 
-## The rows of an ellipse in whole source pixels, like all the art.
-static func shadow_rows(center: Vector2, radii: Vector2i) -> Array[Rect2]:
+## The rows of an ellipse in whole source pixels, like all the art. `pixel` is the
+## size of one of them.
+static func shadow_rows(center: Vector2, radii: Vector2i, pixel := ExplorationWorld.PIXEL) -> Array[Rect2]:
 	var rows: Array[Rect2] = []
 	for row in range(-radii.y, radii.y):
 		var half := roundi(radii.x * sqrt(1.0 - pow((row + 0.5) / radii.y, 2)))
-		rows.append(Rect2(center + Vector2(-half, row) * ExplorationWorld.PIXEL, Vector2(2 * half, 1) * ExplorationWorld.PIXEL))
+		rows.append(Rect2(center + Vector2(-half, row) * pixel, Vector2(2 * half, 1) * pixel))
 	return rows
 
 

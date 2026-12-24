@@ -4,6 +4,10 @@ extends RefCounted
 
 const GENERATED := "res://assets/gen/%s.png"
 const PEOPLE := "res://assets/people/%s_frames.tres"
+## Everybody's shadow is in this group.
+const SHADOWS := &"ground_shadows"
+## Half the size of the shadow of a person or the familiar, in source pixels.
+const SHADOW_RADII := Vector2i(7, 3)
 
 
 ## Something that stands. `feet` is the middle of its lower edge, and the world
@@ -30,8 +34,24 @@ static func person(parent: Node2D, id: String, feet: Vector2, animation := &"idl
 	sprite.position = feet
 	sprite.offset = Vector2(0, PlayerController.FEET)
 	_add(parent, sprite)
+	cast_shadow(sprite, PlayerController.GROUND)
 	sprite.play(animation)
 	return sprite
+
+
+## A small shadow behind somebody who is 24 pixels tall. `ground` is the lower edge
+## of their feet, counted from their position in source pixels.
+static func cast_shadow(sprite: AnimatedSprite2D, ground: int) -> Node2D:
+	var shadow := Node2D.new()
+	shadow.name = "Shadow"
+	shadow.show_behind_parent = true
+	shadow.add_to_group(SHADOWS)
+	shadow.draw.connect(func() -> void:
+		for row in VisibleCreature.shadow_rows(Vector2(0, ground - 1), SHADOW_RADII, 1):
+			shadow.draw_rect(row, VisibleCreature.SHADOW)
+	)
+	sprite.add_child(shadow)
+	return shadow
 
 
 static func generated(asset: String) -> Texture2D:
