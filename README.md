@@ -41,8 +41,8 @@ save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
 
-The web build is 40.3 MB, of which the engine is 39.5 MB and the game 0.5 MB; a
-host that compresses sends 10.5 MB. The first frame came after about 3.3 s from the
+The web build is 41.6 MB, of which the engine is 39.5 MB and the game 1.8 MB; a
+host that compresses sends 11.6 MB. Sound is 0.9 MB of both. The first frame came after about 3.3 s from the
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
