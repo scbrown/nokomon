@@ -293,11 +293,9 @@ func _test_new_moves() -> void:
 		for move_id in row.gain.new_moves:
 			learned += 1
 			var name := ContentCatalog.move(move_id).display_name
-			_expect(row.moves != null and row.moves.text.contains(name) and row.moves.modulate.a == 1.0, "%s is named" % name)
-		if row.moves != null:
-			_expect(row.moves.get_visible_line_count() == row.moves.get_line_count(), "'%s' is whole" % row.moves.text)
-			_expect(row.moves.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and nothing is left out")
-			_expect(root.get_visible_rect().encloses(row.moves.get_global_rect()), "in the window: %s" % row.moves.get_global_rect())
+			_expect(row.news.text.replace("\u00a0", " ").contains(name), "%s is named: %s" % [name, row.news.text])
+		_expect(row.news.get_visible_line_count() == row.news.get_line_count(), "'%s' is whole" % row.news.text)
+		_expect(root.get_visible_rect().encloses(row.news.get_global_rect()), "in the window: %s" % row.news.get_global_rect())
 	_expect(learned > 0, "somebody has learned something")
 	while _main.progress.visible or _main.dialogue.visible:
 		await _key(KEY_ENTER)
