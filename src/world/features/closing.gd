@@ -150,10 +150,10 @@ func _add_card(parent: Control, picture: Control, given_name: String) -> void:
 	parent.add_child(card)
 	var frame := PanelContainer.new()
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	frame.add_theme_stylebox_override("panel", InventoryScreen.make_frame("note", Vector2i(5, 5), Vector2i(12, 12)))
+	frame.theme_type_variation = &"PictureFrame"
 	card.add_child(frame)
 	frame.add_child(picture)
-	var given := InventoryScreen.make_label(24, InventoryScreen.PARCHMENT)
+	var given := InventoryScreen.make_label(&"Label")
 	given.text = given_name
 	given.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(given)

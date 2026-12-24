@@ -145,13 +145,10 @@ func _say(text: String) -> void:
 
 func _make_words() -> Label:
 	var label := Label.new()
-	label.size = Vector2(760, 36)
+	label.label_settings = FamiliarFeature.SIGN_LETTERS
+	label.size = Vector2(900, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 4
-	label.add_theme_font_size_override("font_size", 24)
-	label.add_theme_color_override("font_color", FamiliarFeature.LIGHT_PALE)
-	label.add_theme_color_override("font_outline_color", Color("#172422"))
-	label.add_theme_constant_override("outline_size", 8)
 	label.hide()
 	add_child(label)
 	return label

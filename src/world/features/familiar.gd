@@ -36,6 +36,7 @@ const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT := Color("#ffd16a")
 const LIGHT_PALE := Color("#f3e6bd")
+const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
@@ -329,7 +330,11 @@ func _draw_mote(at: Vector2, size: int) -> void:
 
 func _draw_words(text: String) -> void:
 	# Below the ferns, clear of the moth.
-	var at := world.player.position + Vector2(-300, 93)
-	var font := ThemeDB.fallback_font
-	_signs.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 8, Color("#172422"))
-	_signs.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, LIGHT_PALE)
+	var at := world.player.position + Vector2(-450, 93)
+	for index in SIGN_LETTERS.stacked_shadow_count:
+		_draw_line(at + SIGN_LETTERS.get_stacked_shadow_offset(index), text, SIGN_LETTERS.get_stacked_shadow_color(index))
+	_draw_line(at, text, SIGN_LETTERS.font_color)
+
+
+func _draw_line(at: Vector2, text: String, color: Color) -> void:
+	_signs.draw_string(SIGN_LETTERS.font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 900, SIGN_LETTERS.font_size, color)
