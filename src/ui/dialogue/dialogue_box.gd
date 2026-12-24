@@ -51,6 +51,7 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
 	for line in lines:
 		_message.text = line
+		Sound.play(&"menu/talk")
 		await _answered
 	_show_portrait(null)
 	_close()
@@ -84,6 +85,7 @@ func choose(question: String, options: PackedStringArray) -> int:
 		_add_option(options[index], index)
 	(_options.get_child(0) as Button).grab_focus()
 	var picked: int = await _answered
+	Sound.play(&"menu/confirm")
 	for button in _options.get_children():
 		_options.remove_child(button)
 		button.queue_free()
