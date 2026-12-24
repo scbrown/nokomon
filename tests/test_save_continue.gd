@@ -66,7 +66,7 @@ func _run() -> void:
 	await process_frame
 	_expect(main.session.party[1].nickname == "Button", "named")
 	# The first friend: how to look at the party and dress a friend.
-	_expect(main.dialogue.visible and main.dialogue._message.text.contains("P / X"), "how to look at the party")
+	_expect(main.dialogue.visible and main.dialogue._message.text.contains("Press P to look"), "how to look at the party")
 	main.dialogue._answered.emit(-1)
 	await process_frame
 	_expect(main.dialogue._message.text.contains("OUTFIT"), "how to dress a friend")

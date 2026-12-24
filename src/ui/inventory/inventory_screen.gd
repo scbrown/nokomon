@@ -64,6 +64,8 @@ var _detail_description: Label
 var _detail_quantity: Label
 var _action_button: Button
 var _status_label: Label
+var _sort_button: Button
+var _back_button: Button
 
 
 func _ready() -> void:
@@ -87,20 +89,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_Q:
-				_step_category(-1)
-			KEY_E:
-				_step_category(1)
-			KEY_S:
-				_sort_current_category()
-	elif event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_LEFT_SHOULDER:
-				_step_category(-1)
-			JOY_BUTTON_RIGHT_SHOULDER:
-				_step_category(1)
+	if event.is_action_pressed("page_previous"):
+		_step_category(-1)
+	elif event.is_action_pressed("page_next"):
+		_step_category(1)
+	elif event.is_action_pressed("sort_items"):
+		_sort_current_category()
 
 
 func _build_interface() -> void:
@@ -152,10 +146,11 @@ func _build_header() -> Control:
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(title)
 
-	var subtitle := make_label(&"SmallBrassLabel")
-	subtitle.text = "EXPEDITION INVENTORY"
-	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(subtitle)
+	var hints := PromptLabel.new()
+	hints.theme_type_variation = &"BrassLabel"
+	hints.show_prompt("{page_previous} / {page_next}  POCKET    {ui_accept}  CHOOSE", "", "TAP  CHOOSE")
+	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(hints)
 	return panel
 
 
@@ -280,6 +275,7 @@ func _build_detail_panel() -> Control:
 
 func _build_footer() -> Control:
 	var panel := PanelContainer.new()
+	# The strap is drawn at its full height and only repeats across.
 	panel.custom_minimum_size.y = 54
 	panel.theme_type_variation = &"FooterStrap"
 
@@ -291,15 +287,32 @@ func _build_footer() -> Control:
 	_status_label.text = "Choose a pocket or inspect an item."
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# A long message is shortened here instead of pushing the hints off the screen.
+	# A long message is shortened here instead of pushing the buttons off the screen.
 	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(_status_label)
 
-	var hints := make_label(&"BrassLabel")
-	hints.text = "Q E / LB RB  POCKET    S  SORT    ESC / B  BACK"
-	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(hints)
+	# For the mouse and touch. Keys and gamepads have their own way to do both.
+	_sort_button = _footer_button(_sort_current_category)
+	row.add_child(_sort_button)
+	_back_button = _footer_button(close_requested.emit)
+	row.add_child(_back_button)
+	add_to_group(Prompts.GROUP)
+	refresh_prompts()
 	return panel
+
+
+func _footer_button(action: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(160, 48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	return button
+
+
+func refresh_prompts() -> void:
+	_sort_button.text = Prompts.fill("{sort_items}  SORT", "", "SORT")
+	_back_button.text = Prompts.fill("{ui_cancel}  BACK", "", "BACK")
 
 
 func _refresh_all() -> void:
