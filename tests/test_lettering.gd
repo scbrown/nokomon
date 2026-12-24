@@ -153,7 +153,7 @@ func _test_naming() -> void:
 	_main.dialogue.get_parent().add_child(naming)
 	naming.ask("What will you call it?", LONGEST_NAME, DialogueBox.FAMILIAR)
 	await _settle()
-	_check_fit(naming, "naming")
+	await _check_prompts(naming, "naming")
 	_check_looks(naming)
 	naming.free()
 
@@ -169,7 +169,20 @@ func _test_notices() -> void:
 		await process_frame
 		_expect(notice.get_line_count() <= 2 and notice.get_global_rect().end.x <= 1280 - 24, "at most two rows: %s" % text)
 	notice.set_process(true)
-	_expect(_main.prompt.get_minimum_size().x <= 1280 - 48, "the line of help fits: %s" % _main.prompt.get_minimum_size())
+	for device: Prompts.Device in Prompts.Device.values():
+		Prompts.use_device(device, self)
+		await _settle()
+		_expect(_main.prompt.get_minimum_size().x <= 1280 - 48, "the line of help fits: %s" % _main.prompt.get_minimum_size())
+	Prompts.use_device(Prompts.Device.KEYS, self)
+
+
+## The names of keys and buttons are not of one length.
+func _check_prompts(screen: Control, what: String) -> void:
+	for device: Prompts.Device in Prompts.Device.values():
+		Prompts.use_device(device, self)
+		await _settle()
+		_check_fit(screen, "%s, prompts for %s" % [what, Prompts.Device.keys()[device]])
+	Prompts.use_device(Prompts.Device.KEYS, self)
 
 
 func _test_satchel() -> void:
@@ -185,6 +198,7 @@ func _test_satchel() -> void:
 			satchel._select_entry(index)
 			await _settle()
 			_check_fit(satchel, satchel._visible_entries[index].definition.display_name)
+	await _check_prompts(satchel, "satchel")
 	for step in StoryGuide.LINES:
 		satchel.show_status(StoryGuide.LINES[step].replace("{name}", "Mothwickling"))
 		await _settle()
@@ -202,7 +216,7 @@ func _test_party() -> void:
 	creature.nickname = LONGEST_NAME
 	screen.open_party()
 	await _settle()
-	_check_fit(screen, "party")
+	await _check_prompts(screen, "party")
 	# A friend who can tend has one more action and words on its card.
 	for has_tended: bool in [false, true]:
 		_main.session.party[1].has_tended = has_tended
@@ -215,8 +229,7 @@ func _test_party() -> void:
 	_main.session.party[1].has_tended = false
 	for line in ["Mothwickling has tended and needs rest first.", "Whom does Mothwickling tend with Moss Poultice?", "Mothwickling tends Mothwickling: 99 HP restored.", "Mothwickling has fainted. Only rest helps now."]:
 		screen._status.text = line
-		await _settle()
-		_check_fit(screen, "tending")
+		await _check_prompts(screen, "tending")
 	screen._select(0)
 	screen._show_mode(PartyScreen.Mode.MOVES)
 	var list := screen._rows[0].get_parent()

@@ -29,6 +29,8 @@ func _ready() -> void:
 		store = SaveStore.new()
 	assert(store != null)
 	_build_interface()
+	# So that the game begins with the prompts of the device used here.
+	add_child(InputGuard.new())
 	_save = store.load_save()
 	_show_first_page()
 
