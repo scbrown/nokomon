@@ -5,6 +5,7 @@ extends Node
 @onready var inventory: InventoryScreen = $Interface/InventoryScreen
 @onready var party_screen: PartyScreen = $Interface/PartyScreen
 @onready var battle: BattleScreen = $Interface/BattleScreen
+@onready var journal: JournalScreen = $Interface/JournalScreen
 @onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: PromptLabel = $Interface/Hud/Prompt
@@ -37,6 +38,8 @@ func _ready() -> void:
 	party_screen.dialogue = dialogue
 	party_screen.close_requested.connect(_close_party)
 	party_screen.wearer_chosen.connect(_on_wearer_chosen)
+	journal.session = session
+	journal.close_requested.connect(_close_journal)
 	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
@@ -53,11 +56,15 @@ func _ready() -> void:
 	if save_store == null and get_tree().current_scene == self:
 		save_store = SaveStore.new()
 	session.store = save_store
+	if save_store != null:
+		Settings.open(save_store.path)
 	session.saving.connect(func() -> void: session.player_position = world.player.position)
 	session.save_failed.connect(_on_save_failed)
 	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
 	session.inventory.replace_entries(inventory.contents())
 	_continue_from_save()
+	session.note_friends()
+	session.journal.noted.connect(notice.add)
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
 	progress.setup(session, dialogue, world)
@@ -71,6 +78,7 @@ func _input(event: InputEvent) -> void:
 	if battle.visible or progress.visible or dialogue.visible:
 		return
 	if event.is_action_pressed("open_inventory"):
+		journal.hide()
 		_close_party()
 		if inventory.visible:
 			_close_inventory()
@@ -79,6 +87,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_party"):
 		inventory.hide()
+		journal.hide()
 		if party_screen.visible:
 			_close_party()
 		else:
@@ -103,7 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _is_covered() -> bool:
-	return inventory.visible or party_screen.visible or battle.visible or progress.visible or dialogue.visible
+	return inventory.visible or journal.visible or party_screen.visible or battle.visible or progress.visible or dialogue.visible
 
 
 ## The player walks only while nothing covers the world.
@@ -119,6 +128,12 @@ func _open_sanctuary() -> void:
 func _close_party() -> void:
 	party_screen.hide()
 	_update_player_input()
+
+
+## Back to the satchel, where it was opened.
+func _close_journal() -> void:
+	journal.hide()
+	_open_inventory()
 
 
 func _open_inventory() -> void:
@@ -147,6 +162,7 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	$Interface/Hud.hide()
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory, world.battle_place())
 	session.in_battle = false
+	session.journal.note_battle(battle.fought, battle.faced, kind, world.battle_place())
 	await _settle_battle(result, kind, opponents)
 	return result
 
@@ -241,6 +257,11 @@ func _show_satchel_contents() -> void:
 func _on_item_action_requested(item_id: StringName) -> void:
 	var definition := inventory.item_definition(item_id)
 	if definition == null:
+		return
+	if item_id == FieldJournal.ITEM:
+		inventory.hide()
+		Sound.play(&"world/satchel", 1.15)
+		journal.open()
 		return
 	if definition.category != InventoryItemDefinition.Category.COSMETICS:
 		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))

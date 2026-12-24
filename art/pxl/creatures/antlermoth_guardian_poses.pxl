@@ -1,0 +1,134 @@
+// Antlermoth in battle: one key frame each for winding up, striking, being hit, using its
+// Instinct and being spent. Each is a composition of the parts in antlermoth_guardian.pxl
+// and of the few below that only a battle needs. It looks out of the picture and leans
+// to the left, which is forward. Its feet stay on the same line.
+//
+// Like the frames there, these have no `animation` object: the guardian wears nothing.
+
+// --- Shell: leaning into a blow, thrown back by one, crouching and in a heap --------
+
+{type: 'sprite', name: 'guardian_shell_lean', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  shell: {polygon: [[14, 19], [35, 19], [39, 21], [41, 25], [42, 36], [46, 45], [51, 52], [53, 56], [52, 60], [49, 62], [41, 62], [35, 60], [32, 56], [28, 60], [22, 62], [14, 62], [11, 60], [10, 56], [10, 50], [11, 42], [11, 25], [12, 21]], z: 2},
+  outline: {'auto-outline': 'shell', thickness: 1, z: 1},
+  shell_light: {union: [{line: [[14, 19], [33, 19]]}, {line: [[12, 22], [12, 40], [11, 50]]}], z: 3},
+  shell_shade: {polygon: [[41, 25], [42, 36], [46, 45], [51, 52], [47, 52], [43, 45], [40, 36]], z: 3},
+}}
+{type: 'sprite', name: 'guardian_shell_back', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  shell: {polygon: [[49, 19], [28, 19], [24, 21], [22, 25], [21, 36], [17, 45], [12, 52], [10, 56], [11, 60], [14, 62], [22, 62], [28, 60], [31, 56], [35, 60], [41, 62], [49, 62], [52, 60], [53, 56], [53, 50], [52, 42], [52, 25], [51, 21]], z: 2},
+  outline: {'auto-outline': 'shell', thickness: 1, z: 1},
+  shell_light: {union: [{line: [[29, 19], [46, 19]]}, {line: [[23, 24], [22, 36], [18, 45], [13, 52]]}], z: 3},
+  shell_shade: {polygon: [[51, 23], [52, 25], [52, 42], [53, 50], [53, 52], [50, 52], [50, 42]], z: 3},
+}}
+{type: 'sprite', name: 'guardian_shell_squat', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  shell: {polygon: [[31, 25], [19, 25], [16, 27], [14, 31], [13, 42], [11, 49], [9, 54], [9, 58], [11, 61], [14, 62], [22, 62], [28, 60], [31, 56]], symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'shell', thickness: 1, z: 1},
+  shell_light: {union: [{line: [[19, 25], [39, 25]]}, {line: [[15, 30], [14, 42], [12, 50]]}], z: 3},
+  shell_shade: {polygon: [[48, 30], [49, 32], [50, 42], [52, 49], [53, 52], [49, 52], [47, 42]], z: 3},
+}}
+{type: 'sprite', name: 'guardian_shell_heap', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  shell: {polygon: [[31, 33], [18, 33], [14, 35], [11, 39], [9, 47], [7, 54], [7, 59], [9, 62], [22, 62], [28, 60], [31, 57]], symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'shell', thickness: 1, z: 1},
+  shell_light: {union: [{line: [[18, 33], [40, 33]]}, {line: [[13, 37], [10, 47], [8, 54]]}], z: 3},
+  shell_shade: {polygon: [[50, 37], [52, 40], [54, 47], [56, 54], [56, 58], [52, 58], [51, 47]], z: 3},
+}}
+
+// --- Face: eyes pressed shut and gently shut, a mouth with its teeth together -------
+
+{type: 'sprite', name: 'guardian_eyes_pressed', size: [64, 62], palette: 'antlermoth_guardian', regions: {
+  lid: {union: [{circle: [23, 28, 3]}, {circle: [22, 36, 3]}], symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'lid', thickness: 1, z: 1},
+  lid_light: {points: [[22, 25], [23, 25], [21, 26], [21, 33], [22, 33], [20, 34], [39, 25], [40, 25], [38, 26], [40, 33], [41, 33], [39, 34]], z: 3},
+  lash: {union: [{line: [[20, 26], [25, 28]]}, {line: [[25, 28], [20, 30]]}, {line: [[19, 34], [24, 36]]}, {line: [[24, 36], [19, 38]]}], symmetric: 'x', z: 4},
+}}
+{type: 'sprite', name: 'guardian_eyes_shut', size: [64, 62], palette: 'antlermoth_guardian', regions: {
+  lid: {union: [{circle: [23, 28, 3]}, {circle: [22, 36, 3]}], symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'lid', thickness: 1, z: 1},
+  lid_light: {points: [[22, 25], [23, 25], [24, 25], [21, 26], [22, 26], [21, 33], [22, 33], [23, 33], [20, 34], [21, 34], [39, 25], [40, 25], [41, 25], [38, 26], [39, 26], [40, 33], [41, 33], [42, 33], [39, 34], [40, 34]], z: 3},
+  lash: {union: [{line: [[20, 28], [22, 30], [24, 30], [26, 28]]}, {line: [[19, 36], [21, 38], [23, 38], [25, 36]]}], symmetric: 'x', z: 4},
+}}
+{type: 'sprite', name: 'guardian_mouth_grit', size: [64, 62], palette: 'antlermoth_guardian', regions: {
+  mouth: {polygon: [[31, 42], [25, 42], [21, 45], [21, 49], [31, 49]], symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'mouth', thickness: 1, z: 1},
+  tooth: {union: [{rect: [28, 42, 3, 3]}, {rect: [25, 43, 2, 2]}, {rect: [22, 45, 2, 1]}, {rect: [22, 47, 2, 3]}, {rect: [25, 47, 2, 3]}, {rect: [28, 47, 3, 3]}], symmetric: 'x', z: 4},
+  tooth_shade: {union: [{rect: [35, 42, 1, 3]}, {rect: [35, 47, 1, 3]}, {rect: [38, 47, 1, 3]}, {rect: [41, 47, 1, 3]}], z: 5},
+}}
+
+// --- Antlers: swept to the left in a blow, and hanging ------------------------------
+
+{type: 'sprite', name: 'guardian_antlers_swept', size: [64, 62], palette: 'antlermoth_guardian', regions: {
+  antler: {union: [
+    {line: [[19, 19], [11, 14], [4, 15]], thickness: 2}, {line: [[11, 14], [7, 8]], thickness: 2},
+    {line: [[23, 19], [19, 10], [14, 4]], thickness: 2},
+    {line: [[33, 19], [31, 10], [25, 4]], thickness: 2},
+    {line: [[37, 19], [41, 11], [36, 5]], thickness: 2}, {line: [[41, 11], [47, 9]], thickness: 2}], z: 3},
+  outline: {'auto-outline': 'antler', thickness: 1, z: 1},
+  antler_light: {union: [{line: [[17, 17], [10, 14]]}, {line: [[22, 18], [18, 10]]}, {line: [[32, 18], [30, 10]]}, {line: [[36, 18], [40, 11]]}], z: 4},
+  amber_light: {union: [{rect: [2, 13, 4, 4]}, {rect: [5, 5, 4, 4]}, {rect: [10, 12, 3, 3]}, {rect: [12, 1, 4, 4]}, {rect: [18, 9, 3, 3]}, {rect: [23, 1, 4, 4]}, {rect: [30, 9, 3, 3]}, {rect: [34, 3, 4, 4]}, {rect: [40, 10, 3, 3]}, {rect: [46, 7, 4, 4]}], z: 5},
+  amber_edge: {'auto-outline': 'amber_light', thickness: 1, z: 2},
+  amber_glint: {points: [[2, 13], [3, 13], [2, 14], [5, 5], [6, 5], [5, 6], [10, 12], [12, 1], [13, 1], [12, 2], [18, 9], [23, 1], [24, 1], [23, 2], [30, 9], [34, 3], [35, 3], [34, 4], [40, 10], [46, 7], [47, 7], [46, 8]], z: 6},
+}}
+{type: 'sprite', name: 'guardian_antlers_hanging', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  antler: {union: [
+    {line: [[26, 33], [22, 25], [16, 21]], thickness: 2},
+    {line: [[20, 34], [11, 29], [5, 33]], thickness: 2},
+    {line: [[11, 29], [6, 26]], thickness: 2}], symmetric: 'x', z: 3},
+  outline: {'auto-outline': 'antler', thickness: 1, z: 1},
+  antler_light: {union: [{line: [[25, 32], [21, 25], [16, 21]]}, {line: [[18, 32], [11, 28]]}], z: 4},
+  amber: {union: [{rect: [14, 19, 3, 3]}, {rect: [21, 24, 3, 3]}, {rect: [4, 24, 3, 3]}, {rect: [10, 28, 3, 3]}, {rect: [3, 33, 3, 3]}], symmetric: 'x', z: 5},
+  amber_edge: {'auto-outline': 'amber', thickness: 1, z: 2},
+}}
+
+// --- Arms: one hook thrust forward, and both folded over the hem --------------------
+
+{type: 'sprite', name: 'guardian_arms_hook', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  arm: {union: [{line: [[12, 43], [7, 41]], thickness: 3}, {line: [[47, 42], [55, 39]], thickness: 3}], z: 2},
+  outline: {'auto-outline': 'arm', thickness: 1, z: 1},
+  arm_shade: {union: [{line: [[12, 44], [7, 42]]}, {line: [[48, 43], [55, 40]]}], z: 3},
+  shin: {union: [{line: [[6, 41], [3, 49]], thickness: 2}, {line: [[3, 49], [6, 56]], thickness: 2}, {line: [[56, 39], [60, 29]], thickness: 2}, {line: [[60, 29], [56, 23]], thickness: 2}], z: 5},
+  shin_edge: {'auto-outline': 'shin', thickness: 1, z: 4},
+  shin_light: {union: [{line: [[5, 41], [2, 49], [5, 56]]}, {line: [[59, 29], [55, 38]]}], z: 6},
+  spine: {points: [[1, 45], [0, 44], [1, 53], [0, 54], [62, 29], [63, 28], [61, 34], [62, 34]], z: 7},
+}}
+{type: 'sprite', name: 'guardian_arms_folded', size: [64, 64], palette: 'antlermoth_guardian', regions: {
+  arm: {line: [[13, 45], [9, 50]], thickness: 3, symmetric: 'x', z: 2},
+  outline: {'auto-outline': 'arm', thickness: 1, z: 1},
+  arm_shade: {line: [[12, 47], [9, 51]], symmetric: 'x', z: 3},
+  shin: {union: [{line: [[9, 51], [18, 55]], thickness: 2}, {line: [[18, 55], [27, 52]], thickness: 2}], symmetric: 'x', z: 5},
+  shin_edge: {'auto-outline': 'shin', thickness: 1, z: 4},
+  shin_light: {union: [{line: [[9, 50], [18, 54], [27, 51]]}, {line: [[36, 51], [45, 54], [54, 50]]}], z: 6},
+}}
+
+// --- Frames --------------------------------------------------------------------
+
+// drawn down between its feet, arms high, looking up from under its brow
+{type: 'composition', name: 'antlermoth_guardian_windup', size: [64, 64], layers: [
+  {sprite: 'guardian_arms_raised', x: 0, y: 2}, {sprite: 'guardian_antlers_wide', x: 0, y: 6},
+  {sprite: 'guardian_shell_squat', x: 0, y: 0}, {sprite: 'guardian_face', x: 0, y: 6}, {sprite: 'guardian_hem', x: 0, y: 0},
+  {sprite: 'guardian_mouth_grit', x: 0, y: 6}, {sprite: 'guardian_eyes_open', x: 0, y: 6}, {sprite: 'guardian_brow', x: 0, y: 7}, {sprite: 'guardian_nose', x: 0, y: 6},
+]}
+// the sweep: crown, hook and roar all go to the left
+{type: 'composition', name: 'antlermoth_guardian_strike', size: [64, 64], layers: [
+  {sprite: 'guardian_antlers_swept', x: 0, y: 0},
+  {sprite: 'guardian_shell_lean', x: 0, y: 0}, {sprite: 'guardian_hem', x: 0, y: 0}, {sprite: 'guardian_face', x: -5, y: 0},
+  {sprite: 'guardian_mouth_roar', x: -4, y: 0}, {sprite: 'guardian_eyes_wide', x: -5, y: 0}, {sprite: 'guardian_brow', x: -5, y: 0}, {sprite: 'guardian_nose', x: -5, y: 0},
+  {sprite: 'guardian_arms_hook', x: 0, y: 0},
+]}
+// thrown back, while the crown still swings forward
+{type: 'composition', name: 'antlermoth_guardian_hit', size: [64, 64], layers: [
+  {sprite: 'guardian_arms_raised', x: 0, y: 3}, {sprite: 'guardian_antlers_swept', x: 11, y: 0},
+  {sprite: 'guardian_shell_back', x: 0, y: 0}, {sprite: 'guardian_hem', x: 0, y: 0}, {sprite: 'guardian_face', x: 5, y: 0},
+  {sprite: 'guardian_mouth_grit', x: 5, y: 0}, {sprite: 'guardian_eyes_pressed', x: 5, y: 0}, {sprite: 'guardian_nose', x: 5, y: 0},
+]}
+// eyes shut, arms folded, every knot of amber alight
+{type: 'composition', name: 'antlermoth_guardian_instinct', size: [64, 64], layers: [
+  {sprite: 'guardian_antlers_wide', x: 0, y: 1},
+  {sprite: 'guardian_shell_low', x: 0, y: 0}, {sprite: 'guardian_hem', x: 0, y: 0}, {sprite: 'guardian_face', x: 0, y: 1},
+  {sprite: 'guardian_mouth_soft', x: 0, y: 1}, {sprite: 'guardian_eyes_shut', x: 0, y: 1}, {sprite: 'guardian_nose', x: 0, y: 1},
+  {sprite: 'guardian_arms_folded', x: 0, y: 1},
+]}
+// sunk into its own hem, the amber dull
+{type: 'composition', name: 'antlermoth_guardian_spent', size: [64, 64], layers: [
+  {sprite: 'guardian_arms_lowered', x: 0, y: 0}, {sprite: 'guardian_antlers_hanging', x: 0, y: 0},
+  {sprite: 'guardian_shell_heap', x: 0, y: 0}, {sprite: 'guardian_face', x: 0, y: 13}, {sprite: 'guardian_hem', x: 0, y: 0},
+  {sprite: 'guardian_mouth_soft', x: 0, y: 12}, {sprite: 'guardian_eyes_shut', x: 0, y: 13}, {sprite: 'guardian_nose', x: 0, y: 13},
+]}
