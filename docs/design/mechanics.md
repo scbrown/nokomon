@@ -30,8 +30,21 @@ change it.
   Nobody in town agrees on what it is, which keeps its origin open.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
+  His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
+  Srmimilghel, at levels 6, 5 and 6. He waits on the path, can always be walked
+  around, and only talks until the player has two creatures fit to battle. After
+  the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
+- **Antlermoth in battle:** Mystic and Bug, level 10. It only strikes until half
+  its HP is gone. From then on it also uses Lowered Crown: for one turn it takes
+  half the damage and deals none, and if a technique lands, its next one hits
+  three times as hard. The intent shows this turn as a guard, and the world tells
+  of it before the battle. It is never Poisoned, because that status would take a
+  quarter of its large HP each turn (**Proposal**).
+- **How hard:** at levels 6 to 8, three creatures and sensible choices win about
+  nine times in ten against either, two less than half the time, one never. The
+  test `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 8, Cindervole to Kilnvole at
   level 9, Brackenewt to Mirewarden at level 9. Ampust, Srmimilghel and Gloamoth
   have none yet; the first two are the owner's own designs.
@@ -44,11 +57,13 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
   attacker's list names the defender, and half if the *defender's* list names the
   attacker. Both can apply. With two affinities the factors multiply.
-- **Damage:** `max(1, round(max(1, power + attack - defense) * affinity * other))`,
-  where attack and defense include level and stage. Speed includes them too.
+- **Damage:** `max(1, round(max(1, power + attack - defense) / defense stage * affinity * other))`,
+  where attack includes level and stage, and defense its level. Speed includes
+  level and stage.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
-  `(2 + n) / 2` upward and `2 / (2 + n)` downward. They end with the battle or
-  when the creature leaves the field.
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for defense divides
+  the damage, so one stage up takes off a third (**Proposal**). They end with the
+  battle or when the creature leaves the field.
 - **Turn order:** withdraw, then switch, then moves by priority, then by speed.
   On an exact tie the player's side goes first (**Proposal**).
 - **Moves:** three techniques and one Instinct, which never deals damage. There
@@ -131,6 +146,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
 | `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
+| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 
@@ -307,7 +323,7 @@ the box is open.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
-`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrew"` or
+`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or
 `&"befriended"`. After a loss the player already stands at the clinic, so the
 feature only tidies up. Wild encounters go the same way.
 
@@ -321,14 +337,14 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Start, familiar | 430, 500 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
-| Path out of town | 1090, 500 | rival |
+| Path out of town | 1090, 500; beside it at 1090, 600 | rival; he stands beside the path once he is beaten |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
-| Guardian | 2450, 512 | guardian |
+| Guardian | 2450, 512; calmed at 2436, 351 | guardian |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
 

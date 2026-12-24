@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EncounterDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/encounter_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/encounter_creature.gd" id="2"]
+
+[sub_resource type="Resource" id="creature_1"]
+script = ExtResource("2")
+species = &"antlermoth"
+level = 10
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_guardian"
+kind = 2
+creatures = Array[ExtResource("2")]([SubResource("creature_1")])

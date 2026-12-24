@@ -25,6 +25,9 @@ var phase := Phase.COMMAND
 var guarded := false
 var enemy_behavior := "curious"
 var _befriended := false
+var _is_wild := true
+## Offering food and withdrawing.
+var _wild_commands: Array[Button] = []
 
 var player_name_label: Label
 var player_hp_bar: ProgressBar
@@ -50,16 +53,30 @@ func set_player_creature(creature: CreatureInstance) -> void:
 
 
 func start_battle(enemy_name: String, enemy_behavior: String, worn: Dictionary = {}) -> void:
-	var definition := _enemy_definition(enemy_name, enemy_behavior)
-	enemy_creature = CreatureInstance.new(definition, 4)
-	enemy_creature.cosmetics = worn.duplicate()
-	enemy_texture.display(definition, worn)
+	var enemy := CreatureInstance.new(_enemy_definition(enemy_name, enemy_behavior), 4)
+	enemy.cosmetics = worn.duplicate()
 	self.enemy_behavior = enemy_behavior
+	_start(enemy, true)
+	message_label.text = "A wild %s watches your next move." % enemy_name
+
+
+## Battle a creature that cannot be fed or left alone.
+func start_important_battle(enemy: CreatureInstance) -> void:
+	_start(enemy, false)
+	message_label.text = "* %s faces you." % enemy.nickname
+
+
+func _start(enemy: CreatureInstance, is_wild: bool) -> void:
+	enemy_creature = enemy
+	enemy_texture.display(enemy.definition, enemy.cosmetics)
+	_is_wild = is_wild
+	for button in _wild_commands:
+		button.visible = is_wild
 	_befriended = false
 	phase = Phase.COMMAND
 	guarded = false
 	_update_hud()
-	message_label.text = "A wild %s watches your next move." % enemy_name
+	_set_commands_disabled(false)
 	command_grid.show()
 	show()
 	_focus_first_command()
@@ -189,6 +206,7 @@ func _add_special_command(label: String, callback: Callable) -> void:
 	button.add_theme_stylebox_override("focus", _style(GREEN, CREAM, 4, 9))
 	button.pressed.connect(callback)
 	command_grid.add_child(button)
+	_wild_commands.append(button)
 
 
 func _on_command(label: String, power: int, affinity: StringName, instinct: bool) -> void:
@@ -290,7 +308,9 @@ func _return_to_commands() -> void:
 func _finish_battle(player_won: bool) -> void:
 	phase = Phase.FINISHED
 	command_grid.hide()
-	if not _befriended:
+	if not _is_wild:
+		message_label.text = "* %s can no longer battle." % (enemy_creature if player_won else player_creature).nickname
+	elif not _befriended:
 		message_label.text = "* %s" % ("Ampust prevailed! The wild Nokomon withdraws." if player_won else "Ampust can no longer battle. Return to the clinic.")
 	await get_tree().create_timer(1.5).timeout
 	hide()

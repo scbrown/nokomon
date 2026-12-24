@@ -37,6 +37,8 @@ const FERNWOOD_SOURCE_REGION := Rect2(161, 61, 346, 495)
 const FERNWOOD_FLOOR_RECT := Rect2(1216, 288, 352, 512)
 
 var player: PlayerController
+## Set by the main scene: runs a battle as battle() describes.
+var battle_runner: Callable
 var _camera: Camera2D
 var _creatures: Array[VisibleCreature] = []
 var _features: Array[WorldFeature] = []
@@ -89,6 +91,12 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 		add_child(feature)
 	for feature in _features:
 		feature.setup()
+
+
+## Start a battle and wait for its end: won, lost, withdrawn or befriended. After
+## a loss the player already stands at the clinic.
+func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	return await battle_runner.call(opponents, kind)
 
 
 func try_interact() -> bool:

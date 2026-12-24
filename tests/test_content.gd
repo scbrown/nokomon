@@ -10,6 +10,7 @@ var folders: Dictionary[String, Script] = {
 	"adaptations": AdaptationDefinition,
 	"affinities": AffinityDefinition,
 	"creatures": CreatureDefinition,
+	"encounters": EncounterDefinition,
 	"items": InventoryItemDefinition,
 	"moves": MoveDefinition,
 	"recruitment": RecruitmentCondition,
@@ -28,6 +29,7 @@ func _init() -> void:
 	_test_recruitment()
 	_test_creatures()
 	_test_evolutions()
+	_test_encounters()
 	_test_items()
 	print("content: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -192,6 +194,14 @@ func _test_evolutions() -> void:
 		&"cindervole": [&"kilnvole", 9],
 		&"brackenewt": [&"mirewarden", 9],
 	}, "the evolutions of the design page: %s" % evolutions)
+
+
+func _test_encounters() -> void:
+	for encounter in ContentCatalog.encounters():
+		_expect(encounter.creatures.size() in range(1, 7), "%s has one to six creatures" % encounter.id)
+		for creature in encounter.creatures:
+			_expect(ContentCatalog.creature(creature.species) != null, "%s names the creature %s" % [encounter.id, creature.species])
+			_expect(creature.level >= 1, "%s has a level" % creature.species)
 
 
 func _test_items() -> void:

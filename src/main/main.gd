@@ -15,6 +15,8 @@ var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
+## _run_battle() is waiting for the screen, so nobody else reacts to its end.
+var _in_important_battle := false
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 	dialogue.opened.connect(world.set_player_input_enabled.bind(false))
 	dialogue.closed.connect(world.set_player_input_enabled.bind(true))
 	world.encounter_requested.connect(_on_encounter_requested)
+	world.battle_runner = _run_battle
 	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL"
 	notice.text = "Explore Brassleaf and approach a visible Nokomon."
 	# Only the running game uses the player's save. A test or tool that adds this
@@ -93,7 +96,40 @@ func _on_encounter_requested(creature_name: String, behavior: String) -> void:
 	battle.start_battle(creature_name, behavior, companion.cosmetics if companion != null else {})
 
 
+## Battle these creatures one after another, on the screen that knows only one
+## against one: whoever can still battle comes in when a creature has fainted.
+## TODO: this makes way for the screen that plays a whole BattleState.
+func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	var fighters: Array[CreatureInstance] = []
+	session.in_battle = true
+	_in_important_battle = true
+	world.set_player_input_enabled(false)
+	$Interface/Hud.hide()
+	for opponent in opponents:
+		while not opponent.is_fainted() and session.next_fighter() != null:
+			var fighter := session.next_fighter()
+			if not fighters.has(fighter):
+				fighters.append(fighter)
+			battle.set_player_creature(fighter)
+			battle.start_important_battle(opponent)
+			await battle.battle_finished
+	_in_important_battle = false
+	session.in_battle = false
+	var won := session.next_fighter() != null
+	if won:
+		await progress.after_battle(fighters, opponents, kind)
+	world.set_player_input_enabled(true)
+	$Interface/Hud.show()
+	if won:
+		session.save()
+		return &"won"
+	_wake_at_clinic("Nobody in your party can battle any more.")
+	return &"lost"
+
+
 func _on_battle_finished(player_won: bool) -> void:
+	if _in_important_battle:
+		return
 	session.in_battle = false
 	if player_won:
 		await progress.after_battle([battle.player_creature], [battle.enemy_creature], BattleState.Kind.WILD)
