@@ -14,6 +14,7 @@ Nokomon is made for adults, for players 18 and over.
 with keys, a gamepad or touch.
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
 **[Vision](VISION.md)**: the whole idea.
+**[The book](docs/book/src/README.md)**: how it is played, everything that is in it, and how it is made.
 
 It is built with Godot 4 and typed GDScript, for the desktop and the browser, and uses
 Godot's Compatibility renderer.
@@ -525,8 +526,8 @@ the party and the sanctuary with given names, level, HP, moves, status and
 cosmetics, the satchel, facts about the world, and the
 player's region and position. It saves by itself after an encounter ends, after
 a satchel change and when the clinic heals someone, never during a battle, and
-continues from the save at start. Walking alone does not save, but leaving
-through the pause menu does.
+continues from the save at start. A walk is saved where the player stops, every ten
+seconds, and when the window closes.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
   IDs, which are the names of the files in `src/data/`. Never rename one.
