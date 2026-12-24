@@ -228,7 +228,11 @@ func _wild(species: StringName) -> VisibleCreature:
 func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Dictionary:
 	var hands = player.hands
 	var count: int = player.battles.size()
+	var friends: int = _friend_count()
 	goal = wanted
+	# A creature with a heart asks first; a friend is won over by hand.
+	if wanted == BattleMind.Goal.WIN:
+		hands.answers.append("Battle it")
 	for attempt in 6:
 		if hands.is_late() or creature.is_away:
 			break
@@ -244,13 +248,19 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			await hands.press(KEY_F)
 			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
 		await hands.finish_talking(300.0)
-		if player.battles.size() > count:
+		if player.battles.size() > count or _friend_count() > friends:
 			break
 		# Somebody else stood nearer and answered. Lead it back to where it lives.
 		if creature.spawn.home.has_area():
 			await hands.walk_to(creature.spawn.home.get_center(), 60.0)
+	hands.answers.erase("Battle it")
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
+
+
+func _friend_count() -> int:
+	var session: GameSession = player.hands.main.session
+	return session.party.size() + session.sanctuary.size()
 
 
 ## Wait for a creature to come back, in the quiet of the town.
@@ -270,9 +280,10 @@ func _befriend(species: StringName, name: String) -> String:
 		if not await _rest_if_weak():
 			return "cannot get to the clinic"
 		player.hands.names = [name] if not name.is_empty() else []
-		var battle := await _battle_with(creature, BattleMind.Goal.BEFRIEND)
+		var friends := _friend_count()
+		await _battle_with(creature, BattleMind.Goal.BEFRIEND)
 		player.hands.names = []
-		if battle.get("result") == "befriended":
+		if _friend_count() > friends:
 			return ""
 		if player.hands.is_late():
 			break
@@ -512,8 +523,9 @@ func _read_journal() -> String:
 	await player.take()
 	if screen._leaf.visible != hands.main.session.journal.is_full(&"mossling"):
 		return "the leaf does not belong there"
-	if not hands.main.session.journal.is_full(&"mossling"):
-		return "the page of Mossling is not full"
+	# It ate from the hand, so what a battle teaches comes with the first one beside it.
+	if not hands.main.session.journal.has_watched(&"mossling") or not hands.main.session.journal.has_befriended(&"mossling"):
+		return "the page of Mossling does not tell of the friendship"
 	await _close_menus()
 	return ""
 
@@ -817,7 +829,9 @@ func _seek(spawn_id: StringName) -> String:
 		await player.hands.walk_to(Vector2(820, 640))
 		if not await player.hands.until(func() -> bool: return not found.is_away, 120.0):
 			return "%s does not come" % spawn_id
-	return "" if not (await _battle_with(found, BattleMind.Goal.BEFRIEND)).is_empty() else "cannot get near %s" % spawn_id
+	var friends := _friend_count()
+	var battle := await _battle_with(found, BattleMind.Goal.BEFRIEND)
+	return "" if not battle.is_empty() or _friend_count() > friends else "cannot get near %s" % spawn_id
 
 
 ## Battle whoever is nearest.
@@ -986,7 +1000,9 @@ func _befriend_at_farms(species: StringName) -> String:
 		if creature == null:
 			return "no wild %s comes" % species
 		player.hands.answers = ["Become a"]
-		if (await _battle_with(creature, BattleMind.Goal.BEFRIEND)).get("result") == "befriended":
+		var friends := _friend_count()
+		await _battle_with(creature, BattleMind.Goal.BEFRIEND)
+		if _friend_count() > friends:
 			return "" if _friend([species]) != null else "%s is not in the party" % species
 		if player.hands.is_late():
 			break

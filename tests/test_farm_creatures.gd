@@ -115,7 +115,11 @@ func _test_lambcap() -> void:
 	var lamb := _creature("Lambcap")
 	await _enter(lamb.feet() + Vector2(-150, -60))
 	await _until(func() -> bool: return lamb.behavior_rules.state == State.WAIT, 8.0, "Lambcap comes over")
+	# The second of the three choices, see tests/test_hand_feeding.gd.
 	await _press(KEY_F)
+	await _seconds(HeldKeys.SETTLE_SECONDS)
+	for key: Key in [KEY_S, KEY_F]:
+		await _press(key)
 	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"lambcap", "they meet")
 	await _choose("Offer Food")
 	await _after_joining(&"lambcap")
@@ -270,6 +274,9 @@ func _physics(ticks: int) -> void:
 
 func _menu() -> void:
 	while main.battle.visible and main.battle.menu.get_child_count() == 0:
+		if main.battle._sign.text.contains("GO ON"):
+			# A refusal waits until it has been read.
+			await _press(KEY_F)
 		await process_frame
 
 

@@ -377,6 +377,10 @@ func _go_back_to_walking() -> void:
 			if _is_naming(main):
 				# A letter also moves on to Done, wherever the cursor was left.
 				_send_key(KEY_A)
+			var focused := root.gui_get_focus_owner() as BaseButton
+			if focused != null and focused.disabled:
+				# The switch menu starts at the one that is in, who cannot come in.
+				_send_key([KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN][_random.randi_range(0, 3)])
 			_send_key(KEY_ENTER)
 		await _frames(6)
 		frames += 6

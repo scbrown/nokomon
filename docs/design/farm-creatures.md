@@ -55,7 +55,8 @@ At the farms, see [farms.md](farms.md). Whoever becomes a friend has one place t
 leaves it empty. The grown forms live there too: **Levinback** (level 8 to 10) by the rails
 east of the crossing and **Ringram** (7 to 9) at the mushroom ring. They refuse food, so a
 player still has to raise one, but both can be met and written down from the first visit
-(**Proposal**). None of the five comes into the farmyard.
+(**Proposal**). None of the five hunts the
+player or comes into the farmyard, so the strong ones can be passed by.
 
 The satchel names the creatures of the farms after those on the way through Fernwood, so
 that nobody who follows the story is sent off to the side. The guide leaves them out.

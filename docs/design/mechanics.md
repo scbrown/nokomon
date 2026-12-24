@@ -136,7 +136,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   the walk: the party wakes at the clinic, healed.
 - **Offering food** uses the turn and is only possible in a wild encounter. It
   comes before all moves. The creature's recruitment condition decides; if it
-  accepts, the battle is over.
+  accepts, the battle is over. A refusal says why and stays until a key is pressed.
+  Food can also be given in the world, see "Food from the hand".
 - **End of a turn:** the player's creature first, then the opponent's: healing,
   then what the status takes. If both parties are then down, the player has lost.
 - **Status:** one at a time. A new one does not replace the old. Its turns, and
@@ -184,6 +185,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   having fought (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
+  A lost battle therefore brings no EXP, whoever was beaten in it, because everybody
+  has fainted. If somebody was beaten, the doctor explains it.
 - HP gained by a level is added to the present HP. A fainted creature stays
   fainted.
 - A learned move joins the known moves. When three techniques are equipped the
@@ -272,6 +275,17 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
   back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
   the player starts the encounter. Stepping aside or leaving its home avoids it.
+
+**Food from the hand.** A creature that has come over and waits, with a heart over its
+head, can be offered food right there (`src/world/features/hand_feeding.gd`,
+**Proposal**). The player presses the interact key and may offer a treat, battle it or
+leave it be. The rules of friendship stay the same: `RecruitmentCondition.accepts_treat()`
+decides here and in a battle. Only creatures that take food at full HP can wait with a
+heart today, Mossling and Lambcap; any other is met in a battle as before. The treat is
+used up when the friend joins, in the same save, so closing the game in between costs
+nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
+the first option leaves the creature alone. The journal learns the affinities only once
+the new friend has battled beside the player.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of
@@ -546,7 +560,7 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
-it wears there, or empty), `party_explained`, `adaptation_glow`,
+it wears there, or empty), `party_explained`, `battle_pace_explained`, `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
@@ -732,6 +746,13 @@ a button:
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- A key that was already down when a menu, a battle, a talk or a box for a name opened
+  does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
+  player gets this by itself, through `world.set_player_input_enabled(false)`; anything
+  else calls `HeldKeys.let_go_first()`.
+- One press too many chooses nothing: a box for a name and the question whether to give
+  food take no confirming key for 0.4 seconds, a menu in a battle none for 0.25 seconds
+  after the text.
 - A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
   gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
   handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of
@@ -782,6 +803,19 @@ Corin is seen when he sends out his first creature and when the battle ends.
   stay as they are. Any creature without key frames gets its poses this way.
 - Cosmetics follow the poses, through the points of a key frame or through
   `MovedPicture.moved()`.
+
+**The pace of a battle** is the reader's:
+
+- One press goes on at once, holding the key hurries. A small sign in the corner of the
+  lines shows the key, and the first battle of a game says it once.
+- What a move does goes on in the line of the move, without the names again
+  (`BattleText.is_result()`, `result_of()`): "Pip uses Tomb Dust. It takes 6 HP."
+- Whoever presses nothing still sees every line long enough to read it, at 30 letters a
+  second from the first word.
+- `tests/tools/measure_rounds.gd` measures the seconds for each round.
+- When a guardian is seen to hold still, a blow would come back harder. So the marked
+  command is then the Instinct, or Switch, and not Techniques.
+- The switch menu starts at the creature that is in, which cannot be chosen itself.
 
 `BattleScreen` plays each event with one tween whose steps run side by side. The
 motions happen while the line is read, which is why more of them cost no time:

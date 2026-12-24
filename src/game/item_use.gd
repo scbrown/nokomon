@@ -49,7 +49,7 @@ static func _whom_to_offer(world_state: WorldState) -> String:
 	var who := "the %s %s" % [creature.species_name, spawn.whereabouts]
 	if creature.recruitment.kind == RecruitmentCondition.Kind.CALM_THEN_TREAT:
 		return "Tire %s first, then offer it." % who
-	return "Offer it in battle to %s." % who
+	return "Hold it out to %s." % who
 
 
 static func takes_food(creature: CreatureDefinition) -> bool:

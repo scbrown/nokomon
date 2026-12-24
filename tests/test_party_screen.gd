@@ -538,6 +538,8 @@ func _focused() -> Control:
 
 ## Clear the suggestion and write a name with the device in use.
 func _write(text: String) -> void:
+	# The box takes no confirming key at first, see tests/test_reader_pace.gd.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	if _gamepad:
 		await _press("back")
 		for letter in text:
