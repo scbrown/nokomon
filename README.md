@@ -268,6 +268,20 @@ godot --headless --path . --script tests/test_icehouse_changes.gd
 godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_icehouse.gd -- <folder> outside meeting light night battle journal
 ```
 
+## Drovewyrm, the first Dragon
+
+It walks last in the row, and no hint leads to it. Who it is and how it is met stands in
+[the design](docs/design/mechanics.md#the-last-in-the-row); there are
+[pictures of the place, the meeting and a battle](design/verification/drovewyrm). The test
+finds it from a new game, with keys alone.
+
+```sh
+godot --headless --path . --script tests/test_drovewyrm.gd
+godot --headless --path . --script tests/test_move_balance_drovewyrm.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyrm.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a Water-affinity woodland newt. Its fern-shaped tail and

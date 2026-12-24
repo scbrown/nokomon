@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+on_self = true
+stat = "defense"
+amount = -1.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_smooth"
+display_name = "Wear Smooth"
+description = "The whole weight of the last in the row, from chin to tail. Its own defense drops."
+affinity = &"Dragon"
+power = 12
+effects = Array[ExtResource("2")]([SubResource("effect_1")])

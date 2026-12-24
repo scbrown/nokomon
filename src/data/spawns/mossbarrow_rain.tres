@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"mossbarrow_rain"
 creature = &"mossbarrow"
-position = Vector2(1640, 858)
+position = Vector2(1540, 858)
 lowest_level = 7
 highest_level = 9
-home = Rect2(1600, 842, 170, 60)
+home = Rect2(1470, 842, 130, 60)
 always_another = true
 comes = 2
