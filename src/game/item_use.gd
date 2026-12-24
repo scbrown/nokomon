@@ -1,11 +1,13 @@
 class_name ItemUse
 extends RefCounted
 ## What USE in the satchel answers, as rules without nodes. Cosmetics and the Field
-## Journal are not here: each opens a screen of its own. An answer fits into one row of the satchel,
-## like a line of the StoryGuide.
+## Journal are not here: each opens a screen of its own. Nor is the Doctor's Letter, which is
+## read in the dialogue box. An answer fits into one row of the satchel, like a line of the
+## StoryGuide.
 
 const COMPASS := &"wayfinder_compass"
 const WHISTLE := &"signal_whistle"
+const LETTER := &"clinic_letter"
 
 ## All old paths come together at the spring behind the Hollow.
 const SPRING := Vector2(2721, 513)

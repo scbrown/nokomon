@@ -311,7 +311,8 @@ def see_doctor(game, picture):
     picture("doctor")
     if not is_dark(game, IN_TALK):
         raise Failure("the doctor does not talk")
-    game.talk_on()
+    for _line in range(3):  # Two about the letter, at the first talk.
+        game.talk_on()
     if is_dark(game, IN_TALK):
         raise Failure("the talk with the doctor does not end")
     walk(game, "down", 1)  # To the front wall, and along it to the mat.
@@ -405,7 +406,8 @@ def play(game, pictures):
     named = wait_for("the save with the familiar's name", game.save, 15)[1]
     if named["world"].get("familiar_name") != "Wick":
         raise Failure(f"the familiar's name is not saved: {named['world']}")
-    game.talk_on()
+    for _line in range(4):  # One about its name, three about the first friend.
+        game.talk_on()
     walk_along(game, TO_CLINIC)
     picture("clinic")
     see_doctor(game, picture)

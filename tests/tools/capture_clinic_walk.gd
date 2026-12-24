@@ -16,6 +16,7 @@ func _run() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.session.world_state.set_fact(&"doctor_met", true)  # The letter was spoken of.
 	root.add_child(_main)
 	var session := _main.session
 	session.party[0].receive_damage(9)

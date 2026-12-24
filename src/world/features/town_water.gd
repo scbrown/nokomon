@@ -40,9 +40,9 @@ const LINES := {
 		WaterDecision.POOL: ["Something sang at the pool last night. I heard it from my bed. Our beans died, though."],
 	},
 	"porter": {
-		WaterDecision.UNDECIDED: ["The train brings our water in barrels now. We pay for every one."],
-		WaterDecision.TOWN: ["Flour goes out, lamp oil comes in. Now they talk of a second track, out toward the trees."],
-		WaterDecision.POOL: ["I sold the mill keeper a ticket. One way. And we still pay for barrels."],
+		WaterDecision.UNDECIDED: ["In a dry summer the train used to bring us water in barrels. It has been cold for years now, and the barrels are empty."],
+		WaterDecision.TOWN: ["We have flour to send again, so they want to wake the old train. They even talk of a second track, out toward the trees."],
+		WaterDecision.POOL: ["The mill keeper asked me for a ticket, one way. But the train is cold, so it was a long walk down the line."],
 	},
 }
 const MILL_KEEPER := "Mill keeper"
