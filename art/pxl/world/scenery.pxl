@@ -1,0 +1,689 @@
+// Scenery for Brassleaf and Fernwood, all at the world's one pixel size: a source
+// pixel is 3 x 3 world units. People are 24 pixels tall, so a door is 27, a fence
+// reaches the chest and a tree stands far above them.
+//
+// Every color is a color of palettes/earthy.pxl under a name that says what it
+// paints here. Light falls from the top left, as on the other world sprites.
+
+{type:'palette',name:'scenery_house',colors:{
+  shadow:'#38271f', roof_edge:'#4d3025', roof:'#8d4b31', roof_light:'#bd8b57', roof_joint:'#4d3025', roof_shade:'#7f4b2d', roof_worn:'#b86537',
+  eave:'#bd8b57', eave_dark:'#3d281f', brick:'#cbbd98', brick_light:'#e2d3ad', brick_seam:'#9a7448', brick_edge:'#5a4534', flue:'#241b18',
+  wall:'#9b5a36', wall_seam:'#7f4b2d', wall_light:'#b86537', wall_dark:'#4d3025', post:'#3d281f', post_light:'#7f4b2d',
+  door_edge:'#38271f', door:'#4d3025', door_panel:'#38271f', door_light:'#9b5a36', brass:'#e0b96c',
+  footing:'#5a4534', footing_stone:'#9a7448', footing_light:'#d8b27b', step:'#cbbd98', step_light:'#e2d3ad', step_shade:'#9a7448',
+}}
+{type:'palette',name:'scenery_window',colors:{
+  frame:'#3d281f', frame_light:'#7f4b2d', pane:'#edbd60', pane_top:'#bd8b57', pane_bright:'#ffd16a', curtain:'#d0a466', sill:'#d8b27b', sill_shade:'#5a4534',
+}}
+{type:'palette',name:'scenery_prop',colors:{
+  shadow:'#5a4534', edge:'#3d281f', wood_dark:'#4d3025', wood:'#9b5a36', wood_mid:'#7f4b2d', wood_light:'#bd8b57', wood_pale:'#d8b27b', groove:'#5a4534',
+  iron:'#302c27', iron_light:'#5a4534', brass:'#b88b4d', brass_light:'#e0b96c', lamp:'#edbd60', lamp_bright:'#f3e6bd', lamp_shade:'#b77942',
+  ballast:'#5a4534', ballast_dark:'#302c27', ballast_light:'#9a7448',
+  sign_green:'#396858', sign_dark:'#173f39', sign_light:'#6f9d55', sign_pale:'#e7d59e', sign_shade:'#bd8b57', mark:'#4d3025',
+}}
+
+// ---------------------------------------------------------------- the buildings
+// One building, 96 x 88, with its shut door in the middle at x 41 to 54 and its
+// step at y 79. The color variants and the clinic repaint it; the windows are
+// sprites of their own so that they can be lit or dark. window_shuttered of the
+// water set is 20 x 22 as well and covers a window exactly.
+
+{type:'sprite',name:'building',size:[96,88],palette:'scenery_house',regions:{
+  shadow:{union:[{rect:[88,34,4,50]},{rect:[10,83,82,4]}],z:0},
+  // chimney, standing behind the right slope
+  brick_edge:{union:[{rect:[67,1,14,4]},{rect:[68,5,12,18]}],z:1},
+  flue:{rect:[70,1,8,1],z:2},
+  brick:{union:[{rect:[69,5,10,18]},{rect:[68,2,12,2]}],z:2},
+  brick_light:{union:[{rect:[69,5,2,18]},{rect:[68,2,12,1]}],z:3},
+  brick_seam:{union:[{rect:[69,8,10,1]},{rect:[69,12,10,1]},{rect:[69,16,10,1]},{rect:[73,5,1,3]},{rect:[76,9,1,3]},{rect:[71,9,1,3]},{rect:[73,13,1,3]},{rect:[78,5,1,18]}],z:4},
+  // roof: seven courses of shingles
+  roof_edge:{polygon:[[37,3],[58,3],[94,32],[1,32]],z:5},
+  roof:{polygon:[[38,4],[57,4],[91,31],[4,31]],z:6},
+  roof_shade:{polygon:[[53,4],[57,4],[91,31],[81,31]],z:7},
+  roof_worn:{intersect:[{polygon:[[38,4],[57,4],[91,31],[4,31]]},{union:[{rect:[29,14,7,3]},{rect:[49,18,7,3]},{rect:[17,22,7,3]},{rect:[41,26,7,3]},{rect:[61,26,7,3]},{rect:[41,10,7,3]}]}],z:8},
+  roof_joint:{intersect:[{polygon:[[38,4],[57,4],[91,31],[4,31]]},{union:[
+    {rect:[40,6,1,3]},{rect:[48,6,1,3]},{rect:[56,6,1,3]},
+    {rect:[36,10,1,3]},{rect:[44,10,1,3]},{rect:[52,10,1,3]},{rect:[60,10,1,3]},
+    {rect:[32,14,1,3]},{rect:[40,14,1,3]},{rect:[48,14,1,3]},{rect:[56,14,1,3]},{rect:[64,14,1,3]},
+    {rect:[28,18,1,3]},{rect:[36,18,1,3]},{rect:[44,18,1,3]},{rect:[52,18,1,3]},{rect:[60,18,1,3]},{rect:[68,18,1,3]},
+    {rect:[24,22,1,3]},{rect:[32,22,1,3]},{rect:[40,22,1,3]},{rect:[48,22,1,3]},{rect:[56,22,1,3]},{rect:[64,22,1,3]},{rect:[72,22,1,3]},
+    {rect:[12,26,1,3]},{rect:[20,26,1,3]},{rect:[28,26,1,3]},{rect:[36,26,1,3]},{rect:[44,26,1,3]},{rect:[52,26,1,3]},{rect:[60,26,1,3]},{rect:[68,26,1,3]},{rect:[76,26,1,3]},{rect:[84,26,1,3]}]}],z:9},
+  roof_light:{intersect:[{polygon:[[38,4],[57,4],[91,31],[4,31]]},{union:[{rect:[0,5,96,1]},{rect:[0,9,96,1]},{rect:[0,13,96,1]},{rect:[0,17,96,1]},{rect:[0,21,96,1]},{rect:[0,25,96,1]},{rect:[0,29,96,1]}]}],z:10},
+  eave_dark:{rect:[0,31,96,3],z:11},
+  eave:{rect:[1,32,94,1],z:12},
+  // walls: weatherboards between corner posts
+  wall:{rect:[8,34,80,45],z:2},
+  wall_dark:{rect:[8,34,80,2],z:3},
+  wall_seam:{union:[{rect:[8,40,80,1]},{rect:[8,45,80,1]},{rect:[8,50,80,1]},{rect:[8,55,80,1]},{rect:[8,60,80,1]},{rect:[8,65,80,1]},{rect:[8,70,80,1]},{rect:[8,75,80,1]},
+    {rect:[36,36,1,4]},{rect:[59,41,1,4]},{rect:[35,66,1,4]},{rect:[24,71,1,4]},{rect:[70,66,1,4]},{rect:[61,71,1,4]},{rect:[36,46,1,4]}],z:4},
+  wall_light:{union:[{rect:[13,37,12,1]},{rect:[27,37,6,1]},{rect:[51,37,9,1]},{rect:[13,67,8,1]},{rect:[25,67,7,1]},{rect:[13,72,5,1]},{rect:[28,72,7,1]},{rect:[60,67,6,1]},{rect:[74,72,6,1]},{rect:[60,77,8,1]},{rect:[14,77,9,1]}],z:5},
+  post:{union:[{rect:[8,34,4,45]},{rect:[84,34,4,45]},{rect:[46,34,4,16]}],z:6},
+  post_light:{union:[{rect:[9,36,1,43]},{rect:[85,36,1,43]},{rect:[47,36,1,14]}],z:7},
+  // door: a transom rail, two tall panels above and two below
+  door_edge:{rect:[39,50,18,29],z:8},
+  door_light:{union:[{rect:[38,49,20,1]},{rect:[41,52,14,1]},{rect:[41,52,1,27]},{rect:[43,55,4,1]},{rect:[49,55,4,1]},{rect:[43,68,4,1]},{rect:[49,68,4,1]}],z:11},
+  door:{rect:[41,52,14,27],z:9},
+  door_panel:{union:[{rect:[43,55,4,10]},{rect:[49,55,4,10]},{rect:[43,68,4,8]},{rect:[49,68,4,8]}],z:10},
+  brass:{union:[{rect:[52,66,2,1]},{rect:[53,65,1,3]}],z:12},
+  // footing of laid stones, and the step
+  footing:{rect:[7,79,82,4],z:8},
+  footing_light:{union:[{rect:[7,79,82,1]}],z:9},
+  footing_stone:{union:[{rect:[9,81,6,1]},{rect:[17,81,8,1]},{rect:[27,81,5,1]},{rect:[60,81,7,1]},{rect:[69,81,6,1]},{rect:[77,81,9,1]}],z:9},
+  step:{rect:[36,79,24,5],z:10},
+  step_light:{rect:[36,79,24,2],z:11},
+  step_shade:{rect:[36,83,24,1],z:11},
+}}
+// The second town house: ochre boards, a brown roof and a green door.
+{type:'variant',name:'building_ochre',base:'building',palette:{
+  roof:'#5a4534', roof_light:'#9a7448', roof_joint:'#302c27', roof_shade:'#4d3025', roof_worn:'#7f4b2d', roof_edge:'#302c27',
+  wall:'#bd8b57', wall_seam:'#926741', wall_light:'#d0a466', wall_dark:'#5a4534', post:'#4d3025', post_light:'#926741',
+  door:'#285f52', door_panel:'#173f39', door_light:'#6f9d55', door_edge:'#38271f',
+}}
+{type:'variant',name:'building_clinic',base:'building',palette:{
+  roof:'#4d3025', roof_light:'#7f4b2d', roof_joint:'#38271f', roof_shade:'#3d281f', roof_worn:'#5a4534', roof_edge:'#38271f',
+  wall:'#e2d3ad', wall_seam:'#cbbd98', wall_light:'#f3e6bd', wall_dark:'#9a7448', post:'#3d281f', post_light:'#7f4b2d',
+}}
+{type:'sprite',name:'pane_lit',size:[20,22],palette:'scenery_window',regions:{
+  frame:{union:[{rect:[1,0,18,19]}],z:0},
+  frame_light:{union:[{rect:[1,0,18,1]},{rect:[1,0,1,19]}],z:1},
+  pane:{union:[{rect:[3,2,6,6]},{rect:[11,2,6,6]},{rect:[3,10,6,8]},{rect:[11,10,6,8]}],z:2},
+  pane_top:{union:[{rect:[3,2,6,2]},{rect:[11,2,6,2]}],z:3},
+  curtain:{union:[{rect:[3,4,2,4]},{rect:[3,10,2,6]},{rect:[3,16,1,2]},{rect:[15,4,2,4]},{rect:[15,10,2,6]},{rect:[16,16,1,2]}],z:3},
+  pane_bright:{union:[{rect:[6,5,3,3]},{rect:[11,5,2,3]},{rect:[6,10,3,4]},{rect:[11,10,2,3]}],z:4},
+  sill:{rect:[0,19,20,2],z:5},
+  sill_shade:{rect:[1,21,18,1],z:5},
+}}
+{type:'variant',name:'pane_dark',base:'pane_lit',palette:{pane:'#302c27', pane_top:'#241b18', pane_bright:'#302c27', curtain:'#5a4534'}}
+// The clinic's board with its cross, and a lantern on each side of the door.
+{type:'sprite',name:'clinic_board',size:[96,88],palette:'scenery_prop',regions:{
+  sign_dark:{rect:[34,35,28,15],z:0},
+  sign_green:{rect:[35,36,26,13],z:1},
+  sign_light:{union:[{rect:[35,36,26,1]},{rect:[35,36,1,13]}],z:2},
+  sign_shade:{union:[{rect:[46,38,5,11]},{rect:[43,41,11,5]}],z:3},
+  sign_pale:{union:[{rect:[46,37,4,11]},{rect:[42,41,12,4]}],z:4},
+  iron:{union:[{rect:[35,53,2,1]},{rect:[34,54,4,8]},{rect:[59,53,2,1]},{rect:[58,54,4,8]}],z:2},
+  lamp:{union:[{rect:[35,55,2,6]},{rect:[59,55,2,6]}],z:3},
+  lamp_bright:{union:[{rect:[35,57,2,2]},{rect:[59,57,2,2]}],z:4},
+}}
+
+{type:'composition',name:'scenery_house_red_lit',size:[96,88],layers:[{sprite:'building',x:0,y:0},{sprite:'pane_lit',x:13,y:41},{sprite:'pane_lit',x:63,y:41}]}
+{type:'composition',name:'scenery_house_red_dark',size:[96,88],layers:[{sprite:'building',x:0,y:0},{sprite:'pane_dark',x:13,y:41},{sprite:'pane_dark',x:63,y:41}]}
+{type:'composition',name:'scenery_house_ochre_lit',size:[96,88],layers:[{sprite:'building_ochre',x:0,y:0},{sprite:'pane_lit',x:13,y:41},{sprite:'pane_lit',x:63,y:41}]}
+{type:'composition',name:'scenery_house_ochre_dark',size:[96,88],layers:[{sprite:'building_ochre',x:0,y:0},{sprite:'pane_dark',x:13,y:41},{sprite:'pane_dark',x:63,y:41}]}
+{type:'composition',name:'scenery_clinic',size:[96,88],layers:[{sprite:'building_clinic',x:0,y:0},{sprite:'pane_lit',x:13,y:41},{sprite:'pane_lit',x:63,y:41},{sprite:'clinic_board',x:0,y:0}]}
+
+// ---------------------------------------------------------------- the props
+
+// One tie of railway. It joins itself left to right.
+{type:'sprite',name:'scenery_rail',size:[16,34],palette:'scenery_prop',regions:{
+  ballast:{polygon:[[0,2],[3,2],[4,1],[8,1],[9,2],[12,2],[13,1],[15,2],[15,32],[12,32],[11,31],[7,32],[5,33],[2,32],[0,32]],z:0},
+  ballast_dark:{points:[[1,14],[14,13],[13,20],[1,30]],z:1},
+  ballast_light:{union:[{rect:[13,4,2,1]},{rect:[0,13,2,1]},{rect:[13,17,2,1]},{rect:[1,19,1,1]},{rect:[0,30,2,1]}],z:2},
+  edge:{rect:[4,3,8,29],z:3},
+  wood_mid:{rect:[4,3,7,28],z:4},
+  wood:{rect:[4,3,1,28],z:5},
+  groove:{rect:[8,14,1,5],z:5},
+  iron:{union:[{rect:[0,6,16,5]},{rect:[0,23,16,5]}],z:6},
+  brass_light:{union:[{rect:[0,6,16,1]},{rect:[0,23,16,1]}],z:7},
+  brass:{union:[{rect:[0,7,16,2]},{rect:[0,24,16,2]}],z:7},
+  iron_light:{union:[{rect:[5,10,2,1]},{rect:[9,10,1,1]},{rect:[5,27,2,1]},{rect:[9,27,1,1]}],z:8},
+}}
+// Two posts of fence. It joins itself left to right, and stands alone as well.
+{type:'sprite',name:'scenery_fence',size:[32,24],palette:'scenery_prop',regions:{
+  shadow:{union:[{rect:[6,22,6,2]},{rect:[22,22,6,2]}],z:0},
+  edge:{union:[{rect:[0,9,32,1]},{rect:[0,16,32,1]},{rect:[5,2,5,21]},{rect:[21,2,5,21]},{rect:[6,1,3,1]},{rect:[22,1,3,1]}],z:1},
+  wood_mid:{union:[{rect:[0,7,32,2]},{rect:[0,14,32,2]}],z:2},
+  wood_light:{union:[{rect:[0,6,32,1]},{rect:[0,13,32,1]}],z:3},
+  groove:{union:[{rect:[1,8,3,1]},{rect:[13,8,5,1]},{rect:[28,15,3,1]},{rect:[14,15,4,1]}],z:3},
+  wood:{union:[{rect:[6,4,3,18]},{rect:[22,4,3,18]}],z:4},
+  wood_pale:{union:[{rect:[6,2,3,2]},{rect:[22,2,3,2]}],z:5},
+  wood_dark:{union:[{rect:[9,3,1,19]},{rect:[25,3,1,19]},{points:[[7,7],[23,7],[7,14],[23,14]]}],z:5},
+}}
+// A gas lamp, twice as tall as a child and lit.
+{type:'sprite',name:'scenery_lamp_post',size:[16,46],palette:'scenery_prop',regions:{
+  shadow:{rect:[4,43,11,3],z:0},
+  iron:{union:[{rect:[7,0,2,2]},{polygon:[[5,2],[10,2],[13,5],[2,5]]},{rect:[3,6,10,1]},{polygon:[[3,6],[12,6],[10,15],[5,15]]},{rect:[5,15,6,2]},{rect:[6,17,4,26]},{rect:[3,20,10,2]},{rect:[5,26,6,2]},{rect:[5,37,6,2]},{rect:[4,39,8,3]},{rect:[3,42,10,2]}],z:1},
+  lamp:{polygon:[[4,7],[11,7],[9,14],[6,14]],z:2},
+  lamp_shade:{union:[{rect:[4,7,8,1]},{line:[[11,8],[9,14]]}],z:3},
+  lamp_bright:{union:[{rect:[7,9,2,3]}],z:4},
+  iron_light:{union:[{rect:[4,4,4,1]},{rect:[7,17,1,20]},{rect:[5,39,1,3]},{rect:[3,20,3,1]},{rect:[4,42,3,1]}],z:4},
+  brass_light:{union:[{rect:[7,0,1,1]},{rect:[5,15,3,1]},{rect:[5,26,3,1]}],z:5},
+  brass:{union:[{rect:[8,15,3,1]},{rect:[8,26,3,1]}],z:5},
+}}
+{type:'sprite',name:'scenery_barrel',size:[18,22],palette:'scenery_prop',regions:{
+  shadow:{polygon:[[4,18],[17,17],[17,20],[14,21],[4,21]],z:0},
+  edge:{union:[{polygon:[[4,1],[12,1],[14,3],[15,7],[15,13],[14,18],[12,20],[4,20],[2,18],[1,13],[1,7],[2,3]]}],z:1},
+  wood:{polygon:[[3,5],[13,5],[14,8],[14,13],[13,17],[12,19],[4,19],[3,17],[2,13],[2,8]],z:2},
+  wood_light:{union:[{rect:[3,7,2,10]},{rect:[4,17,2,2]},{rect:[6,8,1,8]}],z:3},
+  wood_mid:{union:[{rect:[12,6,2,12]},{rect:[11,17,2,2]},{rect:[10,7,1,12]}],z:3},
+  wood_dark:{union:[{rect:[7,6,1,13]},{rect:[11,6,1,13]}],z:4},
+  // the lid, seen from a little above
+  wood_pale:{polygon:[[4,2],[12,2],[13,3],[13,4],[12,5],[4,5],[3,4],[3,3]],z:5},
+  sign_shade:{union:[{rect:[4,5,9,1]},{rect:[8,2,1,3]}],z:6},
+  iron:{union:[{rect:[2,8,13,2]},{rect:[2,15,12,2]}],z:7},
+  iron_light:{union:[{rect:[3,8,4,1]},{rect:[3,15,4,1]}],z:8},
+}}
+{type:'sprite',name:'scenery_crate',size:[22,22],palette:'scenery_prop',regions:{
+  shadow:{polygon:[[3,18],[21,16],[21,20],[19,21],[3,21]],z:0},
+  edge:{rect:[0,1,19,20],z:1},
+  // the top, seen from a little above
+  wood_pale:{rect:[1,2,17,4],z:2},
+  wood_light:{union:[{rect:[1,4,17,1]},{rect:[1,7,17,2]},{rect:[1,7,2,13]}],z:3},
+  wood:{union:[{rect:[1,7,17,13]}],z:2},
+  wood_dark:{union:[{rect:[4,12,11,1]},{rect:[4,16,11,1]},{rect:[4,9,11,1]}],z:3},
+  wood_mid:{union:[{rect:[15,9,3,11]},{rect:[3,18,14,2]}],z:3},
+  // a brace from corner to corner
+  sign_shade:{line:[[4,17],[14,9]],thickness:2,z:4},
+  groove:{line:[[5,18],[15,10]],z:5},
+  iron:{points:[[2,8],[16,8],[2,18],[16,18]],z:6},
+}}
+{type:'sprite',name:'scenery_bench',size:[34,20],palette:'scenery_prop',regions:{
+  shadow:{rect:[3,17,30,3],z:0},
+  iron:{union:[{rect:[3,1,2,17]},{rect:[28,1,2,17]},{rect:[2,17,4,2]},{rect:[27,17,4,2]},{rect:[1,8,2,5]},{rect:[30,8,2,5]}],z:1},
+  edge:{union:[{rect:[1,1,31,4]},{rect:[1,5,31,3]},{rect:[0,10,33,5]}],z:2},
+  wood:{union:[{rect:[2,2,29,2]},{rect:[2,6,29,1]}],z:3},
+  wood_light:{union:[{rect:[2,2,29,1]},{rect:[1,11,31,1]},{rect:[2,6,13,1]}],z:4},
+  wood_pale:{union:[{rect:[2,2,9,1]},{rect:[1,11,12,1]}],z:5},
+  wood_mid:{union:[{rect:[1,12,31,1]}],z:4},
+  wood_dark:{rect:[1,13,31,1],z:4},
+  brass:{points:[[4,3],[28,3],[4,12],[28,12]],z:6},
+}}
+// Two arms: a leaf for Fernwood to the right, a roof for the town to the left.
+{type:'sprite',name:'scenery_signpost',size:[30,32],palette:'scenery_prop',regions:{
+  shadow:{rect:[11,29,11,3],z:0},
+  edge:{union:[{rect:[12,1,6,29]},{polygon:[[8,3],[24,3],[28,7],[28,8],[24,12],[8,12]]},{polygon:[[22,13],[6,13],[2,17],[2,18],[6,22],[22,22]]}],z:1},
+  wood:{rect:[13,2,3,27],z:2},
+  wood_dark:{rect:[16,2,1,27],z:2},
+  wood_light:{rect:[13,2,1,27],z:3},
+  wood_pale:{union:[{polygon:[[9,4],[24,4],[27,7],[27,8],[24,11],[9,11]]},{polygon:[[21,14],[6,14],[3,17],[3,18],[6,21],[21,21]]}],z:4},
+  sign_shade:{union:[{rect:[9,10,15,2]},{rect:[7,20,15,2]}],z:5},
+  sign_green:{union:[{polygon:[[14,8],[16,6],[20,5],[19,8],[17,9],[14,9]]}],z:6},
+  sign_dark:{line:[[13,9],[18,6]],z:7},
+  mark:{union:[{polygon:[[13,15],[14,15],[17,18],[10,18]]},{rect:[11,18,2,2]},{rect:[15,18,2,2]},{rect:[12,18,4,1]}],z:6},
+}}
+// Boardwalk. It joins itself left to right.
+{type:'sprite',name:'scenery_planks',size:[32,18],palette:'scenery_prop',regions:{
+  shadow:{rect:[0,16,32,2],z:0},
+  edge:{rect:[0,0,32,16],z:1},
+  wood:{union:[{rect:[0,1,32,4]},{rect:[0,6,32,4]},{rect:[0,11,32,4]}],z:2},
+  wood_light:{union:[{rect:[0,1,32,1]},{rect:[0,6,32,1]},{rect:[0,11,32,1]}],z:3},
+  wood_mid:{union:[{rect:[3,3,7,1]},{rect:[17,3,5,1]},{rect:[8,8,6,1]},{rect:[24,8,6,1]},{rect:[2,13,5,1]},{rect:[16,13,8,1]}],z:3},
+  wood_dark:{union:[{rect:[12,1,1,4]},{rect:[27,6,1,4]},{rect:[20,11,1,4]},{rect:[0,14,32,1]}],z:4},
+  iron:{points:[[10,3],[14,3],[25,8],[29,8],[18,13],[22,13]],z:5},
+}}
+
+// ---------------------------------------------------------------- trees and shrubs
+// Foliage is clumps in three depths: the back ones dark, the front ones lit from
+// the top left. The shade under a tree falls on forest floor. A trunk stands with
+// its foot six pixels above the lower edge.
+
+{type:'palette',name:'scenery_tree',colors:{
+  ground_shade:'#173f39', outline:'#172422', bark:'#5a4534', bark_light:'#926741', bark_shade:'#3d281f', groove:'#38271f', moss:'#6f9d55',
+  leaf_shade:'#173f39', leaf:'#285f52', leaf_light:'#396858', glint:'#6f9d55', spark:'#9dbc73', gap:'#172422', berry:'#b86537', berry_light:'#ffd16a',
+}}
+{type:'palette',name:'scenery_birch',colors:{
+  ground_shade:'#173f39', outline:'#172422', bark:'#e2d3ad', bark_shade:'#cbbd98', bark_dark:'#9a7448', scar:'#302c27',
+}}
+
+// Three clumps of leaves. The scalloped edge is the leaves; the short hooks on
+// them catch the light. The oak, the birch and the berry bush are built from these.
+{type:'sprite',name:'clump_large',size:[33,26],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{union:[{ellipse:[16,12,11,8]},{circle:[4,12,3]},{circle:[6,7,3]},{circle:[11,4,3]},{circle:[17,4,3]},{circle:[23,5,3]},{circle:[27,9,3]},{circle:[28,14,3]},{circle:[25,18,3]},{circle:[20,20,3]},{circle:[14,21,3]},{circle:[8,19,3]},{circle:[5,16,2]}],z:1},
+  leaf:{union:[{ellipse:[14,10,9,6]},{circle:[4,11,2]},{circle:[6,6,2]},{circle:[11,3,2]},{circle:[17,3,2]},{circle:[22,5,2]},{circle:[24,9,2]},{circle:[21,13,2]},{circle:[16,16,2]},{circle:[10,16,2]},{circle:[6,15,2]}],z:2},
+  leaf_light:{union:[{rect:[9,2,4,2]},{rect:[8,4,2,1]},{rect:[15,2,4,2]},{rect:[14,4,2,1]},{rect:[21,4,3,1]},{rect:[20,5,2,1]},{rect:[5,5,3,2]},{rect:[4,7,2,1]},{rect:[3,10,2,2]},{rect:[2,12,1,1]},{rect:[10,8,4,2]},{rect:[9,10,2,1]},{rect:[17,8,4,1]},{rect:[16,9,2,1]},{rect:[6,13,3,1]},{rect:[5,14,2,1]},{rect:[13,13,3,1]},{rect:[12,14,2,1]},{rect:[23,9,2,1]}],z:3},
+  glint:{union:[{rect:[9,2,3,1]},{rect:[8,3,2,1]},{rect:[15,2,2,1]},{rect:[14,3,1,1]},{rect:[5,5,2,1]},{rect:[4,6,2,1]},{rect:[10,8,2,1]},{rect:[9,9,1,1]},{rect:[3,10,1,1]},{rect:[17,8,2,1]},{rect:[6,13,1,1]}],z:4},
+  spark:{points:[[9,2],[10,2],[5,5]],z:5},
+  gap:{union:[{rect:[21,16,3,1]},{rect:[13,18,3,1]},{rect:[25,12,2,1]}],z:5},
+}}
+{type:'sprite',name:'clump_medium',size:[25,20],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{union:[{ellipse:[12,9,8,6]},{circle:[4,8,3]},{circle:[8,4,3]},{circle:[14,4,3]},{circle:[19,6,3]},{circle:[20,11,3]},{circle:[16,14,3]},{circle:[10,15,3]},{circle:[5,13,3]}],z:1},
+  leaf:{union:[{ellipse:[10,8,6,4]},{circle:[4,7,2]},{circle:[8,3,2]},{circle:[14,3,2]},{circle:[17,6,2]},{circle:[15,10,2]},{circle:[10,12,2]},{circle:[5,12,2]}],z:2},
+  leaf_light:{union:[{rect:[6,2,4,2]},{rect:[5,4,2,1]},{rect:[13,2,3,2]},{rect:[12,4,2,1]},{rect:[3,6,2,2]},{rect:[2,8,2,1]},{rect:[8,7,4,1]},{rect:[7,8,2,1]},{rect:[14,8,3,1]},{rect:[4,11,3,1]},{rect:[3,12,2,1]},{rect:[9,11,3,1]}],z:3},
+  glint:{union:[{rect:[6,2,3,1]},{rect:[5,3,1,1]},{rect:[13,2,2,1]},{rect:[3,6,2,1]},{rect:[2,7,1,1]},{rect:[8,7,2,1]},{rect:[4,11,1,1]}],z:4},
+  spark:{points:[[6,2],[7,2],[3,6]],z:5},
+  gap:{union:[{rect:[15,12,3,1]},{rect:[8,14,2,1]},{rect:[19,8,1,1]}],z:5},
+}}
+{type:'sprite',name:'clump_small',size:[17,14],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{union:[{ellipse:[8,6,5,4]},{circle:[3,6,2]},{circle:[6,3,2]},{circle:[11,3,2]},{circle:[13,7,2]},{circle:[10,10,2]},{circle:[5,10,2]}],z:1},
+  leaf:{union:[{ellipse:[7,6,4,2]},{circle:[3,5,1]},{circle:[6,2,1]},{circle:[10,3,1]},{circle:[5,9,1]},{circle:[9,8,1]}],z:2},
+  leaf_light:{union:[{rect:[5,1,3,1]},{rect:[4,2,2,1]},{rect:[10,2,2,1]},{rect:[2,4,2,1]},{rect:[6,5,3,1]},{rect:[4,8,2,1]}],z:3},
+  glint:{points:[[5,1],[6,1],[4,2],[2,4],[6,5],[10,2]],z:4},
+}}
+{type:'variant',name:'birch_large',base:'clump_large',palette:{leaf_shade:'#285f52', leaf:'#6f9d55', leaf_light:'#9dbc73', glint:'#bdd28c', spark:'#bdd28c', gap:'#396858'}}
+{type:'variant',name:'birch_medium',base:'clump_medium',palette:{leaf_shade:'#285f52', leaf:'#6f9d55', leaf_light:'#9dbc73', glint:'#bdd28c', spark:'#bdd28c', gap:'#396858'}}
+{type:'variant',name:'birch_small',base:'clump_small',palette:{leaf_shade:'#285f52', leaf:'#6f9d55', leaf_light:'#9dbc73', glint:'#bdd28c'}}
+
+// An old oak: a wide crown on a short trunk with spreading roots.
+{type:'sprite',name:'oak_trunk',size:[72,84],palette:'scenery_tree',regions:{
+  ground_shade:{ellipse:[39,77,24,5],z:0},
+  outline:{'auto-outline':'bark',thickness:1,z:1},
+  bark:{union:[{polygon:[[28,46],[42,46],[42,65],[45,72],[52,76],[52,78],[45,78],[41,76],[37,79],[33,79],[30,76],[24,78],[18,78],[18,77],[26,73],[28,66]]},{line:[[31,52],[20,42]],thickness:4},{line:[[39,52],[51,42]],thickness:4}],z:2},
+  bark_shade:{union:[{polygon:[[38,48],[42,48],[42,65],[45,72],[52,76],[52,78],[45,78],[41,76],[39,70]]},{rect:[28,46,14,11]}],z:3},
+  bark_light:{polygon:[[29,57],[30,57],[30,67],[28,73],[21,77],[26,73],[29,66]],z:4},
+  groove:{union:[{line:[[33,58],[33,64],[32,70]]},{line:[[36,60],[37,68],[39,73]]},{line:[[34,72],[34,77]]}],z:4},
+  moss:{union:[{rect:[28,63,2,4]},{rect:[27,70,2,2]},{rect:[22,76,4,1]}],z:5},
+}}
+{type:'composition',name:'scenery_tree_oak',size:[72,84],layers:[
+  {sprite:'oak_trunk',x:0,y:0},
+  // lower clumps first; the ones above hang over them
+  {sprite:'clump_small',x:10,y:45},{sprite:'clump_small',x:45,y:44},
+  {sprite:'clump_medium',x:1,y:36},{sprite:'clump_medium',x:45,y:35},{sprite:'clump_large',x:20,y:35},
+  {sprite:'clump_medium',x:46,y:23},{sprite:'clump_medium',x:0,y:23},{sprite:'clump_large',x:29,y:20},{sprite:'clump_large',x:9,y:22},
+  {sprite:'clump_medium',x:42,y:9},{sprite:'clump_large',x:5,y:8},{sprite:'clump_large',x:25,y:9},{sprite:'clump_large',x:18,y:0},
+]}
+
+// The fir is five rings of boughs, each hanging over the one below it.
+{type:'sprite',name:'fir_foot',size:[52,92],palette:'scenery_tree',regions:{
+  ground_shade:{ellipse:[30,86,21,4],z:0},
+  outline:{union:[{rect:[21,74,11,13]},{polygon:[[21,83],[31,83],[36,87],[36,88],[17,88],[17,87]]}],z:1},
+  bark:{union:[{rect:[22,74,9,13]},{polygon:[[22,84],[30,84],[34,87],[19,87]]}],z:2},
+  bark_shade:{union:[{rect:[28,74,3,13]},{rect:[22,74,9,7]},{rect:[29,86,5,2]}],z:3},
+  bark_light:{rect:[22,81,2,6],z:3},
+}}
+{type:'sprite',name:'fir_ring_1',size:[20,24],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{polygon:[[10,1],[12,7],[15,13],[18,19],[15,18],[13,21],[10,18],[7,22],[5,18],[1,19],[4,13],[8,7]],z:1},
+  leaf:{polygon:[[10,1],[11,7],[12,12],[13,16],[10,16],[7,20],[5,16],[2,18],[5,13],[8,7]],z:2},
+  leaf_light:{union:[{rect:[9,4,1,5]},{rect:[7,9,2,3]},{rect:[5,13,3,2]},{rect:[9,12,2,2]}],z:3},
+  glint:{points:[[9,3],[9,4],[8,7],[7,9],[6,11],[5,13],[4,15],[3,17]],z:4},
+}}
+{type:'sprite',name:'fir_ring_2',size:[30,24],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{polygon:[[14,1],[16,1],[20,8],[24,14],[28,20],[24,19],[21,22],[18,19],[15,22],[12,19],[8,22],[6,18],[1,20],[5,14],[10,8]],z:1},
+  leaf:{polygon:[[13,2],[16,8],[18,13],[20,18],[18,17],[15,20],[12,17],[8,20],[6,16],[2,19],[6,14],[10,8]],z:2},
+  leaf_light:{union:[{rect:[9,10,4,2]},{rect:[6,13,4,2]},{rect:[12,14,3,2]},{rect:[4,16,2,1]},{rect:[15,17,2,1]},{rect:[9,17,2,2]}],z:3},
+  glint:{union:[{rect:[8,10,2,1]},{rect:[6,13,2,1]},{rect:[4,15,2,1]},{rect:[2,18,2,1]},{rect:[8,20,1,1]},{rect:[12,14,1,1]}],z:4},
+}}
+{type:'sprite',name:'fir_ring_3',size:[38,24],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{polygon:[[17,1],[21,1],[27,8],[32,14],[36,20],[32,19],[28,22],[24,19],[20,22],[16,19],[11,22],[8,18],[1,20],[6,14],[12,8]],z:1},
+  leaf:{polygon:[[16,2],[20,7],[24,13],[27,19],[24,17],[20,20],[16,17],[11,20],[8,16],[2,19],[7,14],[12,8]],z:2},
+  leaf_light:{union:[{rect:[11,10,4,2]},{rect:[8,13,4,2]},{rect:[15,13,4,2]},{rect:[5,16,3,1]},{rect:[12,17,3,2]},{rect:[20,16,3,2]},{rect:[18,9,2,2]}],z:3},
+  glint:{union:[{rect:[10,10,2,1]},{rect:[7,13,2,1]},{rect:[4,16,2,1]},{rect:[2,18,2,1]},{rect:[11,20,1,1]},{rect:[15,13,2,1]},{rect:[20,20,1,1]}],z:4},
+}}
+{type:'sprite',name:'fir_ring_4',size:[46,26],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{polygon:[[21,1],[25,1],[32,8],[39,15],[44,22],[39,21],[35,24],[31,20],[26,24],[21,20],[16,24],[12,20],[7,23],[1,21],[7,14],[14,8]],z:1},
+  leaf:{polygon:[[20,2],[24,7],[29,13],[33,20],[31,18],[26,22],[21,18],[16,22],[12,18],[7,21],[2,20],[8,14],[15,8]],z:2},
+  leaf_light:{union:[{rect:[13,10,5,2]},{rect:[9,13,4,2]},{rect:[18,13,5,2]},{rect:[5,17,4,2]},{rect:[14,17,4,2]},{rect:[24,16,4,2]},{rect:[22,9,3,2]}],z:3},
+  glint:{union:[{rect:[12,10,3,1]},{rect:[8,13,2,1]},{rect:[5,16,2,1]},{rect:[2,20,3,1]},{rect:[7,21,1,1]},{rect:[18,13,2,1]},{rect:[16,22,1,1]},{rect:[14,17,2,1]},{rect:[26,22,1,1]}],z:4},
+}}
+{type:'sprite',name:'fir_ring_5',size:[50,26],palette:'scenery_tree',regions:{
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:0},
+  leaf_shade:{polygon:[[23,1],[27,1],[35,8],[43,15],[48,22],[43,21],[39,24],[34,20],[29,24],[24,20],[18,24],[13,20],[8,23],[1,22],[7,15],[15,8]],z:1},
+  leaf:{polygon:[[22,2],[27,7],[32,13],[37,21],[34,18],[29,22],[24,18],[18,22],[13,18],[8,21],[2,21],[8,15],[16,8]],z:2},
+  leaf_light:{union:[{rect:[14,11,5,2]},{rect:[10,14,4,2]},{rect:[20,14,5,2]},{rect:[5,18,5,2]},{rect:[15,17,4,2]},{rect:[27,16,4,2]},{rect:[24,10,4,2]}],z:3},
+  glint:{union:[{rect:[13,11,3,1]},{rect:[9,14,2,1]},{rect:[5,18,3,1]},{rect:[2,21,3,1]},{rect:[8,21,1,1]},{rect:[20,14,2,1]},{rect:[18,22,1,1]},{rect:[15,17,2,1]},{rect:[29,22,1,1]}],z:4},
+}}
+{type:'composition',name:'scenery_tree_fir',size:[52,92],layers:[
+  {sprite:'fir_foot',x:0,y:0},{sprite:'fir_ring_5',x:1,y:54},{sprite:'fir_ring_4',x:3,y:40},{sprite:'fir_ring_3',x:7,y:26},{sprite:'fir_ring_2',x:11,y:13},{sprite:'fir_ring_1',x:16,y:0},
+]}
+
+// A birch: a pale slender trunk that forks, with light open foliage.
+{type:'sprite',name:'birch_trunk',size:[52,86],palette:'scenery_birch',regions:{
+  ground_shade:{ellipse:[28,79,17,4],z:0},
+  outline:{'auto-outline':'bark',thickness:1,z:1},
+  bark:{union:[{polygon:[[22,30],[26,30],[27,72],[29,79],[29,80],[26,80],[24,79],[21,80],[18,80],[18,79],[20,72],[22,50]]},{line:[[24,58],[15,47],[13,38]],thickness:2},{line:[[26,53],[36,44],[38,34]],thickness:2}],z:2},
+  bark_shade:{polygon:[[25,42],[26,40],[27,72],[29,79],[29,80],[27,80],[25,72]],z:3},
+  bark_dark:{union:[{rect:[22,30,5,20]},{rect:[25,59,2,2]},{rect:[25,69,2,3]},{rect:[14,42,2,3]},{rect:[36,40,2,3]}],z:4},
+  scar:{union:[{rect:[21,54,3,1]},{rect:[25,57,2,1]},{rect:[21,63,2,1]},{rect:[22,64,2,1]},{rect:[25,66,2,1]},{rect:[20,71,3,1]},{rect:[19,78,2,1]}],z:5},
+}}
+{type:'composition',name:'scenery_tree_birch',size:[52,86],layers:[
+  {sprite:'birch_trunk',x:0,y:0},
+  {sprite:'birch_small',x:4,y:41},{sprite:'birch_small',x:31,y:39},
+  {sprite:'birch_medium',x:0,y:29},{sprite:'birch_medium',x:26,y:27},{sprite:'birch_medium',x:13,y:30},
+  {sprite:'birch_medium',x:24,y:15},{sprite:'birch_medium',x:3,y:17},{sprite:'birch_small',x:27,y:7},{sprite:'birch_large',x:9,y:12},{sprite:'birch_medium',x:12,y:1},
+]}
+
+// A round bush with red berries.
+{type:'sprite',name:'bush_shade',size:[38,28],palette:'scenery_tree',regions:{ground_shade:{ellipse:[19,23,16,4]}}}
+{type:'sprite',name:'bush_berries',size:[38,28],palette:'scenery_tree',regions:{
+  berry:{union:[{rect:[8,14,2,2]},{rect:[23,13,2,2]},{rect:[17,8,2,2]},{rect:[13,19,2,2]},{rect:[28,17,2,2]},{rect:[20,19,2,2]},{rect:[12,11,2,2]}],z:0},
+  berry_light:{points:[[8,14],[23,13],[17,8],[13,19],[28,17],[20,19],[12,11]],z:1},
+}}
+{type:'composition',name:'scenery_shrub_berry',size:[38,28],layers:[
+  {sprite:'bush_shade',x:0,y:0},{sprite:'clump_medium',x:12,y:8},{sprite:'clump_medium',x:0,y:8},{sprite:'clump_small',x:10,y:13},{sprite:'clump_medium',x:6,y:0},{sprite:'bush_berries',x:0,y:0},
+]}
+// A low fern-leaved shrub: long fronds that bend outward from one root.
+{type:'sprite',name:'scenery_shrub_fern',size:[36,26],palette:'scenery_tree',regions:{
+  ground_shade:{ellipse:[19,22,15,3],z:0},
+  outline:{'auto-outline':'leaf_shade',thickness:1,z:1},
+  leaf_shade:{union:[
+    {polygon:[[17,22],[12,13],[6,9],[1,12],[3,14],[7,15],[13,22]]},{polygon:[[19,22],[24,13],[30,9],[34,12],[32,15],[28,16],[22,22]]},
+    {polygon:[[16,22],[13,10],[11,4],[13,1],[17,6],[19,14],[19,22]]},{polygon:[[18,22],[20,9],[25,3],[27,5],[25,10],[22,16],[21,22]]},
+    {polygon:[[15,23],[10,19],[4,18],[2,21],[6,23]]},{polygon:[[21,23],[26,19],[31,19],[33,21],[30,23]]}],z:2},
+  leaf:{union:[{polygon:[[16,21],[12,13],[7,10],[3,11],[8,13],[14,21]]},{polygon:[[20,20],[24,13],[29,10],[32,11],[27,14],[22,20]]},{polygon:[[17,20],[14,9],[12,3],[14,4],[17,9],[18,14]]},{polygon:[[19,18],[21,10],[25,5],[25,7],[22,13]]},{polygon:[[14,21],[9,20],[4,20],[8,22]]},{polygon:[[22,22],[26,20],[30,20],[27,22]]}],z:3},
+  glint:{union:[{line:[[15,19],[11,13],[7,11],[4,11]]},{line:[[21,18],[25,12],[29,10]]},{line:[[17,17],[14,8],[12,3]]},{line:[[20,14],[22,9],[25,5]]}],z:4},
+  spark:{points:[[4,11],[5,11],[12,3],[13,5],[25,5],[24,6],[29,10],[8,11]],z:5},
+  gap:{union:[{points:[[9,14],[11,16],[27,15],[25,17],[16,15],[21,15]]}],z:5},
+}}
+
+// ---------------------------------------------------------------- small things on the ground
+// Each fits in 16 x 16 and is flat enough to walk past.
+
+{type:'palette',name:'scenery_detail',colors:{
+  shade:'#173f39', leaf_dark:'#285f52', leaf:'#6f9d55', leaf_light:'#9dbc73',
+  stone_edge:'#302c27', stone_dark:'#5a4534', stone:'#9a7448', stone_light:'#cbbd98', moss:'#6f9d55',
+  petal:'#ffd16a', petal_shade:'#d0a466', heart:'#b86537', white:'#f3e6bd', white_shade:'#cbbd98', violet:'#75638f',
+}}
+{type:'sprite',name:'scenery_ferns',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{union:[{rect:[4,13,8,1]},{rect:[6,14,5,1]}],z:0},
+  leaf_dark:{union:[{line:[[7,13],[4,9],[1,8]],thickness:2},{line:[[8,13],[11,9],[14,8]],thickness:2},{line:[[7,12],[7,5],[5,2]],thickness:2},{line:[[8,11],[10,5],[12,3]],thickness:2}],z:1},
+  leaf:{union:[{line:[[7,12],[4,8],[1,7]]},{line:[[8,12],[11,8],[14,7]]},{line:[[7,11],[6,5],[4,2]]},{line:[[9,9],[10,5],[12,2]]}],z:2},
+  leaf_light:{points:[[1,7],[2,7],[4,2],[5,3],[12,2],[11,4],[13,7],[6,6],[4,8]],z:3},
+}}
+{type:'sprite',name:'scenery_grass',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{rect:[5,13,7,1],z:0},
+  leaf_dark:{union:[{line:[[4,12],[3,8]]},{line:[[8,12],[8,6]]},{line:[[12,12],[13,9]]},{line:[[6,12],[5,9]]},{line:[[10,12],[11,8]]},{rect:[4,12,9,1]}],z:1},
+  leaf:{union:[{line:[[5,12],[4,7]]},{line:[[7,12],[7,4]]},{line:[[9,12],[10,6]]},{line:[[11,12],[12,8]]}],z:2},
+  leaf_light:{points:[[4,7],[4,8],[7,4],[7,5],[10,6],[12,8],[3,8]],z:3},
+}}
+{type:'sprite',name:'scenery_stone_mossy',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{rect:[2,12,13,3],z:0},
+  stone_edge:{polygon:[[5,3],[10,3],[13,6],[14,10],[13,13],[2,13],[1,10],[2,6]],z:1},
+  stone_dark:{polygon:[[5,4],[10,4],[12,6],[13,10],[12,12],[3,12],[2,10],[3,6]],z:2},
+  stone:{polygon:[[5,4],[9,4],[10,7],[10,10],[4,11],[2,10],[3,6]],z:3},
+  stone_light:{polygon:[[5,4],[8,4],[7,6],[4,8],[3,7]],z:4},
+  moss:{union:[{rect:[8,4,3,1]},{rect:[9,5,3,1]},{rect:[11,6,1,2]},{rect:[3,11,3,1]},{rect:[2,10,2,1]}],z:5},
+}}
+{type:'sprite',name:'scenery_stones',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{union:[{rect:[2,9,8,2]},{rect:[8,13,7,2]},{rect:[2,14,4,1]}],z:0},
+  stone_edge:{union:[{polygon:[[3,4],[7,4],[9,7],[9,9],[1,9],[1,6]]},{polygon:[[10,9],[13,9],[14,11],[14,13],[8,13],[8,11]]},{rect:[2,12,4,2]}],z:1},
+  stone_dark:{union:[{polygon:[[3,5],[7,5],[8,7],[8,8],[2,8],[2,6]]},{rect:[9,10,5,3]},{rect:[3,12,2,1]}],z:2},
+  stone:{union:[{rect:[3,5,4,3]},{rect:[9,10,3,2]}],z:3},
+  stone_light:{union:[{rect:[3,5,3,1]},{rect:[2,6,2,1]},{rect:[9,10,2,1]},{rect:[3,12,1,1]}],z:4},
+}}
+{type:'sprite',name:'scenery_flowers_gold',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{union:[{rect:[4,13,2,1]},{rect:[8,13,5,1]}],z:0},
+  leaf_dark:{union:[{line:[[4,12],[4,7]]},{line:[[8,12],[8,5]]},{line:[[12,12],[12,8]]}],z:1},
+  leaf:{union:[{rect:[2,10,2,1]},{rect:[3,11,2,1]},{rect:[9,9,2,1]},{rect:[8,10,2,1]},{rect:[6,11,2,1]},{rect:[10,11,2,1]},{rect:[13,10,1,1]}],z:2},
+  petal_shade:{union:[{rect:[3,5,3,3]},{rect:[7,2,3,3]},{rect:[11,6,3,3]}],z:3},
+  petal:{union:[{points:[[4,5],[3,6],[5,6],[4,7],[8,2],[7,3],[9,3],[8,4],[12,6],[11,7],[13,7],[12,8],[3,5],[7,2],[11,6]]}],z:4},
+  heart:{points:[[4,6],[8,3],[12,7]],z:5},
+}}
+{type:'sprite',name:'scenery_flowers_pale',size:[16,16],palette:'scenery_detail',regions:{
+  shade:{union:[{rect:[5,13,3,1]},{rect:[10,13,2,1]}],z:0},
+  leaf_dark:{union:[{line:[[5,12],[5,8]]},{line:[[10,12],[10,6]]},{line:[[7,12],[7,10]]}],z:1},
+  leaf:{union:[{rect:[3,11,2,1]},{rect:[6,11,1,1]},{rect:[8,10,2,1]},{rect:[11,11,2,1]},{rect:[8,12,2,1]}],z:2},
+  white_shade:{union:[{rect:[4,6,3,2]},{rect:[9,4,3,2]},{rect:[12,9,2,1]},{rect:[2,9,2,1]}],z:3},
+  white:{union:[{rect:[4,5,2,2]},{rect:[9,3,2,2]},{rect:[12,8,1,1]},{rect:[2,8,1,1]}],z:4},
+  violet:{points:[[6,7],[11,5],[13,9],[3,9]],z:5},
+}}
+
+// ---------------------------------------------------------------- the ground
+// Town earth, forest floor and path in 32 x 32 tiles, each in two variants, and the
+// tiles between them. Forest floor grows over the other two; a path is trodden into
+// earth. grass_* and path_* are the overgrowing ground only, clear elsewhere:
+//   n, e, s, w      it covers that half of the tile
+//   ne, se, sw, nw  it covers only that corner
+//   no_ne ...       it covers everything but that corner
+// Every edge leaves a tile at the middle of its side, between pixel 15 and 16, so
+// any two tiles that agree about their shared corners join.
+
+{type:'palette',name:'scenery_ground',colors:{
+  earth:'#926741', earth_light:'#bd8b57', earth_dark:'#7f4b2d', pebble:'#d8b27b', pebble_shade:'#5a4534',
+  floor:'#396858', floor_dark:'#285f52', floor_light:'#6f9d55', leaf:'#9a7448', leaf_light:'#b77942',
+  path:'#bd8b57', path_light:'#d0a466', path_dark:'#9a7448', stone:'#d8b27b', stone_shade:'#926741',
+  grass_rim:'#285f52', grass_shadow:'#7f4b2d', blade:'#6f9d55', path_rim:'#9a7448',
+}}
+{type:'sprite',name:'ground_earth',size:[32,32],palette:'scenery_ground',regions:{
+  earth:{rect:[0,0,32,32],z:0},
+  earth_dark:{union:[{rect:[4,3,3,1]},{rect:[19,6,2,1]},{rect:[27,12,3,1]},{rect:[9,14,2,1]},{rect:[2,21,2,1]},{rect:[16,19,3,1]},{rect:[24,25,2,1]},{rect:[11,28,3,1]}],z:1},
+  earth_light:{union:[{rect:[12,4,3,1]},{rect:[25,3,2,1]},{rect:[3,10,2,1]},{rect:[18,12,2,1]},{rect:[25,18,3,1]},{rect:[7,19,3,1]},{rect:[14,24,2,1]},{rect:[4,27,2,1]},{rect:[21,29,3,1]}],z:1},
+}}
+{type:'sprite',name:'ground_earth_b',size:[32,32],palette:'scenery_ground',regions:{
+  earth:{rect:[0,0,32,32],z:0},
+  earth_dark:{union:[{rect:[8,5,2,1]},{rect:[22,3,3,1]},{rect:[3,15,3,1]},{rect:[27,21,2,1]},{rect:[13,26,2,1]}],z:1},
+  earth_light:{union:[{rect:[15,8,3,1]},{rect:[4,9,2,1]},{rect:[26,10,2,1]},{rect:[19,28,3,1]},{rect:[5,24,3,1]}],z:1},
+  // a few pebbles
+  pebble_shade:{union:[{rect:[11,17,3,2]},{rect:[20,15,2,2]},{rect:[16,20,2,1]}],z:2},
+  pebble:{union:[{rect:[11,17,2,1]},{points:[[20,15],[16,20]]}],z:3},
+}}
+{type:'sprite',name:'ground_forest',size:[32,32],palette:'scenery_ground',regions:{
+  floor:{rect:[0,0,32,32],z:0},
+  floor_dark:{union:[{rect:[3,4,3,1]},{rect:[17,2,2,1]},{rect:[26,7,3,1]},{rect:[10,11,2,1]},{rect:[20,14,3,1]},{rect:[4,18,2,1]},{rect:[13,21,3,1]},{rect:[27,23,2,1]},{rect:[7,27,3,1]},{rect:[21,28,2,1]}],z:1},
+  floor_light:{union:[{rect:[11,5,2,1]},{rect:[22,9,1,1]},{rect:[5,12,2,1]},{rect:[28,15,1,1]},{rect:[17,18,2,1]},{rect:[8,22,1,1]},{rect:[23,24,2,1]},{rect:[15,28,1,1]}],z:1},
+}}
+{type:'sprite',name:'ground_forest_b',size:[32,32],palette:'scenery_ground',regions:{
+  floor:{rect:[0,0,32,32],z:0},
+  floor_dark:{union:[{rect:[6,3,2,1]},{rect:[23,5,3,1]},{rect:[2,13,3,1]},{rect:[27,18,2,1]},{rect:[10,27,3,1]},{rect:[19,25,2,1]},{rect:[13,13,5,1]},{rect:[12,14,2,1]}],z:1},
+  // a tuft of grass and two fallen leaves
+  floor_light:{union:[{rect:[13,10,1,3]},{rect:[15,9,1,4]},{rect:[17,11,1,2]},{rect:[27,10,2,1]},{rect:[4,22,2,1]},{rect:[24,28,1,1]}],z:2},
+  leaf:{union:[{rect:[7,7,2,1]},{rect:[6,8,2,1]},{rect:[23,21,2,1]},{rect:[24,22,2,1]}],z:2},
+  leaf_light:{points:[[8,7],[23,21]],z:3},
+}}
+{type:'sprite',name:'ground_path',size:[32,32],palette:'scenery_ground',regions:{
+  path:{rect:[0,0,32,32],z:0},
+  path_dark:{union:[{rect:[5,5,3,1]},{rect:[21,3,2,1]},{rect:[14,11,3,1]},{rect:[27,14,2,1]},{rect:[3,17,2,1]},{rect:[18,21,2,1]},{rect:[8,25,3,1]},{rect:[25,27,3,1]}],z:1},
+  path_light:{union:[{rect:[12,3,4,1]},{rect:[24,8,3,1]},{rect:[3,11,4,1]},{rect:[20,16,4,1]},{rect:[10,19,3,1]},{rect:[26,21,3,1]},{rect:[15,28,4,1]},{rect:[3,29,2,1]}],z:1},
+}}
+{type:'sprite',name:'ground_path_b',size:[32,32],palette:'scenery_ground',regions:{
+  path:{rect:[0,0,32,32],z:0},
+  path_dark:{union:[{rect:[4,8,2,1]},{rect:[25,5,3,1]},{rect:[27,17,2,1]},{rect:[6,20,3,1]},{rect:[21,28,2,1]}],z:1},
+  path_light:{union:[{rect:[7,4,4,1]},{rect:[18,9,4,1]},{rect:[3,15,3,1]},{rect:[23,21,4,1]},{rect:[11,28,4,1]}],z:1},
+  // trodden stones
+  stone_shade:{union:[{rect:[12,13,4,2]},{rect:[18,15,3,2]},{rect:[14,18,3,2]}],z:2},
+  stone:{union:[{rect:[12,13,3,1]},{rect:[18,15,2,1]},{rect:[14,18,2,1]}],z:3},
+}}
+
+// --- forest floor growing over earth or path
+{type:'sprite',name:'grass_n',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[31,17],[29,17],[28,20],[27,18],[25,18],[23,16],[20,16],[19,19],[18,20],[17,18],[14,19],[12,17],[10,17],[9,20],[8,18],[5,18],[4,19],[2,17],[0,17],[0,2],[31,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[31,15],[29,15],[28,18],[27,16],[25,16],[23,14],[20,14],[19,17],[18,18],[17,16],[14,17],[12,15],[10,15],[9,18],[8,16],[5,16],[4,17],[2,15],[0,15]],thickness:3}],z:1},
+  floor:{polygon:[[31,15],[29,15],[28,18],[27,16],[25,16],[23,14],[20,14],[19,17],[18,18],[17,16],[14,17],[12,15],[10,15],[9,18],[8,16],[5,16],[4,17],[2,15],[0,15],[0,0],[31,0]],z:2},
+  floor_dark:{union:[{rect:[12,3,3,1]},{rect:[3,8,2,1]},{rect:[25,10,3,1]},{rect:[14,9,2,1]}],z:3},
+  floor_light:{union:[{rect:[6,4,2,1]},{rect:[20,7,2,1]},{rect:[27,3,1,1]}],z:3},
+  blade:{union:[{rect:[4,14,1,2]},{rect:[13,13,1,3]},{rect:[24,13,1,2]},{rect:[18,14,1,3]},{rect:[9,14,1,3]},{rect:[28,14,1,3]},{points:[[6,20],[22,19],[23,20],[14,21]]}],z:4},
+}}
+{type:'sprite',name:'grass_e',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[16,33],[16,31],[14,30],[15,27],[17,25],[17,22],[14,21],[13,20],[15,18],[15,15],[17,13],[16,10],[13,9],[15,7],[16,4],[16,2],[31,2],[31,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[16,29],[14,28],[15,25],[17,23],[17,20],[14,19],[13,18],[15,16],[15,13],[17,11],[16,8],[13,7],[15,5],[16,2],[16,0]],thickness:3}],z:1},
+  floor:{polygon:[[16,31],[16,29],[14,28],[15,25],[17,23],[17,20],[14,19],[13,18],[15,16],[15,13],[17,11],[16,8],[13,7],[15,5],[16,2],[16,0],[31,0],[31,31]],z:2},
+  floor_dark:{union:[{rect:[21,10,3,1]},{rect:[27,14,2,1]},{rect:[23,21,3,1]},{rect:[21,28,2,1]}],z:3},
+  floor_light:{union:[{rect:[26,5,2,1]},{rect:[22,16,2,1]},{rect:[28,25,1,1]}],z:3},
+  blade:{union:[{rect:[15,28,2,1]},{rect:[14,19,2,1]},{rect:[14,7,2,1]},{rect:[18,23,2,1]},{rect:[17,13,2,1]},{rect:[17,3,2,1]},{points:[[11,10],[10,11],[11,22],[12,2]]}],z:4},
+}}
+{type:'sprite',name:'grass_s',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[0,18],[2,18],[3,15],[4,17],[7,18],[10,19],[12,17],[13,14],[14,17],[17,17],[19,19],[22,18],[23,15],[24,17],[27,19],[29,18],[31,18],[31,33],[0,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[2,16],[3,13],[4,15],[7,16],[10,17],[12,15],[13,12],[14,15],[17,15],[19,17],[22,16],[23,13],[24,15],[27,17],[29,16],[31,16]],thickness:3}],z:1},
+  floor:{polygon:[[0,16],[2,16],[3,13],[4,15],[7,16],[10,17],[12,15],[13,12],[14,15],[17,15],[19,17],[22,16],[23,13],[24,15],[27,17],[29,16],[31,16],[31,31],[0,31]],z:2},
+  floor_dark:{union:[{rect:[12,27,3,1]},{rect:[3,21,2,1]},{rect:[24,25,3,1]},{rect:[13,21,2,1]}],z:3},
+  floor_light:{union:[{rect:[6,24,2,1]},{rect:[19,22,2,1]},{rect:[27,28,1,1]}],z:3},
+  blade:{union:[{rect:[3,14,1,3]},{rect:[13,13,1,3]},{rect:[23,14,1,3]},{rect:[8,17,1,2]},{rect:[18,17,1,2]},{rect:[28,17,1,2]},{points:[[8,12],[18,11],[17,12],[27,12]]}],z:4},
+}}
+{type:'sprite',name:'grass_w',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[15,2],[15,4],[17,5],[16,8],[14,10],[14,13],[17,14],[18,15],[16,17],[16,20],[14,22],[15,25],[18,26],[16,28],[15,31],[15,33],[0,33],[0,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[15,0],[15,2],[17,3],[16,6],[14,8],[14,11],[17,12],[18,13],[16,15],[16,18],[14,20],[15,23],[18,24],[16,26],[15,29],[15,31]],thickness:3}],z:1},
+  floor:{polygon:[[15,0],[15,2],[17,3],[16,6],[14,8],[14,11],[17,12],[18,13],[16,15],[16,18],[14,20],[15,23],[18,24],[16,26],[15,29],[15,31],[0,31],[0,0]],z:2},
+  floor_dark:{union:[{rect:[8,10,3,1]},{rect:[2,14,2,1]},{rect:[6,21,3,1]},{rect:[9,28,2,1]}],z:3},
+  floor_light:{union:[{rect:[4,5,2,1]},{rect:[7,16,2,1]},{rect:[3,25,1,1]}],z:3},
+  blade:{union:[{rect:[14,3,2,1]},{rect:[15,12,2,1]},{rect:[15,24,2,1]},{rect:[12,8,2,1]},{rect:[13,18,2,1]},{rect:[13,28,2,1]},{points:[[20,7],[20,8],[19,19],[21,27]]}],z:4},
+}}
+{type:'sprite',name:'grass_ne',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[16,2],[16,4],[14,6],[16,7],[18,10],[17,12],[20,13],[22,16],[21,18],[24,17],[27,17],[28,19],[29,17],[31,17],[31,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,0],[16,2],[14,4],[16,5],[18,8],[17,10],[20,11],[22,14],[21,16],[24,15],[27,15],[28,17],[29,15],[31,15]],thickness:3}],z:1},
+  floor:{polygon:[[16,0],[16,2],[14,4],[16,5],[18,8],[17,10],[20,11],[22,14],[21,16],[24,15],[27,15],[28,17],[29,15],[31,15],[31,0]],z:2},
+  floor_dark:{union:[{rect:[20,3,3,1]},{rect:[27,8,2,1]}],z:3},
+  floor_light:{union:[{rect:[25,4,2,1]},{rect:[22,8,1,1]}],z:3},
+  blade:{union:[{rect:[16,4,2,1]},{rect:[19,9,1,2]},{rect:[23,12,1,3]},{rect:[28,13,1,3]},{points:[[14,10],[18,15],[25,19]]}],z:4},
+}}
+{type:'sprite',name:'grass_se',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[16,33],[16,31],[14,29],[17,28],[18,24],[20,23],[20,20],[23,20],[25,18],[26,15],[27,18],[29,18],[31,18],[31,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[16,29],[14,27],[17,26],[18,22],[20,21],[20,18],[23,18],[25,16],[26,13],[27,16],[29,16],[31,16]],thickness:3}],z:1},
+  floor:{polygon:[[16,31],[16,29],[14,27],[17,26],[18,22],[20,21],[20,18],[23,18],[25,16],[26,13],[27,16],[29,16],[31,16],[31,31]],z:2},
+  floor_dark:{union:[{rect:[20,28,3,1]},{rect:[27,27,2,1]}],z:3},
+  floor_light:{union:[{rect:[25,24,2,1]},{rect:[28,20,1,1]}],z:3},
+  blade:{union:[{rect:[16,27,2,1]},{rect:[19,22,2,1]},{rect:[23,18,1,3]},{rect:[26,14,1,4]},{points:[[14,22],[18,17],[22,14]]}],z:4},
+}}
+{type:'sprite',name:'grass_sw',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[0,18],[2,18],[3,15],[4,17],[7,19],[9,18],[10,22],[13,23],[13,26],[16,28],[17,30],[15,31],[15,33],[0,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[2,16],[3,13],[4,15],[7,17],[9,16],[10,20],[13,21],[13,24],[16,26],[17,28],[15,29],[15,31]],thickness:3}],z:1},
+  floor:{polygon:[[0,16],[2,16],[3,13],[4,15],[7,17],[9,16],[10,20],[13,21],[13,24],[16,26],[17,28],[15,29],[15,31],[0,31]],z:2},
+  floor_dark:{union:[{rect:[3,20,2,1]},{rect:[7,25,3,1]}],z:3},
+  floor_light:{union:[{rect:[4,24,2,1]},{rect:[8,28,1,1]}],z:3},
+  blade:{union:[{rect:[3,14,1,3]},{rect:[8,17,1,3]},{rect:[11,22,2,1]},{rect:[14,28,2,1]},{points:[[7,12],[14,18],[18,24]]}],z:4},
+}}
+{type:'sprite',name:'grass_nw',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[0,17],[2,17],[3,20],[4,18],[7,17],[9,18],[10,15],[13,14],[13,11],[16,10],[15,7],[17,6],[15,4],[15,2],[0,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,15],[2,15],[3,18],[4,16],[7,15],[9,16],[10,13],[13,12],[13,9],[16,8],[15,5],[17,4],[15,2],[15,0]],thickness:3}],z:1},
+  floor:{polygon:[[0,15],[2,15],[3,18],[4,16],[7,15],[9,16],[10,13],[13,12],[13,9],[16,8],[15,5],[17,4],[15,2],[15,0],[0,0]],z:2},
+  floor_dark:{union:[{rect:[8,3,3,1]},{rect:[2,9,2,1]}],z:3},
+  floor_light:{union:[{rect:[4,4,2,1]},{rect:[8,8,1,1]}],z:3},
+  blade:{union:[{rect:[3,14,1,3]},{rect:[9,12,1,3]},{rect:[13,8,2,1]},{rect:[14,4,2,1]},{points:[[17,11],[13,16],[6,20]]}],z:4},
+}}
+{type:'sprite',name:'grass_no_ne',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[15,2],[15,4],[17,6],[14,8],[16,11],[19,12],[18,15],[21,15],[23,18],[25,17],[27,20],[28,18],[31,18],[31,33],[0,33],[0,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[15,0],[15,2],[17,4],[14,6],[16,9],[19,10],[18,13],[21,13],[23,16],[25,15],[27,18],[28,16],[31,16]],thickness:3}],z:1},
+  floor:{polygon:[[15,0],[15,2],[17,4],[14,6],[16,9],[19,10],[18,13],[21,13],[23,16],[25,15],[27,18],[28,16],[31,16],[31,31],[0,31],[0,0]],z:2},
+  floor_dark:{union:[{rect:[8,11,3,1]},{rect:[4,24,3,1]},{rect:[14,20,2,1]},{rect:[26,27,2,1]}],z:3},
+  floor_light:{union:[{rect:[5,6,2,1]},{rect:[20,24,2,1]},{rect:[8,18,1,1]}],z:3},
+  blade:{union:[{rect:[15,4,1,1]},{rect:[14,8,2,1]},{rect:[18,14,1,2]},{rect:[23,17,1,2]},{rect:[27,18,1,2]},{points:[[22,8],[23,8],[27,11]]}],z:4},
+}}
+{type:'sprite',name:'grass_no_se',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[31,17],[28,17],[27,20],[26,18],[23,18],[21,21],[18,20],[18,23],[16,24],[17,27],[15,29],[15,33],[0,33],[0,2],[31,2]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[31,15],[28,15],[27,18],[26,16],[23,16],[21,19],[18,18],[18,21],[16,22],[17,25],[15,27],[15,31]],thickness:3}],z:1},
+  floor:{polygon:[[31,15],[28,15],[27,18],[26,16],[23,16],[21,19],[18,18],[18,21],[16,22],[17,25],[15,27],[15,31],[0,31],[0,0],[31,0]],z:2},
+  floor_dark:{union:[{rect:[7,6,3,1]},{rect:[25,10,2,1]},{rect:[14,12,3,1]},{rect:[4,18,2,1]}],z:3},
+  floor_light:{union:[{rect:[5,24,2,1]},{rect:[22,6,2,1]},{rect:[9,13,1,1]}],z:3},
+  blade:{union:[{rect:[27,14,1,3]},{rect:[22,15,1,3]},{rect:[17,19,1,2]},{rect:[15,24,2,1]},{points:[[22,23],[23,22],[27,21]]}],z:4},
+}}
+{type:'sprite',name:'grass_no_sw',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[16,33],[16,30],[14,29],[16,26],[14,23],[12,23],[12,20],[9,19],[8,22],[7,19],[4,18],[3,20],[2,17],[0,17],[0,2],[31,2],[31,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[16,28],[14,27],[16,24],[14,21],[12,21],[12,18],[9,17],[8,20],[7,17],[4,16],[3,18],[2,15],[0,15]],thickness:3}],z:1},
+  floor:{polygon:[[16,31],[16,28],[14,27],[16,24],[14,21],[12,21],[12,18],[9,17],[8,20],[7,17],[4,16],[3,18],[2,15],[0,15],[0,0],[31,0],[31,31]],z:2},
+  floor_dark:{union:[{rect:[22,6,3,1]},{rect:[4,10,2,1]},{rect:[21,20,3,1]},{rect:[25,29,2,1]}],z:3},
+  floor_light:{union:[{rect:[26,24,2,1]},{rect:[8,6,2,1]},{rect:[21,13,1,1]}],z:3},
+  blade:{union:[{rect:[3,14,1,3]},{rect:[8,16,1,3]},{rect:[13,19,1,2]},{rect:[16,26,2,1]},{points:[[8,24],[7,25],[4,21]]}],z:4},
+}}
+{type:'sprite',name:'grass_no_nw',size:[32,32],palette:'scenery_ground',regions:{
+  grass_shadow:{intersect:[{rect:[0,0,32,32]},{polygon:[[0,18],[3,18],[4,15],[5,17],[8,17],[10,14],[12,15],[13,12],[15,10],[14,7],[16,6],[16,2],[31,2],[31,33],[0,33]]}],z:0},
+  grass_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[3,16],[4,13],[5,15],[8,15],[10,12],[12,13],[13,10],[15,8],[14,5],[16,4],[16,0]],thickness:3}],z:1},
+  floor:{polygon:[[0,16],[3,16],[4,13],[5,15],[8,15],[10,12],[12,13],[13,10],[15,8],[14,5],[16,4],[16,0],[31,0],[31,31],[0,31]],z:2},
+  floor_dark:{union:[{rect:[22,11,3,1]},{rect:[24,25,3,1]},{rect:[14,21,2,1]},{rect:[4,22,2,1]}],z:3},
+  floor_light:{union:[{rect:[25,6,2,1]},{rect:[9,25,2,1]},{rect:[21,17,1,1]}],z:3},
+  blade:{union:[{rect:[4,14,1,3]},{rect:[9,15,1,2]},{rect:[13,12,2,1]},{rect:[17,6,2,1]},{points:[[8,8],[9,7],[4,9]]}],z:4},
+}}
+
+// --- path trodden into earth
+{type:'sprite',name:'path_n',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[31,15],[27,16],[23,16],[19,14],[14,14],[10,16],[5,16],[0,15]],thickness:5}],z:0},
+  path:{polygon:[[31,15],[27,16],[23,16],[19,14],[14,14],[10,16],[5,16],[0,15],[0,0],[31,0]],z:1},
+  path_dark:{union:[{rect:[17,4,3,1]},{rect:[4,10,2,1]},{rect:[27,3,2,1]}],z:2}, path_light:{union:[{rect:[5,4,4,1]},{rect:[21,8,4,1]},{rect:[13,10,3,1]},{points:[[7,19],[17,18],[25,20]]}],z:2},
+}}
+{type:'sprite',name:'path_e',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[15,27],[15,22],[17,18],[17,13],[15,9],[15,4],[16,0]],thickness:5}],z:0},
+  path:{polygon:[[16,31],[15,27],[15,22],[17,18],[17,13],[15,9],[15,4],[16,0],[31,0],[31,31]],z:1},
+  path_dark:{union:[{rect:[27,10,2,1]},{rect:[24,14,3,1]},{rect:[20,24,2,1]}],z:2}, path_light:{union:[{rect:[22,5,4,1]},{rect:[20,18,3,1]},{rect:[25,26,4,1]},{points:[[12,6],[11,15],[13,25]]}],z:2},
+}}
+{type:'sprite',name:'path_s',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[5,15],[9,15],[13,17],[18,17],[23,15],[28,15],[31,16]],thickness:5}],z:0},
+  path:{polygon:[[0,16],[5,15],[9,15],[13,17],[18,17],[23,15],[28,15],[31,16],[31,31],[0,31]],z:1},
+  path_dark:{union:[{rect:[12,22,3,1]},{rect:[26,27,2,1]},{rect:[4,26,2,1]}],z:2}, path_light:{union:[{rect:[4,20,3,1]},{rect:[20,22,4,1]},{rect:[10,28,4,1]},{points:[[6,12],[16,13],[26,12]]}],z:2},
+}}
+{type:'sprite',name:'path_w',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[15,0],[16,4],[16,9],[14,13],[14,18],[16,22],[16,27],[15,31]],thickness:5}],z:0},
+  path:{polygon:[[15,0],[16,4],[16,9],[14,13],[14,18],[16,22],[16,27],[15,31],[0,31],[0,0]],z:1},
+  path_dark:{union:[{rect:[10,3,2,1]},{rect:[3,13,3,1]},{rect:[9,27,2,1]}],z:2}, path_light:{union:[{rect:[4,6,4,1]},{rect:[8,15,3,1]},{rect:[3,24,4,1]},{points:[[19,5],[18,16],[20,24]]}],z:2},
+}}
+{type:'sprite',name:'path_ne',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,0],[17,4],[19,8],[22,11],[26,14],[31,15]],thickness:5}],z:0},
+  path:{polygon:[[16,0],[17,4],[19,8],[22,11],[26,14],[31,15],[31,0]],z:1},
+  path_dark:{union:[{rect:[27,9,2,1]}],z:2}, path_light:{union:[{rect:[23,4,4,1]},{points:[[16,10],[21,15]]}],z:2},
+}}
+{type:'sprite',name:'path_se',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[17,27],[18,23],[22,19],[26,17],[31,16]],thickness:5}],z:0},
+  path:{polygon:[[16,31],[17,27],[18,23],[22,19],[26,17],[31,16],[31,31]],z:1},
+  path_dark:{union:[{rect:[27,21,2,1]}],z:2}, path_light:{union:[{rect:[23,26,4,1]},{points:[[15,23],[20,17]]}],z:2},
+}}
+{type:'sprite',name:'path_sw',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[5,17],[9,19],[13,23],[14,27],[15,31]],thickness:5}],z:0},
+  path:{polygon:[[0,16],[5,17],[9,19],[13,23],[14,27],[15,31],[0,31]],z:1},
+  path_dark:{union:[{rect:[3,20,2,1]}],z:2}, path_light:{union:[{rect:[4,25,4,1]},{points:[[12,18],[17,24]]}],z:2},
+}}
+{type:'sprite',name:'path_nw',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,15],[5,14],[9,12],[13,8],[14,4],[15,0]],thickness:5}],z:0},
+  path:{polygon:[[0,15],[5,14],[9,12],[13,8],[14,4],[15,0],[0,0]],z:1},
+  path_dark:{union:[{rect:[3,10,2,1]}],z:2}, path_light:{union:[{rect:[4,5,4,1]},{points:[[12,14],[17,8]]}],z:2},
+}}
+{type:'sprite',name:'path_no_ne',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[15,0],[16,4],[18,8],[22,12],[26,15],[31,16]],thickness:5}],z:0},
+  path:{polygon:[[15,0],[16,4],[18,8],[22,12],[26,15],[31,16],[31,31],[0,31],[0,0]],z:1},
+  path_dark:{union:[{rect:[10,3,2,1]},{rect:[4,24,3,1]},{rect:[16,17,2,1]}],z:2}, path_light:{union:[{rect:[5,7,4,1]},{rect:[20,24,4,1]},{rect:[8,18,3,1]},{points:[[22,7],[26,11]]}],z:2},
+}}
+{type:'sprite',name:'path_no_se',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[31,15],[26,16],[22,18],[18,22],[16,26],[15,31]],thickness:5}],z:0},
+  path:{polygon:[[31,15],[26,16],[22,18],[18,22],[16,26],[15,31],[0,31],[0,0],[31,0]],z:1},
+  path_dark:{union:[{rect:[26,10,2,1]},{rect:[5,5,3,1]},{rect:[13,19,2,1]}],z:2}, path_light:{union:[{rect:[5,24,4,1]},{rect:[20,6,4,1]},{rect:[8,12,3,1]},{points:[[22,23],[26,20]]}],z:2},
+}}
+{type:'sprite',name:'path_no_sw',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[16,31],[15,26],[13,22],[9,18],[5,16],[0,15]],thickness:5}],z:0},
+  path:{polygon:[[16,31],[15,26],[13,22],[9,18],[5,16],[0,15],[0,0],[31,0],[31,31]],z:1},
+  path_dark:{union:[{rect:[4,10,2,1]},{rect:[22,5,3,1]},{rect:[18,19,2,1]}],z:2}, path_light:{union:[{rect:[22,25,4,1]},{rect:[6,6,4,1]},{rect:[19,12,3,1]},{points:[[9,23],[5,20]]}],z:2},
+}}
+{type:'sprite',name:'path_no_nw',size:[32,32],palette:'scenery_ground',regions:{
+  path_rim:{intersect:[{rect:[0,0,32,32]},{line:[[0,16],[5,15],[9,13],[13,9],[15,5],[16,0]],thickness:5}],z:0},
+  path:{polygon:[[0,16],[5,15],[9,13],[13,9],[15,5],[16,0],[31,0],[31,31],[0,31]],z:1},
+  path_dark:{union:[{rect:[20,3,2,1]},{rect:[24,25,3,1]},{rect:[12,17,2,1]}],z:2}, path_light:{union:[{rect:[23,7,4,1]},{rect:[6,25,4,1]},{rect:[19,18,3,1]},{points:[[9,8],[5,11]]}],z:2},
+}}
+
+// The sheet, 8 tiles wide. assets/world/scenery_ground_tileset.tres knows what lies
+// at the corners of every tile, so keep the places.
+//   row 0  earth, forest floor and path, each twice; two diagonal tiles of forest on earth
+//   row 1  forest on earth: n e s w ne se sw nw
+//   row 2  forest on earth, then forest on path: all but ne, se, sw, nw
+//   row 3  forest on path: n e s w ne se sw nw
+//   row 4  path on earth: n e s w ne se sw nw
+//   row 5  path on earth: all but ne, se, sw, nw; diagonals of forest on path, path on earth
+//   row 6  a path leaving town, where all three meet: the path to the s, n, e and w,
+//          each with the forest on one side and then on the other
+{type:'composition',name:'scenery_ground',size:[256,224],cell_size:[32,32],
+  sprites:{
+    '.':null, E:'ground_earth', e:'ground_earth_b', F:'ground_forest', f:'ground_forest_b', P:'ground_path', p:'ground_path_b',
+    n:'path_n', o:'path_e', s:'path_s', w:'path_w', '1':'path_ne', '2':'path_se', '3':'path_sw', '4':'path_nw', '5':'path_no_ne', '6':'path_no_se', '7':'path_no_sw', '8':'path_no_nw',
+    N:'grass_n', O:'grass_e', S:'grass_s', W:'grass_w', A:'grass_ne', B:'grass_se', C:'grass_sw', D:'grass_nw', G:'grass_no_ne', H:'grass_no_se', I:'grass_no_sw', J:'grass_no_nw',
+  },
+  layers:[
+    {name:'base',map:[
+      'EeFfPpEE',
+      'EEEEEEEE',
+      'EEEEPPPP',
+      'PPPPPPPP',
+      'EEEEEEEE',
+      'EEEEPPEE',
+      'EEEEEEEE']},
+    {name:'path',map:[
+      '........',
+      '........',
+      '........',
+      '........',
+      'nosw1234',
+      '5678..14',
+      'ssnnooww']},
+    {name:'path, second corner',map:[
+      '........',
+      '........',
+      '........',
+      '........',
+      '........',
+      '......32',
+      '........']},
+    {name:'forest',map:[
+      '......AD',
+      'NOSWABCD',
+      'GHIJGHIJ',
+      'NOSWABCD',
+      '........',
+      '....AD..',
+      'ADBCDCAB']},
+    {name:'forest, second corner',map:[
+      '......CB',
+      '........',
+      '........',
+      '........',
+      '........',
+      '....CB..',
+      '........']},
+  ]}

@@ -858,3 +858,131 @@ out = "assets/gen/knitted_scarf.png"
 #
 #
 #
+# === set: scenery ===
+[[images]]
+scale = 1
+composition = "scenery_house_red_lit"
+out = "assets/gen/scenery_house_red_lit.png"
+
+[[images]]
+scale = 1
+composition = "scenery_house_red_dark"
+out = "assets/gen/scenery_house_red_dark.png"
+
+[[images]]
+scale = 1
+composition = "scenery_house_ochre_lit"
+out = "assets/gen/scenery_house_ochre_lit.png"
+
+[[images]]
+scale = 1
+composition = "scenery_house_ochre_dark"
+out = "assets/gen/scenery_house_ochre_dark.png"
+
+[[images]]
+scale = 1
+composition = "scenery_clinic"
+out = "assets/gen/scenery_clinic.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_rail"
+out = "assets/gen/scenery_rail.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_fence"
+out = "assets/gen/scenery_fence.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_lamp_post"
+out = "assets/gen/scenery_lamp_post.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_barrel"
+out = "assets/gen/scenery_barrel.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_crate"
+out = "assets/gen/scenery_crate.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_bench"
+out = "assets/gen/scenery_bench.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_signpost"
+out = "assets/gen/scenery_signpost.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_planks"
+out = "assets/gen/scenery_planks.png"
+
+[[images]]
+scale = 1
+composition = "scenery_tree_oak"
+out = "assets/gen/scenery_tree_oak.png"
+
+[[images]]
+scale = 1
+composition = "scenery_tree_fir"
+out = "assets/gen/scenery_tree_fir.png"
+
+[[images]]
+scale = 1
+composition = "scenery_tree_birch"
+out = "assets/gen/scenery_tree_birch.png"
+
+[[images]]
+scale = 1
+composition = "scenery_shrub_berry"
+out = "assets/gen/scenery_shrub_berry.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_shrub_fern"
+out = "assets/gen/scenery_shrub_fern.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_ferns"
+out = "assets/gen/scenery_ferns.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_grass"
+out = "assets/gen/scenery_grass.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_stone_mossy"
+out = "assets/gen/scenery_stone_mossy.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_stones"
+out = "assets/gen/scenery_stones.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_flowers_gold"
+out = "assets/gen/scenery_flowers_gold.png"
+
+[[images]]
+scale = 1
+sprite = "scenery_flowers_pale"
+out = "assets/gen/scenery_flowers_pale.png"
+
+[[images]]
+scale = 1
+composition = "scenery_ground"
+out = "assets/gen/scenery_ground.png"
+#
+#
+#
