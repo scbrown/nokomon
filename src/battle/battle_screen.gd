@@ -67,6 +67,17 @@ func _ready() -> void:
 	hide()
 
 
+## In the middle of the window, with whole screen pixels for its own.
+func _fit_view() -> void:
+	var window := PixelView.window_size(get_viewport())
+	var pixel := PixelView.battle_pixel(window, VIEW_SIZE)
+	var drawn := PixelView.drawn_scale(get_viewport())
+	_view.scale = Vector2.ONE * pixel / drawn
+	_view.position = PixelView.on_screen_pixels((window - VIEW_SIZE * pixel) / 2 / drawn, get_viewport())
+	for actor in actors:
+		actor.view_pixel = pixel
+
+
 ## Play a whole battle and return its result, see BattleState.result(). Food for
 ## a wild creature is taken out of the satchel. `place` is where they stand, see
 ## ExplorationWorld.battle_place().
@@ -89,6 +100,7 @@ func fight(
 	_rival.hide()
 	_backdrop.texture = BattleArt.texture("backdrop_" + place)
 	show()
+	_fit_view()
 	state = BattleState.create(party, opponents, kind)
 	if kind == BattleState.Kind.RIVAL:
 		await _introduce_rival()
@@ -217,6 +229,8 @@ func _move_hp(card: BattleCard, hp: int, tween: Tween) -> void:
 
 
 func _process(_delta: float) -> void:
+	if visible:
+		_fit_view()
 	if _tween != null and _tween.is_valid():
 		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
 
@@ -463,11 +477,12 @@ func _build() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	_view = Control.new()
 	_view.size = VIEW_SIZE
-	_view.scale = Vector2.ONE * BattleActor.VIEW_SCALE
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_view)
 	_backdrop = BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
+	_backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	_backdrop.draw.connect(_draw_surroundings)
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, FEET[side]))
 		cards.append(BattleCard.new(side, CARDS[side]))
@@ -486,6 +501,15 @@ func _build() -> void:
 	menu = Control.new()
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	_view.add_child(menu)
+
+
+## Where the window has room around the view, the backdrop goes on in its mirror
+## image.
+func _draw_surroundings() -> void:
+	var area := Rect2(Vector2.ZERO, VIEW_SIZE).grow_individual(
+		VIEW_SIZE.x, VIEW_SIZE.y * 3, VIEW_SIZE.x, VIEW_SIZE.y * 3
+	)
+	_backdrop.draw_texture_rect_region(_backdrop.texture, area, area)
 
 
 func _add_text_box(rect: Rect2) -> NinePatchRect:

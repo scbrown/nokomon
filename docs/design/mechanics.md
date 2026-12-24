@@ -562,13 +562,48 @@ creatures and features alike: no other scale, and positions on whole multiples
 of 3 for things that stand still. The player is then 72 units tall and a creature
 96. In battle one whole-number scale fits both sides. The two player-authored
 sprites have a finer grain; they take the whole-number scale that comes closest
-in size to the creatures around them. Creatures are drawn looking left; in battle
+in size to the creatures around them, in battle a whole number of screen pixels. Creatures are drawn looking left; in battle
 the player's are mirrored, with what they wear, to face the opponent. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
 
 The authored floor picture of Fernwood is also the owner's. It is drawn unchanged at
 its own size, one unit to a pixel, which makes its grain 3 to 4 units. Plants cover its
 border.
+
+**Whole pixels in every window** (`src/view/pixel_view.gd`). Everything is laid out for
+1280 x 720, and at 1920 x 1080 a plain stretch would make a source pixel 4.5 screen
+pixels: some drawn wider than others, and all of them shimmering when the view moves.
+So each part takes a whole number of screen pixels that fits the window, and shows a
+little more or less around it (`aspect = expand`, no black bars):
+
+| Window | world and interface | one pixel of the battle view |
+| --- | --- | --- |
+| 640 x 360 | 2 (interface 1.5) | 1 |
+| 1280 x 720, 1366 x 768 | 3 | 2 |
+| 1600 x 900 | 3 | 2 |
+| 1920 x 1080 | 4 | 3 |
+| 2560 x 1440 | 6 | 4 |
+| 2880 x 1800 | 6 | 4 |
+
+- The interface goes down to the next whole pixel. In a window smaller than its layout
+  it stays as large as fits instead, because words come before pixels there; its frames
+  are then uneven.
+- The world has the interface's pixel, so both have one grain. `WorldCamera` sets this
+  with its zoom, draws larger where its limits would leave the window unfilled (the
+  clinic's room at 1920 x 1080 has 5), and moves by whole screen pixels only. Use it for
+  every camera in the world.
+- The battle view is laid out in pixels of its own, two to a creature pixel, so it takes
+  its own whole number and stands in the middle. The backdrop goes on around it in its
+  mirror image. Below 2 it goes by halves, and only the creatures stay whole.
+- The start menu's picture fills the window at the next whole number.
+
+Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
+1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
+again of the world on each side, and a smaller window would cut the interface off. A
+camera zoom alone would leave the interface and the battle uneven.
+
+Two things in the world stay uneven where its pixel is no multiple of 3: Srmimilghel
+and the floor picture of Fernwood, whose grain is finer.
 
 A door is at least 24 source pixels high, so that people fit through it: a house
 is 96 x 88 source pixels and covers the same ground as before.
@@ -592,6 +627,13 @@ One hand drew it all, so these hold for every new picture in the world:
   if it had holes; green ones are shaded with `#6f9d55` or `#285f52`.
 - A shadow takes its color from the ground: `#173f39` on forest floor and grass,
   `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
+  Everybody who moves about has a small one, drawn by the game (`WorldArt.cast_shadow`
+  for people and the familiar), and nobody has one where no light is.
+- Battles have the same ink. A color that is nearly one of the palette is that color.
+- What is worn at the neck goes around its wearer. A round creature has its own cut of
+  each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
+  the middle of a round body looks like an open mouth. A new round creature, or a new
+  cosmetic for the neck, needs such cuts too.
 - No row of a creature is empty between its head and its feet, in any frame.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images

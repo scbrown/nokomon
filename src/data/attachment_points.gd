@@ -9,7 +9,8 @@ extends RefCounted
 ## the accessory that sits on the point.
 ##
 ## The familiar is no creature. It has animations for each direction, and some
-## accessories have a second picture for a wearer that turns its back.
+## accessories have a second picture for a wearer that turns its back. A creature
+## that is too round for the common form of an accessory has a cut of its own.
 
 const DATA_PATH := "res://assets/gen/creature_points.json"
 ## Stands in the place of a creature ID.
@@ -59,19 +60,28 @@ static func accessory_position(
 	var at = point(creature_id, animation, frame, point_name)
 	if at == null:
 		return null
-	var origin: Array = _anchor(accessory_id, animation)["origin"]
+	var origin: Array = _anchor(accessory_id, creature_id, animation)["origin"]
 	return at - Vector2i(int(origin[0]), int(origin[1]))
 
 
-## Is this known accessory seen from behind, and does it look different there?
-static func _shows_back(accessory_id: StringName, animation: StringName) -> bool:
-	return String(animation).ends_with("_up") and data()["accessories"][String(accessory_id)].has("back")
-
-
-## Origin and size of the picture of a known accessory in that animation.
-static func _anchor(accessory_id: StringName, animation: StringName) -> Dictionary:
+## The picture of a known accessory on that wearer in that animation: the accessory
+## ID, with _back or the ID of the creature behind it when it has a form for that.
+static func accessory_picture(accessory_id: StringName, creature_id: StringName, animation: StringName) -> StringName:
 	var accessory: Dictionary = data()["accessories"][String(accessory_id)]
-	return accessory["back"] if _shows_back(accessory_id, animation) else accessory
+	if accessory.get("cuts", {}).has(String(creature_id)):
+		return StringName("%s_%s" % [accessory_id, creature_id])
+	if String(animation).ends_with("_up") and accessory.has("back"):
+		return StringName(accessory_id + "_back")
+	return accessory_id
+
+
+## Origin and size of that picture.
+static func _anchor(accessory_id: StringName, creature_id: StringName, animation: StringName) -> Dictionary:
+	var accessory: Dictionary = data()["accessories"][String(accessory_id)]
+	var form := String(accessory_picture(accessory_id, creature_id, animation)).trim_prefix(accessory_id + "_")
+	if form == "back":
+		return accessory["back"]
+	return accessory.get("cuts", {}).get(form, accessory)
 
 
 static func accessory_texture_path(accessory_id: StringName) -> String:
@@ -85,8 +95,7 @@ static func accessory_point(accessory_id: StringName) -> StringName:
 
 
 ## Where worn cosmetics are drawn when the creature texture fills `rect`:
-## [[picture, Rect2], ...] in point order, skipping hidden points. The picture is
-## the accessory ID, with _back behind it when the accessory shows its back.
+## [[picture, Rect2], ...] in point order, skipping hidden points.
 static func cosmetic_rects(
 	rect: Rect2,
 	texture_size: Vector2,
@@ -109,14 +118,15 @@ static func cosmetic_rects(
 		var at = accessory_position(creature_id, animation, frame, accessory)
 		if at == null:
 			continue
-		var size: Array = _anchor(accessory, animation)["size"]
+		var size: Array = _anchor(accessory, creature_id, animation)["size"]
 		var accessory_size := Vector2(float(size[0]), float(size[1]))
-		var picture := StringName(accessory + "_back") if _shows_back(accessory, animation) else accessory
+		var picture := accessory_picture(accessory, creature_id, animation)
 		result.append([picture, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
 	return result
 
 
-## Draw worn cosmetics on `canvas` over a creature texture drawn into `rect`.
+## Draw worn cosmetics on `canvas` over a creature texture drawn into `rect`. What
+## begins above `waist`, a row of the texture, is moved by `lean`.
 static func draw_cosmetics(
 	canvas: CanvasItem,
 	rect: Rect2,
@@ -124,12 +134,18 @@ static func draw_cosmetics(
 	creature_id: StringName,
 	animation: StringName,
 	frame: int,
-	cosmetics: Dictionary
+	cosmetics: Dictionary,
+	lean := Vector2.ZERO,
+	waist := 0.0
 ) -> void:
+	var waist_line := rect.position.y + waist * rect.size.y / maxf(texture_size.y, 1.0)
 	for placed in cosmetic_rects(rect, texture_size, creature_id, animation, frame, cosmetics):
 		var texture := accessory_texture(placed[0])
+		var place: Rect2 = placed[1]
+		if place.position.y < waist_line:
+			place.position += lean
 		if texture != null:
-			canvas.draw_texture_rect(texture, placed[1], false)
+			canvas.draw_texture_rect(texture, place, false)
 
 
 static var _accessory_textures := {}
