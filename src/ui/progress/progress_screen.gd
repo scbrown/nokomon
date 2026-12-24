@@ -79,8 +79,8 @@ func _ready() -> void:
 
 ## Call this once when a battle was won or a creature befriended, after a new
 ## friend has joined, and wait for it. `opponents` are the creatures defeated or
-## befriended, `kind` is a BattleState.Kind.
-func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: int) -> void:
+## befriended.
+func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind) -> void:
 	var gains := ProgressRules.share(session.party, fighters, opponents, kind)
 	session.save()
 	world.set_player_input_enabled(false)

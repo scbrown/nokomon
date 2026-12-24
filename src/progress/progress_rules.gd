@@ -4,8 +4,12 @@ extends RefCounted
 
 ## EXP for defeating or befriending a creature, for each of its levels.
 const EXP_PER_LEVEL := 140
-## In halves, by BattleState.Kind: wild 1x, rival 1.5x, guardian 2x.
-const KIND_HALVES: Array[int] = [2, 3, 4]
+## In halves: 1x, 1.5x and 2x.
+const KIND_HALVES: Dictionary[BattleState.Kind, int] = {
+	BattleState.Kind.WILD: 2,
+	BattleState.Kind.RIVAL: 3,
+	BattleState.Kind.GUARDIAN: 4,
+}
 
 
 ## What evolving changed besides the species.
@@ -17,7 +21,7 @@ class Evolution:
 
 
 ## EXP for a creature that fought. Defeating and befriending count the same.
-static func award(opponents: Array[CreatureInstance], kind: int) -> int:
+static func award(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> int:
 	var levels := 0
 	for opponent in opponents:
 		levels += opponent.level
@@ -30,7 +34,7 @@ static func share(
 	party: Array[CreatureInstance],
 	fighters: Array[CreatureInstance],
 	opponents: Array[CreatureInstance],
-	kind: int
+	kind: BattleState.Kind
 ) -> Array[ProgressGain]:
 	var full := award(opponents, kind)
 	var result: Array[ProgressGain] = []

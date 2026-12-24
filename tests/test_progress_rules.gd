@@ -2,9 +2,9 @@ extends SceneTree
 ## EXP, levels, moves and evolution. Every number is worked out by hand from
 ## docs/design/mechanics.md, "Progress".
 
-const WILD := 0
-const RIVAL := 1
-const GUARDIAN := 2
+const WILD := BattleState.Kind.WILD
+const RIVAL := BattleState.Kind.RIVAL
+const GUARDIAN := BattleState.Kind.GUARDIAN
 
 var failures := 0
 

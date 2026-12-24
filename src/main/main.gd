@@ -96,7 +96,7 @@ func _on_encounter_requested(creature_name: String, behavior: String) -> void:
 func _on_battle_finished(player_won: bool) -> void:
 	session.in_battle = false
 	if player_won:
-		await progress.after_battle([battle.player_creature], [battle.enemy_creature], 0)
+		await progress.after_battle([battle.player_creature], [battle.enemy_creature], BattleState.Kind.WILD)
 	world.set_player_input_enabled(true)
 	$Interface/Hud.show()
 	if not player_won and battle.player_creature.is_fainted():
