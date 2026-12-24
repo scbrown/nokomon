@@ -11,7 +11,14 @@ import sys
 import tempfile
 
 # The creature point each accessory attaches to.
-ACCESSORY_POINTS = {"copper_goggles": "head", "green_neckerchief": "neck"}
+ACCESSORY_POINTS = {
+    "bowler_hat": "head",
+    "brass_bell_collar": "neck",
+    "copper_goggles": "head",
+    "green_neckerchief": "neck",
+    "knitted_scarf": "neck",
+    "straw_boater": "head",
+}
 
 
 def write_json(path, data):

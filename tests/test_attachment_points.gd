@@ -16,7 +16,7 @@ func _run() -> void:
 	var ids := AttachmentPoints.creature_ids()
 	for id: String in PLAYABLE:
 		_expect(id in ids, "%s has attachment points" % id)
-	_expect(AttachmentPoints.accessory_ids().size() == 2, "goggles and neckerchief anchors")
+	_expect(AttachmentPoints.accessory_ids().size() == 6, "three head and three neck cosmetics")
 	for id: String in ids:
 		var path := "res://src/data/creatures/%s.tres" % id
 		if not id in PLAYABLE and not ResourceLoader.exists(path):
