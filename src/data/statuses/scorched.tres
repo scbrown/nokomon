@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/status_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"scorched"
+display_name = "Scorched"
+description = "Loses a twelfth of its health each turn, and its attack is weaker."
+color = Color(0.768627, 0.376471, 0.184314, 1)
+hp_loss = 1
+hp_loss_most = 1
+hp_loss_of = 12
+attack_factor = 0.75
+lasts_after_battle = true

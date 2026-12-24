@@ -102,13 +102,37 @@ Content is data. Files are found by listing their folder with
 | (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
 | `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
-| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `base_exp`, `learnset`, `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id` |
-| `src/data/recruitment/` | `RecruitmentCondition` | `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id` |
+| `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 
-`MoveEffect.kind` is one of `STAGE`, `STATUS`, `HEAL`, `CLEANSE`, `GUARD`,
-`COUNTER` and `PUNISH_SWITCH`.
+Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
+`ContentCatalog.moves()` for all. Content names other content by ID, except
+`recruitment`, which is the condition itself. IDs are the file name; affinity IDs
+start with a capital (`Plant`).
+
+| `MoveEffect.kind` | Meaning |
+| --- | --- |
+| `STAGE` | moves `stat` by `amount` stages |
+| `STATUS` | gives `status`, for `turns` turns or, when 0, the status's own length |
+| `HEAL` | restores `amount` of maximum HP, at once or, with `turns`, at the end of each of the next `turns` turns |
+| `CLEANSE` | ends the status |
+| `GUARD` | multiplies damage taken for the rest of the turn by `amount` |
+| `COUNTER` | if a technique hits the user this turn, its next technique deals `amount` times the damage. An Instinct can therefore prepare a counter without dealing damage (**Proposal**) |
+| `PUNISH_SWITCH` | if the opponent is switching out, strikes it before it leaves, for `amount` times the damage |
+
+Effects follow the damage, in order. Each species has one trait; what a trait
+does is its `TraitDefinition.Hook`. Evolved creatures keep the trait of their
+first form (**Proposal**). The sums are in `BattleRules`: `technique_damage`,
+`stage_factor`, `effectiveness_against` and `status_hp_loss`.
+
+`CreatureInstance` holds `experience`, `known_moves`, `equipped_moves` (the
+Instinct last) and `status`. Change moves with `learn()` and `equip()`, which
+refuse an invalid set. A new instance knows every move up to its level and equips
+the latest three techniques and the latest Instinct (**Proposal**).
+
+A save is version 2: party, sanctuary, satchel, world facts and position.
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -132,7 +156,22 @@ screen only plays events back; it never computes a result.
 
 **Session** (`src/game/game_session.gd`): owns the party, the sanctuary, the
 inventory and `WorldState`, and does the saving. Screens and features change the
-game only through it.
+game only through it, then call `save()`, which does nothing during a battle.
+
+```gdscript
+class_name GameSession extends RefCounted
+var party: Array[CreatureInstance]
+var sanctuary: Array[CreatureInstance]
+var inventory: InventoryModel
+var world_state: WorldState
+func save() -> bool
+func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func next_fighter() -> CreatureInstance               # null when every one has fainted
+func needs_care() -> bool
+func heal_party() -> void                             # HP and status
+```
+
+What goes into a save and back is decided in `_make_save` and `_read_save`.
 
 **World state** (`src/game/world_state.gd`), exactly:
 
@@ -181,20 +220,26 @@ Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
-and is found by listing the folder. A feature draws and runs one thing: the
+(`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
 clinic, the pool, the rival. It does not edit `exploration_world.gd` or `main.gd`.
 
 ```gdscript
 class_name WorldFeature extends Node2D
 var session: GameSession
 var world: ExplorationWorld
-func setup() -> void                    # called once, after session and world are set
+var dialogue: DialogueBox
+func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
 ```
 
+`interact` answers at once, so a feature that talks does it in a second function.
+Features get the interact key before creatures do. The player slides along a
+blocked place, and may always walk out of one they already stand in.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
-`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`.
+`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
+which returns the index of the option. The player stands still while it is open.
 
 ## Map
 
@@ -216,7 +261,19 @@ World size 2880 x 1088. Each feature stays inside its own area.
 
 ## Art
 
-One source pixel is the same size everywhere in a scene. Tiles are 32 x 32,
+One source pixel is the same size everywhere in a scene. In the world it is 3 x 3
+world units, `ExplorationWorld.PIXEL := 3`, for the ground, buildings, people,
+creatures and features alike: no other scale, and positions on whole multiples
+of 3 for things that stand still. The player is then 72 units tall and a creature
+96. In battle one whole-number scale fits both sides. The two player-authored
+sprites have a finer grain; they take the whole-number scale that comes closest
+in size to the creatures around them. (**Proposal**: 3 keeps the present map
+and makes people readable at 1280 x 720.)
+
+A door is at least 24 source pixels high, so that people fit through it: a house
+is 96 x 88 source pixels and covers the same ground as before.
+
+Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
 in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water

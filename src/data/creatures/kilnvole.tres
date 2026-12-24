@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/kilnvole_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/kilnvole_idle_1.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"kilnvole"
+species_name = "Kilnvole"
+species_text = "Its fur has baked hard as brick. In winter, smaller creatures sleep against it."
+affinity = &"Fire"
+habitat = Array[StringName]([&"forest", &"railway"])
+rarity = 1
+base_max_hp = 36
+attack = 15
+defense = 11
+speed = 12
+trait_id = &"last_ember"
+base_exp = 640
+learnset = Dictionary[StringName, int]({
+&"ember_nip": 1,
+&"soot_kick": 1,
+&"firebox_breath": 1,
+&"stoke": 1,
+&"kiln_burst": 9,
+&"bank_the_fire": 12
+})
+behavior = "wary"
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")

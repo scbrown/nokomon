@@ -1,0 +1,26 @@
+class_name WorldFeature
+extends Node2D
+## One thing in the world that draws and runs itself: the clinic, a pool, a
+## rival. Every script in src/world/features/ is one. ExplorationWorld finds it
+## there, so adding a feature edits no other file.
+
+var session: GameSession
+var world: ExplorationWorld
+var dialogue: DialogueBox
+
+
+## Called once, in the tree, after the fields above are set and any save is
+## loaded.
+func setup() -> void:
+	pass
+
+
+## The player pressed the interact key. Return true if this feature took it.
+## This must answer at once, so do anything that awaits in another function.
+func interact(_player_position: Vector2) -> bool:
+	return false
+
+
+## True where the player may not walk now.
+func blocks(_position_value: Vector2) -> bool:
+	return false

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"calm_wary"
+kind = 1
+calm_hp = 0.7
+hint = "It keeps its distance. It may take food once it has lost the will to flee."

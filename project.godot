@@ -44,7 +44,7 @@ interact={
 }
 open_inventory={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":4194308), Object(InputEventJoypadButton,"button_index":3)]
+"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventKey,"physical_keycode":4194308), Object(InputEventJoypadButton,"button_index":3)]
 }
 
 [rendering]

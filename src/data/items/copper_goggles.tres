@@ -10,3 +10,4 @@ description = "Stat-neutral eyewear sized for a creature's head attachment point
 category = 3
 icon_label = "G"
 can_use = true
+sort_order = 80

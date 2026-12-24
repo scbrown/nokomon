@@ -10,3 +10,4 @@ description = "A stamped card granting passage on the valley line."
 category = 1
 icon_label = "P"
 max_stack = 1
+sort_order = 40

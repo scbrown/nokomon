@@ -9,3 +9,4 @@ display_name = "Ghostcap Spores"
 description = "Faintly luminous spores gathered without disturbing the parent fungus."
 category = 4
 icon_label = "Sp"
+sort_order = 110

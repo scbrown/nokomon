@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/cindervole_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/cindervole_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/calm_wary.tres" id="9"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -16,10 +17,26 @@ animations = [{
 script = ExtResource("1")
 id = &"cindervole"
 species_name = "Cindervole"
+species_text = "Once it nested in lightning-struck stumps. Now it sleeps in warm railway ash, and runs from every footstep."
 affinity = &"Fire"
+habitat = Array[StringName]([&"forest", &"railway"])
 base_max_hp = 28
 attack = 10
 defense = 9
 speed = 8
+trait_id = &"last_ember"
+base_exp = 450
+learnset = Dictionary[StringName, int]({
+&"ember_nip": 1,
+&"soot_kick": 1,
+&"scamper": 1,
+&"stoke": 1,
+&"firebox_breath": 6,
+&"flue_gust": 8
+})
+evolves_to = &"kilnvole"
+evolution_level = 9
+behavior = "wary"
+recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")
