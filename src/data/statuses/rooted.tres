@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/status_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rooted"
+display_name = "Rooted"
+description = "Held fast: it cannot switch out or withdraw for three turns."
+color = Color(0.435294, 0.615686, 0.333333, 1)
+blocks_switch = true
+turns = 3
