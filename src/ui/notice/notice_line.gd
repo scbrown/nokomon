@@ -15,6 +15,8 @@ var world: ExplorationWorld
 var _shown := ""
 var _left := 0.0
 var _hint := ""
+## Lines that wait until the present one is gone.
+var _waiting: PackedStringArray = []
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> void:
@@ -34,10 +36,18 @@ func _ready() -> void:
 	hide()
 
 
+## Show this too, once there is room for it.
+func add(line: String) -> void:
+	_waiting.append(line)
+
+
 func _process(delta: float) -> void:
 	# Time stands still for the line while something covers the world.
 	var walking := world.player.input_enabled
-	if text.is_empty() and walking:
+	if text.is_empty() and walking and not _waiting.is_empty():
+		text = _waiting[0]
+		_waiting.remove_at(0)
+	elif text.is_empty() and walking:
 		# Asked anew each time: the party does not tell when someone faints.
 		var hint := StoryGuide.line(session.party, session.world_state)
 		if hint != _hint:

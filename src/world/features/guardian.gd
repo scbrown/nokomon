@@ -4,6 +4,7 @@ extends WorldFeature
 
 const CALMED := &"guardian_calmed"
 const ENCOUNTER := &"hollow_guardian"
+const SPECIES := &"antlermoth"
 const SPEAKER := "Antlermoth"
 
 const ON_WATCH := Vector2(2451, 513)
@@ -87,8 +88,11 @@ func _meet() -> void:
 
 
 func _face() -> void:
+	session.journal.note_seen(SPECIES, "hollow")
+	session.journal.note_met(SPECIES, "guardian")
 	await dialogue.say(SPEAKER, MEETING)
 	await dialogue.say(JOURNAL, WARNING)
+	session.journal.note_watched(SPECIES)
 	_show("roused")
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION, ANSWERS) == 0:

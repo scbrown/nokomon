@@ -1335,3 +1335,128 @@ out = "assets/gen/title.png"
 #
 #
 #
+#
+#
+#
+# === set: field journal ===
+# Frames at the size of the interface, like the satchel's.
+[[images]]
+scale = 3
+sprite = "journal_cover"
+out = "assets/gen/journal_cover.png"
+
+[[images]]
+scale = 3
+sprite = "journal_page_left"
+out = "assets/gen/journal_page_left.png"
+
+[[images]]
+scale = 3
+sprite = "journal_page_right"
+out = "assets/gen/journal_page_right.png"
+
+[[images]]
+scale = 3
+sprite = "journal_page_turning"
+out = "assets/gen/journal_page_turning.png"
+
+[[images]]
+scale = 3
+sprite = "journal_tab"
+out = "assets/gen/journal_tab.png"
+
+[[images]]
+scale = 3
+sprite = "journal_tab_empty"
+out = "assets/gen/journal_tab_empty.png"
+
+[[images]]
+scale = 3
+sprite = "journal_tab_open"
+out = "assets/gen/journal_tab_open.png"
+
+[[images]]
+scale = 3
+sprite = "journal_mount"
+out = "assets/gen/journal_mount.png"
+
+[[images]]
+scale = 3
+sprite = "journal_rule"
+out = "assets/gen/journal_rule.png"
+
+# Scaled in the game.
+[[images]]
+scale = 1
+sprite = "journal_eye"
+out = "assets/gen/journal_eye.png"
+
+[[images]]
+scale = 1
+sprite = "journal_claws"
+out = "assets/gen/journal_claws.png"
+
+[[images]]
+scale = 1
+sprite = "journal_heart"
+out = "assets/gen/journal_heart.png"
+
+[[images]]
+scale = 1
+sprite = "journal_next"
+out = "assets/gen/journal_next.png"
+
+[[images]]
+scale = 1
+sprite = "journal_previous"
+out = "assets/gen/journal_previous.png"
+
+[[images]]
+scale = 1
+sprite = "journal_ribbon"
+out = "assets/gen/journal_ribbon.png"
+
+[[images]]
+scale = 1
+sprite = "journal_leaf_fern"
+out = "assets/gen/journal_leaf_fern.png"
+
+[[images]]
+scale = 1
+sprite = "journal_leaf_oak"
+out = "assets/gen/journal_leaf_oak.png"
+
+[[images]]
+scale = 1
+sprite = "journal_leaf_birch"
+out = "assets/gen/journal_leaf_birch.png"
+
+[[images]]
+scale = 1
+sprite = "journal_leaf_reed"
+out = "assets/gen/journal_leaf_reed.png"
+
+[[images]]
+scale = 1
+sprite = "journal_leaf_grass"
+out = "assets/gen/journal_leaf_grass.png"
+
+[[images]]
+scale = 1
+sprite = "journal_inkwell"
+out = "assets/gen/journal_inkwell.png"
+
+[[images]]
+scale = 1
+sprite = "journal_writing_0"
+out = "assets/gen/journal_writing_0.png"
+
+[[images]]
+scale = 1
+sprite = "journal_writing_1"
+out = "assets/gen/journal_writing_1.png"
+
+[[images]]
+scale = 1
+sprite = "journal_writing_2"
+out = "assets/gen/journal_writing_2.png"

@@ -10,6 +10,7 @@ var folders: Dictionary[String, Script] = {
 	"adaptations": AdaptationDefinition,
 	"affinities": AffinityDefinition,
 	"creatures": CreatureDefinition,
+	"decisions": DecisionDefinition,
 	"encounters": EncounterDefinition,
 	"items": InventoryItemDefinition,
 	"moves": MoveDefinition,

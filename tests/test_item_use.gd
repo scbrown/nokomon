@@ -26,6 +26,9 @@ func _test_answers() -> void:
 	var world := WorldState.new()
 	world.set_fact(&"familiar_name", "Wwwwwwwwwwww")
 	for item in ContentCatalog.items():
+		if item.id == FieldJournal.ITEM:
+			_expect(item.can_use, "the journal can be opened")
+			continue
 		if item.category == COSMETICS:
 			_expect(item.can_use, "%s can be put on" % item.id)
 			continue

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/sluice_pool.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"water_to_pool"
+sort_order = 31
+fact = &"water_goes_to"
+value = "pool"
+title = "The water of the spring"
+made_for = "For the pool in Fernwood"
+outcome = "The pool is full again, and what lives there can stay."
+price = "The mill stands still, and the mill keeper had to leave."
+picture = ExtResource("2")

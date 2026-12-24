@@ -92,6 +92,16 @@ static func spawns() -> Array[SpawnDefinition]:
 	return Array(_folder("spawns").values(), TYPE_OBJECT, &"Resource", SpawnDefinition)
 
 
+## In the order of the story.
+static func decisions() -> Array[DecisionDefinition]:
+	var result := Array(_folder("decisions").values(), TYPE_OBJECT, &"Resource", DecisionDefinition)
+	result.sort_custom(
+		func(left: DecisionDefinition, right: DecisionDefinition) -> bool:
+			return left.sort_order < right.sort_order
+	)
+	return result
+
+
 static func items() -> Array[InventoryItemDefinition]:
 	var result := Array(_folder("items").values(), TYPE_OBJECT, &"Resource", InventoryItemDefinition)
 	result.sort_custom(
