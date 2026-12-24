@@ -385,7 +385,7 @@ temper when Corin or the wild sends one like it.
 
 | Temper | A status or lowered stage is worth | Guards from | Heals from | Likes | Once it has half its HP |
 | --- | --- | --- | --- | --- | --- |
-| Careful | 6 power | 3/4 HP | 3/4 HP | no blow that costs it a stage (4 less for each) | hinders even more: 8 |
+| Careful | 4 power | 3/4 HP | 6/10 HP | no blow that costs it a stage (4 less for each) | hinders more: 8 |
 | Fierce | nothing | never | never | the hardest blow | uses no Instinct any more, only strikes |
 | Stubborn | 3 power | 1/2 HP | 1/2 HP | the blow it used last (4 more) | goes on as before, and guards or rests |
 | Playful | 8 power | 9/10 HP | 9/10 HP | a change (6 less for the last blow) | the game is over: no Instinct, no tricks |
@@ -393,8 +393,8 @@ temper when Corin or the wild sends one like it.
 Wild creatures still never heal. The choice hangs only on what is on the field, so the same
 position gives the same move and the shown intent stays true. `tests/test_tempers.gd` puts
 every species into the same 5700 positions with each temper: any two tempers choose
-differently in 31 to 65 of 100. The odds against Corin and Antlermoth stay where they were
-(64 and 63 of 100 for three, before 67 and 65).
+differently in 27 to 65 of 100. The odds against Corin and Antlermoth stay where they were
+(66 and 63 of 100 for three, before 67 and 65).
 
 | Species | Temper | Because |
 | --- | --- | --- |

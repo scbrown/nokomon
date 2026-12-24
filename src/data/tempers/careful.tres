@@ -5,10 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"careful"
-description = "Careful: hinders you first"
-hinder_worth = 6.0
+description = "Careful: once hurt, it hinders"
 weak_hinder_worth = 8.0
 cost_worth = 4.0
 guards_from = 0.75
-heals_from = 0.75
+heals_from = 0.6
 idle_pace = 0.75

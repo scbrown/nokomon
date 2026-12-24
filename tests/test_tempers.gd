@@ -151,7 +151,7 @@ func _test_words() -> void:
 					var has_guard := me.creature.equipped_moves.any(func(id: StringName) -> bool: return _guards(ContentCatalog.move(id)))
 					match species.temper:
 						CAREFUL:
-							_expect(hp < 1.0 or move.is_instinct or _hinders_somebody(move) or not _is_even_match(me, foe_id), "hinders first: " + what)
+							_expect(hp > 0.5 or move.is_instinct or _hinders_somebody(move) or not _is_even_match(me, foe_id), "hinders once it is hurt: " + what)
 							_expect(hp > 0.75 or not has_guard or move.is_instinct, "guards early: " + what)
 						FIERCE:
 							_expect(not _guards(move), "never guards: " + what)
