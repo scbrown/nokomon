@@ -94,7 +94,7 @@ func _test_where_pause_stays_shut() -> void:
 	_expect(main.party_screen.visible and not main.pause.visible, "not over the party")
 	await _key(KEY_ESCAPE)
 	_expect(not main.party_screen.visible and not main.pause.visible, "Escape only closes the party")
-	main.world.encounter_requested.emit("Mossling", "curious")
+	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)] as Array[CreatureInstance], BattleState.Kind.WILD)
 	await _settle()
 	await _pad(JOY_BUTTON_START)
 	_expect(main.battle.visible and not main.pause.visible, "not in a battle")

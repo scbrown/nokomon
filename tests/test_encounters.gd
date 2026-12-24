@@ -170,6 +170,7 @@ func _test_guardian() -> void:
 	_expect(SLUICE.x - corin.position.x > 1280, "nobody sees two of him")
 	for goes_to: String in ["town", "pool"]:
 		_main.session.world_state.set_fact(WaterDecision.FACT, goes_to)
+		await _watch_closing()
 		await _meet(script.ASIDE + Vector2(0, 60))
 		_expect(_heard.contains("listens to the water") and _heard.contains(goes_to), "it hears the water: " + _heard)
 	_main.free()
@@ -240,6 +241,18 @@ func _meet(place: Vector2, accept := true) -> void:
 		await _press(KEY_ENTER)
 		await _physics(8)
 	_expect(false, "the meeting at %s ends" % place)
+
+
+## The closing scene has its own test.
+func _watch_closing() -> void:
+	await _physics(2)
+	for press in MOST_PRESSES:
+		if _main.world.player.input_enabled:
+			return
+		if _main.dialogue.visible:
+			await _press(KEY_F)
+		await _physics(8)
+	_expect(false, "the closing scene ends")
 
 
 func _is_occupied() -> bool:
