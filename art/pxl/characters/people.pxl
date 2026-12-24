@@ -1,11 +1,14 @@
 // The people of Brassleaf, at the player's size and proportions: 24 x 24, feet on
 // row 21, light from the top left. Every color below is one of the "earthy" colors
-// under the name of what it paints. Portraits for talking are 48 x 48.
+// under the name of what it paints. Around everybody runs the dark outline that the
+// creatures have: the silhouette moved one pixel each way. Portraits for talking are 48 x 48.
 
 // Corin Vale: the surveyor's apprentice. Canvas field coat, flat cap, measuring
 // satchel on the left hip.
 
 {"type": "palette", "name": "corin", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#302c27",
   "trousers": "#5a4534",
   "coat": "#d0a466",
@@ -45,7 +48,9 @@
   "strap": {"points": [[8, 12], [9, 13], [10, 14], [11, 15], [12, 16]]},
   "satchel": {"rect": [12, 16, 5, 4]},
   "satchel_flap": {"rect": [12, 16, 4, 2]},
-  "brass": {"points": [[14, 18]]}
+  "brass": {"points": [[14, 18]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "shirt"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_down_1", "size": [24, 24], "palette": "corin", "regions": {
@@ -66,7 +71,9 @@
   "strap": {"points": [[8, 13], [9, 14], [10, 15], [11, 16], [12, 17]]},
   "satchel": {"rect": [12, 17, 5, 4]},
   "satchel_flap": {"rect": [12, 17, 4, 2]},
-  "brass": {"points": [[14, 19]]}
+  "brass": {"points": [[14, 19]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "shirt"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_down_2", "size": [24, 24], "palette": "corin", "regions": {
@@ -87,7 +94,9 @@
   "strap": {"points": [[8, 13], [9, 14], [10, 15], [11, 16], [12, 17]]},
   "satchel": {"rect": [12, 17, 5, 4]},
   "satchel_flap": {"rect": [12, 17, 4, 2]},
-  "brass": {"points": [[14, 19]]}
+  "brass": {"points": [[14, 19]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "shirt"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_up_0", "size": [24, 24], "palette": "corin", "regions": {
@@ -107,7 +116,9 @@
   "strap": {"points": [[13, 12], [12, 13], [11, 14], [10, 15], [9, 16]]},
   "satchel": {"rect": [5, 16, 5, 4]},
   "satchel_flap": {"rect": [5, 16, 4, 2]},
-  "brass": {"points": [[7, 18]]}
+  "brass": {"points": [[7, 18]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_up_1", "size": [24, 24], "palette": "corin", "regions": {
@@ -127,7 +138,9 @@
   "strap": {"points": [[13, 13], [12, 14], [11, 15], [10, 16], [9, 17]]},
   "satchel": {"rect": [5, 17, 5, 4]},
   "satchel_flap": {"rect": [5, 17, 4, 2]},
-  "brass": {"points": [[7, 19]]}
+  "brass": {"points": [[7, 19]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_up_2", "size": [24, 24], "palette": "corin", "regions": {
@@ -147,7 +160,9 @@
   "strap": {"points": [[13, 13], [12, 14], [11, 15], [10, 16], [9, 17]]},
   "satchel": {"rect": [5, 17, 5, 4]},
   "satchel_flap": {"rect": [5, 17, 4, 2]},
-  "brass": {"points": [[7, 19]]}
+  "brass": {"points": [[7, 19]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_right_0", "size": [24, 24], "palette": "corin", "regions": {
@@ -165,7 +180,9 @@
   "cap": {"union": [{"rect": [9, 1, 5, 1]}, {"rect": [8, 2, 7, 1]}, {"rect": [8, 3, 8, 1]}]},
   "cap_light": {"union": [{"rect": [9, 1, 3, 1]}, {"rect": [8, 2, 2, 1]}]},
   "cap_shade": {"union": [{"rect": [8, 4, 9, 1]}, {"rect": [14, 3, 2, 1]}]},
-  "strap": {"points": [[12, 12], [13, 13]]}
+  "strap": {"points": [[12, 12], [13, 13]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_right_1", "size": [24, 24], "palette": "corin", "regions": {
@@ -183,7 +200,9 @@
   "cap": {"union": [{"rect": [9, 2, 5, 1]}, {"rect": [8, 3, 7, 1]}, {"rect": [8, 4, 8, 1]}]},
   "cap_light": {"union": [{"rect": [9, 2, 3, 1]}, {"rect": [8, 3, 2, 1]}]},
   "cap_shade": {"union": [{"rect": [8, 5, 9, 1]}, {"rect": [14, 4, 2, 1]}]},
-  "strap": {"points": [[12, 13], [13, 14]]}
+  "strap": {"points": [[12, 13], [13, 14]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_right_2", "size": [24, 24], "palette": "corin", "regions": {
@@ -201,7 +220,9 @@
   "cap": {"union": [{"rect": [9, 2, 5, 1]}, {"rect": [8, 3, 7, 1]}, {"rect": [8, 4, 8, 1]}]},
   "cap_light": {"union": [{"rect": [9, 2, 3, 1]}, {"rect": [8, 3, 2, 1]}]},
   "cap_shade": {"union": [{"rect": [8, 5, 9, 1]}, {"rect": [14, 4, 2, 1]}]},
-  "strap": {"points": [[12, 13], [13, 14]]}
+  "strap": {"points": [[12, 13], [13, 14]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_left_0", "size": [24, 24], "palette": "corin", "regions": {
@@ -221,7 +242,9 @@
   "cap_shade": {"union": [{"rect": [5, 4, 9, 1]}, {"points": [[13, 3]]}]},
   "strap": {"points": [[9, 12], [10, 13], [11, 14]]},
   "satchel_flap": {"rect": [10, 15, 5, 2]},
-  "brass": {"points": [[12, 17]]}
+  "brass": {"points": [[12, 17]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_left_1", "size": [24, 24], "palette": "corin", "regions": {
@@ -241,7 +264,9 @@
   "cap_shade": {"union": [{"rect": [5, 5, 9, 1]}, {"points": [[13, 4]]}]},
   "strap": {"points": [[9, 13], [10, 14], [11, 15]]},
   "satchel_flap": {"rect": [10, 16, 5, 2]},
-  "brass": {"points": [[12, 18]]}
+  "brass": {"points": [[12, 18]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "corin_left_2", "size": [24, 24], "palette": "corin", "regions": {
@@ -261,7 +286,9 @@
   "cap_shade": {"union": [{"rect": [5, 5, 9, 1]}, {"points": [[13, 4]]}]},
   "strap": {"points": [[9, 13], [10, 14], [11, 15]]},
   "satchel_flap": {"rect": [10, 16, 5, 2]},
-  "brass": {"points": [[12, 18]]}
+  "brass": {"points": [[12, 18]]},
+  "silhouette": {"union": [{"from": "satchel"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "cap_shade"}, {"from": "strap"}, {"from": "satchel_flap"}, {"from": "brass"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "animation", "name": "corin_walk_down", "frames": ["corin_down_0", "corin_down_1", "corin_down_0", "corin_down_2"], "duration": 125, "loop": true}
@@ -275,6 +302,8 @@
 // The clinic doctor: white coat over clinic green, brass spectacles, black bag.
 
 {"type": "palette", "name": "doctor", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#302c27",
   "dress": "#396858",
   "dress_shade": "#173f39",
@@ -310,7 +339,9 @@
   "cross": {"union": [{"rect": [13, 13, 1, 3]}, {"points": [[12, 14], [14, 14]]}]},
   "bag": {"union": [{"rect": [2, 18, 5, 3]}, {"rect": [4, 17, 2, 1]}]},
   "bag_light": {"rect": [2, 18, 4, 1]},
-  "clasp": {"points": [[4, 19]]}
+  "clasp": {"points": [[4, 19]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "collar"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "hair_grey"}, {"from": "spectacles"}, {"from": "eye"}, {"from": "cross"}, {"from": "bag"}, {"from": "bag_light"}, {"from": "clasp"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "doctor_up", "size": [24, 24], "palette": "doctor", "regions": {
@@ -326,7 +357,9 @@
   "hair": {"union": [{"rect": [9, 1, 4, 2]}, {"rect": [8, 3, 6, 1]}, {"rect": [7, 4, 8, 5]}, {"rect": [8, 9, 6, 1]}, {"rect": [9, 10, 4, 1]}]},
   "hair_grey": {"union": [{"rect": [9, 1, 2, 1]}, {"rect": [8, 3, 2, 1]}, {"points": [[7, 4], [8, 5]]}]},
   "bag": {"union": [{"rect": [15, 18, 5, 3]}, {"rect": [16, 17, 2, 1]}]},
-  "bag_light": {"rect": [15, 18, 4, 1]}
+  "bag_light": {"rect": [15, 18, 4, 1]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_fold"}, {"from": "collar"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "hair_grey"}, {"from": "bag"}, {"from": "bag_light"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "doctor_right", "size": [24, 24], "palette": "doctor", "regions": {
@@ -343,7 +376,9 @@
   "spectacles": {"union": [{"rect": [11, 7, 3, 1]}, {"points": [[14, 6]]}]},
   "eye": {"rect": [12, 7, 2, 1]},
   "bag": {"rect": [8, 18, 5, 3]},
-  "bag_light": {"rect": [8, 18, 4, 1]}
+  "bag_light": {"rect": [8, 18, 4, 1]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "collar"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "hair_grey"}, {"from": "spectacles"}, {"from": "eye"}, {"from": "bag"}, {"from": "bag_light"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "doctor_left", "size": [24, 24], "palette": "doctor", "regions": {
@@ -361,12 +396,16 @@
   "eye": {"rect": [8, 7, 2, 1]},
   "bag": {"rect": [9, 18, 5, 3]},
   "bag_light": {"rect": [10, 18, 4, 1]},
-  "cross": {"union": [{"rect": [9, 13, 1, 2]}, {"points": [[8, 14], [10, 14]]}]}
+  "cross": {"union": [{"rect": [9, 13, 1, 2]}, {"points": [[8, 14], [10, 14]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "collar"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "hair_grey"}, {"from": "spectacles"}, {"from": "eye"}, {"from": "bag"}, {"from": "bag_light"}, {"from": "cross"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 // The mill keeper: broad, red-bearded, floury apron and rolled sleeves.
 
 {"type": "palette", "name": "mill_keeper", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#302c27",
   "trousers": "#5a4534",
   "shirt": "#8d4b31",
@@ -399,7 +438,9 @@
   "beard_shade": {"union": [{"rect": [13, 10, 2, 1]}, {"rect": [12, 11, 2, 1]}, {"rect": [11, 12, 2, 1]}, {"rect": [10, 9, 2, 1]}]},
   "eye": {"union": [{"rect": [8, 7, 2, 1]}, {"rect": [12, 7, 2, 1]}]},
   "cap": {"union": [{"rect": [8, 1, 6, 1]}, {"rect": [7, 2, 8, 1]}, {"rect": [6, 3, 10, 1]}]},
-  "cap_shade": {"union": [{"rect": [13, 3, 3, 1]}, {"rect": [7, 4, 8, 1]}, {"points": [[14, 2]]}]}
+  "cap_shade": {"union": [{"rect": [13, 3, 3, 1]}, {"rect": [7, 4, 8, 1]}, {"points": [[14, 2]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "shirt_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "flour"}, {"from": "beard"}, {"from": "beard_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "mill_keeper_up", "size": [24, 24], "palette": "mill_keeper", "regions": {
@@ -415,7 +456,9 @@
   "beard": {"union": [{"rect": [7, 5, 8, 4]}, {"rect": [8, 9, 6, 1]}]},
   "beard_shade": {"union": [{"rect": [13, 6, 2, 3]}, {"rect": [11, 9, 3, 1]}]},
   "cap": {"union": [{"rect": [8, 1, 6, 1]}, {"rect": [7, 2, 8, 1]}, {"rect": [6, 3, 10, 1]}, {"rect": [7, 4, 8, 1]}]},
-  "cap_shade": {"union": [{"rect": [13, 3, 3, 1]}, {"rect": [12, 4, 3, 1]}, {"points": [[14, 2]]}]}
+  "cap_shade": {"union": [{"rect": [13, 3, 3, 1]}, {"rect": [12, 4, 3, 1]}, {"points": [[14, 2]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "shirt_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "beard"}, {"from": "beard_shade"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "mill_keeper_right", "size": [24, 24], "palette": "mill_keeper", "regions": {
@@ -433,7 +476,9 @@
   "beard_shade": {"union": [{"rect": [11, 11, 3, 1]}, {"points": [[12, 12], [8, 8]]}]},
   "eye": {"rect": [12, 7, 2, 1]},
   "cap": {"union": [{"rect": [9, 1, 5, 1]}, {"rect": [8, 2, 7, 1]}, {"rect": [7, 3, 9, 1]}]},
-  "cap_shade": {"union": [{"rect": [13, 3, 2, 1]}, {"rect": [8, 4, 8, 1]}, {"points": [[15, 3]]}]}
+  "cap_shade": {"union": [{"rect": [13, 3, 2, 1]}, {"rect": [8, 4, 8, 1]}, {"points": [[15, 3]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "shirt_light"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "flour"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "beard"}, {"from": "beard_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "mill_keeper_left", "size": [24, 24], "palette": "mill_keeper", "regions": {
@@ -451,12 +496,16 @@
   "beard_shade": {"union": [{"rect": [8, 11, 3, 1]}, {"rect": [13, 7, 1, 2]}, {"points": [[9, 12]]}]},
   "eye": {"rect": [8, 7, 2, 1]},
   "cap": {"union": [{"rect": [8, 1, 5, 1]}, {"rect": [7, 2, 7, 1]}, {"rect": [6, 3, 9, 1]}]},
-  "cap_shade": {"union": [{"rect": [13, 3, 2, 1]}, {"rect": [6, 4, 8, 1]}, {"points": [[13, 2]]}]}
+  "cap_shade": {"union": [{"rect": [13, 3, 2, 1]}, {"rect": [6, 4, 8, 1]}, {"points": [[13, 2]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "shirt_light"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "flour"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "beard"}, {"from": "beard_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 // An elder of the town: small and stooped, headscarf, shawl and cane.
 
 {"type": "palette", "name": "elder", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#302c27",
   "skirt": "#5a4534",
   "skirt_shade": "#4a2c23",
@@ -487,7 +536,9 @@
   "scarf": {"union": [{"rect": [8, 4, 6, 1]}, {"rect": [7, 5, 8, 1]}, {"rect": [6, 6, 10, 1]}, {"rect": [6, 7, 1, 4]}, {"rect": [15, 7, 1, 4]}, {"rect": [7, 11, 1, 2]}, {"rect": [14, 11, 1, 2]}, {"rect": [9, 13, 4, 1]}]},
   "scarf_light": {"union": [{"rect": [8, 4, 3, 1]}, {"rect": [7, 5, 2, 1]}]},
   "scarf_shade": {"union": [{"rect": [14, 6, 2, 1]}, {"rect": [15, 7, 1, 4]}, {"rect": [14, 11, 1, 2]}, {"rect": [11, 13, 2, 1]}, {"points": [[14, 5]]}]},
-  "cane": {"union": [{"rect": [3, 15, 1, 7]}, {"points": [[4, 15]]}]}
+  "cane": {"union": [{"rect": [3, 15, 1, 7]}, {"points": [[4, 15]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "skirt"}, {"from": "skirt_shade"}, {"from": "shawl"}, {"from": "shawl_shade"}, {"from": "shawl_trim"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "eye"}, {"from": "scarf"}, {"from": "scarf_light"}, {"from": "scarf_shade"}, {"from": "cane"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "elder_up", "size": [24, 24], "palette": "elder", "regions": {
@@ -501,7 +552,9 @@
   "scarf": {"union": [{"rect": [8, 4, 6, 1]}, {"rect": [7, 5, 8, 1]}, {"rect": [6, 6, 10, 5]}, {"rect": [7, 11, 8, 1]}, {"rect": [8, 12, 6, 1]}, {"rect": [9, 13, 4, 1]}, {"rect": [10, 14, 2, 1]}]},
   "scarf_light": {"union": [{"rect": [8, 4, 3, 1]}, {"rect": [7, 5, 2, 1]}, {"rect": [6, 6, 2, 1]}]},
   "scarf_shade": {"union": [{"rect": [14, 5, 1, 2]}, {"rect": [15, 6, 1, 5]}, {"rect": [13, 10, 2, 2]}, {"rect": [8, 12, 6, 1]}, {"rect": [11, 13, 1, 2]}]},
-  "cane": {"union": [{"rect": [18, 15, 1, 7]}, {"points": [[17, 15]]}]}
+  "cane": {"union": [{"rect": [18, 15, 1, 7]}, {"points": [[17, 15]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "skirt"}, {"from": "skirt_shade"}, {"from": "shawl"}, {"from": "shawl_shade"}, {"from": "shawl_trim"}, {"from": "skin"}, {"from": "scarf"}, {"from": "scarf_light"}, {"from": "scarf_shade"}, {"from": "cane"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "elder_right", "size": [24, 24], "palette": "elder", "regions": {
@@ -518,7 +571,9 @@
   "scarf": {"union": [{"rect": [9, 4, 5, 1]}, {"rect": [8, 5, 7, 1]}, {"rect": [7, 6, 9, 1]}, {"rect": [7, 7, 4, 4]}, {"rect": [8, 11, 4, 1]}, {"rect": [9, 12, 4, 1]}, {"rect": [11, 13, 2, 1]}]},
   "scarf_light": {"union": [{"rect": [9, 4, 3, 1]}, {"rect": [8, 5, 2, 1]}, {"points": [[7, 6]]}]},
   "scarf_shade": {"union": [{"rect": [9, 11, 3, 1]}, {"rect": [10, 12, 3, 1]}, {"rect": [10, 8, 1, 3]}, {"points": [[12, 13]]}]},
-  "cane": {"union": [{"rect": [17, 15, 1, 7]}, {"points": [[16, 15]]}]}
+  "cane": {"union": [{"rect": [17, 15, 1, 7]}, {"points": [[16, 15]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "skirt"}, {"from": "skirt_shade"}, {"from": "shawl"}, {"from": "shawl_shade"}, {"from": "shawl_trim"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "eye"}, {"from": "scarf"}, {"from": "scarf_light"}, {"from": "scarf_shade"}, {"from": "cane"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "elder_left", "size": [24, 24], "palette": "elder", "regions": {
@@ -535,12 +590,16 @@
   "scarf": {"union": [{"rect": [8, 4, 5, 1]}, {"rect": [7, 5, 7, 1]}, {"rect": [6, 6, 9, 1]}, {"rect": [11, 7, 4, 4]}, {"rect": [10, 11, 4, 1]}, {"rect": [9, 12, 4, 1]}, {"rect": [9, 13, 2, 1]}]},
   "scarf_light": {"union": [{"rect": [8, 4, 3, 1]}, {"rect": [7, 5, 2, 1]}]},
   "scarf_shade": {"union": [{"rect": [14, 6, 1, 5]}, {"rect": [11, 11, 3, 1]}, {"rect": [10, 12, 3, 1]}]},
-  "cane": {"union": [{"rect": [4, 15, 1, 7]}, {"points": [[5, 15]]}]}
+  "cane": {"union": [{"rect": [4, 15, 1, 7]}, {"points": [[5, 15]]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "skirt"}, {"from": "skirt_shade"}, {"from": "shawl"}, {"from": "shawl_shade"}, {"from": "shawl_trim"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "eye"}, {"from": "scarf"}, {"from": "scarf_light"}, {"from": "scarf_shade"}, {"from": "cane"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 // A railway porter: stout, middle-aged, peaked cap, waistcoat and watch chain.
 
 {"type": "palette", "name": "porter", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#302c27",
   "trousers": "#5a4534",
   "shirt": "#e2d3ad",
@@ -575,7 +634,9 @@
   "eye": {"union": [{"rect": [8, 7, 2, 1]}, {"rect": [12, 7, 2, 1]}]},
   "cap": {"union": [{"rect": [7, 1, 8, 1]}, {"rect": [6, 2, 10, 2]}, {"rect": [7, 4, 8, 1]}]},
   "cap_light": {"union": [{"rect": [7, 1, 3, 1]}, {"rect": [6, 2, 2, 1]}]},
-  "badge": {"rect": [10, 2, 2, 2]}
+  "badge": {"rect": [10, 2, 2, 2]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "waistcoat"}, {"from": "waistcoat_shade"}, {"from": "chain"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "tie"}, {"from": "beard"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "badge"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "porter_up", "size": [24, 24], "palette": "porter", "regions": {
@@ -590,7 +651,9 @@
   "hair": {"union": [{"rect": [7, 5, 8, 3]}, {"rect": [8, 8, 6, 1]}]},
   "cap": {"union": [{"rect": [7, 1, 8, 1]}, {"rect": [6, 2, 10, 2]}, {"rect": [7, 4, 8, 1]}]},
   "cap_light": {"union": [{"rect": [7, 1, 3, 1]}, {"rect": [6, 2, 2, 1]}]},
-  "tie": {"rect": [8, 11, 6, 1]}
+  "tie": {"rect": [8, 11, 6, 1]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "waistcoat"}, {"from": "waistcoat_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "tie"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "porter_right", "size": [24, 24], "palette": "porter", "regions": {
@@ -609,7 +672,9 @@
   "eye": {"rect": [12, 7, 2, 1]},
   "cap": {"union": [{"rect": [9, 1, 5, 1]}, {"rect": [8, 2, 7, 2]}, {"rect": [8, 4, 10, 1]}]},
   "cap_light": {"union": [{"rect": [9, 1, 2, 1]}, {"points": [[8, 2]]}]},
-  "badge": {"rect": [14, 2, 1, 2]}
+  "badge": {"rect": [14, 2, 1, 2]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "waistcoat"}, {"from": "waistcoat_shade"}, {"from": "chain"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "tie"}, {"from": "beard"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "badge"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "porter_left", "size": [24, 24], "palette": "porter", "regions": {
@@ -628,12 +693,16 @@
   "eye": {"rect": [8, 7, 2, 1]},
   "cap": {"union": [{"rect": [8, 1, 5, 1]}, {"rect": [7, 2, 7, 2]}, {"rect": [4, 4, 10, 1]}]},
   "cap_light": {"union": [{"rect": [8, 1, 3, 1]}, {"rect": [7, 2, 2, 1]}]},
-  "badge": {"rect": [7, 2, 1, 2]}
+  "badge": {"rect": [7, 2, 1, 2]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "trousers"}, {"from": "waistcoat"}, {"from": "waistcoat_shade"}, {"from": "chain"}, {"from": "shirt"}, {"from": "shirt_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "tie"}, {"from": "beard"}, {"from": "hair"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_light"}, {"from": "badge"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 // A child of about nine: braids with ribbons, yellow dress and pinafore.
 
 {"type": "palette", "name": "child", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
   "boots": "#4a2c23",
   "stockings": "#5a4534",
   "dress": "#b86537",
@@ -660,7 +729,9 @@
   "eye": {"union": [{"rect": [9, 10, 1, 2]}, {"rect": [12, 10, 1, 2]}]},
   "hair": {"union": [{"rect": [9, 6, 4, 1]}, {"rect": [8, 7, 6, 1]}, {"rect": [7, 8, 8, 1]}, {"rect": [5, 11, 2, 3]}, {"rect": [15, 11, 2, 3]}, {"points": [[7, 9], [14, 9], [8, 9], [13, 9], [6, 10], [15, 10]]}]},
   "hair_light": {"union": [{"rect": [9, 6, 2, 1]}, {"points": [[8, 7], [5, 11]]}]},
-  "ribbon": {"union": [{"rect": [5, 14, 2, 1]}, {"rect": [15, 14, 2, 1]}]}
+  "ribbon": {"union": [{"rect": [5, 14, 2, 1]}, {"rect": [15, 14, 2, 1]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "stockings"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "pinafore"}, {"from": "pinafore_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "eye"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "ribbon"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "child_up", "size": [24, 24], "palette": "child", "regions": {
@@ -674,7 +745,9 @@
   "skin_shade": {"points": [[15, 16], [11, 13]]},
   "hair": {"union": [{"rect": [9, 6, 4, 1]}, {"rect": [8, 7, 6, 1]}, {"rect": [7, 8, 8, 4]}, {"rect": [8, 12, 6, 1]}, {"rect": [5, 11, 2, 3]}, {"rect": [15, 11, 2, 3]}, {"points": [[6, 10], [15, 10]]}]},
   "hair_light": {"union": [{"rect": [9, 6, 2, 1]}, {"rect": [7, 8, 2, 1]}, {"rect": [10, 9, 1, 3]}, {"points": [[8, 7], [5, 11]]}]},
-  "ribbon": {"union": [{"rect": [5, 14, 2, 1]}, {"rect": [15, 14, 2, 1]}]}
+  "ribbon": {"union": [{"rect": [5, 14, 2, 1]}, {"rect": [15, 14, 2, 1]}]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "stockings"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "pinafore"}, {"from": "pinafore_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "ribbon"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "child_right", "size": [24, 24], "palette": "child", "regions": {
@@ -689,7 +762,9 @@
   "eye": {"rect": [13, 10, 1, 2]},
   "hair": {"union": [{"rect": [10, 6, 4, 1]}, {"rect": [9, 7, 6, 1]}, {"rect": [8, 8, 7, 1]}, {"rect": [8, 9, 4, 1]}, {"rect": [8, 10, 3, 1]}, {"rect": [8, 11, 2, 2]}, {"rect": [7, 11, 1, 4]}]},
   "hair_light": {"union": [{"rect": [10, 6, 2, 1]}, {"points": [[9, 7], [8, 9]]}]},
-  "ribbon": {"points": [[7, 15], [6, 15]]}
+  "ribbon": {"points": [[7, 15], [6, 15]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "stockings"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "pinafore"}, {"from": "pinafore_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "eye"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "ribbon"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 {"type": "sprite", "name": "child_left", "size": [24, 24], "palette": "child", "regions": {
@@ -704,7 +779,9 @@
   "eye": {"rect": [8, 10, 1, 2]},
   "hair": {"union": [{"rect": [8, 6, 4, 1]}, {"rect": [7, 7, 6, 1]}, {"rect": [7, 8, 7, 1]}, {"rect": [10, 9, 4, 1]}, {"rect": [11, 10, 3, 1]}, {"rect": [12, 11, 2, 2]}, {"rect": [14, 11, 1, 4]}]},
   "hair_light": {"union": [{"rect": [8, 7, 2, 1]}, {"points": [[9, 6]]}]},
-  "ribbon": {"points": [[14, 15], [15, 15]]}
+  "ribbon": {"points": [[14, 15], [15, 15]]},
+  "silhouette": {"union": [{"from": "boots"}, {"from": "stockings"}, {"from": "dress"}, {"from": "dress_shade"}, {"from": "pinafore"}, {"from": "pinafore_shade"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "eye"}, {"from": "hair"}, {"from": "hair_light"}, {"from": "ribbon"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
 // Portraits for talking: head and shoulders, with the dark outline that the

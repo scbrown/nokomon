@@ -1,5 +1,5 @@
 // Water and mill: the pool, its snags, the sluice, the mill, the town garden,
-// lamps and a shuttered window, for both answers to where the spring water goes.
+// lamplight and a shuttered window, for both answers to where the spring water goes.
 //
 // Colors come from earthy.pxl under names that say what they paint here. Earthy
 // has no blue, and its greens are the forest floor, so the water_* glint
@@ -269,23 +269,8 @@
     {points:[[26,16],[28,15],[30,16]]},{rect:[27,17,3,2]}]}
 }}
 
-// ---------------------------------------------------------------- a street lamp
-// An oil lamp on a post, dark and lit, and the light it throws on the ground.
-{type:'sprite',name:'lamp_dark',size:[16,32],palette:'water_mill',regions:{
-  shadow:{rect:[4,30,11,2]},
-  iron:{union:[{rect:[7,13,3,17]},{rect:[5,28,7,3]},{rect:[3,3,11,2]},{rect:[5,1,7,2]},{rect:[7,0,3,1]},{rect:[4,5,9,8]},{rect:[5,13,7,1]},{rect:[4,16,9,1]}]},
-  spoke:{union:[{rect:[7,14,1,14]},{rect:[3,3,10,1]},{rect:[5,1,6,1]},{rect:[5,28,6,1]}]},
-  pane_dark:{rect:[5,5,7,7]},
-  pane_dull:{union:[{rect:[5,5,2,7]},{rect:[8,5,1,7]}]}
-}}
-{type:'sprite',name:'lamp_lit',size:[16,32],palette:'water_mill',regions:{
-  shadow:{rect:[4,30,11,2]},
-  iron:{union:[{rect:[7,13,3,17]},{rect:[5,28,7,3]},{rect:[3,3,11,2]},{rect:[5,1,7,2]},{rect:[7,0,3,1]},{rect:[4,5,9,8]},{rect:[5,13,7,1]},{rect:[4,16,9,1]}]},
-  spoke:{union:[{rect:[7,14,1,14]},{rect:[3,3,10,1]},{rect:[5,1,6,1]},{rect:[5,28,6,1]}]},
-  lamp:{rect:[5,5,7,7]},
-  bloom:{rect:[6,6,5,5]},
-  glint:{rect:[8,7,1,4]}
-}}
+// ---------------------------------------------------------------- lamplight
+// What a lit street lamp throws on the ground. The lamps are in world/scenery.pxl.
 {type:'sprite',name:'lamp_light',size:[48,32],palette:'water_mill',regions:{
   light_far:{ellipse:[24,16,23,15]},
   light_near:{ellipse:[24,16,14,9]}
