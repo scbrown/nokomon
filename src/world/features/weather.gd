@@ -15,6 +15,8 @@ const STEPS_PER_SECOND := 15.0
 const CALM_STEPS_PER_SECOND := 2.0
 ## For a view of 1280 x 720 units in the hardest rain.
 const DROPS := 120
+## Light rain has this share of them.
+const LIGHT_RAIN := 0.6
 const RINGS := 26
 const VIEW_AREA := 1280.0 * 720.0
 const POOL_RINGS := 9
@@ -116,7 +118,8 @@ func _draw_drops() -> void:
 		return
 	var color := DROP_COLOR * session.clock.light()
 	color.a = DROP_COLOR.a
-	for index in int(DROPS * session.clock.rain() * view.get_area() / VIEW_AREA):
+	var strength := session.clock.rain() * lerpf(LIGHT_RAIN, 1.0, session.clock.downpour())
+	for index in int(DROPS * strength * view.get_area() / VIEW_AREA):
 		var start := Vector2(_chance(index, 1), _chance(index, 2)) * 4096.0
 		var at := _into(view, start + FALL * PIXEL * _step)
 		_drops.draw_rect(Rect2(at, Vector2(1, 4) * PIXEL), color)
@@ -154,9 +157,14 @@ func _draw_pool_rings() -> void:
 
 ## `middle` is where the drop lands.
 func _draw_ring(layer: Node2D, middle: Vector2, life: int) -> void:
-	var picture: Texture2D = RING_PICTURES[mini(life % RING_STEPS * RING_PICTURES.size() / RING_STEPS, RING_PICTURES.size() - 1)]
+	var picture := ring_picture(life)
 	var size := picture.get_size() * PIXEL
 	layer.draw_texture_rect(picture, Rect2((middle - size / 2).snappedf(PIXEL), size), false)
+
+
+## How a ring looks after so many steps.
+static func ring_picture(life: int) -> Texture2D:
+	return RING_PICTURES[mini(life % RING_STEPS * RING_PICTURES.size() / RING_STEPS, RING_PICTURES.size() - 1)]
 
 
 ## Where the pool that is drawn now has water. A dry one has none.

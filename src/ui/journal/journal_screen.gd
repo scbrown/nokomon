@@ -194,7 +194,8 @@ func _show_face(index: int, is_seen: bool) -> void:
 	_cover(tab.get_child(0), not is_seen)
 
 
-## The left page: its picture, where and how it was met, and who is a friend.
+## The left page: its picture, where and how it was met, what the hours change, and who
+## is a friend.
 func _show_sighting(species: CreatureDefinition) -> void:
 	var journal := session.journal
 	var is_seen := journal.has_seen(species.id)
@@ -218,7 +219,7 @@ func _show_sighting(species: CreatureDefinition) -> void:
 	if not is_seen:
 		_add(_left, &"PencilLabel", "Nobody has drawn this one yet. Who walks through the valley with open eyes may see it.")
 		return
-	_add(_left, &"InkLabel", "%s. %s" % [journal.where(species.id), journal.how(species.id)])
+	_add(_left, &"InkLabel", ("%s. %s %s" % [journal.where(species.id), journal.how(species.id), journal.hours(species.id)]).strip_edges())
 	var friends := _friends_line(species.id)
 	_add(_left, &"PencilLabel" if friends.is_empty() else &"InkLabel", "None of them is your friend." if friends.is_empty() else friends)
 	if journal.is_full(species.id):

@@ -16,6 +16,8 @@ const MET := "journal_met_"
 const WATCHED := "journal_watched_"
 const BATTLED := "journal_battled_"
 const FRIEND := "journal_friend_"
+## And one of HOURS between the two, such as journal_hours_asleep_mossling.
+const HOURS_SEEN := "journal_hours_%s_"
 
 ## Where a species was first seen: the ID of a spawn that says where it lives, or
 ## one of these.
@@ -42,6 +44,18 @@ const WAYS: Dictionary[String, String] = {
 	"rival": "Corin Vale sent it out against you.",
 	"guardian": "It stood between you and the spring.",
 	"earlier": "You met it before you wrote things down.",
+}
+## What the time and the weather change for a creature, once the player has seen it do so.
+## {time} is a part of the day, or several. It stands in SpawnDefinition.
+const HOURS: Dictionary[String, String] = {
+	"asleep": "It sleeps {time}.",
+	"shelters": "It sits out the rain and does not run then.",
+	"gentle": "It hunts nobody {time}, and only comes to look.",
+	"night": "A wild one is about at night only.",
+	"rain": "A wild one is about in the rain only.",
+}
+const PARTS: Dictionary[WorldClock.Part, String] = {
+	WorldClock.Part.MORNING: "by day", WorldClock.Part.EVENING: "in the evening", WorldClock.Part.NIGHT: "at night",
 }
 const NOT_MET := "Only from a distance so far."
 
@@ -99,6 +113,32 @@ func where(species: StringName) -> String:
 
 func how(species: StringName) -> String:
 	return WAYS.get(str(_fact(MET, species, "")), NOT_MET)
+
+
+func has_seen_hour(species: StringName, habit: String) -> bool:
+	return _fact(HOURS_SEEN % habit, species, false) == true
+
+
+## What the player has seen the hours and the rain do to it, or "".
+func hours(species: StringName) -> String:
+	var lines: PackedStringArray = []
+	for habit in HOURS:
+		if has_seen_hour(species, habit):
+			lines.append(_hour_line(species, habit))
+	return " ".join(lines)
+
+
+## The words for one of HOURS, with the times of the first spawn that says them.
+static func _hour_line(species: StringName, habit: String) -> String:
+	var times: PackedStringArray = []
+	for spawn in ContentCatalog.spawns():
+		if spawn.creature != species or not times.is_empty():
+			continue
+		var flags := spawn.sleeps if habit == "asleep" else spawn.gentle
+		for part in PARTS:
+			if flags & (1 << part) != 0:
+				times.append(PARTS[part])
+	return HOURS[habit].replace("{time}", " and ".join(times))
 
 
 func seen_count() -> int:
@@ -182,6 +222,15 @@ func note_watched(species: StringName) -> void:
 		_facts.set_fact(WATCHED + species, true)
 		noted.emit("Field Journal: you have noted how %s lives." % _name(species))
 		_tell_if_full(species)
+
+
+## `habit` is a key of HOURS. The page is as full without it, so nobody has to wait for
+## the night or the rain.
+func note_hour(species: StringName, habit: String) -> void:
+	assert(HOURS.has(habit))
+	if not has_seen_hour(species, habit):
+		_facts.set_fact(HOURS_SEEN % habit + species, true)
+		noted.emit("Field Journal, %s: %s" % [_name(species), _hour_line(species, habit)])
 
 
 ## Everybody who stood on the field, on either side. `place` is where, as in

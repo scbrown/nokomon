@@ -3,6 +3,8 @@ extends SceneTree
 ## main scene with a temporary save:
 ##
 ##     godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
+##
+## Words after the folder choose the pictures whose names contain one of them.
 
 const TOWN := Vector2(560, 560)
 const FOREST := Vector2(1165, 600)
@@ -19,6 +21,7 @@ const SHOTS: Array[Array] = [
 	["brassleaf-night-with-water", 2, 660, TOWN, {WaterDecision.FACT: WaterDecision.TOWN}],
 	["pool-rain", 2, 180, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true}],
 	["pool-night-glow", 3, 640, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true, &"adaptation_glow": true}],
+	["farms-night-glow", 2, 660, FARMS, {&"farms_found": true, &"adaptation_glow": true}],
 	["farms-night", 2, 660, FARMS, {&"farms_found": true}], ["farms-rain", 2, 180, FARMS, {&"farms_found": true}],
 	["sanctuary-evening", 2, 480, Vector2.ZERO, {}],
 	["fernwood-rain-less-movement", 2, 180, FOREST, {}],
@@ -35,7 +38,12 @@ func _initialize() -> void:
 func _run() -> void:
 	var folder := OS.get_cmdline_user_args()[0]
 	root.size = Vector2i(1280, 720)
+	var words := Array(OS.get_cmdline_user_args().slice(1))
+	var is_wanted := func(shot: String) -> bool:
+		return words.is_empty() or words.any(func(word: String) -> bool: return shot.contains(word))
 	for shot in SHOTS:
+		if not is_wanted.call(shot[0]):
+			continue
 		await _start(shot[4], shot[1], shot[2])
 		if shot[3] == Vector2.ZERO:
 			main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BY_BACK_STEP + Vector2(0, -20)), "down")
@@ -48,6 +56,10 @@ func _run() -> void:
 			await physics_frame
 		await _save(folder.path_join(shot[0] + ".png"))
 		main.free()
+	if not is_wanted.call("bed"):
+		_temporary = null
+		quit()
+		return
 	# The bed asks, and then it is evening.
 	await _start({}, 1, 100)
 	main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BEDSIDE), "down")
