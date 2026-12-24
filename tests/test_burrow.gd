@@ -116,7 +116,7 @@ func _stones() -> void:
 	_expect(_main.session.familiar.digs(), "it digs along, and has learned it")
 	_expect(_saved(Familiar.BURROW_FACT) == true, "and it is saved")
 	_expect(_main.dialogue.visible and _main.dialogue._message.text.contains("home"), "the game explains it")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_burrow"], "and it shows")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_burrow"), "and it shows")
 	_expect(not _main.session.familiar.glows(), "it does not glow from it")
 	_expect(_main.session.party.size() == 1, "nobody joined, and nobody battled")
 	await _finish_talk()
@@ -125,7 +125,7 @@ func _stones() -> void:
 	_main.world.place_player(BESIDE)
 	await _physics(400)
 	_expect(not _main.dialogue.visible, "it is explained only once")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_burrow"], "it still shows after a restart")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_burrow"), "it still shows after a restart")
 	var poses := {}
 	for frame in 540:
 		await physics_frame
@@ -231,8 +231,8 @@ func _glow_stays() -> void:
 	_main.session.save()
 	await _start()
 	_expect(_main.session.familiar.glows() and _main.session.familiar.digs(), "it glows and digs")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_glow_burrow"], "both show")
-	_expect(_main.dialogue.portrait_of(_main.session.familiar.called()) == Familiar.PORTRAITS["_glow_burrow"], "in the portrait, too")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_glow_burrow"), "both show")
+	_expect(_main.dialogue.portrait_of(_main.session.familiar.called()) == Familiar.portrait_of("_glow_burrow"), "in the portrait, too")
 	_main.world.place_player(Vector2(1880, 510))
 	Input.action_press("move_right")
 	await _physics(90)

@@ -35,6 +35,9 @@ const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
 const GATE := &"gate"
 const LANDMARKS := &"landmarks"
+const GLIDE := &"glide"
+const SAND_PIT := &"sand_pit"
+const CLEFT := &"cleft"
 const FREE_PLAY := &"free_play"
 
 ## So many friends are company enough; then practice does more. A sixth would also
@@ -65,6 +68,9 @@ const LINES: Dictionary[StringName, String] = {
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
 	GATE: "Go to the tied gate at the farms, south of the railway bank.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
+	GLIDE: "By day, watch the birds on the railway bank at the farms.",
+	SAND_PIT: "Let {name} take a line over the sand pit at the farms.",
+	CLEFT: "In the evening, cross the cleft in the north of the Hollow.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
 ## Where the next friend can be found, by species.
@@ -178,7 +184,16 @@ static func _farms(world_state: WorldState) -> StringName:
 			return FARM_FOLK
 		return GATE if PathDecision.is_understood(world_state) else OLD_PATH
 	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
-	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
+	return _gliding(world_state) if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
+
+
+## What is left of learning to glide, and of what nobody reaches without it, or free play.
+static func _gliding(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.GLIDE_FACT):
+		return GLIDE
+	if not world_state.get_fact(&"glided_sand"):
+		return SAND_PIT
+	return FREE_PLAY if world_state.get_fact(&"glided_cleft") else CLEFT
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

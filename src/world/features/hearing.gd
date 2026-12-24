@@ -57,6 +57,8 @@ func setup() -> void:
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
 	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
+	for gap: StringName in [&"BankGap", &"CleftGap", &"SandGap", &"AirLesson"]:
+		world.get_node(NodePath(gap)).jumped.connect(Sound.play.bind(&"strikes/air", 1.3))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
@@ -152,7 +154,8 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 
 func _on_player_frame() -> void:
 	var sprite := world.player._sprite
-	if not sprite.animation.begins_with("walk") or sprite.frame % STEP_FRAMES != 0:
+	# Nobody hears boots on a line.
+	if world.player.lift > 0.0 or not sprite.animation.begins_with("walk") or sprite.frame % STEP_FRAMES != 0:
 		return
 	var foot := sprite.frame / STEP_FRAMES % FEET_PITCHES.size()
 	Sound.play(&"world/step_wood" if is_wood(world.player.position) else &"world/step_earth", FEET_PITCHES[foot])
@@ -194,7 +197,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.GLIDE_FACT:
 			Sound.play(&"battle/friend")
 		SlagWater.DRUNK:
 			if session.world_state.get_fact(key) >= SlagWater.Kind.CLEAR:
