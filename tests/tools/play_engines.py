@@ -9,7 +9,7 @@ With --url the page at that address is played instead. Without names it is WebKi
 browser on an iPhone uses, and Firefox. tests/tools/play_page.py is the same for Chrome and
 looks closer at the page itself.
 
-It answers, for each engine and each way to hold the phone: does the page load, does the game
+It asks, for each engine and each way to hold the phone: does the page load, does the game
 start, is there no sound before the first tap and some after it, does the storyteller speak,
 is the ring in view, does a double tap zoom or a swipe scroll, does the game follow when the
 phone is turned, does it stand still and come back when the page was hidden, does the sound
