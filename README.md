@@ -299,6 +299,7 @@ or the rails on its west edge. [The place](docs/book/src/making/farms.md),
 godot --headless --path . --script tests/test_farms.gd
 godot --headless --path . --script tests/test_farm_creatures.gd
 godot --headless --path . --script tests/test_move_balance_farm.gd
+godot --headless --path . --script tests/test_move_balance_fungus.gd
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_creatures.gd -- <folder>
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd -- <folder>
 ```

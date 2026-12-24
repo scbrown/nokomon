@@ -62,9 +62,45 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
   Between battles friends can tend each other, see [Progress](progress.md).
 - **Every move is worth a turn** against somebody, and none is always the best. A
-  technique that punishes a switch has the power to be used without one, because the
-  opponent never switches by choice. `test_move_balance.gd` searches for the best line
-  of play and holds this (**Proposal**).
+  technique that punishes a switch has to be worth using without one, because the
+  opponent never switches by choice. [Tests prove it](#what-the-tests-prove) (**Proposal**).
+
+## What the tests prove
+
+`tests/test_move_balance.gd` and the files named after it look at every creature that can
+join, one move at a time. A battle has no chance in it and the opponent chooses only by what
+is on the field, so a duel has a limited number of positions, and the search
+(`tests/fixtures/duel_search.gd`) goes through all of them. It uses no random numbers and no
+seed: every run gives the same answer.
+
+A move passes when there is one duel in which it is **needed**: with all the moves that the
+creature knows at that level there is a best result, and without this one no line of play
+gets as much HP out of it in as few turns, not even one that waits instead. So
+
+- every move is the best one somewhere, at a level at which the creature really has it;
+- none is always the best: where another move is needed, this one alone is not enough;
+- a move that is made useless fails. `test_move_balance_useless.gd` takes the power and the
+  effects from some moves and expects just that.
+
+`test_duel_search.gd` plays short duels in every possible way and compares the answers.
+
+What they do **not** prove:
+
+- that a move is needed often, or by much. One duel is enough, and one HP;
+- anything about four chosen moves: the search may use all that the creature knows;
+- anything about switching or a whole party. The duels are one against one, at the same level,
+  from the level of the move to two levels above it, fresh, at half HP, against an opponent
+  at a quarter, and for moves that heal also hurt, Scorched or Poisoned;
+- that a move which fails is useless everywhere. Duels that take more than 1600 turns to
+  search (6400 against an opponent at a quarter) are left out. The table says "nobody" for such
+  a move, and then somebody has to look.
+
+When a move fails, change the smallest number that makes it needed, and keep to the ranges of
+`test_encounter_balance.gd` and `test_route_balance.gd`. That happened once: Swarm Descent had
+the power of Wraith Pounce, and its other effect waits for a switch, so no duel needed it. It
+strikes first now. Power 12 would make it needed as well, but then three creatures win only 58
+of 100 battles against Antlermoth, and 53 against Corin after the path is laid through the
+Hollow, which is too few for the ranges.
 
 ## Tempers
 
@@ -83,8 +119,9 @@ temper when Corin or the wild sends one like it.
 Wild creatures still never heal. The choice hangs only on what is on the field, so the same
 position gives the same move and the shown intent stays true. `tests/test_tempers.gd` puts
 every species into the same 5700 positions with each temper: any two tempers choose
-differently in 27 to 65 of 100. The odds against Corin and Antlermoth stay where they were
-(66 and 63 of 100 for three, before 67 and 65).
+differently in 27 to 65 of 100. The odds against Corin and Antlermoth stayed where they were
+(66 and 63 of 100 for three, before 67 and 65). Since Swarm Descent strikes first they are 66
+and 74.
 
 | Species | Temper | Because |
 | --- | --- | --- |
