@@ -106,8 +106,10 @@ func _ways_from(start: Vector2i) -> Dictionary[Vector2i, Vector2i]:
 
 func _check_nobody_is_shut_in(reached: Dictionary) -> void:
 	var shut_in: Array[Vector2] = []
+	var ledge: Rect2 = world.get_node("CleftGap").ledge.grow(1)
 	for cell in free:
-		if not reached.has(cell):
+		# Only a line leads up to the ledge behind the cleft, and test_gliding.gd goes there.
+		if not reached.has(cell) and not ledge.has_point(Vector2(cell * GRID)):
 			shut_in.append(Vector2(cell * GRID))
 	_expect(shut_in.is_empty(), "%d places have no way to the start: %s" % [shut_in.size(), shut_in.slice(0, 8)])
 

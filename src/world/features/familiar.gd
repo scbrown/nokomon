@@ -26,6 +26,7 @@ const CAB := Vector2(342, 550)
 const FEET := Vector2(0, -10)
 ## The lower edge of its feet, counted from that position.
 const GROUND := 0
+const IN_THE_AIR := 2
 const ON_FOOTPLATE := Vector2(0, -24)
 
 ## It sets off when the player is this far away, and stops this close.
@@ -157,6 +158,7 @@ func glows() -> bool:
 func send_to(sender: WorldFeature, place: Vector2, pose: String, gait := "walk") -> bool:
 	if not _following or (_sender != null and _sender != sender):
 		return false
+	_come_down()
 	_sender = sender
 	_errand = place
 	_errand_pose = pose
@@ -183,9 +185,26 @@ func hurry_to(sender: WorldFeature) -> void:
 		call_back(_sender)
 
 
+## It is in the air, so many source pixels over this place, and in front of whatever stands
+## there. Only for who has sent it, and until it is sent on or called back.
+func fly(sender: WorldFeature, place: Vector2, height: float, pose: String) -> void:
+	if _sender != sender:
+		return
+	carry(sender, place, pose)
+	_rise(height)
+	companion.z_index = IN_THE_AIR
+
+
+## Where it holds a line, in the world.
+func teeth() -> Vector2:
+	var ahead := {"left": -7, "right": 7}.get(_facing, 0) as int
+	return companion.position + (companion.offset + Vector2(ahead, 4)) * ExplorationWorld.PIXEL
+
+
 func call_back(sender: WorldFeature) -> void:
 	if _sender != sender:
 		return
+	_come_down()
 	_sender = null
 	_still_for = 0.0
 	_trail.assign([world.player.position])
@@ -227,6 +246,10 @@ func line_at(place: Vector2) -> String:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
 	if ExplorationWorld.is_at_farms(place):
 		return _line_at_farms(place)
+	if Rect2(2040, 0, 504, 270).has_point(place):
+		if RisingAir.rises_from_the_cleft(session.clock):
+			return "{name} holds its ears over the cleft. They fill like two small sails."
+		return "{name} looks after a leaf that the cleft has drawn in. It does not come out again."
 	if place.x >= ExplorationWorld.HOLLOW_X:
 		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
 	if Footprints.MOSS.grow(45).has_point(place):
@@ -271,6 +294,14 @@ func line_at(place: Vector2) -> String:
 
 
 func _line_at_farms(place: Vector2) -> String:
+	if FarmsLayout.is_in(place, FarmsLayout.SHELF):
+		return "{name} lies down in one of the hollows, turns round, and does not quite fit."
+	if FarmsLayout.is_in(place, FarmsLayout.SAND_PIT):
+		return "{name} looks up at the turf, digs once, and has sand in both ears."
+	if FarmsLayout.is_in(place, FarmsLayout.BIRD_SLOPE):
+		if session.familiar.glides():
+			return "The wind comes up the bank, and {name}'s ears lift by themselves."
+		return "{name} spreads its ears into the wind and stands on its toes. So do the young birds on the bank, by day."
 	if FarmsLayout.is_in(place, FarmsLayout.YARD):
 		return "{name} has hay in one ear and does not want to be told."
 	if FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):
@@ -336,7 +367,21 @@ func _join_player() -> void:
 	_trail.clear()
 	_walking = false
 	_sender = null
+	_come_down()
 	_following = true
+
+
+func _come_down() -> void:
+	_rise(0.0)
+	companion.z_index = 0
+
+
+## What it wears is drawn from the same offset, so that goes up with it.
+func _rise(height: float) -> void:
+	var offset := FEET - Vector2(0, roundf(height))
+	if companion.offset != offset:
+		companion.offset = offset
+		_outfit.queue_redraw()
 
 
 func _show_look() -> void:

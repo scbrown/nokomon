@@ -1,16 +1,19 @@
 extends SceneTree
 ## The familiar's looks share poses and animation names. Only the glow is lit,
 ## only digging leaves earth on its paws, only tracks turn its snout green and only deep water
-## its tail blue and only leaning on stones its back pale; none hides another.
+## its tail blue, only leaning on stones its back pale and only the air its ears violet; none
+## hides another.
 
 const DIRECTIONS := ["down", "up", "left", "right"]
-const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2, "push": 2}
+const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2, "push": 2, "glide": 2}
 ## The color of earth on its paws.
 const EARTH := Color("#926741")
 ## And of deep water on its tail.
 const DEEP := Color("#1d4459")
 ## And of the dust of stones on its back.
 const DUST := Color("#cbbd98")
+## And of a wing on its ears, in the light.
+const SHEEN := Color("#b5a3cf")
 
 var failures := 0
 
@@ -48,6 +51,7 @@ func _initialize() -> void:
 	_check_swimming()
 	_check_marks()
 	_check_moving()
+	_check_gliding()
 	if failures == 0:
 		print("Familiar sprite tests passed.")
 	quit(failures)
@@ -106,7 +110,7 @@ func _check_tracking() -> void:
 ## A blue tail beside everything it has learned before, and only its head above the water.
 func _check_swimming() -> void:
 	for look in Familiar.looks():
-		if "_swim" in look or "_move" in look:
+		if "_swim" in look or "_move" in look or "_glide" in look:
 			continue
 		var before := Familiar.frames_of(look)
 		var after := Familiar.frames_of(look + "_swim")
@@ -150,7 +154,7 @@ func _check_marks() -> void:
 					_expect(not changed_by.has(at), "%s and %s do not both change %s" % [changed_by.get(at, ""), mark, at])
 					changed_by[at] = mark
 			_expect(changes > 0, "%s changes something" % mark)
-	_expect(Familiar.looks().size() == 32, "five marks make 32 looks")
+	_expect(Familiar.looks().size() == 64, "six marks make 64 looks")
 	_expect(Familiar.frames_of("_glow") == Familiar.frames_of("_glow"), "a look is put together once")
 	_expect(Familiar.frames_of("") == Familiar.PLAIN and Familiar.portrait_of("") == Familiar.PLAIN_PORTRAIT, "and the plain one not at all")
 
@@ -175,6 +179,30 @@ func _check_moving() -> void:
 	for direction: String in DIRECTIONS:
 		var name := StringName("push_" + direction)
 		_expect(_pose(Familiar.PLAIN, name, 0).get_data() != _pose(Familiar.PLAIN, name, 1).get_data(), "it moves, pushing " + direction)
+
+
+## Violet ears beside everything else, and they are wide when it is in the air.
+func _check_gliding() -> void:
+	for look: String in ["", "_glow_burrow_track_swim"]:
+		var before := Familiar.frames_of(look)
+		var after := Familiar.frames_of(look + "_glide")
+		_expect(before.get_animation_names() == after.get_animation_names(), "%s_glide has every animation" % look)
+		for name in before.get_animation_names():
+			_expect(is_equal_approx(before.get_animation_speed(name), after.get_animation_speed(name)), "%s is as quick" % name)
+			for index in before.get_frame_count(name):
+				var clean := _pose(before, name, index)
+				var violet := _pose(after, name, index)
+				var label := "%s_glide %s %d" % [look, name, index]
+				_expect(_lit(clean) == _lit(violet) and _count(clean, EARTH) == _count(violet, EARTH) and _count(clean, DEEP) == _count(violet, DEEP), label + " keeps what it had")
+				_expect(_same_shape(clean, violet), label + " keeps its shape")
+		for direction: String in DIRECTIONS:
+			_expect(_count(_pose(before, "idle_" + direction, 0), SHEEN) == 0 and _count(_pose(after, "idle_" + direction, 0), SHEEN) > 0, "the sheen shows on '%s', facing %s" % [look, direction])
+		_expect(_count(Familiar.portrait_of(look + "_glide").get_image(), SHEEN) >= 12, "and in the portrait" + look)
+	for direction: String in DIRECTIONS:
+		var name := StringName("glide_" + direction)
+		_expect(_pose(Familiar.PLAIN, name, 0).get_data() != _pose(Familiar.PLAIN, name, 1).get_data(), "it moves, gliding " + direction)
+		var stands := _pose(Familiar.PLAIN, "idle_" + direction, 0).get_used_rect().size
+		_expect(_pose(Familiar.PLAIN, name, 0).get_used_rect().size.x > stands.x, "it is wider in the air, facing " + direction)
 
 
 func _same_shape(one: Image, other: Image) -> bool:

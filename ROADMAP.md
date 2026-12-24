@@ -88,6 +88,12 @@ is better left where it is.
 
 <img src="design/verification/moving/5-together.png" width="560" alt="A Mossbarrow with three small birds on its back and the player lean on a round boulder in a gap between the trees, side by side. The familiar looks on.">
 
+**Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
+for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
+take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
+
+<img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
@@ -155,7 +161,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming and moving heavy things. The vision names gliding and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things and gliding. The vision names talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

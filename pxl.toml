@@ -3220,6 +3220,67 @@ scale = 1
 sprite = "nurse_log_broken"
 out = "assets/gen/nurse_log_broken.png"
 
+# === set: gliding ===
+[[images]]
+scale = 1
+sprite = "survey_rod"
+out = "assets/gen/survey_rod.png"
+
+[[images]]
+scale = 1
+sprite = "survey_coil"
+out = "assets/gen/survey_coil.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_soar_0"
+out = "assets/gen/galewit_soar_0.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_soar_1"
+out = "assets/gen/galewit_soar_1.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_chick_0"
+out = "assets/gen/galewit_chick_0.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_chick_1"
+out = "assets/gen/galewit_chick_1.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_chick_soar"
+out = "assets/gen/galewit_chick_soar.png"
+
+[[images]]
+scale = 1
+sprite = "survey_tin"
+out = "assets/gen/survey_tin.png"
+
+[[images]]
+scale = 1
+sprite = "bird_scrape"
+out = "assets/gen/bird_scrape.png"
+
+[[images]]
+scale = 1
+sprite = "birds_map_stone"
+out = "assets/gen/birds_map_stone.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_cleft"
+out = "assets/gen/hollow_cleft.png"
+
+[[images]]
+scale = 1
+sprite = "farm_sand_pit"
+out = "assets/gen/farm/sand_pit.png"
+
 # === set: habitats ===
 [[images]]
 scale = 1
@@ -3385,3 +3446,34 @@ out = "assets/gen/habitat_goods_butter.png"
 scale = 1
 sprite = "journal_places"
 out = "assets/gen/journal_places.png"
+
+# === set: what the familiar has learned ===
+[[images]]
+scale = 1
+sprite = "skill_glow"
+out = "assets/gen/skill_glow.png"
+
+[[images]]
+scale = 1
+sprite = "skill_burrow"
+out = "assets/gen/skill_burrow.png"
+
+[[images]]
+scale = 1
+sprite = "skill_move"
+out = "assets/gen/skill_move.png"
+
+[[images]]
+scale = 1
+sprite = "skill_swim"
+out = "assets/gen/skill_swim.png"
+
+[[images]]
+scale = 1
+sprite = "skill_track"
+out = "assets/gen/skill_track.png"
+
+[[images]]
+scale = 1
+sprite = "skill_glide"
+out = "assets/gen/skill_glide.png"
