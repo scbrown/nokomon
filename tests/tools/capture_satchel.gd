@@ -56,8 +56,11 @@ func capture() -> void:
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 4)
 	for id: StringName in _outfit(1).values():
 		vole.wear(id)
-	main._on_creature_befriended(vole)
-	main._on_encounter_requested("Cindervole", "wary")
+	main.session.add_friend(vole)
+	main.world.dress_creature("Cindervole", vole.cosmetics)
+	main.world.start_encounter(main.world.creature_named("Cindervole"))
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
 	await _save("worn-battle")
 	quit(_result)
 

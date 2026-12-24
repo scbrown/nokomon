@@ -122,8 +122,11 @@ func _following() -> void:
 	_expect(familiar._player_faces_it(player.position), "it stands in front of the creature")
 	await _press(KEY_F)
 	_expect(main.battle.visible and not main.dialogue.visible, "the creature gets the key")
-	main.battle._on_withdraw()
-	await main.battle.battle_finished
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node("Withdraw") as Button).pressed.emit()
+	await main.battle.hidden
+	await process_frame
 
 	# Beside water it waits on the bank.
 	main.world.place_player(Vector2(1803, 687))
