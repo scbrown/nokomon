@@ -1259,11 +1259,11 @@ func _follow_tracks() -> String:
 			return "cannot get to the prints before the Hollow"
 		if not await hands.until(tracking.is_following, 4.0):
 			continue
-		await player.take("nose down")
+		await player.take("nose-down")
 		while tracking.is_following() and not hands.is_late():
 			await hands.walk_to(familiar.companion.position, 60.0)
 			await hands.frame()
-		await player.take("the end")
+		await player.take("the-end")
 		await hands.finish_talking()
 		if _fact(Shelter.OPEN) == true:
 			return ""
@@ -1307,7 +1307,7 @@ func _walk_to_pond() -> String:
 	var hands = player.hands
 	if not await hands.use(Pond.SIGN, 54.0):
 		return "the sign to the pond says nothing"
-	await player.take("the sign")
+	await player.take("the-sign")
 	await hands.finish_talking()
 	if not await hands.walk_to(PondInside.DOOR, 8.0):
 		return "cannot get to the track of the sledges"
@@ -1327,10 +1327,10 @@ func _learn_to_swim() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
 		return "cannot get to the end of the jetty"
 	await hands.press(KEY_F)
-	await player.take("no way over")
+	await player.take("no-way-over")
 	await hands.finish_talking()
 	await hands.wait(4.0)
-	await player.take("somebody comes")
+	await player.take("somebody-comes")
 	await hands.until(func() -> bool: return _fact(Familiar.SWIM_FACT), 40.0)
 	await player.take("learned")
 	await hands.finish_talking()
@@ -1343,12 +1343,12 @@ func _cross_pond() -> String:
 		return "cannot get to the end of the jetty"
 	await hands.press(KEY_F)
 	await hands.wait(2.0)
-	await player.take("the line")
+	await player.take("the-line")
 	if not await hands.until(func() -> bool: return _fact(Pond.LINE_ACROSS), 20.0):
 		return "the line does not get across"
 	hands._hold(Vector2.DOWN)
 	await hands.wait(4.0)
-	await player.take("on the raft")
+	await player.take("on-the-raft")
 	var is_over: bool = await hands.until(func() -> bool:
 		return PondInside.is_in(hands.world.player.position, PondInside.FAR_BANK.grow(-6)), 20.0)
 	hands.let_go()
@@ -1368,7 +1368,7 @@ func _look_over_there() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(318, 296)), 8.0):
 		return "cannot get to the stone"
 	await hands.press(KEY_F)
-	await player.take("the stone")
+	await player.take("the-stone")
 	await hands.finish_talking()
 	return "" if _fact(Pond.STONE_READ) == true else "the stone tells nothing"
 
@@ -1388,7 +1388,7 @@ func _come_back_over() -> String:
 		return "cannot get back to the raft"
 	hands._hold(Vector2.UP)
 	await hands.wait(3.0)
-	await player.take("the familiar swims")
+	await player.take("the-familiar-swims")
 	await hands.until(func() -> bool: return not _is_at_pond(), 20.0)
 	hands.let_go()
 	await hands.wait(0.5)
