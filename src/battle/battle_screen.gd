@@ -28,7 +28,29 @@ const RIVAL_SECONDS := 0.25
 ## How long a line stays: this long, and longer for each letter.
 const LINE_SECONDS := 0.45
 const LETTER_SECONDS := 0.012
-const HP_SECONDS := 0.45
+## Some events stay longer than their line. Everything that moves has to fit into both.
+const MOTION_SECONDS: Dictionary[StringName, float] = {
+	&"entered": 0.3, &"left": 0.3, &"move": 0.2, &"damage": 0.45, &"heal": 0.45, &"fainted": 0.45,
+}
+const HP_SECONDS := 0.6
+## What an Instinct does comes in these events. Its pose lasts as long.
+const RESULTS_OF_INSTINCT: Array[StringName] = [
+	&"heal", &"stage", &"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready",
+]
+## The brass tag that calls a friend: how long it flies, how high, and from where.
+const TAG_SECONDS := 0.24
+const TAG_HEIGHT := 40.0
+const TAG_FROM: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
+const TAG_SIZE := 12
+## Where a creature leaps from when it comes in: called by a tag, out of the wild, or
+## as the guardian, whose landing shakes the ground.
+const LEAPS_FROM_TAG := Vector2(0, -36)
+const LEAPS_FROM_WILD := Vector2(64, -8)
+const LEAPS_AS_GUARDIAN := Vector2(0, -90)
+## The view goes this far to each side, and never again within SHAKE_PAUSE.
+const SHAKE := 3.0
+const SHAKE_SECONDS := 0.2
+const SHAKE_PAUSE := 0.5
 ## How much faster it goes while a confirm key, a mouse button or a finger is held.
 const HURRY := 6.0
 ## The stick and the arrows move the focus by themselves.
@@ -58,6 +80,13 @@ var _bubble: TextureRect
 var _bubble_icon: TextureRect
 ## The event that is being played.
 var _tween: Tween
+## The creature that stands before the other one after its strike.
+var _striker: BattleActor
+var _tag: TextureRect
+var _shake := Vector2.ZERO
+var _shake_tween: Tween
+## A key was pressed: show the end of the present event at once.
+var _skips := false
 ## Reopens the commands from a list; empty when there is no way back.
 var _go_back := Callable()
 
@@ -73,7 +102,8 @@ func _fit_view() -> void:
 	var pixel := PixelView.battle_pixel(window, VIEW_SIZE)
 	var drawn := PixelView.drawn_scale(get_viewport())
 	_view.scale = Vector2.ONE * pixel / drawn
-	_view.position = PixelView.on_screen_pixels((window - VIEW_SIZE * pixel) / 2 / drawn, get_viewport())
+	var corner := (window - VIEW_SIZE * pixel) / 2 + _shake * pixel
+	_view.position = PixelView.on_screen_pixels(corner / drawn, get_viewport())
 	for actor in actors:
 		actor.view_pixel = pixel
 
@@ -135,32 +165,51 @@ func treat_to_offer() -> InventoryItemDefinition:
 
 func _play(events: Array[BattleEvent], treat: String) -> void:
 	_message.show()
+	_skips = false
 	for event in events:
-		_tween = create_tween()
-		_show_event(event, _tween)
+		if event.kind == &"entered":
+			_names[event.side] = BattleText.name_of(_parties[event.side][event.data.index], event.side, _kind)
+		var line := BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat)
+		var seconds := _seconds_of(event, line)
+		_tween = create_tween().set_parallel()
+		_end_poses(event)
+		_show_event(event, _tween, seconds)
 		var creature: CreatureInstance = _parties[event.side][event.data.index] if event.kind == &"entered" else null
 		Sound.play_stream(BattleSound.of(event, creature))
 		var effect := BattleArt.effect_of(event)
 		if not effect.is_empty():
 			# The end of a battle has no side, and the friend was the opponent.
 			actors[OPPONENT if event.kind == &"ended" else event.side].play_effect(effect)
-		await _tell(BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat))
+		await _tell(line, seconds)
+	for actor in actors:
+		actor.hold(&"")
 	_message.hide()
 
 
-## Show this line until the motion that was added to the tween is over and there
-## was time to read it.
-func _tell(line: String) -> void:
+## Guarding is only standing still, so its line is enough.
+func _seconds_of(event: BattleEvent, line: String) -> float:
+	var stands_still: bool = event.kind == &"move" and event.data.kind == OpponentChoice.GUARD
+	return (0.0 if stands_still else MOTION_SECONDS.get(event.kind, 0.0)) + _reading_seconds(line)
+
+
+func _reading_seconds(line: String) -> float:
+	return LINE_SECONDS + LETTER_SECONDS * line.length()
+
+
+## Show this line for so long, while the motions that were added to the tween run.
+func _tell(line: String, seconds: float) -> void:
 	_label_of(_message).text = line
-	_tween.tween_interval(LINE_SECONDS + LETTER_SECONDS * line.length())
+	_tween.tween_interval(seconds)
 	await _tween.finished
 
 
 func _introduce_rival() -> void:
 	_message.show()
-	_tween = create_tween()
+	_skips = false
+	_tween = create_tween().set_parallel()
 	_show_rival(_tween)
-	await _tell("%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname])
+	var line := "%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname]
+	await _tell(line, RIVAL_SECONDS + _reading_seconds(line))
 
 
 func _show_rival(tween: Tween) -> void:
@@ -177,7 +226,20 @@ func _dismiss_rival() -> void:
 		tween.tween_callback(_rival.hide)
 
 
-func _show_event(event: BattleEvent, tween: Tween) -> void:
+## Whoever struck goes back, and an Instinct is over when something else happens.
+func _end_poses(event: BattleEvent) -> void:
+	if _striker != null:
+		_striker.go_back(_tween, _stop_of(event))
+		_striker = null
+	if not RESULTS_OF_INSTINCT.has(event.kind):
+		for actor in actors:
+			if actor.portrait.pose == &"instinct":
+				actor.hold(&"")
+
+
+## Everything is added to the tween, whose steps run side by side, and is over within
+## these seconds.
+func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 	var side := event.side
 	var card := cards[side]
 	var actor := actors[side]
@@ -185,25 +247,26 @@ func _show_event(event: BattleEvent, tween: Tween) -> void:
 	match event.kind:
 		&"entered":
 			var creature: CreatureInstance = _parties[side][data.index]
-			_names[side] = BattleText.name_of(creature, side, _kind)
 			if side == PLAYER and not fought.has(creature):
 				fought.append(creature)
 			card.show_creature(creature, data.hp, data.status)
 			card.show()
 			actor.stand(creature)
-			actor.enter(tween)
+			_bring_in(side, tween)
 		&"left":
 			actor.leave(tween)
 		&"move":
 			actor.take_stance("waiting" if data.kind == OpponentChoice.GUARD else "ready")
 			if data.kind == OpponentChoice.STRIKE:
-				actor.lunge(tween)
-			elif actor.stance != "waiting":
-				actor.hop(tween)
+				actor.strike(tween, seconds)
+				_striker = actor
+			else:
+				actor.hold(&"instinct")
+				if actor.stance != "waiting":
+					actor.hop(tween)
 		&"damage":
-			actor.shine(BattleActor.STRUCK)
-			actor.recoil(tween)
-			_move_hp(card, data.hp, tween)
+			_hit(actor, event, tween)
+			_move_hp(card, data.hp, tween, _stop_of(event))
 		&"heal":
 			if data.amount > 0:
 				actor.shine(BattleActor.HEALED)
@@ -217,7 +280,7 @@ func _show_event(event: BattleEvent, tween: Tween) -> void:
 		&"counter_charged":
 			actor.take_stance("ready")
 		&"fainted":
-			actor.faint(tween)
+			actor.faint(tween, seconds)
 		&"offered":
 			if data.accepted:
 				actor.hop(tween)
@@ -226,8 +289,74 @@ func _show_event(event: BattleEvent, tween: Tween) -> void:
 				_show_rival(tween)
 
 
-func _move_hp(card: BattleCard, hp: int, tween: Tween) -> void:
-	tween.parallel().tween_method(card.set_hp, card.hp_bar.hp, float(hp), HP_SECONDS)
+## A friend knows its tag and leaps to where it lands. Nobody calls a wild creature.
+func _bring_in(side: int, tween: Tween) -> void:
+	var actor := actors[side]
+	if side == PLAYER or _kind == BattleState.Kind.RIVAL:
+		_throw_tag(0.0, side)
+		_tag.show()
+		tween.tween_method(_throw_tag.bind(side), 0.0, 1.0, TAG_SECONDS)
+		tween.tween_callback(_tag.hide).set_delay(TAG_SECONDS)
+		actor.enter(tween, TAG_SECONDS, LEAPS_FROM_TAG)
+	elif _kind == BattleState.Kind.GUARDIAN:
+		actor.enter(tween, 0.0, LEAPS_AS_GUARDIAN)
+		tween.tween_callback(_shake_view).set_delay(BattleActor.LEAP_SECONDS)
+	else:
+		actor.enter(tween, 0.0, LEAPS_FROM_WILD)
+
+
+## It turns twice on its way.
+func _throw_tag(progress: float, side: int) -> void:
+	var at := TAG_FROM[side].lerp(FEET[side] - Vector2(0, 8), progress) - Vector2(0, TAG_HEIGHT * sin(PI * progress))
+	_tag.position = (at - _tag.scale * TAG_SIZE / 2).round()
+	(_tag.texture as AtlasTexture).region = Rect2(TAG_SIZE * (int(progress * 8) % 4), 0, TAG_SIZE, TAG_SIZE)
+
+
+## A status hurts without a blow, so nothing pushes the creature then.
+func _hit(actor: BattleActor, event: BattleEvent, tween: Tween) -> void:
+	var stop := _stop_of(event)
+	actor.hold(&"hit")
+	actor.shine(BattleActor.STRUCK)
+	if ContentCatalog.move(event.data.cause) != null:
+		var impact := impact_of(event)
+		actor.recoil(tween, impact, stop)
+		if not impact.is_empty():
+			actor.play_impact(impact)
+		if impact == BattleActor.STRONG:
+			_shake_view()
+	# Whoever has no HP left does not stand up again.
+	if event.data.hp > 0:
+		tween.tween_callback(actor.hold.bind(&"")).set_delay(stop + BattleActor.RECOIL_SECONDS)
+
+
+## How well the hit works: BattleActor.STRONG, WEAK or "".
+static func impact_of(event: BattleEvent) -> String:
+	if event.kind != &"damage" or event.data.effectiveness == 1.0:
+		return ""
+	return BattleActor.STRONG if event.data.effectiveness > 1.0 else BattleActor.WEAK
+
+
+static func _stop_of(event: BattleEvent) -> float:
+	return BattleActor.STOP_SECONDS if impact_of(event) == BattleActor.STRONG else 0.0
+
+
+func _move_hp(card: BattleCard, hp: int, tween: Tween, delay := 0.0) -> void:
+	tween.tween_method(card.set_hp, card.hp_bar.hp, float(hp), HP_SECONDS).set_delay(delay)
+
+
+## Keeps its own time, like the light on a creature, so that hurrying never makes it
+## tremble.
+func _shake_view() -> void:
+	if not Settings.shaking_and_flashes or (_shake_tween != null and _shake_tween.is_running()):
+		return
+	_shake_tween = create_tween()
+	_shake_tween.tween_method(_shake_by, 0.0, 1.0, SHAKE_SECONDS)
+	_shake_tween.tween_interval(SHAKE_PAUSE - SHAKE_SECONDS)
+
+
+## Left, right, left, and less each time.
+func _shake_by(progress: float) -> void:
+	_shake = Vector2(roundf(-SHAKE * sin(3 * PI * progress) * (1.0 - progress)), 0)
 
 
 func _process(_delta: float) -> void:
@@ -235,6 +364,10 @@ func _process(_delta: float) -> void:
 		_fit_view()
 	if _tween != null and _tween.is_valid():
 		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
+		if _skips:
+			_skips = false
+			# Longer than any event. The next one begins at once.
+			_tween.custom_step(60.0)
 
 
 func _is_hurried() -> bool:
@@ -450,7 +583,10 @@ func _show_intent() -> void:
 ## Keys and gamepad buttons work the same on every button, and at once when
 ## pressed: whoever keeps holding the key hurries the turn that follows.
 func _input(event: InputEvent) -> void:
-	if not visible or menu.get_child_count() == 0:
+	if not visible:
+		return
+	if menu.get_child_count() == 0:
+		_skips = _skips or _is_skip(event)
 		return
 	var focused := get_viewport().gui_get_focus_owner() as BattleButton
 	if event.is_action_pressed("ui_cancel") and _go_back.is_valid():
@@ -469,6 +605,16 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## A new press while events are played. A finger arrives as a mouse button.
+func _is_skip(event: InputEvent) -> bool:
+	return (
+		event.is_action_pressed("interact")
+		or event.is_action_pressed("ui_accept")
+		or event.is_action_pressed("ui_cancel")
+		or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
+	)
 
 
 # --- Building ---
@@ -490,6 +636,12 @@ func _build() -> void:
 		cards.append(BattleCard.new(side, CARDS[side]))
 	for side in [OPPONENT, PLAYER]:
 		_view.add_child(actors[side])
+	_tag = BattleArt.picture(_view, AtlasTexture.new(), Vector2.ZERO)
+	(_tag.texture as AtlasTexture).atlas = load(BattleArt.EFFECT_FOLDER + "name_tag.png")
+	_tag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tag.size = Vector2.ONE * TAG_SIZE
+	_tag.scale = Vector2.ONE * BattleActor.PIXEL / BattleActor.VIEW_SCALE
+	_tag.hide()
 	for card in cards:
 		_view.add_child(card)
 	_rival = BattleArt.frame(_view, "card_opponent", RIVAL_FRAME)
