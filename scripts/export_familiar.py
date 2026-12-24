@@ -19,7 +19,10 @@ SIZE = 24
 # Output name and the palette swap that draws it.
 STATES = {"familiar": []} | {
     look: ["--palette", f"familiar={look}"]
-    for look in ("familiar_glow", "familiar_burrow", "familiar_glow_burrow")
+    for look in (
+        "familiar_glow", "familiar_burrow", "familiar_glow_burrow",
+        "familiar_track", "familiar_glow_track", "familiar_burrow_track", "familiar_glow_burrow_track",
+    )
 }
 
 

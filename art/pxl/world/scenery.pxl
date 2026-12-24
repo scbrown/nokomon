@@ -354,6 +354,19 @@
 {type:'composition',name:'scenery_shrub_berry',size:[38,28],layers:[
   {sprite:'bush_shade',x:0,y:0},{sprite:'clump_medium',x:12,y:8},{sprite:'clump_medium',x:0,y:8},{sprite:'clump_small',x:10,y:13},{sprite:'clump_medium',x:6,y:0},{sprite:'bush_berries',x:0,y:0},
 ]}
+// The same bush pushed apart: a way through, dark behind the leaves.
+{type:'sprite',name:'bush_gap',size:[44,28],palette:'scenery_tree',regions:{
+  ground_shade:{ellipse:[22,23,19,4],z:0},
+  leaf_shade:{union:[{ellipse:[22,16,9,11]},{rect:[13,16,18,9]}],z:1},
+  outline:{union:[{ellipse:[22,17,6,9]},{rect:[16,17,12,8]}],z:2},
+}}
+{type:'sprite',name:'bush_gap_berries',size:[44,28],palette:'scenery_tree',regions:{
+  berry:{union:[{rect:[5,14,2,2]},{rect:[36,15,2,2]},{rect:[9,20,2,2]},{rect:[33,10,2,2]},{rect:[8,8,2,2]}],z:0},
+  berry_light:{points:[[5,14],[36,15],[9,20],[33,10],[8,8]],z:1},
+}}
+{type:'composition',name:'scenery_shrub_parted',size:[44,28],layers:[
+  {sprite:'bush_gap',x:0,y:0},{sprite:'clump_small',x:0,y:12},{sprite:'clump_small',x:26,y:12},{sprite:'clump_small',x:1,y:3},{sprite:'clump_small',x:25,y:3},{sprite:'bush_gap_berries',x:0,y:0},
+]}
 // A low fern-leaved shrub: long fronds that bend outward from one root.
 {type:'sprite',name:'scenery_shrub_fern',size:[36,26],palette:'scenery_tree',regions:{
   ground_shade:{ellipse:[19,22,15,3],z:0},

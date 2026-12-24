@@ -68,3 +68,24 @@ metadata:{points:{head:[16,13],neck:[17,31]}},regions:{
 }}
 
 {type:'animation',name:'kilnvole_idle',frames:['kilnvole_idle_0','kilnvole_idle_1'],duration:1000,loop:true}
+
+// Asleep: curled up over its feet, eyes shut, the cracks in its back only warm.
+{type:'sprite',name:'kilnvole_asleep',size:[48,48],palette:'kilnvole',regions:{
+  clay:{base:{union:[{ellipse:[28,29,16,14]},{rect:[25,30,20,14],round:5}]},subtract:[{rect:[32,14,2,3]},{rect:[43,23,3,2]},{rect:[44,34,2,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[28,28,14,12]},subtract:[{ellipse:[30,31,14,12]}]},{line:[[35,22],[38,22],[41,24]]}],z:3},
+  clay_shadow:{base:{from:'clay'},subtract:[{ellipse:[25,27,17,15]}],z:3},
+  crack:{union:[{line:[[32,16],[31,19],[34,22],[33,26],[37,30],[37,35],[39,39]],thickness:2},{line:[[34,22],[39,22],[43,25]]},{line:[[37,32],[41,34],[44,36]]},{line:[[31,19],[26,20],[23,17]]}],z:4},
+  crack_glow:{union:[{line:[[34,22],[33,26],[36,29]]}],z:5},
+  foot:{union:[{rect:[25,43,10,2]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'}],z:7},
+  fur:{union:[{ellipse:[18,34,15,10]},{ellipse:[19,37,16,8]}],z:12},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:11},
+  fur_light:{union:[{rect:[8,27,4,1]},{rect:[6,28,3,2]}],z:13},
+  fur_shadow:{base:{from:'fur'},subtract:[{ellipse:[14,33,17,12]}],z:13},
+  ear:{union:[{rect:[6,22,4,4],round:1},{rect:[23,22,4,4],round:1}],z:10},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:9},
+  belly:{union:[{ellipse:[17,42,8,2]}],z:14},
+  eye:{union:[{line:[[8,33],[9,34],[11,34],[12,33]]},{line:[[21,33],[22,34],[24,34],[25,33]]}],z:15},
+  nose:{rect:[16,37,2,1],z:16},
+}}
