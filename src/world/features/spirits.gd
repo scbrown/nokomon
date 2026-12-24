@@ -6,6 +6,10 @@ extends WorldFeature
 ##
 ## The graves and the fen have a feature of their own, see fen.gd.
 
+## Somebody begins to be seen, and goes away again.
+signal came
+signal went
+
 ## In world units: from here on the familiar goes there, from here the player sees
 ## them, and farther away than this both are over.
 const NOTICE := 270.0
@@ -98,6 +102,8 @@ func _begin(sight: SpiritSights.Sight) -> void:
 	_shape = SpiritShape.new(FLOURY if is_floury else look[0], look[1], look[2])
 	_shape.name = String(sight.id).to_pascal_case()
 	_shape.position = sight.feet
+	_shape.came.connect(came.emit)
+	_shape.went.connect(went.emit)
 	add_child(_shape)
 	_show_picture()
 

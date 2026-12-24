@@ -4,6 +4,9 @@ extends WorldFeature
 ## to. The familiar runs to it by itself and leans on it when the player does. What the thing
 ## is, what it says and what becomes of it is up to the feature.
 
+## Somebody leans on it, and it does not move.
+signal held
+
 ## The familiar runs ahead from here, and comes back when the player is farther off.
 const NEAR := 150.0
 const FAR := 220.0
@@ -74,10 +77,11 @@ func _physics_process(delta: float) -> void:
 func _lean(delta: float) -> void:
 	var player := world.player
 	var away := player.position.distance_to(thing.place)
+	var pushes := thing.is_pushed(player.position, player.velocity)
 	if not is_wanted() or away > (FAR if _is_sent else NEAR):
 		_let_go()
+		_feel(delta, pushes)
 		return
-	var pushes := thing.is_pushed(player.position, player.velocity)
 	if not _is_sent:
 		_side = -1.0 if player.position.y > thing.place.y + thing.middle.y else 1.0
 	if pushes:
@@ -86,6 +90,7 @@ func _lean(delta: float) -> void:
 	var pose := thing.pose() if pushes and is_ready else thing.pose().replace("push", "idle")
 	_is_sent = _familiar.send_to(self, thing.beside(aside(), OFF_LONG if thing.way.y == 0.0 else OFF_WIDE), pose)
 	var together: bool = pushes and _is_sent and is_ready
+	_feel(delta, pushes and not together)
 	var gives := thing.lean(delta, together)
 	rock(int(thing.leaned / ROCK_SECONDS) % 2 if together else 0)
 	if gives:
@@ -97,6 +102,11 @@ func _lean(delta: float) -> void:
 		_words.say("Together" + ".".repeat(1 + int(thing.leaned * 2.0) % DOTS), player.position, 0.3)
 	elif _is_sent and is_ready:
 		_words.say("%s has put its shoulder to it. Lean on it, too." % session.familiar.called(), player.position, 0.3)
+
+
+func _feel(delta: float, in_vain: bool) -> void:
+	if thing.holds(delta, in_vain):
+		held.emit()
 
 
 func _let_go() -> void:

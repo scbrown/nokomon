@@ -49,6 +49,8 @@ var is_along := false:
 			_farthest = 0.0
 			_trail.clear()
 			reset()
+## It has come to a stop of its round, and has its nose in something.
+var is_searching := false
 ## It sits where the town ends, and will not go farther.
 var has_sat_down := false
 ## How far away the player has been since.
@@ -77,6 +79,7 @@ func can_be_met() -> bool:
 func step(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	seconds += delta
 	event = Event.NONE
+	is_searching = false
 	return _act(delta, place, player)
 
 
@@ -118,6 +121,7 @@ func _work(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	if place.distance_to(stops[_stop]) > 1.0:
 		var is_pressed := player.still_seconds == 0.0 and distance < ELBOW_ROOM
 		return _toward(delta, place, stops[_stop], HURRY if is_pressed else STROLL)
+	is_searching = true
 	_busy_for -= delta
 	if _busy_for <= 0.0 or (player.still_seconds == 0.0 and distance < ELBOW_ROOM):
 		_stop = (_stop + 1) % stops.size()
