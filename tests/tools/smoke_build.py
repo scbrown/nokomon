@@ -399,15 +399,18 @@ class WebGame:
         self._quit_chrome()
         self.log.clear()
 
-    def load_time(self, speed):
-        """Seconds to the first frame at this speed, with nothing cached."""
+    def load_times(self, speed):
+        """Three times the seconds to the first frame, with nothing cached."""
         BuildHandler.speed = speed
         self._launch()
         self._send("Network.setCacheDisabled", cacheDisabled=True)
-        seconds = self._open()
+        times = []
+        for _ in range(3):
+            times.append(self._open())
+            self._send("Page.navigate", url="about:blank")
         self._quit_chrome()
         BuildHandler.speed = None
-        return seconds
+        return sorted(times)
 
     def _open(self):
         self._send("Page.navigate", url=self.url)
@@ -500,7 +503,7 @@ def report_web_size(game):
         print("  %s: %.2f MB, %.2f MB with gzip" % (name, files[name] / 1e6, packed[name] / 1e6))
     print("  whole folder: %.2f MB, %.2f MB with gzip" % (sum(files.values()) / 1e6, sum(packed.values()) / 1e6))
     for speed, name in ((None, "from this machine"), (HOME_CONNECTION, "at %d Mbit/s" % (HOME_CONNECTION / 1e6))):
-        times = sorted(game.load_time(speed) for _ in range(3))
+        times = game.load_times(speed)
         print("  first frame %s: %.1f s (%.1f to %.1f)" % (name, times[1], times[0], times[2]))
 
 

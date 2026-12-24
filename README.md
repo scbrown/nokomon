@@ -40,9 +40,9 @@ save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
 
-The web build is 40.2 MB, of which the engine is 39.5 MB and the game 0.3 MB; a
-host that compresses sends 10.4 MB. The first frame came after about 4 s from the
-same machine and 8.5 s at 20 Mbit/s, on a busy machine with software rendering.
+The web build is 40.3 MB, of which the engine is 39.5 MB and the game 0.5 MB; a
+host that compresses sends 10.5 MB. The first frame came after about 3.3 s from the
+same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
