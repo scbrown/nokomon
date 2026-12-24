@@ -40,14 +40,15 @@
   glass_dark:'#285f52', glass_light:'#f3e6bd', bottle_green:'#6f9d55', bottle_amber:'#b86537', bottle_violet:'#75638f', bottle_cream:'#e2d3ad',
   lamp:'#edbd60', lamp_light:'#f3e6bd',
   // plants
+  leaf_edge:'#172422',
   leaf_dark:'#285f52', leaf:'#6f9d55', leaf_mid:'#9dbc73', leaf_light:'#bdd28c', pot:'#8d4b31', pot_light:'#b86537', pot_dark:'#4d3025',
   dried:'#9a7448', dried_light:'#d0a466', bloom:'#ffd16a', bloom_violet:'#75638f', bloom_white:'#f3e6bd', twine:'#d8b27b',
   // parts of one thing that need their own layer
-  cap_corner:'#38271f', fence_rail:'#9b5a36', bars:'#4d3025', bars_light:'#bd8b57', sill_edge:'#38271f', sill:'#bd8b57', sill_light:'#d8b27b', linen_edge:'#5a4534', pillow_edge:'#9a7448', pillow:'#f3e6bd', pillow_shade:'#cbbd98', fold:'#f3e6bd', fold_shade:'#cbbd98', cross_mark:'#e2d3ad', foot_dark:'#241b18', foot:'#5a4534', foot_gleam:'#cbbd98', foot_gap:'#38271f', weave:'#5a4534', stitch:'#4d3025', shelf_back:'#38271f', shelf:'#9b5a36', drawer_edge:'#4d3025', drawer:'#9b5a36', drawer_light:'#bd8b57', door_edge:'#241b18', grate:'#241b18', kettle_edge:'#38271f', kettle:'#b88b4d', kettle_light:'#e0b96c', lamp_edge:'#5a4534', mat_inner:'#6f9d55', mat_core:'#d8b27b', fringe:'#cbbd98', post_edge:'#3d281f', post:'#9b5a36', post_light:'#bd8b57', plank_seam:'#38271f', roof_edge:'#3d281f', straw_stray:'#d0a466',
+  cap_corner:'#38271f', fence_rail:'#9b5a36', bars:'#4d3025', bars_light:'#bd8b57', sill_edge:'#38271f', sill:'#bd8b57', sill_light:'#d8b27b', linen_edge:'#5a4534', pillow_edge:'#9a7448', pillow:'#f3e6bd', pillow_shade:'#cbbd98', fold:'#f3e6bd', fold_shade:'#cbbd98', cross_mark:'#e2d3ad', foot_dark:'#241b18', foot:'#5a4534', foot_gleam:'#cbbd98', foot_gap:'#38271f', weave:'#5a4534', stitch:'#4d3025', shelf_back:'#38271f', shelf:'#9b5a36', drawer_edge:'#4d3025', drawer:'#9b5a36', drawer_light:'#bd8b57', door_edge:'#241b18', grate:'#241b18', kettle_edge:'#38271f', kettle:'#b88b4d', kettle_light:'#e0b96c', lamp_edge:'#3d281f', lamp_glass:'#cbbd98', lamp_brass:'#b88b4d', lamp_gleam:'#e0b96c', mat_inner:'#6f9d55', mat_core:'#d8b27b', fringe:'#cbbd98', post_edge:'#3d281f', post:'#9b5a36', post_light:'#bd8b57', plank_seam:'#38271f', roof_edge:'#3d281f', straw_stray:'#d0a466',
   // the paddock
-  grass:'#396858', grass_dark:'#285f52', grass_tuft:'#6f9d55', grass_light:'#9dbc73',
+  grass:'#396858', grass_dark:'#285f52', grass_shade:'#173f39', grass_tuft:'#6f9d55', grass_light:'#9dbc73',
   trodden:'#926741', trodden_light:'#bd8b57', trodden_dark:'#5a4534',
-  crown_dark:'#173f39', eyes:'#172422', crown:'#285f52', crown_mid:'#396858', crown_light:'#6f9d55', bark:'#5a4534', bark_light:'#926741', bark_dark:'#3d281f', fruit:'#b86537', fruit_light:'#edbd60',
+  eyes:'#172422', crown_mid:'#396858', bark:'#5a4534', bark_light:'#926741', bark_dark:'#3d281f', fruit:'#b86537', fruit_light:'#edbd60',
   thatch:'#d0a466', thatch_dark:'#9a7448', thatch_light:'#edbd60', thatch_seam:'#5a4534', straw:'#d0a466', straw_light:'#edbd60', straw_dark:'#926741', inside:'#241b18',
   water_shade:'#1d4459', water:'#2f6880', water_light:'#5f9fb0', glint:'#cfe6dc', sky:'#dce7bd', far:'#9dbc73'}}
 
@@ -385,8 +386,11 @@
   wood_top:{rect:[2,14,44,7]}, wood_light:{rect:[2,20,44,2]},
   wood:{rect:[4,24,40,14]}, wood_dark:{rect:[17,24,14,14]}, shelf_back:{rect:[18,25,12,13]},
   drawer_edge:{union:[{rect:[5,25,11,6]},{rect:[5,32,11,6]},{rect:[32,25,11,6]},{rect:[32,32,11,6]}]}, drawer:{union:[{rect:[6,26,9,4]},{rect:[6,33,9,4]},{rect:[33,26,9,4]},{rect:[33,33,9,4]}]}, drawer_light:{union:[{rect:[6,26,9,1]},{rect:[6,33,9,1]},{rect:[33,26,9,1]},{rect:[33,33,9,1]}]},
-  brass:{union:[{rect:[10,28,2,1]},{rect:[10,35,2,1]},{rect:[37,28,2,1]},{rect:[37,35,2,1]},{rect:[6,14,6,3]},{rect:[8,11,2,4]}]}, brass_light:{union:[{rect:[6,14,2,1]},{rect:[8,11,1,3]}]},
-  lamp_edge:{union:[{rect:[5,2,8,10],round:3}]}, lamp:{rect:[6,3,6,8],round:2}, lamp_light:{rect:[7,4,2,4]},
+  brass:{union:[{rect:[10,28,2,1]},{rect:[10,35,2,1]},{rect:[37,28,2,1]},{rect:[37,35,2,1]}]},
+  // the lamp: a brass font and burner, a flame, and a glass chimney open at the top
+  lamp_edge:{union:[{rect:[7,1,1,4]},{rect:[11,1,1,4]},{rect:[6,5,7,6]},{rect:[5,11,9,4]},{rect:[6,15,7,2]}]},
+  lamp_glass:{union:[{rect:[8,1,3,5]},{rect:[7,6,5,4]}]}, lamp:{rect:[8,6,3,4]}, lamp_light:{rect:[9,7,1,3]},
+  lamp_brass:{union:[{rect:[7,10,5,1]},{rect:[6,12,7,2]},{rect:[7,15,5,1]}]}, lamp_gleam:{union:[{rect:[7,10,2,1]},{rect:[6,12,2,1]}]},
   book:{rect:[18,14,17,7]}, paper:{union:[{rect:[19,13,7,7]},{rect:[27,13,7,7]}]}, ink_line:{union:[{rect:[20,15,5,1]},{rect:[20,17,4,1]},{rect:[28,15,5,1]},{rect:[28,17,3,1]},{rect:[26,13,1,7]}]},
   iron:{union:[{path:'M38,15 Q37,19 40,19 Q44,19 43,15'},{rect:[40,19,2,2]}]}, iron_gleam:{points:[[40,20],[38,15],[43,15]]},
 }}
@@ -401,6 +405,7 @@
   shadow:{ellipse:[17,29,8,2]},
   outline:{union:[{polygon:[[8,19],[23,19],[21,30],[10,30]]}]}, pot:{polygon:[[10,21],[21,21],[20,29],[11,29]]}, pot_light:{union:[{rect:[9,20,14,2]},{rect:[11,22,2,6]}]}, pot_dark:{polygon:[[20,22],[21,22],[19,29],[17,29]]},
   leaf_dark:{union:[{path:'M16,19 Q10,8 2,14',thickness:3},{path:'M16,19 Q22,8 30,14',thickness:3},{path:'M16,19 Q12,6 7,3',thickness:3},{path:'M16,19 Q20,6 25,3',thickness:3},{path:'M16,19 L16,2',thickness:3},{path:'M16,20 Q8,14 4,21',thickness:3},{path:'M16,20 Q24,14 28,21',thickness:3}]},
+  leaf_edge:{union:[{from:'leaf_dark',transform:'translate(0,-1)'},{from:'leaf_dark',transform:'translate(-1,0)'},{from:'leaf_dark',transform:'translate(1,0)'},{from:'leaf_dark',transform:'translate(0,1)'}],z:-1},
   leaf:{union:[{path:'M15,18 Q10,9 2,14'},{path:'M17,18 Q22,9 29,14'},{path:'M15,17 Q12,7 7,3'},{path:'M17,17 Q20,7 24,3'},{path:'M15,17 L15,2'},{path:'M14,18 Q8,15 4,20'},{path:'M18,18 Q24,15 27,20'}]},
   leaf_light:{points:[[4,12],[7,11],[8,5],[10,8],[15,4],[15,8],[23,4],[21,8],[27,12],[24,11],[6,17],[25,17],[15,12]]},
 }}
@@ -414,8 +419,9 @@
 }}
 
 // ---- In the paddock --------------------------------------------------------------------------
+// The shade falls on grass here, so it has the color that it has in the forest.
 {type:'sprite',name:'sanctuary_shelter',size:[64,64],palette:'clinic',regions:{
-  shadow:{union:[{rect:[8,58,54,4]},{rect:[56,30,5,30]}]},
+  grass_shade:{union:[{rect:[8,58,54,4]},{rect:[56,30,5,30]}]},
   wood_edge:{rect:[5,24,52,36]}, inside:{rect:[6,26,50,33]},
   wood_dark:{union:[{rect:[8,28,46,14]}]}, plank_seam:{union:[{rect:[8,32,46,1]},{rect:[8,37,46,1]}]},
   straw_dark:{polygon:[[8,58],[9,50],[16,46],[28,44],[42,45],[51,48],[54,54],[54,58]]}, straw:{polygon:[[9,58],[10,52],[17,48],[28,46],[41,47],[49,50],[52,55],[52,58]]},
@@ -427,27 +433,34 @@
   thatch_seam:{union:[{points:[[5,27],[9,27],[14,27],[19,27],[25,27],[30,27],[36,27],[41,27],[46,27],[52,27],[57,27]]}]},
 }}
 {type:'sprite',name:'sanctuary_trough',size:[32,24],palette:'clinic',regions:{
-  shadow:{rect:[3,20,28,3]},
+  grass_shade:{rect:[3,20,28,3]},
   wood_edge:{rect:[1,4,30,17]}, wood:{rect:[2,13,28,7]}, wood_light:{union:[{rect:[2,5,28,1]},{rect:[2,5,1,14]},{rect:[2,13,28,1]}]}, wood_dark:{union:[{rect:[3,6,26,7]},{rect:[2,17,28,1]}]},
   water_shade:{rect:[4,7,24,5]}, water:{rect:[4,8,24,4]}, water_light:{union:[{rect:[7,9,6,1]},{rect:[18,10,7,1]}]}, glint:{union:[{rect:[8,9,3,1]},{rect:[20,10,2,1]}]},
   iron:{union:[{rect:[7,13,2,7]},{rect:[23,13,2,7]}]}, iron_light:{union:[{rect:[7,13,1,7]},{rect:[23,13,1,7]}]},
 }}
 {type:'sprite',name:'sanctuary_straw',size:[32,24],palette:'clinic',regions:{
-  shadow:{ellipse:[17,18,14,4]},
+  grass_shade:{ellipse:[17,18,14,4]},
   outline:{polygon:[[2,18],[4,12],[9,8],[16,6],[24,8],[29,13],[30,18],[26,21],[6,21]]},
   straw_dark:{polygon:[[3,18],[5,13],[9,9],[16,7],[23,9],[28,13],[29,18],[25,20],[7,20]]}, straw:{polygon:[[4,16],[6,12],[10,9],[16,8],[22,10],[25,14],[23,17],[8,18]]},
   straw_light:{union:[{line:[[7,13],[11,10]]},{line:[[13,9],[18,9]]},{line:[[10,15],[15,13]]},{line:[[18,14],[23,13]]},{points:[[6,16],[20,17],[21,17]]}]},
   straw_stray:{union:[{line:[[1,21],[4,20]]},{line:[[28,20],[31,21]]},{line:[[14,22],[18,21]]}]},
 }}
-// An old apple tree for shade.
-{type:'sprite',name:'sanctuary_tree',size:[64,72],palette:'clinic',regions:{
-  shadow:{ellipse:[34,66,20,5]},
-  outline:{union:[{polygon:[[25,44],[39,44],[38,58],[43,67],[37,68],[32,70],[26,68],[20,67],[26,58]]},{ellipse:[32,27,24,20]},{circle:[14,31,13]},{circle:[50,31,13]},{circle:[24,14,13]},{circle:[41,15,13]}]},
-  bark:{polygon:[[27,44],[37,44],[36,58],[40,65],[36,66],[32,68],[27,66],[23,65],[28,58]]}, bark_light:{polygon:[[27,46],[29,46],[30,58],[26,65],[24,65],[28,58]]}, bark_dark:{polygon:[[35,44],[37,44],[36,58],[40,65],[37,66],[34,58]]},
-  crown_dark:{union:[{ellipse:[32,27,23,19]},{circle:[14,31,12]},{circle:[50,31,12]},{circle:[24,14,12]},{circle:[41,15,12]}]},
-  crown:{union:[{ellipse:[30,25,22,17]},{circle:[13,29,11]},{circle:[48,29,11]},{circle:[23,13,11]},{circle:[40,14,11]}]},
-  crown_mid:{union:[{circle:[12,27,8]},{circle:[21,11,8]},{circle:[38,12,8]},{ellipse:[30,28,9,7]},{circle:[47,27,7]}]},
-  crown_light:{union:[{rect:[8,21,6,2]},{rect:[6,24,4,2]},{rect:[17,5,7,2]},{rect:[14,8,4,2]},{rect:[34,6,7,2]},{rect:[32,9,3,2]},{rect:[25,23,7,2]},{rect:[43,22,6,2]},{rect:[20,33,4,1]},{rect:[41,34,4,1]}]},
+// An old apple tree for shade. Its crown is built from the clumps of leaves in
+// world/scenery.pxl, like the oak and the birch.
+{type:'sprite',name:'apple_trunk',size:[64,72],palette:'clinic',regions:{
+  grass_shade:{ellipse:[34,66,20,5]},
+  outline:{polygon:[[25,40],[39,40],[38,58],[43,67],[37,68],[32,70],[26,68],[20,67],[26,58]]},
+  bark:{polygon:[[27,40],[37,40],[36,58],[40,65],[36,66],[32,68],[27,66],[23,65],[28,58]]}, bark_light:{polygon:[[27,49],[29,49],[30,58],[26,65],[24,65],[28,58]]}, bark_dark:{union:[{polygon:[[35,40],[37,40],[36,58],[40,65],[37,66],[34,58]]},{rect:[27,40,10,9]}]},
+}}
+{type:'sprite',name:'apples',size:[64,72],palette:'clinic',regions:{
   fruit:{union:[{circle:[18,22,2]},{circle:[36,20,2]},{circle:[25,36,2]},{circle:[52,33,2]},{circle:[9,34,2]},{circle:[41,38,2]},{circle:[29,10,2]}]},
   fruit_light:{points:[[17,21],[35,19],[24,35],[51,32],[8,33],[40,37],[28,9]]},
 }}
+{type:'composition',name:'sanctuary_tree',size:[64,72],layers:[
+  {sprite:'apple_trunk',x:0,y:0},
+  // lower clumps first; the ones above hang over them
+  {sprite:'clump_medium',x:1,y:25},{sprite:'clump_medium',x:38,y:25},{sprite:'clump_large',x:15,y:21},
+  {sprite:'clump_medium',x:0,y:14},{sprite:'clump_medium',x:39,y:14},{sprite:'clump_large',x:26,y:10},{sprite:'clump_large',x:5,y:7},
+  {sprite:'clump_medium',x:32,y:3},{sprite:'clump_large',x:13,y:0},
+  {sprite:'apples',x:0,y:0},
+]}

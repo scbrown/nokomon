@@ -965,7 +965,7 @@ out = "assets/gen/sanctuary_straw.png"
 
 [[images]]
 scale = 1
-sprite = "sanctuary_tree"
+composition = "sanctuary_tree"
 out = "assets/gen/sanctuary_tree.png"
 #
 #
