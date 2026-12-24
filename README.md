@@ -420,9 +420,9 @@ off shaking and flashes. Such choices, the volume and the full screen are kept b
 the save, for every game.
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
-step. It shows for six seconds when it changes, and in the satchel and the pause
-menu. After the water decision a short closing scene looks at the town and the pool
-and thanks the party; then play goes on.
+step: what to do, and where. It shows for six seconds when it changes, and in the
+satchel and the pause menu. After the water decision a short closing scene looks at
+the town and the pool and thanks the party; then play goes on.
 
 ![The start menu with a saved game](design/verification/menus/2-start-continue.png)
 

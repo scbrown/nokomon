@@ -3,7 +3,8 @@ extends RefCounted
 ## What the player could try next, as rules without nodes. The party and the
 ## facts of the world decide the step; nothing about it is saved.
 ##
-## A line hints at a place or a creature. It gives no orders, and before the
+## A line names an act and a place, for somebody who does not know the game. It is
+## true whoever is there at the moment, and names no level and no key. Before the
 ## water decision it does not say what is to be decided. The satchel has a single
 ## row for it, so it is short.
 ##
@@ -33,29 +34,29 @@ const FREE_PLAY := &"free_play"
 const COMPANY := 5
 
 const LINES: Dictionary[StringName, String] = {
-	MEET_FAMILIAR: "Something stirs in the cold locomotive by the tracks.",
-	FIRST_FRIEND: "Something small and green east of town is curious about you.",
-	TWO_FIT: "Two fit friends are safer than one. The clinic is open.",
-	POOL: "Two gold eyes watch from a choked pool in east Fernwood.",
-	LESSON: "{name} watches the pale moth above the ferns.",
-	MORE_FRIENDS: "There are more friends to be made in Fernwood.",
-	PRACTICE: "Every meeting in Fernwood makes your friends stronger.",
-	REST: "Your friends are tired. The clinic in Brassleaf is open.",
-	RIVAL: "Corin Vale waits where the path leaves Brassleaf.",
-	HOLLOW: "The Hollow in the east is dark, but {name} glows now.",
-	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
-	BURROW: "{name} keeps going back to a stony burrow near town.",
-	TUNNEL: "{name} sniffs at an old stump among the trees up north.",
-	FARMS: "West of Brassleaf the road goes on to the farms.",
-	LANDMARKS: "The farms have corners that you have not looked into yet.",
-	FREE_PLAY: "Town, forest and farms go on. There is still much to see.",
+	MEET_FAMILIAR: "Look into the cold locomotive on the tracks in Brassleaf.",
+	FIRST_FRIEND: "Offer a treat to the small green creature east of town.",
+	TWO_FIT: "Rest at the town clinic. Two fit friends are safer than one.",
+	POOL: "Clear the choked pool in east Fernwood. Two gold eyes wait.",
+	LESSON: "Stand still with {name} in the ferns north of the pool.",
+	MORE_FRIENDS: "Make one more friend in Fernwood, east of town.",
+	PRACTICE: "Practice with the wild creatures in Fernwood, east of town.",
+	REST: "Let your tired friends rest at the town clinic.",
+	RIVAL: "Talk to Corin Vale where the path leaves town to the east.",
+	HOLLOW: "Let {name} light the way into the Hollow in the east.",
+	SLUICE: "The roots have let go. Walk on to the far end of the Hollow.",
+	BURROW: "Keep still with {name} at the burrow east of the clinic.",
+	TUNNEL: "Let {name} dig at the old stump in north Fernwood.",
+	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
+	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
+	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
 ## Where the next friend can be found, by species.
 const FRIEND_LINES: Dictionary[StringName, String] = {
-	&"mossling": "Something small and green east of town is curious about you.",
-	&"srmimilghel": "The ground moves in a clearing by the path through Fernwood.",
-	&"cindervole": "Small sooty prints lead into the ferns south of the path.",
-	&"gloamoth": "Something pale hunts in the grove north of the ferns.",
+	&"mossling": "Offer a treat to the small green creature east of town.",
+	&"srmimilghel": "Tire the wide one in mid Fernwood, then offer it a treat.",
+	&"cindervole": "Tire the sooty one in south Fernwood, then offer it a treat.",
+	&"gloamoth": "Tire the pale moth north of the pool, then offer it a treat.",
 }
 
 

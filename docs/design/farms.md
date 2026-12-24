@@ -61,6 +61,6 @@ grown creature of 48 pixels fits through the arch.
 
 The farms are open from the first minute, but they are no part of the story. The guide
 speaks of them only once the story is over: first of the road, then, for whoever has been
-there, that something is still to be found. It never says what or where. A game saved at the
+there, that something stands out which nobody has looked at yet. It does not say what. A game saved at the
 farms goes on there. One that was saved in the lane, which stood here before, goes on at the
 road by the yard.

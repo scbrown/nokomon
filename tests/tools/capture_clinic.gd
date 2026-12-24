@@ -15,6 +15,7 @@ func _run() -> void:
 	var main: Main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	main.session.world_state.set_fact(&"doctor_met", true)  # The letter was spoken of.
 	root.add_child(main)
 	main.world._camera.position_smoothing_enabled = false
 	var lead: CreatureInstance = main.session.party[0]

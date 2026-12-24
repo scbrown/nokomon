@@ -32,6 +32,7 @@ static func name_of(words: String) -> StringName:
 static func _collect() -> void:
 	var familiar: GDScript = load(_FEATURES % "familiar")
 	_add_all("opening/", familiar.FOUND + PackedStringArray([familiar.COMES_DOWN]))
+	_add_all("opening/friend_", familiar.about_first_friend(ContentCatalog.creature(&"ampust").species_name))
 	for step in StoryGuide.LINES:
 		# Nobody sees the first step: it lasts as long as the opening scene.
 		if step != StoryGuide.MEET_FAMILIAR and not StoryGuide.LINES[step].contains("{name}"):

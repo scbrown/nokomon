@@ -46,7 +46,7 @@ func _run() -> void:
 ## Every line has one name, and nobody could have recorded the player's own name.
 func _test_names() -> void:
 	var lines := Narration.lines()
-	_expect(lines.size() == 41, "all lines are named: %d" % lines.size())
+	_expect(lines.size() == 44, "all lines are named: %d" % lines.size())
 	var words := {}
 	for line in lines:
 		words[lines[line]] = true

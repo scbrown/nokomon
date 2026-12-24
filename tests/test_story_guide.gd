@@ -1,5 +1,40 @@
 extends SceneTree
-## Every step of the guide, from a party and facts alone: no scene, no nodes.
+## Every step of the guide, from a party and facts alone: no scene, no nodes. And
+## every line helps somebody who does not know the game: it names an act and a place.
+
+const FamiliarFeature := preload("res://src/world/features/familiar.gd")
+const Pool := preload("res://src/world/features/pool.gd")
+const Burrow := preload("res://src/world/features/burrow.gd")
+const Tunnel := preload("res://src/world/features/tunnel.gd")
+const Rival := preload("res://src/world/features/rival.gd")
+const Farms := preload("res://src/world/features/farms.gd")
+const Sluice := preload("res://src/world/features/sluice.gd")
+## Of each step, the act and the place that its line has to name.
+const HELP := {
+	StoryGuide.MEET_FAMILIAR: ["Look into", "locomotive on the tracks in Brassleaf"],
+	StoryGuide.FIRST_FRIEND: ["Offer a treat", "east of town"],
+	StoryGuide.TWO_FIT: ["Rest", "town clinic"],
+	StoryGuide.POOL: ["Clear", "pool in east Fernwood"],
+	StoryGuide.LESSON: ["Stand still", "ferns north of the pool"],
+	StoryGuide.MORE_FRIENDS: ["Make one more friend", "Fernwood, east of town"],
+	StoryGuide.PRACTICE: ["Practice with the wild creatures", "Fernwood, east of town"],
+	StoryGuide.REST: ["rest", "town clinic"],
+	StoryGuide.RIVAL: ["Talk to", "path leaves town to the east"],
+	StoryGuide.HOLLOW: ["light the way", "Hollow in the east"],
+	StoryGuide.SLUICE: ["Walk on", "far end of the Hollow"],
+	StoryGuide.BURROW: ["Keep still", "burrow east of the clinic"],
+	StoryGuide.TUNNEL: ["dig", "old stump in north Fernwood"],
+	StoryGuide.FARMS: ["Walk west", "to the farms"],
+	StoryGuide.LANDMARKS: ["Look closely", "at the farms, west of town"],
+	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
+}
+## The same for the next friend, by species.
+const FRIEND_HELP := {
+	&"mossling": ["Offer a treat", "east of town"],
+	&"srmimilghel": ["Tire", "in mid Fernwood", "offer it a treat"],
+	&"cindervole": ["Tire", "in south Fernwood", "offer it a treat"],
+	&"gloamoth": ["Tire", "north of the pool", "offer it a treat"],
+}
 
 var failures := 0
 
@@ -61,19 +96,65 @@ func _init() -> void:
 		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
 		lines[text] = true
 		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
-	_expect(lines.size() == 16, "a line of its own for each step")
+	_expect(lines.size() == guide.LINES.size(), "a line of its own for each step")
 	for species in guide.FRIEND_LINES:
 		_expect(ContentCatalog.creature(species) != null, "%s is a creature" % species)
 		_expect(guide.FRIEND_LINES[species].length() <= 62, "the line for %s fits into the satchel" % species)
-	for line: String in guide.LINES.values() + guide.FRIEND_LINES.values():
-		_expect(not RegEx.create_from_string("[0-9]|level").search(line), "no level is written into a line: %s" % line)
-	_expect(guide.line(two, _state(pool_done)).begins_with("Soot watches"), "the familiar is called by its name")
+	_expect(guide.line(two, _state(pool_done)).contains("Soot"), "the familiar is called by its name")
+	_test_help()
+	_test_places()
 	for word: String in ["water", "sluice", "mill", "town", "pool", "choose", "decide"]:
 		for step: StringName in [guide.HOLLOW, guide.SLUICE]:
 			_expect(not guide.LINES[step].to_lower().contains(word), "%s does not tell of the %s" % [step, word])
 
 	print("story guide: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+func _test_help() -> void:
+	# The steps are the names in the script, so that a new one cannot be forgotten here.
+	var constants: Dictionary = (StoryGuide as Script).get_script_constant_map()
+	var steps := constants.values().filter(func(value: Variant) -> bool: return value is StringName)
+	_expect(steps.size() == StoryGuide.LINES.size(), "every step has a line: %s" % [steps])
+	var forbidden := RegEx.create_from_string("[0-9]|(?i:\\b(levels?|press|keys?|button|tab|escape|enter|space)\\b)|\\b[B-HJ-Z]\\b")
+	for step: StringName in steps:
+		_expect(HELP.has(step), "%s: this test knows its act and place" % step)
+		var line: String = StoryGuide.LINES.get(step, "")
+		for part: String in HELP.get(step, []):
+			_expect(line.contains(part), "%s names '%s': %s" % [step, part, line])
+		_expect(forbidden.search(line) == null, "%s names no level and no key: %s" % [step, line])
+	_expect(FRIEND_HELP.size() == StoryGuide.FRIEND_LINES.size(), "every next friend is known here")
+	for species: StringName in StoryGuide.FRIEND_LINES:
+		var line := StoryGuide.FRIEND_LINES[species]
+		for part: String in FRIEND_HELP.get(species, []):
+			_expect(line.contains(part), "%s: '%s' in %s" % [species, part, line])
+		_expect(forbidden.search(line) == null, "%s: no level and no key: %s" % [species, line])
+		# The satchel says the same about the place, and the creature wants what the line says.
+		_expect(ContentCatalog.spawn(species).whereabouts.contains(FRIEND_HELP[species][1]), "%s lives there" % species)
+		var tire_first := ContentCatalog.creature(species).recruitment.kind == RecruitmentCondition.Kind.CALM_THEN_TREAT
+		_expect(line.begins_with("Tire") == tire_first, "%s is won over that way" % species)
+	# It may be away, or a friend already.
+	_expect(not StoryGuide.LINES[StoryGuide.LESSON].to_lower().contains("moth"), "the lesson does not need the moth")
+
+
+## What the lines say about the map is true.
+func _test_places() -> void:
+	var town := ExplorationWorld.SETTLEMENT_RIGHT
+	var hollow := ExplorationWorld.HOLLOW_X
+	var pool := Rect2(Pool.ORIGIN, Vector2.ONE * Pool.SIZE)
+	_expect(FamiliarFeature.LOCOMOTIVE_PLACE.x < town and ExplorationWorld.CLINIC_DOOR.x < town, "locomotive and clinic are in the town")
+	var mossling := ContentCatalog.spawn(&"mossling")
+	_expect(mossling.position.x > town and mossling.position.x < pool.position.x, "the first creature lives just east of town")
+	_expect(ContentCatalog.creature(mossling.creature).recruitment.kind == RecruitmentCondition.Kind.TREAT, "and takes a treat")
+	_expect(pool.get_center().x > (town + hollow) / 2.0 and pool.end.x < hollow, "the pool is in the east of Fernwood")
+	var ferns: Rect2 = FamiliarFeature.FERNS
+	_expect(ferns.get_center().y < pool.position.y and ferns.position.x < pool.end.x and ferns.end.x > pool.position.x, "the ferns are north of it")
+	_expect(Rival.ON_THE_PATH.x > town and Rival.ON_THE_PATH.x < mossling.position.x, "Corin stands where the path leaves the town")
+	var burrow: Vector2 = Burrow.PLACE
+	_expect(burrow.x > ExplorationWorld.CLINIC_DOOR.x + 200 and absf(burrow.y - ExplorationWorld.CLINIC_DOOR.y) < 200, "the burrow is east of the clinic")
+	_expect(Tunnel.STUMP.x > town and Tunnel.STUMP.y < mossling.position.y, "the stump is in the north of Fernwood")
+	_expect(FarmsLayout.AREA.end.x < 0 and Farms.TOWN_SIGNPOST.x < town / 2.0, "the farms lie west of the town, and a signpost on the way")
+	_expect(Sluice.FEET.x > (hollow + ExplorationWorld.WORLD_SIZE.x) / 2.0, "the way ends far in the Hollow")
 
 
 ## Friends and practice come before the rival and the guardian, until the party can
