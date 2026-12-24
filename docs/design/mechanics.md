@@ -119,6 +119,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
+  Between battles friends can tend each other, see Progress.
 - **Every move is worth a turn** against somebody, and none is always the best. A
   technique that punishes a switch has the power to be used without one, because the
   opponent never switches by choice. `test_move_balance.gd` searches for the best line
@@ -149,6 +150,21 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
+- **Watching Gloamoth:** the second way to befriend it; food still works. It begins
+  among the ferns of the glow lesson, but only once the familiar glows and the player
+  has walked since, so the two are never open at the same time: first the moth's light
+  comes to the familiar, later the moth comes for that light. After 1.5 seconds of
+  standing still it takes notice, and after 9 more it has come over in three stages
+  and joins. Steps faster than 120, the same limit as at the pool, or leaving the
+  ferns send it home, slower ones only hold it, and so does the satchel. A battle ends
+  the attempt. It can be tried again at once, as often as one likes. Only the first
+  Gloamoth does this, so nobody gathers EXP by standing still (**Proposal**).
+- **Tending:** in the party screen a fit creature with a healing move equipped tends
+  one hurt member, itself included. That restores the share of HP that the move heals
+  in a battle, all its turns together: from 25 to 50 percent. A move that cleanses also
+  ends the status. Then it cannot tend again until the party rests. A fainted creature
+  neither tends nor is tended. What else a move does, such as making its user Drowsy,
+  is over before the next battle (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary behind the clinic,
   where the party can be changed (**Proposal**). Whoever stays there rests and is
   well again at once; the clinic in front is free too (**Proposal**). Someone who
@@ -183,6 +199,10 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - Friends in `session.sanctuary` walk about there in what they wear, and answer
   when spoken to. The shelter there is the one place in the clinic that opens the
   party screen.
+- The party can rest in the sanctuary as well as at the doctor's: at either heap of
+  straw, after a question whose first answer changes nothing. It lies down among the
+  friends who live there until the light has moved on. Like the doctor's care it is
+  free, heals everything, lets everybody tend again and is saved (**Proposal**).
 - After a lost battle the player wakes inside, beside a bed.
 - A game saved inside continues in front of the clinic door, so that no save
   depends on where the furniture stands (**Proposal**).
@@ -233,7 +253,7 @@ Content is data. Files are found by listing their folder with
 | (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
 | `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
-| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id`, `voice` |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `observation` (a second way, by watching it, or none), `trait_id`, `adaptation_id`, `voice` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
@@ -242,7 +262,7 @@ Content is data. Files are found by listing their folder with
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
-`recruitment`, which is the condition itself. IDs are the file name; affinity IDs
+`recruitment` and `observation`, which are the conditions themselves. IDs are the file name; affinity IDs
 start with a capital (`Plant`).
 
 | `MoveEffect.kind` | Meaning |
@@ -261,11 +281,12 @@ first form (**Proposal**). The sums are in `BattleRules`: `technique_damage`,
 `stage_factor`, `effectiveness_against` and `status_hp_loss`.
 
 `CreatureInstance` holds `experience`, `known_moves`, `equipped_moves` (the
-Instinct last) and `status`. Change moves with `learn()` and `equip()`, which
+Instinct last), `status` and `has_tended`. Change moves with `learn()` and `equip()`, which
 refuse an invalid set. A new instance knows every move up to its level and equips
 the latest three techniques and the latest Instinct (**Proposal**).
 
-A save is version 2: party, sanctuary, satchel, world facts and position.
+A save is version 2: party, sanctuary, satchel, world facts and position. `tended` may be
+missing for a creature, as in saves from before friends could tend each other.
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -312,8 +333,9 @@ func wearer_of(accessory_id: StringName) -> Wearer    # a creature or the famili
 func dress(who: Wearer, accessory_id: StringName) -> bool
 func undress(who: Wearer, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
-func needs_care() -> bool
-func heal_party() -> void                             # HP and status
+func needs_care() -> bool                             # hurt, with a status, or has tended
+func tend(healer: int, patient: int) -> int           # HP restored, or -1 if refused; rules in Tending
+func heal_party() -> void                             # HP, status and tending
 ```
 
 What goes into a save and back is decided in `_make_save` and `_read_save`.
@@ -406,7 +428,8 @@ for their own features to use, too. Three features draw it, always from the fact
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
 what becomes of them. An encounter ends when `set_player_input_enabled(true)` is
 called; if `GameSession.add_friend` was used meanwhile, the creature was befriended.
-A feature that moves a creature itself sets `roams = false` in its spawn.
+A feature that moves a creature itself sets `roams = false` in its spawn. `moth_watch.gd`
+only lends Gloamoth another `CreatureBehavior` for a while.
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -666,6 +689,11 @@ One hand drew it all, so these hold for every new picture in the world:
   each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
   the middle of a round body looks like an open mouth. A new round creature, or a new
   cosmetic for the neck, needs such cuts too.
+- Ampust and Srmimilghel were drawn by the owner on a finer grid, and nothing is painted
+  into their pictures. Where a cosmetic sits on them is in `points.json` beside each
+  picture, their cuts are in `accessories/hand_drawn_cuts.pxl`, and what lies outside
+  `neck_area` is not drawn, so that a scarf ends where the body does. What they wear has
+  the pixels of the creatures beside them: 3 in the world, 2 in a battle (**Proposal**).
 - No row of a creature is empty between its head and its feet, in any frame.
 
 **Letters and frames.** Every screen takes both from the project's theme,
