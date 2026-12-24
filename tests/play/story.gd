@@ -1249,19 +1249,24 @@ func _look_along_the_path(goes: String) -> String:
 
 func _watch_herd() -> String:
 	var hands = player.hands
-	if hands.main.session.clock.part() == WorldClock.Part.MORNING:
+	var clock: WorldClock = hands.main.session.clock
+	# They come once more at the very end of the night, and whoever is late for that waits
+	# for the morning, when the hay leads to the next dusk.
+	if clock.seconds > WorldClock.start_of(WorldClock.Part.NIGHT) + 150.0:
+		await hands.until(func() -> bool: return clock.part() == WorldClock.Part.MORNING, 100.0)
+	if clock.part() == WorldClock.Part.MORNING:
 		hands.answers = [Farms.HAY_WAIT]
 		if not await hands.use(FarmsLayout.at(Farms.HAY), Farms.REACH):
 			return "the hay does not answer"
 		await hands.finish_talking()
-	if hands.main.session.clock.part() == WorldClock.Part.MORNING:
+	if clock.part() == WorldClock.Part.MORNING:
 		return "it is not dusk"
 	if not await hands.walk_to(FarmsLayout.at(Vector2(590, 330)), 12.0):
 		return "cannot get near the old path"
 	return await _see_herd(PathDecision.UNDECIDED, PathDecision.HERD_SEEN)
 
 
-## Stand still until they come and are told of. By then it may be morning once.
+## Stand still until they come and are told of.
 func _see_herd(goes: String, fact: StringName) -> String:
 	var hands = player.hands
 	if not await hands.until(func() -> bool: return not hands.is_free(), 200.0):
