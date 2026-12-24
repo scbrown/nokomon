@@ -6,14 +6,15 @@ are counted as there and named: [#97](https://github.com/scbrown/nokomon/pull/97
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 66 |
-| **partly** | A part is missing, or no test holds it | 11 |
+| **as written** | The game does it, and a test would fail if it stopped | 67 |
+| **partly** | A part is missing, or no test holds it | 10 |
 | **not there** | The game does not do it | 3 |
 | **later** | Not a rule for the first version | 3 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
 played the Windows build. Of the mechanics, one is missing altogether: nobody *remembers* the player,
-as communities or groups. The rest of what is not as written is small, or is a "may" in the vision.
+as communities or groups. One is there but does not
+matter as the vision wants it: *switching*. The rest is small, waits in a pull request, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
 after the code. The longer table, with the rules of [mechanics.md](mechanics.md), is in
@@ -28,8 +29,8 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Creatures are seen where they live | as written | [wild_creatures.gd](../../src/world/behavior/wild_creatures.gd) | [wild_creatures](../../tests/test_wild_creatures.gd) |
 | They behave by species, place, weather and hour | partly **[5]**: some sleep, take shelter or come only at night or in the rain; most at the farms mind neither | [spawn_definition.gd](../../src/data/spawn_definition.gd) | [time_and_weather](../../tests/test_time_and_weather.gd) |
 | Pixel art with crisp edges and one pixel size, tiles of 32 x 32, a player of 24 x 24 | as written | [pixel_view.gd](../../src/view/pixel_view.gd) | [view](../../tests/test_view.gd) · [world_pixel_size](../../tests/test_world_pixel_size.gd) · [player_animation](../../tests/test_player_animation.gd) · [guardian_art](../../tests/test_guardian_art.gd) |
-| Earthy colors, layered dark greens in the forest, warm towns | partly **[15]**: tests hold the palette, only eyes can judge the mood | [palettes/](../../art/pxl/palettes/) | [palettes](../../tests/test_palettes.py) · [art_style](../../tests/test_art_style.gd) |
-| About 1900: steam, mills, rails, no robots and no electronics; quick movement, clean outlines, clear poses | partly **[15]**: outlines, steps and poses have tests, the rest is by eye | [gen/](../../assets/gen/) | [art_style](../../tests/test_art_style.gd) · [battle_poses](../../tests/test_battle_poses.gd) · [player_animation](../../tests/test_player_animation.gd) |
+| Earthy colors, layered dark greens in the forest, warm towns | partly **[14]**: tests hold the palette, only eyes can judge the mood | [palettes/](../../art/pxl/palettes/) | [palettes](../../tests/test_palettes.py) · [art_style](../../tests/test_art_style.gd) |
+| About 1900: steam, mills, rails, no robots and no electronics; quick movement, clean outlines, clear poses | partly **[14]**: outlines, steps and poses have tests, the rest is by eye | [gen/](../../assets/gen/) | [art_style](../../tests/test_art_style.gd) · [battle_poses](../../tests/test_battle_poses.gd) · [player_animation](../../tests/test_player_animation.gd) |
 
 ## Bonds and choices
 
@@ -46,7 +47,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | They change migration, routes, talk and later battles | as written | [old_path.gd](../../src/world/features/old_path.gd) | [old_path](../../tests/test_old_path.gd) |
 | They change relationships with communities and groups that protect nature | not there **[1]** | | |
 | They change how the familiar behaves and understands the world | partly **[4]**: it reacts in one line of text after each decision, then does as before | [sluice.gd](../../src/world/features/sluice.gd) | [old_path](../../tests/test_old_path.gd) |
-| Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | partly **[14]**: the first two are there, the guardian is no decision of its own | [decisions/](../../src/data/decisions/) | [old_path](../../tests/test_old_path.gd) · [water_decision](../../tests/test_water_decision.gd) |
+| Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | partly **[13]**: the first two are there, the guardian is no decision of its own | [decisions/](../../src/data/decisions/) | [old_path](../../tests/test_old_path.gd) · [water_decision](../../tests/test_water_decision.gd) |
 
 ## Exploring and befriending
 
@@ -75,7 +76,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Moves natural obstacles | as written, in [#97](https://github.com/scbrown/nokomon/pull/97) **[2]** | `heavy_feature.gd` | `test_moving` |
 | Reveals spirits and hidden paths | as written, in [#103](https://github.com/scbrown/nokomon/pull/103) **[2]** | `spirits.gd`, `fen.gd` | `test_spirits`, `test_fen` |
 | Speaks with ancient creatures | as written, in [#101](https://github.com/scbrown/nokomon/pull/101) **[2]** | `listening.gd` | `test_listening` |
-| What it becomes *may* make people ask where creatures end | not there **[13]**: nobody says a word about it | | |
+| What it becomes *may* make people ask where creatures end | not there **[12]**: nobody says a word about it | | |
 
 ## Affinities
 
@@ -84,7 +85,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | The whole table: 2x, half, both at once, else neutral | as written; also compared with the table in the vision, line by line | [affinities/](../../src/data/affinities/) · [battle_rules.gd](../../src/battle/battle_rules.gd) | [battle_rules](../../tests/test_battle_rules.gd) |
 | 14 affinities, Nature is called Plant | as written | [affinities/](../../src/data/affinities/) | [battle_rules](../../tests/test_battle_rules.gd) |
 | New ones need no new battle code; a creature may have two | as written | [battle_rules.gd](../../src/battle/battle_rules.gd) | [battle_rules](../../tests/test_battle_rules.gd) · [workbench](../../tests/test_workbench.gd) |
-| An advantage matters, but does not decide a battle alone | partly **[12]**: the numbers say so, no test does | [battle_rules.gd](../../src/battle/battle_rules.gd) |  |
+| An advantage matters, but does not decide a battle alone | as written, **test new**: the better affinity wins about four of five duels at the same level | [battle_rules.gd](../../src/battle/battle_rules.gd) | [encounter_balance](../../tests/test_encounter_balance.gd) |
 | Ampust is Ghost and Bug, Srmimilghel is Earth and lives in its clearing; the owner's pictures stay as they are | as written, **test new** | [creatures/](../../src/data/creatures/) | [content](../../tests/test_content.gd) · [world_scenery](../../tests/test_world_scenery.gd) · [attachment_points](../../tests/test_attachment_points.gd) |
 
 Thirteen of the fourteen affinities have a creature. The first of Beast is in [#98](https://github.com/scbrown/nokomon/pull/98) **[3]**.
@@ -101,7 +102,7 @@ Thirteen of the fourteen affinities have a creature. The first of Beast is in [#
 | Instincts protect, change statistics, heal, cleanse, prepare a counter | as written | [move_effect.gd](../../src/data/move_effect.gd) | [battle_engine](../../tests/test_battle_engine.gd) · [content](../../tests/test_content.gd) |
 | Instincts *may* change priority or help a later switch | not there **[8]** | | |
 | A turn is a move, a switch or withdrawing where that is allowed; priority, then speed | as written | [battle_state.gd](../../src/battle/engine/battle_state.gd) | [battle_engine](../../tests/test_battle_engine.gd) |
-| Switching matters | partly **[6]**: a simulation prints it, but no test expects it | [battle_state.gd](../../src/battle/engine/battle_state.gd) | [route_balance](../../tests/test_route_balance.gd) |
+| Switching matters | partly **[6]**: possible and shown, but by simulation it does not win more battles | [battle_state.gd](../../src/battle/engine/battle_state.gd) | [battle_engine](../../tests/test_battle_engine.gd) |
 | Some techniques punish a switch | partly **[7]**: the opponent's do; those of the player never can, because no opponent ever switches | [opponent_choice.gd](../../src/battle/engine/opponent_choice.gd) | [battle_engine](../../tests/test_battle_engine.gd) |
 | Wild battles have fewer than six opponents, large ones are for the rival and the story | as written, **test new**: wild ones are alone, Corin has three, or four against six | [encounters/](../../src/data/encounters/) | [battle_screen](../../tests/test_battle_screen.gd) · [reach](../../tests/test_reach.gd) · [encounters](../../tests/test_encounters.gd) |
 
@@ -123,7 +124,7 @@ Thirteen of the fourteen affinities have a creature. The first of Beast is in [#
 | --- | --- | --- | --- |
 | A slim choice of pockets left, the list in the middle, picture, words and action right | as written, **test new**; in an upright window they stand one below the other | [inventory_screen.gd](../../src/ui/inventory/inventory_screen.gd) | [satchel_art](../../tests/test_satchel_art.gd) · [item_use](../../tests/test_item_use.gd) |
 | Pockets for tools, key items, treats, cosmetics and materials | as written | [inventory_item_definition.gd](../../src/data/inventory_item_definition.gd) | [inventory_model](../../tests/test_inventory_model.gd) · [satchel_art](../../tests/test_satchel_art.gd) |
-| Brass, iron, leather, parchment; clarity first | partly **[15]**: tests hold palette and size, the rest is by eye | [gen/](../../assets/gen/) | [satchel_art](../../tests/test_satchel_art.gd) |
+| Brass, iron, leather, parchment; clarity first | partly **[14]**: tests hold palette and size, the rest is by eye | [gen/](../../assets/gen/) | [satchel_art](../../tests/test_satchel_art.gd) |
 
 ## Story
 
@@ -159,9 +160,9 @@ Thirteen of the fourteen affinities have a creature. The first of Beast is in [#
 | Names, and a few cosmetics for head or neck | as written: ten | [party_screen](../../tests/test_party_screen.gd) · [cosmetics](../../tests/test_cosmetics.gd) |
 | One rival and one guardian | as written: Corin and Antlermoth | [encounters](../../tests/test_encounters.gd) |
 | One decision that changes town and nature visibly | as written: the spring | [water_decision](../../tests/test_water_decision.gd) |
-| Desktop and browser builds | partly **[16]**: programs have played all of them, no person the one for Windows | [export_presets](../../tests/test_export_presets.gd) · [content_export](../../tests/test_content_export.gd) |
+| Desktop and browser builds | partly **[15]**: programs have played all of them, no person the one for Windows | [export_presets](../../tests/test_export_presets.gd) · [content_export](../../tests/test_content_export.gd) |
 
-The question behind it, whether all this is a *satisfying* loop, no test can answer **[16]**.
+The question behind it, whether all this is a *satisfying* loop, no test can answer **[15]**.
 
 ## Not as written
 
@@ -170,21 +171,20 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | | What | Size | Proposal |
 | --- | --- | --- | --- |
 | 1 | No relationships with communities or groups | large | The only missing mechanic. Ask the owner first whether it belongs to the first version. If so: begin with the two sides at the farms, who greet, help or avoid the player by what was decided, in words and deeds and without a number |
-| 2 | Obstacles, spirits and ancient creatures are not in the main line yet | small | Merge [#97](https://github.com/scbrown/nokomon/pull/97), then [#103](https://github.com/scbrown/nokomon/pull/103), which contains it, and [#101](https://github.com/scbrown/nokomon/pull/101) |
+| 2 | Obstacles, spirits and ancient creatures are not in the main line yet | small | Merge them one after the other. Each is clean against main, but [#103](https://github.com/scbrown/nokomon/pull/103) holds an earlier state of [#97](https://github.com/scbrown/nokomon/pull/97), and the three conflict with each other, so the second and the third have to be joined with main again |
 | 3 | No creature of Beast in the main line | small | Bring [#98](https://github.com/scbrown/nokomon/pull/98) up to date, it conflicts now, and merge it |
 | 4 | The familiar only has words for a decision | medium | One lasting habit for each answer: it drinks at the new stream, or lies down by the full pool |
 | 5 | Hour and rain mean nothing to most creatures at the farms | medium | One habit for each species there; the data has the fields, places of shelter are missing |
-| 6 | No test holds that switching matters | small | [route_balance](../../tests/test_route_balance.gd) already plays with somebody who never switches by choice. Let it expect that this costs battles |
+| 6 | Switching is hardly worth it. The same 400 battles for each party size, once with a player who switches to a better affinity and once with one who never does by choice: with three against Corin 64 % and 67 % are won, against Antlermoth 65 % and 68 %; other sizes differ as little. The simulated player is simple, so a person may do better | medium | Make a switch pay, for example by letting whoever comes in take less from the first blow, measure again, and let a test hold it |
 | 7 | No opponent ever switches, so four techniques promise something that cannot happen | medium | Corin may switch once when he is badly matched, and the shown intent says so. This changes the balance |
 | 8 | No Instinct for priority or for a later switch | medium | A "may" in the vision. Two new effects and one Instinct for each, together with 7 |
 | 9 | All species choose their moves by the same rules | medium | Two or three tempers in the data, such as careful and fierce |
-| 10 | No portrait of its own | small | Let the owner say whether the battle picture is enough. It looks good in every window so far |
+| 10 | No portrait of its own | small | Let the owner say whether the battle picture is enough. It serves as the portrait everywhere now |
 | 11 | Nothing reads the rarity, and the habitat only picks the leaf on a page of the journal | small | Show the rarity in words in the Field Journal, or take it out |
-| 12 | No test holds that an advantage matters and does not decide alone | small | Let every species meet every other at the same level, and expect that the one with the advantage wins often, but not always |
-| 13 | Nobody wonders what the familiar is becoming | small | A "may". A line from two or three people once it has learned three things |
-| 14 | The dangerous guardian is no dilemma | large | An example, not a rule. Keep it for the next region |
-| 15 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
-| 16 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |
+| 12 | Nobody wonders what the familiar is becoming | small | A "may". A line from two or three people once it has learned three things |
+| 13 | The dangerous guardian is no dilemma | large | An example, not a rule. Keep it for the next region |
+| 14 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
+| 15 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |
 
 ## More than the vision, or something else
 
