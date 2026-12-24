@@ -97,12 +97,18 @@ func _capture() -> void:
 		else:
 			_main.progress._advance()
 		await _frames(3)
+	await _battle_again("battle-farms", FarmsLayout.at(Vector2(1100, 640)))
 	_main.session.clock.sleep_until(WorldClock.Part.NIGHT)
-	world.battle([CreatureInstance.new(foe.definition, 1)] as Array[CreatureInstance], BattleState.Kind.WILD)
+	await _battle_again("battle-night", Vector2(840, 500))
+
+
+func _battle_again(picture: String, place: Vector2) -> void:
+	_main.world.place_player(place)
+	_main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 1)] as Array[CreatureInstance], BattleState.Kind.WILD)
 	await _until_choice()
-	await _save("battle-night")
-	battle._chosen.emit(BattleAction.withdraw())
-	while battle.visible:
+	await _save(picture)
+	_main.battle._chosen.emit(BattleAction.withdraw())
+	while _main.battle.visible:
 		await process_frame
 
 

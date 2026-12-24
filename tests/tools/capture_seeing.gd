@@ -22,7 +22,7 @@ func _run() -> void:
 	await _show("signpost", Vector2(1029, 408), "right")
 	await _show("tree", _tree() - Vector2(9, 48), "right")
 	await _show("mark", Vector2(1014, 590), "up")
-	await _show("windmill", FarmsLayout.at(Vector2(84, 180)), "right")
+	await _show("windmill", FarmsLayout.at(Vector2(110, 168)), "right")
 	await _show("oak", FarmsLayout.at(Vector2(836, 654)), "up")
 	await _show("farmer", FarmsLayout.at(Vector2(856, 252)), "up")
 	_main.world.place_player(Vector2(1100, 900))
