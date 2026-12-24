@@ -53,7 +53,7 @@ func _play(goes_to: String) -> void:
 	_expect((await _walk_right(main, Vector2(2500, 510))) < 2544, "roots close the way")
 	_expect((await _walk_right(main, Vector2(2500, 200))) < 2544, "and there is no way around")
 	_expect((await _walk_right(main, Vector2(2500, 900))) < 2544, "on either side")
-	_expect((await _talk(main, Vector2(2500, 510))).size() > 0, "the roots explain themselves")
+	_expect((await _talk(main, Vector2(2523, 591))).size() > 0, "the roots explain themselves")
 	_expect(WaterDecision.made(main.session.world_state) == "", "nothing is decided")
 
 	# Calm: the way opens, and both costs are named before the choice.

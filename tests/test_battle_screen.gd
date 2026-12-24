@@ -134,6 +134,10 @@ func _test_wild_battle() -> void:
 	while _main.progress.visible:
 		await _key(KEY_F)
 	await process_frame
+	_expect(_main.dialogue.visible and results.is_empty(), "then the friend gets a name")
+	await _key(KEY_ENTER)
+	await process_frame
+	await process_frame
 	_expect(results == ([&"befriended"] as Array[StringName]), "befriended: %s" % [results])
 	_expect(_treats() == treats - 1, "one more treat is gone")
 	_expect(_main.session.party.size() == 4 and _main.session.party[3] == vole, "the vole has joined")
