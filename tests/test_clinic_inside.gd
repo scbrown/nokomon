@@ -258,7 +258,7 @@ func _go_out() -> void:
 	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR)
 	await _physics(2)
 	await _press(KEY_F)
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(_area() == Area.SANCTUARY, "the back door answers the key where one comes in")
 	_expect(not _main.dialogue.visible, "and nobody else does")
 	# The same holds for every door.
