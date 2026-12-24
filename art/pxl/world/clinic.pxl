@@ -1,0 +1,453 @@
+// The clinic from the inside, and the sanctuary paddock behind it.
+//
+// Tiles are 32 x 32 on one sheet, clinic_tiles; furniture is separate, stands on
+// its lower edge and hides what is behind it. Everything is drawn at the world's
+// one pixel size. Colors come from earthy.pxl under names that say what they
+// paint here; the few water colors are those of world/water.pxl. Light falls from
+// the top left, as on the town sprites.
+//
+// The sheet, by column and row:
+//   row 0  floor, floor_worn, floor_shade (below the back wall), floor_sun_left,
+//          floor_sun_right (below the window), floor_mat (inside the front door)
+//   row 1  upper back wall: left end, plain, post, right end;
+//          then side wall left, side wall right, front wall, front door
+//   row 2  lower back wall: left end, plain, post, right end;
+//          then front corner left, front corner right
+//   row 3  paddock: grass, clover, flowers, trodden, trodden_edge_top,
+//          trodden_edge_bottom
+//   row 4  fence: rail, left side, right side, corners top left, top right,
+//          bottom left, bottom right, gate
+//
+// The back wall is two tiles high, but its top 16 pixels are clear: the paddock
+// behind the clinic shows there. So a room is stacked like this, from the top:
+// paddock and fence, back wall (rows 1 and 2), floor, front wall (row 1).
+// The window (64 x 32) hangs 22 pixels below the top of the wall tiles, the back
+// door (32 x 48) stands at their foot.
+{type:'palette',name:'clinic',colors:{
+  outline:'#172422',
+  // the building
+  cap:'#4d3025', cap_edge:'#38271f', cap_light:'#9b5a36',
+  plaster:'#e2d3ad', plaster_shade:'#cbbd98', plaster_dark:'#bd8b57', wainscot:'#396858', wainscot_groove:'#285f52', wainscot_light:'#6f9d55', dado:'#9b5a36', dado_light:'#bd8b57', skirting:'#4d3025',
+  board:'#bd8b57', board_seam:'#9a7448', board_light:'#d8b27b', board_shade:'#926741', board_shade_seam:'#5a4534', sun:'#d8b27b', sun_light:'#e2d3ad', sun_seam:'#bd8b57',
+  mat:'#285f52', mat_edge:'#173f39', mat_light:'#6f9d55',
+  // wood, iron, brass, linen
+  shadow:'#38271f', wood:'#9b5a36', wood_dark:'#4d3025', wood_light:'#bd8b57', wood_edge:'#3d281f', wood_top:'#d8b27b',
+  iron:'#302c27', iron_light:'#5a4534', iron_dark:'#241b18', iron_gleam:'#cbbd98', brass:'#b88b4d', brass_light:'#e0b96c',
+  linen:'#f3e6bd', linen_shade:'#cbbd98', blanket:'#396858', blanket_dark:'#285f52', blanket_light:'#6f9d55', cushion:'#8d4b31', cushion_light:'#b86537', cushion_dark:'#4d3025',
+  wicker:'#b77942', wicker_light:'#d0a466', wicker_dark:'#5a4534',
+  paper:'#f3e6bd', ink_line:'#9a7448', book:'#8d4b31',
+  fire:'#b86537', fire_light:'#edbd60', fire_core:'#ffd16a',
+  glass_dark:'#285f52', glass_light:'#f3e6bd', bottle_green:'#6f9d55', bottle_amber:'#b86537', bottle_violet:'#75638f', bottle_cream:'#e2d3ad',
+  lamp:'#edbd60', lamp_light:'#f3e6bd',
+  // plants
+  leaf_dark:'#285f52', leaf:'#6f9d55', leaf_mid:'#9dbc73', leaf_light:'#bdd28c', pot:'#8d4b31', pot_light:'#b86537', pot_dark:'#4d3025',
+  dried:'#9a7448', dried_light:'#d0a466', bloom:'#ffd16a', bloom_violet:'#75638f', bloom_white:'#f3e6bd', twine:'#d8b27b',
+  // parts of one thing that need their own layer
+  cap_corner:'#38271f', fence_rail:'#9b5a36', bars:'#4d3025', bars_light:'#bd8b57', sill_edge:'#38271f', sill:'#bd8b57', sill_light:'#d8b27b', linen_edge:'#5a4534', pillow_edge:'#9a7448', pillow:'#f3e6bd', pillow_shade:'#cbbd98', fold:'#f3e6bd', fold_shade:'#cbbd98', cross_mark:'#e2d3ad', foot_dark:'#241b18', foot:'#5a4534', foot_gleam:'#cbbd98', foot_gap:'#38271f', weave:'#5a4534', stitch:'#4d3025', shelf_back:'#38271f', shelf:'#9b5a36', drawer_edge:'#4d3025', drawer:'#9b5a36', drawer_light:'#bd8b57', door_edge:'#241b18', grate:'#241b18', kettle_edge:'#38271f', kettle:'#b88b4d', kettle_light:'#e0b96c', lamp_edge:'#5a4534', mat_inner:'#6f9d55', mat_core:'#d8b27b', fringe:'#cbbd98', post_edge:'#3d281f', post:'#9b5a36', post_light:'#bd8b57', plank_seam:'#38271f', roof_edge:'#3d281f', straw_stray:'#d0a466',
+  // the paddock
+  grass:'#396858', grass_dark:'#285f52', grass_tuft:'#6f9d55', grass_light:'#9dbc73',
+  trodden:'#926741', trodden_light:'#bd8b57', trodden_dark:'#5a4534',
+  crown_dark:'#173f39', eyes:'#172422', crown:'#285f52', crown_mid:'#396858', crown_light:'#6f9d55', bark:'#5a4534', bark_light:'#926741', bark_dark:'#3d281f', fruit:'#b86537', fruit_light:'#edbd60',
+  thatch:'#d0a466', thatch_dark:'#9a7448', thatch_light:'#edbd60', thatch_seam:'#5a4534', straw:'#d0a466', straw_light:'#edbd60', straw_dark:'#926741', inside:'#241b18',
+  water_shade:'#1d4459', water:'#2f6880', water_light:'#5f9fb0', glint:'#cfe6dc', sky:'#dce7bd', far:'#9dbc73'}}
+
+// ---- Floor: boards run across, eight pixels each ------------------------------
+{type:'sprite',name:'clinic_floor',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  board_light:{union:[{rect:[4,0,5,1]},{rect:[8,16,6,1]}]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[7,8,1,7]},{rect:[27,16,1,7]},{rect:[13,24,1,7]}]},
+}}
+{type:'sprite',name:'clinic_floor_worn',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  board_light:{union:[{rect:[21,8,5,1]},{rect:[26,24,4,1]},{rect:[10,11,4,1]}]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[7,8,1,7]},{rect:[27,16,1,7]},{rect:[13,24,1,7]},{line:[[4,19],[8,19]]},{rect:[23,3,2,2]},{rect:[25,12,4,1]}]},
+}}
+{type:'sprite',name:'clinic_floor_shade',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  board_light:{union:[{rect:[21,8,5,1]},{rect:[8,16,6,1]}]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[7,8,1,7]},{rect:[27,16,1,7]},{rect:[13,24,1,7]}]},
+  board_shade:{rect:[0,0,32,4]},
+  board_shade_seam:{rect:[19,0,1,4]},
+}}
+// The window's light, leaning to the right, with the shadows of its bars.
+{type:'sprite',name:'clinic_floor_sun_left',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  sun:{polygon:[[8,6],[31,6],[31,27],[17,27]]},
+  sun_light:{union:[{rect:[21,8,7,1]},{rect:[17,16,8,1]},{rect:[21,24,8,1]}]},
+  board_light:{rect:[2,16,5,1]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[7,8,1,7]},{rect:[27,16,1,7]},{rect:[13,24,1,7]}]},
+  sun_seam:{union:[{rect:[9,7,23,1]},{rect:[13,15,19,1]},{rect:[16,23,16,1]},{rect:[27,16,1,7]},{line:[[22,6],[31,27]],thickness:2}]},
+  board_shade:{rect:[0,0,32,4]},
+  board_shade_seam:{rect:[19,0,1,4]},
+}}
+{type:'sprite',name:'clinic_floor_sun_right',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  sun:{polygon:[[0,6],[21,6],[30,27],[0,27]]},
+  sun_light:{union:[{rect:[12,8,7,1]},{rect:[1,16,5,1]},{rect:[17,16,6,1]},{rect:[4,24,6,1]}]},
+  board_light:{rect:[26,8,4,1]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[27,16,1,7]},{rect:[13,28,1,3]}]},
+  sun_seam:{union:[{rect:[0,7,22,1]},{rect:[0,15,25,1]},{rect:[0,23,28,1]},{rect:[7,8,1,7]},{rect:[13,24,1,4]},{line:[[4,6],[13,27]],thickness:2}]},
+  board_shade:{rect:[0,0,32,4]},
+  board_shade_seam:{rect:[19,0,1,4]},
+}}
+{type:'sprite',name:'clinic_floor_mat',size:[32,32],palette:'clinic',regions:{
+  board:{rect:[0,0,32,32]},
+  board_seam:{union:[{rect:[0,7,32,1]},{rect:[0,15,32,1]},{rect:[0,23,32,1]},{rect:[0,31,32,1]},{rect:[19,0,1,7]},{rect:[7,8,1,7]}]},
+  board_shade:{rect:[3,28,27,1]},
+  mat_edge:{rect:[2,10,28,18]},
+  mat:{rect:[3,11,26,16]},
+  mat_light:{union:[{stroke:[5,13,22,12]},{rect:[15,15,2,8]},{rect:[12,18,8,2]}]},
+}}
+
+// ---- Walls ---------------------------------------------------------------------
+{type:'sprite',name:'clinic_wall_upper',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,16,32,8]}, cap:{rect:[0,17,32,6]}, cap_light:{rect:[0,17,32,1]},
+  plaster:{rect:[0,24,32,8]}, plaster_shade:{rect:[0,24,32,2]},
+}}
+{type:'sprite',name:'clinic_wall_lower',size:[32,32],palette:'clinic',regions:{
+  plaster:{rect:[0,0,32,18]}, plaster_shade:{union:[{rect:[5,4,4,1]},{rect:[21,9,5,1]},{rect:[13,14,3,1]}]},
+  dado:{rect:[0,18,32,2]}, dado_light:{rect:[0,18,32,1]},
+  wainscot:{rect:[0,20,32,10]}, wainscot_light:{union:[{rect:[1,20,1,9]},{rect:[9,20,1,9]},{rect:[17,20,1,9]},{rect:[25,20,1,9]}]},
+  wainscot_groove:{union:[{rect:[0,20,1,10]},{rect:[8,20,1,10]},{rect:[16,20,1,10]},{rect:[24,20,1,10]}]},
+  skirting:{rect:[0,30,32,2]},
+}}
+{type:'sprite',name:'clinic_wall_post_upper',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,16,32,8]}, cap:{rect:[0,17,32,6]}, cap_light:{rect:[0,17,32,1]},
+  plaster:{rect:[0,24,32,8]}, plaster_shade:{rect:[0,24,32,2]},
+  wood_dark:{rect:[13,24,6,8]}, wood:{rect:[14,24,3,8]}, wood_light:{rect:[14,24,1,8]},
+}}
+{type:'sprite',name:'clinic_wall_post_lower',size:[32,32],palette:'clinic',regions:{
+  plaster:{rect:[0,0,32,18]}, plaster_shade:{union:[{rect:[4,7,4,1]},{rect:[23,12,5,1]},{rect:[19,0,1,18]}]},
+  dado:{rect:[0,18,32,2]}, dado_light:{rect:[0,18,32,1]},
+  wainscot:{rect:[0,20,32,10]}, wainscot_light:{union:[{rect:[1,20,1,9]},{rect:[9,20,1,9]},{rect:[25,20,1,9]}]},
+  wainscot_groove:{union:[{rect:[0,20,1,10]},{rect:[8,20,1,10]},{rect:[24,20,1,10]}]},
+  skirting:{rect:[0,30,32,2]},
+  wood_dark:{rect:[13,0,6,32]}, wood:{rect:[14,0,3,31]}, wood_light:{rect:[14,0,1,31]},
+}}
+// The side walls are seen from above: only their top shows, 8 pixels wide.
+{type:'sprite',name:'clinic_wall_end_left_upper',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[24,16,8,16]}, cap:{rect:[25,17,7,15]}, cap_light:{union:[{rect:[25,17,7,1]},{rect:[25,17,1,15]}]}, cap_corner:{rect:[31,24,1,8]},
+}}
+{type:'sprite',name:'clinic_wall_end_right_upper',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,16,8,16]}, cap:{rect:[0,17,7,15]}, cap_light:{union:[{rect:[0,17,7,1]},{rect:[1,24,1,8]}]}, cap_corner:{rect:[0,24,1,8]},
+}}
+{type:'sprite',name:'clinic_wall_left',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[24,0,8,32]}, cap:{rect:[25,0,6,32]}, cap_light:{rect:[25,0,1,32]},
+}}
+{type:'sprite',name:'clinic_wall_right',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,0,8,32]}, cap:{rect:[1,0,6,32]}, cap_light:{rect:[1,0,1,32]},
+}}
+{type:'sprite',name:'clinic_wall_front',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,0,32,8]}, cap:{rect:[0,1,32,6]}, cap_light:{rect:[0,1,32,1]},
+}}
+// The front door from the inside: a gap in the wall with a stone step.
+{type:'sprite',name:'clinic_wall_front_door',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{union:[{rect:[0,0,4,8]},{rect:[28,0,4,8]}]}, cap:{union:[{rect:[0,1,3,6]},{rect:[29,1,3,6]}]}, cap_light:{union:[{rect:[0,1,3,1]},{rect:[29,1,3,1]}]},
+  wood_dark:{rect:[4,0,24,3]}, wood_light:{rect:[4,0,24,1]},
+  plaster_dark:{rect:[4,3,24,8]}, plaster_shade:{rect:[4,3,24,6]}, plaster:{rect:[4,3,23,1]},
+}}
+{type:'sprite',name:'clinic_wall_corner_left',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[24,0,8,8]}, cap:{union:[{rect:[25,0,6,7]},{rect:[31,1,1,6]}]}, cap_light:{union:[{rect:[25,0,1,7]},{rect:[31,1,1,1]}]},
+}}
+{type:'sprite',name:'clinic_wall_corner_right',size:[32,32],palette:'clinic',regions:{
+  cap_edge:{rect:[0,0,8,8]}, cap:{union:[{rect:[1,0,6,7]},{rect:[0,1,1,6]}]}, cap_light:{union:[{rect:[1,0,1,2]},{rect:[0,1,2,1]}]},
+}}
+
+// ---- Paddock ground: short, tended grass, kin to the forest floor ----------------
+{type:'sprite',name:'sanctuary_grass',size:[32,32],palette:'clinic',regions:{
+  grass:{rect:[0,0,32,32]},
+  grass_dark:{union:[{rect:[5,5,2,1]},{rect:[18,3,2,1]},{rect:[27,10,2,1]},{rect:[11,14,2,1]},{rect:[22,19,2,1]},{rect:[3,22,2,1]},{rect:[14,27,2,1]},{rect:[28,28,2,1]}]},
+  grass_tuft:{union:[{points:[[7,9],[8,8],[9,9]]},{points:[[23,6],[24,5],[25,6]]},{points:[[15,20],[16,19],[17,20]]},{points:[[5,28],[6,27],[7,28]]},{points:[[26,24],[27,23],[28,24]]}]},
+}}
+{type:'sprite',name:'sanctuary_clover',size:[32,32],palette:'clinic',regions:{
+  grass:{rect:[0,0,32,32]},
+  grass_dark:{union:[{rect:[4,3,2,1]},{rect:[26,4,2,1]},{rect:[3,18,2,1]},{rect:[27,29,2,1]},{ellipse:[16,17,9,6]}]},
+  grass_tuft:{union:[{rect:[9,14,3,2]},{rect:[14,12,3,2]},{rect:[19,14,3,2]},{rect:[11,18,3,2]},{rect:[17,18,3,2]},{rect:[21,18,2,2]},{rect:[14,21,3,2]},{points:[[24,8],[25,7],[26,8]]},{points:[[4,27],[5,26],[6,27]]}]},
+  grass_light:{points:[[9,14],[14,12],[19,14],[11,18],[17,18],[14,21],[21,18]]},
+}}
+{type:'sprite',name:'sanctuary_flowers',size:[32,32],palette:'clinic',regions:{
+  grass:{rect:[0,0,32,32]},
+  grass_dark:{union:[{rect:[6,26,2,1]},{rect:[25,3,2,1]},{rect:[14,30,2,1]},{rect:[8,10,3,1]},{rect:[21,15,3,1]},{rect:[12,22,3,1]}]},
+  grass_tuft:{union:[{rect:[9,7,1,3]},{rect:[22,12,1,3]},{rect:[13,19,1,3]},{points:[[8,9],[10,8],[21,14],[23,13],[12,21],[14,20]]},{points:[[26,25],[27,24],[28,25]]},{points:[[3,16],[4,15],[5,16]]}]},
+  bloom_white:{union:[{rect:[8,6,3,2]},{rect:[22,11,3,2]},{rect:[12,18,3,2]}]},
+  bloom:{points:[[9,6],[23,11],[13,18]]},
+}}
+{type:'sprite',name:'sanctuary_trodden',size:[32,32],palette:'clinic',regions:{
+  trodden:{rect:[0,0,32,32]},
+  trodden_dark:{union:[{rect:[4,4,2,1]},{rect:[20,7,2,1]},{rect:[12,15,2,1]},{rect:[27,18,2,1]},{rect:[6,24,2,1]},{rect:[19,28,2,1]}]},
+  trodden_light:{union:[{rect:[11,3,3,1]},{rect:[25,11,3,1]},{rect:[3,13,3,1]},{rect:[17,20,3,1]},{rect:[10,28,3,1]}]},
+}}
+{type:'sprite',name:'sanctuary_trodden_top',size:[32,32],palette:'clinic',regions:{
+  trodden:{rect:[0,0,32,32]},
+  grass_dark:{polygon:[[0,0],[31,0],[31,9],[27,10],[24,8],[20,10],[15,9],[11,11],[7,9],[3,10],[0,9]]},
+  grass:{polygon:[[0,0],[31,0],[31,8],[27,9],[24,7],[20,9],[15,8],[11,10],[7,8],[3,9],[0,8]]},
+  grass_tuft:{union:[{points:[[5,5],[6,4],[7,5]]},{points:[[21,4],[22,3],[23,4]]},{points:[[11,10],[27,9],[3,9]]}]},
+  trodden_dark:{union:[{rect:[20,17,2,1]},{rect:[8,21,2,1]},{rect:[27,26,2,1]}]},
+  trodden_light:{union:[{rect:[12,15,3,1]},{rect:[24,20,3,1]},{rect:[4,27,3,1]},{rect:[17,28,3,1]}]},
+}}
+{type:'sprite',name:'sanctuary_trodden_bottom',size:[32,32],palette:'clinic',regions:{
+  trodden:{rect:[0,0,32,32]},
+  grass_dark:{polygon:[[0,22],[4,21],[9,23],[13,21],[18,22],[23,20],[27,22],[31,22],[31,31],[0,31]]},
+  grass:{polygon:[[0,23],[4,22],[9,24],[13,22],[18,23],[23,21],[27,23],[31,23],[31,31],[0,31]]},
+  grass_tuft:{union:[{points:[[7,28],[8,27],[9,28]]},{points:[[24,27],[25,26],[26,27]]},{points:[[4,22],[13,22],[23,21]]}]},
+  trodden_dark:{union:[{rect:[5,5,2,1]},{rect:[21,9,2,1]},{rect:[13,16,2,1]}]},
+  trodden_light:{union:[{rect:[14,4,3,1]},{rect:[27,3,3,1]},{rect:[4,12,3,1]},{rect:[25,14,3,1]}]},
+}}
+
+// ---- Fence: posts and two rails, like the town's, on clear ground -----------------
+{type:'sprite',name:'sanctuary_fence_rail',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[0,28,32,1]},{rect:[13,29,8,1]}]},
+  wood_edge:{union:[{rect:[0,12,32,4]},{rect:[0,20,32,4]},{rect:[13,5,6,24]}]},
+  wood:{union:[{rect:[0,13,32,2]},{rect:[0,21,32,2]},{rect:[14,6,4,22]}]},
+  wood_light:{union:[{rect:[0,13,13,1]},{rect:[19,13,13,1]},{rect:[0,21,13,1]},{rect:[19,21,13,1]},{rect:[14,8,1,19]}]},
+  wood_top:{rect:[14,6,4,2]},
+}}
+{type:'sprite',name:'sanctuary_fence_left',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[18,0,2,32]},{rect:[20,8,1,22]}]},
+  wood_edge:{union:[{rect:[14,0,4,32]},{rect:[12,4,8,25]}]},
+  wood:{union:[{rect:[15,0,2,32]},{rect:[13,5,6,23]}]},
+  wood_light:{union:[{rect:[15,0,1,4]},{rect:[13,8,1,19]},{rect:[15,29,1,3]}]},
+  wood_top:{rect:[13,5,6,3]},
+}}
+{type:'sprite',name:'sanctuary_fence_corner',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[19,28,13,1]},{rect:[13,29,8,1]},{rect:[19,29,2,3]}]},
+  wood_edge:{union:[{rect:[19,12,13,4]},{rect:[19,20,13,4]},{rect:[14,28,4,4]},{rect:[12,3,8,26]}]},
+  wood:{union:[{rect:[19,13,13,2]},{rect:[19,21,13,2]},{rect:[15,29,2,3]},{rect:[13,4,6,24]}]},
+  wood_light:{union:[{rect:[20,13,12,1]},{rect:[20,21,12,1]},{rect:[13,7,1,20]}]},
+  wood_top:{rect:[13,4,6,3]},
+}}
+{type:'sprite',name:'sanctuary_fence_corner_right',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[0,28,13,1]},{rect:[13,29,8,1]},{rect:[19,29,2,3]}]},
+  wood_edge:{union:[{rect:[0,12,13,4]},{rect:[0,20,13,4]},{rect:[14,28,4,4]},{rect:[12,3,8,26]}]},
+  wood:{union:[{rect:[0,13,13,2]},{rect:[0,21,13,2]},{rect:[15,29,2,3]},{rect:[13,4,6,24]}]},
+  wood_light:{union:[{rect:[0,13,12,1]},{rect:[0,21,12,1]},{rect:[13,7,1,20]}]},
+  wood_top:{rect:[13,4,6,3]},
+}}
+{type:'sprite',name:'sanctuary_fence_corner_low',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[19,28,13,1]},{rect:[13,29,8,1]}]},
+  wood_edge:{union:[{rect:[14,0,4,4]},{rect:[19,12,13,4]},{rect:[19,20,13,4]},{rect:[12,3,8,26]}]},
+  wood:{union:[{rect:[15,0,2,3]},{rect:[19,13,13,2]},{rect:[19,21,13,2]},{rect:[13,4,6,24]}]},
+  wood_light:{union:[{rect:[20,13,12,1]},{rect:[20,21,12,1]},{rect:[13,7,1,20]}]},
+  wood_top:{rect:[13,4,6,3]},
+}}
+{type:'sprite',name:'sanctuary_fence_corner_low_right',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[0,28,13,1]},{rect:[13,29,8,1]}]},
+  wood_edge:{union:[{rect:[14,0,4,4]},{rect:[0,12,13,4]},{rect:[0,20,13,4]},{rect:[12,3,8,26]}]},
+  wood:{union:[{rect:[15,0,2,3]},{rect:[0,13,13,2]},{rect:[0,21,13,2]},{rect:[13,4,6,24]}]},
+  wood_light:{union:[{rect:[0,13,12,1]},{rect:[0,21,12,1]},{rect:[13,7,1,20]}]},
+  wood_top:{rect:[13,4,6,3]},
+}}
+// Hung on the left, latched on the right, with a brace and a leaf cut in brass.
+{type:'sprite',name:'sanctuary_fence_gate',size:[32,32],palette:'clinic',regions:{
+  shadow:{union:[{rect:[0,28,32,1]},{rect:[1,29,5,1]},{rect:[27,29,5,1]}]},
+  wood_edge:{union:[{rect:[0,3,5,26]},{rect:[27,3,5,26]},{rect:[5,9,22,18]}]},
+  wood:{union:[{rect:[1,4,3,24]},{rect:[28,4,3,24]},{rect:[6,10,20,16]}]},
+  wood_dark:{union:[{rect:[8,13,16,4]},{rect:[8,19,16,4]}]},
+  wood_light:{union:[{rect:[6,10,20,1]},{rect:[6,17,20,1]},{rect:[6,23,20,1]},{rect:[6,10,1,15]},{rect:[1,7,1,20]},{rect:[28,7,1,20]},{line:[[8,22],[23,13]],thickness:2}]},
+  wood_top:{union:[{rect:[1,4,3,2]},{rect:[28,4,3,2]}]},
+  brass:{union:[{rect:[4,12,3,1]},{rect:[4,22,3,1]},{rect:[25,16,4,2]}]},
+  brass_light:{points:[[25,16],[26,16]]},
+}}
+{type:'composition',name:'clinic_tiles',size:[256,160],layers:[
+  {sprite:'clinic_floor',x:0,y:0},{sprite:'clinic_floor_worn',x:32,y:0},{sprite:'clinic_floor_shade',x:64,y:0},{sprite:'clinic_floor_sun_left',x:96,y:0},{sprite:'clinic_floor_sun_right',x:128,y:0},{sprite:'clinic_floor_mat',x:160,y:0},
+  {sprite:'clinic_wall_end_left_upper',x:0,y:32},{sprite:'clinic_wall_upper',x:32,y:32},{sprite:'clinic_wall_post_upper',x:64,y:32},{sprite:'clinic_wall_end_right_upper',x:96,y:32},{sprite:'clinic_wall_left',x:128,y:32},{sprite:'clinic_wall_right',x:160,y:32},{sprite:'clinic_wall_front',x:192,y:32},{sprite:'clinic_wall_front_door',x:224,y:32},
+  {sprite:'clinic_wall_left',x:0,y:64},{sprite:'clinic_wall_lower',x:32,y:64},{sprite:'clinic_wall_post_lower',x:64,y:64},{sprite:'clinic_wall_right',x:96,y:64},{sprite:'clinic_wall_corner_left',x:128,y:64},{sprite:'clinic_wall_corner_right',x:160,y:64},
+  {sprite:'sanctuary_grass',x:0,y:96},{sprite:'sanctuary_clover',x:32,y:96},{sprite:'sanctuary_flowers',x:64,y:96},{sprite:'sanctuary_trodden',x:96,y:96},{sprite:'sanctuary_trodden_top',x:128,y:96},{sprite:'sanctuary_trodden_bottom',x:160,y:96},
+  {sprite:'sanctuary_fence_rail',x:0,y:128},{sprite:'sanctuary_fence_left',x:32,y:128},{sprite:'sanctuary_fence_left',x:64,y:128},{sprite:'sanctuary_fence_corner',x:96,y:128},{sprite:'sanctuary_fence_corner_right',x:128,y:128},{sprite:'sanctuary_fence_corner_low',x:160,y:128},{sprite:'sanctuary_fence_corner_low_right',x:192,y:128},{sprite:'sanctuary_fence_gate',x:224,y:128}]}
+
+// ---- On the back wall ----------------------------------------------------------------
+// Three panes onto the paddock: far trees, the fence, the grass, and somebody's ears.
+{type:'sprite',name:'clinic_window',size:[64,32],palette:'clinic',regions:{
+  wood_edge:{rect:[2,0,60,28]}, wood:{rect:[3,1,58,26]}, wood_light:{union:[{rect:[3,1,58,1]},{rect:[3,1,1,26]}]}, wood_dark:{rect:[5,3,54,22]},
+  sky:{rect:[6,4,52,8]},
+  far:{union:[{ellipse:[12,11,6,4]},{ellipse:[27,12,8,4]},{ellipse:[44,11,7,4]},{ellipse:[54,12,3,3]},{rect:[6,11,52,3]}]},
+  crown_mid:{union:[{ellipse:[8,13,3,3]},{ellipse:[20,13,5,2]},{ellipse:[36,14,5,3]},{ellipse:[51,13,6,3]},{rect:[6,13,52,2]}]},
+  grass_tuft:{rect:[6,15,52,9]},
+  leaf_mid:{union:[{rect:[8,20,4,1]},{rect:[18,22,5,1]},{rect:[33,21,4,1]},{rect:[45,22,5,1]},{rect:[52,19,4,1]}]},
+  fence_rail:{union:[{rect:[6,16,52,1]},{rect:[6,18,52,1]},{rect:[10,14,2,6]},{rect:[29,14,2,6]},{rect:[49,14,2,6]}]},
+  outline:{union:[{ellipse:[50,20,5,4]},{rect:[46,13,3,2]},{rect:[47,15,3,2]},{rect:[52,13,3,2]},{rect:[51,15,3,2]}]},
+  leaf_light:{union:[{ellipse:[50,20,4,3]},{line:[[47,14],[48,16]]},{line:[[53,14],[52,16]]}]},
+  eyes:{points:[[48,20],[52,20]]},
+  glass_light:{union:[{line:[[8,10],[13,5]]},{line:[[27,10],[32,5]]},{line:[[46,10],[51,5]]},{line:[[9,11],[10,10]]}]},
+  bars:{union:[{rect:[22,3,2,22]},{rect:[41,3,2,22]}]}, bars_light:{union:[{rect:[22,3,1,22]},{rect:[41,3,1,22]}]},
+  linen:{union:[{polygon:[[5,3],[12,3],[10,8],[7,13],[7,18],[5,18]]},{polygon:[[57,3],[51,3],[53,8],[55,13],[55,18],[57,18]]}]},
+  linen_shade:{union:[{line:[[9,4],[6,11]]},{line:[[56,5],[57,12]]},{line:[[54,4],[56,10]]}]},
+  brass:{rect:[4,2,56,1]},
+  sill_edge:{rect:[0,28,64,4]}, sill:{rect:[1,28,62,2]}, sill_light:{rect:[1,28,62,1]},
+}}
+{type:'sprite',name:'clinic_door_back',size:[32,48],palette:'clinic',regions:{
+  wood_edge:{rect:[3,9,26,39]}, wood:{rect:[4,10,24,38]}, wood_light:{union:[{rect:[4,10,24,1]},{rect:[4,10,1,38]}]},
+  shadow:{rect:[6,12,20,36]}, wainscot:{rect:[7,13,18,34]}, wainscot_light:{union:[{rect:[7,13,18,1]},{rect:[7,13,1,34]}]},
+  wainscot_groove:{union:[{stroke:[9,33,14,11]},{rect:[24,14,1,33]}]},
+  wood_dark:{rect:[9,16,14,13]}, far:{rect:[10,17,12,5]}, sky:{rect:[10,17,12,3]}, grass_tuft:{rect:[10,22,12,6]},
+  fence_rail:{union:[{rect:[10,22,12,1]},{rect:[10,24,12,1]},{rect:[12,20,1,6]},{rect:[19,20,1,6]}]},
+  bars:{rect:[15,16,2,13]},
+  brass:{rect:[21,31,2,3]}, brass_light:{rect:[21,31,1,1]},
+}}
+// Bunches of herbs drying on a rail.
+{type:'sprite',name:'clinic_herbs',size:[32,32],palette:'clinic',regions:{
+  wood_edge:{rect:[1,4,30,3]}, wood:{rect:[2,5,28,1]}, brass:{union:[{rect:[4,2,1,3]},{rect:[27,2,1,3]}]},
+  twine:{union:[{rect:[7,6,1,4]},{rect:[16,6,1,3]},{rect:[25,6,1,5]}]},
+  leaf_dark:{union:[{polygon:[[7,9],[11,19],[7,22],[3,19]]},{polygon:[[25,10],[29,21],[25,23],[21,21]]}]},
+  leaf:{union:[{polygon:[[7,9],[9,18],[6,20],[4,18]]},{polygon:[[25,10],[26,20],[24,21],[22,20]]}]},
+  leaf_light:{points:[[6,13],[5,16],[7,17],[24,14],[23,17],[25,19]]},
+  dried:{polygon:[[16,8],[20,18],[18,21],[14,21],[12,18]]}, dried_light:{union:[{line:[[15,11],[13,18]]},{line:[[17,12],[17,19]]}]},
+  bloom_violet:{union:[{rect:[13,20,2,2]},{rect:[16,21,2,2]},{rect:[18,19,2,2]}]},
+  bloom:{points:[[4,20],[7,22],[10,19]]},
+}}
+
+// ---- Furniture -------------------------------------------------------------------------
+{type:'sprite',name:'clinic_bed',size:[32,48],palette:'clinic',regions:{
+  shadow:{union:[{rect:[4,44,26,3]},{rect:[28,14,2,32]}]},
+  iron_dark:{union:[{rect:[3,2,26,13],round:4},{rect:[3,8,3,38]},{rect:[26,8,3,38]}]},
+  iron_light:{base:{rect:[4,3,24,12],round:3},subtract:[{rect:[6,5,20,10],round:2}]},
+  plaster_shade:{rect:[6,5,20,8]},
+  iron:{union:[{rect:[10,5,1,9]},{rect:[15,5,2,9]},{rect:[21,5,1,9]}]},
+  linen_edge:{rect:[4,11,24,30]}, linen:{rect:[5,12,22,28]},
+  linen_shade:{union:[{rect:[7,20,18,2]},{rect:[26,12,1,12]}]},
+  pillow_edge:{rect:[6,12,20,9],round:2}, pillow:{rect:[7,12,18,8],round:2}, pillow_shade:{union:[{rect:[8,18,16,2]},{rect:[23,14,2,5]}]},
+  blanket_dark:{rect:[4,24,24,18]}, blanket:{rect:[5,24,22,16]}, blanket_light:{union:[{rect:[5,24,22,1]},{rect:[5,24,1,16]},{rect:[8,34,16,1]}]},
+  fold:{rect:[4,22,24,3]}, fold_shade:{rect:[4,24,24,1]},
+  cross_mark:{union:[{rect:[15,27,2,6]},{rect:[13,29,6,2]}]},
+  foot_dark:{rect:[3,39,26,7]}, foot:{rect:[4,40,24,2]}, foot_gleam:{rect:[4,40,24,1]}, foot_gap:{union:[{rect:[6,43,4,2]},{rect:[12,43,8,2]},{rect:[22,43,4,2]}]},
+  brass:{union:[{rect:[3,1,3,3]},{rect:[26,1,3,3]},{rect:[3,37,3,3]},{rect:[26,37,3,3]}]}, brass_light:{points:[[3,1],[26,1],[3,37],[26,37]]},
+}}
+// The same bed after somebody got up.
+{type:'sprite',name:'clinic_bed_open',size:[32,48],palette:'clinic',regions:{
+  shadow:{union:[{rect:[4,44,26,3]},{rect:[28,14,2,32]}]},
+  iron_dark:{union:[{rect:[3,2,26,13],round:4},{rect:[3,8,3,38]},{rect:[26,8,3,38]}]},
+  iron_light:{base:{rect:[4,3,24,12],round:3},subtract:[{rect:[6,5,20,10],round:2}]},
+  plaster_shade:{rect:[6,5,20,8]},
+  iron:{union:[{rect:[10,5,1,9]},{rect:[15,5,2,9]},{rect:[21,5,1,9]}]},
+  linen_edge:{rect:[4,11,24,30]}, linen:{rect:[5,12,22,28]},
+  linen_shade:{union:[{rect:[26,12,1,28]},{line:[[9,25],[14,27]]},{line:[[8,29],[12,30]]},{rect:[7,20,18,1]}]},
+  pillow_edge:{rect:[6,12,20,9],round:2}, pillow:{rect:[7,12,18,8],round:2}, pillow_shade:{union:[{rect:[8,18,16,2]},{rect:[23,14,2,5]},{ellipse:[15,15,4,1]}]},
+  blanket_dark:{polygon:[[27,23],[27,41],[4,41],[4,34],[12,33],[18,28]]}, blanket:{polygon:[[26,26],[26,39],[5,39],[5,36],[13,35],[20,30]]},
+  blanket_light:{union:[{line:[[5,36],[13,35],[20,30]]},{rect:[9,38,10,1]}]},
+  fold:{polygon:[[27,22],[27,25],[19,30],[12,34],[4,35],[4,33],[11,31],[18,27]]}, fold_shade:{line:[[26,26],[19,31],[12,35],[5,36]]},
+  foot_dark:{rect:[3,39,26,7]}, foot:{rect:[4,40,24,2]}, foot_gleam:{rect:[4,40,24,1]}, foot_gap:{union:[{rect:[6,43,4,2]},{rect:[12,43,8,2]},{rect:[22,43,4,2]}]},
+  brass:{union:[{rect:[3,1,3,3]},{rect:[26,1,3,3]},{rect:[3,37,3,3]},{rect:[26,37,3,3]}]}, brass_light:{points:[[3,1],[26,1],[3,37],[26,37]]},
+}}
+// A low basket where a creature of any size can lie down.
+{type:'sprite',name:'clinic_nest',size:[48,32],palette:'clinic',regions:{
+  shadow:{ellipse:[25,25,22,6]},
+  outline:{union:[{ellipse:[23,15,23,13]},{rect:[1,14,45,6]}]},
+  wicker_dark:{union:[{ellipse:[23,16,22,11]}]},
+  wicker:{base:{ellipse:[23,14,22,12]},subtract:[]},
+  wicker_light:{base:{ellipse:[23,13,21,11]},subtract:[{ellipse:[24,14,21,11]}]},
+  weave:{union:[{line:[[5,20],[8,23]]},{line:[[10,22],[13,25]]},{line:[[16,24],[18,26]]},{line:[[22,25],[24,27]]},{line:[[28,25],[30,26]]},{line:[[34,24],[35,25]]},{line:[[39,22],[40,23]]},{line:[[13,22],[10,25]]},{line:[[19,24],[17,26]]},{line:[[25,25],[23,27]]},{line:[[31,24],[29,26]]},{line:[[36,23],[34,25]]}]},
+  cushion_dark:{ellipse:[23,12,18,8]}, cushion:{ellipse:[23,13,17,7]}, cushion_light:{union:[{ellipse:[20,12,11,4]}]},
+  stitch:{points:[[14,12],[19,14],[23,11],[27,14],[32,12]]},
+}}
+{type:'sprite',name:'clinic_cabinet',size:[32,48],palette:'clinic',regions:{
+  shadow:{union:[{rect:[4,45,26,2]},{rect:[29,8,2,38]}]},
+  wood_edge:{rect:[2,1,28,45]}, wood:{rect:[3,2,26,43]}, wood_top:{rect:[3,2,26,2]}, wood_light:{union:[{rect:[3,4,26,1]},{rect:[3,4,1,40]}]},
+  shelf_back:{union:[{rect:[5,7,10,21]},{rect:[17,7,10,21]}]},
+  glass_dark:{union:[{rect:[6,8,8,19]},{rect:[18,8,8,19]}]},
+  shelf:{union:[{rect:[6,14,8,1]},{rect:[6,21,8,1]},{rect:[18,14,8,1]},{rect:[18,21,8,1]}]},
+  bottle_cream:{union:[{rect:[6,10,2,4]},{rect:[12,17,2,4]},{rect:[21,11,3,3]},{rect:[18,24,3,3]}]},
+  bottle_amber:{union:[{rect:[9,11,2,3]},{rect:[7,18,3,3]},{rect:[24,17,2,4]},{rect:[11,24,2,3]}]},
+  bottle_green:{union:[{rect:[12,10,2,4]},{rect:[18,10,2,4]},{rect:[21,18,2,3]},{rect:[6,24,3,3]}]},
+  bottle_violet:{union:[{rect:[18,17,2,4]},{rect:[23,24,2,3]}]},
+  glass_light:{union:[{line:[[7,12],[11,8]]},{line:[[19,12],[23,8]]},{points:[[7,19],[19,19]]}]},
+  drawer_edge:{union:[{rect:[5,30,22,6]},{rect:[5,38,22,6]}]}, drawer:{union:[{rect:[6,31,20,4]},{rect:[6,39,20,4]}]}, drawer_light:{union:[{rect:[6,31,20,1]},{rect:[6,39,20,1]}]},
+  brass:{union:[{rect:[14,33,4,1]},{rect:[14,41,4,1]},{rect:[14,17,1,3]},{rect:[17,17,1,3]}]}, brass_light:{points:[[14,33],[14,41]]},
+}}
+// An iron stove with its pipe up the wall. The two frames are the fire inside.
+{type:'sprite',name:'clinic_stove_0',size:[32,56],palette:'clinic',regions:{
+  shadow:{ellipse:[17,52,13,3]},
+  iron_dark:{union:[{rect:[12,0,8,22]},{rect:[10,4,12,4]},{rect:[4,20,24,28],round:3},{rect:[2,22,28,4]},{rect:[5,47,4,7]},{rect:[23,47,4,7]}]},
+  iron:{union:[{rect:[13,0,6,22]},{rect:[11,5,10,2]},{rect:[5,26,22,21]},{rect:[3,23,26,2]},{rect:[6,47,2,6]},{rect:[24,47,2,6]}]},
+  iron_light:{union:[{rect:[13,0,2,22]},{rect:[11,5,10,1]},{rect:[5,26,2,20]},{rect:[3,23,26,1]},{rect:[6,21,20,1]}]},
+  iron_gleam:{union:[{rect:[14,1,1,3]},{rect:[14,10,1,8]},{rect:[6,28,1,7]},{rect:[5,23,7,1]}]},
+  door_edge:{rect:[9,29,15,12],round:2}, fire:{rect:[10,30,13,10],round:1},
+  fire_light:{union:[{polygon:[[11,39],[12,34],[14,37],[16,32],[18,37],[20,34],[21,39]]}]}, fire_core:{union:[{polygon:[[14,39],[16,35],[18,39]]},{points:[[12,38],[20,38]]}]},
+  grate:{union:[{rect:[13,30,1,10]},{rect:[19,30,1,10]}]},
+  brass:{union:[{rect:[24,33,2,3]},{rect:[10,43,13,1]}]}, brass_light:{points:[[24,33],[10,43],[11,43]]},
+  kettle_edge:{union:[{rect:[8,12,13,10],round:3},{line:[[20,16],[23,13]],thickness:2},{stroke:[11,8,7,6],round:2}]}, kettle:{rect:[9,13,11,8],round:2}, kettle_light:{union:[{rect:[10,14,3,3]},{rect:[11,13,5,1]}]},
+}}
+{type:'sprite',name:'clinic_stove_1',size:[32,56],palette:'clinic',regions:{
+  shadow:{ellipse:[17,52,13,3]},
+  iron_dark:{union:[{rect:[12,0,8,22]},{rect:[10,4,12,4]},{rect:[4,20,24,28],round:3},{rect:[2,22,28,4]},{rect:[5,47,4,7]},{rect:[23,47,4,7]}]},
+  iron:{union:[{rect:[13,0,6,22]},{rect:[11,5,10,2]},{rect:[5,26,22,21]},{rect:[3,23,26,2]},{rect:[6,47,2,6]},{rect:[24,47,2,6]}]},
+  iron_light:{union:[{rect:[13,0,2,22]},{rect:[11,5,10,1]},{rect:[5,26,2,20]},{rect:[3,23,26,1]},{rect:[6,21,20,1]}]},
+  iron_gleam:{union:[{rect:[14,1,1,3]},{rect:[14,10,1,8]},{rect:[6,28,1,7]},{rect:[5,23,7,1]}]},
+  door_edge:{rect:[9,29,15,12],round:2}, fire:{rect:[10,30,13,10],round:1},
+  fire_light:{union:[{polygon:[[11,39],[13,32],[15,36],[17,34],[19,32],[21,36],[21,39]]}]}, fire_core:{union:[{polygon:[[12,39],[13,36],[15,39]]},{polygon:[[17,39],[19,35],[20,39]]}]},
+  grate:{union:[{rect:[13,30,1,10]},{rect:[19,30,1,10]}]},
+  brass:{union:[{rect:[24,33,2,3]},{rect:[10,43,13,1]}]}, brass_light:{points:[[24,33],[10,43],[11,43]]},
+  kettle_edge:{union:[{rect:[8,12,13,10],round:3},{line:[[20,16],[23,13]],thickness:2},{stroke:[11,8,7,6],round:2}]}, kettle:{rect:[9,13,11,8],round:2}, kettle_light:{union:[{rect:[10,14,3,3]},{rect:[11,13,5,1]}]},
+}}
+// The doctor's desk: an oil lamp, the open ledger, a stethoscope.
+{type:'sprite',name:'clinic_desk',size:[48,40],palette:'clinic',regions:{
+  shadow:{rect:[4,37,43,2]},
+  wood_edge:{union:[{rect:[1,13,46,11]},{rect:[3,22,42,17]}]},
+  wood_top:{rect:[2,14,44,7]}, wood_light:{rect:[2,20,44,2]},
+  wood:{rect:[4,24,40,14]}, wood_dark:{rect:[17,24,14,14]}, shelf_back:{rect:[18,25,12,13]},
+  drawer_edge:{union:[{rect:[5,25,11,6]},{rect:[5,32,11,6]},{rect:[32,25,11,6]},{rect:[32,32,11,6]}]}, drawer:{union:[{rect:[6,26,9,4]},{rect:[6,33,9,4]},{rect:[33,26,9,4]},{rect:[33,33,9,4]}]}, drawer_light:{union:[{rect:[6,26,9,1]},{rect:[6,33,9,1]},{rect:[33,26,9,1]},{rect:[33,33,9,1]}]},
+  brass:{union:[{rect:[10,28,2,1]},{rect:[10,35,2,1]},{rect:[37,28,2,1]},{rect:[37,35,2,1]},{rect:[6,14,6,3]},{rect:[8,11,2,4]}]}, brass_light:{union:[{rect:[6,14,2,1]},{rect:[8,11,1,3]}]},
+  lamp_edge:{union:[{rect:[5,2,8,10],round:3}]}, lamp:{rect:[6,3,6,8],round:2}, lamp_light:{rect:[7,4,2,4]},
+  book:{rect:[18,14,17,7]}, paper:{union:[{rect:[19,13,7,7]},{rect:[27,13,7,7]}]}, ink_line:{union:[{rect:[20,15,5,1]},{rect:[20,17,4,1]},{rect:[28,15,5,1]},{rect:[28,17,3,1]},{rect:[26,13,1,7]}]},
+  iron:{union:[{path:'M38,15 Q37,19 40,19 Q44,19 43,15'},{rect:[40,19,2,2]}]}, iron_gleam:{points:[[40,20],[38,15],[43,15]]},
+}}
+{type:'sprite',name:'clinic_rug',size:[64,32],palette:'clinic',regions:{
+  mat_edge:{rect:[1,2,62,28]}, mat:{rect:[2,3,60,26]}, mat_light:{stroke:[5,6,54,20]},
+  mat_inner:{union:[{polygon:[[32,9],[40,16],[32,23],[24,16]]},{polygon:[[14,12],[18,16],[14,20],[10,16]]},{polygon:[[50,12],[54,16],[50,20],[46,16]]}]},
+  mat_core:{union:[{polygon:[[32,12],[36,16],[32,20],[28,16]]},{rect:[13,15,3,3]},{rect:[49,15,3,3]}]},
+  fringe:{union:[{rect:[0,4,1,2]},{rect:[0,8,1,2]},{rect:[0,12,1,2]},{rect:[0,16,1,2]},{rect:[0,20,1,2]},{rect:[0,24,1,2]},{rect:[63,4,1,2]},{rect:[63,8,1,2]},{rect:[63,12,1,2]},{rect:[63,16,1,2]},{rect:[63,20,1,2]},{rect:[63,24,1,2]}]},
+}}
+// ---- Plants in the room ------------------------------------------------------------------
+{type:'sprite',name:'clinic_plant_fern',size:[32,32],palette:'clinic',regions:{
+  shadow:{ellipse:[17,29,8,2]},
+  outline:{union:[{polygon:[[8,19],[23,19],[21,30],[10,30]]}]}, pot:{polygon:[[10,21],[21,21],[20,29],[11,29]]}, pot_light:{union:[{rect:[9,20,14,2]},{rect:[11,22,2,6]}]}, pot_dark:{polygon:[[20,22],[21,22],[19,29],[17,29]]},
+  leaf_dark:{union:[{path:'M16,19 Q10,8 2,14',thickness:3},{path:'M16,19 Q22,8 30,14',thickness:3},{path:'M16,19 Q12,6 7,3',thickness:3},{path:'M16,19 Q20,6 25,3',thickness:3},{path:'M16,19 L16,2',thickness:3},{path:'M16,20 Q8,14 4,21',thickness:3},{path:'M16,20 Q24,14 28,21',thickness:3}]},
+  leaf:{union:[{path:'M15,18 Q10,9 2,14'},{path:'M17,18 Q22,9 29,14'},{path:'M15,17 Q12,7 7,3'},{path:'M17,17 Q20,7 24,3'},{path:'M15,17 L15,2'},{path:'M14,18 Q8,15 4,20'},{path:'M18,18 Q24,15 27,20'}]},
+  leaf_light:{points:[[4,12],[7,11],[8,5],[10,8],[15,4],[15,8],[23,4],[21,8],[27,12],[24,11],[6,17],[25,17],[15,12]]},
+}}
+{type:'sprite',name:'clinic_plant_aloe',size:[32,32],palette:'clinic',regions:{
+  shadow:{ellipse:[17,29,7,2]},
+  outline:{union:[{polygon:[[9,21],[22,21],[20,30],[11,30]]},{polygon:[[16,23],[14,14],[15,4],[18,9],[19,16],[18,23]]},{polygon:[[14,23],[7,16],[4,8],[11,13],[16,20]]},{polygon:[[18,23],[25,17],[28,9],[21,14],[17,20]]},{polygon:[[12,23],[4,21],[2,17],[10,18],[15,21]]},{polygon:[[20,23],[27,22],[30,18],[22,18],[17,21]]}]},
+  pot:{polygon:[[11,23],[20,23],[19,29],[12,29]]}, pot_light:{union:[{rect:[10,22,12,2]},{rect:[12,24,2,4]}]}, pot_dark:{rect:[18,24,2,5]},
+  leaf_dark:{union:[{polygon:[[17,21],[17,8],[18,10],[18,21]]},{polygon:[[17,21],[25,16],[27,11],[24,17],[19,21]]},{polygon:[[19,21],[28,19],[27,21],[21,21]]}]},
+  leaf:{union:[{polygon:[[16,21],[15,14],[16,6],[17,9],[17,21]]},{polygon:[[14,20],[8,15],[6,11],[11,14],[15,19]]},{polygon:[[18,19],[21,15],[26,11],[24,16],[19,20]]},{polygon:[[12,21],[5,20],[4,18],[10,19]]},{polygon:[[20,20],[22,19],[28,19],[26,20]]}]},
+  leaf_light:{union:[{line:[[16,7],[15,14]]},{line:[[6,11],[9,14]]},{line:[[21,15],[24,12]]},{points:[[5,18],[7,18],[23,19]]}]},
+}}
+
+// ---- In the paddock --------------------------------------------------------------------------
+{type:'sprite',name:'sanctuary_shelter',size:[64,64],palette:'clinic',regions:{
+  shadow:{union:[{rect:[8,58,54,4]},{rect:[56,30,5,30]}]},
+  wood_edge:{rect:[5,24,52,36]}, inside:{rect:[6,26,50,33]},
+  wood_dark:{union:[{rect:[8,28,46,14]}]}, plank_seam:{union:[{rect:[8,32,46,1]},{rect:[8,37,46,1]}]},
+  straw_dark:{polygon:[[8,58],[9,50],[16,46],[28,44],[42,45],[51,48],[54,54],[54,58]]}, straw:{polygon:[[9,58],[10,52],[17,48],[28,46],[41,47],[49,50],[52,55],[52,58]]},
+  straw_light:{union:[{line:[[14,51],[20,49]]},{line:[[24,48],[31,48]]},{line:[[36,50],[42,49]]},{line:[[17,55],[24,54]]},{line:[[31,55],[38,54]]},{line:[[43,55],[48,54]]}]},
+  post_edge:{union:[{rect:[4,24,6,37]},{rect:[52,24,6,37]}]}, post:{union:[{rect:[5,25,4,35]},{rect:[53,25,4,35]}]}, post_light:{union:[{rect:[5,28,1,31]},{rect:[53,28,1,31]}]},
+  roof_edge:{polygon:[[12,2],[50,2],[62,28],[0,28]]}, thatch:{polygon:[[13,3],[49,3],[60,26],[2,26]]},
+  thatch_light:{union:[{polygon:[[13,3],[17,3],[6,26],[2,26]]},{rect:[14,3,34,2]},{line:[[24,8],[22,13]]},{line:[[34,7],[34,12]]},{line:[[28,17],[27,22]]},{line:[[43,9],[45,14]]},{line:[[40,18],[41,23]]},{line:[[17,17],[14,23]]}]},
+  thatch_dark:{union:[{rect:[10,12,43,1]},{rect:[6,19,51,1]},{polygon:[[46,3],[49,3],[60,26],[56,26]]},{line:[[20,14],[18,18]]},{line:[[31,14],[31,18]]},{line:[[38,8],[39,11]]},{line:[[21,21],[20,25]]},{line:[[34,21],[34,25]]},{line:[[48,21],[50,25]]}]},
+  thatch_seam:{union:[{points:[[5,27],[9,27],[14,27],[19,27],[25,27],[30,27],[36,27],[41,27],[46,27],[52,27],[57,27]]}]},
+}}
+{type:'sprite',name:'sanctuary_trough',size:[32,24],palette:'clinic',regions:{
+  shadow:{rect:[3,20,28,3]},
+  wood_edge:{rect:[1,4,30,17]}, wood:{rect:[2,13,28,7]}, wood_light:{union:[{rect:[2,5,28,1]},{rect:[2,5,1,14]},{rect:[2,13,28,1]}]}, wood_dark:{union:[{rect:[3,6,26,7]},{rect:[2,17,28,1]}]},
+  water_shade:{rect:[4,7,24,5]}, water:{rect:[4,8,24,4]}, water_light:{union:[{rect:[7,9,6,1]},{rect:[18,10,7,1]}]}, glint:{union:[{rect:[8,9,3,1]},{rect:[20,10,2,1]}]},
+  iron:{union:[{rect:[7,13,2,7]},{rect:[23,13,2,7]}]}, iron_light:{union:[{rect:[7,13,1,7]},{rect:[23,13,1,7]}]},
+}}
+{type:'sprite',name:'sanctuary_straw',size:[32,24],palette:'clinic',regions:{
+  shadow:{ellipse:[17,18,14,4]},
+  outline:{polygon:[[2,18],[4,12],[9,8],[16,6],[24,8],[29,13],[30,18],[26,21],[6,21]]},
+  straw_dark:{polygon:[[3,18],[5,13],[9,9],[16,7],[23,9],[28,13],[29,18],[25,20],[7,20]]}, straw:{polygon:[[4,16],[6,12],[10,9],[16,8],[22,10],[25,14],[23,17],[8,18]]},
+  straw_light:{union:[{line:[[7,13],[11,10]]},{line:[[13,9],[18,9]]},{line:[[10,15],[15,13]]},{line:[[18,14],[23,13]]},{points:[[6,16],[20,17],[21,17]]}]},
+  straw_stray:{union:[{line:[[1,21],[4,20]]},{line:[[28,20],[31,21]]},{line:[[14,22],[18,21]]}]},
+}}
+// An old apple tree for shade.
+{type:'sprite',name:'sanctuary_tree',size:[64,72],palette:'clinic',regions:{
+  shadow:{ellipse:[34,66,20,5]},
+  outline:{union:[{polygon:[[25,44],[39,44],[38,58],[43,67],[37,68],[32,70],[26,68],[20,67],[26,58]]},{ellipse:[32,27,24,20]},{circle:[14,31,13]},{circle:[50,31,13]},{circle:[24,14,13]},{circle:[41,15,13]}]},
+  bark:{polygon:[[27,44],[37,44],[36,58],[40,65],[36,66],[32,68],[27,66],[23,65],[28,58]]}, bark_light:{polygon:[[27,46],[29,46],[30,58],[26,65],[24,65],[28,58]]}, bark_dark:{polygon:[[35,44],[37,44],[36,58],[40,65],[37,66],[34,58]]},
+  crown_dark:{union:[{ellipse:[32,27,23,19]},{circle:[14,31,12]},{circle:[50,31,12]},{circle:[24,14,12]},{circle:[41,15,12]}]},
+  crown:{union:[{ellipse:[30,25,22,17]},{circle:[13,29,11]},{circle:[48,29,11]},{circle:[23,13,11]},{circle:[40,14,11]}]},
+  crown_mid:{union:[{circle:[12,27,8]},{circle:[21,11,8]},{circle:[38,12,8]},{ellipse:[30,28,9,7]},{circle:[47,27,7]}]},
+  crown_light:{union:[{rect:[8,21,6,2]},{rect:[6,24,4,2]},{rect:[17,5,7,2]},{rect:[14,8,4,2]},{rect:[34,6,7,2]},{rect:[32,9,3,2]},{rect:[25,23,7,2]},{rect:[43,22,6,2]},{rect:[20,33,4,1]},{rect:[41,34,4,1]}]},
+  fruit:{union:[{circle:[18,22,2]},{circle:[36,20,2]},{circle:[25,36,2]},{circle:[52,33,2]},{circle:[9,34,2]},{circle:[41,38,2]},{circle:[29,10,2]}]},
+  fruit_light:{points:[[17,21],[35,19],[24,35],[51,32],[8,33],[40,37],[28,9]]},
+}}

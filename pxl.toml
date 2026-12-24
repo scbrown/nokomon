@@ -881,10 +881,220 @@ out = "assets/gen/knitted_scarf.png"
 #
 #
 # === set: clinic ===
+# One sheet of 32 x 32 tiles; its order is in art/pxl/world/clinic.pxl.
+[[images]]
+scale = 1
+composition = "clinic_tiles"
+out = "assets/gen/clinic_tiles.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_window"
+out = "assets/gen/clinic_window.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_door_back"
+out = "assets/gen/clinic_door_back.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_herbs"
+out = "assets/gen/clinic_herbs.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_bed"
+out = "assets/gen/clinic_bed.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_bed_open"
+out = "assets/gen/clinic_bed_open.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_nest"
+out = "assets/gen/clinic_nest.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_cabinet"
+out = "assets/gen/clinic_cabinet.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_stove_0"
+out = "assets/gen/clinic_stove_0.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_stove_1"
+out = "assets/gen/clinic_stove_1.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_desk"
+out = "assets/gen/clinic_desk.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_rug"
+out = "assets/gen/clinic_rug.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_plant_fern"
+out = "assets/gen/clinic_plant_fern.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_plant_aloe"
+out = "assets/gen/clinic_plant_aloe.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_shelter"
+out = "assets/gen/sanctuary_shelter.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_trough"
+out = "assets/gen/sanctuary_trough.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_straw"
+out = "assets/gen/sanctuary_straw.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_tree"
+out = "assets/gen/sanctuary_tree.png"
 #
 #
 #
 # === set: effects ===
+# Strips of four 32 x 32 frames, named like the icons in assets/gen/battle/.
+[[images]]
+scale = 1
+composition = "effect_fire"
+out = "assets/gen/effects/affinity_fire.png"
+
+[[images]]
+scale = 1
+composition = "effect_water"
+out = "assets/gen/effects/affinity_water.png"
+
+[[images]]
+scale = 1
+composition = "effect_earth"
+out = "assets/gen/effects/affinity_earth.png"
+
+[[images]]
+scale = 1
+composition = "effect_air"
+out = "assets/gen/effects/affinity_air.png"
+
+[[images]]
+scale = 1
+composition = "effect_plant"
+out = "assets/gen/effects/affinity_plant.png"
+
+[[images]]
+scale = 1
+composition = "effect_ice"
+out = "assets/gen/effects/affinity_ice.png"
+
+[[images]]
+scale = 1
+composition = "effect_ghost"
+out = "assets/gen/effects/affinity_ghost.png"
+
+[[images]]
+scale = 1
+composition = "effect_mystic"
+out = "assets/gen/effects/affinity_mystic.png"
+
+[[images]]
+scale = 1
+composition = "effect_poison"
+out = "assets/gen/effects/affinity_poison.png"
+
+[[images]]
+scale = 1
+composition = "effect_bug"
+out = "assets/gen/effects/affinity_bug.png"
+
+[[images]]
+scale = 1
+composition = "effect_beast"
+out = "assets/gen/effects/affinity_beast.png"
+
+[[images]]
+scale = 1
+composition = "effect_electric"
+out = "assets/gen/effects/affinity_electric.png"
+
+[[images]]
+scale = 1
+composition = "effect_fungus"
+out = "assets/gen/effects/affinity_fungus.png"
+
+[[images]]
+scale = 1
+composition = "effect_dragon"
+out = "assets/gen/effects/affinity_dragon.png"
+
+[[images]]
+scale = 1
+composition = "effect_heal"
+out = "assets/gen/effects/heal.png"
+
+[[images]]
+scale = 1
+composition = "effect_guard"
+out = "assets/gen/effects/guard.png"
+
+[[images]]
+scale = 1
+composition = "effect_stat_up"
+out = "assets/gen/effects/stat_up.png"
+
+[[images]]
+scale = 1
+composition = "effect_stat_down"
+out = "assets/gen/effects/stat_down.png"
+
+[[images]]
+scale = 1
+composition = "effect_scorched"
+out = "assets/gen/effects/status_scorched.png"
+
+[[images]]
+scale = 1
+composition = "effect_poisoned"
+out = "assets/gen/effects/status_poisoned.png"
+
+[[images]]
+scale = 1
+composition = "effect_soaked"
+out = "assets/gen/effects/status_soaked.png"
+
+[[images]]
+scale = 1
+composition = "effect_rooted"
+out = "assets/gen/effects/status_rooted.png"
+
+[[images]]
+scale = 1
+composition = "effect_dazed"
+out = "assets/gen/effects/status_dazed.png"
+
+[[images]]
+scale = 1
+composition = "effect_drowsy"
+out = "assets/gen/effects/status_drowsy.png"
 #
 #
 #
