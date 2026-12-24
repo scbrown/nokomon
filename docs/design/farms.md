@@ -18,6 +18,8 @@ there after a short dark. The gap keeps them clear of the night around the clini
 The road from town leads past the yard to the windmill. The railway runs through the
 middle and can be crossed on planks in the east, so that everything is within reach while
 the old path is still cut. From the arrival to the farthest corner is about half a minute.
+The people stand where the table says by day. In the evening and in the rain they go under a
+roof and answer there, see [the hours of the people](mechanics.md#the-hours-of-the-people).
 
 | Place | In source pixels | What is there |
 | --- | --- | --- |

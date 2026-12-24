@@ -5,6 +5,10 @@ extends WorldFeature
 ## skin it casts in the rain. For somebody who has understood all three it gets up, once
 ## they are in sight, and goes along behind them. The rules are in LastInLineBehavior.
 ##
+## Once the path at the farms is decided there is another way. DroveWalk says when the herd
+## passes here, and what it does then: it gets up and goes last, or it is too late for that.
+## Where nobody passes any more the moss grows over it. The three signs count as before.
+##
 ## Nobody is sent here: neither the guide nor anybody in the town knows of it.
 
 const SPAWN := &"drovewyrm"
@@ -34,6 +38,10 @@ const LINE_SECONDS := 3.2
 const BOW_SECONDS := 2.4
 ## So far ahead one had better wait.
 const FAR_AHEAD := 400.0
+## Whoever comes nearer than this while it goes with the herd is in its way.
+const IN_THE_WAY := 80.0
+## It is moved from place to place only so far outside the view.
+const UNSEEN := 150.0
 const FAMILIAR_ASIDE := Vector2(-57, 6)
 ## For the mark, in source pixels.
 const ROW_HEIGHT := 28
@@ -54,6 +62,18 @@ const ROW_LINES: PackedStringArray = [
 ]
 const ROW_AT_NIGHT := "They are as cold as the ground."
 const ROW_BY_DAY := "They are warm. That will be the sun."
+## Of the moss, by how far it has grown where nobody goes any more.
+const MOSS_LINES: PackedStringArray = [
+	"",
+	"Nobody has come by here for days. The moss has closed over the smallest of them.",
+	"Only the head of the tallest looks out of the moss. The others are round green hills, and something blooms on them.",
+]
+const MOSS_PICTURES: Array[String] = ["drovewyrm_asleep", "drovewyrm_mossy_1", "drovewyrm_mossy_2"]
+## The herd has been here, and will come again.
+const PRINTS_LINES := {
+	PathDecision.THROUGH: "Fresh prints of hooves go past them to the west. Whoever made them comes at dusk.",
+	PathDecision.LANE: "Fresh prints of hooves go past them to the west, far apart. Whoever made them was running.",
+}
 const BED_LINES: PackedStringArray = ["The moss is pressed flat here, and there are four hollows in it. {name} lay here for three summers."]
 const RISING: PackedStringArray = [
 	"The four stones are getting up.",
@@ -73,6 +93,22 @@ const WAITS := "It has stopped as well, and waits until you go on."
 const AT_END := "Here the tracks end. Stand still until the last one is here."
 const IS_THERE := "It has come up to the stone. Stay as you are."
 const CROWDED := "It lies down again. It does not want to be fetched."
+## While the herd passes.
+const HERD_COMES := {
+	PathDecision.THROUGH: "Antlers between the trees. They come down the old path, one behind the other.",
+	PathDecision.LANE: "They come down the old path in a hurry, close together, and stop for nothing.",
+}
+const HERD_RAN := "They have seen you, and run. You have come too near."
+const RISES_LAST := "The four stones are getting up, behind the last of them."
+const GOES_LAST := "It goes last. Where its tail has been the path is smooth."
+const LOOKS_AFTER := "It has stopped at the stone, and looks after them until the last one is gone."
+const GOES_BACK := "It turns round, and goes back alone."
+const TOO_NEAR := "You have come too near. It leaves the herd and goes back."
+const TOO_LATE := "The four stones are getting up. But the last of the herd is far ahead already."
+const LIES_DOWN := "It looks after them for a while. Then it lies down again."
+## Of a friend, who has gone ahead to its old place.
+const FRIEND_AT_BED := "{name} has gone ahead to its old bed for the evening, and looks along the path."
+const FRIEND_WATCHES := "{name} looks after them until the last one is gone."
 const LOST := "Nobody walks ahead of it any more. It has lain down again."
 
 var _wyrm: VisibleCreature
@@ -90,6 +126,17 @@ var _up := 0.0
 ## It is there and awake, or asleep with everybody knowing what it is.
 var _is_shown := false
 var _busy := false
+## It goes with the herd now, or, as a friend, has gone ahead to see it.
+var _is_with_herd := false
+var _with_herd: GoesWithHerdBehavior
+var _company := DroveWalk.Company.new()
+## Something has come between, and it walks home.
+var _goes_home := false
+## The evening and the round that it has done with.
+var _done_with := Vector2i(-1, -1)
+## The herd was seen in this one, and the player was told.
+var _told_of := Vector2i(-1, -1)
+var _moss := 0
 
 
 func setup() -> void:
@@ -100,6 +147,7 @@ func setup() -> void:
 			_wyrm = creature
 	_place = _wyrm.spawn.position + Vector2(0, VisibleCreature.GROUND)
 	_rules = LastInLineBehavior.new(_wyrm.spawn.home, String(SPAWN).hash(), END, _species().recruitment.seconds)
+	_with_herd = GoesWithHerdBehavior.new(_wyrm.spawn.home, 0)
 	_stone = WorldArt.stand(self, WorldArt.generated("drove_stone"), STONE + Vector2(0, 12))
 	_stone.name = "Stone"
 	_skin = WorldArt.stand(self, WorldArt.generated("drove_skin"), SKIN)
@@ -111,6 +159,12 @@ func setup() -> void:
 	_row = WorldArt.stand(self, WorldArt.generated("drovewyrm_asleep"), _place)
 	_row.name = "Row"
 	add_child(_words)
+	session.world_state.changed.connect(func(key: StringName) -> void:
+		if key == PathDecision.FACT:
+			_note_who_is_alone()
+	)
+	_note_who_is_alone()
+	_show_moss(true)
 	_lie_down()
 
 
@@ -138,9 +192,15 @@ func interact(player_position: Vector2) -> bool:
 	elif player_position.distance_to(_place) > REACH:
 		return false
 	elif _is_friend():
-		dialogue.say("The old path", [BED_LINES[0].replace("{name}", _species().species_name)])
+		if _is_shown:
+			dialogue.say(_friend_name(), [FRIEND_AT_BED.replace("{name}", _friend_name())])
+		else:
+			dialogue.say("The old path", [BED_LINES[0].replace("{name}", _species().species_name)])
+	elif _is_with_herd:
+		# It has no time now.
+		return false
 	elif not session.world_state.get_fact(SEEN):
-		dialogue.say("Four stones", ROW_LINES + PackedStringArray([ROW_AT_NIGHT if session.clock.is_night() else ROW_BY_DAY]))
+		dialogue.say("Four stones", row_lines())
 	elif session.clock.is_night():
 		dialogue.say(_species().species_name, [COLD])
 	elif not _is_shown and _pause > PAUSE:
@@ -148,6 +208,16 @@ func interact(player_position: Vector2) -> bool:
 	else:
 		_ask()
 	return true
+
+
+## What one sees of it who does not know what it is.
+func row_lines() -> PackedStringArray:
+	var goes := PathDecision.made(session.world_state)
+	var lines := PackedStringArray([ROW_LINES[0], MOSS_LINES[_moss] if _moss > 0 else ROW_LINES[1]])
+	lines.append(ROW_AT_NIGHT if session.clock.is_night() else ROW_BY_DAY)
+	if PRINTS_LINES.has(goes):
+		lines.append(PRINTS_LINES[goes])
+	return lines
 
 
 func _is_at_skin(place: Vector2) -> bool:
@@ -172,7 +242,16 @@ func _ask() -> void:
 
 func _physics_process(delta: float) -> void:
 	_skin.visible = has_cast_skin(session.clock)
-	if _busy or _is_friend():
+	if _busy:
+		return
+	_show_moss()
+	if _is_friend():
+		_watch_over_herd(delta)
+		return
+	if _is_with_herd:
+		if world.player.input_enabled:
+			_words.pass_time(delta)
+			_go_with_herd(delta)
 		return
 	if _is_shown and _wyrm.is_away:
 		_after_it_left()
@@ -183,7 +262,16 @@ func _physics_process(delta: float) -> void:
 		_go_along(delta)
 	else:
 		_pause = maxf(0.0, _pause - delta)
-		if _may_get_up():
+		_tell_of_herd()
+		if _may_go_with_herd():
+			_get_up()
+			_is_with_herd = true
+			_goes_home = false
+			_company.forget()
+			_with_herd.reset()
+			_with_herd.goal = _place
+			_wyrm.behavior_rules = _with_herd
+		elif _may_get_up():
 			_get_up()
 
 
@@ -201,7 +289,7 @@ func _may_get_up() -> bool:
 			return false
 		if session.clock.is_night() or not SIGNS.all(func(fact: StringName) -> bool: return session.world_state.get_fact(fact)):
 			return false
-	if _pause > 0.0:
+	if _pause > 0.0 or _waits_for_herd():
 		return false
 	var distance := player.distance_to(_place)
 	# At night one sees it sleep from anywhere.
@@ -220,6 +308,7 @@ func _get_up() -> void:
 
 func _lie_down() -> void:
 	_is_shown = false
+	_is_with_herd = false
 	# It comes back only when this feature says so.
 	_wyrm.leave(INF)
 	_wyrm.behavior_rules = null
@@ -275,7 +364,8 @@ func _go_along(delta: float) -> void:
 			_welcome()
 
 
-func _welcome() -> void:
+## `way` is how the two of them came to the end, one of FieldJournal.WAYS.
+func _welcome(way := "followed") -> void:
 	_busy = true
 	var species := _species()
 	# The dialogue would cover it, so this is seen before anything is said.
@@ -286,11 +376,13 @@ func _welcome() -> void:
 	await get_tree().create_timer(BOW_SECONDS).timeout
 	_words.be_quiet()
 	await dialogue.say(species.species_name, [
-		"You have walked ahead of it, and waited where the path ends. It seems that this was all that was missing.",
+		"You have walked ahead of it, and waited where the path ends. It seems that this was all that was missing."
+		if way == "followed" else
+		"You have come with them all the way, and stayed until the last one was gone. It looks at you as if it had counted you, too.",
 	])
 	var given: String = await dialogue.ask("%s goes where you go, behind the last of you. What will you call it?" % species.species_name, species.species_name)
 	var friend := CreatureInstance.new(species, _wyrm.level, given)
-	session.journal.note_met(SPAWN, "followed")
+	session.journal.note_met(SPAWN, way)
 	var in_party := session.add_friend(friend)
 	session.world_state.set_fact(_wyrm.spawn.fact(), true)
 	_wyrm.creature_texture = species.battle_texture
@@ -306,6 +398,151 @@ func _welcome() -> void:
 	_busy = false
 
 
+# --- The herd -----------------------------------------------------------------
+
+
+## In an evening on which they walk past slowly it gets up for nobody else.
+func _waits_for_herd() -> bool:
+	var goes := PathDecision.made(session.world_state)
+	if goes == PathDecision.THROUGH:
+		return DroveWalk.round_of(goes, session.clock) >= 0
+	return DroveWalk.last_step(goes, session.clock).does != DroveWalk.Last.RESTS
+
+
+func _herd() -> WorldFeature:
+	return world.get_node("DroveHerd")
+
+
+## It begins where it lies, or anywhere that nobody sees.
+func _may_go_with_herd() -> bool:
+	var step := DroveWalk.last_step(PathDecision.made(session.world_state), session.clock)
+	if _pause > 0.0 or step.does in [DroveWalk.Last.RESTS, DroveWalk.Last.RETURNS] or _herd().has_run() or _done_with == _herd().now():
+		return false
+	if _place.distance_to(step.place) > ExplorationWorld.PIXEL:
+		if _is_in_view(_place, UNSEEN) or _is_in_view(step.place, UNSEEN):
+			return false
+		_place = step.place
+	return true
+
+
+func _go_with_herd(delta: float) -> void:
+	_place = _wyrm.feet()
+	var step := DroveWalk.last_step(PathDecision.made(session.world_state), session.clock)
+	var player := world.player.position
+	var is_seen := _is_in_view(_place, 0.0)
+	if not _goes_home and (_herd().has_run() or _place.distance_to(player) < IN_THE_WAY):
+		_goes_home = true
+		if is_seen:
+			_say(HERD_RAN if _herd().has_run() else TOO_NEAR)
+	if _goes_home:
+		_done_with = _herd().now()
+		_with_herd.show(DroveWalk.Last.RETURNS)
+		_with_herd.goal = _place.move_toward(DroveWalk.HOME, DroveWalk.RETURN_SPEED * delta)
+		if _place.distance_to(DroveWalk.HOME) < 1.0:
+			_place = DroveWalk.HOME
+			_lie_down()
+		return
+	_with_herd.goal = step.place
+	_with_herd.show(step.does)
+	_company.note(delta, step, _place, player)
+	if is_seen:
+		_tell_of_last(step.does)
+	if step.does == DroveWalk.Last.RESTS:
+		_done_with = _herd().now()
+		_place = DroveWalk.HOME
+		_lie_down()
+	elif _company.is_enough(step, player):
+		_done_with = _herd().now()
+		_welcome("herd")
+
+
+func _tell_of_last(does: DroveWalk.Last) -> void:
+	var is_late := PathDecision.made(session.world_state) == PathDecision.LANE
+	match does:
+		DroveWalk.Last.RISES:
+			_note_seen()
+			_say(RISES_LAST)
+		DroveWalk.Last.GOES:
+			_say(GOES_LAST)
+		DroveWalk.Last.LOOKS:
+			_note_seen()
+			_say(LOOKS_AFTER if not is_late else (TOO_LATE if _wyrm.behavior_rules.seconds < DroveWalk.LOOKS_SECONDS / 2 else LIES_DOWN))
+		DroveWalk.Last.RETURNS:
+			_say(GOES_BACK)
+
+
+## Whoever has seen it get up knows what the four stones are.
+func _note_seen() -> void:
+	if not session.world_state.get_fact(SEEN):
+		session.world_state.set_fact(SEEN, true)
+		session.save()
+
+
+## Once in a round, as soon as one of them is in the view.
+func _tell_of_herd() -> void:
+	var animal: HerdAnimal = _herd().first()
+	if animal == null or _told_of == _herd().now() or not _is_in_view(animal.position, 0.0):
+		return
+	_told_of = _herd().now()
+	_say(HERD_RAN if _herd().has_run() else HERD_COMES[PathDecision.made(session.world_state)])
+
+
+## A friend is with the herd while it passes, at its old bed. It comes and goes unseen.
+func _watch_over_herd(delta: float) -> void:
+	if world.player.input_enabled:
+		_words.pass_time(delta)
+	var goes := PathDecision.made(session.world_state)
+	var is_evening := DroveWalk.round_of(goes, session.clock) >= 0
+	if is_evening != _is_shown and not _is_in_view(DroveWalk.HOME, UNSEEN):
+		if is_evening:
+			_place = DroveWalk.HOME
+			_get_up()
+			_with_herd.goal = _place
+			_with_herd.show(DroveWalk.Last.RETURNS)
+			_wyrm.behavior_rules = _with_herd
+		else:
+			_lie_down()
+	if not is_evening or not world.player.input_enabled:
+		return
+	_tell_of_herd()
+	var nearest: HerdAnimal = _herd().first()
+	if nearest == null or _herd().has_run():
+		return
+	if _is_shown:
+		_wyrm.look_to(nearest.position.x > _place.x)
+	var since: float = fmod(session.clock.seconds - DroveWalk.FIRST_ROUND, DroveWalk.ROUND)
+	var is_last_past := since > DroveWalk.seconds_until_last_is_at(DroveWalk.HOME.x, goes)
+	if is_last_past and _is_in_view(nearest.position, 0.0):
+		_say(FRIEND_WATCHES.replace("{name}", _friend_name()))
+
+
+## The name that the player gave it.
+func _friend_name() -> String:
+	for friend: CreatureInstance in session.party + session.sanctuary:
+		if friend.definition.id == SPAWN:
+			return friend.called()
+	return _species().species_name
+
+
+## From the day on which the herd was led around.
+func _note_who_is_alone() -> void:
+	var facts := session.world_state
+	if PathDecision.made(facts) == PathDecision.AROUND and not facts.get_fact(DroveWalk.ALONE_SINCE):
+		facts.set_fact(DroveWalk.ALONE_SINCE, session.clock.day)
+
+
+## It grows from one day to the next, and nobody sees how.
+func _show_moss(at_once := false) -> void:
+	var grown := DroveWalk.moss(PathDecision.made(session.world_state), session.world_state, session.clock)
+	if grown != _moss and (at_once or not _is_in_view(_place, UNSEEN)):
+		_moss = grown
+		_row.texture = WorldArt.generated(MOSS_PICTURES[grown])
+
+
+func _is_in_view(place: Vector2, distance: float) -> bool:
+	return WorldArt.is_near_view(self, place, distance)
+
+
 func _is_friend() -> bool:
 	return session.world_state.get_fact(_wyrm.spawn.fact())
 
@@ -319,4 +556,6 @@ func _say(text: String) -> void:
 	if world.get_node("Footprints")._words.visible:
 		_words.be_quiet()
 	else:
+		# Below somebody who stands north of the path the words would lie over the herd.
+		_words.stays_above = _herd().first() != null and world.player.position.y < DroveWalk.HOME.y
 		_words.say(text, world.player.position)
