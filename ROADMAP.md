@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Dragon.">
   </picture>
 </p>
 
@@ -75,6 +75,12 @@ Here the town got the water, and the pool is dry.
 
 <img src="design/verification/handheld/story/pool_after.png" width="560" alt="The same pool after the water went to the town: cracked, dry ground without Brackenewt.">
 
+**An icehouse, and somebody who came in with the ice.** Frazel is the first creature of Ice.
+It lives behind a thick door at the edge of Brassleaf, never wants a battle, and nobody tells
+you how to win it over. Watch what it does.
+
+<img src="design/verification/icehouse/4-comes-with-the-door-shut.png" width="560" alt="A round room of blue stone with blocks of ice stacked in sawdust. The door is shut. Frazel, a tall white stoat with needles of ice on its back, leaves its frosty bed and comes toward the player.">
+
 Also here:
 
 - **A town and a forest.** Walk through Brassleaf and Fernwood, talk to people, and have
@@ -111,7 +117,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
 | Familiar | More to learn after tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 | People | Communities that answer the same trouble in different ways, and remember what you decided. | [vision](VISION.md#narrative-foundation) |
-| Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
+| Creatures | The first of Dragon. The rules know this affinity, but nobody in the game has it yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Open questions
 

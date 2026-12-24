@@ -9,7 +9,7 @@ const PIXEL := ExplorationWorld.PIXEL
 const ORIGIN := Vector2(900, 9900)
 const SIZE := Vector2(320, 208)
 ## In front of the door, in the world.
-const DOOR := Vector2(690, 1044)
+const DOOR := Vector2(690, 1020)
 const NIGHT := Color("#172422")
 ## With the door shut, only the cracks around it give light.
 const DIM := Color("#172422", 0.34)

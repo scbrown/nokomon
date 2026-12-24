@@ -12,6 +12,8 @@ const COME_SPEED := 70.0
 ## It looks at a player who has stopped for so long before it comes.
 const LOOK_SECONDS := 1.2
 const BESIDE := 66.0
+## Somebody this near to the player is in its way on that side.
+const ELBOW_ROOM := 90.0
 ## It feels warmth this far ahead.
 const EDGE := 18.0
 ## So long it lies there still, after the air has turned cold again.
@@ -25,6 +27,10 @@ var needed: float
 var is_warm := func(_place: Vector2) -> bool: return false
 ## Set from outside: no corner is cold any more.
 var is_all_warm := false
+## Set from outside: somebody else beside the player, or INF.
+var neighbor := Vector2.INF
+## The place in front of its nose while it comes.
+var ahead: Vector2
 var _refuge: Vector2
 var _cold_for := RISE_SECONDS
 
@@ -69,21 +75,32 @@ func _lie_down(delta: float, place: Vector2) -> Vector2:
 
 
 func _come(delta: float, place: Vector2, player: PlayerView) -> Vector2:
-	if player.still_seconds < LOOK_SECONDS:
+	var is_moving := player.still_seconds < LOOK_SECONDS
+	if is_moving or state not in [State.WATCH, State.APPROACH, State.SETTLED, State.WAIT]:
 		_show(State.WATCH)
+	if is_moving or (state == State.WATCH and seconds < LOOK_SECONDS):
 		return Vector2.ZERO
-	var ahead := place.direction_to(player.place)
-	if place.distance_to(player.place) > BESIDE + 1.0:
-		if is_warm.call(place + ahead * EDGE):
+	var goal := _beside(place, player.place)
+	if place.distance_to(goal) > 1.0:
+		ahead = place + place.direction_to(goal) * EDGE
+		if is_warm.call(ahead):
 			_show(State.WATCH)
 			return Vector2.ZERO
 		_show(State.APPROACH)
-		return _toward(delta, place, player.place - ahead * BESIDE, COME_SPEED)
+		return _toward(delta, place, goal, COME_SPEED)
 	if state != State.WAIT:
 		_show(State.SETTLED)
 		if seconds >= needed:
 			_enter(State.WAIT)
 	return Vector2.ZERO
+
+
+## On its own side of the player, or on the other one if somebody is there.
+func _beside(place: Vector2, player_place: Vector2) -> Vector2:
+	var side := -1.0 if place.x < player_place.x else 1.0
+	if neighbor.distance_to(player_place) < ELBOW_ROOM:
+		side = -1.0 if neighbor.x > player_place.x else 1.0
+	return (player_place + Vector2(side * BESIDE, 0)).clamp(home.position, home.end)
 
 
 ## The cold place farthest from the player, or its bed.

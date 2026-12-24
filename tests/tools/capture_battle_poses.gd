@@ -12,7 +12,7 @@ extends SceneTree
 
 const FIRST_HALF: Array[StringName] = [&"mossling", &"cindervole", &"gloamoth", &"brackenewt", &"ampust"]
 const SECOND_HALF: Array[StringName] = [&"mossbarrow", &"kilnvole", &"mirewarden", &"antlermoth", &"srmimilghel"]
-const FARMLAND: Array[StringName] = [&"sparchin", &"levinback", &"lambcap", &"ringram", &"galewit"]
+const FARMLAND: Array[StringName] = [&"sparchin", &"levinback", &"lambcap", &"ringram", &"galewit", &"frazel"]
 ## Both creatures and the ground between them, in pixels of the view.
 const FIELD := Rect2i(96, 60, 464, 184)
 const GAP := 4

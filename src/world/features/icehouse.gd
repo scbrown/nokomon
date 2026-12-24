@@ -8,15 +8,15 @@ extends WorldFeature
 const FOUND := &"icehouse_found"
 const SPAWN := &"frazel"
 
-const FEET := Vector2(690, 1020)
+const FEET := Vector2(690, 996)
 const DOOR := IcehouseInside.DOOR
-const BASE := Rect2(576, 939, 228, 81)
+const BASE := Rect2(576, 915, 228, 81)
 ## Whoever walks up here goes in.
-const DOORWAY := Rect2(666, 1020, 48, 24)
+const DOORWAY := Rect2(666, 996, 48, 24)
 const REACH := 62.0
-const KEEPER := Vector2(774, 1050)
-const SLEDGE := Vector2(606, 1059)
-const SLEDGE_BASE := Rect2(555, 1035, 102, 24)
+const KEEPER := Vector2(774, 1029)
+const SLEDGE := Vector2(600, 1035)
+const SLEDGE_BASE := Rect2(549, 1011, 102, 24)
 const FADE_SECONDS := 0.18
 ## A familiar that glows warms the air this far around it.
 const GLOW_WARMTH := 210.0
@@ -214,6 +214,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_breathe(delta)
 	_show_day()
+	_rules.neighbor = Vector2.INF if _is_hidden else _familiar.companion.position
 	_rules.is_all_warm = _is_warm_outside() and not _is_shut and not session.clock.is_raining()
 	if _is_hidden and _familiar.is_there(self):
 		_familiar.companion.hide()
@@ -294,10 +295,9 @@ func _words_for(state: CreatureBehavior.State) -> String:
 		CreatureBehavior.State.WATCH:
 			if _shown_state == CreatureBehavior.State.REST:
 				return WORDS_RISES
-			var ahead := feet + feet.direction_to(world.player.position) * ColdBehavior.EDGE
-			if _shown_state == CreatureBehavior.State.APPROACH and _is_in_light(ahead):
+			if _shown_state == CreatureBehavior.State.APPROACH and _is_in_light(_rules.ahead):
 				return WORDS_LIGHT % who
-			if _shown_state == CreatureBehavior.State.APPROACH and _is_in_draught(ahead):
+			if _shown_state == CreatureBehavior.State.APPROACH and _is_in_draught(_rules.ahead):
 				return WORDS_DRAUGHT
 	return ""
 
@@ -315,6 +315,8 @@ func _show_faint(is_faint: bool) -> void:
 	if _stoat.creature_texture != picture:
 		_stoat.creature_texture = picture
 		_stoat.queue_redraw()
+		# It does not sleep, as the sign for a rest would say.
+		_stoat._sign.visible = not is_faint
 
 
 func _welcome() -> void:
