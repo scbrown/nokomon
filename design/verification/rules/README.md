@@ -46,7 +46,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
 | Relationships with communities and conservation-minded groups. | People speak for the town, the fields or the herd, and say what they think of a decision. There are no groups, and nobody becomes closer or colder to the player. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
-| Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
+| Desktop builds, a part of the prototype. | A program plays the whole story in all of them, in the one for Windows without a graphics card and without sound ([how that went](../play-through/windows.md)). No person has played that one yet. |
 
 ## `VISION.md`
 
