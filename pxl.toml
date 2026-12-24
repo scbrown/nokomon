@@ -100,6 +100,30 @@ out = "assets/gen/familiar_portrait_glow_burrow.png"
 
 [[images]]
 scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_track" }
+out = "assets/gen/familiar_portrait_track.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow_track" }
+out = "assets/gen/familiar_portrait_glow_track.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_burrow_track" }
+out = "assets/gen/familiar_portrait_burrow_track.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow_burrow_track" }
+out = "assets/gen/familiar_portrait_glow_burrow_track.png"
+
+[[images]]
+scale = 1
 sprite = "cold_locomotive"
 out = "assets/gen/cold_locomotive.png"
 
@@ -1462,6 +1486,70 @@ out = "assets/gen/mossling_asleep.png"
 scale = 1
 sprite = "cindervole_asleep"
 out = "assets/gen/cindervole_asleep.png"
+
+#
+#
+#
+# === set: tracks and the glade ===
+[[images]]
+scale = 1
+sprite = "track_soot"
+out = "assets/gen/track_soot.png"
+
+[[images]]
+scale = 1
+sprite = "track_moss"
+out = "assets/gen/track_moss.png"
+
+[[images]]
+scale = 1
+sprite = "track_press"
+out = "assets/gen/track_press.png"
+
+[[images]]
+scale = 1
+sprite = "track_ash"
+out = "assets/gen/track_ash.png"
+
+[[images]]
+scale = 1
+sprite = "track_wet"
+out = "assets/gen/track_wet.png"
+
+[[images]]
+scale = 1
+sprite = "track_feather"
+out = "assets/gen/track_feather.png"
+
+[[images]]
+scale = 1
+sprite = "track_boot"
+out = "assets/gen/track_boot.png"
+
+[[images]]
+scale = 1
+sprite = "track_sprout"
+out = "assets/gen/track_sprout.png"
+
+[[images]]
+scale = 1
+sprite = "moss_bed"
+out = "assets/gen/moss_bed.png"
+
+[[images]]
+scale = 1
+sprite = "charcoal_pit"
+out = "assets/gen/charcoal_pit.png"
+
+[[images]]
+scale = 1
+composition = "scenery_shrub_parted"
+out = "assets/gen/scenery_shrub_parted.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_asleep"
+out = "assets/gen/kilnvole_asleep.png"
 
 #
 #
