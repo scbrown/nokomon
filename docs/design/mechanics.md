@@ -1722,7 +1722,8 @@ game shows them; [`narration.md`](narration.md) lists them for whoever records t
 - Places and music go down to a third meanwhile (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
-hand, and nothing that it made is in the game or in the repository.
+hand, and nothing that it made is in the repository. When a line gets other words, its
+recording in a pack still says the old ones and has to be made again.
 
 ## Proof
 

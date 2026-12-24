@@ -161,6 +161,18 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(len(self.sounds_asked()), 2)
         self.assertEqual(sum(entry["cost"] for entry in self.made()), 80)
 
+    def test_a_line_is_read_as_a_part_of_the_whole(self):
+        code, said = self.run_tool([{**SPEECH, "before": "The lever moves.", "after": "Reeds bend."}, {**SPEECH, "name": "speech/b"}])
+        self.assertEqual(code, 0, said)
+        between, alone = [body for _path, body in self.server.asked if body is not None]
+        self.assertEqual(between["text"], SPEECH["text"])
+        self.assertEqual((between["previous_text"], between["next_text"]), ("The lever moves.", "Reeds bend."))
+        self.assertFalse({"previous_text", "next_text"} & set(alone))
+        self.assertEqual(self.made()[0]["settings"]["next_text"], "Reeds bend.")
+        # Among other neighbours it is read in another way, so it is asked for again.
+        self.run_tool([{**SPEECH, "before": "The lever moves.", "after": "Frogs call."}])
+        self.assertEqual(len(self.sounds_asked()), 3)
+
     def test_a_cost_that_is_not_told_is_estimated(self):
         self.server.says_cost = False
         self.run_tool([CALL, SPEECH])
@@ -186,9 +198,22 @@ class SampleTests(unittest.TestCase):
         self.assertEqual([entry["file"] for entry in entries], ["calls/newt_1.mp3", "calls/newt_2.mp3"])
         self.assertEqual(set(entries[0]), set(make_samples.SHOWN))
 
-    def test_the_list_in_the_repository_is_complete(self):
-        entries = json.loads((ROOT / "tools/sound/samples.json").read_text(encoding="utf-8"))
-        self.assertGreater(len(entries), 0)
+    def test_a_list_holds_the_sounds_of_several_folders(self):
+        self.run_tool([CALL])
+        first, self.folder = self.folder, self.home / "more"
+        self.folder.mkdir()
+        self.run_tool([{**CALL, "name": "places/marsh", "takes": 1}])
+        target = self.home / "list.json"
+        self.assertEqual(make_samples.main(["--list", str(first), str(self.folder), str(target)], {}, self.address), 0)
+        files = [entry["file"] for entry in json.loads(target.read_text())]
+        self.assertEqual(files, ["calls/newt_1.mp3", "calls/newt_2.mp3", "places/marsh_1.mp3"])
+
+    def test_the_lists_in_the_repository_are_complete(self):
+        entries = []
+        for name in ("samples.json", "remaining.json"):
+            listed = json.loads((ROOT / "tools/sound" / name).read_text(encoding="utf-8"))
+            self.assertGreater(len(listed), 0)
+            entries += listed
         self.assertEqual(len({entry["file"] for entry in entries}), len(entries))
         for entry in entries:
             with self.subTest(file=entry["file"]):

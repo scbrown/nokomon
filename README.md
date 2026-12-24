@@ -6,6 +6,8 @@ You make friends by understanding who lives there, and battle in turns.
 A familiar travels with you and learns as you go.
 Your decisions change the towns and the wild, and none of them is free.
 
+Nokomon is made for adults, for players 18 and over.
+
 <img src="design/verification/time-and-weather/brassleaf-night-with-water.png" width="640" alt="Brassleaf at night: lamps light the path beside a locomotive, the clinic's windows shine, the mill wheel turns, and a small green creature sleeps at the edge of the forest.">
 
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.

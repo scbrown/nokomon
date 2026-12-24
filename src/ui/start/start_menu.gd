@@ -12,6 +12,9 @@ const BACK := &"back"
 const QUIT := &"quit"
 const CORNER := Vector2(66, 57)
 const WIDTH := 468
+## Said with a sound pack, because the service that makes its voices and sounds asks for it.
+const FOR_ADULTS := "For players 18 and over"
+const FOR_ADULTS_MARGIN := 24
 
 ## Where the game is saved. A test or tool has to set it before adding the menu
 ## to the tree; only the running game uses the player's save.
@@ -20,6 +23,7 @@ var store: SaveStore
 var _save: SaveData
 var _list: MenuList
 var _message: Label
+var _for_adults: Label
 
 
 func _ready() -> void:
@@ -106,8 +110,9 @@ func _on_cancelled() -> void:
 		_show_first_page()
 
 
-## The fourth volume needs the room of the message above the list.
+## The fourth volume needs the room of the message above the list, and that at the lower edge.
 func _on_sound_shown(is_shown: bool) -> void:
+	_for_adults.visible = Sound.has_pack() and not is_shown
 	_message.visible = not _message.text.is_empty() and not (is_shown and Sound.has_voice())
 
 
@@ -145,3 +150,12 @@ func _build_interface() -> void:
 	_list.cancelled.connect(_on_cancelled)
 	_list.sound_shown.connect(_on_sound_shown)
 	inside.add_child(_list)
+	_for_adults = Label.new()
+	_for_adults.name = "ForAdults"
+	_for_adults.theme_type_variation = &"NoticeLabel"
+	_for_adults.text = FOR_ADULTS
+	_for_adults.visible = Sound.has_pack()
+	add_child(_for_adults)
+	_for_adults.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, FOR_ADULTS_MARGIN)
+	_for_adults.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_for_adults.grow_vertical = Control.GROW_DIRECTION_BEGIN
