@@ -277,6 +277,29 @@ godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
 ```
 
+## Saving
+
+The game keeps one local save, `user://save.json` (browser storage on the web):
+the party with given names, level, HP and cosmetics, the satchel, and the
+player's region and position. It saves by itself after an encounter ends and
+after a satchel change, never during a battle, and continues from the save at
+start. Walking alone does not save.
+
+- `src/save/save_data.gd` is the format: a schema version and stable content
+  IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
+- `src/save/save_store.gd` writes a temporary file and then replaces the save.
+  A damaged, newer or unknown-content save is renamed to
+  `save.aside-1.json` and so on, and a new game starts with a notice.
+- `src/save/save_migrations.gd` is the table of upgrades between versions.
+
+To start over, delete `save.json`. Tests and tools that add the main scene
+themselves have no save file unless they set `Main.save_store`.
+
+```sh
+godot --headless --path . --script tests/test_save_store.gd
+godot --headless --path . --script tests/test_save_continue.gd
+```
+
 ## Hand-drawn art sources
 
 Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`
