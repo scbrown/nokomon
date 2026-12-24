@@ -120,6 +120,10 @@ Copy a file in `src/data/spawns/`, for example `mossling.tres`, and change:
 - `whereabouts`, which goes on from its name: "just east of town",
 - `lowest_level` and `highest_level`.
 
+Give it a place of its own, away from everybody else's `home`. Hints name whoever is nearest
+to the town. If that can be the new one, write a line for it in `FRIEND_LINES` in
+`src/game/story_guide.gd`; without one the hint stays general.
+
 Now start the game, walk there and give it a treat. An evolved form needs no place of its
 own when its young form can be met. Who is met only in the story stands in
 `src/data/encounters/`.
@@ -145,5 +149,6 @@ Some tests also hold a list of creatures, because somebody has to decide:
 | `tests/test_encounter_balance.gd` | whom the player may bring to the rival and the guardian |
 | `tests/test_move_balance_farm.gd` | whose moves are compared |
 | `tests/test_content.gd`, `tests/test_sounds.py` | who evolves into whom |
+| `tests/test_item_use.gd`, `tests/test_story_guide.gd` | whom the hints name, and in which order, when it takes food |
 
 All tests run for every pull request. Then add the creature to [mechanics.md](mechanics.md).
