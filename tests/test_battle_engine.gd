@@ -117,7 +117,7 @@ func _test_damage_uses_affinity_level_and_stage() -> void:
 	_expect_equal(_first(battle.submit(BattleAction.use_move(&"loam_shove")), &"damage", 1).amount, 12, "10 + 16 - 14")
 	battle.submit(BattleAction.use_move(&"stoke"))
 	target.current_hp = target.max_hp()
-	_expect_equal(_first(battle.submit(BattleAction.use_move(&"loam_shove")), &"damage", 1).amount, 20, "10 + 16 x 1.5 - 14")
+	_expect_equal(_first(battle.submit(BattleAction.use_move(&"loam_shove")), &"damage", 1).amount, 18, "12 x 1.5")
 	# Ember Nip 9 + 10 + 5 - 14, twice for Fire on Plant.
 	battle = BattleState.create([_creature(&"cindervole", 5)], [_creature(&"mossling", 5)], WILD)
 	var data: Dictionary = _first(battle.submit(BattleAction.use_move(&"ember_nip")), &"damage", 1)
@@ -146,8 +146,8 @@ func _test_scorched() -> void:
 	enemy.status = &"scorched"
 	enemy.current_hp = 30
 	var events := battle.submit(BattleAction.use_move(&"stoke"))
-	# Stump Bump 8 + 15 - 16 would be 7; attack 15 x 0.75 leaves 3.25.
-	_expect_equal(_first(events, &"damage", 0).amount, 3, "attack is three quarters")
+	# Stump Bump 8 + 15 - 16 would be 7.
+	_expect_equal(_first(events, &"damage", 0).amount, 5, "three quarters of the damage")
 	_expect_equal(_first(events, &"damage", 1), {"amount": 3, "hp": 29, "cause": &"scorched", "effectiveness": 1.0}, "a twelfth of 38, after 2 from Dew Drinker")
 	for turn in 4:
 		events = battle.submit(BattleAction.use_move(&"stoke"))
@@ -206,8 +206,8 @@ func _test_soaked() -> void:
 		battle = BattleState.create([_creature(&"mossling", 5, [spark.id, &"dew_rest"])], [target], RIVAL)
 		amounts.append(_first(battle.submit(BattleAction.use_move(spark.id)), &"damage", 1).amount)
 	ContentCatalog._folders["moves"].erase(spark.id)
-	# Staring Wings leave attack at 10: 10 + 10 - 14, then half as much again.
-	_expect_equal(amounts, [6, 9], "Electric deals 1.5 times the damage")
+	# 10 + 15 - 14, two thirds of it after Staring Wings, then half as much again.
+	_expect_equal(amounts, [7, 11], "Electric deals 1.5 times the damage")
 
 
 func _test_rooted() -> void:

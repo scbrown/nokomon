@@ -62,13 +62,15 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
   attacker's list names the defender, and half if the *defender's* list names the
   attacker. Both can apply. With two affinities the factors multiply.
-- **Damage:** `max(1, round(max(1, power + attack - defense) / defense stage * affinity * other))`,
-  where attack includes level and stage, and defense its level. Speed includes
-  level and stage.
+- **Damage:**
+  `max(1, round(max(1, power + attack - defense) * attack stage / defense stage * affinity * other))`,
+  where attack and defense include the level. Speed includes level and stage.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
-  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for defense divides
-  the damage, so one stage up takes off a third (**Proposal**). They end with the
-  battle or when the creature leaves the field.
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for attack multiplies
+  the damage and the one for defense divides it. So one stage is worth the same
+  share of the damage whichever technique is used: attack up or defense down adds
+  half, attack down or defense up takes off a third (**Proposal**). They end with
+  the battle or when the creature leaves the field.
 - **Turn order:** withdraw, then switch, then moves by priority, then by speed.
   On an exact tie the player's side goes first (**Proposal**).
 - **Moves:** three techniques and one Instinct, which never deals damage. There
@@ -89,7 +91,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 
 | Status | Effect |
 | --- | --- |
-| Scorched | Loses 1/12 of maximum HP each turn; attack is 3/4 |
+| Scorched | Loses 1/12 of maximum HP each turn; its techniques deal 3/4 of the damage |
 | Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
 | Soaked | Speed is halved; takes 1.5x from Electric. Ends Scorched |
 | Rooted | Cannot switch or withdraw for 3 turns |

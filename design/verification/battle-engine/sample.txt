@@ -48,35 +48,22 @@ Turn 5   Puddle 17/48, Poisoned   |   Gloamoth 26/42, Soaked
   Puddle is no longer Poisoned.
   Puddle's defense rises (stage +1).
   The opponent's Gloamoth uses Scale Dust.
-  Puddle loses 2 HP (15 left). It works very well!
+  Puddle loses 9 HP (8 left). It works very well!
   Puddle is now Poisoned.
-  Puddle loses 3 HP from being Poisoned (12 left).
+  Puddle loses 3 HP from being Poisoned (5 left).
 
-Turn 6   Puddle 12/48, Poisoned   |   Gloamoth 26/42, Soaked
+Turn 6   Puddle 5/48, Poisoned   |   Gloamoth 26/42, Soaked
   The opponent's Gloamoth is about to strike.
 > Use Undertow
   Puddle uses Undertow.
   The opponent's Gloamoth loses 20 HP (6 left). It works very well!
   The opponent's Gloamoth uses Scale Dust.
-  Puddle loses 2 HP (10 left). It works very well!
-  Puddle has a status already, so it is not Poisoned.
-  Puddle loses 6 HP from being Poisoned (4 left).
-
-Turn 7   Puddle 4/48, Poisoned   |   Gloamoth 6/42, Soaked
-  The opponent's Gloamoth is about to strike.
-> Use Still Pool
-  Puddle uses Still Pool.
-  Puddle is no longer Poisoned.
-  Puddle's defense rises (stage +2).
-  The opponent's Gloamoth uses Scale Dust.
-  Puddle loses 2 HP (2 left). It works very well!
-  Puddle is now Poisoned.
-  Puddle loses 2 HP from being Poisoned (0 left).
+  Puddle loses 5 HP (0 left). It works very well!
   Puddle faints.
 > Send in Pip
   Pip comes in with 44 HP.
 
-Turn 8   Pip 44/44   |   Gloamoth 6/42, Soaked
+Turn 7   Pip 44/44   |   Gloamoth 6/42, Soaked
   The opponent's Gloamoth is about to hinder you.
 > Use Tomb Dust
   Pip uses Tomb Dust.
@@ -84,7 +71,7 @@ Turn 8   Pip 44/44   |   Gloamoth 6/42, Soaked
   The opponent's Gloamoth faints.
   The opponent's Cindervole comes in with 42 HP.
 
-Turn 9   Pip 44/44   |   Cindervole 42/42
+Turn 8   Pip 44/44   |   Cindervole 42/42
   The opponent's Cindervole is about to guard itself.
 > Use Locust Rasp
   Pip uses Locust Rasp.
@@ -94,43 +81,43 @@ Turn 9   Pip 44/44   |   Cindervole 42/42
   The opponent's Cindervole's attack rises (stage +1).
   The opponent's Cindervole's speed rises (stage +1).
 
-Turn 10   Pip 44/44   |   Cindervole 31/42
+Turn 9   Pip 44/44   |   Cindervole 31/42
   The opponent's Cindervole is about to strike.
 > Use Tomb Dust
   The opponent's Cindervole uses Soot Kick.
-  Pip loses 31 HP (13 left). It works very well!
+  Pip loses 21 HP (23 left). It works very well!
   Pip's attack falls (stage -1).
   Pip uses Tomb Dust.
-  The opponent's Cindervole loses 9 HP (22 left).
+  The opponent's Cindervole loses 10 HP (21 left).
   The opponent's Cindervole is now Dazed.
 
-Turn 11   Pip 13/44   |   Cindervole 22/42, Dazed
+Turn 10   Pip 23/44   |   Cindervole 21/42, Dazed
   The opponent's Cindervole is about to strike.
-> Use Shed Husk
-  Pip uses Shed Husk.
-  Pip takes only 40% of the damage this turn.
+> Use Swarm Descent
   The opponent's Cindervole uses Firebox Breath.
-  Pip loses 12 HP (1 left). It works very well!
+  Pip loses 21 HP (2 left). It works very well!
   Pip is now Scorched.
-  Pip loses 1 HP from being Scorched (0 left).
+  Pip uses Swarm Descent.
+  The opponent's Cindervole loses 9 HP (12 left).
+  Pip loses 2 HP from being Scorched (0 left).
   Pip faints.
 > Send in Button
   Button comes in with 42 HP.
 
-Turn 12   Button 42/42   |   Cindervole 22/42, Dazed
+Turn 11   Button 42/42   |   Cindervole 12/42, Dazed
   The opponent's Cindervole is about to strike.
 > Use Stump Bump
   The opponent's Cindervole uses Soot Kick.
-  Button loses 33 HP (9 left). It works very well!
+  Button loses 36 HP (6 left). It works very well!
   Button's attack falls (stage -1).
   Button uses Stump Bump.
-  The opponent's Cindervole loses 9 HP (13 left).
-  Button recovers 3 HP thanks to Dew Drinker (12 now).
+  The opponent's Cindervole loses 9 HP (3 left).
+  Button recovers 3 HP thanks to Dew Drinker (9 now).
 
-Turn 13   Button 12/42   |   Cindervole 13/42, Dazed
+Turn 12   Button 9/42   |   Cindervole 3/42, Dazed
   The opponent's Cindervole is about to strike.
 > Use Moss Poultice
   The opponent's Cindervole uses Firebox Breath.
-  Button loses 12 HP (0 left). It works very well!
+  Button loses 9 HP (0 left). It works very well!
   Button faints.
   The battle is lost.
