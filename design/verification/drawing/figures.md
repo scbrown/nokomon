@@ -22,17 +22,28 @@ the computer does not change these.
 
 | Scene | Window | before | after |
 | --- | --- | --- | --- |
-COUNTS
+| start menu | 640 x 360 | 599 | 101 |
+| town | 640 x 360 | 600 | 0 |
+| Fernwood | 640 x 360 | 600 | 56 |
+| Hollow | 640 x 360 | 600 | 310 |
+| pause menu | 640 x 360 | 600 | 0 |
+| start menu | 1280 x 720 | 599 | 100 |
+| town | 1280 x 720 | 600 | 465 |
+| Fernwood | 1280 x 720 | 600 | 266 |
+| Hollow | 1280 x 720 | 600 | 446 |
+| pause menu | 1280 x 720 | 600 | 0 |
 
-What is left in Fernwood and the Hollow is a creature that walks about in view.
+What is left are creatures that walk about in view or right beside it. The larger window
+shows more of the world, so from town it reaches the first of them.
 
 ## Processor seconds for each minute of play
 
 The exported web build in Chrome without a graphics card, `tests/tools/measure_web.py`,
 15 seconds for each figure, before and after directly one after the other. The computer
 was very busy with other work, on six shared cores: the game before could draw only 8 to 18
-pictures a second instead of 60, so on a free computer the difference is larger. One
-figure can be a third off; the count above is the reliable one.
+pictures a second instead of 60, so on a free computer the difference should be larger. One
+figure can be a third off and more; the count above is the reliable one. These were measured
+before the last step, which leaves alone what is just outside the view, too.
 
 | Scene | Window | before | after | pictures a second before | after |
 | --- | --- | --- | --- | --- | --- |
