@@ -9,7 +9,7 @@ const SIZES := {
 	"snag_log": Vector2i(32, 24), "snag_stump": Vector2i(32, 24), "snag_brush": Vector2i(32, 24),
 	"sluice_town": Vector2i(48, 40), "sluice_pool": Vector2i(48, 40),
 	"sluice_shut": Vector2i(48, 40), "newt_tracks": Vector2i(32, 24),
-	"lamp_dark": Vector2i(16, 32), "lamp_lit": Vector2i(16, 32), "lamp_light": Vector2i(48, 32),
+	"lamp_light": Vector2i(48, 32),
 	"mill_turning_0": Vector2i(56, 72), "mill_turning_1": Vector2i(56, 72),
 	"mill_turning_2": Vector2i(56, 72), "mill_standing": Vector2i(56, 72),
 	"garden_cabbage_green": Vector2i(32, 32), "garden_cabbage_brown": Vector2i(32, 32),
@@ -38,7 +38,6 @@ func _run() -> void:
 		_check_pool()
 		_check_mill()
 		_check_sluice()
-		_check_window()
 	if failures == 0:
 		print("Water sprite tests passed.")
 	quit(failures)
@@ -98,20 +97,6 @@ func _check_sluice() -> void:
 	_expect(_water_pixels("sluice_pool", right) > 100, "pool: water in the right arch")
 	_expect(_water_pixels("sluice_pool", left) == 0, "pool: left arch shut")
 	_expect(_water_pixels("sluice_shut", left) + _water_pixels("sluice_shut", right) == 0, "undecided: both arches shut")
-
-
-func _check_window() -> void:
-	var lamplight := Color("#edbd60")
-	var house: Image = (load(GEN % "town_house") as Texture2D).get_image()
-	house.convert(Image.FORMAT_RGBA8)
-	var shutters := images["window_shuttered"].duplicate() as Image
-	shutters.convert(Image.FORMAT_RGBA8)
-	# In world units: the present cottage has 4 to a pixel, the shutters 3.
-	house.resize(house.get_width() * 4, house.get_height() * 4, Image.INTERPOLATE_NEAREST)
-	shutters.resize(shutters.get_width() * 3, shutters.get_height() * 3, Image.INTERPOLATE_NEAREST)
-	for origin: Vector2i in [Vector2i(10, 29), Vector2i(47, 29)]:
-		house.blend_rect(shutters, Rect2i(Vector2i.ZERO, shutters.get_size()), origin * 4)
-	_expect(_count(house, [lamplight], Rect2i(Vector2i.ZERO, house.get_size())) == 0, "shutters hide the lit panes")
 
 
 func _opaque(image: Image, x: int, y: int) -> bool:

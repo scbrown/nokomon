@@ -10,6 +10,7 @@ const HOP_SECONDS := 0.3
 const SHIVER_SECONDS := 0.1
 ## Opacity that comes or goes in a second.
 const FADE_SPEED := 4.0
+const SHADOW := Color(0.02, 0.05, 0.04, 0.48)
 ## Between the sign and the top of the creature, in source pixels.
 const SIGN_GAP := 3
 
@@ -129,7 +130,8 @@ func _draw() -> void:
 	var half_width := 24.0
 	if creature_texture != null:
 		half_width = _used_rect().size.x * _pixel_scale() * 0.4
-	_draw_ellipse(Vector2(0, GROUND - 3), Vector2(half_width, 12), Color(0.02, 0.05, 0.04, 0.48))
+	for row in shadow_rows(Vector2(0, GROUND - 3), Vector2i(roundi(half_width / ExplorationWorld.PIXEL), 4)):
+		draw_rect(row, SHADOW)
 	if creature_texture != null:
 		_draw_picture()
 		return
@@ -165,12 +167,13 @@ func _draw_picture() -> void:
 	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics)
 
 
-func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
-	var points := PackedVector2Array()
-	for index in 20:
-		var angle := TAU * float(index) / 20.0
-		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
-	draw_colored_polygon(points, color)
+## The rows of an ellipse in whole source pixels, like all the art.
+static func shadow_rows(center: Vector2, radii: Vector2i) -> Array[Rect2]:
+	var rows: Array[Rect2] = []
+	for row in range(-radii.y, radii.y):
+		var half := roundi(radii.x * sqrt(1.0 - pow((row + 0.5) / radii.y, 2)))
+		rows.append(Rect2(center + Vector2(-half, row) * ExplorationWorld.PIXEL, Vector2(2 * half, 1) * ExplorationWorld.PIXEL))
+	return rows
 
 
 func creature_id() -> StringName:
