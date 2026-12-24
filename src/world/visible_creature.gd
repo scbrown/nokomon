@@ -31,6 +31,19 @@ var behavior_rules: CreatureBehavior
 ## Hidden, until WildCreatures brings it back.
 var is_away := false
 var away_seconds := 0.0
+## Whoever is out of sight goes on as ever, but is not moved on the canvas: that
+## would draw the whole window anew.
+var is_in_sight := true:
+	set(value):
+		if value == is_in_sight:
+			return
+		_feet = feet()
+		is_in_sight = value
+		if value:
+			position = _feet - Vector2(0, GROUND)
+			queue_redraw()
+## Where it really is while it is out of sight.
+var _feet: Vector2
 var _sign: CreatureSign
 ## All creatures are drawn facing left.
 var _faces_right := false
@@ -65,13 +78,15 @@ func start_encounter() -> void:
 
 
 func feet() -> Vector2:
-	return position + Vector2(0, GROUND)
+	return position + Vector2(0, GROUND) if is_in_sight else _feet
 
 
 ## Go to `to` and show what the creature is doing.
 func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var step := to - feet()
-	if step != Vector2.ZERO:
+	if not is_in_sight:
+		_feet = to
+	elif step != Vector2.ZERO:
 		position = to - Vector2(0, GROUND)
 	var is_walking := step.length() > 1.0 * delta
 	var state := behavior_rules.state
@@ -106,6 +121,7 @@ func leave(for_seconds: float) -> void:
 ## Fade in at the place where it belongs.
 func come_back() -> void:
 	is_away = false
+	is_in_sight = true
 	position = spawn.position
 	self_modulate.a = 0.0
 	if behavior_rules != null:
@@ -118,7 +134,8 @@ func _pose(faces_right: bool, shift: Vector2i, lean: int) -> void:
 		_faces_right = faces_right
 		_shift = shift
 		_lean = lean
-		queue_redraw()
+		if is_in_sight:
+			queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:

@@ -139,7 +139,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_stove_seconds += delta
-	_stove.texture = WorldArt.generated("clinic_stove_%d" % (int(_stove_seconds / STOVE_SECONDS) % 2))
+	if WorldArt.is_near_view(self, _stove.global_position, 200.0):
+		_stove.texture = WorldArt.generated("clinic_stove_%d" % (int(_stove_seconds / STOVE_SECONDS) % 2))
 
 
 ## Where a step of the player ends. Someone in a wall or a chair may walk out.

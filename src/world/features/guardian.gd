@@ -74,7 +74,8 @@ func _process(delta: float) -> void:
 	if _busy or _is_calm():
 		return
 	_breath = fmod(_breath + delta, BREATH_SECONDS * BREATHS.size())
-	_show(BREATHS[int(_breath / BREATH_SECONDS)])
+	if WorldArt.is_near_view(self, _antlermoth.position, 200.0):
+		_show(BREATHS[int(_breath / BREATH_SECONDS)])
 
 
 func _meet() -> void:

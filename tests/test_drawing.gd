@@ -30,9 +30,10 @@ func _run() -> void:
 		_main.session.world_state.set_fact(&"adaptation_glow", place == "the Hollow")
 		await _test_standing_still(place)
 	await _test_view()
-	await _test_far_creatures()
+	await _test_view_elsewhere()
 	_main.free()
-	await _test_same_places()
+	await _test_far_creatures()
+	await _test_mill()
 	await _test_start_menu()
 	print("drawing: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -94,44 +95,61 @@ func _test_view() -> void:
 	other.free()
 
 
-## Whoever nobody can see takes few steps, but gets as far; whoever is near takes all.
+## Whoever nobody can see goes on without being moved on the canvas, and is at the same
+## place at the same time as if it were seen: also when the player comes at once.
 func _test_far_creatures() -> void:
-	var wild := _main.world._wild
-	for near: bool in [false, true]:
-		var moth := _main.world.creature_named("Gloamoth")
-		moth.behavior_rules.reset()
-		_main.world.place_player(Vector2(430, 500) if not near else moth.position + Vector2(-400, 0))
-		wild._safe_seconds = 100.0
-		var steps := 0
-		var way := 0.0
-		var last := moth.position
-		for step in 20 * 60:
-			await physics_frame
-			if moth.position != last:
-				steps += 1
-				way += moth.position.distance_to(last)
-				last = moth.position
-		_expect(way > 200.0, "it walks about: %d" % way)
-		_expect(steps > 200 if near else steps <= 80, "%d steps in 20 s, %s" % [steps, "near" if near else "far away"])
-
-
-## The same time, once with everybody taking every step: they end at the same places,
-## also when the player comes from far away at once.
-func _test_same_places() -> void:
 	var ends := []
-	for saves: bool in [true, false]:
+	for hides: bool in [true, false]:
 		var main: Main = load("res://src/main/main.tscn").instantiate()
 		root.add_child(main)
 		await physics_frame
+		var moth := main.world.creature_named("Gloamoth")
+		var moved := {}
+		var start := moth.feet()
 		for step in 1000:
-			if not saves:
-				main.world._wild.catch_up()
+			if not hides:
+				main.world._wild.show_all()
 			await physics_frame
+			moved[moth.position] = true
+		_expect(moth.feet().distance_to(start) > 20.0, "it walks about")
+		_expect(moved.size() <= 2 if hides else moved.size() > 200, "it is moved %d times, %s" % [moved.size(), hides])
 		main.world.set_player_input_enabled(false)
 		main.world.place_player(PLACES.Fernwood)
 		ends.append(main.world._wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position))
 		main.free()
-	_expect(ends[0] == ends[1], "saved steps lead to the same places: %s, %s" % ends)
+	_expect(ends[0] == ends[1], "everybody is where they should be: %s, %s" % ends)
+
+
+## The talks after the water decision look at places far from the player.
+func _test_view_elsewhere() -> void:
+	var moth := _main.world.creature_named("Gloamoth")
+	_main.world.place_player(PLACES.town)
+	await _seconds(1)
+	_expect(not moth.is_in_sight, "nobody sees it from the town")
+	_main.world.set_player_input_enabled(false)
+	var camera := WorldCamera.new()
+	camera.position = moth.feet()
+	root.add_child(camera)
+	camera.make_current()
+	await _seconds(0.1)
+	_expect(moth.is_in_sight and moth.position == moth.feet() - Vector2(0, VisibleCreature.GROUND), "it is there for another camera")
+	camera.free()
+	_main.world._camera.make_current()
+	_main.world.set_player_input_enabled(true)
+
+
+## The mill turns after one of the water decisions, but not for the forest.
+func _test_mill() -> void:
+	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
+	root.add_child(_main)
+	await _test_standing_still("Fernwood")
+	var wheel: AnimatedSprite2D = _main.world.get_node("TownWater")._turning_mill
+	_expect(not wheel.is_playing(), "nobody sees the wheel from the forest")
+	_main.world.place_player(Vector2(735, 400))
+	await _seconds(0.1)
+	_expect(wheel.is_playing(), "the wheel turns before the player")
+	_main.free()
 
 
 func _test_start_menu() -> void:
@@ -143,7 +161,7 @@ func _test_start_menu() -> void:
 	_count_drawing(menu)
 	await _seconds(SECONDS)
 	var town := menu.get_node("EveningTown")
-	_expect(_drawn.get(town, 0) >= 15 * SECONDS and _drawn[town] <= 21 * SECONDS, "the fireflies move: %d" % _drawn.get(town, 0))
+	_expect(_drawn.get(town, 0) >= 8 * SECONDS and _drawn[town] <= 11 * SECONDS, "the fireflies move: %d" % _drawn.get(town, 0))
 	_drawn.erase(town)
 	_expect_little("in the start menu")
 	menu.free()
@@ -160,7 +178,8 @@ func _count_drawing(parent: Node) -> void:
 
 func _expect_little(where: String) -> void:
 	for node in _drawn:
-		_expect(_drawn[node] <= MOST_IN_A_SECOND * SECONDS, "%s is drawn %d times in %d s %s" % [node.get_path(), _drawn[node], SECONDS, where])
+		var is_seen := not node is Node2D or WorldArt.is_near_view(node, (node as Node2D).global_position, 400.0)
+		_expect(_drawn[node] <= (MOST_IN_A_SECOND * SECONDS if is_seen else 0), "%s is drawn %d times in %d s %s" % [node.get_path(), _drawn[node], SECONDS, where])
 
 
 func _seconds(seconds: float) -> void:

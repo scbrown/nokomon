@@ -133,7 +133,7 @@ func set_player_input_enabled(enabled: bool) -> void:
 
 ## Move the player at once, without the camera gliding after them.
 func place_player(position_value: Vector2) -> void:
-	_wild.catch_up()
+	_wild.show_all()
 	player.position = _inside_world(position_value)
 	_camera.reset_smoothing()
 

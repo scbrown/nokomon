@@ -51,7 +51,7 @@ const LIGHTS := {
 
 ## The fireflies are slow, so they take only so many steps in a second. Everything
 ## else stands still.
-const STEPS := 20.0
+const STEPS := 10.0
 
 var _time := 0.0
 ## The window that the picture was last fitted to.
