@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Play the whole story in the web and the Linux build and write a report.
+"""Play the whole story in the web, the Linux or the Windows build and write a report.
 
-Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
+Usage: tests/play/play_story.py [web] [linux] [windows] [--no-build] [--report FOLDER]
                                 [--way all|hints|badly|farms|tracks|paths|water] [--until STEP] [--break STEP]
                                 [--gamepad | --touch] [--size WIDTHxHEIGHT]
 
-Builds the game with scripts/build_game.sh, then plays both builds at the same
-time. The report, with a picture of every step, goes to build/play/ or FOLDER.
+Builds the game with scripts/build_game.sh, then plays the web and the Linux build at the
+same time. The report, with a picture of every step, goes to build/play/ or FOLDER.
 Exits with 1 if a step failed or the engine reported an error or a warning.
 What the game does not have yet is listed as skipped and fails nothing.
 
 The player is tests/play/player.gd and the files beside it. The builds stay as
-they are: an override.cfg next to a copy of the Linux build, or on a page of its
+they are: an override.cfg next to a copy of the desktop build, or on a page of its
 own for the web build, adds the player as an autoload. It reads the state of the
 game to decide, and acts only through key or gamepad events.
 
@@ -40,7 +40,9 @@ the screen alone, and --size gives the window another size than 1280x720, such a
 The whole story is closed twice and opened again. In the middle nothing is saved by hand:
 the window or the tab is just closed. At the end the player leaves by the pause menu.
 
-Needs what tests/tools/smoke_build.py needs.
+Needs what tests/tools/smoke_build.py needs. The Windows build is played only on Windows,
+by itself, with --no-build after scripts/build_game.sh windows. Its window is on the
+desktop: leave the keyboard and the mouse alone until it has ended.
 """
 
 import argparse
@@ -59,7 +61,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/tools"))
 import smoke_build  # noqa: E402
-from smoke_build import BuildHandler, Failure, LinuxGame, WebGame, wait_for  # noqa: E402
+from smoke_build import BuildHandler, Failure, LinuxGame, WebGame, WindowsGame, wait_for  # noqa: E402
 
 PLAYER = Path(__file__).parent
 SCRIPTS = sorted(path.name for path in PLAYER.glob("*.gd"))
@@ -176,6 +178,30 @@ class LinuxPlay(LinuxGame):
         super().close()
 
 
+class WindowsPlay(WindowsGame):
+    """Its window is closed as a player closes it, at every end."""
+
+    def __init__(self, work):
+        super().__init__(work)
+        self.folder = work / "played"
+        shutil.copytree(ROOT / "build/windows", self.folder)
+
+    def begin(self, order):
+        (self.folder / "override.cfg").write_text(override(PLAYER.as_posix(), order), encoding="utf-8")
+        self.launch(self.folder, *FAST, "--resolution", "%dx%d" % smoke_build.SIZE)
+        # The game opens its pause menu when another window comes to the front.
+        self._bring_to_front()
+
+    def is_running(self):
+        return self.game.poll() is None
+
+    def end(self, _save):
+        self.stop()
+
+    def just_close(self, _save):
+        self.stop()
+
+
 class _ClientMessage(ctypes.Structure):
     _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int),
                 ("display", ctypes.c_void_p), ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong),
@@ -285,8 +311,8 @@ class Run:
                         end = message
                     else:
                         self._take_in(message)
-                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET) and not smoke_build.SLOW_READ.search(line):
-                    self.problems.append(line)
+                else:
+                    self._look_for_problem(line)
             now = time.monotonic()
             if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):
                 done = {step["step"] for step in self.steps}
@@ -299,7 +325,13 @@ class Run:
         self.seconds += end["seconds"]
         self.real_seconds += time.monotonic() - started
         (game.just_close if just_close else game.end)(end["save"])
+        for line in game.log[seen:]:  # What the game says while it closes.
+            self._look_for_problem(line)
         return end
+
+    def _look_for_problem(self, line):
+        if smoke_build.is_problem(line) and not line.startswith(NO_SOUND_YET):
+            self.problems.append(line)
 
     def _take_in(self, message):
         if "png" in message:
@@ -334,7 +366,10 @@ def play_build(run, options):
     with tempfile.TemporaryDirectory(prefix="nokomon_play_", ignore_cleanup_errors=True) as folder:
         game = None
         try:
-            game = WebPlay(Path(folder), options.touch) if run.name == "web" else LinuxPlay(Path(folder))
+            if run.name == "web":
+                game = WebPlay(Path(folder), options.touch)
+            else:
+                game = (WindowsPlay if run.name == "windows" else LinuxPlay)(Path(folder))
             order = {"part": "story", "way": options.way, "gamepad": options.gamepad, "touch": options.touch}
             if options.broken:
                 order["broken"] = options.broken
@@ -373,7 +408,7 @@ def play_build(run, options):
 
 
 def prototype_lines():
-    text = (ROOT / "VISION.md").read_text().split("## First playable prototype", 1)[1]
+    text = (ROOT / "VISION.md").read_text(encoding="utf-8").split("## First playable prototype", 1)[1]
     return [line[2:] for line in text.split("\n## ", 1)[0].splitlines() if line.startswith("- ")]
 
 
@@ -428,16 +463,16 @@ def write_report(runs, folder, way):
                 if "picture" in found else f"- {found['finding']}" for found in run.findings] or ["Nothing."]
         out += ["", "### Engine errors and warnings", ""]
         out += ["```", *run.problems, "```"] if run.problems else ["None."]
-    (folder / "report.md").write_text("\n".join(out) + "\n")
+    (folder / "report.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     (folder / "report.json").write_text(json.dumps([
         {key: value for key, value in vars(run).items() if key not in ("folder", "before_decision")} for run in runs
     ], indent=1))
 
 
 def main():
-    sys.stdout.reconfigure(line_buffering=True)
+    sys.stdout.reconfigure(line_buffering=True, encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("builds", nargs="*", metavar="web|linux", help="default: both")
+    parser.add_argument("builds", nargs="*", metavar="web|linux|windows", help="default: web and linux")
     parser.add_argument("--no-build", action="store_true", help="play what is in build/ already")
     parser.add_argument("--report", type=Path, default=ROOT / "build/play", help="the folder for the report")
     parser.add_argument("--way", choices=TITLES, default="all", help="how to play; see above")
@@ -452,12 +487,14 @@ def main():
     if options.size:
         smoke_build.SIZE = tuple(int(side) for side in options.size.split("x"))
     builds = options.builds or ["linux", "web"]
-    if set(builds) - {"web", "linux"}:
-        parser.error("only the web and linux builds can be played")
+    if set(builds) - {"web", "linux", "windows"}:
+        parser.error("only the web, linux and windows builds can be played")
+    if "windows" in builds and (sys.platform != "win32" or len(builds) > 1 or not options.no_build):
+        parser.error("the windows build is played on Windows, by itself, and with --no-build")
     if not options.no_build:
         subprocess.run([ROOT / "scripts/build_game.sh", *builds], check=True)
     # Only what an earlier run has written there.
-    for name in ("web", "linux"):
+    for name in ("web", "linux", "windows"):
         shutil.rmtree(options.report / name, ignore_errors=True)
     runs = [Run(name, options.report) for name in builds]
     threads = [threading.Thread(target=play_build, args=(run, options)) for run in runs]

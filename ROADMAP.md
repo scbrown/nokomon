@@ -20,8 +20,8 @@ drawn. New places may look different.
 ## Already here
 
 The first story can be played from beginning to end, on the desktop and in the browser.
-There is no download yet; [build it yourself](README.md#build-the-game). An automatic check
-plays the Windows build for a moment, but no person has played it so far. All of these
+There is no download yet; [build it yourself](README.md#build-the-game). A program
+has played the Windows build to the end, but no person has so far. All of these
 pictures come from the running game.
 
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers

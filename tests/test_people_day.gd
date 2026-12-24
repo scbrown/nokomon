@@ -37,6 +37,7 @@ func _run() -> void:
 	# Whoever is far outside the view is not moved.
 	root.size = Vector2i(1280, 720)
 	_test_days()
+	_test_two_clocks()
 	_folder = DirAccess.create_temp("nokomon_people_day")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _test_ways()
@@ -51,6 +52,23 @@ func _run() -> void:
 
 
 # --- Rules ---
+
+
+## What was found for one clock is never told to another one, or for another moment.
+func _test_two_clocks() -> void:
+	var one := WorldClock.new()
+	var other := WorldClock.new()
+	other.day = 2
+	var same := true
+	for index in 200:
+		one.seconds = index * 4.0
+		other.seconds = fmod(index * 4.0 + 100.0 * (index % 2), 800.0)
+		for id in PeopleDay.PEOPLE:
+			for clock: WorldClock in [one, other, one]:
+				var told := PeopleDay.step_of(id, clock)
+				var fresh := PeopleDay._find_step(id, clock)
+				same = same and told.where == fresh.where and told.place == fresh.place and told.facing == fresh.facing and told.home == fresh.home and told.to_door == fresh.to_door
+	_expect(same, "two clocks do not get into each other's way")
 
 
 func _test_days() -> void:
