@@ -631,9 +631,12 @@ def hear_tones(game, name, work, pictures):
     meet_familiar(game, lambda _moment: None)
     for way, seconds in TO_FIRST_CREATURE:
         game.key(way, seconds)
-    wait_for("the call", lambda: game.tones().get("call", 0) >= HEARD_SECONDS, 10)
     if pictures:
-        game.picture(pictures / f"{name}-called.png")
+        game.picture(pictures / f"{name}-met.png")
+    try:
+        wait_for("the call", lambda: game.tones().get("call", 0) >= HEARD_SECONDS, 10)
+    except Failure as problem:
+        raise Failure(f"{problem}: heard {game.tones()}") from None
     tones = game.tones()
     if tones.get("voice", 0) < HEARD_SECONDS:
         raise Failure(f"no voice was heard: {tones}")

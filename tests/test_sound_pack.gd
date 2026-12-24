@@ -118,11 +118,10 @@ func _test_damaged() -> void:
 
 
 func _test_tool() -> void:
-	var tool := Tool.new()
 	var folder := _pack({CALL: 0.3, String(GUIDE): 0.5}, false)
 	_write(folder.path_join("licence.txt"), "Free.".to_utf8_buffer())
 	var to := _temporary.get_current_dir().path_join("copied")
-	_expect(tool._copy(folder, to).is_empty(), "a good pack is copied")
+	_expect(Tool.new_copy(folder, to).is_empty(), "a good pack is copied")
 	var list := SoundPack.read_list(to.path_join(SoundPack.LIST))
 	_expect(list.size() == 2 and list[CALL].seconds == 0.3 and list[CALL].sha256 == FileAccess.get_sha256(folder.path_join(CALL + ".wav")), "with its list: %s" % list)
 	_expect(FileAccess.get_file_as_string(to.path_join(CALL + ".wav.import")) == Tool.KEEP, "and goes into the game as it is")
@@ -131,8 +130,7 @@ func _test_tool() -> void:
 	_write(folder.path_join("calls/ampust.ogg"), "no sound".to_utf8_buffer())
 	var found := Tool.check(folder)
 	_expect(not found["calls/nobody.wav"].is_empty() and not found["calls/ampust.ogg"].is_empty() and found[CALL + ".wav"].is_empty(), "names and files are checked: %s" % found)
-	_expect(tool._copy(folder, to).size() == 2, "and a bad pack is refused")
-	tool.free()
+	_expect(Tool.new_copy(folder, to).size() == 2, "and a bad pack is refused")
 
 
 func _test_voice() -> void:

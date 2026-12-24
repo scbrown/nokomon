@@ -34,7 +34,7 @@ func _run() -> void:
 			"list":
 				problems = new_list(arguments[1], arguments[2] if arguments.size() > 2 else CHOSEN)
 			"copy" when arguments.size() == 3:
-				problems = _copy(arguments[1], arguments[2])
+				problems = new_copy(arguments[1], arguments[2])
 	for problem in problems:
 		printerr("ERROR: " + problem)
 	quit(mini(problems.size(), 1))
@@ -104,7 +104,7 @@ static func new_list(folder: String, to: String) -> PackedStringArray:
 	return problems if not problems.is_empty() else _write(to, _as_text(describe(folder, files.keys())))
 
 
-func _copy(folder: String, to: String) -> PackedStringArray:
+static func new_copy(folder: String, to: String) -> PackedStringArray:
 	var files := check(folder)
 	var problems := _problems(folder, files)
 	if not problems.is_empty():
