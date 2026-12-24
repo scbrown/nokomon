@@ -6,7 +6,8 @@ const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.t
 const GLOWING: SpriteFrames = preload("res://assets/gen/familiar/familiar_glow_frames.tres")
 const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
-const FERN: Texture2D = preload("res://assets/gen/watch_fern.png")
+const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
+const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
 const DEFAULT_NAME := "Wick"
 ## HollowDark finds the familiar by this group.
 const GROUP := &"familiar"
@@ -55,12 +56,13 @@ func setup() -> void:
 	# The parts take their own place in the world's depth order.
 	y_sort_enabled = true
 	WorldArt.stand(self, LOCOMOTIVE, LOCOMOTIVE_PLACE)
+	# Low ones in front, so that they hide nobody.
 	for place: Vector2 in [
-		Vector2(1566, 444), Vector2(1620, 432), Vector2(1686, 429), Vector2(1740, 447),
-		Vector2(1536, 489), Vector2(1770, 492), Vector2(1554, 531), Vector2(1617, 540),
-		Vector2(1683, 543), Vector2(1749, 534),
+		Vector2(1557, 453), Vector2(1647, 438), Vector2(1746, 447), Vector2(1518, 519), Vector2(1794, 522),
 	]:
-		WorldArt.stand(self, FERN, place)
+		WorldArt.stand(self, TALL_FERN, place)
+	for place: Vector2 in [Vector2(1575, 543), Vector2(1626, 549), Vector2(1686, 546), Vector2(1737, 540)]:
+		WorldArt.stand(self, LOW_FERN, place)
 	companion = AnimatedSprite2D.new()
 	companion.name = "Companion"
 	companion.scale = Vector2.ONE * ExplorationWorld.PIXEL
