@@ -34,15 +34,20 @@ func setup() -> void:
 
 func _on_fact_changed(key: StringName) -> void:
 	if key == WaterDecision.FACT:
-		set_process(true)
+		_play_when_free.call_deferred()
 
 
-## The sluice still has something to tell. This looks again in every frame and does
-## not await one, because an await on the tree outlives a game that is left.
-func _process(_delta: float) -> void:
-	if world.player.input_enabled:
-		set_process(false)
+## The sluice may still have something to tell. Then this looks again in every frame
+## and does not await one, because an await on the tree outlives a game that is left.
+func _play_when_free() -> void:
+	var is_free := world.player.input_enabled
+	set_process(not is_free)
+	if is_free:
 		_play(WaterDecision.made(session.world_state))
+
+
+func _process(_delta: float) -> void:
+	_play_when_free()
 
 
 func _play(goes_to: String) -> void:
