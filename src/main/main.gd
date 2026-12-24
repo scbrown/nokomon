@@ -189,7 +189,7 @@ func _explain_party() -> void:
 	session.world_state.set_fact(PARTY_EXPLAINED, true)
 	session.save()
 	dialogue.say("", [
-		"Press P / X to look at your party. There you choose who leads and which moves each friend uses.",
+		Prompts.fill("Press {open_party} to look at your party.") + " There you choose who leads and which moves each friend uses.",
 		"OUTFIT puts something from your satchel on a friend, or on %s. It is for looks only." % session.familiar.called(),
 	])
 

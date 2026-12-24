@@ -372,6 +372,10 @@ def befriend_mossling(game, picture):
     time.sleep(1)
     picture("friend")
     game.accept_friend_name()
+    time.sleep(0.5)
+    picture("party-explained")
+    for _line in range(2):
+        game.talk_on()
 
 
 def play(game, pictures):

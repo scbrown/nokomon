@@ -222,6 +222,9 @@ func _test_battle_with_gamepad() -> void:
 	await _settle()
 	await _tap(Vector2(640, 100))
 	_expect(touch.visible, "but after it")
+	# The party is explained after the first friend.
+	main._explain_party()
+	_expect(main.dialogue._message.text.begins_with("Press PAW to look"), "touch: the paw is named: %s" % main.dialogue._message.text)
 	main.free()
 
 
