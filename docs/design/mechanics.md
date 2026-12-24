@@ -467,12 +467,13 @@ Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
 returns a name of at most 12 letters, never an empty one. It is typed, or written on
 the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
-mouse or a finger. The player stands still while the box is open.
+mouse or a finger. The player stands still while the box is open. `say` shows the
+portrait of the doctor, the mill keeper, Corin Vale and the familiar beside their lines;
+`portrait_of(speaker)` knows whose there are.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
 cosmetic in the satchel, and at the sanctuary, where a feature sends
-`world.sanctuary_requested`. Its frames and labels come from the static functions of
-`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+`world.sanctuary_requested`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
 With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
@@ -580,6 +581,27 @@ One hand drew it all, so these hold for every new picture in the world:
 - A shadow takes its color from the ground: `#173f39` on forest floor and grass,
   `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
 - No row of a creature is empty between its head and its feet, in any frame.
+
+**Letters and frames.** Every screen takes both from the project's theme,
+`src/ui/theme/game_theme.tres`. A script names a look and sets no font, size, color or
+frame of its own: `label.theme_type_variation = &"BrassLabel"`, or
+`InventoryScreen.make_label(&"BrassLabel")`. Words that stand on the world itself use
+`prompt_letters.tres` and `sign_letters.tres` beside it, which have an edge of ink.
+
+The font is Galmuri, a free pixel font (SIL OFL 1.1; `assets/fonts/README.md`). The
+battle had Open Sans without smoothing, which was never drawn for so few pixels: its
+stems vary and small letters close up. Galmuri is drawn pixel by pixel at several sizes, so
+small and large text are one hand, and it has the letters of all European languages for
+names. Pixel Operator (CC0) lacks many of those, among them Ł, Ğ and Ş, and the other
+free fonts looked at have one size only or are harder to read in long lines.
+
+- A pixel of a letter is 2 x 2 units, so it is whole at 1280 x 720 and at 640 x 360;
+  titles have 4 x 4 or more. Allowed sizes are therefore 16 and 32 or 40 (`galmuri7`),
+  20 (`galmuri9`) and 24 (`galmuri11`). The battle's view is shown at 2x and has 10 (`galmuri9`).
+- No capital is lower than those of the smooth letters that were there before.
+- The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
+- `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
+  where they are shown. A line of dialogue may fill four rows beside a portrait.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.

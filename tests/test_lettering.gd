@@ -80,6 +80,10 @@ func _test_theme() -> void:
 		var glyph := font.get_glyph_index(font.fixed_size, "H".unicode_at(0), 0)
 		var height := font.get_glyph_size(0, Vector2i(font.fixed_size, 0), glyph).y * size / font.fixed_size
 		_expect(height >= CAPITALS[look], "%s: a capital of %s is not lower than before" % [look, height])
+	var battle: FontFile = BattleArt.font()
+	_expect(_is_whole(battle, BattleArt.TEXT_SIZE, 1), "whole letters in the battle")
+	var capital := battle.get_glyph_size(0, Vector2i(battle.fixed_size, 0), battle.get_glyph_index(battle.fixed_size, "H".unicode_at(0), 0))
+	_expect(capital.y * BattleArt.TEXT_SIZE / battle.fixed_size >= 8, "a capital in the battle is not lower than before: %s" % capital)
 
 
 func _test_portraits() -> void:

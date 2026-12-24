@@ -20,7 +20,7 @@ const INK := Color("#202c27")
 const MINT := Color("#a4d6ad")
 const BRASS := Color("#d2a44f")
 ## Half of what it is elsewhere, because the view is shown at 2x.
-const TEXT_SIZE := 8
+const TEXT_SIZE := 10
 ## What a frame keeps when it is stretched: left, top, right, bottom.
 const MARGINS: Dictionary[String, Array] = {
 	"button": [10, 10, 26, 28],
@@ -133,6 +133,6 @@ static func text_width(words: String) -> float:
 	return ceilf(font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
 
 
-## The small letters of src/ui/theme/game_theme.tres.
+## The letters of src/ui/theme/game_theme.tres.
 static func font() -> Font:
-	return ThemeDB.get_project_theme().get_font("font", "SmallLabel")
+	return ThemeDB.get_project_theme().default_font

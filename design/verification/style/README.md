@@ -38,16 +38,18 @@ forest floor, and shadows of whole pixels. The rules are in the Art section of
 
 ## Found and left alone, worst first
 
+The worst, smooth letters and round corners beside the battle's pixels, has been
+corrected since: see [lettering](../lettering/README.md).
+
 | | What is wrong | What to do | Picture |
 | --- | --- | --- | --- |
-| 1 | The line of help, the dialogue, the party and the satchel have smooth letters, and the dialogue has smooth round corners. The battle has pixel letters and pixel frames. | Pixel letters everywhere, and the frames of the party screen for the dialogue. | [battle](sheets/battle.png), [party](sheets/frames-party.png), [dialogue](../clinic-walk-in/1280x720/2-nests.png) |
-| 2 | Worn at the neck, scarf, collar and neckerchief look like an open mouth on Cindervole and Kilnvole, whose face reaches down to there. | Move the neck of these two lower, or draw the cloth wider than the face with its ends to the side. | [Kilnvole in the sanctuary](before-after/sanctuary.png) |
-| 3 | The paw is the sign for the treats in the satchel and for Instinct in battle. | Give one of them another sign. | [icons](sheets/icons.png), [battle icons](sheets/battle-icons.png) |
-| 4 | The party screen has the satchel as its sign. | A sign of its own. | [party](sheets/frames-party.png) |
-| 5 | Battle and its effects have a slightly lighter ink, `#202c27`. The creatures in it have `#172422`. | One ink for both; hardly visible at its real size. | [battle](sheets/battle.png) |
-| 6 | People and the familiar have no shadow on the ground, creatures do. | A small shadow under everybody. | [town](before-after/town.png) |
-| 7 | Cindervole, Kilnvole and Gloamoth have a few colors of their own that nearly equal colors of the palette. | Replace them when these sprites are next worked on. | [creatures](sheets/creatures.png) |
-| 8 | The aloe is lit a little from the right. | Mirror its light. | [clinic](sheets/clinic.png) |
+| 1 | Worn at the neck, scarf, collar and neckerchief look like an open mouth on Cindervole and Kilnvole, whose face reaches down to there. | Move the neck of these two lower, or draw the cloth wider than the face with its ends to the side. | [Kilnvole in the sanctuary](before-after/sanctuary.png) |
+| 2 | The paw is the sign for the treats in the satchel and for Instinct in battle. | Give one of them another sign. | [icons](sheets/icons.png), [battle icons](sheets/battle-icons.png) |
+| 3 | The party screen has the satchel as its sign. | A sign of its own. | [party](sheets/frames-party.png) |
+| 4 | Battle and its effects have a slightly lighter ink, `#202c27`. The creatures in it have `#172422`. | One ink for both; hardly visible at its real size. | [battle](sheets/battle.png) |
+| 5 | People and the familiar have no shadow on the ground, creatures do. | A small shadow under everybody. | [town](before-after/town.png) |
+| 6 | Cindervole, Kilnvole and Gloamoth have a few colors of their own that nearly equal colors of the palette. | Replace them when these sprites are next worked on. | [creatures](sheets/creatures.png) |
+| 7 | The aloe is lit a little from the right. | Mirror its light. | [clinic](sheets/clinic.png) |
 
 Not errors: Ampust and Srmimilghel have a finer grain and purer colors, and the floor
 picture of the forest its own greens. They are the owner's and stay as they are. Rails
