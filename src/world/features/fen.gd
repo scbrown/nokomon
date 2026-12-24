@@ -21,8 +21,8 @@ const LAST_IN_THE_ROW := &"befriended_drovewyrm"
 const DOOR := FenInside.DOOR
 ## Whoever walks up here goes to the graves.
 const DOORWAY := Rect2(1695, 0, 60, 33)
-const SIGN := Vector2(1776, 102)
-const SIGN_BASE := Rect2(1758, 90, 36, 12)
+const SIGN := Vector2(1776, 99)
+const SIGN_BASE := Rect2(1758, 87, 36, 12)
 const SIGN_REACH := 57.0
 const FADE_SECONDS := 0.18
 
