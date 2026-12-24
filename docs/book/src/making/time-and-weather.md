@@ -51,11 +51,18 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 | Tarrier | works by day and goes under the eaves in the rain; **in the evening it waits by the rails**, in the rain as well; sleeps there at night |
 | Hodmadross | shut by day, awake in the evening and at night. Rain wakes it, even by day, and it glides faster on wet ground |
+| Sparchin | walks out to the railway for the night and sleeps on the cold rails, beside the crossing |
+| Levinback | **in the rain it climbs the end of the railway bank** and stands there alone |
+| Lambcap | lies down in the mushroom ring at dusk and sleeps there until the morning |
+| Ringram | sleeps at night in the middle of its ring, beside whoever lies there |
+| Galewit | in the rain it sits on its nest and leads nobody away. It can be won over before and after |
 
 Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody has to wait for the
 night or the rain to go on, to fill the party or to win. The world has always somebody
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
-`comes`.
+`comes`. `way_to_bed` holds the places on the way to where a creature sleeps, the bed last. A bed and
+a shelter may lie outside its home; then it walks home afterwards. A shelter on something
+solid, such as the bank, is climbed by whoever it belongs to and by nobody else.
 
 ## The hours of the people
 

@@ -35,10 +35,14 @@ enum Comes { ALWAYS, AT_NIGHT, IN_THE_RAIN }
 @export var comes := Comes.ALWAYS
 ## The parts of the day in which it sleeps. It can be met then, too.
 @export_flags("Morning", "Evening", "Night") var sleeps := 0
+## The places its feet go by to where it sleeps, that one last. Empty for whoever sleeps where
+## it is. They may lie outside its home, and it walks home the same way.
+@export var way_to_bed: Array[Vector2] = []
 ## The parts of the day in which an aggressive one hunts nobody, but comes and looks.
 @export_flags("Morning", "Evening", "Night") var gentle := 0
 ## Its feet go here when it rains, and it sits there and runs from nobody. Zero for a
-## creature that does not mind the rain.
+## creature that does not mind the rain. It may lie outside its home, and on top of something
+## solid: then this creature climbs it.
 @export var rain_shelter := Vector2.ZERO
 
 ## Asked for in every frame, so it is put together once.

@@ -6,9 +6,9 @@ does. Read in December 2026 at commit `79b80bb4` together with four branches tha
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 67 |
-| **partly** | A part is missing, or no test holds it | 10 |
-| **not there** | The game does not do it | 3 |
+| **as written** | The game does it, and a test would fail if it stopped | 71 |
+| **partly** | A part is missing, or no test holds it | 8 |
+| **not there** | The game does not do it | 2 |
 | **later** | Not a rule for the first version | 3 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
@@ -27,7 +27,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | --- | --- | --- | --- |
 | A few connected regions, no endless made-up map | as written | [exploration_world.gd](../../../../src/world/exploration_world.gd) · [farms_layout.gd](../../../../src/world/scenery/farms_layout.gd) | [world_walks](../../../../tests/test_world_walks.gd) · [farms](../../../../tests/test_farms.gd) |
 | Creatures are seen where they live | as written | [wild_creatures.gd](../../../../src/world/behavior/wild_creatures.gd) | [wild_creatures](../../../../tests/test_wild_creatures.gd) |
-| They behave by species, place, weather and hour | partly **[5]**: some sleep, take shelter or come only at night or in the rain; most at the farms mind neither | [spawn_definition.gd](../../../../src/data/spawn_definition.gd) | [time_and_weather](../../../../tests/test_time_and_weather.gd) |
+| They behave by species, place, weather and hour | as written | [spawn_definition.gd](../../../../src/data/spawn_definition.gd) | [time_and_weather](../../../../tests/test_time_and_weather.gd) · [farm_hours](../../../../tests/test_farm_hours.gd) |
 | Pixel art with crisp edges and one pixel size, tiles of 32 x 32, a player of 24 x 24 | as written | [pixel_view.gd](../../../../src/view/pixel_view.gd) | [view](../../../../tests/test_view.gd) · [world_pixel_size](../../../../tests/test_world_pixel_size.gd) · [player_animation](../../../../tests/test_player_animation.gd) · [guardian_art](../../../../tests/test_guardian_art.gd) |
 | Earthy colors, layered dark greens in the forest, warm towns | partly **[14]**: tests hold the palette, only eyes can judge the mood | [palettes/](../../../../art/pxl/palettes/) | [palettes](../../../../tests/test_palettes.py) · [art_style](../../../../tests/test_art_style.gd) |
 | About 1900: steam, mills, rails, no robots and no electronics; quick movement, clean outlines, clear poses | partly **[14]**: outlines, steps and poses have tests, the rest is by eye | [gen/](../../../../assets/gen/) | [art_style](../../../../tests/test_art_style.gd) · [battle_poses](../../../../tests/test_battle_poses.gd) · [player_animation](../../../../tests/test_player_animation.gd) |
@@ -46,7 +46,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | They change habitats and how many live there | as written | [habitats.gd](../../../../src/game/habitats.gd) | [habitats](../../../../tests/test_habitats.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
 | They change migration, routes, talk and later battles | as written | [old_path.gd](../../../../src/world/features/old_path.gd) | [old_path](../../../../tests/test_old_path.gd) |
 | They change relationships with communities and groups that protect nature | not there **[1]** | | |
-| They change how the familiar behaves and understands the world | partly **[4]**: it reacts in one line of text after each decision, then does as before | [sluice.gd](../../../../src/world/features/sluice.gd) | [old_path](../../../../tests/test_old_path.gd) |
+| They change how the familiar behaves and understands the world | as written | [familiar_habits.gd](../../../../src/game/familiar_habits.gd) | [habits](../../../../tests/test_habits.gd) |
 | Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | partly **[13]**: the first two are there, the guardian is no decision of its own | [decisions/](../../../../src/data/decisions/) | [old_path](../../../../tests/test_old_path.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
 
 ## Exploring and befriending
@@ -76,7 +76,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Moves natural obstacles | as written | [heavy_feature.gd](../../../../src/world/heavy_feature.gd) | [moving](../../../../tests/test_moving.gd) |
 | Reveals spirits and hidden paths | as written | [spirits.gd](../../../../src/world/features/spirits.gd), [fen.gd](../../../../src/world/features/fen.gd) | [spirits](../../../../tests/test_spirits.gd), [fen](../../../../tests/test_fen.gd) |
 | Speaks with ancient creatures | as written | [listening.gd](../../../../src/world/features/listening.gd) | [listening](../../../../tests/test_listening.gd) |
-| What it becomes *may* make people ask where creatures end | not there **[12]**: nobody says a word about it | | |
+| What it becomes *may* make people ask where creatures end | as written | [wondering.gd](../../../../src/game/wondering.gd) | [wondering](../../../../tests/test_wondering.gd) |
 
 ## Affinities
 
@@ -173,15 +173,15 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 1 | No relationships with communities or groups | large | The only missing mechanic. Ask the owner first whether it belongs to the first version. If so: begin with the two sides at the farms, who greet, help or avoid the player by what was decided, in words and deeds and without a number |
 | 2 | Obstacles, spirits and ancient creatures were on branches only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
 | 3 | The first of Beast was on a branch only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
-| 4 | The familiar only has words for a decision | medium | One lasting habit for each answer: it drinks at the new stream, or lies down by the full pool |
-| 5 | Hour and rain mean nothing to most creatures at the farms | medium | One habit for each species there; the data has the fields, places of shelter are missing |
+| 4 | The familiar only had words for a decision | done | One lasting habit for each of the five answers, see [Features of the world](features.md#what-a-decision-leaves-with-the-familiar) |
+| 5 | Hour and rain meant nothing to most creatures at the farms | done | One habit for each species there, see [Time and weather](time-and-weather.md) |
 | 6 | Switching is hardly worth it. The same 400 battles for each party size, once with a player who switches to a better affinity and once with one who never does by choice: with three against Corin 64 % and 67 % are won, against Antlermoth 65 % and 68 %; other sizes differ as little. The simulated player is simple, so a person may do better | medium | Make a switch pay, for example by letting whoever comes in take less from the first blow, measure again, and let a test hold it |
 | 7 | No opponent ever switches, so four techniques promise something that cannot happen | medium | Corin may switch once when he is badly matched, and the shown intent says so. This changes the balance |
 | 8 | No Instinct for priority or for a later switch | medium | A "may" in the vision. Two new effects and one Instinct for each, together with 7 |
 | 9 | All species chose their moves by the same rules | done | Four [tempers](battle-rules.md#tempers) in the data; the Field Journal tells them after three battles |
 | 10 | No portrait of its own | small | Let the owner say whether the battle picture is enough. It serves as the portrait everywhere now |
 | 11 | Nothing read the rarity, and the habitat only picked the leaf on a page of the journal | done | The Field Journal says both in words once the player knows how a species lives |
-| 12 | Nobody wonders what the familiar is becoming | small | A "may". A line from two or three people once it has learned three things |
+| 12 | Nobody wondered what the familiar is becoming | done | Three people do, once it has learned three things and once it has learned all eight |
 | 13 | The dangerous guardian is no dilemma | large | An example, not a rule. Keep it for the next region |
 | 14 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
 | 15 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |

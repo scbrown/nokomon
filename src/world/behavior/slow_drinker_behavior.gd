@@ -52,9 +52,9 @@ func is_drinking() -> bool:
 	return state == State.WANDER
 
 
-func _mind_time_and_weather() -> void:
+func _mind_time_and_weather(place: Vector2) -> void:
 	is_sleepy = is_sleepy and not is_wet
-	super()
+	super(place)
 
 
 func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:

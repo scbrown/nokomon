@@ -11,3 +11,5 @@ whereabouts = "on the farm pasture"
 lowest_level = 3
 highest_level = 5
 home = Rect2(-2256, 1068, 648, 360)
+sleeps = 6
+way_to_bed = Array[Vector2]([Vector2(-1800, 1560)])
