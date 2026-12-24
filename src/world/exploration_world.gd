@@ -20,6 +20,8 @@ const TOWN_FENCE: Texture2D = preload("res://assets/gen/town_fence.png")
 const ATLAS_STEP := 17
 const TILE_SIZE := 16
 const GRID_SIZE := 32
+## World units per source pixel, for everything drawn in the world.
+const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
@@ -41,6 +43,8 @@ var _features: Array[WorldFeature] = []
 
 
 func _ready() -> void:
+	# Whoever stands further down is drawn in front.
+	y_sort_enabled = true
 	_build_terrain()
 	_build_scenery()
 	player = PlayerController.new()
@@ -147,7 +151,7 @@ func _spawn_creature(
 
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 62.0
+	circle.radius = 78.0
 	shape.shape = circle
 	creature.add_child(shape)
 	_creatures.append(creature)
@@ -204,23 +208,23 @@ func _build_scenery() -> void:
 		Vector2(1690, 900), Vector2(1850, 790),
 	]:
 		_add_shadow(position_value + Vector2(0, 22), Vector2(48, 18))
-		_add_atlas_tile(Vector2i(18, 10), position_value, 4.0, Color("#bdd28c"), 2)
+		_add_atlas_tile(Vector2i(18, 10), position_value, 4.0, Color("#bdd28c"), 0)
 
 
 	for position_value: Vector2 in [Vector2(885, 470), Vector2(935, 470), Vector2(985, 470), Vector2(1035, 470)]:
-		_add_town_sprite(TOWN_FENCE, position_value - Vector2(24, 36), 3, 1)
+		_add_town_sprite(TOWN_FENCE, position_value - Vector2(24, 36), 3, 0)
 
 	for position_value: Vector2 in [
 		Vector2(125, 330), Vector2(360, 350), Vector2(705, 335),
 		Vector2(115, 850), Vector2(455, 850), Vector2(740, 850),
 	]:
-		_add_atlas_tile(Vector2i(44, 22), position_value, 3.0, Color("#b77942"), 3)
+		_add_atlas_tile(Vector2i(44, 22), position_value, 3.0, Color("#b77942"), 0)
 
 	for position_value: Vector2 in [Vector2(465, 395), Vector2(700, 585), Vector2(790, 395)]:
-		_add_atlas_tile(Vector2i(30, 8), position_value, 3.0, Color("#ffd16a"), 3)
+		_add_atlas_tile(Vector2i(30, 8), position_value, 3.0, Color("#ffd16a"), 0)
 
 	for position_value: Vector2 in [Vector2(540, 845), Vector2(600, 845), Vector2(660, 845)]:
-		_add_atlas_tile(Vector2i(45, 13), position_value, 3.0, Color("#d8b27b"), 3)
+		_add_atlas_tile(Vector2i(45, 13), position_value, 3.0, Color("#d8b27b"), 0)
 
 
 func _build_town() -> void:

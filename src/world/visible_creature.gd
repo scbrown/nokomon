@@ -1,6 +1,11 @@
 class_name VisibleCreature
 extends Area2D
 
+## Where the feet are, below the creature's position.
+const GROUND := 24.0
+## Source pixels; taller sprites are not drawn on the game's pixel grid.
+const LARGEST_PIXEL_ART := 64
+
 signal approached(creature_name: String, behavior: String)
 
 @export var creature_name := "Mossling"
@@ -10,6 +15,8 @@ signal approached(creature_name: String, behavior: String)
 ## Worn cosmetics: attachment point -> accessory item id.
 var cosmetics: Dictionary = {}
 var _player_nearby := false
+var _measured: Texture2D
+var _used: Rect2i
 
 
 func _ready() -> void:
@@ -35,7 +42,10 @@ func _on_body_exited(body: Node2D) -> void:
 
 
 func _draw() -> void:
-	_draw_ellipse(Vector2(0, 21), Vector2(24, 9), Color(0.02, 0.05, 0.04, 0.48))
+	var half_width := 24.0
+	if creature_texture != null:
+		half_width = _used_rect().size.x * _pixel_scale() * 0.4
+	_draw_ellipse(Vector2(0, GROUND - 3), Vector2(half_width, 12), Color(0.02, 0.05, 0.04, 0.48))
 	if creature_texture != null:
 		draw_texture_rect(creature_texture, texture_rect(), false)
 		AttachmentPoints.draw_cosmetics(
@@ -64,13 +74,25 @@ func creature_id() -> StringName:
 	return StringName(creature_name.to_lower())
 
 
-## Where the resting texture is drawn, 75 pixels tall above the shadow.
+## Where the resting texture is drawn: its lowest pixels stand on the shadow.
 func texture_rect() -> Rect2:
 	if creature_texture == null:
 		return Rect2()
-	var display_height := 75.0
-	var display_width := display_height * creature_texture.get_width() / creature_texture.get_height()
-	return Rect2(-display_width * 0.5, -54, display_width, display_height)
+	var used := _used_rect()
+	var size := creature_texture.get_size() * _pixel_scale()
+	return Rect2(Vector2(-size.x * 0.5, GROUND - used.end.y * _pixel_scale()).round(), size)
+
+
+## The player-authored sprites have a finer grain and are already large.
+func _pixel_scale() -> int:
+	return ExplorationWorld.PIXEL if creature_texture.get_height() <= LARGEST_PIXEL_ART else 1
+
+
+func _used_rect() -> Rect2i:
+	if _measured != creature_texture:
+		_measured = creature_texture
+		_used = creature_texture.get_image().get_used_rect()
+	return _used
 
 
 func set_cosmetics(worn: Dictionary) -> void:
