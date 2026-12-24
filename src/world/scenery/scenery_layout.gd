@@ -40,6 +40,8 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(1458, 900, 144, 90),  # a way through the south thicket
 	Rect2(846, 636, 216, 135),  # the burrow
 	Rect2(1242, 249, 186, 54),  # the old stump
+	Rect2(945, 54, 297, 270),  # the boulder and the glade behind it
+	Rect2(1044, 570, 246, 120),  # the log across the path
 	Rect2(762, 780, 186, 72),  # the bread stall
 	Rect2(540, 846, 300, 204),  # the icehouse
 	Rect2(636, 1020, 126, 68),  # the track to the ice pond
@@ -50,7 +52,11 @@ const KEEP_CLEAR: Array[Rect2] = [
 ]
 
 ## Trees stand so close here that nobody gets through, or would be seen there.
-const THICKETS: Array[Rect2] = [Rect2(888, 0, 522, 273), Rect2(1020, 960, 141, 128), Rect2(1335, 960, 585, 128)]
+const THICKETS: Array[Rect2] = [
+	# All around the glade behind the boulder, see boulder.gd.
+	Rect2(888, 0, 87, 273), Rect2(975, 0, 210, 54), Rect2(1185, 0, 225, 273), Rect2(975, 240, 15, 33), Rect2(1089, 210, 96, 36),
+	Rect2(1020, 960, 141, 128), Rect2(1335, 960, 585, 128),
+]
 
 ## Picture, and where its lower middle stands.
 const TOWN: Array[Array] = [
@@ -70,13 +76,13 @@ const TOWN: Array[Array] = [
 ]
 const FOREST: Array[Array] = [
 	# North of the path, up to the Hollow.
-	["tree_fir", 924, 114], ["tree_oak", 1005, 180], ["tree_birch", 1110, 132], ["tree_fir", 1197, 204],
-	["tree_oak", 1281, 150], ["tree_birch", 1395, 159], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
-	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
+	["tree_fir", 924, 114], ["tree_oak", 939, 189], ["tree_fir", 1275, 210],
+	["tree_oak", 1281, 150], ["tree_birch", 1395, 159], ["tree_birch", 906, 243],
+	["tree_oak", 1212, 207], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1101, 51], ["tree_fir", 1416, 84],
 	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1647, 90], ["tree_oak", 1836, 72], ["tree_fir", 1878, 96],
-	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
+	["shrub_berry", 903, 378], ["shrub_fern", 1200, 291],
 	# Beside the clinic.
-	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
+	["shrub_berry", 1059, 864], ["shrub_fern", 951, 606], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
 	["tree_birch", 867, 1173], ["tree_fir", 969, 1191], ["tree_oak", 1068, 1170],
 	# South of the path.
 	["tree_fir", 1149, 1200], ["tree_birch", 1395, 1083],
@@ -86,7 +92,7 @@ const FOREST: Array[Array] = [
 	["shrub_fern", 1887, 819], ["shrub_berry", 1896, 384], ["shrub_fern", 1488, 147], ["shrub_berry", 1851, 168],
 	# Around the authored floor.
 	["shrub_fern", 1233, 312], ["shrub_fern", 1455, 306], ["shrub_berry", 1554, 324],
-	["shrub_berry", 1218, 630], ["shrub_fern", 1230, 789], ["shrub_berry", 1296, 804], ["shrub_fern", 1470, 801],
+	["shrub_berry", 1251, 585], ["shrub_fern", 1230, 789], ["shrub_berry", 1296, 804], ["shrub_fern", 1470, 801],
 	["shrub_berry", 1575, 414],
 ]
 

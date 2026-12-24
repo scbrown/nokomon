@@ -111,6 +111,9 @@ with its words, and a sheet of two pictures side by side in `SHEETS` of `spirits
 Facts: `graves_found`, `adaptation_reveal`, `graves_stone_laid`, `fen_crossed`, `fen_stone_read`, and
 `spirit_seen_` with the ID of each. All are saved before the first word about them.
 
+What the familiar has learned shows in its eyes, which stay pale: the mark `familiar_reveal` in
+`art/pxl/characters/familiar.pxl`, beside the marks of the other five.
+
 There is no new sound file: `world/glow`, `world/landmark` and `world/herd` are heard deeper.
 
 Played by `tests/test_fen.gd` and `tests/test_spirits.gd`, and from a new game by

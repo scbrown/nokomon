@@ -5,7 +5,7 @@ extends WorldFeature
 ## The ground and the trees lie here twice, dark and lit, and a shader shows the
 ## lit ones only inside the circle. A shade over everything else keeps whatever
 ## other features put into the Hollow dark until the light reaches it. Where no
-## light is, nobody has a shadow.
+## light is, nobody has a shadow. A second circle, for a hole in the leaves, stays where it is.
 
 const DARK: TileSet = preload("res://assets/gen/godot/hollow_dark_tileset.tres")
 const LIT: TileSet = preload("res://assets/world/hollow_lit_tileset.tres")
@@ -35,6 +35,8 @@ const LIGHT_CODE := "
 shader_type canvas_item;
 uniform vec2 light;
 uniform float radius = 0.0;
+uniform vec2 gap;
+uniform float gap_radius = 0.0;
 varying vec2 at;
 
 void vertex() {
@@ -43,9 +45,9 @@ void vertex() {
 
 float lit(vec2 where) {
 	vec2 cell = floor(where / 3.0);
-	float away = distance(cell * 3.0 + 1.5, light);
+	vec2 middle = cell * 3.0 + 1.5;
 	float rim = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.0 : 18.0;
-	return away + rim < radius ? 1.0 : 0.0;
+	return distance(middle, light) + rim < radius || distance(middle, gap) + rim < gap_radius ? 1.0 : 0.0;
 }
 "
 const LIT_CODE := LIGHT_CODE + "
@@ -70,6 +72,11 @@ var _radius := 0.0
 var _shown_light := Vector2.INF
 var _shown_radius := -1.0
 var _turned_back := false
+## Where the sky shows through the leaves, and how far around it is light. The feature that
+## makes the hole sets them.
+var gap := Vector2.ZERO
+var gap_radius := 0.0
+var _shown_gap := Vector3.INF
 
 
 func setup() -> void:
@@ -133,8 +140,14 @@ func _move_light() -> void:
 		for material_value: ShaderMaterial in [_lit_material, _shade_material]:
 			material_value.set_shader_parameter("light", center)
 			material_value.set_shader_parameter("radius", _radius)
+	var hole := Vector3(gap.x, gap.y, gap_radius)
+	if hole != _shown_gap:
+		_shown_gap = hole
+		for material_value: ShaderMaterial in [_lit_material, _shade_material]:
+			material_value.set_shader_parameter("gap", gap)
+			material_value.set_shader_parameter("gap_radius", gap_radius)
 	for shadow: Node2D in get_tree().get_nodes_in_group(WorldArt.SHADOWS):
-		var is_dark := shadow.global_position.x >= EDGE and shadow.global_position.distance_to(center) > _radius
+		var is_dark := shadow.global_position.x >= EDGE and shadow.global_position.distance_to(center) > _radius and shadow.global_position.distance_to(gap) > gap_radius
 		shadow.self_modulate.a = 0.0 if is_dark else 1.0
 
 
@@ -144,9 +157,9 @@ func _build_ground() -> void:
 	for y in ceili(float(ExplorationWorld.WORLD_SIZE.y) / TILE):
 		for x in (ExplorationWorld.WORLD_SIZE.x - EDGE) / TILE:
 			floor_cells[Vector2i(x, y)] = LITTER if (x * 5 + y * 3) % 7 < 3 else GROUND
-	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(3, 9), Vector2i(5, 6)]:
+	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(5, 10), Vector2i(5, 6)]:
 		overlay_cells[cell] = MUSHROOMS
-	for cell: Vector2i in [Vector2i(4, 9), Vector2i(5, 9), Vector2i(3, 2)]:
+	for cell: Vector2i in [Vector2i(3, 10), Vector2i(4, 10), Vector2i(3, 2)]:
 		overlay_cells[cell] = ROOTS
 	_add_tiles(floor_cells, Vector2(EDGE, 0))
 	_add_tiles(overlay_cells, Vector2(EDGE, 0))
@@ -165,9 +178,12 @@ func _build_trees() -> void:
 	# Clear of the guardian's place and of the way to the sluice.
 	for foot: Vector2 in [
 		Vector2(2190, 279), Vector2(2370, 240), Vector2(2766, 270),
-		Vector2(2250, 1041), Vector2(2442, 1074), Vector2(2760, 984),
+		Vector2(2760, 984),
 	]:
 		_add_tree(foot, 1)
+	# Low ones, clear of the dead tree behind them.
+	for foot: Vector2 in [Vector2(2121, 1146), Vector2(2394, 1170)]:
+		_add_tree(foot, 0)
 
 
 ## `foot` is the middle of the roots.

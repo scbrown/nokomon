@@ -3057,3 +3057,109 @@ out = "assets/gen/railway_spectacles_ringram.png"
 scale = 1
 sprite = "railway_spectacles_srmimilghel"
 out = "assets/gen/railway_spectacles_srmimilghel.png"
+
+# === set: what lies in the way ===
+[[images]]
+scale = 1
+sprite = "boulder_0"
+out = "assets/gen/boulder_0.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_1"
+out = "assets/gen/boulder_1.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_2"
+out = "assets/gen/boulder_2.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_3"
+out = "assets/gen/boulder_3.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_4"
+out = "assets/gen/boulder_4.png"
+
+[[images]]
+scale = 1
+sprite = "nest_tree"
+out = "assets/gen/nest_tree.png"
+
+[[images]]
+scale = 1
+sprite = "bird_sits"
+out = "assets/gen/bird_sits.png"
+
+[[images]]
+scale = 1
+sprite = "bird_sleeps"
+out = "assets/gen/bird_sleeps.png"
+
+[[images]]
+scale = 1
+sprite = "bird_flies_0"
+out = "assets/gen/bird_flies_0.png"
+
+[[images]]
+scale = 1
+sprite = "bird_flies_1"
+out = "assets/gen/bird_flies_1.png"
+
+[[images]]
+scale = 1
+sprite = "dead_tree_leans"
+out = "assets/gen/dead_tree_leans.png"
+
+[[images]]
+scale = 1
+sprite = "dead_tree_lies"
+out = "assets/gen/dead_tree_lies.png"
+
+[[images]]
+scale = 1
+sprite = "seedling_0"
+out = "assets/gen/seedling_0.png"
+
+[[images]]
+scale = 1
+sprite = "seedling_1"
+out = "assets/gen/seedling_1.png"
+
+[[images]]
+scale = 1
+sprite = "ditch_stone"
+out = "assets/gen/ditch_stone.png"
+
+[[images]]
+scale = 1
+sprite = "ditch_dry"
+out = "assets/gen/ditch_dry.png"
+
+[[images]]
+scale = 1
+sprite = "frog_0"
+out = "assets/gen/frog_0.png"
+
+[[images]]
+scale = 1
+sprite = "frog_1"
+out = "assets/gen/frog_1.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log"
+out = "assets/gen/nurse_log.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log_grown"
+out = "assets/gen/nurse_log_grown.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log_broken"
+out = "assets/gen/nurse_log_broken.png"

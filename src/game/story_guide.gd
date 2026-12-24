@@ -30,6 +30,8 @@ const SHELTER := &"shelter"
 const SWIM := &"swim"
 const CROSSING := &"crossing"
 const FERRY := &"ferry"
+const BOULDER := &"boulder"
+const DEAD_TREE := &"dead_tree"
 const GRAVES := &"graves"
 const SEVENTH := &"seventh"
 const AT_THE_MILL := &"at_the_mill"
@@ -40,6 +42,7 @@ const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
 const GATE := &"gate"
 const LANDMARKS := &"landmarks"
+const DITCH := &"ditch"
 const FREE_PLAY := &"free_play"
 
 ## So many friends are company enough; then practice does more. A sixth would also
@@ -65,6 +68,8 @@ const LINES: Dictionary[StringName, String] = {
 	SWIM: "Stand still on the jetty at the ice pond, south of the town.",
 	CROSSING: "Let {name} swim the raft's line over the ice pond.",
 	FERRY: "In the evening, look out over the ice pond south of town.",
+	BOULDER: "Lean on the boulder with the Mossbarrow, north of the path.",
+	DEAD_TREE: "Push the leaning tree with {name}, south in the Hollow.",
 	GRAVES: "Stand still with the one who counts, in north Fernwood.",
 	SEVENTH: "Look for a seventh stone at the graves in north Fernwood.",
 	AT_THE_MILL: "After dusk, stand still before the mill wheel in Brassleaf.",
@@ -75,6 +80,7 @@ const LINES: Dictionary[StringName, String] = {
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
 	GATE: "Go to the tied gate at the farms, south of the railway bank.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
+	DITCH: "Push the stone out of the ditch at the farms, by the barley.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
 ## Where the next friend can be found, by species.
@@ -103,6 +109,8 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 			left = _tracking(world_state)
 		if left.is_empty():
 			left = _swimming(world_state)
+		if left.is_empty():
+			left = _moving(world_state)
 		if left.is_empty():
 			left = _remembering(world_state)
 		return _farms(world_state) if left.is_empty() else left
@@ -180,6 +188,14 @@ static func _swimming(world_state: WorldState) -> StringName:
 	return &"" if world_state.get_fact(&"pond_ferry_seen") else FERRY
 
 
+## What is left of learning to move heavy things, and of the first one worth moving, or empty.
+## The ditch is at the farms, so it comes after them. Nobody is ever sent to the log.
+static func _moving(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.MOVE_FACT):
+		return BOULDER
+	return &"" if world_state.get_fact(&"hollow_tree_fell", 0) > 0 else DEAD_TREE
+
+
 ## What is left of learning to see who was here before, and of where that leads, or empty.
 ## One of them is named, where the water is now; the others are for whoever looks around.
 static func _remembering(world_state: WorldState) -> StringName:
@@ -193,7 +209,8 @@ static func _remembering(world_state: WorldState) -> StringName:
 
 
 ## The farms are no part of the story either, so they come last. Whoever has been there
-## hears both sides, watches the old path and decides, and then finds the places worth finding.
+## hears both sides, watches the old path and decides, then finds the places worth finding,
+## and last lets the water run.
 static func _farms(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(FarmsLayout.FOUND):
 		return FARMS
@@ -202,7 +219,9 @@ static func _farms(world_state: WorldState) -> StringName:
 			return FARM_FOLK
 		return GATE if PathDecision.is_understood(world_state) else OLD_PATH
 	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
-	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
+	if not FarmsLayout.LANDMARKS.all(is_found):
+		return LANDMARKS
+	return FREE_PLAY if world_state.get_fact(&"farms_ditch_open") else DITCH
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

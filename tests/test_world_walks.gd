@@ -20,6 +20,7 @@ const PLACES := {
 	"burrow": [Vector2(954, 780), 12],
 	"old stump": [Vector2(1335, 312), 12],
 	"path out of town": [Vector2(1090, 500), 12],
+	"glade behind the boulder": [Vector2(1056, 240), 12],
 	"Mossling clearing": [Vector2(1180, 430), 12],
 	"Srmimilghel clearing": [Vector2(1376, 512), 12],
 	"Cindervole clearing": [Vector2(1360, 740), 12],
@@ -33,6 +34,7 @@ const PLACES := {
 	"boater on the fence": [Vector2(912, 459), 12],
 	"collar under the trees": [Vector2(1250, 1010), 12],
 	"Hollow entrance": [Vector2(1914, 510), 12],
+	"seedlings in the Hollow": [Vector2(2364, 816), 24],
 	"guardian": [Vector2(2450, 512), 120],
 	"roots": [Vector2(2592, 505), 12],
 	"sluice": [Vector2(2721, 570), 12],
@@ -60,8 +62,9 @@ func _run() -> void:
 	root.add_child(dialogue)
 	var session := GameSession.new()
 	# Every way that opens in the course of the game is open.
-	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"tunnel_open", &"den_found", &"guardian_calmed", &"rival_beaten"]:
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"tunnel_open", &"den_found", &"guardian_calmed", &"rival_beaten", &"adaptation_move", &"farms_ditch_open"]:
 		session.world_state.set_fact(fact, true)
+	session.world_state.set_fact(&"hollow_tree_fell", 1)
 	session.world_state.set_fact(&"familiar_name", "Wick")
 	world.add_features(session, dialogue)
 	# Nobody comes in the way; creatures have tests of their own.

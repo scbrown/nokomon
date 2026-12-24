@@ -73,6 +73,14 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**What lay in the way from the beginning.** You have walked past the boulder north of the
+path since the first minutes. Now a Mossbarrow leans on it, with birds asleep on its back.
+Lean on it, too, at the right moment, and your familiar learns to move heavy things with you.
+A dead tree, a stone in a ditch and an old log have been waiting for that, and one of them
+is better left where it is.
+
+<img src="design/verification/moving/5-together.png" width="560" alt="A Mossbarrow with three small birds on its back and the player lean on a round boulder in a gap between the trees, side by side. The familiar looks on.">
+
 **Somebody who was here before.** Behind Fernwood six old stones stand in a row, and an
 Ampust counts them and comes to seven. Stand still with it, and your familiar learns to show
 who once lived or walked in the valley. They are no monsters and want nothing from you; each tells
@@ -148,7 +156,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming and showing who was here before. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things and showing who was here before. The vision names gliding and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

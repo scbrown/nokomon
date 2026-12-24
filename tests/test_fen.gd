@@ -150,6 +150,7 @@ func _lesson() -> void:
 	_expect(_fen._still < 0.5, "a step, and nobody is there")
 	await _until(func() -> bool: return _main.session.familiar.shows_spirits(), 1800)
 	_expect(_main.session.familiar.shows_spirits(), "whoever stands still sees the seventh")
+	_expect(_main.session.familiar.frames() == Familiar.frames_of("_glow_reveal") or _main.session.familiar.frames() == Familiar.frames_of("_reveal"), "and it shows in its eyes")
 	_expect(_saved(Familiar.REVEAL_FACT) == true and _saved(&"spirit_seen_young") == true, "and it is saved")
 	_expect(_main.dialogue.visible, "the game explains it")
 	_expect(_main.session.party.size() == 1 and not _main.battle.visible, "nobody joined, and nobody battled")

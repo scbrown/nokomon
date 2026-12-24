@@ -35,6 +35,8 @@ const HELP := {
 	StoryGuide.SWIM: ["Stand still", "jetty at the ice pond, south of the town"],
 	StoryGuide.CROSSING: ["swim", "over the ice pond"],
 	StoryGuide.FERRY: ["In the evening, look out", "ice pond south of town"],
+	StoryGuide.BOULDER: ["Lean on the boulder", "north of the path"],
+	StoryGuide.DEAD_TREE: ["Push the leaning tree", "south in the Hollow"],
 	StoryGuide.GRAVES: ["Stand still", "in north Fernwood"],
 	StoryGuide.SEVENTH: ["Look for", "graves in north Fernwood"],
 	StoryGuide.AT_THE_MILL: ["After dusk, stand still", "mill wheel in Brassleaf"],
@@ -45,6 +47,7 @@ const HELP := {
 	StoryGuide.OLD_PATH: ["Wait for dusk", "in the hay at the farms", "Watch the old path"],
 	StoryGuide.GATE: ["Go to the tied gate", "at the farms, south of the railway bank"],
 	StoryGuide.LANDMARKS: ["Look closely", "at the farms, west of town"],
+	StoryGuide.DITCH: ["Push the stone out of the ditch", "at the farms, by the barley"],
 	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
 }
 ## The same for the next friend, by species.
@@ -87,7 +90,9 @@ func _init() -> void:
 	var swims := followed.merged({&"adaptation_swim": true})
 	var across := swims.merged({&"pond_line_across": true, &"pond_stone_read": true})
 	var ferried := across.merged({&"pond_ferry_seen": true})
-	var shows := ferried.merged({&"adaptation_reveal": true})
+	var moves := ferried.merged({&"adaptation_move": true})
+	var lit := moves.merged({&"hollow_tree_fell": 4})
+	var shows := lit.merged({&"adaptation_reveal": true})
 	var laid := shows.merged({&"graves_stone_laid": true})
 	var remembered := laid.merged({&"spirit_seen_wader": true})
 	var over_fen := remembered.merged({&"fen_crossed": true})
@@ -99,6 +104,7 @@ func _init() -> void:
 	var all_found := path_decided.duplicate()
 	for fact in FarmsLayout.LANDMARKS:
 		all_found[fact] = true
+	var ditch_runs := all_found.merged({&"farms_ditch_open": true})
 	for goes_to: String in ["town", "pool"]:
 		var decided := _with(calm, {&"water_goes_to": goes_to})
 		_expect_step("the water goes to the " + goes_to, two, decided, guide.BURROW)
@@ -108,7 +114,9 @@ func _init() -> void:
 		_expect_step("and one was followed to its end", two, _with(decided, followed), guide.SWIM)
 		_expect_step("and the familiar swims", two, _with(decided, swims), guide.CROSSING)
 		_expect_step("and the stone across the pond is read", two, _with(decided, across), guide.FERRY)
-		_expect_step("and somebody was taken over", two, _with(decided, ferried), guide.GRAVES)
+		_expect_step("and somebody was taken over", two, _with(decided, ferried), guide.BOULDER)
+		_expect_step("and the familiar moves things", two, _with(decided, moves), guide.DEAD_TREE)
+		_expect_step("and there is light in the Hollow", two, _with(decided, lit), guide.GRAVES)
 		_expect_step("and the familiar shows who was here", two, _with(decided, shows), guide.SEVENTH)
 		_expect_step("and the seventh stone is laid", two, _with(decided, laid), guide.AT_THE_POOL if goes_to == "pool" else guide.AT_THE_MILL)
 		_expect_step("and the wader was seen", two, _with(decided, remembered), guide.FEN)
@@ -118,7 +126,8 @@ func _init() -> void:
 		_expect_step("and both are", two, _with(decided, heard), guide.OLD_PATH)
 		_expect_step("and the herd was seen", two, _with(decided, watched), guide.GATE)
 		_expect_step("and the old path is decided", two, _with(decided, path_decided), guide.LANDMARKS)
-		_expect_step("and all that is there", two, _with(decided, all_found), guide.FREE_PLAY)
+		_expect_step("and all that is there", two, _with(decided, all_found), guide.DITCH)
+		_expect_step("and the ditch runs", two, _with(decided, ditch_runs), guide.FREE_PLAY)
 
 	# The burrow is no part of the story: it comes up early only for who began there.
 	var begun := {&"burrow_stones_cleared": 1}
