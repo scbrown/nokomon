@@ -109,6 +109,15 @@ func _test_on_a_walk() -> void:
 	# Nobody asks a browser tab whether it wants to be closed.
 	main = await _start_again(main)
 	_expect(main.world.player.position == Vector2(760, 520), "a walk is saved on the way: %s" % main.world.player.position)
+	main.world.place_player(Vector2(790, 520))
+	main._process(Main.STOP_SECONDS)
+	main = await _start_again(main)
+	_expect(main.world.player.position == Vector2(790, 520), "so is the place where the player stops: %s" % main.world.player.position)
+	main.world.player.velocity = Vector2(200, 0)
+	main.world.place_player(Vector2(800, 520))
+	main._process(Main.STOP_SECONDS)
+	_expect(main.session.player_position == Vector2(790, 520), "but not every step")
+	main.world.player.velocity = Vector2.ZERO
 	main.session.save_failed.emit("No room.")
 	main.notice.text = ""
 	main.world.place_player(Vector2(820, 520))

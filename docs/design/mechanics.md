@@ -463,10 +463,11 @@ so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). 
 from a newer version is only moved aside. In a browser each tab has its own copy of the
 files, so only the tab that saved or loaded last may save (`SaveTabs`); the other one
 says that the page must be loaded again (**Proposal**).
-Whatever happens is saved at once. A walk, on which nothing happens, is saved every ten
-seconds, and when the window closes or loses the focus (`Main.WALK_SECONDS`): a browser
-tab can be gone at any time without asking. After a save that failed it is not tried again
-on a walk, so that the player hears of it once (**Proposal**).
+Whatever happens is saved at once. A walk, on which nothing happens, is saved where the
+player stops, every ten seconds, and when the window closes or loses the focus
+(`Main.STOP_SECONDS`, `Main.WALK_SECONDS`): a browser tab can be gone at any time without
+asking. After a save that failed it is not tried again on a walk, so that the player hears
+of it once (**Proposal**).
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 

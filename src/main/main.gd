@@ -26,6 +26,9 @@ const VICTORIES: Dictionary[BattleState.Kind, StringName] = {
 ## So long a walk may go without a save. Whatever happens is saved at once; this is for
 ## the place and the time of day when somebody simply closes the game.
 const WALK_SECONDS := 10.0
+## Whoever has stopped is saved there, but not more often than this. A browser says nothing
+## when its tab is closed.
+const STOP_SECONDS := 1.0
 
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
 ## tree to use another file.
@@ -91,7 +94,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if world.player.input_enabled:
 		_walked += delta
-		if _walked >= WALK_SECONDS:
+		var has_stopped := world.player.velocity == Vector2.ZERO and world.player.position != session.player_position
+		if _walked >= (STOP_SECONDS if has_stopped else WALK_SECONDS):
 			_save_walk()
 
 
