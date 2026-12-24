@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/galewit_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/galewit_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/watch_the_nest.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/galewit.wav" id="sound"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"galewit"
+species_name = "Galewit"
+species_text = "It nests on the bare plough, and leads whoever comes near away from there, one wing trailing. The wing is quite sound."
+habits = "Watchful. Stand still, and it comes back to its nest."
+diet = "It eats worms. Food does not win it over."
+face = Vector2i(11, 10)
+affinity = &"Air"
+habitat = Array[StringName]([&"field"])
+rarity = 1
+base_max_hp = 30
+attack = 13
+defense = 9
+speed = 14
+trait_id = &"light_feet"
+base_exp = 500
+learnset = Dictionary[StringName, int]({
+&"tumbling_dive": 1,
+&"headwind": 1,
+&"furrow_flick": 1,
+&"broken_wing": 1,
+&"gale_stoop": 7
+})
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")

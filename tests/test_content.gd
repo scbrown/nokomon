@@ -199,6 +199,8 @@ func _test_evolutions() -> void:
 		&"mossling": [&"mossbarrow", 7],
 		&"cindervole": [&"kilnvole", 8],
 		&"brackenewt": [&"mirewarden", 8],
+		&"lambcap": [&"ringram", 7],
+		&"sparchin": [&"levinback", 8],
 	}, "the evolutions of the design page: %s" % evolutions)
 
 

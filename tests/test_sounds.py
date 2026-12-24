@@ -32,7 +32,7 @@ FILM_SOUND = (b"soun", b"A_OPUS", b"A_VORBIS")
 RECORDING = "design/verification/sound/heard.ogg"
 RECORDING_SHA256 = "90c003c1049891aa761a1752e2511a6ac5cf2b0c01fd53f8802c4417287ad3c3"
 
-EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling"}
+EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling", "levinback": "sparchin", "ringram": "lambcap"}
 
 
 def read(name):
@@ -137,7 +137,7 @@ class SoundTests(unittest.TestCase):
         low, high = make_sounds.LOWER, 1.0
         self.assertAlmostEqual(12 * math.log2(high / low), 4)
         # The first note of each first form, in Hz.
-        first_pitch = {"mossling": 540, "cindervole": 880, "brackenewt": 250}
+        first_pitch = {"mossling": 540, "cindervole": 880, "brackenewt": 250, "sparchin": 415, "lambcap": 392}
         for grown, young in EVOLVED.items():
             with self.subTest(creature=grown):
                 pitch = first_pitch[young]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"watch_the_nest"
+kind = 2
+seconds = 6.0
+hint = "It has no eye for food while somebody walks about its nest. Perhaps it would come back to one who stood quite still."

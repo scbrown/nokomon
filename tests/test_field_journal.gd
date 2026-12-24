@@ -66,6 +66,9 @@ func _test_notes() -> void:
 	_expect(journal.has_seen(&"mossling") and journal.where(&"mossling") == "Just east of town", "where: " + journal.where(&"mossling"))
 	_expect(journal.how(&"mossling") == FieldJournal.NOT_MET, "seen, not met")
 	_expect(lines.size() == 1, "said once: %s" % [lines])
+	journal.note_friends([_creature(&"galewit")])
+	_expect(journal.how(&"galewit") == FieldJournal.WAYS["watched"], "won by keeping still: " + journal.how(&"galewit"))
+	lines.clear()
 	journal.note_met(&"mossling", "came")
 	journal.note_met(&"mossling", "reached")
 	_expect(journal.how(&"mossling") == FieldJournal.WAYS["came"], "the first meeting counts")
@@ -174,6 +177,8 @@ func _test_in_the_world() -> void:
 	await _start(SaveStore.new(_path))
 	var journal := main.session.journal
 	_expect(journal.seen_count() == 1, "a new game knows the first friend only: %d" % journal.seen_count())
+	var last_tab := main.journal._tabs[-1]
+	_expect(last_tab.position.x + last_tab.size.x <= JournalScreen.BOOK.end.x, "every tab is above the book")
 	var mossling := main.world.creature_named("Mossling")
 	main.world.player.position = mossling.feet() - Vector2(FieldNotes.SIGHT + 200, 0)
 	await _steps(4)

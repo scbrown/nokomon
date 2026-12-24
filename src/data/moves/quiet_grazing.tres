@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+kind = 2
+on_self = true
+amount = 0.2
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("2")
+on_self = true
+stat = "defense"
+amount = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"quiet_grazing"
+display_name = "Quiet Grazing"
+description = "Grazes on as if nothing were the matter. Restores some health and raises defense."
+affinity = &"Fungus"
+is_instinct = true
+effects = Array[ExtResource("2")]([SubResource("effect_1"), SubResource("effect_2")])

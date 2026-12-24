@@ -1,0 +1,92 @@
+// Ringram, the grown Lambcap: its horns are two shelves of bracket fungus rolled into a
+// ring, and mushrooms stand along its back where the fleece is oldest. A broad ram that
+// stands still in the middle of its rings. The light comes from the top left.
+{type:'palette',name:'ringram',colors:{
+  _:'transparent',
+  fleece_outline:'#172422', fleece:'#e7d59e', fleece_light:'#f3e6bd', fleece_shadow:'#cbbd98', fold:'#9a7448',
+  leg_outline:'#172422', leg:'#4a2c23', leg_light:'#7f4b2d', face_outline:'#172422', face:'#7f4b2d', face_light:'#9b5a36',
+  horn_outline:'#172422', horn:'#b77942', horn_light:'#d8b27b', horn_line:'#8d4b31', horn_edge:'#f3e6bd', horn_heart:'#4a2c23',
+  stem:'#f3e6bd', cap_outline:'#172422', cap:'#b77942', cap_light:'#d0a466', cap_spot:'#f3e6bd',
+  eye:'#172422', eye_glint:'#f3e6bd', muzzle:'#d8b27b', nose:'#172422', mouth:'#4a2c23', ear_outline:'#172422', ear:'#7f4b2d', tail_outline:'#172422', tail:'#cbbd98'}}
+
+{type:'sprite',name:'ringram_idle_0',size:[48,48],palette:'ringram',
+metadata:{points:{head:[13, 18],neck:[16, 33]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[18,35,5,10]},{rect:[25,37,3,7]},{rect:[36,35,5,10]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  leg_light:{union:[{rect:[18,37,1,6]},{rect:[36,37,1,6]}],z:5},
+  tail:{ellipse:[44,27,2,4],z:5},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:4},
+  // mushrooms on the back
+  stem:{union:[{rect:[27,11,2,4]},{rect:[36,12,2,4]}],z:6},
+  cap:{union:[{polygon:[[23,10],[24,7],[27,5],[29,5],[32,7],[33,10]]},{polygon:[[33,12],[34,10],[36,9],[38,9],[40,10],[41,12]]}],z:7},
+  cap_outline:{union:[{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(0,1)'},{from:'cap',transform:'translate(0,-1)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(0,1)'},{from:'stem',transform:'translate(0,-1)'}],z:5},
+  cap_light:{union:[{rect:[25,7,3,1]},{rect:[35,10,2,1]}],z:8},
+  cap_spot:{union:[{rect:[28,7,2,2]},{rect:[25,9,1,1]},{rect:[38,11,1,1]}],z:9},
+  // fleece: round puffballs, one beside the other
+  fleece:{union:[{ellipse:[21,27,7,8]},{ellipse:[24,19,7,6]},{ellipse:[33,18,8,5]},{ellipse:[38,25,6,7]},{ellipse:[36,32,7,5]},{ellipse:[27,31,9,6]},{rect:[27,21,6,8]}],z:11},
+  fleece_outline:{union:[{from:'fleece',transform:'translate(1,0)'},{from:'fleece',transform:'translate(-1,0)'},{from:'fleece',transform:'translate(0,1)'},{from:'fleece',transform:'translate(0,-1)'}],z:10},
+  fleece_shadow:{union:[{rect:[21,34,20,3]},{rect:[40,24,4,9]},{rect:[36,32,6,3]},{rect:[17,33,5,2]}],z:12},
+  fleece_light:{union:[{rect:[21,14,6,3]},{rect:[31,14,6,2]},{rect:[25,23,5,3]},{rect:[34,21,4,2]}],z:12},
+  fold:{union:[{line:[[29,17],[29,20],[27,22]]},{line:[[32,24],[35,26],[38,24]]},{line:[[25,29],[28,31],[31,30]]},{line:[[34,30],[37,31],[39,29]]},{line:[[21,33],[24,34]]}],z:13},
+  // head
+  ear:{polygon:[[18,28],[24,29],[25,31],[20,32],[17,30]],z:17},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:16},
+  face:{union:[{ellipse:[12,24,6,8]},{polygon:[[4,28],[8,23],[14,23],[14,33],[6,33]]}],z:15},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:14},
+  face_light:{rect:[8,18,4,2],z:16},
+  muzzle:{polygon:[[4,29],[9,29],[10,33],[6,33]],z:16},
+  nose:{rect:[3,27,3,2],z:17},
+  mouth:{line:[[6,31],[9,31]],z:17},
+  eye:{rect:[8,22,3,4],z:17},
+  eye_glint:{rect:[8,22,1,2],z:18},
+  // horn: a shelf of bracket fungus, rolled up
+  horn:{circle:[20,20,7],z:21},
+  horn_outline:{union:[{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(0,1)'},{from:'horn',transform:'translate(0,-1)'}],z:20},
+  horn_edge:{base:{circle:[20,20,7]},subtract:[{circle:[20,20,6]}],z:22},
+  horn_line:{union:[{base:{circle:[20,21,5]},subtract:[{circle:[20,21,4]},{rect:[21,14,6,5]}]},{base:{circle:[21,21,2]},subtract:[{rect:[21,21,1,1]},{rect:[21,22,3,3]}]}],z:22},
+  horn_light:{union:[{rect:[17,15,5,1]},{rect:[15,17,2,1]},{rect:[14,18,1,3]}],z:23},
+  horn_heart:{rect:[21,21,1,1],z:23},
+}}
+
+{type:'sprite',name:'ringram_idle_1',size:[48,48],palette:'ringram',
+metadata:{points:{head:[13, 17],neck:[16, 32]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[18,35,5,10]},{rect:[25,37,3,7]},{rect:[36,35,5,10]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  leg_light:{union:[{rect:[18,37,1,6]},{rect:[36,37,1,6]}],z:5},
+  tail:{ellipse:[44,27,2,4],z:5,translate:[0,-1]},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:4},
+  // mushrooms on the back
+  stem:{union:[{rect:[27,11,2,4]},{rect:[36,12,2,4]}],z:6,translate:[0,-1]},
+  cap:{union:[{polygon:[[23,10],[24,7],[27,5],[29,5],[32,7],[33,10]]},{polygon:[[33,12],[34,10],[36,9],[38,9],[40,10],[41,12]]}],z:7,translate:[0,-1]},
+  cap_outline:{union:[{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(0,1)'},{from:'cap',transform:'translate(0,-1)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(0,1)'},{from:'stem',transform:'translate(0,-1)'}],z:5},
+  cap_light:{union:[{rect:[25,7,3,1]},{rect:[35,10,2,1]}],z:8,translate:[0,-1]},
+  cap_spot:{union:[{rect:[28,7,2,2]},{rect:[25,9,1,1]},{rect:[38,11,1,1]}],z:9,translate:[0,-1]},
+  // fleece: round puffballs, one beside the other
+  fleece:{union:[{ellipse:[21,27,7,8]},{ellipse:[24,19,7,6]},{ellipse:[33,18,8,5]},{ellipse:[38,25,6,7]},{ellipse:[36,32,7,5]},{ellipse:[27,31,9,6]},{rect:[27,21,6,8]}],z:11,translate:[0,-1]},
+  fleece_outline:{union:[{from:'fleece',transform:'translate(1,0)'},{from:'fleece',transform:'translate(-1,0)'},{from:'fleece',transform:'translate(0,1)'},{from:'fleece',transform:'translate(0,-1)'}],z:10},
+  fleece_shadow:{union:[{rect:[21,34,20,3]},{rect:[40,24,4,9]},{rect:[36,32,6,3]},{rect:[17,33,5,2]}],z:12,translate:[0,-1]},
+  fleece_light:{union:[{rect:[21,14,6,3]},{rect:[31,14,6,2]},{rect:[25,23,5,3]},{rect:[34,21,4,2]}],z:12,translate:[0,-1]},
+  fold:{union:[{line:[[29,17],[29,20],[27,22]]},{line:[[32,24],[35,26],[38,24]]},{line:[[25,29],[28,31],[31,30]]},{line:[[34,30],[37,31],[39,29]]},{line:[[21,33],[24,34]]}],z:13,translate:[0,-1]},
+  // head
+  ear:{polygon:[[18,28],[24,29],[25,31],[20,32],[17,30]],z:17,translate:[0,-1]},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:16},
+  face:{union:[{ellipse:[12,24,6,8]},{polygon:[[4,28],[8,23],[14,23],[14,33],[6,33]]}],z:15,translate:[0,-1]},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:14},
+  face_light:{rect:[8,18,4,2],z:16,translate:[0,-1]},
+  muzzle:{polygon:[[4,29],[9,29],[10,33],[6,33]],z:16,translate:[0,-1]},
+  nose:{rect:[3,27,3,2],z:17,translate:[0,-1]},
+  mouth:{line:[[6,31],[9,31]],z:17,translate:[0,-1]},
+  eye:{rect:[8,22,3,4],z:17,translate:[0,-1]},
+  eye_glint:{rect:[8,22,1,2],z:18,translate:[0,-1]},
+  // horn: a shelf of bracket fungus, rolled up
+  horn:{circle:[20,20,7],z:21,translate:[0,-1]},
+  horn_outline:{union:[{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(0,1)'},{from:'horn',transform:'translate(0,-1)'}],z:20},
+  horn_edge:{base:{circle:[20,20,7]},subtract:[{circle:[20,20,6]}],z:22,translate:[0,-1]},
+  horn_line:{union:[{base:{circle:[20,21,5]},subtract:[{circle:[20,21,4]},{rect:[21,14,6,5]}]},{base:{circle:[21,21,2]},subtract:[{rect:[21,21,1,1]},{rect:[21,22,3,3]}]}],z:22,translate:[0,-1]},
+  horn_light:{union:[{rect:[17,15,5,1]},{rect:[15,17,2,1]},{rect:[14,18,1,3]}],z:23,translate:[0,-1]},
+  horn_heart:{rect:[21,21,1,1],z:23,translate:[0,-1]},
+}}
+
+{type:'animation',name:'ringram_idle',frames:['ringram_idle_0','ringram_idle_1'],duration:1000,loop:true}
