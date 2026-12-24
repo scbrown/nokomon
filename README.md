@@ -301,13 +301,26 @@ godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
 ```
 
+## The clinic
+
+Interact at the clinic door in Brassleaf and the doctor heals the whole party
+for free. After a lost battle the party wakes there, healed.
+
+![Waking at the clinic after a lost battle](design/verification/clinic/2-wake-at-clinic.png)
+
+```sh
+godot --headless --path . --script tests/test_clinic.gd
+godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd -- <folder>
+```
+
 ## Saving
 
 The game keeps one local save, `user://save.json` (browser storage on the web):
-the party with given names, level, HP and cosmetics, the satchel, and the
-player's region and position. It saves by itself after an encounter ends and
-after a satchel change, never during a battle, and continues from the save at
-start. Walking alone does not save.
+the party and the sanctuary with given names, level, HP, moves, status and
+cosmetics, the satchel, facts about the world, and the
+player's region and position. It saves by itself after an encounter ends, after
+a satchel change and when the clinic heals someone, never during a battle, and
+continues from the save at start. Walking alone does not save.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
   IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
@@ -336,3 +349,31 @@ other to match before committing:
 scripts/check_art_sources.sh
 ```
 
+## The guardian and the Hollow
+
+`art/pxl/creatures/antlermoth_guardian.pxl` draws Antlermoth at 64×64 from the
+concept in `art/pxl/concepts/`. The shell, hem, face, eyes, mouth, antlers and
+arms are separate named sprites, and each frame is a composition of them:
+`antlermoth_guardian_idle_0`, `_idle_1`, `_roused` and `_calmed`. The frames have
+no Pixelsrc `animation`, because the build gives every creature animation cosmetic
+points and the guardian cannot be befriended.
+
+`art/pxl/world/hollow.pxl` draws eleven 32×32 tiles: two floors, roots with an
+end piece, mushrooms, and a trunk two tiles wide in top, middle and foot pairs.
+Each is drawn once and built in two palettes: the packed atlas with
+`assets/gen/godot/hollow_dark_tileset.tres`, and `assets/gen/hollow_lit.png` with
+the hand-kept `assets/world/hollow_lit_tileset.tres`. Every tile has the same
+atlas place in both, so a `TileMapLayer` is lit by changing its `tile_set`. After
+adding a tile, add it to `hollow_sheet` in the source and to the lit tile set; the
+test fails until all of them agree.
+
+```sh
+python3 scripts/build_pixel_assets.py
+godot --headless --path . --script tests/test_guardian_art.gd
+godot --path . --script tests/tools/capture_guardian.gd -- /tmp/guardian.png
+```
+
+[The capture](design/verification/guardian/world.png) lays a patch of the Hollow
+in the running world, dark on the left and lit on the right, with the four frames
+beside existing creatures and the player, one source pixel being three world units
+for all of them.

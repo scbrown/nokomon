@@ -99,11 +99,50 @@ out = "assets/gen/green_neckerchief.png"
 # other marks and the blank comment lines between them alone.
 #
 # === set: familiar ===
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+out = "assets/gen/familiar_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow" }
+out = "assets/gen/familiar_portrait_glow.png"
 #
 #
 #
 # === set: evolutions ===
 #
+[[images]]
+scale = 1
+sprite = "mossbarrow_idle_0"
+out = "assets/gen/mossbarrow_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_idle_1"
+out = "assets/gen/mossbarrow_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_idle_0"
+out = "assets/gen/kilnvole_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_idle_1"
+out = "assets/gen/kilnvole_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_idle_0"
+out = "assets/gen/mirewarden_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_idle_1"
+out = "assets/gen/mirewarden_idle_1.png"
 #
 #
 # === set: people ===
@@ -156,17 +195,658 @@ out = "assets/gen/mill_keeper_portrait.png"
 #
 # === set: battle interface ===
 #
+[[images]]
+scale = 1
+sprite = "battle_button_techniques"
+out = "assets/gen/battle/button_techniques.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_techniques_focus"
+out = "assets/gen/battle/button_techniques_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_techniques_disabled"
+out = "assets/gen/battle/button_techniques_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct"
+out = "assets/gen/battle/button_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct_focus"
+out = "assets/gen/battle/button_instinct_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct_disabled"
+out = "assets/gen/battle/button_instinct_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_focus_gem"
+out = "assets/gen/battle/focus_gem.png"
+
+[[images]]
+scale = 1
+sprite = "battle_card_opponent"
+out = "assets/gen/battle/card_opponent.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch"
+out = "assets/gen/battle/button_switch.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch_focus"
+out = "assets/gen/battle/button_switch_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch_disabled"
+out = "assets/gen/battle/button_switch_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw"
+out = "assets/gen/battle/button_withdraw.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw_focus"
+out = "assets/gen/battle/button_withdraw_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw_disabled"
+out = "assets/gen/battle/button_withdraw_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_card_player"
+out = "assets/gen/battle/card_player.png"
+
+[[images]]
+scale = 1
+sprite = "battle_medallion_opponent"
+out = "assets/gen/battle/medallion_opponent.png"
+
+[[images]]
+scale = 1
+sprite = "battle_medallion_player"
+out = "assets/gen/battle/medallion_player.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_tag"
+out = "assets/gen/battle/status_tag.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_bubble"
+out = "assets/gen/battle/intent_bubble.png"
+
+[[images]]
+scale = 1
+sprite = "battle_creature_shadow"
+out = "assets/gen/battle/creature_shadow.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_trough"
+out = "assets/gen/battle/hp_trough.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_high"
+out = "assets/gen/battle/hp_fill_high.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_half"
+out = "assets/gen/battle/hp_fill_half.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_low"
+out = "assets/gen/battle/hp_fill_low.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_techniques"
+out = "assets/gen/battle/command_techniques.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_instinct"
+out = "assets/gen/battle/command_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_switch"
+out = "assets/gen/battle/command_switch.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_withdraw"
+out = "assets/gen/battle/command_withdraw.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_fire"
+out = "assets/gen/battle/affinity_fire.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_water"
+out = "assets/gen/battle/affinity_water.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_earth"
+out = "assets/gen/battle/affinity_earth.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_air"
+out = "assets/gen/battle/affinity_air.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_plant"
+out = "assets/gen/battle/affinity_plant.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_ice"
+out = "assets/gen/battle/affinity_ice.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_ghost"
+out = "assets/gen/battle/affinity_ghost.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_mystic"
+out = "assets/gen/battle/affinity_mystic.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_poison"
+out = "assets/gen/battle/affinity_poison.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_bug"
+out = "assets/gen/battle/affinity_bug.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_beast"
+out = "assets/gen/battle/affinity_beast.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_electric"
+out = "assets/gen/battle/affinity_electric.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_fungus"
+out = "assets/gen/battle/affinity_fungus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_dragon"
+out = "assets/gen/battle/affinity_dragon.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_scorched"
+out = "assets/gen/battle/status_scorched.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_poisoned"
+out = "assets/gen/battle/status_poisoned.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_soaked"
+out = "assets/gen/battle/status_soaked.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_rooted"
+out = "assets/gen/battle/status_rooted.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_dazed"
+out = "assets/gen/battle/status_dazed.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_drowsy"
+out = "assets/gen/battle/status_drowsy.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_strike"
+out = "assets/gen/battle/intent_strike.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_guard"
+out = "assets/gen/battle/intent_guard.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_hinder"
+out = "assets/gen/battle/intent_hinder.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_recover"
+out = "assets/gen/battle/intent_recover.png"
+
+[[images]]
+scale = 1
+composition = "battle_backdrop_forest"
+out = "assets/gen/battle/backdrop_forest.png"
 #
 #
 # === set: water and mill ===
 #
+[[images]]
+scale = 1
+sprite = "pool_full"
+out = "assets/gen/pool_full.png"
+
+[[images]]
+scale = 1
+sprite = "pool_low"
+out = "assets/gen/pool_low.png"
+
+[[images]]
+scale = 1
+sprite = "pool_dry"
+out = "assets/gen/pool_dry.png"
+
+[[images]]
+scale = 1
+sprite = "pool_scum"
+out = "assets/gen/pool_scum.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_green"
+out = "assets/gen/reeds_green.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_choked"
+out = "assets/gen/reeds_choked.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_dry"
+out = "assets/gen/reeds_dry.png"
+
+[[images]]
+scale = 1
+sprite = "snag_log"
+out = "assets/gen/snag_log.png"
+
+[[images]]
+scale = 1
+sprite = "snag_stump"
+out = "assets/gen/snag_stump.png"
+
+[[images]]
+scale = 1
+sprite = "snag_brush"
+out = "assets/gen/snag_brush.png"
+
+[[images]]
+scale = 1
+sprite = "sluice_town"
+out = "assets/gen/sluice_town.png"
+
+[[images]]
+scale = 1
+sprite = "sluice_pool"
+out = "assets/gen/sluice_pool.png"
+
+[[images]]
+scale = 1
+sprite = "garden_cabbage_green"
+out = "assets/gen/garden_cabbage_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_beans_green"
+out = "assets/gen/garden_beans_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_squash_green"
+out = "assets/gen/garden_squash_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_cabbage_brown"
+out = "assets/gen/garden_cabbage_brown.png"
+
+[[images]]
+scale = 1
+sprite = "garden_beans_brown"
+out = "assets/gen/garden_beans_brown.png"
+
+[[images]]
+scale = 1
+sprite = "garden_squash_brown"
+out = "assets/gen/garden_squash_brown.png"
+
+[[images]]
+scale = 1
+sprite = "window_shuttered"
+out = "assets/gen/window_shuttered.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_0"
+out = "assets/gen/mill_turning_0.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_1"
+out = "assets/gen/mill_turning_1.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_2"
+out = "assets/gen/mill_turning_2.png"
+
+[[images]]
+scale = 1
+composition = "mill_standing"
+out = "assets/gen/mill_standing.png"
 #
 #
 # === set: guardian ===
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_idle_0"
+out = "assets/gen/antlermoth_guardian_idle_0.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_idle_1"
+out = "assets/gen/antlermoth_guardian_idle_1.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_roused"
+out = "assets/gen/antlermoth_guardian_roused.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_calmed"
+out = "assets/gen/antlermoth_guardian_calmed.png"
+
+[atlases.hollow_dark]
+sources = ["world/hollow.pxl"]
+max_size = [256, 256]
+padding = 0
+
+[[images]]
+scale = 1
+composition = "hollow_sheet"
+palette = { hollow_dark = "hollow_lit" }
+out = "assets/gen/hollow_lit.png"
+
 #
 #
 #
 # === set: satchel and items ===
+# Nine-patch frames are drawn 1:1 by Godot, so they are built at the size of the
+# interface: three screen pixels to one source pixel.
+[[images]]
+scale = 3
+sprite = "satchel_frame_pockets"
+out = "assets/gen/satchel_frame_pockets.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_frame_items"
+out = "assets/gen/satchel_frame_items.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_frame_detail"
+out = "assets/gen/satchel_frame_detail.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_header"
+out = "assets/gen/satchel_header.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_footer"
+out = "assets/gen/satchel_footer.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab"
+out = "assets/gen/satchel_tab.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab_selected"
+out = "assets/gen/satchel_tab_selected.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab_hover"
+out = "assets/gen/satchel_tab_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row"
+out = "assets/gen/satchel_row.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row_selected"
+out = "assets/gen/satchel_row_selected.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row_hover"
+out = "assets/gen/satchel_row_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_window"
+out = "assets/gen/satchel_window.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_note"
+out = "assets/gen/satchel_note.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button"
+out = "assets/gen/satchel_button.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button_hover"
+out = "assets/gen/satchel_button_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button_disabled"
+out = "assets/gen/satchel_button_disabled.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tag"
+out = "assets/gen/satchel_tag.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_scroll_track"
+out = "assets/gen/satchel_scroll_track.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_scroll_grip"
+out = "assets/gen/satchel_scroll_grip.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_rule"
+out = "assets/gen/satchel_rule.png"
+
+# Icons and worn cosmetics are scaled in the game.
+[[images]]
+scale = 1
+sprite = "satchel_chart"
+out = "assets/gen/satchel_chart.png"
+
+[[images]]
+scale = 1
+sprite = "satchel_badge"
+out = "assets/gen/satchel_badge.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_tools"
+out = "assets/gen/pocket_tools.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_key_items"
+out = "assets/gen/pocket_key_items.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_treats"
+out = "assets/gen/pocket_treats.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_cosmetics"
+out = "assets/gen/pocket_cosmetics.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_materials"
+out = "assets/gen/pocket_materials.png"
+
+[[images]]
+scale = 1
+sprite = "item_field_journal"
+out = "assets/gen/item_field_journal.png"
+
+[[images]]
+scale = 1
+sprite = "item_wayfinder_compass"
+out = "assets/gen/item_wayfinder_compass.png"
+
+[[images]]
+scale = 1
+sprite = "item_signal_whistle"
+out = "assets/gen/item_signal_whistle.png"
+
+[[images]]
+scale = 1
+sprite = "item_railway_pass"
+out = "assets/gen/item_railway_pass.png"
+
+[[images]]
+scale = 1
+sprite = "item_clinic_letter"
+out = "assets/gen/item_clinic_letter.png"
+
+[[images]]
+scale = 1
+sprite = "item_moss_biscuit"
+out = "assets/gen/item_moss_biscuit.png"
+
+[[images]]
+scale = 1
+sprite = "item_honeyed_seed"
+out = "assets/gen/item_honeyed_seed.png"
+
+[[images]]
+scale = 1
+sprite = "item_copper_goggles"
+out = "assets/gen/item_copper_goggles.png"
+
+[[images]]
+scale = 1
+sprite = "item_green_neckerchief"
+out = "assets/gen/item_green_neckerchief.png"
+
+[[images]]
+scale = 1
+sprite = "item_copper_scrap"
+out = "assets/gen/item_copper_scrap.png"
+
+[[images]]
+scale = 1
+sprite = "item_ghostcap_spores"
+out = "assets/gen/item_ghostcap_spores.png"
+
+[[images]]
+scale = 1
+sprite = "item_straw_boater"
+out = "assets/gen/item_straw_boater.png"
+
+[[images]]
+scale = 1
+sprite = "item_bowler_hat"
+out = "assets/gen/item_bowler_hat.png"
+
+[[images]]
+scale = 1
+sprite = "item_brass_bell_collar"
+out = "assets/gen/item_brass_bell_collar.png"
+
+[[images]]
+scale = 1
+sprite = "item_knitted_scarf"
+out = "assets/gen/item_knitted_scarf.png"
+
+[[images]]
+scale = 1
+sprite = "straw_boater"
+out = "assets/gen/straw_boater.png"
+
+[[images]]
+scale = 1
+sprite = "bowler_hat"
+out = "assets/gen/bowler_hat.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar"
+out = "assets/gen/brass_bell_collar.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf"
+out = "assets/gen/knitted_scarf.png"
 #
 #
 #

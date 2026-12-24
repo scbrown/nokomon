@@ -1,0 +1,75 @@
+{
+  "frames": {
+    "hollow_ground": {
+      "h": 32,
+      "w": 32,
+      "x": 0,
+      "y": 0
+    },
+    "hollow_litter": {
+      "h": 32,
+      "w": 32,
+      "x": 32,
+      "y": 0
+    },
+    "hollow_mushrooms": {
+      "h": 32,
+      "w": 32,
+      "x": 128,
+      "y": 0
+    },
+    "hollow_roots": {
+      "h": 32,
+      "w": 32,
+      "x": 64,
+      "y": 0
+    },
+    "hollow_roots_end": {
+      "h": 32,
+      "w": 32,
+      "x": 96,
+      "y": 0
+    },
+    "hollow_trunk_foot_left": {
+      "h": 32,
+      "w": 32,
+      "x": 32,
+      "y": 32
+    },
+    "hollow_trunk_foot_right": {
+      "h": 32,
+      "w": 32,
+      "x": 64,
+      "y": 32
+    },
+    "hollow_trunk_middle_left": {
+      "h": 32,
+      "w": 32,
+      "x": 224,
+      "y": 0
+    },
+    "hollow_trunk_middle_right": {
+      "h": 32,
+      "w": 32,
+      "x": 0,
+      "y": 32
+    },
+    "hollow_trunk_top_left": {
+      "h": 32,
+      "w": 32,
+      "x": 160,
+      "y": 0
+    },
+    "hollow_trunk_top_right": {
+      "h": 32,
+      "w": 32,
+      "x": 192,
+      "y": 0
+    }
+  },
+  "image": "hollow_dark.png",
+  "size": [
+    256,
+    64
+  ]
+}

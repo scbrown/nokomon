@@ -1,5 +1,27 @@
 {
   "accessories": {
+    "bowler_hat": {
+      "origin": [
+        5,
+        6
+      ],
+      "point": "head",
+      "size": [
+        11,
+        7
+      ]
+    },
+    "brass_bell_collar": {
+      "origin": [
+        5,
+        1
+      ],
+      "point": "neck",
+      "size": [
+        11,
+        8
+      ]
+    },
     "copper_goggles": {
       "origin": [
         4,
@@ -20,6 +42,28 @@
       "size": [
         9,
         5
+      ]
+    },
+    "knitted_scarf": {
+      "origin": [
+        6,
+        1
+      ],
+      "point": "neck",
+      "size": [
+        13,
+        8
+      ]
+    },
+    "straw_boater": {
+      "origin": [
+        6,
+        6
+      ],
+      "point": "head",
+      "size": [
+        13,
+        7
       ]
     }
   },
@@ -92,6 +136,78 @@
           [
             15,
             10
+          ]
+        ]
+      }
+    },
+    "kilnvole": {
+      "idle": {
+        "head": [
+          [
+            16,
+            14
+          ],
+          [
+            16,
+            13
+          ]
+        ],
+        "neck": [
+          [
+            17,
+            32
+          ],
+          [
+            17,
+            31
+          ]
+        ]
+      }
+    },
+    "mirewarden": {
+      "idle": {
+        "head": [
+          [
+            15,
+            13
+          ],
+          [
+            15,
+            12
+          ]
+        ],
+        "neck": [
+          [
+            17,
+            27
+          ],
+          [
+            17,
+            26
+          ]
+        ]
+      }
+    },
+    "mossbarrow": {
+      "idle": {
+        "head": [
+          [
+            15,
+            23
+          ],
+          [
+            15,
+            22
+          ]
+        ],
+        "neck": [
+          [
+            17,
+            38
+          ],
+          [
+            17,
+            37
           ]
         ]
       }

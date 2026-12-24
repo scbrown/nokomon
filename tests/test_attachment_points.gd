@@ -1,6 +1,9 @@
 extends SceneTree
 
 const POINTS := [&"head", &"neck"]
+## Creatures already in the game. Art made ahead of its creature data is listed
+## in the attachment points too, and is checked here once that data exists.
+const PLAYABLE := ["brackenewt", "cindervole", "gloamoth", "mossling"]
 
 var failures := 0
 
@@ -11,10 +14,14 @@ func _init() -> void:
 
 func _run() -> void:
 	var ids := AttachmentPoints.creature_ids()
-	_expect(ids.size() == 4, "every creature has attachment points")
-	_expect(AttachmentPoints.accessory_ids().size() == 2, "goggles and neckerchief anchors")
+	for id: String in PLAYABLE:
+		_expect(id in ids, "%s has attachment points" % id)
+	_expect(AttachmentPoints.accessory_ids().size() == 6, "three head and three neck cosmetics")
 	for id: String in ids:
-		var definition: CreatureDefinition = load("res://src/data/creatures/%s.tres" % id)
+		var path := "res://src/data/creatures/%s.tres" % id
+		if not id in PLAYABLE and not ResourceLoader.exists(path):
+			continue
+		var definition: CreatureDefinition = load(path)
 		_expect(definition != null and definition.id == StringName(id), "%s resource" % id)
 		if definition == null:
 			continue

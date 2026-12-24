@@ -156,7 +156,22 @@ screen only plays events back; it never computes a result.
 
 **Session** (`src/game/game_session.gd`): owns the party, the sanctuary, the
 inventory and `WorldState`, and does the saving. Screens and features change the
-game only through it.
+game only through it, then call `save()`, which does nothing during a battle.
+
+```gdscript
+class_name GameSession extends RefCounted
+var party: Array[CreatureInstance]
+var sanctuary: Array[CreatureInstance]
+var inventory: InventoryModel
+var world_state: WorldState
+func save() -> bool
+func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func next_fighter() -> CreatureInstance               # null when every one has fainted
+func needs_care() -> bool
+func heal_party() -> void                             # HP and status
+```
+
+What goes into a save and back is decided in `_make_save` and `_read_save`.
 
 **World state** (`src/game/world_state.gd`), exactly:
 
@@ -205,20 +220,32 @@ Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
-and is found by listing the folder. A feature draws and runs one thing: the
+(`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
 clinic, the pool, the rival. It does not edit `exploration_world.gd` or `main.gd`.
 
 ```gdscript
 class_name WorldFeature extends Node2D
 var session: GameSession
 var world: ExplorationWorld
-func setup() -> void                    # called once, after session and world are set
+var dialogue: DialogueBox
+func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
 ```
 
+`interact` answers at once, so a feature that talks does it in a second function.
+Features get the interact key before creatures do. The player slides along a
+blocked place, and may always walk out of one they already stand in.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
-`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`.
+`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
+which returns the index of the option. The player stands still while it is open.
+
+A feature starts a battle through the world and waits for the end:
+`await world.battle(opponents, kind)` with an array of `CreatureInstance` and
+`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrew"` or
+`&"befriended"`. After a loss the player already stands at the clinic, so the
+feature only tidies up. Wild encounters go the same way.
 
 ## Map
 
@@ -228,22 +255,35 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
-| Mill and garden | 700 to 850, 100 to 330 | water decision, town side |
+| Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
-| Pool | 1560 to 1760, 600 to 760 | Brackenewt, water decision, wild side |
+| Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
 | Sluice | 2720, 512 | the decision |
 
 ## Art
 
-One source pixel is the same size everywhere in a scene. Tiles are 32 x 32,
+One source pixel is the same size everywhere in a scene. In the world it is 3 x 3
+world units, `ExplorationWorld.PIXEL := 3`, for the ground, buildings, people,
+creatures and features alike: no other scale, and positions on whole multiples
+of 3 for things that stand still. The player is then 72 units tall and a creature
+96. In battle one whole-number scale fits both sides. The two player-authored
+sprites have a finer grain; they take the whole-number scale that comes closest
+in size to the creatures around them. (**Proposal**: 3 keeps the present map
+and makes people readable at 1280 x 720.)
+
+A door is at least 24 source pixels high, so that people fit through it: a house
+is 96 x 88 source pixels and covers the same ground as before.
+
+Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
-in battle. The setting is about 1900: no robots, no modern electronics. The
+in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
+colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
