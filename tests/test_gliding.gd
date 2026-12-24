@@ -53,6 +53,7 @@ func _run() -> void:
 	await _the_cleft_by_day()
 	await _the_cleft_in_the_evening()
 	await _down_from_the_ledge()
+	await _walks_against_the_wall()
 	await _with_a_gamepad_and_by_touch()
 	_main.free()
 	_folder = null
@@ -337,6 +338,23 @@ func _down_from_the_ledge() -> void:
 	_put(gap.stands[1], "left")
 	await _physics(30)
 	await _cross(gap, 1)
+
+
+## The ledge ends at the trees that the roots close. It is no way around them, and neither is
+## a game that was closed where the rock is now.
+func _walks_against_the_wall() -> void:
+	var end: float = _gap("CleftGap").ledge.end.x
+	var below: float = _gap("CleftGap").drop_to
+	_put(Vector2(end - 30.0, 60.0), "right")
+	Input.action_press("move_right")
+	await _physics(60)
+	Input.action_release("move_right")
+	_expect(_player().position.x < end, "the ledge is no way around the roots: %s" % _player().position)
+	for inside: Vector2 in [Vector2(2500, 160), Vector2(2230, 60)]:
+		_put(inside, "right")
+		_main.session.save()
+		await _start()
+		_expect(not _main.world._is_blocked(_player().position) and _player().position.y >= below, "nobody wakes up inside the rock: %s" % _player().position)
 
 
 func _with_a_gamepad_and_by_touch() -> void:
