@@ -1,0 +1,391 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 2
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 14
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 1
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 1
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 18
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 8
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"swarm_descent",
+				"shed_husk"
+			],
+			"experience": 325,
+			"given_name": "",
+			"hp": 54,
+			"known_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk",
+				"swarm_descent",
+				"weighing_gaze"
+			],
+			"level": 12,
+			"species": "ampust",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"leaf_flick",
+				"barrow_slam",
+				"stump_bump",
+				"dew_rest"
+			],
+			"experience": 782,
+			"given_name": "Tuffet",
+			"hp": 56,
+			"known_moves": [
+				"leaf_flick",
+				"burr_toss",
+				"stump_bump",
+				"dew_rest",
+				"ivy_snare",
+				"moss_poultice",
+				"barrow_slam"
+			],
+			"level": 9,
+			"species": "mossbarrow",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"pond_slap",
+				"mire_heave",
+				"undertow",
+				"spring_sip"
+			],
+			"experience": 875,
+			"given_name": "Puddle",
+			"hp": 66,
+			"known_moves": [
+				"pond_slap",
+				"reed_lash",
+				"brook_spout",
+				"still_pool",
+				"undertow",
+				"spring_sip",
+				"mire_heave"
+			],
+			"level": 11,
+			"species": "mirewarden",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"ember_nip",
+				"soot_kick",
+				"scamper",
+				"stoke"
+			],
+			"experience": 500,
+			"given_name": "",
+			"hp": 38,
+			"known_moves": [
+				"ember_nip",
+				"soot_kick",
+				"scamper",
+				"stoke"
+			],
+			"level": 5,
+			"species": "cindervole",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"loam_shove",
+				"gravel_spit",
+				"sinkhole_grip",
+				"settle_in"
+			],
+			"experience": 1360,
+			"given_name": "",
+			"hp": 44,
+			"known_moves": [
+				"loam_shove",
+				"gravel_spit",
+				"sinkhole_grip",
+				"settle_in"
+			],
+			"level": 4,
+			"species": "srmimilghel",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"dusk_wing",
+				"scale_dust",
+				"lamp_rush",
+				"lullwing"
+			],
+			"experience": 935,
+			"given_name": "",
+			"hp": 38,
+			"known_moves": [
+				"dusk_wing",
+				"scale_dust",
+				"lamp_rush",
+				"lullwing"
+			],
+			"level": 5,
+			"species": "gloamoth",
+			"status": "",
+			"tended": false
+		}
+	],
+	"player": {
+		"position": [
+			-4092.0,
+			438.0
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"sanctuary": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"tumbling_dive",
+				"headwind",
+				"furrow_flick",
+				"broken_wing"
+			],
+			"experience": 0,
+			"given_name": "Reed",
+			"hp": 38,
+			"known_moves": [
+				"tumbling_dive",
+				"headwind",
+				"furrow_flick",
+				"broken_wing"
+			],
+			"level": 4,
+			"species": "galewit",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"puffball",
+				"stump_bump",
+				"bitter_cap",
+				"quiet_grazing"
+			],
+			"experience": 0,
+			"given_name": "",
+			"hp": 39,
+			"known_moves": [
+				"puffball",
+				"stump_bump",
+				"bitter_cap",
+				"quiet_grazing"
+			],
+			"level": 3,
+			"species": "lambcap",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"static_prick",
+				"burr_toss",
+				"rail_spark",
+				"bristle"
+			],
+			"experience": 0,
+			"given_name": "",
+			"hp": 36,
+			"known_moves": [
+				"static_prick",
+				"burr_toss",
+				"rail_spark",
+				"bristle"
+			],
+			"level": 4,
+			"species": "sparchin",
+			"status": "",
+			"tended": false
+		}
+	],
+	"version": 2,
+	"world": {
+		"adaptation_burrow": true,
+		"adaptation_glow": true,
+		"adaptation_swim": true,
+		"adaptation_track": true,
+		"battle_pace_explained": true,
+		"befriended_cindervole": true,
+		"befriended_galewit": true,
+		"befriended_gloamoth": true,
+		"befriended_lambcap": true,
+		"befriended_mossling": true,
+		"befriended_sparchin": true,
+		"befriended_srmimilghel": true,
+		"brackenewt_joined": true,
+		"burrow_stones_cleared": 2,
+		"clock_day": 6,
+		"clock_seconds": 374,
+		"den_found": true,
+		"doctor_met": true,
+		"drove_alone_since": 1,
+		"familiar_name": "Pip",
+		"farms_field_left": false,
+		"farms_found": true,
+		"farms_underpass_built": false,
+		"guardian_calmed": true,
+		"habitat_changed_day_farms": 1,
+		"icehouse_found": true,
+		"journal_battled_ampust": true,
+		"journal_battled_antlermoth": true,
+		"journal_battled_brackenewt": true,
+		"journal_battled_cindervole": true,
+		"journal_battled_gloamoth": true,
+		"journal_battled_mirewarden": true,
+		"journal_battled_mossling": true,
+		"journal_battled_sparchin": true,
+		"journal_battled_srmimilghel": true,
+		"journal_friend_ampust": true,
+		"journal_friend_brackenewt": true,
+		"journal_friend_cindervole": true,
+		"journal_friend_galewit": true,
+		"journal_friend_gloamoth": true,
+		"journal_friend_lambcap": true,
+		"journal_friend_mirewarden": true,
+		"journal_friend_mossbarrow": true,
+		"journal_friend_mossling": true,
+		"journal_friend_sparchin": true,
+		"journal_friend_srmimilghel": true,
+		"journal_hours_asleep_hodmadross": true,
+		"journal_met_ampust": "company",
+		"journal_met_antlermoth": "guardian",
+		"journal_met_brackenewt": "helped",
+		"journal_met_cindervole": "trusted",
+		"journal_met_galewit": "watched",
+		"journal_met_gloamoth": "rival",
+		"journal_met_kilnvole": "asleep",
+		"journal_met_lambcap": "came",
+		"journal_met_mirewarden": "grew",
+		"journal_met_mossbarrow": "grew",
+		"journal_met_mossling": "came",
+		"journal_met_sparchin": "trusted",
+		"journal_met_srmimilghel": "rival",
+		"journal_place_farms": "sown",
+		"journal_place_fernwood": "forest",
+		"journal_place_icehouse": "cold",
+		"journal_place_notes_farms": "larks",
+		"journal_place_notes_fernwood": "finches",
+		"journal_place_notes_pond": "frogs,lilies",
+		"journal_place_notes_pool": "thistles",
+		"journal_place_pond": "pond",
+		"journal_place_pool": "dry",
+		"journal_seen_ampust": "town",
+		"journal_seen_antlermoth": "hollow",
+		"journal_seen_brackenewt": "pool",
+		"journal_seen_cindervole": "cindervole",
+		"journal_seen_galewit": "farms",
+		"journal_seen_gloamoth": "gloamoth",
+		"journal_seen_hodmadross": "hodmadross",
+		"journal_seen_kilnvole": "shelter",
+		"journal_seen_lambcap": "lambcap",
+		"journal_seen_levinback": "farms",
+		"journal_seen_mirewarden": "friends",
+		"journal_seen_mossbarrow": "friends",
+		"journal_seen_mossling": "mossling",
+		"journal_seen_ringram": "farms",
+		"journal_seen_sparchin": "sparchin",
+		"journal_seen_srmimilghel": "srmimilghel",
+		"journal_sheltered_kilnvole": true,
+		"journal_travelled_mossbarrow": 180,
+		"journal_watched_ampust": true,
+		"journal_watched_antlermoth": true,
+		"journal_watched_brackenewt": true,
+		"journal_watched_cindervole": true,
+		"journal_watched_galewit": true,
+		"journal_watched_gloamoth": true,
+		"journal_watched_kilnvole": true,
+		"journal_watched_lambcap": true,
+		"journal_watched_mirewarden": true,
+		"journal_watched_mossbarrow": true,
+		"journal_watched_mossling": true,
+		"journal_watched_sparchin": true,
+		"journal_watched_srmimilghel": true,
+		"keys_used": 27,
+		"landmark_mill": true,
+		"landmark_old_path": true,
+		"landmark_ring": true,
+		"landmark_split_oak": true,
+		"mill_treat_ready": true,
+		"old_path_farmer_heard": true,
+		"old_path_goes": "around",
+		"old_path_herd_seen": true,
+		"old_path_herd_seen_again": true,
+		"old_path_keeper_heard": true,
+		"party_explained": true,
+		"pond_found": true,
+		"pond_line_across": true,
+		"pool_snags_cleared": 3,
+		"rival_beaten": true,
+		"shelter_open": true,
+		"shelter_watched": true,
+		"tunnel_open": true,
+		"water_goes_to": "town"
+	}
+}

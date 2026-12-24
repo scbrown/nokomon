@@ -1,0 +1,109 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 8
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 12
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 1
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 1
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 18
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 6
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk"
+			],
+			"experience": 0,
+			"given_name": "",
+			"hp": 40,
+			"known_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk"
+			],
+			"level": 5,
+			"species": "ampust",
+			"status": "",
+			"tended": false
+		}
+	],
+	"player": {
+		"position": [
+			-1501.62890625,
+			-367.532562255859
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"sanctuary": [],
+	"version": 2,
+	"world": {
+		"adaptation_burrow": true,
+		"burrow_stones_cleared": 2,
+		"clock_day": 1,
+		"clock_seconds": 68,
+		"den_found": true,
+		"familiar_name": "Pip",
+		"farms_found": true,
+		"icehouse_found": true,
+		"journal_friend_ampust": true,
+		"journal_met_ampust": "company",
+		"journal_place_fernwood": "forest",
+		"journal_place_icehouse": "cold",
+		"journal_place_notes_fernwood": "finches",
+		"journal_place_pool": "choked",
+		"journal_seen_ampust": "town",
+		"journal_seen_brackenewt": "pool",
+		"journal_seen_cindervole": "town",
+		"journal_seen_gloamoth": "gloamoth",
+		"journal_seen_mossling": "mossling",
+		"journal_seen_srmimilghel": "srmimilghel",
+		"journal_travelled_ampust": 40,
+		"journal_watched_ampust": true,
+		"journal_watched_cindervole": true,
+		"journal_watched_mossling": true,
+		"keys_used": 3,
+		"tunnel_open": true
+	}
+}
