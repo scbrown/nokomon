@@ -1,24 +1,214 @@
 extends WorldFeature
-## The doctor in Brassleaf heals the whole party for free.
+## The clinic in Brassleaf: the way in, out and through to the sanctuary, and the
+## doctor, who heals the whole party for free. ClinicInside knows the rooms.
 
+const DOOR := ExplorationWorld.CLINIC_DOOR
 const REACH := 62.0
+## Whoever walks up here goes in.
+const DOORWAY := Rect2(DOOR - Vector2(24, 30), Vector2(48, 32))
+const FADE_SECONDS := 0.18
+## The view moves down so far while creatures are healed, or the lines would
+## cover the nests.
+const NESTS_VIEW := Vector2(0, 150)
+const GREETINGS := {
+	"curious": [
+		"%s bumps its head against your hand, then looks past you to see who else has come.",
+		"%s has found something under the straw and wants you to see it.",
+	],
+	"wary": [
+		"%s watches you for a moment and stays where it is. From this one, that is a great deal.",
+		"%s comes one step closer. Then it remembers that it is shy.",
+	],
+	"aggressive": [
+		"%s makes itself as large as it can, knows you, and leans against your leg.",
+		"%s has chosen the best place here and guards it. You may stand in it.",
+	],
+}
+
+var inside: ClinicInside
+var _area := ClinicInside.Area.OUTSIDE
+var _is_fading := false
+var _shade: ColorRect
+var _fade: Tween
+var _camera: Camera2D
+var _outside_view: Rect2i
+var _player_view := CreatureBehavior.PlayerView.new()
 
 
 func setup() -> void:
-	position = ExplorationWorld.CLINIC_DOOR
+	y_sort_enabled = true
+	inside = ClinicInside.new()
+	inside.name = "Inside"
+	add_child(inside)
+	inside.show_guests(session.sanctuary)
+	# It covers the world, but not the interface, which comes later in the tree.
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_shade = ColorRect.new()
+	_shade.color = Color(ClinicInside.NIGHT, 0.0)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_shade)
+	_camera = world._camera
+	_outside_view = Rect2i(
+		_camera.limit_left, _camera.limit_top,
+		_camera.limit_right - _camera.limit_left, _camera.limit_bottom - _camera.limit_top
+	)
+	# A saved game always continues in front of the door. So no save depends on
+	# where the furniture stands.
+	session.saving.connect(func() -> void:
+		if ClinicInside.area_at(world.player.position) != ClinicInside.Area.OUTSIDE:
+			session.player_position = DOOR
+	)
+
+
+## Main calls this after a lost battle.
+func wake_up() -> void:
+	_put_player(ClinicInside.at(ClinicInside.BEDSIDE), "down")
+	_shade.color.a = 1.0
+	_fade_to(0.0, 4 * FADE_SECONDS)
 
 
 func interact(player_position: Vector2) -> bool:
-	if player_position.distance_to(position) > REACH:
+	if _is_fading:
+		return true
+	var way := _way_at(player_position)
+	match ClinicInside.area_at(player_position):
+		ClinicInside.Area.ROOM:
+			if ClinicInside.is_in(player_position, ClinicInside.DOCTOR_REACH):
+				_see_doctor()
+				return true
+		ClinicInside.Area.SANCTUARY:
+			var guest := inside.guest_near(player_position)
+			if guest != null:
+				_greet(guest)
+				return true
+			if ClinicInside.is_in(player_position, ClinicInside.SHELTER_REACH):
+				_change_party()
+				return true
+		_:
+			if player_position.distance_to(DOOR) <= REACH:
+				way = _way_at(DOOR)
+	if way.is_empty():
 		return false
-	_visit()
+	_go(way)
 	return true
 
 
-func _visit() -> void:
-	if not session.needs_care():
-		dialogue.say("Doctor", ["Bright eyes, all of them. Nothing for me to do here."])
+func _physics_process(delta: float) -> void:
+	var player := world.player
+	_fit_to_area()
+	if _is_fading or not player.input_enabled:
 		return
+	if _area != ClinicInside.Area.OUTSIDE:
+		inside.show_guests(session.sanctuary)
+		_player_view.place = player.position
+		inside.move_guests(delta, _player_view)
+	var way := _way_at(player.position)
+	if not way.is_empty() and player.velocity.normalized().dot(way.walk) > 0.8:
+		_go(way)
+
+
+## The door the player stands at: which way to walk through it, where it leads and
+## which way they look then. Empty when there is none.
+func _way_at(place: Vector2) -> Dictionary:
+	if DOORWAY.has_point(place):
+		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_FRONT_DOOR), "facing": "up"}
+	if ClinicInside.is_in(place, ClinicInside.FRONT_MAT):
+		return {"walk": Vector2.DOWN, "to": DOOR, "facing": "down"}
+	if ClinicInside.is_in(place, ClinicInside.BACK_DOORWAY):
+		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_BACK_STEP), "facing": "up"}
+	if ClinicInside.is_in(place, ClinicInside.BACK_STEP):
+		return {"walk": Vector2.DOWN, "to": ClinicInside.at(ClinicInside.BY_BACK_DOOR), "facing": "down"}
+	return {}
+
+
+func _go(way: Dictionary) -> void:
+	_is_fading = true
+	world.player.indoor_limits = _stand_still
+	await _fade_to(1.0, FADE_SECONDS).finished
+	_is_fading = false
+	_put_player(way.to, way.facing)
+	_fade_to(0.0, FADE_SECONDS)
+
+
+func _stand_still(from: Vector2, _to: Vector2) -> Vector2:
+	return from
+
+
+func _put_player(place: Vector2, facing: String) -> void:
+	world.player.position = place
+	world.player.face(facing)
+	_area = ClinicInside.area_at(place)
+	_arrange()
+
+
+## Another feature may move the player away at any time.
+func _fit_to_area() -> void:
+	var area := ClinicInside.area_at(world.player.position)
+	if area != _area:
+		_area = area
+		_arrange()
+
+
+## Everything that is different in here: the camera, where the player can walk,
+## and the creatures outside, which rest.
+func _arrange() -> void:
+	var is_outside := _area == ClinicInside.Area.OUTSIDE
+	world.player.indoor_limits = Callable() if is_outside else inside.limit_step
+	world._wild.set_physics_process(is_outside)
+	var view := _outside_view
+	if not is_outside:
+		var shown := ClinicInside.VIEWS[_area]
+		view = Rect2i(ClinicInside.at(shown.position), shown.size * ClinicInside.PIXEL)
+	_camera.limit_left = view.position.x
+	_camera.limit_top = view.position.y
+	_camera.limit_right = view.end.x
+	_camera.limit_bottom = view.end.y
+	_camera.reset_smoothing()
+
+
+func _fade_to(alpha: float, seconds: float) -> Tween:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_shade, "color:a", alpha, seconds)
+	return _fade
+
+
+func _see_doctor() -> void:
+	inside.turn_doctor(world.player.position)
+	var patients := session.patients()
+	if patients.is_empty():
+		var lines: PackedStringArray = ["Bright eyes, all of them. Nothing for me to do here."]
+		if not session.sanctuary.is_empty():
+			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
+		dialogue.say("Doctor", lines)
+		return
+	create_tween().tween_property(_camera, "offset", NESTS_VIEW, FADE_SECONDS)
+	var nests := ClinicInside.NEST_PLACES.size()
+	for first in range(0, patients.size(), nests):
+		var lying := patients.slice(first, first + nests)
+		inside.lay_in_nests(lying)
+		var names := " and ".join(lying.map(func(creature: CreatureInstance) -> String: return creature.nickname))
+		await dialogue.say("Doctor", ["Into the nests with you, %s. Warm water, clean moss and a little quiet." % names])
+	inside.lay_in_nests([])
 	session.heal_party()
 	session.save()
-	dialogue.say("Doctor", ["There now. Everyone is rested and well again."])
+	await dialogue.say("Doctor", ["There now. Everyone is rested and well again."])
+	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+func _greet(guest: ClinicGuest) -> void:
+	guest.greet(world.player.position)
+	var lines: Array = GREETINGS[guest.friend.definition.behavior]
+	dialogue.say(guest.friend.nickname, [lines[inside.guests.find(guest) % lines.size()] % guest.friend.nickname])
+
+
+## PARTY SCREEN: this is the one place in the clinic that opens it. It belongs to
+## Main, which listens to this signal of the world once the screen is there.
+func _change_party() -> void:
+	if world.has_signal(&"sanctuary_requested"):
+		world.emit_signal(&"sanctuary_requested")
+	else:
+		dialogue.say("Shelter", ["Dry straw and a good roof. Friends who stay behind sleep here."])

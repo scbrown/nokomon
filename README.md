@@ -303,14 +303,22 @@ godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
 
 ## The clinic
 
-Interact at the clinic door in Brassleaf and the doctor heals the whole party
-for free. After a lost battle the party wakes there, healed.
+Walk up to the clinic door in Brassleaf, or interact with it, to go inside. The
+doctor at the desk heals the whole party for free. The green back door leads to the
+sanctuary, where friends live for whom the party has no room; talk to them there.
+After a lost battle the party wakes beside a bed, healed. A game saved inside
+continues in front of the door.
+
+![The doctor heals two creatures in the nests](design/verification/clinic-walk-in/1280x720/2-nests.png)
+![Friends in the sanctuary](design/verification/clinic-walk-in/1280x720/4-sanctuary.png)
 
 ![Waking at the clinic after a lost battle](design/verification/clinic/2-wake-at-clinic.png)
 
 ```sh
 godot --headless --path . --script tests/test_clinic.gd
+godot --headless --path . --script tests/test_clinic_inside.gd
 godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd -- <folder>
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_clinic_walk.gd -- <folder>
 ```
 
 ## Saving

@@ -112,7 +112,7 @@ func _on_battle_finished(player_won: bool) -> void:
 ## A lost battle costs nothing but the walk.
 func _wake_at_clinic(reason: String) -> void:
 	session.heal_party()
-	world.place_player(ExplorationWorld.CLINIC_DOOR)
+	world.get_node("Clinic").wake_up()
 	notice.text = "You wake at the clinic. Your party is healed."
 	session.save()
 	dialogue.say("Doctor", [reason + " You were carried back here to rest.", "Everyone is well again. Take care out there."])

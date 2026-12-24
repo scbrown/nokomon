@@ -65,7 +65,12 @@ func next_fighter() -> CreatureInstance:
 
 
 func needs_care() -> bool:
-	return party.any(func(creature: CreatureInstance) -> bool:
+	return not patients().is_empty()
+
+
+## Those in the party who are hurt or have a status.
+func patients() -> Array[CreatureInstance]:
+	return party.filter(func(creature: CreatureInstance) -> bool:
 		return creature.current_hp < creature.max_hp() or not creature.status.is_empty()
 	)
 

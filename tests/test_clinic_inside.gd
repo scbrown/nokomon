@@ -1,0 +1,332 @@
+extends SceneTree
+## Plays the main scene with a temporary save: into the clinic, healing in the
+## nests, out to two friends in the sanctuary, back to the door, waking beside the
+## bed, and a restart from inside.
+
+const DOOR := ExplorationWorld.CLINIC_DOOR
+const Area := ClinicInside.Area
+## Seconds for a fade and the way through a door.
+const DOOR_SECONDS := 0.8
+
+var failures := 0
+var _folder: DirAccess
+var _path: String
+var _main: Main
+var _clinic: WorldFeature
+var _inside: ClinicInside
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	# Six times as fast, in the same steps of a sixtieth of a second.
+	Engine.time_scale = 6.0
+	Engine.physics_ticks_per_second = 360
+	Engine.max_physics_steps_per_frame = 12
+	_folder = DirAccess.create_temp("nokomon_clinic_inside_test")
+	_path = _folder.get_current_dir().path_join("save.json")
+	await _start()
+	_check_layout()
+	await _go_in()
+	await _heal()
+	await _sanctuary()
+	await _go_out()
+	await _wake_and_restart()
+	_main.free()
+	_folder = null
+	print("clinic inside: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+## Everything the player needs can be walked to, and nobody arrives in a wall.
+func _check_layout() -> void:
+	var room := _reachable(ClinicInside.BY_FRONT_DOOR)
+	var sanctuary := _reachable(ClinicInside.BY_BACK_STEP)
+	_expect(not room.is_empty() and not sanctuary.is_empty(), "both parts have ground to walk on")
+	for place: Vector2 in [ClinicInside.BY_FRONT_DOOR, ClinicInside.BY_BACK_DOOR, ClinicInside.BEDSIDE]:
+		_expect(_is_near_any(place, room), "%s is a free place in the room" % place)
+	_expect(_is_near_any(ClinicInside.BY_BACK_STEP, sanctuary), "the back step is free")
+	for zone: Rect2 in [ClinicInside.FRONT_MAT, ClinicInside.BACK_DOORWAY, ClinicInside.DOCTOR_REACH]:
+		_expect(room.any(func(place: Vector2) -> bool: return zone.has_point(place)), "%s can be reached" % zone)
+	for zone: Rect2 in [ClinicInside.BACK_STEP, ClinicInside.SHELTER_REACH]:
+		_expect(sanctuary.any(func(place: Vector2) -> bool: return zone.has_point(place)), "%s can be reached" % zone)
+	for thing in ClinicInside.SOLID:
+		var middle := thing.get_center()
+		_expect(not room.has(middle.snappedf(4)) and not sanctuary.has(middle.snappedf(4)), "%s is solid" % thing)
+
+
+func _go_in() -> void:
+	var player := _main.world.player
+	_main.world.place_player(Vector2(700, 960))
+	await _physics(4)
+	await _press(KEY_F)
+	_expect(_area() == Area.OUTSIDE and _clinic._shade.color.a == 0.0, "the door is out of reach")
+	# The key at the door.
+	_main.world.place_player(DOOR + Vector2(20, 30))
+	await _physics(4)
+	await _press(KEY_F)
+	_expect(_area() == Area.OUTSIDE, "the screen fades first")
+	Input.action_press("move_left")
+	var before := player.position
+	await _physics(4)
+	_expect(player.position == before, "nobody walks away in the fade")
+	Input.action_release("move_left")
+	await _seconds(DOOR_SECONDS)
+	_expect(_area() == Area.ROOM and _clinic._shade.color.a == 0.0, "the player is in the room")
+	_expect(player.input_enabled and not _main.dialogue.visible, "and may walk")
+	_expect(_familiar_gap() < 100.0, "the familiar comes along: %s" % _familiar_gap())
+
+	# The wild creatures rest, wherever they are.
+	var places := _wild_places()
+	await _walk("move_left", 1.5)
+	_expect(_wild_places() == places, "creatures outside rest")
+	var left := (player.position - ClinicInside.ORIGIN) / ClinicInside.PIXEL
+	_expect(left.x > 150 and left.x < 165, "the nest is in the way: %s" % left)
+	_expect(_familiar_gap() < 100.0, "the familiar follows: %s" % _familiar_gap())
+
+	# Out over the mat and in again, only by walking.
+	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
+	await _walk("move_down", 0.3)
+	await _seconds(DOOR_SECONDS)
+	_expect(player.position.distance_to(DOOR) < 40 and _area() == Area.OUTSIDE, "the mat leads to the door: %s" % player.position)
+	await _seconds(1.0)
+	_expect(_wild_places() != places, "creatures outside are awake again")
+	_main.world.place_player(DOOR + Vector2(0, 30))
+	await _physics(2)
+	await _walk("move_up", 0.4)
+	await _seconds(DOOR_SECONDS)
+	_expect(_area() == Area.ROOM, "the door opens to whoever walks up to it")
+
+
+func _heal() -> void:
+	var session := _main.session
+	var player := _main.world.player
+	player.position = ClinicInside.at(Vector2(218, 276))
+	await _physics(4)
+	await _press(KEY_F)
+	_expect(_main.dialogue.visible and _main.dialogue._speaker.text == "Doctor", "the doctor answers")
+	var healthy: String = _main.dialogue._message.text
+	_expect(_inside._patients.is_empty(), "a healthy party stays out of the nests")
+	await _press(KEY_F)
+	_expect(not _main.dialogue.visible, "one line")
+
+	for id: StringName in [&"mossling", &"cindervole", &"gloamoth"]:
+		session.party.append(CreatureInstance.new(ContentCatalog.creature(id), 4))
+	session.party[0].receive_damage(3)
+	session.party[1].receive_damage(999)
+	session.party[3].status = &"scorched"
+	var satchel := session.inventory.entries().size()
+	await _press(KEY_F)
+	_expect(_main.dialogue._message.text != healthy, "another line")
+	_expect(_in_nests() == [session.party[0], session.party[1]], "two who need care lie in the nests")
+	_expect(session.needs_care(), "they are being healed")
+	await _press(KEY_F)
+	_expect(_in_nests() == [session.party[3]], "then the third; the healthy one does not")
+	await _press(KEY_F)
+	_expect(_in_nests().is_empty() and not session.needs_care(), "then all are well and up again")
+	_expect(_main.dialogue.visible, "the doctor says so")
+	await _press(KEY_F)
+	_expect(not _main.dialogue.visible and player.input_enabled, "the player may go on")
+	_expect(session.inventory.entries().size() == satchel, "it is free")
+	await _seconds(0.5)
+	_expect(_clinic._camera.offset == Vector2.ZERO, "the view is back")
+	var saved := SaveStore.new(_path).load_save()
+	_expect(saved != null and saved.party[1].current_hp == saved.party[1].max_hp(), "and it is saved")
+	_expect(saved != null and saved.player_position == DOOR, "the save continues at the door")
+
+
+func _sanctuary() -> void:
+	var session := _main.session
+	var player := _main.world.player
+	var tuft := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 3, "Tuft")
+	tuft.wear(&"copper_goggles")
+	var big := CreatureInstance.new(ContentCatalog.creature(&"ampust"), 3, "Grandfather")
+	session.sanctuary.append_array([tuft, big])
+	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR + Vector2(0, 8))
+	await _walk("move_up", 0.4)
+	await _seconds(DOOR_SECONDS)
+	_expect(_area() == Area.SANCTUARY, "the green door leads to the sanctuary")
+	_expect(_familiar_gap() < 100.0, "with the familiar")
+	_expect(_inside.guests.map(func(guest: ClinicGuest) -> CreatureInstance: return guest.friend) == [tuft, big], "both friends are there")
+	if _inside.guests.size() != 2:
+		return
+	_expect(_inside.guests[0].cosmetics == tuft.cosmetics, "in what they wear")
+	var drawn := _inside.guests[1]._used_rect().size * _inside.guests[1]._pixel_scale()
+	var height := drawn.y * _inside.guests[1].scale.y
+	_expect(height > 70.0 and height <= ClinicGuest.LONGEST, "a large friend fits in: %s" % height)
+
+	# They walk about, but stay on open ground.
+	var walked := {}
+	for step in 60:
+		await _physics(20)
+		for guest in _inside.guests:
+			var place := (guest.feet() - ClinicInside.ORIGIN) / ClinicInside.PIXEL
+			walked[guest] = (walked.get(guest, []) as Array) + [place.round()]
+			_expect(ClinicInside.PADDOCK.grow(0.1).has_point(place), "%s stays in the fence: %s" % [guest.friend.nickname, place])
+			_expect(not ClinicInside.SOLID.any(func(thing: Rect2) -> bool: return thing.has_point(place)), "and off the furniture: %s" % place)
+	for guest: ClinicGuest in walked:
+		_expect(walked[guest].min() != walked[guest].max(), "%s walks about" % guest.friend.nickname)
+
+	# Each says something under its own name.
+	for guest in _inside.guests:
+		player.position = guest.feet() + Vector2(0, 20)
+		await _physics(1)
+		await _press(KEY_F)
+		_expect(_main.dialogue.visible and _main.dialogue._speaker.text == guest.friend.nickname, "%s answers" % guest.friend.nickname)
+		_expect(_main.dialogue._message.text.contains(guest.friend.nickname), "with a line")
+		_expect(not _main.battle.visible, "and does not battle")
+		var stood := guest.feet()
+		await _physics(30)
+		_expect(guest.feet() == stood, "standing still meanwhile")
+		await _press(KEY_F)
+
+	# Who leaves or changes clothes does so at once.
+	session.sanctuary.erase(big)
+	tuft.wear(&"green_neckerchief")
+	await _physics(4)
+	_expect(_inside.guests.size() == 1 and _inside.guests[0].cosmetics.size() == 2, "the sanctuary is up to date")
+
+	# The one place that changes the party.
+	_inside.guests[0].stand_at(ClinicInside.at(Vector2(340, 120)))
+	player.position = ClinicInside.at(Vector2(70, 18))
+	var asked := [false]
+	if _main.world.has_signal(&"sanctuary_requested"):
+		_main.world.connect(&"sanctuary_requested", func() -> void: asked[0] = true)
+	await _physics(2)
+	await _press(KEY_F)
+	_expect(asked[0] or _main.dialogue.visible, "the shelter answers")
+	await _press(KEY_ESCAPE if asked[0] else KEY_F)
+
+
+func _go_out() -> void:
+	var player := _main.world.player
+	player.position = ClinicInside.at(ClinicInside.BY_BACK_STEP)
+	await _physics(2)
+	await _walk("move_down", 0.3)
+	await _seconds(DOOR_SECONDS)
+	_expect(_area() == Area.ROOM, "back through the wall into the room")
+	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
+	await _physics(2)
+	await _press(KEY_F)
+	await _seconds(DOOR_SECONDS)
+	_expect(player.position == DOOR, "the key on the mat works, too")
+	_expect(_clinic._camera.limit_right == ExplorationWorld.WORLD_SIZE.x and _clinic._camera.limit_top == 0, "the camera is back in the world")
+	_expect(_familiar_gap() < 100.0, "and the familiar")
+
+	# Whatever puts the player elsewhere also ends the visit.
+	_clinic.wake_up()
+	_main.world.place_player(Vector2(1130, 460))
+	await _physics(2)
+	_expect(not player.indoor_limits.is_valid() and _main.world._wild.is_physics_processing(), "moved out of the clinic")
+
+
+func _wake_and_restart() -> void:
+	_main.session.party[0].receive_damage(5)
+	_main._wake_at_clinic("Nobody can battle.")
+	await _settle()
+	_expect(_main.world.player.position == ClinicInside.at(ClinicInside.BEDSIDE), "the player wakes beside the bed")
+	_expect(not _main.session.needs_care(), "with a healed party")
+	while _main.dialogue.visible:
+		await _press(KEY_F)
+	await _walk("move_right", 0.5)
+	_expect(_main.world.player.position.x > ClinicInside.at(ClinicInside.BEDSIDE).x + 60, "and can walk")
+	_expect(_main.session.save(), "saving inside")
+	_main.free()
+
+	await _start()
+	var player := _main.world.player
+	_expect(player.position == DOOR and _area() == Area.OUTSIDE, "continues at the door: %s" % player.position)
+	_expect(_main.session.sanctuary.size() == 1, "with the friend in the sanctuary")
+	await _walk("move_down", 0.5)
+	_expect(player.position.y > DOOR.y + 60, "and can walk there: %s" % player.position)
+
+
+## Every place on a grid of four source pixels that can be walked to from here.
+func _reachable(from: Vector2) -> Array[Vector2]:
+	var start := from.snappedf(4)
+	var found: Dictionary[Vector2, bool] = {start: true}
+	var open: Array[Vector2] = [start]
+	while not open.is_empty():
+		var place: Vector2 = open.pop_back()
+		for step: Vector2 in [Vector2(4, 0), Vector2(-4, 0), Vector2(0, 4), Vector2(0, -4)]:
+			var next := place + step
+			if found.has(next):
+				continue
+			if _inside.limit_step(ClinicInside.at(place), ClinicInside.at(next)).is_equal_approx(ClinicInside.at(next)):
+				found[next] = true
+				open.append(next)
+	return found.keys()
+
+
+func _is_near_any(place: Vector2, places: Array[Vector2]) -> bool:
+	if ClinicInside.SOLID.any(func(thing: Rect2) -> bool: return thing.has_point(place)):
+		return false
+	return places.any(func(other: Vector2) -> bool: return other.distance_to(place) < 6.0)
+
+
+func _in_nests() -> Array:
+	return _inside._patients.map(func(patient: ClinicGuest) -> CreatureInstance: return patient.friend)
+
+
+func _wild_places() -> Array:
+	return _main.world._creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position)
+
+
+func _familiar_gap() -> float:
+	return _main.world.get_node("Familiar").companion.position.distance_to(_main.world.player.position)
+
+
+func _area() -> Area:
+	return ClinicInside.area_at(_main.world.player.position)
+
+
+func _start() -> void:
+	_main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.save_store = SaveStore.new(_path)
+	root.add_child(_main)
+	await _settle()
+	_clinic = _main.world.get_node("Clinic")
+	_inside = _clinic.inside
+
+
+func _walk(action: String, seconds: float) -> void:
+	Input.action_press(action)
+	await _seconds(seconds)
+	Input.action_release(action)
+	await _physics(2)
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+## Of the game, not of the clock.
+func _seconds(seconds: float) -> void:
+	await _physics(roundi(seconds * 60.0))
+	await process_frame
+
+
+func _physics(frames: int) -> void:
+	for frame in frames:
+		await physics_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)
