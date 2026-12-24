@@ -27,6 +27,7 @@ the old path is still cut. From the arrival to the farthest corner is about half
 | Windmill | 110, 268 | landmark |
 | Old path | 436 to 536, from north to south | landmark at the stone, 534, 356; the gate at 488, 518 |
 | Level crossing | 1040 to 1104, 390 to 440 | the way to the south; Levinback east of it |
+| Loads for a lane | 128, 524 and 800, 784 | fallen wall, old cart; they mean something only to whoever heard of the lane |
 | Orchard | 0 to 288, 512 to 800 | the orchard keeper, by the gap in the east wall |
 | Hedge and split oak | 772 to 970, 540 to 640 | Sparchin; landmark at 822, 640 |
 | Pasture | 1008 to 1264, 516 to 776 | Lambcap; Ringram and the ring, landmark at 1136, 664 |
@@ -52,15 +53,17 @@ the clinic.
 
 ## The two states
 
-Two facts, both false until a later choice sets them: `farms_field_left` and
-`farms_underpass_built`. `farms.gd` draws the farms anew when one of them changes.
-`tests/test_farms.gd` walks all four states and holds that nobody is shut in and that a
+Two facts, both false until [the decision on the old path](old-path.md) sets them:
+`farms_field_left` and `farms_underpass_built`. With `old_path_goes` they say what
+`FarmsLayout.place()` lays out: also the stakes that lead around, and the lane with the
+felled trees. `farms.gd` draws the farms anew when one of them changes.
+`tests/test_farms.gd` walks all the states and holds that nobody is shut in and that a
 grown creature of 48 pixels fits through the arch.
 
 ## Guide and save
 
 The farms are open from the first minute, but they are no part of the story. The guide
-speaks of them only once the story is over: first of the road, then, for whoever has been
-there, that something stands out which nobody has looked at yet. It does not say what. A game saved at the
+speaks of them only once the story is over: first of the road, then of both sides of the old
+path, of the herd at dusk and of the gate, and last that something stands out which nobody has looked at yet. It does not say what. A game saved at the
 farms goes on there. One that was saved in the lane, which stood here before, goes on at the
 road by the yard.

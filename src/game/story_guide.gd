@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## A line names an act and a place, for somebody who does not know the game. It is
 ## true whoever is there at the moment, and names no level and no key. Before the
-## water decision it does not say what is to be decided. The satchel has a single
+## water decision, and before that on the old path, it does not say what is to be decided. The satchel has a single
 ## row for it, so it is short.
 ##
 ## Before the rival and the guardian it leads to friends, practice or the clinic
@@ -28,6 +28,9 @@ const TUNNEL := &"tunnel"
 const MOSS := &"moss"
 const SHELTER := &"shelter"
 const FARMS := &"farms"
+const FARM_FOLK := &"farm_folk"
+const OLD_PATH := &"old_path"
+const GATE := &"gate"
 const LANDMARKS := &"landmarks"
 const FREE_PLAY := &"free_play"
 
@@ -52,6 +55,9 @@ const LINES: Dictionary[StringName, String] = {
 	MOSS: "Keep still on the moss in south Fernwood, beside your prints.",
 	SHELTER: "In the morning, stand still by the prints before the Hollow.",
 	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
+	FARM_FOLK: "Ask at the farms about the old path: farmyard and orchard.",
+	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
+	GATE: "Go to the tied gate at the farms, south of the railway bank.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
@@ -145,11 +151,15 @@ static func _tracking(world_state: WorldState) -> StringName:
 	return &"" if world_state.get_fact(&"shelter_open") else SHELTER
 
 
-## The farms are no part of the story either, so they come last, and the places worth
-## finding only for who has been there.
+## The farms are no part of the story either, so they come last. Whoever has been there
+## hears both sides, watches the old path and decides, and then finds the places worth finding.
 static func _farms(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(FarmsLayout.FOUND):
 		return FARMS
+	if PathDecision.made(world_state) == PathDecision.UNDECIDED:
+		if not PathDecision.is_heard(world_state):
+			return FARM_FOLK
+		return GATE if PathDecision.is_understood(world_state) else OLD_PATH
 	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
 	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
 

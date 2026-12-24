@@ -696,7 +696,11 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_track`, `shelter_open` (the way to Kilnvole's day shelter is found),
 `shelter_watched` (the small ones have been seen there),
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
-`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
+`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
+`old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
+`old_path_keeper_heard`, `old_path_herd_seen`, `old_path_herd_seen_again`, `lane_idea`,
+`lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
+`herd_spores_ready` (each rest brings one), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
@@ -734,6 +738,16 @@ for their own features to use, too. Three features draw it, always from the fact
   as there is water. If snags are left when the water comes back, they can still be
   cleared. If it goes to the town first, Brackenewt is gone and can no longer be
   befriended.
+
+**The old path.** `PathDecision` (`src/game/path_decision.gd`) reads `old_path_goes` and
+says what is still missing before anybody can decide; `HerdWalk` (`src/game/herd_walk.gd`)
+says from the clock and the answer where the herd is. Why it is so: [old-path.md](old-path.md).
+
+- `old_path.gd`: the gate with the choice, and what is carried for a lane.
+- `herd.gd`: draws the herd, and notes when it was watched.
+- `farms.gd`, `farm_folk.gd`, `landmarks.gd`: the farms, their people and their places after it.
+- `bread_stall.gd`, `town_water.gd`: bread, and what three people in Brassleaf say.
+- `rival.gd`: Corin offers one more battle, with somebody whom the answer has brought.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -800,7 +814,10 @@ steps follow the play-through above:
 | The moss | the water is decided, the den is found, and not `adaptation_track` |
 | The shelter | as the moss, with `adaptation_track` and not `shelter_open` |
 | The farms | the water is decided, `shelter_open`, and not `farms_found` |
-| Landmarks | `farms_found`, and one of the four `landmark_` facts is missing |
+| Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
+| The old path | both are heard, and not `old_path_herd_seen` |
+| The gate | the herd was seen too, and no `old_path_goes` |
+| Landmarks | `old_path_goes` is set, and one of the four `landmark_` facts is missing |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -814,7 +831,7 @@ moved a stone, and then ahead of the pool and all that follows, because it is ne
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
-the decision. `test_story_guide.gd` knows act and place of every step.
+either decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place.
 
@@ -1021,7 +1038,8 @@ each of them.
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
 | Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
-| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, nest watch, wild |
+| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, old path, herd, nest watch, wild |
+| Bread stall | 852, 846 | bread stall |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -1231,8 +1249,9 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 
   Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
   (`farmland`: open wind, a lark) have their own. The first steps at the farms and each
-  landmark there are heard as `world/landmark`. The nose that finds a track is
-  `world/sniff`, and whoever goes through the bushes to Kilnvole hears `world/leaves`.
+  landmark there are heard as `world/landmark`, and the herd, when it is watched and when
+  its way is decided, as `world/herd`. The nose that finds a track is `world/sniff`, and
+  whoever goes through the bushes to Kilnvole hears `world/leaves`.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

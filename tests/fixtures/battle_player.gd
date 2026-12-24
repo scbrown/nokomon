@@ -17,6 +17,9 @@ enum Style {
 }
 
 const MOST_TURNS := 200
+## Whoever gets nowhere for so long lets somebody else try, and again after a while.
+const LONG := 60
+const TRY_FOR := 15
 
 ## What the last battle came to.
 var turns := 0
@@ -78,6 +81,8 @@ func _choose(battle: BattleState, party: Array[CreatureInstance], wants_friend: 
 	var partner := best_partner(battle, party)
 	for action in actions:
 		if _style != Style.STEADY and action.kind == BattleAction.Kind.SWITCH and action.party_index == partner:
+			if turns >= LONG and turns % TRY_FOR == 0:
+				return action
 			var is_better := advantage(party[partner], foe) >= 2.0 * advantage(me, foe)
 			if is_better and me.current_hp * 3 > me.max_hp():
 				return action
