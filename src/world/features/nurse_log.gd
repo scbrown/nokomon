@@ -17,7 +17,7 @@ const DAY := &"nurse_log_day"
 
 const PLACE := Vector2(1167, 666)
 const BASE_MIDDLE := Vector2(0, -15)
-const BASE_RADII := Vector2(111, 14)
+const BASE_RADII := Vector2(108, 14)
 const REACH_SIDE := 126.0
 const REACH := 66.0
 ## So many days after they were left alone they have grown.

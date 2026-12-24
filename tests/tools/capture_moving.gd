@@ -47,6 +47,9 @@ func _run() -> void:
 	if part in ["tree", "ditch", "log", "broken", "looks"]:
 		facts.set_fact(Familiar.MOVE_FACT, true)
 	facts.set_fact(FarmsLayout.FOUND, true)
+	if part in ["log", "broken", "looks"]:
+		# No lesson at the burrow in the same picture.
+		facts.set_fact(Familiar.BURROW_FACT, true)
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 	# Nobody runs into the pictures.
@@ -79,7 +82,7 @@ func _run() -> void:
 
 func _first() -> void:
 	_at_time(1, 60)
-	_stand_at(Vector2(1000, 500), "right")
+	_stand_at(Vector2(1020, 516), "down")
 	await _wait(0.5)
 	await _save("1-from-the-first-minutes")
 	_stand_at(Vector2(1110, 340), "up")
@@ -97,7 +100,7 @@ func _lesson() -> void:
 	await _save("3-somebody-leans-on-it")
 	await _go_to(BY_BOULDER)
 	# Too early, on purpose.
-	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.REST)
+	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.REST and _boulder._beat_left > 2.0)
 	Input.action_press("move_left")
 	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.STARTLED)
 	Input.action_release("move_left")
@@ -155,7 +158,7 @@ func _lean_once(picture: String) -> void:
 func _tree() -> void:
 	_at_time(1, 100)
 	var tree := _main.world.get_node("DeadTree")
-	_stand_at(Vector2(2310, 852), "right")
+	_stand_at(Vector2(2145, 918), "right")
 	_records = true
 	await _wait(1.0)
 	await _press(KEY_F)
@@ -171,8 +174,8 @@ func _tree() -> void:
 	await _press(KEY_F)
 	await _talk()
 	_records = false
-	await _go_to(Vector2(2310, 940))
-	await _go_to(Vector2(2460, 960))
+	await _go_to(Vector2(2145, 1000))
+	await _go_to(Vector2(2310, 1008))
 	await _wait(1.0)
 	await _save("14-light-in-the-hollow")
 	_at_time(5, 120)
@@ -181,7 +184,7 @@ func _tree() -> void:
 	await _save("15-four-days-later")
 	_at_time(5, 640)
 	_main.session.clock.turned.emit()
-	await _go_to(Vector2(2220, 960))
+	await _go_to(Vector2(2100, 975))
 	await _wait(1.0)
 	await _save("16-the-moon-comes-in")
 
@@ -218,7 +221,8 @@ func _log(breaks: bool) -> void:
 	var fallen := _main.world.get_node("NurseLog")
 	_stand_at(Vector2(1185, 696), "up")
 	await _wait(0.8)
-	await _save("21-the-log-on-the-path" if not breaks else "24-before")
+	if not breaks:
+		await _save("21-the-log-on-the-path")
 	await _press(KEY_F)
 	await _talk_until_choice()
 	if not breaks:
@@ -281,6 +285,7 @@ func _upright() -> void:
 	_at_time(1, 200)
 	_stand_at(BY_BOULDER, "left")
 	await _wait(0.5)
+	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.LEAN)
 	Input.action_press("move_left")
 	await _until(func() -> bool: return _boulder.thing.leaned > 0.8)
 	await _save("28-upright-together")

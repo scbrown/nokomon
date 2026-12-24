@@ -10,6 +10,9 @@ const FAR := 220.0
 ## What it does while both lean, in source pixels and in seconds.
 const ROCK_SECONDS := 0.24
 const DOTS := 3
+## How far off the edge it stands: it is longer than it is wide.
+const OFF_LONG := 27.0
+const OFF_WIDE := 6.0
 
 ## Set it in _init(), because everybody is asked what they block before all are set up.
 var thing: HeavyThing
@@ -17,6 +20,8 @@ var _familiar: WorldFeature
 var _words := WorldWords.new()
 ## The familiar has been sent here.
 var _is_sent := false
+## On which side of the player it leans, -1 or 1, so that both can be seen.
+var _side := 1.0
 ## While something is being told or falls, the key does nothing else.
 var _busy := false
 
@@ -39,7 +44,7 @@ func is_wanted() -> bool:
 
 ## Where the familiar leans, counted from the middle of the thing across the way.
 func aside() -> float:
-	return 0.0
+	return _side * thing.radii.y * 0.7
 
 
 ## It has given way. Keep that, save, and show it.
@@ -66,9 +71,13 @@ func _lean(delta: float) -> void:
 		_let_go()
 		return
 	var pushes := thing.is_pushed(player.position, player.velocity)
+	if not _is_sent:
+		_side = -1.0 if player.position.y > thing.place.y + thing.middle.y else 1.0
+	if pushes:
+		_familiar.hurry_to(self)
 	var is_ready: bool = _familiar.is_there(self)
 	var pose := thing.pose() if pushes and is_ready else thing.pose().replace("push", "idle")
-	_is_sent = _familiar.send_to(self, thing.beside(aside()), pose)
+	_is_sent = _familiar.send_to(self, thing.beside(aside(), OFF_LONG if thing.way.y == 0.0 else OFF_WIDE), pose)
 	var together: bool = pushes and _is_sent and is_ready
 	var gives := thing.lean(delta, together)
 	rock(int(thing.leaned / ROCK_SECONDS) % 2 if together else 0)

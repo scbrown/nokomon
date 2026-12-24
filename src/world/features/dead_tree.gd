@@ -10,25 +10,25 @@ signal moved
 const FELL := &"hollow_tree_fell"
 
 ## The middle of the lower edge of each picture. The roots stay where they are.
-const PLACE := Vector2(2436, 870)
-const LIES_AT := Vector2(2496, 876)
+const PLACE := Vector2(2280, 930)
+const LIES_AT := Vector2(2340, 936)
 ## The roots while it stands, and the trunk once it lies.
 const BASE_MIDDLE := Vector2(-42, -18)
 const BASE_RADII := Vector2(54, 24)
-const TRUNK := Rect2(2364, 834, 252, 39)
+const TRUNK := Rect2(2208, 894, 252, 39)
 ## Before it goes over it creaks for so long.
 const FALL_SECONDS := 0.7
 const REACH := 126.0
 
-const HOLE := Vector2(2520, 801)
+const HOLE := Vector2(2358, 846)
 ## How far the light reaches. At night it is the moon.
 const RADII: Dictionary[WorldClock.Part, float] = {
 	WorldClock.Part.MORNING: 210.0, WorldClock.Part.EVENING: 168.0, WorldClock.Part.NIGHT: 126.0,
 }
 const LIGHT_SPEED := 130.0
 ## The moths on the trunk, by day, counted from the middle of its lower edge.
-const MOTHS: Array[Vector2] = [Vector2(6, -51), Vector2(-60, -54)]
-const SEEDLINGS: Array[Vector2] = [Vector2(2415, 780), Vector2(2472, 768), Vector2(2532, 777), Vector2(2589, 765), Vector2(2646, 780)]
+const MOTHS: Array[Vector2] = [Vector2(-24, -21), Vector2(84, -15)]
+const SEEDLINGS: Array[Vector2] = [Vector2(2271, 837), Vector2(2319, 828), Vector2(2367, 837), Vector2(2415, 828), Vector2(2463, 837)]
 ## Days after which they have come up, and after which they are small trees.
 const UP_AFTER := 1
 const TALL_AFTER := 3

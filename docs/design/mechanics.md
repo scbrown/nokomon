@@ -993,7 +993,8 @@ finds them by a rule: a script below `src/world` that counts from its own `ORIGI
 **Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
 `send_to(self, place, pose)` in every step while it wants the familiar there, asks
 `is_there(self)`, and lets it go with `call_back(self)`. Only one feature can have it at
-a time; `send_to` returns false to the others. With `"sniff"` as a fourth argument it
+a time; `send_to` returns false to the others. `hurry_to(self)` takes it from them first, for
+when the player pushes against something heavy and it digs nearby. With `"sniff"` as a fourth argument it
 goes slowly and with its nose on the ground. When the player is moved far away at
 once, it is called back by itself. How it looks comes only from
 `session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
@@ -1003,7 +1004,7 @@ once, it is called back by itself. How it looks comes only from
 the pixels that it changes. Two marks may not change the same color; the script then
 stops. Nobody draws a combination by hand.
 
-**Its 32 looks are put together at run time.** Each skill used to double the exported pictures.
+**The 32 looks are put together at run time.** Each skill used to double the exported pictures.
 With the fifth that was too much, so now there is the plain sheet and five marks, and
 `Familiar.frames_of(look)` lays them over each other when a look is first needed, and keeps it.
 Measured with Godot 4.7.1 (texture memory after the start, with every skill learned):
@@ -1213,7 +1214,7 @@ each of them.
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
 | The boulder and the glade | 1035, 297, rolling left to 927; the glade 975 to 1185, 54 to 250 | boulder, moving lesson |
 | The log across the path | 1056 to 1278, 636 to 666 | nurse log |
-| The dead tree | 2436, 870; it falls to 2364 to 2616, 834 to 873; seedlings before it at y 765 to 780 | dead tree |
+| The dead tree | 2280, 930; it falls to 2208 to 2460, 894 to 933; five seedlings north of it at y 828 to 837 | dead tree |
 | The stone in the ditch | source pixels 720, 646 of the farms, afterwards 752, 650 | ditch stone |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |

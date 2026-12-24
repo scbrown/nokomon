@@ -159,7 +159,7 @@ func _build_ground() -> void:
 			floor_cells[Vector2i(x, y)] = LITTER if (x * 5 + y * 3) % 7 < 3 else GROUND
 	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(3, 9), Vector2i(5, 6)]:
 		overlay_cells[cell] = MUSHROOMS
-	for cell: Vector2i in [Vector2i(4, 9), Vector2i(5, 9), Vector2i(3, 2)]:
+	for cell: Vector2i in [Vector2i(3, 10), Vector2i(4, 10), Vector2i(3, 2)]:
 		overlay_cells[cell] = ROOTS
 	_add_tiles(floor_cells, Vector2(EDGE, 0))
 	_add_tiles(overlay_cells, Vector2(EDGE, 0))
@@ -178,11 +178,12 @@ func _build_trees() -> void:
 	# Clear of the guardian's place and of the way to the sluice.
 	for foot: Vector2 in [
 		Vector2(2190, 279), Vector2(2370, 240), Vector2(2766, 270),
-		Vector2(2250, 1041), Vector2(2760, 984),
+		Vector2(2760, 984),
 	]:
 		_add_tree(foot, 1)
-	# A low one, clear of the dead tree behind it.
-	_add_tree(Vector2(2496, 1101), 0)
+	# Low ones, clear of the dead tree behind them.
+	for foot: Vector2 in [Vector2(2121, 1146), Vector2(2394, 1170)]:
+		_add_tree(foot, 0)
 
 
 ## `foot` is the middle of the roots.

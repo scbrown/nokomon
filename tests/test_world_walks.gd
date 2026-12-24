@@ -33,7 +33,7 @@ const PLACES := {
 	"boater on the fence": [Vector2(912, 459), 12],
 	"collar under the trees": [Vector2(1250, 1010), 12],
 	"Hollow entrance": [Vector2(1914, 510), 12],
-	"seedlings in the Hollow": [Vector2(2532, 792), 24],
+	"seedlings in the Hollow": [Vector2(2364, 816), 24],
 	"guardian": [Vector2(2450, 512), 120],
 	"roots": [Vector2(2592, 505), 12],
 	"sluice": [Vector2(2721, 570), 12],

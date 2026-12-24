@@ -171,6 +171,13 @@ func carry(sender: WorldFeature, place: Vector2, pose: String) -> void:
 		_errand_pose = pose
 
 
+## Frees it from whoever has it now, for somebody whom the player wants it to help at once.
+## The others ask for it again by themselves.
+func hurry_to(sender: WorldFeature) -> void:
+	if _sender != null and _sender != sender:
+		call_back(_sender)
+
+
 func call_back(sender: WorldFeature) -> void:
 	if _sender != sender:
 		return

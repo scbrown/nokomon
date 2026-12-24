@@ -235,6 +235,8 @@ func _lean_along(delta: float) -> void:
 			session.save()
 	var pushes := thing.is_pushed(player.position, player.velocity)
 	_keep_time(delta, pushes)
+	if pushes:
+		_familiar.hurry_to(self)
 	var is_beside := _send_familiar(pushes)
 	var together := pushes and _beat == Beat.LEAN
 	if together and _is_wrong():

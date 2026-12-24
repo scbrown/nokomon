@@ -74,7 +74,7 @@ func _test_rules() -> void:
 	_expect(stone.leaned > 0.5 and stone.leaned < 1.0, "letting go loses a part of it: %s" % stone.leaned)
 	for way: Vector2 in PlayerController.WAYS.values():
 		var thing := HeavyThing.new(Vector2.ZERO, Vector2.ZERO, Vector2(30, 10), way)
-		_expect(Familiar.frames_of(Familiar.PLAIN).has_animation(thing.pose()), "there is a pose for %s" % thing.pose())
+		_expect(Familiar.frames_of("").has_animation(thing.pose()), "there is a pose for %s" % thing.pose())
 
 
 # --- Before -------------------------------------------------------------------
@@ -92,7 +92,7 @@ func _too_heavy() -> void:
 	await _press(KEY_F)
 	_expect(_text() == Boulder.TOO_HEAVY[0], "and is described: %s" % _text())
 	await _finish_talk()
-	var things := {"DeadTree": [Vector2(2310, 852), "move_right"], "DitchStone": [FarmsLayout.at(Vector2(690, 637)), "move_right"], "NurseLog": [Vector2(1185, 690), "move_up"]}
+	var things := {"DeadTree": [Vector2(2145, 918), "move_right"], "DitchStone": [FarmsLayout.at(Vector2(690, 637)), "move_right"], "NurseLog": [Vector2(1185, 690), "move_up"]}
 	for heavy: String in things:
 		var feature: HeavyFeature = _main.world.get_node(heavy)
 		await _push_for(things[heavy][0], things[heavy][1], 4.0)
@@ -150,7 +150,7 @@ func _lesson() -> void:
 
 ## Whoever pushes while it rests wakes the birds, and then nothing goes on until they let go.
 func _too_early() -> void:
-	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.REST)
+	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.REST and _boulder._beat_left > 2.0)
 	Input.action_press("move_left")
 	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.STARTLED)
 	await _physics(400)
@@ -196,7 +196,7 @@ func _tree() -> void:
 	var tree: HeavyFeature = _main.world.get_node("DeadTree")
 	var dark := _main.world.get_node("HollowDark")
 	_expect(dark.gap_radius == 0.0, "it is dark in the Hollow")
-	await _push_until(tree, Vector2(2310, 852), "move_right")
+	await _push_until(tree, Vector2(2145, 918), "move_right")
 	_expect(_saved(DeadTree.FELL) == 2, "the tree falls, and its day is saved at once")
 	await _until(func() -> bool: return _main.dialogue.visible)
 	await _finish_talk()
@@ -289,6 +289,8 @@ func _log_is_pushed() -> void:
 	await _press(KEY_DOWN)
 	await _press(KEY_F)
 	await _finish_talk()
+	# The lesson at the burrow beside it wants the familiar, too.
+	_expect(_familiar._sender == _main.world.get_node("Burrow"), "the familiar is busy at the burrow")
 	await _push_until(fallen, Vector2(1185, 690), "move_up")
 	_expect(_saved(NurseLog.FACT) == NurseLog.BROKEN, "it breaks, and that is saved")
 	await _finish_talk()
