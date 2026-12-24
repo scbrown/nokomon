@@ -153,7 +153,10 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   can battle always stays in the party.
 - The first in the party leads. Two members change places; nobody is pushed along.
 - A cosmetic is worn by one friend at a time and comes off whoever wore it. The
-  familiar's sprites have no attachment points yet, so it wears nothing yet.
+  familiar wears them too, and is dressed and renamed on its own card in the party
+  screen. It takes no place in the party. Wild creatures wear nothing.
+- After the first battle that brings a friend, the game says once how to look at the
+  party and how to dress a friend (**Proposal**).
 - Four cosmetics are not in a new satchel (**Proposal**). The porter gives the
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
@@ -289,19 +292,24 @@ var sanctuary: Array[CreatureInstance]
 var inventory: InventoryModel
 var world_state: WorldState
 func save() -> bool
-signal friends_changed                                # who is where, and what they wear
+var familiar: Familiar
+signal friends_changed                                # who is where, and what anybody wears
 func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
 func swap_places(first: int, second: int) -> void     # in the party
 func exchange(party_index: int, sanctuary_index: int) -> bool   # false if refused; the index after the last is a free place
-func wearer_of(accessory_id: StringName) -> CreatureInstance
-func dress(creature: CreatureInstance, accessory_id: StringName) -> bool
-func undress(creature: CreatureInstance, point_name: StringName) -> void
+func wearer_of(accessory_id: StringName) -> Wearer    # a creature or the familiar
+func dress(who: Wearer, accessory_id: StringName) -> bool
+func undress(who: Wearer, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
 func needs_care() -> bool
 func heal_party() -> void                             # HP and status
 ```
 
 What goes into a save and back is decided in `_make_save` and `_read_save`.
+
+`Wearer` (`src/data/wearer.gd`) is whoever has a given name and can wear cosmetics:
+`CreatureInstance` and `Familiar` (`src/game/familiar.gd`). The familiar's name and
+outfit are world facts, so an old save needs no new version.
 
 **Progress** (`src/progress/` for the rules, `src/ui/progress/` for the screen).
 `main.gd` makes one call at the end of a battle that was won or that made a
@@ -359,7 +367,8 @@ static func decode(data: Dictionary) -> WorldState:
 	return state
 ```
 
-Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
+Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
+it wears there, or empty), `party_explained`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`.

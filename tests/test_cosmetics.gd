@@ -15,10 +15,17 @@ func _run() -> void:
 	main.world.set_player_input_enabled(false)
 	var ampust: CreatureInstance = main.session.party[0]
 
-	# Only Ampust: it has no attachment points, so nothing can wear a cosmetic.
+	# Only Ampust, which has no attachment points. The familiar can always help.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	main._on_item_action_requested(&"copper_goggles")
-	_expect(main.notice.text.begins_with("No companion can wear Copper Goggles"), "refused without a wearer")
+	var screen := main.party_screen
+	_expect(screen.visible, "who wears it?")
+	screen._cards[0].pressed.emit()
+	_expect(screen.visible and screen._status.text == "Ampust has no good place for the Copper Goggles.", "not Ampust")
 	_expect(ampust.cosmetics.is_empty(), "Ampust is unchanged")
+	screen._familiar_card.pressed.emit()
+	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "but the familiar")
+	_expect(main.notice.text == "Wick now wears the Copper Goggles.", "said by name")
 
 	# Other items keep the existing hook.
 	main._on_item_action_requested(&"moss_biscuit")
@@ -29,60 +36,48 @@ func _run() -> void:
 	main.session.add_friend(newt)
 	_give(main, &"copper_goggles", 1)
 	_expect(newt.cosmetics == {&"head": &"copper_goggles"}, "Brackenewt wears goggles on its head")
-	_expect(main.notice.text == "Brackenewt now wears the Copper Goggles.", "wear notice")
+	_expect(main.notice.text == "Brackenewt now wears the Copper Goggles. Wick gave it up.", "wear notice")
+	_expect(main.session.familiar.cosmetics.is_empty(), "the familiar gave them up")
 	_give(main, &"green_neckerchief", 1)
 	_expect(newt.cosmetics.size() == 2 and newt.cosmetics[&"neck"] == &"green_neckerchief", "neckerchief on its neck")
 
-	# The overworld Brackenewt shows both, at its points scaled to the resting sprite.
-	var world_newt: VisibleCreature = main.world.creature_named("Brackenewt")
-	_expect(world_newt != null and world_newt.cosmetics.size() == 2, "overworld Brackenewt dressed")
-	if world_newt != null:
-		var rect := world_newt.texture_rect()
-		var placed := AttachmentPoints.cosmetic_rects(
-			rect, world_newt.creature_texture.get_size(), &"brackenewt", &"idle", 0, world_newt.cosmetics
-		)
-		var scale := rect.size.y / 32.0
-		_expect(placed.size() == 2, "two cosmetics drawn")
-		_expect(placed[0][0] == &"copper_goggles", "head drawn first")
-		_expect(
-			placed[0][1].position.is_equal_approx(rect.position + Vector2(7, 5) * scale),
-			"goggles at head [11, 7] minus origin [4, 2]"
-		)
-		_expect(placed[0][1].size.is_equal_approx(Vector2(9, 4) * scale), "goggles scaled with the sprite")
+	# Both are drawn at the points of whoever wears them.
+	var placed := AttachmentPoints.cosmetic_rects(
+		Rect2(10, 20, 96, 96), Vector2(32, 32), &"brackenewt", &"idle", 0, newt.cosmetics
+	)
+	_expect(placed.size() == 2 and placed[0][0] == &"copper_goggles", "two cosmetics, the head first")
+	_expect(placed[0][1] == Rect2(Vector2(10, 20) + Vector2(7, 5) * 3, Vector2(9, 4) * 3), "goggles at head [11, 7] minus origin [4, 2]")
 
-	# Meeting a dressed companion in battle draws its cosmetics frame by frame.
+	# A wild creature of the same species wears nothing, in the world and in battle.
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 4)
 	main.session.add_friend(vole)
 	_give(main, &"copper_goggles", 2)
 	_expect(vole.cosmetics == {&"head": &"copper_goggles"}, "another companion gets them")
 	_expect(newt.cosmetics == {&"neck": &"green_neckerchief"}, "one friend at a time wears them")
-	_expect(world_newt.cosmetics.size() == 1, "in the world too")
+	for creature in main.world._creatures:
+		_expect(creature.cosmetics.is_empty(), "the wild %s wears nothing" % creature.creature_name)
+	main.session.swap_places(0, 2)
 	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
-	var layer: CosmeticLayer = main.battle.actors[1].portrait.cosmetic_layer
-	_expect(layer != null and layer.cosmetics == vole.cosmetics, "battle portrait wears the companion's goggles")
-	_expect(main.battle.state.active(1).cosmetics == vole.cosmetics, "enemy instance carries cosmetics")
+	_expect(main.battle.state.active(1).definition == vole.definition, "two of the same species")
+	_expect(main.battle.state.active(1).cosmetics.is_empty(), "the wild one owns nothing")
+	_expect(main.battle.actors[1].portrait.cosmetic_layer.cosmetics.is_empty(), "and is drawn bare")
+	var layer: CosmeticLayer = main.battle.actors[0].portrait.cosmetic_layer
+	_expect(layer.cosmetics == vole.cosmetics, "the friend wears its goggles")
 	await process_frame
-	_expect(layer != null and layer.size == main.battle.actors[1].portrait.size, "cosmetic layer fills the portrait")
+	_expect(layer.size == main.battle.actors[0].portrait.size, "cosmetic layer fills the portrait")
 	_expect(
 		AttachmentPoints.accessory_texture(&"copper_goggles") == AttachmentPoints.accessory_texture(&"copper_goggles"),
 		"accessory texture stays loaded between draws"
 	)
-	if layer != null:
-		layer.frame = 0
-		var first: Rect2 = layer.rects()[0][1]
-		layer.frame = 1
-		var second: Rect2 = layer.rects()[0][1]
-		var scale := layer.texture_rect().size.y / 32.0
-		_expect(is_equal_approx(first.position.y - second.position.y, scale), "goggles follow the head down one pixel")
-
-	# A wild creature with no dressed companion wears nothing.
-	main.battle.hide()
-	main.world.start_encounter(main.world.creature_named("Gloamoth"))
-	while main.battle.menu.get_child_count() == 0:
-		await process_frame
-	_expect(main.battle.actors[1].portrait.cosmetic_layer.cosmetics.is_empty(), "wild creature wears nothing")
+	layer.frame = 0
+	var first: Rect2 = layer.rects()[0][1]
+	layer.frame = 1
+	var second: Rect2 = layer.rects()[0][1]
+	var scale := layer.texture_rect().size.y / 32.0
+	_expect(is_equal_approx(first.position.y - second.position.y, scale), "goggles follow the head down one pixel")
+	main.session.swap_places(0, 2)
 
 	# The real USE path with the satchel open: the result is visible there and kept on close.
 	main.battle.hide()

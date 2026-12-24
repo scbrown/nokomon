@@ -108,11 +108,10 @@ func battle_place() -> StringName:
 	return &"town" if player.position.x < TOWN_EDGE else &"forest"
 
 
-## Battle a creature of the world. It wears what it wears there. Whoever takes the
-## place of a defeated one is a level higher.
+## Battle a wild creature of the world. Whoever takes the place of a defeated one
+## is a level higher.
 func start_encounter(found: VisibleCreature) -> StringName:
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
-	wild.cosmetics = found.cosmetics.duplicate()
 	var result := await battle([wild], BattleState.Kind.WILD)
 	if result == &"won":
 		found.level = mini(found.level + 1, found.spawn.highest_level)
@@ -183,15 +182,6 @@ func _add_player_collision() -> void:
 ## The plain ground of the Hollow. Its own scenery comes from world features.
 func _draw() -> void:
 	draw_rect(Rect2(HOLLOW_X, 0, WORLD_SIZE.x - HOLLOW_X, WORLD_SIZE.y), HOLLOW_GROUND)
-
-
-## Show worn cosmetics on the overworld creature of that species.
-func dress_creature(creature_name: String, worn: Dictionary) -> bool:
-	for creature in _creatures:
-		if creature.creature_name == creature_name:
-			creature.set_cosmetics(worn)
-			return true
-	return false
 
 
 func creature_named(creature_name: String) -> VisibleCreature:

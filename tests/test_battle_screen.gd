@@ -144,6 +144,10 @@ func _test_wild_battle() -> void:
 	_expect(_treats() == treats - 1, "one more treat is gone")
 	_expect(_main.session.party.size() == 4 and _main.session.party[3] == vole, "the vole has joined")
 	_expect(_screen.fought == ([pip, button, puddle] as Array[CreatureInstance]), "all three fought")
+	_expect(_main.dialogue.visible, "the first friend: what to do with a party")
+	await _key(KEY_F)
+	await _key(KEY_F)
+	await process_frame
 	_expect(not _main.session.in_battle and _main.world.player.input_enabled, "the world goes on")
 
 

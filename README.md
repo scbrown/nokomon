@@ -222,12 +222,16 @@ center (1570, 610), with smoothing disabled and player movement locked.
 
 Every creature idle frame names a `head` and a `neck` point in its Pixelsrc
 metadata (`"metadata": {"points": {...}}`): `head` is the top of the head at its
-center, and `neck` is where the head meets the body. The cosmetic sprites in
-`art/pxl/accessories/` set an `origin`, the pixel that sits on the point.
+center, and `neck` is where the head meets the body. The familiar has both on each
+of its frames, in all four directions; its glow only swaps the palette, so both
+looks share them. The cosmetic sprites in
+`art/pxl/accessories/` set an `origin`, the pixel that sits on the point. A second
+sprite with `_back` behind the name shows a cosmetic from behind, for the familiar
+when it turns its back.
 
 `scripts/build_pixel_assets.py` renders a Pixelsrc atlas of the sources and
 writes `assets/gen/creature_points.json`: one per-frame track per point for each
-creature animation, and each accessory's origin and point. `AttachmentPoints`
+animation of a creature or the familiar, and each accessory's origin and point. `AttachmentPoints`
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
 through its animation without a combined sprite for every pairing:
 
@@ -235,30 +239,32 @@ through its animation without a combined sprite for every pairing:
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
 ```
 
-Wearing cosmetics in battle or the world is not wired up yet.
-
 ```sh
 python3 scripts/build_pixel_assets.py
 godot --headless --path . --script tests/test_attachment_points.gd
 ```
 
-The test checks that every creature frame has both points inside its canvas
-and on the creature, and that both accessories land on every creature frame.
+The test checks that every frame has both points inside its canvas and on the
+creature, and that every accessory lands on every frame.
 
 ### Wearing a cosmetic
 
-Use a cosmetic from the satchel and your most recently befriended companion
-that has the accessory's point wears it. Each point holds one cosmetic, and
-cosmetics do not change stats. A worn cosmetic is drawn on that species in the
-world and on its battle portrait, where it follows the idle animation. Ampust
-has no attachment points, so it wears nothing; with no companion the satchel
-says so.
+Use a cosmetic from the satchel, or OUTFIT in the party screen, to dress a friend
+or the familiar, which has its own card there. Each point holds one cosmetic, and
+cosmetics do not change stats. They are drawn in the party screen, in battle, in the
+sanctuary and on the familiar at the player's side. A wild creature wears nothing,
+whatever a friend of its species wears. Ampust has no attachment points, so it wears
+nothing either.
 
-![A Cindervole wearing goggles and a neckerchief, in the world and in battle](design/screenshots/cosmetics-worn.png)
+![A dressed Mossling and a bare wild one in battle](design/verification/cosmetics/friend-and-wild-battle-1280.png)
+
+[The familiar](design/verification/cosmetics/familiar-dark.png) with each cosmetic,
+standing, walking and resting in each direction, and
+[the same when it glows](design/verification/cosmetics/familiar-glowing.png).
 
 ```sh
 godot --headless --path . --script tests/test_cosmetics.gd
-godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
+godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 720
 ```
 
 ## Battles
