@@ -6,8 +6,8 @@ extends SceneTree
 
 const Tarry := preload("res://src/world/features/tarry.gd")
 
-## Not behind the locomotive, which would be drawn faintly then.
-const BESIDE_THE_RAILS := Vector2(42, 549)
+## Not behind the locomotive, which would be drawn faintly then, and not behind the tree.
+const BESIDE_THE_RAILS := Vector2(114, 543)
 
 var _main: Main
 var _folder: String
@@ -55,15 +55,15 @@ func _run() -> void:
 	await _until(func() -> bool: return _tarry._rules.state == CreatureBehavior.State.WATCH or _tarry._looked_for > 0.5)
 	await _save("6-third-evening")
 	await _until(func() -> bool: return _tarry._rules.is_along)
-	await _lead(Vector2(560, 552))
+	await _lead(Vector2(560, 534))
 	await _save("7-it-goes-along")
-	await _lead(Vector2(900, 570))
+	await _lead(Vector2(900, 534))
 	await _seconds(0.5)
 	await _save("8-it-sits-down")
-	await _lead(Vector2(1010, 570))
+	await _lead(Vector2(1010, 566))
 	await _seconds(0.5)
 	await _save("9-both-ways-are-open")
-	await _lead(Vector2(800, 570))
+	await _lead(Vector2(800, 566))
 	await _until(func() -> bool: return _main.dialogue.visible)
 	await _press(KEY_F)
 	await _save("10-somebody-came-back")

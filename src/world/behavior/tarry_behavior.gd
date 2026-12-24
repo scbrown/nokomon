@@ -53,7 +53,8 @@ var is_along := false:
 var has_sat_down := false
 ## How far away the player has been since.
 var _farthest := 0.0
-var _distance := 0.0
+## To the player, at the last step.
+var distance := 0.0
 var _is_outside := false
 var _trail: Array[Vector2] = []
 var _stop := 0
@@ -88,17 +89,17 @@ func is_left_behind() -> bool:
 
 
 func has_gone_on() -> bool:
-	return has_sat_down and _is_outside and _distance >= GONE_ON and _distance < VANISHED
+	return has_sat_down and _is_outside and distance >= GONE_ON and distance < VANISHED
 
 
 func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
-	_distance = place.distance_to(player.place)
+	distance = place.distance_to(player.place)
 	if is_along:
 		return _go_along(delta, place, player)
 	if is_sleepy:
 		return _keep_to(delta, place, post, State.SLEEP)
 	if is_waiting:
-		return _keep_to(delta, place, post, State.WATCH if _distance <= notices else State.WANDER)
+		return _keep_to(delta, place, post, State.WATCH if distance <= notices else State.WANDER)
 	if shelter != Vector2.INF:
 		return _keep_to(delta, place, shelter, State.SHELTER)
 	return _work(delta, place, player)
@@ -115,10 +116,10 @@ func _keep_to(delta: float, place: Vector2, goal: Vector2, there: State) -> Vect
 func _work(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	_show(State.WANDER)
 	if place.distance_to(stops[_stop]) > 1.0:
-		var is_pressed := player.still_seconds == 0.0 and _distance < ELBOW_ROOM
+		var is_pressed := player.still_seconds == 0.0 and distance < ELBOW_ROOM
 		return _toward(delta, place, stops[_stop], HURRY if is_pressed else STROLL)
 	_busy_for -= delta
-	if _busy_for <= 0.0 or (player.still_seconds == 0.0 and _distance < ELBOW_ROOM):
+	if _busy_for <= 0.0 or (player.still_seconds == 0.0 and distance < ELBOW_ROOM):
 		_stop = (_stop + 1) % stops.size()
 		_busy_for = _random.randf_range(STOP_SHORT, STOP_LONG)
 	return Vector2.ZERO
@@ -131,14 +132,14 @@ func _go_along(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 		return Vector2.ZERO
 	_is_outside = not town.has_point(player.place)
 	if has_sat_down:
-		return _stay(player)
+		return _stay()
 	var last := _trail[-1] if not _trail.is_empty() else place
 	if not _is_outside and last.distance_to(player.place) >= CRUMB:
 		_trail.append(player.place)
 	if _is_outside and _trail.is_empty():
 		has_sat_down = true
-		_farthest = _distance
-		return _stay(player)
+		_farthest = distance
+		return _stay()
 	var gap := place.distance_to(player.place)
 	var is_late := _is_outside or gap > (REST_GAP if state == State.APPROACH else START_GAP)
 	if not is_late or _trail.is_empty():
@@ -155,10 +156,10 @@ func _go_along(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	return _toward(delta, place, _trail[0], clampf((gap - REST_GAP) * 4.0, SLOWEST, FASTEST))
 
 
-func _stay(_player: PlayerView) -> Vector2:
-	_farthest = maxf(_farthest, _distance)
+func _stay() -> Vector2:
+	_farthest = maxf(_farthest, distance)
 	if is_left_behind():
-		_show(State.WAIT if _distance <= BESIDE else State.WATCH)
+		_show(State.WAIT if distance <= BESIDE else State.WATCH)
 	elif _is_outside:
 		_show(State.WATCH)
 	else:

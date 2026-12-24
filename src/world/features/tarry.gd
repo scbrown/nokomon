@@ -348,7 +348,7 @@ func _keep_company(delta: float) -> void:
 
 
 func _go_along() -> void:
-	if session.clock.is_night() and _rules._distance >= TarryBehavior.VANISHED:
+	if session.clock.is_night() and _rules.distance >= TarryBehavior.VANISHED:
 		# They are at the farms, and it is late. There will be another evening.
 		_give_up()
 	elif _rules.state == CreatureBehavior.State.WAIT:
