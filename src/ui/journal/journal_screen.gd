@@ -252,6 +252,23 @@ func _show_page() -> void:
 	if _picture_place != null and _pages.vertical and _is_too_high():
 		_put_words_beside()
 		_share_height()
+	if not get_tree().process_frame.is_connected(_lay_out_again):
+		get_tree().process_frame.connect(_lay_out_again, CONNECT_ONE_SHOT)
+
+
+## New lines are as narrow as a letter until the page has given them their width, and the
+## page grows with them. When it was drawn before with the same words, as after a turn of
+## the phone, it ends up needing what it needed last, so nobody tells it to shrink again.
+func _lay_out_again() -> void:
+	for line: Label in _pages.find_children("*", "Label", true, false):
+		line.update_minimum_size()
+	# As small as it can be, and then into its place: the same place again would change nothing.
+	_book.size = Vector2.ZERO
+	_put(_book, _book_place, true)
+	_book.queue_sort()
+	_pages.queue_sort()
+	for page: Container in _pages.get_children():
+		page.queue_sort()
 
 
 func _show_tab(index: int) -> void:

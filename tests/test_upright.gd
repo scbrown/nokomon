@@ -217,14 +217,15 @@ func _test_five_decisions() -> void:
 	]:
 		_main.session.world_state.set_fact(made[0], made[1])
 	_main.journal.open()
+	_main.journal.turn_to(_main.journal._decisions_page())
+	await _settle()
+	_expect(_main.session.journal.decisions().size() == 5, "all five are made")
 	for size in SIZES:
-		await _resize(size)
-		_main.journal.turn_to(0)
-		await _settle()
-		_main.journal.turn_to(_main.journal._decisions_page())
-		await _settle()
-		_expect(_main.session.journal.decisions().size() == 5, "all five are made")
-		_check(_main.journal, "journal, five decisions")
+		# The page stays open while somebody turns the phone, or while the bar of the browser goes away.
+		for before: Vector2i in [Vector2i(size.y, size.x), size - Vector2i(0, 40)]:
+			await _resize(before)
+			await _resize(size)
+			_check(_main.journal, "journal, five decisions, after %s" % before)
 
 
 ## The paper shows who is chosen, large, above the words about them.
