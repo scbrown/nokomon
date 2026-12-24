@@ -38,7 +38,7 @@ func _init() -> void:
 	var begun := {&"burrow_stones_cleared": 1}
 	_expect_step("one stone is gone", two, _with(glowing, begun), guide.BURROW)
 	_expect_step("it learned to dig", two, _with(glowing, begun.merged({&"burrow_stones_cleared": 2, &"adaptation_burrow": true}, true)), guide.TUNNEL)
-	_expect_step("the den is found, and the story goes on", two, _with(glowing, begun.merged(both)), guide.RIVAL)
+	_expect_step("the den is found, and the story goes on", strong, _with(glowing, begun.merged(both)), guide.RIVAL)
 	_expect_step("even before the pool", two, _with(named, begun), guide.BURROW)
 
 	# Other ways through.
