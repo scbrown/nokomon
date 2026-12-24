@@ -136,7 +136,6 @@ func corin_place(beaten: bool) -> Vector2:
 func _test_guardian() -> void:
 	var script: Script = load("res://src/world/features/guardian.gd")
 	await _start()
-	_open_hollow()
 	_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5))
 	_expect((await _walk_right(HOLLOW)) < script.ON_WATCH.x, "it stands in the way")
 	await _meet(HOLLOW, false)
@@ -220,11 +219,6 @@ func _make_strong() -> void:
 		_main.session.party[index] = CreatureInstance.new(old.definition, 40)
 
 
-## The dark of the Hollow is not this test's subject.
-func _open_hollow() -> void:
-	_main.session.world_state.set_fact(&"adaptation_glow", true)
-
-
 ## Talk to whoever is near `place`, and go on until it is over. In the battle
 ## the first command is pressed each time.
 func _meet(place: Vector2, accept := true) -> void:
@@ -272,6 +266,9 @@ func _feature(feature_name: String) -> Node:
 func _start() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.save_store = SaveStore.new(_path)
+	# No opening scene, and light enough to walk into the Hollow.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.session.world_state.set_fact(&"adaptation_glow", true)
 	root.add_child(_main)
 	await _settle()
 

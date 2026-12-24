@@ -19,6 +19,9 @@ func _run() -> void:
 	var temporary := DirAccess.create_temp("nokomon_encounter_pictures")
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.save_store = SaveStore.new(temporary.get_current_dir().path_join("save.json"))
+	# No opening scene, and light enough to walk into the Hollow.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.session.world_state.set_fact(&"adaptation_glow", true)
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 

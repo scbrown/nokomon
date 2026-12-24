@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"gloamoth"
 creature = &"gloamoth"
 position = Vector2(1670, 330)
-home = Rect2(1440, 100, 440, 410)
+home = Rect2(1440, 100, 440, 320)

@@ -66,7 +66,8 @@ func interact(player_position: Vector2) -> bool:
 
 
 func blocks(position_value: Vector2) -> bool:
-	return Rect2(_antlermoth.position - BODY, BODY * 2).has_point(position_value)
+	# Another feature may ask while it is set up, before this one is.
+	return _antlermoth != null and Rect2(_antlermoth.position - BODY, BODY * 2).has_point(position_value)
 
 
 func _process(delta: float) -> void:

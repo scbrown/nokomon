@@ -26,6 +26,9 @@ func _run() -> void:
 	var world := ExplorationWorld.new()
 	root.add_child(world)
 	var session := GameSession.new()
+	# No opening scene, and light enough to walk into the Hollow.
+	session.world_state.set_fact(&"familiar_name", "Wick")
+	session.world_state.set_fact(&"adaptation_glow", true)
 	var dialogue := DialogueBox.new()
 	root.add_child(dialogue)
 	world.add_features(session, dialogue)
