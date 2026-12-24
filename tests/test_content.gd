@@ -192,9 +192,9 @@ func _test_evolutions() -> void:
 		_expect(creature.evolves_to != creature.id and creature.evolution_level > 1, "%s changes" % creature.id)
 		evolutions[creature.id] = [creature.evolves_to, creature.evolution_level]
 	_expect(evolutions == {
-		&"mossling": [&"mossbarrow", 8],
-		&"cindervole": [&"kilnvole", 9],
-		&"brackenewt": [&"mirewarden", 9],
+		&"mossling": [&"mossbarrow", 7],
+		&"cindervole": [&"kilnvole", 8],
+		&"brackenewt": [&"mirewarden", 8],
 	}, "the evolutions of the design page: %s" % evolutions)
 
 
@@ -222,6 +222,16 @@ func _test_spawns() -> void:
 		_expect(spawn.return_seconds > 0, "%s stays away for a while" % spawn.id)
 		_expect(spawn.after.is_empty() or ContentCatalog.spawn(spawn.after) != null, "%s follows another spawn" % spawn.id)
 		_expect(spawn.after != spawn.id, "%s does not wait for itself" % spawn.id)
+		var span := spawn.highest_level - spawn.lowest_level
+		_expect(spawn.lowest_level >= 1 and span >= 0 and span <= 2, "%s has a small range of levels" % spawn.id)
+		# Whoever comes later is stronger, and so is whoever lives nearer to the Hollow.
+		for other in ContentCatalog.spawns():
+			if other.after.is_empty() == spawn.after.is_empty() and other.position.x > spawn.position.x + 100:
+				_expect(other.lowest_level >= spawn.lowest_level, "%s is not weaker than %s" % [other.id, spawn.id])
+			if other.id == spawn.after:
+				_expect(spawn.lowest_level > other.lowest_level, "%s is stronger than %s" % [spawn.id, other.id])
+	_expect(ContentCatalog.spawn(&"mossling").highest_level < ContentCatalog.spawn(&"gloamoth").lowest_level, "the path is easier than the grove")
+	_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return spawn.always_another), "there is always somebody to meet")
 
 
 func _expect(condition: bool, label: String) -> void:

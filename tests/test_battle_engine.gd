@@ -348,7 +348,7 @@ func _test_enter_trait() -> void:
 	battle = _last_turn_of_both([_creature(&"ampust", 5)], [_creature(&"gloamoth", 5)])
 	events = battle.submit(BattleAction.use_move(&"shed_husk"))
 	_expect(battle.needs_replacement() and battle.active(1).definition.id == &"gloamoth", "both fell, the opponent's next is here")
-	_expect(_first(events, &"stage", 0).is_empty(), "the trait waits")
+	_expect(not events.any(func(event: BattleEvent) -> bool: return event.data.get("cause") == &"staring_wings"), "the trait waits")
 	_expect_equal(_first(battle.replace_fainted(1), &"stage", 0), lowered, "and works on the replacement")
 
 
@@ -406,10 +406,10 @@ func _test_counter() -> void:
 	var plain: int = _first(battle.submit(BattleAction.use_move(&"wraith_pounce")), &"damage", 1).amount
 	var events := battle.submit(BattleAction.use_move(&"weighing_gaze"))
 	_expect(_first(events, &"damage", 1).is_empty(), "an Instinct deals no damage")
-	_expect_equal(_first(events, &"counter_charged", 0).get("factor"), 2.0, "it was hit")
+	_expect_equal(_first(events, &"counter_charged", 0).get("factor"), 3.0, "it was hit")
 	enemy.current_hp = enemy.max_hp()
-	# 11 + 17 - 35 is raised to 1 before it is doubled.
-	_expect_equal(_first(battle.submit(BattleAction.use_move(&"wraith_pounce")), &"damage", 1).amount, plain * 2, "twice")
+	# 11 + 17 - 35 is raised to 1 before it counts three times.
+	_expect_equal(_first(battle.submit(BattleAction.use_move(&"wraith_pounce")), &"damage", 1).amount, plain * 3, "three times")
 	_expect_equal(_first(battle.submit(BattleAction.use_move(&"wraith_pounce")), &"damage", 1).amount, plain, "only once")
 	enemy.status = &"drowsy"
 	events = battle.submit(BattleAction.use_move(&"weighing_gaze"))
@@ -418,15 +418,15 @@ func _test_counter() -> void:
 
 
 func _test_punish_switch() -> void:
-	# Undertow 8 + 16 - 14 on Mossling, halved by Plant.
+	# Undertow 11 + 16 - 14 on Mossling, halved by Plant.
 	var hunter := _creature(&"brackenewt", 5, [&"undertow", &"dew_rest"])
 	var leaver := _creature(&"mossling", 5)
 	var newcomer := _creature(&"mirewarden", 5)
 	var battle := BattleState.create([leaver, newcomer], [hunter], WILD)
-	_expect_equal(_first(battle.submit(BattleAction.use_move(&"dew_rest")), &"damage", 0).amount, 5, "as usual when it stays")
+	_expect_equal(_first(battle.submit(BattleAction.use_move(&"dew_rest")), &"damage", 0).amount, 7, "as usual when it stays")
 	var events := battle.submit(BattleAction.switch_to(1))
 	_expect_equal(_kinds(events), ["move", "damage", "left", "entered"], "struck before it leaves, and only then")
-	_expect_equal(_first(events, &"damage", 0).amount, 10, "twice as hard")
+	_expect_equal(_first(events, &"damage", 0).amount, 13, "twice as hard")
 	_expect_equal(newcomer.current_hp, newcomer.max_hp(), "the new one is spared")
 	battle.submit(BattleAction.switch_to(0))
 	leaver.current_hp = 1

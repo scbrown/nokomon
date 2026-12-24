@@ -35,7 +35,7 @@ learnset = Dictionary[StringName, int]({
 &"moss_poultice": 7
 })
 evolves_to = &"mossbarrow"
-evolution_level = 8
+evolution_level = 7
 behavior = "curious"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")

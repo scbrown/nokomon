@@ -41,17 +41,23 @@ change it.
   the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
-- **Antlermoth in battle:** Mystic and Bug, level 10. It only strikes until half
+- **Antlermoth in battle:** Mystic and Bug, level 13. It only strikes until half
   its HP is gone. From then on it also uses Lowered Crown: for one turn it takes
   half the damage and deals none, and if a technique lands, its next one hits
   three times as hard. The intent shows this turn as a guard, and the world tells
   of it before the battle. It is never Poisoned, because that status would take a
   quarter of its large HP each turn (**Proposal**).
-- **How hard:** at levels 6 to 8, three creatures and sensible choices win about
-  nine times in ten against either, two less than half the time, one never. The
-  test `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
-- **Evolutions:** Mossling to Mossbarrow at level 8, Cindervole to Kilnvole at
-  level 9, Brackenewt to Mirewarden at level 9. Ampust, Srmimilghel and Gloamoth
+- **How hard:** at the levels players arrive with, 5 to 7 for Corin and 7 to 9 for
+  Antlermoth, three creatures and sensible choices win about two times in three or a
+  little more, two about one time in three, one never. The test
+  `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
+- **How long:** 60 to 90 minutes to the sluice. Sensible players are ready for Corin
+  after about 7 wild battles and for Antlermoth soon after him, most of them against
+  somebody new. A new move comes with the first levels, the first evolution around
+  the two battles. `test_route_balance.gd` plays the whole way; its minutes are an
+  estimate (**Proposal**).
+- **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
+  level 8, Brackenewt to Mirewarden at level 8. Ampust, Srmimilghel and Gloamoth
   have none yet; the first two are the owner's own designs.
 
 ## Battle rules
@@ -112,12 +118,16 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
+- **Every move is worth a turn** against somebody, and none is always the best. A
+  technique that punishes a switch has the power to be used without one, because the
+  opponent never switches by choice. `test_move_balance.gd` searches for the best line
+  of play and holds this (**Proposal**).
 
 ## Progress
 
 - The first level takes a species value from 420 to 800 EXP, and each further
   level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
-- Defeating and befriending give the same EXP: `140 * level` of the opponent,
+- Defeating and befriending give the same EXP: `170 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
@@ -188,6 +198,14 @@ its place after `return_seconds`, once the player is not near it. A spawn with
 in south of the path. Only friendships are saved, so after a restart every other
 creature is back (**Proposal**).
 
+Each spawn has a small range of levels, from `lowest_level` to `highest_level`: 3 to 4
+by the path out of town, up to 5 to 7 in the grove by the Hollow. The first one has the
+lowest. When it is defeated, the next is one level higher, up to the highest;
+withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
+stronger one of their kind moves in. These have `always_another`: they come again even
+when they were befriended, so that whoever befriends everybody can still find a battle.
+Levels start again after a restart (**Proposal**).
+
 ## Data and code: who may touch what
 
 Content is data. Files are found by listing their folder with
@@ -205,7 +223,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
-| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `roams`, `return_seconds`, `after` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
