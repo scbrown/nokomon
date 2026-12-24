@@ -14,11 +14,15 @@ import tempfile
 
 # The creature point each accessory attaches to.
 ACCESSORY_POINTS = {
+    "antler_badge": "neck",
     "bowler_hat": "head",
     "brass_bell_collar": "neck",
     "copper_goggles": "head",
     "green_neckerchief": "neck",
     "knitted_scarf": "neck",
+    "marigold_wreath": "head",
+    "moth_silk_ribbon": "neck",
+    "railway_spectacles": "head",
     "straw_boater": "head",
 }
 

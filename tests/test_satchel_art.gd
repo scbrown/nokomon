@@ -8,6 +8,10 @@ const COSMETICS: Dictionary[StringName, StringName] = {
 	&"bowler_hat": &"head",
 	&"brass_bell_collar": &"neck",
 	&"knitted_scarf": &"neck",
+	&"railway_spectacles": &"head",
+	&"marigold_wreath": &"head",
+	&"moth_silk_ribbon": &"neck",
+	&"antler_badge": &"neck",
 }
 
 var failures := 0
