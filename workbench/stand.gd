@@ -36,6 +36,9 @@ func _init(
 		_label.text = words
 		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(_label)
+
+
+func _ready() -> void:
 	custom_minimum_size = room()
 
 
@@ -45,7 +48,8 @@ func _process(_delta: float) -> void:
 		_marks.queue_redraw()
 
 
-## The room that the creature and what it wears need, with its feet in the middle.
+## The room that the creature and what it wears need, with its feet in the middle. What it
+## wears has a place only in the tree.
 func room() -> Vector2:
 	var drawn := _drawn_rect()
 	var half := maxf(-drawn.position.x, drawn.end.x) + EDGE

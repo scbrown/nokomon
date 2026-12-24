@@ -40,6 +40,9 @@ class Made:
 static func make(species_name: String, affinity: StringName, sprite: String, root := "res://") -> Made:
 	var made := Made.new()
 	species_name = species_name.strip_edges()
+	# "assets/gen/..." is a path in the project.
+	if sprite.is_relative_path() and FileAccess.file_exists(root.path_join(sprite)):
+		sprite = root.path_join(sprite)
 	made.id = StringName(species_name.to_lower().replace(" ", "_").replace("-", "_"))
 	made.creature_file = root.path_join(CREATURES + made.id + ".tres")
 	made.refusal = _refusal(species_name, made, affinity)

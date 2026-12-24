@@ -27,6 +27,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var creature := Maker.open(made.creature_file)
+	# The catalog was read before there was this file.
+	ContentCatalog._folders.erase("creatures")
 	print("\nIt can battle now. What it still needs:")
 	for problem in Checks.problems(creature):
 		print("- ", problem)

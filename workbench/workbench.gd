@@ -20,12 +20,15 @@ const PAGES: Dictionary[String, Script] = {
 	"BATTLE": BattlePage,
 }
 const NEW := "NEW"
+## Rows of the list of problems that are seen at once.
+const MOST_LINES := 5
+const LINE_HEIGHT := 28
 const RESULTS: Dictionary[StringName, String] = {
 	&"won": "won", &"lost": "lost", &"withdrawn": "withdrew", &"befriended": "made a friend",
 }
 const TREAT := &"moss_biscuit"
 
-## The page and the creature that are shown.
+## The page and the creature that are shown. A file that does not load is no creature.
 var page := "LOOKS"
 var creature: CreatureDefinition
 var battle: BattleScreen
@@ -40,6 +43,7 @@ var _list: VBoxContainer
 var _title: Label
 var _problems_title: Label
 var _problems: VBoxContainer
+var _note: PanelContainer
 var _place: PanelContainer
 
 
@@ -105,15 +109,15 @@ func open(id: StringName) -> void:
 ## Also one that is not in the catalog.
 func show_creature(definition: CreatureDefinition) -> void:
 	creature = definition
-	_mark_row(creature.id)
-	_title.text = creature.species_name
 	_show_problems(Checks.problems(creature))
 	open_page("LOOKS" if page == NEW else page)
 
 
 ## A file that Godot cannot load has no picture and no numbers, only its problems.
 func _open_broken(path: String) -> void:
+	creature = null
 	_mark_row(path)
+	_note.show()
 	_title.text = path.get_file()
 	_show_problems(_broken[path] if not _broken[path].is_empty() else ["Godot cannot read this file; its output says why"])
 	for key in _pages:
@@ -135,14 +139,23 @@ func _show_problems(problems: Array) -> void:
 		line.text = "- " + problem
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_problems.add_child(line)
-	(_problems.get_parent() as Control).visible = not problems.is_empty()
+	var scroll := _problems.get_parent() as Control
+	scroll.visible = not problems.is_empty()
+	scroll.custom_minimum_size.y = mini(problems.size(), MOST_LINES) * LINE_HEIGHT
 
 
 # --- Pages ---
 
 
 func open_page(next: String) -> void:
+	# A file that does not load has no pages.
+	if creature == null and next != NEW:
+		return
 	page = next
+	# The form is about nobody who is there already.
+	_note.visible = next != NEW
+	_title.text = "A new creature" if next == NEW else creature.species_name
+	_mark_row("" if next == NEW else String(creature.id))
 	for key in _pages:
 		_pages[key].visible = key == next
 		InventoryScreen.mark(_tabs[key], key == next)
@@ -220,15 +233,14 @@ func _build() -> void:
 	(_pages["BATTLE"] as BattlePage).wanted.connect(fight)
 	(_pages[NEW] as NewPage).made.connect(_on_made)
 
-	var note := PanelContainer.new()
-	note.theme_type_variation = &"NoteFrame"
-	right.add_child(note)
+	_note = PanelContainer.new()
+	_note.theme_type_variation = &"NoteFrame"
+	right.add_child(_note)
 	var lines := VBoxContainer.new()
-	note.add_child(lines)
+	_note.add_child(lines)
 	_problems_title = InventoryScreen.make_label(&"LargeInkLabel")
 	lines.add_child(_problems_title)
 	var problems := ScrollContainer.new()
-	problems.custom_minimum_size.y = 96
 	problems.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	lines.add_child(problems)
 	_problems = VBoxContainer.new()

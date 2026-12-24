@@ -57,7 +57,7 @@ func _draw() -> void:
 	for shown: int in [1, 10, LAST_LEVEL]:
 		draw_string(font, Vector2(_at(shown, _least).x - 8, size.y - 4), str(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, letters, pale)
 	for values: Array in _others:
-		_draw_line(values, OTHERS, 1.0)
+		_draw_line(values, OTHERS, 2.0)
 	_draw_line(_own, SURFACE, 6.0)
 	_draw_line(_own, OWN, 3.0)
 	var pointed := _at(level, _own[level - 1])

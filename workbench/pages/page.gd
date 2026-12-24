@@ -11,7 +11,13 @@ func _init() -> void:
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED
 	content.size_flags_horizontal = SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 6)
-	add_child(content)
+	# Clear of the frame's stitches and of the scroll bar.
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = SIZE_EXPAND_FILL
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 9)
+	margin.add_child(content)
+	add_child(margin)
 
 
 func show_creature(definition: CreatureDefinition) -> void:
@@ -61,13 +67,15 @@ func add_stands(stands: Array) -> void:
 	content.add_child(frame)
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	# Rest and the five poses of a small creature stand in one row.
+	row.add_theme_constant_override("h_separation", 0)
 	frame.add_child(row)
 	var largest := Vector2.ZERO
 	for stand: Stand in stands:
-		largest = largest.max(stand.custom_minimum_size)
+		row.add_child(stand)
+		largest = largest.max(stand.room())
 	for stand: Stand in stands:
 		stand.custom_minimum_size = largest
-		row.add_child(stand)
 
 
 func add_affinity(id: StringName, words: String, parent: Control) -> void:

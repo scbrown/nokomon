@@ -111,7 +111,7 @@ func _test_drawn_already() -> void:
 		_copy(file % "mossling", root.path_join(file % "drawnling"))
 	for pose in Checks.POSES:
 		_copy("assets/gen/poses/mossling_%s.png" % pose, root.path_join("assets/gen/poses/drawnling_%s.png" % pose))
-	var made := Maker.make("Drawnling", &"Plant", root + "/assets/gen/drawnling_idle_0.png", root)
+	var made := Maker.make("Drawnling", &"Plant", "assets/gen/drawnling_idle_0.png", root)
 	_expect(made.files == [made.creature_file], "only its data is written: %s %s" % [made.refusal, made.files])
 	var creature := Maker.open(made.creature_file)
 	_expect(Checks.pictures(creature).is_empty(), "all pictures are there: %s" % [Checks.pictures(creature)])
@@ -213,6 +213,7 @@ func _test_missing_file() -> void:
 
 
 func _test_pages() -> void:
+	root.size = Vector2i(1280, 720)
 	_bench = load("res://workbench/workbench.tscn").instantiate()
 	root.add_child(_bench)
 	await _settle()
@@ -224,6 +225,17 @@ func _test_pages() -> void:
 			await _settle()
 			_check_fit("%s, %s" % [creature.id, page])
 		_expect(_bench._problems_title.text == "Nothing is wrong or missing.", "nothing is wrong with %s" % creature.id)
+	# A file that names a missing picture has no pages, only its problem.
+	var lost := _root + "/lost/src/data/creatures/lostling.tres"
+	_bench._broken[lost] = Checks.missing_files(lost)
+	_bench._fill_list()
+	_bench._rows[lost].pressed.emit()
+	_bench._tabs["MOVES"].pressed.emit()
+	await _settle()
+	_expect(_bench._title.text == "lostling.tres" and _bench._problems.get_child_count() == 1, "the broken file is named: %s" % _bench._title.text)
+	_expect(_bench._pages.values().all(func(page: Control) -> bool: return not page.visible), "and nobody else is shown for it")
+	_bench._broken.clear()
+	_bench._fill_list()
 	_bench.open(&"mossling")
 	_bench.open_page("LOOKS")
 	await _settle()
@@ -240,6 +252,18 @@ func _test_pages() -> void:
 	var feet := ContentCatalog.creature(&"mossling").battle_texture.get_image().get_used_rect()
 	var expected := Vector2(15.5 - (feet.position.x + feet.size.x / 2), 9.5 - feet.end.y) * 4
 	_expect((stands[0].place_of(&"head") as Vector2).distance_to(expected) < 1.0, "the mark is on the head: %s, %s" % [stands[0].place_of(&"head"), expected])
+	_bench.open(&"frazel")
+	_bench.open_page("LOOKS")
+	await _settle()
+	stands = _stands().slice(0, 6)
+	_expect(stands.all(func(stand: Stand) -> bool: return stand.position.y == stands[0].position.y), "all poses stand in one row")
+	_bench.open_page("OUTFITS")
+	# A cosmetic makes a place only as much larger as it stands out.
+	_bench.open(&"ampust")
+	await _settle()
+	for stand: Stand in _stands():
+		_expect(stand.size.y < 250, "Ampust and its hat fill their place: %s" % stand.size)
+	_bench.open(&"mossling")
 	_bench.open_page("NUMBERS")
 	await _settle()
 	var numbers := _bench._pages["NUMBERS"]
