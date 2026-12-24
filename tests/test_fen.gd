@@ -6,10 +6,12 @@ extends SceneTree
 ## the wrong side.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const Fen := preload("res://src/world/features/fen.gd")
 const NAMED := {&"familiar_name": "Wick"}
 
 var failures := 0
+var _ears: Ears
 var _folder: DirAccess
 var _path: String
 var _main: Main
@@ -25,6 +27,7 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	_rules()
 	_folder = DirAccess.create_temp("nokomon_fen_test")
 	_path = _folder.get_current_dir().path_join("save.json")
@@ -150,9 +153,11 @@ func _lesson() -> void:
 	_expect(_familiar._sender == _fen, "and the familiar sits there")
 	await _walk("move_right", 8)
 	_expect(_fen._still < 0.5, "a step, and nobody is there")
+	_ears.forget()
 	await _until(func() -> bool: return _main.session.familiar.shows_spirits(), 1800)
 	_expect(_main.session.familiar.shows_spirits(), "whoever stands still sees the seventh")
 	_expect(_main.session.familiar.frames() == Familiar.frames_of("_glow_reveal") or _main.session.familiar.frames() == Familiar.frames_of("_reveal"), "and it shows in its eyes")
+	_expect(_ears.heard("world/spirit_comes") and not _ears.heard("world/herd"), "somebody comes who is no herd: %s" % [_ears.sounds])
 	_expect(_saved(Familiar.REVEAL_FACT) == true and _saved(&"spirit_seen_young") == true, "and it is saved")
 	_expect(_main.dialogue.visible, "the game explains it")
 	_expect(_main.session.party.size() == 1 and not _main.battle.visible, "nobody joined, and nobody battled")
@@ -186,8 +191,10 @@ func _nobody_crosses_without_the_stone() -> void:
 	await _go_in()
 	await _physics(120)
 	_expect(_fen._lead.visible and _fen._young.visible, "at dusk both are there")
+	_expect(_ears.heard("world/spirit_comes"), "and were heard to come: %s" % [_ears.sounds])
 	await _walk_to(FenInside.at(Vector2(300, 362)))
 	await _physics(300)
+	_expect(not _ears.heard("world/moss_bears"), "no moss comes up: %s" % [_ears.sounds])
 	_expect(not _place.walk.is_under_way and _place.walk.walked == 0.0, "but she does not set out")
 	_expect(_fen._words.text == Fen.WAITS and _fen._words.visible, "and the game says why")
 	await _walk("move_up", 60)
@@ -205,6 +212,7 @@ func _stone() -> void:
 	await _press(KEY_F)
 	await _press(KEY_DOWN)
 	await _press(KEY_F)
+	_expect(_ears.heard("world/stone_laid") and not _ears.heard("world/landmark"), "it is heard to lie there: %s" % [_ears.sounds])
 	_expect(_saved(Fen.STONE_LAID) == true, "the second one lays the stone, and that is saved")
 	_expect(_place._seventh.global_position.distance_to(FenInside.at(FenInside.SEVENTH)) < 60.0, "which can be seen")
 	await _finish_talk()
@@ -217,8 +225,11 @@ func _over() -> void:
 	await _walk_to(FenInside.at(Vector2(300, 370)))
 	await _until(func() -> bool: return _main.dialogue.visible, 600)
 	_expect(_saved(&"spirit_seen_lead") == true, "the first in the row is written down")
+	_ears.forget()
 	await _finish_talk()
 	await _follow(FenWalk.Bank.FAR)
+	_expect(_ears.sounds.count("world/moss_bears") == 1 and _ears.sounds.count("world/moss_sinks") == 1, "the moss bears once and lets go once: %s" % [_ears.sounds])
+	_expect(_ears.sounds.find("world/moss_bears") < _ears.sounds.find("world/moss_sinks"), "in this order")
 	_expect(FenInside.bank_at(_main.world.player.position) == FenWalk.Bank.FAR, "whoever follows her gets over: %s" % _at())
 	_expect(_main.dialogue.visible and _saved(Fen.CROSSED) == true, "and it is saved")
 	await _finish_talk()
@@ -238,9 +249,12 @@ func _over() -> void:
 	await _follow(FenWalk.Bank.NEAR)
 	_expect(FenInside.bank_at(_main.world.player.position) == FenWalk.Bank.NEAR, "and brings them back: %s" % _at())
 	await _walk_to(FenInside.at(Vector2(352, 430)))
+	_expect(_ears.heard("world/spirit_goes"), "she is heard to go: %s" % [_ears.sounds])
 	await _until(func() -> bool: return not _fen._lead.visible, 300)
 	_expect(not _fen._lead.visible, "then she is gone until dusk")
+	_ears.forget()
 	await _go_out()
+	_expect(not _ears.heard("world/spirit_goes"), "nobody is heard to go when the player leaves: %s" % [_ears.sounds])
 
 
 func _saved_over_there() -> void:
@@ -260,9 +274,11 @@ func _left_behind() -> void:
 	await _walk_to(FenInside.at(Vector2(300, 370)))
 	await _until(func() -> bool: return _place.walk.is_under_way, 300)
 	await _until(func() -> bool: return _place.walk.is_waiting, 600)
+	_ears.forget()
 	_expect(_place.walk.is_waiting, "she waits for somebody who stays on the bank")
 	await _until(func() -> bool: return not _place.walk.is_under_way, 600)
 	_expect(_place.walk.walked == 0.0, "and comes back")
+	_expect(_ears.heard("world/moss_sinks"), "and the moss goes under: %s" % [_ears.sounds])
 	await _follow(FenWalk.Bank.FAR, 200.0)
 	var player := _main.world.player
 	_expect(FenInside.bank_at(player.position) == -1, "half way over: %s" % _at())
