@@ -346,7 +346,9 @@ feature only tidies up. Wild encounters go the same way.
 
 ## Map
 
-World size 2880 x 1088. Each feature stays inside its own area.
+World size 2880 x 1088. Each feature stays inside its own area. The scenery keeps
+these places free and the ways to them open; `tests/test_world_walks.gd` walks to
+each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
@@ -367,6 +369,18 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
 
+**Ground and scenery** (`src/world/scenery/`): `SceneryLayout` holds only data, the
+ground by the corners of its tiles and one line for each thing; `WorldScenery` draws
+it. Houses, trees, fences, benches, crates, barrels and signposts are solid at their
+base (`WorldScenery.BASES`), for creatures as well. A house is solid so far back that
+whoever stands behind it looks out over the roof (**Proposal**). Shrubs and small
+plants are soft. In two thickets, north and south, the trees stand too close to get
+through (**Proposal**). Nothing solid stands in the home of a creature. A feature that
+draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
+
+A path runs from the town to a fork at (1056, 500): straight on to the authored floor
+of Fernwood, or south and around the pool to the Hollow entrance.
+
 ## Art
 
 One source pixel is the same size everywhere in a scene. In the world it is 3 x 3
@@ -377,6 +391,10 @@ of 3 for things that stand still. The player is then 72 units tall and a creatur
 sprites have a finer grain; they take the whole-number scale that comes closest
 in size to the creatures around them. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
+
+The authored floor picture of Fernwood is also the owner's. It is drawn unchanged at
+its own size, one unit to a pixel, which makes its grain 3 to 4 units. Plants cover its
+border.
 
 A door is at least 24 source pixels high, so that people fit through it: a house
 is 96 x 88 source pixels and covers the same ground as before.

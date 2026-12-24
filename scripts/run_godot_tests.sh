@@ -9,6 +9,8 @@
 # each tests/test_*.gd with `--headless --path . --script`. A script fails if
 # it exits non-zero, times out (an error before quit() leaves the SceneTree
 # running), or prints a script/parse error or failed assertion.
+#
+# The tests/test_*.py scripts run last. They need only Python, not Godot.
 set -uo pipefail
 
 godot="${1:-${GODOT:-godot}}"
@@ -69,8 +71,24 @@ for test in "${tests[@]}"; do
 	fi
 done
 
+python_tests=(tests/test_*.py)
+for test in "${python_tests[@]}"; do
+	echo "::group::$test"
+	python3 "$test"
+	status=$?
+	echo "::endgroup::"
+	if [[ $status -eq 0 ]]; then
+		echo "PASS $test"
+		passed=$((passed + 1))
+	else
+		echo "FAIL $test (exit $status)"
+		echo "::error file=$test::$test failed: exit $status"
+		failed+=("$test")
+	fi
+done
+
 echo
-echo "Godot tests: $passed/${#tests[@]} passed"
+echo "Tests: $passed/$((${#tests[@]} + ${#python_tests[@]})) passed"
 if [[ ${#failed[@]} -gt 0 ]]; then
 	printf 'Failed: %s\n' "${failed[@]}"
 	exit 1

@@ -101,7 +101,6 @@ func setup() -> void:
 	position = ORIGIN
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_clear_shrubs()
 	for snag in SNAGS:
 		_snags.append(_stand(snag.texture, snag.place))
 	for place in REED_PLACES:
@@ -375,15 +374,3 @@ func _show_hint(text: String, seconds: float) -> void:
 	_hint_time = create_tween()
 	_hint_time.tween_interval(seconds)
 	_hint_time.tween_callback(_hint.hide)
-
-
-## The forest's scattered shrubs would grow out of the water.
-func _clear_shrubs() -> void:
-	var shrubs := world.get_node_or_null("FernwoodShrubs") as TileMapLayer
-	if shrubs == null:
-		return
-	var pool := Rect2(position, Vector2.ONE * SIZE)
-	for cell in shrubs.get_used_cells():
-		var tile := Vector2(shrubs.tile_set.tile_size)
-		if pool.intersects(Rect2(shrubs.map_to_local(cell) - tile / 2, tile)):
-			shrubs.erase_cell(cell)

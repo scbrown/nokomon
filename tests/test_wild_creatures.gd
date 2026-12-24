@@ -44,10 +44,10 @@ func _run() -> void:
 
 ## Homes lie outside the settlement, its buildings, the Hollow and the pool.
 func _test_places() -> void:
-	for child in main.world.get_children():
-		if child is Sprite2D and child.texture in [ExplorationWorld.TOWN_HOUSE, ExplorationWorld.TOWN_CLINIC]:
-			var right: float = child.position.x + child.texture.get_width() * child.scale.x
-			_expect(right <= ExplorationWorld.SETTLEMENT_RIGHT, "the building at %s is on settlement ground" % child.position)
+	for thing in SceneryLayout.TOWN:
+		if thing[0].begins_with("house_") or thing[0] == "clinic":
+			var right := WorldScenery.base_of(thing[0], Vector2(thing[1], thing[2])).end.x
+			_expect(right <= ExplorationWorld.SETTLEMENT_RIGHT, "the %s is on settlement ground" % thing[0])
 	for creature in wild.creatures:
 		var home := creature.spawn.home
 		if not creature.spawn.roams:

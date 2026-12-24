@@ -3,15 +3,19 @@ extends WorldFeature
 ## garden, the lamps, one house and three townspeople. All of it is drawn from
 ## the saved fact.
 
-const AREA := Rect2(672, 81, 192, 360)
 const MILL_FEET := Vector2(777, 297)
 const MILL_DOOR := Vector2(735, 330)
 const GARDEN := Vector2(672, 345)
 const BED := Vector2(96, 0)
-const LAMPS: Array[Vector2] = [Vector2(234, 423), Vector2(474, 423), Vector2(642, 423)]
-## The mill keeper's house: its place, and its windows from there.
-const HOUSE := Vector2(396, 88)
-const WINDOWS: Array[Vector2] = [Vector2(40, 116), Vector2(188, 116)]
+const LAMPS: Array[Vector2] = [
+	Vector2(234, 423), Vector2(474, 423), Vector2(642, 423), Vector2(468, 942), Vector2(777, 936),
+]
+const LAMP := "scenery/lamp_%s"
+## The mill keeper's house, and its windows in source pixels of its picture.
+const HOUSE_FEET := Vector2(540, 351)
+const WINDOWS: Array[Vector2] = [Vector2(13, 41), Vector2(63, 41)]
+## The solid base of the mill, in source pixels from its feet.
+const MILL_BASE := Rect2(-28, -58, 57, 59)
 const REACH := 62.0
 const WHEEL_FRAMES := 3
 const WHEEL_SPEED := 6.0
@@ -52,11 +56,17 @@ const MILL_NOTE: PackedStringArray = ["\"Closed. Gone down the line to look for 
 ## Everything that changes with the decision, built anew each time.
 var _ground: Node2D
 var _standing: Node2D
+var _solid: Array[Rect2] = []
 
 
 func setup() -> void:
 	y_sort_enabled = true
-	_clear_place()
+	_solid = [
+		WorldScenery.base_of("house_red_lit", HOUSE_FEET),
+		Rect2(MILL_FEET + MILL_BASE.position * ExplorationWorld.PIXEL, MILL_BASE.size * ExplorationWorld.PIXEL),
+	]
+	for feet in LAMPS:
+		_solid.append(WorldScenery.base_of("lamp_post", feet))
 	session.rested.connect(_on_rested)
 	session.world_state.changed.connect(_on_fact_changed)
 	for id: String in PEOPLE:
@@ -73,6 +83,10 @@ func interact(player_position: Vector2) -> bool:
 			dialogue.say(id.capitalize(), LINES[id][WaterDecision.made(session.world_state)])
 			return true
 	return false
+
+
+func blocks(position_value: Vector2) -> bool:
+	return _solid.any(func(base: Rect2) -> bool: return base.has_point(position_value))
 
 
 func _visit_mill() -> void:
@@ -123,20 +137,27 @@ func _show_state() -> void:
 		if watered:
 			var light := WorldArt.generated("lamp_light")
 			WorldArt.lay(_ground, light, feet - light.get_size() * ExplorationWorld.PIXEL / 2)
-		WorldArt.stand(_standing, WorldArt.generated("lamp_lit" if watered else "lamp_dark"), feet)
+		WorldArt.stand(_standing, WorldArt.generated(LAMP % ("lit" if watered else "dark")), feet)
 	WorldArt.lay(_ground, WorldArt.generated("garden_cabbage_" + crops), GARDEN)
 	WorldArt.lay(_ground, WorldArt.generated("garden_beans_" + crops), GARDEN + BED)
 	if watered:
 		_build_turning_mill()
 	else:
 		WorldArt.stand(_standing, WorldArt.generated("mill_standing"), MILL_FEET)
-	if goes_to == WaterDecision.POOL:
-		for window in WINDOWS:
-			# The house sorts by its upper edge; the shutters come right after it.
-			var shutters := WorldArt.lay(_standing, WorldArt.generated("window_shuttered"), HOUSE + Vector2(window.x, 1))
-			shutters.offset.y = (window.y - 1) / ExplorationWorld.PIXEL
-	else:
+	_build_house(goes_to == WaterDecision.POOL)
+	if goes_to != WaterDecision.POOL:
 		WorldArt.person(_standing, "mill_keeper", MILL_DOOR)
+
+
+## Dark and shuttered once the mill keeper has left.
+func _build_house(is_empty: bool) -> void:
+	var house := WorldArt.stand(_standing, WorldScenery.picture("house_red_dark" if is_empty else "house_red_lit"), HOUSE_FEET)
+	if not is_empty:
+		return
+	for window in WINDOWS:
+		var shutters := WorldArt.lay(house, WorldArt.generated("window_shuttered"), house.offset + window)
+		# The house already has the world's pixel size.
+		shutters.scale = Vector2.ONE
 
 
 func _build_turning_mill() -> void:
@@ -154,13 +175,3 @@ func _build_turning_mill() -> void:
 	mill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_standing.add_child(mill)
 	mill.play()
-
-
-## The borrowed scenery that stood here before the mill and the lamps.
-func _clear_place() -> void:
-	for child in world.get_children():
-		var prop := child as Sprite2D
-		if prop == null or not prop.texture is AtlasTexture:
-			continue
-		if AREA.has_point(prop.position) or LAMPS.any(func(feet: Vector2) -> bool: return feet.distance_to(prop.position) < 48):
-			prop.hide()
