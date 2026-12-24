@@ -4,7 +4,8 @@ extends WorldFeature
 ##
 ## The ground and the trees lie here twice, dark and lit, and a shader shows the
 ## lit ones only inside the circle. A shade over everything else keeps whatever
-## other features put into the Hollow dark until the light reaches it.
+## other features put into the Hollow dark until the light reaches it. Where no
+## light is, nobody has a shadow.
 
 const DARK: TileSet = preload("res://assets/gen/godot/hollow_dark_tileset.tres")
 const LIT: TileSet = preload("res://assets/world/hollow_lit_tileset.tres")
@@ -124,6 +125,9 @@ func _move_light() -> void:
 	for material_value: ShaderMaterial in [_lit_material, _shade_material]:
 		material_value.set_shader_parameter("light", center)
 		material_value.set_shader_parameter("radius", _radius)
+	for shadow: Node2D in get_tree().get_nodes_in_group(WorldArt.SHADOWS):
+		var is_dark := shadow.global_position.x >= EDGE and shadow.global_position.distance_to(center) > _radius
+		shadow.self_modulate.a = 0.0 if is_dark else 1.0
 
 
 func _build_ground() -> void:

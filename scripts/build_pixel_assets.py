@@ -1,8 +1,8 @@
 """Build Pixelsrc assets and stabilize atlas metadata key order for git.
 
 Also writes assets/gen/creature_points.json: the per-frame attachment point
-tracks of every creature animation and the anchor of every accessory, read
-from a Pixelsrc atlas render of the sources.
+tracks of every creature animation and the anchor of every accessory and of its
+cuts for single creatures, read from a Pixelsrc atlas render of the sources.
 """
 import json
 from pathlib import Path
@@ -25,6 +25,10 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
+def placing(frame):
+    return {"origin": frame["origin"], "size": [frame["w"], frame["h"]]}
+
+
 def creature_points():
     sources = sorted(str(p) for p in Path("art/pxl/palettes").glob("*.pxl"))
     sources += sorted(str(p) for p in Path("art/pxl/creatures").glob("*.pxl"))
@@ -44,8 +48,11 @@ def creature_points():
         creatures.setdefault(creature, {})[state] = animation["points"]
     accessories = {}
     for name, point in ACCESSORY_POINTS.items():
-        frame = atlas["frames"][name]
-        accessories[name] = {"origin": frame["origin"], "point": point, "size": [frame["w"], frame["h"]]}
+        accessories[name] = {"point": point, **placing(atlas["frames"][name])}
+        # Cut for one wearer: the sprite "<accessory>_<creature>".
+        cuts = {c: atlas["frames"][f"{name}_{c}"] for c in creatures if f"{name}_{c}" in atlas["frames"]}
+        if cuts:
+            accessories[name]["cuts"] = {creature: placing(frame) for creature, frame in cuts.items()}
     return {"accessories": accessories, "creatures": creatures}
 
 

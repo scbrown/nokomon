@@ -29,7 +29,7 @@
 {type:'sprite',name:'dark_bush_far',source:'wood_bush',palette:'dark_leaf_far'}
 {type:'sprite',name:'dark_shrub',source:'wood_shrub',palette:'dark_leaf'}
 {type:'sprite',name:'dark_shrub_far',source:'wood_shrub',palette:'dark_leaf_far'}
-{type:'palette',name:'dark_root',colors:{outline:'#080b0a',root:'#4a2c23',root_shade:'#202c27',root_lit:'#d2a44f',moss:'#1d5948',moss_lit:'#376c55'}}
+{type:'palette',name:'dark_root',colors:{outline:'#080b0a',root:'#4a2c23',root_shade:'#172422',root_lit:'#d2a44f',moss:'#1d5948',moss_lit:'#376c55'}}
 {type:'palette',name:'dark_root_front',colors:{outline:'#080b0a',root:'#102a25',root_shade:'#080b0a',root_lit:'#123f38',moss:'#123f38',moss_lit:'#1d5948'}}
 {type:'sprite',name:'dark_root_arch',size:[230,150],palette:'dark_root',regions:{
   outline:{union:[
@@ -148,7 +148,7 @@
   mote:{points:[[168,45],[137,93],[153,75],[99,45],[66,27],[79,57],[173,66],[32,55],[62,67],[155,23],[102,76],[143,35],[154,60]]},
   ember:{points:[[41,71],[36,58],[47,26],[188,86],[214,54],[125,72],[127,82],[21,78],[29,60],[218,59],[92,82],[116,29],[202,47]]},
 }}
-{type:'palette',name:'dark_familiar',colors:{halo_far:'#376c55',halo:'#a4d6ad',outline:'#080b0a',fur:'#202c27',fur_lit:'#376c55',tip:'#d2a44f',shine:'#f0e2bd'}}
+{type:'palette',name:'dark_familiar',colors:{halo_far:'#376c55',halo:'#a4d6ad',outline:'#080b0a',fur:'#172422',fur_lit:'#376c55',tip:'#d2a44f',shine:'#f0e2bd'}}
 {type:'sprite',name:'dark_familiar',size:[80,72],palette:'dark_familiar',regions:{
   halo_far:{intersect:[{union:[{rect:[0,0,1,1],repeat:[40,36],spacing:[1,1]},{rect:[1,1,1,1],repeat:[40,36],spacing:[1,1]}]},{ellipse:[40,36,38,32]}]},
   halo:{intersect:[{union:[{rect:[14,8,1,1],repeat:[26,28],spacing:[1,1]},{rect:[15,9,1,1],repeat:[26,28],spacing:[1,1]}]},{ellipse:[40,36,24,24]}]},
@@ -198,8 +198,8 @@
     {rect:[440,94,14,1]}, {rect:[442,99,10,1]}, {line:[[257,77],[273,82],[289,84],[305,82],[321,77]]}, {line:[[268,77],[284,82],[300,84],[316,82],[332,77]]}, {line:[[321,83],[336,88],[352,90],[368,88],[383,83]]},
     {line:[[332,83],[347,88],[363,90],[379,88],[394,83]]}, {line:[[383,88],[397,93],[412,95],[427,93],[441,88]]}, {line:[[394,88],[408,93],[423,95],[438,93],[452,88]]}]},
 }}
-{type:'palette',name:'edge_house_leather',colors:{outline:'#202c27',wall:'#4a2c23',plank:'#202c27',plank_lit:'#d2a44f',roof:'#202c27',tile:'#4a2c23',tile_lit:'#d2a44f',stone:'#376c55',stone_lit:'#a4d6ad',glass:'#d2a44f',glow:'#f0e2bd',door:'#1d5948',door_lit:'#26866a',step:'#a4d6ad'}}
-{type:'palette',name:'edge_house_brass',colors:{outline:'#202c27',wall:'#d2a44f',plank:'#4a2c23',plank_lit:'#f0e2bd',roof:'#4a2c23',tile:'#202c27',tile_lit:'#d2a44f',stone:'#376c55',stone_lit:'#a4d6ad',glass:'#d2a44f',glow:'#f0e2bd',door:'#123f38',door_lit:'#26866a',step:'#a4d6ad'}}
+{type:'palette',name:'edge_house_leather',colors:{outline:'#172422',wall:'#4a2c23',plank:'#172422',plank_lit:'#d2a44f',roof:'#172422',tile:'#4a2c23',tile_lit:'#d2a44f',stone:'#376c55',stone_lit:'#a4d6ad',glass:'#d2a44f',glow:'#f0e2bd',door:'#1d5948',door_lit:'#26866a',step:'#a4d6ad'}}
+{type:'palette',name:'edge_house_brass',colors:{outline:'#172422',wall:'#d2a44f',plank:'#4a2c23',plank_lit:'#f0e2bd',roof:'#4a2c23',tile:'#172422',tile_lit:'#d2a44f',stone:'#376c55',stone_lit:'#a4d6ad',glass:'#d2a44f',glow:'#f0e2bd',door:'#123f38',door_lit:'#26866a',step:'#a4d6ad'}}
 {type:'sprite',name:'edge_home',size:[122,104],palette:'edge_house_leather',regions:{
   outline:{union:[
     {polygon:[[30,8],[92,8],[121,42],[121,47],[110,47],[110,100],[12,100],[12,47],[1,47],[1,42]]}, {rect:[88,0,14,26]}, {rect:[18,58,22,22]}, {rect:[82,58,22,22]}, {rect:[49,60,24,40]}]},
@@ -243,7 +243,7 @@
   puff:{union:[
     {ellipse:[7,45,3,2]}, {ellipse:[12,36,5,3]}, {ellipse:[20,25,7,4]}, {ellipse:[29,12,8,5]}]},
 }}
-{type:'palette',name:'edge_wood',colors:{outline:'#202c27',wood:'#4a2c23',wood_lit:'#d2a44f',wood_shade:'#202c27',mark:'#26866a',iron:'#202c27',glass:'#d2a44f',glow:'#f0e2bd',halo:'#d2a44f'}}
+{type:'palette',name:'edge_wood',colors:{outline:'#172422',wood:'#4a2c23',wood_lit:'#d2a44f',wood_shade:'#172422',mark:'#26866a',iron:'#172422',glass:'#d2a44f',glow:'#f0e2bd',halo:'#d2a44f'}}
 {type:'sprite',name:'edge_fence_long',size:[166,36],palette:'edge_wood',regions:{
   outline:{union:[
     {rect:[0,7,166,7]}, {rect:[0,19,166,7]}, {rect:[3,0,8,34]}, {rect:[35,0,8,34]}, {rect:[67,0,8,34]},
@@ -324,7 +324,7 @@
     {rect:[325,35,4,1]}, {rect:[350,58,6,1]}, {rect:[333,18,6,1]}, {rect:[323,88,4,1]}, {rect:[319,104,9,1]},
     {rect:[325,34,9,1]}, {rect:[327,77,9,1]}, {rect:[348,68,6,1]}]},
 }}
-{type:'palette',name:'edge_flags',colors:{gap:'#202c27',flag:'#4a2c23',flag_lit:'#d2a44f'}}
+{type:'palette',name:'edge_flags',colors:{gap:'#172422',flag:'#4a2c23',flag_lit:'#d2a44f'}}
 {type:'sprite',name:'edge_ring_far',source:'wood_ring_far',palette:'edge_flags'}
 {type:'sprite',name:'edge_ring_near',source:'wood_ring_near',palette:'edge_flags'}
 {type:'composition',name:'battle_backdrop_town',size:[640,360],layers:[

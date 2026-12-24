@@ -736,6 +736,11 @@ out = "assets/gen/satchel_badge.png"
 
 [[images]]
 scale = 1
+sprite = "party_badge"
+out = "assets/gen/party_badge.png"
+
+[[images]]
+scale = 1
 sprite = "pocket_tools"
 out = "assets/gen/pocket_tools.png"
 
@@ -853,6 +858,82 @@ out = "assets/gen/brass_bell_collar.png"
 scale = 1
 sprite = "knitted_scarf"
 out = "assets/gen/knitted_scarf.png"
+
+# Neckwear cut for one round creature each.
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_cindervole"
+out = "assets/gen/brass_bell_collar_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_cindervole"
+out = "assets/gen/green_neckerchief_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_cindervole"
+out = "assets/gen/knitted_scarf_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_mossling"
+out = "assets/gen/brass_bell_collar_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_mossling"
+out = "assets/gen/green_neckerchief_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_mossling"
+out = "assets/gen/knitted_scarf_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_kilnvole"
+out = "assets/gen/brass_bell_collar_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_kilnvole"
+out = "assets/gen/green_neckerchief_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_kilnvole"
+out = "assets/gen/knitted_scarf_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_mossbarrow"
+out = "assets/gen/brass_bell_collar_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_mossbarrow"
+out = "assets/gen/green_neckerchief_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_mossbarrow"
+out = "assets/gen/knitted_scarf_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_mirewarden"
+out = "assets/gen/brass_bell_collar_mirewarden.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_mirewarden"
+out = "assets/gen/green_neckerchief_mirewarden.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_mirewarden"
+out = "assets/gen/knitted_scarf_mirewarden.png"
 #
 #
 #
