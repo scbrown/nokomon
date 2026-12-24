@@ -162,7 +162,9 @@ func _test_start_over() -> void:
 
 
 func _test_failures() -> void:
-	# A damaged save.
+	# A damaged save, and no copy of it.
+	if FileAccess.file_exists(_beside("previous")):
+		DirAccess.remove_absolute(_beside("previous"))
 	_write(_path, "{")
 	await _open_start_menu()
 	_expect(not _menu()._list.has_option(StartMenu.CONTINUE), "a damaged save cannot be continued")
