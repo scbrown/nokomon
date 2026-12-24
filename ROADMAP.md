@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creature of Dragon. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creatures of Beast and Poison. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
   </picture>
 </p>
 
@@ -41,6 +41,12 @@ curious Mossling eats out of your hand. A Gloamoth and the bird Galewit come to 
 keep still. Others come closer, run away or stalk you, each in its own way.
 
 <img src="design/verification/handheld/story/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
+
+**The first Dragon.** It is old, it is slow, and nobody tells you about it. Old signs in
+Fernwood do, one of them only after rain. It decides by itself whether it stays, and
+nobody needs it to see the end of the story.
+
+<img src="design/verification/drovewyrm/8-it-comes-along.png" width="560" alt="The lower path through Fernwood. The player walks ahead with the familiar, and behind them comes a long, low creature with a raised neck, moss on its back and four upright stones in a row, the smallest last.">
 
 **A field journal.** It fills with whom you saw, watched, battled and befriended, and
 with what you decided. Creatures that you have not met are only an outline.
@@ -118,7 +124,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Creatures | The first of Dragon. The rules know this affinity, but nobody in the game has it yet. | [vision](VISION.md#creatures-and-affinities) |
+| Creatures | The first of Beast, close to people, and the first of Poison, where the mill has spoiled the water. These are the last two affinities of the first set that nobody in the game has yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Next: February 2027
 

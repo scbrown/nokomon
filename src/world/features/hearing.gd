@@ -179,7 +179,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/herd")
 		PathDecision.PROPS, PathDecision.STONE, PathDecision.STAKES:
 			Sound.play(&"world/snag")
-		Pool.JOINED, &"befriended_galewit", &"befriended_frazel":
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel", &"befriended_drovewyrm":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")

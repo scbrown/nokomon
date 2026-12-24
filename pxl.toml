@@ -1710,6 +1710,36 @@ scale = 1
 sprite = "galewit_idle_1"
 out = "assets/gen/galewit_idle_1.png"
 
+[[images]]
+scale = 1
+sprite = "drovewyrm_idle_0"
+out = "assets/gen/drovewyrm_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_idle_1"
+out = "assets/gen/drovewyrm_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_asleep"
+out = "assets/gen/drovewyrm_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "drove_skin"
+out = "assets/gen/drove_skin.png"
+
+[[images]]
+scale = 1
+sprite = "drove_stone"
+out = "assets/gen/drove_stone.png"
+
+[[images]]
+scale = 1
+sprite = "drove_bed"
+out = "assets/gen/drove_bed.png"
+
 # === set: farmland ===
 [[images]]
 scale = 1
@@ -2564,6 +2594,31 @@ out = "assets/gen/poses/galewit_instinct.png"
 scale = 1
 sprite = "galewit_spent"
 out = "assets/gen/poses/galewit_spent.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_windup"
+out = "assets/gen/poses/drovewyrm_windup.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_strike"
+out = "assets/gen/poses/drovewyrm_strike.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_hit"
+out = "assets/gen/poses/drovewyrm_hit.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_instinct"
+out = "assets/gen/poses/drovewyrm_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "drovewyrm_spent"
+out = "assets/gen/poses/drovewyrm_spent.png"
 
 [[images]]
 scale = 1
