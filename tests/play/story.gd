@@ -1,0 +1,749 @@
+extends RefCounted
+## The route through the story, from docs/design/mechanics.md, in small steps.
+##
+## Each step has an ID, a title, the seconds of play it may take, the steps it
+## builds on (`needs`) and two functions. `missing` returns why the step cannot be
+## tried because the game does not have it yet, or nothing. `run` plays it and
+## returns what went wrong, or nothing. A step is done only when the game's own
+## state says so, never because the keys were pressed.
+
+const BattleMind := preload("battle_mind.gd")
+
+const NOT_YET := "not in the game yet: "
+const FAMILIAR_NAME := "Pip"
+const FRIEND_NAME := "Tuffet"
+const NEWT_NAME := "Puddle"
+const SPECIES_WANTED := 6
+const AFFINITIES_WANTED := 5
+## Battles after which training for one thing is given up.
+const MOST_TRAINING := 40
+## In the clinic, in source pixels like everything in ClinicInside.
+const BEFORE_DESK := Vector2(272, 284)
+const BEFORE_SHELTER := Vector2(70, 24)
+const TOWN := "town"
+const POOL := "pool"
+
+var player: Node
+var goal := BattleMind.Goal.WIN
+var results: Dictionary[String, String] = {}
+## What the report says about a step that is done.
+var remark := ""
+
+var _before: Dictionary[String, Image] = {}
+var _wants_healing_picture := false
+## Species that have stood in a battle.
+var _met: Dictionary[StringName, bool] = {}
+
+
+func _init(story_player: Node) -> void:
+	player = story_player
+	player.mind.on_first_turn = _on_first_turn
+	player.mind.on_healing = func() -> void:
+		if _wants_healing_picture:
+			_wants_healing_picture = false
+			await player.take("healing")
+
+
+func steps(part: String) -> Array[Dictionary]:
+	match part:
+		"restart":
+			return [
+				_step("kept", "After a restart all of it is still there", 120, [], _see_all_is_kept, _not_saved),
+			]
+		"other":
+			return [
+				_step("decide_other", "Decide for the pool instead", 180, [], _decide.bind(POOL), _no_sluice),
+				_step("town_other", "Look at the town without the water", 120, ["decide_other"], _look_at_town.bind(POOL), _no_sluice),
+				_step("pool_other", "Look at the pool with the water", 120, ["decide_other"], _look_at_pool.bind(POOL), _no_sluice),
+			]
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("town_before", "Look at the dry town and hear what it needs", 120, ["familiar"], _look_at_town.bind("")),
+		_step("mossling", "Befriend Mossling with a treat", 180, ["familiar"], _befriend_mossling),
+		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
+		_step("dress", "Dress it", 90, ["mossling"], _dress),
+		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
+		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
+		_step("clinic_room", "See the clinic and the sanctuary behind it", 90, ["heal"], _see_clinic_room),
+		_step("pool_before", "Free the pool from its snags", 180, ["familiar"], _free_pool),
+		_step("brackenewt", "Befriend Brackenewt without a battle", 60, ["pool_before"], _befriend_brackenewt),
+		_step("four_moves", "Battle with own techniques, an Instinct and healing moves", 1200, ["mossling"], _use_four_moves),
+		_step("learn_move", "Learn a move", 2400, ["mossling"], _learn_move),
+		_step("evolve", "Evolve a creature", 3600, ["mossling"], _evolve),
+		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
+		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
+		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
+		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
+		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
+		_step("antlermoth", "Calm Antlermoth", 3000, ["hollow"], _calm_antlermoth, _no_feature.bind("Guardian", "the guardian")),
+		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN), _no_sluice),
+		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN), _no_sluice),
+		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
+		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
+	]
+
+
+func _step(id: String, title: String, limit: int, needs: Array, run: Callable, missing := Callable()) -> Dictionary:
+	return {
+		"id": id, "title": title, "limit": limit, "needs": needs, "run": run,
+		"missing": missing if missing.is_valid() else func() -> String: return "",
+	}
+
+
+# --- What the game does not have yet ---
+
+
+func _no_feature(node_name: String, what: String) -> String:
+	# In the start menu nobody can tell.
+	var world: Node = player.hands.world
+	return "" if world == null or world.has_node(node_name) else NOT_YET + what
+
+
+## The sluice is there, but only a calm guardian opens the way to it.
+func _no_sluice() -> String:
+	return _no_feature("Guardian", "the guardian, who opens the way to the sluice")
+
+
+func _not_saved() -> String:
+	return "" if player.order.is_saved else "not tried, because 'save' is not done"
+
+
+# --- Shorthand ---
+
+
+func _fact(key: StringName, otherwise: Variant = false) -> Variant:
+	return player.hands.main.session.world_state.get_fact(key, otherwise)
+
+
+func _party() -> Array[CreatureInstance]:
+	return player.hands.main.session.party
+
+
+func _levels() -> String:
+	return ", ".join(_party().map(
+		func(creature: CreatureInstance) -> String: return "%s %d" % [creature.nickname, creature.level]
+	))
+
+
+func _friend(species: Array[StringName]) -> CreatureInstance:
+	for creature in _party():
+		if creature.definition.id in species:
+			return creature
+	return null
+
+
+## The picture that a feature shows for somebody.
+func _person(node_name: String) -> Vector2:
+	var feature: Node = player.hands.world.get_node(node_name)
+	for kind: String in ["AnimatedSprite2D", "Sprite2D"]:
+		for sprite: Node2D in feature.find_children("*", kind, true, false):
+			if sprite.is_visible_in_tree():
+				return sprite.global_position
+	return feature.global_position
+
+
+func _on_first_turn(foe: CreatureInstance) -> void:
+	for creature: CreatureInstance in [foe, player.mind.mine()]:
+		if not _met.has(creature.definition.id):
+			_met[creature.definition.id] = true
+			if creature == foe:
+				await player.take("battle-" + creature.definition.id)
+	await player.look_for_cut_text()
+
+
+# --- Wild creatures ---
+
+
+func _wild(species: StringName) -> VisibleCreature:
+	for creature: VisibleCreature in player.hands.world._creatures:
+		if creature.creature_id() == species and not creature.is_away and creature.spawn.roams:
+			return creature
+	return null
+
+
+## Go up to a wild creature the way it wants it and battle it. Returns the battle,
+## or nothing if there was none.
+func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Dictionary:
+	var hands = player.hands
+	var count: int = player.battles.size()
+	goal = wanted
+	for attempt in 6:
+		if hands.is_late() or creature.is_away:
+			break
+		if creature.behavior == "wary" and creature.behavior_rules.state != CreatureBehavior.State.SETTLED:
+			# Come into its sight, then stand still until it trusts.
+			if not await hands.walk_to(creature.feet(), 230.0, creature) and creature.is_away:
+				break
+			await hands.until(
+				func() -> bool: return creature.behavior_rules.state == CreatureBehavior.State.SETTLED or not hands.is_free(), 3.0
+			)
+		if await hands.walk_to(creature.feet(), 60.0, creature):
+			await hands.press(KEY_F)
+			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
+		await hands.finish_talking(300.0)
+		if player.battles.size() > count:
+			break
+	goal = BattleMind.Goal.WIN
+	return player.battles[-1] if player.battles.size() > count else {}
+
+
+## Wait for a creature to come back, in the quiet of the town.
+func _await_wild(species: StringName, seconds := 120.0) -> VisibleCreature:
+	if _wild(species) == null:
+		await player.hands.walk_to(Vector2(820, 640))
+		await player.hands.until(func() -> bool: return _wild(species) != null, seconds)
+	return _wild(species)
+
+
+## Befriend one of a species. It may take more than one try.
+func _befriend(species: StringName, name: String) -> String:
+	for attempt in 5:
+		var creature := await _await_wild(species)
+		if creature == null:
+			return "no wild %s comes" % species
+		if not await _rest_if_weak():
+			return "cannot get to the clinic"
+		player.hands.names = [name] if not name.is_empty() else []
+		var battle := await _battle_with(creature, BattleMind.Goal.BEFRIEND)
+		player.hands.names = []
+		if battle.get("result") == "befriended":
+			return ""
+		if player.hands.is_late():
+			break
+	return "%s did not become a friend" % species
+
+
+func _rest_if_weak() -> bool:
+	var leader := _party()[0]
+	if leader.current_hp >= leader.max_hp() * 0.6 and not leader.is_fainted():
+		return true
+	return await _rest()
+
+
+func _rest() -> bool:
+	var hands = player.hands
+	if not hands.main.session.needs_care():
+		return true
+	if not await _ask_doctor():
+		return false
+	await hands.finish_talking()
+	return not hands.main.session.needs_care()
+
+
+## Go to the doctor in the clinic and talk. True once an answer comes.
+func _ask_doctor() -> bool:
+	var hands = player.hands
+	if not await hands.walk_to(ClinicInside.at(BEFORE_DESK), 12.0):
+		return false
+	await hands.press(KEY_F)
+	return await hands.until(func() -> bool: return not hands.is_free(), 1.0)
+
+
+## Battle whatever wild creature is there until `check` is true. Prefers kinds it
+## has not met, and leaves alone those that would make a better friend: nobody is
+## befriended here. Returns the number of battles, or -1.
+func _train_until(check: Callable) -> int:
+	var hands = player.hands
+	var count := 0
+	var in_vain := 0
+	while not check.call():
+		if count >= MOST_TRAINING or in_vain >= 5 or hands.is_late():
+			return -1
+		if not await _rest_if_weak():
+			return -1
+		var found: VisibleCreature
+		for creature: VisibleCreature in hands.world._creatures:
+			if creature.is_away or not creature.spawn.roams:
+				continue
+			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
+				found = creature
+		if found == null:
+			await hands.walk_to(Vector2(820, 640))
+			await hands.wait(5.0)
+			continue
+		if (await _battle_with(found, BattleMind.Goal.WIN)).is_empty():
+			in_vain += 1
+		else:
+			in_vain = 0
+			count += 1
+	return count
+
+
+# --- Menus ---
+
+
+func _open_party() -> bool:
+	if player.hands.screen() == &"party":
+		return true
+	await player.hands.press(KEY_P)
+	if not await player.hands.until(func() -> bool: return player.hands.screen() == &"party", 1.0):
+		return false
+	await player.look_for_cut_text()
+	return true
+
+
+## Open the party screen with this friend chosen.
+func _choose_friend(friend: CreatureInstance) -> bool:
+	if not await _open_party():
+		return false
+	var card: Control = player.hands.main.party_screen._cards[_party().find(friend)]
+	return await player.hands.push(card)
+
+
+func _push(text: String) -> bool:
+	var button: Button = player.hands.button_with(player.hands.main.party_screen, text)
+	if button == null or not await player.hands.push(button):
+		return false
+	await player.look_for_cut_text()
+	return true
+
+
+func _close_menus() -> bool:
+	return await player.hands.finish_talking(10.0)
+
+
+func _let_lead(friend: CreatureInstance) -> bool:
+	if _party()[0] == friend:
+		return true
+	if not await _choose_friend(friend) or not await _push("ORDER"):
+		return false
+	if not await player.hands.push(player.hands.main.party_screen._cards[0]):
+		return false
+	await _close_menus()
+	return _party()[0] == friend
+
+
+# --- The steps ---
+
+
+func _begin_in_menu() -> String:
+	await player.look_for_cut_text()
+	await player.take()
+	return await _start_game("New Game")
+
+
+## Press a button in the start menu and wait for the world.
+func _start_game(text: String) -> String:
+	var hands = player.hands
+	var tree: SceneTree = hands.tree
+	var button: Button = hands.button_with(tree.current_scene, text)
+	if button == null or not await hands.push(button):
+		return "cannot press %s in the start menu" % text
+	if not await hands.until(func() -> bool: return tree.current_scene is Main and tree.current_scene.is_node_ready()):
+		return "%s does not start the game" % text
+	hands.enter(tree.current_scene)
+	return ""
+
+
+func _name_familiar() -> String:
+	var hands = player.hands
+	hands.names = [FAMILIAR_NAME]
+	await player.take("opening")
+	while not hands.is_late() and hands.screen() != &"naming" and not hands.is_free():
+		if hands.screen() == &"busy":
+			await hands.frame()
+		else:
+			await hands.answer()
+	if hands.screen() == &"naming":
+		await player.take("naming")
+	if not await hands.finish_talking():
+		return "the opening scene does not end"
+	var given: String = _fact(&"familiar_name", "")
+	return "" if given == FAMILIAR_NAME else "the familiar is called '%s', not '%s'" % [given, FAMILIAR_NAME]
+
+
+func _befriend_mossling() -> String:
+	var problem := await _befriend(&"mossling", FRIEND_NAME)
+	if not problem.is_empty():
+		return problem
+	return "" if _friend([&"mossling"]) != null else "Mossling is not in the party"
+
+
+func _name_friend() -> String:
+	var friend := _friend([&"mossling"])
+	if friend.nickname != FRIEND_NAME:
+		player.hands.names = [FRIEND_NAME]
+		if not await _choose_friend(friend) or not await _push("NAME"):
+			return "cannot find where to name it"
+		while player.hands.screen() == &"asking":
+			await player.hands.answer()
+	if not await _choose_friend(friend):
+		return "the party screen does not open"
+	await player.take()
+	return "" if friend.nickname == FRIEND_NAME else "it is called '%s'" % friend.nickname
+
+
+func _dress() -> String:
+	var friend := _friend([&"mossling"])
+	var screen: Control = player.hands.main.party_screen
+	for point in 2:
+		if not await _choose_friend(friend) or not await _push("OUTFIT"):
+			return "cannot open the outfit"
+		if not await player.hands.push(screen._rows[point]):
+			return "cannot choose what to change"
+		await player.look_for_cut_text()
+		if not await player.hands.push(screen._rows[0]):
+			return "cannot choose something to wear"
+		if friend.cosmetics.size() == point + 1:
+			await player.take(["head", "neck"][point])
+		await _close_menus()
+	remark = "wears %s" % ", ".join(friend.cosmetics.values())
+	return "" if friend.cosmetics.size() == 2 else "it wears %s" % friend.cosmetics
+
+
+func _have_two_fit() -> String:
+	var fit := func() -> int:
+		return _party().filter(func(creature: CreatureInstance) -> bool: return not creature.is_fainted()).size()
+	if fit.call() < 2 and not await _rest():
+		return "cannot rest"
+	if not await _open_party():
+		return "the party screen does not open"
+	await player.take()
+	return "" if fit.call() >= 2 else "only %d can battle" % fit.call()
+
+
+func _get_hurt_and_heal() -> String:
+	var session: GameSession = player.hands.main.session
+	if await _train_hurt() < 0:
+		return "nobody was hurt"
+	await player.take("hurt")
+	var before := _party().map(func(creature: CreatureInstance) -> int: return creature.current_hp)
+	var hands = player.hands
+	if not await _ask_doctor():
+		return "the doctor does not answer"
+	await hands.wait(0.4)
+	await player.take("doctor")
+	await hands.finish_talking()
+	if session.needs_care():
+		return "somebody is still hurt"
+	var after := _party().map(func(creature: CreatureInstance) -> int: return creature.current_hp)
+	return "" if after != before else "nothing changed"
+
+
+## One battle after the other without a rest, until somebody is hurt.
+func _train_hurt() -> int:
+	return await _train_until(func() -> bool: return player.hands.main.session.needs_care())
+
+
+func _see_clinic_room() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(ClinicInside.at(ClinicInside.BY_FRONT_DOOR), 24.0):
+		return "cannot get into the clinic"
+	await player.take("room")
+	if not await hands.walk_to(ClinicInside.at(BEFORE_SHELTER), 12.0):
+		return "cannot get to the shelter in the sanctuary"
+	await player.take("sanctuary")
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return hands.screen() == &"party", 2.0):
+		return "the shelter does not open the party"
+	await player.look_for_cut_text()
+	await player.take("shelter")
+	await _close_menus()
+	if not await hands.walk_to(hands.world.CLINIC_DOOR + Vector2(0, 60), 24.0):
+		return "cannot get out again"
+	return ""
+
+
+func _free_pool() -> String:
+	var hands = player.hands
+	var pool: Node2D = hands.world.get_node("Pool")
+	await hands.walk_to(pool.global_position + Vector2(144, 330), 24.0)
+	_before[POOL] = await player.see()
+	await player.take("choked")
+	for index: int in pool.SNAGS.size():
+		var snag: Dictionary = pool.SNAGS[index]
+		var middle: Vector2 = pool.global_position + snag.place + snag.texture.get_size() * hands.world.PIXEL / 2
+		if not await hands.walk_to(middle, pool.SNAG_REACH - 6.0):
+			return "cannot get near the %s" % snag.name
+		for attempt in 3:
+			await hands.press(KEY_F)
+			# It takes two seconds of standing still.
+			await hands.until(func() -> bool: return not hands.is_free(), pool.WORK_SECONDS + 1.0)
+			if _fact(pool.SNAGS_CLEARED, 0) > index:
+				break
+			await hands.finish_talking()
+		if _fact(pool.SNAGS_CLEARED, 0) != index + 1:
+			return "the %s does not come loose" % snag.name
+		if index < pool.SNAGS.size() - 1:
+			await hands.finish_talking()
+	await player.take("free")
+	return ""
+
+
+func _befriend_brackenewt() -> String:
+	var count: int = player.battles.size()
+	player.hands.answers = ["Another name"]
+	player.hands.names = [NEWT_NAME]
+	if not await player.hands.finish_talking():
+		return "the talk at the pool does not end"
+	var friend := _friend([&"brackenewt"])
+	if friend == null:
+		return "Brackenewt is not in the party"
+	if player.battles.size() != count:
+		return "there was a battle"
+	if friend.nickname != NEWT_NAME:
+		return "it is called '%s'" % friend.nickname
+	if not await _choose_friend(friend):
+		return "the party screen does not open"
+	await player.take()
+	return ""
+
+
+func _learn_move() -> String:
+	var known := {}
+	for creature in _party():
+		known[creature] = creature.known_moves.size()
+	if not await _let_lead(_friend([&"mossling", &"mossbarrow"])):
+		return "cannot change who leads"
+	var learner := func() -> CreatureInstance:
+		for creature: CreatureInstance in known:
+			if creature.known_moves.size() > known[creature]:
+				return creature
+		return null
+	var levels := _levels()
+	var count := await _train_until(func() -> bool: return learner.call() != null)
+	remark = "%d battles, %s to %s" % [count, levels, _levels()]
+	if learner.call() == null:
+		return "nobody learned a move in %d battles" % (count if count >= 0 else MOST_TRAINING)
+	if not await _choose_friend(learner.call()) or not await _push("MOVES"):
+		return "cannot see the moves"
+	await player.take()
+	return ""
+
+
+func _evolve() -> String:
+	player.hands.answers = ["Become a"]
+	var friend := _friend([&"mossling", &"mossbarrow"])
+	if not await _let_lead(friend):
+		return "cannot change who leads"
+	var levels := _levels()
+	var count := await _train_until(func() -> bool: return friend.definition.id == &"mossbarrow")
+	if count < 0:
+		return "it is level %d and has not evolved" % friend.level
+	remark = "%d battles, %s to %s" % [count, levels, _levels()]
+	if friend.nickname != FRIEND_NAME:
+		return "it lost its name and is called '%s'" % friend.nickname
+	if not await _choose_friend(friend):
+		return "the party screen does not open"
+	await player.take()
+	return ""
+
+
+func _use_four_moves() -> String:
+	var mind = player.mind
+	mind.techniques_used.clear()
+	mind.instincts_used.clear()
+	mind.healed_by_moves = 0
+	_wants_healing_picture = true
+	# Mossling's own Instinct heals.
+	if not await _let_lead(_friend([&"mossling", &"mossbarrow"])):
+		return "cannot change who leads"
+	var has_all := func() -> bool:
+		return mind.techniques_used.size() >= 3 and not mind.instincts_used.is_empty() and mind.healed_by_moves > 0
+	await _train_until(has_all)
+	_wants_healing_picture = false
+	remark = "used %s; Instincts %s; %d HP healed by moves" % [
+		", ".join(mind.techniques_used.keys()), ", ".join(mind.instincts_used.keys()), mind.healed_by_moves
+	]
+	return "" if has_all.call() else remark
+
+
+func _meet_six_species() -> String:
+	var known := func() -> Dictionary:
+		var result := _met.duplicate()
+		for creature in _party():
+			result[creature.definition.id] = true
+		return result
+	for species: StringName in [&"cindervole", &"srmimilghel", &"gloamoth"]:
+		if known.call().has(species):
+			continue
+		var creature := await _await_wild(species)
+		if creature == null or not await _rest_if_weak():
+			return "cannot meet %s" % species
+		await _battle_with(creature, BattleMind.Goal.WIN)
+	var names: Array = known.call().keys()
+	var affinities := {}
+	for id: StringName in names:
+		for affinity in ContentCatalog.creature(id).affinities():
+			affinities[affinity] = true
+	if not await _open_party():
+		return "the party screen does not open"
+	await player.take()
+	remark = "%s; affinities %s" % [", ".join(names), ", ".join(affinities.keys())]
+	return "" if names.size() >= SPECIES_WANTED and affinities.size() >= AFFINITIES_WANTED else "only " + remark
+
+
+func _learn_glow() -> String:
+	var hands = player.hands
+	var familiar: Node = hands.world.get_node("Familiar")
+	if not await hands.walk_to(familiar.FERNS.get_center(), 12.0):
+		return "cannot get to the ferns"
+	await hands.wait(familiar.WATCH_TIME * 0.7)
+	await player.take("watching")
+	await hands.until(func() -> bool: return _fact(&"adaptation_glow"), familiar.WATCH_TIME)
+	await player.take("learned")
+	await hands.finish_talking()
+	return "" if _fact(&"adaptation_glow") == true else "nothing was learned"
+
+
+func _fill_party() -> String:
+	# Without wild creatures nobody can be trained, so this comes late.
+	for species: StringName in [&"cindervole", &"srmimilghel", &"gloamoth"]:
+		if _party().size() >= GameSession.MAX_PARTY_SIZE:
+			break
+		var problem := await _befriend(species, "")
+		if not problem.is_empty():
+			return problem
+	if not await _open_party():
+		return "the party screen does not open"
+	await player.take()
+	return "" if _party().size() == GameSession.MAX_PARTY_SIZE else "only %d in the party" % _party().size()
+
+
+## Talk to somebody who then battles, and train between the tries.
+func _overcome(node_name: String, reach: float, fact: StringName, answer: String) -> String:
+	var hands = player.hands
+	for attempt in 4:
+		if not await _rest():
+			return "cannot rest"
+		var levels := _levels()
+		hands.answers = [answer, "Become a"]
+		if not await hands.use(_person(node_name), reach):
+			return "%s does not answer" % node_name
+		await player.take("meeting")
+		await hands.finish_talking(900.0)
+		if _fact(fact) == true:
+			await player.take()
+			return ""
+		var battles_so_far: int = player.battles.size()
+		await player.find("battle %d against the %s is not won, with %s" % [attempt + 1, node_name.to_lower(), levels])
+		await _train_until(func() -> bool: return player.battles.size() >= battles_so_far + 4)
+	return "lost 4 times"
+
+
+func _beat_corin() -> String:
+	return await _overcome("Rival", 72.0, &"rival_beaten", "Yes")
+
+
+func _enter_hollow() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(Vector2(2160, 510), 24.0):
+		return "cannot get into the Hollow"
+	await player.take()
+	return ""
+
+
+func _calm_antlermoth() -> String:
+	return await _overcome("Guardian", 126.0, &"guardian_calmed", "Stand before it")
+
+
+func _decide(goes_to: String) -> String:
+	var hands = player.hands
+	if hands.main == null:
+		var problem := await _start_game("Continue")
+		if not problem.is_empty():
+			return problem
+	var sluice: Node = hands.world.get_node("Sluice")
+	# To begin again from here with the other answer.
+	player.report({"before_decision": FileAccess.get_file_as_string(player.save_path)})
+	hands.answers = ["To the town" if goes_to == TOWN else "Back to the pool"]
+	if not await hands.use(sluice.FEET, sluice.REACH):
+		return "the sluice does not answer"
+	while not hands.is_late() and hands.screen() == &"line":
+		await hands.answer()
+	await player.take("question")
+	await hands.finish_talking()
+	await player.take("decided")
+	var decided: String = str(_fact(&"water_goes_to", ""))
+	return "" if decided == goes_to else "the water goes to '%s'" % decided
+
+
+## Read what a place says and take a picture there. `goes_to` is empty before the
+## decision; after it the words and the picture must have changed.
+func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: String) -> String:
+	var hands = player.hands
+	if not await hands.walk_to(spot, 24.0):
+		return "cannot get to the %s" % id
+	# The camera glides after the player.
+	await hands.wait(1.5)
+	var now: Image = await player.see()
+	await player.take()
+	if goes_to.is_empty():
+		_before[id] = now
+	elif _before.has(id):
+		var changed := _difference(_before[id], now)
+		if changed < 0.01:
+			return "only %.1f%% of the picture has changed" % (changed * 100)
+	if not await hands.use(place, reach):
+		return "nobody tells about the %s" % id
+	await player.take("words")
+	var words: String = hands.visible_words()
+	await hands.finish_talking()
+	var later := {"town": {TOWN: "The wheel has not stopped", POOL: "Closed."}, "pool": {TOWN: "The mud has cracked", POOL: "Clear water"}}
+	if not goes_to.is_empty() and not later[id][goes_to] in words and not "biscuit" in words:
+		return "the words do not fit: %s" % words
+	return ""
+
+
+func _look_at_town(goes_to: String) -> String:
+	var town: Node = player.hands.world.get_node("TownWater")
+	return await _look(town.MILL_DOOR, town.REACH, town.MILL_DOOR + Vector2(-40, 100), "town", goes_to)
+
+
+func _look_at_pool(goes_to: String) -> String:
+	var water: Node = player.hands.world.get_node("PoolWater")
+	var spot: Vector2 = player.hands.world.get_node("Pool").global_position + Vector2(144, 330)
+	return await _look(water.TRACKS_MIDDLE, water.REACH, spot, "pool", goes_to)
+
+
+## The part of the pixels that differ clearly.
+func _difference(first: Image, second: Image) -> float:
+	var different := 0
+	var looked := 0
+	for y in range(0, first.get_height(), 4):
+		for x in range(0, first.get_width(), 4):
+			var left := first.get_pixel(x, y)
+			var right := second.get_pixel(x, y)
+			looked += 1
+			if absf(left.r - right.r) + absf(left.g - right.g) + absf(left.b - right.b) > 0.15:
+				different += 1
+	return float(different) / looked
+
+
+func _save() -> String:
+	var hands = player.hands
+	await hands.press(KEY_ESCAPE)
+	if not await hands.until(func() -> bool: return hands.main.pause.visible, 1.0):
+		return "the pause menu does not open"
+	await player.look_for_cut_text()
+	await player.take("pause")
+	var button: Button = hands.button_with(hands.main.pause, "Save")
+	var before: String = player.state()
+	if button == null or not await hands.push(button):
+		return "cannot press Save in the pause menu"
+	if not await hands.until(func() -> bool: return hands.tree.current_scene is StartMenu):
+		return "saving does not lead to the start menu"
+	player.leave_game(before)
+	await hands.wait(0.3)
+	await player.look_for_cut_text()
+	await player.take("start-menu")
+	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string(player.save_path))
+	return "" if written == JSON.parse_string(before) else "the save is not the game as it was"
+
+
+func _see_all_is_kept() -> String:
+	var problem := await _start_game("Continue")
+	if not problem.is_empty():
+		return problem
+	await player.hands.finish_talking()
+	await player.take("world")
+	var now: Dictionary = JSON.parse_string(player.state())
+	var then: Dictionary = JSON.parse_string(player.order.state)
+	for key: String in then:
+		if now.get(key) != then[key]:
+			return "%s changed from %s to %s" % [key, then[key], now.get(key)]
+	if not await _open_party():
+		return "the party screen does not open"
+	await player.take("party")
+	return ""
