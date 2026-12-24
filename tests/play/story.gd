@@ -8,6 +8,7 @@ extends RefCounted
 ## state says so, never because the keys were pressed.
 
 const BattleMind := preload("battle_mind.gd")
+const LivingWorld := preload("living_world.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
@@ -54,6 +55,8 @@ var goal := BattleMind.Goal.WIN
 var results: Dictionary[String, String] = {}
 ## What the report says about a step that is done.
 var remark := ""
+## The steps for what lives beside the story.
+var life: LivingWorld
 
 var _before: Dictionary[String, Image] = {}
 var _wants_healing_picture := false
@@ -64,6 +67,7 @@ var _met: Dictionary[StringName, bool] = {}
 
 func _init(story_player: Node) -> void:
 	player = story_player
+	life = LivingWorld.new(self)
 	player.mind.on_first_turn = _on_first_turn
 	player.mind.on_healing = func() -> void:
 		if _wants_healing_picture:
@@ -80,7 +84,7 @@ func carry() -> Dictionary:
 	var before := {}
 	for id in _before:
 		before[id] = Marshalls.raw_to_base64(_before[id].save_png_to_buffer())
-	return {"results": results, "met": _met.keys(), "before": before}
+	return {"results": results, "met": _met.keys(), "before": before, "heard": life.heard.keys()}
 
 
 func take_up(carried: Dictionary) -> void:
@@ -88,6 +92,8 @@ func take_up(carried: Dictionary) -> void:
 		results[id] = carried.results[id]
 	for id: String in carried.get("met", []):
 		_met[StringName(id)] = true
+	for sound: String in carried.get("heard", []):
+		life.heard[sound] = true
 	for id: String in carried.get("before", {}):
 		var image := Image.new()
 		image.load_png_from_buffer(Marshalls.base64_to_raw(carried.before[id]))
@@ -130,6 +136,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
 		_step("keys", "Use every key once, and see their line go away", 60, ["satchel"], _use_every_key),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
+		_step("milliner", "Give the milliner what somebody has thrown away", 240, ["familiar"], life.give_to_milliner),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
 		_step("clinic_room", "See the clinic and the sanctuary behind it", 90, ["heal"], _see_clinic_room),
@@ -138,13 +145,23 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("four_moves", "Battle with own techniques, an Instinct and healing moves", 1200, ["mossling"], _use_four_moves),
 		_step("learn_move", "Learn a move", 2400, ["mossling"], _learn_move),
 		_step("evolve", "Evolve a creature", 3600, ["mossling"], _evolve),
+		_step("trampled", "See what so many battles leave behind", 240, ["evolve"], life.see_trampled_ground),
 		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
 		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
 		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
 		_step("walk_on", "Walk on, and close the game without a word to it", 120, ["familiar"], _walk_on),
 		_step("reopened", "Open it again: all of it is still there", 60, [], _see_nothing_is_lost),
+		_step("pond", "Walk south out of the town to the ice pond", 180, ["familiar"], _walk_to_pond),
+		_step("swim", "Stand still on the jetty until the familiar swims", 180, ["pond"], _learn_to_swim),
+		_step("across", "Send the line over and pull the raft across", 180, ["swim"], _cross_pond),
+		_step("stone", "Read the stone in the water and look at the hollows", 180, ["across"], _look_over_there),
+		_step("evening", "Wait for the evening and see who is taken over", 900, ["stone"], _watch_ferry),
+		_step("back", "Go back over the water into the town", 180, ["stone"], _come_back_over),
+		_step("homeward", "See the people of Brassleaf go in for the night", 1000, ["familiar"], life.watch_them_go_home),
 		_step("night", "Sleep until the evening and walk about at night", 600, ["heal"], _see_the_night),
 		_step("rain", "Meet somebody in the rain", 1500, ["heal"], _meet_in_the_rain),
+		_step("fitting", "Fetch what the milliner has made, and say who wears it", 240, ["milliner"], life.fetch_from_milliner),
+		_step("pool_life", "See who has come back to the pool", 240, ["pool_before"], life.see_who_came_back),
 		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
 		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
 		_step("antlermoth", "Calm Antlermoth", 3000, ["hollow"], _calm_antlermoth, _no_feature.bind("Guardian", "the guardian")),
@@ -153,6 +170,10 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
 		_step("farms", "Walk west to the farms", 180, ["familiar"], _walk_to_farms),
 		_step("farm_folk", "Hear what the people there have to say", 180, ["farms"], _hear_farm_folk),
+		_step("slag", "Read the board at the goose pond and scuff a gap into the lime", 180, ["farms"], life.read_the_board),
+		_step("snail", "Stand still while Hodmadross creeps over and drinks", 400, ["slag"], life.watch_it_drink),
+		_step("snail_joins", "Ask it to come along", 120, ["snail"], life.take_it_along),
+		_step("sounds", "Hear every place, the night, the rain and the music", 60, ["decide"], life.listen),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]
 	if not player.order.get("closes", false):
@@ -248,6 +269,14 @@ func _path_steps(goes: String) -> Array[Dictionary]:
 		_step(id.call("after"), "Look at the bank, the field and the bread stall now", 600, [id.call("decide")], _look_along_the_path.bind(goes)),
 		_step(id.call("town"), "Hear what Brassleaf says to it", 300, [id.call("decide")], _hear_town_after.bind(goes)),
 		_step(id.call("corin"), "Battle Corin and his new friend", 900, [id.call("decide")], _battle_corin_again.bind(goes)),
+		_step(id.call("drove"), "Look for the herd on the lower path in Fernwood at dusk", 400, [id.call("decide")], life.see_the_herd_in_fernwood.bind(goes)),
+		_step(id.call("morning"), "Look at the pool, the stall and the field the next morning", 400, [id.call("decide")], life.see_the_next_morning.bind(goes)),
+	])
+	# Whoever began with the other water has not been at the slag.
+	if player.order.has("save") and JSON.parse_string(player.order.save).world.get(String(SlagWater.BEFRIENDED), false):
+		steps.append(_step(id.call("waters"), "See what became of the two waters", 180, [id.call("decide")], life.see_the_waters_turn))
+	steps.append_array([
+		_step(id.call("places"), "Read what the journal says of the places", 60, [id.call("decide")], life.read_of_the_places),
 		_step(id.call("save"), "Save in the pause menu and leave", 60, [id.call("road")], _save),
 	])
 	return steps
@@ -631,21 +660,10 @@ func _use_every_key() -> String:
 
 func _read_journal() -> String:
 	var hands = player.hands
-	var satchel: Control = hands.main.inventory
 	var screen: Control = hands.main.journal
-	await hands.press(KEY_TAB)
-	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
-		return "the satchel does not open"
-	for pocket in satchel.CATEGORIES.size():
-		if satchel._visible_entries.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == FieldJournal.ITEM):
-			break
-		await hands.press(KEY_E)
-	for index: int in satchel._visible_entries.size():
-		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
-			await hands.focus_on(satchel._item_buttons[index])
-	await hands.push(satchel._action_button)
-	if not await hands.until(func() -> bool: return hands.screen() == &"journal", 1.0):
-		return "the journal does not open"
+	var problem := await _open_journal()
+	if not problem.is_empty():
+		return problem
 	var species := FieldJournal.pages()
 	for page: int in screen.page_count():
 		if species[screen._page].id == &"mossling":
@@ -661,6 +679,24 @@ func _read_journal() -> String:
 		return "the page of Mossling does not tell of the friendship"
 	await _close_menus()
 	return ""
+
+
+## The journal is in the satchel.
+func _open_journal() -> String:
+	var hands = player.hands
+	var satchel: Control = hands.main.inventory
+	await hands.press(KEY_TAB)
+	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
+		return "the satchel does not open"
+	for pocket in satchel.CATEGORIES.size():
+		if satchel._visible_entries.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == FieldJournal.ITEM):
+			break
+		await hands.press(KEY_E)
+	for index: int in satchel._visible_entries.size():
+		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
+			await hands.focus_on(satchel._item_buttons[index])
+	await hands.push(satchel._action_button)
+	return "" if await hands.until(func() -> bool: return hands.screen() == &"journal", 1.0) else "the journal does not open"
 
 
 func _have_two_fit() -> String:

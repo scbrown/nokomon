@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_ways()
 	await _test_everybody_at_every_hour()
 	await _test_gifts_at_the_door()
+	await _test_the_rain_fits()
 	await _test_decision_at_night()
 	await _test_seen_walking()
 	await _test_windows()
@@ -184,6 +185,26 @@ func _test_gifts_at_the_door() -> void:
 	var note := await _ask(TownWater.MILL_DOOR + Vector2(0, 33), "Note on the door")
 	_expect(note == TownWater.MILL_AT_NIGHT, "at night a note at the mill says where to knock")
 	main.free()
+
+
+## In the rain nobody speaks of flour or barley that is not there.
+func _test_the_rain_fits() -> void:
+	for goes_to: String in [WaterDecision.UNDECIDED, WaterDecision.TOWN]:
+		await _start(goes_to)
+		_set_time(2, 180.0)
+		var town := main.world.get_node("TownWater")
+		var said := await _ask(town.place_of(TownWater.KEEPER) + Vector2(0, 33), TownWater.MILL_KEEPER)
+		var has_flour := goes_to == WaterDecision.TOWN
+		_expect(said[0] == (TownWater.AT_THE_DOOR.mill_keeper[0] if has_flour else TownWater.RAIN_ON_A_DRY_MILL), "the mill keeper in the rain, with the water at '%s': %s" % [goes_to, said[0]])
+		main.free()
+	for goes: String in PathDecision.ANSWERS:
+		await _start(WaterDecision.TOWN)
+		main.session.world_state.set_fact(PathDecision.FACT, goes)
+		_set_time(2, 180.0)
+		var farm := main.world.get_node("FarmFolk")
+		var said := await _ask(farm.place_of(&"farmer") + Vector2(0, 33), "Farmer")
+		_expect(("barley likes" in said[0]) == (goes != PathDecision.THROUGH), "the farmer in the rain, after '%s': %s" % [goes, said[0]])
+		main.free()
 
 
 ## Both sides, the third idea and its props, and the gate, all in one night.

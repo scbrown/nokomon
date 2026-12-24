@@ -37,6 +37,8 @@ const AT_THE_DOOR := {
 	"porter": ["Come to the step. A cab keeps dry, even a cold one.", "Good evening. Somebody has to sit up in case a train comes."],
 	"mill_keeper": ["Stay in the doorway, please. Flour and rain do not go together.", "Who knocks so late? Wait. Now, what is it?"],
 }
+## The mill keeper in the rain, for as long as there is no flour that could get wet.
+const RAIN_ON_A_DRY_MILL := "Come under the roof. Keeping dry is all that this mill has done since spring."
 const LINES := {
 	"elder": {
 		WaterDecision.UNDECIDED: ["I have seen dry summers. I have never seen the bottom of our well."],
@@ -173,6 +175,8 @@ func has_somebody_nearer(place: Vector2, distance: float) -> bool:
 func greeting(id: StringName) -> PackedStringArray:
 	if not _folk.step_of(id).is_inside():
 		return []
+	if id == KEEPER and session.clock.is_raining() and WaterDecision.made(session.world_state) == WaterDecision.UNDECIDED:
+		return [RAIN_ON_A_DRY_MILL]
 	return [AT_THE_DOOR[String(id)][0 if session.clock.is_raining() else 1]]
 
 

@@ -57,7 +57,7 @@ const BOARD_GONE: PackedStringArray = [
 ]
 const BOARD_TURNS: PackedStringArray = [
 	"Everything on the board is struck through, down to the last line.",
-	"\"The skin is back, and there is no snail far and wide. So it never was the snail.\"",
+	"\"The skin is back, and no snail sits in it. So it never was the snail.\"",
 ]
 const BOARD_TENDED: PackedStringArray = [
 	"Everything on the board is struck through, down to the last line.",

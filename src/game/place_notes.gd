@@ -62,6 +62,9 @@ const WORDS: Dictionary[String, String] = {
 	"frost": "One morning frost lay on the doorstep.",
 	"picked": "It missed what is in your satchel.",
 }
+## What nobody can find there any more once the place looks like this. It is kept, but the
+## page does not speak of kingcups beside a bed that has cracked.
+const OVER: Dictionary[String, Array] = {"dry": ["frogs", "kingcups"]}
 ## How everybody there is changes from day to day, so the latest of these counts.
 const MOODS: Array[String] = ["wary", "quiet", "back"]
 
@@ -128,8 +131,10 @@ static func notes(session: GameSession, habitat: StringName) -> PackedStringArra
 static func lines(session: GameSession, habitat: StringName) -> PackedStringArray:
 	if not has_been(session, habitat):
 		return []
-	var result: PackedStringArray = [LOOKS[habitat][session.world_state.get_fact(StringName(LOOK + habitat))]]
-	for what in notes(session, habitat).slice(-SHOWN):
+	var look := str(session.world_state.get_fact(StringName(LOOK + habitat)))
+	var result: PackedStringArray = [LOOKS[habitat][look]]
+	var still_there := Array(notes(session, habitat)).filter(func(what: String) -> bool: return not what in OVER.get(look, []))
+	for what: String in still_there.slice(-SHOWN):
 		result.append(WORDS[what])
 	return result
 
