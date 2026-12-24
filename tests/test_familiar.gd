@@ -64,9 +64,18 @@ func _opening() -> void:
 	_expect(_naming(main) == null, "the naming box is gone")
 	_expect(main.session.world_state.get_fact(&"familiar_name") == "Fig", "its name is Fig")
 	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Fig", "Fig is introduced by name")
-	# Then the friend who battles for the player, with its picture beside them.
-	var ampust: ClinicGuest = familiar.get_node("FirstFriend")
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible and main.world.player.input_enabled, "then the player may walk")
+	# The key that has just been explained means Fig, and not what lies about there.
+	await _press(KEY_F)
+	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Fig", "the first try finds Fig: %s" % main.dialogue._speaker.text)
+	await _press(KEY_F)
+	# On the other side stands the friend who battles for the player, for whoever greets it.
+	var first := main.world.get_node("FirstFriend")
+	var ampust: ClinicGuest = first.get_node("Guest")
 	_expect(ampust.friend == main.session.party[0] and ampust.creature_texture == ampust.friend.definition.battle_texture, "the first friend is there")
+	main.world.player.face("right")
+	_expect(main.world.mark_place() == ampust.mark_place(), "the mark hangs over it")
 	await _press(KEY_F)
 	var words := ""
 	for line in familiar.FIRST_FRIEND.size():
@@ -76,9 +85,9 @@ func _opening() -> void:
 	for word: String in ["locust", "friend", "comes along", "battle"]:
 		_expect(words.contains(word), "who it is and why it comes: '%s' in %s" % [word, words])
 	_expect(not words.contains("%"), "no gaps: " + words)
-	_expect(not main.dialogue.visible and main.world.player.input_enabled, "then the player may walk")
+	_expect(not main.dialogue.visible and main.world.player.input_enabled, "and the player walks on")
 	await _physics(60)
-	_expect(not familiar.has_node("FirstFriend"), "and it is out of sight, like all of the party")
+	_expect(not first.has_node("Guest"), "and it is out of sight, like all of the party")
 	main.free()
 
 

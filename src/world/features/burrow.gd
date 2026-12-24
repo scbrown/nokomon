@@ -25,9 +25,10 @@ const FAMILIAR_PLACE := Vector2(-84, 12)
 ## Nobody walks over the mound.
 const BASE := Rect2(-57, -24, 114, 45)
 
-## The familiar runs ahead from here, and comes back when the player is farther off.
-const NEAR := 240.0
-const FAR := 300.0
+## The familiar runs ahead from here, and comes back when the player is farther off. The
+## road through the town is just outside, so it does not leave whoever walks along there.
+const NEAR := 200.0
+const FAR := 260.0
 const REACH := 105.0
 const MARK := Vector2(0, -60)
 ## Seconds of quiet before the vole comes out.

@@ -10,6 +10,9 @@ const SPEED := 130.0
 const WAIT_DISTANCE := 66.0
 const FOLLOW_DISTANCE := 100.0
 
+## The player has been asked about it and wants nothing of it, until it comes over anew.
+var is_left_be := false
+
 
 func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	var distance := place.distance_to(player.place)
@@ -19,6 +22,7 @@ func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 		State.WANDER:
 			if distance > NOTICE_DISTANCE:
 				return _wander(delta, place)
+			is_left_be = false
 			_enter(State.NOTICE)
 		State.NOTICE:
 			if seconds >= NOTICE_SECONDS:

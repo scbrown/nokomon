@@ -70,6 +70,16 @@ func who_answers(place: Vector2) -> VisibleCreature:
 	return nearest
 
 
+## The creature that has come over to the player and waits with a heart, or null. It is
+## meant before anybody else who stands there, until the player has left it be.
+func who_waits() -> VisibleCreature:
+	if not world.player.input_enabled:
+		return null
+	var creature := who_answers(world.player.position)
+	var rules := creature.behavior_rules as CuriousBehavior if creature != null else null
+	return creature if rules != null and creature.waits_for_player() and not rules.is_left_be else null
+
+
 ## Any encounter, with one of these creatures or with one of a world feature.
 func begin_encounter() -> void:
 	_in_encounter = true
