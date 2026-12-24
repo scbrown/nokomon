@@ -54,6 +54,7 @@ func _run() -> void:
 	await _test_lamps()
 	await _test_bed_and_save()
 	await _test_farms()
+	await _test_sanctuary()
 	await _test_less_movement()
 	_folder = null
 	print("time and weather: %d failure(s)" % failures)
@@ -289,6 +290,36 @@ func _test_farms() -> void:
 		for turn in 16:
 			var rim := middle + Vector2.from_angle(TAU * turn / 16) * (HollowDark.RADIUS - 1.0)
 			_expect(_is_lit(daylight, rim), "all of it is shown, farms: %s, %s" % [at_farms, rim])
+	await _stop()
+
+
+## Behind the clinic a familiar that glows lights the same circle. It does not shine
+## through the wall when it is in the room, and by day nobody sees it.
+func _test_sanctuary() -> void:
+	await _start(NIGHT_RAIN)
+	var daylight := main.world.get_node("Daylight")
+	var clinic := main.world.get_node("Clinic")
+	var middle := ClinicInside.at(Vector2(180, 40))
+	for area: Rect2 in ClinicInside.OPEN_TO_THE_SKY:
+		_expect(Rect2(ClinicInside.at(area.position), area.size * ExplorationWorld.PIXEL) in daylight.shaded_places(), "the hour falls on %s" % area)
+	clinic._put_player(middle, "down")
+	await _physics(240)
+	_expect(daylight._shown_radius == 0.0 and not _is_lit(daylight, middle), "no light without a glow")
+	main.session.world_state.set_fact(&"adaptation_glow", true)
+	await _physics(3)
+	var light: Vector2 = daylight._shown_place
+	_expect(light.distance_to(middle) < 60.0 and ClinicInside.area_at(light) == ClinicInside.Area.SANCTUARY, "around both: %s" % light)
+	_expect(daylight._shade_material.get_shader_parameter("carried") == light, "the shade knows where")
+	_expect(daylight._shade_material.get_shader_parameter("radius") == HollowDark.RADIUS, "as wide as in the forest")
+	for turn in 16:
+		_expect(_is_lit(daylight, light + Vector2.from_angle(TAU * turn / 16) * (HollowDark.RADIUS - 1.0)), "all of it is shown, turn %d" % turn)
+	clinic._put_player(ClinicInside.at(ClinicInside.BY_BACK_DOOR), "down")
+	await _physics(3)
+	_expect(daylight._shown_radius == 0.0 and daylight._window.visible, "in the room it is dark behind the window")
+	clinic._put_player(middle, "down")
+	_set_time(PLAIN_DAY)
+	await _physics(3)
+	_expect(not daylight._shade.visible and not daylight._window.visible, "by day there is no shade")
 	await _stop()
 
 

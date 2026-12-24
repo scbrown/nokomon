@@ -1,4 +1,4 @@
-"""Export a deterministic player atlas and SpriteFrames with Pixelsrc 0.11.3."""
+"""Export a deterministic player atlas and SpriteFrames with Pixelsrc 0.14.1."""
 import json
 from pathlib import Path
 import subprocess
@@ -33,7 +33,7 @@ def export(pxl="pxl"):
         OUT.mkdir(parents=True, exist_ok=True)
         subprocess.run([pxl, "render", "--strict", "--no-project", str(source), "--composition", "player_sheet",
                         "-o", str(OUT / "player.png")], check=True)
-    # The CLI atlas export omits SpriteFrames in 0.11.3; emit Godot's text resource directly.
+    # The CLI atlas export omits SpriteFrames, also in 0.14.1; emit Godot's text resource directly.
     lines = [f'[gd_resource type="SpriteFrames" load_steps={len(sprites) + 2} format=3]',
              '', '[ext_resource type="Texture2D" path="res://assets/gen/player/player.png" id="1"]', '']
     ids = {}

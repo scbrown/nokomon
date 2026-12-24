@@ -7,8 +7,9 @@ extends WorldFeature
 ## shine is painted once into a small picture with one pixel for each source pixel.
 ## A computer without a graphics card works out every pixel of the shade. So the shade
 ## lies in squares, and only those that some light reaches look into that picture; all
-## others are one plain color. The farms have no lamps, but the same squares. By day there is no shade at all. The Hollow has a dark of
-## its own, see hollow_dark.gd.
+## others are one plain color. The farms and the sanctuary behind the clinic have no lamps,
+## but the same squares. By day there is no shade at all. The Hollow has a dark of its own,
+## see hollow_dark.gd.
 
 const TownWater := preload("res://src/world/features/town_water.gd")
 const HollowDark := preload("res://src/world/features/hollow_dark.gd")
@@ -55,7 +56,8 @@ void vertex() {
 
 void fragment() {
 	vec2 cell = floor(at / 3.0);
-	// The picture of the lamps does not reach to the farms, which lie left of zero.
+	// The picture of the lamps does not reach to the farms, which lie left of zero, nor to
+	// the sanctuary, which lies below it.
 	bool has_lamps = cell.x >= 0.0 && cell.y >= 0.0 && all(lessThan(ivec2(cell), textureSize(lamps, 0)));
 	float lamp = has_lamps ? texelFetch(lamps, ivec2(cell), 0).r * lamp_strength : 0.0;
 	float away = distance(cell * 3.0 + 1.5, carried);
@@ -82,8 +84,8 @@ var _plain_material := ShaderMaterial.new()
 var _near_lamps: Dictionary[Vector2i, bool] = {}
 ## The squares that the familiar's light reaches now.
 var _near_familiar := Rect2i()
-## The sanctuary behind the clinic, and the glass of its window. No light falls in there.
-var _elsewhere: Array[ColorRect] = []
+## The glass of the clinic's window, seen from the room. The familiar's light stays inside.
+var _window: ColorRect
 var _shown_light := Color.BLACK
 var _shown_place := Vector2.INF
 var _shown_radius := -1.0
@@ -97,8 +99,7 @@ func setup() -> void:
 	_add_squares(_plain_material, PLAIN_CODE, false)
 	var multiply := CanvasItemMaterial.new()
 	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-	for area in ClinicInside.OPEN_TO_THE_SKY:
-		_elsewhere.append(_add_shade(Rect2(ClinicInside.at(area.position), area.size * PIXEL), multiply))
+	_window = _add_shade(_in_the_clinic(ClinicInside.WINDOW_GLASS), multiply)
 	session.clock.turned.connect(_paint_lamps)
 	session.world_state.changed.connect(func(key: StringName) -> void:
 		if key == WaterDecision.FACT:
@@ -117,11 +118,16 @@ func _process(_delta: float) -> void:
 	_show_light()
 
 
-## What lies under the shade: town and forest, and the farms.
+## What lies under the shade: town and forest, the farms, and the sanctuary.
 static func shaded_places() -> Array[Rect2]:
-	return [
-		Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), FarmsLayout.AREA,
-	]
+	var places: Array[Rect2] = [Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), FarmsLayout.AREA]
+	for area in ClinicInside.OPEN_TO_THE_SKY:
+		places.append(_in_the_clinic(area))
+	return places
+
+
+static func _in_the_clinic(area: Rect2) -> Rect2:
+	return Rect2(ClinicInside.at(area.position), area.size * PIXEL)
 
 
 ## One pixel for each source pixel of town and forest.
@@ -138,9 +144,8 @@ func _show_light() -> void:
 		_shade_material.set_shader_parameter("lamp_strength", lamp_strength(light))
 		var is_plain_day := not _differs(light, Color.WHITE)
 		_shade.visible = not is_plain_day
-		for shade in _elsewhere:
-			shade.visible = not is_plain_day
-			shade.color = light
+		_window.visible = not is_plain_day
+		_window.color = light
 	if _shade.visible:
 		_show_carried_light()
 
@@ -162,7 +167,11 @@ func _show_carried_light() -> void:
 	var familiar := get_tree().get_first_node_in_group(&"familiar") as Node2D
 	if familiar != null:
 		place = (place + familiar.position) * 0.5
-	var radius := HollowDark.RADIUS if session.familiar.glows() and session.clock.is_lamp_time() else 0.0
+	var shines := session.familiar.glows() and session.clock.is_lamp_time()
+	# From the room it does not shine through the wall into the sanctuary.
+	if ClinicInside.area_at(world.player.position) == ClinicInside.Area.ROOM:
+		shines = false
+	var radius := HollowDark.RADIUS if shines else 0.0
 	if place != _shown_place and radius > 0.0:
 		_shown_place = place
 		_shade_material.set_shader_parameter("carried", place)
@@ -195,8 +204,8 @@ func _redraw_squares() -> void:
 ## All squares that some light reaches, or all others. Neighbors in a row are one piece.
 func _draw_squares(layer: Node2D, is_lit: bool) -> void:
 	for place in shaded_places():
-		# Each begins with a whole square.
-		var from := Vector2i(place.position / SQUARE)
+		# The squares are counted from zero, and a place may begin or end inside of one.
+		var from := square_at(place.position)
 		var end := Vector2i((place.end / SQUARE).ceil())
 		for y in range(from.y, end.y):
 			var start := from.x

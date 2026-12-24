@@ -25,11 +25,14 @@ func _run() -> void:
 	_test_notes()
 	_test_hours()
 	_test_friends()
+	_test_travelling()
+	_test_every_page_without_battles()
 	_test_decisions()
 	_test_old_save()
 	_test_friend_by_watching()
 	await _test_in_the_world()
 	await _test_hours_in_the_world()
+	await _test_travelling_in_the_world()
 	await _test_reading()
 	await _test_room()
 	folder = null
@@ -123,6 +126,49 @@ func _test_friends() -> void:
 	session.add_friend(_creature(&"mossbarrow"))
 	session.note_friends()
 	_expect(journal.how(&"mossbarrow") == FieldJournal.WAYS["grew"], "a grown friend: " + journal.how(&"mossbarrow"))
+
+
+## A long way with a friend tells what a battle would, and says so once.
+func _test_travelling() -> void:
+	var journal := FieldJournal.new(WorldState.new())
+	var lines: PackedStringArray = []
+	journal.noted.connect(func(line: String) -> void: lines.append(line))
+	var party: Array[CreatureInstance] = [_creature(&"mossling"), _creature(&"mossling")]
+	journal.note_friends(party)
+	lines.clear()
+	_expect(not journal.note_travel(party, FieldJournal.TRAVEL_SECONDS - 1), "not yet")
+	_expect(not journal.knows_what_hurts(&"mossling") and lines.is_empty(), "two of a kind do not count twice")
+	party.append(_creature(&"galewit"))
+	_expect(journal.note_travel(party, 1), "now")
+	_expect(journal.knows_what_hurts(&"mossling") and not journal.has_battled(&"mossling"), "known without a battle")
+	_expect(not journal.knows_what_hurts(&"galewit"), "whoever came later is not")
+	_expect(journal.is_full(&"mossling") and lines.size() == 2, "the page is full, and it says so: %s" % [lines])
+	_expect(lines[0].contains("what hurts Mossling"), "what was learned: %s" % [lines])
+	lines.clear()
+	journal.note_travel(party, 10)
+	journal.note_battle([party[0]], [], BattleState.Kind.WILD, "forest")
+	_expect(lines.is_empty() and journal.has_battled(&"mossling"), "a battle afterwards has nothing new to tell: %s" % [lines])
+	_expect(not journal.knows_what_hurts(&"ampust"), "nobody else is known by it")
+
+
+## Whoever can be won without a battle has a page that can be filled without one. The
+## others need a battle for their friendship, and that battle tells the rest.
+func _test_every_page_without_battles() -> void:
+	var peaceful: Array[StringName] = []
+	for species in FieldJournal.pages():
+		var needs_battle := species.recruitment != null and species.observation == null \
+			and species.recruitment.kind == RecruitmentCondition.Kind.CALM_THEN_TREAT
+		if FieldJournal.form_before(species.id) != null or not FieldJournal.can_befriend(species.id) or needs_battle:
+			continue
+		peaceful.append(species.id)
+		var journal := FieldJournal.new(WorldState.new())
+		var party: Array[CreatureInstance] = [_creature(species.id)]
+		journal.note_friends(party)
+		_expect(not journal.is_full(species.id), "%s: friendship alone is not all" % species.id)
+		journal.note_travel(party, FieldJournal.TRAVEL_SECONDS)
+		_expect(journal.is_full(species.id), "%s: full without a battle" % species.id)
+	peaceful.sort_custom(func(one: StringName, other: StringName) -> bool: return String(one) < String(other))
+	_expect(peaceful == ([&"ampust", &"brackenewt", &"galewit", &"gloamoth", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
 
 
 func _test_decisions() -> void:
@@ -274,6 +320,42 @@ func _test_hours_in_the_world() -> void:
 	_expect(_says("It sleeps at night."), "and the page shows it")
 	main.free()
 	DirAccess.remove_absolute(_path)
+
+
+## Only walking counts, only for those who walk along, and a save keeps it.
+func _test_travelling_in_the_world() -> void:
+	await _start(SaveStore.new(_path))
+	var journal := main.session.journal
+	main.session.sanctuary.append(_creature(&"lambcap"))
+	main.session.note_friends()
+	main.world._wild._safe_seconds = 1000.0
+	main.world.place_player(Vector2(430, 700))
+	await _steps(60 * (FieldNotes.TRAVEL_STEP + 1))
+	_expect(journal.travelled(&"ampust") == 0, "standing still is no journey")
+	await _walk(FieldNotes.TRAVEL_STEP + 1)
+	_expect(journal.travelled(&"ampust") == FieldNotes.TRAVEL_STEP, "walking is: %d" % journal.travelled(&"ampust"))
+	_expect(journal.travelled(&"lambcap") == 0, "not for a friend who stays at the clinic")
+	journal.note_travel(main.session.party, FieldJournal.TRAVEL_SECONDS - 2 * FieldNotes.TRAVEL_STEP)
+	_expect(not FileAccess.file_exists(_path) and not journal.is_full(&"ampust"), "nearly there")
+	await _walk(FieldNotes.TRAVEL_STEP)
+	_expect(journal.is_full(&"ampust") and FileAccess.file_exists(_path), "and then the page is full, and saved")
+	main.free()
+	await _start(SaveStore.new(_path))
+	_expect(main.session.journal.is_full(&"ampust"), "also after a restart")
+	main.journal.open()
+	await _settle()
+	_expect(_title() == "Ampust" and _says("Hurt by:") and main.journal._leaf.visible, "the page shows it")
+	main.free()
+	DirAccess.remove_absolute(_path)
+
+
+## To and fro in the south of the town.
+func _walk(seconds: int) -> void:
+	for step in seconds:
+		var action := "move_right" if step % 2 == 0 else "move_left"
+		Input.action_press(action)
+		await _steps(60)
+		Input.action_release(action)
 
 
 # --- Reading it ---
