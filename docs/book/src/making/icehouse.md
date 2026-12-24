@@ -1,8 +1,8 @@
 # The icehouse and Frazel
 
 The first creature of Ice, and the place where it lives. All of this is a **Proposal**.
-What the engine does with it is in [mechanics.md](mechanics.md); pictures are in
-[`design/verification/icehouse/`](../../design/verification/icehouse/README.md).
+What the engine does with it is in [Creatures in the world](wild-creatures.md); pictures are in
+[`design/verification/icehouse/`](../../../../design/verification/icehouse/README.md).
 
 ## The place
 

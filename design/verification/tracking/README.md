@@ -23,6 +23,6 @@ Taken with, for each of the parts `lesson`, `way`, `clearing`, `journal`, `uprig
 
     godot --path . --fixed-fps 60 --script res://tests/tools/capture_tracking.gd -- <folder> <part> [frames folder]
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_tracking.gd` plays the same with a temporary save, with a restart between, and
 `tests/play/play_story.py --way tracks` plays it from a new game with keys alone.

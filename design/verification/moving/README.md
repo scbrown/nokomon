@@ -40,5 +40,5 @@ Gliding came to the same way of drawing at the same time, so there are 64 looks 
 The sixteen looks that existed before were compared with the new ones: no pixel is different.
 Putting one together takes about 7 ms, once.
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_moving.gd` plays the same with a temporary save and restarts between.

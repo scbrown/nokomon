@@ -1,7 +1,7 @@
 # The old path at the farms
 
 From the running game, 1280 x 720. What is decided and why:
-[old-path.md](../../../docs/design/old-path.md). In every picture with four parts:
+[The fields or the old path](../../../docs/book/src/making/old-path.md). In every picture with four parts:
 
 | | |
 | --- | --- |

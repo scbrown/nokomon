@@ -2,7 +2,7 @@
 
 Something to do with what one finds: a person in the town who makes things to wear from it.
 All of this is a **Proposal**. Pictures are in
-[`design/verification/milliner/`](../../design/verification/milliner/README.md).
+[`design/verification/milliner/`](../../../../design/verification/milliner/README.md).
 
 ## Who it is, and why here
 

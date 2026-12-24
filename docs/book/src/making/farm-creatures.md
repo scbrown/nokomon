@@ -51,7 +51,7 @@ There is no limit to the tries.
 
 ## Where they live
 
-At the farms, see [farms.md](farms.md). Whoever becomes a friend has one place there and
+At the farms, see [The farms](farms.md). Whoever becomes a friend has one place there and
 leaves it empty. The grown forms live there too: **Levinback** (level 8 to 10) by the rails
 east of the crossing and **Ringram** (7 to 9) at the mushroom ring. They refuse food, so a
 player still has to raise one, but both can be met and written down from the first visit

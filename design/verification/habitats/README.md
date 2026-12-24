@@ -1,7 +1,7 @@
 # Habitats remember
 
 From the running game, 1280 x 720. What follows from what, and for how long:
-[mechanics.md](../../../docs/design/mechanics.md#habitats). Each picture is the same place
+[Habitats](../../../docs/book/src/making/habitats.md). Each picture is the same place
 before and after one thing has happened, in the morning unless it says something else.
 
 | Before | After | What to look for |

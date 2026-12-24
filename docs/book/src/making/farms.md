@@ -1,10 +1,10 @@
 # The farms west of Brassleaf: the place
 
-[farmland.md](farmland.md) says how the farms look, [farm-creatures.md](farm-creatures.md)
+[Ground and scenery of the farms](farmland.md) says how the farms look, [Creatures of the farmland](farm-creatures.md)
 who lives there. This page is about the place itself: where it lies, what can be found and
 who speaks. **Everything here is a proposal** and the owner may change it.
 
-![The farms, field sown and embankment closed](../../design/verification/farms/map-closed.png)
+![The farms, field sown and embankment closed](../../../../design/verification/farms/map-closed.png)
 
 ## Where it lies
 
@@ -19,7 +19,7 @@ The road from town leads past the yard to the windmill. The railway runs through
 middle and can be crossed on planks in the east, so that everything is within reach while
 the old path is still cut. From the arrival to the farthest corner is about half a minute.
 The people stand where the table says by day. In the evening and in the rain they go under a
-roof and answer there, see [the hours of the people](mechanics.md#the-hours-of-the-people).
+roof and answer there, see [the hours of the people](time-and-weather.md#the-hours-of-the-people).
 
 | Place | In source pixels | What is there |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ roof and answer there, see [the hours of the people](mechanics.md#the-hours-of-t
 | Level crossing | 1040 to 1104, 390 to 440 | the way to the south; Levinback east of it |
 | Loads for a lane | 128, 524 and 800, 784 | fallen wall, old cart; they mean something only to whoever heard of the lane |
 | Orchard | 0 to 288, 512 to 800 | the orchard keeper, by the gap in the east wall |
-| Slag heap and two waters | 660 to 800, 520 to 650 | Hodmadross, see [mechanics.md](mechanics.md#what-the-slag-leaves-behind); nothing points to it |
+| Slag heap and two waters | 660 to 800, 520 to 650 | Hodmadross, see [What the slag leaves behind](hodmadross.md); nothing points to it |
 | Railway bank in the west | rods at 216, 355 and 284, 473; the birds at 344, 430 | the gliding lesson, and a short way over the bank for whoever has learned it |
 | Sand pit | 1128 to 1280, 0 to 140 | a shelf that only a line leads to; the cart track goes out in the south |
 | Hedge and split oak | 772 to 970, 540 to 640 | Sparchin; landmark at 822, 640 |

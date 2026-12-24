@@ -1,11 +1,11 @@
 # The farms west of Brassleaf: ground and scenery
 
-How the new place looks, and why. [`VISION.md`](../../VISION.md) asks for "restoring a
+How the new place looks, and why. [`VISION.md`](../../../../VISION.md) asks for "restoring a
 migration route through farmland" as one of its dilemmas; this page only settles the
-pictures for it. The map is in [farms.md](farms.md); the choice itself comes later. **Everything here is
+pictures for it. The map is in [The farms](farms.md); the choice itself comes later. **Everything here is
 a proposal** and the owner may change it.
 
-![The sample, field sown and embankment closed](../../design/verification/farmland/map-closed.png)
+![The sample, field sown and embankment closed](../../../../design/verification/farmland/map-closed.png)
 
 ## What the place tells
 
@@ -92,5 +92,5 @@ hidden for the moment in which it enters.
 `tests/farmland/farm_sample.tscn` is a place of 40 x 25 tiles to walk in, with the player,
 Mossling, Cindervole and Brackenewt. Brassleaf begins at its right side and Fernwood below
 that. Interact shows the next of the four states. It is no map for the game. Pictures are in
-[`design/verification/farmland/`](../../design/verification/farmland/README.md);
+[`design/verification/farmland/`](../../../../design/verification/farmland/README.md);
 `tests/test_farmland_art.gd` holds what this page says.

@@ -45,7 +45,7 @@ def main():
     folder = Path(sys.argv[1])
     for call in sorted((ROOT / "assets/sound/calls").glob("*.wav")):
         write_tone(folder / "calls" / call.name, CALL_HERTZ, CALL_SECONDS)
-    lines = re.findall(r"^\| `(narration/[\w/]+)`", (ROOT / "docs/design/narration.md").read_text(), re.MULTILINE)
+    lines = re.findall(r"^\| `(narration/[\w/]+)`", (ROOT / "docs/book/src/making/narration.md").read_text(), re.MULTILINE)
     for line in lines:
         path = folder / f"{line}.wav"
         write_tone(path, VOICE_HERTZ, VOICE_SECONDS)

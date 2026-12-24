@@ -1,7 +1,7 @@
 # Drovewyrm, the last in the row
 
 From the running game, 1280 x 720. Who it is and why it is a Dragon:
-[the design](../../../docs/design/mechanics.md#the-last-in-the-row).
+[the design](../../../docs/book/src/making/drovewyrm.md).
 
 | Picture | What it shows |
 | --- | --- |

@@ -16,7 +16,7 @@ tests/play/play_story.py web --touch --size 390x800        # with fingers alone,
 python tests/play/play_story.py windows --no-build         # on Windows, after scripts/build_game.sh windows
 ```
 
-It plays the route of `docs/design/mechanics.md` from the start menu to the water
+It plays the route of `docs/book/src/making/story.md` from the start menu to the water
 decision, and then to the farms. There it plays each of the three answers to the old
 path, saves after each and starts again. In the middle it closes the window or the tab without
 saving and opens the game again; at the end it saves in the pause menu. Both times it

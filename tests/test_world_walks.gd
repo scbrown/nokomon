@@ -1,5 +1,5 @@
 extends SceneTree
-## Walks from the start to every place in the map table of docs/design/mechanics.md
+## Walks from the start to every place in the map table of docs/book/src/making/map.md
 ## with the movement keys, and looks for places where the player would be shut in.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")

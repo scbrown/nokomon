@@ -22,4 +22,4 @@ stand elsewhere in some pairs. Taken with
     godot --path . --script res://tests/tools/capture_lettering.gd -- <folder> 1280 720
 
 The letters, their sizes and the reasons are in the Art section of
-`docs/design/mechanics.md`; `tests/test_lettering.gd` measures every text.
+`docs/book/src/making/lettering.md`; `tests/test_lettering.gd` measures every text.

@@ -20,5 +20,5 @@ Taken with
 
     godot --path . --script res://tests/tools/capture_burrow.gd -- <folder>
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_burrow.gd` plays the same with a temporary save, with two restarts between.

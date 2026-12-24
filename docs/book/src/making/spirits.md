@@ -2,7 +2,7 @@
 
 How the familiar shows those who once lived or walked in the valley, and a way that is
 there only while one of them walks it. The rules, names and folders are in
-[mechanics.md](mechanics.md); this page says what there is and why. All of it is a
+[Making it](README.md); this page says what there is and why. All of it is a
 **Proposal**, and what it adds about Ampust is for its owner to change: its pictures and
 its `species_text` are untouched.
 

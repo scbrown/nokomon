@@ -1,7 +1,7 @@
 # The icehouse and Frazel
 
 From the running game, 1280 x 720. What is behind it:
-[`docs/design/icehouse.md`](../../../docs/design/icehouse.md).
+[The icehouse and Frazel](../../../docs/book/src/making/icehouse.md).
 
 | Picture | What it shows |
 | --- | --- |

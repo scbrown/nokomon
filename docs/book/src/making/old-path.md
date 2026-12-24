@@ -1,16 +1,16 @@
 # The fields or the old path
 
-The dilemma that [the vision](../../VISION.md) names: a herd goes where it has always gone,
-and people have built and sown there since. [farms.md](farms.md) says where everything lies.
+The dilemma that [the vision](../../../../VISION.md) names: a herd goes where it has always gone,
+and people have built and sown there since. [The farms](farms.md) says where everything lies.
 **All of this page is a proposal**, and the owner may change any of it.
 
 | Before | The path is open |
 | --- | --- |
-| ![](../../design/verification/old-path/herd-before-dusk.png) | ![](../../design/verification/old-path/herd-through-dusk.png) |
+| ![](../../../../design/verification/old-path/herd-before-dusk.png) | ![](../../../../design/verification/old-path/herd-through-dusk.png) |
 | **The herd is led around** | **A lane between two fields** |
-| ![](../../design/verification/old-path/herd-around-dusk.png) | ![](../../design/verification/old-path/herd-lane-dusk.png) |
+| ![](../../../../design/verification/old-path/herd-around-dusk.png) | ![](../../../../design/verification/old-path/herd-lane-dusk.png) |
 
-All the pictures: [design/verification/old-path](../../design/verification/old-path/README.md).
+All the pictures: [design/verification/old-path](../../../../design/verification/old-path/README.md).
 
 ## Who is right
 
@@ -63,14 +63,14 @@ no name, no page in the journal and no battle, because they are no friends to be
 to be saved, and they stand still while somebody reads.
 
 **It goes on in Fernwood.** The lower path there is the same path, and Drovewyrm lies where
-the last herd left it. What each answer means for it is in [mechanics.md](mechanics.md#the-last-in-the-row).
+the last herd left it. What each answer means for it is in [The last in the row](drovewyrm.md).
 No answer takes Drovewyrm away from the player, so the gate need not warn of it.
 
 | Undecided | The path is open |
 | --- | --- |
-| ![](../../design/verification/evening/drove-undecided.png) | ![](../../design/verification/evening/drove-through-2.png) |
+| ![](../../../../design/verification/evening/drove-undecided.png) | ![](../../../../design/verification/evening/drove-through-2.png) |
 | **The herd is led around** | **A lane between two fields** |
-| ![](../../design/verification/evening/drove-around-2.png) | ![](../../design/verification/evening/drove-lane-2.png) |
+| ![](../../../../design/verification/evening/drove-around-2.png) | ![](../../../../design/verification/evening/drove-lane-2.png) |
 
 ## Corin's later battle
 

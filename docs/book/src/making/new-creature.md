@@ -17,7 +17,7 @@ In the editor, open `workbench/workbench.tscn` and press F6. A new clone has to 
 the editor once (or `godot --headless --path . --editor --import --quit`), so that its
 pictures are imported.
 
-![Frazel at rest and in every pose](../../design/verification/workbench/frazel-looks.png)
+![Frazel at rest and in every pose](../../../../design/verification/workbench/frazel-looks.png)
 
 At the left is everybody in `src/data/creatures/`, with the number of problems. At the
 bottom the list says what is wrong or missing. The pages:
@@ -38,7 +38,7 @@ counts as drawn by hand.
 
 Press NEW CREATURE and drop the picture on the window, or write where it is:
 
-![The form for a new creature](../../design/verification/workbench/new-1-form.png)
+![The form for a new creature](../../../../design/verification/workbench/new-1-form.png)
 
 Or by a command:
 
@@ -53,9 +53,9 @@ over: if one is there, nothing is written.
 
 It can battle at once. The list says what is left to do:
 
-![What a new creature still needs](../../design/verification/workbench/new-2-what-is-missing.png)
+![What a new creature still needs](../../../../design/verification/workbench/new-2-what-is-missing.png)
 
-![Its first battle](../../design/verification/workbench/new-4-battle.png)
+![Its first battle](../../../../design/verification/workbench/new-4-battle.png)
 
 To give it up again, delete the files that were named.
 
@@ -63,7 +63,7 @@ To give it up again, delete the files that were named.
 
 Pixel art is written in Pixelsrc, one file for the resting frames and one for the poses,
 like `art/pxl/creatures/mossling.pxl` and `mossling_poses.pxl`. What the pictures have to
-look like is under [Art](mechanics.md#art). With these names the workbench finds them:
+look like is under [Art](art.md). With these names the workbench finds them:
 
 | Picture | File |
 | --- | --- |
@@ -130,7 +130,7 @@ own when its young form can be met. Who is met only in the story stands in
 
 ## 6. Until nothing is wrong or missing
 
-![Mistakes are named](../../design/verification/workbench/with-an-error.png)
+![Mistakes are named](../../../../design/verification/workbench/with-an-error.png)
 
 The tests use the same rules, in `workbench/creature_checks.gd`, so an empty list means that
 they pass. A new rule belongs there and nowhere else.
@@ -152,4 +152,4 @@ Some tests also hold a list of creatures, because somebody has to decide:
 | `tests/test_content.gd`, `tests/test_sounds.py` | who evolves into whom |
 | `tests/test_item_use.gd`, `tests/test_story_guide.gd` | whom the hints name, and in which order, when it takes food |
 
-All tests run for every pull request. Then add the creature to [mechanics.md](mechanics.md).
+All tests run for every pull request. Then add the creature to [Making it](README.md).
