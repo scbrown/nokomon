@@ -36,8 +36,7 @@ ALT = (
     "one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, "
     "and friends made by observing. "
     "Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a "
-    "Gloamoth: farmland with an old migration route, a familiar that "
-    "learns to dig, and day, night and rain. "
+    "Gloamoth: farmland with an old migration route, and day, night and rain. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and "
     "the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions."
 )
@@ -54,13 +53,12 @@ PARTS = [
     ]),
     ("NEXT", "January and February 2027", ["JAN", "FEB"], [
         ("item_honeyed_seed", None, "Farms and an old migration route"),
-        ("familiar/familiar", 9, "The familiar learns to dig"),
         ("battle/status_soaked", None, "Day, night and rain"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("scenery_signpost", None, "The farms or the migration route?"),
         ("battle/command_switch", None, "What that choice changes"),
-        ("familiar/familiar_glow", 9, "More for the familiar to learn"),
+        ("familiar/familiar_glow_burrow", 16, "More for the familiar to learn"),
         ("item_railway_pass", None, "More settlements and regions"),
     ]),
 ]
@@ -185,7 +183,7 @@ def walkers(pictures, part):
     result = [f'<svg width="{WIDTH}" height="{SCENE}"><g transform="translate({month_places(0)[0] - part * WIDTH:g} 0)"><g class="walk">']
     top = (FEET - 24) * PIXEL
     # The frames of walking to the right in each sheet, standing or resting last.
-    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (9, 10, 9, 11, 9))):
+    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (16, 17, 16, 18, 16))):
         result.append(f'<path d="M{x + 10} {top + 46}h28v4h-28z" fill="{COLORS["rail_tie"]}" opacity=".5"/>')
         for index, frame in enumerate(order):
             css = "idle" if index == 4 else f"s{index}"

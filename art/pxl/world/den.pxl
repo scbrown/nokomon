@@ -1,0 +1,92 @@
+// The old den under the thicket: a round room that many paws have dug, with the
+// nest of a Cindervole in warm ash. Seen like the clinic, wall behind, open in
+// front. Every color is a color of palettes/earthy.pxl. The light comes from the
+// embers in the nest and through the way in, at the lower edge.
+{type: 'palette', name: 'den', colors: {
+  wall: '#3d281f', wall_mid: '#4d3025', wall_light: '#5a4534', wall_foot: '#241b18', seam: '#241b18',
+  floor: '#5a4534', floor_warm: '#7f4b2d', floor_day: '#926741', floor_light: '#926741', floor_dark: '#4d3025', day: '#bd8b57', day_light: '#d8b27b',
+  pebble: '#9a7448', pebble_light: '#cbbd98', pebble_dark: '#38271f',
+  root: '#926741', root_light: '#bd8b57', root_dark: '#4d3025', silhouette: '#172422', outline: '#172422',
+  moss: '#6f9d55', moss_light: '#9dbc73', moss_dark: '#285f52', straw: '#d0a466', straw_dark: '#9a7448', ash: '#cbbd98', ash_dark: '#9a7448', ember: '#b86537', ember_light: '#ffd16a',
+  ochre: '#d0a466', red: '#b86537', chalk: '#e2d3ad', shadow: '#38271f',
+  seed: '#b77942', seed_light: '#e0b96c', nut: '#8d4b31', cap: '#ffd16a', cap_light: '#f3e6bd', stem: '#e2d3ad',
+}}
+
+{type: 'sprite', name: 'den_room', size: [320, 208], palette: 'den', regions: {
+  // the wall behind, and the dark line where it meets the floor
+  wall: {union: [{ellipse: [160, 78, 146, 70]}, {ellipse: [96, 62, 72, 50]}, {ellipse: [226, 60, 72, 50]}, {ellipse: [160, 122, 150, 70]}], z: 1},
+  wall_mid: {union: [{ellipse: [160, 80, 138, 58]}, {ellipse: [98, 66, 62, 40]}, {ellipse: [224, 64, 62, 40]}], z: 2},
+  wall_light: {union: [
+    {rect: [58, 40, 18, 1]}, {rect: [84, 30, 12, 1]}, {rect: [112, 26, 22, 1]}, {rect: [150, 22, 14, 1]}, {rect: [186, 27, 16, 1]}, {rect: [214, 34, 20, 1]}, {rect: [246, 46, 16, 1]},
+    {rect: [44, 56, 10, 1]}, {rect: [70, 52, 9, 1]}, {rect: [204, 50, 10, 1]}, {rect: [236, 58, 9, 1]}, {rect: [38, 74, 14, 1]}, {rect: [66, 70, 12, 1]}, {rect: [232, 72, 14, 1]}, {rect: [262, 78, 12, 1]}], z: 3},
+  seam: {union: [
+    {rect: [60, 42, 10, 1]}, {rect: [116, 28, 12, 1]}, {rect: [190, 29, 8, 1]}, {rect: [218, 36, 10, 1]}, {rect: [92, 44, 7, 1]}, {rect: [48, 66, 8, 1]}, {rect: [250, 64, 9, 1]}, {rect: [214, 80, 10, 1]}, {rect: [84, 82, 8, 1]}, {rect: [30, 86, 9, 1]}], z: 3},
+  wall_foot: {ellipse: [160, 126, 140, 58], z: 4},
+  // the floor: worn in the middle, warm around the nest, day by the way in
+  floor: {union: [{ellipse: [160, 131, 137, 56]}, {rect: [138, 180, 44, 22]}], z: 5},
+  floor_dark: {union: [{rect: [40, 112, 14, 1]}, {rect: [58, 156, 16, 1]}, {rect: [96, 172, 18, 1]}, {rect: [212, 170, 16, 1]}, {rect: [258, 140, 14, 1]}, {rect: [116, 110, 10, 1]}, {rect: [90, 128, 12, 1]}, {rect: [200, 150, 9, 1]}, {rect: [150, 126, 11, 1]}], z: 7},
+  floor_light: {union: [{rect: [70, 108, 9, 1]}, {rect: [104, 146, 12, 1]}, {rect: [136, 116, 10, 1]}, {rect: [64, 136, 8, 1]}, {rect: [124, 158, 8, 1]}, {rect: [186, 164, 10, 1]}, {rect: [246, 156, 9, 1]}], z: 7},
+  floor_warm: {union: [{ellipse: [230, 122, 48, 22]}], z: 6},
+  floor_day: {union: [{ellipse: [160, 184, 30, 16]}, {rect: [140, 184, 40, 18]}], z: 6},
+  day: {union: [{ellipse: [160, 193, 19, 11]}, {rect: [142, 192, 36, 10]}], z: 7},
+  day_light: {union: [{rect: [146, 198, 28, 4]}, {rect: [150, 195, 20, 3]}], z: 8},
+  pebble: {union: [{rect: [84, 116, 4, 2]}, {rect: [126, 174, 5, 3]}, {rect: [190, 106, 4, 2]}, {rect: [52, 142, 5, 3]}, {rect: [74, 60, 7, 4]}, {rect: [244, 38, 6, 4]}, {rect: [40, 62, 6, 4]}, {rect: [262, 62, 7, 5]}], z: 9},
+  pebble_light: {union: [{rect: [84, 116, 2, 1]}, {rect: [126, 174, 3, 1]}, {rect: [190, 106, 2, 1]}, {rect: [52, 142, 3, 1]}, {rect: [74, 60, 4, 1]}, {rect: [244, 38, 3, 1]}, {rect: [40, 62, 3, 1]}, {rect: [262, 62, 4, 1]}], z: 10},
+  pebble_dark: {union: [{rect: [84, 118, 5, 1]}, {rect: [126, 177, 6, 1]}, {rect: [190, 108, 5, 1]}, {rect: [52, 145, 6, 1]}, {rect: [74, 64, 7, 1]}, {rect: [244, 42, 6, 1]}, {rect: [40, 66, 6, 1]}, {rect: [262, 67, 7, 1]}], z: 10},
+  // roots of the trees above come through the roof
+  root: {union: [
+    {path: 'M60,18 C64,34 54,44 60,58 C62,66 56,72 58,80', thickness: 4}, {path: 'M62,36 C72,42 72,50 78,54', thickness: 2}, {path: 'M118,8 C116,20 124,24 120,36', thickness: 3},
+    {path: 'M206,10 C210,22 202,28 206,42', thickness: 3}, {path: 'M262,24 C256,40 268,48 262,64 C260,72 266,78 264,88', thickness: 4}, {path: 'M262,46 C252,50 250,56 244,58', thickness: 2}], z: 12},
+  root_light: {union: [{path: 'M59,19 C63,34 53,44 59,58'}, {path: 'M117,9 C115,20 123,24 119,35'}, {path: 'M205,11 C209,22 201,28 205,41'}, {path: 'M261,25 C255,40 267,48 261,63'}], z: 13},
+  root_dark: {union: [{path: 'M62,22 C66,36 56,46 62,60 C64,66 58,72 60,80'}, {path: 'M264,28 C258,42 270,50 264,66 C262,72 268,78 266,88'}], z: 13},
+}}
+
+// Creatures in a row, scratched and rubbed into the wall with ochre long ago. All of
+// them walk the same way.
+{type: 'sprite', name: 'den_mural', size: [96, 28], palette: 'den', regions: {
+  // the path under their feet, with the marks of many days
+  chalk: {union: [{rect: [2, 24, 12, 1]}, {rect: [17, 25, 20, 1]}, {rect: [41, 24, 16, 1]}, {rect: [60, 25, 21, 1]}, {rect: [84, 24, 9, 1]}, {points: [[88, 4], [90, 3], [92, 4], [90, 6], [87, 7], [93, 7]]}], z: 1},
+  ochre: {union: [
+    // one with antlers
+    {rect: [6, 12, 12, 5]}, {rect: [3, 9, 5, 4]}, {rect: [6, 17, 2, 6]}, {rect: [10, 17, 1, 5]}, {rect: [15, 17, 2, 6]}, {rect: [3, 4, 1, 5]}, {rect: [1, 5, 2, 1]}, {rect: [7, 3, 1, 6]}, {rect: [8, 5, 2, 1]}, {rect: [1, 3, 1, 2]}, {rect: [10, 3, 1, 2]},
+    // one with a shell
+    {ellipse: [50, 16, 8, 5]}, {rect: [39, 16, 5, 3]}, {rect: [44, 20, 2, 3]}, {rect: [54, 20, 2, 3]}, {rect: [58, 18, 3, 1]}], z: 2},
+  red: {union: [
+    // a round one and a long low one
+    {ellipse: [28, 17, 5, 5]}, {rect: [24, 11, 1, 2]}, {rect: [30, 11, 1, 2]}, {rect: [25, 22, 2, 2]}, {rect: [30, 22, 2, 2]},
+    {rect: [68, 17, 13, 3]}, {rect: [64, 15, 5, 4]}, {rect: [81, 16, 4, 1]}, {rect: [84, 14, 3, 2]}, {rect: [68, 20, 2, 3]}, {rect: [77, 20, 2, 3]}], z: 2},
+}}
+
+// Moss and dry grass around a bed of warm ash.
+{type: 'sprite', name: 'den_nest', size: [64, 32], palette: 'den', regions: {
+  shadow: {ellipse: [32, 21, 31, 10], z: 0},
+  outline: {ellipse: [31, 18, 30, 12], z: 1},
+  moss_dark: {ellipse: [31, 18, 29, 11], z: 2},
+  moss: {ellipse: [30, 17, 27, 9], z: 3},
+  moss_light: {union: [{rect: [12, 9, 14, 1]}, {rect: [7, 12, 6, 1]}, {rect: [32, 8, 9, 1]}, {rect: [5, 16, 3, 1]}, {rect: [44, 11, 6, 1]}], z: 4},
+  straw_dark: {ellipse: [31, 18, 21, 7], z: 5},
+  straw: {union: [{rect: [12, 15, 4, 1]}, {rect: [18, 12, 9, 1]}, {rect: [34, 11, 8, 1]}, {rect: [46, 15, 4, 1]}, {rect: [14, 21, 6, 1]}, {rect: [26, 24, 10, 1]}, {rect: [41, 22, 7, 1]}, {points: [[4, 22], [3, 23], [58, 13], [60, 12], [22, 28], [21, 29]]}], z: 6},
+  ash_dark: {ellipse: [31, 18, 16, 5], z: 7},
+  ash: {ellipse: [30, 17, 14, 4], z: 8},
+  ember: {union: [{rect: [22, 17, 3, 1]}, {rect: [30, 15, 4, 1]}, {rect: [36, 18, 3, 1]}, {rect: [27, 20, 4, 1]}, {rect: [40, 16, 2, 1]}], z: 9},
+  ember_light: {points: [[23, 17], [32, 15], [37, 18], [28, 20], [19, 16]], z: 10},
+}}
+
+// What the vole has put by for the winter, in a hollow at the foot of the wall.
+{type: 'sprite', name: 'den_store', size: [36, 22], palette: 'den', regions: {
+  outline: {union: [{ellipse: [17, 13, 16, 8]}, {ellipse: [15, 9, 9, 7]}], z: 0},
+  seed: {union: [{ellipse: [17, 13, 15, 7]}, {ellipse: [15, 9, 8, 6]}], z: 1},
+  nut: {union: [{rect: [6, 14, 4, 3]}, {rect: [14, 11, 4, 3]}, {rect: [22, 14, 4, 3]}, {rect: [11, 17, 4, 2]}, {rect: [18, 6, 3, 3]}, {rect: [26, 12, 3, 2]}], z: 2},
+  seed_light: {union: [{rect: [11, 5, 3, 2]}, {rect: [9, 10, 3, 2]}, {rect: [19, 10, 2, 2]}, {rect: [4, 12, 2, 1]}, {rect: [17, 16, 3, 1]}, {rect: [6, 14, 2, 1]}, {rect: [14, 11, 2, 1]}, {rect: [22, 14, 2, 1]}, {rect: [18, 6, 1, 1]}], z: 3},
+  moss: {union: [{rect: [1, 18, 6, 2]}, {rect: [27, 18, 6, 2]}], z: 4},
+  moss_light: {union: [{rect: [1, 18, 3, 1]}, {rect: [27, 18, 3, 1]}], z: 5},
+}}
+
+// Pale mushrooms that keep a little light.
+{type: 'sprite', name: 'den_caps', size: [22, 18], palette: 'den', regions: {
+  stem: {union: [{rect: [7, 8, 2, 8]}, {rect: [15, 11, 2, 5]}, {rect: [2, 13, 1, 3]}], z: 1},
+  cap: {union: [{rect: [5, 4, 6, 1]}, {rect: [4, 5, 8, 2]}, {rect: [3, 7, 10, 2]}, {rect: [14, 9, 4, 1]}, {rect: [13, 10, 6, 2]}, {rect: [1, 12, 3, 2]}], z: 2},
+  cap_light: {union: [{rect: [5, 4, 3, 1]}, {rect: [4, 5, 3, 1]}, {rect: [14, 9, 2, 1]}, {rect: [1, 12, 1, 1]}], z: 3},
+  silhouette: {union: [{from: 'stem'}, {from: 'cap'}], z: 0},
+  outline: {union: [{from: 'silhouette', transform: 'translate(0,-1)'}, {from: 'silhouette', transform: 'translate(-1,0)'}, {from: 'silhouette', transform: 'translate(1,0)'}, {from: 'silhouette', transform: 'translate(0,1)'}], z: 0},
+}}
