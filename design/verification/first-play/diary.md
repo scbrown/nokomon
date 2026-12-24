@@ -82,7 +82,8 @@ newer build, from the same save.
 21. **The guardian.** Level 10. Ampust takes 8 % of its health for 14 HP. In the grid
     of the switch menu the first free card is marked, not the first card, and so I
     send Fern, a plant, by mistake. She is Rooted, cannot leave, and falls. Coal's
-    fire "works very well!" for 12 HP, and he falls after two hits of 19.
+    fire "works very well!" for 12 HP, and he falls after two hits of 19. Here the browser
+    had to be closed, with the guardian at 80 %.
 
 ## In the newer build
 
@@ -90,14 +91,15 @@ newer build, from the same save.
     at step 18 cannot happen like that any more. The battle now takes place in the
     Hollow, with Soot shining in the background. Wonderful. But the guardian has
     become level 13, and I am still 5 to 7.
-23. **Second try.** Dusk first: gone after two hits of 25. Ampust holds out four turns.
+23. **Second try**, also cut off before its end. Dusk first: gone after two hits of 25. Ampust holds out four turns.
     At half health the guardian closes its eyes and lowers its antlers, with a shield
     over its head. That is what the journal meant, and I see it at once. The line
     below still says "Strike with one of Lid's techniques", which is just what I must
     not do.
 24. **Third try**, Lid first. One after the other falls. The Brackenewt comes last and
     does best: Still Pool raises its defense each time the guardian holds still, until
-    a hit takes 5 instead of 11. It loses with the guardian at 20 %.
+    a hit takes 5 instead of 11. When the time for this run is up it has 6 HP left, and the
+    guardian 20 %.
 25. **Second help.** Each round takes about eight seconds of reading. I look into the code
     of the battle screen and find that holding F makes it faster. Nothing says so.
 26. **Fourth try**, the Brackenewt first, to harden it. Wrong: before half health the guardian
