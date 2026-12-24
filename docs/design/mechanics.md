@@ -1550,8 +1550,15 @@ a button:
 - The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
   A screen that covers the world therefore stops the player, and needs buttons of
-  its own for touch, at least 48 units high. The party screen has no way back by
-  touch, so the controls add a BACK button to it.
+  its own for touch. The party screen has no way back by touch, so the controls add a
+  BACK button to it. A control under which the player stands lets them show through.
+- Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
+  usual)` says how many units that is now, and gives the usual height to everybody who
+  does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks
+  the same and takes a finger a little above and below as well (**Proposal**).
+- On a phone the player may not see what the words are about. A feature calls
+  `world._camera.show_too(part of the world)` in every step in which it has to be seen,
+  and by touch the view goes aside for it, out from under the controls (**Proposal**).
 - `InputGuard` lets go of what is held when the window or browser tab loses the
   focus and when a gamepad is unplugged. Without the focus the whole game stands still
   (`get_tree().paused`), also a talk or a battle, and a walking player comes back into
