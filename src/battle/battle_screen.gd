@@ -62,7 +62,9 @@ const READING_SPEED := 30.0
 ## takes no confirming press for so long.
 const SETTLE_SECONDS := 0.25
 ## In the lower right corner of the lines: which key goes on.
-const SIGN_WIDTH := 40.0
+const SIGN_WIDTH := 48.0
+## The frame has a leaf in that corner.
+const LEAF := 24.0
 ## The stick and the arrows move the focus by themselves.
 const WALK_KEYS: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
@@ -787,7 +789,7 @@ func _show_sign() -> void:
 
 func _place_sign() -> void:
 	_sign.reset_size()
-	_sign.position = _message.size - _sign.size - Vector2(14, 6)
+	_sign.position = _message.size - _sign.size - Vector2(LEAF, 6)
 
 
 func _label_of(box: NinePatchRect) -> Label:

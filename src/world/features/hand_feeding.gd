@@ -14,6 +14,9 @@ const MOUTH := Vector2(0, -18)
 ## How far the treat stays away from the middle of a creature.
 const NOSE := 27.0
 const REACH_SECONDS := 0.5
+## The creature eats at this distance beside the player, so that both are seen.
+const BESIDE := 62.0
+const STEP_SPEED := 130.0
 const BITE_SECONDS := 0.28
 
 ## A crumbly treat, one letter for each source pixel, as large as a hand can hold.
@@ -103,9 +106,25 @@ func _feed(creature: VisibleCreature, wild: CreatureInstance, treat: InventoryIt
 	world.friend_welcomed.emit()
 
 
+## The creature steps to the side of the player, the nearer one if there is room.
+func _come_beside(creature: VisibleCreature) -> void:
+	var place := world.player.position
+	var side := 1.0 if creature.position.x > place.x else -1.0
+	for step: float in [side, -side]:
+		var spot := place + Vector2(step * BESIDE, 0)
+		if world.limit_creature_step(creature.feet(), spot, creature.behavior_rules.home) != spot:
+			continue
+		while creature.feet().distance_to(spot) > 0.5:
+			var delta := get_physics_process_delta_time()
+			creature.move_feet(creature.feet().move_toward(spot, STEP_SPEED * delta), place, delta)
+			await get_tree().physics_frame
+		return
+
+
 ## The treat goes from the hand to the creature, which eats it bite by bite.
 func _hold_out(creature: VisibleCreature) -> void:
 	var player := world.player
+	await _come_beside(creature)
 	var to_right := creature.position.x > player.position.x
 	player.face("right" if to_right else "left")
 	_from_right = to_right

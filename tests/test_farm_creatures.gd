@@ -156,7 +156,9 @@ func _test_lambcap() -> void:
 	var lamb := _creature("Lambcap")
 	await _enter_lane(lamb.feet() - Lane.CORNER + Vector2(200, 100))
 	await _until(func() -> bool: return lamb.behavior_rules.state == State.WAIT, 8.0, "Lambcap comes over")
-	await _press(KEY_F)
+	# The second of the three choices, see tests/test_hand_feeding.gd.
+	for key: Key in [KEY_F, KEY_S, KEY_F]:
+		await _press(key)
 	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"lambcap", "they meet")
 	await _choose("Offer Food")
 	await _after_joining(&"lambcap")
