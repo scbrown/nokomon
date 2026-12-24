@@ -181,7 +181,7 @@ func _test_in_the_world() -> void:
 	main.world.player.position = mossling.feet() - Vector2(FieldNotes.SIGHT - 60, 0)
 	await _steps(4)
 	_expect(journal.has_seen(&"mossling") and not journal.has_watched(&"mossling"), "seen at once, not watched")
-	_expect(FileAccess.file_exists(_path), "and saved")
+	_expect(not FileAccess.file_exists(_path), "walking about writes no save")
 	var notes: Node2D = main.world.find_child("Notebook", true, false).get_parent()
 	_expect(notes._notebook.visible, "the player writes")
 	main._open_inventory()
@@ -190,6 +190,7 @@ func _test_in_the_world() -> void:
 	main._close_inventory()
 	await _steps(int(FieldNotes.WATCH_SECONDS * 70))
 	_expect(journal.has_watched(&"mossling") and not notes._notebook.visible, "standing still teaches how it lives")
+	_expect(FileAccess.file_exists(_path), "and that is saved")
 
 	main.world.player.position = mossling.feet() - Vector2(0, -40)
 	await _steps(4)

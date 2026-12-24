@@ -36,34 +36,29 @@ func _physics_process(delta: float) -> void:
 	if not player.input_enabled:
 		_notebook.hide()
 		return
-	var is_new := false
 	var nearest: VisibleCreature
 	for creature in _creatures_in_sight():
 		var species := creature.creature_id()
 		if not session.journal.has_seen(species):
+			# This goes into the next save. Walking about does not write one.
 			session.journal.note_seen(species, place_of(creature))
-			is_new = true
 		if not session.journal.has_watched(species) and (nearest == null or _distance(creature) < _distance(nearest)):
 			nearest = creature
 	if nearest != null and player.velocity.is_zero_approx():
-		is_new = _watch(nearest.creature_id(), delta) or is_new
+		_watch(nearest.creature_id(), delta)
 	else:
 		_notebook.hide()
-	if is_new:
-		session.save()
 
 
-## Returns whether the note is finished.
-func _watch(species: StringName, delta: float) -> bool:
+func _watch(species: StringName, delta: float) -> void:
 	_watched[species] = _watched.get(species, 0.0) + delta
 	var part := _watched[species] / WATCH_SECONDS
 	_notebook.position = world.player.position + NOTEBOOK_PLACE
 	_notebook.texture = NOTEBOOK[mini(int(part * NOTEBOOK.size()), NOTEBOOK.size() - 1)]
 	_notebook.visible = part < 1.0
-	if part < 1.0:
-		return false
-	session.journal.note_watched(species)
-	return true
+	if part >= 1.0:
+		session.journal.note_watched(species)
+		session.save()
 
 
 func _creatures_in_sight() -> Array[VisibleCreature]:
