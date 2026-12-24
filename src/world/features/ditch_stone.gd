@@ -1,5 +1,5 @@
 extends HeavyFeature
-## A stone that has slid into the ditch at the farms. Above it the water stands, and below it
+## A stone that has slid into the ditch at the farms, below the slag heap. Above it the water stands, and below it
 ## there is only cracked mud. Once it is out, the water runs down past the barley, and the
 ## frogs come back. The farmer has something to say about it, see farm_folk.gd.
 
@@ -11,17 +11,17 @@ const OPEN := &"farms_ditch_open"
 
 ## From the corner of the farms, in source pixels: the middle of its lower edge in the ditch
 ## and on the bank afterwards.
-const IN_DITCH := Vector2(720, 646)
-const ON_BANK := Vector2(752, 650)
+const IN_DITCH := Vector2(720, 726)
+const ON_BANK := Vector2(750, 728)
 const BASE_MIDDLE := Vector2(0, -27)
 const BASE_RADII := Vector2(60, 30)
 ## The bed below it, over the water that is drawn there: its corner, and how long it is.
-const DRY_CORNER := Vector2(713, 640)
-const DRY_LENGTH := 183
+const DRY_CORNER := Vector2(713, 720)
+const DRY_LENGTH := 103
 const ROLL_SECONDS := 0.9
 const RUN_SECONDS := 2.4
-const REACH := 108.0
-const FROGS: Array[Vector2] = [Vector2(703, 692), Vector2(738, 734), Vector2(702, 772), Vector2(739, 806)]
+const REACH := 90.0
+const FROGS: Array[Vector2] = [Vector2(703, 752), Vector2(738, 772), Vector2(702, 794), Vector2(739, 814)]
 ## They jump in when somebody walks up to them, and come out again when it is quiet.
 const FROG_FLEES := 84.0
 const FROG_AWAY := 4.0

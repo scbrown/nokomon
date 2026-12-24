@@ -1434,7 +1434,7 @@ each of them.
 | The boulder and the glade | 1035, 297, rolling left to 927; the glade 975 to 1185, 54 to 250 | boulder, moving lesson |
 | The log across the path | 1056 to 1278, 636 to 666 | nurse log |
 | The dead tree | 2280, 930; it falls to 2208 to 2460, 894 to 933; five seedlings north of it at y 828 to 837 | dead tree |
-| The stone in the ditch | source pixels 720, 646 of the farms, afterwards 752, 650 | ditch stone |
+| The stone in the ditch | source pixels 720, 726 of the farms, afterwards 750, 728; below the slag heap | ditch stone |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
