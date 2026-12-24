@@ -1,0 +1,88 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 8
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 12
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 1
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 1
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 18
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 6
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk"
+			],
+			"experience": 0,
+			"given_name": "",
+			"hp": 40,
+			"known_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk"
+			],
+			"level": 5,
+			"species": "ampust",
+			"status": "",
+			"tended": false
+		}
+	],
+	"player": {
+		"position": [
+			430.0,
+			500.0
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"sanctuary": [],
+	"version": 2,
+	"world": {
+		"familiar_name": "Pip",
+		"journal_friend_ampust": true,
+		"journal_met_ampust": "company",
+		"journal_seen_ampust": "town",
+		"journal_watched_ampust": true
+	}
+}

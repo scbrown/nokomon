@@ -110,16 +110,19 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
-	# The world may have changed since the game was closed.
-	var place := player.position
+	var place := waking_place(player.position)
+	if place != player.position:
+		place_player(place)
+
+
+## Where a game goes on that was closed here. The world may have changed since then.
+func waking_place(place: Vector2) -> Vector2:
 	if _inside_world(place, place) != place:
 		place = _into_the_open(place)
 	for feature in _features:
 		place = feature.wakes_at(place)
 	# A house, a tree or a rock that no feature has answered for.
-	place = _into_the_open(place)
-	if place != player.position:
-		place_player(place)
+	return _into_the_open(place)
 
 
 func try_interact() -> bool:
