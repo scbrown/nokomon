@@ -53,8 +53,6 @@ var _uncovered: Dictionary[int, bool] = {}
 ## The one the familiar has run to, or -1.
 var _target := -1
 var _dug := 0.0
-var _told := 0.0
-var _told_at := Vector2.ZERO
 
 
 func setup() -> void:
@@ -105,7 +103,7 @@ func _paws_line() -> String:
 
 
 func _physics_process(delta: float) -> void:
-	_told = maxf(_told - delta, 0.0)
+	_words.pass_time(delta)
 	if session.familiar.digs() and world.player.input_enabled:
 		_seek(delta)
 	_show_signs()
@@ -130,8 +128,7 @@ func _seek(delta: float) -> void:
 	if _dug < DIG_SECONDS:
 		return
 	_uncovered[_target] = true
-	_told = TELL_SECONDS
-	_told_at = place
+	_words.keep("%s has found something." % session.familiar.called(), place + BELOW, TELL_SECONDS)
 	_target = -1
 	_familiar.call_back(self)
 	_show_finds()
@@ -156,7 +153,7 @@ func _take(index: int) -> void:
 	session.world_state.set_fact(_fact(index), true)
 	session.save()
 	_uncovered.erase(index)
-	_told = 0.0
+	_words.be_quiet()
 	_show_finds()
 	dialogue.say(item.display_name, [find.line, "%d of them go into your satchel." % find.count])
 
@@ -177,10 +174,6 @@ func _show_finds() -> void:
 
 
 func _show_signs() -> void:
-	_words.visible = _told > 0.0
-	if _words.visible:
-		_words.text = "%s has found something." % session.familiar.called()
-		_words.stand_at(_told_at + BELOW)
 	var signs := [_target, _dug, _familiar.is_there(self)]
 	if signs != _shown_signs:
 		_shown_signs = signs

@@ -273,7 +273,7 @@ func _watch_stoat() -> void:
 	var state := _rules.state
 	_show_faint(state == CreatureBehavior.State.REST)
 	if not world.player.input_enabled:
-		_words.hide()
+		_words.be_quiet()
 		return
 	if state != _shown_state:
 		var said := _words_for(state)
@@ -281,9 +281,7 @@ func _watch_stoat() -> void:
 		if not said.is_empty() or state != CreatureBehavior.State.WATCH:
 			_words.text = said
 		_shown_state = state
-	_words.visible = not _words.text.is_empty()
-	if _words.visible:
-		_words.stand_at(world.player.global_position + Vector2(0, 24))
+	_words.keep(_words.text, world.player.global_position + Vector2(0, 24))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 
@@ -323,7 +321,7 @@ func _show_faint(is_faint: bool) -> void:
 
 func _welcome() -> void:
 	_is_busy = true
-	_words.hide()
+	_words.be_quiet()
 	await dialogue.say("The stoat", [
 		"It puts a paw on your boot, and the leather goes white with frost.",
 		"It looks at the door, and then up at you. Out there it is summer. It seems to think that you will know where the cold is.",
@@ -402,7 +400,7 @@ func _leave_room() -> void:
 	_is_shut = false
 	_show_door()
 	_call_familiar()
-	_words.hide()
+	_words.be_quiet()
 	_words.text = ""
 	_breath.hide()
 

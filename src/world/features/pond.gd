@@ -38,6 +38,8 @@ const FADE_SECONDS := 0.18
 const LURKS := Vector2(112, 196)
 const BESIDE := Vector2(182, 146)
 const CARRIES_TO := Vector2(140, 184)
+## Beside the jetty, where the player sees it float while they are told.
+const FLOATS := Vector2(188, 146)
 ## The edge of the jetty from which the familiar steps over, and to which it swims back.
 const JETTY_EDGE := Vector2(214, 134)
 const COMES_IN := 5.0
@@ -109,7 +111,7 @@ const FERRY_LINES: PackedStringArray = [
 
 const FERRY_FIRST := "Somebody is on their way across. The raft can wait."
 
-enum Lesson { WAITING, STEPPING_OVER, CARRYING, PADDLING, SWIMMING_BACK }
+enum Lesson { WAITING, STEPPING_OVER, CARRYING, PADDLING, SWIMMING_BACK, CLIMBING_OUT }
 
 var _pond: PondInside
 var _warden: PondWarden
@@ -190,7 +192,7 @@ func _thing_at(place: Vector2) -> StringName:
 		return &"sign" if place.distance_to(SIGN) <= SIGN_REACH else &""
 	if PondInside.is_in(place, PondInside.MAT):
 		return &"way_out"
-	if not _pond.is_line_fast and _turn < 0 and _lesson == Lesson.WAITING and PondInside.is_in(place, RAFT_REACH):
+	if not _pond.is_line_fast and _turn < 0 and _lesson in [Lesson.WAITING, Lesson.CLIMBING_OUT] and PondInside.is_in(place, RAFT_REACH):
 		return &"raft"
 	if PondInside.is_in(place, STONE_REACH):
 		return &"stone"
@@ -256,7 +258,7 @@ func _physics_process(delta: float) -> void:
 		_take_line_across()
 	elif _is_hauling:
 		_swim_beside()
-	if not session.familiar.swims():
+	if not session.familiar.swims() or _lesson == Lesson.CLIMBING_OUT:
 		_teach(delta)
 	elif _can_ferry():
 		_ferry(delta)
@@ -303,9 +305,16 @@ func _teach(delta: float) -> void:
 		Lesson.SWIMMING_BACK:
 			_warden.goal = PondWarden.REEDS
 			_warden.place = _warden.place.move_toward(LURKS, CARRY_SPEED * delta)
-			_familiar.send_to(self, PondInside.at(JETTY_EDGE), "idle_right")
+			_familiar.send_to(self, PondInside.at(FLOATS), "swim_right")
 			if _familiar.is_there(self):
 				_learn()
+		Lesson.CLIMBING_OUT:
+			# Only now, because the words say that it floats.
+			_lurk(delta)
+			_familiar.send_to(self, PondInside.at(JETTY_EDGE), "idle_right")
+			if _familiar.is_there(self):
+				_lesson = Lesson.WAITING
+				_familiar.call_back(self)
 
 
 ## Whoever moves sees only reeds.
@@ -334,9 +343,8 @@ func _come_closer(delta: float) -> void:
 
 
 func _learn() -> void:
-	_lesson = Lesson.WAITING
+	_lesson = Lesson.CLIMBING_OUT
 	_still = 0.0
-	_familiar.call_back(self)
 	session.world_state.set_fact(Familiar.SWIM_FACT, true)
 	session.journal.note_seen(SPECIES, "pond")
 	session.journal.note_met(SPECIES, "ferried")
@@ -360,6 +368,7 @@ func _lurk(delta: float) -> void:
 
 
 func _send_with_line() -> void:
+	_lesson = Lesson.WAITING
 	_turn = 0
 	splashed.emit()
 	_words.say("%s takes the end of the line between its teeth." % session.familiar.called(), world.player.position)

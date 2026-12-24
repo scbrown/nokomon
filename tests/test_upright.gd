@@ -106,14 +106,12 @@ func _test_world() -> void:
 ## Also at the edge of the world, where the player is not in the middle of the view.
 func _test_words_in_the_world() -> void:
 	var words := WorldWords.new()
-	words.show()
 	_main.world.add_child(words)
 	for place: Vector2 in [Vector2(430, 500), Vector2(1250, 620), Vector2(2600, 520)]:
 		_main.world.place_player(place)
 		await _settle()
 		for text: String in ["Keep still.", "%s has found something." % LONGEST_NAME, "It slips into the grass. Stand still and it will come back."]:
-			words.text = text
-			words.stand_at(_main.world.player.global_position + Vector2(0, WorldWords.BELOW))
+			words.keep(text, _main.world.player.global_position + Vector2(0, WorldWords.BELOW))
 			await _settle()
 			var shown := words.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, words.size)
 			_expect(root.get_visible_rect().encloses(shown), "'%s' is on the screen: %s" % [text, shown])

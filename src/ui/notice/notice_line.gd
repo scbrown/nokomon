@@ -82,7 +82,8 @@ func _process(delta: float) -> void:
 		if _left == 0.0:
 			text = ""
 			_shown = ""
-	visible = not text.is_empty()
+	# It would look out from behind a box that stands at the top.
+	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null
 	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
 
 

@@ -87,7 +87,6 @@ var _reeds: Array[Sprite2D] = []
 var _surface: ImageTexture
 var _newt: VisibleCreature
 var _hint := WorldWords.new()
-var _hint_time: Tween
 ## Seconds since the player last hurried near the newt.
 var _calm := CALM_SECONDS
 ## The player has begun on the next snag, and has stood still for `_work` seconds.
@@ -164,8 +163,7 @@ func blocks(position_value: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if _hint.visible:
-		_place_hint()
+	_hint.pass_time(delta)
 	if _newt == null or _is_over():
 		return
 	_watch_player(delta)
@@ -218,7 +216,7 @@ func _stop_work() -> void:
 func _clear_snag(index: int) -> void:
 	session.world_state.set_fact(SNAGS_CLEARED, index + 1)
 	session.save()
-	_hint.hide()
+	_hint.be_quiet()
 	_show_stage()
 	_calm = CALM_SECONDS
 	create_tween().tween_property(_newt, "position", _newt_place(), 0.8)
@@ -371,16 +369,5 @@ func _lift_snag(index: int, part: float) -> void:
 
 
 ## Below the pool, as far as the view shows that.
-func _place_hint() -> void:
-	_hint.stand_at(global_position + Vector2(SIZE / 2.0, SIZE + 12))
-
-
 func _show_hint(text: String, seconds: float) -> void:
-	_hint.text = text
-	_place_hint()
-	_hint.show()
-	if _hint_time != null:
-		_hint_time.kill()
-	_hint_time = create_tween()
-	_hint_time.tween_interval(seconds)
-	_hint_time.tween_callback(_hint.hide)
+	_hint.keep(text, global_position + Vector2(SIZE / 2.0, SIZE + 12), seconds)

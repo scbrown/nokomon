@@ -89,7 +89,7 @@ func _go_on() -> void:
 		CreatureBehavior.State.WAIT:
 			_welcome()
 		_:
-			if not _words.visible:
+			if not _words.is_saying():
 				_say("It is coming by itself. Stay as you are.")
 
 
