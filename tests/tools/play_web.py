@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Play the web build by touch alone in Chrome and with keys alone in Firefox.
+
+Usage: tests/tools/play_web.py [chrome] [firefox] [--pictures FOLDER]
+
+Run scripts/build_game.sh web first. Each browser plays a new game: name the
+familiar, talk with the doctor, befriend the Mossling with a treat and give it an
+accessory from the satchel. The save in the browser shows whether that worked.
+Then a walk is cut short by switching to another tab, and the player must stand
+still afterwards. Any error or warning in Chrome's log fails the run.
+
+Chrome shows a 640 x 360 phone with emulated touch, Firefox a 1280 x 720 page.
+Both are headless with a profile of their own. Needs google-chrome (or CHROME),
+firefox and geckodriver (or GECKODRIVER).
+"""
+
+import argparse
+import base64
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import smoke_build
+from smoke_build import Failure, WebGame, expect_clean_log, saved_since, wait_for
+
+SPEED = 220
+CLINIC_DOOR = (634, 800)
+CLEARING = (1130, 440)
+# Where things are on the 1280 x 720 canvas.
+RING, HAND, BAG = (150, 570), (1178, 618), (1128, 456)
+NAMING_DONE = (904, 521)
+SORT, BACK, COSMETICS, GOGGLES, USE = (977, 672), (1147, 672), (160, 464), (539, 243), (1019, 580)
+OFFER_TREAT = (334, 671)
+BESIDE = (640, 60)
+WAYS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+# Counts how often the page lost the focus or was hidden.
+NOTE_LEAVING = """
+window.playLeft = [];
+window.addEventListener('blur', () => window.playLeft.push('blur'));
+document.addEventListener('visibilitychange', () => window.playLeft.push(document.visibilityState));
+"""
+
+
+class TouchGame(WebGame):
+    """A phone in landscape: no key is ever sent."""
+
+    name = "chrome-touch"
+    leaving_picture = None
+
+    def _launch(self):
+        super()._launch()
+        self._send("Emulation.setDeviceMetricsOverride", width=640, height=360, deviceScaleFactor=2, mobile=True)
+        self._send("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
+
+    def version(self):
+        return self._send("Browser.getVersion")["product"]
+
+    def _touch(self, kind, *points):
+        self._send("Input.dispatchTouchEvent", type=kind,
+                   touchPoints=[{"x": x / 2, "y": y / 2, "id": index} for index, (x, y) in enumerate(points)])
+
+    def tap(self, at):
+        self._touch("touchStart", at)
+        time.sleep(0.1)
+        self._touch("touchEnd")
+        time.sleep(0.4)
+
+    def talk_on(self):
+        self.tap(BESIDE)
+
+    def accept_name(self):
+        self.tap(NAMING_DONE)
+
+    def hold(self, way):
+        x, y = WAYS[way]
+        self._touch("touchStart", RING)
+        self._touch("touchMove", (RING[0] + 90 * x, RING[1] + 90 * y))
+
+    def let_go(self, _way):
+        self._touch("touchEnd")
+
+    def interact(self):
+        self.tap(HAND)
+
+    def open_satchel(self):
+        self.tap(BAG)
+
+    def sort(self):
+        self.tap(SORT)
+
+    def close_satchel(self):
+        self.tap(BACK)
+
+    def use_goggles(self):
+        for at in (COSMETICS, GOGGLES, USE):
+            self.tap(at)
+
+    def offer_treat(self):
+        self.tap(OFFER_TREAT)
+
+    def leave_and_return(self):
+        """Another tab comes to the front. The finger stays on the ring until after."""
+        here = self.session
+        target = self._send("Target.getTargetInfo")["targetInfo"]["targetId"]
+        self.session = None
+        other = self._send("Target.createTarget", url="about:blank")["targetId"]
+        self._send("Target.activateTarget", targetId=other)
+        time.sleep(1)
+        self._send("Target.activateTarget", targetId=target)
+        self._send("Target.closeTarget", targetId=other)
+        self.session = here
+        time.sleep(1)
+        if self.leaving_picture:
+            self.picture(self.leaving_picture)
+        self.let_go(None)
+        time.sleep(0.4)
+
+    def script(self, code):
+        return self._evaluate(code)
+
+
+class KeyGame(WebGame):
+    """Firefox, driven over WebDriver. Neither mouse nor touch is ever sent."""
+
+    name = "firefox-keys"
+    ENTER, TAB, ESCAPE = "\ue007", "\ue004", "\ue00c"
+    RIGHT, DOWN = "\ue014", "\ue015"
+    WALK = {"left": "a", "right": "d", "up": "w", "down": "s"}
+
+    def _launch(self):
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]
+        self.driver_url = f"http://127.0.0.1:{port}"
+        self.chrome = self.driver = subprocess.Popen(
+            [os.environ.get("GECKODRIVER", "geckodriver"), "--port", str(port)],
+            start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        self.session = None
+        wait_for("geckodriver", self._is_ready)
+        answer = self._post("/session", capabilities={"alwaysMatch": {"moz:firefoxOptions": {
+            "args": ["-headless", "--width=1280", "--height=805"],
+            "prefs": {"webgl.force-enabled": True},
+        }}})
+        self.session = answer["sessionId"]
+        self.browser = "Firefox/" + answer["capabilities"]["browserVersion"]
+
+    def _is_ready(self):
+        try:
+            return self._call("GET", "/status")["ready"]
+        except (urllib.error.URLError, ConnectionError):
+            return False
+
+    def _call(self, method, path, body=None):
+        url = self.driver_url + (f"/session/{self.session}" if self.session else "") + path
+        data = None if body is None else json.dumps(body).encode()
+        request = urllib.request.Request(url, data, {"Content-Type": "application/json"}, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=smoke_build.TIMEOUT) as answer:
+                return json.load(answer)["value"]
+        except urllib.error.HTTPError as error:
+            raise Failure(f"{path}: {json.load(error)['value']['message']}") from None
+
+    def _post(self, path, **body):
+        return self._call("POST", path, body)
+
+    def _open(self):
+        self._post("/url", url=self.url)
+        wait_for("the game to start", lambda: self.script("!document.getElementById('status')"))
+        time.sleep(1)
+
+    def version(self):
+        return self.browser
+
+    def script(self, code):
+        return self._post("/execute/sync", script="return " + code.strip(), args=[])
+
+    def save(self):
+        stored = self._post("/execute/async", args=[], script=smoke_build.READ_SAVE.strip() + ".then(arguments[0]);")
+        return (stored[0], json.loads(stored[1])) if stored else None
+
+    def picture(self, path):
+        Path(path).write_bytes(base64.b64decode(self._call("GET", "/screenshot")))
+
+    def _keys(self, *actions):
+        self._post("/actions", actions=[{"type": "key", "id": "keys", "actions": list(actions)}])
+
+    def press(self, *keys):
+        for key in keys:
+            self._keys({"type": "keyDown", "value": key}, {"type": "pause", "duration": 100},
+                       {"type": "keyUp", "value": key}, {"type": "pause", "duration": 300})
+
+    def talk_on(self):
+        self.press("f")
+
+    def accept_name(self):
+        self.press(self.ENTER)
+
+    def hold(self, way):
+        self._keys({"type": "keyDown", "value": self.WALK[way]})
+
+    def let_go(self, way):
+        self._keys({"type": "keyUp", "value": self.WALK[way]})
+
+    interact = talk_on
+
+    def open_satchel(self):
+        self.press(self.TAB)
+
+    def sort(self):
+        self.press("s")
+
+    def close_satchel(self):
+        self.press(self.ESCAPE)
+
+    def use_goggles(self):
+        self.press("e", "e", "e", self.RIGHT, self.ENTER)
+
+    def offer_treat(self):
+        self.press(self.DOWN, self.DOWN, self.ENTER)
+
+    def leave_and_return(self):
+        """Another tab comes to the front, and the key is let go there."""
+        here = self._call("GET", "/window")
+        other = self._post("/window/new", type="tab")["handle"]
+        self._post("/window", handle=other)
+        time.sleep(1)
+        self._call("DELETE", "/actions")
+        self._call("DELETE", "/window")
+        self._post("/window", handle=here)
+        time.sleep(0.5)
+
+    def stop(self):
+        self._call("DELETE", "")
+        self.session = None
+
+
+def look_up(game):
+    """The save as it is now, by sorting a pocket."""
+    before = game.save()[0]
+    game.open_satchel()
+    game.sort()
+    _time, save = wait_for("the save", lambda: saved_since(game, before), 15)
+    game.close_satchel()
+    return save
+
+
+def walk_to(game, goal, reach=28):
+    """One way after the other, looking at the save in between."""
+    for axis, (back, forth) in enumerate((("left", "right"), ("up", "down"))):
+        for _try in range(12):
+            missing = goal[axis] - look_up(game)["player"]["position"][axis]
+            if abs(missing) <= reach:
+                break
+            way = forth if missing > 0 else back
+            game.hold(way)
+            time.sleep(abs(missing) / SPEED)
+            game.let_go(way)
+        else:
+            raise Failure(f"did not reach {goal}, still {missing:.0f} away")
+
+
+def befriend_mossling(game, picture):
+    """It is curious and comes over. The battle, the treat, and the summary."""
+    joined = lambda: len(game.save()[1]["party"]) > 1
+    for _try in range(6):
+        time.sleep(2)
+        game.interact()
+        time.sleep(0.5)
+        picture("battle")
+        game.offer_treat()
+        time.sleep(2.5)
+        if joined():
+            break
+        # Nobody was near yet. Whatever was opened instead is closed by going on.
+        game.talk_on()
+    else:
+        raise Failure("the Mossling was not befriended")
+    picture("befriended")
+    for _page in range(3):
+        time.sleep(1)
+        game.talk_on()
+
+
+def play(game, pictures):
+    def picture(moment):
+        if pictures:
+            game.picture(pictures / f"{game.name}-{moment}.png")
+
+    game.start()
+    print(f"{game.name}: {game.version()}")
+    game.script("(() => {%s})()" % NOTE_LEAVING)
+    if game.save():
+        raise Failure("a new game already has a save")
+    time.sleep(0.5)
+    for _line in range(3):
+        game.talk_on()
+    picture("naming")
+    game.accept_name()
+    named = wait_for("the save with the familiar's name", game.save, 15)[1]
+    if named["world"].get("familiar_name") != "Wick":
+        raise Failure(f"the familiar's name is not saved: {named['world']}")
+    game.talk_on()
+    walk_to(game, CLINIC_DOOR)
+    picture("clinic")
+    game.interact()
+    picture("doctor")
+    game.talk_on()
+    print("  named the familiar and finished the talk with the doctor")
+
+    walk_to(game, CLEARING)
+    befriend_mossling(game, picture)
+    game.open_satchel()
+    game.use_goggles()
+    time.sleep(0.5)
+    picture("satchel")
+    worn = wait_for("the worn accessory", lambda: game.save()[1]["party"][1].get("cosmetics"), 15)
+    game.close_satchel()
+    print(f"  befriended Mossling, which wears {worn}")
+
+    start = look_up(game)["player"]["position"]
+    if pictures:
+        game.leaving_picture = pictures / f"{game.name}-returned.png"
+    game.hold("left")
+    time.sleep(0.5)
+    game.leave_and_return()
+    left = game.script("window.playLeft.join()")
+    first = look_up(game)["player"]["position"]
+    time.sleep(1)
+    second = look_up(game)["player"]["position"]
+    if first[0] >= start[0] or not left:
+        raise Failure(f"the walk was not cut short: {start} to {first}, page events '{left}'")
+    if first != second:
+        raise Failure(f"still walking after another tab: {first} to {second}")
+    print(f"  stands still after another tab (page events: {left})")
+    game.stop()
+    expect_clean_log(game.log)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("browsers", nargs="*", metavar="chrome|firefox")
+    parser.add_argument("--pictures", type=Path, help="keep pictures of the running game in this folder")
+    options = parser.parse_args()
+    games = {"chrome": TouchGame, "firefox": KeyGame}
+    if any(browser not in games for browser in options.browsers):
+        parser.error("the browsers are chrome and firefox")
+    if options.pictures:
+        options.pictures.mkdir(parents=True, exist_ok=True)
+    failed = False
+    for browser in options.browsers or games:
+        with tempfile.TemporaryDirectory(prefix="nokomon-play-", ignore_cleanup_errors=True) as work:
+            game = games[browser](Path(work))
+            try:
+                play(game, options.pictures)
+            except Failure as failure:
+                failed = True
+                print(f"FAIL {browser}: {failure}", file=sys.stderr)
+                if options.pictures:
+                    game.picture(options.pictures / f"{game.name}-failed.png")
+            finally:
+                game.close()
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

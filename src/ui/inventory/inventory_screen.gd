@@ -299,7 +299,8 @@ func _build_detail_panel() -> Control:
 
 func _build_footer() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.y = 60
+	# The strap is drawn at its full height and only repeats across.
+	panel.custom_minimum_size.y = 54
 	panel.add_theme_stylebox_override("panel", _frame("footer", Vector2i(8, 9), Vector2i(30, 0)))
 
 	var row := HBoxContainer.new()
@@ -310,6 +311,7 @@ func _build_footer() -> Control:
 	_status_label.text = "Choose a pocket or inspect an item."
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_label.add_theme_color_override("font_color", PARCHMENT)
 	_status_label.add_theme_font_size_override("font_size", 15)
 	row.add_child(_status_label)
@@ -333,7 +335,7 @@ func _build_footer() -> Control:
 
 func _footer_button(action: Callable) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(150, 54)
+	button.custom_minimum_size = Vector2(150, 48)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 16)
