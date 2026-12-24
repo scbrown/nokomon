@@ -67,6 +67,8 @@ var _detail_description: Label
 var _detail_quantity: Label
 var _action_button: Button
 var _status_label: Label
+var _sort_button: Button
+var _back_button: Button
 
 
 func _ready() -> void:
@@ -88,20 +90,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_Q:
-				_step_category(-1)
-			KEY_E:
-				_step_category(1)
-			KEY_S:
-				_sort_current_category()
-	elif event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_LEFT_SHOULDER:
-				_step_category(-1)
-			JOY_BUTTON_RIGHT_SHOULDER:
-				_step_category(1)
+	if event.is_action_pressed("page_previous"):
+		_step_category(-1)
+	elif event.is_action_pressed("page_next"):
+		_step_category(1)
+	elif event.is_action_pressed("sort_items"):
+		_sort_current_category()
 
 
 func _build_interface() -> void:
@@ -305,7 +299,7 @@ func _build_detail_panel() -> Control:
 
 func _build_footer() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.y = 54
+	panel.custom_minimum_size.y = 60
 	panel.add_theme_stylebox_override("panel", _frame("footer", Vector2i(8, 9), Vector2i(30, 0)))
 
 	var row := HBoxContainer.new()
@@ -320,13 +314,40 @@ func _build_footer() -> Control:
 	_status_label.add_theme_font_size_override("font_size", 15)
 	row.add_child(_status_label)
 
-	var hints := Label.new()
-	hints.text = "Q/E or LB/RB  POCKET    S  SORT    ESC  BACK"
+	var hints := PromptLabel.new()
+	hints.show_prompt("{page_previous} / {page_next}  POCKET    {ui_accept}  CHOOSE", "", "TAP  CHOOSE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hints.add_theme_color_override("font_color", BRASS_LIGHT)
 	hints.add_theme_font_size_override("font_size", 14)
 	row.add_child(hints)
+
+	# For the mouse and touch. Keys and gamepads have their own way to do both.
+	_sort_button = _footer_button(_sort_current_category)
+	row.add_child(_sort_button)
+	_back_button = _footer_button(close_requested.emit)
+	row.add_child(_back_button)
+	add_to_group(Prompts.GROUP)
+	refresh_prompts()
 	return panel
+
+
+func _footer_button(action: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(150, 54)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", PARCHMENT)
+	button.add_theme_stylebox_override("normal", _frame("button", Vector2i(5, 5)))
+	for state: String in ["hover", "pressed"]:
+		button.add_theme_stylebox_override(state, _frame("button_hover", Vector2i(5, 5)))
+	button.pressed.connect(action)
+	return button
+
+
+func refresh_prompts() -> void:
+	_sort_button.text = Prompts.fill("{sort_items}  SORT", "", "SORT")
+	_back_button.text = Prompts.fill("{ui_cancel}  BACK", "", "BACK")
 
 
 func _refresh_all() -> void:

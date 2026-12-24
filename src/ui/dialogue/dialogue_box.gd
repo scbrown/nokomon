@@ -22,13 +22,13 @@ const BRASS := Color(0.94, 0.79, 0.43)
 const TEXT_SIZE := 28
 const HINT_SIZE := 22
 const STICK_THRESHOLD := 0.5
-const NAME_LENGTH := 12
 
 var _speaker: Label
 var _message: Label
 var _options: VBoxContainer
-var _entry: LineEdit
-var _hint: Label
+var _hint: PromptLabel
+var _panel: PanelContainer
+var _naming: NamingBox
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
 
@@ -43,7 +43,7 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	await _open()
 	_speaker.text = speaker
 	_speaker.show()
-	_hint.text = "F / A  CONTINUE"
+	_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
 	for line in lines:
 		_message.text = line
 		await _answered
@@ -57,7 +57,7 @@ func choose(question: String, options: PackedStringArray) -> int:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "W / S  SELECT    F / A  CHOOSE"
+	_hint.show_prompt("{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE")
 	for index in options.size():
 		_add_option(options[index], index)
 	(_options.get_child(0) as Button).grab_focus()
@@ -69,22 +69,14 @@ func choose(question: String, options: PackedStringArray) -> int:
 	return picked
 
 
-## Returns the name the player typed, or `suggestion` when they left it empty.
+## Returns a name of 1 to 12 letters, typed or picked in a NamingBox.
 func ask(question: String, suggestion: String) -> String:
 	await _open()
-	_speaker.hide()
-	_message.text = question
-	_hint.text = "ENTER / A  DONE"
-	_entry.text = suggestion
-	_entry.show()
-	_entry.grab_focus()
-	_entry.edit()
-	_entry.select_all()
-	await _answered
-	var answer := _entry.text.strip_edges()
-	_entry.hide()
+	_panel.hide()
+	var answer: String = await _naming.ask(question, suggestion)
+	_panel.show()
 	_close()
-	return answer if not answer.is_empty() else suggestion
+	return answer
 
 
 func _open() -> void:
@@ -103,10 +95,7 @@ func _close() -> void:
 ## Keys and gamepad. Handled before the focused button sees them, so that every
 ## key works the same way for lines and for options.
 func _input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if _entry.visible:
-		_input_while_typing(event)
+	if not visible or _naming.visible:
 		return
 	var step := 0
 	if event is InputEventJoypadMotion:
@@ -132,20 +121,10 @@ func _input(event: InputEvent) -> void:
 		(_options.get_child(index) as Button).grab_focus()
 
 
-## Every key writes, apart from these. A gamepad accepts the name as it stands.
-func _input_while_typing(event: InputEvent) -> void:
-	var is_button := event is InputEventJoypadButton
-	var is_done := event.is_action_pressed("interact") if is_button else event.is_action_pressed("ui_text_submit")
-	if is_done:
-		_answered.emit(-1)
-	if is_done or is_button or event.is_action("ui_cancel") or event.is_action("ui_focus_next") or event.is_action("ui_focus_prev"):
-		get_viewport().set_input_as_handled()
-
-
 ## A click or tap anywhere moves on from a line. Options are buttons.
 func _gui_input(event: InputEvent) -> void:
 	var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
-	if clicked and _options.get_child_count() == 0 and not _entry.visible:
+	if clicked and _options.get_child_count() == 0 and not _naming.visible:
 		accept_event()
 		_answered.emit(-1)
 
@@ -173,6 +152,7 @@ func _build_interface() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", _style(IRON, BRASS, 3, 20))
 	add_child(panel)
+	_panel = panel
 
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,22 +166,14 @@ func _build_interface() -> void:
 	_options.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_options.add_theme_constant_override("separation", 8)
 	column.add_child(_options)
-	_entry = LineEdit.new()
-	_entry.max_length = NAME_LENGTH
-	_entry.context_menu_enabled = false
-	_entry.custom_minimum_size.y = 56
-	_entry.add_theme_font_size_override("font_size", TEXT_SIZE)
-	_entry.add_theme_color_override("font_color", TEXT)
-	_entry.add_theme_stylebox_override("normal", _style(FOREST, BRASS, 4, 10))
-	_entry.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_entry.hide()
-	column.add_child(_entry)
 	_hint = _add_label(column, BRASS, HINT_SIZE)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_naming = NamingBox.new()
+	add_child(_naming)
 
 
-func _add_label(parent: Control, color: Color, font_size: int) -> Label:
-	var label := Label.new()
+func _add_label(parent: Control, color: Color, font_size: int) -> PromptLabel:
+	var label := PromptLabel.new()
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_shadow_color", SHADOW)
 	label.add_theme_constant_override("shadow_offset_x", 2)

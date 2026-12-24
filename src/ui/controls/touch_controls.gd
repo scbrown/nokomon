@@ -1,0 +1,178 @@
+class_name TouchControls
+extends CanvasLayer
+## A ring to walk with and buttons for interact and the satchel, for playing by
+## touch. They send the normal input actions, so nothing else knows of them.
+##
+## They show after a touch, until a key or a button is pressed, and only while
+## the player may walk. Whatever covers the world, such as a talk, the satchel or
+## a battle, stops the player, so the controls never lie over it.
+
+const RING: Texture2D = preload("res://assets/gen/controls_ring.png")
+const KNOB: Texture2D = preload("res://assets/gen/controls_knob.png")
+const BUTTON: Texture2D = preload("res://assets/gen/controls_button.png")
+const BUTTON_DOWN: Texture2D = preload("res://assets/gen/controls_button_down.png")
+const HAND: Texture2D = preload("res://assets/gen/controls_hand.png")
+const SATCHEL: Texture2D = preload("res://assets/gen/satchel_badge.png")
+## Screen pixels to one source pixel, as in the rest of the interface.
+const PIXEL := 3
+## From the edges, and between the two buttons.
+const MARGIN := 30.0
+const GAP := 18.0
+## How far the thumb pushes the knob before the player runs.
+const REACH := 72.0
+## A thumb that comes down this far beside the ring still finds it.
+const SLACK := 36.0
+const NO_FINGER := -1
+const DIRECTIONS: Dictionary[StringName, Vector2] = {
+	&"move_left": Vector2.LEFT, &"move_right": Vector2.RIGHT,
+	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN,
+}
+
+## Set this to whoever walks with the ring.
+var player: PlayerController
+var _ring: TextureRect
+var _knob: TextureRect
+## The buttons, by the action each one sends.
+var _buttons: Dictionary[StringName, TextureRect] = {}
+var _walking_finger := NO_FINGER
+var _pressing_fingers: Dictionary[int, StringName] = {}
+## How strongly each action is held down by these controls.
+var _held: Dictionary[StringName, float] = {}
+
+
+func _ready() -> void:
+	add_child(InputGuard.new())
+	_ring = _add_picture(self, RING)
+	_knob = _add_picture(_ring, KNOB)
+	_add_button(&"interact", HAND, 1)
+	_add_button(&"open_inventory", SATCHEL, PIXEL)
+	get_viewport().size_changed.connect(_place)
+	_place()
+	hide()
+
+
+## Only here do they appear, so the tap that ends a talk cannot also press them.
+func _process(_delta: float) -> void:
+	var usable := Prompts.device == Prompts.Device.TOUCH and player != null and player.input_enabled
+	if usable and not visible:
+		_place()
+	elif visible and not usable:
+		_let_go()
+	visible = usable
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_let_go()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touch(event.index, event.position)
+		else:
+			_lift(event.index)
+	elif event is InputEventScreenDrag and event.index == _walking_finger:
+		_push(event.position)
+
+
+func _touch(finger: int, at: Vector2) -> void:
+	if _walking_finger == NO_FINGER and _ring.get_global_rect().grow(SLACK).has_point(at):
+		_walking_finger = finger
+		_push(at)
+		get_viewport().set_input_as_handled()
+		return
+	for action in _buttons:
+		if _buttons[action].get_global_rect().has_point(at):
+			_pressing_fingers[finger] = action
+			_buttons[action].texture = BUTTON_DOWN
+			_hold(action, 1.0)
+			get_viewport().set_input_as_handled()
+
+
+func _lift(finger: int) -> void:
+	if finger == _walking_finger:
+		_walking_finger = NO_FINGER
+		_walk(Vector2.ZERO)
+	elif _pressing_fingers.has(finger):
+		var action := _pressing_fingers[finger]
+		_pressing_fingers.erase(finger)
+		if not action in _pressing_fingers.values():
+			_buttons[action].texture = BUTTON
+			_hold(action, 0.0)
+
+
+func _let_go() -> void:
+	_lift(_walking_finger)
+	for finger: int in _pressing_fingers.keys():
+		_lift(finger)
+
+
+func _push(at: Vector2) -> void:
+	_walk(((at - _ring.get_global_rect().get_center()) / REACH).limit_length())
+
+
+func _walk(push: Vector2) -> void:
+	_knob.position = ((_ring.size - _knob.size) / 2.0 + push * REACH).snapped(Vector2.ONE * PIXEL)
+	for action in DIRECTIONS:
+		_hold(action, maxf(push.dot(DIRECTIONS[action]), 0.0))
+
+
+func _hold(action: StringName, strength: float) -> void:
+	if is_equal_approx(_held.get(action, 0.0), strength):
+		return
+	_held[action] = strength
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = strength > 0.0
+	event.strength = strength
+	Input.parse_input_event(event)
+
+
+func _place() -> void:
+	var area := safe_area(
+		get_viewport().get_visible_rect(), get_viewport().get_screen_transform(),
+		get_window().position, _display_safe_area(),
+	).grow(-MARGIN)
+	_ring.position = Vector2(area.position.x, area.end.y - _ring.size.y)
+	var interact := _buttons[&"interact"]
+	interact.position = area.end - interact.size
+	# Up and to the left, where the thumb swings.
+	var satchel := _buttons[&"open_inventory"]
+	satchel.position = interact.position - Vector2(satchel.size.x * 0.35, satchel.size.y + GAP)
+	_walk(Vector2.ZERO)
+
+
+## The part of the canvas that no notch or rounded corner covers. The display
+## and the window are in screen pixels.
+static func safe_area(canvas: Rect2, canvas_to_window: Transform2D, window_position: Vector2i, display: Rect2i) -> Rect2:
+	var clear := canvas_to_window.affine_inverse() * Rect2(display.position - window_position, display.size)
+	var area := canvas.intersection(clear)
+	# A window on another screen, or a display that does not say.
+	return area if area.size.x >= canvas.size.x / 2.0 and area.size.y >= canvas.size.y / 2.0 else canvas
+
+
+## A browser keeps the page clear of the notch by itself.
+func _display_safe_area() -> Rect2i:
+	return Rect2i() if OS.has_feature("web") else DisplayServer.get_display_safe_area()
+
+
+func _add_button(action: StringName, icon: Texture2D, icon_scale: int) -> void:
+	var button := _add_picture(self, BUTTON)
+	var picture := _add_picture(button, icon)
+	picture.size *= icon_scale
+	picture.position = ((button.size - picture.size) / 2.0).snapped(Vector2.ONE * PIXEL)
+	_buttons[action] = button
+
+
+func _add_picture(parent: Node, texture: Texture2D) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.size = texture.get_size()
+	parent.add_child(picture)
+	return picture

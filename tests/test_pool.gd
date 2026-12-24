@@ -127,7 +127,7 @@ func _befriend() -> void:
 	# A name of the player's own. The letters and Backspace only write.
 	await _press(KEY_W)
 	await _press(KEY_F)
-	_expect(main.dialogue._entry.visible, "the player may write a name")
+	_expect(main.dialogue._naming.visible, "the player may write a name")
 	var before := main.world.player.position
 	await _press(KEY_BACKSPACE)
 	for letter in "Fwas d ":
@@ -136,7 +136,7 @@ func _befriend() -> void:
 	await _press(KEY_ESCAPE)
 	await _press(KEY_BACKSPACE)
 	await _press(KEY_BACKSPACE)
-	_expect(main.dialogue._entry.text == "Fwas ", "the name so far: '%s'" % main.dialogue._entry.text)
+	_expect(main.dialogue._naming._name == "Fwas ", "the name so far: '%s'" % main.dialogue._naming._name)
 	_expect(not main.inventory.visible and main.world.player.position == before, "nothing else reacts")
 	await _press(KEY_ENTER)
 	var friend: CreatureInstance = main.session.party.back()

@@ -25,7 +25,11 @@ const HINT_SIZE := 22
 const KEY_SIZE := Vector2(80, 60)
 const PORTRAIT_SCALE := 3
 const STICK_THRESHOLD := 0.5
-const HINT := "TYPE, OR PICK LETTERS WITH ARROWS / STICK AND ENTER / A"
+const HINTS: Array[String] = [
+	"TYPE, OR PICK LETTERS WITH THE ARROWS AND {ui_accept}",
+	"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+	"TAP THE LETTERS, THEN DONE",
+]
 
 var _name := ""
 ## The suggestion still stands and the next letter replaces it.
@@ -33,7 +37,7 @@ var _untouched := false
 var _question: Label
 var _portrait: TextureRect
 var _field: Label
-var _hint: Label
+var _hint: PromptLabel
 var _letters: Array[Button] = []
 var _done: Button
 ## Which way the stick was last pushed.
@@ -95,7 +99,10 @@ func _finish() -> void:
 func _show_name(warning := "") -> void:
 	_field.text = _name if _untouched or _name.length() >= MAX_LENGTH else _name + "_"
 	_field.add_theme_color_override("font_color", BRASS if _untouched else TEXT)
-	_hint.text = HINT if warning.is_empty() else warning
+	if warning.is_empty():
+		_hint.show_prompt(HINTS[0], HINTS[1], HINTS[2])
+	else:
+		_hint.show_text(warning)
 	_hint.add_theme_color_override("font_color", BRASS if warning.is_empty() else WARNING)
 	# Capitals only where a word starts, as names are written.
 	var capital := _untouched or _name.is_empty() or _name[-1] in " -"
@@ -257,8 +264,8 @@ func _build_interface() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _add_label(parent: Control, color: Color, font_size: int) -> Label:
-	var label := Label.new()
+func _add_label(parent: Control, color: Color, font_size: int) -> PromptLabel:
+	var label := PromptLabel.new()
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)

@@ -1226,3 +1226,30 @@ out = "assets/gen/scenery_ground.png"
 #
 #
 #
+
+# === set: controls on the screen ===
+# Three screen pixels to one source pixel, as the satchel.
+[[images]]
+scale = 3
+sprite = "controls_ring"
+out = "assets/gen/controls_ring.png"
+
+[[images]]
+scale = 3
+sprite = "controls_knob"
+out = "assets/gen/controls_knob.png"
+
+[[images]]
+scale = 3
+sprite = "controls_button"
+out = "assets/gen/controls_button.png"
+
+[[images]]
+scale = 3
+sprite = "controls_button_down"
+out = "assets/gen/controls_button_down.png"
+
+[[images]]
+scale = 3
+sprite = "controls_hand"
+out = "assets/gen/controls_hand.png"

@@ -244,7 +244,11 @@ func _new_page(title := "") -> void:
 
 
 func _add_hint() -> void:
-	var hint := _add_label(_page, "F / A  CONTINUE", BRASS, SMALL_SIZE)
+	var hint := PromptLabel.new()
+	hint.add_theme_color_override("font_color", BRASS)
+	hint.add_theme_font_size_override("font_size", SMALL_SIZE)
+	_page.add_child(hint)
+	hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 

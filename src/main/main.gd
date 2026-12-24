@@ -6,7 +6,7 @@ extends Node
 @onready var battle: BattleScreen = $Interface/BattleScreen
 @onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
-@onready var prompt: Label = $Interface/Hud/Prompt
+@onready var prompt: PromptLabel = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
 
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
@@ -29,7 +29,8 @@ func _ready() -> void:
 	dialogue.opened.connect(world.set_player_input_enabled.bind(false))
 	dialogue.closed.connect(world.set_player_input_enabled.bind(true))
 	world.encounter_requested.connect(_on_encounter_requested)
-	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL"
+	prompt.show_prompt("{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL")
+	($TouchControls as TouchControls).player = world.player
 	notice.text = "Explore Brassleaf and approach a visible Nokomon."
 	# Only the running game uses the player's save. A test or tool that adds this
 	# scene itself is not the current scene, so it cannot touch that file.

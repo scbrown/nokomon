@@ -344,15 +344,41 @@ the fact on `main.session.world_state` before adding `Main` to the tree.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
-which returns the index of the option. `await dialogue.ask(question, suggestion)`
-returns a name the player types, at most 12 letters. The player stands still while
-the box is open.
+which returns the index of the option. The player stands still while the box is
+open.
 
-With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
-also has letters to pick with a gamepad, the arrow keys, the mouse or touch, and
-fits the familiar and any creature: `await naming.ask(question, suggestion,
-portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
-dialogue box and keeps the player from walking meanwhile.
+`await dialogue.ask(question, suggestion)` returns a name of 1 to 12 letters. It
+shows `src/ui/naming/naming_box.gd`, where names are typed or picked from letters
+with a gamepad, the arrow keys, the mouse or touch. With a portrait beside the
+question, use a `NamingBox` directly: `await naming.ask(question, suggestion,
+portrait)`. The caller then adds the box beside the dialogue box and keeps the
+player from walking meanwhile.
+
+**Input and prompts.** Everything works with keyboard and mouse, with a gamepad
+alone and by touch alone. Code reads the actions of the input map, never a key or
+a button:
+
+| Action | Keys | Gamepad | Touch |
+| --- | --- | --- | --- |
+| `move_up`, `_left`, `_down`, `_right` | W A S D | left stick, cross | ring |
+| `interact` | F | A | hand |
+| `open_inventory` | Tab, Backspace | Y | bag |
+| `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
+| `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
+| `sort_items` | S | X | a SORT button |
+
+- No text names a key itself. `Prompts.text(&"interact")` gives `F`, `A` or `HAND`
+  for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
+  a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
+  picks up another device. Both take other words for a gamepad and for touch:
+  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- The ring, the hand and the bag (`src/ui/controls/touch_controls.gd`) show after
+  a touch, until a key or button is pressed, and only while the player may walk.
+  A screen that covers the world therefore calls
+  `world.set_player_input_enabled(false)`, as they all do, and needs buttons of
+  its own for touch, at least 48 units high.
+- `InputGuard` lets go of what is held when the window or browser tab loses the
+  focus and when a gamepad is unplugged.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
