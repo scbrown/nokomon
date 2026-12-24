@@ -48,6 +48,7 @@ func _run() -> void:
 	await _begin(BattleState.Kind.GUARDIAN)
 	_expect(_shaken, "the guardian lands heavily")
 	await _end()
+	Sound.fall_silent()
 	_main.free()
 	print("battle weight: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -187,7 +188,9 @@ func _watch() -> void:
 	_tag_seen = _tag_seen or _screen._tag.visible
 	if _screen._tag.visible:
 		_expect_undistorted(_screen._tag)
-	_shadow_went = _shadow_went or _screen.actors[0]._shadow.position.x > BattleActor.DASH * 0.5
+	var shadow := _screen.actors[0]._shadow
+	var shadow_moved := shadow.position.x - BattleActor.SHADOW.x * shadow.scale.x
+	_shadow_went = _shadow_went or shadow_moved >= BattleActor.DASH * 0.8
 	for side in 2:
 		var actor := _screen.actors[side]
 		var pose := actor.portrait.pose
