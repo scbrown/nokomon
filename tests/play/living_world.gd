@@ -197,8 +197,19 @@ func watch_them_go_home() -> String:
 		return "nobody answers a knock"
 	await player.take("a knock")
 	var words := await _words_to_the_end()
-	story.remark = "at %d s of day %d" % [clock.seconds, clock.day]
-	return "" if Town.AT_THE_DOOR.child.any(func(line: String) -> bool: return line in words) else "no word at the door: %s" % words
+	story.remark = "home at %d s of day %d%s" % [clock.seconds, clock.day, ", out of the rain" if clock.is_raining() else ""]
+	if not Town.AT_THE_DOOR.child.any(func(line: String) -> bool: return line in words):
+		return "no word at the door: %s" % words
+	# The mill keeper is the last to go, and by then the first shower is over.
+	if clock.seconds > PeopleDay.PEOPLE.mill_keeper.evening:
+		return ""
+	if not await hands.walk_to(Vector2(640, 470), 24.0):
+		return "cannot get back into the town"
+	if not await hands.until(func() -> bool: return clock.seconds > PeopleDay.PEOPLE.mill_keeper.evening and town._folk.step_of(&"mill_keeper").is_walking(), 200.0):
+		return "the mill keeper does not go home"
+	await hands.wait(1.5)
+	await player.take("the last one")
+	return ""
 
 
 # --- The snail at the slag ---
