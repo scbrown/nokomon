@@ -5,6 +5,8 @@ extends Node
 ##     Sound.play(&"battle/heal")            # a file in assets/sound/, by its name
 ##     Sound.play_stream(creature.voice)     # one that content names
 ##     Sound.stay_in(&"fernwood")            # a file in assets/sound/places/, or none
+##     Sound.stay_among({&"fernwood": 1.0, &"rain_light": 0.5})  # several, and how loud
+##     Sound.play_far(&"world/evening", 0.5) # once, as loud as a place and behind a voice
 ##     Sound.play_music(&"ending")           # a file in assets/sound/music/, or none
 ##     Sound.speak(&"narration/guide/pool")  # a line of Narration, or none
 ##
@@ -38,10 +40,12 @@ var _may_sound := not OS.has_feature("web")
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
 var _last_played: Dictionary[String, int] = {}
-## Where the player is, and one player for every place that can be heard now. A place
-## fades from as loud as it is, so walking to and fro at a border never clicks.
-var _place := &""
+## What is to be heard where the player is, and how loud, from 0 to 1.
+var _wanted: Dictionary[StringName, float] = {}
+## One player for everything of this that can be heard now. Each fades from as loud as
+## it is, so walking to and fro at a border never clicks.
 var _places: Dictionary[StringName, AudioStreamPlayer] = {}
+var _far := AudioStreamPlayer.new()
 var _music := AudioStreamPlayer.new()
 ## What to play as soon as something may sound.
 var _music_name := &""
@@ -71,8 +75,25 @@ static func name_of(stream: AudioStream) -> String:
 
 
 static func stay_in(place: StringName) -> void:
-	if _node != null:
-		_node._stay_in(place)
+	var alone: Dictionary[StringName, float] = {}
+	if not place.is_empty():
+		alone[place] = 1.0
+	stay_among(alone)
+
+
+## All that is heard here, such as the forest and the rain in it. Whatever was heard
+## before and is not named fades out.
+static func stay_among(places: Dictionary[StringName, float]) -> void:
+	if _node != null and _node._wanted != places:
+		_node._wanted = places.duplicate()
+		_node._begin_places()
+
+
+## Something that belongs to the place and not to what the player does. It has the
+## volume of places, and goes down behind a voice like them.
+static func play_far(sound: StringName, loud := 1.0) -> void:
+	if _node != null and loud > 0.0:
+		_node._play_far(sound, loud)
 
 
 ## Once. It ends by itself, or fades when another begins.
@@ -148,6 +169,8 @@ func _ready() -> void:
 		voice.bus = SoundSettings.SOUNDS
 		_voices.append(voice)
 		add_child(voice)
+	_far.bus = SoundSettings.PLACES
+	add_child(_far)
 	_music.bus = SoundSettings.MUSIC
 	add_child(_music)
 	_voice.bus = SoundSettings.VOICE
@@ -174,7 +197,7 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	for place: StringName in _places.keys():
 		var player := _places[place]
-		var wanted := 1.0 if place == _place else 0.0
+		var wanted: float = _wanted.get(place, 0.0)
 		player.volume_linear = move_toward(player.volume_linear, wanted, delta / PLACE_FADE_SECONDS)
 		if player.volume_linear == 0.0 and wanted == 0.0:
 			_places.erase(place)
@@ -202,7 +225,7 @@ func _on_window_input(event: InputEvent) -> void:
 	# A browser does not take a gamepad for a sign that somebody is there.
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch:
 		_may_sound = true
-		_begin_place()
+		_begin_places()
 		if not _music_name.is_empty():
 			_play_music(_music_name)
 
@@ -261,24 +284,30 @@ func _speak(line: StringName) -> void:
 	began.emit(String(line))
 
 
-func _stay_in(place: StringName) -> void:
-	if place != _place:
-		_place = place
-		_begin_place()
-
-
-## From silence. If it still fades from before, _process() turns it up again.
-func _begin_place() -> void:
-	if not _may_sound or _place.is_empty() or _places.has(_place):
+func _play_far(sound: StringName, loud: float) -> void:
+	if not _may_sound:
 		return
-	var player := AudioStreamPlayer.new()
-	player.bus = SoundSettings.PLACES
-	player.stream = _in_pack(load("%splaces/%s.wav" % [FOLDER, _place]))
-	player.volume_linear = 0.0
-	add_child(player)
-	player.play()
-	_places[_place] = player
-	began.emit("places/%s" % _place)
+	_far.stream = _in_pack(load("%s%s.wav" % [FOLDER, sound]))
+	_far.volume_linear = loud
+	_far.play()
+	began.emit(String(sound))
+
+
+## From silence. What still fades from before is turned up again by _process().
+func _begin_places() -> void:
+	if not _may_sound:
+		return
+	for place in _wanted:
+		if _wanted[place] <= 0.0 or _places.has(place):
+			continue
+		var player := AudioStreamPlayer.new()
+		player.bus = SoundSettings.PLACES
+		player.stream = _in_pack(load("%splaces/%s.wav" % [FOLDER, place]))
+		player.volume_linear = 0.0
+		add_child(player)
+		player.play()
+		_places[place] = player
+		began.emit("places/%s" % place)
 
 
 func _play_music(music: StringName) -> void:

@@ -170,6 +170,7 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	session.in_battle = true
 	world.set_player_input_enabled(false)
 	$Interface/Hud.hide()
+	battle.clock = session.clock
 	battle.teaches_pace = not session.world_state.get_fact(PACE_EXPLAINED)
 	session.world_state.set_fact(PACE_EXPLAINED, true)
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory, world.battle_place())

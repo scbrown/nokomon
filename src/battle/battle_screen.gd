@@ -59,6 +59,8 @@ const WALK_KEYS: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
 }
 
+## The hour and the rain outside, for the picture behind the battle. Null is a dry day.
+var clock: WorldClock
 var state: BattleState
 ## The player's creatures that have stood on the field in this battle.
 var fought: Array[CreatureInstance] = []
@@ -80,7 +82,7 @@ var _satchel: InventoryModel
 var _layout := BattleLayout.wide
 var _view: Control
 var _field: Control
-var _backdrop: TextureRect
+var _backdrop: BattleBackdrop
 var _rival: NinePatchRect
 var _message: NinePatchRect
 var _hint: NinePatchRect
@@ -152,7 +154,7 @@ func fight(
 	_close_menu()
 	_message.hide()
 	_rival.hide()
-	_backdrop.texture = BattleArt.texture("backdrop_" + place)
+	_backdrop.show_place(place, clock)
 	show()
 	_fit_view()
 	state = BattleState.create(party, opponents, kind)
@@ -732,9 +734,8 @@ func _build() -> void:
 	_field.clip_contents = true
 	_field.mouse_filter = MOUSE_FILTER_IGNORE
 	_view.add_child(_field)
-	_backdrop = BattleArt.picture(_field, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
-	_backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
-	_backdrop.draw.connect(_draw_edges)
+	_backdrop = BattleBackdrop.new(_layout.feet_in_picture())
+	_field.add_child(_backdrop)
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, _layout.feet[side]))
 		cards.append(BattleCard.new(side, _layout.cards[side]))
@@ -771,6 +772,7 @@ func _build() -> void:
 func _arrange(upright: bool) -> void:
 	_layout = BattleLayout.upright if upright else BattleLayout.wide
 	_view.size = _layout.view
+	_backdrop.stand(_layout.feet_in_picture())
 	for side in [PLAYER, OPPONENT]:
 		actors[side].position = _layout.feet[side]
 		cards[side].position = _layout.cards[side].position
@@ -798,12 +800,6 @@ func _show_field(room: float) -> void:
 	_field.position = _layout.field.position - Vector2(more, 0)
 	_field.size = _layout.field.size + Vector2(2 * more, 0)
 	_backdrop.position = Vector2(more - _layout.cut, 0)
-
-
-## The backdrop goes on in its mirror image for as far as the view can shake.
-func _draw_edges() -> void:
-	var area := Rect2(Vector2.ZERO, BattleLayout.BACKDROP).grow_individual(SHAKE, 0, SHAKE, 0)
-	_backdrop.draw_texture_rect_region(_backdrop.texture, area, area)
 
 
 func _place_text_box(box: NinePatchRect, rect: Rect2) -> void:

@@ -10,6 +10,7 @@ name of each picture. It answers finding 10 of [a first play](../first-play/READ
 | `party-`, `journal-`, [`satchel-`](satchel-390x800.png), [`name-390x800.png`](name-390x800.png) | What stands side by side in a wide window is one above the other here. The journal has its tabs in two rows. |
 | `talk-390x800.png` | The portrait stands above the words, so that a line is as wide as the box |
 | [`touch/`](touch/town-390x800.png) | With the controls on the screen: the line with the keys stands above them, the notice beside the two bars, and a talk or battle has none of them |
+| [`battle-night-390x800.png`](battle-night-390x800.png) | The light of the hour, and the bright ground around both creatures where they stand upright |
 | `battle-1000x700.png` | Neither wide nor upright: dark above and below the view, no mirror image |
 
 The letters at 390 x 800 have whole pixels: the lowest capital is 7 screen pixels high,

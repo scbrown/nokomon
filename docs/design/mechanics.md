@@ -338,10 +338,13 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
   The town saves its oil while the mill stands still. When the water goes to the town
   all five burn, by day as well, as before. The windows shine at night, but not those of
   the mill keeper's house once the family has left. A familiar that glows lights the
-  same circle as in the Hollow.
+  same circle as in the Hollow, in the west lane as well.
 - **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
   that fill in twenty seconds and dry in fifty, and rings on both and on the pool, if it
-  has water. The leaves keep the rain out of the Hollow.
+  has water. The leaves keep the rain out of the Hollow. A shower begins and ends light
+  and is strong in between (`WorldClock.downpour()`): then more drops fall, and it is louder.
+- **Battles** have the light and the rain of the hour behind them, see "What a battle
+  looks like". What is heard of the rain and the night stands in "Sound".
 - **The bed in the clinic** whose blanket is turned back asks: not now, until the
   morning, or until the evening. The first answer changes nothing. Sleeping heals and
   saves. So whoever wants to see the night need not wait for it. A lost battle takes no
@@ -363,9 +366,9 @@ else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle
 `comes`.
 
 **Shaking and Flashes** in the pause menu is also for players whom flicker and movement
-in the world tire. When it is off, no drops fall, the rings change twice a second, nobody
+in the world tire. When it is off, no drops fall, not in battles either, the rings change twice a second, nobody
 shivers, a warning stands still instead of flashing, and the fireflies of the start menu
-rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
+and of battles rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
 their shape.
 
 ## The Field Journal
@@ -379,6 +382,7 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
 | Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, the rival sent it out |
 | Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
+| See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
 | Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
 | Win its friendship | Its story, its trait and what it grows into |
 
@@ -386,6 +390,10 @@ because what a page says helps the next time (all of this is a **Proposal**).
   the others leave open, so no page is full after one battle. Watching asks for the
   same thing that wins a wary creature: to stand still. Walking on interrupts it and
   loses nothing. A small notebook over the player's head shows that it counts.
+- **The hours** are written down at first sight, without standing still, because the
+  night and the rain do not wait. A page is full without them, and gives no hint that
+  there is more, so nobody has to wait for them. The times in the words come from the
+  spawns (`FieldJournal.HOURS`).
 - **No numbers.** The page says "Stand still for a moment", not how long, and names
   affinities instead of factors.
 - **Hints in pencil.** An empty part says how to fill it, and never what will be there.
@@ -801,6 +809,14 @@ saves and shows the summary.
 by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`
 from x = 1920, `forest` between. Each has its `backdrop_` picture. In the Hollow the
 light comes from the familiar, who sits and watches (**Proposal**).
+`BattleBackdrop` shows town and forest in the light of the hour, with a few drops in the
+rain, the lamp and the windows of the town, and fireflies in dry nights (**Proposal**).
+Around the two who battle the ground keeps the brightness of the day and only takes the
+color of the hour, so half of the outline of every creature has at least 2.5 to 1 against
+what is behind it at every hour; by day it is 2.6. Letters and health lie on frames of
+their own that no hour reaches. Time stands still and no rule knows of it.
+`tests/test_battle_hours.gd` measures this and plays the same battle at noon and in the
+rainy night.
 `BattleArt.effect_of(event)` names the effect of an event. A new kind of event needs
 one there or a line in `BattleArt.WITHOUT_EFFECT`. Effects keep their own time, so
 nobody who holds the confirm key waits for them, and a creature brightens gently at
@@ -1074,6 +1090,15 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   Fernwood and the sanctuary share one, and the Hollow, the clinic and the west lane
   (`farmland`: open wind, a lark) have their own.
   One place fades out while the next fades in, for 1.5 seconds.
+- **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
+  `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while
+  it pours; `drops` from the leaves of Fernwood, the pool and the lane until the puddles
+  are dry; `night_town` and `night_fernwood` with crickets, and an owl in the forest. Birds
+  and people are silent meanwhile, water and a loose shutter are not. In the clinic and
+  in the Hollow the rain is a fifth as loud, and the night is not heard.
+- **Evening and morning** come with a short sound each, `world/evening` and
+  `world/morning`. Like the places, all of this goes down behind a voice, follows the
+  volume of the places, and can be replaced by a sound pack.
 - **Music:** one melody in the start menu and one in the closing scene, each played once
   (**Proposal**). The world and battles have none.
 - **Menus:** every button confirms, and moving between buttons is heard, without any
@@ -1091,6 +1116,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 Sound.play(&"battle/heal")          # a file in assets/sound/, by its name
 Sound.play_stream(creature.voice)   # one that content names
 Sound.stay_in(&"fernwood")          # the place that is heard; &"" for none
+Sound.stay_among({&"fernwood": 1.0, &"rain_light": 0.4})  # several, each with its loudness
+Sound.play_far(&"world/evening")    # once, as loud as the places are set
 Sound.play_music(&"ending")         # &"" lets it fade
 Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one before
 ```

@@ -42,6 +42,14 @@ static func for_window(window: Vector2) -> BattleLayout:
 	return upright if Upright.is_upright(window) else wide
 
 
+## The feet of both, in pixels of the backdrop.
+func feet_in_picture() -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	for place in feet:
+		places.append(place - field.position + Vector2(cut, 0))
+	return places
+
+
 static func _make_upright() -> BattleLayout:
 	var layout := BattleLayout.new()
 	layout.view = Vector2(360, 640)

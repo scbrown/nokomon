@@ -97,6 +97,13 @@ func _capture() -> void:
 		else:
 			_main.progress._advance()
 		await _frames(3)
+	_main.session.clock.sleep_until(WorldClock.Part.NIGHT)
+	world.battle([CreatureInstance.new(foe.definition, 1)] as Array[CreatureInstance], BattleState.Kind.WILD)
+	await _until_choice()
+	await _save("battle-night")
+	battle._chosen.emit(BattleAction.withdraw())
+	while battle.visible:
+		await process_frame
 
 
 func _until_choice() -> void:

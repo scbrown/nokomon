@@ -8,7 +8,7 @@ the running game.
 
 | File | What it shows |
 | --- | --- |
-| [`measurements.md`](measurements.md) | length, size, peak and loudness of all 62 files, and the step at each loop's seam |
+| [`measurements.md`](measurements.md) | length, size, peak and loudness of all 69 files, and the step at each loop's seam |
 | [`calls.png`](calls.png) | the spectra of the fifteen calls; grown creatures beside their first form |
 | [`heard.md`](heard.md) | what was heard, and when, during a scripted walk, a battle and the ending |
 | [`heard.ogg`](heard.ogg), [`heard.png`](heard.png) | what came out of the game meanwhile, and its spectrum |
@@ -18,7 +18,7 @@ the running game.
 
 ## Results
 
-- **Files:** 62 files, 4.7 MB in the repository. The highest peak is 7.4 dB below full
+- **Files:** 69 files, 6.0 MB in the repository. The highest peak is 7.4 dB below full
   scale. Every file that does not loop begins and ends at zero.
 - **Loops:** the step from the last sample to the first is smaller than the largest one
   percent of steps inside each loop, so the seam is no louder than the sound itself.
@@ -29,6 +29,9 @@ the running game.
   signal leaving the page. `tests/tools/smoke_build.py` checks this on every run.
 - **Size:** the web build grows by 0.94 MB, from 40.80 to 41.74 MB; the game's own file
   by 0.85 MB with gzip.
+
+The rain, the night, the evening and the morning came later and are not in the recording;
+see [rain and night](../rain-and-night/README.md). The sizes of the build are from before.
 
 In `heard.md`, the snags, the glow and the water decision were set by the script and not
 played. The walk, the doctor, the battle and the closing scene are the real ones.
