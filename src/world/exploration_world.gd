@@ -240,6 +240,11 @@ func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
 	return to if to == from else _slide(from, to, _is_closed_to_creatures)
 
 
+## Whether something stands here that nobody walks through now.
+func is_solid(position_value: Vector2) -> bool:
+	return _is_blocked(position_value)
+
+
 ## The settlement, the surroundings of the clinic, and the farmyard.
 func is_safe_ground(position_value: Vector2) -> bool:
 	if is_at_farms(position_value):

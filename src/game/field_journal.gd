@@ -62,6 +62,7 @@ const WAYS: Dictionary[String, String] = {
 const HOURS: Dictionary[String, String] = {
 	"asleep": "It sleeps {time}.",
 	"shelters": "It sits out the rain and does not run then.",
+	"climbs": "In the rain it stands on the railway bank, alone.",
 	"gentle": "It hunts nobody {time}, and only comes to look.",
 	"night": "A wild one is about at night only.",
 	"rain": "A wild one is about in the rain only.",

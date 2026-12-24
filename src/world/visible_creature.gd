@@ -18,6 +18,8 @@ const FADE_SPEED := 4.0
 const SHADOW := Color(0.02, 0.05, 0.04, 0.48)
 ## Between the sign and the top of the creature, in source pixels.
 const SIGN_GAP := 3
+## Over what it stands on, and under the light of the evening and the night.
+const UP_Z := 1
 ## The room that a sign takes, in source pixels.
 const SIGN_HEIGHT := 9
 ## Whoever is fainter than this cannot be met.
@@ -37,6 +39,11 @@ var cosmetics: Dictionary = {}
 var spawn: SpawnDefinition
 ## For the next encounter with it.
 var level := 1
+## It has climbed something solid, and is seen in front of it.
+var is_up := false:
+	set(value):
+		is_up = value
+		z_index = UP_Z if value else 0
 ## Null for a creature that a world feature moves.
 var behavior_rules: CreatureBehavior
 ## Hidden, until WildCreatures brings it back.
@@ -144,6 +151,7 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var look := step.x if is_walking else player_place.x - to.x
 	var has_attention := state not in [
 		CreatureBehavior.State.WANDER, CreatureBehavior.State.REST, CreatureBehavior.State.SLEEP,
+		CreatureBehavior.State.ON_ITS_WAY,
 	]
 	var faces_right := _faces_right
 	if (is_walking or has_attention) and absf(look) > 1.0 * delta:
@@ -211,6 +219,7 @@ func leave(for_seconds: float) -> void:
 func come_back() -> void:
 	is_away = false
 	is_in_sight = true
+	is_up = false
 	position = spawn.position
 	self_modulate.a = 0.0
 	if behavior_rules != null:

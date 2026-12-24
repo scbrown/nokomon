@@ -1,7 +1,7 @@
 extends WorldFeature
 ## Galewit's nest on the plough. The bird is not won with food: it leads the player
-## away, comes back when they stand still, and joins whoever lets it settle. The rules
-## are in DecoyBehavior.
+## away, comes back when they stand still, and joins whoever lets it settle. In the rain it
+## sits on the nest and leads nobody anywhere. The rules are in DecoyBehavior.
 
 const SPAWN := &"galewit"
 ## Between the furrows of the farms, see FarmsLayout.
@@ -45,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 			_words.text = TOO_SOON
 		elif WORDS.has(state):
 			_words.text = WORDS[state]
-		elif state == CreatureBehavior.State.WANDER:
+		elif state in [CreatureBehavior.State.WANDER, CreatureBehavior.State.SHELTER]:
 			_words.text = ""
 		_shown = state
 	_words.visible = not _words.text.is_empty()

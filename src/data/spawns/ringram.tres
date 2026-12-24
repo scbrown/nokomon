@@ -10,3 +10,5 @@ position = Vector2(-1872, 1488)
 lowest_level = 7
 highest_level = 9
 home = Rect2(-2160, 1440, 570, 408)
+sleeps = 4
+way_to_bed = Array[Vector2]([Vector2(-1920, 1521)])

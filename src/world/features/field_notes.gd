@@ -123,7 +123,7 @@ static func hour_of(creature: VisibleCreature) -> String:
 		CreatureBehavior.State.SLEEP:
 			return "asleep"
 		CreatureBehavior.State.SHELTER:
-			return "shelters"
+			return "climbs" if creature.is_up else "shelters"
 		CreatureBehavior.State.APPROACH, CreatureBehavior.State.WAIT:
 			return "gentle" if creature.behavior_rules.is_gentle else ""
 	return ""
