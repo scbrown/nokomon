@@ -173,6 +173,28 @@ such a place as it is. `ExplorationWorld.is_at_farms(place)` tells whether a pla
 The creatures are ordinary spawns, and `FarmsLayout` says where everything stands. While
 the player is elsewhere the scenery is hidden and rests.
 
+## What a decision leaves with the familiar
+
+Since each decision the familiar has one habit, for good (`src/game/familiar_habits.gd`,
+`src/world/features/habits.gd`). While the player rests near the place for three seconds it goes there by itself,
+without hurry, and it comes along when they walk on. All of it is a **Proposal**.
+
+| Answer | What it does |
+| --- | --- |
+| The water to the town | drinks from the new stream under the mill wheel |
+| The water to the pool | lies on the bank of the full pool |
+| The path is open | from dusk on it waits where the gate was and looks at the arch |
+| Led around | from dusk on it sits by the last cloth and looks along the stakes |
+| A lane | goes along the stakes of the lane, from one end to the other and back |
+
+Nothing hangs on it, no hint speaks of it, and only a greeting says what it does there. It goes by
+`stroll_to()`, which gives way: any feature that calls `send_to()` or `hurry_to()` has the familiar at once.
+
+**Three people wonder about it** (`src/game/wondering.gd`): the elder is afraid, the child is
+curious, and the porter has seen one like it before and does not say where. Each says so once when it
+has learned three things, and once more when it has learned all eight, after what they
+would say anyway. Nobody knows an answer, so its origin stays open.
+
 ## Starting a battle
 
 A feature starts a battle through the world and waits for the end:

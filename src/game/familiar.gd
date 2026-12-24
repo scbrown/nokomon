@@ -95,6 +95,11 @@ func listens() -> bool:
 	return _facts.get_fact(LISTEN_FACT) == true
 
 
+## How many of the things in MARKS it has learned.
+func learned_count() -> int:
+	return MARKS.values().filter(func(fact: StringName) -> bool: return _facts.get_fact(fact) == true).size()
+
+
 func frames() -> SpriteFrames:
 	return frames_of(_look())
 

@@ -10,3 +10,4 @@ position = Vector2(-1680, 906)
 lowest_level = 8
 highest_level = 10
 home = Rect2(-1944, 780, 450, 252)
+rain_shelter = Vector2(-2490, 696)
