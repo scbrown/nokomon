@@ -15,8 +15,8 @@ amount = 1.0
 
 [resource]
 script = ExtResource("1")
-id = &"earth_the_storm"
-display_name = "Earth the Storm"
+id = &"earthing"
+display_name = "Earthing"
 description = "Lets the storm run off into the ground. Ends its status and raises attack."
 affinity = &"Electric"
 is_instinct = true

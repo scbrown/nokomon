@@ -4,8 +4,20 @@ const POINTS := [&"head", &"neck"]
 ## Creatures already in the game. Art made ahead of its creature data is listed
 ## in the attachment points too, and is checked here once that data exists.
 const PLAYABLE := [
-	"brackenewt", "cindervole", "gloamoth", "mossling", "sparchin", "levinback", "lambcap", "ringram", "galewit",
+	"ampust", "brackenewt", "cindervole", "gloamoth", "mossling", "srmimilghel",
+	"sparchin", "levinback", "lambcap", "ringram", "galewit",
 ]
+## The owner of the game drew these by hand. What they wear is drawn over them; not one
+## pixel of the pictures themselves may change.
+const HAND_DRAWN: Dictionary[StringName, String] = {
+	&"ampust": "3f3ebd6b64140470e182ce995b285aaf921b299a93d903c71971890578909b02",
+	&"srmimilghel": "deba47f28f02327a0e708a3b950bbae766bd0ac66df0cdeefb586496d773ec56",
+}
+## How many pixels of the picture one of a cosmetic covers, in every place and window:
+## 2 to 3.5 on Srmimilghel, 4 to 6 on Ampust.
+const GRAINS: Dictionary[StringName, Array] = {
+	&"ampust": [4.0, 5.0, 5.8, 6.0], &"srmimilghel": [2.0, 2.3, 2.67, 3.0, 3.5],
+}
 
 var failures := 0
 
@@ -26,6 +38,9 @@ func _run() -> void:
 		var definition: CreatureDefinition = load(path)
 		_expect(definition != null and definition.id == StringName(id), "%s resource" % id)
 		if definition == null:
+			continue
+		if HAND_DRAWN.has(definition.id):
+			_test_hand_drawn(definition)
 			continue
 		var idle := definition.battle_idle
 		for frame in idle.get_frame_count(&"idle"):
@@ -58,6 +73,41 @@ func _run() -> void:
 	)
 	print("attachment points: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## The picture is the owner's, and every cosmetic sits on it at every size.
+func _test_hand_drawn(definition: CreatureDefinition) -> void:
+	var id := definition.id
+	var path := definition.battle_texture.resource_path
+	_expect(FileAccess.get_sha256(path) == HAND_DRAWN[id], "%s is as its owner drew it" % id)
+	_expect(definition.battle_idle == null, "%s has one frame" % id)
+	var image := _image(path)
+	var size := Vector2(image.get_size())
+	for point_name: StringName in POINTS:
+		var at = AttachmentPoints.point(id, &"idle", 0, point_name)
+		_expect(at != null and image.get_pixelv(at).a > 0.0, "%s has %s" % [id, point_name])
+	for accessory: StringName in AttachmentPoints.accessory_ids():
+		var point_name := AttachmentPoints.accessory_point(accessory)
+		for grain: float in GRAINS[id]:
+			var label := "%s on %s, %s to a pixel" % [accessory, id, grain]
+			var placed := AttachmentPoints.cosmetic_rects(Rect2(Vector2.ZERO, size), size, id, &"idle", 0, {point_name: accessory}, grain)
+			_expect(placed.size() == 1, label)
+			var place: Rect2 = placed[0][1]
+			var part: Rect2 = placed[0][2]
+			_expect(part == Rect2(Rect2i(part)) and place.size.is_equal_approx(part.size * grain), label + ": whole pixels")
+			# A hat stands on the head with its brim, all else lies on the creature.
+			var touching := Vector2(place.get_center().x, place.end.y - 1.0) if accessory in [&"bowler_hat", &"straw_boater"] else place.get_center()
+			_expect(image.get_pixelv(Vector2i(touching)).a > 0.0, label + ": it touches")
+			if point_name != &"neck":
+				continue
+			var body: Rect2 = Rect2(image.get_used_rect())
+			_expect(place.end.y <= body.end.y + grain, label + ": off the ground")
+			if id == &"srmimilghel":
+				# From one side of the box to the other, and no farther.
+				_expect(absf(place.position.x - 16.0) <= grain and absf(place.end.x - 112.0) <= grain, label + ": %s" % place)
+			else:
+				# Up to the cape.
+				_expect(absf(place.position.y - 148.0) <= grain, label + ": %s" % place)
 
 
 ## Every frame of the familiar, in both looks and all four directions.

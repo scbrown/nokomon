@@ -23,6 +23,16 @@
         ]
       },
       "cuts": {
+        "ampust": {
+          "origin": [
+            3,
+            13
+          ],
+          "size": [
+            11,
+            19
+          ]
+        },
         "cindervole": {
           "origin": [
             10,
@@ -72,6 +82,16 @@
             18,
             9
           ]
+        },
+        "srmimilghel": {
+          "origin": [
+            25,
+            0
+          ],
+          "size": [
+            50,
+            7
+          ]
         }
       },
       "origin": [
@@ -95,6 +115,18 @@
           3
         ]
       },
+      "cuts": {
+        "srmimilghel": {
+          "origin": [
+            7,
+            0
+          ],
+          "size": [
+            15,
+            6
+          ]
+        }
+      },
       "origin": [
         4,
         2
@@ -117,6 +149,16 @@
         ]
       },
       "cuts": {
+        "ampust": {
+          "origin": [
+            4,
+            13
+          ],
+          "size": [
+            12,
+            20
+          ]
+        },
         "cindervole": {
           "origin": [
             11,
@@ -166,6 +208,16 @@
             20,
             8
           ]
+        },
+        "srmimilghel": {
+          "origin": [
+            25,
+            0
+          ],
+          "size": [
+            50,
+            7
+          ]
         }
       },
       "origin": [
@@ -190,6 +242,16 @@
         ]
       },
       "cuts": {
+        "ampust": {
+          "origin": [
+            2,
+            13
+          ],
+          "size": [
+            11,
+            21
+          ]
+        },
         "cindervole": {
           "origin": [
             11,
@@ -239,6 +301,16 @@
             20,
             8
           ]
+        },
+        "srmimilghel": {
+          "origin": [
+            25,
+            0
+          ],
+          "size": [
+            50,
+            7
+          ]
         }
       },
       "origin": [
@@ -264,6 +336,22 @@
     }
   },
   "creatures": {
+    "ampust": {
+      "idle": {
+        "head": [
+          [
+            78,
+            138
+          ]
+        ],
+        "neck": [
+          [
+            100,
+            200
+          ]
+        ]
+      }
+    },
     "brackenewt": {
       "idle": {
         "head": [
@@ -551,6 +639,22 @@
           ]
         ]
       }
+    },
+    "srmimilghel": {
+      "idle": {
+        "head": [
+          [
+            64,
+            14
+          ]
+        ],
+        "neck": [
+          [
+            64,
+            64
+          ]
+        ]
+      }
     }
   },
   "familiar": {
@@ -818,5 +922,19 @@
         ]
       ]
     }
+  },
+  "neck_areas": {
+    "ampust": [
+      0,
+      148,
+      360,
+      352
+    ],
+    "srmimilghel": [
+      16,
+      0,
+      96,
+      120
+    ]
   }
 }

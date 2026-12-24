@@ -106,6 +106,8 @@ func _test_way_in_and_out() -> void:
 
 ## Every home is on open ground, with room to walk to it.
 func _test_places() -> void:
+	var night := Rect2(ClinicInside.at(ClinicInside.DARK.position), ClinicInside.DARK.size * ClinicInside.PIXEL)
+	_expect(not night.intersects(Lane.AREA), "the night around the clinic's rooms does not cover the lane")
 	for id in HERE:
 		var spawn := _creature(id).spawn
 		var walkable := Rect2(Lane.CORNER + Lane.WALKABLE.position, Lane.WALKABLE.size)

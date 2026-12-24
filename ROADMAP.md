@@ -76,7 +76,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of town, with an old migration route running through it. The creatures of the lane move there. | [vision](VISION.md#choices-carry-visible-consequences) |
+| Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
 | Familiar | It learns to dig: into tunnels, and for what lies buried. | [vision](VISION.md#the-familiar) |
 | Weather | Day, night and rain. Creatures behave to match. | [vision](VISION.md#exploration) |
 | Journal | A field journal that you can open and read. Today it is only an item in the satchel. | [item](src/data/items/field_journal.tres) |

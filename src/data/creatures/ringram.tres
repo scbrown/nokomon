@@ -33,7 +33,7 @@ learnset = Dictionary[StringName, int]({
 &"fairy_ring": 1,
 &"quiet_grazing": 1,
 &"shelf_charge": 9,
-&"overnight_growth": 12
+&"night_growth": 12
 })
 behavior = "curious"
 battle_texture = ExtResource("2")

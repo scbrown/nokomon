@@ -33,7 +33,7 @@ learnset = Dictionary[StringName, int]({
 &"near_thunder": 1,
 &"bristle": 1,
 &"levin_bolt": 9,
-&"earth_the_storm": 12
+&"earthing": 12
 })
 behavior = "wary"
 battle_texture = ExtResource("2")

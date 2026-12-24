@@ -3,7 +3,8 @@
 Also writes assets/gen/creature_points.json: the per-frame attachment point
 tracks of every animation of the creatures and the familiar, and the anchor of
 every accessory and of its other forms, read from Pixelsrc atlas renders of the
-sources.
+sources. The creatures in assets/creatures/ are drawn by hand and have no such source,
+so their points are written down beside their pictures, in points.json.
 """
 import json
 from pathlib import Path
@@ -55,6 +56,11 @@ def creature_points():
     for name, points in animation_points(rendered):
         creature, _, state = name.rpartition("_")
         creatures.setdefault(creature, {})[state] = points
+    # Neckwear of a hand-drawn creature is shown only within this part of its picture.
+    neck_areas = {}
+    for path in sorted(Path("assets/creatures").glob("*/points.json")):
+        creatures[path.parent.name] = json.loads(path.read_text())
+        neck_areas[path.parent.name] = creatures[path.parent.name].pop("neck_area")
     accessories = {}
     for name, point in ACCESSORY_POINTS.items():
         accessories[name] = {"point": point, **anchor(rendered["frames"][name])}
@@ -68,7 +74,7 @@ def creature_points():
     # The familiar is no creature. The glow only swaps its palette, so both of
     # its looks share these.
     familiar = dict(animation_points(atlas("characters/familiar.pxl")))
-    return {"accessories": accessories, "creatures": creatures, "familiar": familiar}
+    return {"accessories": accessories, "creatures": creatures, "familiar": familiar, "neck_areas": neck_areas}
 
 
 subprocess.run(["pxl", "build", *sys.argv[1:]], check=True)

@@ -17,8 +17,8 @@ amount = 1.0
 
 [resource]
 script = ExtResource("1")
-id = &"overnight_growth"
-display_name = "Overnight Growth"
+id = &"night_growth"
+display_name = "Night Growth"
 description = "Grows while nobody looks: recovers health for three turns and raises attack."
 affinity = &"Fungus"
 is_instinct = true

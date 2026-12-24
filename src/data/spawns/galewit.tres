@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"galewit"
 creature = &"galewit"
-position = Vector2(1566, 4656)
+position = Vector2(1566, 5808)
 lowest_level = 4
 highest_level = 6
-home = Rect2(1356, 4534, 510, 240)
+home = Rect2(1356, 5686, 510, 240)

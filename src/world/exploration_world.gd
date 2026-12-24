@@ -24,8 +24,9 @@ const TOWN_EDGE := 1096
 const HOLLOW_X := 1920
 const HOLLOW_ENTRANCE_TOP := 400
 const HOLLOW_ENTRANCE_BOTTOM := 620
-## The lane west of Brassleaf lies far below the map, see west_lane.gd.
-const LANE_CORNER := Vector2(576, 4224)
+## The lane west of Brassleaf lies far below the map and the night around the clinic's
+## rooms, see west_lane.gd.
+const LANE_CORNER := Vector2(576, 5376)
 const LANE_SIZE := Vector2(1344, 864)
 const HOLLOW_GROUND := Color("#172422")
 

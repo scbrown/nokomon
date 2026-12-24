@@ -5,6 +5,10 @@ extends SceneTree
 const Lane := preload("res://src/world/features/west_lane.gd")
 const Nest := preload("res://src/world/features/nest_watch.gd")
 ## Everybody at one scale: first forms above, grown ones and the guardian's height below.
+const MIDDLES: Array[Array] = [
+	[-516, -344, -172, 0, 172, 344, 516],
+	[-565, -400, -230, -55, 120, 270, 480],
+]
 const ROWS: Array[Array] = [
 	["mossling", "cindervole", "gloamoth", "brackenewt", "sparchin", "lambcap", "galewit"],
 	["mossbarrow", "kilnvole", "mirewarden", "levinback", "ringram", "srmimilghel", "ampust"],
@@ -45,9 +49,9 @@ func _run() -> void:
 
 
 func _nest() -> void:
-	_main.world.player.position = Nest.NEST + Vector2(250, 60)
+	_main.world.player.position = Nest.NEST + Vector2(300, 60)
 	Input.action_press("move_left")
-	await _seconds(0.5)
+	await _seconds(0.9)
 	Input.action_release("move_left")
 	await _save("4-leads-away")
 	await _seconds(5.0)
@@ -74,7 +78,7 @@ func _same_scale() -> void:
 			var creature := VisibleCreature.new()
 			creature.creature_name = definition.species_name
 			creature.creature_texture = definition.battle_texture
-			creature.position = middle + Vector2((column - 3) * 172, -90 + row * 230)
+			creature.position = middle + Vector2(MIDDLES[row][column], -90 + row * 230)
 			stage.add_child(creature)
 	await _save("6-everybody-at-one-scale")
 	stage.free()
@@ -82,7 +86,7 @@ func _same_scale() -> void:
 
 ## Brackenewt soaks the opponent, then Sparchin takes its place.
 func _soaked() -> void:
-	var opponent := CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 6)
+	var opponent := CreatureInstance.new(ContentCatalog.creature(&"gloamoth"), 6)
 	var sparchin := CreatureInstance.new(ContentCatalog.creature(&"sparchin"), 6, "Thistle")
 	_main.session.party.assign([CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 6, "Puddle"), sparchin])
 	_main.world.battle([opponent] as Array[CreatureInstance], BattleState.Kind.WILD)
@@ -91,7 +95,7 @@ func _soaked() -> void:
 	await _press("Switch")
 	await _press("Party1")
 	await _press("Techniques")
-	await _press("Static Prick")
+	await _press("Rail Spark")
 	while not _main.battle._label_of(_main.battle._message).text.contains("Being Soaked"):
 		await process_frame
 	await _save("8-soaked-and-electric")

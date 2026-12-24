@@ -7,39 +7,37 @@ extends WorldFeature
 
 const CORNER := ExplorationWorld.LANE_CORNER
 const AREA := Rect2(CORNER, ExplorationWorld.LANE_SIZE)
-const TILE := WorldScenery.TILE
-## One letter for every place where four tiles meet, as in SceneryLayout.
+## The letters are those of FarmGround.
 const GROUND: Array[String] = [
-	"FFFFFFFFFFFFFFF",
-	"PPPPPPPPPPPPPPP",
-	"FFFFFFFFFFFFFFF",
-	"FFFFFFFFEEEEEEF",
-	"FFFFFFFFEEEEEEF",
-	"FFFFFFFFEEEEEEF",
-	"FFFFFFFFFFFFFFF",
+	"MMMMMMMMMMMMMMM",
+	"EEEEEEEEEEEEEEE",
+	"MMMMMMMMMMMMMMM",
+	"MMMMMMMMMMMMMMM",
+	"MMMMMMMMMSSSSSM",
+	"MMMMMMMMMSSSSSM",
+	"MMMMMMMMMMMMMMM",
 	"PPPPPPPPPPPPPPP",
 	"FFFFFFFFFFFFFFF",
 	"FFFFFFFFFFFFFFF",
 ]
-const FURROWS: Texture2D = preload("res://assets/gen/lane_furrows.png")
 ## The ploughed strip, counted from the corner like everything below.
-const PLOUGH := Rect2(816, 312, 480, 144 + 48)
+const PLOUGH := Rect2(816, 336, 480, 192)
 const RAIL_FEET := 168
 const RAIL_STEP := 48
 ## Picture, and where its lower middle stands: the hedge with two gaps, the pasture's
 ## fence, and the trees that close the lane.
 const THINGS: Array[Array] = [
-	["shrub_berry", 60, 285], ["shrub_fern", 156, 279], ["shrub_berry", 252, 288], ["shrub_fern", 342, 282],
-	["shrub_berry", 552, 285], ["shrub_fern", 648, 282], ["shrub_berry", 744, 288], ["shrub_fern", 834, 279],
-	["shrub_berry", 1056, 285], ["shrub_fern", 1152, 282], ["shrub_berry", 1248, 288],
+	["hedge", 48, 288], ["hedge", 144, 288], ["hedge", 240, 288], ["hedge_bush", 300, 291],
+	["hedge_bush", 552, 291], ["hedge", 612, 288], ["hedge", 708, 288], ["hedge", 804, 288], ["hedge_bush", 864, 291],
+	["hedge_bush", 1080, 291], ["hedge", 1140, 288], ["hedge", 1236, 288], ["hedge", 1332, 288],
 	["fence", 48, 600], ["fence", 144, 600], ["fence", 240, 600], ["fence", 528, 600], ["fence", 624, 600],
-	["crate", 1272, 285],
 	["tree_birch", 90, 888], ["shrub_fern", 210, 858], ["tree_oak", 360, 900], ["shrub_berry", 510, 861],
 	["tree_birch", 660, 891], ["shrub_fern", 780, 858], ["tree_fir", 900, 903], ["shrub_berry", 1020, 861],
 	["tree_oak", 1155, 897], ["shrub_fern", 1290, 858],
-	["grass", 96, 360], ["flowers_pale", 201, 450], ["grass", 330, 372], ["flowers_gold", 432, 516], ["grass", 522, 402],
-	["stones", 690, 540], ["grass", 726, 390], ["flowers_pale", 621, 471], ["grass", 111, 543], ["stone_mossy", 465, 330],
-	["grass", 420, 798], ["flowers_gold", 1200, 795], ["grass", 816, 801],
+	["tall_grass", 96, 360], ["cornflowers", 201, 450], ["tall_grass", 330, 372], ["poppies", 432, 516],
+	["tall_grass", 522, 402], ["stones", 690, 540], ["tall_grass", 726, 390], ["cornflowers", 621, 471],
+	["tall_grass", 111, 543], ["stone_mossy", 465, 330], ["poppies", 288, 498], ["tall_grass", 1236, 576],
+	["poppies", 1008, 567], ["grass", 420, 798], ["flowers_gold", 1200, 795], ["grass", 816, 801],
 ]
 ## Where the middle of the player can be.
 const WALKABLE := Rect2(27, 90, 1305, 726)
@@ -50,7 +48,7 @@ const BACK_IN_TOWN := Vector2(30, 456)
 const LANE_END := Rect2(1323, 90, 30, 726)
 const AT_THE_END := Vector2(1305, 684)
 ## In the town, clear of barrels and rails.
-const SIGNPOST := Vector2(120, 408)
+const SIGNPOST := Vector2(162, 414)
 const GATE_SIGNPOST := CORNER + Vector2(57, 762)
 const READ_REACH := 72.0
 const TOWN_SIGN := ["West: the lane to the fields.", "East: Fernwood."]
@@ -159,30 +157,13 @@ func _fade_to(alpha: float) -> Tween:
 
 
 func _lay_ground() -> void:
-	var layer := TileMapLayer.new()
-	layer.name = "Terrain"
-	layer.tile_set = WorldScenery.GROUND
-	layer.position = CORNER
-	layer.scale = Vector2.ONE * ExplorationWorld.PIXEL
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	layer.z_index = WorldScenery.GROUND_Z
-	add_child(layer)
-	var tiles := WorldScenery._tiles_by_corners()
-	for y in GROUND.size() - 1:
-		for x in GROUND[y].length() - 1:
-			var choices: Array = tiles[GROUND[y].substr(x, 2) + GROUND[y + 1].substr(x, 2)]
-			var is_other := choices.size() > 1 and WorldScenery._chance(Vector2i(x, y), 4) == 0
-			layer.set_cell(Vector2i(x, y), 0, choices[1 if is_other else 0])
-	var step := FURROWS.get_size() * ExplorationWorld.PIXEL
-	for y in int(PLOUGH.size.y / step.y):
-		for x in int(PLOUGH.size.x / step.x):
-			var strip := WorldArt.lay(self, FURROWS, CORNER + PLOUGH.position + Vector2(x, y) * step)
-			strip.z_index = WorldScenery.FLOOR_Z
+	var ground := FarmGround.new(GROUND)
+	ground.position = CORNER
+	add_child(ground)
 
 
 func _place(thing: String, feet: Vector2) -> void:
-	var sprite := WorldArt.stand(self, WorldScenery.picture(thing), feet)
+	var sprite := WorldArt.stand(self, FarmScenery.picture(thing), feet)
 	if thing in WorldScenery.FLAT:
 		sprite.z_index = WorldScenery.FLAT_Z
-	if WorldScenery.BASES.has(thing):
-		_solid.append(WorldScenery.base_of(thing, feet))
+	_solid.append_array(FarmScenery.bases_of(thing, feet))
