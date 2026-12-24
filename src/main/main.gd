@@ -49,6 +49,8 @@ func _ready() -> void:
 	if save_store == null and get_tree().current_scene == self:
 		save_store = SaveStore.new()
 	session.store = save_store
+	if save_store != null:
+		Settings.open(save_store.path)
 	session.saving.connect(func() -> void: session.player_position = world.player.position)
 	session.save_failed.connect(_on_save_failed)
 	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))

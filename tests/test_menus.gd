@@ -74,10 +74,30 @@ func _test_pause() -> void:
 		_expect(not main.inventory.visible and not main.party_screen.visible, "no other screen over the pause menu")
 	for step in 3:
 		await _stick()
-	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "the stick moves one step for each push")
+	_expect(_focused(main.pause._list) == MenuList.SHAKING, "the stick moves one step for each push")
+	await _test_shaking(main.pause._list)
+	await _stick()
+	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "leaving comes last")
 	await _pad(JOY_BUTTON_A)
 	_expect(current_scene is StartMenu, "back at the start menu")
 	_expect(FileAccess.file_exists(_path), "and the game is saved")
+
+
+## The choice holds at once and is kept beside the save, not in it.
+func _test_shaking(list: MenuList) -> void:
+	var before := Settings.shaking_and_flashes
+	var kept := _path.get_base_dir().path_join(Settings.FILE)
+	_expect(not FileAccess.file_exists(kept), "nothing is kept before the player chooses")
+	for on: bool in [not before, before, false]:
+		if on != Settings.shaking_and_flashes:
+			await _key(KEY_F)
+		_expect(Settings.shaking_and_flashes == on, "shaking and flashes: %s" % on)
+		_expect(list.option_text(MenuList.SHAKING).ends_with("On" if on else "Off"), "and it says so")
+	_expect(FileAccess.file_exists(kept), "the choice is kept")
+	Settings.shaking_and_flashes = true
+	Settings.open(_path)
+	_expect(not Settings.shaking_and_flashes, "and read again")
+	await _key(KEY_F)
 
 
 func _test_where_pause_stays_shut() -> void:
