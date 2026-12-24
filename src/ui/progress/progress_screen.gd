@@ -23,6 +23,8 @@ const SMALL_SIZE := 22
 const MARGIN := 24
 ## How long the EXP bars take to fill. The first key press finishes them.
 const FILL_SECONDS := 1.2
+## A new form is heard once the sound of the change has died down.
+const CALL_AFTER_SECONDS := 1.3
 const ICONS := "res://assets/gen/battle/affinity_%s.png"
 ## Taller art is not drawn on the game's pixel grid.
 const LARGEST_PIXEL_ART := 64
@@ -109,6 +111,7 @@ func _show_summary(gains: Array[ProgressGain]) -> void:
 	_add_hint()
 	_filled = 0.0
 	_fill_rows()
+	Sound.play(&"battle/exp")
 	await _continued
 	_rows.clear()
 
@@ -163,6 +166,8 @@ func _offer_evolution(creature: CreatureInstance, form: CreatureDefinition) -> v
 		if session.inventory.find_entry(accessory_id) == null:
 			session.inventory.add_item(ContentCatalog.item(accessory_id))
 	session.save()
+	Sound.play(&"battle/evolve")
+	create_tween().tween_callback(Sound.play_stream.bind(form.voice)).set_delay(CALL_AFTER_SECONDS)
 	_new_page("%s became a %s!" % [old_name, form.species_name])
 	var result := VBoxContainer.new()
 	result.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -196,6 +201,8 @@ func _process(delta: float) -> void:
 func _fill_rows() -> void:
 	for row in _rows:
 		row.fill(_filled)
+	if _filled >= 1.0 and _rows.any(func(row: SummaryRow) -> bool: return row.gain.levels() > 0):
+		Sound.play(&"battle/level")
 
 
 ## This comes before Main, so the satchel stays closed. The dialogue box takes

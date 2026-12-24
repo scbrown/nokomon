@@ -28,6 +28,8 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
+	Sound.stay_in(&"")
+	Sound.play_music(&"start")
 	_build_interface()
 	_save = store.load_save()
 	_show_first_page()
@@ -38,6 +40,7 @@ func _show_first_page() -> void:
 	if _save != null:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
+	options[MenuList.SOUND] = ""
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"

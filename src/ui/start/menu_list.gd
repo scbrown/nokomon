@@ -14,11 +14,17 @@ signal cancelled
 
 ## This option is done here: it changes the window and its own words.
 const FULL_SCREEN := &"full_screen"
+## And this one: it shows how loud everything is, and leads back.
+const SOUND := &"sound"
+const SOUND_OFF := &"sound_off"
+const SOUND_BACK := &"sound_back"
 const TEXT_SIZE := 28
 const ROW_HEIGHT := 63
 const STICK_THRESHOLD := 0.5
 
 var _buttons: Dictionary[StringName, Button] = {}
+## What the list showed before the sound settings; empty while they are not shown.
+var _before_sound: Dictionary[StringName, String] = {}
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
 
@@ -46,6 +52,7 @@ func show_options(options: Dictionary[StringName, String]) -> void:
 		add_child(button)
 		_buttons[id] = button
 	_name_full_screen()
+	_name_sound()
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	(_buttons.values()[0] as Button).grab_focus()
 
@@ -59,11 +66,60 @@ func option_text(id: StringName) -> String:
 
 
 func _pick(id: StringName) -> void:
-	if id == FULL_SCREEN:
+	Sound.play(&"menu/confirm")
+	if id == SOUND:
+		_open_sound()
+	elif id == SOUND_BACK:
+		_close_sound()
+	elif id == SOUND_OFF or SoundSettings.KINDS.has(id):
+		_turn_sound(id)
+	elif id == FULL_SCREEN:
 		get_window().mode = Window.MODE_WINDOWED if _is_full_screen() else Window.MODE_FULLSCREEN
 		_name_full_screen()
 	else:
 		picked.emit(id)
+
+
+func _open_sound() -> void:
+	var before: Dictionary[StringName, String] = {}
+	for id in _buttons:
+		before[id] = option_text(id)
+	var options: Dictionary[StringName, String] = {}
+	for kind in SoundSettings.KINDS:
+		options[kind] = ""
+	options[SOUND_OFF] = ""
+	options[SOUND_BACK] = "Back"
+	show_options(options)
+	_before_sound = before
+
+
+func _close_sound() -> void:
+	show_options(_before_sound)
+	_before_sound = {}
+	_buttons[SOUND].grab_focus()
+
+
+func _turn_sound(id: StringName) -> void:
+	var settings := Sound.current_settings()
+	if id == SOUND_OFF:
+		settings.is_off = not settings.is_off
+	else:
+		settings.turn(id)
+	Sound.apply_settings()
+	_name_sound()
+
+
+## A row of marks, as many as it is loud.
+func _name_sound() -> void:
+	if has_option(SOUND):
+		_buttons[SOUND].text = "Sound"
+	if not has_option(SOUND_OFF):
+		return
+	var settings := Sound.current_settings()
+	for kind in SoundSettings.KINDS:
+		var step := settings.step(kind)
+		_buttons[kind].text = "%s   %d of %d" % [SoundSettings.KINDS[kind], step, SoundSettings.LOUDEST]
+	_buttons[SOUND_OFF].text = "All Sound   %s" % ("Off" if settings.is_off else "On")
 
 
 func _is_full_screen() -> bool:
@@ -92,7 +148,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 			_pick(_buttons.keys()[_selected()])
 		elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
-			cancelled.emit()
+			if _before_sound.is_empty():
+				cancelled.emit()
+			else:
+				_close_sound()
 		elif event.is_action_pressed("move_up", true) or event.is_action_pressed("ui_up", true):
 			_move(-1)
 		elif event.is_action_pressed("move_down", true) or event.is_action_pressed("ui_down", true):

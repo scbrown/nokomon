@@ -72,6 +72,7 @@ func _input(event: InputEvent) -> void:
 			_close_party()
 		else:
 			party_screen.open_party()
+			Sound.play(&"world/satchel")
 			_update_player_input()
 		get_viewport().set_input_as_handled()
 
@@ -106,12 +107,14 @@ func _close_party() -> void:
 
 func _open_inventory() -> void:
 	inventory.show()
+	Sound.play(&"world/satchel")
 	inventory.show_status(StoryGuide.line(session.party, session.world_state))
 	world.set_player_input_enabled(false)
 
 
 func _close_inventory() -> void:
 	inventory.hide()
+	Sound.play(&"world/satchel", 0.85)
 	_update_player_input()
 	if not _item_result_shown:
 		notice.text = "Satchel closed."

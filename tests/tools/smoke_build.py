@@ -277,6 +277,26 @@ NOTE_START = """
 })();
 """
 
+# Runs before the page: counts what the game lets sound, and what of it came before
+# the browser allows any sound.
+NOTE_SOUND = """
+(() => {
+  window.smokeSound = {early: 0, begun: 0, state: () => 'none'};
+  const Context = window.AudioContext;
+  window.AudioContext = class extends Context {
+    constructor(...options) {
+      super(...options);
+      window.smokeSound.state = () => this.state;
+    }
+  };
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...when) {
+    window.smokeSound[navigator.userActivation.hasBeenActive ? 'begun' : 'early'] += 1;
+    return start.apply(this, when);
+  };
+})();
+"""
+
 # The save in the browser storage that holds user://, or null.
 READ_SAVE = """
 new Promise((resolve) => {
@@ -337,7 +357,7 @@ class WebGame:
         self.chrome = subprocess.Popen(
             [os.environ.get("CHROME", "google-chrome"), "--headless=new", "--remote-debugging-pipe",
              f"--user-data-dir={self.profile}", "--no-first-run", "--no-default-browser-check",
-             "--disable-background-networking", "--mute-audio", "--window-size=%d,%d" % SIZE,
+             "--disable-background-networking", "--mute-audio", "--autoplay-policy=document-user-activation-required", "--window-size=%d,%d" % SIZE,
              "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"],
             preexec_fn=connect, close_fds=False, start_new_session=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -354,7 +374,8 @@ class WebGame:
             self._send(domain + ".enable")
         self._send("Emulation.setDeviceMetricsOverride",
                    width=SIZE[0], height=SIZE[1], deviceScaleFactor=1, mobile=False)
-        self._send("Page.addScriptToEvaluateOnNewDocument", source=NOTE_START)
+        for script in (NOTE_START, NOTE_SOUND):
+            self._send("Page.addScriptToEvaluateOnNewDocument", source=script)
 
     def _read(self, descriptor):
         with os.fdopen(descriptor, "rb") as pipe:
@@ -431,6 +452,20 @@ class WebGame:
     def start(self):
         self._launch()
         self._open()
+        time.sleep(1)
+        state, early, _begun = self._sound()
+        if early or state == "running":
+            raise Failure(f"sound before the first key: {early} begun, the browser's sound is {state}")
+
+    def _sound(self):
+        return self._evaluate("[smokeSound.state(), smokeSound.early, smokeSound.begun]")
+
+    def stop(self):
+        state, early, begun = self._sound()
+        print(f"  sound: {early} before the first key, {begun} after it, the browser's sound is {state}")
+        if early or not begun or state != "running":
+            raise Failure("the game is not heard in the browser as it should be")
+        self._quit_chrome()
 
     def key(self, name, seconds=0.1):
         key, code, number = self.KEYS[name]
@@ -452,8 +487,6 @@ class WebGame:
         self._send("Browser.close")
         self.chrome.wait(timeout=20)
         os.close(self.commands)
-
-    stop = _quit_chrome
 
     def close(self):
         if self.chrome and self.chrome.poll() is None:

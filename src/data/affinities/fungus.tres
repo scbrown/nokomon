@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/data/affinity_definition.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/sound/strikes/spore.wav" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ display_name = "Fungus"
 color = Color(0.72549, 0.541176, 0.415686, 1)
 strong_against = Array[StringName]([&"Plant", &"Bug", &"Ghost"])
 resists = Array[StringName]([&"Bug", &"Fungus", &"Ghost", &"Air"])
+strike = ExtResource("sound")
