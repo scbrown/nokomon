@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the main scene with a temporary save: a new game, the familiar's name,
 ## following, the Hollow closed, the lesson, the Hollow open, and a restart.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const IN_FERNS := Vector2(1650, 480)
 const ENTRANCE := Vector2(1880, 510)
 
@@ -15,10 +16,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Six times as fast, in the same steps of a sixtieth of a second.
-	Engine.time_scale = 6.0
-	Engine.physics_ticks_per_second = 360
-	Engine.max_physics_steps_per_frame = 12
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_familiar_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _opening()

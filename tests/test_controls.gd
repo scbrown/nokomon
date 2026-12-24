@@ -4,6 +4,7 @@ extends SceneTree
 ## alone, all as raw events. Then the parts: every action on a gamepad, letting go
 ## of held keys, and the controls on the screen.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const COSMETICS := 3
 const GAMEPAD_BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"interact": JOY_BUTTON_A, &"open_inventory": JOY_BUTTON_Y, &"open_party": JOY_BUTTON_X,
@@ -35,9 +36,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	root.size = Vector2i(640, 360)
 	_test_safe_area()
 	await _play_with_keys()

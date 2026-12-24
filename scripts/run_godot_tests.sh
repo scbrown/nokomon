@@ -8,7 +8,9 @@
 # class_name scripts and imported assets cannot load without it), then runs
 # each tests/test_*.gd with `--headless --path . --script`. A script fails if
 # it exits non-zero, times out (an error before quit() leaves the SceneTree
-# running), or prints a script/parse error or failed assertion.
+# running), or prints a script/parse error or failed assertion. The time limit only
+# ends a test that hangs, so it is far more than the slowest needs on a busy
+# computer; GODOT_TEST_TIMEOUT changes it.
 #
 # Several tests run at the same time, at most four; GODOT_TEST_JOBS=1 runs them
 # one by one. The output still comes in order.
@@ -17,7 +19,7 @@
 set -uo pipefail
 
 godot="${1:-${GODOT:-godot}}"
-timeout_seconds="${GODOT_TEST_TIMEOUT:-60}"
+timeout_seconds="${GODOT_TEST_TIMEOUT:-180}"
 cores="$(nproc 2>/dev/null || echo 1)"
 jobs="${GODOT_TEST_JOBS:-$((cores < 4 ? cores : 4))}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

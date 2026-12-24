@@ -3,6 +3,7 @@ extends SceneTree
 ## temporary save. Everybody can be met within one day, the story answers at every hour,
 ## the save keeps the time, and the bed leads to the morning or the evening.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Part := WorldClock.Part
 const State := CreatureBehavior.State
 const TownWater := preload("res://src/world/features/town_water.gd")
@@ -38,10 +39,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
-	Engine.max_physics_steps_per_frame = 16
+	if SteadyClock.start_again(self):
+		return
 	_test_day()
 	_test_sleeping()
 	_test_everybody_in_one_day()

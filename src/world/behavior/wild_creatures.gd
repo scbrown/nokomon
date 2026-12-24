@@ -11,6 +11,10 @@ const SAFE_SECONDS := 8.0
 const HIDE_SECONDS := 6.0
 ## Creatures do not come back while the player is this near to their place.
 const RETURN_DISTANCE := 260.0
+## Whoever only wanders about this far from the player, and whose picture is this far
+## out of the view, is out of sight. The sign over its head has room in that.
+const FAR_AWAY := 500.0
+const OUT_OF_VIEW := 60.0
 
 var world: ExplorationWorld
 ## Null until the save is loaded. Without one nobody can be befriended.
@@ -75,6 +79,8 @@ func end_encounter() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for creature in creatures:
+		creature.is_in_sight = not _is_far(creature)
 	if not world.player.input_enabled:
 		return
 	_look_at_player(delta)
@@ -88,6 +94,21 @@ func _physics_process(delta: float) -> void:
 			_move(creature, delta)
 		if not world.player.input_enabled:
 			return  # That one started an encounter.
+
+
+## For a player who comes from far away at once.
+func show_all() -> void:
+	for creature in creatures:
+		creature.is_in_sight = true
+
+
+func _is_far(creature: VisibleCreature) -> bool:
+	return (
+		creature.behavior_rules != null
+		and creature.behavior_rules.state == CreatureBehavior.State.WANDER
+		and creature.feet().distance_to(world.player.position) > FAR_AWAY
+		and not WorldArt.view_of(self).grow(OUT_OF_VIEW).intersects(creature.picture_rect())
+	)
 
 
 func _look_at_player(delta: float) -> void:

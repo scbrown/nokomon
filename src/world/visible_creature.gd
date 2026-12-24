@@ -38,6 +38,19 @@ var behavior_rules: CreatureBehavior
 ## Hidden, until WildCreatures brings it back.
 var is_away := false
 var away_seconds := 0.0
+## Whoever is out of sight goes on as ever, but is not moved on the canvas: that
+## would draw the whole window anew.
+var is_in_sight := true:
+	set(value):
+		if value == is_in_sight:
+			return
+		_feet = feet()
+		is_in_sight = value
+		if value:
+			position = _feet - Vector2(0, GROUND)
+			queue_redraw()
+## Where it really is while it is out of sight.
+var _feet: Vector2
 var _sign: CreatureSign
 ## All creatures are drawn facing left.
 var _faces_right := false
@@ -74,13 +87,16 @@ func start_encounter() -> void:
 
 
 func feet() -> Vector2:
-	return position + Vector2(0, GROUND)
+	return position + Vector2(0, GROUND) if is_in_sight else _feet
 
 
 ## Go to `to` and show what the creature is doing.
 func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var step := to - feet()
-	position = to - Vector2(0, GROUND)
+	if not is_in_sight:
+		_feet = to
+	elif step != Vector2.ZERO:
+		position = to - Vector2(0, GROUND)
 	var is_walking := step.length() > 1.0 * delta
 	var state := behavior_rules.state
 	# It looks where it goes, or at the player who has its attention.
@@ -101,7 +117,9 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	_pose(faces_right, shift, 1 if is_walking else 0)
 	self_modulate.a = move_toward(self_modulate.a, behavior_rules.opacity(), FADE_SPEED * delta)
 	var top := texture_rect().position.y + _used_rect().position.y * _pixel_scale()
-	_sign.position.y = top - SIGN_GAP * ExplorationWorld.PIXEL
+	var over_it := top - SIGN_GAP * ExplorationWorld.PIXEL
+	if _sign.position.y != over_it:
+		_sign.position.y = over_it
 	_sign.show_state(state, behavior_rules.seconds)
 
 
@@ -142,6 +160,7 @@ func leave(for_seconds: float) -> void:
 ## Fade in at the place where it belongs.
 func come_back() -> void:
 	is_away = false
+	is_in_sight = true
 	position = spawn.position
 	self_modulate.a = 0.0
 	if behavior_rules != null:
@@ -154,7 +173,8 @@ func _pose(faces_right: bool, shift: Vector2i, lean: int) -> void:
 		_faces_right = faces_right
 		_shift = shift
 		_lean = lean
-		queue_redraw()
+		if is_in_sight:
+			queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -228,6 +248,12 @@ func texture_rect() -> Rect2:
 	var used := _used_rect()
 	var size := creature_texture.get_size() * _pixel_scale()
 	return Rect2(Vector2(-size.x * 0.5, GROUND - used.end.y * _pixel_scale()).round(), size)
+
+
+## Where its picture is in the world.
+func picture_rect() -> Rect2:
+	var rect := texture_rect()
+	return Rect2(feet() - Vector2(0, GROUND) + rect.position, rect.size)
 
 
 ## The player-authored sprites have a finer grain and are already large.
