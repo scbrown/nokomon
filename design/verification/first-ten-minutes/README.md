@@ -159,7 +159,9 @@ Not in the code. Each with a proposal, the most important first:
 
 `reader.txt`, `skipper.txt` and `wanderer.txt` are the keys, with what the player thought.
 They fit the game as it was before the repairs. `reader-after.txt`, `skipper-after.txt` and
-`wanderer-after.txt` are the parts played again.
+`wanderer-after.txt` are the parts played again. When the world changes, a list may lead
+somewhere else. The last one already does: in the game as it is now a bird is in the way, and
+the test shows the repair.
 
 ```sh
 tests/play/by_eye.py design/verification/first-ten-minutes/reader-after.txt pictures/
