@@ -8,6 +8,8 @@ const SIZES := {
 	"pool_scum": Vector2i(32, 32), "reeds_green": Vector2i(32, 32), "reeds_choked": Vector2i(32, 32), "reeds_dry": Vector2i(32, 32),
 	"snag_log": Vector2i(32, 24), "snag_stump": Vector2i(32, 24), "snag_brush": Vector2i(32, 24),
 	"sluice_town": Vector2i(48, 40), "sluice_pool": Vector2i(48, 40),
+	"sluice_shut": Vector2i(48, 40), "newt_tracks": Vector2i(32, 24),
+	"lamp_dark": Vector2i(16, 32), "lamp_lit": Vector2i(16, 32), "lamp_light": Vector2i(48, 32),
 	"mill_turning_0": Vector2i(56, 72), "mill_turning_1": Vector2i(56, 72),
 	"mill_turning_2": Vector2i(56, 72), "mill_standing": Vector2i(56, 72),
 	"garden_cabbage_green": Vector2i(32, 32), "garden_cabbage_brown": Vector2i(32, 32),
@@ -95,6 +97,7 @@ func _check_sluice() -> void:
 	_expect(_water_pixels("sluice_town", right) == 0, "town: right arch shut")
 	_expect(_water_pixels("sluice_pool", right) > 100, "pool: water in the right arch")
 	_expect(_water_pixels("sluice_pool", left) == 0, "pool: left arch shut")
+	_expect(_water_pixels("sluice_shut", left) + _water_pixels("sluice_shut", right) == 0, "undecided: both arches shut")
 
 
 func _check_window() -> void:
