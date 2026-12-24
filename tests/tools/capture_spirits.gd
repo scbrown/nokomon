@@ -84,8 +84,10 @@ func _run() -> void:
 func _lesson() -> void:
 	_at_time(1, 200)
 	_stand_at(FenInside.DOOR + Vector2(0, 90), "up")
-	# The hint at the top goes away.
+	# The hint at the top goes away, and nobody comes by meanwhile.
+	_main.world._wild.set_physics_process(false)
 	await _wait(8.0)
+	_main.world._wild.set_physics_process(true)
 	await _save("00-a-gap-in-the-trees")
 	await _go_in()
 	await _save("01-six-stones")

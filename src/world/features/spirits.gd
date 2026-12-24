@@ -34,6 +34,7 @@ const SITS := "%s sits down beside nobody."
 const KEEP_STILL := "Stand still with it."
 
 var _familiar: WorldFeature
+var _boulder: WorldFeature
 var _words := WorldWords.new()
 ## Whom the familiar has gone to, or null, and their picture.
 var _sight: SpiritSights.Sight
@@ -50,6 +51,7 @@ var _is_told := false
 func setup() -> void:
 	y_sort_enabled = true
 	_familiar = world.get_node("Familiar")
+	_boulder = world.get_node("Boulder")
 	WorldArt.lay(self, WorldArt.generated("spirits/mill_bowl"), BOWL).z_index = WorldScenery.FLAT_Z
 	add_child(_words)
 
@@ -75,6 +77,9 @@ func _physics_process(delta: float) -> void:
 
 ## Whoever is about now and near enough, or null.
 func _nearest() -> SpiritSights.Sight:
+	# The boulder is close to the mill, and whoever leans on it needs the familiar there.
+	if _boulder.calls(world.player.position):
+		return null
 	var best: SpiritSights.Sight
 	for sight in SpiritSights.now(session.world_state, session.clock):
 		var distance := world.player.position.distance_to(sight.feet)

@@ -30,6 +30,7 @@ func _run() -> void:
 	await _nobody_without_the_skill()
 	await _wader_and_restart()
 	await _who_has_no_time()
+	await _beside_the_boulder()
 	for goes_to: String in [WaterDecision.TOWN, WaterDecision.POOL]:
 		await _wader_after(goes_to)
 	await _puller()
@@ -145,6 +146,20 @@ func _who_has_no_time() -> void:
 		await _physics(40)
 		Input.action_release(action)
 	_expect(not _fact(&"spirit_seen_wader") and not _main.dialogue.visible, "whoever walks on hears nothing")
+
+
+## The Mossbarrow at the boulder wants the familiar, too, and that is a few steps from the mill.
+func _beside_the_boulder() -> void:
+	await _start(KNOWS.merged({Familiar.GLOW_FACT: true}))
+	var boulder := _main.world.get_node("Boulder")
+	_at_time(EVENING)
+	_main.world.place_player(SpiritSights.AT_MILL + Vector2(-60, 126))
+	await _until(func() -> bool: return _main.dialogue.visible, 900)
+	_expect(_fact(&"spirit_seen_wader"), "the wader is seen while somebody leans on the boulder next to it")
+	await _finish_talk()
+	_main.world.place_player(boulder.PLACE + Vector2(60, 60))
+	await _physics(60)
+	_expect(_familiar._sender == boulder and _shape() == null, "whoever goes over to the boulder has the familiar there")
 
 
 func _wader_after(goes_to: String) -> void:

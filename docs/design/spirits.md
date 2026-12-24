@@ -114,6 +114,9 @@ Facts: `graves_found`, `adaptation_reveal`, `graves_stone_laid`, `fen_crossed`, 
 What the familiar has learned shows in its eyes, which stay pale: the mark `familiar_reveal` in
 `art/pxl/characters/familiar.pxl`, beside the marks of the other five.
 
+The boulder lies close to the mill, and the Mossbarrow wants the familiar there, too. `Boulder.calls()`
+decides between the two: within 170 units of the boulder it belongs there, anywhere else to the wader.
+
 There is no new sound file: `world/glow`, `world/landmark` and `world/herd` are heard deeper.
 
 Played by `tests/test_fen.gd` and `tests/test_spirits.gd`, and from a new game by

@@ -44,6 +44,8 @@ const ON_ITS_BACK: Array[Vector2] = [Vector2(3, -32), Vector2(10, -30), Vector2(
 
 const NEAR := 300.0
 const FAR := 380.0
+## The familiar comes along only this near, so that it is free for whoever stands at the mill.
+const CALLS := 170.0
 const REACH := 114.0
 const NEST_REACH := 75.0
 ## It leans for so long, and then gets its breath back.
@@ -286,8 +288,16 @@ func _is_wrong() -> bool:
 	return rolled() == 1 and not _knows_side
 
 
+## Whether the familiar is wanted here by a player who stands there.
+func calls(player_position: Vector2) -> bool:
+	return not is_open() and is_barrow_here() and player_position.distance_to(PLACE) <= CALLS
+
+
 ## Returns whether it is where it should be now.
 func _send_familiar(pushes: bool) -> bool:
+	if not calls(world.player.position):
+		_familiar.call_back(self)
+		return false
 	var leans := pushes and _beat == Beat.LEAN
 	var place := PLACE + LOOKS_ON
 	var pose := "idle_up"
