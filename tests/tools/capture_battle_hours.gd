@@ -10,6 +10,7 @@ extends SceneTree
 const TOWN := Vector2(1000, 500)
 const FOREST := Vector2(1360, 740)
 const HOLLOW := Vector2(2350, 512)
+const FARMS := FarmsLayout.CORNER + Vector2(1900, 1000)
 ## Name, day, seconds, where the player stands, and who meets whom.
 const SHOTS: Array[Array] = [
 	["town-day", 2, 90, TOWN, &"ampust", &"mossling"], ["forest-day", 2, 90, FOREST, &"mossling", &"cindervole"],
@@ -18,6 +19,8 @@ const SHOTS: Array[Array] = [
 	["town-night", 2, 650, TOWN, &"ampust", &"mossling"], ["forest-night", 2, 650, FOREST, &"ampust", &"kilnvole"],
 	["town-rain", 2, 180, TOWN, &"ampust", &"mossling"], ["forest-rain", 2, 180, FOREST, &"brackenewt", &"mossbarrow"],
 	["town-night-rain", 3, 640, TOWN, &"galewit", &"srmimilghel"], ["forest-night-rain", 3, 640, FOREST, &"levinback", &"galewit"],
+	["farms-evening", 2, 480, FARMS, &"ampust", &"lambcap"], ["farms-night", 2, 650, FARMS, &"mossling", &"sparchin"],
+	["farms-night-rain", 3, 640, FARMS, &"galewit", &"ringram"],
 	["forest-rain-calm", 2, 180, FOREST, &"brackenewt", &"mossbarrow"],
 	["hollow-night-rain", 3, 640, HOLLOW, &"mossling", &"gloamoth"],
 	["wide-night", 2, 650, TOWN, &"ampust", &"mossling"],

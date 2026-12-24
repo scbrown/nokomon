@@ -16,6 +16,8 @@ const NIGHT_RAIN := Vector2(3, 640)
 ## any has. The least readable one by day has 2.6 to 1.
 const LEAST_SHARE := 0.75
 const LEAST_CONTRAST := 2.5
+## From here on everybody is plain to see, the usual limit for pictures, and may lose more.
+const CLEAR_CONTRAST := 3.0
 const TEXT_CONTRAST := 4.5
 
 var failures := 0
@@ -79,7 +81,7 @@ func _test_creatures_stand_out() -> void:
 					least[1] = minf(least[1], contrast)
 					lowest = minf(lowest, contrast)
 					smallest_share = minf(smallest_share, contrast / by_day)
-					_expect(contrast >= LEAST_CONTRAST and contrast >= LEAST_SHARE * by_day, "%s in the %s: %.2f in %s, %.2f by day" % [species.id, place, contrast, light, by_day])
+					_expect(contrast >= LEAST_CONTRAST and contrast >= minf(LEAST_SHARE * by_day, CLEAR_CONTRAST), "%s in the %s: %.2f in %s, %.2f by day" % [species.id, place, contrast, light, by_day])
 			print("| %s | %s | %.2f | %.2f |" % [species.id, place, least[0], least[1]])
 	print("creatures: contrast at least %.2f to 1, and %.0f %% of that by day" % [lowest, 100 * smallest_share])
 

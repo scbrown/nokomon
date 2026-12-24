@@ -7,7 +7,6 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Part := WorldClock.Part
 const State := CreatureBehavior.State
 const TownWater := preload("res://src/world/features/town_water.gd")
-const Lane := preload("res://src/world/features/west_lane.gd")
 const HollowDark := preload("res://src/world/features/hollow_dark.gd")
 const Weather := preload("res://src/world/features/weather.gd")
 ## Day and seconds.
@@ -54,7 +53,7 @@ func _run() -> void:
 	await _test_time_stands_still()
 	await _test_lamps()
 	await _test_bed_and_save()
-	await _test_lane()
+	await _test_farms()
 	await _test_less_movement()
 	_folder = null
 	print("time and weather: %d failure(s)" % failures)
@@ -263,38 +262,38 @@ func _test_lamps() -> void:
 
 
 ## Whoever walks out of the town takes the hour and the rain along.
-func _test_lane() -> void:
+func _test_farms() -> void:
 	await _start(NIGHT_RAIN)
 	var weather := main.world.get_node("Weather")
-	await main.world.get_node("WestLane")._go(Lane.CORNER + Vector2(760, 560), "left")
+	await main.world.get_node("Farms")._go(FarmsLayout.at(FarmsLayout.BY_ROAD_END), "left")
 	await _settle()
-	_expect(Lane.AREA.encloses(weather._wet_view()) and weather._wet_view().has_area(), "it rains in the lane")
+	_expect(FarmsLayout.AREA.encloses(weather._wet_view()) and weather._wet_view().has_area(), "it rains at the farms")
 	var daylight := main.world.get_node("Daylight")
-	_expect(daylight._shade.visible and Lane.AREA in daylight.shaded_places(), "and it is night there, as dark as in the town")
-	for corner: Vector2 in [Lane.AREA.position, Lane.AREA.end]:
-		_expect(corner.posmod(daylight.SQUARE) == Vector2.ZERO, "the lane is made of whole squares of the shade")
+	_expect(daylight._shade.visible and FarmsLayout.AREA in daylight.shaded_places(), "and it is night there, as dark as in the town")
+	for corner: Vector2 in [FarmsLayout.AREA.position, FarmsLayout.AREA.end]:
+		_expect(corner.posmod(daylight.SQUARE) == Vector2.ZERO, "the area is made of whole squares of the shade")
 	_expect(daylight._shown_radius == 0.0 and not _is_lit(daylight, main.world.player.position), "no light without a glow")
 
-	# A familiar that glows lights the same circle in the lane as in the forest.
+	# A familiar that glows lights the same circle at the farms as in the forest.
 	main.session.world_state.set_fact(&"adaptation_glow", true)
-	for in_lane: bool in [true, false]:
-		if not in_lane:
+	for at_farms: bool in [true, false]:
+		if not at_farms:
 			main.world.get_node("Clinic")._put_player(Vector2(1470, 860), "down")
 		# The familiar comes after, and lies down.
 		await _physics(240)
 		var middle: Vector2 = daylight._shown_place
-		_expect(main.world.is_in_lane(main.world.player.position) == in_lane, "in the lane: %s" % in_lane)
+		_expect(ExplorationWorld.is_at_farms(main.world.player.position) == at_farms, "at the farms: %s" % at_farms)
 		_expect(middle.distance_to(main.world.player.position) < 60.0, "the light is around both: %s" % middle)
 		var told: Vector2 = daylight._shade_material.get_shader_parameter("carried")
-		_expect(told == middle and daylight._shade_material.get_shader_parameter("radius") == HollowDark.RADIUS, "the same circle, lane: %s" % in_lane)
+		_expect(told == middle and daylight._shade_material.get_shader_parameter("radius") == HollowDark.RADIUS, "the same circle, farms: %s" % at_farms)
 		for turn in 16:
 			var rim := middle + Vector2.from_angle(TAU * turn / 16) * (HollowDark.RADIUS - 1.0)
-			_expect(_is_lit(daylight, rim), "all of it is shown, lane: %s, %s" % [in_lane, rim])
+			_expect(_is_lit(daylight, rim), "all of it is shown, farms: %s, %s" % [at_farms, rim])
 	await _stop()
 
 
 func _is_lit(daylight: WorldFeature, place: Vector2) -> bool:
-	return daylight._is_reached(Vector2i(place / daylight.SQUARE))
+	return daylight._is_reached(daylight.square_at(place))
 
 
 ## Only a square that knows of a lamp shows its light, so none may be forgotten.

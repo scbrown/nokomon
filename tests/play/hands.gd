@@ -17,6 +17,9 @@ const PAUSE := 5
 const PATIENCE := 240
 ## Letters a person reads in a second.
 const READING_SPEED := 25.0
+## Farther away than any room, see _area().
+const AT_FARMS := -1
+const END_OF_TOWN := Vector2(40, 456)
 const WALK_KEYS: Dictionary[Key, Vector2] = {
 	KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN,
 }
@@ -382,13 +385,18 @@ func walk_to(place: Vector2, reach := 8.0, creature: Node2D = null) -> bool:
 	return false
 
 
-func _area(place: Vector2) -> ClinicInside.Area:
-	return ClinicInside.area_at(place)
+## One of ClinicInside.Area, or AT_FARMS.
+func _area(place: Vector2) -> int:
+	return AT_FARMS if ExplorationWorld.is_at_farms(place) else int(ClinicInside.area_at(place))
 
 
 ## Take the door that leads to another area, or nearer to it.
-func _go_through_door(goal: ClinicInside.Area) -> bool:
+func _go_through_door(goal: int) -> bool:
 	var here := _area(world.player.position)
+	if here == AT_FARMS:
+		return await _walk_out(FarmsLayout.at(FarmsLayout.BY_ROAD_END), Vector2.RIGHT)
+	if goal == AT_FARMS and here == ClinicInside.Area.OUTSIDE:
+		return await _walk_out(END_OF_TOWN, Vector2.LEFT)
 	var door: Vector2 = world.CLINIC_DOOR
 	if here == ClinicInside.Area.SANCTUARY:
 		door = ClinicInside.at(ClinicInside.BY_BACK_STEP)
@@ -403,6 +411,18 @@ func _go_through_door(goal: ClinicInside.Area) -> bool:
 			await wait(0.4)  # It is dark for a moment.
 			return true
 	return false
+
+
+## Along the road until it is another area.
+func _walk_out(by_the_end: Vector2, direction: Vector2) -> bool:
+	var here := _area(world.player.position)
+	if not await walk_to(by_the_end, 12.0):
+		return false
+	_hold(direction)
+	var is_out := await until(func() -> bool: return _area(world.player.position) != here, 3.0)
+	let_go()
+	await wait(0.4)  # It is dark for a moment.
+	return is_out
 
 
 ## Which keys lead there: none for a side that is closer than one step.

@@ -6,6 +6,7 @@ tests/play/play_story.py linux --no-build    # only one, with the build that is 
 tests/play/play_story.py --break heal --until pool_before
 tests/play/play_story.py --way hints         # go only where the game's hint says
 tests/play/play_story.py --way badly         # the same, but strike with anything and never heal
+tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 ```
 

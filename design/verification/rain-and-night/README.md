@@ -82,3 +82,10 @@ Letters lie on opaque frames in front of the picture: 9.1 to 1 on the opponent's
 
 In these two pages the facts were set by the script. `tests/test_field_journal.gd` sees
 the creatures in the world at the right hour and reads the same words.
+
+## At the farms
+
+The farms came after these measurements. Battles there have the [evening](farms-evening.png)
+and [a rainy night](farms-night-rain.png), too. The least readable creature has a contrast of
+2.76 to 1 by day and 2.63 at its worst hour. Antlermoth loses half of its contrast there,
+but keeps 3.5 to 1. So the test allows a larger loss as long as at least 3 to 1 is left.

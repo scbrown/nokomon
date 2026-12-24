@@ -135,7 +135,9 @@ func _test_far_creatures() -> void:
 		main.world.place_player(PLACES.Fernwood)
 		ends.append(main.world._wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position))
 		main.free()
-	_expect(ends[0] == ends[1], "everybody is where they should be: %s, %s" % ends)
+	# In sight the feet are counted from the picture, which rounds them a little differently.
+	var is_same := range(ends[0].size()).all(func(index: int) -> bool: return ends[0][index].distance_to(ends[1][index]) < 0.01)
+	_expect(is_same, "everybody is where they should be: %s, %s" % ends)
 
 
 ## The talks after the water decision look at places far from the player.

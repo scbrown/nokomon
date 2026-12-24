@@ -6,11 +6,10 @@ extends SceneTree
 ##
 ## Words after the folder choose the pictures whose names contain one of them.
 
-const Lane := preload("res://src/world/features/west_lane.gd")
 const TOWN := Vector2(560, 560)
 const FOREST := Vector2(1165, 600)
 const POOL := Vector2(1470, 860)
-const LANE := Lane.CORNER + Vector2(760, 560)
+const FARMS := FarmsLayout.CORNER + Vector2(2700, 850)
 ## Name, day, seconds, where the player stands, and facts of the world.
 const SHOTS: Array[Array] = [
 	["brassleaf-morning", 2, 15, TOWN, {}], ["fernwood-morning", 2, 15, FOREST, {}],
@@ -22,8 +21,8 @@ const SHOTS: Array[Array] = [
 	["brassleaf-night-with-water", 2, 660, TOWN, {WaterDecision.FACT: WaterDecision.TOWN}],
 	["pool-rain", 2, 180, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true}],
 	["pool-night-glow", 3, 640, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true, &"adaptation_glow": true}],
-	["lane-night-glow", 2, 660, LANE, {&"adaptation_glow": true}],
-	["lane-night", 2, 660, LANE, {}], ["lane-rain", 2, 180, LANE, {}],
+	["farms-night-glow", 2, 660, FARMS, {&"farms_found": true, &"adaptation_glow": true}],
+	["farms-night", 2, 660, FARMS, {&"farms_found": true}], ["farms-rain", 2, 180, FARMS, {&"farms_found": true}],
 	["sanctuary-evening", 2, 480, Vector2.ZERO, {}],
 	["fernwood-rain-less-movement", 2, 180, FOREST, {}],
 ]
@@ -48,8 +47,6 @@ func _run() -> void:
 		await _start(shot[4], shot[1], shot[2])
 		if shot[3] == Vector2.ZERO:
 			main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BY_BACK_STEP + Vector2(0, -20)), "down")
-		elif shot[3] == LANE:
-			await main.world.get_node("WestLane")._go(LANE, "left")
 		else:
 			main.world.place_player(shot[3])
 		if shot[0].ends_with("less-movement"):

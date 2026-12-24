@@ -35,6 +35,7 @@ const PLACES := {
 	Vector2(1900, 500): "forest",
 	Vector2(1930, 500): "hollow",
 	Vector2(2350, 512): "hollow",
+	FarmsLayout.CORNER + Vector2(3300, 1800): "farms",
 }
 ## A shine is gentle: this bright at most, and this often in a second.
 const MAX_BRIGHTNESS := 1.5

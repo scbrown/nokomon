@@ -48,6 +48,7 @@ const BEGINNINGS: Array[Dictionary] = [
 	{"at": Vector2(2340, 512), "party": {"ampust": 4}, "facts": {"adaptation_glow": true}},
 	{"at": Vector2(2700, 560), "party": {"ampust": 9, "brackenewt": 8}, "facts": {"adaptation_glow": true, "guardian_calmed": true, "brackenewt_joined": true, "pool_snags_cleared": 3}},
 	{"at": Vector2(1512, 890), "party": {"ampust": 9}, "facts": {"adaptation_glow": true, "guardian_calmed": true, "water_goes_to": "pool"}},
+	{"at": FarmsLayout.CORNER + Vector2(3270, 1690), "party": {"ampust": 9, "mossling": 8}, "facts": {"farms_found": true}},
 	{"at": Vector2(735, 360), "party": {"ampust": 9, "mossling": 7}, "facts": {"adaptation_glow": true, "guardian_calmed": true, "water_goes_to": "town", "mill_treat_ready": true}},
 	{"at": Vector2(634, 812), "party": {"ampust": 5, "mossling": 5, "gloamoth": 7, "cindervole": 7, "srmimilghel": 7, "kilnvole": 9}, "sanctuary": 3, "hurt": true},
 	{"at": Vector2(840, 560), "party": {"ampust": 5}, "sanctuary": 2},

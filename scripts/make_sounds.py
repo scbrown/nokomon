@@ -521,6 +521,14 @@ def pool_free(sheet):
         sheet.note(0.55 + index * 0.2, 0.6, tone(name), 0.35, "flute", 0.1, 0.4, 0.25)
 
 
+def landmark(sheet):
+    """A place that nobody has shown you: a breath of wind, and three notes on a reed."""
+    sheet.noise(0, 1.1, 420, 0.3, 0.8, 0.35, None, 0.45, flutter=0.4, flutter_rate=5)
+    for index, name in enumerate(("G4", "D5", "B4")):
+        sheet.note(0.12 + index * 0.24, 0.6, tone(name), 0.4, "flute", 0.09, 0.35, 0.25, sway=0.12)
+    sheet.bell(0.6, tone("B4"), 0.14, 0.2)
+
+
 def glow(sheet):
     for index, name in enumerate(("D4", "A4", "D5", "F#5")):
         sheet.note(index * 0.22, 1.5 - index * 0.22, tone(name), 0.4, "flute", 0.2, None, 0.6, sway=0.1)
@@ -837,6 +845,7 @@ SOUNDS = {
     "world/door": (door, 0.55, -22),
     "world/evening": (evening, 2.0, -25),
     "world/glow": (glow, 1.6, -21),
+    "world/landmark": (landmark, 1.25, -22),
     "world/morning": (morning, 2.0, -25),
     "world/pool_free": (pool_free, 1.5, -21),
     "world/satchel": (satchel, 0.28, -25),

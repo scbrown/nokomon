@@ -3,11 +3,10 @@
 From the running game, 1280 x 720. Who they are and why:
 [`docs/design/farm-creatures.md`](../../../docs/design/farm-creatures.md).
 
+Where they live is in [the pictures of the farms](../farms/README.md).
+
 | Picture | What it shows |
 | --- | --- |
-| [1](1-way-out-of-town.png) | the west edge of Brassleaf, where path and rails lead out, and the signpost |
-| [2](2-lane-by-the-plough.png) | the lane as one comes in, with Lambcap on the pasture and Galewit at its nest |
-| [3](3-pasture-and-hedge.png) | Lambcap comes to the player; Sparchin keeps behind the hedge |
 | [4](4-leads-away.png), [5](5-comes-back.png) | Galewit leads away from the nest, and settles while nobody moves |
 | [6](6-everybody-at-one-scale.png) | everybody at one scale, first forms above and grown ones below |
 | [7](7-grown-in-battle.png) | Ringram, dressed, against Levinback |
@@ -33,7 +32,7 @@ with the new creatures among the possible friends:
 | The way through the story, sensible and careless | 61 and 72 minutes | 60 to 90 |
 | Moves of the five that are worth a turn against somebody | all | all |
 
-The way through the story is measured without the lane, which is a detour.
+The way through the story is measured without the farms, which are a detour.
 
-Nobody has listened to the new calls and the wind of the lane yet. Their levels are in
+Nobody has listened to the new calls and the wind of the farms yet. Their levels are in
 [`../sound/measurements.md`](../sound/measurements.md).

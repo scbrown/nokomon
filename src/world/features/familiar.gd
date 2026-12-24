@@ -182,8 +182,8 @@ func line_at(place: Vector2) -> String:
 			return "{name} hides behind your boots. The clinic smells of soap."
 		ClinicInside.Area.SANCTUARY:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
-	if ExplorationWorld.is_in_lane(place):
-		return "{name} rolls in the grass until its ears are green. Somewhere in the hedge something crackles."
+	if ExplorationWorld.is_at_farms(place):
+		return _line_at_farms(place)
 	if place.x >= ExplorationWorld.HOLLOW_X:
 		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
 	if Rect2(1780, 380, 140, 260).has_point(place):
@@ -211,6 +211,18 @@ func line_at(place: Vector2) -> String:
 	if place.x < 1152:
 		return "{name} noses along the gravel and puffs out a little cloud of soot."
 	return "{name}'s ears turn at every rustle. More lives here than you can see."
+
+
+func _line_at_farms(place: Vector2) -> String:
+	if FarmsLayout.is_in(place, FarmsLayout.YARD):
+		return "{name} has hay in one ear and does not want to be told."
+	if FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):
+		return "{name} puts its paws into the old prints, one after the other. They are much too far apart."
+	if FarmsLayout.is_in(place, Rect2(0, 512, 288, 288)):
+		return "{name} rolls an apple in front of its nose and pretends that it runs away."
+	if FarmsLayout.is_in(place, Rect2(0, 180, 220, 160)):
+		return "{name} ducks each time a sail comes down, and then holds its ears into the wind."
+	return "{name} rolls in the grass until its ears are green. Somewhere in the hedge something crackles."
 
 
 static func about_first_friend(friend_name: String) -> PackedStringArray:
