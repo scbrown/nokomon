@@ -59,7 +59,7 @@ class SampleTests(unittest.TestCase):
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeService)
         self.server.asked, self.server.keys = [], []
         self.server.fail, self.server.used, self.server.cost, self.server.says_cost = "", 0, 25, True
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.address = f"http://127.0.0.1:{self.server.server_port}"
