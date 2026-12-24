@@ -356,6 +356,8 @@ func _add_portrait(
 	portrait.position = (room * Vector2(0.5, footing) - used.position * drawn_scale).round()
 	frame.add_child(portrait)
 	portrait.display(form, worn)
+	if CreaturePortrait.is_hand_drawn(form):
+		portrait.fit_hand_drawn(pixel_scale)
 
 
 func _add_centered(parent: Control, text: String, look := &"LargeLabel") -> void:
