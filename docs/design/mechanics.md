@@ -255,12 +255,12 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
-| Mill and garden | 700 to 850, 100 to 330 | water decision, town side |
+| Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
-| Pool | 1560 to 1760, 600 to 760 | Brackenewt, water decision, wild side |
+| Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
 | Sluice | 2720, 512 | the decision |
@@ -282,7 +282,8 @@ is 96 x 88 source pixels and covers the same ground as before.
 Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
-in battle. The setting is about 1900: no robots, no modern electronics. The
+in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
+colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
