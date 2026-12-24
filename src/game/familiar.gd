@@ -7,19 +7,29 @@ extends Wearer
 const NAME_FACT := &"familiar_name"
 const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
+const TRACK_FACT := &"adaptation_track"
 ## What it has learned shows at once, and one thing never hides the other: light on
-## its ears, and paws brown with earth. All looks have the same animations.
+## its ears, paws brown with earth, and a snout green with moss. All looks have the same
+## animations.
 const FRAMES: Dictionary[String, SpriteFrames] = {
 	"": preload("res://assets/gen/familiar/familiar_frames.tres"),
 	"_glow": preload("res://assets/gen/familiar/familiar_glow_frames.tres"),
 	"_burrow": preload("res://assets/gen/familiar/familiar_burrow_frames.tres"),
 	"_glow_burrow": preload("res://assets/gen/familiar/familiar_glow_burrow_frames.tres"),
+	"_track": preload("res://assets/gen/familiar/familiar_track_frames.tres"),
+	"_glow_track": preload("res://assets/gen/familiar/familiar_glow_track_frames.tres"),
+	"_burrow_track": preload("res://assets/gen/familiar/familiar_burrow_track_frames.tres"),
+	"_glow_burrow_track": preload("res://assets/gen/familiar/familiar_glow_burrow_track_frames.tres"),
 }
 const PORTRAITS: Dictionary[String, Texture2D] = {
 	"": preload("res://assets/gen/familiar_portrait.png"),
 	"_glow": preload("res://assets/gen/familiar_portrait_glow.png"),
 	"_burrow": preload("res://assets/gen/familiar_portrait_burrow.png"),
 	"_glow_burrow": preload("res://assets/gen/familiar_portrait_glow_burrow.png"),
+	"_track": preload("res://assets/gen/familiar_portrait_track.png"),
+	"_glow_track": preload("res://assets/gen/familiar_portrait_glow_track.png"),
+	"_burrow_track": preload("res://assets/gen/familiar_portrait_burrow_track.png"),
+	"_glow_burrow_track": preload("res://assets/gen/familiar_portrait_glow_burrow_track.png"),
 }
 ## Attachment point -> the fact with the ID of what is worn there, or "".
 const OUTFIT_FACTS: Dictionary[StringName, StringName] = {
@@ -55,6 +65,10 @@ func digs() -> bool:
 	return _facts.get_fact(BURROW_FACT) == true
 
 
+func follows_tracks() -> bool:
+	return _facts.get_fact(TRACK_FACT) == true
+
+
 func frames() -> SpriteFrames:
 	return FRAMES[_look()]
 
@@ -64,7 +78,7 @@ func portrait() -> Texture2D:
 
 
 func _look() -> String:
-	return ("_glow" if glows() else "") + ("_burrow" if digs() else "")
+	return ("_glow" if glows() else "") + ("_burrow" if digs() else "") + ("_track" if follows_tracks() else "")
 
 
 func has_place(point_name: StringName) -> bool:

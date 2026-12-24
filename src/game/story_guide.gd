@@ -25,6 +25,8 @@ const HOLLOW := &"hollow"
 const SLUICE := &"sluice"
 const BURROW := &"burrow"
 const TUNNEL := &"tunnel"
+const MOSS := &"moss"
+const SHELTER := &"shelter"
 const FARMS := &"farms"
 const LANDMARKS := &"landmarks"
 const FREE_PLAY := &"free_play"
@@ -47,6 +49,8 @@ const LINES: Dictionary[StringName, String] = {
 	SLUICE: "The roots have let go. Walk on to the far end of the Hollow.",
 	BURROW: "Keep still with {name} at the burrow east of the clinic.",
 	TUNNEL: "Let {name} dig at the old stump in north Fernwood.",
+	MOSS: "Keep still on the moss in south Fernwood, beside your prints.",
+	SHELTER: "In the morning, stand still by the prints before the Hollow.",
 	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
@@ -73,6 +77,8 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		return MEET_FAMILIAR
 	if WaterDecision.made(world_state) != WaterDecision.UNDECIDED:
 		var left := _digging(world_state)
+		if left.is_empty():
+			left = _tracking(world_state)
 		return _farms(world_state) if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
@@ -129,6 +135,14 @@ static func _digging(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(Familiar.BURROW_FACT):
 		return BURROW
 	return &"" if world_state.get_fact(&"den_found") else TUNNEL
+
+
+## What is left of learning to follow a track, and of the way that only a nose finds, or
+## empty. The story needs neither, so the guide speaks of them only after its end.
+static func _tracking(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.TRACK_FACT):
+		return MOSS
+	return &"" if world_state.get_fact(&"shelter_open") else SHELTER
 
 
 ## The farms are no part of the story either, so they come last, and the places worth

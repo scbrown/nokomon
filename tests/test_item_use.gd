@@ -68,7 +68,9 @@ func _test_treats() -> void:
 	_expect(answers[-1] == answers[6], "whoever has befriended everybody still finds one")
 	for spawn in ContentCatalog.spawns():
 		var takes_food := ItemUse.takes_food(ContentCatalog.creature(spawn.creature))
-		_expect(takes_food != spawn.whereabouts.is_empty(), "%s: the place is known where food helps" % spawn.id)
+		_expect(not takes_food or not spawn.whereabouts.is_empty(), "%s: the place is known where food helps" % spawn.id)
+		if not takes_food:
+			_expect(not answers.any(func(line: String) -> bool: return line.contains(ContentCatalog.creature(spawn.creature).species_name)), "%s is never named for a treat" % spawn.id)
 
 
 func _test_compass() -> void:

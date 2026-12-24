@@ -326,6 +326,13 @@ def galewit(sheet):
     sheet.noise(0.1, 0.5, 700, 0.22, 1.0, 0.1, None, 0.25, flutter=0.9, flutter_rate=15)
 
 
+def frazel(sheet):
+    """A thin chirr, and three needles of ice that ring against each other."""
+    sheet.note(0, 0.2, 784, 0.7, "reed", 0.02, None, 0.05, bend_from=3, bend=-1, flutter=0.7, flutter_rate=26)
+    for at, pitch in ((0.16, 1175), (0.21, 1397), (0.27, 1047)):
+        sheet.note(at, 0.17, pitch, 0.35, "pure", 0.003, 0.05)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -473,6 +480,19 @@ def door(sheet):
     sheet.knock(0, 440, 0.4, 0.02)
     sheet.note(0.04, 0.22, 185, 0.35, "reed", 0.05, None, 0.08, bend=4, flutter=0.8, flutter_rate=27)
     sheet.knock(0.29, 123, 1.0, 0.05)
+
+
+def leaves(sheet):
+    """Somebody goes through a bush."""
+    for at, pitch in ((0, 900), (0.13, 1500), (0.24, 1100), (0.4, 700)):
+        sheet.noise(at, 0.24, pitch, 0.6, 0.9, 0.05, None, 0.12, to=pitch * 0.7, flutter=0.5, flutter_rate=23)
+    sheet.knock(0.18, 262, 0.2, 0.02)
+
+
+def sniff(sheet):
+    """A small nose close to the ground: short, short, long."""
+    for at, seconds, loud in ((0, 0.08, 0.6), (0.14, 0.08, 0.7), (0.3, 0.2, 1.0)):
+        sheet.noise(at, seconds, 750, loud, 1.3, seconds * 0.6, None, seconds * 0.3, to=1450)
 
 
 def satchel(sheet):
@@ -808,6 +828,7 @@ SOUNDS = {
     "calls/antlermoth": (antlermoth, 1.35, -18),
     "calls/brackenewt": (brackenewt, 0.52, -20),
     "calls/cindervole": (cindervole, 0.42, -21),
+    "calls/frazel": (frazel, 0.44, -21),
     "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),
@@ -846,10 +867,12 @@ SOUNDS = {
     "world/evening": (evening, 2.0, -25),
     "world/glow": (glow, 1.6, -21),
     "world/landmark": (landmark, 1.25, -22),
+    "world/leaves": (leaves, 0.68, -24),
     "world/morning": (morning, 2.0, -25),
     "world/pool_free": (pool_free, 1.5, -21),
     "world/satchel": (satchel, 0.28, -25),
     "world/snag": (snag, 0.72, -21),
+    "world/sniff": (sniff, 0.52, -25),
     "world/step_earth": (step_earth, 0.1, -35),
     "world/step_wood": (step_wood, 0.12, -33),
     "world/water_pool": (water_pool, 2.15, -20),

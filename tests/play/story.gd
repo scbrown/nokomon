@@ -12,6 +12,8 @@ const Farms := preload("res://src/world/features/farms.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
 const NestWatch := preload("res://src/world/features/nest_watch.gd")
+const Footprints := preload("res://src/world/features/footprints.gd")
+const Shelter := preload("res://src/world/features/shelter.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -28,6 +30,7 @@ const BEFORE_SHELTER := Vector2(70, 24)
 ## the game says; "badly" also strikes with anything and never heals by itself.
 const ALL := "all"
 const FARMS := "farms"
+const TRACKS := "tracks"
 const HINTS := "hints"
 const BADLY := "badly"
 ## So often may following the hint lead to nothing before it counts as stuck.
@@ -101,6 +104,8 @@ func steps(part: String) -> Array[Dictionary]:
 			pass
 		FARMS:
 			return _farm_steps()
+		TRACKS:
+			return _track_steps()
 		_:
 			return _guided_steps()
 	var whole: Array[Dictionary] = [
@@ -180,6 +185,18 @@ func _farm_steps() -> Array[Dictionary]:
 		_step("back", "Walk back to Brassleaf", 180, ["road"], _walk_back),
 		_step("return", "Go to the farms once more", 180, ["back"], _go_there_again),
 		_step("save", "Save there in the pause menu and leave", 60, ["return"], _save),
+	]
+
+
+## From a new game to the moss, and after the tracks of the night to their end.
+func _track_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("nose", "Watch a Mossling read the steps in the moss", 180, ["familiar"], _learn_to_track),
+		_step("tracks", "Go after the familiar to the end of the tracks", 1200, ["nose"], _follow_tracks),
+		_step("shelter", "See Kilnvole asleep, and wake nobody", 180, ["tracks"], _visit_shelter),
+		_step("save", "Save in the pause menu and leave", 60, ["shelter"], _save),
 	]
 
 
@@ -1103,6 +1120,74 @@ func _difference(first: Image, second: Image) -> float:
 			if absf(left.r - right.r) + absf(left.g - right.g) + absf(left.b - right.b) > 0.15:
 				different += 1
 	return float(different) / looked
+
+
+# --- The tracks ---
+
+
+func _learn_to_track() -> String:
+	var hands = player.hands
+	var middle := Footprints.MOSS.get_center().x
+	if not await hands.walk_to(Vector2(middle, Footprints.MOSS.position.y - 12), 12.0):
+		return "cannot get to the moss"
+	if not await hands.walk_to(Vector2(middle, Footprints.MOSS.end.y - 24), 12.0):
+		return "cannot walk over the moss"
+	await hands.wait(4.0)
+	await player.take("watching")
+	await hands.until(func() -> bool: return _fact(&"adaptation_track"), 20.0)
+	await player.take("learned")
+	await hands.finish_talking()
+	return "" if _fact(&"adaptation_track") == true else "nothing was learned"
+
+
+## In the morning, when the tracks of the night are fresh.
+func _follow_tracks() -> String:
+	var hands = player.hands
+	var tracking: Node = hands.world.get_node("Tracking")
+	var familiar: Node = hands.world.get_node("Familiar")
+	for attempt in 4:
+		var clock: WorldClock = hands.main.session.clock
+		if not await hands.until(func() -> bool: return clock.seconds < 200.0 and not clock.is_raining(), 800.0):
+			return "no morning comes"
+		if not await hands.walk_to(Vector2(1848, 800), 12.0) or not await hands.walk_to(Vector2(1854, 760), 8.0):
+			return "cannot get to the prints before the Hollow"
+		if not await hands.until(tracking.is_following, 4.0):
+			continue
+		await player.take("nose down")
+		while tracking.is_following() and not hands.is_late():
+			await hands.walk_to(familiar.companion.position, 60.0)
+			await hands.frame()
+		await player.take("the end")
+		await hands.finish_talking()
+		if _fact(Shelter.OPEN) == true:
+			return ""
+	return "the tracks led nowhere"
+
+
+func _visit_shelter() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(Shelter.DOOR + Vector2(0, -12), 8.0):
+		return "cannot get to the bushes"
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return GladeInside.has_place(hands.world.player.position), 4.0):
+		return "there is no way in"
+	await hands.finish_talking()
+	for walk in 5:
+		hands._hold(Vector2.DOWN)
+		await hands.wait(0.5)
+		hands.let_go()
+		await hands.wait(1.3)
+	await player.take("asleep")
+	await hands.until(func() -> bool: return _fact(Shelter.WATCHED), 20.0)
+	await player.take()
+	await hands.finish_talking()
+	if not _fact(Shelter.WATCHED):
+		return "it did not stay asleep"
+	hands._hold(Vector2.UP)
+	await hands.until(func() -> bool: return not GladeInside.has_place(hands.world.player.position), 6.0)
+	hands.let_go()
+	await hands.wait(0.5)
+	return "" if hands.main.session.journal.has_sheltered(Shelter.SPECIES) else "the journal does not have it"
 
 
 # --- The farms ---
