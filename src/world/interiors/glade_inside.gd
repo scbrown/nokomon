@@ -1,13 +1,13 @@
 class_name GladeInside
 extends Node2D
 ## A clearing in the south thicket, with the charcoal pit where Kilnvole sleeps by day:
-## what it looks like and where the player can walk. It lies far below the world and the
-## den, so that nothing of them shows or reaches in here.
+## what it looks like and where the player can walk. It lies far below the world, the den and
+## the icehouse, so that nothing of them shows or reaches in here.
 ##
 ## All places are in source pixels, counted from the clearing's upper left corner.
 
 const PIXEL := ExplorationWorld.PIXEL
-const ORIGIN := Vector2(0, 10200)
+const ORIGIN := Vector2(0, 12000)
 const SIZE := Vector2(320, 208)
 ## In front of the bushes that hide it, where the way comes out again, in the world.
 const DOOR := Vector2(1530, 936)

@@ -326,6 +326,13 @@ def galewit(sheet):
     sheet.noise(0.1, 0.5, 700, 0.22, 1.0, 0.1, None, 0.25, flutter=0.9, flutter_rate=15)
 
 
+def frazel(sheet):
+    """A thin chirr, and three needles of ice that ring against each other."""
+    sheet.note(0, 0.2, 784, 0.7, "reed", 0.02, None, 0.05, bend_from=3, bend=-1, flutter=0.7, flutter_rate=26)
+    for at, pitch in ((0.16, 1175), (0.21, 1397), (0.27, 1047)):
+        sheet.note(at, 0.17, pitch, 0.35, "pure", 0.003, 0.05)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -821,6 +828,7 @@ SOUNDS = {
     "calls/antlermoth": (antlermoth, 1.35, -18),
     "calls/brackenewt": (brackenewt, 0.52, -20),
     "calls/cindervole": (cindervole, 0.42, -21),
+    "calls/frazel": (frazel, 0.44, -21),
     "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),

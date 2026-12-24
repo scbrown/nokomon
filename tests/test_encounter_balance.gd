@@ -8,7 +8,7 @@ extends SceneTree
 const BATTLES := 200
 const LEVELS: Dictionary[StringName, Array] = {&"corin_vale": [5, 7], &"hollow_guardian": [7, 9]}
 const STARTER := &"ampust"
-const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit"]
+const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit", &"frazel"]
 
 ## What everybody has left who comes from other battles without a rest.
 const WORN_HP := 0.4

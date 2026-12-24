@@ -116,8 +116,8 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 			return &"clinic"
 		ClinicInside.Area.SANCTUARY:
 			return &"fernwood"
-	# As dark and as far from everybody as the Hollow.
-	if DenInside.has_place(ear):
+	# As far from everybody as the Hollow.
+	if DenInside.has_place(ear) or IcehouseInside.has_place(ear):
 		return &"hollow"
 	if GladeInside.has_place(ear):
 		return &"fernwood"
@@ -175,7 +175,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/landmark")
 		_ when key in FarmsLayout.LANDMARKS:
 			Sound.play(&"world/landmark")
-		Pool.JOINED, &"befriended_galewit":
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")

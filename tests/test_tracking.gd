@@ -314,10 +314,11 @@ func _restart() -> void:
 	for look: String in Familiar.FRAMES:
 		for direction: String in ["down", "up", "left", "right"]:
 			_expect(Familiar.FRAMES[look].get_frame_count("sniff_" + direction) == 2, "nose down to the %s, look '%s'" % [direction, look])
-	# Clear of the den and of the farms.
+	# Clear of the den, the icehouse and the farms.
 	var around := Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * GladeInside.PIXEL)
 	for other: Rect2 in [
 		Rect2(DenInside.at(DenInside.DARK.position), DenInside.DARK.size * DenInside.PIXEL),
+		Rect2(IcehouseInside.at(IcehouseInside.DARK.position), IcehouseInside.DARK.size * IcehouseInside.PIXEL),
 		FarmsLayout.AREA,
 	]:
 		_expect(not around.intersects(other), "the clearing keeps to its own ground")
