@@ -106,6 +106,8 @@ For implementation work:
   loading, or networking assumptions.
 - Keep warnings and errors out of committed Godot output where practical.
 - Document manual verification when an interaction cannot yet be automated.
+- A pull request that finishes something listed in [`ROADMAP.md`](ROADMAP.md) updates
+  the roadmap too, and its timeline with `scripts/build_roadmap_timeline.py`.
 - Do not add dependencies or plugins merely for convenience; explain their
   lasting value and browser implications first.
 
