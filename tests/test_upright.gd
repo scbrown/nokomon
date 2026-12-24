@@ -219,8 +219,9 @@ func _test_five_decisions() -> void:
 	_main.journal.open()
 	for size in SIZES:
 		await _resize(size)
+		_main.journal.turn_to(0)
+		await _settle()
 		_main.journal.turn_to(_main.journal._decisions_page())
-		_main.journal._show_page()
 		await _settle()
 		_expect(_main.session.journal.decisions().size() == 5, "all five are made")
 		_check(_main.journal, "journal, five decisions")
