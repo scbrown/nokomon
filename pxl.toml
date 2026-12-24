@@ -202,6 +202,37 @@ out = "assets/gen/mill_keeper_portrait.png"
 #
 #
 # === set: guardian ===
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_idle_0"
+out = "assets/gen/antlermoth_guardian_idle_0.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_idle_1"
+out = "assets/gen/antlermoth_guardian_idle_1.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_roused"
+out = "assets/gen/antlermoth_guardian_roused.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_calmed"
+out = "assets/gen/antlermoth_guardian_calmed.png"
+
+[atlases.hollow_dark]
+sources = ["world/hollow.pxl"]
+max_size = [256, 256]
+padding = 0
+
+[[images]]
+scale = 1
+composition = "hollow_sheet"
+palette = { hollow_dark = "hollow_lit" }
+out = "assets/gen/hollow_lit.png"
+
 #
 #
 #
