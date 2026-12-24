@@ -145,7 +145,8 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   not end here, for the big ones swam and one who lived here took the small ones over. Beside it are hollows
   in the bank where they waited, from as wide as a cart to as small as a hand. The low sun on
   the stone is a hint: whoever comes back in the evening, after reading it, sees the
-  Mirewarden take somebody small across. In the rain the hollows fill, and two more show that
+  Mirewarden take somebody small across. Whoever is under way goes first: the raft stays at its
+  bank until they are past, and they wait while it is on the water. In the rain the hollows fill, and two more show that
   the grass hides otherwise. There is nothing to win but to have seen it (**Proposal**).
 - **Swimming afterwards:** never equipped and never asked for beyond the key at the line. Its
   tail stays dark blue, beside the light on its ears, the earth on its paws and the

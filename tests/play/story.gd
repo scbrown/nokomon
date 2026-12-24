@@ -1387,7 +1387,9 @@ func _come_back_over() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(224, 294)), 8.0):
 		return "cannot get back to the raft"
 	hands._hold(Vector2.UP)
-	await hands.wait(3.0)
+	# In the evening somebody may be under way, and then the raft waits.
+	var pond: PondInside = hands.world.get_node("Pond")._pond
+	await hands.until(func() -> bool: return pond.raft < PondInside.WAY_ACROSS / 3.0, 15.0)
 	await player.take("the-familiar-swims")
 	await hands.until(func() -> bool: return not _is_at_pond(), 20.0)
 	hands.let_go()
