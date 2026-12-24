@@ -359,10 +359,13 @@ func watch_it_drink() -> String:
 	if not await hands.walk_to(FarmsLayout.at(BY_THE_BOARDS), 8.0):
 		return "cannot get to the boards"
 	var rules: SlowDrinkerBehavior = hands.world.get_node("Slag")._rules
-	if not await _wait_there(func() -> bool: return rules.state == CreatureBehavior.State.APPROACH, 60.0):
+	# At dusk or in the rain it does not wait for anybody, and may be over there already.
+	var is_under_way := func() -> bool: return rules.state == CreatureBehavior.State.APPROACH or rules.has_arrived()
+	if not await _wait_there(is_under_way, 60.0):
 		return "it does not set out"
-	await hands.wait(1.0)
-	await player.take("it-sets-out")
+	if not rules.has_arrived():
+		await hands.wait(1.0)
+		await player.take("it-sets-out")
 	if not await _wait_there(func() -> bool: return story._fact(SlagWater.DRUNK, 0) > 0, 120.0):
 		return "it does not drink"
 	await player.take("it-drinks")
