@@ -1,23 +1,12 @@
 200 battles for each number, with the battle engine (tests/test_encounter_balance.gd).
+The parties are at the levels players arrive with, see ../pace/README.md, which also
+compares this with the numbers before.
 
-One defense stage up takes off a third of the damage (now):
-
-| Party, level 6 to 8 | Player | Rival won | Turns | Guardian won | Turns |
+| Party | Player | Rival won, level 5 to 7 | Turns | Guardian won, level 7 to 9 | Turns |
 | --- | --- | --- | --- | --- | --- |
-| 1 | sensible | 0 % | 5 | 0 % | 4 |
-| 2 | sensible | 34 % | 15 | 44 % | 9 |
-| 3 | sensible | 89 % | 24 | 89 % | 10 |
-| 4 | sensible | 100 % | 28 | 100 % | 10 |
-| 3 | heedless | 89 % | 24 | 76 % | 9 |
-| 3 | random | 15 % | 20 | 55 % | 15 |
-
-The same creatures with the earlier rule, where the stage scaled the statistic:
-
-| Party, level 6 to 8 | Player | Rival won | Turns | Guardian won | Turns |
-| --- | --- | --- | --- | --- | --- |
-| 1 | sensible | 0 % | 5 | 0 % | 4 |
-| 2 | sensible | 53 % | 20 | 55 % | 9 |
-| 3 | sensible | 95 % | 27 | 95 % | 10 |
-| 4 | sensible | 100 % | 29 | 100 % | 10 |
-| 3 | heedless | 95 % | 27 | 87 % | 9 |
-| 3 | random | 23 % | 27 | 64 % | 16 |
+| 1 | sensible | 0 % | 4 | 0 % | 4 |
+| 2 | sensible | 25 % | 14 | 34 % | 10 |
+| 3 | sensible | 74 % | 23 | 71 % | 12 |
+| 4 | sensible | 95 % | 25 | 93 % | 11 |
+| 3 | heedless | 74 % | 23 | 43 % | 11 |
+| 3 | random | 13 % | 19 | 19 % | 14 |

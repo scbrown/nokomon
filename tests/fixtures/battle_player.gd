@@ -1,0 +1,191 @@
+extends RefCounted
+## Somebody who plays battles, for the tests that measure how hard the game is.
+
+enum Style {
+	## Sends in whoever suits, heals and guards when low, and holds back when
+	## the guardian waits for a blow.
+	SENSIBLE,
+	## The same, but strikes the guardian while it waits.
+	HEEDLESS,
+	## Strikes with any technique, whatever stands opposite, and never thinks of
+	## its Instinct or of changing places.
+	CARELESS,
+	## Presses anything.
+	RANDOM,
+}
+
+const MOST_TURNS := 200
+
+## What the last battle came to.
+var turns := 0
+var events := 0
+var fought: Array[CreatureInstance] = []
+## How often each move of the player's side was used.
+var used: Dictionary[StringName, int] = {}
+var _style: Style
+var _random: RandomNumberGenerator
+
+
+func _init(style: Style, random: RandomNumberGenerator) -> void:
+	_style = style
+	_random = random
+
+
+## Play to the end and return the result, or nothing if there is no end to it.
+## With `wants_friend` food is offered as soon as it would be taken.
+func play(
+	party: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, wants_friend := false
+) -> StringName:
+	var battle := BattleState.create(party, opponents, kind)
+	turns = 0
+	events = battle.opening_events().size()
+	fought.clear()
+	while battle.result().is_empty() and turns < MOST_TURNS:
+		if battle.needs_replacement():
+			events += battle.replace_fainted(_next_partner(battle, party)).size()
+			continue
+		_note_fighter(battle)
+		var action := _choose(battle, party, wants_friend)
+		if action.kind == BattleAction.Kind.MOVE:
+			used[action.move_id] = used.get(action.move_id, 0) + 1
+		events += battle.submit(action).size()
+		turns += 1
+		_note_fighter(battle)
+	return battle.result()
+
+
+func _note_fighter(battle: BattleState) -> void:
+	if not fought.has(battle.active(BattleState.PLAYER)):
+		fought.append(battle.active(BattleState.PLAYER))
+
+
+func _choose(battle: BattleState, party: Array[CreatureInstance], wants_friend: bool) -> BattleAction:
+	var actions := battle.available_actions(BattleState.PLAYER)
+	if wants_friend and _would_eat(battle):
+		return BattleAction.offer()
+	match _style:
+		Style.RANDOM:
+			return actions[_random.randi_range(0, actions.size() - 1)]
+		Style.CARELESS:
+			var strikes := actions.filter(func(action: BattleAction) -> bool:
+				return action.kind == BattleAction.Kind.MOVE and not ContentCatalog.move(action.move_id).is_instinct
+			)
+			return strikes[_random.randi_range(0, strikes.size() - 1)]
+	var me := battle.active(BattleState.PLAYER)
+	var foe := battle.active(BattleState.OPPONENT)
+	var partner := best_partner(battle, party)
+	for action in actions:
+		if action.kind == BattleAction.Kind.SWITCH and action.party_index == partner:
+			var is_better := advantage(party[partner], foe) >= 2.0 * advantage(me, foe)
+			if is_better and me.current_hp * 3 > me.max_hp():
+				return action
+	return BattleAction.use_move(_best_move(battle, actions, wants_friend))
+
+
+## The same condition as in BattleState, which the creature's hints describe.
+func _would_eat(battle: BattleState) -> bool:
+	var foe := battle.active(BattleState.OPPONENT)
+	var condition := foe.definition.recruitment
+	if condition == null:
+		return false
+	match condition.kind:
+		RecruitmentCondition.Kind.TREAT:
+			return true
+		RecruitmentCondition.Kind.CALM_THEN_TREAT:
+			return foe.current_hp <= foe.max_hp() * condition.calm_hp
+	return false
+
+
+## Strikes with whatever takes the most HP, and uses the Instinct when that helps,
+## but not twice in a row. Whoever wants a friend avoids the last blow.
+func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend: bool) -> StringName:
+	var me := battle._fighter(BattleState.PLAYER)
+	var foe := battle._fighter(BattleState.OPPONENT)
+	var best: StringName
+	var best_worth := -INF
+	var instinct: StringName
+	for action in actions:
+		if action.kind != BattleAction.Kind.MOVE:
+			continue
+		var move := ContentCatalog.move(action.move_id)
+		if move.is_instinct:
+			instinct = move.id
+			continue
+		var worth := float(damage(move, me, foe))
+		if worth < foe.creature.current_hp:
+			for effect in move.effects:
+				worth += OpponentChoice.EFFECT_WORTH if OpponentChoice._hinders(effect, foe) else 0.0
+		elif wants_friend:
+			worth = -worth
+		if worth > best_worth:
+			best = move.id
+			best_worth = worth
+	if instinct.is_empty() or best_worth >= foe.creature.current_hp:
+		return best
+	var waits := foe.creature.definition.id == &"antlermoth" and battle.enemy_intent() == OpponentChoice.GUARD
+	if waits:
+		return instinct if _style == Style.SENSIBLE else best
+	if me.last_move != instinct and _instinct_helps(ContentCatalog.move(instinct), me, foe):
+		return instinct
+	return best
+
+
+## Heals from half HP down, ends a status that takes HP, hinders whoever can be
+## hindered, and raises its own stages once while it is healthy.
+func _instinct_helps(move: MoveDefinition, me: BattleFighter, foe: BattleFighter) -> bool:
+	var is_low := me.is_hp_at_most(OpponentChoice.LOW_HP)
+	var status := me.status_definition()
+	for effect in move.effects:
+		match effect.kind:
+			MoveEffect.Kind.HEAL:
+				if is_low and me.heal_turns == 0:
+					return true
+			MoveEffect.Kind.CLEANSE:
+				if status != null and status.hp_loss > 0:
+					return true
+			MoveEffect.Kind.STATUS:
+				if OpponentChoice._hinders(effect, foe):
+					return true
+			MoveEffect.Kind.STAGE:
+				if effect.on_self and not is_low and me.stage(effect.stat) == 0:
+					return true
+	return false
+
+
+static func damage(move: MoveDefinition, user: BattleFighter, target: BattleFighter) -> int:
+	return BattleRules.technique_damage(
+		move.power, user.creature, target.creature,
+		BattleRules.effectiveness_against(move.affinity, target.creature.definition),
+		user.attack_factor(), target.defense_factor()
+	)
+
+
+func _next_partner(battle: BattleState, party: Array[CreatureInstance]) -> int:
+	if _style != Style.CARELESS:
+		return best_partner(battle, party)
+	return party.find_custom(func(creature: CreatureInstance) -> bool: return not creature.is_fainted())
+
+
+## The one on the bench that suits best, or -1.
+static func best_partner(battle: BattleState, party: Array[CreatureInstance]) -> int:
+	var best := -1
+	for index in party.size():
+		if party[index].is_fainted() or party[index] == battle.active(BattleState.PLAYER):
+			continue
+		var foe := battle.active(BattleState.OPPONENT)
+		if best < 0 or advantage(party[index], foe) > advantage(party[best], foe):
+			best = index
+	return best
+
+
+## The best technique against `foe`, compared with its best against this one, by
+## affinity alone.
+static func advantage(creature: CreatureInstance, foe: CreatureInstance) -> float:
+	return _best_effect(creature, foe) / _best_effect(foe, creature)
+
+
+static func _best_effect(attacker: CreatureInstance, target: CreatureInstance) -> float:
+	var best := 0.0
+	for affinity in attacker.definition.affinities():
+		best = maxf(best, BattleRules.effectiveness_against(affinity, target.definition))
+	return best

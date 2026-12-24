@@ -24,6 +24,8 @@ signal approached(creature_name: String, behavior: String)
 ## friends wear any, see ClinicGuest. A wild creature wears nothing.
 var cosmetics: Dictionary = {}
 var spawn: SpawnDefinition
+## For the next encounter with it.
+var level := 1
 ## Null for a creature that a world feature moves.
 var behavior_rules: CreatureBehavior
 ## Hidden, until WildCreatures brings it back.

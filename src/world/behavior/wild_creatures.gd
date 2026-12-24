@@ -36,7 +36,7 @@ func use_session(game_session: GameSession) -> void:
 	# So that the fact is in the first save after the new friend has joined.
 	session.saving.connect(_note_friendship)
 	for creature in creatures:
-		if _is_befriended(creature.spawn.id):
+		if _is_gone(creature.spawn):
 			creature.leave(0.0)
 		elif creature.is_away and _may_return(creature.spawn):
 			creature.come_back()
@@ -120,7 +120,12 @@ func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
 
 
 func _may_return(spawn: SpawnDefinition) -> bool:
-	return not _is_befriended(spawn.id) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+	return not _is_gone(spawn) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+
+
+## Its place stays empty from now on.
+func _is_gone(spawn: SpawnDefinition) -> bool:
+	return _is_befriended(spawn.id) and not spawn.always_another
 
 
 func _is_befriended(spawn_id: StringName) -> bool:
@@ -147,6 +152,7 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	var creature := VisibleCreature.new()
 	creature.name = String(spawn.id).to_pascal_case()
 	creature.spawn = spawn
+	creature.level = spawn.lowest_level
 	creature.creature_name = definition.species_name
 	creature.behavior = definition.behavior
 	creature.affinity_color = ContentCatalog.affinity(definition.affinity).color

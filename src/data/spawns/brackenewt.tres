@@ -7,4 +7,6 @@ script = ExtResource("1")
 id = &"brackenewt"
 creature = &"brackenewt"
 position = Vector2(1650, 650)
+lowest_level = 5
+highest_level = 5
 roams = false
