@@ -1,7 +1,7 @@
 extends WorldFeature
 ## What the player hears in the world: the place they are in, their own steps, wild
-## creatures that notice them, the rain and the night, and the great moments. It only listens to what the
-## other features do, so none of them has to know of it.
+## creatures that notice them, the rain and the night, and the great moments. It only
+## listens to what the other features do, so none of them has to know of it.
 
 const Pool := preload("res://src/world/features/pool.gd")
 ## The pool is heard this far from its middle.

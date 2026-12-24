@@ -17,6 +17,7 @@ rules and their reasons are in the
   In the rain Cindervole sits by the bushes, and Mossbarrow is on the lower path.
 - With the water in the town [all five lamps burn](brassleaf-night-with-water.png).
 - The lane west of the town has the same hour and the same rain: [night](lane-night.png), [rain](lane-rain.png).
+- A glowing familiar [lights the lane, too](../rain-and-night/lane-night-glow.png).
 - [Rings on the pool](pool-rain.png), and [a glowing familiar](pool-night-glow.png) at night.
 - [The sanctuary in the evening](sanctuary-evening.png), and [the bed asks](bed.png).
 - [The same rain](fernwood-rain-less-movement.png) with Shaking and Flashes off: no falling drops.

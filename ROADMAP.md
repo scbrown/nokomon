@@ -29,7 +29,8 @@ your party healed at the clinic for free.
 <img src="design/verification/play-through/web/town_before.png" width="560" alt="Brassleaf from above: three houses with lit windows, a mill, a cold locomotive on its rails, the clinic, and townspeople on the path beside a forest.">
 
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers
-leave puddles. Some creatures sleep at night, others come only then or in the rain.
+leave puddles. Some creatures sleep at night, others come only then or in the rain. You
+hear the rain and the night, and see them behind a battle.
 
 <img src="design/verification/time-and-weather/fernwood-night-rain.png" width="560" alt="Fernwood on a rainy night, in blue light: puddles on the path, rain falling, and creatures asleep.">
 
