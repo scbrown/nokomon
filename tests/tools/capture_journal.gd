@@ -137,7 +137,7 @@ func _befriend(species: StringName, names: Array) -> void:
 ## The page of a species, or of the decisions.
 func _page_of(species: StringName, picture_name: String) -> void:
 	var journal := _main.journal
-	var page := FieldJournal.pages().size()
+	var page := journal._decisions_page()
 	for index in FieldJournal.pages().size():
 		if FieldJournal.pages()[index].id == species:
 			page = index
