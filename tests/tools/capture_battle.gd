@@ -136,6 +136,8 @@ func _press(id: String) -> void:
 
 func _until_menu() -> void:
 	while _screen.visible and _screen.menu.get_child_count() == 0:
+		# A refusal waits for a key.
+		_screen._skips = _screen._skips or _screen._sign.text.contains("GO ON")
 		await process_frame
 
 

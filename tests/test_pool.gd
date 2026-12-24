@@ -132,6 +132,8 @@ func _befriend() -> void:
 	await _press(KEY_F)
 	_expect(main.dialogue._entry.visible, "the player may write a name")
 	var before := main.world.player.position
+	# At first it takes no F, see tests/test_reader_pace.gd.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	await _press(KEY_BACKSPACE)
 	for letter in "Fwas d ":
 		await _press(OS.find_keycode_from_string(letter) if letter != " " else KEY_SPACE, letter)

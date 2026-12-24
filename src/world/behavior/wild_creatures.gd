@@ -46,7 +46,8 @@ func use_session(game_session: GameSession) -> void:
 			creature.come_back()
 
 
-## Start an encounter with the nearest creature in reach.
+## Start an encounter with the nearest creature in reach. One that waits with a heart is
+## offered food first.
 func try_interact() -> bool:
 	var player_place := world.player.position
 	var nearest := creatures.duplicate()
@@ -54,7 +55,10 @@ func try_interact() -> bool:
 		return left.feet().distance_squared_to(player_place) < right.feet().distance_squared_to(player_place)
 	)
 	for creature: VisibleCreature in nearest:
-		if creature.interact():
+		if creature.is_in_reach():
+			var is_fed: bool = creature.waits_for_player() and world.hand_feeder.is_valid() and world.hand_feeder.call(creature)
+			if not is_fed:
+				creature.start_encounter()
 			return true
 	return false
 

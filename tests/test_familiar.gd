@@ -50,6 +50,8 @@ func _opening() -> void:
 	if naming == null:
 		return
 	_expect(naming._name == "Wick", "Wick is suggested")
+	# At first it takes no confirming key, see tests/test_reader_pace.gd.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	_expect(not FileAccess.file_exists(_path), "nothing is saved before it has a name")
 	await _press(KEY_TAB)
 	await _press(KEY_BACKSPACE)

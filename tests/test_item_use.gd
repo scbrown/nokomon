@@ -54,13 +54,13 @@ func _test_treats() -> void:
 		answers.append(ItemUse.answer(treat, world, Vector2.ZERO))
 		_expect(answers[-1].length() <= LONGEST, "one row: '%s'" % answers[-1])
 	_expect(answers.slice(0, 7) == [
-		"Offer it in battle to the Mossling just east of town.",
+		"Hold it out to the Mossling just east of town.",
 		"Tire the Cindervole in south Fernwood first, then offer it.",
 		"Tire the Srmimilghel in mid Fernwood first, then offer it.",
 		"Tire the Gloamoth north of the pool first, then offer it.",
-		"Offer it in battle to the Lambcap in the west lane.",
+		"Hold it out to the Lambcap in the west lane.",
 		"Tire the Sparchin in the west lane first, then offer it.",
-		"Offer it in battle to the Mossling south-east of town.",
+		"Hold it out to the Mossling south-east of town.",
 	], "whom and where: %s" % [answers])
 	_expect(answers[-1] == answers[6], "whoever has befriended everybody still finds one")
 	for spawn in ContentCatalog.spawns():
