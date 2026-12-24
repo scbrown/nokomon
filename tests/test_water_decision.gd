@@ -127,9 +127,45 @@ func _check_newcomer(main: Main) -> void:
 	_expect(main.battle.state.active(1).definition == ContentCatalog.creature(&"mirewarden"), "and is a Mirewarden")
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
+	_expect(main.battle.state.active(1).level == 8, "fully grown: level %d" % main.battle.state.active(1).level)
 	(main.battle.menu.get_node("Withdraw") as Button).pressed.emit()
 	await main.battle.hidden
 	await _settle()
+	_expect(not newcomer.visible and not newcomer.interact(), "it stays away for a while")
+
+	# It comes back once the player is not near, and can be beaten.
+	newcomer.away_seconds = 0.0
+	await _physics(4)
+	_expect(not newcomer.visible, "not while the player is there")
+	main.world.place_player(newcomer.position + Vector2(-400, 0))
+	await _physics(4)
+	_expect(newcomer.visible, "then it is back")
+	main.session.heal_party()
+	main.world.place_player(newcomer.position + Vector2(0, 42))
+	await _physics(4)
+	await _press(KEY_F)
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node("Offer Food") as Button).pressed.emit()
+	var said := {}
+	while main.battle.menu.get_child_count() == 0:
+		said[main.battle._label_of(main.battle._message).text] = true
+		await process_frame
+	_expect(said.has("The wild Mirewarden does not want your food."), "it refuses food in words: %s" % [said.keys()])
+	# Strong enough to strike first and to stand.
+	var leader := main.battle.state.active(0)
+	leader.level = 20
+	leader.current_hp = leader.max_hp()
+	main.battle.state.active(1).current_hp = 1
+	while main.battle.visible:
+		if main.battle.menu.get_child_count() > 0:
+			main.battle._chosen.emit(main.battle.state.available_actions(0)[0])
+		await process_frame
+	_expect(main.battle.state.result() == &"won", "the battle is won")
+	while not main.world.player.input_enabled:
+		await _press(KEY_F)
+	_expect(newcomer.level == 9 and not newcomer.visible, "the next one is a level higher")
+	main.session.heal_party()
 
 
 ## The clinic heals either way. Only a turning mill has something to give.

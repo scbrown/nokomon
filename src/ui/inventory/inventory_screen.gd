@@ -294,7 +294,11 @@ func _build_detail_panel() -> Control:
 	_action_button.text = "USE"
 	style_button(_action_button)
 	_action_button.pressed.connect(_on_action_pressed)
-	column.add_child(_action_button)
+	# The place stays free for an item without a use, so that nothing moves.
+	var action_place := MarginContainer.new()
+	action_place.custom_minimum_size.y = _action_button.custom_minimum_size.y
+	action_place.add_child(_action_button)
+	column.add_child(action_place)
 	return panel
 
 
@@ -388,7 +392,7 @@ func _refresh_detail() -> void:
 		_detail_category.text = InventoryItemDefinition.category_name(_current_category)
 		_detail_description.text = "There are no items in this pocket."
 		_detail_quantity.text = ""
-		_action_button.disabled = true
+		_action_button.hide()
 		return
 
 	var entry := _visible_entries[_selected_index]
@@ -400,8 +404,7 @@ func _refresh_detail() -> void:
 	_detail_category.text = InventoryItemDefinition.category_name(entry.definition.category)
 	_detail_description.text = entry.definition.description
 	_detail_quantity.text = "IN SATCHEL: %d" % entry.quantity
-	_action_button.disabled = not entry.definition.can_use
-	_action_button.text = "USE" if entry.definition.can_use else "KEY ITEM"
+	_action_button.visible = entry.definition.can_use
 
 
 func _select_entry(index: int, focus_button: bool = false) -> void:
@@ -440,8 +443,6 @@ func _on_action_pressed() -> void:
 	var entry := _visible_entries[_selected_index]
 	if not entry.definition.can_use:
 		return
-	# Placeholder first, so a handler of the signal can replace it with the result.
-	_set_status("Selected %s. The surrounding game decides its effect." % entry.definition.display_name)
 	item_action_requested.emit(entry.definition.id)
 
 

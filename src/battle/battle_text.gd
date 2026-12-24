@@ -67,7 +67,9 @@ static func sentence(event: BattleEvent, who: String, opponent: String, treat: S
 		&"fainted":
 			return "%s faints." % who
 		&"offered":
-			return "%s takes the %s." % [who, treat] if data.accepted else data.hint
+			if data.accepted:
+				return "%s takes the %s." % [who, treat]
+			return data.hint if not data.hint.is_empty() else "%s does not want your food." % who
 		&"ended":
 			return _ending(data.result, opponent)
 	return ""

@@ -222,12 +222,11 @@ func _tell_joining(first_lines: PackedStringArray) -> void:
 	if picked == NAME_IDEAS.size() - 1:
 		given_name = await dialogue.ask("What will you call it?", definition.species_name)
 	var friend := CreatureInstance.new(definition, ContentCatalog.spawn(SPECIES).lowest_level, given_name)
-	# TODO: befriending gives the same EXP as a win. Once there is a rule for
-	# progress, call it here, before `friend` is in the party.
 	var in_party := session.add_friend(friend)
 	session.world_state.set_fact(JOINED, true)
-	session.save()
 	_newt.hide()
+	# This saves the EXP and the new friend together.
+	await world.reward_friendship(friend)
 	if in_party:
 		await dialogue.say(friend.nickname, ["%s joins your party." % friend.nickname])
 	else:

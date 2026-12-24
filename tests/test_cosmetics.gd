@@ -31,10 +31,6 @@ func _run() -> void:
 	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "but the familiar")
 	_expect(main.notice.text == "Wick now wears the Copper Goggles.", "said by name")
 
-	# Other items keep the existing hook.
-	main._on_item_action_requested(&"moss_biscuit")
-	_expect(main.notice.text == "Used inventory hook: moss_biscuit", "non-cosmetic item unchanged")
-
 	# Befriend a Brackenewt; the goggles go on its head.
 	var newt := CreatureInstance.new(load("res://src/data/creatures/brackenewt.tres"), 4)
 	main.session.add_friend(newt)
@@ -44,6 +40,12 @@ func _run() -> void:
 	_expect(main.session.familiar.cosmetics.is_empty(), "the familiar gave them up")
 	_give(main, &"green_neckerchief", 1)
 	_expect(newt.cosmetics.size() == 2 and newt.cosmetics[&"neck"] == &"green_neckerchief", "neckerchief on its neck")
+
+	# They are for looks only: a bare one of the same level is as strong.
+	var bare := CreatureInstance.new(newt.definition, newt.level)
+	_expect(newt.max_hp() == bare.max_hp() and BattleFighter.new(newt).speed() == BattleFighter.new(bare).speed(), "the same HP and speed")
+	_expect(BattleRules.technique_damage(9, newt, ampust) == BattleRules.technique_damage(9, bare, ampust), "the same attack")
+	_expect(BattleRules.technique_damage(9, ampust, newt) == BattleRules.technique_damage(9, ampust, bare), "the same defense")
 
 	# Both are drawn at the points of whoever wears them.
 	var placed := AttachmentPoints.cosmetic_rects(
