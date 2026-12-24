@@ -43,9 +43,10 @@ SORT, BACK, COSMETICS, GOGGLES, USE = (962, 675), (1142, 675), (160, 464), (539,
 SECOND_FRIEND = (514, 210)
 OFFER_FOOD = (876, 657)
 BESIDE = (640, 60)
-# Two places in the box of a talk with one line, where the clinic has a wooden
-# floor, and the color of the box.
-IN_TALK, TALK_COLOR = [(700, 598), (900, 598)], (0x17, 0x24, 0x22)
+# What is dark in the box of a talk with one line, where the clinic has a wooden
+# floor, and what is dark beside the clinic's room.
+IN_TALK, BESIDE_ROOM = [(700, 598), (900, 598)], [(30, 300), (60, 350)]
+NIGHT = (0x17, 0x24, 0x22)
 WAYS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 # Chrome says this on a phone about any page with sound that is opened by a link.
 # The first tap starts the sound.
@@ -273,21 +274,51 @@ def look_up(game):
     return save
 
 
-def is_talking(game):
-    """Whether the box of a talk is on the screen. Nothing else tells: a talk with
-    the doctor is not saved."""
+def is_dark(game, places):
+    """Whether the picture has the color of night there. The save does not tell of
+    a talk with the doctor, nor whether the player is in the clinic."""
     with tempfile.TemporaryDirectory(prefix="nokomon-look-") as folder:
         shot = Path(folder) / "shot.png"
         game.picture(shot)
-        for x, y in IN_TALK:
+        for x, y in places:
             color = subprocess.run(
                 ["ffmpeg", "-loglevel", "error", "-i", shot, "-vf", f"crop=1:1:iw*{x}/1280:ih*{y}/720:exact=1",
                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                 check=True, capture_output=True, stdin=subprocess.DEVNULL,
             ).stdout
-            if any(abs(seen - wanted) > 8 for seen, wanted in zip(color, TALK_COLOR, strict=True)):
+            if any(abs(seen - wanted) > 8 for seen, wanted in zip(color, NIGHT, strict=True)):
                 return False
     return True
+
+
+def see_doctor(game, picture):
+    """In at the clinic's door, over to the desk, and out again. The player is
+    stopped by furniture on the way, however long a busy computer holds a key."""
+    if is_dark(game, BESIDE_ROOM):
+        raise Failure("the clinic is seen where the town is")
+    walk(game, "up", 0.8)
+    wait_for("the clinic's room", lambda: is_dark(game, BESIDE_ROOM), 10)
+    time.sleep(0.5)
+    walk(game, "up", 2)  # To the back wall.
+    walk(game, "right", 1.2)  # To the cabinet.
+    walk(game, "down", 0.8)
+    if is_dark(game, IN_TALK):
+        raise Failure("a talk is seen where there is none")
+    game.interact()
+    picture("doctor")
+    if not is_dark(game, IN_TALK):
+        raise Failure("the doctor does not talk")
+    game.talk_on()
+    if is_dark(game, IN_TALK):
+        raise Failure("the talk with the doctor does not end")
+    walk(game, "down", 1)  # To the front wall, and along it to the mat.
+    for _try in range(8):
+        walk(game, "left", 0.25)
+        walk(game, "down", 0.25)
+        time.sleep(0.6)
+        if not is_dark(game, BESIDE_ROOM):
+            return
+    raise Failure("did not find the way out of the clinic")
 
 
 def walk(game, way, seconds):
@@ -296,21 +327,25 @@ def walk(game, way, seconds):
     game.let_go(way)
 
 
-def walk_to(game, goal, reach=16):
-    """One way after the other, looking at the save in between."""
-    for axis, (back, forth) in enumerate((("left", "right"), ("up", "down"))):
-        share, before = 1.0, 0.0
-        for _try in range(16):
-            missing = goal[axis] - look_up(game)["player"]["position"][axis]
-            if abs(missing) <= reach:
-                break
-            # A busy computer holds longer than told, so go shorter after going too far.
-            if missing * before < 0:
-                share /= 2
-            before = missing
-            walk(game, forth if missing > 0 else back, share * abs(missing) / SPEED)
-        else:
-            raise Failure(f"did not reach {goal}, still {missing:.0f} away")
+def walk_along(game, places, reach=16):
+    """From one place to the next, one way after the other. The save tells after
+    each walk where the player is."""
+    at = look_up(game)["player"]["position"]
+    for place in places:
+        for axis, (back, forth) in enumerate((("left", "right"), ("up", "down"))):
+            share, before = 1.0, 0.0
+            for _try in range(16):
+                missing = place[axis] - at[axis]
+                if abs(missing) <= reach:
+                    break
+                # A busy computer holds longer than told, so go shorter after going too far.
+                if missing * before < 0:
+                    share /= 2
+                before = missing
+                walk(game, forth if missing > 0 else back, share * abs(missing) / SPEED)
+                at = look_up(game)["player"]["position"]
+            else:
+                raise Failure(f"did not reach {place}, still {missing:.0f} away")
 
 
 def befriend_mossling(game, picture):
@@ -361,31 +396,12 @@ def play(game, pictures):
     if named["world"].get("familiar_name") != "Wick":
         raise Failure(f"the familiar's name is not saved: {named['world']}")
     game.talk_on()
-    for place in TO_CLINIC:
-        walk_to(game, place)
+    walk_along(game, TO_CLINIC)
     picture("clinic")
-    # In at the door, over to the desk, and out again.
-    walk(game, "up", 0.8)
-    time.sleep(1)
-    if is_talking(game):
-        raise Failure("a talk is seen where there is none")
-    # Up against the desk, however long a busy computer takes.
-    walk(game, "right", 1.1)
-    walk(game, "up", 0.6)
-    game.interact()
-    picture("doctor")
-    if not is_talking(game):
-        raise Failure("the doctor does not talk")
-    game.talk_on()
-    if is_talking(game):
-        raise Failure("the talk with the doctor does not end")
-    walk(game, "left", 1.1)
-    walk(game, "down", 0.8)
-    time.sleep(1)
+    see_doctor(game, picture)
     print("  named the familiar and finished the talk with the doctor")
 
-    for place in TO_CLEARING:
-        walk_to(game, place)
+    walk_along(game, TO_CLEARING)
     befriend_mossling(game, picture)
     game.open_satchel()
     game.use_goggles()
