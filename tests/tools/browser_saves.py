@@ -73,6 +73,7 @@ def try_two_tabs(game, picture):
     game.key("d", 1.5)
     game.sort_the_satchel()
     wait_for("the save of the second tab", lambda: saved_since(game, named_time), 15)
+    saved_time = game.save()[0]
     gone_on = place(game)
     if gone_on < start + 20:
         raise Failure(f"the player did not walk in the second tab: {start} -> {gone_on}")
@@ -82,11 +83,14 @@ def try_two_tabs(game, picture):
     picture("two-tabs-behind")
     left = place(game)
     print(f"  two tabs: started at x {start:.0f}, the second tab saved x {gone_on:.0f}, after the first tab x {left:.0f}")
+    if saved_since(game, saved_time):
+        raise Failure("the tab that was behind saved")
     if left != gone_on:
         raise Failure("the tab that was behind replaced the save of the other one")
 
+    # Or the page that is about to go would count as started.
+    game._evaluate("window.smokeStarted = null")
     game._send("Page.reload")
-    time.sleep(1)
     wait_for("the reloaded page", lambda: game._evaluate("window.smokeStarted"))
     leave_start_menu(game, lambda _moment: None)
     before = game.save()[0]

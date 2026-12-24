@@ -35,6 +35,11 @@ func _run() -> void:
 	main._open_inventory()
 	root.push_input(walk_down)
 	_expect(FileAccess.file_exists(_path), "sorting the open satchel saves")
+	# When that save fails, the player reads why and not only that it is sorted.
+	main.save_store.path = _path.get_base_dir().path_join("missing/save.json")
+	root.push_input(walk_down)
+	_expect(main.inventory._status_label.text == main.save_store.notice, "the open satchel tells of a failed save")
+	main.save_store.path = _path
 	main._close_inventory()
 	DirAccess.remove_absolute(_path)
 
