@@ -14,6 +14,18 @@ Taken in the running game, without touching a save, with
 | `5-sparchin` | "Playful: rarely the same twice" |
 | `6-ampust` | "Rare, in ruins and in dry grass." |
 
+## A page that did not come to rest
+
+In an upright window the words of a full page stand beside the picture. There the picture
+decided where the words broke, and the words how large the picture was. With some words it
+went on for ever, and the game ended. `tests/test_large_pictures.gd` now goes through every
+page in every window, with many lengths of words.
+
+| Picture | What to look for |
+| --- | --- |
+| `upright-before` | Mossling with five friends at 360 x 640. The picture jumped between two sizes; the test stopped it at the forty-first step to take this |
+| `upright-after` | The same page. The picture has its largest size and stays so |
+
 ## From the same position
 
 `tests/test_tempers.gd` prints this. A Hodmadross of level 9 with four fifths of its HP has
