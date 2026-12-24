@@ -7,6 +7,8 @@ enum Style {
 	SENSIBLE,
 	## The same, but strikes the guardian while it waits.
 	HEEDLESS,
+	## Like SENSIBLE, but never changes places while somebody can still battle.
+	STEADY,
 	## Strikes with any technique, whatever stands opposite, and never thinks of
 	## its Instinct or of changing places.
 	CARELESS,
@@ -75,7 +77,7 @@ func _choose(battle: BattleState, party: Array[CreatureInstance], wants_friend: 
 	var foe := battle.active(BattleState.OPPONENT)
 	var partner := best_partner(battle, party)
 	for action in actions:
-		if action.kind == BattleAction.Kind.SWITCH and action.party_index == partner:
+		if _style != Style.STEADY and action.kind == BattleAction.Kind.SWITCH and action.party_index == partner:
 			var is_better := advantage(party[partner], foe) >= 2.0 * advantage(me, foe)
 			if is_better and me.current_hp * 3 > me.max_hp():
 				return action
@@ -124,7 +126,7 @@ func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend:
 		return best
 	var waits := foe.creature.definition.id == &"antlermoth" and battle.enemy_intent() == OpponentChoice.GUARD
 	if waits:
-		return instinct if _style == Style.SENSIBLE else best
+		return best if _style == Style.HEEDLESS else instinct
 	if me.last_move != instinct and _instinct_helps(ContentCatalog.move(instinct), me, foe):
 		return instinct
 	return best

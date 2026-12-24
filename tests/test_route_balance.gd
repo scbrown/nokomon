@@ -102,7 +102,7 @@ class Route:
 			&"won":
 				levels[spawn.id] = mini(levels[spawn.id] + 1, spawn.highest_level)
 		# A sensible player walks back to the clinic in time.
-		if style == Style.SENSIBLE and party.any(func(creature: CreatureInstance) -> bool:
+		if style != Style.CARELESS and party.any(func(creature: CreatureInstance) -> bool:
 			return creature.current_hp * 2 < creature.max_hp()
 		):
 			rest()
@@ -137,7 +137,7 @@ class Route:
 			if not new_moves.is_empty() and first_move < 0:
 				first_move = battles
 			# The careless keep what they have.
-			if style == Style.SENSIBLE and not new_moves.is_empty():
+			if style != Style.CARELESS and not new_moves.is_empty():
 				_equip_the_best(creature)
 
 	## The three techniques with the most power, counting an effect as the opponent
@@ -364,7 +364,7 @@ func _print_guided() -> void:
 	print("| Player | Finished | Wild battles before Corin | Party then | Level then | Lost to Corin | Won at the first try | Lost to Antlermoth | Won at the first try | All battles |")
 	print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 	var middle := {}
-	for style: Style in [Style.SENSIBLE, Style.CARELESS]:
+	for style: Style in [Style.SENSIBLE, Style.STEADY, Style.CARELESS]:
 		var finished := 0
 		var numbers := {"wild": [], "party": [], "level": [], "corin_vale": [], "hollow_guardian": [], "battles": []}
 		for route_seed in ROUTES:
@@ -387,7 +387,7 @@ func _print_guided() -> void:
 		])
 		_expect(finished == ROUTES, "whoever follows the hints gets to the end: %d" % finished)
 		middle[style] = _part(numbers.battles, 0.5)
-		if style == Style.SENSIBLE:
+		if style != Style.CARELESS:
 			for id: String in ["corin_vale", "hollow_guardian"]:
 				_expect(at_once.call(id) >= ROUTES * GOOD_ODDS, "arrives ready at %s: %d" % [id, at_once.call(id)])
 	_expect(middle[Style.CARELESS] > middle[Style.SENSIBLE], "without sense it takes longer: %s" % middle)

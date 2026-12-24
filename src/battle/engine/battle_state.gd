@@ -268,7 +268,7 @@ func _usable_moves(side: int) -> Array[StringName]:
 func _opponent_move() -> StringName:
 	if not _result.is_empty() or needs_replacement():
 		return &""
-	return OpponentChoice.choose(_fighter(OPPONENT), _fighter(PLAYER), _usable_moves(OPPONENT))
+	return OpponentChoice.choose(_fighter(OPPONENT), _fighter(PLAYER), _usable_moves(OPPONENT), _kind == Kind.WILD)
 
 
 ## The sides, first to move first. On an exact tie the player's.

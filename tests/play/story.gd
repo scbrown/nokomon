@@ -213,6 +213,9 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count:
 			break
+		# Somebody else stood nearer and answered. Lead it back to where it lives.
+		if creature.spawn.home.has_area():
+			await hands.walk_to(creature.spawn.home.get_center(), 60.0)
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
 
