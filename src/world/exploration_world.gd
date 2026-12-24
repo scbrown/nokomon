@@ -50,13 +50,9 @@ func _ready() -> void:
 	add_child(player)
 	_add_player_collision()
 
-	_camera = Camera2D.new()
+	_camera = WorldCamera.new()
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = 7.0
-	_camera.limit_left = 0
-	_camera.limit_top = 0
-	_camera.limit_right = WORLD_SIZE.x
-	_camera.limit_bottom = WORLD_SIZE.y
 	player.add_child(_camera)
 
 	_wild = WildCreatures.new()
