@@ -14,7 +14,7 @@ make_sounds = importlib.util.module_from_spec(spec)
 sys.dont_write_bytecode = True
 spec.loader.exec_module(make_sounds)
 
-EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling"}
+EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling", "levinback": "sparchin", "ringram": "lambcap"}
 
 
 def read(name):
@@ -86,7 +86,7 @@ class SoundTests(unittest.TestCase):
         low, high = make_sounds.LOWER, 1.0
         self.assertAlmostEqual(12 * math.log2(high / low), 4)
         # The first note of each first form, in Hz.
-        first_pitch = {"mossling": 540, "cindervole": 880, "brackenewt": 250}
+        first_pitch = {"mossling": 540, "cindervole": 880, "brackenewt": 250, "sparchin": 415, "lambcap": 392}
         for grown, young in EVOLVED.items():
             with self.subTest(creature=grown):
                 pitch = first_pitch[young]

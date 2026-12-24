@@ -733,7 +733,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 | Town | `town`: wind, somebody hammers | `town_water`: brook and mill wheel | `town_still`: more wind, a loose shutter |
 | Pool | `pool_low`: a slow drip; cleared, `pool_full` | `pool_dry`: dry reeds, cracking mud | `pool_full`: water, bubbles, croaks |
 
-  Fernwood and the sanctuary share one, and the Hollow and the clinic have their own.
+  Fernwood and the sanctuary share one, and the Hollow, the clinic and the west lane
+  (`farmland`: open wind, a lark) have their own.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Music:** one melody in the start menu and one in the closing scene, each played once
   (**Proposal**). The world and battles have none.
