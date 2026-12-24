@@ -24,6 +24,7 @@ const PLACES: Dictionary[String, String] = {
 	"forest": "In Fernwood",
 	"pool": "At the pool in Fernwood",
 	"hollow": "In the Hollow",
+	"lane": "In the west lane",
 	"friends": "Among your friends",
 }
 ## How it was met.
@@ -232,7 +233,7 @@ static func _way_of_friend(definition: CreatureDefinition) -> String:
 		return "grew"
 	if definition.recruitment == null:
 		return "company"
-	if definition.observation != null:
+	if definition.observation != null or definition.recruitment.kind == RecruitmentCondition.Kind.OBSERVE:
 		return "watched"
 	return "helped" if definition.recruitment.kind == RecruitmentCondition.Kind.HELP else "earlier"
 

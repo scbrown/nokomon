@@ -11,10 +11,9 @@ const UNSEEN: Shader = preload("res://src/ui/journal/unseen.gdshader")
 const PICTURE_ROOM := Vector2(300, 192)
 ## So that small and large ones have a frame of about one size.
 const SMALLEST_MOUNT := 192.0
-## The part of a picture that looks out of its tab, in its own pixels.
-const TAB_PICTURE := Vector2(28, 15)
-const TAB_SIZE := Vector2(104, 72)
-const TABS_AT := Vector2(28, 15)
+const TABS := Rect2(28, 15, 1232, 72)
+const TAB_GAP := 8.0
+const WIDEST_TAB := 104.0
 const BOOK := Rect2(28, 78, 1224, 564)
 const DECISIONS_LEFT := 1
 ## A finger never lies quite still.
@@ -36,6 +35,10 @@ const LEAF_ELSEWHERE := "fern"
 var session: GameSession
 
 var _species: Array[CreatureDefinition] = FieldJournal.pages()
+## All tabs have to fit above the book, so they get narrower with every new species.
+var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
+## The part of a picture that looks out of its tab, in its own pixels.
+var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
 ## The species in their order, and then the decisions.
 var _page := 0
 var _tabs: Array[Button] = []
@@ -183,7 +186,7 @@ func _show_face(index: int, is_seen: bool) -> void:
 		var old := tab.get_child(0)
 		tab.remove_child(old)
 		old.queue_free()
-	_add_tab_picture(tab, _picture_of(_species[index], TAB_PICTURE * PIXEL, true, is_seen))
+	_add_tab_picture(tab, _picture_of(_species[index], _tab_picture * PIXEL, true, is_seen))
 	_cover(tab.get_child(0), not is_seen)
 
 
@@ -377,8 +380,8 @@ func _build_tab(index: int) -> Button:
 	var tab := Button.new()
 	tab.theme_type_variation = &"JournalTabEmpty"
 	tab.clip_contents = true
-	tab.position = TABS_AT + Vector2(index * (TAB_SIZE.x + 8), 0)
-	tab.size = TAB_SIZE
+	tab.position = TABS.position + Vector2(index * (_tab_size.x + TAB_GAP), 0)
+	tab.size = _tab_size
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
 	add_child(tab)
@@ -389,7 +392,7 @@ func _build_tab(index: int) -> Button:
 
 func _add_tab_picture(tab: Button, picture: TextureRect) -> void:
 	picture.size = picture.custom_minimum_size
-	picture.position = Vector2(floorf((TAB_SIZE.x - picture.size.x) / 2.0), 15)
+	picture.position = Vector2(floorf((_tab_size.x - picture.size.x) / 2.0), 15)
 	tab.add_child(picture)
 
 
@@ -405,7 +408,7 @@ func _picture_of(species: CreatureDefinition, room: Vector2, for_tab := false, s
 		if for_tab:
 			drawn_scale = room.x / used.size.x
 	if for_tab and show_face and species.face != Vector2i.ZERO:
-		used = Rect2(Vector2(species.face) - (TAB_PICTURE / 2.0).floor(), TAB_PICTURE)
+		used = Rect2(Vector2(species.face) - (_tab_picture / 2.0).floor(), _tab_picture)
 	elif for_tab:
 		var seen := (room / drawn_scale).min(used.size)
 		used = Rect2(used.position + Vector2(floorf((used.size.x - seen.x) / 2.0), 0), seen)

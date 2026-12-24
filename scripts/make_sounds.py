@@ -301,6 +301,31 @@ def antlermoth(sheet):
     sheet.noise(0, 1.25, 300, 0.35, 0.8, 0.3, None, 0.5, flutter=0.9, flutter_rate=7)
 
 
+def sparchin(sheet, low=1.0, slow=1.0, body=0.0):
+    """Two snuffling grunts, and dry sparks that run over the quills."""
+    for at, pitch in ((0.0, 415), (0.17, 466)):
+        sheet.note(at * slow, 0.13 * slow, pitch * low, 0.8, "reed", 0.02, None, 0.05, bend_from=-2, bend=2, flutter=0.6, flutter_rate=38)
+        if body:
+            sheet.note(at * slow, 0.15 * slow, pitch * low / 2, body, "brass", 0.02, None, 0.06, bend=1)
+    for index in range(9):
+        sheet.noise((0.2 + index * 0.03 + 0.01 * (index % 3)) * slow, 0.014, 1900 * low, 0.18 + 0.09 * (index % 4), 2.2, 0.001, 0.004, 0.006)
+
+
+def lambcap(sheet, low=1.0, slow=1.0, body=0.0):
+    """A small bleat, and a puff of spores."""
+    sheet.note(0, 0.4 * slow, 392 * low, 0.85, "reed", 0.03, None, 0.12, bend_from=1, bend=-2, flutter=0.55, flutter_rate=13)
+    if body:
+        sheet.note(0, 0.42 * slow, 392 * low / 2, body, "brass", 0.04, None, 0.14, bend=-2, flutter=0.4, flutter_rate=13)
+    sheet.noise(0.3 * slow, 0.26 * slow, 900 * low, 0.3, 0.8, 0.03, None, 0.2, to=500 * low)
+
+
+def galewit(sheet):
+    """Two notes that say pee-wit, the second one tumbling upwards."""
+    sheet.note(0, 0.26, 622, 0.7, "flute", 0.03, None, 0.05, bend_from=-1, bend=1)
+    sheet.note(0.28, 0.3, 698, 0.9, "flute", 0.02, None, 0.1, bend=8, sway=0.3, sway_rate=12)
+    sheet.noise(0.1, 0.5, 700, 0.22, 1.0, 0.1, None, 0.25, flutter=0.9, flutter_rate=15)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -567,6 +592,16 @@ def fernwood(sheet):
     sheet.knock(6.9, 392, 0.06, 0.03)
 
 
+def farmland(sheet):
+    """Wind over open ground, dry stalks, and a lark very high up."""
+    sheet.bed(290, 0.55, 0.6, 0.6, (1, 2), 0.25)
+    sheet.bed(1900, 0.14, 0.8, 0.9, (2, 3), 0.15)
+    for start in (1.6, 6.4):
+        for index in range(9):
+            sheet.note(start + index * 0.13, 0.1, 1175 + 131 * (index * 2 % 3), 0.05, "flute", 0.03, None, 0.05, bend=3 - index % 2 * 5)
+    _creak(sheet, 4.6, 165, 0.05)
+
+
 def hollow(sheet):
     """Deep still air, drops that fall far down, old wood that moves."""
     sheet.bed(105, 0.6, 1.2, 0.5, (1, 2), 0.15)
@@ -682,11 +717,16 @@ SOUNDS = {
     "calls/antlermoth": (antlermoth, 1.35, -18),
     "calls/brackenewt": (brackenewt, 0.52, -20),
     "calls/cindervole": (cindervole, 0.42, -21),
+    "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),
+    "calls/lambcap": (lambcap, 0.6, -21),
+    "calls/levinback": (evolved(sparchin), 0.74, -19),
     "calls/mirewarden": (evolved(brackenewt), 0.7, -19),
     "calls/mossbarrow": (evolved(mossling), 0.68, -19),
     "calls/mossling": (mossling, 0.5, -21),
+    "calls/ringram": (evolved(lambcap), 0.8, -19),
+    "calls/sparchin": (sparchin, 0.55, -21),
     "calls/srmimilghel": (srmimilghel, 0.8, -19),
     "strikes/air": (strike_air, 0.4, -20),
     "strikes/claw": (strike_claw, 0.3, -19),
@@ -726,6 +766,7 @@ SOUNDS = {
     "music/ending": (ending, 22.0, -23),
     "music/start": (start, 16.0, -23),
     "places/clinic": (clinic_room, PLACE_SECONDS, -35),
+    "places/farmland": (farmland, PLACE_SECONDS, -33),
     "places/fernwood": (fernwood, PLACE_SECONDS, -33),
     "places/hollow": (hollow, PLACE_SECONDS, -32),
     "places/pool_dry": (pool_dry, PLACE_SECONDS, -34),

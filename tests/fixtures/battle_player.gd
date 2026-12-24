@@ -155,7 +155,8 @@ func _instinct_helps(move: MoveDefinition, me: BattleFighter, foe: BattleFighter
 static func damage(move: MoveDefinition, user: BattleFighter, target: BattleFighter) -> int:
 	return BattleRules.technique_damage(
 		move.power, user.creature, target.creature,
-		BattleRules.effectiveness_against(move.affinity, target.creature.definition),
+		BattleRules.effectiveness_against(move.affinity, target.creature.definition)
+		* target.status_factor_against(move.affinity),
 		user.attack_factor(), target.defense_factor()
 	)
 

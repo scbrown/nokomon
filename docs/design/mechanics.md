@@ -58,8 +58,11 @@ change it.
   the two battles. `test_route_balance.gd` plays the whole way; its minutes are an
   estimate (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
-  level 8, Brackenewt to Mirewarden at level 8. Ampust, Srmimilghel and Gloamoth
-  have none yet; the first two are the owner's own designs.
+  level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
+  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth and Galewit have none
+  yet; the first two are the owner's own designs.
+- **Creatures of the farmland:** Electric, Fungus and Air, in a lane west of the town
+  until the farms are there. Who they are and why: [farm-creatures.md](farm-creatures.md).
 
 ## Battle rules
 
@@ -100,7 +103,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 | --- | --- |
 | Scorched | Loses 1/12 of maximum HP each turn; its techniques deal 3/4 of the damage |
 | Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
-| Soaked | Speed is halved; takes 1.5x from Electric. Ends Scorched |
+| Soaked | Speed is halved; takes 1.5x from Electric, and the battle says so. Ends Scorched |
 | Rooted | Cannot switch or withdraw for 3 turns |
 | Dazed | Cannot use an Instinct for 3 turns |
 | Drowsy | Misses its next turn, then recovers |
@@ -114,7 +117,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   (heals or guards from half HP down, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
   three times for each creature: without that limit a healer holds out for ever.
-  Otherwise it uses the technique with the most power, counting affinity, plus 4
+  Otherwise it uses the technique with the most power, counting affinity and a status
+  that makes it worse (Soaked against Electric), plus 4
   if its status or lowered stage would work. It knows only what a player could
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
@@ -217,6 +221,8 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 - **Wary:** watches, then runs when the player comes close, hides, and returns
   after a few seconds. Whoever stands still for a second while it watches or runs
   is trusted and may walk up to it.
+- **Leading away:** Galewit alone, see [farm-creatures.md](farm-creatures.md). Its spawn
+  is wary in the data, and `nest_watch.gd` gives it a `DecoyBehavior`.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
   back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
   the player starts the encounter. Stepping aside or leaving its home avoids it.
@@ -549,6 +555,10 @@ out of reach of every feature. `ClinicInside.area_at(place)` tells whether a pla
 is there. While the player is, `PlayerController.indoor_limits` takes the place of
 the world's limits, so ask `world.player.limit_step(from, to)` where the player
 may be. `world.place_player` always leads back out into the world.
+The lane west of the town (`west_lane.gd`) works the same way, at y 5376 to 6240,
+below the night around the clinic's rooms;
+`ExplorationWorld.is_in_lane(place)` tells whether a place is there. Its creatures are
+ordinary spawns.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
@@ -666,6 +676,7 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
+| Way to the west lane | 0 to 15, 390 to 600 | west lane, nest watch; the lane lies below the world |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -846,7 +857,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 | Town | `town`: wind, somebody hammers | `town_water`: brook and mill wheel | `town_still`: more wind, a loose shutter |
 | Pool | `pool_low`: a slow drip; cleared, `pool_full` | `pool_dry`: dry reeds, cracking mud | `pool_full`: water, bubbles, croaks |
 
-  Fernwood and the sanctuary share one, and the Hollow and the clinic have their own.
+  Fernwood and the sanctuary share one, and the Hollow, the clinic and the west lane
+  (`farmland`: open wind, a lark) have their own.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Music:** one melody in the start menu and one in the closing scene, each played once
   (**Proposal**). The world and battles have none.
