@@ -198,6 +198,11 @@ def play(game):
     game.key("Return")
     wait_for("the save with the familiar's name", game.save, 15)
     game.pause(1.0)
+    game.key("f")
+    game.pause(0.5)
+    # The first friend stands on the right and speaks three lines.
+    game.key("d")
+    game.pause(0.5)
     marks["quick from"] = game.now()
     for _line in range(4):
         game.key("f", 0.05)
