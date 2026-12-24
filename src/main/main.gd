@@ -158,7 +158,7 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 ## A lost battle costs nothing but the walk.
 func _wake_at_clinic(reason: String) -> void:
 	session.heal_party()
-	world.place_player(ExplorationWorld.CLINIC_DOOR)
+	world.get_node("Clinic").wake_up()
 	notice.text = "You wake at the clinic. Your party is healed."
 	session.save()
 	dialogue.say("Doctor", [reason + " You were carried back here to rest.", "Everyone is well again. Take care out there."])
@@ -170,7 +170,7 @@ func _welcome_friend(friend: CreatureInstance) -> void:
 	session.save()
 	if session.sanctuary.has(friend):
 		dialogue.say(friend.nickname, [
-			"Your party is full, so %s goes ahead to the sanctuary beside the clinic." % friend.nickname
+			"Your party is full, so %s goes ahead to the sanctuary behind the clinic." % friend.nickname
 		])
 
 

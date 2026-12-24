@@ -233,11 +233,13 @@ func _test_satchel() -> void:
 
 
 func _test_sanctuary() -> void:
-	var feature := _main.world.get_node("Sanctuary")
-	_expect(feature._friends.size() == 2, "both friends can be seen there")
-	_main.world.place_player(feature.position + feature.GATE + Vector2(0, 40))
+	var clinic := _main.world.get_node("Clinic")
+	_expect(clinic.inside.guests.size() == 2, "both friends can be seen there")
+	for guest: ClinicGuest in clinic.inside.guests:
+		guest.stand_at(ClinicInside.at(Vector2(340, 120)))
+	clinic._put_player(ClinicInside.at(ClinicInside.SHELTER_REACH.get_center()), "up")
 	await _press("choose")
-	_expect(_screen.visible and _screen._mode == PartyScreen.Mode.SANCTUARY, "the sanctuary opens at its gate")
+	_expect(_screen.visible and _screen._mode == PartyScreen.Mode.SANCTUARY, "the sanctuary opens at its shelter")
 	var brackenewt := _session.party[2]
 	var cindervole := _session.sanctuary[0]
 	_screen._cards[2].grab_focus()
@@ -255,7 +257,8 @@ func _test_sanctuary() -> void:
 	await _press("choose")
 	_expect(_session.party[2] == cindervole and _session.sanctuary[0] == brackenewt, "they change places")
 	_expect(brackenewt.current_hp == brackenewt.max_hp() and brackenewt.status.is_empty(), "whoever stays rests")
-	_expect(feature._friends[0].creature_name == "Brackenewt", "seen in the sanctuary")
+	var seen: Array = clinic.inside.guests.map(func(guest: ClinicGuest) -> CreatureInstance: return guest.friend)
+	_expect(seen.has(brackenewt) and not seen.has(cindervole), "seen in the sanctuary")
 	_expect(_saved().sanctuary[0].definition == brackenewt.definition, "saved")
 
 	# All but one may stay, and the last must be able to battle.
@@ -288,7 +291,7 @@ func _test_restart() -> void:
 	_main.free()
 	await _start()
 	_expect(_names(_session.party + _session.sanctuary) == names, "everyone is where they were")
-	_expect(_main.world.get_node("Sanctuary")._friends.size() == 4, "as many as there is room for can be seen")
+	_expect(_main.world.get_node("Clinic").inside.guests.size() == _session.sanctuary.size(), "all of them can be seen")
 
 
 ## Every step works with the mouse too; touch is sent as a mouse click.

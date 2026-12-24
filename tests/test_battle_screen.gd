@@ -178,7 +178,7 @@ func _test_losing() -> void:
 		await _until_menu()
 	await process_frame
 	_expect(results == ([&"lost"] as Array[StringName]), "lost: %s" % [results])
-	_expect(_main.world.player.position == ExplorationWorld.CLINIC_DOOR and not weak.is_fainted(), "healed at the clinic")
+	_expect(_main.world.player.position == ClinicInside.at(ClinicInside.BEDSIDE) and not weak.is_fainted(), "healed at the clinic")
 	await _key(KEY_F)
 	await _key(KEY_F)
 	_expect(not _main.dialogue.visible, "the doctor is done")

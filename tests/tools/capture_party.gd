@@ -67,7 +67,11 @@ func _run() -> void:
 	await _save("8-who-wears-it")
 	await _press(KEY_P)
 
-	_main.world.place_player(Vector2(920, 900))
+	var clinic := _main.world.get_node("Clinic")
+	clinic._put_player(ClinicInside.at(Vector2(70, 24)), "up")
+	for guest: ClinicGuest in clinic.inside.guests:
+		guest.stand_at(guest.feet().max(ClinicInside.at(Vector2(150, 40))))
+	await create_timer(0.3).timeout
 	await _save("9-sanctuary-outside")
 	await _press(KEY_F)
 	await _press(KEY_F)

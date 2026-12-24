@@ -142,7 +142,10 @@ func _check_rest(main: Main, goes_to: String) -> void:
 	_expect(_treats(main) == start, "no treat without a rest")
 	for round in 2:
 		main.session.party[0].receive_damage(5)
-		await _talk(main, ExplorationWorld.CLINIC_DOOR)
+		main.world.get_node("Clinic")._put_player(ClinicInside.at(Vector2(218, 276)), "up")
+		await _physics(3)
+		await _press(KEY_F)
+		await _listen(main)
 		_expect(not main.session.needs_care(), "the clinic works")
 		if round == 1:
 			# A treat still waits after a restart.
