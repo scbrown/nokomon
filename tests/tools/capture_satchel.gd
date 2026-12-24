@@ -21,6 +21,8 @@ func capture() -> void:
 	_folder = OS.get_cmdline_user_args()[0]
 	root.size = Vector2i(1280, 720)
 	var main: Main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(main)
 	await process_frame
 	main.world.set_player_input_enabled(false)

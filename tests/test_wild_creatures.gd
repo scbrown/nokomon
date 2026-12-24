@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_flee()
 	await _test_stand_still()
 	await _test_charge()
+	await _test_watching_from_the_ferns()
 	await _test_safe_ground()
 	main.free()
 	await _start()
@@ -115,7 +116,7 @@ func _test_stand_still() -> void:
 
 func _test_charge() -> void:
 	var moth := _creature("Gloamoth")
-	main.world.place_player(moth.feet() + Vector2(-160, 120))
+	main.world.place_player(moth.feet() + Vector2(-160, 60))
 	wild._safe_seconds = 0.0
 	await _physics(2)
 	_expect(moth.behavior_rules.state == State.STALK, "Gloamoth stalks")
@@ -157,6 +158,21 @@ func _test_charge() -> void:
 	_expect(wild._safe_seconds > WildCreatures.SAFE_SECONDS - 1.0, "safe after any encounter")
 	_expect(not moth.is_away, "only the creature that was met leaves")
 	main.world.place_player(Vector2(1000, 500))
+
+
+## Gloamoth is watched from the ferns for a while, so it must not hunt there.
+func _test_watching_from_the_ferns() -> void:
+	var moth := _creature("Gloamoth")
+	var familiar = main.world.get_children().filter(func(node: Node) -> bool: return node.get("FERNS") != null)[0]
+	var ferns: Rect2 = familiar.FERNS
+	_expect(not moth.spawn.home.intersects(ferns), "Gloamoth does not live in the ferns")
+	moth.behavior_rules.reset()
+	wild._safe_seconds = 0.0
+	main.world.place_player(Vector2(ferns.get_center().x, ferns.position.y + 9))
+	await _seconds(6.0)
+	_expect(moth.behavior_rules.state == State.WANDER, "no hunt in the ferns")
+	_expect(not main.battle.visible, "and no battle")
+	_expect(main.session.world_state.get_fact(&"adaptation_glow") == true, "so the lesson can be finished")
 
 
 ## Even a Gloamoth whose home is everywhere keeps off the safe ground.
@@ -239,6 +255,8 @@ func _withdraw() -> void:
 func _start() -> void:
 	main = load("res://src/main/main.tscn").instantiate()
 	main.save_store = SaveStore.new(_path)
+	# No opening scene.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(main)
 	await _settle()
 	wild = main.world._wild

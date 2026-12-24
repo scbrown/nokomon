@@ -63,6 +63,7 @@ func capture() -> void:
 	root.size = VIEW
 	root.content_scale_size = VIEW
 	var main: Main = load("res://src/main/main.tscn").instantiate()
+	main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	root.add_child(main)
 	await process_frame
 	world = main.world

@@ -166,6 +166,8 @@ func _test_no_progress_without_a_win() -> void:
 
 func _start() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	_main.save_store = SaveStore.new(_path)
 	root.add_child(_main)
 	await process_frame

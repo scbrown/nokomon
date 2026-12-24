@@ -185,6 +185,8 @@ func _full_party() -> void:
 
 func _start() -> void:
 	main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	main.save_store = SaveStore.new(_path)
 	root.add_child(main)
 	await _settle()
