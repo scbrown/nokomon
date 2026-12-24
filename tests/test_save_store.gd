@@ -15,11 +15,16 @@ func _init() -> void:
 	_test_clamping()
 	_test_interrupted_write()
 	_test_failed_write()
+	_test_damaged_after_playing()
+	_test_two_tabs()
+	_test_browser_without_storage()
 	_test_backup()
 	_test_save_that_cannot_be_moved()
 	_test_save_without_tending()
 	_test_migration()
 	_test_version_1_file()
+	_test_first_version_2_file()
+	_test_damaged_letters()
 	_folder = null
 	print("save store: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -162,6 +167,71 @@ func _test_failed_write() -> void:
 	_expect(not store.write(_sample()) and not store.notice.is_empty(), "a failed write is reported")
 
 
+## A file can be cut or damaged after it was written. The game as it was when it
+## was last opened is still there.
+func _test_damaged_after_playing() -> void:
+	var store := _new_store()
+	store.write(_sample())
+	store.load_save()
+	var later := _sample()
+	later.party[1].level = 9
+	store.write(later)
+	var whole := FileAccess.get_file_as_string(store.path)
+	for text: String in ["", whole.left(whole.length() / 2), whole.replace("{", "[")]:
+		_write_text(store.path, text)
+		var save := store.load_save()
+		_expect(save != null and save.encode() == _sample().encode(), "the game as it was last opened")
+		_expect(store.notice.contains("could not be read") and store.notice.contains("last opened"), "and the player is told")
+		_expect(store.load_save() != null and store.notice.is_empty(), "it is the save from now on")
+	_expect(FileAccess.get_file_as_string(_aside(store, 2)) == whole.left(whole.length() / 2), "the damaged file is kept")
+
+	# A save from a newer version is not damaged, and nothing older takes its place.
+	_write_text(store.path, _changed(["version"], SaveData.VERSION + 1))
+	_expect(store.load_save() == null and store.notice.contains("newer version"), "no older game in place of a newer one")
+
+
+## What two tabs of a browser share, without a browser.
+class SharedMark:
+	extends SaveTabs
+	static var mark := ""
+
+	func _read() -> String:
+		return mark
+
+	func _store(new_mark: String) -> void:
+		mark = new_mark
+
+
+func _test_two_tabs() -> void:
+	var first := _new_store()
+	first.tabs = SharedMark.new()
+	first.write(_sample())
+	var second := SaveStore.new(first.path)
+	second.tabs = SharedMark.new()
+	second.load_save()
+	_expect(second.write(_sample()) and second.write(_sample()), "the tab that was opened last saves")
+	var before := FileAccess.get_file_as_string(first.path)
+	var other := _sample()
+	other.party[0].level = 1
+	_expect(not first.write(other) and first.notice.contains("Another tab"), "the other one does not, and says why")
+	_expect(not first.keep_backup() and FileAccess.get_file_as_string(first.path) == before, "nor does it begin a new game")
+	first.tabs = SharedMark.new()
+	_expect(first.load_save() != null and first.write(_sample()), "after a reload it saves again")
+	_expect(not second.write(_sample()), "and the second one is behind")
+
+
+class ForgetfulStore:
+	extends SaveStore
+
+	func _keeps_files() -> bool:
+		return false
+
+
+func _test_browser_without_storage() -> void:
+	var store := ForgetfulStore.new(_new_store().path)
+	_expect(store.load_save() == null and store.notice.contains("keeps no files"), "the player is told before playing")
+
+
 ## Before a new game the present save moves out of the way, each into its own file.
 func _test_backup() -> void:
 	var store := _new_store()
@@ -262,6 +332,50 @@ func _test_version_1_file() -> void:
 	]:
 		var raw: Dictionary = JSON.parse_string(text)
 		_expect(SaveData.decode(_with(raw, damage[0], damage[1])).problem != SaveData.Problem.NONE, "damaged %s" % [damage[0]])
+
+
+## tests/fixtures/save_v2_first.json was written by the first build with version 2,
+## which knew no familiar, no sanctuary screen and no water: every species of that
+## time at a high level, dressed where it can be.
+func _test_first_version_2_file() -> void:
+	var text := FileAccess.get_file_as_string("res://tests/fixtures/save_v2_first.json")
+	var store := _new_store()
+	_write_text(store.path, text)
+	var save := store.load_save()
+	_expect(save != null and store.notice.is_empty(), "the first version 2 save loads: " + store.notice)
+	if save != null:
+		# Nobody could tend a friend then, and HP above what a species has today is lost.
+		var now: Dictionary = JSON.parse_string(JSON.stringify(save.encode()))
+		var then: Dictionary = JSON.parse_string(text)
+		for group: String in ["party", "sanctuary"]:
+			for index in then[group].size():
+				then[group][index]["tended"] = false
+				then[group][index]["hp"] = minf(then[group][index]["hp"], save.get(group)[index].max_hp())
+		for key: String in then:
+			_expect(now[key] == then[key], "its %s is the same: %s, was %s" % [key, now[key], then[key]])
+
+
+## One wrong letter anywhere: the save loads or is refused, without an error.
+func _test_damaged_letters() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 1
+	var whole := JSON.stringify(_sample().encode())
+	var letters := "0123456789abcxyz\"{}[]:,.- "
+	var loaded := 0
+	for attempt in 2000:
+		var text := whole
+		text[random.randi_range(0, text.length() - 1)] = letters[random.randi_range(0, letters.length() - 1)]
+		var json := JSON.new()
+		var save := SaveData.decode(json.data if json.parse(text) == OK else null)
+		if save.problem != SaveData.Problem.NONE:
+			continue
+		loaded += 1
+		_expect(SaveData.decode(save.encode()).problem == SaveData.Problem.NONE, "what loads can be saved and loaded: " + text)
+		StoryGuide.line(save.party, save.world)
+		WaterDecision.familiar_name(save.world)
+		StartMenu.describe(save)
+		Familiar.new(save.world)
+	_expect(loaded > 100 and loaded < 1900, "some load, some do not: %d" % loaded)
 
 
 func _sample() -> SaveData:
