@@ -6,6 +6,7 @@ var failures := 0
 var _box: DialogueBox
 var _finished := 0
 var _picked := -1
+var _name := ""
 
 
 func _init() -> void:
@@ -79,6 +80,38 @@ func _run() -> void:
 	await _settle()
 	_expect(counts["opened"] == counts["closed"] and counts["opened"] == 14, "opened and closed in pairs: %s" % counts)
 
+	# Asking for a name: letters write, also the ones that move or accept elsewhere.
+	_ask()
+	await _settle()
+	_key(KEY_F, "f")
+	_key(KEY_W, "w")
+	_key(KEY_SPACE, " ")
+	_key(KEY_S, "s")
+	await _settle()
+	_click(Vector2(200, 100))
+	_key(KEY_ESCAPE)
+	_key(KEY_TAB)
+	await _settle()
+	_expect(_box.visible and _name.is_empty() and _box._entry.text == "fw s", "letters write: '%s'" % _box._entry.text)
+	_key(KEY_ENTER)
+	await _settle()
+	_expect(not _box.visible and _name == "fw s", "Enter accepts: '%s'" % _name)
+	_ask()
+	await _settle()
+	_key(KEY_BACKSPACE)
+	await _settle()
+	_expect(_box._entry.text.is_empty(), "Backspace clears the suggestion")
+	_pad(JOY_BUTTON_A)
+	await _settle()
+	_expect(not _box.visible and _name == "Wick", "an empty name becomes the suggestion: '%s'" % _name)
+	_say()
+	await _settle()
+	_expect(not _box._entry.visible, "no entry beside a line")
+	_key(KEY_F)
+	await _settle()
+	_key(KEY_F)
+	await _settle()
+
 	# At 640 x 360 the canvas is shown at half size: 13 pixels is still readable.
 	_box.choose("A question that is long enough to need a second line when it is shown at this size, as some will be.", ["One", "Two", "Three", "Four"])
 	await _settle()
@@ -103,16 +136,22 @@ func _choose() -> void:
 	_picked = await _box.choose("Which?", ["A", "B", "C"])
 
 
+func _ask() -> void:
+	_name = ""
+	_name = await _box.ask("What is its name?", "Wick")
+
+
 func _settle() -> void:
 	await process_frame
 	await process_frame
 
 
-func _key(code: Key) -> void:
+func _key(code: Key, letter := "") -> void:
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.physical_keycode = code
 		event.keycode = code
+		event.unicode = letter.unicode_at(0) if pressed and not letter.is_empty() else 0
 		event.pressed = pressed
 		Input.parse_input_event(event)
 
