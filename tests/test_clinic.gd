@@ -77,7 +77,7 @@ func _run() -> void:
 
 	# A fainted creature is not sent out while another can battle.
 	main.session.party[0].receive_damage(999)
-	main.world.start_encounter("Mossling")
+	main.world.start_encounter(main.world.creature_named("Mossling"))
 	_expect(main.battle.state.active(0) == main.session.party[1], "the healthy creature battles")
 	await _choose(main, "Withdraw")
 	await main.battle.hidden
@@ -92,7 +92,7 @@ func _run() -> void:
 	main.free()
 	main = await _start()
 	_expect(main.session.next_fighter() == null, "everyone has fainted in the save")
-	main.world.start_encounter("Gloamoth")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	await _settle()
 	_expect(not main.battle.visible and main.world.player.position == DOOR, "no battle, but the clinic")
 	_expect(not main.session.needs_care(), "and healed")

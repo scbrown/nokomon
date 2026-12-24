@@ -56,7 +56,7 @@ func capture() -> void:
 		vole.wear(id)
 	main.session.add_friend(vole)
 	main.world.dress_creature("Cindervole", vole.cosmetics)
-	main.world.start_encounter("Cindervole")
+	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	await _save("worn-battle")

@@ -54,7 +54,7 @@ func _test_wild_battle() -> void:
 	var puddle := _creature(&"brackenewt", 6, "Puddle")
 	_main.session.party.assign([pip, button, puddle])
 	var results: Array[StringName] = []
-	_start(func() -> void: results.append(await _main.world.start_encounter("Cindervole")))
+	_start(func() -> void: results.append(await _main.world.start_encounter(_main.world.creature_named("Cindervole"))))
 	await _until_menu()
 	var vole := _screen.state.active(1)
 	_expect(_main.session.in_battle and not _main.world.player.input_enabled, "the world waits")
@@ -87,6 +87,9 @@ func _test_wild_battle() -> void:
 	await _key(KEY_ENTER)
 	await _until_menu()
 	_expect(vole.current_hp < vole.max_hp() and _shown_hp(1) == vole.current_hp, "the technique hurt it")
+	var effect: AtlasTexture = _screen.actors[1]._effect.texture
+	_expect(effect.atlas.resource_path.ends_with("affinity_ghost.png"), "with the effect of its affinity")
+	_expect(not _screen.actors[1]._effect.visible, "which is over")
 
 	# Pip has fainted and somebody has to come in.
 	_expect(pip.is_fainted() and _screen.state.needs_replacement(), "Pip has fainted")
@@ -125,6 +128,10 @@ func _test_wild_battle() -> void:
 	treats = _treats()
 	await _click("Offer Food")
 	await _until_over()
+	_expect(_main.progress.visible and vole.experience == 0 and puddle.experience > 0, "then those who fought get EXP")
+	while _main.progress.visible:
+		await _key(KEY_F)
+	await process_frame
 	_expect(results == ([&"befriended"] as Array[StringName]), "befriended: %s" % [results])
 	_expect(_treats() == treats - 1, "one more treat is gone")
 	_expect(_main.session.party.size() == 4 and _main.session.party[3] == vole, "the vole has joined")
@@ -138,7 +145,7 @@ func _test_withdrawing() -> void:
 	# Without food the command stays, but cannot be used.
 	for id: StringName in TREATS:
 		_main.session.inventory.remove_item(id, 99)
-	_start(func() -> void: results.append(await _main.world.start_encounter("Mossling")))
+	_start(func() -> void: results.append(await _main.world.start_encounter(_main.world.creature_named("Mossling"))))
 	await _until_menu()
 	_expect(_button("Offer Food").disabled, "no food to offer")
 	await _click("Offer Food")
@@ -200,6 +207,9 @@ func _test_six_against_three() -> void:
 				await _choose_technique()
 		await _until_menu()
 	await process_frame
+	while _main.progress.visible or _main.dialogue.visible:
+		await _key(KEY_F)
+	await process_frame
 	_expect(results.size() == 1 and results[0] in [&"won", &"lost"], "six against three ends: %s in %d turns" % [results, turns])
 	_expect(replacements > 0, "with replacements")
 	var came_in := rivals.filter(func(creature: CreatureInstance) -> bool:
@@ -217,7 +227,7 @@ func _test_hurry() -> void:
 	var seconds: Array[float] = []
 	for held: bool in [false, true]:
 		_main.session.party.assign([_creature(&"mossling", 5)])
-		_start(func() -> void: await _main.world.start_encounter("Srmimilghel"))
+		_start(func() -> void: await _main.world.start_encounter(_main.world.creature_named("Srmimilghel")))
 		await _until_menu()
 		await _key(KEY_ENTER)
 		var played := 0.0

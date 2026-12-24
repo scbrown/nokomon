@@ -56,7 +56,7 @@ func _run() -> void:
 	main._on_item_action_requested(&"copper_goggles")
 	_expect(vole.cosmetics == {&"head": &"copper_goggles"}, "latest companion is dressed")
 	_expect(newt.cosmetics.size() == 2, "earlier companion keeps its cosmetics")
-	main.world.start_encounter("Cindervole")
+	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	var layer: CosmeticLayer = main.battle.actors[1].portrait.cosmetic_layer
@@ -78,7 +78,7 @@ func _run() -> void:
 
 	# A wild creature with no dressed companion wears nothing.
 	main.battle.hide()
-	main.world.start_encounter("Gloamoth")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	_expect(main.battle.actors[1].portrait.cosmetic_layer.cosmetics.is_empty(), "wild creature wears nothing")

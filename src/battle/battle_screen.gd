@@ -141,13 +141,21 @@ func _show_event(event: BattleEvent, tween: Tween) -> void:
 		&"damage":
 			actor.flash(tween)
 			_move_hp(card, data.hp, tween)
+			var move := ContentCatalog.move(data.cause)
+			actor.play_effect(tween, "affinity_" + String(move.affinity).to_lower() if move != null else "status_" + data.cause)
 		&"heal":
 			actor.glow(tween)
 			_move_hp(card, data.hp, tween)
+			actor.play_effect(tween, "heal")
 		&"stage":
 			card.set_stage(data.stat, data.stage)
+			if data.change != 0:
+				actor.play_effect(tween, "stat_up" if data.change > 0 else "stat_down")
 		&"status":
 			card.set_status(data.status)
+			actor.play_effect(tween, "status_" + data.status)
+		&"guarded":
+			actor.play_effect(tween, "guard")
 		&"status_ended":
 			card.set_status(&"")
 		&"fainted":

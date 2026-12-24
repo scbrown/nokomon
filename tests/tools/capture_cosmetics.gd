@@ -24,7 +24,7 @@ func capture() -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var result := root.get_texture().get_image().save_png(args[0])
-	main.world.start_encounter("Cindervole")
+	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	for _i in 4:

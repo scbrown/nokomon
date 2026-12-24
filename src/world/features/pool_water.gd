@@ -1,0 +1,106 @@
+extends WorldFeature
+## What the water decision does to the pool: it dries out, or something new
+## comes to live there. Until then the tracks beside it tell what it needs.
+## While there is water, pool.gd draws it.
+
+const Pool := preload("res://src/world/features/pool.gd")
+const TRACKS := Vector2(1824, 663)
+const TRACKS_MIDDLE := TRACKS + Vector2(48, 36)
+const REACH := 62.0
+const NEWCOMER_PLACE := Vector2(1512, 852)
+const NEWCOMER_REACH := 84.0
+
+const TRACKS_CHOKED := "Small webbed prints go round and round the last of the water. Some lead away, stop in the dry grass and turn back."
+const TRACKS_CLEARED := "Small webbed prints go round and round the pool. The water is clear now, but it stands a little lower every day."
+const TRACKS_NEED: PackedStringArray = [
+	"No other water is near enough. When this pool is gone, the ones who made these prints are gone, too.",
+	"The bed of a stream comes down from the Hollow. Nothing has run in it for a long time.",
+]
+const TRACKS_LATER := {
+	WaterDecision.TOWN: "The mud has cracked into plates. There are no new prints.",
+	WaterDecision.POOL: "Clear water, and new reeds along the bank. Among the small prints is one as wide as your hat.",
+}
+const FRIEND_LATER := {
+	WaterDecision.TOWN: "%s stands at the edge for a long time and makes no sound.",
+	WaterDecision.POOL: "%s slips in and comes up again on the other side.",
+}
+
+var _shown: Node2D
+var _newcomer: VisibleCreature
+
+
+func setup() -> void:
+	y_sort_enabled = true
+	WorldArt.lay(self, WorldArt.generated("newt_tracks"), TRACKS).z_index = -1
+	session.world_state.changed.connect(_on_fact_changed)
+	_show_state()
+
+
+func interact(player_position: Vector2) -> bool:
+	if _newcomer != null and _newcomer.interact():
+		return true
+	if player_position.distance_to(TRACKS_MIDDLE) > REACH:
+		return false
+	dialogue.say("Webbed prints", _tracks_lines())
+	return true
+
+
+func _tracks_lines() -> PackedStringArray:
+	var goes_to := WaterDecision.made(session.world_state)
+	if goes_to == WaterDecision.UNDECIDED:
+		var cleared: bool = session.world_state.get_fact(Pool.SNAGS_CLEARED, 0) >= Pool.SNAGS.size()
+		return PackedStringArray([TRACKS_CLEARED if cleared else TRACKS_CHOKED]) + TRACKS_NEED
+	var lines: PackedStringArray = [TRACKS_LATER[goes_to]]
+	for friend in session.party:
+		if friend.definition.id in [&"brackenewt", &"mirewarden"]:
+			lines.append(FRIEND_LATER[goes_to] % friend.nickname)
+			break
+	return lines
+
+
+func _on_fact_changed(key: StringName) -> void:
+	if key == WaterDecision.FACT:
+		_show_state()
+
+
+func _show_state() -> void:
+	if _shown != null:
+		_shown.queue_free()
+		_newcomer = null
+	_shown = Node2D.new()
+	_shown.y_sort_enabled = true
+	add_child(_shown)
+	match WaterDecision.made(session.world_state):
+		WaterDecision.TOWN:
+			_draw_dry_pool()
+		WaterDecision.POOL:
+			_add_newcomer()
+
+
+func _draw_dry_pool() -> void:
+	# At the top of the world, so that it lies behind all that stands.
+	var ground := Node2D.new()
+	_shown.add_child(ground)
+	WorldArt.lay(ground, WorldArt.generated("pool_dry"), Pool.ORIGIN)
+	for place in Pool.REED_PLACES:
+		var reeds := WorldArt.generated("reeds_dry")
+		var to_feet := Vector2(reeds.get_width() / 2.0, reeds.get_height()) * ExplorationWorld.PIXEL
+		WorldArt.stand(_shown, reeds, Pool.ORIGIN + place + to_feet)
+
+
+## The grown form of the newts has not been seen here until the water is back.
+func _add_newcomer() -> void:
+	var definition := ContentCatalog.creature(&"mirewarden")
+	_newcomer = VisibleCreature.new()
+	_newcomer.name = "Newcomer"
+	_newcomer.creature_name = definition.species_name
+	_newcomer.behavior = definition.behavior
+	_newcomer.creature_texture = definition.battle_texture
+	_newcomer.position = NEWCOMER_PLACE
+	_newcomer.approached.connect(world.start_encounter.bind(_newcomer).unbind(2))
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = NEWCOMER_REACH
+	shape.shape = circle
+	_newcomer.add_child(shape)
+	_shown.add_child(_newcomer)

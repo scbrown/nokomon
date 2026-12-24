@@ -18,7 +18,7 @@ func _run() -> void:
 	var lead: CreatureInstance = main.session.party[0]
 
 	lead.current_hp = 1
-	main.world.start_encounter("Gloamoth")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	while main.battle.actors[0].visible:

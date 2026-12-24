@@ -4,6 +4,7 @@ extends Node
 @onready var world: ExplorationWorld = $ExplorationWorld
 @onready var inventory: InventoryScreen = $Interface/InventoryScreen
 @onready var battle: BattleScreen = $Interface/BattleScreen
+@onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: Label = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_continue_from_save()
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
+	progress.setup(session, dialogue, world)
 	world.add_features(session, dialogue)
 
 
@@ -85,32 +87,31 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	$Interface/Hud.hide()
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory)
 	session.in_battle = false
-	world.set_player_input_enabled(true)
-	$Interface/Hud.show()
-	_settle_battle(result, kind, opponents, battle.fought)
+	await _settle_battle(result, kind, opponents)
 	return result
 
 
-## What a battle leaves behind. This is the one place where the result, the
-## opponents and those of the party who fought are all known; a new friend is not
-## in the party yet when it begins.
-func _settle_battle(
-	result: StringName, _kind: BattleState.Kind, opponents: Array[CreatureInstance], _fought: Array[CreatureInstance]
-) -> void:
-	# TODO: EXP for won and befriended belongs here.
+## What a battle leaves behind, before the player may walk again.
+func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array[CreatureInstance]) -> void:
 	match result:
-		&"lost":
-			_wake_at_clinic("Nobody in your party could go on.")
-			return
 		&"befriended":
 			var friend := opponents[0]
 			var joined := session.add_friend(friend)
-			notice.text = "%s %s." % [friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"]
+			notice.text = "%s %s." % [
+				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"
+			]
 		&"won":
 			notice.text = "You have won the battle."
 		&"withdrawn":
 			notice.text = "You withdrew safely."
-	session.save()
+	if result == &"won" or result == &"befriended":
+		await progress.after_battle(battle.fought, opponents, kind)
+	world.set_player_input_enabled(true)
+	$Interface/Hud.show()
+	if result == &"lost":
+		_wake_at_clinic("Nobody in your party could go on.")
+	else:
+		session.save()
 
 
 ## A lost battle costs nothing but the walk.

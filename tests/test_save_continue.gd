@@ -40,7 +40,7 @@ func _run() -> void:
 	# but the save waits until it is over.
 	main.world.player.position = Vector2(1130, 460)
 	main.session.party[0].receive_damage(7)
-	main.world.start_encounter("Mossling")
+	main.world.start_encounter(main.world.creature_named("Mossling"))
 	await _choose(main, "Offer Food")
 	_expect(main.inventory.item_quantity(&"moss_biscuit") == 7, "the treat was used")
 	_expect(not FileAccess.file_exists(_path), "nothing is saved during a battle")
@@ -86,7 +86,7 @@ func _run() -> void:
 	_expect(not FileAccess.file_exists(_path) and FileAccess.file_exists(_path.get_basename() + ".aside-1.json"), "the file is kept aside")
 
 	# Withdrawing resolves an encounter too.
-	main.world.start_encounter("Gloamoth")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	await _choose(main, "Withdraw")
 	await main.battle.hidden
 	await process_frame

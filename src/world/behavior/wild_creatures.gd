@@ -1,0 +1,178 @@
+class_name WildCreatures
+extends Node2D
+## Puts the creatures of src/data/spawns/ into the world, moves them as their
+## CreatureBehavior decides, and settles what becomes of them after an encounter.
+## Nothing moves while the player may not: in a menu, a dialogue or a battle.
+
+const TOUCH_RADIUS := 78.0
+## Nobody hunts the player for so long after an encounter.
+const SAFE_SECONDS := 8.0
+## How long a creature that ran away stays hidden.
+const HIDE_SECONDS := 6.0
+## Creatures do not come back while the player is this near to their place.
+const RETURN_DISTANCE := 260.0
+
+var world: ExplorationWorld
+## Null until the save is loaded. Without one nobody can be befriended.
+var session: GameSession
+var creatures: Array[VisibleCreature] = []
+var _player := CreatureBehavior.PlayerView.new()
+var _safe_seconds := 0.0
+var _in_encounter := false
+## The creature in it, or null when a world feature started it.
+var _met: VisibleCreature
+var _friends_before := 0
+
+
+func _ready() -> void:
+	y_sort_enabled = true
+	for spawn in ContentCatalog.spawns():
+		_add_creature(spawn)
+
+
+## Creatures that joined the player before are gone, and their successors here.
+func use_session(game_session: GameSession) -> void:
+	session = game_session
+	# So that the fact is in the first save after the new friend has joined.
+	session.saving.connect(_note_friendship)
+	for creature in creatures:
+		if _is_befriended(creature.spawn.id):
+			creature.leave(0.0)
+		elif creature.is_away and _may_return(creature.spawn):
+			creature.come_back()
+
+
+## Start an encounter with the nearest creature in reach.
+func try_interact() -> bool:
+	var player_place := world.player.position
+	var nearest := creatures.duplicate()
+	nearest.sort_custom(func(left: VisibleCreature, right: VisibleCreature) -> bool:
+		return left.feet().distance_squared_to(player_place) < right.feet().distance_squared_to(player_place)
+	)
+	for creature: VisibleCreature in nearest:
+		if creature.interact():
+			return true
+	return false
+
+
+## Any encounter, with one of these creatures or with one of a world feature.
+func begin_encounter() -> void:
+	_in_encounter = true
+	_friends_before = _friend_count()
+
+
+## The player may walk again. A creature that made friends meanwhile now travels
+## with the player; any other stays away for a while.
+func end_encounter() -> void:
+	if not _in_encounter:
+		return
+	_in_encounter = false
+	_safe_seconds = SAFE_SECONDS
+	if _met != null:
+		_note_friendship()
+		_met.leave(_met.spawn.return_seconds)
+		_met = null
+
+
+func _physics_process(delta: float) -> void:
+	if not world.player.input_enabled:
+		return
+	_look_at_player(delta)
+	for creature in creatures:
+		if creature.is_away:
+			_wait_to_return(creature, delta)
+		elif creature.behavior_rules != null:
+			_move(creature, delta)
+		if not world.player.input_enabled:
+			return  # That one started an encounter.
+
+
+func _look_at_player(delta: float) -> void:
+	_safe_seconds = maxf(0.0, _safe_seconds - delta)
+	_player.place = world.player.position
+	_player.may_be_attacked = _safe_seconds == 0.0 and not world.is_safe_ground(_player.place)
+	if world.player.velocity.is_zero_approx():
+		_player.still_seconds += delta
+	else:
+		_player.still_seconds = 0.0
+		_player.facing = world.player.velocity.normalized()
+
+
+func _move(creature: VisibleCreature, delta: float) -> void:
+	var rules := creature.behavior_rules
+	var from := creature.feet()
+	var wanted := rules.step(delta, from, _player)
+	var to := world.limit_creature_step(from, from + wanted * delta, rules.home)
+	creature.move_feet(to, _player.place, delta)
+	match rules.event:
+		CreatureBehavior.Event.LEFT:
+			creature.leave(HIDE_SECONDS)
+		CreatureBehavior.Event.ATTACKED:
+			creature.start_encounter()
+
+
+func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
+	if not _may_return(creature.spawn):
+		return
+	creature.away_seconds -= delta
+	if creature.away_seconds <= 0.0 and creature.spawn.position.distance_to(_player.place) > RETURN_DISTANCE:
+		creature.come_back()
+
+
+func _may_return(spawn: SpawnDefinition) -> bool:
+	return not _is_befriended(spawn.id) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+
+
+func _is_befriended(spawn_id: StringName) -> bool:
+	return session != null and session.world_state.get_fact(ContentCatalog.spawn(spawn_id).fact())
+
+
+func _note_friendship() -> void:
+	if _met != null and _friend_count() > _friends_before:
+		session.world_state.set_fact(_met.spawn.fact(), true)
+
+
+## Every new friend joins through GameSession.add_friend, into one of these.
+func _friend_count() -> int:
+	return session.party.size() + session.sanctuary.size() if session != null else 0
+
+
+func _on_approached(creature: VisibleCreature) -> void:
+	_met = creature
+	world.start_encounter(creature)
+
+
+func _add_creature(spawn: SpawnDefinition) -> void:
+	var definition := ContentCatalog.creature(spawn.creature)
+	var creature := VisibleCreature.new()
+	creature.name = String(spawn.id).to_pascal_case()
+	creature.spawn = spawn
+	creature.creature_name = definition.species_name
+	creature.behavior = definition.behavior
+	creature.affinity_color = ContentCatalog.affinity(definition.affinity).color
+	creature.creature_texture = definition.battle_texture
+	creature.position = spawn.position
+	if spawn.roams:
+		creature.behavior_rules = _make_behavior(definition.behavior, spawn)
+	creature.approached.connect(_on_approached.bind(creature).unbind(2))
+	if not spawn.after.is_empty():
+		creature.leave(spawn.return_seconds)
+
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = TOUCH_RADIUS
+	shape.shape = circle
+	shape.position.y = VisibleCreature.GROUND
+	creature.add_child(shape)
+	add_child(creature)
+	creatures.append(creature)
+
+
+func _make_behavior(behavior: String, spawn: SpawnDefinition) -> CreatureBehavior:
+	var random_seed := String(spawn.id).hash()
+	match behavior:
+		"curious":
+			return CuriousBehavior.new(spawn.home, random_seed)
+		"wary":
+			return WaryBehavior.new(spawn.home, random_seed)
+	return AggressiveBehavior.new(spawn.home, random_seed)

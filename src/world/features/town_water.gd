@@ -1,0 +1,166 @@
+extends WorldFeature
+## Brassleaf before and after the water decision: the mill and its keeper, the
+## garden, the lamps, one house and three townspeople. All of it is drawn from
+## the saved fact.
+
+const AREA := Rect2(672, 81, 192, 360)
+const MILL_FEET := Vector2(777, 297)
+const MILL_DOOR := Vector2(735, 330)
+const GARDEN := Vector2(672, 345)
+const BED := Vector2(96, 0)
+const LAMPS: Array[Vector2] = [Vector2(234, 423), Vector2(474, 423), Vector2(642, 423)]
+## The mill keeper's house: its place, and its windows from there.
+const HOUSE := Vector2(396, 88)
+const WINDOWS: Array[Vector2] = [Vector2(40, 116), Vector2(188, 116)]
+const REACH := 62.0
+const WHEEL_FRAMES := 3
+const WHEEL_SPEED := 6.0
+
+const TREAT := &"moss_biscuit"
+## True while a treat waits at the mill. A rest sets it; taking the treat ends it.
+const TREAT_READY := &"mill_treat_ready"
+
+const PEOPLE := {"elder": Vector2(309, 408), "child": Vector2(576, 408), "porter": Vector2(840, 543)}
+const LINES := {
+	"elder": {
+		WaterDecision.UNDECIDED: ["I have seen dry summers. I have never seen the bottom of our well."],
+		WaterDecision.TOWN: ["The well is full again. I went to look at the pool, too. I did not stay long."],
+		WaterDecision.POOL: ["Two buckets a day for each house, and the clinic first. That house there was never quiet before."],
+	},
+	"child": {
+		WaterDecision.UNDECIDED: ["I give the beans my washing water. They are still brown."],
+		WaterDecision.TOWN: ["The beans came up! I wanted to show a newt, but I can't find any."],
+		WaterDecision.POOL: ["Something sang at the pool last night. I heard it from my bed. Our beans died, though."],
+	},
+	"porter": {
+		WaterDecision.UNDECIDED: ["The train brings our water in barrels now. We pay for every one."],
+		WaterDecision.TOWN: ["Flour goes out, lamp oil comes in. Now they talk of a second track, out toward the trees."],
+		WaterDecision.POOL: ["I sold the mill keeper a ticket. One way. And we still pay for barrels."],
+	},
+}
+const MILL_KEEPER := "Mill keeper"
+const MILL_NEED: PackedStringArray = [
+	"No water, no wheel. No wheel, no flour. It has been like this since spring.",
+	"There is an old sluice at the spring, behind the Hollow. It could send the water down here again.",
+	"If nothing changes before autumn, I will have to close the mill and go.",
+]
+const MILL_TREAT: PackedStringArray = ["You look rested. Here, a biscuit from this morning's flour, for one of your friends."]
+const MILL_FULL: PackedStringArray = ["Your satchel is full of biscuits. I will keep this one for you."]
+const MILL_WAIT: PackedStringArray = ["The wheel has not stopped since the water came. Come by after your next rest, and I will have a biscuit for you."]
+const MILL_NOTE: PackedStringArray = ["\"Closed. Gone down the line to look for work. The key is at the station.\""]
+
+## Everything that changes with the decision, built anew each time.
+var _ground: Node2D
+var _standing: Node2D
+
+
+func setup() -> void:
+	y_sort_enabled = true
+	_clear_place()
+	session.rested.connect(_on_rested)
+	session.world_state.changed.connect(_on_fact_changed)
+	for id: String in PEOPLE:
+		WorldArt.person(self, id, PEOPLE[id])
+	_show_state()
+
+
+func interact(player_position: Vector2) -> bool:
+	if player_position.distance_to(MILL_DOOR) <= REACH:
+		_visit_mill()
+		return true
+	for id: String in PEOPLE:
+		if player_position.distance_to(PEOPLE[id]) <= REACH:
+			dialogue.say(id.capitalize(), LINES[id][WaterDecision.made(session.world_state)])
+			return true
+	return false
+
+
+func _visit_mill() -> void:
+	match WaterDecision.made(session.world_state):
+		WaterDecision.TOWN:
+			dialogue.say(MILL_KEEPER, _give_treat())
+		WaterDecision.POOL:
+			dialogue.say("Note on the door", MILL_NOTE)
+		_:
+			dialogue.say(MILL_KEEPER, MILL_NEED)
+
+
+## Hands over a waiting treat, if there is room for it, and returns the words.
+func _give_treat() -> PackedStringArray:
+	if not session.world_state.get_fact(TREAT_READY):
+		return MILL_WAIT
+	if session.inventory.add_item(ContentCatalog.item(TREAT)) == 0:
+		return MILL_FULL
+	session.world_state.set_fact(TREAT_READY, false)
+	session.save()
+	return MILL_TREAT
+
+
+func _on_rested() -> void:
+	if WaterDecision.made(session.world_state) == WaterDecision.TOWN:
+		session.world_state.set_fact(TREAT_READY, true)
+
+
+func _on_fact_changed(key: StringName) -> void:
+	if key == WaterDecision.FACT:
+		_show_state()
+
+
+func _show_state() -> void:
+	if _ground != null:
+		_ground.queue_free()
+		_standing.queue_free()
+	_ground = Node2D.new()
+	_standing = Node2D.new()
+	_standing.y_sort_enabled = true
+	add_child(_ground)
+	add_child(_standing)
+
+	var goes_to := WaterDecision.made(session.world_state)
+	var watered := goes_to == WaterDecision.TOWN
+	var crops := "green" if watered else "brown"
+	for feet in LAMPS:
+		if watered:
+			var light := WorldArt.generated("lamp_light")
+			WorldArt.lay(_ground, light, feet - light.get_size() * ExplorationWorld.PIXEL / 2)
+		WorldArt.stand(_standing, WorldArt.generated("lamp_lit" if watered else "lamp_dark"), feet)
+	WorldArt.lay(_ground, WorldArt.generated("garden_cabbage_" + crops), GARDEN)
+	WorldArt.lay(_ground, WorldArt.generated("garden_beans_" + crops), GARDEN + BED)
+	if watered:
+		_build_turning_mill()
+	else:
+		WorldArt.stand(_standing, WorldArt.generated("mill_standing"), MILL_FEET)
+	if goes_to == WaterDecision.POOL:
+		for window in WINDOWS:
+			# The house sorts by its upper edge; the shutters come right after it.
+			var shutters := WorldArt.lay(_standing, WorldArt.generated("window_shuttered"), HOUSE + Vector2(window.x, 1))
+			shutters.offset.y = (window.y - 1) / ExplorationWorld.PIXEL
+	else:
+		WorldArt.person(_standing, "mill_keeper", MILL_DOOR)
+
+
+func _build_turning_mill() -> void:
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed(&"default", WHEEL_SPEED)
+	for index in WHEEL_FRAMES:
+		frames.add_frame(&"default", WorldArt.generated("mill_turning_%d" % index))
+	var size := frames.get_frame_texture(&"default", 0).get_size()
+	var mill := AnimatedSprite2D.new()
+	mill.sprite_frames = frames
+	mill.centered = false
+	mill.offset = Vector2(-size.x / 2, -size.y)
+	mill.position = MILL_FEET
+	mill.scale = Vector2.ONE * ExplorationWorld.PIXEL
+	mill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_standing.add_child(mill)
+	mill.play()
+
+
+## The borrowed scenery that stood here before the mill and the lamps.
+func _clear_place() -> void:
+	for child in world.get_children():
+		var prop := child as Sprite2D
+		if prop == null or not prop.texture is AtlasTexture:
+			continue
+		if AREA.has_point(prop.position) or LAMPS.any(func(feet: Vector2) -> bool: return feet.distance_to(prop.position) < 48):
+			prop.hide()

@@ -1,0 +1,301 @@
+extends SceneTree
+## Plays the main scene with a temporary save and a scripted player: Mossling
+## comes over, Cindervole runs or stays, Gloamoth stalks and charges. Then what
+## becomes of them after an encounter, and where they never go.
+
+const State := CreatureBehavior.State
+
+var failures := 0
+var main: Main
+var wild: WildCreatures
+## Set to false where a test moves creatures out of their homes.
+var _homes_count := true
+var _folder: DirAccess
+var _path: String
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	# Eight times as fast, in the same steps as the game.
+	Engine.time_scale = 8.0
+	Engine.physics_ticks_per_second = 480
+	_folder = DirAccess.create_temp("nokomon_wild_test")
+	_path = _folder.get_current_dir().path_join("save.json")
+	await _start()
+	_test_places()
+	await _test_flee()
+	await _test_stand_still()
+	await _test_charge()
+	await _test_safe_ground()
+	main.free()
+	await _start()
+	await _test_approach_and_befriend()
+	main.free()
+	await _start()
+	_test_after_restart()
+	main.free()
+	_folder = null
+	print("wild creatures: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+## Homes lie outside the settlement, its buildings, the Hollow and the pool.
+func _test_places() -> void:
+	for child in main.world.get_children():
+		if child is Sprite2D and child.texture in [ExplorationWorld.TOWN_HOUSE, ExplorationWorld.TOWN_CLINIC]:
+			var right: float = child.position.x + child.texture.get_width() * child.scale.x
+			_expect(right <= ExplorationWorld.SETTLEMENT_RIGHT, "the building at %s is on settlement ground" % child.position)
+	for creature in wild.creatures:
+		var home := creature.spawn.home
+		if not creature.spawn.roams:
+			_expect(creature.behavior_rules == null, "%s is left to its feature" % creature.name)
+			continue
+		_expect(home.has_point(creature.feet()), "%s starts at home" % creature.name)
+		for x in range(int(home.position.x), int(home.end.x) + 1, 10):
+			for y in range(int(home.position.y), int(home.end.y) + 1, 10):
+				var point := Vector2(x, y)
+				if main.world._is_closed_to_creatures(point) or x >= ExplorationWorld.HOLLOW_X:
+					_expect(false, "%s may not live at %s" % [creature.name, point])
+					return
+
+
+func _test_flee() -> void:
+	var vole := _creature("Cindervole")
+	main.world.place_player(vole.feet() - Vector2(290, 0))
+	await _physics(2)
+	_expect(vole.behavior_rules.state == State.WATCH, "Cindervole watches: %d" % vole.behavior_rules.state)
+	_expect(vole._sign._state == State.WATCH, "and shows it")
+	var start := vole.feet()
+	Input.action_press("move_right")
+	await _until(func() -> bool: return vole.behavior_rules.state == State.FLEE, 2.0, "it runs")
+	await _physics(20)
+	_expect(vole.feet().distance_to(start) > 60, "quickly: %s" % vole.feet())
+	await _until(func() -> bool: return vole.is_away, 2.0, "out of sight")
+	Input.action_release("move_right")
+	_expect(not vole.visible, "it is hidden")
+	main.world.place_player(vole.feet())
+	await _press(KEY_F)
+	_expect(not main.battle.visible, "nobody meets a hidden creature")
+
+	# It returns, but not while the player waits at its place.
+	main.world.place_player(vole.spawn.position)
+	await _seconds(WildCreatures.HIDE_SECONDS + 0.5)
+	_expect(vole.is_away, "not while the player is there")
+	main.world.place_player(vole.spawn.position - Vector2(330, 0))
+	await _physics(2)
+	_expect(not vole.is_away and vole.visible, "it returns later")
+
+
+func _test_stand_still() -> void:
+	var vole := _creature("Cindervole")
+	main.world.place_player(vole.feet() - Vector2(290, 0))
+	await _physics(2)
+	Input.action_press("move_right")
+	await _until(func() -> bool: return _distance(vole) < 220, 2.0, "the player comes nearer")
+	Input.action_release("move_right")
+	await _until(func() -> bool: return vole.behavior_rules.state == State.SETTLED, 1.5, "it stays for a player who stands still")
+	var place := vole.feet()
+	Input.action_press("move_right")
+	await _until(func() -> bool: return _distance(vole) < 70, 2.0, "the player walks up to it")
+	Input.action_release("move_right")
+	await _physics(2)
+	_expect(vole.feet() == place, "and it does not run")
+	await _press(KEY_F)
+	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"cindervole", "they meet")
+	await _withdraw()
+	_expect(vole.is_away and vole.away_seconds > 30, "a creature that was left stays away for a while")
+	vole.away_seconds = 0.5
+	main.world.place_player(Vector2(1000, 500))
+	await _seconds(0.7)
+	_expect(not vole.is_away, "and comes back")
+
+
+func _test_charge() -> void:
+	var moth := _creature("Gloamoth")
+	main.world.place_player(moth.feet() + Vector2(-160, 120))
+	wild._safe_seconds = 0.0
+	await _physics(2)
+	_expect(moth.behavior_rules.state == State.STALK, "Gloamoth stalks")
+	await _seconds(0.5)
+	_expect(moth.self_modulate.a < 0.5, "hard to see: %f" % moth.self_modulate.a)
+
+	# Nothing moves behind a menu or a dialogue.
+	await _press(KEY_TAB)
+	await _expect_rest("the satchel is open")
+	await _press(KEY_TAB)
+	main.dialogue.say("Doctor", ["Mind the moth."])
+	await _expect_rest("someone talks")
+	await _press(KEY_F)
+
+	await _until(func() -> bool: return moth.behavior_rules.state == State.WARN, 4.0, "it warns")
+	_expect(moth._sign._state == State.WARN, "with a sign")
+	var warned := 0
+	while moth.behavior_rules.state == State.WARN and warned < 600:
+		await physics_frame
+		warned += 1
+	_expect(warned >= 60, "for %d steps, sixty are a second" % warned)
+	_expect(moth.behavior_rules.state == State.CHARGE, "it charges")
+	_expect(not main.battle.visible, "the player still has a chance")
+	await _until(func() -> bool: return main.battle.visible, 2.0, "reaching the player starts the encounter")
+	_expect(main.battle.state.active(1).definition.id == &"gloamoth", "with Gloamoth")
+	await _withdraw()
+
+	# Back at once, it leaves the player in peace for a while.
+	_expect(moth.is_away, "it is gone")
+	moth.come_back()
+	await _seconds(WildCreatures.SAFE_SECONDS - 1.0)
+	_expect(moth.behavior_rules.state == State.WANDER, "safe after an encounter")
+	await _seconds(1.5)
+	_expect(moth.behavior_rules.state != State.WANDER, "but not forever")
+
+	# A creature of a world feature counts, too.
+	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mirewarden"), 4)], BattleState.Kind.WILD)
+	await _withdraw()
+	_expect(wild._safe_seconds > WildCreatures.SAFE_SECONDS - 1.0, "safe after any encounter")
+	_expect(not moth.is_away, "only the creature that was met leaves")
+	main.world.place_player(Vector2(1000, 500))
+
+
+## Even a Gloamoth whose home is everywhere keeps off the safe ground.
+func _test_safe_ground() -> void:
+	var moth := _creature("Gloamoth")
+	_homes_count = false
+	moth.behavior_rules.home = Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE)
+	# In town; and beside it, but near the clinic.
+	for place: Vector2 in [Vector2(840, 300), Vector2(950, 800)]:
+		moth.position = place + Vector2(150, 0)
+		moth.behavior_rules.reset()
+		main.world.place_player(place)
+		await _seconds(3.0)
+		_expect(moth.behavior_rules.state == State.WANDER, "no hunt at %s" % place)
+	var from := Vector2(900, 300)
+	_expect(main.world.limit_creature_step(from, Vector2(800, 300), moth.behavior_rules.home) == from, "no step into town")
+	from = Vector2(1040, 800)
+	_expect(main.world.limit_creature_step(from, Vector2(1000, 800), moth.behavior_rules.home) == from, "no step towards the clinic")
+	_homes_count = true
+
+
+func _test_approach_and_befriend() -> void:
+	var mossling := _creature("Mossling")
+	var late := _creature("MosslingLate")
+	_expect(late.is_away and not late.visible, "the second Mossling is not here yet")
+	main.world.place_player(Vector2(1090, 600))
+	await _physics(2)
+	_expect(mossling.behavior_rules.state == State.NOTICE, "Mossling notices the player")
+	await _until(func() -> bool: return mossling.behavior_rules.state == State.APPROACH, 1.0, "it comes over")
+	await _physics(10)
+	_expect(not mossling._faces_right, "looking where it goes")
+	await _until(func() -> bool: return mossling.behavior_rules.state == State.WAIT, 4.0, "it waits near the player")
+	_expect(_distance(mossling) < 70, "within reach: %d" % _distance(mossling))
+	await _press(KEY_F)
+	_expect(main.battle.visible, "they meet")
+	await _choose("Offer Food")
+	await main.battle.hidden
+	await _settle()
+	_expect(main.session.party.size() == 2, "Mossling joins")
+	_expect(main.progress.visible, "the battle is summed up")
+	_expect(SaveStore.new(_path).load_save().world.get_fact(&"befriended_mossling") == true, "its leaving is saved with the new friend")
+	for press in 20:
+		if main.world.player.input_enabled:
+			break
+		await _press(KEY_F)
+	_expect(main.world.player.input_enabled, "the player may walk again")
+	_expect(mossling.is_away, "and Mossling has left its place")
+	main.world.place_player(Vector2(1500, 480))
+	mossling.away_seconds = 0.1
+	await _seconds(0.5)
+	_expect(mossling.is_away, "it does not come back")
+	_expect(late.is_away, "nor does another one at once")
+	late.away_seconds = 0.1
+	await _seconds(0.5)
+	_expect(not late.is_away and late.visible, "later another Mossling moves in")
+
+
+func _test_after_restart() -> void:
+	_expect(_creature("Mossling").is_away, "after a restart the friend is still gone")
+	_expect(not _creature("MosslingLate").is_away, "and the other one is here")
+	_expect(not _creature("Gloamoth").is_away, "as is everyone else")
+
+
+func _expect_rest(reason: String) -> void:
+	var moth := _creature("Gloamoth")
+	var places := wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position)
+	var seconds := moth.behavior_rules.seconds
+	await _seconds(4.0)
+	_expect(places == wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position), "nobody moves while %s" % reason)
+	_expect(moth.behavior_rules.seconds - seconds < 0.1, "nor plans to while %s" % reason)
+
+
+## Press a command of the battle as soon as it is there.
+func _choose(command: String) -> void:
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node(command) as Button).pressed.emit()
+
+
+func _withdraw() -> void:
+	await _choose("Withdraw")
+	await main.battle.hidden
+	await _settle()
+
+
+func _start() -> void:
+	main = load("res://src/main/main.tscn").instantiate()
+	main.save_store = SaveStore.new(_path)
+	root.add_child(main)
+	await _settle()
+	wild = main.world._wild
+
+
+func _creature(node_name: String) -> VisibleCreature:
+	return wild.get_node(node_name)
+
+
+func _distance(creature: VisibleCreature) -> float:
+	return creature.feet().distance_to(main.world.player.position)
+
+
+func _until(done: Callable, seconds: float, label: String) -> void:
+	for tick in ceili(seconds * 60):
+		if done.call():
+			return
+		await _physics(1)
+	_expect(done.call(), label)
+
+
+func _seconds(seconds: float) -> void:
+	await _physics(ceili(seconds * 60))
+
+
+## Wherever the player goes, nobody leaves home.
+func _physics(ticks: int) -> void:
+	for tick in ticks:
+		await physics_frame
+		for creature in wild.creatures:
+			var rules := creature.behavior_rules
+			if _homes_count and rules != null and not creature.is_away and not rules.home.grow(0.01).has_point(creature.feet()):
+				_expect(false, "%s left its home for %s" % [creature.name, creature.feet()])
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

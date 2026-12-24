@@ -1,5 +1,5 @@
-// Water and mill: the pool, its snags, the sluice, the mill, the town garden and
-// a shuttered window, for both answers to where the spring water goes.
+// Water and mill: the pool, its snags, the sluice, the mill, the town garden,
+// lamps and a shuttered window, for both answers to where the spring water goes.
 //
 // Colors come from earthy.pxl under names that say what they paint here. Earthy
 // has no blue, and its greens are the forest floor, so the water_* glint
@@ -20,7 +20,7 @@
   shadow:'#38271f', post:'#3d281f', wall:'#9b5a36', wall_seam:'#926741', wall_dark:'#4d3025', sign_edge:'#38271f', wheat:'#8d4b31', eave:'#bd8b57',
   roof:'#8d4b31', roof_dark:'#4d3025', step:'#cbbd98', footing:'#5a4534', sill:'#d8b27b',
   door:'#4d3025', door_edge:'#38271f', door_shine:'#9b5a36', brass:'#b88b4d', brass_light:'#e0b96c',
-  lamp:'#edbd60', lamp_top:'#bd8b57', pane_dark:'#302c27', pane_dull:'#5a4534',
+  lamp:'#edbd60', light_far:'#ffd16a2e', light_near:'#ffd16a3a', lamp_top:'#bd8b57', pane_dark:'#302c27', pane_dull:'#5a4534',
   pit:'#241b18', wheel:'#bd8b57', wheel_light:'#d8b27b', paddle_edge:'#3d281f', wheel_dark:'#5a4534', spoke:'#9a7448', paddle:'#d8b27b', hub:'#302c27', hub_light:'#e0b96c',
   stone:'#cbbd98', stone_light:'#e2d3ad', stone_seam:'#9a7448', stone_dark:'#5a4534',
   iron:'#302c27', plank:'#9b5a36', plank_light:'#bd8b57', plank_seam:'#4d3025',
@@ -231,6 +231,64 @@
   hub:{circle:[23,13,3]},
   brass:{line:[[23,13],[31,3]],thickness:2},
   brass_light:{union:[{line:[[23,12],[31,3]]},{rect:[31,1,3,3]},{rect:[22,12,2,2]}]}
+}}
+
+// Before anyone decides: both gates down, the lever upright.
+{type:'sprite',name:'sluice_shut',size:[48,40],palette:'water_mill',regions:{
+  shadow:{union:[{rect:[44,11,4,24]},{rect:[5,33,43,4]}]},
+  stone:{rect:[2,11,42,22]},
+  stone_light:{union:[{rect:[2,11,42,1]},{rect:[2,12,1,20]}]},
+  stone_seam:{union:[{rect:[2,16,5,1]},{rect:[2,21,5,1]},{rect:[2,26,5,1]},{rect:[2,31,5,1]},{rect:[40,16,4,1]},{rect:[40,21,4,1]},{rect:[40,26,4,1]},{rect:[40,31,4,1]},{rect:[5,17,1,4]},{rect:[4,22,1,4]},{rect:[5,27,1,4]},{rect:[42,17,1,4]},{rect:[41,22,1,4]},{rect:[42,27,1,4]}]},
+  pit:{union:[{rect:[7,15,13,18]},{rect:[27,15,13,18]}]},
+  plank:{union:[{rect:[8,16,11,16]},{rect:[28,16,11,16]}]},
+  plank_light:{union:[{union:[{rect:[8,16,11,1]},{rect:[8,17,1,15]},{rect:[12,17,1,15]},{rect:[16,17,1,15]}]},{union:[{rect:[28,16,11,1]},{rect:[28,17,1,15]},{rect:[32,17,1,15]},{rect:[36,17,1,15]}]}]},
+  plank_seam:{union:[{union:[{rect:[11,17,1,15]},{rect:[15,17,1,15]}]},{union:[{rect:[31,17,1,15]},{rect:[35,17,1,15]}]}]},
+  bank_dark:{union:[{rect:[6,33,15,6]},{rect:[26,33,15,6]}]},
+  mud_dry:{union:[{rect:[7,33,13,5]},{rect:[27,33,13,5]}]},
+  crack:{union:[{union:[{line:[[8,35],[12,34],[16,36],[20,35]]},{rect:[13,36,1,2]}]},{union:[{line:[[28,35],[32,34],[36,36],[40,35]]},{rect:[33,36,1,2]}]}]},
+  iron:{union:[{union:[{rect:[8,20,11,1]},{rect:[8,27,11,1]}]},{union:[{rect:[28,20,11,1]},{rect:[28,27,11,1]}]}]},
+  post:{union:[{rect:[0,6,48,6]},{rect:[20,11,7,22]}]},
+  wall:{union:[{rect:[1,7,46,3]},{rect:[21,12,4,21]}]},
+  eave:{union:[{rect:[1,7,46,1]},{rect:[21,12,1,21]}]},
+  door_edge:{union:[{rect:[1,3,9,9]},{rect:[38,3,9,9]}]},
+  sill:{union:[{rect:[2,4,7,7]},{rect:[39,4,7,7]}]},
+  roof:{union:[{rect:[5,5,1,1]},{rect:[4,6,3,1]},{rect:[3,7,5,1]},{rect:[3,8,2,2]},{rect:[6,8,2,2]}]},
+  leaf_dark:{union:[{line:[[40,9],[44,5]],thickness:2},{rect:[41,6,3,3]},{points:[[40,10]]}]},
+  hub:{circle:[23,13,3]},
+  brass:{rect:[22,2,3,12]},
+  brass_light:{union:[{rect:[22,2,1,12]},{rect:[22,0,3,3]}]}
+}}
+
+// Webbed prints that lead away from the pool.
+{type:'sprite',name:'newt_tracks',size:[32,24],palette:'water_mill',regions:{
+  crack:{union:[
+    {points:[[2,17],[4,16],[6,17]]},{rect:[3,18,3,2]},
+    {points:[[8,9],[10,8],[12,9]]},{rect:[9,10,3,2]},
+    {points:[[14,18],[16,17],[18,18]]},{rect:[15,19,3,2]},
+    {points:[[19,8],[21,7],[23,8]]},{rect:[20,9,3,2]},
+    {points:[[26,16],[28,15],[30,16]]},{rect:[27,17,3,2]}]}
+}}
+
+// ---------------------------------------------------------------- a street lamp
+// An oil lamp on a post, dark and lit, and the light it throws on the ground.
+{type:'sprite',name:'lamp_dark',size:[16,32],palette:'water_mill',regions:{
+  shadow:{rect:[4,30,11,2]},
+  iron:{union:[{rect:[7,13,3,17]},{rect:[5,28,7,3]},{rect:[3,3,11,2]},{rect:[5,1,7,2]},{rect:[7,0,3,1]},{rect:[4,5,9,8]},{rect:[5,13,7,1]},{rect:[4,16,9,1]}]},
+  spoke:{union:[{rect:[7,14,1,14]},{rect:[3,3,10,1]},{rect:[5,1,6,1]},{rect:[5,28,6,1]}]},
+  pane_dark:{rect:[5,5,7,7]},
+  pane_dull:{union:[{rect:[5,5,2,7]},{rect:[8,5,1,7]}]}
+}}
+{type:'sprite',name:'lamp_lit',size:[16,32],palette:'water_mill',regions:{
+  shadow:{rect:[4,30,11,2]},
+  iron:{union:[{rect:[7,13,3,17]},{rect:[5,28,7,3]},{rect:[3,3,11,2]},{rect:[5,1,7,2]},{rect:[7,0,3,1]},{rect:[4,5,9,8]},{rect:[5,13,7,1]},{rect:[4,16,9,1]}]},
+  spoke:{union:[{rect:[7,14,1,14]},{rect:[3,3,10,1]},{rect:[5,1,6,1]},{rect:[5,28,6,1]}]},
+  lamp:{rect:[5,5,7,7]},
+  bloom:{rect:[6,6,5,5]},
+  glint:{rect:[8,7,1,4]}
+}}
+{type:'sprite',name:'lamp_light',size:[48,32],palette:'water_mill',regions:{
+  light_far:{ellipse:[24,16,23,15]},
+  light_near:{ellipse:[24,16,14,9]}
 }}
 
 // ---------------------------------------------------------------- the mill

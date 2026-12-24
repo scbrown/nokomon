@@ -41,7 +41,7 @@ func _wild_battle() -> void:
 	button.wear(&"green_neckerchief")
 	button.wear(&"copper_goggles")
 	_party([_creature(&"ampust", 5, "Pip", 12), button, _creature(&"brackenewt", 6, "Puddle")])
-	_main.world.start_encounter("Cindervole")
+	_main.world.start_encounter(_main.world.creature_named("Cindervole"))
 	await _until_menu()
 	await _save("1-commands")
 	await _press("Offer Food")
@@ -70,7 +70,7 @@ func _wild_battle() -> void:
 	await _save("8-befriended")
 	while _screen.visible:
 		await process_frame
-	await _seconds(1.0)
+	await _seconds(2.5)
 
 
 ## Six against three, with grown creatures, statuses and stages on both sides.
@@ -144,6 +144,10 @@ func _until_event(kind: StringName) -> void:
 	if kind == &"damage":
 		while _screen.actors[1].portrait.modulate == Color.WHITE:
 			await process_frame
+	else:
+		while not _screen.actors[0]._effect.visible:
+			await process_frame
+		await _seconds(0.12)
 
 
 func _seconds(seconds: float) -> void:

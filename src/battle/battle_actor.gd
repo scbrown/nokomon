@@ -8,6 +8,11 @@ const PIXEL := 4
 ## Interface pixels are drawn at 2x, so this is a creature pixel in the view.
 const VIEW_SCALE := 2.0
 const BRIGHT := Color(3.5, 3.5, 3.5)
+## Pictures of 32 x 32 in a row, as large as a common creature.
+const EFFECTS := "res://assets/gen/effects/%s.png"
+const EFFECT_FRAMES := 4
+const EFFECT_SIZE := 32
+const EFFECT_FRAME_SECONDS := 0.1
 const HEALED := Color(0.8, 1.9, 1.1)
 
 var portrait := CreaturePortrait.new()
@@ -15,6 +20,7 @@ var portrait := CreaturePortrait.new()
 var reach := Vector2.ZERO
 
 var _shadow: TextureRect
+var _effect: TextureRect
 var _rest := Vector2.ZERO
 ## Towards the other side.
 var _forward: Vector2
@@ -36,6 +42,9 @@ func _init(side: int, feet: Vector2) -> void:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(portrait)
+	_effect = BattleArt.picture(self, AtlasTexture.new(), Vector2.ZERO)
+	_effect.scale = Vector2.ONE * zoom
+	_effect.hide()
 	hide()
 
 
@@ -51,6 +60,9 @@ func stand(creature: CreatureInstance) -> void:
 		_rest.x = -_rest.x
 	reach = Vector2(used.size.x / 2.0, used.size.y) * zoom
 	_shift(Vector2.ZERO)
+	# Over the middle of the creature.
+	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
+	_effect.hide()
 	portrait.modulate = Color.WHITE
 	_shadow.show()
 	show()
@@ -88,16 +100,24 @@ func hop(tween: Tween) -> void:
 
 
 func flash(tween: Tween) -> void:
-	for step in 3:
-		tween.tween_callback(_strike_pose.bind(true))
-		tween.tween_interval(0.06)
-		tween.tween_callback(_strike_pose.bind(false))
-		tween.tween_interval(0.06)
+	tween.tween_method(_show_flash, 0.0, 6.0, 0.36)
 
 
 func glow(tween: Tween) -> void:
 	tween.tween_property(portrait, "modulate", HEALED, 0.15)
 	tween.tween_property(portrait, "modulate", Color.WHITE, 0.25)
+
+
+## An effect over the creature, at the same time as the motion added before it.
+func play_effect(tween: Tween, id: String) -> void:
+	(_effect.texture as AtlasTexture).atlas = load(EFFECTS % id)
+	tween.parallel().tween_method(_show_effect, 0.0, float(EFFECT_FRAMES), EFFECT_FRAMES * EFFECT_FRAME_SECONDS)
+
+
+func _show_effect(progress: float) -> void:
+	var frame := int(progress)
+	_effect.visible = frame < EFFECT_FRAMES
+	(_effect.texture as AtlasTexture).region = Rect2(EFFECT_SIZE * frame, 0, EFFECT_SIZE, EFFECT_SIZE)
 
 
 func faint(tween: Tween) -> void:
@@ -106,7 +126,9 @@ func faint(tween: Tween) -> void:
 	tween.tween_callback(hide)
 
 
-func _strike_pose(struck: bool) -> void:
+## Bright and pushed back in every other step.
+func _show_flash(progress: float) -> void:
+	var struck := int(progress) % 2 == 0 and progress < 6.0
 	portrait.modulate = BRIGHT if struck else Color.WHITE
 	_shift(-_forward * 4 if struck else Vector2.ZERO)
 
