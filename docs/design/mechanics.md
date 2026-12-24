@@ -420,8 +420,9 @@ differently in 31 to 65 of 100. The odds against Corin and Antlermoth stay where
 
 **How the player learns it.** After three battles against or beside one, the Field Journal
 has a few words about it. Before that, the way it stands in a battle is a hint: the fierce
-move almost three times as fast as the stubborn, the others in between (`idle_pace`).
-Ampust and Srmimilghel are drawn by hand and stand still, so they give none.
+breathe almost three times as fast as the stubborn, the others in between (`idle_pace`).
+Whoever has a [stance of its own](battle-animation.md) keeps the time of that one, because
+its sparks must not come faster; its stance can show the temper instead.
 
 ## Progress
 

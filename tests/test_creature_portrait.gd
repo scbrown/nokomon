@@ -15,6 +15,8 @@ func _run() -> void:
 	_expect(definition.battle_idle.get_frame_count(&"idle") == 2, "two idle frames")
 	var portrait := actor.portrait
 	portrait.set_process(false)
+	# Its temper has a pace of its own, see test_tempers.gd.
+	portrait.pace = 1.0
 	var first := portrait.texture
 	_expect(first.get_size() == Vector2(32, 32), "native frame resolution")
 	portrait._process(0.5)

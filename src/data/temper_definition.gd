@@ -28,5 +28,5 @@ extends Resource
 @export_range(0.0, 1.0) var instincts_above := 0.0
 
 @export_group("Look")
-## How fast it moves while it stands and waits in a battle.
+## How fast it breathes in a battle, if it has no stance of its own there.
 @export_range(0.25, 4.0) var idle_pace := 1.0

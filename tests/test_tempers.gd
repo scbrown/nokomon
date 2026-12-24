@@ -200,20 +200,29 @@ func _test_intent() -> void:
 ## Two of a kind that differ only in their temper do not stand alike in a battle.
 func _test_stance() -> void:
 	var moved := {}
+	var drawn := {}
 	for temper in _tempers:
-		var actor := BattleActor.new(OPPONENT, Vector2.ZERO)
-		root.add_child(actor)
-		actor.stand(_fighter(&"cindervole", temper, 5, 1.0).creature)
-		var frame := actor.portrait._frame
-		moved[temper] = 0
-		for step in 600:
-			actor.portrait._process(1.0 / 60.0)
-			moved[temper] += int(actor.portrait._frame != frame)
-			frame = actor.portrait._frame
-		actor.free()
+		moved[temper] = _movements(&"gloamoth", temper)
+		drawn[_movements(&"levinback", temper)] = true
+	_expect(drawn.size() == 1, "a stance with sparks keeps its own time: %s" % [drawn.keys()])
 	print("\nMovements in ten seconds of waiting: %s" % moved)
 	_expect(moved[FIERCE] > moved[PLAYFUL] and moved[PLAYFUL] > moved[CAREFUL] and moved[CAREFUL] > moved[STUBBORN], "each at its own pace: %s" % moved)
 	_expect(moved[FIERCE] <= 40, "and nobody flickers: %d" % moved[FIERCE])
+
+
+## How often its picture changes while it waits for ten seconds.
+func _movements(id: StringName, temper: StringName) -> int:
+	var actor := BattleActor.new(OPPONENT, Vector2.ZERO)
+	root.add_child(actor)
+	actor.stand(_fighter(id, temper, 5, 1.0).creature)
+	var frame := actor.portrait._frame
+	var result := 0
+	for step in 600:
+		actor.portrait._process(1.0 / 60.0)
+		result += int(actor.portrait._frame != frame)
+		frame = actor.portrait._frame
+	actor.free()
+	return result
 
 
 # --- Helpers ---

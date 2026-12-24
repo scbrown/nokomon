@@ -4,7 +4,8 @@ extends TextureRect
 var cosmetic_layer: CosmeticLayer
 ## The pose it holds instead of its idle frames, or empty.
 var pose := &""
-## How fast it moves while it stands, see TemperDefinition.
+## How fast its idle frames go, see TemperDefinition. A stance or a pose that is drawn for
+## a battle keeps its own time: its sparks must not come faster.
 var pace := 1.0
 
 ## Only in battle: "stance" or "calm" while it holds no pose, otherwise empty.
@@ -95,7 +96,7 @@ func _process(delta: float) -> void:
 	var frames := _frames_playing()
 	if frames == 0:
 		return
-	_elapsed += delta * pace
+	_elapsed += delta * (pace if _motion.is_empty() else 1.0)
 	var before := _frame
 	var goes_on := pose.is_empty() or _definition.battle_motion.get_animation_loop(_motion)
 	while _elapsed >= _seconds_of(_frame) and (goes_on or _frame < frames - 1):
