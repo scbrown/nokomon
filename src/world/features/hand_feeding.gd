@@ -13,10 +13,10 @@ const HAS_COME := "%s has come over to you."
 ## Instead of what it would eat: of one that could be a friend, but not for food, and of one
 ## that nobody can win over.
 const ONLY_LOOKS := "It is not hungry, and it does not look for a battle."
-const MEASURES := "It lowers its head and looks you up and down. It would like to know who is stronger."
+const MEASURES := "It lowers its head. It wants to know who is stronger."
 const FOUND := "%s stays where it is and looks at you."
 const ATTACKS := "%s has caught up with you."
-const TOO_STRONG := "It is much too strong for your party as it is now."
+const TOO_STRONG := "It is much too strong for your party now."
 const TIRED := "It is still out of breath. It opens one eye, looks at you, and shuts it again."
 
 ## From the feet, in world units: the hand of the player and the mouth of the creature.
