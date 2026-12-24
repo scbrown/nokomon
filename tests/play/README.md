@@ -1,0 +1,61 @@
+# The story, played by itself
+
+```sh
+tests/play/play_story.py                     # build the game, then play the web and the Linux build
+tests/play/play_story.py linux --no-build    # only one, with the build that is there
+tests/play/play_story.py --break heal --until pool_before
+```
+
+It plays the route of `docs/design/mechanics.md` from the start menu to the water
+decision, saves, starts again, compares, and plays on once more from the decision
+with the other answer. Both builds together take about a minute and a half for half
+an hour of play each. The report, `build/play/report.md`, has for every step the
+result, the time, the battles, the levels, the game's own hint and pictures, and
+says for every line of "First playable prototype" in `VISION.md` whether it was
+seen. It exits with 1 if a step failed or the engine reported an error or a warning.
+
+- **done** needs the game's own state to say so, and a picture.
+- **skipped** is a step that the game does not have yet, or that builds on one that
+  is not done. It never counts as passed.
+- **failed** is everything else, also a step that takes too long or hangs.
+
+`--break STEP` lets no key arrive during that step. It must then be reported as
+failed, which shows that the report can say so.
+
+## How it works
+
+| File | What it does |
+| --- | --- |
+| `play_story.py` | starts the builds, collects what the player says, writes the report |
+| `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off |
+| `story.gd` | the steps: what to do in each, and how to see that it worked |
+| `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
+| `way_finder.gd` | the way round everything solid, and round creatures |
+| `battle_mind.gd` | sensible choices in battle |
+
+The player reads the state of the game to decide, and acts only through
+`InputEventKey`. That the keys of a real keyboard reach the game is checked by
+`tests/tools/smoke_build.py`, which sends them through the window system and the
+browser.
+
+**Nothing of it is in the game.** `tests/` is left out of the exports. An
+`override.cfg` adds the player from outside as an autoload: beside a copy of the
+Linux build, or handed to the engine by a page of its own for the web build. The
+files in `build/` are compared before and after.
+
+**Fast, but the same steps.** With `--fixed-fps 60` every frame is one step of
+1/60 s, however short it really took. The world is drawn only for the pictures.
+Times in the report are times of play, with time to read every text.
+
+**What it cannot see:** whether something is fun, looks right or sounds right. Look
+at the pictures. It plays one route, with keys only: no gamepad, mouse or touch, and
+not the Windows build.
+
+A small part of the route also runs with the other tests, in
+`tests/test_story_player.gd`.
+
+## Adding a step
+
+Add a line to `steps()` in `story.gd` and a function that plays it and returns what
+went wrong, or nothing. If it shows a line of the vision, add it to `PROTOTYPE` in
+`play_story.py`.
