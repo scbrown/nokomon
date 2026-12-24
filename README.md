@@ -312,3 +312,28 @@ other to match before committing:
 scripts/check_art_sources.sh
 ```
 
+## The guardian and the Hollow
+
+`art/pxl/creatures/antlermoth_guardian.pxl` draws Antlermoth at 64×64 from the
+concept in `art/pxl/concepts/`. The shell, hem, face, eyes, mouth, antlers and
+arms are separate named sprites, and each frame is a composition of them:
+`antlermoth_guardian_idle_0`, `_idle_1`, `_roused` and `_calmed`. The frames have
+no Pixelsrc `animation`, because the build gives every creature animation cosmetic
+points and the guardian cannot be befriended.
+
+`art/pxl/world/hollow.pxl` draws eleven 32×32 tiles: two floors, roots with an
+end piece, mushrooms, and a trunk two tiles wide in top, middle and foot pairs.
+`pxl.toml` builds them once per palette into `hollow_dark_tileset.tres` and
+`hollow_lit_tileset.tres`. Every tile has the same atlas place in both, so a
+`TileMapLayer` is lit by changing its `tile_set`. The single
+`assets/gen/godot/hollow_<tile>.tres` textures show the lit version.
+
+```sh
+python3 scripts/build_pixel_assets.py
+godot --headless --path . --script tests/test_guardian_art.gd
+godot --path . --script tests/tools/capture_guardian.gd -- /tmp/guardian.png
+```
+
+[The capture](design/verification/guardian/world.png) lays a patch of the Hollow
+in the running world, dark on the left and lit on the right, with the four frames
+beside existing creatures and the player at the size the game draws them.

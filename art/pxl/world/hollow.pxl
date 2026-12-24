@@ -1,0 +1,122 @@
+// The Hollow: the dark wood past Fernwood, where the guardian waits. Eleven
+// 32x32 tiles. pxl.toml builds them twice, once in each palette below, into the
+// tile sets hollow_dark and hollow_lit. A tile has the same place in both, so
+// lighting the Hollow means changing the tile set of its layers and nothing else.
+// Every color is a color of palettes/earthy.pxl.
+//
+// ground, litter: opaque floor.  roots: joins itself left to right.
+// mushrooms, roots, trunk: drawn over a floor tile.
+// A trunk is two tiles wide: one top pair, any number of middle pairs, one foot pair.
+{type: 'palette', name: 'hollow_dark', colors: {
+  ground: '#172422', ground_fleck: '#173f39', ground_moss: '#285f52', leaf: '#3d281f', leaf_light: '#4d3025',
+  edge: '#241b18', wood: '#38271f', wood_light: '#4d3025', wood_shade: '#302c27', groove: '#241b18', wood_moss: '#173f39',
+  canopy_edge: '#172422', canopy: '#173f39', canopy_light: '#285f52', canopy_shade: '#172422',
+  glow: 'transparent', glow_core: 'transparent',
+  cap: '#75638f', cap_light: '#9a7448', cap_shade: '#4d3025', spot: '#cbbd98', stem: '#5a4534', stem_light: '#9a7448', cap_edge: '#241b18',
+}}
+{type: 'palette', name: 'hollow_lit', colors: {
+  ground: '#173f39', ground_fleck: '#285f52', ground_moss: '#6f9d55', leaf: '#7f4b2d', leaf_light: '#b77942',
+  edge: '#172422', wood: '#5a4534', wood_light: '#926741', wood_shade: '#4a2c23', groove: '#38271f', wood_moss: '#6f9d55',
+  canopy_edge: '#172422', canopy: '#285f52', canopy_light: '#6f9d55', canopy_shade: '#173f39',
+  glow: '#285f52', glow_core: '#396858',
+  cap: '#edbd60', cap_light: '#ffd16a', cap_shade: '#b77942', spot: '#f3e6bd', stem: '#cbbd98', stem_light: '#f3e6bd', cap_edge: '#172422',
+}}
+
+// --- Floor ---------------------------------------------------------------------
+
+{type: 'sprite', name: 'hollow_ground', size: [32, 32], palette: 'hollow_dark', regions: {
+  ground: {rect: [0, 0, 32, 32], z: 0},
+  ground_fleck: {union: [
+    {rect: [3, 2, 3, 1]}, {rect: [17, 4, 2, 1]}, {rect: [27, 1, 2, 1]}, {rect: [10, 8, 2, 1]}, {rect: [23, 9, 3, 1]}, {rect: [1, 12, 2, 1]},
+    {rect: [14, 14, 3, 1]}, {rect: [29, 15, 2, 1]}, {rect: [6, 18, 2, 1]}, {rect: [20, 20, 2, 1]}, {rect: [11, 24, 3, 1]}, {rect: [26, 25, 2, 1]}, {rect: [2, 27, 2, 1]}, {rect: [18, 29, 3, 1]}], z: 1},
+  ground_moss: {points: [[4, 1], [24, 8], [15, 13], [12, 23], [28, 14]], z: 2},
+}}
+{type: 'sprite', name: 'hollow_litter', size: [32, 32], palette: 'hollow_dark', regions: {
+  ground: {rect: [0, 0, 32, 32], z: 0},
+  ground_fleck: {union: [{rect: [12, 3, 3, 1]}, {rect: [27, 7, 2, 1]}, {rect: [3, 14, 2, 1]}, {rect: [18, 17, 3, 1]}, {rect: [8, 28, 3, 1]}, {rect: [25, 26, 2, 1]}], z: 1},
+  // fallen leaves, each a slanted pair of short strokes
+  leaf: {union: [
+    {rect: [5, 5, 3, 1]}, {rect: [4, 6, 3, 1]}, {rect: [20, 4, 2, 1]}, {rect: [21, 5, 3, 1]}, {rect: [11, 11, 3, 1]}, {rect: [10, 12, 3, 1]},
+    {rect: [25, 13, 2, 1]}, {rect: [26, 14, 3, 1]}, {rect: [6, 20, 2, 1]}, {rect: [7, 21, 3, 1]}, {rect: [15, 23, 3, 1]}, {rect: [14, 24, 3, 1]}, {rect: [27, 21, 3, 1]}, {rect: [26, 22, 3, 1]}, {rect: [18, 29, 2, 1]}, {rect: [19, 30, 2, 1]}], z: 2},
+  leaf_light: {points: [[5, 5], [6, 5], [20, 4], [11, 11], [12, 11], [25, 13], [6, 20], [15, 23], [16, 23], [27, 21], [28, 21], [18, 29]], z: 3},
+}}
+{type: 'sprite', name: 'hollow_roots', size: [32, 32], palette: 'hollow_dark', regions: {
+  edge: {union: [{polygon: [[0, 10], [5, 10], [11, 13], [18, 12], [24, 8], [31, 10], [31, 16], [24, 14], [18, 19], [11, 20], [5, 16], [0, 16]]},
+    {line: [[13, 18], [15, 23], [13, 27]], thickness: 4}, {line: [[20, 15], [24, 20], [28, 21]], thickness: 4}], z: 1},
+  wood: {union: [{polygon: [[0, 11], [5, 11], [11, 14], [18, 13], [24, 9], [31, 11], [31, 15], [24, 13], [18, 18], [11, 19], [5, 15], [0, 15]]},
+    {line: [[13, 18], [15, 23], [13, 27]], thickness: 2}, {line: [[20, 15], [24, 20], [28, 21]], thickness: 2}], z: 2},
+  wood_light: {union: [{line: [[0, 11], [5, 11], [11, 14], [18, 13], [24, 9], [31, 11]]}, {line: [[13, 20], [14, 23], [12, 27]]}, {line: [[21, 16], [23, 19], [27, 20]]}], z: 3},
+  groove: {union: [{line: [[2, 14], [6, 14]]}, {line: [[10, 17], [15, 17]]}, {line: [[26, 12], [29, 13]]}], z: 4},
+  wood_moss: {union: [{rect: [2, 11, 3, 1]}, {rect: [13, 14, 4, 1]}, {rect: [14, 15, 2, 1]}, {rect: [25, 10, 2, 1]}], z: 5},
+}}
+// the right end of a run of roots; flip it for the left end
+{type: 'sprite', name: 'hollow_roots_end', size: [32, 32], palette: 'hollow_dark', regions: {
+  edge: {union: [{polygon: [[0, 10], [6, 11], [13, 14], [20, 16], [28, 21], [28, 23], [20, 21], [12, 21], [6, 17], [0, 16]]},
+    {line: [[10, 18], [10, 23], [6, 26]], thickness: 4}, {line: [[17, 16], [22, 13]], thickness: 4}], z: 1},
+  wood: {union: [{polygon: [[0, 11], [6, 12], [13, 15], [20, 17], [27, 22], [20, 20], [12, 20], [6, 16], [0, 15]]},
+    {line: [[10, 18], [10, 23], [6, 26]], thickness: 2}, {line: [[17, 16], [22, 13]], thickness: 2}], z: 2},
+  wood_light: {union: [{line: [[0, 11], [6, 12], [13, 15], [20, 17], [26, 21]]}, {line: [[9, 20], [9, 23], [6, 25]]}, {line: [[17, 15], [21, 12]]}], z: 3},
+  groove: {union: [{line: [[2, 14], [7, 15]]}, {line: [[12, 18], [17, 19]]}], z: 4},
+  wood_moss: {union: [{rect: [3, 12, 2, 1]}, {rect: [8, 14, 3, 1]}], z: 5},
+}}
+{type: 'sprite', name: 'hollow_mushrooms', size: [32, 32], palette: 'hollow_dark', regions: {
+  glow: {ellipse: [15, 21, 13, 7], z: 0},
+  glow_core: {ellipse: [14, 21, 9, 4], z: 1},
+  stem: {union: [{rect: [12, 14, 3, 8]}, {rect: [21, 19, 2, 6]}, {rect: [7, 23, 1, 4]}], z: 3},
+  stem_light: {union: [{rect: [12, 16, 1, 5]}, {rect: [21, 21, 1, 3]}], z: 4},
+  cap: {union: [{rect: [11, 9, 5, 1]}, {rect: [9, 10, 9, 1]}, {rect: [8, 11, 11, 3]}, {rect: [20, 16, 4, 1]}, {rect: [19, 17, 6, 2]}, {rect: [6, 21, 3, 1]}, {rect: [5, 22, 5, 1]}], z: 5},
+  cap_edge: {'auto-outline': 'cap', thickness: 1, z: 2},
+  cap_light: {union: [{rect: [11, 9, 3, 1]}, {rect: [9, 10, 2, 1]}, {rect: [8, 11, 1, 2]}, {rect: [20, 16, 2, 1]}, {rect: [19, 17, 1, 1]}, {rect: [6, 21, 1, 1]}], z: 6},
+  cap_shade: {union: [{rect: [9, 13, 10, 1]}, {rect: [17, 12, 2, 1]}, {rect: [20, 18, 5, 1]}, {rect: [8, 22, 2, 1]}], z: 7},
+  spot: {union: [{rect: [12, 11, 2, 1]}, {rect: [15, 10, 1, 1]}, {rect: [22, 17, 1, 1]}], z: 8},
+}}
+
+// --- Trunk: light from the left, so the right half is in shade --------------------
+
+{type: 'sprite', name: 'hollow_trunk_top_left', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {rect: [15, 18, 17, 14], z: 1},
+  edge: {rect: [14, 18, 1, 14], z: 1},
+  wood_light: {rect: [16, 18, 3, 14], z: 2},
+  groove: {union: [{line: [[21, 20], [22, 26], [21, 31]]}, {line: [[27, 20], [27, 31]]}], z: 3},
+  canopy: {polygon: [[31, 1], [24, 1], [19, 3], [17, 6], [13, 4], [8, 4], [4, 7], [2, 11], [2, 16], [5, 20], [9, 22], [15, 22], [18, 24], [24, 24], [31, 23]], z: 5},
+  canopy_edge: {polygon: [[31, 0], [24, 0], [18, 2], [16, 4], [13, 3], [8, 3], [3, 6], [1, 11], [1, 16], [4, 21], [9, 23], [14, 23], [17, 25], [24, 25], [31, 24]], z: 4},
+  canopy_shade: {union: [{line: [[5, 19], [9, 21], [15, 21]], thickness: 2}, {line: [[17, 22], [19, 23], [31, 23]], thickness: 2}, {line: [[17, 7], [16, 10], [17, 12]]}, {rect: [12, 17, 5, 1]}, {rect: [27, 15, 5, 1]}, {rect: [28, 16, 2, 1]}], z: 6},
+  canopy_light: {union: [{line: [[4, 10], [6, 7], [9, 5], [12, 5]]}, {line: [[5, 10], [7, 7], [10, 6]]}, {line: [[19, 6], [21, 3], [25, 2], [30, 2]]}, {line: [[20, 7], [22, 4], [26, 3]]}, {rect: [9, 11, 4, 1]}, {rect: [11, 12, 3, 1]}, {rect: [24, 8, 4, 1]}, {rect: [26, 9, 3, 1]}, {rect: [20, 18, 3, 1]}], z: 7},
+}}
+{type: 'sprite', name: 'hollow_trunk_top_right', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {rect: [0, 18, 17, 14], z: 1},
+  edge: {rect: [17, 18, 1, 14], z: 1},
+  wood_shade: {rect: [9, 18, 8, 14], z: 2},
+  groove: {union: [{line: [[4, 20], [3, 26], [4, 31]]}, {line: [[11, 20], [11, 31]]}], z: 3},
+  canopy: {polygon: [[0, 1], [7, 1], [12, 3], [14, 6], [18, 4], [23, 4], [27, 7], [29, 11], [29, 16], [26, 20], [22, 22], [16, 22], [13, 24], [7, 24], [0, 23]], z: 5},
+  canopy_edge: {polygon: [[0, 0], [7, 0], [13, 2], [15, 4], [18, 3], [23, 3], [28, 6], [30, 11], [30, 16], [27, 21], [22, 23], [17, 23], [14, 25], [7, 25], [0, 24]], z: 4},
+  canopy_shade: {union: [{rect: [0, 22, 12, 2]}, {line: [[13, 22], [22, 21], [27, 17], [29, 12]], thickness: 2}, {line: [[14, 7], [15, 10], [14, 12]]}, {rect: [0, 15, 2, 1]}, {rect: [6, 16, 5, 1]}, {rect: [18, 17, 4, 1]}], z: 6},
+  canopy_light: {union: [{line: [[0, 2], [8, 2]]}, {line: [[17, 6], [20, 5], [23, 5]]}, {line: [[17, 7], [20, 6]]}, {rect: [5, 7, 4, 1]}, {rect: [7, 8, 3, 1]}, {rect: [18, 12, 3, 1]}], z: 7},
+}}
+{type: 'sprite', name: 'hollow_trunk_middle_left', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {rect: [15, 0, 17, 32], z: 1},
+  edge: {rect: [14, 0, 1, 32], z: 1},
+  wood_light: {rect: [16, 0, 3, 32], z: 2},
+  groove: {union: [{line: [[21, 0], [22, 8], [20, 17], [21, 31]]}, {line: [[27, 0], [26, 10], [28, 20], [27, 31]]}, {line: [[17, 12], [17, 18]]}], z: 3},
+  wood_moss: {union: [{rect: [15, 22, 2, 5]}, {rect: [17, 24, 2, 2]}, {rect: [15, 5, 1, 3]}], z: 4},
+}}
+{type: 'sprite', name: 'hollow_trunk_middle_right', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {rect: [0, 0, 17, 32], z: 1},
+  edge: {rect: [17, 0, 1, 32], z: 1},
+  wood_shade: {rect: [9, 0, 8, 32], z: 2},
+  groove: {union: [{line: [[4, 0], [3, 9], [5, 21], [4, 31]]}, {line: [[11, 0], [12, 14], [11, 31]]}], z: 3},
+}}
+{type: 'sprite', name: 'hollow_trunk_foot_left', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {polygon: [[15, 0], [15, 10], [12, 17], [6, 22], [1, 24], [1, 26], [8, 26], [14, 24], [15, 28], [18, 29], [22, 25], [27, 26], [31, 29], [31, 0]], z: 2},
+  edge: {polygon: [[14, 0], [14, 10], [11, 17], [5, 21], [0, 23], [0, 27], [8, 27], [13, 25], [14, 29], [18, 30], [22, 26], [27, 27], [31, 30], [31, 0]], z: 1},
+  wood_light: {union: [{rect: [16, 0, 3, 10]}, {polygon: [[16, 10], [18, 10], [15, 17], [8, 22], [3, 24], [7, 22], [13, 17]]}], z: 3},
+  groove: {union: [{line: [[21, 0], [20, 10], [17, 19], [16, 26]]}, {line: [[27, 0], [27, 12], [24, 22]]}, {line: [[30, 14], [30, 24]]}], z: 4},
+  wood_moss: {union: [{rect: [5, 23, 4, 1]}, {rect: [8, 22, 3, 1]}, {rect: [17, 27, 2, 1]}], z: 5},
+}}
+{type: 'sprite', name: 'hollow_trunk_foot_right', size: [32, 32], palette: 'hollow_dark', regions: {
+  wood: {polygon: [[16, 0], [16, 10], [19, 17], [25, 22], [30, 24], [30, 26], [23, 26], [17, 24], [16, 28], [13, 29], [9, 25], [4, 26], [0, 29], [0, 0]], z: 2},
+  edge: {polygon: [[17, 0], [17, 10], [20, 17], [26, 21], [31, 23], [31, 27], [23, 27], [18, 25], [17, 29], [13, 30], [9, 26], [4, 27], [0, 30], [0, 0]], z: 1},
+  wood_shade: {polygon: [[9, 0], [16, 0], [16, 10], [19, 17], [25, 22], [30, 24], [30, 26], [23, 26], [17, 24], [16, 28], [13, 29], [11, 20]], z: 3},
+  // a knot, with the grain running round it
+  groove: {union: [{line: [[4, 0], [4, 3]]}, {line: [[3, 4], [5, 4], [7, 6], [7, 10], [5, 13], [3, 13], [2, 10], [2, 6], [3, 4]]}, {rect: [4, 7, 2, 3]}, {line: [[5, 14], [7, 22]]}, {line: [[11, 0], [11, 10], [14, 19], [14, 26]]}], z: 4},
+}}
