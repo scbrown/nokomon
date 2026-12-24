@@ -16,7 +16,7 @@ const WITHOUT_EFFECT: Dictionary[StringName, String] = {
 	&"offered": "the creature hops, or the line says what it needs",
 }
 const CREAM := Color("#f0e2bd")
-const INK := Color("#202c27")
+const INK := Color("#172422")
 const MINT := Color("#a4d6ad")
 const BRASS := Color("#d2a44f")
 ## Half of what it is elsewhere, because the view is shown at 2x.

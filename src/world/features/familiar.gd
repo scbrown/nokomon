@@ -17,6 +17,8 @@ const LOCOMOTIVE_PLACE := Vector2(261, 549)
 const CAB := Vector2(342, 550)
 ## Lifts the sprite so that its position is at the feet, in source pixels.
 const FEET := Vector2(0, -10)
+## The lower edge of its feet, counted from that position.
+const GROUND := 0
 const ON_FOOTPLATE := Vector2(0, -24)
 
 ## It sets off when the player is this far away, and stops this close.
@@ -38,6 +40,7 @@ const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tre
 
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
+var _shadow: Node2D
 ## Draws what the familiar wears over its sprite.
 var _outfit: Node2D
 ## False until the opening scene is over.
@@ -73,6 +76,7 @@ func setup() -> void:
 	companion.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	companion.add_to_group(GROUP)
 	add_child(companion)
+	_shadow = WorldArt.cast_shadow(companion, GROUND)
 	_outfit = Node2D.new()
 	_outfit.name = "Outfit"
 	_outfit.draw.connect(_draw_outfit)
@@ -154,11 +158,14 @@ func _meet() -> void:
 	companion.position = CAB
 	companion.offset = ON_FOOTPLATE
 	companion.play("rest_right")
+	# Up there it stands on iron, not on the ground.
+	_shadow.hide()
 	await dialogue.say("", [
 		"The old locomotive at the end of the line has been cold for years.",
 		"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
 	])
 	companion.play("walk_right")
+	_shadow.show()
 	var hop := create_tween()
 	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
 	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)

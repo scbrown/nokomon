@@ -2,7 +2,8 @@
 
 Also writes assets/gen/creature_points.json: the per-frame attachment point
 tracks of every animation of the creatures and the familiar, and the anchor of
-every accessory, read from Pixelsrc atlas renders of the sources.
+every accessory and of its other forms, read from Pixelsrc atlas renders of the
+sources.
 """
 import json
 from pathlib import Path
@@ -60,6 +61,10 @@ def creature_points():
         # How it looks from behind, where that differs.
         if f"{name}_back" in rendered["frames"]:
             accessories[name]["back"] = anchor(rendered["frames"][f"{name}_back"])
+        # Cut for one wearer: the sprite "<accessory>_<creature>".
+        cuts = {c: anchor(rendered["frames"][f"{name}_{c}"]) for c in creatures if f"{name}_{c}" in rendered["frames"]}
+        if cuts:
+            accessories[name]["cuts"] = cuts
     # The familiar is no creature. The glow only swaps its palette, so both of
     # its looks share these.
     familiar = dict(animation_points(atlas("characters/familiar.pxl")))

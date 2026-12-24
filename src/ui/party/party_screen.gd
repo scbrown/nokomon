@@ -15,7 +15,7 @@ signal wearer_chosen(message: String)
 
 enum Mode { DETAILS, ORDER, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEARER, SANCTUARY }
 
-const BADGE: Texture2D = preload("res://assets/gen/satchel_badge.png")
+const BADGE: Texture2D = preload("res://assets/gen/party_badge.png")
 const ROW_HEIGHT := 60
 const HINTS := "WASD / STICK  MOVE    F / A  CHOOSE    ESC / B  BACK"
 const POINTS: Array[StringName] = [&"head", &"neck"]

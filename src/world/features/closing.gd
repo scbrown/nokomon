@@ -28,18 +28,29 @@ var _hud: Control
 
 
 func setup() -> void:
+	set_process(false)
 	session.world_state.changed.connect(_on_fact_changed)
 
 
 func _on_fact_changed(key: StringName) -> void:
 	if key == WaterDecision.FACT:
-		_play.call_deferred(WaterDecision.made(session.world_state))
+		_play_when_free.call_deferred()
+
+
+## The sluice may still have something to tell. Then this looks again in every frame
+## and does not await one, because an await on the tree outlives a game that is left.
+func _play_when_free() -> void:
+	var is_free := world.player.input_enabled
+	set_process(not is_free)
+	if is_free:
+		_play(WaterDecision.made(session.world_state))
+
+
+func _process(_delta: float) -> void:
+	_play_when_free()
 
 
 func _play(goes_to: String) -> void:
-	# The sluice still has something to tell.
-	while not world.player.input_enabled:
-		await get_tree().process_frame
 	world.set_player_input_enabled(false)
 	_build_cover()
 	_hud = dialogue.get_node("../Hud")
