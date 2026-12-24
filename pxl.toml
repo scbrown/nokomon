@@ -99,6 +99,16 @@ out = "assets/gen/green_neckerchief.png"
 # other marks and the blank comment lines between them alone.
 #
 # === set: familiar ===
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+out = "assets/gen/familiar_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow" }
+out = "assets/gen/familiar_portrait_glow.png"
 #
 #
 #
