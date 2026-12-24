@@ -20,14 +20,11 @@ func _ready() -> void:
 	if not OS.has_feature("web"):
 		get_viewport().get_window().min_size = Vector2i(640, 360)
 	inventory.hide()
-	battle.battle_finished.connect(_on_battle_finished)
-	battle.treat_requested.connect(_on_treat_requested)
-	battle.creature_befriended.connect(_on_creature_befriended)
 	inventory.close_requested.connect(_close_inventory)
 	inventory.item_action_requested.connect(_on_item_action_requested)
 	dialogue.opened.connect(world.set_player_input_enabled.bind(false))
 	dialogue.closed.connect(world.set_player_input_enabled.bind(true))
-	world.encounter_requested.connect(_on_encounter_requested)
+	world.battle_runner = _run_battle
 	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL"
 	notice.text = "Explore Brassleaf and approach a visible Nokomon."
 	# Only the running game uses the player's save. A test or tool that adds this
@@ -37,7 +34,7 @@ func _ready() -> void:
 	session.store = save_store
 	session.saving.connect(func() -> void: session.player_position = world.player.position)
 	session.save_failed.connect(_on_save_failed)
-	session.party.append(battle.player_creature)
+	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
 	session.inventory.replace_entries(inventory.contents())
 	_continue_from_save()
 	session.inventory.changed.connect(_show_satchel_contents)
@@ -78,30 +75,41 @@ func _close_inventory() -> void:
 	_item_result_shown = false
 
 
-func _on_encounter_requested(creature_name: String, behavior: String) -> void:
-	var fighter := session.next_fighter()
-	if fighter == null:
+## Every battle in the game goes through here, see ExplorationWorld.battle().
+func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	if session.next_fighter() == null:
 		_wake_at_clinic("Nobody in your party can battle.")
-		return
+		return &"lost"
 	session.in_battle = true
-	battle.set_player_creature(fighter)
 	world.set_player_input_enabled(false)
 	$Interface/Hud.hide()
-	var companion := _companion_named(creature_name)
-	battle.start_battle(creature_name, behavior, companion.cosmetics if companion != null else {})
-
-
-func _on_battle_finished(player_won: bool) -> void:
+	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory)
 	session.in_battle = false
 	world.set_player_input_enabled(true)
 	$Interface/Hud.show()
-	if not player_won and battle.player_creature.is_fainted():
-		_wake_at_clinic("%s can no longer battle." % battle.player_creature.nickname)
-		return
-	if player_won:
-		notice.text = "Encounter resolved. Companions: %d." % session.party.size()
-	else:
-		notice.text = "You withdrew safely."
+	_settle_battle(result, kind, opponents, battle.fought)
+	return result
+
+
+## What a battle leaves behind. This is the one place where the result, the
+## opponents and those of the party who fought are all known; a new friend is not
+## in the party yet when it begins.
+func _settle_battle(
+	result: StringName, _kind: BattleState.Kind, opponents: Array[CreatureInstance], _fought: Array[CreatureInstance]
+) -> void:
+	# TODO: EXP for won and befriended belongs here.
+	match result:
+		&"lost":
+			_wake_at_clinic("Nobody in your party could go on.")
+			return
+		&"befriended":
+			var friend := opponents[0]
+			var joined := session.add_friend(friend)
+			notice.text = "%s %s." % [friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"]
+		&"won":
+			notice.text = "You have won the battle."
+		&"withdrawn":
+			notice.text = "You withdrew safely."
 	session.save()
 
 
@@ -112,14 +120,6 @@ func _wake_at_clinic(reason: String) -> void:
 	notice.text = "You wake at the clinic. Your party is healed."
 	session.save()
 	dialogue.say("Doctor", [reason + " You were carried back here to rest.", "Everyone is well again. Take care out there."])
-
-
-func _on_treat_requested() -> void:
-	battle.resolve_treat_offer(session.inventory.remove_item(&"moss_biscuit") > 0)
-
-
-func _on_creature_befriended(creature: CreatureInstance) -> void:
-	session.add_friend(creature)
 
 
 ## The session owns the satchel and the screen shows a copy. When the player
@@ -166,20 +166,10 @@ func _latest_wearer(item_id: StringName) -> CreatureInstance:
 	return null
 
 
-func _companion_named(species_name: String) -> CreatureInstance:
-	for index in range(session.party.size() - 1, -1, -1):
-		var companion := session.party[index]
-		if companion != battle.player_creature and companion.definition.species_name == species_name:
-			return companion
-	return null
-
-
 func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
-		var fighter := session.next_fighter()
-		battle.set_player_creature(fighter if fighter != null else session.party[0])
 		for companion in session.party:
 			if not companion.cosmetics.is_empty():
 				world.dress_creature(companion.definition.species_name, companion.cosmetics)

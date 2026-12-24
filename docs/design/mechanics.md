@@ -270,7 +270,7 @@ the box is open.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
-`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrew"` or
+`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or
 `&"befriended"`. After a loss the player already stands at the clinic, so the
 feature only tidies up. Wild encounters go the same way.
 

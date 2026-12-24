@@ -13,7 +13,7 @@ func capture() -> void:
 	await process_frame
 	main.world.set_player_input_enabled(false)
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 4)
-	main._on_creature_befriended(vole)
+	main.session.add_friend(vole)
 	main._on_item_action_requested(&"copper_goggles")
 	main._on_item_action_requested(&"green_neckerchief")
 	var camera: Camera2D = root.get_camera_2d()
@@ -24,7 +24,9 @@ func capture() -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var result := root.get_texture().get_image().save_png(args[0])
-	main._on_encounter_requested("Cindervole", "wary")
+	main.world.start_encounter("Cindervole")
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
 	for _i in 4:
 		await process_frame
 	await RenderingServer.frame_post_draw

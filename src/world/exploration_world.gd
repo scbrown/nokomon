@@ -1,8 +1,6 @@
 class_name ExplorationWorld
 extends Node2D
 
-signal encounter_requested(creature_name: String, behavior: String)
-
 ## Stable ID of this map in save data; it is not shown to the player.
 const REGION_ID := &"brassleaf_fernwood"
 const ATLAS: Texture2D = preload("res://assets/vendor/kenney_roguelike_rpg/atlas.png")
@@ -25,6 +23,7 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
+const WILD_LEVEL := 4
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## The Hollow is everything from here to the right. Fernwood ends here.
@@ -37,6 +36,8 @@ const FERNWOOD_SOURCE_REGION := Rect2(161, 61, 346, 495)
 const FERNWOOD_FLOOR_RECT := Rect2(1216, 288, 352, 512)
 
 var player: PlayerController
+## Runs a battle for battle(), with the same arguments and result. Main sets it.
+var battle_runner: Callable
 var _camera: Camera2D
 var _creatures: Array[VisibleCreature] = []
 var _features: Array[WorldFeature] = []
@@ -101,6 +102,20 @@ func try_interact() -> bool:
 	return false
 
 
+## Battle these creatures and wait for the end. Returns won, lost, withdrawn or
+## befriended. After a loss the player already stands at the clinic.
+func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	return await battle_runner.call(opponents, kind)
+
+
+## Battle the wild creature of that name. It wears what it wears in the world.
+func start_encounter(creature_name: String) -> StringName:
+	var found := creature_named(creature_name)
+	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), WILD_LEVEL)
+	wild.cosmetics = found.cosmetics.duplicate()
+	return await battle([wild], BattleState.Kind.WILD)
+
+
 func set_player_input_enabled(enabled: bool) -> void:
 	player.input_enabled = enabled
 
@@ -146,7 +161,7 @@ func _spawn_creature(
 	creature.affinity_color = color
 	creature.creature_texture = texture
 	creature.position = spawn_position
-	creature.approached.connect(encounter_requested.emit)
+	creature.approached.connect(start_encounter.unbind(1))
 	add_child(creature)
 
 	var shape := CollisionShape2D.new()

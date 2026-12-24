@@ -44,14 +44,17 @@ func _run() -> void:
 	var probe := Probe.new()
 	world._features.append(probe)
 	world.add_child(probe)
-	var encounters: Array[String] = []
-	world.encounter_requested.connect(func(creature_name: String, _behavior: String) -> void: encounters.append(creature_name))
+	var encounters: Array[StringName] = []
+	world.battle_runner = func(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+		_expect(opponents.size() == 1 and kind == BattleState.Kind.WILD, "one wild creature")
+		encounters.append(opponents[0].definition.id)
+		return &"won"
 	world.place_player(world.creature_named("Mossling").position)
 	for frame in 4:
 		await physics_frame
 	_expect(world.try_interact() and probe.presses == 1 and encounters.is_empty(), "a feature takes the key first")
 	probe.active = false
-	_expect(world.try_interact() and encounters == ["Mossling"], "then a creature gets it")
+	_expect(world.try_interact() and encounters == ([&"mossling"] as Array[StringName]), "then a creature gets it")
 
 	# The edge of the world, now with the Hollow.
 	_expect(ExplorationWorld.WORLD_SIZE == Vector2i(2880, 1088), "world size")

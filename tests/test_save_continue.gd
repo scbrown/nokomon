@@ -39,12 +39,12 @@ func _run() -> void:
 	# Befriend a Mossling with a treat. The satchel changes during the battle,
 	# but the save waits until it is over.
 	main.world.player.position = Vector2(1130, 460)
-	main.battle.player_creature.receive_damage(7)
-	main._on_encounter_requested("Mossling", "curious")
-	main.battle._on_offer_treat()
+	main.session.party[0].receive_damage(7)
+	main.world.start_encounter("Mossling")
+	await _choose(main, "Offer Food")
 	_expect(main.inventory.item_quantity(&"moss_biscuit") == 7, "the treat was used")
 	_expect(not FileAccess.file_exists(_path), "nothing is saved during a battle")
-	await main.battle.battle_finished
+	await main.battle.hidden
 	await process_frame
 	_expect(FileAccess.file_exists(_path), "the resolved encounter is saved")
 
@@ -62,8 +62,7 @@ func _run() -> void:
 	_expect(_state(main) == before, "the same state after a restart:\n%s\n%s" % [before, _state(main)])
 	_expect(main.session.party.size() == 2, "two companions")
 	_expect(main.session.party[1].nickname == "Button", "given name")
-	_expect(main.session.party[0] == main.battle.player_creature, "the first companion battles")
-	_expect(main.battle.player_creature.current_hp == main.battle.player_creature.max_hp() - 7, "HP is kept")
+	_expect(main.session.party[0].current_hp == main.session.party[0].max_hp() - 7, "HP is kept")
 	_expect(main.inventory.item_quantity(&"moss_biscuit") == 7, "satchel is kept")
 	_expect(main.world.player.position == Vector2(1400.5, 610.25), "position is kept")
 	_expect(
@@ -87,9 +86,9 @@ func _run() -> void:
 	_expect(not FileAccess.file_exists(_path) and FileAccess.file_exists(_path.get_basename() + ".aside-1.json"), "the file is kept aside")
 
 	# Withdrawing resolves an encounter too.
-	main._on_encounter_requested("Gloamoth", "aggressive")
-	main.battle._on_withdraw()
-	await main.battle.battle_finished
+	main.world.start_encounter("Gloamoth")
+	await _choose(main, "Withdraw")
+	await main.battle.hidden
 	await process_frame
 	_expect(FileAccess.file_exists(_path), "withdrawing saves")
 	main.free()
@@ -106,6 +105,13 @@ func _start() -> Main:
 	await process_frame
 	await process_frame
 	return main
+
+
+## Press a command of the battle as soon as it is there.
+func _choose(main: Main, command: String) -> void:
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node(command) as Button).pressed.emit()
 
 
 func _state(main: Main) -> Dictionary:
