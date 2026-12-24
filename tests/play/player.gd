@@ -54,6 +54,8 @@ func _play() -> void:
 	# Drawing is what takes the time, and only the pictures need it. The game's
 	# steps are the same with and without.
 	RenderingServer.render_loop_enabled = false
+	# Then every one is drawn, even when nothing has changed since the last.
+	OS.low_processor_usage_mode = false
 	if ResourceLoader.exists("res://tests/play/player.gd"):
 		report({"finding": "the build holds the test code", "step": "start"})
 	await play_steps()

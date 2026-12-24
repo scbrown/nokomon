@@ -92,7 +92,7 @@ func blocks(position_value: Vector2) -> bool:
 
 func _meet(player_position: Vector2) -> void:
 	_busy = true
-	_corin.play("idle_" + _direction_to(player_position))
+	WorldArt.play(_corin, "idle_" + _direction_to(player_position))
 	if _is_done():
 		await dialogue.say(SPEAKER, _later_lines())
 	elif _fit_creatures() < FIT_NEEDED:
@@ -125,9 +125,9 @@ func _challenge() -> void:
 	session.world_state.set_fact(BEATEN, true)
 	session.save()
 	await dialogue.say(SPEAKER, WON)
-	_corin.play(&"walk_down")
+	WorldArt.play(_corin, &"walk_down")
 	await create_tween().tween_property(_corin, "position", ASIDE, STEP_SECONDS).finished
-	_corin.play(&"idle_left")
+	WorldArt.play(_corin, &"idle_left")
 
 
 ## How many friends it takes, or that they are not strong enough yet.

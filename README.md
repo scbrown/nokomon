@@ -24,6 +24,11 @@ The script imports the project first, so it works on a fresh checkout. Last it r
 `tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
+A test that lets the game run begins with `SteadyClock.start_again(self)`, from
+`tests/fixtures/steady_clock.gd`. The game then takes exactly one step of a sixtieth of
+a second for each frame, so a busy computer changes nothing, and nothing waits for the
+clock on the wall. `tests/test_steady_clock.gd` finds a test that forgets it.
+
 ## Build the game
 
 ```sh
@@ -51,6 +56,23 @@ Pictures from the smoke run are in `design/verification/builds/`.
 
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
 browser that forbids storage or has no room.
+
+### Draw only what has changed
+
+An exported game draws a new picture only when something in it has changed
+(`application/run/low_processor_mode.template` in `project.godot`). Setting a value on
+a node or a shader counts as a change even if the value is the same, so code that runs
+in every step first looks whether anything is new: `WorldArt.play()` starts an animation
+that way, and `WorldCamera` rests once the view has arrived.
+`tests/test_drawing.gd` finds what is drawn anew for nothing while the player stands still.
+
+```sh
+tests/tools/measure_web.py    # processor time of the web build for each minute of play
+```
+
+`tests/tools/capture_drawing.gd` notes a checksum of every picture of the same minute of
+play, to show that a change costs no pixel. The figures and pictures are in
+[design/verification/drawing](design/verification/drawing/figures.md).
 
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural

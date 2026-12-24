@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the main scene with a temporary save: watch Brackenewt, clear two
 ## snags, restart, clear the third, name the newt, restart again.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Pool := preload("res://src/world/features/pool.gd")
 ## Where to stand, from the corner of the pool.
 const AT_REEDS := Vector2(60, 20)
@@ -22,9 +23,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_pool_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _start()

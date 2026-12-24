@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the rival and the guardian in the main scene with a temporary save and
 ## nothing but keys: turned away, lost and won, with a restart after each.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const PATH := Vector2(964, 501)
 ## As far away as a player who has walked up to it in a hurry.
 const HOLLOW := Vector2(2340, 513)
@@ -21,10 +22,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# More and equally long steps: the same walk in an eighth of the time.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
-	Engine.max_physics_steps_per_frame = 16
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_encounter_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	_test_data()
