@@ -12,5 +12,5 @@ value = "town"
 title = "The water of the spring"
 made_for = "For Brassleaf"
 outcome = "The mill turns and the garden lives. Nobody carries water up the hill any more."
-price = "The pool dried out, and its wild Brackenewts are gone."
+price = "the pool dried out, and its wild Brackenewts are gone."
 picture = ExtResource("2")

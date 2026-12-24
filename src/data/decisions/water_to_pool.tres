@@ -12,5 +12,5 @@ value = "pool"
 title = "The water of the spring"
 made_for = "For the pool in Fernwood"
 outcome = "The pool is full again, and what lives there can stay."
-price = "The mill stands still, and the mill keeper had to leave."
+price = "the mill stands still, and the mill keeper had to leave."
 picture = ExtResource("2")

@@ -12,5 +12,5 @@ value = "3"
 title = "The choked pool"
 made_for = "For Brackenewt"
 outcome = "You cleared its pool with your own hands instead of battling it."
-price = "An afternoon, and two dry boots."
+price = "an afternoon, and dry boots."
 picture = ExtResource("2")

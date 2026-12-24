@@ -12,5 +12,5 @@ value = "true"
 title = "The way to the spring"
 made_for = "For whoever needs the water"
 outcome = "You stood before Antlermoth until it grew calm, and the roots let you through."
-price = "Nothing guards the old sluice now."
+price = "nothing guards the old sluice now."
 picture = ExtResource("2")

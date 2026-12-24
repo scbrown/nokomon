@@ -9,6 +9,8 @@ signal close_requested
 const PIXEL := InventoryScreen.PIXEL
 const UNSEEN: Shader = preload("res://src/ui/journal/unseen.gdshader")
 const PICTURE_ROOM := Vector2(300, 192)
+## So that small and large ones have a frame of about one size.
+const SMALLEST_MOUNT := 192.0
 ## The part of a picture that looks out of its tab, in its own pixels.
 const TAB_PICTURE := Vector2(28, 15)
 const TAB_SIZE := Vector2(104, 72)
@@ -168,9 +170,21 @@ func _show_tab(index: int) -> void:
 		is_known = not session.journal.decisions().is_empty()
 	else:
 		is_known = session.journal.has_seen(_species[index].id)
-		_cover(_tabs[index].get_child(0), not is_known)
+		_show_face(index, is_known)
 	var look := &"JournalTab" if is_known else &"JournalTabEmpty"
 	_tabs[index].theme_type_variation = &"JournalTabOpen" if index == _page else look
+
+
+## Who has been seen looks out of the tab; of the others only the outline of the
+## head tells anything.
+func _show_face(index: int, is_seen: bool) -> void:
+	var tab := _tabs[index]
+	if tab.get_child_count() > 0:
+		var old := tab.get_child(0)
+		tab.remove_child(old)
+		old.queue_free()
+	_add_tab_picture(tab, _picture_of(_species[index], TAB_PICTURE * PIXEL, true, is_seen))
+	_cover(tab.get_child(0), not is_seen)
 
 
 ## The left page: its picture, where and how it was met, and who is a friend.
@@ -188,7 +202,11 @@ func _show_sighting(species: CreatureDefinition) -> void:
 	_left.add_child(mount)
 	var picture := _picture_of(species, PICTURE_ROOM)
 	_cover(picture, not is_seen)
-	mount.add_child(picture)
+	var room := CenterContainer.new()
+	room.custom_minimum_size = Vector2.ONE * SMALLEST_MOUNT
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.add_child(picture)
+	mount.add_child(room)
 	_add_rule(_left)
 	if not is_seen:
 		_add(_left, &"PencilLabel", "Nobody has drawn this one yet. Who walks through the valley with open eyes may see it.")
@@ -271,11 +289,16 @@ func _show_decisions() -> void:
 	_add_name("What you decided", [])
 	_add_rule(_left)
 	if decisions.is_empty():
-		_left.add_child(InventoryScreen.make_picture(preload("res://assets/gen/journal_inkwell.png")))
+		_add_inkwell()
 		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
 		return
 	for index in decisions.size():
 		_add_decision(_left if index < DECISIONS_LEFT else _right, decisions[index])
+	_add_inkwell()
+
+
+func _add_inkwell() -> void:
+	_left.add_child(InventoryScreen.make_picture(preload("res://assets/gen/journal_inkwell.png")))
 
 
 func _add_decision(side: Control, decision: DecisionDefinition) -> void:
@@ -326,7 +349,8 @@ func _build_interface() -> void:
 	_left = _build_page(pages, &"JournalPageLeft", 6)
 	_right = _build_page(pages, &"JournalPageRight", 3)
 	_leaf = InventoryScreen.make_picture(preload("res://assets/gen/journal_leaf_fern.png"))
-	_leaf.position = Vector2(531, 126)
+	# Between the picture and the edge of the page.
+	_leaf.position = Vector2(525, 201)
 	_leaf.size = _leaf.custom_minimum_size
 	add_child(_leaf)
 	_turning = PanelContainer.new()
@@ -348,30 +372,31 @@ func _build_tab(index: int) -> Button:
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
 	add_child(tab)
-	var picture: TextureRect
 	if index == _species.size():
-		picture = InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png"))
-		picture.size = picture.custom_minimum_size
-	else:
-		picture = _picture_of(_species[index], TAB_PICTURE * PIXEL, true)
-		picture.size = picture.custom_minimum_size
-	picture.position = Vector2(snappedf((TAB_SIZE.x - picture.size.x) / 2.0, 1.0), 15)
-	tab.add_child(picture)
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	return tab
 
 
+func _add_tab_picture(tab: Button, picture: TextureRect) -> void:
+	picture.size = picture.custom_minimum_size
+	picture.position = Vector2(floorf((TAB_SIZE.x - picture.size.x) / 2.0), 15)
+	tab.add_child(picture)
+
+
 ## Without its empty margins. Pixel art keeps its size, larger art fills the room.
-## For a tab only the top of it, where the head is.
-func _picture_of(species: CreatureDefinition, room: Vector2, only_top := false) -> TextureRect:
+## For a tab only its face, or the top of it, where most have their head.
+func _picture_of(species: CreatureDefinition, room: Vector2, for_tab := false, show_face := false) -> TextureRect:
 	var texture := species.battle_texture
 	var used := Rect2(texture.get_image().get_used_rect())
 	var is_large := texture.get_height() > VisibleCreature.LARGEST_PIXEL_ART
 	var drawn_scale := float(PIXEL)
 	if is_large:
 		drawn_scale = minf(room.x / used.size.x, room.y / used.size.y)
-		if only_top:
+		if for_tab:
 			drawn_scale = room.x / used.size.x
-	if only_top:
+	if for_tab and show_face and species.face != Vector2i.ZERO:
+		used = Rect2(Vector2(species.face) - (TAB_PICTURE / 2.0).floor(), TAB_PICTURE)
+	elif for_tab:
 		var seen := (room / drawn_scale).min(used.size)
 		used = Rect2(used.position + Vector2(floorf((used.size.x - seen.x) / 2.0), 0), seen)
 	var part := AtlasTexture.new()

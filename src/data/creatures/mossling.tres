@@ -41,4 +41,5 @@ evolution_level = 7
 behavior = "curious"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
+face = Vector2i(14, 15)
 battle_idle = SubResource("SpriteFrames_idle")

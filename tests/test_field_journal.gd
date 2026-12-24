@@ -203,8 +203,8 @@ func _test_reading() -> void:
 	var last := screen.page_count() - 1
 
 	await _key(KEY_TAB)
-	_choose_journal()
-	await _settle()
+	await _choose_journal()
+	await _key(KEY_RIGHT)
 	await _key(KEY_ENTER)
 	_expect(screen.visible and not main.inventory.visible, "keys: USE opens it")
 	_expect(not main.world.player.input_enabled, "nobody walks while reading")
@@ -338,8 +338,9 @@ func _choose_journal() -> void:
 	satchel._on_category_pressed(ContentCatalog.item(FieldJournal.ITEM).category)
 	for index in satchel._visible_entries.size():
 		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
-			satchel._select_entry(index)
-	satchel._action_button.grab_focus()
+			await _settle()
+			satchel._item_buttons[index].grab_focus()
+	await _settle()
 
 
 # --- Helpers ---

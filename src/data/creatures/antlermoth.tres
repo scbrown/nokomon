@@ -38,4 +38,5 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "wary"
 battle_texture = ExtResource("2")
+face = Vector2i(32, 33)
 battle_idle = SubResource("SpriteFrames_idle")

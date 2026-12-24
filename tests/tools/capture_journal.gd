@@ -86,9 +86,16 @@ func _see(species: StringName) -> void:
 	for spawn in ContentCatalog.spawns():
 		if spawn.creature == species:
 			place = spawn.id
+			break
 	if species == &"antlermoth":
 		place = "hollow"
 	_main.session.journal.note_seen(species, place)
+	var ways := {
+		&"mossling": "came", &"cindervole": "trusted", &"gloamoth": "charged", &"brackenewt": "helped",
+		&"antlermoth": "guardian", &"mossbarrow": "grew", &"kilnvole": "grew",
+	}
+	if species != &"ampust":
+		_main.session.journal.note_met(species, ways.get(species, "reached"))
 
 
 func _battle(species: StringName) -> void:

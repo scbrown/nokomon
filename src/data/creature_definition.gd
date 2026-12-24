@@ -9,6 +9,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 ## For the Field Journal: how it behaves, and what it eats and whether food wins it over.
 @export_multiline var habits: String
 @export_multiline var diet: String
+## The middle of its face in `battle_texture`, for the tab of its page. Without one
+## the tab shows the top of the picture.
+@export var face: Vector2i
 @export var affinity: StringName
 @export var secondary_affinity: StringName
 @export var habitat: Array[StringName] = []

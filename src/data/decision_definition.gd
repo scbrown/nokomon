@@ -12,6 +12,7 @@ extends Resource
 @export var title: String
 @export var made_for: String
 @export_multiline var outcome: String
+## Follows "The price: ".
 @export_multiline var price: String
 @export var picture: Texture2D
 
