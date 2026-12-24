@@ -13,6 +13,8 @@ const FRAME := 1.0 / 60.0
 ## A person who presses a key holds it for about this many frames.
 const HOLD := 5
 const PAUSE := 5
+## Frames between two looks at the words in the world.
+const GLANCE := 20
 ## Frames without getting anywhere after which a walk is given up.
 const PATIENCE := 240
 ## Letters a person reads in a second.
@@ -46,6 +48,8 @@ var on_seen: Callable
 
 ## Called when somebody is about to be spoken to and the mark hangs over them.
 var on_mark: Callable
+## Called now and then while the player walks or waits in the world.
+var on_glance: Callable
 ## Called when something has answered over which no mark hung.
 var on_unmarked: Callable
 
@@ -59,6 +63,7 @@ var on_move_choice: Callable
 
 var _held: Dictionary[Key, bool] = {}
 var _last_seen := ""
+var _is_glancing := false
 
 
 func _init(scene_tree: SceneTree) -> void:
@@ -78,6 +83,10 @@ func enter(main_scene: Main) -> void:
 func frame() -> void:
 	await tree.physics_frame
 	frames += 1
+	if frames % GLANCE == 0 and not _is_glancing and on_glance.is_valid() and main != null and is_free():
+		_is_glancing = true
+		await on_glance.call()
+		_is_glancing = false
 
 
 func wait(seconds: float) -> void:

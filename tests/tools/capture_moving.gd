@@ -193,11 +193,11 @@ func _tree() -> void:
 func _ditch() -> void:
 	_at_time(2, 300)
 	var ditch := _main.world.get_node("DitchStone")
-	_stand_at(FarmsLayout.at(Vector2(690, 656)), "right")
+	_stand_at(FarmsLayout.at(Vector2(690, 736)), "right")
 	_records = true
 	await _wait(0.8)
 	await _save("17-a-stone-in-the-ditch")
-	_stand_at(FarmsLayout.at(Vector2(690, 637)), "right")
+	_stand_at(FarmsLayout.at(Vector2(690, 717)), "right")
 	await _wait(0.8)
 	Input.action_press("move_right")
 	await _until(func() -> bool: return ditch.thing.leaned > 1.2)
@@ -212,7 +212,7 @@ func _ditch() -> void:
 	_records = false
 	_at_time(2, 400)
 	_main.session.clock.turned.emit()
-	_stand_at(FarmsLayout.at(Vector2(660, 730)), "right")
+	_stand_at(FarmsLayout.at(Vector2(688, 762)), "right")
 	await _wait(1.5)
 	await _save("20-frogs-in-the-evening")
 

@@ -52,7 +52,8 @@ func _init() -> void:
 	)
 	_test_tending()
 	_test_after_the_old_path()
-	_test_drovewyrm()
+	for id: StringName in [&"drovewyrm", &"hodmadross"]:
+		_test_rare_friend(id)
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -83,12 +84,13 @@ func _test_tending() -> void:
 		_expect(wins[[id, Arrival.TENDED]] <= wins[[id, Arrival.RESTED]] - 0.1, "%s: a rest is still better than tending" % id)
 
 
-## Whoever has found the last in the row has a strong friend, but no way around the others.
-func _test_drovewyrm() -> void:
-	print("\n| Three creatures, one of them Drovewyrm | Rival won | Turns | Guardian won | Turns |")
+## Whoever has found one of those that no hint names has a strong friend, but no way
+## around the others.
+func _test_rare_friend(friend: StringName) -> void:
+	print("\n| Three creatures, one of them %s | Rival won | Turns | Guardian won | Turns |" % ContentCatalog.creature(friend).species_name)
 	print("| --- | --- | --- | --- | --- |")
 	var cells := []
-	_always = &"drovewyrm"
+	_always = friend
 	for id: StringName in [&"corin_vale", &"hollow_guardian"]:
 		var share := _play_many(ContentCatalog.encounter(id), 3, Style.SENSIBLE, cells)
 		_expect(share >= 0.25 and share <= 0.8, "%s: no easier than with others: %.2f" % [id, share])
