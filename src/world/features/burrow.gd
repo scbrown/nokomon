@@ -29,6 +29,7 @@ const BASE := Rect2(-57, -24, 114, 45)
 const NEAR := 240.0
 const FAR := 300.0
 const REACH := 105.0
+const MARK := Vector2(0, -60)
 ## Seconds of quiet before the vole comes out.
 const CALM_SECONDS := 0.8
 ## Seconds it digs until a stone stops it.
@@ -107,8 +108,12 @@ func setup() -> void:
 	_show_stage()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	return PLACE + MARK if player_position.distance_to(PLACE) <= REACH else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
-	if player_position.distance_to(PLACE) > REACH:
+	if mark_over(player_position) == NOBODY:
 		return false
 	if _busy or _is_digging_out():
 		return true

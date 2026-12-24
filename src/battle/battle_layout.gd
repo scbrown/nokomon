@@ -1,0 +1,92 @@
+class_name BattleLayout
+extends RefCounted
+## Where everything of a battle stands, in pixels of its view: side by side, or one above
+## the other in a window that is higher than wide. BattleScreen draws nothing beyond it.
+
+## The size of the backdrops.
+const BACKDROP := Vector2(640, 360)
+
+static var wide := BattleLayout.new()
+static var upright := _make_upright()
+
+var view := Vector2(640, 360)
+## Where the backdrop shows, and how much of its left side is cut off.
+var field := Rect2(Vector2.ZERO, BACKDROP)
+var cut := 0.0
+## By side: the feet of the creatures, their cards, and where a tag is thrown from.
+var feet: Array[Vector2] = [Vector2(170, 222), Vector2(462, 183)]
+var cards: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
+var tag_from: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
+var rival := Rect2(516, 14, 106, 104)
+## The events while they are played.
+var message := Rect2(18, 305, 604, 47)
+## Said beside the events in the first battle.
+var lesson := Rect2(232, 247, 390, 52)
+## What the opponent is about to do and what a command does. The lists cover it.
+var hint := Rect2(232, 247, 390, 52)
+## Techniques, Instinct, Switch, Offer Food and Withdraw, for a wild creature and for
+## others, to whom no food can be offered.
+var wild_commands: Array[Rect2] = _row([122, 124, 98, 122, 118], 5)
+var commands: Array[Rect2] = _row([145, 145, 145, 0, 145], 8)
+## The first technique, and from one to the next.
+var technique := Rect2(232, 206, 390, 46)
+var technique_step := 50.0
+## The first friend, and from one to the next.
+var friend := Rect2(232, 206, 193, 46)
+var friend_step := Vector2(197, 50)
+## Closes a list, or says why somebody has to be chosen.
+var back := Rect2(18, 305, 206, 47)
+
+
+static func for_window(window: Vector2) -> BattleLayout:
+	return upright if Upright.is_upright(window) else wide
+
+
+## The feet of both, in pixels of the backdrop.
+func feet_in_picture() -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	for place in feet:
+		places.append(place - field.position + Vector2(cut, 0))
+	return places
+
+
+static func _make_upright() -> BattleLayout:
+	var layout := BattleLayout.new()
+	layout.view = Vector2(360, 640)
+	layout.field = Rect2(0, 42, 360, 338)
+	# The opponent stands on its ring; that of the player's creature is cut off.
+	layout.cut = 200.0
+	layout.feet = [Vector2(94, 288), Vector2(262, 225)]
+	layout.cards = [Rect2(26, 324, 200, 52), Rect2(26, 10, 186, 40)]
+	layout.tag_from = [Vector2(-10, 296), Vector2(330, 140)]
+	layout.rival = Rect2(244, 10, 106, 104)
+	layout.message = Rect2(10, 386, 340, 94)
+	layout.lesson = Rect2(10, 486, 340, 52)
+	layout.hint = Rect2(10, 386, 340, 66)
+	layout.wild_commands = _pairs(5)
+	layout.commands = _pairs(5)
+	layout.commands[4] = layout.commands[3]
+	layout.technique = Rect2(10, 386, 340, 60)
+	layout.technique_step = 64.0
+	layout.friend = Rect2(10, 386, 168, 46)
+	layout.friend_step = Vector2(172, 50)
+	layout.back = Rect2(10, 580, 340, 47)
+	return layout
+
+
+static func _row(widths: Array, gap: float) -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	var x := 18.0
+	for width: float in widths:
+		places.append(Rect2(x, 305, width, 47))
+		x += width + gap if width > 0 else 0.0
+	return places
+
+
+## Two and two, and a last one alone over the whole width.
+static func _pairs(count: int) -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	for index in count:
+		var width := 340.0 if index == count - 1 and index % 2 == 0 else 168.0
+		places.append(Rect2(10 + 172 * (index % 2), 460 + 51 * (index / 2), width, 47))
+	return places

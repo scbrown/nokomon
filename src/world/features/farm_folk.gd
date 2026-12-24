@@ -47,6 +47,14 @@ func setup() -> void:
 		WorldArt.person(self, id, FarmsLayout.at(PEOPLE[id].feet)).name = id.to_pascal_case()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	for id in PEOPLE:
+		var feet := FarmsLayout.at(PEOPLE[id].feet)
+		if player_position.distance_to(feet) <= REACH:
+			return WorldArt.over_person(feet)
+	return NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
 	for id in PEOPLE:
 		var feet := FarmsLayout.at(PEOPLE[id].feet)

@@ -35,15 +35,22 @@ func _process(_delta: float) -> void:
 			return
 		set_process_internal(true)
 		force_update_scroll()
-	var shown := Vector2(limit_right - limit_left, limit_bottom - limit_top) / PixelView.PIXEL
-	var pixel := PixelView.world_pixel(window, PixelView.stretched(viewport), shown)
-	var fitting := Vector2.ONE * pixel / PixelView.PIXEL / drawn
-	if not zoom.is_equal_approx(fitting):
-		zoom = fitting
-		reset_smoothing()
+	fit()
 	viewport.canvas_transform.origin = PixelView.on_screen_pixels(viewport.canvas_transform.origin, viewport)
 	var center := get_screen_center_position()
 	if center == _center and cause == _cause:
 		set_process_internal(false)
 	_center = center
 	_cause = cause
+
+
+## Returns the part of the world that this window shows, in world units.
+func fit() -> Vector2:
+	var viewport := get_viewport()
+	var shown := Vector2(limit_right - limit_left, limit_bottom - limit_top) / PixelView.PIXEL
+	var pixel := PixelView.world_pixel(PixelView.window_size(viewport), PixelView.stretched(viewport), shown)
+	var fitting := Vector2.ONE * pixel / PixelView.PIXEL / PixelView.drawn_scale(viewport)
+	if not zoom.is_equal_approx(fitting):
+		zoom = fitting
+		reset_smoothing()
+	return viewport.get_visible_rect().size / zoom

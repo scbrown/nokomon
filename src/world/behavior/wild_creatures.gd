@@ -46,21 +46,28 @@ func use_session(game_session: GameSession) -> void:
 			creature.come_back()
 
 
-## Start an encounter with the nearest creature in reach. One that waits with a heart is
-## offered food first.
-func try_interact() -> bool:
-	var player_place := world.player.position
-	var nearest := creatures.duplicate()
-	nearest.sort_custom(func(left: VisibleCreature, right: VisibleCreature) -> bool:
-		return left.feet().distance_squared_to(player_place) < right.feet().distance_squared_to(player_place)
-	)
-	for creature: VisibleCreature in nearest:
-		if creature.is_in_reach():
-			var is_fed: bool = creature.waits_for_player() and world.hand_feeder.is_valid() and world.hand_feeder.call(creature)
-			if not is_fed:
-				creature.start_encounter()
-			return true
-	return false
+## Start an encounter with the nearest creature in reach of this place. One that waits
+## with a heart is offered food first.
+func try_interact(place := world.player.position) -> bool:
+	var creature := who_answers(place)
+	if creature == null:
+		return false
+	var is_fed: bool = creature.waits_for_player() and world.hand_feeder.is_valid() and world.hand_feeder.call(creature)
+	if not is_fed:
+		creature.start_encounter()
+	return true
+
+
+## The nearest creature in reach of this place, or null.
+func who_answers(place: Vector2) -> VisibleCreature:
+	var nearest: VisibleCreature = null
+	var distance := INF
+	for creature in creatures:
+		var away := creature.feet().distance_squared_to(place)
+		if away < distance and creature.is_in_reach(place):
+			nearest = creature
+			distance = away
+	return nearest
 
 
 ## Any encounter, with one of these creatures or with one of a world feature.

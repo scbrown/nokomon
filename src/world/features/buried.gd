@@ -11,6 +11,7 @@ const REACH := 54.0
 ## Where the familiar digs, beside the place.
 const BESIDE := Vector2(-42, 3)
 const PICTURE := Vector2(24, 14)
+const MARK := Vector2(0, -36)
 ## A line under the find for so long.
 const TELL_SECONDS := 3.0
 
@@ -69,16 +70,28 @@ func setup() -> void:
 	_show_finds()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	var index := _find_near(player_position)
+	return FINDS[index].place + MARK if index >= 0 else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
+	var index := _find_near(player_position)
+	if index < 0:
+		return false
+	if _uncovered.has(index):
+		_take(index)
+	else:
+		dialogue.say("", [TOO_DEEP, _paws_line().replace("{name}", session.familiar.called())])
+	return true
+
+
+## The one within reach that is still there, or -1.
+func _find_near(place: Vector2) -> int:
 	for index in FINDS.size():
-		if _is_taken(index) or player_position.distance_to(FINDS[index].place) > REACH:
-			continue
-		if _uncovered.has(index):
-			_take(index)
-		else:
-			dialogue.say("", [TOO_DEEP, _paws_line().replace("{name}", session.familiar.called())])
-		return true
-	return false
+		if not _is_taken(index) and place.distance_to(FINDS[index].place) <= REACH:
+			return index
+	return -1
 
 
 func _paws_line() -> String:
