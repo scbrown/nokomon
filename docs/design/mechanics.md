@@ -1973,7 +1973,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   (**Proposal**). The choice of the full screen is kept the same way, in
   `user://screen.json`. Before the first choice the game has a window, but fills a
   screen that is hardly larger than one, such as a handheld's (**Proposal**). A browser
-  always begins with the page.
+  always begins with the page, and one that has no full screen to give, such as Safari on
+  an iPhone, gets no line for it in the menus.
 - **In a browser** nothing sounds before the first key, click or touch.
 
 ```gdscript
@@ -2010,6 +2011,10 @@ A new sound is a function and a line in `SOUNDS` in the script, then
   engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
 - **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
   this way.
+- **In the memory of a browser** a sound is not packed: 0.4 MB for each second, and Godot 4.7
+  keeps it until the page is closed. So `Sound` lets go of a line, a place and a piece of
+  music when it is over (`BrowserSound`), and keeps only the short sounds. Whoever adds
+  another player for something long has to end it with `_end()`.
 
 ### A sound pack
 

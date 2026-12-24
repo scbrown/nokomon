@@ -11,12 +11,17 @@
 <meta property="og:url" content="{{ADDRESS}}">
 <meta property="og:image" content="{{ADDRESS}}{{PICTURE}}">
 <link rel="icon" href="{{ICON}}">
+<!-- On the Home Screen of an iPhone the game has no bars around it. That is all the full screen there is. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root { color-scheme: dark; --edge: 24px; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Safari zooms whatever the viewport says. A page that is zoomed when the game begins would stay so. */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #21343a; color: #eadbb5; font: 17px/1.45 system-ui, sans-serif; }
-canvas { position: fixed; inset: 0; display: block; outline: 0; touch-action: none; }
+canvas { position: fixed; inset: 0; display: block; outline: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #front { position: fixed; inset: 0; overflow: auto; background: #21343a; }
 #picture { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; image-rendering: pixelated; }
 #menu { position: relative; width: min(468px, 48vw); margin: 57px 0 24px 66px; }
@@ -66,6 +71,7 @@ a { color: #f0c86d; }
 <progress id="bar" max="1" value="0" hidden></progress>
 <button id="again" type="button" hidden>Load Again</button>
 <p id="how" hidden><span class="keys">Walk with WASD or the arrow keys, talk and choose with F. A gamepad works, too.</span><span class="touch">Walk with the ring on the left. The buttons on the right do the rest.</span> The game saves by itself, in this browser.</p>
+<p id="apple" hidden>No sound? The silent mode of an iPhone also silences this page. Safari may forget a game that was not played for a week. On the Home Screen (Share, Add to Home Screen) it is kept, begins anew, and has the whole screen.</p>
 <p id="age">For players 18 and over</p>
 <p id="small">A preview of an unfinished game, {{MEGABYTES}} MB to load.{{SOUNDS}}{{MADE_FROM}}<br><a href="{{LICENCES}}">Licences</a> · <a href="{{SOURCE}}">Source</a> · <a href="{{SOURCE}}/issues">Report a problem</a></p>
 </div>
@@ -81,6 +87,8 @@ a { color: #f0c86d; }
   const total = {{TOTAL}};
   const element = (id) => document.getElementById(id);
   const loaded = {};
+  // Only Safari's engine has this, and so every browser on an iPhone. The words are for phones.
+  const isApple = 'standalone' in navigator;
   let reason = '';
 
   const fail = (error) => {
@@ -127,6 +135,14 @@ a { color: #f0c86d; }
     return new Response(answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
   };
 
+  // Some browsers hide a page and do not take the focus from it. The game saves and stands
+  // still when it loses the focus.
+  document.addEventListener('visibilitychange', () => {
+    if (!element('front').hidden) return;
+    if (document.hidden) element('canvas').blur();
+    else element('canvas').focus();
+  });
+
   const start = () => {
     const missing = Engine.getMissingFeatures({ threads: false });
     if (missing.length) {
@@ -141,6 +157,8 @@ a { color: #f0c86d; }
 
   element('play').addEventListener('click', () => {
     element('play').hidden = true;
+    // Asks Safari to keep the saved games. Firefox would put a question before the player.
+    if (isApple) navigator.storage?.persist?.().catch(() => {});
     element('say').hidden = element('bar').hidden = false;
     show();
     const engine = document.createElement('script');
@@ -157,6 +175,7 @@ a { color: #f0c86d; }
   if (window.DecompressionStream && window.TransformStream && window.WebAssembly && document.createElement('canvas').getContext('webgl2')) {
     element('old').hidden = true;
     element('play').hidden = element('how').hidden = false;
+    element('apple').hidden = !isApple || navigator.standalone || !matchMedia('(pointer: coarse)').matches;
   }
 }
 </script>

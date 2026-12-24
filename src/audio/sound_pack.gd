@@ -76,6 +76,13 @@ func sound(name: String) -> AudioStream:
 	return _known[name]
 
 
+## Not needed for now. It is read again when it is asked for again.
+func let_go(stream: AudioStream) -> void:
+	var name: Variant = _known.find_key(stream)
+	if name != null:
+		_known.erase(name)
+
+
 ## Where the file with this name is, or "".
 func path_of(name: String) -> String:
 	for ending in ENDINGS:

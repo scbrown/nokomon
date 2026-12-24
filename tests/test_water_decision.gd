@@ -125,6 +125,9 @@ func _check_newcomer(main: Main) -> void:
 	main.world.place_player(newcomer.position + Vector2(0, 42))
 	await _physics(4)
 	await _press(KEY_F)
+	_expect(main.dialogue.visible and not main.battle.visible, "it is much too strong, and that is said first")
+	await _press(KEY_S)
+	await _press(KEY_F)
 	_expect(main.battle.visible, "the new creature can be met")
 	_expect(main.battle.state.active(1).definition == ContentCatalog.creature(&"mirewarden"), "and is a Mirewarden")
 	while main.battle.menu.get_child_count() == 0:
