@@ -18,8 +18,8 @@ python tests/play/play_story.py windows --no-build         # on Windows, after s
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
 decision, and then to the farms. On the way it does what somebody would who looks around:
 it brings the milliner something, sees the ground after many battles, learns to swim at the
-ice pond, watches the people go home, and lets Hodmadross drink. At the farms it plays each of
-the three answers to the old path, looks for the herd in Fernwood on the evening after and at
+ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on
+the line that the familiar has learned to carry. At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on the evening after and at
 the pool and the field on the next morning, saves after each and starts again. In the middle it closes the window or the tab without
 saving and opens the game again; at the end it saves in the pause menu. Both times it
 compares everything. Then it plays on once more from the decision with the other answer.
@@ -53,7 +53,7 @@ failed, which shows that the report can say so.
 | `play_story.py` | starts the builds, collects what the player says, writes the report |
 | `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off or covered |
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
-| `living_world.gd` | those of them for what lives beside the story: the milliner, the habitats, the people, the snail, the herd, the sounds |
+| `living_world.gd` | those of them for what lives beside the story: the milliner, the habitats, the people, the birds, the snail, the herd, the sounds |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
 | `pad_hands.gd` | the same with the buttons and the stick of a gamepad |
 | `touch_hands.gd` | the same with taps on the screen and the ring to walk with |
