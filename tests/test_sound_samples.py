@@ -186,9 +186,22 @@ class SampleTests(unittest.TestCase):
         self.assertEqual([entry["file"] for entry in entries], ["calls/newt_1.mp3", "calls/newt_2.mp3"])
         self.assertEqual(set(entries[0]), set(make_samples.SHOWN))
 
-    def test_the_list_in_the_repository_is_complete(self):
-        entries = json.loads((ROOT / "tools/sound/samples.json").read_text(encoding="utf-8"))
-        self.assertGreater(len(entries), 0)
+    def test_a_list_holds_the_sounds_of_several_folders(self):
+        self.run_tool([CALL])
+        first, self.folder = self.folder, self.home / "more"
+        self.folder.mkdir()
+        self.run_tool([{**CALL, "name": "places/marsh", "takes": 1}])
+        target = self.home / "list.json"
+        self.assertEqual(make_samples.main(["--list", str(first), str(self.folder), str(target)], {}, self.address), 0)
+        files = [entry["file"] for entry in json.loads(target.read_text())]
+        self.assertEqual(files, ["calls/newt_1.mp3", "calls/newt_2.mp3", "places/marsh_1.mp3"])
+
+    def test_the_lists_in_the_repository_are_complete(self):
+        entries = []
+        for name in ("samples.json", "remaining.json"):
+            listed = json.loads((ROOT / "tools/sound" / name).read_text(encoding="utf-8"))
+            self.assertGreater(len(listed), 0)
+            entries += listed
         self.assertEqual(len({entry["file"] for entry in entries}), len(entries))
         for entry in entries:
             with self.subTest(file=entry["file"]):
