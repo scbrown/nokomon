@@ -31,7 +31,8 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_icons()
 	_test_frames()
-	_test_backdrop()
+	for place: String in ["forest", "hollow", "town"]:
+		_test_backdrop("backdrop_" + place)
 	_test_colors()
 	if failures == 0:
 		print("Battle interface art tests passed.")
@@ -75,10 +76,10 @@ func _test_frames() -> void:
 		_expect(_difference(states[1], states[2]) > 48, "%s disabled shows without color" % command)
 
 
-func _test_backdrop() -> void:
-	var image := _image("backdrop_forest")
-	_expect(image.get_size() == Vector2i(640, 360), "the backdrop fills a 640 x 360 view")
-	_expect(image.detect_alpha() == Image.ALPHA_NONE, "the backdrop has no holes")
+func _test_backdrop(id: String) -> void:
+	var image := _image(id)
+	_expect(image.get_size() == Vector2i(640, 360), "%s fills a 640 x 360 view" % id)
+	_expect(image.detect_alpha() == Image.ALPHA_NONE, "%s has no holes" % id)
 
 
 func _test_colors() -> void:

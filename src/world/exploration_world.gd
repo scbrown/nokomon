@@ -17,6 +17,9 @@ const CLINIC_DOOR := Vector2(634, 800)
 const SETTLEMENT_RIGHT := 864
 ## No wild creature comes this near to the clinic, or attacks there.
 const CLINIC_PEACE := 400.0
+## Up to here a battle still has the town behind it: the rival's place on the path
+## and all around it.
+const TOWN_EDGE := 1096
 ## The Hollow is everything from here to the right. Fernwood ends here.
 const HOLLOW_X := 1920
 const HOLLOW_ENTRANCE_TOP := 400
@@ -95,6 +98,14 @@ func try_interact() -> bool:
 func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
 	_wild.begin_encounter()
 	return await battle_runner.call(opponents, kind)
+
+
+## What lies around a battle that begins where the player stands: town, forest or
+## hollow.
+func battle_place() -> StringName:
+	if player.position.x >= HOLLOW_X:
+		return &"hollow"
+	return &"town" if player.position.x < TOWN_EDGE else &"forest"
 
 
 ## Battle a creature of the world. It wears what it wears there. Whoever takes the

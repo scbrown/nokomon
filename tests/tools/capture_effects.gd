@@ -14,6 +14,7 @@ const NAMES: Array[String] = [
 	"affinity_ghost", "affinity_mystic", "affinity_poison", "affinity_bug", "affinity_beast", "affinity_electric",
 	"affinity_fungus", "affinity_dragon", "heal", "guard", "stat_up", "stat_down",
 	"status_scorched", "status_poisoned", "status_soaked", "status_rooted", "status_dazed", "status_drowsy",
+	"faint", "befriended",
 ]
 ## Light and dark, warm and cool, one after the other.
 const CREATURES: Array[String] = ["mossling", "cindervole", "gloamoth", "brackenewt"]
@@ -42,6 +43,7 @@ func capture() -> void:
 	await process_frame
 
 	var page := _new_page()
+	_ground(page, Rect2i(0, 0, GROUP.x * COLUMNS, GROUP.y * rows), Color("#376c55"))
 	for i in NAMES.size():
 		var corner := Vector2i(i % COLUMNS, i / COLUMNS) * GROUP
 		_ground(page, Rect2i(corner, GROUP), Color("#376c55") if (i % COLUMNS + i / COLUMNS) % 2 == 0 else Color("#123f38"))
