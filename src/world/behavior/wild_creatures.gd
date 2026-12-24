@@ -11,6 +11,12 @@ const SAFE_SECONDS := 8.0
 const HIDE_SECONDS := 6.0
 ## Creatures do not come back while the player is this near to their place.
 const RETURN_DISTANCE := 260.0
+## Each step draws the whole window anew, also when nobody sees it. So whoever only
+## wanders about this far out of the view, and this far from the player, saves up so
+## many steps and takes them at once. It gets to the same places at the same time.
+const OUT_OF_VIEW := 200.0
+const FAR_AWAY := 500.0
+const SAVED_STEPS := 30
 
 var world: ExplorationWorld
 ## Null until the save is loaded. Without one nobody can be befriended.
@@ -18,6 +24,8 @@ var session: GameSession
 var creatures: Array[VisibleCreature] = []
 var _player := CreatureBehavior.PlayerView.new()
 var _safe_seconds := 0.0
+## The steps that those far away have not taken yet.
+var _saved_steps: Dictionary[VisibleCreature, int] = {}
 var _in_encounter := false
 ## The creature in it, or null when a world feature started it.
 var _met: VisibleCreature
@@ -78,13 +86,41 @@ func _physics_process(delta: float) -> void:
 	if not world.player.input_enabled:
 		return
 	_look_at_player(delta)
+	var near := (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(OUT_OF_VIEW)
 	for creature in creatures:
 		if creature.is_away:
+			_saved_steps.erase(creature)
 			_wait_to_return(creature, delta)
 		elif creature.behavior_rules != null:
-			_move(creature, delta)
+			_saved_steps[creature] = _saved_steps.get(creature, 0) + 1
+			# They all move in the same step, so that one picture shows it.
+			if not _is_far(creature, near) or Engine.get_physics_frames() % SAVED_STEPS == 0:
+				_take_saved_steps(creature, delta)
 		if not world.player.input_enabled:
 			return  # That one started an encounter.
+
+
+## Everyone is where they should be, for a player who comes from far away at once.
+func catch_up() -> void:
+	for creature: VisibleCreature in _saved_steps.keys():
+		_take_saved_steps(creature, 1.0 / Engine.physics_ticks_per_second)
+
+
+func _take_saved_steps(creature: VisibleCreature, delta: float) -> void:
+	var steps: int = _saved_steps[creature]
+	_saved_steps.erase(creature)
+	for step in steps:
+		_move(creature, delta)
+		if creature.is_away or creature.behavior_rules.event == CreatureBehavior.Event.ATTACKED:
+			return
+
+
+func _is_far(creature: VisibleCreature, near: Rect2) -> bool:
+	return (
+		creature.behavior_rules.state == CreatureBehavior.State.WANDER
+		and not near.has_point(creature.position)
+		and creature.position.distance_to(_player.place) > FAR_AWAY
+	)
 
 
 func _look_at_player(delta: float) -> void:

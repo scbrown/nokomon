@@ -71,7 +71,8 @@ func feet() -> Vector2:
 ## Go to `to` and show what the creature is doing.
 func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var step := to - feet()
-	position = to - Vector2(0, GROUND)
+	if step != Vector2.ZERO:
+		position = to - Vector2(0, GROUND)
 	var is_walking := step.length() > 1.0 * delta
 	var state := behavior_rules.state
 	# It looks where it goes, or at the player who has its attention.
@@ -89,7 +90,9 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	_pose(faces_right, shift, 1 if is_walking else 0)
 	self_modulate.a = move_toward(self_modulate.a, behavior_rules.opacity(), FADE_SPEED * delta)
 	var top := texture_rect().position.y + _used_rect().position.y * _pixel_scale()
-	_sign.position.y = top - SIGN_GAP * ExplorationWorld.PIXEL
+	var over_it := top - SIGN_GAP * ExplorationWorld.PIXEL
+	if _sign.position.y != over_it:
+		_sign.position.y = over_it
 	_sign.show_state(state, behavior_rules.seconds)
 
 

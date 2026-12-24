@@ -62,6 +62,9 @@ void fragment() {
 var _lit_material := ShaderMaterial.new()
 var _shade_material := ShaderMaterial.new()
 var _radius := 0.0
+## What the shaders have been told.
+var _shown_light := Vector2.INF
+var _shown_radius := -1.0
 var _turned_back := false
 
 
@@ -122,9 +125,13 @@ func _move_light() -> void:
 	var familiar := get_tree().get_first_node_in_group(&"familiar") as Node2D
 	if familiar != null:
 		center = (center + familiar.position) * 0.5
-	for material_value: ShaderMaterial in [_lit_material, _shade_material]:
-		material_value.set_shader_parameter("light", center)
-		material_value.set_shader_parameter("radius", _radius)
+	# Every value that is set draws the world anew, even if it is the same.
+	if center != _shown_light or _radius != _shown_radius:
+		_shown_light = center
+		_shown_radius = _radius
+		for material_value: ShaderMaterial in [_lit_material, _shade_material]:
+			material_value.set_shader_parameter("light", center)
+			material_value.set_shader_parameter("radius", _radius)
 	for shadow: Node2D in get_tree().get_nodes_in_group(WorldArt.SHADOWS):
 		var is_dark := shadow.global_position.x >= EDGE and shadow.global_position.distance_to(center) > _radius
 		shadow.self_modulate.a = 0.0 if is_dark else 1.0

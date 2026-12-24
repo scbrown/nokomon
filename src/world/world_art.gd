@@ -35,8 +35,19 @@ static func person(parent: Node2D, id: String, feet: Vector2, animation := &"idl
 	sprite.offset = Vector2(0, PlayerController.FEET)
 	_add(parent, sprite)
 	cast_shadow(sprite, PlayerController.GROUND)
-	sprite.play(animation)
+	play(sprite, animation)
 	return sprite
+
+
+## Show this animation. Unlike AnimatedSprite2D.play() this may be called in every
+## step: nothing is drawn anew while the picture stays the same.
+static func play(sprite: AnimatedSprite2D, animation: StringName) -> void:
+	var moves := sprite.sprite_frames.get_frame_count(animation) > 1
+	if sprite.animation == animation and sprite.is_playing() == moves:
+		return
+	sprite.play(animation)
+	if not moves:
+		sprite.pause()
 
 
 ## A small shadow behind somebody who is 24 pixels tall. `ground` is the lower edge

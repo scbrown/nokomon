@@ -40,13 +40,15 @@ func _process(delta: float) -> void:
 	if _idle == null or not _idle.has_animation(&"idle") or not is_visible_in_tree():
 		return
 	_elapsed += delta
+	var before := _frame
 	var duration := _idle.get_frame_duration(&"idle", _frame) / _idle.get_animation_speed(&"idle")
 	while _elapsed >= duration:
 		_elapsed -= duration
 		_frame = (_frame + 1) % _idle.get_frame_count(&"idle")
 		duration = _idle.get_frame_duration(&"idle", _frame) / _idle.get_animation_speed(&"idle")
-	texture = _idle.get_frame_texture(&"idle", _frame)
-	_show_frame()
+	if _frame != before:
+		texture = _idle.get_frame_texture(&"idle", _frame)
+		_show_frame()
 
 
 func _show_frame() -> void:

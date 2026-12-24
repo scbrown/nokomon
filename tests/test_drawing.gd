@@ -1,0 +1,174 @@
+extends SceneTree
+## The game draws only what has changed: while the player stands still, nothing in the
+## world asks to be drawn anew in every step, and the view rests. When something moves
+## again, the view follows exactly as it would without its rest.
+
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const PLACES := {"town": Vector2(430, 500), "Fernwood": Vector2(1250, 620), "the Hollow": Vector2(2100, 520)}
+const SECONDS := 4
+## An animation has a few pictures in a second, but a second has sixty steps.
+const MOST_IN_A_SECOND := 12
+
+var failures := 0
+var _main: Main
+## How often each node was drawn since _count_drawing().
+var _drawn: Dictionary[Node, int] = {}
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
+	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	root.add_child(_main)
+	for place: String in PLACES:
+		# Also with the lesson of the ferns still to come, which has signs of its own.
+		_main.session.world_state.set_fact(&"adaptation_glow", place == "the Hollow")
+		await _test_standing_still(place)
+	await _test_view()
+	await _test_far_creatures()
+	_main.free()
+	await _test_same_places()
+	await _test_start_menu()
+	print("drawing: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _test_standing_still(place: String) -> void:
+	_main.world.place_player(PLACES[place])
+	# The line at the top goes away, the familiar lies down and the view arrives.
+	await _seconds(NoticeLine.SECONDS + 3)
+	_count_drawing(_main)
+	var rests := true
+	for step in SECONDS * 60:
+		await physics_frame
+		rests = rests and not _main.world._camera.is_processing_internal()
+	_expect(rests, "the view rests in %s" % place)
+	_expect_little("in " + place)
+
+
+## The same walk twice, once with a view that never rests.
+func _test_view() -> void:
+	var views := []
+	for may_rest: bool in [true, false]:
+		_main.world.place_player(PLACES.town)
+		await _seconds(4)
+		var seen := []
+		for action: String in ["", "move_right", "", "move_down", ""]:
+			if not action.is_empty():
+				Input.action_press(action)
+			for step in 150:
+				if not may_rest:
+					_main.world._camera.set_process_internal(true)
+				await process_frame
+				seen.append(root.canvas_transform)
+			if not action.is_empty():
+				Input.action_release(action)
+		# Something else than the player moves it.
+		for offset: Vector2 in [Vector2(0, 150), Vector2.ZERO]:
+			_main.world._camera.offset = offset
+			for step in 150:
+				if not may_rest:
+					_main.world._camera.set_process_internal(true)
+				await process_frame
+				seen.append(root.canvas_transform)
+		views.append(seen)
+	_expect(views[0][0] != views[0][400], "the view has moved")
+	_expect(views[0] == views[1], "the view moves the same with and without a rest")
+
+	# Another camera takes the view for a while.
+	var before := root.canvas_transform
+	var other := WorldCamera.new()
+	other.position = PLACES.Fernwood
+	root.add_child(other)
+	other.make_current()
+	await _seconds(1)
+	_expect(root.canvas_transform != before, "another camera has the view")
+	_main.world._camera.make_current()
+	await _seconds(1)
+	_expect(root.canvas_transform == before, "and gives it back")
+	other.free()
+
+
+## Whoever nobody can see takes few steps, but gets as far; whoever is near takes all.
+func _test_far_creatures() -> void:
+	var wild := _main.world._wild
+	for near: bool in [false, true]:
+		var moth := _main.world.creature_named("Gloamoth")
+		moth.behavior_rules.reset()
+		_main.world.place_player(Vector2(430, 500) if not near else moth.position + Vector2(-400, 0))
+		wild._safe_seconds = 100.0
+		var steps := 0
+		var way := 0.0
+		var last := moth.position
+		for step in 20 * 60:
+			await physics_frame
+			if moth.position != last:
+				steps += 1
+				way += moth.position.distance_to(last)
+				last = moth.position
+		_expect(way > 200.0, "it walks about: %d" % way)
+		_expect(steps > 200 if near else steps <= 80, "%d steps in 20 s, %s" % [steps, "near" if near else "far away"])
+
+
+## The same time, once with everybody taking every step: they end at the same places,
+## also when the player comes from far away at once.
+func _test_same_places() -> void:
+	var ends := []
+	for saves: bool in [true, false]:
+		var main: Main = load("res://src/main/main.tscn").instantiate()
+		root.add_child(main)
+		await physics_frame
+		for step in 1000:
+			if not saves:
+				main.world._wild.catch_up()
+			await physics_frame
+		main.world.set_player_input_enabled(false)
+		main.world.place_player(PLACES.Fernwood)
+		ends.append(main.world._wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position))
+		main.free()
+	_expect(ends[0] == ends[1], "saved steps lead to the same places: %s, %s" % ends)
+
+
+func _test_start_menu() -> void:
+	var folder := DirAccess.create_temp("nokomon_drawing_test")
+	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
+	menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+	root.add_child(menu)
+	await _seconds(1)
+	_count_drawing(menu)
+	await _seconds(SECONDS)
+	var town := menu.get_node("EveningTown")
+	_expect(_drawn.get(town, 0) >= 15 * SECONDS and _drawn[town] <= 21 * SECONDS, "the fireflies move: %d" % _drawn.get(town, 0))
+	_drawn.erase(town)
+	_expect_little("in the start menu")
+	menu.free()
+
+
+func _count_drawing(parent: Node) -> void:
+	_drawn.clear()
+	for node: Node in parent.find_children("*", "CanvasItem", true, false):
+		var count := func() -> void: _drawn[node] = _drawn.get(node, 0) + 1
+		if not node.has_meta(&"counted"):
+			node.set_meta(&"counted", true)
+			(node as CanvasItem).draw.connect(count)
+
+
+func _expect_little(where: String) -> void:
+	for node in _drawn:
+		_expect(_drawn[node] <= MOST_IN_A_SECOND * SECONDS, "%s is drawn %d times in %d s %s" % [node.get_path(), _drawn[node], SECONDS, where])
+
+
+func _seconds(seconds: float) -> void:
+	for step in roundi(seconds * 60.0):
+		await physics_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

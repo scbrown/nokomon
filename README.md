@@ -51,6 +51,23 @@ host that compresses sends 10.5 MB. The first frame came after about 3.3 s from 
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
+### Draw only what has changed
+
+An exported game draws a new picture only when something in it has changed
+(`application/run/low_processor_mode.template` in `project.godot`). Setting a value on
+a node or a shader counts as a change even if the value is the same, so code that runs
+in every step first looks whether anything is new: `WorldArt.play()` starts an animation
+that way, and `WorldCamera` rests once the view has arrived.
+`tests/test_drawing.gd` finds what is drawn anew for nothing while the player stands still.
+
+```sh
+tests/tools/measure_web.py    # processor time of the web build for each minute of play
+```
+
+`tests/tools/capture_drawing.gd` notes a checksum of every picture of the same minute of
+play, to show that a change costs no pixel. The figures and pictures are in
+[design/verification/drawing](design/verification/drawing/figures.md).
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.

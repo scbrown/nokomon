@@ -150,9 +150,9 @@ func limit_step(from: Vector2, to: Vector2) -> Vector2:
 func turn_doctor(player_place: Vector2) -> void:
 	var towards := player_place - at(DOCTOR)
 	if absf(towards.x) > absf(towards.y):
-		_doctor.play(&"idle_right" if towards.x > 0.0 else &"idle_left")
+		WorldArt.play(_doctor, &"idle_right" if towards.x > 0.0 else &"idle_left")
 	else:
-		_doctor.play(&"idle_down" if towards.y > 0.0 else &"idle_up")
+		WorldArt.play(_doctor, &"idle_down" if towards.y > 0.0 else &"idle_up")
 
 
 ## One creature in each nest, at most; an empty list clears them.
