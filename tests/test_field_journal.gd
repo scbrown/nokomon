@@ -476,10 +476,17 @@ func _test_room() -> void:
 		_expect_room(screen, _title())
 		_expect(screen._leaf.visible == (page < FieldJournal.pages().size()), "%s: a leaf in a full page" % _title())
 	_expect(_says("The price"), "the page of decisions tells the price")
-	main.session.world_state.set_fact(&"water_goes_to", "pool")
-	screen._show_page()
-	await _settle()
-	_expect_room(screen, "decisions")
+	for goes_to: String in [WaterDecision.TOWN, WaterDecision.POOL]:
+		for goes: String in PathDecision.ANSWERS:
+			main.session.world_state.set_fact(WaterDecision.FACT, goes_to)
+			main.session.world_state.set_fact(PathDecision.FACT, goes)
+			screen._show_page()
+			await _settle()
+			_expect(_says("The old path"), "%s, %s: all four decisions" % [goes_to, goes])
+			_expect_room(screen, "decisions, %s, %s" % [goes_to, goes])
+			for column: VBoxContainer in [screen._left, screen._right]:
+				var end := column.global_position.y + column.get_combined_minimum_size().y
+				_expect(end <= screen._arrows[0].global_position.y, "decisions, %s, %s: clear of the arrows: %d of %d" % [goes_to, goes, end, screen._arrows[0].global_position.y])
 	await _test_full_places(screen)
 	main.free()
 

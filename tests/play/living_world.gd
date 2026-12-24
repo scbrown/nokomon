@@ -187,7 +187,7 @@ func watch_them_go_home() -> String:
 	if not await hands.walk_to(Vector2(470, 470), 24.0):
 		return "cannot get into the town"
 	var is_on_the_way := func() -> bool: return town._folk.step_of(&"child").is_walking()
-	if not await hands.until(is_on_the_way, 900.0):
+	if not await _wait_there(is_on_the_way, 900.0):
 		return "the child does not go home"
 	await hands.wait(1.0)
 	await player.take("on-the-way")
@@ -212,7 +212,7 @@ func watch_them_go_home() -> String:
 		return ""
 	if not await hands.walk_to(Vector2(640, 470), 24.0):
 		return "cannot get back into the town"
-	if not await hands.until(func() -> bool: return clock.seconds > PeopleDay.PEOPLE.mill_keeper.evening and town._folk.step_of(&"mill_keeper").is_walking(), 200.0):
+	if not await _wait_there(func() -> bool: return clock.seconds > PeopleDay.PEOPLE.mill_keeper.evening and town._folk.step_of(&"mill_keeper").is_walking(), 200.0):
 		return "the mill keeper does not go home"
 	await hands.wait(1.5)
 	await player.take("the-last-one")
@@ -255,14 +255,14 @@ func watch_it_drink() -> String:
 	if not await hands.walk_to(FarmsLayout.at(BY_THE_BOARDS), 8.0):
 		return "cannot get to the boards"
 	var rules: SlowDrinkerBehavior = hands.world.get_node("Slag")._rules
-	if not await hands.until(func() -> bool: return rules.state == CreatureBehavior.State.APPROACH, 60.0):
+	if not await _wait_there(func() -> bool: return rules.state == CreatureBehavior.State.APPROACH, 60.0):
 		return "it does not set out"
 	await hands.wait(1.0)
 	await player.take("it-sets-out")
-	if not await hands.until(func() -> bool: return story._fact(SlagWater.DRUNK, 0) > 0, 120.0):
+	if not await _wait_there(func() -> bool: return story._fact(SlagWater.DRUNK, 0) > 0, 120.0):
 		return "it does not drink"
 	await player.take("it-drinks")
-	if not await hands.until(func() -> bool: return story._fact(SlagWater.DRUNK, 0) >= SlagWater.Kind.CLEAR, 60.0):
+	if not await _wait_there(func() -> bool: return story._fact(SlagWater.DRUNK, 0) >= SlagWater.Kind.CLEAR, 60.0):
 		return "the pond does not get clear"
 	await player.take("the-pond-is-clear")
 	return ""
@@ -325,7 +325,7 @@ func see_the_herd_in_fernwood(goes: String) -> String:
 		story.remark = "nobody comes, and nobody should"
 		return "" if herd.first() == null else "somebody comes, and nobody should"
 	var is_here := func() -> bool: return herd.first() != null and WorldArt.is_near_view(herd, herd.first().position, -200.0)
-	if not await hands.until(is_here, 170.0):
+	if not await _wait_there(is_here, 170.0):
 		return "the herd does not come at %d s" % clock.seconds
 	await player.take("they-come")
 	await hands.wait(4.0)
@@ -391,6 +391,20 @@ func _sleep(until: String) -> String:
 	await hands.finish_talking()
 	hands.answers = []
 	return ""
+
+
+## Stand and wait. Whoever has something to say meanwhile is listened to, because time
+## stands still until then.
+func _wait_there(check: Callable, seconds: float) -> bool:
+	var hands = player.hands
+	var is_over := func() -> bool: return check.call() or not hands.is_free()
+	var end: int = hands.frames + roundi(seconds / hands.FRAME)
+	while hands.frames < end and not hands.is_late():
+		await hands.until(is_over, (end - hands.frames) * hands.FRAME)
+		if hands.is_free():
+			return check.call()
+		await hands.finish_talking()
+	return false
 
 
 # --- What is heard ---

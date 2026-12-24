@@ -41,7 +41,8 @@ const ARROW_NEXT := 76.0
 const LOW_PICTURE_ROOM := Vector2(192, 192)
 ## Upright the last words stay above the arrows.
 const ABOVE_ARROWS := 42.0
-const DECISIONS_LEFT := 1
+## Of four, two are on each page, so all of them have room.
+const DECISIONS_LEFT := 2
 ## The first of Habitats.ALL are on the left page, below its name.
 const PLACES_LEFT := 2
 ## A finger never lies quite still.
@@ -470,8 +471,13 @@ func _show_decisions() -> void:
 		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
 		return
 	for index in decisions.size():
-		_add_decision(_left if index < DECISIONS_LEFT else _right, decisions[index])
-	_add_inkwell()
+		var side := _left if index < DECISIONS_LEFT else _right
+		if index % DECISIONS_LEFT > 0:
+			_add_rule(side)
+		_add_decision(side, decisions[index])
+	if decisions.size() < DECISIONS_LEFT:
+		_add_rule(_left)
+		_add_inkwell()
 
 
 func _add_inkwell() -> void:
@@ -495,7 +501,6 @@ func _add_decision(side: Control, decision: DecisionDefinition) -> void:
 	_add(words, &"PencilLabel", decision.made_for + ".")
 	_add(words, &"InkLabel", decision.outcome)
 	_add(words, &"InkLabel", "The price: " + decision.price)
-	_add_rule(side)
 
 
 # --- Building -----------------------------------------------------------------
