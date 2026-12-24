@@ -417,6 +417,16 @@
       ]
     },
     "marigold_wreath": {
+      "back": {
+        "origin": [
+          6,
+          4
+        ],
+        "size": [
+          13,
+          5
+        ]
+      },
       "origin": [
         6,
         4

@@ -2656,6 +2656,11 @@ out = "assets/gen/marigold_wreath.png"
 
 [[images]]
 scale = 1
+sprite = "marigold_wreath_back"
+out = "assets/gen/marigold_wreath_back.png"
+
+[[images]]
+scale = 1
 sprite = "railway_spectacles"
 out = "assets/gen/railway_spectacles.png"
 
