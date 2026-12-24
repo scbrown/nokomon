@@ -20,7 +20,8 @@ var session: GameSession
 var creatures: Array[VisibleCreature] = []
 var _player := CreatureBehavior.PlayerView.new()
 var _safe_seconds := 0.0
-## The creature in the present encounter, and the friends before it.
+var _in_encounter := false
+## The creature in it, or null when a world feature started it.
 var _met: VisibleCreature
 var _friends_before := 0
 
@@ -34,6 +35,8 @@ func _ready() -> void:
 ## Creatures that joined the player before are gone, and their successors here.
 func use_session(game_session: GameSession) -> void:
 	session = game_session
+	# So that the fact is in the first save after the new friend has joined.
+	session.saving.connect(_note_friendship)
 	for creature in creatures:
 		if _is_befriended(creature.spawn.id):
 			creature.leave(0.0)
@@ -54,16 +57,23 @@ func try_interact() -> bool:
 	return false
 
 
+## Any encounter, with one of these creatures or with one of a world feature.
+func begin_encounter() -> void:
+	_in_encounter = true
+	_friends_before = _friend_count()
+
+
 ## The player may walk again. A creature that made friends meanwhile now travels
 ## with the player; any other stays away for a while.
 func end_encounter() -> void:
-	if _met == null:
+	if not _in_encounter:
 		return
-	if _friend_count() > _friends_before:
-		session.world_state.set_fact(_met.spawn.fact(), true)
-	_met.leave(_met.spawn.return_seconds)
-	_met = null
+	_in_encounter = false
 	_safe_seconds = SAFE_SECONDS
+	if _met != null:
+		_note_friendship()
+		_met.leave(_met.spawn.return_seconds)
+		_met = null
 
 
 func _physics_process(delta: float) -> void:
@@ -119,6 +129,11 @@ func _is_befriended(spawn_id: StringName) -> bool:
 	return session != null and session.world_state.get_fact(ContentCatalog.spawn(spawn_id).fact())
 
 
+func _note_friendship() -> void:
+	if _met != null and _friend_count() > _friends_before:
+		session.world_state.set_fact(_met.spawn.fact(), true)
+
+
 ## Every new friend joins through GameSession.add_friend, into one of these.
 func _friend_count() -> int:
 	return session.party.size() + session.sanctuary.size() if session != null else 0
@@ -126,7 +141,6 @@ func _friend_count() -> int:
 
 func _on_approached(creature_name: String, behavior: String, creature: VisibleCreature) -> void:
 	_met = creature
-	_friends_before = _friend_count()
 	encounter_requested.emit(creature_name, behavior)
 
 

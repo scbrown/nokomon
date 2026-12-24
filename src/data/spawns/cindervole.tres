@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = &"cindervole"
 creature = &"cindervole"
-position = Vector2(1390, 740)
-home = Rect2(1240, 650, 230, 240)
+position = Vector2(1360, 740)
+home = Rect2(1210, 650, 200, 240)

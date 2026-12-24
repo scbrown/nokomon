@@ -70,6 +70,7 @@ func _ready() -> void:
 	_wild.name = "WildCreatures"
 	_wild.world = self
 	_wild.encounter_requested.connect(encounter_requested.emit)
+	encounter_requested.connect(_wild.begin_encounter.unbind(2))
 	add_child(_wild)
 	queue_redraw()
 

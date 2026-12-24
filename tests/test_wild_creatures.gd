@@ -150,6 +150,12 @@ func _test_charge() -> void:
 	_expect(moth.behavior_rules.state == State.WANDER, "safe after an encounter")
 	await _seconds(1.5)
 	_expect(moth.behavior_rules.state != State.WANDER, "but not forever")
+
+	# A creature of a world feature counts, too.
+	main.world.encounter_requested.emit("Mirewarden", "wary")
+	await _withdraw()
+	_expect(wild._safe_seconds > WildCreatures.SAFE_SECONDS - 1.0, "safe after any encounter")
+	_expect(not moth.is_away, "only the creature that was met leaves")
 	main.world.place_player(Vector2(1000, 500))
 
 
@@ -190,8 +196,14 @@ func _test_approach_and_befriend() -> void:
 	await main.battle.battle_finished
 	await _settle()
 	_expect(main.session.party.size() == 2, "Mossling joins")
-	_expect(mossling.is_away, "and leaves its place")
-	_expect(SaveStore.new(_path).load_save().world.get_fact(&"befriended_mossling") == true, "for good: it is saved")
+	_expect(main.progress.visible, "the battle is summed up")
+	_expect(SaveStore.new(_path).load_save().world.get_fact(&"befriended_mossling") == true, "its leaving is saved with the new friend")
+	for press in 20:
+		if main.world.player.input_enabled:
+			break
+		await _press(KEY_F)
+	_expect(main.world.player.input_enabled, "the player may walk again")
+	_expect(mossling.is_away, "and Mossling has left its place")
 	main.world.place_player(Vector2(1500, 480))
 	mossling.away_seconds = 0.1
 	await _seconds(0.5)

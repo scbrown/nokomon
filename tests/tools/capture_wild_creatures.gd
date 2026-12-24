@@ -23,7 +23,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	var folder := arguments[0]
-	var vole := Vector2(1390, 764)
+	var vole := Vector2(1360, 764)
 	for scene: Array in [
 		["flee", vole - Vector2(330, 0), "Cindervole"],
 		["stand-still", vole - Vector2(330, 0), "Cindervole"],
@@ -100,4 +100,4 @@ func _steps(count: int) -> void:
 		if _step % STEPS_PER_PICTURE == 0:
 			await RenderingServer.frame_post_draw
 			var picture := root.get_texture().get_image()
-			picture.save_png(_folder.path_join("%04d.png" % (_step / STEPS_PER_PICTURE)))
+			picture.save_jpg(_folder.path_join("%04d.jpg" % (_step / STEPS_PER_PICTURE)), 0.95)
