@@ -36,6 +36,9 @@ var is_sleepy := false
 var is_gentle := false
 ## Where it sits out the rain now, or INF.
 var shelter := Vector2.INF
+## How uneasy the player makes it: more than 1 where its neighbours were beaten again and
+## again today, and less where a friend of the player comes to visit. See Habitats.
+var nerve := 1.0
 var _random := RandomNumberGenerator.new()
 var _goal: Vector2
 ## Time left to stand, and then to walk to `_goal`, while wandering.

@@ -12,7 +12,6 @@ const SPAWN := &"gloamoth"
 const NOTICE_SECONDS := 1.5
 ## Where it settles, on the side away from the familiar.
 const BESIDE := Vector2(66, -9)
-const WORDS_SECONDS := 2.5
 
 var _moth: VisibleCreature
 ## Its own behavior while it is drawn to the player, otherwise null.
@@ -21,15 +20,14 @@ var _still := 0.0
 ## The player has walked since the familiar glows, so standing here is meant for the moth.
 var _has_walked := false
 var _busy := false
-var _words: Label
-var _words_left := 0.0
+var _words := WorldWords.new()
 
 
 func setup() -> void:
 	for creature in world._creatures:
 		if creature.spawn.id == SPAWN:
 			_moth = creature
-	_words = _make_words()
+	add_child(_words)
 
 
 func _physics_process(delta: float) -> void:
@@ -39,8 +37,7 @@ func _physics_process(delta: float) -> void:
 		_stop()
 	if not world.player.input_enabled:
 		return
-	_words_left -= delta
-	_words.visible = _words_left > 0.0
+	_words.pass_time(delta)
 	if _own_rules != null:
 		_go_on()
 		return
@@ -92,7 +89,7 @@ func _go_on() -> void:
 		CreatureBehavior.State.WAIT:
 			_welcome()
 		_:
-			if _words_left <= 0.0:
+			if not _words.visible:
 				_say("It is coming by itself. Stay as you are.")
 
 
@@ -104,12 +101,12 @@ func _stop() -> void:
 	_moth.behavior_rules.reset()
 	_own_rules = null
 	_still = 0.0
-	_words_left = minf(_words_left, 1.0)
+	_words.end_soon()
 
 
 func _welcome() -> void:
 	_busy = true
-	_words.hide()
+	_words.be_quiet()
 	var light := session.familiar.called()
 	await dialogue.say("The moth", [
 		"It settles on the fern beside you and folds its wings.",
@@ -137,18 +134,4 @@ func _moth_definition() -> CreatureDefinition:
 
 ## Below the player, clear of the moth.
 func _say(text: String) -> void:
-	_words.text = text
-	WorldArt.place_words(_words, world.player.global_position + Vector2(0, 66))
-	_words_left = WORDS_SECONDS
-	_words.show()
-
-
-func _make_words() -> Label:
-	var label := Label.new()
-	label.label_settings = WorldArt.SIGN_LETTERS
-	label.size = Vector2(900, 36)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.z_index = 4
-	label.hide()
-	add_child(label)
-	return label
+	_words.say(text, world.player.position)

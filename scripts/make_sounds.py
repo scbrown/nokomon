@@ -342,6 +342,15 @@ def drovewyrm(sheet):
         sheet.note(at, 0.09, pitch, 0.4, "wood", 0.003, None, 0.06)
 
 
+def hodmadross(sheet):
+    """A long wet pull, a swallow, and a ring of glass."""
+    sheet.note(0, 0.22, 175, 0.8, "reed", 0.05, None, 0.04, bend_from=-5, bend=3, flutter=0.5, flutter_rate=30)
+    sheet.noise(0, 0.22, 500, 0.35, 1.2, 0.05, None, 0.04, to=1100)
+    sheet.drop(0.22, 300, 0.7, 0.09)
+    for at, pitch in ((0.25, 1047), (0.28, 1568)):
+        sheet.note(at, 0.13, pitch, 0.3, "pure", 0.003, 0.05)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -852,6 +861,7 @@ SOUNDS = {
     "calls/drovewyrm": (drovewyrm, 0.9, -19),
     "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
+    "calls/hodmadross": (hodmadross, 0.4, -20),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),
     "calls/lambcap": (lambcap, 0.6, -21),
     "calls/levinback": (evolved(sparchin), 0.74, -19),

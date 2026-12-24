@@ -47,6 +47,12 @@ const BORDER_PLANTS: Array[String] = ["ferns", "grass", "ferns", "flowers_pale",
 
 const LIT := "_lit"
 const DARK := "_dark"
+## Beyond the lower edge of the world the forest goes on, for a view that reaches there.
+const BEYOND_STEP := Vector2i(108, 78)
+const BEYOND_FIRST_ROW := 1260
+const BEYOND: Array[String] = [
+	"tree_fir", "shrub_fern", "tree_oak", "tree_fir", "shrub_berry", "tree_birch", "tree_oak", "shrub_fern",
+]
 
 var _solid: Array[Rect2] = SceneryLayout.THICKETS.duplicate()
 ## By their names in SceneryLayout: the houses whose windows go on and off.
@@ -58,7 +64,7 @@ func _init() -> void:
 	y_sort_enabled = true
 	_lay_ground()
 	_lay_floor()
-	_lay_hollow_edge()
+	_lay_hollow_edge(self, 0, ExplorationWorld.WORLD_SIZE.y)
 	for thing in SceneryLayout.things():
 		_place(thing[0], Vector2(thing[1], thing[2]))
 	_grow_plants()
@@ -143,12 +149,12 @@ func _lay_floor() -> void:
 
 
 ## The forest floor and the path get dark in front of the Hollow.
-func _lay_hollow_edge() -> void:
+static func _lay_hollow_edge(on: Node2D, from: int, to: int) -> void:
 	var texture := WorldArt.generated(HOLLOW_EDGE)
 	var step := texture.get_height() * PIXEL
-	for index in ceili(float(ExplorationWorld.WORLD_SIZE.y) / step):
+	for index in range(ceili(float(from) / step), ceili(float(to) / step)):
 		var corner := Vector2(ExplorationWorld.HOLLOW_X - texture.get_width() * PIXEL, index * step)
-		WorldArt.lay(self, texture, corner).z_index = FLOOR_Z
+		WorldArt.lay(on, texture, corner).z_index = FLOOR_Z
 
 
 func _place(thing: String, feet: Vector2) -> void:
@@ -187,6 +193,33 @@ func _taken_places() -> Array[Rect2]:
 		var height := size.y if thing[0] in FLAT else minf(size.y, 60.0)
 		taken.append(Rect2(thing[1] - size.x / 2, thing[2] - height, size.x, height + 15))
 	return taken
+
+
+## The forest below the world, so many units deep: ground, bushes and close trees.
+## Nobody ever walks there.
+static func forest_beyond(depth: int) -> Node2D:
+	var forest := Node2D.new()
+	forest.name = "ForestBeyond"
+	forest.y_sort_enabled = true
+	var layer := TileMapLayer.new()
+	layer.tile_set = GROUND
+	layer.scale = Vector2.ONE * PIXEL
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Under the world's own ground, which ends in the middle of a row.
+	layer.z_index = GROUND_Z - 1
+	forest.add_child(layer)
+	var floors: Array = tiles_by_corners()["FFFF"]
+	var end := ExplorationWorld.WORLD_SIZE.y + depth
+	for y in range(ExplorationWorld.WORLD_SIZE.y / TILE, ceili(float(end) / TILE)):
+		for x in ExplorationWorld.HOLLOW_X / TILE:
+			layer.set_cell(Vector2i(x, y), 0, floors[1 if floors.size() > 1 and _chance(Vector2i(x, y), 4) == 0 else 0])
+	_lay_hollow_edge(forest, ExplorationWorld.WORLD_SIZE.y, end)
+	for y in range(BEYOND_FIRST_ROW, end + 2 * BEYOND_STEP.y, BEYOND_STEP.y):
+		for x in range(0, ExplorationWorld.HOLLOW_X, BEYOND_STEP.x):
+			var spot := Vector2i(x, y)
+			var shift := Vector2(_chance(spot, 25) - 12, _chance(spot + Vector2i(1, 0), 15) - 7) * PIXEL
+			WorldArt.stand(forest, picture(BEYOND[_chance(spot + Vector2i(2, 3), BEYOND.size())]), Vector2(spot) + shift)
+	return forest
 
 
 ## Two uneven rows of low plants hide the straight edge of the floor picture.

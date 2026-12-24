@@ -1744,6 +1744,81 @@ scale = 1
 sprite = "drove_bed"
 out = "assets/gen/drove_bed.png"
 
+[[images]]
+scale = 1
+sprite = "hodmadross_idle_0"
+out = "assets/gen/hodmadross_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_idle_1"
+out = "assets/gen/hodmadross_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_asleep"
+out = "assets/gen/hodmadross_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_drinks"
+out = "assets/gen/hodmadross_drinks.png"
+
+[[images]]
+scale = 1
+sprite = "slag_lime"
+out = "assets/gen/slag_lime.png"
+
+[[images]]
+scale = 1
+sprite = "slag_lime_open"
+out = "assets/gen/slag_lime_open.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_foul"
+out = "assets/gen/slag_pool_foul.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_clearing"
+out = "assets/gen/slag_pool_clearing.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_clear"
+out = "assets/gen/slag_pool_clear.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_foul"
+out = "assets/gen/slag_reeds_foul.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_clearing"
+out = "assets/gen/slag_reeds_clearing.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_clear"
+out = "assets/gen/slag_reeds_clear.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_heap"
+out = "assets/gen/farm/slag_heap.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_ground"
+out = "assets/gen/farm/slag_ground.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_board"
+out = "assets/gen/farm/slag_board.png"
+
 # === set: farmland ===
 [[images]]
 scale = 1
@@ -2716,6 +2791,31 @@ out = "assets/gen/poses/drovewyrm_spent.png"
 
 [[images]]
 scale = 1
+sprite = "hodmadross_windup"
+out = "assets/gen/poses/hodmadross_windup.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_strike"
+out = "assets/gen/poses/hodmadross_strike.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_hit"
+out = "assets/gen/poses/hodmadross_hit.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_instinct"
+out = "assets/gen/poses/hodmadross_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_spent"
+out = "assets/gen/poses/hodmadross_spent.png"
+
+[[images]]
+scale = 1
 composition = "hit_strong"
 out = "assets/gen/effects/hit_strong.png"
 
@@ -3013,3 +3113,169 @@ out = "assets/gen/railway_spectacles_ringram.png"
 scale = 1
 sprite = "railway_spectacles_srmimilghel"
 out = "assets/gen/railway_spectacles_srmimilghel.png"
+
+# === set: habitats ===
+[[images]]
+scale = 1
+sprite = "small_finch_sit"
+out = "assets/gen/small_finch_sit.png"
+
+[[images]]
+scale = 1
+sprite = "small_finch_peck"
+out = "assets/gen/small_finch_peck.png"
+
+[[images]]
+scale = 1
+sprite = "small_finch_fly_0"
+out = "assets/gen/small_finch_fly_0.png"
+
+[[images]]
+scale = 1
+sprite = "small_finch_fly_1"
+out = "assets/gen/small_finch_fly_1.png"
+
+[[images]]
+scale = 1
+sprite = "small_lark_sit"
+out = "assets/gen/small_lark_sit.png"
+
+[[images]]
+scale = 1
+sprite = "small_lark_peck"
+out = "assets/gen/small_lark_peck.png"
+
+[[images]]
+scale = 1
+sprite = "small_lark_fly_0"
+out = "assets/gen/small_lark_fly_0.png"
+
+[[images]]
+scale = 1
+sprite = "small_lark_fly_1"
+out = "assets/gen/small_lark_fly_1.png"
+
+[[images]]
+scale = 1
+sprite = "small_wagtail_sit"
+out = "assets/gen/small_wagtail_sit.png"
+
+[[images]]
+scale = 1
+sprite = "small_wagtail_peck"
+out = "assets/gen/small_wagtail_peck.png"
+
+[[images]]
+scale = 1
+sprite = "small_wagtail_fly_0"
+out = "assets/gen/small_wagtail_fly_0.png"
+
+[[images]]
+scale = 1
+sprite = "small_wagtail_fly_1"
+out = "assets/gen/small_wagtail_fly_1.png"
+
+[[images]]
+scale = 1
+sprite = "small_frog_sit"
+out = "assets/gen/small_frog_sit.png"
+
+[[images]]
+scale = 1
+sprite = "small_frog_breathe"
+out = "assets/gen/small_frog_breathe.png"
+
+[[images]]
+scale = 1
+sprite = "small_frog_leap"
+out = "assets/gen/small_frog_leap.png"
+
+[[images]]
+scale = 1
+sprite = "small_moorhen_0"
+out = "assets/gen/small_moorhen_0.png"
+
+[[images]]
+scale = 1
+sprite = "small_moorhen_1"
+out = "assets/gen/small_moorhen_1.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_kingcups"
+out = "assets/gen/habitat_kingcups.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_kingcups_young"
+out = "assets/gen/habitat_kingcups_young.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_thistle"
+out = "assets/gen/habitat_thistle.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_foxglove"
+out = "assets/gen/habitat_foxglove.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_poppies"
+out = "assets/gen/habitat_poppies.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_trampled"
+out = "assets/gen/habitat_trampled.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_prints_bird"
+out = "assets/gen/habitat_prints_bird.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_prints_frog"
+out = "assets/gen/habitat_prints_frog.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_frost"
+out = "assets/gen/habitat_frost.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_lily"
+out = "assets/gen/habitat_lily.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_lily_flower"
+out = "assets/gen/habitat_lily_flower.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_goods_mushrooms"
+out = "assets/gen/habitat_goods_mushrooms.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_goods_empty"
+out = "assets/gen/habitat_goods_empty.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_goods_cress"
+out = "assets/gen/habitat_goods_cress.png"
+
+[[images]]
+scale = 1
+sprite = "habitat_goods_butter"
+out = "assets/gen/habitat_goods_butter.png"
+
+[[images]]
+scale = 1
+sprite = "journal_places"
+out = "assets/gen/journal_places.png"

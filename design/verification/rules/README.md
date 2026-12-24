@@ -68,6 +68,7 @@ The game does not do these. None is a part of the first playable prototype in
 | A creature that has come over and takes food at full health eats from the hand, without a battle | `world/features/hand_feeding.gd` | `hand_feeding` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
 | Befriending by reading signs: Drovewyrm goes behind whoever walks ahead of it | `world/features/drove.gd`, `world/behavior/last_in_line_behavior.gd` | `drovewyrm` |
+| Befriending by helping: Hodmadross drinks a pond clear once there is a gap in the lime; if it goes along, the water turns again | `game/slag_water.gd`, `world/features/slag.gd`, `world/behavior/slow_drinker_behavior.gd` | `hodmadross` |
 | Befriending by watching: Frazel joins whoever stands still in a cold room | `world/features/icehouse.gd`, `world/behavior/cold_behavior.gd` | `icehouse`, `icehouse_changes` |
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
@@ -219,6 +220,7 @@ The game does not do these. None is a part of the first playable prototype in
 | What stands in front of the player or a creature is see-through | `world/scenery/see_through.gd` | `seeing` |
 | Every screen has a layout for an upright window | `view/upright.gd`, `battle/battle_layout.gd` | `upright` |
 | Every place of the map can be walked to, the farms too | `world/scenery/scenery_layout.gd`, `world/scenery/farms_layout.gd` | `world_walks`, `farms` |
+| A place recovers in one night; normal play never makes it uneasy | `game/habitats.gd` | `habitats` |
 | Night is blue and never black; lamps, windows and a familiar that glows hold it back | `world/features/daylight.gd` | `time_and_weather` |
 | The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |
 | Solid at the base; nothing solid in the home of a creature | `world/scenery/world_scenery.gd` | `world_scenery` |

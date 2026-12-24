@@ -56,6 +56,7 @@ func _ready() -> void:
 	journal.close_requested.connect(_close_journal)
 	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
+	dialogue.opened.connect(func() -> void: world.player.make_room())
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
@@ -239,6 +240,8 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			# Now, so that it is in the same save as the EXP.
 			if VICTORIES.has(kind):
 				session.world_state.set_fact(VICTORIES[kind], true)
+			elif kind == BattleState.Kind.WILD:
+				Habitats.note_beaten(session, world.player.position, opponents[0].definition.id)
 		&"withdrawn":
 			notice.text = "You withdrew safely."
 	if result == &"won" or result == &"befriended":

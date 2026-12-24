@@ -17,7 +17,7 @@
 // The band of the neckerchief, its knot and two short ends.
 {
   type: "sprite", name: "green_neckerchief_back", size: [9, 5],
-  palette: {edge: "#172422", cloth: "#396858", knot: "#6f9d55"},
+  palette: {edge: "#172422", cloth: "#c2394f", knot: "#e07a72"},
   metadata: {origin: [4, 0]},
   regions: {
     edge: {union: [{rect: [0, 0, 9, 3]}, {rect: [2, 3, 5, 1]}, {points: [[2, 4], [6, 4]]}]},

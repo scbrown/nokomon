@@ -11,7 +11,8 @@ const STEP := 2
 const HAND_DRAWN_SIDE := 48
 
 var _portrait: CreaturePortrait
-var _creature: CreatureInstance
+var _creature: CreatureDefinition
+var _worn := {}
 var _outfit: CosmeticLayer
 ## In source pixels.
 var _drawn := Vector2.ZERO
@@ -28,39 +29,47 @@ func _init() -> void:
 	resized.connect(_fit)
 
 
-func show_creature(creature: CreatureInstance) -> void:
+## `worn` is what it has on in the picture, by attachment point.
+func show_creature(creature: CreatureDefinition, worn: Dictionary) -> void:
 	_creature = creature
-	_portrait.display(creature.definition, creature.cosmetics)
+	_worn = worn.duplicate()
+	_portrait.display(creature, worn)
 	_drawn = _portrait.texture.get_size()
-	if CreaturePortrait.is_hand_drawn(creature.definition):
+	if CreaturePortrait.is_hand_drawn(creature):
 		_drawn = Vector2.ONE * HAND_DRAWN_SIDE
 	_fit()
 
 
-func show_familiar(familiar: Familiar) -> void:
+func show_familiar(familiar: Familiar, worn: Dictionary) -> void:
 	_portrait.texture = familiar.frames().get_frame_texture(FamiliarCard.POSE, 0)
 	_drawn = _portrait.texture.get_size()
-	_outfit = CosmeticLayer.new()
+	if _outfit == null:
+		_outfit = CosmeticLayer.new()
+		_portrait.add_child(_outfit)
 	_outfit.creature_id = AttachmentPoints.FAMILIAR
 	_outfit.animation = FamiliarCard.POSE
 	_outfit.texture_size = _drawn
-	_outfit.cosmetics = familiar.cosmetics.duplicate()
-	_portrait.add_child(_outfit)
+	_outfit.cosmetics = worn.duplicate()
+	_outfit.queue_redraw()
 	_fit()
 
 
 ## Units of the interface for one source pixel, or 0 when there is no room.
 func grain() -> int:
+	return grain_in(size)
+
+
+func grain_in(room: Vector2) -> int:
 	if _drawn == Vector2.ZERO:
 		return 0
-	return floori(minf(size.x / _drawn.x, size.y / _drawn.y) / STEP) * STEP
+	return maxi(floori(minf(room.x / _drawn.x, room.y / _drawn.y) / STEP) * STEP, 0)
 
 
 func _fit() -> void:
 	_portrait.visible = grain() > 0
 	_portrait.size = _drawn * grain()
 	_portrait.position = ((size - _portrait.size) / 2.0 / STEP).floor() * STEP
-	if _creature != null and grain() > 0 and CreaturePortrait.is_hand_drawn(_creature.definition):
+	if _creature != null and grain() > 0 and CreaturePortrait.is_hand_drawn(_creature):
 		# From the whole picture again, because the edges can be cut away only once.
-		_portrait.display(_creature.definition, _creature.cosmetics)
+		_portrait.display(_creature, _worn)
 		_portrait.fit_hand_drawn(grain(), true)

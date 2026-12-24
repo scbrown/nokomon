@@ -58,6 +58,7 @@ func refresh_prompts() -> void:
 func _ready() -> void:
 	super()
 	theme_type_variation = &"NoticeLabel"
+	add_to_group(WorldWords.COVERS)
 	hide()
 
 
