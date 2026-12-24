@@ -306,6 +306,7 @@ func _share_height() -> void:
 	_above_arrows.custom_minimum_size.y = ABOVE_ARROWS if _pages.vertical else 0.0
 	if has_picture:
 		_picture_place.size_flags_vertical = Control.SIZE_EXPAND_FILL if _pages.vertical else Control.SIZE_FILL
+		_keep_room_for_picture()
 		_fit_picture()
 
 
@@ -332,6 +333,7 @@ func _put_words_beside() -> void:
 	var words := _left.get_children().slice(_picture_place.get_index() + 1)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(row)
 	_picture_place.reparent(row, false)
@@ -352,32 +354,42 @@ func _put_words_beside() -> void:
 		row.add_child(beside_leaf)
 
 
-## Beside the notes the picture has the pixels of everything around it. Upright it grows
-## into the free room.
-func _fit_picture() -> void:
+## The least that the page leaves for the picture. It hangs on the species and never on how
+## large the picture gets: beside the picture its width decides where the words break, their
+## lines decide how much height is free, and a picture that took its width from that height
+## would go on changing for ever.
+func _keep_room_for_picture() -> void:
 	var species := _species[_page]
-	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else Vector2.ONE * SMALLEST_MOUNT
-	_size_picture(species, LOW_PICTURE_ROOM / 2.0 if _is_beside else PICTURE_ROOM, false)
-	_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+	var least := Vector2.ONE * SMALLEST_MOUNT
+	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else least
+	var room := _picture_size(species, PICTURE_ROOM, false).max(least)
 	if _is_beside:
-		var room := Vector2(LOW_PICTURE_ROOM.x, _picture.custom_minimum_size.y + maxf(_spare_height(), 0.0))
-		_size_picture(species, room.min(LOW_PICTURE_ROOM), true)
-		_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+		room = Vector2(_picture_size(species, LOW_PICTURE_ROOM, true).x, _picture_size(species, LOW_PICTURE_ROOM / 2.0, false).y)
+	_picture_place.custom_minimum_size = room + _mount.get_theme_stylebox("panel").get_minimum_size()
+
+
+## Beside the notes the picture has the pixels of everything around it. Upright it grows
+## into the room that it was given, and changes nothing around it.
+func _fit_picture() -> void:
+	var free := _picture_place.size - _mount.get_theme_stylebox("panel").get_minimum_size()
+	var room := PICTURE_ROOM
+	if _is_beside:
+		room = free.clamp(LOW_PICTURE_ROOM / 2.0, LOW_PICTURE_ROOM)
 	elif _pages.vertical:
-		var around := _mount.get_theme_stylebox("panel").get_minimum_size()
-		_size_picture(species, (_picture_place.size - around).clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM), true)
+		room = free.clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM)
+	_picture.custom_minimum_size = _picture_size(_species[_page], room, _pages.vertical)
 	_mount.size = _mount.get_combined_minimum_size()
 	_mount.position = ((_picture_place.size - _mount.size) / 2.0).floor()
 
 
-func _size_picture(species: CreatureDefinition, room: Vector2, may_grow: bool) -> void:
+func _picture_size(species: CreatureDefinition, room: Vector2, may_grow: bool) -> Vector2:
 	var drawn := _picture.texture.get_size()
 	var drawn_scale := float(PIXEL)
 	if _is_large(species):
 		drawn_scale = minf(room.x / drawn.x, room.y / drawn.y)
 	elif may_grow:
 		drawn_scale = PictureRoom.grain_in(room, drawn)
-	_picture.custom_minimum_size = (drawn * drawn_scale).round()
+	return (drawn * drawn_scale).round()
 
 
 ## Who has been seen looks out of the tab; of the others only the outline of the
