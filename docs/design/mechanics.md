@@ -1381,6 +1381,24 @@ Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one be
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
 
+### How much room sounds have
+
+- **Two kinds of files.** Short sounds are `.wav`. Places and music are long, and are kept
+  as `.tres`: the script packs them (QOA) into the same bytes that Godot's import makes of
+  a `.wav`, a fifth of the size, or a quarter as text. The game plays the same samples
+  either way. `Sound.path_of(name)` knows the ending, so code only names the sound. What is
+  longer than about 2.4 seconds belongs in `PACKED`, in the script and in `Sound`.
+- **The limit** is 6.2 MB for all files in `assets/sound/` (`tests/test_sounds.py`). It is for
+  the repository, which keeps every version of every file for ever. A short sound is about
+  24 kB there, a place 65 kB.
+- **The game file** holds every sound packed, so there a short sound costs about 5 kB and a
+  place 49 kB, whichever file it comes from.
+- **No lower rate for the places.** They have rustling up to their highest pitch. At 8000
+  instead of 12000 samples a second, parts of the spectrum above 4000 Hz change by up to
+  10 dB and more ([what was measured](../../design/verification/sound-room/README.md)).
+- **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
+  this way.
+
 ### A sound pack
 
 The game is complete with its own sounds. A pack may take their place, name by name, and
