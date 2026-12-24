@@ -162,9 +162,9 @@ func _build_trees() -> void:
 		Vector2(1968, 822), Vector2(1956, 918), Vector2(1974, 1014), Vector2(1962, 1110),
 	]:
 		_add_tree(foot, 0)
-	# Clear of the guardian's place and of the way to the sluice.
+	# Clear of the guardian's place, of the way to the sluice and of the cleft in the north.
 	for foot: Vector2 in [
-		Vector2(2190, 279), Vector2(2370, 240), Vector2(2766, 270),
+		Vector2(2601, 1062), Vector2(2112, 987), Vector2(2766, 270),
 		Vector2(2250, 1041), Vector2(2442, 1074), Vector2(2760, 984),
 	]:
 		_add_tree(foot, 1)

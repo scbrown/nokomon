@@ -32,6 +32,8 @@ roof and answer there, see [the hours of the people](mechanics.md#the-hours-of-t
 | Loads for a lane | 128, 524 and 800, 784 | fallen wall, old cart; they mean something only to whoever heard of the lane |
 | Orchard | 0 to 288, 512 to 800 | the orchard keeper, by the gap in the east wall |
 | Slag heap and two waters | 660 to 800, 520 to 650 | Hodmadross, see [mechanics.md](mechanics.md#what-the-slag-leaves-behind); nothing points to it |
+| Railway bank in the west | rods at 216, 355 and 284, 473; the birds at 344, 430 | the gliding lesson, and a short way over the bank for whoever has learned it |
+| Sand pit | 1128 to 1280, 0 to 140 | a shelf that only a line leads to; the cart track goes out in the south |
 | Hedge and split oak | 772 to 970, 540 to 640 | Sparchin; landmark at 822, 640 |
 | Pasture | 1008 to 1264, 516 to 776 | Lambcap; Ringram and the ring, landmark at 1136, 664 |
 
@@ -67,6 +69,6 @@ grown creature of 48 pixels fits through the arch.
 
 The farms are open from the first minute, but they are no part of the story. The guide
 speaks of them only once the story is over: first of the road, then of both sides of the old
-path, of the herd at dusk and of the gate, and last that something stands out which nobody has looked at yet. It does not say what. A game saved at the
+path, of the herd at dusk and of the gate, then that something stands out which nobody has looked at yet, without saying what, and last of the birds on the bank and of the sand pit. A game saved at the
 farms goes on there. One that was saved in the lane, which stood here before, goes on at the
 road by the yard.

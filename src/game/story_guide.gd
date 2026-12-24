@@ -35,6 +35,9 @@ const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
 const GATE := &"gate"
 const LANDMARKS := &"landmarks"
+const GLIDE := &"glide"
+const SAND_PIT := &"sand_pit"
+const CLEFT := &"cleft"
 const LISTEN := &"listen"
 const FREE_PLAY := &"free_play"
 
@@ -66,6 +69,9 @@ const LINES: Dictionary[StringName, String] = {
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
 	GATE: "Go to the tied gate at the farms, south of the railway bank.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
+	GLIDE: "By day, watch the birds on the railway bank at the farms.",
+	SAND_PIT: "Let {name} take a line over the sand pit at the farms.",
+	CLEFT: "In the evening, cross the cleft in the north of the Hollow.",
 	LISTEN: "Stand still beside Antlermoth in the Hollow, and take turns.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
@@ -180,9 +186,18 @@ static func _farms(world_state: WorldState) -> StringName:
 			return FARM_FOLK
 		return GATE if PathDecision.is_understood(world_state) else OLD_PATH
 	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
-	if not FarmsLayout.LANDMARKS.all(is_found):
-		return LANDMARKS
-	# What the very old ones show is about both decisions, so this comes last.
+	return _gliding(world_state) if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
+
+
+## What is left of learning to glide, and of what nobody reaches without it. What the very
+## old ones show is about both decisions, so listening comes last, and then free play.
+static func _gliding(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.GLIDE_FACT):
+		return GLIDE
+	if not world_state.get_fact(&"glided_sand"):
+		return SAND_PIT
+	if not world_state.get_fact(&"glided_cleft"):
+		return CLEFT
 	return FREE_PLAY if world_state.get_fact(Familiar.LISTEN_FACT) else LISTEN
 
 

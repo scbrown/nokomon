@@ -9,12 +9,14 @@ const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
 const TRACK_FACT := &"adaptation_track"
 const SWIM_FACT := &"adaptation_swim"
+const GLIDE_FACT := &"adaptation_glide"
 const LISTEN_FACT := &"adaptation_listen"
 ## What it can learn. What it has learned shows at once, and one thing never hides the
 ## other: light on its ears, paws brown with earth, a snout green with moss, a tail blue as
-## deep water, and a face gone silver, as if it were very old.
+## deep water, ears with the sheen of a wing, and a face gone silver, as if it were very old.
 const MARKS: Dictionary[String, StringName] = {
-	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT, "_listen": LISTEN_FACT,
+	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT, "_glide": GLIDE_FACT,
+	"_listen": LISTEN_FACT,
 }
 ## How it looks before it has learned anything.
 const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
@@ -69,6 +71,11 @@ func follows_tracks() -> bool:
 
 func swims() -> bool:
 	return _facts.get_fact(SWIM_FACT) == true
+
+
+## It takes a line over a gap, where the air carries it.
+func glides() -> bool:
+	return _facts.get_fact(GLIDE_FACT) == true
 
 
 ## It hears the very old ones, and they show it pictures.

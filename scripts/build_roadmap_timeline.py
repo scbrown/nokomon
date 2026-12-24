@@ -41,15 +41,15 @@ ALT = (
     "and people who take sides."
 )
 
+# The familiar with all that it can learn so far: its sheet, and the marks over it.
+LEARNED = ("familiar/familiar", *(f"familiar/mark_{mark}" for mark in ("glow", "burrow", "track", "swim", "glide", "listen")))
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
-# Several sheets lie over each other, as the marks of the familiar do.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
         ("battle/affinity_beast", None, "The first of Beast"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
-        (("familiar/familiar", "familiar/mark_glow", "familiar/mark_burrow", "familiar/mark_track",
-          "familiar/mark_swim", "familiar/mark_listen"), 26, "More for the familiar to learn"),
+        (LEARNED, 26, "More for the familiar to learn"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),

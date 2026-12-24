@@ -189,7 +189,7 @@ func _start(water: String, goes: String, listens := true) -> Main:
 	facts.set_fact(&"familiar_name", "Wick")
 	facts.set_fact(FarmsLayout.FOUND, true)
 	facts.set_fact(Guardian.CALMED, true)
-	for fact: StringName in Familiar.MARKS.values() + [&"den_found", &"shelter_open", &"pond_found", &"pond_line_across", &"pond_stone_read", &"pond_ferry_seen", PathDecision.FARMER_HEARD, PathDecision.KEEPER_HEARD, PathDecision.HERD_SEEN] + FarmsLayout.LANDMARKS:
+	for fact: StringName in Familiar.MARKS.values() + [&"den_found", &"shelter_open", &"pond_found", &"pond_line_across", &"pond_stone_read", &"pond_ferry_seen", &"glided_sand", &"glided_cleft", PathDecision.FARMER_HEARD, PathDecision.KEEPER_HEARD, PathDecision.HERD_SEEN] + FarmsLayout.LANDMARKS:
 		facts.set_fact(fact, true)
 	facts.set_fact(Familiar.LISTEN_FACT, listens)
 	facts.set_fact(WaterDecision.FACT, water)

@@ -80,6 +80,11 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
+for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
+take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
+
+<img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
 **Three who are older than every fence.** They have no sentences. Once your familiar has learned
 to leave them time, they show it pictures, and you put together what they mean: where the water
 went, whose path that was before, and when somebody has to go ahead. One of them asks you
@@ -154,7 +159,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming and listening. The vision names gliding and moving obstacles, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming, gliding and listening. The vision names moving obstacles and revealing hidden paths, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 
