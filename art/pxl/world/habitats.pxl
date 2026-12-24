@@ -1,0 +1,468 @@
+// What the habitats remember: the small life that comes and goes, what grows, what is
+// left on the ground, and what is for sale because of it. src/game/habitats.gd decides
+// what is there now. Everybody looks to the left; the game turns them round. The small
+// ones cannot be battled and have no page in the journal. Colors are those of
+// palettes/earthy.pxl and water.pxl; the violets are the ghost's, lighter.
+
+// Fernwood: a goldfinch, with red in its face and gold on its wing.
+{
+  type: "sprite", name: "small_finch_sit", size: [10, 9],
+  palette: {edge: "#172422", face: "#c94e32", beak: "#e2d3ad", eye: "#172422", back: "#b77942", breast: "#f3e6bd", wing: "#ffd16a", leg: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 3, 1]}, {rect: [1, 1, 1, 1]}, {rect: [5, 1, 1, 2]}, {rect: [0, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [1, 3, 1, 3]}, {rect: [7, 3, 1, 1]}, {rect: [8, 4, 2, 1]}, {rect: [9, 5, 1, 2]}, {rect: [2, 6, 1, 1]}, {rect: [6, 6, 3, 1]}, {rect: [3, 7, 1, 1]}, {rect: [5, 7, 1, 1]}]},
+    face: {union: [{rect: [2, 1, 3, 1]}, {rect: [2, 2, 1, 2]}, {rect: [4, 2, 1, 1]}, {rect: [3, 3, 1, 1]}]},
+    beak: {rect: [1, 2, 1, 1]},
+    eye: {rect: [3, 2, 1, 1]},
+    back: {union: [{rect: [4, 3, 3, 1]}, {rect: [4, 4, 2, 1]}, {rect: [5, 5, 1, 1]}]},
+    breast: {union: [{rect: [2, 4, 2, 2]}, {rect: [4, 5, 1, 2]}, {rect: [3, 6, 1, 1]}, {rect: [5, 6, 1, 1]}]},
+    wing: {union: [{rect: [6, 4, 2, 2]}, {rect: [8, 5, 1, 1]}]},
+    leg: {union: [{rect: [4, 7, 1, 1]}, {rect: [6, 7, 1, 2]}, {rect: [3, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_finch_peck", size: [10, 9],
+  palette: {edge: "#172422", wing: "#ffd16a", back: "#b77942", face: "#c94e32", eye: "#172422", breast: "#f3e6bd", beak: "#e2d3ad", leg: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [6, 2, 3, 1]}, {rect: [4, 3, 2, 1]}, {rect: [9, 3, 1, 2]}, {rect: [2, 4, 2, 1]}, {rect: [1, 5, 1, 1]}, {rect: [7, 5, 2, 1]}, {rect: [0, 6, 1, 2]}, {rect: [7, 6, 1, 1]}, {rect: [4, 7, 3, 1]}, {rect: [2, 8, 1, 1]}]},
+    wing: {rect: [6, 3, 3, 2]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [6, 5, 1, 1]}]},
+    face: {union: [{rect: [2, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [3, 6, 1, 2]}, {rect: [2, 7, 1, 1]}]},
+    eye: {rect: [2, 6, 1, 1]},
+    breast: {rect: [4, 6, 3, 1]},
+    beak: {rect: [1, 7, 1, 2]},
+    leg: {union: [{rect: [3, 8, 1, 1]}, {rect: [6, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_finch_fly_0", size: [12, 8],
+  palette: {edge: "#172422", wing: "#ffd16a", face: "#c94e32", beak: "#e2d3ad", eye: "#172422", back: "#b77942", breast: "#f3e6bd"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 3, 1]}, {rect: [5, 1, 1, 3]}, {rect: [8, 1, 1, 3]}, {rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 1, 1]}, {rect: [9, 4, 2, 1]}, {rect: [0, 5, 1, 1]}, {rect: [11, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [8, 6, 3, 1]}, {rect: [2, 7, 6, 1]}]},
+    wing: {union: [{rect: [6, 1, 2, 4]}, {rect: [9, 5, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [8, 4, 1, 2]}, {rect: [6, 5, 2, 2]}]},
+    breast: {rect: [2, 6, 4, 1]},
+  },
+}
+
+{
+  type: "sprite", name: "small_finch_fly_1", size: [12, 9],
+  palette: {edge: "#172422", face: "#c94e32", beak: "#e2d3ad", eye: "#172422", back: "#b77942", wing: "#ffd16a", breast: "#f3e6bd"},
+  regions: {
+    edge: {union: [{rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 7, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [9, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [4, 6, 1, 2]}, {rect: [7, 6, 2, 1]}, {rect: [2, 7, 2, 1]}, {rect: [7, 7, 1, 1]}, {rect: [5, 8, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 5, 1]}, {rect: [4, 5, 1, 1]}, {rect: [7, 5, 2, 1]}]},
+    wing: {union: [{rect: [9, 4, 2, 1]}, {rect: [5, 5, 2, 3]}]},
+    breast: {rect: [2, 6, 2, 1]},
+  },
+}
+
+// The farms: a lark, the color of the furrows.
+{
+  type: "sprite", name: "small_lark_sit", size: [10, 9],
+  palette: {edge: "#172422", face: "#d8b27b", beak: "#5a4534", eye: "#172422", back: "#9a7448", breast: "#f3e6bd", wing: "#7f4b2d", leg: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 3, 1]}, {rect: [1, 1, 1, 1]}, {rect: [5, 1, 1, 2]}, {rect: [0, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [1, 3, 1, 3]}, {rect: [7, 3, 1, 1]}, {rect: [8, 4, 2, 1]}, {rect: [9, 5, 1, 2]}, {rect: [2, 6, 1, 1]}, {rect: [6, 6, 3, 1]}, {rect: [3, 7, 1, 1]}, {rect: [5, 7, 1, 1]}]},
+    face: {union: [{rect: [2, 1, 3, 1]}, {rect: [2, 2, 1, 2]}, {rect: [4, 2, 1, 1]}, {rect: [3, 3, 1, 1]}]},
+    beak: {rect: [1, 2, 1, 1]},
+    eye: {rect: [3, 2, 1, 1]},
+    back: {union: [{rect: [4, 3, 3, 1]}, {rect: [4, 4, 2, 1]}, {rect: [5, 5, 1, 1]}]},
+    breast: {union: [{rect: [2, 4, 2, 2]}, {rect: [4, 5, 1, 2]}, {rect: [3, 6, 1, 1]}, {rect: [5, 6, 1, 1]}]},
+    wing: {union: [{rect: [6, 4, 2, 2]}, {rect: [8, 5, 1, 1]}]},
+    leg: {union: [{rect: [4, 7, 1, 1]}, {rect: [6, 7, 1, 2]}, {rect: [3, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_lark_peck", size: [10, 9],
+  palette: {edge: "#172422", wing: "#7f4b2d", back: "#9a7448", face: "#d8b27b", eye: "#172422", breast: "#f3e6bd", beak: "#5a4534", leg: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [6, 2, 3, 1]}, {rect: [4, 3, 2, 1]}, {rect: [9, 3, 1, 2]}, {rect: [2, 4, 2, 1]}, {rect: [1, 5, 1, 1]}, {rect: [7, 5, 2, 1]}, {rect: [0, 6, 1, 2]}, {rect: [7, 6, 1, 1]}, {rect: [4, 7, 3, 1]}, {rect: [2, 8, 1, 1]}]},
+    wing: {rect: [6, 3, 3, 2]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [6, 5, 1, 1]}]},
+    face: {union: [{rect: [2, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [3, 6, 1, 2]}, {rect: [2, 7, 1, 1]}]},
+    eye: {rect: [2, 6, 1, 1]},
+    breast: {rect: [4, 6, 3, 1]},
+    beak: {rect: [1, 7, 1, 2]},
+    leg: {union: [{rect: [3, 8, 1, 1]}, {rect: [6, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_lark_fly_0", size: [12, 8],
+  palette: {edge: "#172422", wing: "#7f4b2d", face: "#d8b27b", beak: "#5a4534", eye: "#172422", back: "#9a7448", breast: "#f3e6bd"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 3, 1]}, {rect: [5, 1, 1, 3]}, {rect: [8, 1, 1, 3]}, {rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 1, 1]}, {rect: [9, 4, 2, 1]}, {rect: [0, 5, 1, 1]}, {rect: [11, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [8, 6, 3, 1]}, {rect: [2, 7, 6, 1]}]},
+    wing: {union: [{rect: [6, 1, 2, 4]}, {rect: [9, 5, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [8, 4, 1, 2]}, {rect: [6, 5, 2, 2]}]},
+    breast: {rect: [2, 6, 4, 1]},
+  },
+}
+
+{
+  type: "sprite", name: "small_lark_fly_1", size: [12, 9],
+  palette: {edge: "#172422", face: "#d8b27b", beak: "#5a4534", eye: "#172422", back: "#9a7448", wing: "#7f4b2d", breast: "#f3e6bd"},
+  regions: {
+    edge: {union: [{rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 7, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [9, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [4, 6, 1, 2]}, {rect: [7, 6, 2, 1]}, {rect: [2, 7, 2, 1]}, {rect: [7, 7, 1, 1]}, {rect: [5, 8, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 5, 1]}, {rect: [4, 5, 1, 1]}, {rect: [7, 5, 2, 1]}]},
+    wing: {union: [{rect: [9, 4, 2, 1]}, {rect: [5, 5, 2, 3]}]},
+    breast: {rect: [2, 6, 2, 1]},
+  },
+}
+
+// Where water stands on the ground: a yellow wagtail.
+{
+  type: "sprite", name: "small_wagtail_sit", size: [10, 9],
+  palette: {edge: "#172422", face: "#9dbc73", beak: "#5a4534", eye: "#172422", back: "#6f9d55", breast: "#ffd16a", wing: "#5a4534", leg: "#4a2c23"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 3, 1]}, {rect: [1, 1, 1, 1]}, {rect: [5, 1, 1, 2]}, {rect: [0, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [1, 3, 1, 3]}, {rect: [7, 3, 1, 1]}, {rect: [8, 4, 2, 1]}, {rect: [9, 5, 1, 2]}, {rect: [2, 6, 1, 1]}, {rect: [6, 6, 3, 1]}, {rect: [3, 7, 1, 1]}, {rect: [5, 7, 1, 1]}]},
+    face: {union: [{rect: [2, 1, 3, 1]}, {rect: [2, 2, 1, 2]}, {rect: [4, 2, 1, 1]}, {rect: [3, 3, 1, 1]}]},
+    beak: {rect: [1, 2, 1, 1]},
+    eye: {rect: [3, 2, 1, 1]},
+    back: {union: [{rect: [4, 3, 3, 1]}, {rect: [4, 4, 2, 1]}, {rect: [5, 5, 1, 1]}]},
+    breast: {union: [{rect: [2, 4, 2, 2]}, {rect: [4, 5, 1, 2]}, {rect: [3, 6, 1, 1]}, {rect: [5, 6, 1, 1]}]},
+    wing: {union: [{rect: [6, 4, 2, 2]}, {rect: [8, 5, 1, 1]}]},
+    leg: {union: [{rect: [4, 7, 1, 1]}, {rect: [6, 7, 1, 2]}, {rect: [3, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_wagtail_peck", size: [10, 9],
+  palette: {edge: "#172422", wing: "#5a4534", back: "#6f9d55", face: "#9dbc73", eye: "#172422", breast: "#ffd16a", beak: "#5a4534", leg: "#4a2c23"},
+  regions: {
+    edge: {union: [{rect: [6, 2, 3, 1]}, {rect: [4, 3, 2, 1]}, {rect: [9, 3, 1, 2]}, {rect: [2, 4, 2, 1]}, {rect: [1, 5, 1, 1]}, {rect: [7, 5, 2, 1]}, {rect: [0, 6, 1, 2]}, {rect: [7, 6, 1, 1]}, {rect: [4, 7, 3, 1]}, {rect: [2, 8, 1, 1]}]},
+    wing: {rect: [6, 3, 3, 2]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [6, 5, 1, 1]}]},
+    face: {union: [{rect: [2, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [3, 6, 1, 2]}, {rect: [2, 7, 1, 1]}]},
+    eye: {rect: [2, 6, 1, 1]},
+    breast: {rect: [4, 6, 3, 1]},
+    beak: {rect: [1, 7, 1, 2]},
+    leg: {union: [{rect: [3, 8, 1, 1]}, {rect: [6, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_wagtail_fly_0", size: [12, 8],
+  palette: {edge: "#172422", wing: "#5a4534", face: "#9dbc73", beak: "#5a4534", eye: "#172422", back: "#6f9d55", breast: "#ffd16a"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 3, 1]}, {rect: [5, 1, 1, 3]}, {rect: [8, 1, 1, 3]}, {rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 1, 1]}, {rect: [9, 4, 2, 1]}, {rect: [0, 5, 1, 1]}, {rect: [11, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [8, 6, 3, 1]}, {rect: [2, 7, 6, 1]}]},
+    wing: {union: [{rect: [6, 1, 2, 4]}, {rect: [9, 5, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 2, 2]}, {rect: [8, 4, 1, 2]}, {rect: [6, 5, 2, 2]}]},
+    breast: {rect: [2, 6, 4, 1]},
+  },
+}
+
+{
+  type: "sprite", name: "small_wagtail_fly_1", size: [12, 9],
+  palette: {edge: "#172422", face: "#9dbc73", beak: "#5a4534", eye: "#172422", back: "#6f9d55", wing: "#5a4534", breast: "#ffd16a"},
+  regions: {
+    edge: {union: [{rect: [1, 2, 3, 1]}, {rect: [0, 3, 1, 1]}, {rect: [4, 3, 7, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [9, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [4, 6, 1, 2]}, {rect: [7, 6, 2, 1]}, {rect: [2, 7, 2, 1]}, {rect: [7, 7, 1, 1]}, {rect: [5, 8, 2, 1]}]},
+    face: {union: [{rect: [1, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [3, 4, 1, 2]}, {rect: [2, 5, 1, 1]}]},
+    beak: {rect: [0, 4, 1, 1]},
+    eye: {rect: [2, 4, 1, 1]},
+    back: {union: [{rect: [4, 4, 5, 1]}, {rect: [4, 5, 1, 1]}, {rect: [7, 5, 2, 1]}]},
+    wing: {union: [{rect: [9, 4, 2, 1]}, {rect: [5, 5, 2, 3]}]},
+    breast: {rect: [2, 6, 2, 1]},
+  },
+}
+
+// The pool, and the ice pond when the pool is dry: a frog.
+{
+  type: "sprite", name: "small_frog_sit", size: [10, 7],
+  palette: {edge: "#172422", eye: "#ffd16a", stripe: "#9dbc73", skin: "#6f9d55", belly: "#bdd28c", shade: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [0, 1, 1, 4]}, {rect: [2, 1, 1, 1]}, {rect: [4, 1, 2, 1]}, {rect: [6, 2, 2, 1]}, {rect: [8, 3, 1, 1]}, {rect: [5, 4, 1, 1]}, {rect: [9, 4, 1, 2]}, {rect: [1, 5, 1, 1]}, {rect: [3, 5, 2, 1]}, {rect: [2, 6, 1, 1]}, {rect: [5, 6, 4, 1]}]},
+    eye: {rect: [1, 1, 1, 1]},
+    stripe: {union: [{rect: [3, 1, 1, 2]}, {rect: [4, 2, 1, 2]}, {rect: [5, 3, 1, 1]}]},
+    skin: {union: [{rect: [1, 2, 2, 1]}, {rect: [5, 2, 1, 1]}, {rect: [2, 3, 2, 1]}, {rect: [6, 3, 2, 1]}, {rect: [4, 4, 1, 1]}, {rect: [6, 4, 1, 1]}, {rect: [5, 5, 1, 1]}, {rect: [3, 6, 2, 1]}]},
+    belly: {union: [{rect: [1, 3, 1, 2]}, {rect: [2, 4, 2, 1]}, {rect: [2, 5, 1, 1]}]},
+    shade: {union: [{rect: [7, 4, 2, 2]}, {rect: [6, 5, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_frog_breathe", size: [10, 7],
+  palette: {edge: "#172422", eye: "#ffd16a", stripe: "#9dbc73", skin: "#6f9d55", belly: "#bdd28c", shade: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [1, 1, 5, 1]}, {rect: [0, 2, 1, 4]}, {rect: [2, 2, 1, 1]}, {rect: [6, 2, 2, 1]}, {rect: [8, 3, 1, 1]}, {rect: [5, 4, 1, 1]}, {rect: [9, 4, 1, 2]}, {rect: [4, 5, 1, 1]}, {rect: [1, 6, 2, 1]}, {rect: [5, 6, 4, 1]}]},
+    eye: {rect: [1, 2, 1, 1]},
+    stripe: {union: [{rect: [3, 2, 2, 1]}, {rect: [4, 3, 2, 1]}]},
+    skin: {union: [{rect: [5, 2, 1, 1]}, {rect: [1, 3, 3, 1]}, {rect: [6, 3, 2, 1]}, {rect: [6, 4, 1, 1]}, {rect: [5, 5, 1, 1]}, {rect: [3, 6, 2, 1]}]},
+    belly: {union: [{rect: [1, 4, 4, 1]}, {rect: [1, 5, 3, 1]}]},
+    shade: {union: [{rect: [7, 4, 2, 2]}, {rect: [6, 5, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_frog_leap", size: [12, 8],
+  palette: {edge: "#172422", eye: "#ffd16a", stripe: "#9dbc73", skin: "#6f9d55", belly: "#bdd28c", shade: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [0, 1, 1, 3]}, {rect: [2, 1, 1, 1]}, {rect: [4, 1, 3, 1]}, {rect: [7, 2, 2, 1]}, {rect: [9, 3, 2, 1]}, {rect: [1, 4, 1, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 1, 2]}, {rect: [3, 5, 5, 1]}, {rect: [10, 5, 1, 1]}, {rect: [1, 6, 2, 1]}, {rect: [8, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [9, 7, 2, 1]}]},
+    eye: {rect: [1, 1, 1, 1]},
+    stripe: {union: [{rect: [3, 1, 1, 2]}, {rect: [4, 2, 2, 1]}, {rect: [5, 3, 2, 1]}]},
+    skin: {union: [{rect: [1, 2, 2, 1]}, {rect: [6, 2, 1, 1]}, {rect: [2, 3, 3, 1]}, {rect: [7, 3, 2, 1]}, {rect: [6, 4, 1, 1]}, {rect: [1, 5, 2, 1]}, {rect: [10, 6, 1, 1]}]},
+    belly: {union: [{rect: [1, 3, 1, 1]}, {rect: [2, 4, 4, 1]}]},
+    shade: {union: [{rect: [7, 4, 4, 1]}, {rect: [8, 5, 2, 1]}, {rect: [9, 6, 1, 1]}]},
+  },
+}
+
+// The ice pond: a moorhen on the water.
+{
+  type: "sprite", name: "small_moorhen_0", size: [16, 10],
+  palette: {edge: "#172422", shield: "#c94e32", head: "#302c27", white: "#f3e6bd", bill: "#ffd16a", body: "#5a4534", ripple: "#5f9fb0", glint: "#cfe6dc"},
+  regions: {
+    edge: {union: [{rect: [3, 0, 4, 1]}, {rect: [2, 1, 1, 1]}, {rect: [7, 1, 1, 3]}, {rect: [1, 2, 1, 1]}, {rect: [13, 2, 2, 1]}, {rect: [0, 3, 1, 1]}, {rect: [11, 3, 2, 1]}, {rect: [15, 3, 1, 2]}, {rect: [1, 4, 3, 1]}, {rect: [8, 4, 3, 1]}, {rect: [3, 5, 1, 3]}, {rect: [14, 5, 1, 2]}, {rect: [13, 7, 1, 1]}, {rect: [5, 8, 7, 1]}]},
+    shield: {union: [{rect: [3, 1, 1, 3]}, {rect: [2, 2, 1, 1]}]},
+    head: {union: [{rect: [4, 1, 3, 1]}, {rect: [4, 2, 1, 4]}, {rect: [6, 2, 1, 3]}, {rect: [5, 3, 1, 3]}, {rect: [7, 4, 1, 1]}]},
+    white: {union: [{rect: [5, 2, 1, 1]}, {rect: [13, 3, 2, 1]}, {rect: [14, 4, 1, 1]}, {rect: [6, 6, 5, 1]}]},
+    bill: {rect: [1, 3, 2, 1]},
+    body: {union: [{rect: [11, 4, 3, 3]}, {rect: [6, 5, 5, 1]}, {rect: [4, 6, 2, 2]}, {rect: [6, 7, 7, 1]}]},
+    ripple: {union: [{rect: [1, 7, 2, 1]}, {rect: [0, 8, 1, 1]}, {rect: [4, 8, 1, 1]}, {rect: [12, 8, 2, 1]}, {rect: [2, 9, 2, 1]}, {rect: [6, 9, 3, 1]}, {rect: [12, 9, 1, 1]}, {rect: [14, 9, 2, 1]}]},
+    glint: {union: [{rect: [3, 8, 1, 1]}, {rect: [14, 8, 1, 1]}, {rect: [1, 9, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "small_moorhen_1", size: [16, 10],
+  palette: {edge: "#172422", shield: "#c94e32", head: "#302c27", white: "#f3e6bd", bill: "#ffd16a", body: "#5a4534", ripple: "#5f9fb0", glint: "#cfe6dc"},
+  regions: {
+    edge: {union: [{rect: [3, 1, 4, 1]}, {rect: [2, 2, 1, 1]}, {rect: [7, 2, 1, 3]}, {rect: [13, 2, 2, 1]}, {rect: [1, 3, 1, 1]}, {rect: [11, 3, 2, 1]}, {rect: [15, 3, 1, 2]}, {rect: [0, 4, 1, 1]}, {rect: [8, 4, 3, 1]}, {rect: [1, 5, 3, 1]}, {rect: [14, 5, 1, 2]}, {rect: [3, 6, 1, 2]}, {rect: [13, 7, 1, 1]}, {rect: [5, 8, 7, 1]}]},
+    shield: {union: [{rect: [3, 2, 1, 3]}, {rect: [2, 3, 1, 1]}]},
+    head: {union: [{rect: [4, 2, 3, 1]}, {rect: [4, 3, 1, 3]}, {rect: [6, 3, 1, 2]}, {rect: [5, 4, 1, 2]}]},
+    white: {union: [{rect: [5, 3, 1, 1]}, {rect: [13, 3, 2, 1]}, {rect: [14, 4, 1, 1]}, {rect: [6, 6, 5, 1]}]},
+    bill: {rect: [1, 4, 2, 1]},
+    body: {union: [{rect: [11, 4, 3, 3]}, {rect: [6, 5, 5, 1]}, {rect: [4, 6, 2, 2]}, {rect: [6, 7, 7, 1]}]},
+    ripple: {union: [{rect: [2, 7, 1, 2]}, {rect: [15, 7, 1, 2]}, {rect: [3, 8, 2, 1]}, {rect: [14, 8, 1, 2]}, {rect: [0, 9, 1, 1]}, {rect: [4, 9, 2, 1]}, {rect: [9, 9, 3, 1]}]},
+    glint: {union: [{rect: [1, 8, 1, 1]}, {rect: [12, 8, 2, 1]}, {rect: [6, 9, 1, 1]}]},
+  },
+}
+
+// What grows. Kingcups want wet feet, so they stand where the pool runs free.
+{
+  type: "sprite", name: "habitat_kingcups", size: [20, 11],
+  palette: {edge: "#172422", petal: "#ffd16a", heart: "#8d4b31", petal_shade: "#edbd60", leaf: "#6f9d55", leaf_light: "#9dbc73", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [6, 0, 3, 1]}, {rect: [2, 1, 2, 1]}, {rect: [5, 1, 1, 2]}, {rect: [9, 1, 1, 3]}, {rect: [14, 1, 2, 1]}, {rect: [1, 2, 1, 1]}, {rect: [4, 2, 1, 4]}, {rect: [13, 2, 1, 1]}, {rect: [16, 2, 1, 4]}, {rect: [0, 3, 1, 1]}, {rect: [6, 3, 1, 2]}, {rect: [10, 3, 3, 1]}, {rect: [1, 4, 1, 2]}, {rect: [5, 4, 1, 1]}, {rect: [8, 4, 1, 2]}, {rect: [12, 4, 2, 2]}, {rect: [18, 4, 1, 1]}, {rect: [2, 5, 1, 1]}, {rect: [15, 5, 1, 2]}, {rect: [17, 5, 1, 1]}, {rect: [19, 5, 1, 2]}, {rect: [0, 6, 1, 2]}, {rect: [3, 6, 1, 1]}, {rect: [9, 6, 1, 1]}, {rect: [12, 6, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [18, 7, 1, 2]}, {rect: [1, 8, 1, 1]}, {rect: [6, 8, 1, 2]}, {rect: [2, 9, 4, 1]}, {rect: [7, 9, 1, 1]}, {rect: [11, 9, 2, 1]}, {rect: [16, 9, 2, 1]}, {rect: [8, 10, 3, 1]}, {rect: [13, 10, 3, 1]}]},
+    petal: {union: [{rect: [6, 1, 3, 1]}, {rect: [2, 2, 2, 1]}, {rect: [6, 2, 1, 1]}, {rect: [14, 2, 2, 1]}, {rect: [1, 3, 1, 1]}, {rect: [13, 3, 1, 1]}, {rect: [9, 4, 3, 1]}, {rect: [9, 5, 1, 1]}]},
+    heart: {union: [{rect: [7, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [14, 3, 1, 1]}, {rect: [10, 5, 1, 1]}]},
+    petal_shade: {union: [{rect: [8, 2, 1, 2]}, {rect: [3, 3, 1, 2]}, {rect: [7, 3, 1, 1]}, {rect: [15, 3, 1, 2]}, {rect: [2, 4, 1, 1]}, {rect: [14, 4, 1, 1]}, {rect: [11, 5, 1, 2]}, {rect: [10, 6, 1, 1]}]},
+    leaf: {union: [{rect: [7, 4, 1, 4]}, {rect: [3, 5, 1, 1]}, {rect: [14, 5, 1, 3]}, {rect: [4, 6, 1, 3]}, {rect: [6, 6, 1, 1]}, {rect: [18, 6, 1, 1]}, {rect: [2, 7, 2, 1]}, {rect: [5, 7, 1, 1]}, {rect: [10, 7, 1, 1]}, {rect: [17, 7, 1, 1]}, {rect: [3, 8, 1, 1]}, {rect: [8, 8, 2, 1]}, {rect: [12, 8, 2, 1]}, {rect: [15, 8, 2, 1]}]},
+    leaf_light: {union: [{rect: [5, 5, 2, 1]}, {rect: [18, 5, 1, 1]}, {rect: [1, 6, 2, 1]}, {rect: [5, 6, 1, 1]}, {rect: [13, 6, 1, 2]}, {rect: [16, 6, 2, 1]}, {rect: [1, 7, 1, 1]}, {rect: [8, 7, 2, 1]}, {rect: [12, 7, 1, 1]}, {rect: [16, 7, 1, 1]}, {rect: [11, 8, 1, 1]}]},
+    leaf_dark: {union: [{rect: [8, 6, 1, 1]}, {rect: [6, 7, 1, 1]}, {rect: [15, 7, 1, 1]}, {rect: [2, 8, 1, 1]}, {rect: [5, 8, 1, 1]}, {rect: [7, 8, 1, 1]}, {rect: [10, 8, 1, 2]}, {rect: [14, 8, 1, 2]}, {rect: [17, 8, 1, 1]}, {rect: [8, 9, 2, 1]}, {rect: [13, 9, 1, 1]}, {rect: [15, 9, 1, 1]}]},
+  },
+}
+
+// The same after one night.
+{
+  type: "sprite", name: "habitat_kingcups_young", size: [16, 6],
+  palette: {edge: "#172422", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [6, 0, 1, 1]}, {rect: [12, 0, 1, 1]}, {rect: [1, 1, 2, 1]}, {rect: [5, 1, 1, 1]}, {rect: [7, 1, 1, 2]}, {rect: [11, 1, 1, 1]}, {rect: [13, 1, 1, 2]}, {rect: [0, 2, 1, 2]}, {rect: [3, 2, 2, 1]}, {rect: [9, 2, 2, 1]}, {rect: [4, 3, 1, 1]}, {rect: [8, 3, 1, 1]}, {rect: [14, 3, 1, 1]}, {rect: [1, 4, 1, 1]}, {rect: [6, 4, 2, 1]}, {rect: [13, 4, 1, 1]}, {rect: [2, 5, 4, 1]}, {rect: [8, 5, 5, 1]}]},
+    leaf_light: {union: [{rect: [6, 1, 1, 1]}, {rect: [12, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [5, 2, 1, 1]}, {rect: [11, 2, 1, 1]}, {rect: [1, 3, 1, 1]}, {rect: [9, 3, 2, 1]}, {rect: [8, 4, 1, 1]}]},
+    leaf: {union: [{rect: [6, 2, 1, 2]}, {rect: [12, 2, 1, 2]}, {rect: [2, 3, 2, 1]}, {rect: [5, 3, 1, 1]}, {rect: [11, 3, 1, 2]}, {rect: [3, 4, 2, 1]}, {rect: [9, 4, 1, 1]}]},
+    leaf_dark: {union: [{rect: [7, 3, 1, 1]}, {rect: [13, 3, 1, 1]}, {rect: [2, 4, 1, 1]}, {rect: [5, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [12, 4, 1, 1]}]},
+  },
+}
+
+// And thistles where it is dry.
+{
+  type: "sprite", name: "habitat_thistle", size: [13, 17],
+  palette: {edge: "#172422", flower_light: "#b49ac4", flower: "#75638f", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [4, 0, 3, 1]}, {rect: [3, 1, 1, 3]}, {rect: [7, 1, 1, 3]}, {rect: [9, 3, 3, 1]}, {rect: [4, 4, 1, 5]}, {rect: [6, 4, 1, 6]}, {rect: [8, 4, 1, 2]}, {rect: [12, 4, 1, 2]}, {rect: [1, 6, 2, 1]}, {rect: [9, 6, 1, 4]}, {rect: [11, 6, 1, 5]}, {rect: [0, 7, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [7, 7, 2, 1]}, {rect: [1, 8, 1, 1]}, {rect: [2, 9, 1, 1]}, {rect: [3, 10, 2, 2]}, {rect: [8, 10, 1, 1]}, {rect: [1, 11, 2, 1]}, {rect: [10, 11, 1, 1]}, {rect: [0, 12, 1, 1]}, {rect: [4, 12, 1, 1]}, {rect: [7, 12, 3, 1]}, {rect: [1, 13, 1, 1]}, {rect: [6, 13, 1, 4]}, {rect: [2, 14, 3, 1]}, {rect: [4, 15, 1, 2]}, {rect: [5, 16, 1, 1]}]},
+    flower_light: {union: [{rect: [4, 1, 2, 1]}, {rect: [5, 2, 1, 1]}, {rect: [9, 4, 1, 1]}]},
+    flower: {union: [{rect: [6, 1, 1, 2]}, {rect: [4, 2, 1, 1]}, {rect: [10, 4, 2, 2]}, {rect: [9, 5, 1, 1]}]},
+    leaf_light: {union: [{rect: [4, 3, 1, 1]}, {rect: [6, 3, 1, 1]}, {rect: [10, 6, 1, 1]}, {rect: [1, 7, 1, 1]}, {rect: [7, 8, 1, 1]}, {rect: [4, 9, 1, 1]}, {rect: [6, 10, 1, 1]}, {rect: [1, 12, 1, 1]}, {rect: [4, 13, 1, 1]}]},
+    leaf: {union: [{rect: [5, 3, 1, 12]}, {rect: [2, 7, 1, 2]}, {rect: [10, 7, 1, 3]}, {rect: [3, 8, 1, 2]}, {rect: [8, 8, 1, 2]}, {rect: [7, 9, 1, 3]}, {rect: [9, 10, 1, 1]}, {rect: [6, 11, 1, 1]}, {rect: [8, 11, 1, 1]}, {rect: [2, 12, 2, 1]}, {rect: [3, 13, 1, 1]}]},
+    leaf_dark: {union: [{rect: [10, 10, 1, 1]}, {rect: [9, 11, 1, 1]}, {rect: [6, 12, 1, 1]}, {rect: [2, 13, 1, 1]}, {rect: [5, 15, 1, 1]}]},
+  },
+}
+
+// Foxgloves come up in Fernwood where the ground was turned.
+{
+  type: "sprite", name: "habitat_foxglove", size: [10, 20],
+  palette: {edge: "#172422", leaf_light: "#9dbc73", bell_light: "#d9a6ae", bell: "#a86f86", bell_dark: "#75638f", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [4, 0, 2, 1]}, {rect: [3, 1, 1, 2]}, {rect: [6, 1, 1, 3]}, {rect: [2, 3, 1, 2]}, {rect: [5, 4, 1, 1]}, {rect: [7, 4, 1, 1]}, {rect: [3, 5, 2, 1]}, {rect: [8, 5, 1, 1]}, {rect: [2, 6, 1, 1]}, {rect: [4, 6, 1, 1]}, {rect: [6, 6, 1, 2]}, {rect: [9, 6, 1, 1]}, {rect: [1, 7, 1, 2]}, {rect: [7, 7, 2, 1]}, {rect: [4, 8, 1, 3]}, {rect: [8, 8, 1, 3]}, {rect: [2, 9, 2, 1]}, {rect: [1, 10, 1, 1]}, {rect: [0, 11, 1, 2]}, {rect: [6, 11, 2, 1]}, {rect: [4, 12, 1, 4]}, {rect: [8, 12, 1, 1]}, {rect: [1, 13, 3, 1]}, {rect: [9, 13, 1, 2]}, {rect: [3, 14, 1, 1]}, {rect: [6, 14, 1, 3]}, {rect: [1, 15, 2, 1]}, {rect: [7, 15, 2, 1]}, {rect: [0, 16, 1, 1]}, {rect: [9, 16, 1, 2]}, {rect: [1, 17, 1, 1]}, {rect: [2, 18, 2, 1]}, {rect: [7, 18, 2, 1]}, {rect: [4, 19, 3, 1]}]},
+    leaf_light: {union: [{rect: [4, 1, 2, 1]}, {rect: [5, 2, 1, 2]}, {rect: [5, 5, 1, 11]}, {rect: [3, 15, 1, 1]}, {rect: [1, 16, 2, 1]}, {rect: [7, 16, 2, 1]}]},
+    bell_light: {union: [{rect: [4, 2, 1, 1]}, {rect: [3, 3, 1, 1]}, {rect: [6, 4, 1, 1]}, {rect: [7, 5, 1, 1]}, {rect: [3, 6, 1, 1]}, {rect: [2, 7, 1, 1]}, {rect: [6, 8, 2, 1]}, {rect: [2, 10, 2, 1]}, {rect: [1, 11, 1, 1]}, {rect: [6, 12, 2, 1]}]},
+    bell: {union: [{rect: [4, 3, 1, 1]}, {rect: [3, 4, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [8, 6, 1, 1]}, {rect: [3, 7, 2, 1]}, {rect: [2, 8, 1, 1]}, {rect: [6, 9, 2, 1]}, {rect: [7, 10, 1, 1]}, {rect: [2, 11, 3, 1]}, {rect: [1, 12, 1, 1]}, {rect: [6, 13, 3, 1]}]},
+    bell_dark: {union: [{rect: [4, 4, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [3, 8, 1, 1]}, {rect: [6, 10, 1, 1]}, {rect: [2, 12, 2, 1]}, {rect: [7, 14, 2, 1]}]},
+    leaf: {union: [{rect: [3, 16, 3, 1]}, {rect: [2, 17, 2, 1]}, {rect: [5, 17, 4, 1]}]},
+    leaf_dark: {union: [{rect: [4, 17, 1, 2]}, {rect: [5, 18, 2, 1]}]},
+  },
+}
+
+// And poppies do at the farms.
+{
+  type: "sprite", name: "habitat_poppies", size: [13, 13],
+  palette: {edge: "#172422", petal_light: "#e08a5a", petal: "#c94e32", heart: "#302c27", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [3, 0, 3, 1]}, {rect: [2, 1, 1, 2]}, {rect: [6, 1, 1, 4]}, {rect: [8, 2, 3, 1]}, {rect: [3, 3, 1, 4]}, {rect: [5, 3, 1, 4]}, {rect: [7, 3, 1, 2]}, {rect: [11, 3, 1, 2]}, {rect: [1, 4, 2, 1]}, {rect: [0, 5, 1, 2]}, {rect: [8, 5, 1, 5]}, {rect: [10, 5, 1, 5]}, {rect: [1, 7, 2, 1]}, {rect: [4, 7, 1, 2]}, {rect: [6, 7, 1, 2]}, {rect: [2, 8, 1, 2]}, {rect: [7, 8, 1, 1]}, {rect: [1, 9, 1, 1]}, {rect: [5, 9, 1, 1]}, {rect: [11, 9, 1, 1]}, {rect: [0, 10, 1, 1]}, {rect: [3, 10, 1, 1]}, {rect: [6, 10, 1, 1]}, {rect: [9, 10, 1, 1]}, {rect: [12, 10, 1, 1]}, {rect: [1, 11, 1, 1]}, {rect: [11, 11, 1, 1]}, {rect: [2, 12, 9, 1]}]},
+    petal_light: {union: [{rect: [3, 1, 1, 1]}, {rect: [8, 3, 1, 1]}, {rect: [1, 5, 1, 1]}]},
+    petal: {union: [{rect: [4, 1, 2, 1]}, {rect: [3, 2, 1, 1]}, {rect: [5, 2, 1, 1]}, {rect: [4, 3, 1, 1]}, {rect: [9, 3, 2, 1]}, {rect: [8, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [2, 5, 1, 1]}, {rect: [9, 5, 1, 1]}, {rect: [1, 6, 1, 1]}]},
+    heart: {union: [{rect: [4, 2, 1, 1]}, {rect: [9, 4, 1, 1]}, {rect: [2, 6, 1, 1]}]},
+    leaf_light: {union: [{rect: [4, 4, 1, 3]}, {rect: [9, 6, 1, 2]}, {rect: [3, 7, 1, 2]}, {rect: [7, 9, 1, 1]}, {rect: [1, 10, 2, 1]}, {rect: [10, 10, 2, 1]}]},
+    leaf: {union: [{rect: [5, 7, 1, 2]}, {rect: [9, 8, 1, 2]}, {rect: [3, 9, 2, 1]}, {rect: [6, 9, 1, 1]}, {rect: [4, 10, 2, 1]}, {rect: [7, 10, 2, 1]}, {rect: [3, 11, 2, 1]}, {rect: [6, 11, 1, 1]}, {rect: [8, 11, 2, 1]}]},
+    leaf_dark: {union: [{rect: [2, 11, 1, 1]}, {rect: [5, 11, 1, 1]}, {rect: [7, 11, 1, 1]}, {rect: [10, 11, 1, 1]}]},
+  },
+}
+
+// Flat on the ground from here on. Where creatures were beaten, again and again.
+{
+  type: "sprite", name: "habitat_trampled", size: [24, 11],
+  palette: {dent: "#173f39", blade_light: "#9dbc73", soil: "#7f4b2d", blade: "#6f9d55", soil_light: "#bd8b57"},
+  regions: {
+    dent: {union: [{rect: [6, 0, 2, 1]}, {rect: [12, 0, 3, 1]}, {rect: [4, 1, 2, 1]}, {rect: [8, 1, 4, 1]}, {rect: [16, 1, 2, 1]}, {rect: [3, 2, 1, 2]}, {rect: [18, 2, 2, 1]}, {rect: [12, 3, 1, 1]}, {rect: [21, 3, 1, 1]}, {rect: [2, 4, 1, 2]}, {rect: [9, 4, 3, 1]}, {rect: [22, 4, 1, 3]}, {rect: [5, 5, 1, 2]}, {rect: [18, 5, 1, 2]}, {rect: [1, 6, 1, 2]}, {rect: [6, 6, 1, 1]}, {rect: [19, 6, 1, 1]}, {rect: [21, 7, 1, 1]}, {rect: [2, 8, 2, 1]}, {rect: [11, 8, 2, 1]}, {rect: [20, 8, 1, 1]}, {rect: [4, 9, 2, 1]}, {rect: [10, 9, 1, 1]}, {rect: [13, 9, 1, 1]}, {rect: [19, 9, 1, 1]}, {rect: [6, 10, 4, 1]}, {rect: [14, 10, 5, 1]}]},
+    blade_light: {union: [{rect: [20, 0, 1, 1]}, {rect: [1, 1, 1, 1]}, {rect: [0, 4, 1, 1]}, {rect: [23, 5, 1, 1]}, {rect: [22, 9, 1, 1]}, {rect: [0, 10, 1, 1]}]},
+    soil: {union: [{rect: [6, 1, 2, 1]}, {rect: [12, 1, 4, 1]}, {rect: [4, 2, 3, 1]}, {rect: [9, 2, 5, 1]}, {rect: [16, 2, 2, 1]}, {rect: [4, 3, 1, 4]}, {rect: [10, 3, 2, 1]}, {rect: [13, 3, 2, 2]}, {rect: [18, 3, 3, 2]}, {rect: [3, 4, 1, 3]}, {rect: [5, 4, 1, 1]}, {rect: [8, 4, 1, 3]}, {rect: [12, 4, 1, 2]}, {rect: [15, 4, 1, 4]}, {rect: [17, 4, 1, 6]}, {rect: [21, 4, 1, 3]}, {rect: [6, 5, 2, 1]}, {rect: [9, 5, 3, 1]}, {rect: [16, 5, 1, 3]}, {rect: [19, 5, 2, 1]}, {rect: [2, 6, 1, 2]}, {rect: [7, 6, 1, 4]}, {rect: [20, 6, 1, 2]}, {rect: [5, 7, 2, 1]}, {rect: [11, 7, 4, 1]}, {rect: [18, 7, 2, 2]}, {rect: [4, 8, 1, 1]}, {rect: [8, 8, 3, 1]}, {rect: [13, 8, 2, 1]}, {rect: [6, 9, 1, 1]}, {rect: [8, 9, 2, 1]}, {rect: [14, 9, 3, 1]}, {rect: [18, 9, 1, 1]}]},
+    blade: {union: [{rect: [19, 1, 1, 1]}, {rect: [2, 2, 1, 1]}, {rect: [23, 4, 1, 1]}, {rect: [1, 5, 1, 1]}, {rect: [21, 8, 1, 1]}, {rect: [1, 9, 1, 1]}]},
+    soil_light: {union: [{rect: [7, 2, 2, 2]}, {rect: [14, 2, 2, 1]}, {rect: [5, 3, 2, 1]}, {rect: [9, 3, 1, 1]}, {rect: [15, 3, 3, 1]}, {rect: [6, 4, 2, 1]}, {rect: [16, 4, 1, 1]}, {rect: [13, 5, 2, 2]}, {rect: [9, 6, 4, 1]}, {rect: [3, 7, 2, 1]}, {rect: [8, 7, 3, 1]}, {rect: [5, 8, 2, 1]}, {rect: [15, 8, 2, 1]}]},
+  },
+}
+
+// Small feet of the morning.
+{
+  type: "sprite", name: "habitat_prints_bird", size: [16, 9],
+  palette: {dent: "#173f39"},
+  regions: {
+    dent: {union: [{rect: [0, 0, 1, 1]}, {rect: [3, 0, 1, 4]}, {rect: [10, 0, 1, 1]}, {rect: [1, 1, 1, 1]}, {rect: [5, 1, 1, 1]}, {rect: [11, 1, 1, 1]}, {rect: [13, 1, 1, 3]}, {rect: [15, 1, 1, 1]}, {rect: [2, 2, 1, 1]}, {rect: [4, 2, 1, 1]}, {rect: [12, 2, 1, 1]}, {rect: [14, 2, 1, 1]}, {rect: [5, 4, 1, 1]}, {rect: [8, 4, 1, 4]}, {rect: [6, 5, 1, 1]}, {rect: [10, 5, 1, 1]}, {rect: [15, 5, 1, 3]}, {rect: [7, 6, 1, 1]}, {rect: [9, 6, 1, 1]}, {rect: [12, 6, 1, 1]}, {rect: [13, 7, 2, 1]}, {rect: [14, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "habitat_prints_frog", size: [14, 9],
+  palette: {dent: "#173f39"},
+  regions: {
+    dent: {union: [{rect: [1, 0, 2, 1]}, {rect: [6, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [2, 1, 1, 2]}, {rect: [5, 1, 1, 2]}, {rect: [7, 1, 1, 1]}, {rect: [3, 2, 2, 2]}, {rect: [9, 2, 2, 1]}, {rect: [12, 2, 2, 1]}, {rect: [8, 3, 1, 1]}, {rect: [10, 3, 1, 3]}, {rect: [12, 3, 1, 1]}, {rect: [9, 4, 1, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 2, 1]}, {rect: [3, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [3, 6, 1, 3]}, {rect: [5, 6, 1, 1]}, {rect: [2, 7, 1, 1]}, {rect: [4, 7, 1, 1]}]},
+  },
+}
+
+// What a Frazel leaves on a doorstep.
+{
+  type: "sprite", name: "habitat_frost", size: [24, 10],
+  palette: {frost: "#cfe6dc", frost_shade: "#5f9fb0"},
+  regions: {
+    frost: {union: [{rect: [4, 0, 1, 10]}, {rect: [11, 0, 1, 6]}, {rect: [19, 0, 1, 4]}, {rect: [2, 1, 1, 1]}, {rect: [6, 1, 1, 1]}, {rect: [9, 1, 1, 1]}, {rect: [13, 1, 1, 1]}, {rect: [17, 1, 1, 1]}, {rect: [3, 2, 1, 1]}, {rect: [5, 2, 1, 1]}, {rect: [10, 2, 1, 1]}, {rect: [12, 2, 1, 1]}, {rect: [18, 2, 1, 1]}, {rect: [21, 2, 1, 2]}, {rect: [0, 3, 1, 1]}, {rect: [8, 3, 1, 1]}, {rect: [14, 3, 1, 1]}, {rect: [20, 3, 1, 3]}, {rect: [1, 4, 1, 1]}, {rect: [9, 4, 1, 2]}, {rect: [13, 4, 1, 2]}, {rect: [16, 4, 1, 2]}, {rect: [2, 5, 2, 1]}, {rect: [5, 5, 4, 1]}, {rect: [10, 5, 1, 5]}, {rect: [12, 5, 1, 2]}, {rect: [14, 5, 2, 1]}, {rect: [17, 5, 3, 1]}, {rect: [21, 5, 2, 1]}, {rect: [18, 6, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [5, 7, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [17, 7, 1, 1]}, {rect: [19, 7, 1, 1]}, {rect: [2, 8, 1, 1]}, {rect: [6, 8, 1, 1]}, {rect: [8, 8, 1, 1]}, {rect: [12, 8, 1, 1]}, {rect: [16, 8, 1, 1]}, {rect: [20, 8, 1, 1]}]},
+    frost_shade: {union: [{rect: [3, 3, 1, 1]}, {rect: [5, 3, 1, 1]}, {rect: [10, 3, 1, 1]}, {rect: [12, 3, 1, 1]}, {rect: [19, 4, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [8, 6, 1, 1]}, {rect: [14, 6, 1, 1]}, {rect: [21, 6, 1, 1]}, {rect: [0, 7, 1, 1]}, {rect: [22, 7, 1, 1]}]},
+  },
+}
+
+// Lily leaves on the ice pond, as wide as a frog needs them.
+{
+  type: "sprite", name: "habitat_lily", size: [18, 9],
+  palette: {water_edge: "#1d4459", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    water_edge: {union: [{rect: [4, 0, 8, 1]}, {rect: [2, 1, 2, 1]}, {rect: [12, 1, 2, 1]}, {rect: [1, 2, 1, 1]}, {rect: [14, 2, 1, 2]}, {rect: [0, 3, 1, 3]}, {rect: [13, 3, 1, 1]}, {rect: [8, 4, 4, 1]}, {rect: [14, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [13, 6, 1, 1]}, {rect: [2, 7, 2, 1]}, {rect: [12, 7, 1, 1]}, {rect: [4, 8, 8, 1]}]},
+    leaf_light: {union: [{rect: [4, 1, 8, 1]}, {rect: [2, 2, 4, 1]}, {rect: [10, 2, 4, 1]}, {rect: [1, 3, 2, 1]}, {rect: [12, 3, 1, 1]}, {rect: [1, 4, 1, 1]}]},
+    leaf: {union: [{rect: [6, 2, 4, 1]}, {rect: [3, 3, 5, 1]}, {rect: [10, 3, 2, 1]}, {rect: [2, 4, 5, 2]}, {rect: [1, 5, 1, 1]}, {rect: [8, 5, 6, 1]}, {rect: [3, 6, 10, 1]}]},
+    leaf_dark: {union: [{rect: [8, 3, 2, 1]}, {rect: [7, 4, 1, 2]}, {rect: [2, 6, 1, 1]}, {rect: [4, 7, 8, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "habitat_lily_flower", size: [18, 10],
+  palette: {edge: "#172422", flower: "#f3e6bd", flower_shade: "#d9a6ae", heart: "#ffd16a", water_edge: "#1d4459", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [8, 0, 2, 1]}, {rect: [3, 1, 5, 1]}, {rect: [10, 1, 3, 1]}, {rect: [2, 2, 1, 2]}, {rect: [5, 2, 1, 1]}, {rect: [10, 2, 1, 1]}, {rect: [13, 2, 1, 2]}, {rect: [3, 4, 1, 1]}, {rect: [12, 4, 1, 1]}, {rect: [4, 5, 2, 1]}, {rect: [10, 5, 2, 1]}, {rect: [6, 6, 4, 1]}]},
+    flower: {union: [{rect: [8, 1, 2, 2]}, {rect: [3, 2, 2, 1]}, {rect: [6, 2, 2, 1]}, {rect: [11, 2, 2, 1]}, {rect: [4, 3, 3, 1]}, {rect: [9, 3, 3, 1]}, {rect: [5, 4, 6, 1]}]},
+    flower_shade: {union: [{rect: [3, 3, 1, 1]}, {rect: [12, 3, 1, 1]}, {rect: [4, 4, 1, 1]}, {rect: [11, 4, 1, 1]}, {rect: [6, 5, 4, 1]}]},
+    heart: {rect: [7, 3, 2, 1]},
+    water_edge: {union: [{rect: [1, 4, 2, 1]}, {rect: [13, 4, 2, 1]}, {rect: [0, 5, 1, 2]}, {rect: [15, 5, 1, 1]}, {rect: [16, 6, 1, 1]}, {rect: [1, 7, 1, 1]}, {rect: [14, 7, 2, 1]}, {rect: [2, 8, 2, 1]}, {rect: [12, 8, 3, 1]}, {rect: [4, 9, 8, 1]}]},
+    leaf_light: {union: [{rect: [1, 5, 3, 1]}, {rect: [12, 5, 3, 1]}, {rect: [1, 6, 1, 1]}, {rect: [15, 6, 1, 1]}]},
+    leaf: {union: [{rect: [2, 6, 4, 1]}, {rect: [10, 6, 5, 1]}, {rect: [3, 7, 11, 1]}]},
+    leaf_dark: {union: [{rect: [2, 7, 1, 1]}, {rect: [4, 8, 8, 1]}]},
+  },
+}
+
+// What is for sale beside the bread, as long as the places are well that it comes from.
+{
+  type: "sprite", name: "habitat_goods_mushrooms", size: [16, 12],
+  palette: {edge: "#172422", cap_light: "#d8b27b", cap: "#b77942", stem: "#f3e6bd", basket: "#926741", basket_light: "#bd8b57", basket_dark: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [4, 0, 4, 1]}, {rect: [10, 0, 3, 1]}, {rect: [2, 1, 2, 1]}, {rect: [8, 1, 2, 1]}, {rect: [13, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [8, 2, 1, 2]}, {rect: [14, 2, 1, 1]}, {rect: [0, 3, 1, 5]}, {rect: [4, 3, 4, 1]}, {rect: [9, 3, 2, 1]}, {rect: [15, 3, 1, 1]}, {rect: [1, 4, 3, 1]}, {rect: [5, 4, 1, 2]}, {rect: [9, 4, 1, 1]}, {rect: [11, 4, 4, 1]}, {rect: [2, 5, 1, 1]}, {rect: [10, 5, 1, 1]}, {rect: [12, 5, 2, 1]}, {rect: [15, 5, 1, 3]}, {rect: [1, 8, 1, 2]}, {rect: [14, 8, 1, 2]}, {rect: [2, 10, 1, 1]}, {rect: [13, 10, 1, 1]}, {rect: [3, 11, 10, 1]}]},
+    cap_light: {union: [{rect: [4, 1, 2, 1]}, {rect: [10, 1, 2, 1]}, {rect: [2, 2, 2, 1]}, {rect: [9, 2, 1, 1]}, {rect: [1, 3, 1, 1]}, {rect: [6, 4, 2, 1]}]},
+    cap: {union: [{rect: [6, 1, 2, 2]}, {rect: [12, 1, 1, 3]}, {rect: [4, 2, 2, 1]}, {rect: [10, 2, 2, 1]}, {rect: [13, 2, 1, 2]}, {rect: [2, 3, 2, 1]}, {rect: [11, 3, 1, 1]}, {rect: [14, 3, 1, 1]}, {rect: [8, 4, 1, 2]}, {rect: [6, 5, 2, 1]}, {rect: [9, 5, 1, 1]}]},
+    stem: {union: [{rect: [4, 4, 1, 2]}, {rect: [10, 4, 1, 1]}, {rect: [3, 5, 1, 1]}, {rect: [11, 5, 1, 1]}]},
+    basket: {union: [{rect: [1, 5, 1, 1]}, {rect: [14, 5, 1, 2]}, {rect: [2, 7, 1, 2]}, {rect: [4, 7, 1, 2]}, {rect: [6, 7, 1, 2]}, {rect: [8, 7, 1, 2]}, {rect: [10, 7, 1, 2]}, {rect: [12, 7, 1, 3]}, {rect: [13, 9, 1, 1]}]},
+    basket_light: {union: [{rect: [1, 6, 13, 1]}, {rect: [2, 9, 10, 1]}]},
+    basket_dark: {union: [{rect: [1, 7, 1, 1]}, {rect: [3, 7, 1, 2]}, {rect: [5, 7, 1, 2]}, {rect: [7, 7, 1, 2]}, {rect: [9, 7, 1, 2]}, {rect: [11, 7, 1, 2]}, {rect: [13, 7, 2, 1]}, {rect: [13, 8, 1, 1]}, {rect: [3, 10, 10, 1]}]},
+  },
+}
+
+// The same basket when nobody picks any.
+{
+  type: "sprite", name: "habitat_goods_empty", size: [16, 12],
+  palette: {edge: "#172422", basket_dark: "#5a4534", basket: "#926741", basket_light: "#bd8b57"},
+  regions: {
+    edge: {union: [{rect: [2, 3, 12, 1]}, {rect: [1, 4, 1, 1]}, {rect: [14, 4, 1, 1]}, {rect: [0, 5, 1, 3]}, {rect: [2, 5, 1, 1]}, {rect: [13, 5, 1, 1]}, {rect: [15, 5, 1, 3]}, {rect: [1, 8, 1, 2]}, {rect: [14, 8, 1, 2]}, {rect: [2, 10, 1, 1]}, {rect: [13, 10, 1, 1]}, {rect: [3, 11, 10, 1]}]},
+    basket_dark: {union: [{rect: [2, 4, 12, 1]}, {rect: [3, 5, 10, 1]}, {rect: [1, 7, 1, 1]}, {rect: [3, 7, 1, 2]}, {rect: [5, 7, 1, 2]}, {rect: [7, 7, 1, 2]}, {rect: [9, 7, 1, 2]}, {rect: [11, 7, 1, 2]}, {rect: [13, 7, 2, 1]}, {rect: [13, 8, 1, 1]}, {rect: [3, 10, 10, 1]}]},
+    basket: {union: [{rect: [1, 5, 1, 1]}, {rect: [14, 5, 1, 2]}, {rect: [2, 7, 1, 2]}, {rect: [4, 7, 1, 2]}, {rect: [6, 7, 1, 2]}, {rect: [8, 7, 1, 2]}, {rect: [10, 7, 1, 2]}, {rect: [12, 7, 1, 3]}, {rect: [13, 9, 1, 1]}]},
+    basket_light: {union: [{rect: [1, 6, 13, 1]}, {rect: [2, 9, 10, 1]}]},
+  },
+}
+
+// Cress from the pool, in bunches.
+{
+  type: "sprite", name: "habitat_goods_cress", size: [16, 12],
+  palette: {edge: "#172422", leaf_light: "#9dbc73", leaf_pale: "#bdd28c", leaf: "#6f9d55", leaf_dark: "#285f52", string: "#e2d3ad", basket: "#926741", basket_light: "#bd8b57", basket_dark: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 2, 1]}, {rect: [6, 0, 3, 1]}, {rect: [12, 0, 2, 1]}, {rect: [1, 1, 1, 1]}, {rect: [4, 1, 2, 1]}, {rect: [9, 1, 3, 1]}, {rect: [14, 1, 1, 1]}, {rect: [0, 2, 1, 6]}, {rect: [10, 2, 1, 1]}, {rect: [15, 2, 1, 6]}, {rect: [1, 4, 1, 1]}, {rect: [14, 4, 1, 1]}, {rect: [2, 5, 2, 1]}, {rect: [6, 5, 2, 1]}, {rect: [10, 5, 2, 1]}, {rect: [13, 5, 1, 1]}, {rect: [1, 8, 1, 2]}, {rect: [14, 8, 1, 2]}, {rect: [2, 10, 1, 1]}, {rect: [13, 10, 1, 1]}, {rect: [3, 11, 10, 1]}]},
+    leaf_light: {union: [{rect: [2, 1, 1, 1]}, {rect: [6, 1, 1, 1]}, {rect: [8, 1, 1, 2]}, {rect: [13, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [4, 2, 2, 1]}, {rect: [11, 2, 1, 1]}, {rect: [14, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [7, 3, 1, 1]}, {rect: [10, 3, 1, 1]}, {rect: [13, 3, 1, 1]}, {rect: [9, 4, 1, 1]}]},
+    leaf_pale: {union: [{rect: [3, 1, 1, 1]}, {rect: [7, 1, 1, 1]}, {rect: [12, 1, 1, 2]}, {rect: [2, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [9, 2, 1, 1]}, {rect: [3, 3, 1, 1]}, {rect: [8, 3, 1, 1]}, {rect: [11, 3, 1, 1]}]},
+    leaf: {union: [{rect: [3, 2, 1, 1]}, {rect: [7, 2, 1, 1]}, {rect: [13, 2, 1, 1]}, {rect: [1, 3, 1, 1]}, {rect: [4, 3, 1, 1]}, {rect: [6, 3, 1, 2]}, {rect: [9, 3, 1, 1]}, {rect: [12, 3, 1, 3]}, {rect: [14, 3, 1, 1]}, {rect: [3, 4, 1, 1]}, {rect: [8, 4, 1, 2]}, {rect: [4, 5, 2, 1]}, {rect: [9, 5, 1, 1]}]},
+    leaf_dark: {union: [{rect: [5, 3, 1, 1]}, {rect: [2, 4, 1, 1]}, {rect: [7, 4, 1, 1]}, {rect: [13, 4, 1, 1]}]},
+    string: {union: [{rect: [4, 4, 2, 1]}, {rect: [10, 4, 2, 1]}]},
+    basket: {union: [{rect: [1, 5, 1, 1]}, {rect: [14, 5, 1, 2]}, {rect: [2, 7, 1, 2]}, {rect: [4, 7, 1, 2]}, {rect: [6, 7, 1, 2]}, {rect: [8, 7, 1, 2]}, {rect: [10, 7, 1, 2]}, {rect: [12, 7, 1, 3]}, {rect: [13, 9, 1, 1]}]},
+    basket_light: {union: [{rect: [1, 6, 13, 1]}, {rect: [2, 9, 10, 1]}]},
+    basket_dark: {union: [{rect: [1, 7, 1, 1]}, {rect: [3, 7, 1, 2]}, {rect: [5, 7, 1, 2]}, {rect: [7, 7, 1, 2]}, {rect: [9, 7, 1, 2]}, {rect: [11, 7, 1, 2]}, {rect: [13, 7, 2, 1]}, {rect: [13, 8, 1, 1]}, {rect: [3, 10, 10, 1]}]},
+  },
+}
+
+// Butter on ice, once somebody dares to fetch ice.
+{
+  type: "sprite", name: "habitat_goods_butter", size: [16, 11],
+  palette: {edge: "#172422", butter_light: "#f3e6bd", butter: "#ffd16a", butter_shade: "#d0a466", ice: "#cfe6dc", ice_shade: "#5f9fb0", basket_light: "#bd8b57", basket: "#926741", basket_dark: "#5a4534"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 6, 1]}, {rect: [4, 1, 1, 4]}, {rect: [11, 1, 1, 3]}, {rect: [1, 3, 3, 1]}, {rect: [12, 3, 3, 1]}, {rect: [0, 4, 1, 7]}, {rect: [10, 4, 1, 1]}, {rect: [15, 4, 1, 7]}, {rect: [5, 5, 5, 1]}, {rect: [1, 10, 14, 1]}]},
+    butter_light: {rect: [5, 1, 5, 1]},
+    butter: {union: [{rect: [10, 1, 1, 1]}, {rect: [5, 2, 5, 2]}]},
+    butter_shade: {union: [{rect: [10, 2, 1, 2]}, {rect: [5, 4, 5, 1]}]},
+    ice: {union: [{rect: [1, 4, 3, 1]}, {rect: [11, 4, 3, 1]}, {rect: [1, 5, 1, 1]}, {rect: [3, 5, 2, 1]}, {rect: [10, 5, 2, 1]}, {rect: [13, 5, 1, 1]}]},
+    ice_shade: {union: [{rect: [14, 4, 1, 2]}, {rect: [2, 5, 1, 1]}, {rect: [12, 5, 1, 1]}]},
+    basket_light: {union: [{rect: [1, 6, 13, 1]}, {rect: [1, 9, 12, 1]}]},
+    basket: {union: [{rect: [14, 6, 1, 1]}, {rect: [2, 7, 6, 2]}, {rect: [9, 7, 5, 2]}, {rect: [13, 9, 2, 1]}]},
+    basket_dark: {union: [{rect: [1, 7, 1, 2]}, {rect: [8, 7, 1, 2]}, {rect: [14, 7, 1, 2]}]},
+  },
+}
+
+// The tab of the places in the Field Journal: a tree by the water.
+{
+  type: "sprite", name: "journal_places", size: [14, 15],
+  palette: {edge: "#172422", leaf_light: "#9dbc73", leaf: "#6f9d55", leaf_dark: "#285f52", trunk: "#7f4b2d", bank: "#bd8b57", water: "#5f9fb0", water_light: "#cfe6dc"},
+  regions: {
+    edge: {union: [{rect: [4, 0, 4, 1]}, {rect: [2, 1, 2, 1]}, {rect: [8, 1, 2, 1]}, {rect: [1, 2, 1, 1]}, {rect: [9, 2, 2, 1]}, {rect: [0, 3, 1, 3]}, {rect: [11, 3, 1, 1]}, {rect: [12, 4, 1, 2]}, {rect: [1, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [2, 7, 3, 1]}, {rect: [9, 7, 2, 1]}, {rect: [4, 8, 2, 2]}, {rect: [8, 8, 1, 2]}, {rect: [10, 8, 4, 1]}, {rect: [0, 9, 4, 1]}, {rect: [9, 9, 1, 1]}, {rect: [13, 9, 1, 6]}, {rect: [0, 10, 1, 5]}, {rect: [11, 10, 2, 1]}, {rect: [4, 11, 7, 1]}, {rect: [1, 12, 3, 1]}, {rect: [1, 14, 12, 1]}]},
+    leaf_light: {union: [{rect: [4, 1, 3, 1]}, {rect: [2, 2, 3, 1]}, {rect: [1, 3, 2, 1]}, {rect: [6, 3, 2, 1]}, {rect: [1, 4, 1, 1]}, {rect: [5, 4, 1, 1]}]},
+    leaf: {union: [{rect: [7, 1, 1, 2]}, {rect: [5, 2, 2, 1]}, {rect: [8, 2, 1, 3]}, {rect: [3, 3, 3, 1]}, {rect: [9, 3, 1, 2]}, {rect: [2, 4, 3, 2]}, {rect: [6, 4, 2, 2]}, {rect: [1, 5, 1, 1]}, {rect: [5, 5, 1, 1]}, {rect: [3, 6, 2, 1]}]},
+    leaf_dark: {union: [{rect: [10, 3, 1, 4]}, {rect: [11, 4, 1, 2]}, {rect: [8, 5, 2, 2]}, {rect: [2, 6, 1, 1]}, {rect: [5, 6, 3, 1]}, {rect: [5, 7, 1, 1]}, {rect: [8, 7, 1, 1]}]},
+    trunk: {union: [{rect: [6, 7, 2, 4]}, {rect: [8, 10, 1, 1]}]},
+    bank: {union: [{rect: [10, 9, 3, 1]}, {rect: [1, 10, 5, 1]}, {rect: [9, 10, 2, 1]}, {rect: [1, 11, 3, 1]}]},
+    water: {union: [{rect: [11, 11, 2, 3]}, {rect: [4, 12, 1, 2]}, {rect: [7, 12, 4, 1]}, {rect: [1, 13, 3, 1]}, {rect: [5, 13, 2, 1]}, {rect: [9, 13, 2, 1]}]},
+    water_light: {union: [{rect: [5, 12, 2, 1]}, {rect: [7, 13, 2, 1]}]},
+  },
+}

@@ -1,7 +1,7 @@
 class_name WaryBehavior
 extends CreatureBehavior
 ## Watches the player and runs from quick steps. Whoever stands still for a
-## moment is trusted and may then come close.
+## moment is trusted and may then come close. An uneasy one runs sooner and trusts later.
 
 const NOTICE_DISTANCE := 300.0
 const LOSE_DISTANCE := 380.0
@@ -27,7 +27,7 @@ func opacity() -> float:
 func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	var distance := place.distance_to(player.place)
 	# It must have seen the player stand still, so both times count.
-	var is_calm := minf(seconds, player.still_seconds) >= STILL_SECONDS
+	var is_calm := minf(seconds, player.still_seconds) >= STILL_SECONDS * nerve
 	match state:
 		State.WANDER:
 			if distance > NOTICE_DISTANCE:
@@ -38,7 +38,7 @@ func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 				reset()
 			elif is_calm:
 				_enter(State.SETTLED)
-			elif distance < FLEE_DISTANCE and player.still_seconds == 0.0:
+			elif distance < FLEE_DISTANCE * nerve and player.still_seconds == 0.0:
 				_enter(State.FLEE)
 		State.FLEE:
 			if is_calm:
