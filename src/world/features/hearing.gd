@@ -1,7 +1,7 @@
 extends WorldFeature
 ## What the player hears in the world: the place they are in, their own steps, wild
-## creatures that notice them, and the great moments. It only listens to what the
-## other features do, so none of them has to know of it.
+## creatures that notice them, the rain and the night, and the great moments. It only
+## listens to what the other features do, so none of them has to know of it.
 
 const Pool := preload("res://src/world/features/pool.gd")
 ## The pool is heard this far from its middle.
@@ -18,9 +18,26 @@ const STEP_FRAMES := 2
 ## One foot sounds a little lower than the other.
 const FEET_PITCHES: Array[float] = [1.0, 0.92]
 
+## Under a roof, and under the leaves and the earth of the Hollow, the rain is far away
+## and the night is not heard at all.
+const COVERED: Array[StringName] = [&"clinic", &"hollow"]
+const RAIN_ON_A_ROOF := 0.2
+## Birds and people of these places are silent at night, when the night has its own sound.
+## Water and a loose shutter go on.
+const ASLEEP_AT_NIGHT: Array[StringName] = [&"town", &"fernwood", &"farmland"]
+## The night among houses. Everywhere else it is that of Fernwood.
+const TOWNS: Array[StringName] = [&"town", &"town_water", &"town_still"]
+## Where the leaves drip after a shower.
+const UNDER_TREES: Array[StringName] = [&"fernwood", &"farmland", &"pool_low", &"pool_full", &"pool_dry"]
+## Loudness changes in steps this small, so that nothing is set in every frame.
+const LOUDNESS_STEP := 0.05
+
 var _planks: Array[Rect2] = []
 var _states: Dictionary[VisibleCreature, CreatureBehavior.State] = {}
 var _call_pause := 0.0
+## The part of the day that was heard last.
+var _part := WorldClock.Part.MORNING
+var _place := &""
 
 
 func setup() -> void:
@@ -31,6 +48,8 @@ func setup() -> void:
 	world.player._sprite.frame_changed.connect(_on_player_frame)
 	session.world_state.changed.connect(_on_fact_changed)
 	session.rested.connect(Sound.play.bind(&"world/clinic"))
+	_part = session.clock.part()
+	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
 	_listen()
 
@@ -48,7 +67,40 @@ func _listen() -> void:
 	var camera := get_viewport().get_camera_2d()
 	if camera != null and camera.get_parent() != world.player:
 		ear = camera.global_position
-	Sound.stay_in(place_at(ear, session.world_state))
+	_place = place_at(ear, session.world_state)
+	Sound.stay_among(heard_in(_place, session.clock))
+
+
+## The place itself, and the rain and the night in it, each with how loud it is.
+static func heard_in(place: StringName, clock: WorldClock) -> Dictionary[StringName, float]:
+	var is_covered := place in COVERED
+	var night := 0.0 if is_covered else clock.night()
+	var rain := clock.rain() * (RAIN_ON_A_ROOF if is_covered else 1.0)
+	var all: Dictionary[StringName, float] = {place: 1.0 - night if place in ASLEEP_AT_NIGHT else 1.0}
+	all[&"night_town" if place in TOWNS else &"night_fernwood"] = night
+	all[&"rain_light"] = rain
+	all[&"rain_strong"] = 0.0 if is_covered else rain * clock.downpour()
+	# The leaves let go of the water for as long as the puddles last.
+	all[&"drops"] = clock.wetness() * (1.0 - clock.rain()) if place in UNDER_TREES else 0.0
+	var result: Dictionary[StringName, float] = {}
+	for sound in all:
+		var loud := snappedf(all[sound], LOUDNESS_STEP)
+		if loud > 0.0:
+			result[sound] = loud
+	return result
+
+
+## The evening and the morning are heard once when they come, also from the bed.
+func _on_clock_turned() -> void:
+	if session.clock.part() == _part:
+		return
+	_part = session.clock.part()
+	var loud := RAIN_ON_A_ROOF if _place in COVERED else 1.0
+	match _part:
+		WorldClock.Part.EVENING:
+			Sound.play_far(&"world/evening", loud)
+		WorldClock.Part.MORNING:
+			Sound.play_far(&"world/morning", loud)
 
 
 ## The name of what is heard here.

@@ -488,6 +488,24 @@ def clinic(sheet):
         sheet.bell(0.1 + index * 0.16, tone(name), 0.22, 0.16)
 
 
+def evening(sheet):
+    """The last bird of the day, three notes that sink, over a soft harmonium."""
+    for at, name, seconds, bend in ((0.1, "D5", 0.34, 0), (0.46, "B4", 0.34, 0), (0.84, "G4", 0.8, -1)):
+        sheet.note(at, seconds, tone(name), 0.42, "flute", 0.06, None, 0.14, bend=bend, sway=0.12, sway_rate=5)
+    for name, loud in (("G2", 0.34), ("D3", 0.26), ("B3", 0.12)):
+        sheet.note(0.2, 1.75, tone(name), loud, "reed", 0.5, None, 0.8)
+    sheet.noise(0, 1.9, 420, 0.16, 0.7, 0.6, None, 0.8, to=260)
+
+
+def morning(sheet):
+    """The first bird, two short notes and one that rises, and leaves that stir."""
+    for at, name, seconds, bend in ((0.15, "D5", 0.13, 1), (0.34, "D5", 0.13, 1), (0.56, "G5", 0.4, 2)):
+        sheet.note(at, seconds, tone(name), 0.36, "flute", 0.03, None, 0.09, bend=bend, sway=0.15, sway_rate=8)
+    for at, name in ((0.3, "G3"), (0.6, "D4"), (0.9, "G4")):
+        sheet.note(at, 1.9 - at, tone(name), 0.2, "flute", 0.25, None, 0.6)
+    sheet.noise(0, 1.9, 700, 0.18, 0.7, 0.7, None, 0.8, to=1200)
+
+
 def snag(sheet):
     sheet.noise(0, 0.3, 280, 0.9, 0.9, 0.08, None, 0.12, to=520, flutter=0.6, flutter_rate=17)
     sheet.knock(0.26, 175, 0.7, 0.05)
@@ -649,6 +667,71 @@ def pool_dry(sheet):
         sheet.knock(at, 700, 0.08, 0.012)
 
 
+# The rain and the night. They are heard over a place or instead of it, so nothing in
+# them tells where the player is, apart from town and forest.
+
+
+def _patter(sheet, count, pitches, loud):
+    """Drops on leaves, wood and earth, all through the loop."""
+    chance = sheet.random.random
+    for _ in range(count):
+        at, pitch = chance() * PLACE_SECONDS, pitches[0] + (pitches[1] - pitches[0]) * chance()
+        sheet.noise(at, 0.03, pitch, loud * (0.3 + 0.7 * chance()), 1.6, 0.002, 0.007, 0.01)
+
+
+def _crickets(sheet, times, pitch, loud):
+    """A few soft strokes on a comb of wood, never as high as a real cricket."""
+    for at in times:
+        sheet.note(at, 0.62, pitch, loud, "flute", 0.14, None, 0.2, flutter=0.95, flutter_rate=17)
+
+
+def rain_light(sheet):
+    """Single drops on leaves, and a thin hush behind them."""
+    sheet.bed(1050, 0.3, 0.6, 0.4, (2, 3), 0.1)
+    _patter(sheet, 150, (700, 1700), 0.3)
+    for index in range(7):
+        sheet.drop(0.6 + index * 1.37, 420 + 70 * (index * 3 % 5), 0.1)
+
+
+def rain_strong(sheet):
+    """An even rush on the roofs and the ground, with water that runs off."""
+    sheet.bed(620, 0.6, 0.6, 0.25, (1, 3), 0.1)
+    sheet.bed(1500, 0.24, 0.6, 0.35, (2, 5), 0.1)
+    _patter(sheet, 260, (450, 1300), 0.22)
+    for index in range(12):
+        sheet.drop(0.3 + index * 0.81, 300 + 45 * (index * 5 % 7), 0.12, 0.11)
+
+
+def drops(sheet):
+    """After the rain: the leaves let go of it, one drop here and one there."""
+    sheet.bed(520, 0.09, 0.6, 0.5, (1, 2))
+    for at, pitch, loud in (
+        (0.5, 494, 0.3), (0.72, 440, 0.16), (1.9, 587, 0.26), (3.1, 392, 0.32), (3.26, 523, 0.15), (4.6, 659, 0.22),
+        (5.7, 440, 0.3), (6.1, 554, 0.17), (7.3, 494, 0.27), (8.2, 370, 0.32), (8.45, 587, 0.15), (9.2, 523, 0.2),
+    ):
+        sheet.drop(at, pitch, loud, 0.1)
+        sheet.noise(at, 0.03, 900, loud * 0.4, 1.2, 0.002, 0.007, 0.01)
+
+
+def night_town(sheet):
+    """The wind has gone down. Crickets by the wall, a sign, a gate somewhere."""
+    sheet.bed(170, 0.4, 0.6, 0.45, (1, 2), 0.15)
+    sheet.bed(600, 0.07, 0.7, 0.7, (2, 3))
+    _crickets(sheet, (0.8, 1.7, 2.6, 5.4, 6.3, 8.4), 1175, 0.07)
+    _creak(sheet, 4.0, 165, 0.05)
+    sheet.knock(7.6, 175, 0.08, 0.05)
+
+
+def night_fernwood(sheet):
+    """Hardly a leaf moves. Crickets near and far, and an owl that asks once."""
+    sheet.bed(250, 0.32, 0.6, 0.5, (1, 2), 0.2)
+    sheet.bed(1200, 0.08, 0.7, 0.85, (2, 3), 0.1)
+    _crickets(sheet, (0.6, 1.5, 2.4, 7.2, 8.1), 1109, 0.08)
+    _crickets(sheet, (1.1, 3.3, 6.6, 8.6), 1319, 0.04)
+    for at, seconds, bend in ((4.3, 0.42, -1), (5.0, 0.16, 0), (5.24, 0.6, -2)):
+        sheet.note(at, seconds, 349, 0.15, "flute", 0.08, None, 0.14, bend=bend, sway=0.2, sway_rate=7)
+
+
 # Music: a harmonium, plucked wood and a flute.
 
 
@@ -752,7 +835,9 @@ SOUNDS = {
     "battle/switch": (switch, 0.36, -23),
     "world/clinic": (clinic, 1.4, -21),
     "world/door": (door, 0.55, -22),
+    "world/evening": (evening, 2.0, -25),
     "world/glow": (glow, 1.6, -21),
+    "world/morning": (morning, 2.0, -25),
     "world/pool_free": (pool_free, 1.5, -21),
     "world/satchel": (satchel, 0.28, -25),
     "world/snag": (snag, 0.72, -21),
@@ -766,12 +851,17 @@ SOUNDS = {
     "music/ending": (ending, 22.0, -23),
     "music/start": (start, 16.0, -23),
     "places/clinic": (clinic_room, PLACE_SECONDS, -35),
+    "places/drops": (drops, PLACE_SECONDS, -36),
     "places/farmland": (farmland, PLACE_SECONDS, -33),
     "places/fernwood": (fernwood, PLACE_SECONDS, -33),
     "places/hollow": (hollow, PLACE_SECONDS, -32),
+    "places/night_fernwood": (night_fernwood, PLACE_SECONDS, -34),
+    "places/night_town": (night_town, PLACE_SECONDS, -34),
     "places/pool_dry": (pool_dry, PLACE_SECONDS, -34),
     "places/pool_full": (pool_full, PLACE_SECONDS, -32),
     "places/pool_low": (pool_low, PLACE_SECONDS, -34),
+    "places/rain_light": (rain_light, PLACE_SECONDS, -35),
+    "places/rain_strong": (rain_strong, PLACE_SECONDS, -31),
     "places/town": (town, PLACE_SECONDS, -33),
     "places/town_still": (town_still, PLACE_SECONDS, -33),
     "places/town_water": (town_water, PLACE_SECONDS, -31),
