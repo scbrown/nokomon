@@ -112,6 +112,260 @@ out = "assets/gen/green_neckerchief.png"
 #
 # === set: battle interface ===
 #
+[[images]]
+scale = 1
+sprite = "battle_button_techniques"
+out = "assets/gen/battle/button_techniques.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_techniques_focus"
+out = "assets/gen/battle/button_techniques_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_techniques_disabled"
+out = "assets/gen/battle/button_techniques_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct"
+out = "assets/gen/battle/button_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct_focus"
+out = "assets/gen/battle/button_instinct_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_instinct_disabled"
+out = "assets/gen/battle/button_instinct_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_focus_gem"
+out = "assets/gen/battle/focus_gem.png"
+
+[[images]]
+scale = 1
+sprite = "battle_card_opponent"
+out = "assets/gen/battle/card_opponent.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch"
+out = "assets/gen/battle/button_switch.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch_focus"
+out = "assets/gen/battle/button_switch_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_switch_disabled"
+out = "assets/gen/battle/button_switch_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw"
+out = "assets/gen/battle/button_withdraw.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw_focus"
+out = "assets/gen/battle/button_withdraw_focus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_button_withdraw_disabled"
+out = "assets/gen/battle/button_withdraw_disabled.png"
+
+[[images]]
+scale = 1
+sprite = "battle_card_player"
+out = "assets/gen/battle/card_player.png"
+
+[[images]]
+scale = 1
+sprite = "battle_medallion_opponent"
+out = "assets/gen/battle/medallion_opponent.png"
+
+[[images]]
+scale = 1
+sprite = "battle_medallion_player"
+out = "assets/gen/battle/medallion_player.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_tag"
+out = "assets/gen/battle/status_tag.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_bubble"
+out = "assets/gen/battle/intent_bubble.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_trough"
+out = "assets/gen/battle/hp_trough.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_high"
+out = "assets/gen/battle/hp_fill_high.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_half"
+out = "assets/gen/battle/hp_fill_half.png"
+
+[[images]]
+scale = 1
+sprite = "battle_hp_fill_low"
+out = "assets/gen/battle/hp_fill_low.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_techniques"
+out = "assets/gen/battle/command_techniques.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_instinct"
+out = "assets/gen/battle/command_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_switch"
+out = "assets/gen/battle/command_switch.png"
+
+[[images]]
+scale = 1
+sprite = "battle_command_withdraw"
+out = "assets/gen/battle/command_withdraw.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_fire"
+out = "assets/gen/battle/affinity_fire.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_water"
+out = "assets/gen/battle/affinity_water.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_earth"
+out = "assets/gen/battle/affinity_earth.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_air"
+out = "assets/gen/battle/affinity_air.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_plant"
+out = "assets/gen/battle/affinity_plant.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_ice"
+out = "assets/gen/battle/affinity_ice.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_ghost"
+out = "assets/gen/battle/affinity_ghost.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_mystic"
+out = "assets/gen/battle/affinity_mystic.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_poison"
+out = "assets/gen/battle/affinity_poison.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_bug"
+out = "assets/gen/battle/affinity_bug.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_beast"
+out = "assets/gen/battle/affinity_beast.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_electric"
+out = "assets/gen/battle/affinity_electric.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_fungus"
+out = "assets/gen/battle/affinity_fungus.png"
+
+[[images]]
+scale = 1
+sprite = "battle_affinity_dragon"
+out = "assets/gen/battle/affinity_dragon.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_scorched"
+out = "assets/gen/battle/status_scorched.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_poisoned"
+out = "assets/gen/battle/status_poisoned.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_soaked"
+out = "assets/gen/battle/status_soaked.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_rooted"
+out = "assets/gen/battle/status_rooted.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_dazed"
+out = "assets/gen/battle/status_dazed.png"
+
+[[images]]
+scale = 1
+sprite = "battle_status_drowsy"
+out = "assets/gen/battle/status_drowsy.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_strike"
+out = "assets/gen/battle/intent_strike.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_guard"
+out = "assets/gen/battle/intent_guard.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_hinder"
+out = "assets/gen/battle/intent_hinder.png"
+
+[[images]]
+scale = 1
+sprite = "battle_intent_recover"
+out = "assets/gen/battle/intent_recover.png"
 #
 #
 # === set: water and mill ===
