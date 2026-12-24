@@ -64,6 +64,18 @@ static func _collect() -> void:
 		_add("ending/to_the_%s_pool" % goes_to, closing.POOL_LINES[goes_to])
 	_add("ending/farewell", closing.FAREWELL)
 
+	# The old path at the farms.
+	var herd: GDScript = load(_FEATURES % "herd")
+	var path: GDScript = load(_FEATURES % "old_path")
+	_add_all("old_path/herd_", herd.SEEN[PathDecision.UNDECIDED])
+	_add_all("old_path/gate_", path.EXPLANATION)
+	_add("old_path/gate_lane", path.LANE_READY)
+	_add("old_path/question", path.QUESTION)
+	for goes: String in PathDecision.ANSWERS:
+		_add("old_path/%s_confirm" % goes, path.CONFIRM[goes][0])
+		_add("old_path/%s_work" % goes, path.WORK[goes])
+		_add_all("old_path/%s_herd_" % goes, herd.SEEN[goes])
+
 
 static func _add_all(group: String, words: PackedStringArray) -> void:
 	for index in words.size():

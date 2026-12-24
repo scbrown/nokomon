@@ -24,6 +24,8 @@ const REACH := 72.0
 ## Whoever is in sight, but not beside it, is seen by it.
 const SEES_FROM := 240.0
 const SEES_TO := 390.0
+## Of the way to it, so much must be straight ahead of somebody who is looking at it.
+const IN_FRONT := 0.5
 ## It lies still for so long before it gets up again.
 const PAUSE := 3.0
 ## How long each line about its getting up stands there, the first time.
@@ -195,7 +197,7 @@ func _may_get_up() -> bool:
 	var player := world.player.position
 	if not session.world_state.get_fact(SEEN):
 		# Nobody should miss this, so not behind their back.
-		if world.player.ahead().dot(_place - player) <= 0.0:
+		if world.player.ahead().dot(player.direction_to(_place)) < IN_FRONT:
 			return false
 		if session.clock.is_night() or not SIGNS.all(func(fact: StringName) -> bool: return session.world_state.get_fact(fact)):
 			return false
