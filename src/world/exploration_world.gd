@@ -111,9 +111,13 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	for feature in _features:
 		feature.setup()
 	# The world may have changed since the game was closed.
-	var place := _below_the_edge(player.position)
+	var place := player.position
+	if _inside_world(place, place) != place:
+		place = _into_the_open(place)
 	for feature in _features:
 		place = feature.wakes_at(place)
+	# A house, a tree or a rock that no feature has answered for.
+	place = _into_the_open(place)
 	if place != player.position:
 		place_player(place)
 
@@ -253,17 +257,19 @@ func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
 	return from
 
 
-## Somebody may have saved closer to the upper edge than one can go now, above a tree or the
-## rocks. They wake at the nearest open place below.
-func _below_the_edge(place: Vector2) -> Vector2:
-	if _inside_world(place, place) == place:
+## Where a saved game goes on that was closed at a place where nobody can stand now: closer to
+## the upper edge than one can go, or where something has been built since. Below comes
+## before above, and straight on before the sides. Nobody else is moved.
+func _into_the_open(place: Vector2) -> Vector2:
+	if _inside_world(place, place) == place and not _is_blocked(place):
 		return place
-	for distance in range(0, 240, 12):
+	for distance in range(0, 480, 12):
 		for side: float in [0.0, -1.0, 1.0]:
-			for down in range(0, distance + 1, 12):
-				var open := _inside_world(place, place) + Vector2(side * (distance - down), down)
-				if _inside_world(open, place) == open and not _is_blocked(open) and not NOOK.has_point(open):
-					return open
+			for along in range(0, distance + 1, 12):
+				for down: float in [1.0, -1.0]:
+					var open := _inside_world(place, place) + Vector2(side * (distance - along), down * along)
+					if _inside_world(open, place) == open and not _is_blocked(open):
+						return open
 	return place
 
 
