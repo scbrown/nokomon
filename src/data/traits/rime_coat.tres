@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"rime_coat"
 display_name = "Rime Coat"
-description = "Water freezes on its needles before it gets through, so it takes less damage from Water techniques."
+description = "Water freezes on its needles, so Water techniques do less damage."
 hook = 1
 amount = 0.5
 affinity = &"Water"

@@ -164,9 +164,12 @@ func _film() -> void:
 func _row(events: Array[BattleEvent], moments: Array[Array]) -> Image:
 	var at: Array[float] = []
 	var lengths: Array[float] = []
-	for event in events:
-		var line := BattleText.sentence(event, _screen._names[event.side], _screen._names[1], "")
-		lengths.append(_screen._seconds_of(event, line))
+	# As long as the battle will show each of them, which depends on what comes next.
+	_screen._begin_telling()
+	for index in events.size():
+		var line := _screen._line_of(events[index], "")
+		_screen._label_of(_screen._message).text = line
+		lengths.append(_screen._seconds_of(events[index], line, events[index + 1] if index + 1 < events.size() else null))
 	for moment in moments:
 		at.append(moment[1] if moment[1] >= 0.0 else lengths[moment[0]] + moment[1])
 	var result := Image.create_empty((FIELD.size.x + GAP) * moments.size() - GAP, FIELD.size.y, false, Image.FORMAT_RGB8)
