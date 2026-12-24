@@ -19,7 +19,8 @@ const PLACE := Vector2(1167, 666)
 const BASE_MIDDLE := Vector2(0, -15)
 const BASE_RADII := Vector2(108, 14)
 const REACH_SIDE := 126.0
-const REACH := 66.0
+## Only from close by, because creatures come up to the player on this path.
+const REACH := 44.0
 ## So many days after they were left alone they have grown.
 const GROWN_AFTER := 2
 

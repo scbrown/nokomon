@@ -55,7 +55,7 @@ const BIRDS_UP_SECONDS := 2.6
 ## The familiar pushes against both of them for so long.
 const WRONG_SECONDS := 2.0
 ## Where the familiar looks on from, counted from the boulder, and where it leans.
-const LOOKS_ON := Vector2(33, 78)
+const LOOKS_ON := Vector2(-66, 48)
 const WRONG_SIDE := Vector2(-90, -12)
 ## So far from its middle, above or below the player, so that both can be seen.
 const RIGHT_SIDE := 18.0

@@ -220,7 +220,7 @@ func _ditch() -> void:
 func _log(breaks: bool) -> void:
 	_at_time(1, 200)
 	var fallen := _main.world.get_node("NurseLog")
-	_stand_at(Vector2(1185, 696), "up")
+	_stand_at(Vector2(1185, 690), "up")
 	await _wait(0.8)
 	if not breaks:
 		await _save("21-the-log-on-the-path")
