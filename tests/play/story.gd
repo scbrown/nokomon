@@ -179,7 +179,8 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			await hands.until(
 				func() -> bool: return creature.behavior_rules.state == CreatureBehavior.State.SETTLED or not hands.is_free(), 3.0
 			)
-		if await hands.walk_to(creature.feet(), 60.0, creature):
+		# Somebody else may stand nearer and answer instead. Then come closer.
+		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
 			await hands.press(KEY_F)
 			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
 		await hands.finish_talking(300.0)
