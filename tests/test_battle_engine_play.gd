@@ -1,6 +1,6 @@
 extends SceneTree
 ## Whole battles between mixed parties with seeded choices. Each is played twice,
-## and from some turn on a third time by a copy that went through JSON.
+## and at the same time by a copy that goes through JSON before every turn.
 
 const BATTLES := 200
 const MOST_TURNS := 200
@@ -8,7 +8,6 @@ const MOST_TURNS := 200
 var failures := 0
 var _results := {}
 var _longest := 0
-var _copies := 0
 
 
 func _init() -> void:
@@ -17,9 +16,8 @@ func _init() -> void:
 		_expect(first == _play(battle_seed, false), "battle %d: the same input gives the same events" % battle_seed)
 	for result: StringName in [&"won", &"lost", &"withdrawn", &"befriended"]:
 		_expect(_results.get(result, 0) > 0, "some battle is %s" % result)
-	_expect(_copies > BATTLES / 2, "most battles were continued from a copy")
 	_expect(BattleState.from_dict(_with_unknown_species()) == null, "a battle with an unknown species is refused")
-	print("battle play: %s, longest %d turns, %d copies, %d failure(s)" % [_results, _longest, _copies, failures])
+	print("battle play: %s, longest %d turns, %d failure(s)" % [_results, _longest, failures])
 	quit(1 if failures else 0)
 
 
@@ -30,17 +28,13 @@ func _play(battle_seed: int, check: bool) -> String:
 	var kind: BattleState.Kind = battle_seed % 3 as BattleState.Kind
 	var parties: Array[Array] = [_party(random), _party(random)]
 	var battle := BattleState.create(parties[0], parties[1], kind)
-	var copy_at := random.randi_range(0, 8)
-	var copy: BattleState = null
+	var copy: BattleState = battle if check else null
 	var story := str(battle.opening_events())
 	var turns := 0
-	var steps := 0
 	while battle.result().is_empty() and turns < MOST_TURNS:
-		if steps == copy_at and check:
-			copy = BattleState.from_dict(JSON.parse_string(JSON.stringify(battle.to_dict())))
+		if copy != null:
+			copy = BattleState.from_dict(JSON.parse_string(JSON.stringify(copy.to_dict())))
 			_expect(copy.enemy_intent() == battle.enemy_intent(), "battle %d: the copy intends the same" % battle_seed)
-			_copies += 1
-		steps += 1
 		var intent := battle.enemy_intent()
 		var events: Array[BattleEvent]
 		var copied_events: Array[BattleEvent]
