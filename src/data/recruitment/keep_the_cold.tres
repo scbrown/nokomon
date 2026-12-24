@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"keep_the_cold"
+kind = 2
+seconds = 3.0
+hint = "It does not look at the food. It looks for the coldest place there is, and lies down in it."

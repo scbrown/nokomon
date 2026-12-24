@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"frazel"
+creature = &"frazel"
+position = Vector2(1104, 10260)
+whereabouts = "in the icehouse at the south edge of Brassleaf"
+lowest_level = 4
+highest_level = 4
+home = Rect2(1020, 10266, 720, 156)
+roams = false

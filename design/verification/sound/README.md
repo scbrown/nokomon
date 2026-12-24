@@ -9,7 +9,7 @@ the running game.
 | File | What it shows |
 | --- | --- |
 | [`measurements.md`](measurements.md) | length, size, peak and loudness of all 69 files, and the step at each loop's seam |
-| [`calls.png`](calls.png) | the spectra of the fifteen calls; grown creatures beside their first form |
+| [`calls.png`](calls.png) | the spectra of all calls; grown creatures beside their first form |
 | [`heard.md`](heard.md) | what was heard, and when, during a scripted walk, a battle and the ending |
 | [`heard.ogg`](heard.ogg), [`heard.png`](heard.png) | what came out of the game meanwhile, and its spectrum |
 | `start-menu.png`, `pause-menu.png` | the volumes in both menus |

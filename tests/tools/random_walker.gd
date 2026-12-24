@@ -55,6 +55,7 @@ const BEGINNINGS: Array[Dictionary] = [
 	{"at": Vector2(1670, 330), "party": {"ampust": 1, "mossling": 1}, "hurt": true},
 	{"at": Vector2(954, 780), "party": {"ampust": 5}, "facts": {"burrow_stones_cleared": 1}},
 	{"at": Vector2(1335, 330), "party": {"ampust": 6, "mossling": 5}, "facts": {"burrow_stones_cleared": 2, "adaptation_burrow": true, "tunnel_open": true}, "hurt": true},
+	{"at": IcehouseInside.DOOR, "party": {"ampust": 6}, "facts": {"adaptation_glow": true}},
 ]
 
 

@@ -13,11 +13,12 @@ being hit, pushed back.
 
 ![Mossling, Cindervole, Gloamoth, Brackenewt and Ampust](strikes-and-is-hit-1.png)
 ![Mossbarrow, Kilnvole, Mirewarden, Antlermoth and Srmimilghel](strikes-and-is-hit-2.png)
-![Sparchin, Levinback, Lambcap, Ringram and Galewit](strikes-and-is-hit-3.png)
+![Sparchin, Levinback, Lambcap, Ringram, Galewit and Frazel](strikes-and-is-hit-3.png)
 
 The five creatures of the farmland each have their own way. Sparchin rolls at the other
 one as a ball, Levinback charges with its quills alight, Lambcap butts with its cap,
-Ringram lowers its horns and Galewit dives.
+Ringram lowers its horns and Galewit dives. Frazel, tall and thin at rest, strikes as one
+long line.
 
 Ampust and Srmimilghel are the pictures that were always there. The game squashes them,
 stretches them and leans them over their feet by leaving out, repeating and moving
@@ -28,18 +29,19 @@ What they wear goes with them:
 
 ![Ampust, Srmimilghel and Brackenewt with a bowler hat and a scarf](dressed.png)
 
-On both sides, each creature of the farmland against another one of its kind:
+On both sides, each creature of the farmland, and Frazel, against another one of its kind:
 
-![Sparchin, Levinback, Lambcap, Ringram and Galewit, both sides in a bowler hat and a scarf](dressed-on-both-sides.png)
+![Sparchin, Levinback, Lambcap, Ringram, Galewit and Frazel, both sides in a bowler hat and a scarf](dressed-on-both-sides.png)
 
 ## Every creature uses its Instinct and is spent
 
 ![The first five](instinct-and-spent-1.png)
 ![The next five](instinct-and-spent-2.png)
-![The five of the farmland](instinct-and-spent-3.png)
+![The five of the farmland, and Frazel](instinct-and-spent-3.png)
 
 Sparchin and Levinback set every quill on end, Lambcap puffs up its fleece, a third
-mushroom comes up on Ringram's back, and Galewit trails a wing that is quite sound.
+mushroom comes up on Ringram's back, Galewit trails a wing that is quite sound, and Frazel
+breathes frost along the ground.
 
 ## How well a hit works
 
