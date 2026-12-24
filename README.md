@@ -277,13 +277,25 @@ godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
 ```
 
+## The clinic
+
+Interact at the clinic door in Brassleaf and the doctor heals the whole party
+for free. After a lost battle the party wakes there, healed.
+
+![Waking at the clinic after a lost battle](design/verification/clinic/2-wake-at-clinic.png)
+
+```sh
+godot --headless --path . --script tests/test_clinic.gd
+godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd -- <folder>
+```
+
 ## Saving
 
 The game keeps one local save, `user://save.json` (browser storage on the web):
 the party with given names, level, HP and cosmetics, the satchel, and the
-player's region and position. It saves by itself after an encounter ends and
-after a satchel change, never during a battle, and continues from the save at
-start. Walking alone does not save.
+player's region and position. It saves by itself after an encounter ends, after
+a satchel change and when the clinic heals someone, never during a battle, and
+continues from the save at start. Walking alone does not save.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
   IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
