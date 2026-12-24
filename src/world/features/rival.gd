@@ -26,12 +26,27 @@ const EXPLANATION: PackedStringArray = [
 	"My family lives in Brassleaf. The well is dry, and my mother carries water up from the river, every day, twice.",
 	"There is a spring in the Hollow and one old sluice. Before anyone decides where that water goes, I want to know whose hands it is in.",
 ]
-const AGAIN: PackedStringArray = ["Everyone back on their feet? So are mine. The same three, in the same order."]
-const QUESTION := "Battle Corin and his three creatures?"
+const AGAIN: PackedStringArray = ["Everyone back on their feet? So are mine, and they come in the same order."]
+## When six come against him, somebody else wants to battle, too.
+const FULL_PARTY: PackedStringArray = [
+	"Six of you! Then Ash comes along as well. She is Clinker's sister and will not be left out.",
+]
+## What he would do. He turns nobody away for it.
+const WOULD_WAIT := {
+	Readiness.WEAK: [
+		"May I be honest? In your place I would wait. Mine have walked these woods since spring.",
+		"A few more friends, a little practice, and it will be a fair match. But it is your choice.",
+	],
+	Readiness.TIRED: [
+		"Yours look tired from the walk. In your place I would see the doctor first. I am not going anywhere.",
+	],
+}
+const QUESTION := "Battle Corin and his %s creatures?"
+const NUMBERS := {3: "three", 4: "four"}
 const ANSWERS: PackedStringArray = ["Not yet", "Yes, we are ready"]
 const LATER: PackedStringArray = ["Take your time. The spring has waited longer than I have."]
 const WON: PackedStringArray = [
-	"That settles it. Lantern, Clinker, Datum: well done, all three of you.",
+	"That settles it. Lantern, Clinker, Datum: well done, all of you.",
 	"Then the water is in good hands. When you stand at the sluice, think of the people who carry it up the hill.",
 	"I will not tell you that it is easy. I have seen the pool, too.",
 ]
@@ -85,12 +100,18 @@ func _meet(player_position: Vector2) -> void:
 func _challenge() -> void:
 	await dialogue.say(SPEAKER, AGAIN if _explained else EXPLANATION)
 	_explained = true
+	var encounter := ContentCatalog.encounter(ENCOUNTER)
+	var opponents := encounter.create_party(_fit_creatures())
+	if opponents.size() > encounter.creatures.size():
+		await dialogue.say(SPEAKER, FULL_PARTY)
+	var readiness := Readiness.of(session.party, session.world_state, encounter)
+	if WOULD_WAIT.has(readiness):
+		await dialogue.say(SPEAKER, WOULD_WAIT[readiness])
 	# The first answer changes nothing, because the player may be hurrying through.
-	if await dialogue.choose(QUESTION, ANSWERS) == 0:
+	if await dialogue.choose(QUESTION % NUMBERS[opponents.size()], ANSWERS) == 0:
 		await dialogue.say(SPEAKER, LATER)
 		return
-	var encounter := ContentCatalog.encounter(ENCOUNTER)
-	if await world.battle(encounter.create_party(), encounter.kind) != &"won":
+	if not await wins_against(encounter, opponents):
 		return
 	session.world_state.set_fact(BEATEN, true)
 	session.save()

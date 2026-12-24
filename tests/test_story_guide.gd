@@ -8,6 +8,7 @@ func _init() -> void:
 	var guide := StoryGuide
 	var alone := _party(1)
 	var two := _party(2)
+	var strong := _party(2, 12)
 	var tired := _party(2)
 	tired[0].current_hp = 0
 	var named := {&"familiar_name": "Soot"}
@@ -22,8 +23,8 @@ func _init() -> void:
 	_expect_step("a friend, but one is tired", tired, named, guide.TWO_FIT)
 	_expect_step("two are fit", two, named, guide.POOL)
 	_expect_step("the pool runs free", two, pool_done, guide.LESSON)
-	_expect_step("the familiar glows", two, glowing, guide.RIVAL)
-	_expect_step("the rival is beaten", two, past_rival, guide.HOLLOW)
+	_expect_step("the familiar glows", strong, glowing, guide.RIVAL)
+	_expect_step("the rival is beaten", strong, past_rival, guide.HOLLOW)
 	_expect_step("the guardian is calm", two, calm, guide.SLUICE)
 	for goes_to: String in ["town", "pool"]:
 		_expect_step("the water goes to the " + goes_to, two, _with(calm, {&"water_goes_to": goes_to}), guide.FREE_PLAY)
@@ -35,13 +36,19 @@ func _init() -> void:
 	_expect_step("past the rival without the pool", two, _with(named, {&"rival_beaten": true}), guide.LESSON)
 	_expect_step("tired in front of the Hollow", tired, past_rival, guide.TWO_FIT)
 	_expect_step("tired, but nothing left to battle", tired, calm, guide.SLUICE)
+	_test_ready_or_not(glowing, past_rival)
 
 	var lines := {}
 	for step in guide.LINES:
 		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
 		lines[text] = true
 		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
-	_expect(lines.size() == 9, "nine different lines")
+	_expect(lines.size() == 12, "a line of its own for each step")
+	for species in guide.FRIEND_LINES:
+		_expect(ContentCatalog.creature(species) != null, "%s is a creature" % species)
+		_expect(guide.FRIEND_LINES[species].length() <= 62, "the line for %s fits into the satchel" % species)
+	for line: String in guide.LINES.values() + guide.FRIEND_LINES.values():
+		_expect(not RegEx.create_from_string("[0-9]|level").search(line), "no level is written into a line: %s" % line)
 	_expect(guide.line(two, _state(pool_done)).begins_with("Soot watches"), "the familiar is called by its name")
 	for word: String in ["water", "sluice", "mill", "town", "pool", "choose", "decide"]:
 		for step: StringName in [guide.HOLLOW, guide.SLUICE]:
@@ -51,10 +58,46 @@ func _init() -> void:
 	quit(1 if failures else 0)
 
 
-func _party(size: int) -> Array[CreatureInstance]:
+## Friends and practice come before the rival and the guardian, until the party can
+## do it. That is told from the party and never from a level.
+func _test_ready_or_not(glowing: Dictionary, past_rival: Dictionary) -> void:
+	var guide := StoryGuide
+	for facts: Dictionary in [glowing, past_rival]:
+		var there := guide.HOLLOW if facts == past_rival else guide.RIVAL
+		_expect_step("two weak ones before " + there, _party(2), facts, guide.MORE_FRIENDS)
+		_expect_step("five weak ones before " + there, _party(5, 3), facts, guide.PRACTICE)
+		_expect_step("two strong ones before " + there, _party(2, 12), facts, there)
+		var hurt := _party(2, 12)
+		for creature in hurt:
+			creature.current_hp = 1
+		_expect_step("two strong ones, hurt, before " + there, hurt, facts, guide.REST)
+	var all_friends := glowing.duplicate()
+	for spawn in ContentCatalog.spawns():
+		all_friends[spawn.fact()] = true
+	_expect_step("nobody left to befriend", _party(2), all_friends, guide.PRACTICE)
+
+	# The nearest first, and then the next one.
+	var weak := _party(2)
+	_expect(guide.line(weak, _state(glowing)) == guide.FRIEND_LINES[&"mossling"], "Mossling is the nearest")
+	var one_more := _with(glowing, {&"befriended_mossling": true})
+	_expect(guide.line(weak, _state(one_more)) == guide.FRIEND_LINES[&"cindervole"], "then Cindervole")
+
+	# After a defeat the same party is not sent there again, but a stronger one is.
+	var corin := ContentCatalog.encounter(&"corin_vale")
+	var level := 4
+	while guide.step(_party(3, level), _state(glowing)) != guide.RIVAL:
+		level += 1
+	var party := _party(3, level)
+	var after := _state(glowing)
+	Readiness.note_defeat(after, corin, Readiness.margin(party, corin.create_party(party.size())))
+	_expect(guide.step(party, after) != guide.RIVAL, "not at once again: %s" % guide.step(party, after))
+	_expect(guide.step(_party(3, 20), after) == guide.RIVAL, "but when it has grown")
+
+
+func _party(size: int, level := 4) -> Array[CreatureInstance]:
 	var party: Array[CreatureInstance] = []
 	for index in size:
-		party.append(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4))
+		party.append(CreatureInstance.new(ContentCatalog.creature([&"mossling", &"brackenewt"][index % 2]), level))
 	return party
 
 

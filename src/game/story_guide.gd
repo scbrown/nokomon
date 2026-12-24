@@ -6,16 +6,27 @@ extends RefCounted
 ## A line hints at a place or a creature. It gives no orders, and before the
 ## water decision it does not say what is to be decided. The satchel has a single
 ## row for it, so it is short.
+##
+## Before the rival and the guardian it leads to friends, practice or the clinic
+## for as long as the party would hardly win. Readiness tells that from what the
+## party can do, so nobody who is strong enough is sent anywhere else first.
 
 const MEET_FAMILIAR := &"meet_familiar"
 const FIRST_FRIEND := &"first_friend"
 const TWO_FIT := &"two_fit"
 const POOL := &"pool"
 const LESSON := &"lesson"
+const MORE_FRIENDS := &"more_friends"
+const PRACTICE := &"practice"
+const REST := &"rest"
 const RIVAL := &"rival"
 const HOLLOW := &"hollow"
 const SLUICE := &"sluice"
 const FREE_PLAY := &"free_play"
+
+## So many friends are company enough; then practice does more. A sixth would also
+## bring out one more of the rival's.
+const COMPANY := 5
 
 const LINES: Dictionary[StringName, String] = {
 	MEET_FAMILIAR: "Something stirs in the cold locomotive by the tracks.",
@@ -23,15 +34,29 @@ const LINES: Dictionary[StringName, String] = {
 	TWO_FIT: "Two fit friends are safer than one. The clinic is open.",
 	POOL: "Two gold eyes watch from a choked pool in east Fernwood.",
 	LESSON: "{name} watches the pale moth above the ferns.",
+	MORE_FRIENDS: "There are more friends to be made in Fernwood.",
+	PRACTICE: "Every meeting in Fernwood makes your friends stronger.",
+	REST: "Your friends are tired. The clinic in Brassleaf is open.",
 	RIVAL: "Corin Vale waits where the path leaves Brassleaf.",
 	HOLLOW: "The Hollow in the east is dark, but {name} glows now.",
 	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
 	FREE_PLAY: "Brassleaf and Fernwood go on. There is still much to see.",
 }
+## Where the next friend can be found, by species.
+const FRIEND_LINES: Dictionary[StringName, String] = {
+	&"mossling": "Something small and green east of town is curious about you.",
+	&"srmimilghel": "The ground moves in a clearing by the path through Fernwood.",
+	&"cindervole": "Small sooty prints lead into the ferns south of the path.",
+	&"gloamoth": "Something pale hunts in the grove north of the ferns.",
+}
 
 
 static func line(party: Array[CreatureInstance], world_state: WorldState) -> String:
-	return LINES[step(party, world_state)].replace("{name}", WaterDecision.familiar_name(world_state))
+	var present := step(party, world_state)
+	var text := LINES[present]
+	if present == MORE_FRIENDS:
+		text = FRIEND_LINES.get(next_friend(world_state).creature, text)
+	return text.replace("{name}", WaterDecision.familiar_name(world_state))
 
 
 static func step(party: Array[CreatureInstance], world_state: WorldState) -> StringName:
@@ -52,7 +77,33 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		return POOL
 	if not world_state.get_fact(&"adaptation_glow"):
 		return LESSON
-	return HOLLOW if rival_beaten else RIVAL
+	if rival_beaten:
+		return _step_before(&"hollow_guardian", HOLLOW, party, world_state)
+	return _step_before(&"corin_vale", RIVAL, party, world_state)
+
+
+## `step_there` once the party is ready for this encounter, or what helps it first.
+static func _step_before(
+	encounter: StringName, step_there: StringName, party: Array[CreatureInstance], world_state: WorldState
+) -> StringName:
+	match Readiness.of(party, world_state, ContentCatalog.encounter(encounter)):
+		Readiness.READY:
+			return step_there
+		Readiness.TIRED:
+			return REST
+	return MORE_FRIENDS if party.size() < COMPANY and next_friend(world_state) != null else PRACTICE
+
+
+## The wild creature nearest to the town that has not become a friend, or null when
+## all have. Those who come after a friend are left out: they are there to practice.
+static func next_friend(world_state: WorldState) -> SpawnDefinition:
+	var nearest: SpawnDefinition
+	for spawn in ContentCatalog.spawns():
+		if not spawn.roams or not spawn.after.is_empty() or world_state.get_fact(spawn.fact()):
+			continue
+		if nearest == null or spawn.position.x < nearest.position.x:
+			nearest = spawn
+	return nearest
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

@@ -52,7 +52,7 @@ func _play_many(encounter: EncounterDefinition, size: int, style: Style, cells: 
 		var random := RandomNumberGenerator.new()
 		random.seed = battle_seed
 		var player := BattlePlayer.new(style, random)
-		var result := player.play(_party(random, size, LEVELS[encounter.id]), encounter.create_party(), encounter.kind)
+		var result := player.play(_party(random, size, LEVELS[encounter.id]), encounter.create_party(size), encounter.kind)
 		_expect(not result.is_empty(), "%s, battle %d ends" % [encounter.id, battle_seed])
 		won += int(result == &"won")
 		turns += player.turns

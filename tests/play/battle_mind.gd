@@ -35,10 +35,16 @@ var instincts_used: Dictionary[StringName, bool] = {}
 ## HP that moves of the player's own creatures gave back.
 var healed_by_moves := 0
 var switches := 0
+## Strikes with any technique and thinks of nothing else: no Instinct, no change of
+## places, no retreat.
+var is_careless := false
+## The same choices in every run.
+var _dice := RandomNumberGenerator.new()
 
 
 func _init(story_hands: Hands) -> void:
 	hands = story_hands
+	_dice.seed = 1
 
 
 ## Fight to the end. Returns what happened, for the report.
@@ -187,6 +193,8 @@ func _choose(goal: Goal, turn: int) -> Dictionary:
 			instinct = move
 		else:
 			strikes.append(move)
+	if is_careless:
+		return {"kind": MOVE, "move": strikes[_dice.randi_range(0, strikes.size() - 1)]}
 	strikes.sort_custom(func(left: MoveDefinition, right: MoveDefinition) -> bool:
 		return damage(left, me, foe) > damage(right, me, foe)
 	)
@@ -233,6 +241,8 @@ func _best_member() -> int:
 		able = range(session.party.size()).filter(
 			func(index: int) -> bool: return not session.party[index].is_fainted()
 		)
+	if is_careless:
+		return able[0] if not able.is_empty() else -1
 	var best := -1
 	var best_worth := -INF
 	for index: int in able:

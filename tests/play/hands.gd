@@ -17,8 +17,6 @@ const PAUSE := 5
 const PATIENCE := 240
 ## Letters a person reads in a second.
 const READING_SPEED := 25.0
-## In the clinic, in source pixels like everything in ClinicInside.
-const BEFORE_BACK_DOOR := Vector2(302, 199)
 const WALK_KEYS: Dictionary[Key, Vector2] = {
 	KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN,
 }
@@ -394,7 +392,7 @@ func _go_through_door(goal: ClinicInside.Area) -> bool:
 		door = ClinicInside.at(ClinicInside.BY_BACK_STEP)
 	elif here == ClinicInside.Area.ROOM:
 		var leads_back := goal == ClinicInside.Area.SANCTUARY
-		door = ClinicInside.at(BEFORE_BACK_DOOR if leads_back else ClinicInside.BY_FRONT_DOOR)
+		door = ClinicInside.at(ClinicInside.BY_BACK_DOOR if leads_back else ClinicInside.BY_FRONT_DOOR)
 	for attempt in 3:
 		# Walking up to a door may already lead through it.
 		if _area(world.player.position) == here and await walk_to(door, 6.0):

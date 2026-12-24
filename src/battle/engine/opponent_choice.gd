@@ -6,8 +6,8 @@ extends RefCounted
 ## moves or choice, so its intent can be shown first.
 ##
 ## 1. It uses its Instinct when that helps now, but never twice in a row and at
-##    most three times on the field: a creature that kept healing could hold out
-##    for ever, because moves do not run out.
+##    most three times on the field, and only once to recover: a creature that
+##    kept healing could hold out for ever, because moves do not run out.
 ## 2. Otherwise it uses the technique with the most power, counting affinity, and
 ##    counting a status or lowered stage that would work as a little more power.
 ## On a tie it takes the move that comes first.
@@ -18,6 +18,7 @@ const HINDER := &"hinder"
 const RECOVER := &"recover"
 
 const MOST_INSTINCTS := 3
+const MOST_RECOVERIES := 1
 const LOW_HP := 0.5
 const EFFECT_WORTH := 4.0
 
@@ -55,7 +56,8 @@ static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[String
 
 
 static func _may_use_instinct(id: StringName, me: BattleFighter) -> bool:
-	return id != me.last_move and me.instincts_used < MOST_INSTINCTS
+	var recovers := kind_of(ContentCatalog.move(id)) == RECOVER
+	return id != me.last_move and me.instincts_used < (MOST_RECOVERIES if recovers else MOST_INSTINCTS)
 
 
 static func _instinct_helps(move: MoveDefinition, me: BattleFighter, foe: BattleFighter) -> bool:

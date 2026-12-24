@@ -29,6 +29,11 @@ const WARNING: PackedStringArray = [
 	"Antlermoth. Once it is hurt, it lowers its antlers and holds quite still.",
 	"Do not strike it then. It takes the blow and gives it back three times as hard. Use the moment to recover.",
 ]
+## The familiar has a feeling for it. It holds nobody back.
+const WOULD_WAIT := {
+	Readiness.WEAK: "%s leans against your leg and looks back to the light of Fernwood. It would like stronger friends beside you first.",
+	Readiness.TIRED: "%s looks from one tired friend to the next, and then back toward the clinic.",
+}
 const QUESTION := "It will not let you pass. What do you do?"
 const ANSWERS: PackedStringArray = ["Step back", "Stand before it"]
 const CALMING: PackedStringArray = [
@@ -89,12 +94,15 @@ func _meet() -> void:
 func _face() -> void:
 	await dialogue.say(SPEAKER, MEETING)
 	await dialogue.say(JOURNAL, WARNING)
+	var encounter := ContentCatalog.encounter(ENCOUNTER)
+	var readiness := Readiness.of(session.party, session.world_state, encounter)
+	if WOULD_WAIT.has(readiness):
+		await dialogue.say(session.familiar.called(), [WOULD_WAIT[readiness] % session.familiar.called()])
 	_show("roused")
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION, ANSWERS) == 0:
 		return
-	var encounter := ContentCatalog.encounter(ENCOUNTER)
-	if await world.battle(encounter.create_party(), encounter.kind) != &"won":
+	if not await wins_against(encounter, encounter.create_party()):
 		return
 	session.world_state.set_fact(CALMED, true)
 	session.save()
