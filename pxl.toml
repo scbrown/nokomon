@@ -116,6 +116,120 @@ out = "assets/gen/green_neckerchief.png"
 #
 # === set: water and mill ===
 #
+[[images]]
+scale = 1
+sprite = "pool_full"
+out = "assets/gen/pool_full.png"
+
+[[images]]
+scale = 1
+sprite = "pool_low"
+out = "assets/gen/pool_low.png"
+
+[[images]]
+scale = 1
+sprite = "pool_dry"
+out = "assets/gen/pool_dry.png"
+
+[[images]]
+scale = 1
+sprite = "pool_scum"
+out = "assets/gen/pool_scum.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_green"
+out = "assets/gen/reeds_green.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_choked"
+out = "assets/gen/reeds_choked.png"
+
+[[images]]
+scale = 1
+sprite = "reeds_dry"
+out = "assets/gen/reeds_dry.png"
+
+[[images]]
+scale = 1
+sprite = "snag_log"
+out = "assets/gen/snag_log.png"
+
+[[images]]
+scale = 1
+sprite = "snag_stump"
+out = "assets/gen/snag_stump.png"
+
+[[images]]
+scale = 1
+sprite = "snag_brush"
+out = "assets/gen/snag_brush.png"
+
+[[images]]
+scale = 1
+sprite = "sluice_town"
+out = "assets/gen/sluice_town.png"
+
+[[images]]
+scale = 1
+sprite = "sluice_pool"
+out = "assets/gen/sluice_pool.png"
+
+[[images]]
+scale = 1
+sprite = "garden_cabbage_green"
+out = "assets/gen/garden_cabbage_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_beans_green"
+out = "assets/gen/garden_beans_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_squash_green"
+out = "assets/gen/garden_squash_green.png"
+
+[[images]]
+scale = 1
+sprite = "garden_cabbage_brown"
+out = "assets/gen/garden_cabbage_brown.png"
+
+[[images]]
+scale = 1
+sprite = "garden_beans_brown"
+out = "assets/gen/garden_beans_brown.png"
+
+[[images]]
+scale = 1
+sprite = "garden_squash_brown"
+out = "assets/gen/garden_squash_brown.png"
+
+[[images]]
+scale = 1
+sprite = "window_shuttered"
+out = "assets/gen/window_shuttered.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_0"
+out = "assets/gen/mill_turning_0.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_1"
+out = "assets/gen/mill_turning_1.png"
+
+[[images]]
+scale = 1
+composition = "mill_turning_2"
+out = "assets/gen/mill_turning_2.png"
+
+[[images]]
+scale = 1
+composition = "mill_standing"
+out = "assets/gen/mill_standing.png"
 #
 #
 # === set: guardian ===

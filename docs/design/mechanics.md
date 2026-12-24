@@ -219,7 +219,8 @@ World size 2880 x 1088. Each feature stays inside its own area.
 One source pixel is the same size everywhere in a scene. Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
-in battle. The setting is about 1900: no robots, no modern electronics. The
+in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
+colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
