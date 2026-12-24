@@ -11,6 +11,6 @@ fact = &"old_path_goes"
 value = "around"
 title = "The old path"
 made_for = "For the farms and Brassleaf"
-outcome = "The barley stands, and there is bread for every house."
+outcome = "The barley stands, and there is bread for every house. In Fernwood nobody goes down the old path, and moss grows over the four stones."
 price = "the way over the hill is long, and the young ones do not all arrive."
 picture = ExtResource("2")

@@ -162,6 +162,11 @@ func nod(down: bool) -> void:
 	_pose(_faces_right, Vector2i(0, 1) if down else Vector2i.ZERO, 1 if down else 0)
 
 
+## Turn to one side. For a creature that stands still.
+func look_to(right: bool) -> void:
+	_pose(right, _shift, _lean)
+
+
 func _shivers(state: CreatureBehavior.State) -> bool:
 	if not Settings.shaking_and_flashes:
 		return false

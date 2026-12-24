@@ -57,7 +57,7 @@ func mark_over(player_position: Vector2) -> Vector2:
 	for keepsake in KEEPSAKES:
 		if not _is_owned(keepsake.item) and _is_near(keepsake, player_position):
 			if keepsake.has("person"):
-				return WorldArt.over_person(Town.PEOPLE[keepsake.person])
+				return WorldArt.over_person(_place_of(keepsake.person))
 			return keepsake.place + MARK - Vector2(0, keepsake.get("height", 0)) * ExplorationWorld.PIXEL
 	return NOBODY
 
@@ -74,7 +74,12 @@ func _is_near(keepsake: Dictionary, player_position: Vector2) -> bool:
 	if not keepsake.has("person"):
 		return player_position.distance_to(keepsake.place) <= REACH
 	var has_friend := session.party.size() + session.sanctuary.size() > 1
-	return has_friend and player_position.distance_to(Town.PEOPLE[keepsake.person]) <= Town.REACH
+	return has_friend and player_position.distance_to(_place_of(keepsake.person)) <= Town.REACH
+
+
+## In the evening and in the rain it is given at the door.
+func _place_of(person: String) -> Vector2:
+	return PeopleDay.step_of(person, session.clock).place
 
 
 func _hand_over(keepsake: Dictionary) -> void:

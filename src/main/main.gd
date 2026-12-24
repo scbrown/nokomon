@@ -56,6 +56,7 @@ func _ready() -> void:
 	journal.close_requested.connect(_close_journal)
 	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
+	dialogue.opened.connect(func() -> void: world.player.make_room())
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
@@ -144,7 +145,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return
-	if _is_covered():
+	# While somebody bows or a door opens another text would let the player go too early.
+	if _is_covered() or not world.player.input_enabled:
 		return
 	if world.try_interact():
 		prompt.note_used(&"interact")

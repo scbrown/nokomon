@@ -373,7 +373,8 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
   `ColdBehavior`: it lies flat in warm air, runs from warm places and quick steps, and comes
   to whoever stands still in the cold. It is never met in a battle there.
 - **Last in line:** Drovewyrm alone, see "The last in the row". It lies like a row of
-  stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`.
+  stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`, or, while the
+  herd passes, a `GoesWithHerdBehavior`.
 - **Drinking slowly:** Hodmadross alone, see "What the slag leaves behind". `slag.gd` gives
   it a `SlowDrinkerBehavior`. It is never met in a battle there.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
@@ -456,6 +457,31 @@ player's back. From then on it decides:
 
 So the player does what the herd did, and no more: walk ahead, and wait for the last. The
 words under the player say what it does, and only at the end of the path what to do.
+
+**After the answer at the farms** ([old-path.md](old-path.md)) the lower path goes on, or
+does not. `DroveWalk` (`src/game/drove_walk.gd`) says from the clock and the answer where
+everybody is; the numbers are a **Proposal**. The herd comes only in the evening, three
+times, about a minute apart: out of the thicket in the southeast, west past the four
+stones, and away to the south by the stone with the tracks.
+
+| Answer | In Fernwood |
+| --- | --- |
+| none yet | nothing passes. Three signs, as above |
+| The path is open | five of them walk by slowly. As the last one passes, Drovewyrm gets up by itself, goes last as far as the stone, looks after them and comes back alone. Whoever is with it for most of that way, and there at its end, has its trust |
+| Led around | nobody comes. It lies there alone, and the moss grows over it: a little after three days, nearly all of it after eight |
+| A lane | four of them hurry by without a stop. When it is up, the last one is far ahead. It looks after them and lies down again |
+
+- The three signs lead to its trust after every answer, so no answer takes Drovewyrm away
+  from anybody. The one thing that waits is an evening on which the herd walks by slowly:
+  then it gets up for the herd, not for the player.
+- Whoever comes nearer to the animals than a few steps makes them run, and whoever stands
+  in the way of Drovewyrm makes it turn round. Both are over by the next time.
+- Whoever only looks on wins nothing and loses nothing, but has now seen the stones get up.
+- **As a friend** it goes ahead to its old bed for such an evening and looks after them
+  until the last one is gone. It comes and goes while nobody sees the place, and stays in
+  the party all the while.
+- By day prints of hooves lie on the path and beside the stones, where the herd passes.
+- The page about the decision in the journal says what has become of the path in Fernwood.
 
 **A battle** is possible. The key beside the stones, once they have been seen to get up,
 asks first, and the first answer leaves it in peace. It takes no food, a battle does not
@@ -543,16 +569,18 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
   have bad luck with it.
 - **The save** keeps two facts of the world, `clock_day` and `clock_seconds`. A save
   from before begins on the first morning; its version stays the same.
-- **The story does not know the time.** Everybody who says or does something for it is
-  there at every hour. `tests/test_time_and_weather.gd` asks them by day, in the evening
-  rain and in the night rain, and gets the same words.
+- **The story does not know the time.** Everybody who says or does something for it can
+  be asked at every hour, if need be through a door, and says the same.
+  `tests/test_people_day.gd` asks every person at hours all over four days, dry and wet,
+  and `tests/test_time_and_weather.gd` the places that answer.
+- **The people have a day**, see "The hours of the people".
 - **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the farms by one color. The night is
   blue but never black: creatures and paths must be readable, and dark
   is what the Hollow is for. Over the heads of creatures the signs keep their colors.
 - **Lamps:** two of the five lamps of Brassleaf burn from the evening until the morning.
   The town saves its oil while the mill stands still. When the water goes to the town
-  all five burn, by day as well, as before. The windows shine at night, but not those of
-  the mill keeper's house once the family has left. A familiar that glows lights the
+  all five burn, by day as well, as before. A window shines while somebody is at home
+  behind it, see "The hours of the people". A familiar that glows lights the
   same circle as in the Hollow, at the farms, in the clearing in the thicket and in
   the sanctuary behind the clinic as well. From inside the clinic it does not shine out through the wall.
 - **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
@@ -584,6 +612,35 @@ Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody ha
 night or the rain to go on, to fill the party or to win. The world has always somebody
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
 `comes`.
+
+### The hours of the people
+
+`PeopleDay` (`src/game/people_day.gd`) says from the clock alone where each of them is;
+`Folk` (`src/world/folk.gd`) draws them. All of it is a **Proposal**.
+
+| Who | In the evening and at night | In the rain |
+| --- | --- | --- |
+| Elder | in the ochre house, the first to go | there, too |
+| Child | in the red house by the clinic | there, too |
+| Porter | in the cab of the cold locomotive, with a lantern | there, too |
+| Mill keeper | in their house, the last to go; a note at the mill says so | in the mill |
+| Farmer | in the farmhouse | there, too |
+| Farmhand | in the open door of the barn, in sight | there, too |
+| Orchard keeper | stays out: whoever waits for antlers does not go to bed | under an apple tree, in sight |
+| Corin, the ice keeper, the milliner, the doctor | always where they are | always where they are |
+
+- They set out one after another, from the first part of the evening on, and are all out again soon after
+  dawn. A shower sends them in as well, and nobody comes out for less than a minute.
+- **They walk**, along ways that are free, and open a door at the end. Nobody vanishes in
+  sight. After a sleep they are simply where they are at that hour.
+- **A knock is answered.** The mark hangs over the door, the key asks there, and after a
+  word about the hour or the rain they say what they would say outside. Gifts, the biscuit,
+  both sides of the old path, the farmhand's idea and the trees for the lane are all to be
+  had at a door. So nobody waits for the morning to go on.
+- On the way they can be spoken to. Time stands still meanwhile, and so do they.
+- **A lit window means that somebody is at home**, by day in the rain as well. An empty
+  house is dark: the red house by the clinic stays so until the child is in, and that of the
+  mill keeper for good once the family has left.
 
 **Shaking and Flashes** in the pause menu is also for players whom flicker and movement
 in the world tire. When it is off, no drops fall, not in battles either, the rings change twice a second, nobody
@@ -866,7 +923,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
 `old_path_keeper_heard`, `old_path_herd_seen`, `old_path_herd_seen_again`, `lane_idea`,
 `lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
-`herd_spores_ready` (each rest brings one), `rival_beaten_again`,
+`herd_spores_ready` (each rest brings one), `drove_alone_since` (the day since which no herd
+will come through Fernwood; the moss grows from then on), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `slag_lime_open`, `slag_pond_drunk` (0 to 2), `slag_last_drink` (the day) and `slag_tended`
 (see "What the slag leaves behind"), `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
@@ -938,6 +996,8 @@ says from the clock and the answer where the herd is. Why it is so: [old-path.md
 - `old_path.gd`: the gate with the choice, and what is carried for a lane.
 - `herd.gd`: draws the herd, and notes when it was watched.
 - `farms.gd`, `farm_folk.gd`, `landmarks.gd`: the farms, their people and their places after it.
+- `drove_herd.gd`: draws the herd on the lower path in Fernwood; `drove.gd` has Drovewyrm.
+  `DroveWalk` holds the rules, and both herds are drawn as `HerdAnimal`.
 - `bread_stall.gd`, `town_water.gd`: bread, and what three people in Brassleaf say.
 - `rival.gd`: Corin offers one more battle, with somebody whom the answer has brought.
 
@@ -1036,7 +1096,9 @@ had its say after `water_goes_to` is set: the town, the pool, then the party by
 name. It is played once and not saved; whoever quits during it goes on in the open
 world (**Proposal**). What the words speak of can be seen while they stand there: Corin
 walks in before he speaks at the sluice, the familiar runs along the wet stones (or
-drinks), and the view of the pool lies so low that the bank is clear of the text.
+drinks), and the view of the pool lies so low that the bank is clear of the text. That view
+goes over the lower edge of the world. There the forest goes on for as long as the scene
+lasts, with ground, trees and the edge of the Hollow (`WorldScenery.forest_beyond()`).
 
 A new game is one without a save: the familiar feature then plays the opening
 scene and sets `familiar_name`. A save without that fact gets the default name.
@@ -1258,7 +1320,7 @@ each of them.
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
-| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| Townspeople by day, lamps | elder 309, 408; child 576, 408; porter 840, 543; their ways home are in `PeopleDay`; lamps at 468, 942 and 777, 936 | water decision, town side |
 | Milliner; their finds | 369, 879, the table at 423, 882; 404, 622; 1467, 712; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
@@ -1272,7 +1334,7 @@ each of them.
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
-| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897 | drove |
+| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897. The herd comes from 1860, 1236 along y 927 to 948, 1236 | drove, drove herd |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
@@ -1353,8 +1415,19 @@ and nothing that was open closes. `BattleLayout` has every place of a battle twi
 view of 640 x 360 and one of 360 x 640. A new screen, command or box needs both.
 `tests/test_upright.gd` opens every screen upright, and finds what is cut off or covered.
 
-Upright, the paper in the party screen has more room than the words need. The chosen friend,
-or the familiar, stands there large and in what it wears (`LargePortrait`, **Proposal**).
+**Pictures use the free room** (**Proposal**), always in whole pixels:
+
+- Upright, the chosen friend, or the familiar, stands large on the paper of the party screen
+  and in what it wears (`LargePortrait`). The rows of the party where nobody is are folded
+  away for that; at the sanctuary all are there, because a free place can be chosen.
+- In the outfit lists the friend stands large in every window. While an accessory has the
+  focus, the picture tries it on; nothing is worn before it is chosen.
+- Upright, the picture on a page of the journal grows into what the words leave free. When a
+  page is too full for the lowest windows, the words stand beside the picture instead.
+- Upright, the list of the satchel is only as high as its rows, and the item below it gets
+  the rest (`PictureRoom`).
+
+`tests/test_large_pictures.gd` looks at all of them, with one friend to six and with full pages.
 
 Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
 1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
@@ -1378,8 +1451,20 @@ Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 **Nothing hides anybody.** What is tall and stands in front of the player or a creature is
 see-through for as long as it covers more than a little of them (`SeeThrough`).
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
-Whoever must be seen is in the group `SeeThrough.SEEN`. Words in the world go through
-`WorldArt.draw_words()` or `place_words()`, which keep them inside a narrow view.
+Whoever must be seen is in the group `SeeThrough.SEEN`.
+
+**In a talk the player hides nobody** (**Proposal**). When a talk begins and the player stands
+in front of somebody, they step back by themselves, to the nearest open place where no more
+than a tenth of anybody is hidden, still facing them (`MakingRoom`). It is at most 24 source
+pixels away, and where there is no such place they go to the best one. People are in the
+group `MakingRoom.PEOPLE`, which `WorldArt.person()` puts them in.
+
+**Words in the world lie under nothing.** They are a `WorldWords`, which is told in every step
+where it belongs. It stays inside the view and goes the shortest way up, down or aside until
+it is clear of the buttons, the line of keys and the notice line, and where there is room also
+of people and creatures. Whatever covers a part of the world is in the group `WorldWords.COVERS`. Never draw
+words into the world by hand. The automatic player reports words that are covered
+(`tests/play/README.md`).
 
 One hand drew it all, so these hold for every new picture in the world:
 
@@ -1401,6 +1486,9 @@ One hand drew it all, so these hold for every new picture in the world:
   the middle of a round body looks like an open mouth. A new round creature, or a new
   cosmetic for the neck, needs such cuts too. Glasses sit on the eyes, which are somewhere
   else in every creature, so they have a cut for each.
+- A cosmetic has to be seen on whoever wears it. The first neckerchief had the green of
+  Mossling and is madder red now, a color that no creature has; its ID and its files are
+  still called `green_neckerchief`, because saves know it by that (**Proposal**).
 - Ampust and Srmimilghel were drawn by the owner on a finer grid, and nothing is painted
   into their pictures. Where a cosmetic sits on them is in `points.json` beside each
   picture, their cuts are in `accessories/hand_drawn_cuts.pxl`, and what lies outside
@@ -1508,6 +1596,28 @@ Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one be
 
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
+
+### How much room sounds have
+
+- **Two kinds of files.** Short sounds are `.wav`. Places and music are long, and are kept
+  as `.tres`: the script packs them (QOA) into the same bytes that Godot's import makes of
+  a `.wav`, a fifth of the size, or a quarter as text. The game plays the same samples
+  either way. `Sound.path_of(name)` knows the ending, so code only names the sound. What is
+  longer than about 2.4 seconds belongs in `PACKED`, in the script and in `Sound`.
+- **The end of a loop:** Godot 4.7 plays one sample from behind it, and in a packed sound
+  that is a wrong one, which clicks. So the script puts the first sample there once more.
+  `tests/test_sound.gd` listens to the seam as the engine plays it. A loop therefore has to
+  be among `PACKED`.
+- **The limit** is 6.2 MB for all files in `assets/sound/` (`tests/test_sounds.py`). It is for
+  the repository, which keeps every version of every file for ever. A short sound is about
+  24 kB there, a place 65 kB.
+- **The game file** holds every sound packed, so there a short sound costs about 5 kB and a
+  place 49 kB, whichever file it comes from.
+- **No lower rate for the places.** They have rustling up to their highest pitch. At 8000
+  instead of 12000 samples a second, what lies around 8000 Hz gets 26 dB weaker as the
+  engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
+- **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
+  this way.
 
 ### A sound pack
 

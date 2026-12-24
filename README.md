@@ -514,7 +514,7 @@ godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 
 Every sound is made by `scripts/make_sounds.py`, which needs only Python: 15 calls,
 eleven strikes, battles, steps, doors, menus, ten places and two melodies. The files
-are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
+are committed in `assets/sound/`, the long ones packed as the game holds them, and `tests/test_sounds.py` fails when one differs
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
 in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
 
@@ -544,6 +544,7 @@ python3 scripts/make_sounds.py            # make them all again
 python3 tests/test_sounds.py
 godot --headless --path . --script tests/test_sound.gd
 tests/tools/measure_sounds.py <folder>    # needs numpy and Pillow
+tests/tools/compare_sounds.py <before> <after> <folder>  # what two builds play; see hear_sounds.gd
 godot --headless --path . --script res://tests/tools/record_sound.gd -- <folder>
 ```
 
