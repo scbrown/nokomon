@@ -31,3 +31,29 @@ the rain; the bed leads to the morning or the evening, and its first answer chan
 in every second of four days creatures have a contrast of at least 2 to 1 against the
 forest floor, and paths of at least 1.4 to 1; the setting stops drops, flashes and shivers, and holds
 after a restart.
+
+## The web build before and after
+
+Processor seconds for each minute of play, in a browser that draws without a graphics
+card, at 1280 x 720. In every row both builds ran at the same time, so that whatever
+else the computer did met both: main by day, and this change at the hour of the row.
+From row to row the numbers are not comparable, because the computer was busy with
+other work.
+
+| Scene | Main, by day | This change | Pictures per second, both |
+| --- | --- | --- | --- |
+| Town, day | 42 | 50 | 8 |
+| Town, night | 56 | 46 | 8 |
+| Town, rain | 93 | 97 | 8 |
+| Town, rain at night | 109 | 106 | 9 |
+| Walking in the forest, day | 127 | 130 | 9 |
+| Walking in the forest, night | 88 | 86 | 8 |
+| Walking in the forest, rain | 68 | 62 | 8 |
+| Walking in the forest, rain at night | 39 | 40 | 8 |
+
+The build is no slower: the change is 10 lower to 8 higher, up in four rows, down in four.
+The download grows by 30 kB. By day there is no shade at all; at night only the squares of
+the shade that some light reaches look up lamps.
+
+`tests/play/play_story.py linux` plays the whole story to its end over several of these
+days, without knowing of the time.
