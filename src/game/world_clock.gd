@@ -132,7 +132,7 @@ func light() -> Color:
 	for index in range(1, LIGHT.size()):
 		if seconds < LIGHT[index][0]:
 			var from: float = LIGHT[index - 1][0]
-			var way := (seconds - from) / (LIGHT[index][0] - from)
+			var way: float = (seconds - from) / (LIGHT[index][0] - from)
 			result = (LIGHT[index - 1][1] as Color).lerp(LIGHT[index][1], way)
 			break
 	return result * Color.WHITE.lerp(CLOUDS, rain())

@@ -34,6 +34,10 @@ func _init() -> void:
 
 
 func _run() -> void:
+	# Eight times as fast, in the same steps as the game.
+	Engine.time_scale = 8.0
+	Engine.physics_ticks_per_second = 480
+	Engine.max_physics_steps_per_frame = 16
 	_test_day()
 	_test_sleeping()
 	_test_everybody_in_one_day()
