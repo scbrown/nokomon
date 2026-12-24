@@ -3,7 +3,7 @@ extends SceneTree
 ## stay readable over light and dark creatures, and differ without color.
 
 const FOLDER := "res://assets/gen/effects/"
-const EVENTS: Array[String] = ["heal", "guard", "stat_up", "stat_down"]
+const EVENTS: Array[String] = ["heal", "guard", "stat_up", "stat_down", "faint", "befriended"]
 const FRAME := Vector2i(32, 32)
 const FRAMES := 4
 ## Of 4096 pixels, how many must differ in lightness between two effects.
@@ -43,7 +43,7 @@ func _expected() -> Array[String]:
 		result.append("affinity_" + file.get_basename().to_lower())
 	for file in ResourceLoader.list_directory("res://src/data/statuses"):
 		result.append("status_" + file.get_basename())
-	_expect(result.size() == 24, "14 affinities, 6 statuses and 4 events (%d)" % result.size())
+	_expect(result.size() == 26, "14 affinities, 6 statuses and 6 events (%d)" % result.size())
 	return result
 
 
