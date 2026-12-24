@@ -117,7 +117,7 @@ func setup() -> void:
 	_person = WorldArt.person(self, "milliner", FEET)
 	WorldArt.stand(self, WorldArt.generated("milliner_table"), TABLE)
 	# A little lower than the table, so that it is drawn over it.
-	_on_table = WorldArt.lay(self, null, TABLE + Vector2(0, ExplorationWorld.PIXEL))
+	_on_table = WorldArt.lay(self, AttachmentPoints.accessory_texture(Millinery.PIECES.keys()[0]), TABLE + Vector2(0, ExplorationWorld.PIXEL))
 	for material in FINDS:
 		_finds[material] = WorldArt.stand(self, WorldArt.generated(FINDS[material].picture), FINDS[material].place)
 	session.world_state.changed.connect(func(_key: StringName) -> void: _show_state())
