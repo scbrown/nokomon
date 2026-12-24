@@ -56,7 +56,7 @@ func _play(goes_to: String) -> void:
 	_hud = dialogue.get_node("../Hud")
 	_hud.hide()
 	var players_camera := get_viewport().get_camera_2d()
-	var camera := Camera2D.new()
+	var camera := WorldCamera.new()
 	add_child(camera)
 
 	await _fade(1.0)
