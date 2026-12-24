@@ -3,6 +3,7 @@ extends SceneTree
 ## every other ground with a soft edge, sails that turn on a tower that does not, and
 ## a sample of 40 x 25 tiles where both states of the later choice show and count.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const GEN := "res://assets/gen/%s.png"
 const FOLDER := "res://assets/gen/farm/"
 const INK := Color("#172422")
@@ -31,6 +32,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var swatches := _image("earthy_swatches")
 	for x in swatches.get_width():
 		_palette[swatches.get_pixel(x, 0).to_html(false)] = true

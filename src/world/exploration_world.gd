@@ -142,6 +142,7 @@ func set_player_input_enabled(enabled: bool) -> void:
 
 ## Move the player at once, without the camera gliding after them.
 func place_player(position_value: Vector2) -> void:
+	_wild.show_all()
 	if FORMER_LANE.has_point(position_value):
 		position_value = FarmsLayout.at(FarmsLayout.BY_ROAD_END)
 	player.position = _inside_world(position_value, position_value)

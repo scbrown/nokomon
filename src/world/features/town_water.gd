@@ -56,6 +56,7 @@ const MILL_NOTE: PackedStringArray = ["\"Closed. Gone down the line to look for 
 ## Everything that changes with the decision, built anew each time.
 var _ground: Node2D
 var _standing: Node2D
+var _turning_mill: AnimatedSprite2D
 var _solid: Array[Rect2] = []
 
 
@@ -72,6 +73,17 @@ func setup() -> void:
 	for id: String in PEOPLE:
 		WorldArt.person(self, id, PEOPLE[id])
 	_show_state()
+
+
+## The wheel turns only for those who see it.
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_turning_mill):
+		return
+	var is_seen := WorldArt.is_near_view(self, MILL_FEET, 400.0)
+	if is_seen and not _turning_mill.is_playing():
+		_turning_mill.play()
+	elif not is_seen and _turning_mill.is_playing():
+		_turning_mill.pause()
 
 
 func interact(player_position: Vector2) -> bool:
@@ -175,3 +187,4 @@ func _build_turning_mill() -> void:
 	mill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_standing.add_child(mill)
 	mill.play()
+	_turning_mill = mill

@@ -7,7 +7,8 @@ extends RefCounted
 ##
 ## 1. It uses its Instinct when that helps now, but never twice in a row and at
 ##    most three times on the field: a creature that kept healing could hold out
-##    for ever, because moves do not run out.
+##    for ever, because moves do not run out. Wild ones do not recover at all, so
+##    that their battles stay short.
 ## 2. Otherwise it uses the technique with the most power, counting affinity and a
 ##    status that makes it worse, such as Soaked against Electric, and counting a
 ##    status or lowered stage that would work as a little more power.
@@ -37,13 +38,13 @@ static func kind_of(move: MoveDefinition) -> StringName:
 
 
 ## The move ID, or empty when there is none to choose from.
-static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[StringName]) -> StringName:
+static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[StringName], is_wild := false) -> StringName:
 	var best: StringName
 	var best_worth := -1.0
 	for id in move_ids:
 		var move := ContentCatalog.move(id)
 		if move.is_instinct:
-			if _may_use_instinct(id, me) and _instinct_helps(move, me, foe):
+			if _may_use_instinct(id, me, is_wild) and _instinct_helps(move, me, foe):
 				return id
 			continue
 		var worth := move.power * BattleRules.effectiveness_against(move.affinity, foe.creature.definition)
@@ -56,7 +57,9 @@ static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[String
 	return best
 
 
-static func _may_use_instinct(id: StringName, me: BattleFighter) -> bool:
+static func _may_use_instinct(id: StringName, me: BattleFighter, is_wild: bool) -> bool:
+	if is_wild and kind_of(ContentCatalog.move(id)) == RECOVER:
+		return false
 	return id != me.last_move and me.instincts_used < MOST_INSTINCTS
 
 

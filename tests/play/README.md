@@ -4,6 +4,9 @@
 tests/play/play_story.py                     # build the game, then play the web and the Linux build
 tests/play/play_story.py linux --no-build    # only one, with the build that is there
 tests/play/play_story.py --break heal --until pool_before
+tests/play/play_story.py --way hints         # go only where the game's hint says
+tests/play/play_story.py --way badly         # the same, but strike with anything and never heal
+tests/play/play_story.py --way farms         # from a new game to the farms and back
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
@@ -19,6 +22,11 @@ seen. It exits with 1 if a step failed or the engine reported an error or a warn
   is not done. It never counts as passed.
 - **failed** is everything else, also a step that takes too long or hangs.
 
+`--way hints` and `--way badly` leave out what the hints do not lead to, such as
+dressing a friend, and have steps of their own. They show whether somebody who
+only follows the hints arrives ready, and whether somebody who plays badly still gets
+to the end. Every defeat against Corin or Antlermoth is reported with the levels.
+
 `--break STEP` lets no key arrive during that step. It must then be reported as
 failed, which shows that the report can say so.
 
@@ -31,7 +39,7 @@ failed, which shows that the report can say so.
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
 | `way_finder.gd` | the way round everything solid, and round creatures |
-| `battle_mind.gd` | sensible choices in battle |
+| `battle_mind.gd` | sensible choices in battle, or careless ones |
 
 The player reads the state of the game to decide, and acts only through
 `InputEventKey`. That the keys of a real keyboard reach the game is checked by

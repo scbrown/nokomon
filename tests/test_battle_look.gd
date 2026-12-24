@@ -3,6 +3,7 @@ extends SceneTree
 ## having none, the place comes from where the player stands, the guardian shows
 ## its stance before the player chooses, the rival is seen, and nothing flickers.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const EVENT_SCRIPT := "res://src/battle/engine/battle_event.gd"
 const ENGINE_SCRIPT := "res://src/battle/engine/battle_state.gd"
 ## Of each kind that has an effect, one event that shows it and which it is.
@@ -50,6 +51,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_test_every_kind()
 	_test_every_move()
 	Engine.time_scale = 20.0

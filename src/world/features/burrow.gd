@@ -64,6 +64,8 @@ var _stones: Array[Sprite2D] = []
 var _vole: VisibleCreature
 var _vole_sign: CreatureSign
 var _signs: Node2D
+## What the signs were drawn from. They are drawn anew only when it changes.
+var _shown_signs := []
 var _familiar: WorldFeature
 var _calm := 0.0
 var _watched := 0.0
@@ -133,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		elif away > FAR:
 			_leave_alone()
 	_fade_vole(delta)
-	_signs.queue_redraw()
+	_show_signs()
 
 
 func _learn_along(delta: float) -> void:
@@ -267,22 +269,35 @@ func _fade_vole(delta: float) -> void:
 	_vole_sign.show_state(CreatureBehavior.State.WAIT if _stuck and not _lifting else CreatureBehavior.State.WANDER, 0.0)
 
 
+func _show_signs() -> void:
+	var signs := [_words(), _vole_digs() and _vole.visible, _familiar.is_there(self), _cleared(), _watched + _dug]
+	if signs != _shown_signs:
+		_shown_signs = signs
+		_signs.queue_redraw()
+
+
 func _draw_signs() -> void:
 	if _vole_digs() and _vole.visible:
 		WorldArt.draw_clods(_signs, VOLE_DIGS + Vector2(15, -6), 1.0, _watched + _dug)
 		if _familiar.is_there(self) and _cleared() > 0:
 			WorldArt.draw_clods(_signs, FAMILIAR_PLACE + Vector2(6, -3), -1.0, _watched + _dug)
-	var words := ""
-	if _lifting:
-		words = "Stand still. The stone comes up slowly" + _dots(_lifted)
-	elif _broken_off > 0.0:
-		words = "It slips into the grass. Stand still and it will come back."
-	elif _watched > 0.0 and not _stuck:
-		words = "Keep still" + _dots(_watched)
-	elif _stuck and not _busy:
-		words = "It cannot move the stone. It looks at you."
-	if not words.is_empty() and not session.familiar.digs():
+	var words := _words()
+	if not words.is_empty():
 		WorldArt.draw_words(_signs, Vector2(0, 117), words)
+
+
+func _words() -> String:
+	if session.familiar.digs():
+		return ""
+	if _lifting:
+		return "Stand still. The stone comes up slowly" + _dots(_lifted)
+	if _broken_off > 0.0:
+		return "It slips into the grass. Stand still and it will come back."
+	if _watched > 0.0 and not _stuck:
+		return "Keep still" + _dots(_watched)
+	if _stuck and not _busy:
+		return "It cannot move the stone. It looks at you."
+	return ""
 
 
 func _dots(seconds: float) -> String:

@@ -2,6 +2,7 @@ extends SceneTree
 ## Ways to play that nobody plans for must lead on, too: no engine error, no
 ## player who is held, no game that opens twice.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const TREATS := InventoryItemDefinition.Category.TREATS
 
 var failures := 0
@@ -24,6 +25,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_dead_ends_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	OS.add_logger(_errors)

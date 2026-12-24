@@ -3,6 +3,7 @@ extends SceneTree
 ## stones go while the player stands still, it learns to dig once and for good, turns
 ## up what lies buried, opens the way under the stump, and rests in the den.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Burrow := preload("res://src/world/features/burrow.gd")
 const Buried := preload("res://src/world/features/buried.gd")
 const Tunnel := preload("res://src/world/features/tunnel.gd")
@@ -20,10 +21,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Six times as fast, in the same steps of a sixtieth of a second.
-	Engine.time_scale = 6.0
-	Engine.physics_ticks_per_second = 360
-	Engine.max_physics_steps_per_frame = 12
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_burrow_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _start()

@@ -3,6 +3,7 @@ extends SceneTree
 ## nobody is shut in, what one can find, read, hear from people and sleep on, both states
 ## of the old path, and that a saved game goes on there.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const Folk := preload("res://src/world/features/farm_folk.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
@@ -26,9 +27,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_farms_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _start()

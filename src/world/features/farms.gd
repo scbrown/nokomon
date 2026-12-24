@@ -93,6 +93,7 @@ func _fit_to_place() -> void:
 	if is_here == _is_here:
 		return
 	_is_here = is_here
+	_rest_unless_seen()
 	# The rooms of the clinic and the den have a view of their own.
 	if is_here:
 		_show(FarmsLayout.AREA)
@@ -156,6 +157,13 @@ func _show_state() -> void:
 	)
 	scenery.position = FarmsLayout.CORNER
 	add_child(scenery)
+	_rest_unless_seen()
+
+
+## Nothing turns or sways for a player who is somewhere else.
+func _rest_unless_seen() -> void:
+	scenery.visible = _is_here
+	scenery.process_mode = Node.PROCESS_MODE_INHERIT if _is_here else Node.PROCESS_MODE_DISABLED
 
 
 func _fade_to(alpha: float, seconds: float) -> Tween:

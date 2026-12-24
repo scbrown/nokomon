@@ -13,3 +13,4 @@ script = ExtResource("1")
 id = &"hollow_guardian"
 kind = 2
 creatures = Array[ExtResource("2")]([SubResource("creature_1")])
+ready_margin = -20

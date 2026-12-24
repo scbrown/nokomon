@@ -210,19 +210,19 @@ func _line_at_farms(place: Vector2) -> String:
 func _meet() -> void:
 	companion.position = CAB
 	companion.offset = ON_FOOTPLATE
-	companion.play("rest_right")
+	WorldArt.play(companion, "rest_right")
 	# Up there it stands on iron, not on the ground.
 	_shadow.hide()
 	await dialogue.say("", [
 		"The old locomotive at the end of the line has been cold for years.",
 		"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
 	])
-	companion.play("walk_right")
+	WorldArt.play(companion, "walk_right")
 	_shadow.show()
 	var hop := create_tween()
 	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
 	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)
-	hop.tween_callback(companion.play.bind("idle_right"))
+	hop.tween_callback(WorldArt.play.bind(companion, &"idle_right"))
 	await dialogue.say("", ["It hops down, sniffs your hand and decides to stay."])
 	world.set_player_input_enabled(false)
 	var naming := NamingBox.new()
@@ -297,13 +297,13 @@ func _run_errand(delta: float) -> void:
 	companion.position = companion.position.move_toward(_errand, ERRAND_SPEED * delta)
 	if way == Vector2.ZERO:
 		_facing = _errand_pose.get_slice("_", 1)
-		companion.play(_errand_pose)
+		WorldArt.play(companion, _errand_pose)
 		return
 	if absf(way.x) > absf(way.y):
 		_facing = "right" if way.x > 0.0 else "left"
 	else:
 		_facing = "down" if way.y > 0.0 else "up"
-	companion.play("walk_" + _facing)
+	WorldArt.play(companion, "walk_" + _facing)
 
 
 func _follow(delta: float) -> void:
@@ -322,7 +322,7 @@ func _follow(delta: float) -> void:
 		_walking = true
 	if not _walking:
 		_still_for += delta
-		companion.play(_resting_pose() + _facing)
+		WorldArt.play(companion, _resting_pose() + _facing)
 		return
 
 	_still_for = 0.0
@@ -340,7 +340,7 @@ func _follow(delta: float) -> void:
 		_facing = "right" if moved.x > 0.0 else "left"
 	elif moved.y != 0.0:
 		_facing = "down" if moved.y > 0.0 else "up"
-	companion.play("walk_" + _facing)
+	WorldArt.play(companion, "walk_" + _facing)
 
 
 func _resting_pose() -> String:
@@ -352,6 +352,7 @@ func _resting_pose() -> String:
 ## The lesson. It waits while a box, the satchel or a battle is open, and starts
 ## again when the player walks.
 func _watch(delta: float) -> void:
+	var had_signs := _watched > 0.0 or _broken_off > 0.0
 	_broken_off = maxf(_broken_off - delta, 0.0)
 	var player := world.player
 	if not FERNS.has_point(player.position) or player.velocity != Vector2.ZERO:
@@ -362,7 +363,8 @@ func _watch(delta: float) -> void:
 		_watched += delta
 		if _watched >= WATCH_TIME:
 			_learn()
-	_signs.queue_redraw()
+	if had_signs or _watched > 0.0:
+		_signs.queue_redraw()
 
 
 func _learn() -> void:
@@ -384,7 +386,7 @@ func _draw_signs() -> void:
 	if _watched <= 0.0:
 		return
 	var moth := world.creature_named("Gloamoth")
-	var from := moth.position if moth != null else GROVE
+	var from := moth.feet() - Vector2(0, VisibleCreature.GROUND) if moth != null else GROVE
 	var to := companion.position + Vector2(0, -30)
 	var progress := _watched / WATCH_TIME
 	var motes := 5 + int(progress * 16.0)
