@@ -275,7 +275,7 @@ func _test_staying() -> void:
 	_expect(not main.session.journal.has_befriended(Tarry.SPAWN), "the player does not know yet")
 	var before := main.session.party[0].experience if party > 0 else 0
 
-	await _lead(Vector2(760, 560))
+	await _lead(Vector2(700, 560))
 	await _until(func() -> bool: return main.dialogue.visible, 10.0)
 	_expect(main.dialogue._message.text == Tarry.GREETING[0], "it comes running")
 	await _talk()

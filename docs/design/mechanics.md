@@ -483,8 +483,9 @@ ago. Brassleaf feeds it, it keeps the rats of Brassleaf down, and it is nobody's
 neck the hair is still worn thin where a collar was.
 
 **Why Beast.** It goes by its nose. What is only enchanted has no smell and does not impress
-it, so Beast is strong against Mystic. Fleas and ghosts are nothing new to it: it resists Bug
-and Ghost. It is afraid of fire, and of what is much older and larger than a dog: it is weak
+it, so Beast is strong against Mystic. Fleas are nothing new to it: it resists Bug.
+Ghost is strong against animals, but a dog that lies beside a cold train at night has got used
+to such things, so it takes no more from that than from others. It is afraid of fire, and of what is much older and larger than a dog: it is weak
 against Fire and Dragon. It has no power that a dog has not.
 
 **What it asks.** The vision asks what people owe the creatures around them. Here it is not
@@ -525,7 +526,7 @@ ways are open, and that it will not think less of anybody.
   there. This is a friendship like any other: it brings the same EXP and fills the same page
   of the journal. By day and in the evening it goes at the player's heels as far as the last
   house. It can be scratched behind the ear, and once a day it is ready for a romp, which is a
-  battle at the level of whoever leads the party. At night it sleeps on its back, and is not
+  battle at the level of whoever leads the party. At night it sleeps beside the porter, and is not
   waiting for anything.
 
 The second end is final, as the first one is. Whoever leaves for the farms, rests or closes
@@ -1199,7 +1200,7 @@ each of them.
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
-| The dog's coat | 84, 477, its bowl at 132, 501; its round from 117, 393 to 129, 531; it goes along as far as x = 790, and may live at 750, 540 | tarry |
+| The dog's coat | 84, 477, its bowl at 132, 501; its round from 117, 393 to 129, 531; it goes along as far as x = 740, and may live at 750, 540 | tarry |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
 | The burrow | 954, 705 | burrow, digging lesson |
@@ -1421,6 +1422,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   are dry; `night_town` and `night_fernwood` with crickets, and an owl in the forest. Birds
   and people are silent meanwhile, water and a loose shutter are not. In the clinic and
   in the Hollow the rain is a fifth as loud, and the night is not heard.
+  `rain_light` is a loop of nine seconds and the other places are loops of ten, so that all sounds
+  together stay below 6.2 MB.
 - **Evening and morning** come with a short sound each, `world/evening` and
   `world/morning`. Like the places, all of this goes down behind a voice, follows the
   volume of the places, and can be replaced by a sound pack.

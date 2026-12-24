@@ -6,6 +6,9 @@ extends SceneTree
 
 const Tarry := preload("res://src/world/features/tarry.gd")
 
+## Not behind the locomotive, which would be drawn faintly then.
+const BESIDE_THE_RAILS := Vector2(42, 549)
+
 var _main: Main
 var _folder: String
 var _saves: DirAccess
@@ -21,11 +24,11 @@ func _run() -> void:
 	_saves = DirAccess.create_temp("nokomon_capture_tarrier")
 	await _start("first")
 	_at(2, WorldClock.Part.MORNING, 20.0)
-	_stand(Vector2(200, 500), "left")
+	_stand(BESIDE_THE_RAILS, "right")
 	await _until(func() -> bool: return _tarry._dog.feet().distance_to(Tarry.ROUND[0]) < 2.0)
 	await _save("1-by-day")
 	_at(1, WorldClock.Part.EVENING, 40.0)
-	_stand(Tarry.RAILS + Vector2(110, 60), "left")
+	_stand(BESIDE_THE_RAILS, "up")
 	await _until(func() -> bool: return _tarry._company > 1.0)
 	await _save("2-evening-in-the-rain")
 	_main.session.world_state.set_fact(Tarry.EVENINGS, 1)
@@ -48,24 +51,24 @@ func _run() -> void:
 	await _talk()
 
 	_at(3, WorldClock.Part.EVENING)
-	_stand(Tarry.RAILS + Vector2(230, 60), "left")
+	_stand(Vector2(320, 606), "left")
 	await _until(func() -> bool: return _tarry._rules.state == CreatureBehavior.State.WATCH or _tarry._looked_for > 0.5)
 	await _save("6-third-evening")
 	await _until(func() -> bool: return _tarry._rules.is_along)
 	await _lead(Vector2(560, 552))
 	await _save("7-it-goes-along")
-	await _lead(Vector2(930, 552))
+	await _lead(Vector2(900, 570))
 	await _seconds(0.5)
 	await _save("8-it-sits-down")
-	await _lead(Vector2(1060, 552))
+	await _lead(Vector2(1010, 570))
 	await _seconds(0.5)
 	await _save("9-both-ways-are-open")
-	await _lead(Vector2(850, 552))
+	await _lead(Vector2(800, 570))
 	await _until(func() -> bool: return _main.dialogue.visible)
 	await _press(KEY_F)
 	await _save("10-somebody-came-back")
 	await _through_everything()
-	_stand(Vector2(200, 500), "left")
+	_stand(BESIDE_THE_RAILS, "up")
 	await _seconds(0.3)
 	await _save("11-the-coat-is-folded")
 	_main.session.journal.note_battle([], [_main.session.party[-1]], BattleState.Kind.WILD, "town")

@@ -26,6 +26,8 @@ RATE = 16000
 # Quiet and dull enough for less, which keeps the long files small.
 PLACE_RATE = 12000
 PLACE_SECONDS = 10
+# Nothing in it returns that one could know again, so it may be shorter.
+LIGHT_RAIN_SECONDS = 9
 # No sound goes further, so that several at once still fit.
 HIGHEST_PEAK = 0.5
 # An evolved creature calls two pitches (whole tones) lower than its first form.
@@ -726,11 +728,11 @@ def pool_dry(sheet):
 # them tells where the player is, apart from town and forest.
 
 
-def _patter(sheet, count, pitches, loud):
+def _patter(sheet, count, pitches, loud, seconds=PLACE_SECONDS):
     """Drops on leaves, wood and earth, all through the loop."""
     chance = sheet.random.random
     for _ in range(count):
-        at, pitch = chance() * PLACE_SECONDS, pitches[0] + (pitches[1] - pitches[0]) * chance()
+        at, pitch = chance() * seconds, pitches[0] + (pitches[1] - pitches[0]) * chance()
         sheet.noise(at, 0.03, pitch, loud * (0.3 + 0.7 * chance()), 1.6, 0.002, 0.007, 0.01)
 
 
@@ -743,7 +745,8 @@ def _crickets(sheet, times, pitch, loud):
 def rain_light(sheet):
     """Single drops on leaves, and a thin hush behind them."""
     sheet.bed(1050, 0.3, 0.6, 0.4, (2, 3), 0.1)
-    _patter(sheet, 150, (700, 1700), 0.3)
+    # As many drops in a second as a loop of ten seconds has with 150.
+    _patter(sheet, 135, (700, 1700), 0.3, LIGHT_RAIN_SECONDS)
     for index in range(7):
         sheet.drop(0.6 + index * 1.37, 420 + 70 * (index * 3 % 5), 0.1)
 
@@ -922,7 +925,7 @@ SOUNDS = {
     "places/pool_dry": (pool_dry, PLACE_SECONDS, -34),
     "places/pool_full": (pool_full, PLACE_SECONDS, -32),
     "places/pool_low": (pool_low, PLACE_SECONDS, -34),
-    "places/rain_light": (rain_light, PLACE_SECONDS, -35),
+    "places/rain_light": (rain_light, LIGHT_RAIN_SECONDS, -35),
     "places/rain_strong": (rain_strong, PLACE_SECONDS, -31),
     "places/town": (town, PLACE_SECONDS, -33),
     "places/town_still": (town_still, PLACE_SECONDS, -33),

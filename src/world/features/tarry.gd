@@ -36,8 +36,8 @@ const SIGNPOST: Vector2 = Farms.TOWN_SIGNPOST
 ## The barrels at the ochre house, the coat, and the engine's front wheels.
 const ROUND: Array[Vector2] = [Vector2(117, 393), RAILS, Vector2(129, 531), RAILS]
 const HOME_ROUND: Array[Vector2] = [HOME, Vector2(846, 600), HOME, Vector2(696, 474)]
-## Between the way to the farms and the last house, a few steps before the porter.
-const TOWN := Rect2(24, 60, 766, 1010)
+## Between the way to the farms and the last house on the street, a good way before the porter.
+const TOWN := Rect2(24, 60, 716, 1010)
 const COAT_MIDDLE := Vector2(20, 11)
 
 const REACH := 62.0
@@ -71,7 +71,7 @@ const WAITING: PackedStringArray = [
 ]
 const KNOWS_YOU: PackedStringArray = ["It smells at your hand, as one looks up a name in a book. Then it looks down the line again."]
 const ASLEEP: PackedStringArray = ["It sleeps on the coat, with its nose to the west."]
-const ASLEEP_AT_HOME: PackedStringArray = ["It sleeps on the coat, on its back, with all four paws in the air. It is not waiting for anything."]
+const ASLEEP_AT_HOME: PackedStringArray = ["It sleeps on the coat, beside the porter's boots, and its paws are running. It is not waiting for anything."]
 const GOES_ALONG: PackedStringArray = ["It looks up at you, and then ahead. Wherever you are going, it is ready."]
 
 ## In the evenings, by what has gone before: at first, after a while, and at the end.
@@ -81,7 +81,7 @@ const COMPANY_WORDS: Array[Array] = [
 ]
 const IN_THE_RAIN := "The rain runs off its nose. It looks down the line."
 const NOT_THE_LINE := "It is not looking down the line this evening. It has been looking out for you."
-const SITS_DOWN := "It has sat down where the town ends. It was told to stay once, and it is good at that."
+const SITS_DOWN := "It has sat down by the last house. It was told to stay once, and it is good at that."
 const LOOKS_AFTER := "It looks after you. You could go back for it, or go on. It will not think less of you."
 const GOES_HOME := "It gets up, shakes itself and trots back into the town. It does not go to the rails."
 
@@ -417,6 +417,8 @@ func _settle() -> void:
 func _show_pose() -> void:
 	var state := _rules.state
 	if state == CreatureBehavior.State.SLEEP or _dog._awake_texture != null:
+		# Down the line, or toward the porter.
+		_dog._pose(is_friend_here(), Vector2i.ZERO, 0)
 		return
 	var is_at_post := _rules.is_waiting and not _rules.is_along and _rules.is_at_post(_dog.feet())
 	var sits := is_at_post or _rules.has_sat_down or state == CreatureBehavior.State.SHELTER
