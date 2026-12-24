@@ -52,6 +52,7 @@ func _process(_delta: float) -> void:
 
 func _play(goes_to: String) -> void:
 	world.set_player_input_enabled(false)
+	Sound.play_music(&"ending")
 	_build_cover()
 	_hud = dialogue.get_node("../Hud")
 	_hud.hide()

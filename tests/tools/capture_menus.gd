@@ -18,6 +18,9 @@ func _run() -> void:
 	_store = SaveStore.new(temporary.get_current_dir().path_join("save.json"))
 	var menu := _open_menu()
 	await _save("1-start-first-time")
+	await _press(KEY_S)
+	await _press(KEY_F)
+	await _save("10-sound-in-start-menu")
 	menu.free()
 
 	# A game some way in.
@@ -38,6 +41,12 @@ func _run() -> void:
 	await _press(KEY_TAB)
 	await _press(KEY_ESCAPE)
 	await _save("4-pause")
+	await _press(KEY_S)
+	await _press(KEY_F)
+	await _press(KEY_F)
+	await _save("11-sound-in-pause-menu")
+	await _press(KEY_ESCAPE)
+	await _press(KEY_W)
 	await _press(KEY_F)
 	main.session.save()
 
