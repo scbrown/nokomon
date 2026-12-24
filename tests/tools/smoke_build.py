@@ -5,7 +5,7 @@ Usage: tests/tools/smoke_build.py [web] [linux] [--pictures FOLDER]
 
 Run scripts/build_game.sh first. For each build this checks, from inside the
 exported game, that every resource of the project is there. Then it plays the
-untouched build with real key presses: walk right, open the satchel, sort a
+untouched build with real key presses: name the familiar, walk right, open the satchel, sort a
 pocket (which saves), quit, start again, and save again without walking. The
 second save must equal the first, so the position was kept. Any error or warning
 in the log fails the run.
@@ -298,7 +298,7 @@ new Promise((resolve) => {
 class WebGame:
     """The web build in headless Chrome, driven over the DevTools pipe."""
 
-    KEYS = {"d": ("d", "KeyD", 68), "s": ("s", "KeyS", 83)}
+    KEYS = {"d": ("d", "KeyD", 68), "f": ("f", "KeyF", 70), "s": ("s", "KeyS", 83), "Return": ("Enter", "Enter", 13)}
     KEYS.update({name: rest for name, *rest in SPECIAL_KEYS.values()})
 
     def __init__(self, work):
@@ -454,6 +454,28 @@ class WebGame:
         self.server.shutdown()
 
 
+def saved_since(game, before):
+    """The save, if it was written after `before`."""
+    saved = game.save()
+    return saved if saved and saved[0] != before else None
+
+
+def meet_familiar(game, picture):
+    """The opening scene: three lines, the suggested name, one more line."""
+    time.sleep(0.5)
+    picture("opening")
+    for _line in range(3):
+        game.key("f")
+        time.sleep(0.5)
+    picture("naming")
+    game.key("Return")
+    named_time, _save = wait_for("the save with the familiar's name", game.save, 15)
+    time.sleep(0.5)
+    game.key("f")
+    time.sleep(0.5)
+    return named_time
+
+
 def play(game, name, pictures):
     def picture(moment):
         if pictures:
@@ -462,6 +484,7 @@ def play(game, name, pictures):
     game.start()
     if game.save():
         raise Failure("a new game already has a save")
+    named_time = meet_familiar(game, picture)
     game.key("d", 1.5)
     time.sleep(1)  # The camera glides after the player.
     picture("walked")
@@ -470,7 +493,9 @@ def play(game, name, pictures):
     picture("satchel")
     # S sorts, and so saves, only while the satchel is open.
     game.key("s")
-    first_time, first = wait_for("the save", game.save, 15)
+    first_time, first = wait_for("the save", lambda: saved_since(game, named_time), 15)
+    if first["world"].get("familiar_name") != "Wick":
+        raise Failure(f"the familiar's name is not saved: {first['world']}")
     x = first["player"]["position"][0]
     if x < START_X + 20:  # A busy machine draws few frames, and the walk is short.
         raise Failure(f"the player did not walk right: x is {x}")
@@ -482,12 +507,7 @@ def play(game, name, pictures):
     game.key(satchel_key())
     time.sleep(0.5)
     game.key("s")
-
-    def saved_again():
-        saved = game.save()
-        return saved if saved and saved[0] != first_time else None
-
-    _, second = wait_for("the save after the restart", saved_again, 15)
+    _, second = wait_for("the save after the restart", lambda: saved_since(game, first_time), 15)
     game.stop()
     if second != first:
         raise Failure(f"the restart changed the game:\n{first}\n{second}")

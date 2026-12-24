@@ -34,6 +34,7 @@ func capture() -> void:
 	var rows := ceili(float(NAMES.size()) / COLUMNS)
 	_resize(Vector2i(GROUP.x * COLUMNS, GROUP.y * rows) * PIXEL)
 	main = load("res://src/main/main.tscn").instantiate()
+	main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	root.add_child(main)
 	await process_frame
 	main.world.set_player_input_enabled(false)

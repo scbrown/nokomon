@@ -25,6 +25,8 @@ func _run() -> void:
 		_reading_seconds = 0.0
 		Engine.time_scale = 3.0
 	_main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(_main)
 	_screen = _main.battle
 	await process_frame

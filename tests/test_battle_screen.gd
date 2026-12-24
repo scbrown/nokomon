@@ -1,6 +1,6 @@
 extends SceneTree
 ## Plays whole battles through the real buttons of the running game, by keyboard,
-## gamepad and mouse, and checks that the screen shows what the engine decided.
+## gamepad, mouse and touch, and checks that the screen shows what the engine decided.
 
 const TREATS := [&"moss_biscuit", &"honeyed_seed"]
 
@@ -18,6 +18,8 @@ func _init() -> void:
 func _run() -> void:
 	Engine.time_scale = 30.0
 	_main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(_main)
 	_screen = _main.battle
 	process_frame.connect(_listen)
@@ -118,8 +120,8 @@ func _test_wild_battle() -> void:
 	_expect(_button("Party0").disabled and _button("Party1").disabled, "the fainted and the active one stay")
 	await _click("Back")
 	_expect(_focused() == "Switch", "Back goes back")
-	await _click("Switch")
-	await _click("Party2")
+	await _tap("Switch")
+	await _tap("Party2")
 	await _until_menu()
 	_expect(_lines.has("Button goes back.") and _screen.state.active(0) == puddle, "Puddle is in")
 
@@ -369,6 +371,16 @@ func _click(id: String) -> void:
 		event.pressed = pressed
 		event.position = root.get_final_transform() * at
 		event.global_position = event.position
+		Input.parse_input_event(event)
+		await process_frame
+
+
+func _tap(id: String) -> void:
+	var at := _button(id).get_global_transform_with_canvas() * (_button(id).size / 2)
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.pressed = pressed
+		event.position = root.get_final_transform() * at
 		Input.parse_input_event(event)
 		await process_frame
 

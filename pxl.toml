@@ -109,6 +109,11 @@ scale = 1
 sprite = "familiar_portrait"
 palette = { familiar = "familiar_glow" }
 out = "assets/gen/familiar_portrait_glow.png"
+
+[[images]]
+scale = 1
+sprite = "cold_locomotive"
+out = "assets/gen/cold_locomotive.png"
 #
 #
 #

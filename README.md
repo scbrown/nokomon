@@ -35,7 +35,7 @@ any installed Godot. The same source gives the same game files each time, except
 for the scene node IDs and the order of two index files, which Godot does not fix.
 
 The smoke run loads every resource, and lists every resource folder, from inside
-the exported games. Then it plays them with key presses: walk, open the satchel,
+the exported games. Then it plays them with key presses: name the familiar, walk, open the satchel,
 save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
