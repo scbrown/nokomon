@@ -396,7 +396,7 @@ each of them.
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
-| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
+| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |

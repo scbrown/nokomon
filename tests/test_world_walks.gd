@@ -18,6 +18,7 @@ const PLACES := {
 	"Cindervole clearing": [Vector2(1360, 740), 12],
 	"second Mossling": [Vector2(1130, 770), 12],
 	"Gloamoth grove": [Vector2(1670, 330), 12],
+	"ferns to watch from": [Vector2(1656, 486), 12],
 	"reeds at the pool": [Vector2(1578, 557), 12],
 	"south shore of the pool": [Vector2(1662, 840), 12],
 	"tracks at the pool": [Vector2(1872, 696), 12],
