@@ -90,7 +90,6 @@ func _test_instinct() -> void:
 	_expect(_poses[0] == [&"instinct", &""], "one pose for the Instinct and what it does: %s" % [_poses[0]])
 
 
-## Two frames is what the end of a tween may take longer.
 func _test_time() -> void:
 	var events: Array[BattleEvent] = [
 		_move(0, &"brook_spout"), _damage(1, &"brook_spout", 2.0, 9), _damage(1, &"brook_spout", 0.5, 8),
@@ -108,7 +107,7 @@ func _test_time() -> void:
 			# The guardian only changed its stance.
 			before -= MOTION_BEFORE[event.kind]
 		var seconds := await _play([event])
-		_expect(seconds <= before + 0.05, "%s takes %.2f seconds and took %.2f" % [event.kind, seconds, before])
+		_expect(seconds <= before + 0.001, "%s takes %.2f seconds and took %.2f" % [event.kind, seconds, before])
 
 
 ## Each new press ends one event; holding the key only hurries.
@@ -155,7 +154,8 @@ func _damage(side: int, cause: StringName, effectiveness: float, hp: int) -> Bat
 	return BattleEvent.new(&"damage", side, {"amount": 3, "hp": hp, "cause": cause, "effectiveness": effectiveness})
 
 
-## Returns how long it took.
+## Returns how long it took, without the last two frames: a tween ends somewhere within
+## a frame, and that is seen here in the next one. On a busy computer they are long.
 func _play(events: Array[BattleEvent]) -> float:
 	var state := {"over": false}
 	var play := func() -> void:
@@ -163,11 +163,11 @@ func _play(events: Array[BattleEvent]) -> float:
 		state.over = true
 	_screen._close_menu()
 	play.call()
-	var seconds := 0.0
+	var frames: Array[float] = [0.0, 0.0]
 	while not state.over:
 		await process_frame
-		seconds += root.get_process_delta_time()
-	return seconds
+		frames.append(root.get_process_delta_time())
+	return frames.slice(0, -2).reduce(func(sum: float, frame: float) -> float: return sum + frame, 0.0)
 
 
 func _forget() -> void:
