@@ -48,7 +48,7 @@ const WORDS_FAINT := "It lies flat on the floor. Water runs out of its coat."
 const WORDS_RISES := "It lifts its head and shakes the water out of its coat."
 const WORDS_STARTLED := "A step, and it is away to the other side."
 const WORDS_SHRINKS := "It shrinks back from %s's light."
-const WORDS_COMES := "It comes toward you, low along the floor."
+const WORDS_COMES := "It comes toward you, and its paws make no sound."
 const WORDS_LIGHT := "It has come to the edge of %s's light, and goes no farther."
 const WORDS_DRAUGHT := "It stops where the warm air begins."
 const WORDS_SITS := "It has sat up beside you. The cold of its coat is on your hand."
@@ -57,7 +57,8 @@ const WORDS_MARGIN := 24.0
 const BREATH_EVERY := 2.8
 const BREATH_FRAME := 0.28
 const BREATH_FRAMES := 3
-## From the feet, in source pixels, for somebody who looks left.
+## From the feet, in source pixels, for somebody who looks left. Of a face that looks
+## down it is beside the mouth, not over it.
 const MOUTH := Vector2(-11, -13)
 
 var _room: IcehouseInside
@@ -427,8 +428,8 @@ func _breathe(delta: float) -> void:
 	if not _breath.visible:
 		return
 	_breath.texture = WorldArt.generated("icehouse_breath_%d" % frame)
-	var side: float = {"left": 1.0, "right": -1.0, "down": 0.0}[world.player._facing]
-	var at := Vector2(MOUTH.x * side - frame * side, MOUTH.y - frame)
+	var side: float = {"left": 1.0, "right": -1.0, "down": -0.8}[world.player._facing]
+	var at := Vector2((MOUTH.x - frame) * side, MOUTH.y - frame)
 	_breath.position = world.player.position + (at - _breath.texture.get_size() / 2).round() * ExplorationWorld.PIXEL
 
 

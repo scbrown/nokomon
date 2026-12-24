@@ -109,12 +109,12 @@ func _ready() -> void:
 func show_door(is_shut: bool) -> void:
 	_leaf.visible = not is_shut
 	_shut.visible = is_shut
-	_dim.visible = is_shut
 
 
 ## The day on the floor. None comes in at night or through a shut door.
 func show_day(is_there: bool, is_raining: bool) -> void:
 	_day.visible = is_there
+	_dim.visible = not is_there
 	_day.texture = WorldArt.generated("icehouse_day_rain" if is_raining else "icehouse_day")
 
 

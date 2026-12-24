@@ -138,6 +138,8 @@ func _start(is_befriended := false) -> void:
 func _stand(place: Vector2) -> void:
 	_main.world.player.position = Room.at(place)
 	await _physics(4)
+	# Beside the player, as if they had walked here.
+	_main.world.get_node("Familiar").companion.position = Room.at(place + Vector2(22, 3))
 
 
 func _until(done: Callable) -> void:
