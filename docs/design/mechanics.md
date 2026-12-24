@@ -858,11 +858,18 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 | Tarrier | works by day and goes under the eaves in the rain; **in the evening it waits by the rails**, in the rain as well; sleeps there at night |
 | Hodmadross | shut by day, awake in the evening and at night. Rain wakes it, even by day, and it glides faster on wet ground |
+| Sparchin | walks out to the railway for the night and sleeps on the cold rails, beside the crossing |
+| Levinback | **in the rain it climbs the end of the railway bank** and stands there alone |
+| Lambcap | lies down in the mushroom ring at dusk and sleeps there until the morning |
+| Ringram | sleeps at night in the middle of its ring, beside whoever lies there |
+| Galewit | in the rain it sits on its nest and leads nobody away. It can be won over before and after |
 
 Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody has to wait for the
 night or the rain to go on, to fill the party or to win. The world has always somebody
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
-`comes`.
+`comes`. `way_to_bed` holds the places on the way to where a creature sleeps, the bed last. A bed and
+a shelter may lie outside its home; then it walks home afterwards. A shelter on something
+solid, such as the bank, is climbed by whoever it belongs to and by nobody else.
 
 ### The hours of the people
 
@@ -1419,6 +1426,28 @@ light and the rain of the hour; a save made there goes on in front of it. `limit
 finds them by a rule: a script below `src/world` that counts from its own `ORIGIN`, or has an
 `AREA`. Everything that its constants name belongs to it: `SIZE` and each rectangle, such as
 `AROUND` or the views of the clinic. So a new place has to name there how far it can be seen.
+
+### What a decision leaves with the familiar
+
+Since each decision the familiar has one habit, for good (`src/game/familiar_habits.gd`,
+`src/world/features/habits.gd`). While the player rests near the place for three seconds it goes there by itself,
+without hurry, and it comes along when they walk on. All of it is a **Proposal**.
+
+| Answer | What it does |
+| --- | --- |
+| The water to the town | drinks from the new stream under the mill wheel |
+| The water to the pool | lies on the bank of the full pool |
+| The path is open | from dusk on it waits where the gate was and looks at the arch |
+| Led around | from dusk on it sits by the last cloth and looks along the stakes |
+| A lane | goes along the stakes of the lane, from one end to the other and back |
+
+Nothing hangs on it, no hint speaks of it, and only a greeting says what it does there. It goes by
+`stroll_to()`, which gives way: any feature that calls `send_to()` or `hurry_to()` has the familiar at once.
+
+**Three people wonder about it** (`src/game/wondering.gd`): the elder is afraid, the child is
+curious, and the porter has seen one like it before and does not say where. Each says so once when it
+has learned three things, and once more when it has learned all eight, after what they
+would say anyway. Nobody knows an answer, so its origin stays open.
 
 **Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
 `send_to(self, place, pose)` in every step while it wants the familiar there, asks

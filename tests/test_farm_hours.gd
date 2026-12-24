@@ -19,9 +19,9 @@ const HABITS: Dictionary[String, Dictionary] = {
 	"Sparchin": {NIGHT: [State.SLEEP, Vector2(1022, 424)], NIGHT_RAIN: [State.SLEEP, Vector2(1022, 424)]},
 	"Levinback": {RAIN: [State.SHELTER, Vector2(930, 392)], NIGHT_RAIN: [State.SHELTER, Vector2(930, 392)]},
 	"Lambcap": {
-		DUSK: [State.SLEEP, Vector2(1156, 675)], NIGHT: [State.SLEEP, Vector2(1156, 675)], NIGHT_RAIN: [State.SLEEP, Vector2(1156, 675)],
+		DUSK: [State.SLEEP, Vector2(1160, 680)], NIGHT: [State.SLEEP, Vector2(1160, 680)], NIGHT_RAIN: [State.SLEEP, Vector2(1160, 680)],
 	},
-	"Ringram": {NIGHT: [State.SLEEP, Vector2(1120, 667)], NIGHT_RAIN: [State.SLEEP, Vector2(1120, 667)]},
+	"Ringram": {NIGHT: [State.SLEEP, Vector2(1118, 664)], NIGHT_RAIN: [State.SLEEP, Vector2(1118, 664)]},
 	"Galewit": {RAIN: [State.SHELTER, FarmsLayout.NEST], NIGHT_RAIN: [State.SHELTER, FarmsLayout.NEST]},
 	# The snail stays where it is. Rain wakes it.
 	"Hodmadross": {NOON: [State.SLEEP, Vector2(682, 606)]},

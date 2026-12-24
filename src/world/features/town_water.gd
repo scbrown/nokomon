@@ -150,7 +150,7 @@ func interact(player_position: Vector2) -> bool:
 		_visit_mill_keeper()
 	elif not id.is_empty():
 		_folk.look_at_place(id, player_position)
-		dialogue.say(id.capitalize(), greeting(id) + lines_of(id))
+		dialogue.say(id.capitalize(), greeting(id) + lines_of(id) + _wonders(id))
 	elif player_position.distance_to(MILL_DOOR) <= REACH:
 		var has_left := WaterDecision.made(session.world_state) == WaterDecision.POOL
 		dialogue.say("Note on the door", MILL_NOTE if has_left else MILL_AT_NIGHT)
@@ -183,6 +183,16 @@ func lines_of(id: String) -> PackedStringArray:
 	if goes != PathDecision.UNDECIDED:
 		lines.append(PATH_LINES[id][goes])
 	return lines
+
+
+## What they think of the familiar by now, once.
+func _wonders(id: StringName) -> PackedStringArray:
+	var words := Wondering.words_of(id, session.world_state)
+	if not words.is_empty():
+		# Before the words, so that closing the game in the middle does not say them twice.
+		Wondering.note(id, session.world_state)
+		session.save()
+	return words
 
 
 func blocks(position_value: Vector2) -> bool:

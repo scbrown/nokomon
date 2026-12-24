@@ -58,5 +58,9 @@ player still has to raise one, but both can be met and written down from the fir
 (**Proposal**). None of the five hunts the
 player or comes into the farmyard, so the strong ones can be passed by.
 
+Each has a habit of the hour or the rain, taken from its own page; they stand in
+[mechanics.md](mechanics.md#time-and-weather). `tests/test_farm_hours.gd` holds them, and that no bed
+and no shelter lies on a way that people walk.
+
 The satchel names the creatures of the farms after those on the way through Fernwood, so
 that nobody who follows the story is sent off to the side. The guide leaves them out.
