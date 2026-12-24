@@ -49,10 +49,13 @@ var _seconds := 0.0
 var _rolling := -1.0
 
 
+func _init() -> void:
+	thing = HeavyThing.new(FarmsLayout.at(IN_DITCH), BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
+
+
 func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	thing = HeavyThing.new(FarmsLayout.at(IN_DITCH), BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
 	var bed := WorldArt.generated("ditch_dry")
 	for down in range(0, DRY_LENGTH, bed.get_height()):
 		var piece := WorldArt.lay(self, bed, FarmsLayout.at(DRY_CORNER + Vector2(0, down)))

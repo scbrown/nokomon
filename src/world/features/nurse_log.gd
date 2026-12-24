@@ -55,10 +55,13 @@ var _log: Sprite2D
 var _wants_to_push := false
 
 
+func _init() -> void:
+	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.UP)
+
+
 func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.UP)
 	_log = WorldArt.stand(self, WorldArt.generated("nurse_log"), PLACE)
 	begin()
 	session.clock.turned.connect(_show)

@@ -11,6 +11,7 @@ const FAR := 220.0
 const ROCK_SECONDS := 0.24
 const DOTS := 3
 
+## Set it in _init(), because everybody is asked what they block before all are set up.
 var thing: HeavyThing
 var _familiar: WorldFeature
 var _words := WorldWords.new()

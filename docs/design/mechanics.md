@@ -30,7 +30,9 @@ what lies buried nearby and opens the way to an old den. A Mossling that reads t
 player's footprints in the moss teaches it the third: it follows tracks, and one of them
 leads to a sleeper whom nobody finds without it. An old Mirewarden at the ice pond south of
 the town teaches it the fourth: it swims, and takes a line over deep water, on which the
-player follows.
+player follows. The fifth opens no new way: with a Mossbarrow it learns to move the boulder that
+everybody has walked past since the first minutes, and then other heavy things that have
+been in plain sight.
 
 Words help on the way: the signpost where the path leaves the town names what lies
 west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
@@ -150,6 +152,47 @@ once, and friends in the sanctuary look towards the shelter where they are chose
 - **Swimming afterwards:** never equipped and never asked for beyond the key at the line. Its
   tail stays dark blue, beside the light on its ears, the earth on its paws and the
   moss on its snout (**Proposal**).
+- **Moving things, the lesson:** a round boulder sits in the only gap between the trees north
+  of the path, a few steps out of the town, with nests to be seen behind it. Whoever tries, alone or with
+  the familiar, finds it too heavy. Once the familiar glows, a Mossbarrow stands there and
+  leans on it. It could push through the thorns, but three birds are asleep on its back.
+  It leans for about 5 seconds and rests for 2 to 3, and only what is pushed at the same time
+  and from the same side counts. Three times the boulder rolls on: the first time the
+  familiar looks on, the second time it pushes from the wrong side until it notices, and the
+  third time it needs all three. Whoever pushes on while the Mossbarrow rests wakes the birds, and
+  waits until they sit again. Nothing can be lost, nobody battles and nobody joins (**Proposal**).
+  *Why a Mossbarrow:* the vision asks for creatures as teachers, and its own page says
+  that small birds ride on its back and it walks slowly so as not to wake them. So its
+  strength is not the lesson; its patience is.
+  *Why so early in sight, and so late:* the other four skills lead to a place that nobody knew. This one
+  gives an answer to something that the player has walked past ever since.
+- **Behind the boulder:** a glade with an old trunk and a nest in every fork. The Mossbarrow
+  lies there from then on, and the birds go home. Whoever stands still there by day has one sit down on
+  their hat. There is nothing to win (**Proposal**).
+- **Moving things afterwards:** never equipped. Within 150 units of something heavy the
+  familiar runs ahead and puts its shoulder to it; when the player leans on the same side for
+  about 2.5 seconds, it gives way for good. It is no stronger than before and moves nothing alone. Its
+  back stays pale with stone dust (**Proposal**). Four things can be moved, all of them there
+  from the beginning and each described before the lesson:
+
+  | What | Where | What becomes of it |
+  | --- | --- | --- |
+  | The boulder | the gap north of the path | the birds and the Mossbarrow have their glade |
+  | A dead tree that leans | the south of the Hollow | its crown has held a lid of old leaves over the only hole in the roof of the wood. Light falls in for good, less in the evening, and at night it is the moon. Moths warm themselves on the trunk by day. In front of it five seeds that a large hoof has pressed in come up on the next day, and are small trees on the third |
+  | A stone in the ditch | the farms, east of the barley | the water runs down past the field again, four frogs come back and are heard with their mouths open from the evening on, and the farmer says so |
+  | A rotten log | across the path in the middle of Fernwood | *better left:* very small Mosslings sit in its moss. See below |
+
+- **The log that is better left:** it lies in the way more than all the others, and everybody walks
+  around it. Whoever looks at it sees who lives there, and the familiar takes its paws off again. It does
+  not come here by itself, no hint ever names the log, and the first answer is to walk
+  around it. Then the small ones are larger two days later. Whoever pushes all the same
+  breaks it: the path is straight, which saves four steps, and the small ones are gone for good.
+  Both answers are decisions in the Field Journal, with their price (**Proposal**).
+  *Why:* the vision wants the world to be more than something to use. A skill that opens
+  things needs one place where not using it is the better answer, and the player has to be
+  able to see that before, not after.
+- **Nobody can be shut in:** nothing that is moved comes to lie in a way. The story needs none
+  of the four, and each is saved before the first word about it.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -756,6 +799,9 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `shelter_watched` (the small ones have been seen there),
 `adaptation_swim`, `pond_found`, `pond_line_across` (the line is around the far post),
 `pond_stone_read`, `pond_ferry_seen` (somebody was seen being taken over in the evening),
+`boulder_rolled` (0 to 3), `adaptation_move`, `glade_bird_sat` (a bird has sat on the player),
+`hollow_tree_fell` (the day on which the dead tree fell), `farms_ditch_open`,
+`nurse_log` (`left` or `broken`) and `nurse_log_day` (the day of that answer),
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
@@ -881,11 +927,14 @@ steps follow the play-through above:
 | The jetty | the water is decided, `shelter_open`, and not `adaptation_swim` |
 | The crossing | as the jetty, with `adaptation_swim` and not `pond_stone_read` |
 | The evening | as the crossing, with `pond_stone_read` and not `pond_ferry_seen` |
-| The farms | the water is decided, `pond_ferry_seen`, and not `farms_found` |
+| The boulder | as the evening, with `pond_ferry_seen` and not `adaptation_move` |
+| The dead tree | as the boulder, with `adaptation_move` and no `hollow_tree_fell` |
+| The farms | as the dead tree, with `hollow_tree_fell` and not `farms_found` |
 | Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
 | The old path | both are heard, and not `old_path_herd_seen` |
 | The gate | the herd was seen too, and no `old_path_goes` |
 | Landmarks | `old_path_goes` is set, and one of the four `landmark_` facts is missing |
+| The ditch | all four are there, and not `farms_ditch_open` |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -893,7 +942,7 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond and the farms are no part of the
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond, what can be moved and the farms are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
@@ -950,8 +999,30 @@ once, it is called back by itself. How it looks comes only from
 `session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
 `src/game/familiar.gd` alone: one entry in `Familiar.MARKS`. Its mark is one palette in
 `familiar.pxl` with only the colors that change, and one name in `MARKS` of
-`scripts/export_familiar.py`, which lays the marks over each other and writes all sixteen
-looks. Two marks may not change the same color; the script then stops. Nobody draws a combination by hand.
+`scripts/export_familiar.py`, which writes one sheet and one portrait for it with nothing but
+the pixels that it changes. Two marks may not change the same color; the script then
+stops. Nobody draws a combination by hand.
+
+**Its 32 looks are put together at run time.** Each skill used to double the exported pictures.
+With the fifth that was too much, so now there is the plain sheet and five marks, and
+`Familiar.frames_of(look)` lays them over each other when a look is first needed, and keeps it.
+Measured with Godot 4.7.1 (texture memory after the start, with every skill learned):
+
+| | Web `.pck` | Texture memory |
+| --- | --- | --- |
+| 16 looks exported, before | 3,311,196 bytes | 14,505 KB |
+| 32 looks exported | 3,625,804 bytes | 17,433 KB |
+| 32 looks from five marks, now | 3,099,220 bytes | 12,664 KB |
+
+Putting one look together takes about 7 ms, once for each skill that is learned. The sixteen looks that
+existed before are the same pixel for pixel.
+
+**Heavy things** (`src/world/heavy_thing.gd`, `src/world/heavy_feature.gd`): `HeavyThing` holds
+the rules without nodes: what it blocks, from which side it can be pushed, and how long two
+have leaned on it. `HeavyFeature` sends the familiar there, moves the thing a little while both
+lean, and calls `give_way()`. A new one is a feature that extends it: set `thing` in
+`_init()`, call `begin()` at the end of `setup()`, and answer `is_moved()`. `boulder.gd` runs the
+lesson by itself; `dead_tree.gd`, `ditch_stone.gd` and `nurse_log.gd` are the others.
 
 **The farms** (`src/world/features/farms.gd`) are outdoors and part of the world, at
 x -5280 to -1440 and y -480 to 1920, west of the town and apart from it. The world's own
@@ -1140,6 +1211,10 @@ each of them.
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
+| The boulder and the glade | 1035, 297, rolling left to 927; the glade 975 to 1185, 54 to 250 | boulder, moving lesson |
+| The log across the path | 1056 to 1278, 636 to 666 | nurse log |
+| The dead tree | 2436, 870; it falls to 2364 to 2616, 834 to 873; seedlings before it at y 765 to 780 | dead tree |
+| The stone in the ditch | source pixels 720, 646 of the farms, afterwards 752, 650 | ditch stone |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
@@ -1345,6 +1420,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
   goes into the water is heard as `world/snag`, a little higher.
+  Whatever heavy rolls or falls is `world/snag`, a little lower. The familiar's fifth skill
+  has the sound of the other four, so it adds no file.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

@@ -66,10 +66,13 @@ var _clods: Node2D
 var _falling := -1.0
 
 
+func _init() -> void:
+	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
+
+
 func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
 	_dark = world.get_node("HollowDark")
 	_standing = WorldArt.stand(self, WorldArt.generated("dead_tree_leans"), PLACE)
 	_lying = WorldArt.stand(self, WorldArt.generated("dead_tree_lies"), LIES_AT)
