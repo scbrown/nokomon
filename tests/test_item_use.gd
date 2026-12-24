@@ -99,7 +99,7 @@ func _test_satchel() -> void:
 			var label := satchel._status_label
 			_expect(label.text == ItemUse.answer(item, main.session.world_state, main.world.player.position), "%s answers: '%s'" % [item.id, label.text])
 			_expect(main.notice.text == label.text, "%s: also on the HUD" % item.id)
-			var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, InventoryScreen.FOOTER_TEXT).x
+			var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 			_expect(width <= label.size.x, "%s: %d fits into %d" % [item.id, width, label.size.x])
 			_expect(main.session.inventory.find_entry(item.id).quantity == before, "%s is not used up" % item.id)
 	main.session.inventory.remove_item(&"moss_biscuit", 99)

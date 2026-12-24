@@ -500,18 +500,48 @@ Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
 returns a name of at most 12 letters, never an empty one. It is typed, or written on
 the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
-mouse or a finger. The player stands still while the box is open.
+mouse or a finger. The player stands still while the box is open. `say` shows the
+portrait of the doctor, the mill keeper, Corin Vale and the familiar beside their lines;
+`portrait_of(speaker)` knows whose there are.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
 cosmetic in the satchel, and at the sanctuary, where a feature sends
-`world.sanctuary_requested`. Its frames and labels come from the static functions of
-`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+`world.sanctuary_requested`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
 `src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
 any creature: `await naming.ask(question, suggestion,
 portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
 dialogue box and keeps the player from walking meanwhile.
+
+**Input and prompts.** Everything works with keyboard and mouse, with a gamepad
+alone and by touch alone. Code reads the actions of the input map, never a key or
+a button:
+
+| Action | Keys | Gamepad | Touch |
+| --- | --- | --- | --- |
+| `move_up`, `_left`, `_down`, `_right` | W A S D | left stick, cross | ring |
+| `interact` | F | A | hand |
+| `open_inventory` | Tab, Backspace | Y | bag |
+| `open_party` | P | X | paw |
+| `pause` | Escape | Start | two bars |
+| `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
+| `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
+| `sort_items` | S | Start | a SORT button |
+
+- No text names a key itself. `Prompts.text(&"interact")` gives `F`, `A` or `HAND`
+  for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
+  a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
+  picks up another device. Both take other words for a gamepad and for touch:
+  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
+  a touch, until a key or button is pressed, and only while the player may walk.
+  A screen that covers the world therefore stops the player, and needs buttons of
+  its own for touch, at least 48 units high. The party screen has no way back by
+  touch, so the controls add a BACK button to it.
+- `InputGuard` lets go of what is held when the window or browser tab loses the
+  focus and when a gamepad is unplugged. The start menu has one too, so that the
+  game begins with the prompts of the device used there.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -657,6 +687,33 @@ One hand drew it all, so these hold for every new picture in the world:
   the middle of a round body looks like an open mouth. A new round creature, or a new
   cosmetic for the neck, needs such cuts too.
 - No row of a creature is empty between its head and its feet, in any frame.
+
+**Letters and frames.** Every screen takes both from the project's theme,
+`src/ui/theme/game_theme.tres`. A script names a look and sets no font, size, color or
+frame of its own: `label.theme_type_variation = &"BrassLabel"`, or
+`InventoryScreen.make_label(&"BrassLabel")`. Words that stand on the world itself use
+`prompt_letters.tres` and `sign_letters.tres` beside it, which have an edge of ink.
+
+The font is Galmuri, a free pixel font (SIL OFL 1.1; `assets/fonts/README.md`). The
+battle had Open Sans without smoothing, which was never drawn for so few pixels: its
+stems vary and small letters close up. Galmuri is drawn pixel by pixel at several sizes, so
+small and large text are one hand, and it has the letters of all European languages for
+names. At 24 it is the bold cut: the regular one has strokes of one pixel there too, which
+looks thin in the long lines of the dialogue. Pixel Operator (CC0) lacks many of those, among them Ł, Ğ and Ş, and the other
+free fonts looked at have one size only or are harder to read in long lines.
+
+- A pixel of a letter is 2 x 2 units, so it is whole at 1280 x 720 and at 640 x 360;
+  titles have 4 x 4 or more. Allowed sizes are therefore 16 and 32 or 40 (`galmuri7`),
+  20 (`galmuri9`) and 24 (`galmuri11-bold`). The battle's view is shown at 2x and has 10 (`galmuri9`).
+  At 1920 x 1080 the interface is drawn at 4/3, so there the strokes of letters are 2 or
+  3 screen pixels wide. Letters of 3 units would be half as large again, and no
+  screen has the room.
+- The editor itself starts without the theme (`theme/custom.editor_hint`), because in a
+  fresh checkout it would look for fonts and frames that it has yet to import.
+- No capital is lower than those of the smooth letters that were there before.
+- The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
+- `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
+  where they are shown. A line of dialogue may fill four rows beside a portrait.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.

@@ -7,7 +7,8 @@ extends Node
 @onready var battle: BattleScreen = $Interface/BattleScreen
 @onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
-@onready var prompt: Label = $Interface/Hud/Prompt
+@onready var prompt: PromptLabel = $Interface/Hud/Prompt
+@onready var touch_controls: TouchControls = $TouchControls
 @onready var notice: NoticeLine = $Interface/Hud/Notice
 @onready var pause: PauseMenu = $Interface/PauseMenu
 
@@ -32,12 +33,17 @@ func _ready() -> void:
 	party_screen.dialogue = dialogue
 	party_screen.close_requested.connect(_close_party)
 	party_screen.wearer_chosen.connect(_on_wearer_chosen)
+	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
-	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL    P / X  PARTY    ESC / START  PAUSE"
+	var actions := "{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY"
+	# The two bars on the screen need no words.
+	prompt.show_prompt(actions + "    {pause}  PAUSE", "", actions)
+	touch_controls.player = world.player
+	touch_controls.needs_back = func() -> bool: return party_screen.visible and not dialogue.visible
 	# Only the running game uses the player's save. A test or tool that adds this
 	# scene itself is not the current scene, so it cannot touch that file.
 	if save_store == null and get_tree().current_scene == self:
@@ -198,7 +204,7 @@ func _explain_party() -> void:
 	session.world_state.set_fact(PARTY_EXPLAINED, true)
 	session.save()
 	dialogue.say("", [
-		"Press P / X to look at your party. There you choose who leads and which moves each friend uses.",
+		Prompts.fill("Press {open_party} to look at your party.") + " There you choose who leads and which moves each friend uses.",
 		"OUTFIT puts something from your satchel on a friend, or on %s. It is for looks only." % session.familiar.called(),
 	])
 
