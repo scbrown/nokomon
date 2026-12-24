@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marsh_marigold"
+display_name = "Marsh Marigolds"
+description = "Three flowers from the old shore of the pool. The roots are still in the ground."
+category = 4
+icon_label = "Mm"
+sort_order = 130

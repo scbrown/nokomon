@@ -115,12 +115,13 @@ const VIEWS: Dictionary[Area, Rect2] = {
 }
 
 ## Where the light of the hour falls: the sanctuary down to the wall of the house, the
-## ground beside that wall, and the glass of the window. The room has its own light.
+## ground beside that wall. The room has its own light.
 const OPEN_TO_THE_SKY: Array[Rect2] = [
 	Rect2(0, FIRST_ROW * TILE, COLUMNS * TILE, (WALL - FIRST_ROW + 0.5) * TILE),
 	Rect2(0, (WALL + 0.5) * TILE, 24, TILE / 2.0), Rect2(COLUMNS * TILE - 24, (WALL + 0.5) * TILE, 24, TILE / 2.0),
-	Rect2(WINDOW * TILE + 5, WALL * TILE + 25, 54, 21),
 ]
+## The glass of the window. The light of the hour falls on it, too.
+const WINDOW_GLASS := Rect2(WINDOW * TILE + 5, WALL * TILE + 25, 54, 21)
 
 ## The sun shines through the window onto the floor.
 var has_sun := true:

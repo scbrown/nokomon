@@ -2,6 +2,7 @@ extends SceneTree
 ## Who and what is heard, when, and how loud. Nobody can listen here: this follows
 ## what Sound says it begins. The files themselves are measured by test_sounds.py.
 
+const Checks := preload("res://workbench/creature_checks.gd")
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Look := preload("res://tests/test_battle_look.gd")
 const Pool := preload("res://src/world/features/pool.gd")
@@ -57,7 +58,8 @@ func _run() -> void:
 ## A missing call or strike fails here, so that no creature is silent.
 func _test_content() -> void:
 	for creature in ContentCatalog.creatures():
-		_expect(_name_of(creature.voice) == "calls/%s" % creature.id, "%s has a call of its own" % creature.id)
+		for problem in Checks.call_of(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
 	for affinity in ContentCatalog.affinities():
 		_expect(_name_of(affinity.strike).begins_with("strikes/"), "%s has a strike" % affinity.id)
 

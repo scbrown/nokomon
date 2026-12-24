@@ -1,7 +1,9 @@
 extends SceneTree
 ## Checks all authored content: IDs, references and the rules every move,
-## creature and status must keep.
+## creature and status must keep. Those of a creature are in workbench/creature_checks.gd,
+## where the workbench reads them too.
 
+const Checks := preload("res://workbench/creature_checks.gd")
 const FIRST_SIX: Array[StringName] = [
 	&"ampust", &"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel"
 ]
@@ -49,7 +51,7 @@ func _test_files() -> void:
 		for file in files:
 			var resource: Resource = load("res://src/data/%s/%s" % [folder, file])
 			_expect(resource.get_script() == folders[folder], "%s/%s has the right class" % [folder, file])
-			_expect(String(resource.id).to_lower() == file.get_basename(), "%s/%s has the ID of its file" % [folder, file])
+			_expect(Checks.has_id_of_its_file(resource), "%s/%s has the ID of its file" % [folder, file])
 			_expect(found.get(resource.id) == resource, "%s/%s is in the catalog" % [folder, file])
 			if "display_name" in resource:
 				_expect(not resource.display_name.is_empty(), "%s/%s has a name" % [folder, file])
@@ -147,33 +149,9 @@ func _test_recruitment() -> void:
 
 
 func _test_creatures() -> void:
-	var names := {}
 	for creature in ContentCatalog.creatures():
-		var id := creature.id
-		_expect(not creature.species_name.is_empty() and not names.has(creature.species_name), "%s has its own name" % id)
-		names[creature.species_name] = true
-		_expect(not creature.species_text.is_empty(), "%s has a species text" % id)
-		_expect(not creature.habitat.is_empty(), "%s has a habitat" % id)
-		_expect(creature.battle_texture != null, "%s has a picture" % id)
-		_expect(creature.base_exp >= 420 and creature.base_exp <= 800, "%s: base_exp is in range" % id)
-		_expect(creature.behavior in ["curious", "wary", "aggressive"], "%s has a behavior" % id)
-		_expect(ContentCatalog.creature_trait(creature.trait_id) != null, "%s has a trait" % id)
-		_expect(creature.adaptation_id.is_empty() or ContentCatalog.adaptation(creature.adaptation_id) != null, "%s teaches an adaptation" % id)
-		if creature.recruitment != null:
-			_expect(ContentCatalog.recruitment_conditions().has(creature.recruitment), "%s has an authored condition" % id)
-		if creature.observation != null:
-			_expect(ContentCatalog.recruitment_conditions().has(creature.observation), "%s: so is the second one" % id)
-			_expect(creature.observation.kind == RecruitmentCondition.Kind.OBSERVE, "%s can be watched" % id)
-		for affinity in creature.affinities():
-			_expect(ContentCatalog.affinity(affinity) != null, "%s has the affinity %s" % [id, affinity])
-		for move_id in creature.learnset:
-			_expect(ContentCatalog.move(move_id) != null, "%s learns %s" % [id, move_id])
-			_expect(creature.learnset[move_id] >= 1, "%s learns %s at a level" % [id, move_id])
-		_expect(_techniques(creature.moves_by(1)) == 3 and creature.moves_by(1).size() == 4, "%s starts with three techniques and one Instinct" % id)
-		_expect(creature.learnset.size() - 4 in [1, 2], "%s learns one or two more" % id)
-		for level in range(1, 21):
-			var equipped := CreatureInstance.new(creature, level).equipped_moves
-			_expect(equipped.size() == 4 and _techniques(equipped) == 3, "%s at level %d has exactly one Instinct equipped" % [id, level])
+		for problem in Checks.missing_files(creature.resource_path) + Checks.words(creature) + Checks.numbers(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
 	for id in FIRST_SIX:
 		_expect(ContentCatalog.creature(id) != null, "%s is still there" % id)
 	_expect(ContentCatalog.creature(&"gloamoth").adaptation_id == &"glow", "Gloamoth teaches the glow")
@@ -186,19 +164,13 @@ func _test_creatures() -> void:
 	_expect(ContentCatalog.creature(&"brackenewt").recruitment.fact == &"pool_snags_cleared", "with its pool")
 
 
-func _techniques(move_ids: Array[StringName]) -> int:
-	return move_ids.filter(func(id: StringName) -> bool: return not ContentCatalog.move(id).is_instinct).size()
-
-
 func _test_evolutions() -> void:
 	var evolutions := {}
 	for creature in ContentCatalog.creatures():
-		_expect(creature.evolves_to.is_empty() == (creature.evolution_level == 0), "%s has both or neither" % creature.id)
-		if creature.evolves_to.is_empty():
-			continue
-		_expect(ContentCatalog.creature(creature.evolves_to) != null, "%s evolves into a creature" % creature.id)
-		_expect(creature.evolves_to != creature.id and creature.evolution_level > 1, "%s changes" % creature.id)
-		evolutions[creature.id] = [creature.evolves_to, creature.evolution_level]
+		for problem in Checks.growth(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
+		if not creature.evolves_to.is_empty():
+			evolutions[creature.id] = [creature.evolves_to, creature.evolution_level]
 	_expect(evolutions == {
 		&"mossling": [&"mossbarrow", 7],
 		&"cindervole": [&"kilnvole", 8],
@@ -221,7 +193,9 @@ func _test_items() -> void:
 	_expect(order == [
 		&"field_journal", &"wayfinder_compass", &"signal_whistle", &"railway_pass", &"clinic_letter",
 		&"moss_biscuit", &"honeyed_seed", &"copper_goggles", &"green_neckerchief", &"straw_boater",
-		&"bowler_hat", &"brass_bell_collar", &"knitted_scarf", &"copper_scrap", &"ghostcap_spores",
+		&"bowler_hat", &"brass_bell_collar", &"knitted_scarf",
+		&"railway_spectacles", &"marigold_wreath", &"moth_silk_ribbon", &"antler_badge",
+		&"copper_scrap", &"ghostcap_spores", &"bottle_glass", &"marsh_marigold", &"empty_cocoon", &"shed_antler",
 	], "the satchel keeps its order: %s" % [order])
 
 

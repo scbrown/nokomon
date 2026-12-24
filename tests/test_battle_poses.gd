@@ -2,13 +2,8 @@ extends SceneTree
 ## Every creature has the five poses of a battle: the .pxl creatures as key frames of
 ## their own, the player-authored ones by moving the picture that exists.
 
-const POSES: Array[StringName] = [&"windup", &"strike", &"hit", &"instinct", &"spent"]
+const Checks := preload("res://workbench/creature_checks.gd")
 const AUTHORED: Array[StringName] = [&"ampust", &"srmimilghel"]
-const INK := Color("#172422")
-## Of the pixels at the edge of a key frame, how many are outline.
-const MIN_OUTLINE := 0.88
-## Of the pixels of a picture, how many differ between two poses.
-const MIN_DIFFERENCE := 0.08
 
 var failures := 0
 
@@ -21,38 +16,11 @@ func _run() -> void:
 	for creature in ContentCatalog.creatures():
 		if AUTHORED.has(creature.id):
 			_test_moved(creature)
-		else:
-			_test_key_frames(creature)
+		for problem in Checks.pictures(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
 		_test_shown(creature)
 	print("battle poses: %d failure(s)" % failures)
 	quit(1 if failures else 0)
-
-
-func _test_key_frames(creature: CreatureDefinition) -> void:
-	var rest := creature.battle_texture.get_image()
-	var seen: Array[Image] = [rest]
-	for pose in POSES:
-		var what := "%s, %s" % [creature.id, pose]
-		_expect(creature.battle_poses.has(pose), "%s: a key frame" % what)
-		if not creature.battle_poses.has(pose):
-			continue
-		var image := (creature.battle_poses[pose] as Texture2D).get_image()
-		_expect(image.get_size() == rest.get_size(), "%s: as large as the idle frame" % what)
-		_expect(image.get_used_rect().end.y == rest.get_used_rect().end.y, "%s: its feet stay on the ground" % what)
-		_expect(_outline(image) >= MIN_OUTLINE, "%s: an outline (%.2f)" % [what, _outline(image)])
-		var used := image.get_used_rect()
-		for y in range(used.position.y, used.end.y):
-			_expect(not image.get_region(Rect2i(0, y, image.get_width(), 1)).is_invisible(), "%s: whole at row %d" % [what, y])
-		for other in seen:
-			_expect(_difference(image, other) >= MIN_DIFFERENCE, "%s: unlike the others (%.2f)" % [what, _difference(image, other)])
-		seen.append(image)
-		for point: StringName in [&"head", &"neck"]:
-			var rest_point: Variant = AttachmentPoints.point(creature.id, &"idle", 0, point)
-			var at: Variant = AttachmentPoints.point(creature.id, pose, 0, point)
-			# The guardian wears nothing.
-			_expect((at == null) == (rest_point == null), "%s: a place for what it wears" % what)
-			if at != null:
-				_expect(used.grow(2).has_point(at), "%s: %s is on it" % [what, point])
 
 
 ## There is no pixel in a pose that the picture does not have, and the picture is as it was.
@@ -61,7 +29,7 @@ func _test_moved(creature: CreatureDefinition) -> void:
 	var picture := creature.battle_texture.get_image()
 	var colors := _colors(picture)
 	var used := picture.get_used_rect()
-	for pose in POSES:
+	for pose in Checks.POSES:
 		var what := "%s, %s" % [creature.id, pose]
 		var moved := MovedPicture.of(creature.battle_texture, pose)
 		var image := moved.texture.get_image()
@@ -102,7 +70,7 @@ func _test_shown(definition: CreatureDefinition) -> void:
 		var rest := actor.portrait.texture
 		var ground := _ground(actor)
 		var worn := actor.portrait.cosmetic_layer.rects().size()
-		for pose in POSES:
+		for pose in Checks.POSES:
 			actor.hold(pose)
 			var what := "%s on side %d, %s" % [definition.id, side, pose]
 			_expect(actor.portrait.texture != rest, "%s: shown" % what)
@@ -130,31 +98,6 @@ func _colors(image: Image) -> Dictionary:
 			if image.get_pixel(x, y).a > 0.0:
 				result[image.get_pixel(x, y)] = true
 	return result
-
-
-func _outline(image: Image) -> float:
-	var edge := 0
-	var ink := 0
-	var whole := Rect2i(Vector2i.ZERO, image.get_size())
-	for y in image.get_height():
-		for x in image.get_width():
-			if image.get_pixel(x, y).a == 0.0:
-				continue
-			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var next := Vector2i(x, y) + step
-				if not whole.has_point(next) or image.get_pixelv(next).a == 0.0:
-					edge += 1
-					ink += int(image.get_pixel(x, y).is_equal_approx(INK))
-					break
-	return float(ink) / edge
-
-
-func _difference(a: Image, b: Image) -> float:
-	var count := 0
-	for y in a.get_height():
-		for x in a.get_width():
-			count += int(a.get_pixel(x, y) != b.get_pixel(x, y))
-	return float(count) / (a.get_width() * a.get_height())
 
 
 func _expect(condition: bool, label: String) -> void:

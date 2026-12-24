@@ -96,7 +96,7 @@ func _test_theme() -> void:
 
 func _test_portraits() -> void:
 	var box := _main.dialogue
-	for speaker: String in ["Doctor", "Mill keeper", "Corin Vale", LONGEST_NAME]:
+	for speaker: String in ["Doctor", "Mill keeper", "Milliner", "Corin Vale", LONGEST_NAME]:
 		box.say(speaker, ["Hello."])
 		await _settle()
 		_expect(box._portrait_frame.visible and box._portrait.size == Vector2(144, 144), "%s has a portrait, at three times its size" % speaker)

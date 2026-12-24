@@ -46,8 +46,6 @@ func _test_words_fit() -> void:
 			_expect(BattleArt.text_width(move.display_name + ": " + move.description) <= 700, "%s fits into two lines" % move.id)
 		else:
 			_expect(BattleArt.text_width(move.description) <= 340, "%s fits on its button" % move.id)
-	for creature in ContentCatalog.creatures():
-		_expect(BattleArt.text_width(creature.species_name) <= 86, "%s fits on its card" % creature.id)
 
 
 ## Refused food, a technique, a faint with a replacement, a healing move, a

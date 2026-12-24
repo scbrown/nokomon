@@ -178,10 +178,20 @@ func _process(delta: float) -> void:
 	_air.queue_redraw()
 
 
-## The picture goes on in its mirror image, but only as far as the view shakes.
+## The picture goes on in its mirror image, but only as far as the view shakes. The
+## picture itself is there already, and to light all of it twice would be dear.
 func _draw_surroundings() -> void:
-	var area := _whole_area()
-	draw_texture_rect_region(texture, area, area)
+	for side in edges():
+		draw_texture_rect_region(texture, side, side)
+
+
+## What `_whole_area()` has beside the picture.
+static func edges() -> Array[Rect2]:
+	var whole := _whole_area()
+	return [
+		Rect2(whole.position, Vector2(-whole.position.x, whole.size.y)),
+		Rect2(Vector2(VIEW.x, whole.position.y), Vector2(whole.end.x - VIEW.x, whole.size.y)),
+	]
 
 
 static func _whole_area() -> Rect2:

@@ -24,6 +24,7 @@ const SHOTS: Array[Array] = [
 	["farms-night-glow", 2, 660, FARMS, {&"farms_found": true, &"adaptation_glow": true}],
 	["farms-night", 2, 660, FARMS, {&"farms_found": true}], ["farms-rain", 2, 180, FARMS, {&"farms_found": true}],
 	["sanctuary-evening", 2, 480, Vector2.ZERO, {}],
+	["sanctuary-night-glow", 2, 660, Vector2.ZERO, {&"adaptation_glow": true}],
 	["fernwood-rain-less-movement", 2, 180, FOREST, {}],
 ]
 
