@@ -64,7 +64,8 @@ func _test_data() -> void:
 			_expect(not is_near, "%s does not lie where the %s lives" % [material, spawn.id])
 		for find: Dictionary in Buried.FINDS:
 			_expect(find.place.distance_to(place) > 2 * Feature.FIND_REACH, "%s is apart from what lies buried" % material)
-	for place: Vector2 in Town.PEOPLE.values() + Town.LAMPS:
+	var by_day: Array = Town.PEOPLE.map(func(id: StringName) -> Vector2: return PeopleDay.PEOPLE[id].way[0])
+	for place: Vector2 in by_day + Town.LAMPS:
 		_expect(place.distance_to(Feature.FEET) > 80.0, "the milliner has room")
 	# It is no part of the story, so the guide says nothing about it.
 	for hint: String in StoryGuide.LINES.values():
