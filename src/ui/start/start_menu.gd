@@ -29,6 +29,8 @@ func _ready() -> void:
 		store = SaveStore.new()
 	assert(store != null)
 	CalmView.use_beside(store)
+	Sound.stay_in(&"")
+	Sound.play_music(&"start")
 	_build_interface()
 	# So that the game begins with the prompts of the device used here.
 	add_child(InputGuard.new())
@@ -41,6 +43,7 @@ func _show_first_page() -> void:
 	if _save != null:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
+	options[MenuList.SOUND] = ""
 	options[MenuList.CALM_VIEW] = ""
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
@@ -93,6 +96,7 @@ func _on_picked(id: StringName) -> void:
 		BACK:
 			_show_first_page()
 		QUIT:
+			Sound.fall_silent()
 			get_tree().quit()
 
 

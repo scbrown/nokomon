@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/mirewarden_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/mirewarden_idle_1.png" id="3"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/mirewarden.wav" id="sound"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -37,3 +38,4 @@ learnset = Dictionary[StringName, int]({
 behavior = "wary"
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")

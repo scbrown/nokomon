@@ -10,3 +10,5 @@ extends Resource
 @export var strong_against: Array[StringName] = []
 ## It takes half damage from these.
 @export var resists: Array[StringName] = []
+## What a hit with one of its moves sounds like. Affinities of one family share it.
+@export var strike: AudioStream

@@ -142,6 +142,7 @@ func _way_at(place: Vector2) -> Dictionary:
 
 func _go(way: Dictionary) -> void:
 	_is_fading = true
+	Sound.play(&"world/door")
 	world.player.indoor_limits = _stand_still
 	await _fade_to(1.0, FADE_SECONDS).finished
 	_is_fading = false
@@ -247,5 +248,6 @@ func _give_treat() -> PackedStringArray:
 
 func _greet(guest: ClinicGuest) -> void:
 	guest.greet(world.player.position)
+	Sound.play_stream(guest.friend.definition.voice)
 	var lines: Array = GREETINGS[guest.friend.definition.behavior]
 	dialogue.say(guest.friend.nickname, [lines[inside.guests.find(guest) % lines.size()] % guest.friend.nickname])

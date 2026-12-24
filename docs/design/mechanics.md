@@ -283,12 +283,12 @@ Content is data. Files are found by listing their folder with
 
 | Folder | Class | Holds |
 | --- | --- | --- |
-| `src/data/affinities/` | `AffinityDefinition` | `id`, `display_name`, `color`, `strong_against`, `resists` |
+| `src/data/affinities/` | `AffinityDefinition` | `id`, `display_name`, `color`, `strong_against`, `resists`, `strike` |
 | `src/data/moves/` | `MoveDefinition` | `id`, `display_name`, `description`, `affinity`, `is_instinct`, `power`, `priority`, `effects` |
 | (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
 | `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
-| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id` |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id`, `voice` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
@@ -752,6 +752,52 @@ free fonts looked at have one size only or are harder to read in long lines.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.
+
+## Sound
+
+`scripts/make_sounds.py` makes every file in `assets/sound/` from a few notes and
+filtered noise, the same bytes on every run. Nothing is recorded or downloaded, and
+CI compares the files with the script (`tests/test_sounds.py`). The tone is 1900:
+wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
+
+- **Nothing is told by sound alone.** Whatever is heard is also written or seen.
+- **Calls:** `voice` in the creature's data. An evolved creature has the call of its
+  first form two pitches (whole tones) lower, a third longer, and with the same call an
+  octave below for a body (**Proposal**). It calls when it enters a battle, when it
+  notices the player in the world, in the sanctuary, and after evolving.
+- **Strikes:** `strike` in the affinity's data. Ghost and Mystic share one, as do Bug
+  and Poison, and Beast and Dragon; the other eight have their own (**Proposal**).
+- **Battle events:** `BattleSound.of(event, creature)`. A new kind of event needs a
+  sound there or a line in `BattleSound.WITHOUT_SOUND`.
+- **Places:** `src/world/features/hearing.gd` decides from the place in view and the
+  facts, and hears steps, creatures and great moments, so no other feature has to know
+  of it. Town and pool each have three loops of ten seconds:
+
+| Where | Before the decision | Water to the town | Water to the pool |
+| --- | --- | --- | --- |
+| Town | `town`: wind, somebody hammers | `town_water`: brook and mill wheel | `town_still`: more wind, a loose shutter |
+| Pool | `pool_low`: a slow drip; cleared, `pool_full` | `pool_dry`: dry reeds, cracking mud | `pool_full`: water, bubbles, croaks |
+
+  Fernwood and the sanctuary share one, and the Hollow and the clinic have their own.
+  One place fades out while the next fades in, for 1.5 seconds.
+- **Music:** one melody in the start menu and one in the closing scene, each played once
+  (**Proposal**). The world and battles have none.
+- **Menus:** every button confirms, and moving between buttons is heard, without any
+  code of the menu: `Sound` listens to the tree and to the focus.
+- **Volume:** *Sound* in the start and pause menus opens a page for sounds, places and
+  music, six steps each, and all off. It is kept in `user://sound.json`, apart from the
+  save, so it holds for every game (**Proposal**).
+- **In a browser** nothing sounds before the first key, click or touch.
+
+```gdscript
+Sound.play(&"battle/heal")          # a file in assets/sound/, by its name
+Sound.play_stream(creature.voice)   # one that content names
+Sound.stay_in(&"fernwood")          # the place that is heard; &"" for none
+Sound.play_music(&"ending")         # &"" lets it fade
+```
+
+A new sound is a function and a line in `SOUNDS` in the script, then
+`python3 scripts/make_sounds.py`.
 
 ## Proof
 
