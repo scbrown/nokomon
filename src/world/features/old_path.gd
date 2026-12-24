@@ -44,6 +44,8 @@ const WORK := {
 	PathDecision.AROUND: "It takes four evenings. You set the stakes, and the farmhand ties the cloth. On the fifth evening the wind moves all of it.",
 	PathDecision.LANE: "It takes twelve days. The farm digs, the orchard holds the rope, and each of them looks past the other.",
 }
+## How many evenings that takes, as it says.
+const DAYS := {PathDecision.THROUGH: 9, PathDecision.AROUND: 5, PathDecision.LANE: 12}
 const DECIDED := {
 	PathDecision.THROUGH: "The arch smells of new stone. At the height of your shoulder there are hairs on it, brown and grey.",
 	PathDecision.AROUND: "The hedge has been planted shut. In a few years nobody will see where the gate was.",
@@ -191,7 +193,7 @@ func _carry_out(goes: String) -> void:
 	world.set_player_input_enabled(false)
 	await _fade_to(1.0).finished
 	PathDecision.make(session.world_state, goes)
-	_go_on_to_a_dry_evening()
+	_go_on_to_a_dry_evening(DAYS[goes])
 	session.clock.advance(maxf(0.0, HerdWalk.seconds_to_sight(goes) - BEFORE_SIGHT))
 	world.place_player(FarmsLayout.at(LOOKOUT[goes]))
 	world.player.face("left" if goes != PathDecision.AROUND else "up")
@@ -208,13 +210,13 @@ func _carry_out(goes: String) -> void:
 	rival.queue_free()
 
 
-## At least three days on, and further until it is an evening without rain.
-func _go_on_to_a_dry_evening() -> void:
+## So many evenings on, and further until it is one without rain.
+func _go_on_to_a_dry_evening(least: int) -> void:
 	var clock := session.clock
-	for days in WorldClock.SHOWERS.size() + 3:
+	for evening in least + WorldClock.SHOWERS.size():
 		clock.sleep_until(WorldClock.Part.EVENING)
 		var night := WorldClock.start_of(WorldClock.Part.NIGHT)
-		if days >= 2 and (clock.shower().x >= night or clock.shower().y <= clock.seconds):
+		if evening + 1 >= least and (clock.shower().x >= night or clock.shower().y <= clock.seconds):
 			return
 
 

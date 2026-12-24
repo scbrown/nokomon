@@ -228,7 +228,7 @@ func _test_answer(goes: String) -> void:
 	_expect(PathDecision.made(main.session.world_state) == goes, "'%s' is decided" % goes)
 	_expect(PathDecision.made(SaveStore.new(_path).load_save().world) == goes, "and saved")
 	_expect(_text() == OldPath.WORK[goes], "days go by: %s" % _text())
-	_expect(main.session.clock.day >= day + 2 and main.session.clock.part() == WorldClock.Part.EVENING, "and it is evening")
+	_expect(main.session.clock.day >= day + OldPath.DAYS[goes] - 1 and main.session.clock.part() == WorldClock.Part.EVENING, "and it is evening")
 	_expect(not main.world._is_blocked(main.world.player.position), "the player stands on free ground")
 	await _press(KEY_F)
 	await _seconds(1.0)

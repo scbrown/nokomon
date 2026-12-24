@@ -60,7 +60,7 @@ func _test_encounters() -> void:
 	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 5], [&"srmimilghel", 6]], "the rival's three")
 	for goes: String in Rival.ENCOUNTERS_AGAIN:
 		var newcomer: StringName = {PathDecision.THROUGH: &"ringram", PathDecision.AROUND: &"levinback", PathDecision.LANE: &"galewit"}[goes]
-		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 9], [&"gloamoth", 9], [&"srmimilghel", 9]], "his three after '%s'" % goes)
+		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)
 	_expect(described.call(Guardian.ENCOUNTER) == [[&"antlermoth", 13]], "the guardian")
 
 

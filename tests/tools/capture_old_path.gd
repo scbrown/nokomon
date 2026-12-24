@@ -17,7 +17,7 @@ const ANSWERS: Array[String] = ["", "through", "around", "lane"]
 const VIEWS := {
 	"route": [Rect2(396, 270, 200, 200), Vector2(566, 340)],
 	"field": [Rect2(376, 486, 220, 230), Vector2(566, 494)],
-	"orchard": [Rect2(10, 610, 280, 180), Vector2(224, 700)],
+	"orchard": [Rect2(10, 610, 280, 180), Vector2(236, 752)],
 	"farmyard": [Rect2(940, 140, 200, 140), Vector2(960, 262)],
 }
 const STALL := Rect2i(700, 690, 300, 210)

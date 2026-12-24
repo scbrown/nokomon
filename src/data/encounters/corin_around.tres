@@ -6,19 +6,19 @@
 [sub_resource type="Resource" id="creature_1"]
 script = ExtResource("2")
 species = &"levinback"
-level = 9
+level = 8
 given_name = "Fathom"
 
 [sub_resource type="Resource" id="creature_2"]
 script = ExtResource("2")
 species = &"gloamoth"
-level = 9
+level = 8
 given_name = "Lantern"
 
 [sub_resource type="Resource" id="creature_3"]
 script = ExtResource("2")
 species = &"srmimilghel"
-level = 9
+level = 8
 given_name = "Datum"
 
 [resource]

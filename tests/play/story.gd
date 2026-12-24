@@ -1227,7 +1227,7 @@ func _watch_herd_after(goes: String) -> String:
 
 func _hear_farms_after(goes: String) -> String:
 	for id: String in FarmFolk.PEOPLE:
-		var is_here := await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH)
+		var is_here: bool = await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH)
 		if is_here != FarmFolk.AFTER[id].has(goes):
 			return "the %s is %s" % [id, "still here" if is_here else "not here"]
 		if not is_here:
