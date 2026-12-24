@@ -24,6 +24,18 @@ func _run() -> void:
 	_expect(main.notice.text.begins_with("Explore Brassleaf"), "a missing save starts a new game")
 	_expect(not FileAccess.file_exists(_path), "starting does not write a save")
 
+	# S sorts the open satchel but also walks; walking alone does not save.
+	var walk_down := InputEventKey.new()
+	walk_down.physical_keycode = KEY_S
+	walk_down.pressed = true
+	root.push_input(walk_down)
+	_expect(not FileAccess.file_exists(_path), "walking down does not sort or save")
+	main._open_inventory()
+	root.push_input(walk_down)
+	_expect(FileAccess.file_exists(_path), "sorting the open satchel saves")
+	main._close_inventory()
+	DirAccess.remove_absolute(_path)
+
 	# Befriend a Mossling with a treat. The satchel changes during the battle,
 	# but the save waits until it is over.
 	main.world.player.position = Vector2(1130, 460)

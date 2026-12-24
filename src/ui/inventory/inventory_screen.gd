@@ -69,6 +69,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# S also walks: a closed satchel must not sort itself, which would save.
+	if not is_visible_in_tree():
+		return
 	if event.is_action_pressed("ui_cancel"):
 		close_requested.emit()
 		_set_status("The satchel can be closed from the surrounding game.")
