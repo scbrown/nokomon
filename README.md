@@ -54,8 +54,19 @@ for the scene node IDs and the order of two index files, which Godot does not fi
 The smoke run loads every resource, and lists every resource folder, from inside
 the exported games. Then it plays them with key presses: choose New Game, name the familiar, walk, open the satchel,
 save, restart, and compare the state. It uses headless Chrome, and a virtual
-display for Linux. **The Windows build is only built; nobody has run it yet.** It
-holds the same game files as the Linux build.
+display for Linux.
+
+The Windows build holds the same game files. A [check](.github/workflows/windows-build.yml)
+builds it on GitHub's Windows Server and lets the smoke run play it there, with real key
+presses in a real window: it starts, saves, closes, starts again and reads the save. That
+machine has no graphics card, so Microsoft's software renderer draws the game, through
+Direct3D. **No person has played the Windows build yet, and nobody has tried it on an
+ordinary PC, with a real graphics card or its OpenGL driver, with sound, with a gamepad, or
+against SmartScreen and virus scanners.** The check starts when the build script, the export
+presets, the project settings, the smoke run or the check itself change, and by hand.
+
+On Windows, the same commands work in Git Bash with Python:
+`scripts/build_game.sh windows`, then `python tests/tools/smoke_build.py windows`.
 
 The web build is 42.2 MB, of which the engine is 39.5 MB and the game 2.4 MB; a
 host that compresses sends 12.0 MB. Sound is 1.0 MB of the game, 0.9 MB compressed. An earlier build, half a megabyte
