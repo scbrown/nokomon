@@ -68,10 +68,10 @@ func _test_nobody_is_held_up() -> void:
 	await _win_over_mossling()
 	_expect(_guest() != null, "a new friend stands there")
 	var from := _main.world.player.position
-	# No tree stands in the way there.
-	Input.action_press("move_left")
+	# To the east nothing stands in the way.
+	Input.action_press("move_right")
 	await _physics(90)
-	Input.action_release("move_left")
+	Input.action_release("move_right")
 	var walked := _main.world.player.position.distance_to(from)
 	_expect(walked > 300.0, "whoever walks on is not stopped: %d" % walked)
 	_expect(_guest() == null, "and the friend has come along")
