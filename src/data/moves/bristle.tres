@@ -11,15 +11,15 @@ amount = 0.5
 
 [sub_resource type="Resource" id="effect_2"]
 script = ExtResource("2")
+kind = 5
 on_self = true
-stat = "speed"
-amount = 1.0
+amount = 1.5
 
 [resource]
 script = ExtResource("1")
 id = &"bristle"
 display_name = "Bristle"
-description = "Every quill on end: softens blows this turn and raises speed."
+description = "Every quill on end: softens blows this turn. If it is struck, its next technique hits half as hard again."
 affinity = &"Electric"
 is_instinct = true
 priority = 3

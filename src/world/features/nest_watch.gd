@@ -50,8 +50,10 @@ func _physics_process(_delta: float) -> void:
 	if state != _shown:
 		if state == CreatureBehavior.State.FLEE and _shown in [CreatureBehavior.State.APPROACH, CreatureBehavior.State.SETTLED]:
 			_words.text = TOO_SOON
-		else:
-			_words.text = WORDS.get(state, "")
+		elif WORDS.has(state):
+			_words.text = WORDS[state]
+		elif state == CreatureBehavior.State.WANDER:
+			_words.text = ""
 		_shown = state
 	_words.visible = not _words.text.is_empty()
 	# Below the player, clear of the bird.

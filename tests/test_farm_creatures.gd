@@ -143,7 +143,7 @@ func _test_lost_battle() -> void:
 	await _finish_talking()
 	main.world.place_player(ExplorationWorld.CLINIC_DOOR + Vector2(0, 60))
 	await _physics(3)
-	_expect(not player.indoor_limits.is_valid() and main.world._camera.limit_right == ExplorationWorld.WORLD_SIZE.x, "and out of it into the town")
+	_expect(not player.indoor_limits.is_valid() and main.world._camera.limit_right == ExplorationWorld.WORLD_SIZE.x, "and out of it into the town: %s, %s, %d" % [player.position, player.indoor_limits, main.world._camera.limit_right])
 	main.session.heal_party()
 
 
@@ -251,7 +251,8 @@ func _test_all_grow_dress_and_are_saved() -> void:
 	var before := main.session.party.map(_describe) + main.session.sanctuary.map(_describe)
 	main.free()
 	await _start()
-	_expect(main.session.party.map(_describe) + main.session.sanctuary.map(_describe) == before, "the same friends after a restart")
+	var after := main.session.party.map(_describe) + main.session.sanctuary.map(_describe)
+	_expect(after == before, "the same friends after a restart: %s, before %s" % [after, before])
 	for id in HERE:
 		_expect(_creature(id).is_away, "%s is not in the lane any more" % id)
 

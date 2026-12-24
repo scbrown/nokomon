@@ -193,20 +193,21 @@ func _test_soaked() -> void:
 	enemy.current_hp = enemy.max_hp()
 	_expect_equal(_movers(battle.submit(BattleAction.use_move(&"reed_lash"))), [0, 1], "half of 13 is slower")
 
+	# 9 + 16 - 14, two thirds of it after Staring Wings, then half as much again.
 	var hits := []
 	for status: StringName in [&"", &"soaked"]:
-		var target := _creature(&"cindervole", 5)
+		var target := _creature(&"gloamoth", 5)
 		target.status = status
 		battle = BattleState.create([_creature(&"sparchin", 5, [&"static_prick", &"bristle"])], [target], RIVAL)
 		hits.append(_first(battle.submit(BattleAction.use_move(&"static_prick")), &"damage", 1))
-	_expect_equal(hits.map(func(hit: Dictionary) -> int: return hit.amount), [11, 17], "Electric deals 1.5 times the damage")
+	_expect_equal(hits.map(func(hit: Dictionary) -> int: return hit.amount), [7, 11], "Electric deals 1.5 times the damage")
 	_expect_equal(hits.map(func(hit: Dictionary) -> StringName: return hit.weakness), [&"", &"soaked"], "and the event says why")
 	var said := hits.map(func(hit: Dictionary) -> String: return BattleText.sentence(BattleEvent.new(&"damage", 1, hit), "It", "It", ""))
 	_expect(said[1].contains("Being Soaked makes it worse.") and not said[0].contains("Soaked"), "and so does the text: %s" % [said])
 
 	# An opponent that sees it chooses the Electric technique, though another has more power.
 	for status: StringName in [&"", &"soaked"]:
-		var target := _creature(&"cindervole", 5)
+		var target := _creature(&"gloamoth", 5)
 		target.status = status
 		battle = BattleState.create([target], [_creature(&"sparchin", 5, [&"rail_spark", &"stump_bump", &"bristle"])], RIVAL)
 		_expect_equal(battle._opponent_move(), &"rail_spark" if status == &"soaked" else &"stump_bump", "the opponent against '%s'" % status)
