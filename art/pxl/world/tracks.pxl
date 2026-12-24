@@ -1,0 +1,86 @@
+// What feet leave behind, the moss that keeps every step, and the old charcoal pit
+// where Kilnvole sleeps by day. Tracks are drawn as if somebody walked up the picture;
+// the game turns them by quarters. They lie flat, so they have no outline.
+// Colors are those of palettes/earthy.pxl; the water is that of water.pxl.
+{type: 'palette', name: 'tracks', colors: {
+  soot: '#302c27', soot_light: '#5a4534', dent: '#173f39', dent_light: '#285f52', ash: '#cbbd98', ash_dark: '#38271f', ash_mid: '#9a7448',
+  blade: '#6f9d55', blade_light: '#9dbc73', blade_pale: '#bdd28c', water: '#2f6880', water_light: '#cfe6dc', mud: '#5a4534',
+  quill: '#f3e6bd', vane: '#cbbd98', vane_dark: '#9a7448', moss: '#6f9d55', moss_light: '#9dbc73', moss_dark: '#285f52',
+}}
+
+// Cindervole: a small paw with four toes, in soot.
+{type: 'sprite', name: 'track_soot', size: [6, 6], palette: 'tracks', regions: {
+  soot: {union: [{rect: [1, 3, 4, 2]}, {rect: [2, 5, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [2, 0, 1, 1]}, {rect: [4, 0, 1, 1]}, {rect: [5, 2, 1, 1]}], z: 1},
+  soot_light: {points: [[1, 3], [2, 3]], z: 2},
+}}
+// Mossling: two round feet, and something green comes up behind them.
+{type: 'sprite', name: 'track_moss', size: [8, 7], palette: 'tracks', regions: {
+  dent: {union: [{rect: [0, 3, 3, 2]}, {rect: [5, 1, 3, 2]}], z: 1},
+  blade: {points: [[1, 5], [6, 3]], z: 2},
+  blade_pale: {points: [[0, 5], [2, 4], [5, 3], [7, 2]], z: 2},
+}}
+// Srmimilghel: wide, and the grass stays pressed to both sides.
+{type: 'sprite', name: 'track_press', size: [16, 8], palette: 'tracks', regions: {
+  dent: {union: [{rect: [3, 2, 10, 4]}, {rect: [5, 1, 6, 6]}], z: 1},
+  dent_light: {union: [{rect: [5, 3, 6, 1]}, {rect: [6, 5, 5, 1]}], z: 2},
+  blade: {union: [{line: [[3, 3], [0, 1]]}, {line: [[3, 5], [0, 5]]}, {line: [[12, 3], [15, 1]]}, {line: [[12, 5], [15, 5]]}], z: 3},
+  blade_light: {points: [[0, 1], [0, 5], [15, 1], [15, 5]], z: 4},
+}}
+// Kilnvole: a broad paw with long claws, and pale ash that fell from its fur.
+{type: 'sprite', name: 'track_ash', size: [11, 11], palette: 'tracks', regions: {
+  ash_dark: {union: [{rect: [2, 5, 7, 4]}, {rect: [3, 9, 5, 1]}, {rect: [0, 3, 2, 2]}, {rect: [3, 1, 2, 3]}, {rect: [6, 1, 2, 3]}, {rect: [9, 3, 2, 2]}], z: 1},
+  ash: {points: [[3, 5], [4, 5], [5, 5], [3, 0], [7, 0], [0, 2], [10, 2], [1, 9], [9, 10], [2, 10]], z: 2},
+  ash_mid: {union: [{rect: [3, 6, 3, 1]}, {rect: [5, 10, 2, 1]}], z: 2},
+}}
+// Mossbarrow: so heavy that the rain stands in it.
+{type: 'sprite', name: 'track_wet', size: [14, 10], palette: 'tracks', regions: {
+  mud: {union: [{rect: [2, 0, 10, 10]}, {rect: [1, 1, 12, 8]}, {rect: [0, 3, 14, 4]}], z: 1},
+  water: {union: [{rect: [3, 1, 8, 8]}, {rect: [2, 2, 10, 6]}, {rect: [1, 4, 12, 2]}], z: 2},
+  water_light: {union: [{rect: [4, 2, 4, 1]}, {rect: [3, 3, 1, 2]}, {rect: [8, 7, 2, 1]}], z: 3},
+}}
+// Now and then one of its birds loses a feather.
+{type: 'sprite', name: 'track_feather', size: [10, 10], palette: 'tracks', regions: {
+  vane: {union: [{line: [[2, 6], [7, 1]], thickness: 2}, {line: [[3, 7], [8, 2]], thickness: 2}], z: 1},
+  vane_dark: {points: [[4, 7], [6, 6], [8, 3], [9, 2]], z: 2},
+  quill: {line: [[0, 9], [8, 1]], z: 3},
+}}
+// A boot in deep moss.
+{type: 'sprite', name: 'track_boot', size: [5, 9], palette: 'tracks', regions: {
+  moss_dark: {union: [{rect: [1, 0, 3, 1]}, {rect: [0, 1, 5, 4]}, {rect: [1, 6, 3, 3]}], z: 1},
+  dent: {union: [{rect: [1, 1, 3, 3]}, {rect: [1, 7, 3, 1]}], z: 2},
+}}
+// The same place once a Mossling has tended it.
+{type: 'sprite', name: 'track_sprout', size: [7, 7], palette: 'tracks', regions: {
+  dent_light: {rect: [2, 5, 3, 1], z: 0},
+  blade_light: {union: [{line: [[3, 5], [3, 2]]}, {rect: [1, 1, 2, 1]}, {rect: [4, 2, 2, 1]}], z: 1},
+  blade_pale: {points: [[1, 0], [0, 0], [5, 1], [6, 1]], z: 2},
+}}
+
+// ---- The moss south of the lower path ----------------------------------------
+{type: 'sprite', name: 'moss_bed', size: [40, 56], palette: 'tracks', regions: {
+  moss_dark: {union: [{ellipse: [20, 28, 18, 25]}, {ellipse: [12, 14, 10, 11]}, {ellipse: [28, 44, 11, 11]}, {ellipse: [29, 14, 9, 9]}], z: 0},
+  moss: {union: [{ellipse: [20, 27, 17, 24]}, {ellipse: [12, 13, 9, 10]}, {ellipse: [28, 43, 10, 10]}, {ellipse: [29, 13, 8, 8]}], z: 1},
+  moss_light: {union: [{rect: [9, 6, 5, 1]}, {rect: [7, 8, 3, 1]}, {rect: [16, 10, 4, 1]}, {rect: [26, 8, 4, 1]}, {rect: [22, 17, 5, 1]}, {rect: [8, 20, 4, 1]}, {rect: [14, 26, 4, 1]}, {rect: [27, 25, 3, 1]}, {rect: [7, 33, 4, 1]}, {rect: [20, 34, 5, 1]}, {rect: [12, 41, 4, 1]}, {rect: [25, 40, 4, 1]}, {rect: [21, 47, 4, 1]}, {rect: [30, 46, 3, 1]}], z: 2},
+  dent_light: {union: [{rect: [18, 14, 3, 1]}, {rect: [10, 25, 3, 1]}, {rect: [29, 31, 3, 1]}, {rect: [17, 38, 3, 1]}, {rect: [32, 19, 2, 1]}, {rect: [9, 46, 3, 1]}], z: 2},
+  blade_pale: {points: [[10, 5], [27, 7], [23, 16], [15, 25], [21, 33], [26, 39], [8, 32], [31, 45]], z: 3},
+}}
+
+// ---- The old charcoal pit ----------------------------------------------------
+// Burners stacked wood here and covered it with earth, until coal came by rail.
+{type: 'palette', name: 'charcoal', colors: {
+  earth: '#5a4534', earth_light: '#926741', char: '#302c27', char_dark: '#172422', ash: '#9a7448', ash_light: '#cbbd98', ash_pale: '#e2d3ad',
+  log: '#38271f', log_light: '#5a4534', log_end: '#302c27', log_ring: '#9a7448', ember: '#c94e32', grass: '#6f9d55', grass_light: '#9dbc73',
+}}
+{type: 'sprite', name: 'charcoal_pit', size: [80, 44], palette: 'charcoal', regions: {
+  earth: {union: [{ellipse: [40, 23, 38, 19]}, {ellipse: [24, 27, 20, 14]}, {ellipse: [58, 26, 19, 14]}], z: 0},
+  earth_light: {union: [{rect: [20, 7, 14, 1]}, {rect: [12, 11, 6, 1]}, {rect: [44, 5, 12, 1]}, {rect: [6, 16, 4, 1]}, {rect: [60, 9, 8, 1]}], z: 1},
+  char: {ellipse: [40, 23, 31, 14], z: 2},
+  ash: {ellipse: [40, 24, 27, 11], z: 3},
+  ash_light: {ellipse: [39, 25, 22, 8], z: 4},
+  ash_pale: {union: [{rect: [25, 21, 7, 1]}, {rect: [36, 19, 9, 1]}, {rect: [30, 29, 8, 1]}, {rect: [48, 27, 6, 1]}, {rect: [22, 25, 4, 1]}], z: 5},
+  char_dark: {points: [[20, 17], [21, 17], [58, 19], [59, 19], [27, 32], [28, 32], [52, 32], [53, 32], [62, 25], [34, 23], [47, 22]], z: 5},
+  log: {union: [{line: [[4, 32], [22, 40]], thickness: 4}, {line: [[60, 40], [76, 31]], thickness: 4}, {line: [[8, 14], [20, 6]], thickness: 3}], z: 6},
+  log_light: {union: [{line: [[4, 30], [21, 38]]}, {line: [[60, 38], [75, 29]]}, {line: [[8, 13], [19, 5]]}], z: 7},
+  log_ring: {points: [[23, 40], [23, 41], [59, 40], [59, 41]], z: 8},
+  grass: {points: [[2, 25], [2, 24], [4, 24], [77, 22], [77, 21], [75, 21], [34, 42], [34, 41], [36, 41], [48, 42], [48, 41]], z: 8},
+}}

@@ -30,6 +30,7 @@ learnset = Dictionary[StringName, int]({
 &"deep_rest": 9
 })
 behavior = "wary"
+track = &"press"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 voice = ExtResource("sound")

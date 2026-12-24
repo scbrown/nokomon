@@ -7,16 +7,16 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## The outline color of everything that lives or grows.
 const INK := Color("#172422")
 const GEN := "res://assets/gen/%s.png"
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "elder", "porter", "child", "milliner"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "milliner"]
 const CREATURES: Array[String] = [
 	"mossling_idle", "cindervole_idle", "gloamoth_idle", "brackenewt_idle",
 	"mossbarrow_idle", "kilnvole_idle", "mirewarden_idle", "antlermoth_guardian_idle",
-	"sparchin_idle", "levinback_idle", "lambcap_idle", "ringram_idle", "galewit_idle",
+	"sparchin_idle", "levinback_idle", "lambcap_idle", "ringram_idle", "galewit_idle", "frazel_idle",
 ]
 ## These meet the player on the floor of the forest.
 const IN_THE_FOREST: Array[String] = [
 	"mossling", "cindervole", "gloamoth", "brackenewt", "mossbarrow", "kilnvole", "mirewarden",
-	"sparchin", "levinback", "lambcap", "ringram", "galewit",
+	"sparchin", "levinback", "lambcap", "ringram", "galewit", "frazel",
 ]
 const FOREST_FLOOR := Color("#396858")
 const SHADOW_ON_BOARDS := Color("#38271f")

@@ -59,7 +59,7 @@ func _check_layout() -> void:
 
 func _go_in() -> void:
 	var player := _main.world.player
-	_main.world.place_player(Vector2(700, 960))
+	_main.world.place_player(DOOR + Vector2(0, 76))
 	await _physics(4)
 	await _press(KEY_F)
 	_expect(_area() == Area.OUTSIDE and _clinic._shade.color.a == 0.0, "the door is out of reach")
