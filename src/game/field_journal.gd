@@ -44,6 +44,7 @@ const WAYS: Dictionary[String, String] = {
 	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"followed": "You walked ahead, and it came along behind you.",
+	"came_back": "You came back, evening after evening.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
 	"guardian": "It stood between you and the spring.",
@@ -58,6 +59,7 @@ const HOURS: Dictionary[String, String] = {
 	"night": "A wild one is about at night only.",
 	"rain": "A wild one is about in the rain only.",
 	"glides": "It is faster on wet ground.",
+	"waits": "In the evening it sits by the rails, in the rain as well.",
 }
 const PARTS: Dictionary[WorldClock.Part, String] = {
 	WorldClock.Part.MORNING: "by day", WorldClock.Part.EVENING: "in the evening", WorldClock.Part.NIGHT: "at night",
@@ -292,6 +294,11 @@ func _note_friend(species: StringName, way: String, place := "") -> void:
 	_facts.set_fact(WATCHED + species, true)
 	_facts.set_fact(FRIEND + species, true)
 	_tell_if_full(species)
+
+
+## For a friend who does not come along, but stays where it lives.
+func note_friend_who_stays(species: StringName, way: String) -> void:
+	_note_friend(species, way)
 
 
 ## For a friend whom nobody has written about before.

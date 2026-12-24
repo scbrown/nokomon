@@ -126,12 +126,13 @@ func mark_place() -> Vector2:
 		if creature != null:
 			return creature.mark_place()
 	for feature in _features:
-		if feature.answers_last():
-			return feature.mark_over(player.position)
+		var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
+		if mark != WorldFeature.NOBODY:
+			return mark
 	return WorldFeature.NOBODY
 
 
-## The features in the order in which they are asked, without the one who answers last.
+## The features in the order in which they are asked, without those who answer last.
 func _in_turn() -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
 	for first: bool in [true, false]:

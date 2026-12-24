@@ -1740,6 +1740,41 @@ scale = 1
 sprite = "drove_bed"
 out = "assets/gen/drove_bed.png"
 
+[[images]]
+scale = 1
+sprite = "tarrier_idle_0"
+out = "assets/gen/tarrier_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_idle_1"
+out = "assets/gen/tarrier_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_sits"
+out = "assets/gen/tarrier_sits.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_asleep"
+out = "assets/gen/tarrier_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_coat"
+out = "assets/gen/tarry_coat.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_bowl"
+out = "assets/gen/tarry_bowl.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_folded"
+out = "assets/gen/tarry_folded.png"
+
 # === set: farmland ===
 [[images]]
 scale = 1
@@ -2568,6 +2603,31 @@ out = "assets/gen/poses/drovewyrm_instinct.png"
 scale = 1
 sprite = "drovewyrm_spent"
 out = "assets/gen/poses/drovewyrm_spent.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_windup"
+out = "assets/gen/poses/tarrier_windup.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_strike"
+out = "assets/gen/poses/tarrier_strike.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_hit"
+out = "assets/gen/poses/tarrier_hit.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_instinct"
+out = "assets/gen/poses/tarrier_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_spent"
+out = "assets/gen/poses/tarrier_spent.png"
 
 [[images]]
 scale = 1

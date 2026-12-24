@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tarrier"
+creature = &"tarrier"
+position = Vector2(84, 453)
+whereabouts = "by the cold locomotive in Brassleaf"
+lowest_level = 4
+highest_level = 10
+home = Rect2(24, 60, 836, 1010)
+roams = false
+sleeps = 4
+rain_shelter = Vector2(144, 384)

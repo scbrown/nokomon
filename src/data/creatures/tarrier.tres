@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/tarrier_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/tarrier_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/come_back.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/tarrier.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/tarrier_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/tarrier_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/tarrier_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/tarrier_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/tarrier_spent.png" id="pose_spent"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"tarrier"
+species_name = "Tarrier"
+species_text = "A small rough dog that was told to stay. It goes by its nose, so whatever is only enchanted does not impress it."
+habits = "By day it has work. In the evening it sits by the rails. It knows who comes back."
+diet = "It eats rats, and what people put down for it. Food does not win it over."
+face = Vector2i(9, 9)
+affinity = &"Beast"
+habitat = Array[StringName]([&"town"])
+rarity = 1
+base_max_hp = 29
+attack = 10
+defense = 9
+speed = 11
+trait_id = &"glad_to_be_called"
+base_exp = 470
+learnset = Dictionary[StringName, int]({
+&"rat_shake": 1,
+&"hold_fast": 1,
+&"dig_out": 1,
+&"stay_put": 1,
+&"whole_heart": 8
+})
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})
