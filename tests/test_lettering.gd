@@ -281,7 +281,8 @@ func _test_menus() -> void:
 
 
 ## What the store says when a save does not load, as the start menu and then the game
-## show it. The longest is a damaged save with an older copy beside it.
+## show it. The first goes on from an older copy; after the others there is no save, and
+## no button to continue.
 func _test_save_notices(menu: StartMenu) -> void:
 	var store := menu.store
 	var save := SaveData.new()
@@ -298,9 +299,16 @@ func _test_save_notices(menu: StartMenu) -> void:
 	await _settle()
 	_check_fit(menu, "a damaged save")
 	menu._save = null
-	for text in _texts(["res://src/save/save_store.gd"]):
+	var others: Array[String] = _texts(["res://src/save/save_store.gd"]).filter(
+		func(text: String) -> bool: return not text.contains(LONGEST_NAME)
+	)
+	for reason: String in ["could not be read", "is from a newer version", "has content this version does not know"]:
+		others.append("Your save %s. It is kept as save.aside-10.json." % reason)
+		others.append("Your save %s, so saving is off to protect it." % reason)
+	for text in others:
 		notices.append(text)
-		menu._say(text)
+		store.notice = text
+		menu._show_first_page()
 		await _settle()
 		_check_fit(menu, text)
 	for text in notices:
