@@ -8,6 +8,9 @@ extends RefCounted
 ## opened for writing is closed. There are no threads or native-only calls.
 
 const DEFAULT_PATH := "user://save.json"
+## Why write() failed. The satchel shows these in one row.
+const NOT_SAVED := "The game could not be saved."
+const OUTDATED := "Another tab has saved this game. Reload this page to go on from there."
 
 ## One for as long as the page is open, see SaveTabs.
 static var _this_tab := SaveTabs.new()
@@ -113,12 +116,12 @@ func _keeps_files() -> bool:
 func _is_outdated() -> bool:
 	if tabs.may_save():
 		return false
-	notice = "Another tab has saved this game. Reload this page to go on from there."
+	notice = OUTDATED
 	return true
 
 
 func _write_failed() -> bool:
-	notice = "The game could not be saved."
+	notice = NOT_SAVED
 	return false
 
 
