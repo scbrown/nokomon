@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AdaptationDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/adaptation_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"burrow"
+display_name = "Burrow"
+description = "Strong paws, learned from helping a Cindervole. They find what lies buried nearby and open old ways."

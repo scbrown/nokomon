@@ -88,6 +88,18 @@ out = "assets/gen/familiar_portrait_glow.png"
 
 [[images]]
 scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_burrow" }
+out = "assets/gen/familiar_portrait_burrow.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow_burrow" }
+out = "assets/gen/familiar_portrait_glow_burrow.png"
+
+[[images]]
+scale = 1
 sprite = "cold_locomotive"
 out = "assets/gen/cold_locomotive.png"
 
@@ -1410,7 +1422,88 @@ out = "assets/gen/title.png"
 #
 #
 #
+#
+#
+#
+# === set: burrow and den ===
+[[images]]
+scale = 1
+sprite = "burrow_shut"
+out = "assets/gen/burrow_shut.png"
 
+[[images]]
+scale = 1
+sprite = "burrow_open"
+out = "assets/gen/burrow_open.png"
+
+[[images]]
+scale = 1
+sprite = "burrow_stone_0"
+out = "assets/gen/burrow_stone_0.png"
+
+[[images]]
+scale = 1
+sprite = "burrow_stone_1"
+out = "assets/gen/burrow_stone_1.png"
+
+[[images]]
+scale = 1
+sprite = "buried_patch"
+out = "assets/gen/buried_patch.png"
+
+[[images]]
+scale = 1
+sprite = "buried_pit"
+out = "assets/gen/buried_pit.png"
+
+[[images]]
+scale = 1
+sprite = "tunnel_shut"
+out = "assets/gen/tunnel_shut.png"
+
+[[images]]
+scale = 1
+sprite = "tunnel_open"
+out = "assets/gen/tunnel_open.png"
+
+[[images]]
+scale = 1
+sprite = "den_room"
+out = "assets/gen/den_room.png"
+
+[[images]]
+scale = 1
+sprite = "den_mural"
+out = "assets/gen/den_mural.png"
+
+[[images]]
+scale = 1
+sprite = "den_nest"
+out = "assets/gen/den_nest.png"
+
+[[images]]
+scale = 1
+sprite = "den_store"
+out = "assets/gen/den_store.png"
+
+[[images]]
+scale = 1
+sprite = "den_caps"
+out = "assets/gen/den_caps.png"
+
+[[images]]
+scale = 1
+sprite = "buried_find"
+out = "assets/gen/buried_find.png"
+
+#
+#
+#
+#
+
+#
+#
+#
 # === set: farm creatures ===
 
 [[images]]

@@ -15,6 +15,8 @@ const LESSON := &"lesson"
 const RIVAL := &"rival"
 const HOLLOW := &"hollow"
 const SLUICE := &"sluice"
+const BURROW := &"burrow"
+const TUNNEL := &"tunnel"
 const FREE_PLAY := &"free_play"
 
 const LINES: Dictionary[StringName, String] = {
@@ -26,6 +28,8 @@ const LINES: Dictionary[StringName, String] = {
 	RIVAL: "Corin Vale waits where the path leaves Brassleaf.",
 	HOLLOW: "The Hollow in the east is dark, but {name} glows now.",
 	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
+	BURROW: "{name} keeps going back to a stony burrow near town.",
+	TUNNEL: "{name} sniffs at an old stump among the trees up north.",
 	FREE_PLAY: "Brassleaf and Fernwood go on. There is still much to see.",
 }
 
@@ -38,7 +42,8 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 	if str(world_state.get_fact(&"familiar_name", "")).is_empty():
 		return MEET_FAMILIAR
 	if WaterDecision.made(world_state) != WaterDecision.UNDECIDED:
-		return FREE_PLAY
+		var left := _digging(world_state)
+		return FREE_PLAY if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
 		return SLUICE
@@ -46,6 +51,10 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		return FIRST_FRIEND
 	if party.filter(func(creature: CreatureInstance) -> bool: return not creature.is_fainted()).size() < 2:
 		return TWO_FIT
+	# Nobody needs the burrow for the story, so before its end the guide speaks of it
+	# only to those who have begun there.
+	if world_state.get_fact(&"burrow_stones_cleared", 0) > 0 and not _digging(world_state).is_empty():
+		return _digging(world_state)
 	var rival_beaten: bool = world_state.get_fact(&"rival_beaten")
 	# The pool can be left out, so whoever has gone on is not sent back to it.
 	if not world_state.get_fact(&"brackenewt_joined") and not rival_beaten:
@@ -53,6 +62,13 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 	if not world_state.get_fact(&"adaptation_glow"):
 		return LESSON
 	return HOLLOW if rival_beaten else RIVAL
+
+
+## What is left of the burrow and the way under the stump, or empty.
+static func _digging(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.BURROW_FACT):
+		return BURROW
+	return &"" if world_state.get_fact(&"den_found") else TUNNEL
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.
