@@ -1718,8 +1718,14 @@ game shows them; [`narration.md`](narration.md) lists them for whoever records t
   player walks, the interact key, button or hand does when nothing else wants it.
 - A new line ends the one before, recorded or not. So does whatever covers the hint, like
   the pause menu, and the window losing the focus. No line is spoken twice in a row.
+- A line begins a quarter of a second after its words, so whoever taps on quickly hears no
+  scraps. One that is cut short fades for a tenth of a second first, because a browser ends
+  a sound within one sample, which clicks. Two lines never sound at once (**Proposal**).
+- Behind another tab, or on a locked phone, a browser stops the game but not its sounds. So
+  the page tells `Sound` when it is hidden, and all of it is silent until the player is back.
 - A hint stays on the screen for as long as it is spoken.
-- Places and music go down to a third meanwhile (**Proposal**).
+- Places and music go down to a third meanwhile, and calls, steps and all other sounds to
+  half, because a call is as loud as the voice (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
 hand, and nothing that it made is in the repository. When a line gets other words, its

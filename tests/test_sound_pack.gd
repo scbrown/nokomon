@@ -153,25 +153,32 @@ func _voice_ends() -> void:
 		await process_frame
 
 
+## A line begins a breath after its words are there.
+func _breathe() -> void:
+	await create_timer(Sound.BREATH_SECONDS + 0.1).timeout
+
+
 func _test_voice() -> void:
 	Sound.use_pack(SoundPack.open(_pack({String(GUIDE): 1.2, "narration/ending/farewell": 0.3}, false)))
 	Sound.stay_in(&"")
-	var places := AudioServer.get_bus_index(SoundSettings.PLACES)
-	var music := AudioServer.get_bus_index(SoundSettings.MUSIC)
-	var sounds := AudioServer.get_bus_index(SoundSettings.SOUNDS)
 	_heard.clear()
 	Sound.speak(GUIDE)
+	_expect(Sound.spoken_line() == GUIDE and _heard.is_empty(), "after a breath")
+	await _breathe()
 	_expect(Sound.spoken_line() == GUIDE and _heard == [String(GUIDE)], "it speaks: %s" % [_heard])
 	_expect(_sound._voice.bus == SoundSettings.VOICE, "with a volume of its own")
 	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.2).timeout
-	for bus: int in [places, music]:
-		_expect(is_equal_approx(AudioServer.get_bus_volume_linear(bus), Sound.BEHIND_VOICE), "places and music go down: %f" % AudioServer.get_bus_volume_linear(bus))
-	_expect(AudioServer.get_bus_volume_linear(sounds) == 1.0, "and other sounds do not")
+	for kind: StringName in Sound.BEHIND_VOICE:
+		var volume := AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(kind))
+		_expect(is_equal_approx(volume, Sound.BEHIND_VOICE[kind]) and volume < 1.0, "%s go down: %f" % [kind, volume])
+	_expect(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(SoundSettings.VOICE)) == 1.0, "and the voice does not")
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line() == &"narration/ending/farewell", "the next line stops the one before")
 	await _voice_ends()
 	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
-	_expect(Sound.spoken_line().is_empty() and is_equal_approx(AudioServer.get_bus_volume_linear(places), 1.0), "then all is as loud as before")
+	for kind: StringName in Sound.BEHIND_VOICE:
+		_expect(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(kind)), 1.0), "then %s are as loud as before" % kind)
+	_expect(Sound.spoken_line().is_empty(), "and nobody speaks")
 
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line().is_empty(), "never twice in a row")
@@ -288,7 +295,7 @@ func _test_talks() -> void:
 	for press: Callable in [_key.bind(KEY_F), _pad, _tap]:
 		_main.dialogue.say(sluice.SPEAKER, sluice.EXPLANATION)
 		for index in sluice.EXPLANATION.size():
-			await _settle()
+			await _breathe()
 			_expect(box._message.text == sluice.EXPLANATION[index] and Sound.spoken_line() == StringName("narration/sluice/%d" % (index + 1)), "what is said is on the screen: %s" % Sound.spoken_line())
 			press.call()
 		await _settle()
@@ -317,6 +324,7 @@ func _test_story() -> void:
 	for line in 3:
 		while not _main.dialogue.visible:
 			await process_frame
+		await _breathe()
 		_key(KEY_F)
 		await _settle()
 	_expect(_spoken() == ["opening/1", "opening/2", "opening/3"], "the opening: %s" % [_spoken()])
@@ -327,20 +335,20 @@ func _test_story() -> void:
 		_heard.clear()
 		_main.world.get_node("Sluice")._decide()
 		for line in 4:
-			await _settle()
+			await _breathe()
 			_key(KEY_F)
-		await _settle()
+		await _breathe()
 		if goes_to == "pool":
 			_key(KEY_S)
 			await _settle()
 		_key(KEY_F)
-		await _settle()
+		await _breathe()
 		_key(KEY_S)
 		await _settle()
 		_key(KEY_F)
 		var end := Time.get_ticks_msec() + 15000
 		while not _heard.has("narration/ending/farewell") and Time.get_ticks_msec() < end:
-			await _settle()
+			await _breathe()
 			if _main.dialogue.visible:
 				_key(KEY_F)
 		var expected := ["sluice/1", "sluice/2", "sluice/3", "sluice/4", "sluice/question", "sluice/to_the_" + goes_to]
