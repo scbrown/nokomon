@@ -3,6 +3,8 @@ extends Node2D
 
 signal encounter_requested(creature_name: String, behavior: String)
 
+## Stable ID of this map in save data; it is not shown to the player.
+const REGION_ID := &"brassleaf_fernwood"
 const ATLAS: Texture2D = preload("res://assets/vendor/kenney_roguelike_rpg/atlas.png")
 const FERNWOOD_TILESET: TileSet = preload("res://assets/gen/godot/fernwood_tileset.tres")
 const FERNWOOD_FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
@@ -23,6 +25,7 @@ const FERNWOOD_SOURCE_REGION := Rect2(161, 61, 346, 495)
 const FERNWOOD_FLOOR_RECT := Rect2(1216, 288, 352, 512)
 
 var player: PlayerController
+var _camera: Camera2D
 var _creatures: Array[VisibleCreature] = []
 
 
@@ -37,14 +40,14 @@ func _ready() -> void:
 	add_child(player)
 	_add_player_collision()
 
-	var camera := Camera2D.new()
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 7.0
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = WORLD_SIZE.x
-	camera.limit_bottom = WORLD_SIZE.y
-	player.add_child(camera)
+	_camera = Camera2D.new()
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = 7.0
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = WORLD_SIZE.x
+	_camera.limit_bottom = WORLD_SIZE.y
+	player.add_child(_camera)
 
 	_spawn_creature("Mossling", "curious", Vector2(1180, 430), Color("#6f9d55"), MOSSLING_TEXTURE)
 	_spawn_creature("Cindervole", "wary", Vector2(1460, 720), Color("#b86537"), CINDERVOLE_TEXTURE)
@@ -63,6 +66,12 @@ func try_interact() -> bool:
 
 func set_player_input_enabled(enabled: bool) -> void:
 	player.input_enabled = enabled
+
+
+## Move the player at once, without the camera gliding after them.
+func place_player(position_value: Vector2) -> void:
+	player.position = position_value.clamp(PlayerController.MIN_POSITION, PlayerController.MAX_POSITION)
+	_camera.reset_smoothing()
 
 
 func _spawn_creature(

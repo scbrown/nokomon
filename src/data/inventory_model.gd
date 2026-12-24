@@ -44,6 +44,15 @@ func find_entry(id: StringName) -> InventoryEntry:
 	return null
 
 
+func entries() -> Array[InventoryEntry]:
+	return _entries.duplicate()
+
+
+func replace_entries(replacement: Array[InventoryEntry]) -> void:
+	_entries = replacement.duplicate()
+	changed.emit()
+
+
 func entries_for_category(category: InventoryItemDefinition.Category) -> Array[InventoryEntry]:
 	var result: Array[InventoryEntry] = []
 	for entry in _entries:

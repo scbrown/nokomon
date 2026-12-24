@@ -43,6 +43,12 @@ func _ready() -> void:
 	hide()
 
 
+## Send out this creature in the player's battles.
+func set_player_creature(creature: CreatureInstance) -> void:
+	player_creature = creature
+	creature_texture.display(creature.definition, creature.cosmetics)
+
+
 func start_battle(enemy_name: String, enemy_behavior: String, worn: Dictionary = {}) -> void:
 	var definition := _enemy_definition(enemy_name, enemy_behavior)
 	enemy_creature = CreatureInstance.new(definition, 4)

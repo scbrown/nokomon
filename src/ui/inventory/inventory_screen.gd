@@ -3,20 +3,7 @@ extends Control
 
 signal item_action_requested(item_id: StringName)
 signal close_requested
-
-const ITEM_DEFINITIONS: Array[InventoryItemDefinition] = [
-	preload("res://src/data/items/field_journal.tres"),
-	preload("res://src/data/items/wayfinder_compass.tres"),
-	preload("res://src/data/items/signal_whistle.tres"),
-	preload("res://src/data/items/railway_pass.tres"),
-	preload("res://src/data/items/clinic_letter.tres"),
-	preload("res://src/data/items/moss_biscuit.tres"),
-	preload("res://src/data/items/honeyed_seed.tres"),
-	preload("res://src/data/items/copper_goggles.tres"),
-	preload("res://src/data/items/green_neckerchief.tres"),
-	preload("res://src/data/items/copper_scrap.tres"),
-	preload("res://src/data/items/ghostcap_spores.tres"),
-]
+signal contents_changed
 
 const STARTING_QUANTITIES: Dictionary[StringName, int] = {
 	&"field_journal": 1,
@@ -73,14 +60,18 @@ var _status_label: Label
 
 
 func _ready() -> void:
-	for definition in ITEM_DEFINITIONS:
+	for definition in ContentCatalog.ITEMS:
 		_model.add_item(definition, STARTING_QUANTITIES.get(definition.id, 1))
+	_model.changed.connect(contents_changed.emit)
 	_build_interface()
 	_refresh_all()
 	call_deferred("_focus_first_item")
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# S also walks: a closed satchel must not sort itself, which would save.
+	if not is_visible_in_tree():
+		return
 	if event.is_action_pressed("ui_cancel"):
 		close_requested.emit()
 		_set_status("The satchel can be closed from the surrounding game.")
@@ -456,6 +447,16 @@ func consume_item(item_id: StringName, amount := 1) -> bool:
 	_model.remove_item(item_id, amount)
 	_refresh_all()
 	return true
+
+
+func contents() -> Array[InventoryEntry]:
+	return _model.entries()
+
+
+## Replace everything in the satchel, as when continuing from a save.
+func restore_contents(entries: Array[InventoryEntry]) -> void:
+	_model.replace_entries(entries)
+	_refresh_all()
 
 
 func item_definition(item_id: StringName) -> InventoryItemDefinition:

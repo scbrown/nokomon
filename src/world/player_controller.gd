@@ -3,6 +3,10 @@ extends CharacterBody2D
 
 const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres")
 
+## The player stays within these world positions.
+const MIN_POSITION := Vector2(12, 12)
+const MAX_POSITION := Vector2(1908, 1076)
+
 @export var movement_speed := 220.0
 var input_enabled := true
 var _facing := "down"
@@ -23,8 +27,7 @@ func _physics_process(_delta: float) -> void:
 	if input_enabled:
 		velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * movement_speed
 	move_and_slide()
-	global_position.x = clampf(global_position.x, 12.0, 1908.0)
-	global_position.y = clampf(global_position.y, 12.0, 1076.0)
+	global_position = global_position.clamp(MIN_POSITION, MAX_POSITION)
 	_update_animation()
 
 

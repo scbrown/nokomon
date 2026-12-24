@@ -7,6 +7,9 @@ extends Node
 @onready var prompt: Label = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
 
+## Where the game is saved; null keeps nothing. Set it before adding Main to the
+## tree to use another file.
+var save_store: SaveStore
 var _known_companions: Array[CreatureInstance] = []
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
@@ -25,6 +28,12 @@ func _ready() -> void:
 	world.encounter_requested.connect(_on_encounter_requested)
 	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL"
 	notice.text = "Explore Brassleaf and approach a visible Nokomon."
+	# Only the running game uses the player's save. A test or tool that adds this
+	# scene itself is not the current scene, so it cannot touch that file.
+	if save_store == null and get_tree().current_scene == self:
+		save_store = SaveStore.new()
+	_continue_from_save()
+	inventory.contents_changed.connect(_autosave)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -68,6 +77,7 @@ func _on_battle_finished(player_won: bool) -> void:
 		notice.text = "Encounter resolved. Companions: %d." % _known_companions.size()
 	else:
 		notice.text = "You withdrew safely."
+	_autosave()
 
 
 func _on_treat_requested() -> void:
@@ -76,7 +86,7 @@ func _on_treat_requested() -> void:
 
 
 func _on_creature_befriended(creature: CreatureInstance) -> void:
-	if _known_companions.size() >= 6:
+	if _known_companions.size() >= SaveData.MAX_PARTY_SIZE:
 		return
 	_known_companions.append(creature)
 
@@ -93,6 +103,7 @@ func _on_item_action_requested(item_id: StringName) -> void:
 	wearer.wear(item_id)
 	world.dress_creature(wearer.definition.species_name, wearer.cosmetics)
 	_report_item_result("%s now wears %s." % [wearer.nickname, definition.display_name])
+	_autosave()
 
 
 ## The satchel covers the HUD while open, so show the result in both.
@@ -116,3 +127,39 @@ func _companion_named(species_name: String) -> CreatureInstance:
 		if companion != battle.player_creature and companion.definition.species_name == species_name:
 			return companion
 	return null
+
+
+func _continue_from_save() -> void:
+	if save_store == null:
+		return
+	var save := save_store.load_save()
+	if save == null:
+		if not save_store.notice.is_empty():
+			notice.text = save_store.notice
+		return
+	_known_companions = save.party
+	battle.set_player_creature(save.party[0])
+	inventory.restore_contents(save.inventory)
+	world.place_player(save.player_position)
+	for companion in _known_companions:
+		if not companion.cosmetics.is_empty():
+			world.dress_creature(companion.definition.species_name, companion.cosmetics)
+	notice.text = "Welcome back. Your journey continues."
+
+
+## Save after an encounter or a satchel change. A battle is saved only once it
+## is over, so a treat offered during one waits for the result.
+func _autosave() -> void:
+	if save_store == null or battle.visible:
+		return
+	var save := SaveData.new()
+	save.party = _known_companions
+	save.inventory = inventory.contents()
+	save.region = ExplorationWorld.REGION_ID
+	save.player_position = world.player.position
+	if save_store.write(save):
+		return
+	if inventory.visible:
+		_report_item_result(save_store.notice)
+	else:
+		notice.text = save_store.notice
