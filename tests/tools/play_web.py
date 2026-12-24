@@ -237,7 +237,8 @@ class KeyGame(WebGame):
         self.press("e", "e", "e", self.RIGHT, self.ENTER, "d", "f")
 
     def offer_treat(self):
-        self.press("d", "d", "d", "f")
+        # Switch is passed over: there is nobody else yet.
+        self.press(self.RIGHT, self.RIGHT, self.ENTER)
 
     def leave_and_return(self):
         """Another tab comes to the front, and the key is let go there."""
@@ -274,11 +275,16 @@ def walk(game, way, seconds):
 def walk_to(game, goal, reach=16):
     """One way after the other, looking at the save in between."""
     for axis, (back, forth) in enumerate((("left", "right"), ("up", "down"))):
-        for _try in range(12):
+        share, before = 1.0, 0.0
+        for _try in range(16):
             missing = goal[axis] - look_up(game)["player"]["position"][axis]
             if abs(missing) <= reach:
                 break
-            walk(game, forth if missing > 0 else back, abs(missing) / SPEED)
+            # A busy computer holds longer than told, so go shorter after going too far.
+            if missing * before < 0:
+                share /= 2
+            before = missing
+            walk(game, forth if missing > 0 else back, share * abs(missing) / SPEED)
         else:
             raise Failure(f"did not reach {goal}, still {missing:.0f} away")
 
@@ -301,10 +307,10 @@ def befriend_mossling(game, picture):
         game.talk_on()
     else:
         raise Failure("the Mossling was not befriended")
-    time.sleep(1)
+    time.sleep(3)  # A press before the bars are full only fills them.
     picture("befriended")
     game.talk_on()
-    time.sleep(0.5)
+    time.sleep(1)
     picture("friend")
     game.accept_friend_name()
 

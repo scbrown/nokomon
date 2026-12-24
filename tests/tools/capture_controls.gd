@@ -39,7 +39,7 @@ func capture() -> void:
 		_touch(ring + Vector2(-60, 30), true, true)
 		await _save("touch-walking")
 		_touch(ring, false)
-		main.world.try_interact()
+		main.dialogue.say("Doctor", ["Bright eyes, all of them. Nothing for me to do here."])
 		await _save("touch-talk")
 		main.dialogue._answered.emit(-1)
 		await process_frame
@@ -56,7 +56,9 @@ func capture() -> void:
 		main._update_player_input()
 		await _save("touch-party")
 		main._close_party()
-		main._on_encounter_requested("Mossling", "curious")
+		main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)], BattleState.Kind.WILD)
+		while main.battle.menu.get_child_count() == 0:
+			await process_frame
 		await _save("touch-battle")
 		main.free()
 	quit(_result)
