@@ -55,7 +55,7 @@ func setup() -> void:
 func mark_over(player_position: Vector2) -> Vector2:
 	if _is_fading:
 		return NOBODY
-	if player_position.distance_to(TOWN_SIGNPOST) <= REACH:
+	if _is_at_town_sign(player_position):
 		return WorldArt.over_height(TOWN_SIGNPOST, FarmScenery.picture("signpost").get_height())
 	const things: Dictionary[String, Vector2] = {"signpost": SIGNPOST, "haystack": HAY}
 	for thing in things:
@@ -64,10 +64,16 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return NOBODY
 
 
+## The elder's door is beside it, and may be the nearer one.
+func _is_at_town_sign(player_position: Vector2) -> bool:
+	var away := player_position.distance_to(TOWN_SIGNPOST)
+	return away <= REACH and not world.get_node("TownWater").has_somebody_nearer(player_position, away)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true
-	if player_position.distance_to(TOWN_SIGNPOST) <= REACH:
+	if _is_at_town_sign(player_position):
 		dialogue.say("Signpost", TOWN_SIGN)
 	elif _is_near(player_position, SIGNPOST):
 		dialogue.say("Signpost", FARM_SIGN)

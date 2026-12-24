@@ -31,7 +31,8 @@ the running game.
   by 0.85 MB with gzip.
 
 The rain, the night, the evening and the morning came later and are not in the recording;
-see [rain and night](../rain-and-night/README.md). The sizes of the build are from before.
+see [rain and night](../rain-and-night/README.md). The sizes of the build are from before,
+and so are those of the files: places and music are [packed](../sound-room/README.md) now.
 
 In `heard.md`, the snags, the glow and the water decision were set by the script and not
 played. The walk, the doctor, the battle and the closing scene are the real ones.

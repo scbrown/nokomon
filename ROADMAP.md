@@ -25,8 +25,9 @@ has played the Windows build to the end, but no person has so far. All of these
 pictures come from the running game.
 
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers
-leave puddles. Some creatures sleep at night, others come only then or in the rain. You
-hear the rain and the night, and see them behind a battle.
+leave puddles. Some creatures sleep at night, others come only then or in the rain. The
+people go home at dusk and out of the rain, and answer when you knock where a window is
+lit. You hear the rain and the night, and see them behind a battle.
 
 <img src="docs/assets/roadmap/hours.png" width="560" alt="The same corner of Brassleaf four times: by day, in the orange light of the evening, at night with a lamp and lit windows, and on a rainy night with puddles.">
 

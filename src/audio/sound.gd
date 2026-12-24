@@ -10,7 +10,7 @@ extends Node
 ##     Sound.play_music(&"ending")           # a file in assets/sound/music/, or none
 ##     Sound.speak(&"narration/guide/pool")  # a line of Narration, or none
 ##
-## Every file is made by scripts/make_sounds.py. A SoundPack may have others for the
+## Every file is made by scripts/make_sounds.py; path_of() knows its ending. A SoundPack may have others for the
 ## same names, and the only ones for the lines. This node is an autoload. Nothing in the
 ## game may be told by sound alone.
 
@@ -18,6 +18,9 @@ extends Node
 signal began(sound: String)
 
 const FOLDER := "res://assets/sound/"
+## What is long, and therefore packed in the repository: .tres and not .wav. Both play
+## alike, because Godot's import packs a .wav in the same way.
+const PACKED: PackedStringArray = ["places/", "music/"]
 ## So many sounds at once. One more takes the place of the oldest.
 const VOICES := 6
 ## The same sound twice within this time is heard once.
@@ -60,13 +63,19 @@ var _focused: WeakRef
 
 
 static func play(sound: StringName, pitch := 1.0) -> void:
-	play_stream(load("%s%s.wav" % [FOLDER, sound]), pitch)
+	play_stream(load(path_of(sound)), pitch)
 
 
 ## Null plays nothing.
 static func play_stream(stream: AudioStream, pitch := 1.0) -> void:
 	if _node != null and stream != null:
 		_node._play(_node._in_pack(stream), name_of(stream), pitch)
+
+
+## The file of one of the game's own sounds, such as "battle/heal" or "places/town".
+static func path_of(sound: String) -> String:
+	var is_packed := Array(PACKED).any(func(kind: String) -> bool: return sound.begins_with(kind))
+	return "%s%s.%s" % [FOLDER, sound, "tres" if is_packed else "wav"]
 
 
 ## The name of one of the game's own sounds, such as "battle/heal".
@@ -287,7 +296,7 @@ func _speak(line: StringName) -> void:
 func _play_far(sound: StringName, loud: float) -> void:
 	if not _may_sound:
 		return
-	_far.stream = _in_pack(load("%s%s.wav" % [FOLDER, sound]))
+	_far.stream = _in_pack(load(path_of(sound)))
 	_far.volume_linear = loud
 	_far.play()
 	began.emit(String(sound))
@@ -302,7 +311,7 @@ func _begin_places() -> void:
 			continue
 		var player := AudioStreamPlayer.new()
 		player.bus = SoundSettings.PLACES
-		player.stream = _in_pack(load("%splaces/%s.wav" % [FOLDER, place]))
+		player.stream = _in_pack(load(path_of("places/%s" % place)))
 		player.volume_linear = 0.0
 		add_child(player)
 		player.play()
@@ -321,7 +330,7 @@ func _play_music(music: StringName) -> void:
 		_music_fade.tween_property(_music, "volume_linear", 0.0, MUSIC_FADE_SECONDS)
 		_music_fade.tween_callback(_music.stop)
 		return
-	_music.stream = _in_pack(load("%smusic/%s.wav" % [FOLDER, music]))
+	_music.stream = _in_pack(load(path_of("music/%s" % music)))
 	_music.volume_linear = 1.0
 	_music.play()
 	began.emit("music/%s" % music)
