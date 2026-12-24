@@ -1199,7 +1199,7 @@ each of them.
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
-| Milliner; their finds | 369, 879, the table at 423, 882; 426, 570; 1497, 831; 1860, 264; 2100, 630 | milliner |
+| Milliner; their finds | 369, 879, the table at 423, 882; 404, 622; 1467, 712; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
