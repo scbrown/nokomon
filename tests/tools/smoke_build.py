@@ -46,6 +46,8 @@ SHIPPED_FOLDERS = ("assets", "src")
 SOURCE_ONLY = {"", ".aseprite", ".import", ".md", ".txt", ".uid"}
 SIZE = (1280, 720)
 START_X = 430
+# So much time may pass between two saves, on a busy computer as well.
+CLOCK_SECONDS = 30
 TIMEOUT = 60
 # At least so many seconds of each tone. A busy browser measures it only now and then.
 HEARD_SECONDS = 0.2
@@ -569,6 +571,16 @@ def saved_since(game, before):
     return saved if saved and saved[0] != before else None
 
 
+def difference(first, second):
+    """What a restart changed, or nothing. Time goes on while the player may walk, so the
+    clock may be a little later in the second save, but never earlier."""
+    before, after = json.loads(json.dumps([first, second]))
+    passed = after["world"].pop("clock_seconds", 0) - before["world"].pop("clock_seconds", 0)
+    if not 0 <= passed <= CLOCK_SECONDS:
+        return f"the clock went on by {passed} seconds"
+    return "" if before == after else "not only the clock"
+
+
 def leave_start_menu(game, picture):
     """New Game without a save, Continue with one: the first button either way."""
     game.pause(0.5)
@@ -629,8 +641,8 @@ def play(game, name, pictures):
     game.key("s")
     _, second = wait_for("the save after the restart", lambda: saved_since(game, first_time), 15)
     game.stop()
-    if second != first:
-        raise Failure(f"the restart changed the game:\n{first}\n{second}")
+    if difference(first, second):
+        raise Failure(f"the restart changed the game, {difference(first, second)}:\n{first}\n{second}")
     expect_clean_log(game.log)
     print(f"  walked from x {START_X} to {x:.0f}, opened the satchel with {satchel_key()}, "
           "saved, restarted, saved the same state again")
