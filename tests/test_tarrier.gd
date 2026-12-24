@@ -226,16 +226,21 @@ func _sit_with_it() -> void:
 	await hands.wait(0.2)
 
 
-## Wherever the porter is at this hour. Behind the door they say something else first.
+## Wherever the porter is at this hour, once they stand still. Behind the door they say
+## something else first.
 func _hear_porter(words: String) -> bool:
 	for attempt in 3:
+		await hands.until(func() -> bool: return not PeopleDay.step_of(&"porter", main.session.clock).is_walking(), 30.0)
 		if await hands.use(tarry.porter_place(), Tarry.REACH):
 			break
-	for line in 2:
+	# A line needs a key to be there at once and another to go on.
+	for pressed in 16:
 		if hands.visible_words().contains(words):
 			return true
+		if not main.dialogue.visible:
+			break
 		await hands.press(KEY_F)
-		await hands.wait(0.3)
+		await hands.wait(0.2)
 	return hands.visible_words().contains(words)
 
 
