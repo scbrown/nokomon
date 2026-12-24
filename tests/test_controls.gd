@@ -179,14 +179,7 @@ func _play_by_touch() -> void:
 	_expect(not main.inventory.visible and touch.visible, "touch: BACK closes the satchel")
 	await _tap(_middle(touch._buttons[&"open_party"]))
 	_expect(main.party_screen.visible, "touch: the paw opens the party")
-	var strap: Control = main.party_screen._title.get_parent().get_parent()
-	_expect(strap.get_global_rect().encloses(touch._back.get_global_rect()), "BACK lies in the strap")
-	for title: String in ["PARTY", "SANCTUARY"]:
-		main.party_screen._title.text = title
-		await _settle()
-		for label: Label in [main.party_screen._title, main.party_screen._count]:
-			var words := Rect2(label.global_position, Vector2(label.get_minimum_size().x, label.size.y))
-			_expect(not words.intersects(touch._back.get_global_rect()), "BACK is beside '%s'" % label.text)
+	await _expect_back_is_free("touch")
 	main.party_screen._cards[1].pressed.emit()
 	main.party_screen._rows[2].pressed.emit()
 	await _settle()
@@ -321,7 +314,9 @@ func _test_letting_go() -> void:
 
 
 func _test_controls_on_screen() -> void:
-	for size: Vector2i in [Vector2i(640, 360), Vector2i(1280, 720), Vector2i(800, 360)]:
+	for size: Vector2i in [
+		Vector2i(640, 360), Vector2i(1280, 720), Vector2i(800, 360), Vector2i(1366, 768), Vector2i(1920, 1080),
+	]:
 		root.size = size
 		await _key(KEY_CTRL)
 		_expect(not touch.visible, "a key hides the controls")
@@ -342,6 +337,12 @@ func _test_controls_on_screen() -> void:
 			_expect(root.get_visible_rect().encloses(places[index]), "%s: %s is on the screen" % [size, places[index]])
 			for other in index:
 				_expect(not places[index].intersects(places[other]), "%s: %d and %d are apart" % [size, index, other])
+		await _tap(_middle(touch._buttons[&"open_party"]))
+		await _expect_back_is_free(str(size))
+		await _tap(_middle(touch._back))
+		_expect(not main.party_screen.visible and touch._ring.visible, "%s: BACK works" % size)
+	root.size = Vector2i(640, 360)
+	await _settle()
 
 	# Two thumbs: one walks, the other one presses.
 	var ring := _middle(touch._ring)
@@ -428,6 +429,20 @@ func _walk_to(place: Vector2, hold: Callable) -> void:
 		await physics_frame
 	hold.call(way, false)
 	await _settle()
+
+
+## In the strap of the party screen, beside its words.
+func _expect_back_is_free(label: String) -> void:
+	var screen := main.party_screen
+	var back := touch._back.get_global_rect()
+	var strap: Control = screen._title.get_parent().get_parent()
+	_expect(screen.visible and strap.get_global_rect().encloses(back), "%s: BACK lies in the strap" % label)
+	for title: String in ["SANCTUARY", "PARTY"]:
+		screen._title.text = title
+		await _settle()
+		for words: Label in [screen._title, screen._count]:
+			var place := Rect2(words.global_position, Vector2(words.get_minimum_size().x, words.size.y))
+			_expect(not place.intersects(back), "%s: BACK is beside '%s'" % [label, words.text])
 
 
 func _expect_item_used(device: String) -> void:
