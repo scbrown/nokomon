@@ -323,6 +323,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
+- Four more are made by the milliner in Brassleaf from what the player finds: spectacles,
+  a wreath, a ribbon and a badge. Each takes a night, and then the player says who wears
+  it: [milliner.md](milliner.md) (**Proposal**).
 
 - USE in the satchel always answers in one row (`ItemUse`, `src/game/item_use.gd`): a
   cosmetic asks who wears it, a treat tells whom to offer it to and where, the compass
@@ -382,7 +385,7 @@ heart today, Mossling and Lambcap; any other is met in a battle as before. The t
 used up when the friend joins, in the same save, so closing the game in between costs
 nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
 the first option leaves the creature alone. The journal learns the affinities only once
-the new friend has battled beside the player.
+the new friend has battled beside the player or has come a long way with them.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of
@@ -490,7 +493,8 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
   The town saves its oil while the mill stands still. When the water goes to the town
   all five burn, by day as well, as before. The windows shine at night, but not those of
   the mill keeper's house once the family has left. A familiar that glows lights the
-  same circle as in the Hollow, in the west lane as well.
+  same circle as in the Hollow, at the farms, in the clearing in the thicket and in
+  the sanctuary behind the clinic as well. From inside the clinic it does not shine out through the wall.
 - **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
   that fill in twenty seconds and dry in fifty, and rings on both and on the pool, if it
   has water. The leaves keep the rain out of the Hollow. A shower begins and ends light
@@ -538,9 +542,14 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, you walked ahead, the rival sent it out |
 | Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
 | See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
-| Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
+| Battle one, or beside one, or walk for three minutes with one in the party | Its affinities, and which ones hurt it or hardly do |
 | Win its friendship | Its story, its trait and what it grows into |
 
+- **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth,
+  Galewit, Frazel and Drovewyrm can be won without a battle, and so a long way together
+  tells what a battle would. The others take food only once they are tired, or grow out of a friend who has
+  battled, so whoever has one of them has been in a battle. Only walking counts, and only
+  for those who walk along.
 - **Three ways, not one.** Watching, battling and befriending each fill a part that
   the others leave open, so no page is full after one battle. Watching asks for the
   same thing that wins a wary creature: to stand still. Walking on interrupts it and
@@ -584,6 +593,11 @@ Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
 `recruitment` and `observation`, which are the conditions themselves. IDs are the file name; affinity IDs
 start with a capital (`Plant`).
+
+What a creature must have is written once, in `workbench/creature_checks.gd`. The tests and
+the workbench both ask there, so a new rule goes there. The workbench is a scene for whoever
+makes creatures. It is not exported, and nothing in `src/` may use it. How to add a creature:
+[new-creature.md](new-creature.md).
 
 | `MoveEffect.kind` | Meaning |
 | --- | --- |
@@ -750,12 +764,16 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `herd_spores_ready` (each rest brings one), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
+`milliner_met`, `milliner_making`, `milliner_since_day` and `gathered_` with the ID of a
+material, see [milliner.md](milliner.md),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
 `hollow_guardian_lost_with` (how near a defeat there was, in percent), `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
-`journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
+`journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_`,
+`journal_travelled_` (seconds of walking together, at most 180) and `journal_friend_`, each
+with the species ID.
 
 **The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
 and is replaced with the world state when a save is loaded. The world feature
@@ -950,12 +968,13 @@ which returns the index of the option. `await dialogue.ask(question, suggestion)
 returns a name of at most 12 letters, never an empty one. It is typed, or written on
 the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
 mouse or a finger. The player stands still while the box is open. `say` shows the
-portrait of the doctor, the mill keeper, Corin Vale and the familiar beside their lines;
+portrait of the doctor, the mill keeper, the milliner, Corin Vale and the familiar beside their lines;
 `portrait_of(speaker)` knows whose there are.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
-cosmetic in the satchel, and at the sanctuary, where a feature sends
-`world.sanctuary_requested`. All menus accept with A and go back with B; `project.godot` adds
+cosmetic in the satchel, at the sanctuary, where a feature sends
+`world.sanctuary_requested`, and when somebody in the world has something to wear and sends
+`world.outfit_requested(item_id)`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
 `src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
@@ -1114,6 +1133,7 @@ each of them.
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| Milliner; their finds | 369, 879, the table at 423, 882; 404, 622; 1467, 712; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
@@ -1276,7 +1296,8 @@ One hand drew it all, so these hold for every new picture in the world:
 - What is worn at the neck goes around its wearer. A round creature has its own cut of
   each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
   the middle of a round body looks like an open mouth. A new round creature, or a new
-  cosmetic for the neck, needs such cuts too.
+  cosmetic for the neck, needs such cuts too. Glasses sit on the eyes, which are somewhere
+  else in every creature, so they have a cut for each.
 - A cosmetic has to be seen on whoever wears it. The first neckerchief had the green of
   Mossling and is madder red now, a color that no creature has; its ID and its files are
   still called `green_neckerchief`, because saves know it by that (**Proposal**).

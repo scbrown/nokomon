@@ -1,7 +1,8 @@
 extends SceneTree
 ## Exports the web preset's pack to a temporary folder, then starts Godot on
 ## that pack alone, where every resource is converted and remapped, and checks
-## that the catalog still finds everything. Export templates are not needed.
+## that the catalog still finds everything and that the workbench is not there. Export
+## templates are not needed.
 ##
 ## The same script is the check inside the pack; NOKOMON_EXPECTED_CONTENT is
 ## then the content that must be there.
@@ -23,7 +24,8 @@ func _export_and_run() -> void:
 	var exported := OS.execute(OS.get_executable_path(), [
 		"--headless", "--path", ProjectSettings.globalize_path("res://"), "--export-pack", "Web", pack
 	], output, true)
-	var passed := exported == 0 and FileAccess.file_exists(pack)
+	# In the project they are there, so the check inside the pack can find them.
+	var passed := exported == 0 and FileAccess.file_exists(pack) and "res://workbench/workbench.tscn" in _tools()
 	if passed:
 		OS.set_environment(VARIABLE, _content())
 		passed = OS.execute(OS.get_executable_path(), [
@@ -41,7 +43,18 @@ func _check_inside_pack() -> void:
 	var remapped := FileAccess.file_exists("res://src/data/moves/leaf_flick.tres.remap")
 	var move := ContentCatalog.move(&"leaf_flick")
 	print("remapped: %s\nexpected: %s\nfound: %s" % [remapped, expected, _content()])
-	quit(0 if remapped and _content() == expected and move != null and move.power > 0 else 1)
+	var tools := _tools()
+	print("tools of the maker: %s" % [tools])
+	quit(0 if remapped and tools.is_empty() and _content() == expected and move != null and move.power > 0 else 1)
+
+
+## What belongs to the maker of the game and not into it.
+func _tools() -> PackedStringArray:
+	var found: PackedStringArray = []
+	for folder: String in ["res://workbench/", "res://workbench/pages/", "res://tests/"]:
+		for file in ResourceLoader.list_directory(folder):
+			found.append(folder + file)
+	return found
 
 
 func _content() -> String:
