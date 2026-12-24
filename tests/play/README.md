@@ -12,6 +12,7 @@ tests/play/play_story.py --way water         # from a new game over the ice pond
 tests/play/play_story.py --way paths         # only the three answers to the old path at the farms
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 tests/play/play_story.py web --touch --size 390x800        # with fingers alone, on an upright phone
+python tests/play/play_story.py windows --no-build         # on Windows, after scripts/build_game.sh windows
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
@@ -68,7 +69,7 @@ browser.
 
 **Nothing of it is in the game.** `tests/` is left out of the exports. An
 `override.cfg` adds the player from outside as an autoload: beside a copy of the
-Linux build, or handed to the engine by a page of its own for the web build. The
+Linux or the Windows build, or handed to the engine by a page of its own for the web build. The
 files in `build/` are compared before and after.
 
 **Fast, but the same steps.** With `--fixed-fps 60` every frame is one step of
@@ -79,13 +80,30 @@ Times in the report are times of play, with time to read every text.
 where the player stands has one that plays.
 
 **What it cannot see:** whether something is fun, looks right or sounds right. Look
-at the pictures. It plays one route, with keys, a gamepad or touch: no mouse, and not the
-Windows build. A finger that slips, or two thumbs that are in the way, it does not have.
+at the pictures. It plays one route, with keys, a gamepad or touch: no mouse. A finger that slips, or two thumbs that are in the way, it does not have.
 
 A small part of the route also runs with the other tests, in
 `tests/test_story_player.gd`, and with fingers in `tests/test_finger_story.gd`. The whole story with a gamepad alone, at 1280 x 800,
 is `tests/test_gamepad_story.gd`; it leaves out
 what only trains or looks around, unless it takes pictures.
+
+## On Windows
+
+The game needs the desktop for its window, so it is played by itself, and nobody may touch
+the keyboard or the mouse until it has ended. A click on another window opens the pause
+menu, as it does for a player. The window is closed by asking it to, as its X does.
+
+GitHub has a Windows machine for it. Nobody else needs one:
+
+```sh
+gh workflow run windows-build.yml --ref BRANCH -f play='the whole story'
+```
+
+It takes six to ten minutes, for 70 minutes of play. A pull request or a push never starts
+this. The report, the pictures and the log are kept for three days as `windows-story`, the
+game itself is not. That machine has no graphics card and no sound: it says nothing about a
+real card or its driver, about sound, or about what Windows says to a program that it does
+not know.
 
 ## Adding a step
 
