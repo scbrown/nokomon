@@ -5,6 +5,13 @@ extends Area2D
 const GROUND := 24.0
 ## Source pixels; taller sprites are not drawn on the game's pixel grid.
 const LARGEST_PIXEL_ART := 64
+## Seconds between two hops of a walking creature.
+const HOP_SECONDS := 0.3
+const SHIVER_SECONDS := 0.1
+## Opacity that comes or goes in a second.
+const FADE_SPEED := 4.0
+## Between the sign and the top of the creature, in source pixels.
+const SIGN_GAP := 3
 
 signal approached(creature_name: String, behavior: String)
 
@@ -14,6 +21,19 @@ signal approached(creature_name: String, behavior: String)
 @export var creature_texture: Texture2D
 ## Worn cosmetics: attachment point -> accessory item id.
 var cosmetics: Dictionary = {}
+var spawn: SpawnDefinition
+## Null for a creature that a world feature moves.
+var behavior_rules: CreatureBehavior
+## Hidden, until WildCreatures brings it back.
+var is_away := false
+var away_seconds := 0.0
+var _sign: CreatureSign
+## All creatures are drawn facing left.
+var _faces_right := false
+var _walked_seconds := 0.0
+## How the picture is moved now, in source pixels: all of it, and its upper half.
+var _shift := Vector2i.ZERO
+var _lean := 0
 var _player_nearby := false
 var _measured: Texture2D
 var _used: Rect2i
@@ -22,13 +42,76 @@ var _used: Rect2i
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	_sign = CreatureSign.new()
+	_sign.z_index = 1
+	add_child(_sign)
 
 
 func interact() -> bool:
-	if not _player_nearby:
+	if not _player_nearby or is_away:
 		return false
-	approached.emit(creature_name, behavior)
+	if behavior_rules != null and not behavior_rules.can_be_met():
+		return false
+	start_encounter()
 	return true
+
+
+func start_encounter() -> void:
+	approached.emit(creature_name, behavior)
+
+
+func feet() -> Vector2:
+	return position + Vector2(0, GROUND)
+
+
+## Go to `to` and show what the creature is doing.
+func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
+	var step := to - feet()
+	position = to - Vector2(0, GROUND)
+	var is_walking := step.length() > 1.0 * delta
+	var state := behavior_rules.state
+	# It looks where it goes, or at the player who has its attention.
+	var look := step.x if is_walking else player_place.x - to.x
+	var has_attention := state not in [CreatureBehavior.State.WANDER, CreatureBehavior.State.REST]
+	var faces_right := _faces_right
+	if (is_walking or has_attention) and absf(look) > 1.0 * delta:
+		faces_right = look > 0.0
+	_walked_seconds = _walked_seconds + delta if is_walking else 0.0
+	var shift := Vector2i.ZERO
+	if fmod(_walked_seconds, HOP_SECONDS) > HOP_SECONDS / 2:
+		shift.y = -1
+	if state == CreatureBehavior.State.WARN and fmod(behavior_rules.seconds, SHIVER_SECONDS) > SHIVER_SECONDS / 2:
+		shift.x = 1
+	_pose(faces_right, shift, 1 if is_walking else 0)
+	self_modulate.a = move_toward(self_modulate.a, behavior_rules.opacity(), FADE_SPEED * delta)
+	var top := texture_rect().position.y + _used_rect().position.y * _pixel_scale()
+	_sign.position.y = top - SIGN_GAP * ExplorationWorld.PIXEL
+	_sign.show_state(state, behavior_rules.seconds)
+
+
+## Disappear, at the earliest for so long.
+func leave(for_seconds: float) -> void:
+	is_away = true
+	away_seconds = for_seconds
+	hide()
+
+
+## Fade in at the place where it belongs.
+func come_back() -> void:
+	is_away = false
+	position = spawn.position
+	self_modulate.a = 0.0
+	if behavior_rules != null:
+		behavior_rules.reset()
+	show()
+
+
+func _pose(faces_right: bool, shift: Vector2i, lean: int) -> void:
+	if faces_right != _faces_right or shift != _shift or lean != _lean:
+		_faces_right = faces_right
+		_shift = shift
+		_lean = lean
+		queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -47,10 +130,7 @@ func _draw() -> void:
 		half_width = _used_rect().size.x * _pixel_scale() * 0.4
 	_draw_ellipse(Vector2(0, GROUND - 3), Vector2(half_width, 12), Color(0.02, 0.05, 0.04, 0.48))
 	if creature_texture != null:
-		draw_texture_rect(creature_texture, texture_rect(), false)
-		AttachmentPoints.draw_cosmetics(
-			self, texture_rect(), creature_texture.get_size(), creature_id(), &"idle", 0, cosmetics
-		)
+		_draw_picture()
 		return
 	draw_circle(Vector2.ZERO, 22.0, Color("#172422"))
 	draw_circle(Vector2(0, 2), 18.0, affinity_color)
@@ -60,6 +140,28 @@ func _draw() -> void:
 	draw_circle(Vector2(6, -1), 3.0, Color("#f3e6bd"))
 	draw_circle(Vector2(-6, -1), 1.5, Color("#172422"))
 	draw_circle(Vector2(6, -1), 1.5, Color("#172422"))
+
+
+## A walking creature leans: its upper half is ahead of its feet.
+func _draw_picture() -> void:
+	if _faces_right:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+	var rect := texture_rect()
+	rect.position += Vector2(_shift * ExplorationWorld.PIXEL)
+	var ahead := Vector2(-_lean * ExplorationWorld.PIXEL, 0)
+	var size := creature_texture.get_size()
+	var waist := floorf(_used_rect().get_center().y)
+	var height := waist * _pixel_scale()
+	draw_texture_rect_region(
+		creature_texture, Rect2(rect.position + ahead, Vector2(rect.size.x, height)), Rect2(0, 0, size.x, waist)
+	)
+	draw_texture_rect_region(
+		creature_texture,
+		Rect2(rect.position + Vector2(0, height), Vector2(rect.size.x, rect.size.y - height)),
+		Rect2(0, waist, size.x, size.y - waist)
+	)
+	rect.position += ahead
+	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics)
 
 
 func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:

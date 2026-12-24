@@ -8,11 +8,6 @@ const REGION_ID := &"brassleaf_fernwood"
 const ATLAS: Texture2D = preload("res://assets/vendor/kenney_roguelike_rpg/atlas.png")
 const FERNWOOD_TILESET: TileSet = preload("res://assets/gen/godot/fernwood_tileset.tres")
 const FERNWOOD_FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
-const SRMIMILGHEL_TEXTURE: Texture2D = preload("res://assets/creatures/srmimilghel/battle.png")
-const MOSSLING_TEXTURE: Texture2D = preload("res://assets/gen/mossling_idle_0.png")
-const CINDERVOLE_TEXTURE: Texture2D = preload("res://assets/gen/cindervole_idle_0.png")
-const GLOAMOTH_TEXTURE: Texture2D = preload("res://assets/gen/gloamoth_idle_0.png")
-const BRACKENEWT_TEXTURE: Texture2D = preload("res://assets/gen/brackenewt_idle_0.png")
 const TOWN_HOUSE: Texture2D = preload("res://assets/gen/town_house.png")
 const TOWN_CLINIC: Texture2D = preload("res://assets/gen/town_clinic.png")
 const TOWN_RAIL: Texture2D = preload("res://assets/gen/town_rail.png")
@@ -27,6 +22,10 @@ const WORLD_SIZE := Vector2i(2880, 1088)
 const EDGE_MARGIN := 12.0
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
+## Brassleaf's ground is everything to the left of here, with all its buildings.
+const SETTLEMENT_RIGHT := 864
+## No wild creature comes this near to the clinic, or attacks there.
+const CLINIC_PEACE := 400.0
 ## The Hollow is everything from here to the right. Fernwood ends here.
 const HOLLOW_X := 1920
 const HOLLOW_ENTRANCE_TOP := 400
@@ -38,7 +37,10 @@ const FERNWOOD_FLOOR_RECT := Rect2(1216, 288, 352, 512)
 
 var player: PlayerController
 var _camera: Camera2D
-var _creatures: Array[VisibleCreature] = []
+var _wild: WildCreatures
+var _creatures: Array[VisibleCreature]:
+	get:
+		return _wild.creatures
 var _features: Array[WorldFeature] = []
 
 
@@ -64,11 +66,12 @@ func _ready() -> void:
 	_camera.limit_bottom = WORLD_SIZE.y
 	player.add_child(_camera)
 
-	_spawn_creature("Mossling", "curious", Vector2(1180, 430), Color("#6f9d55"), MOSSLING_TEXTURE)
-	_spawn_creature("Cindervole", "wary", Vector2(1460, 720), Color("#b86537"), CINDERVOLE_TEXTURE)
-	_spawn_creature("Gloamoth", "aggressive", Vector2(1670, 330), Color("#75638f"), GLOAMOTH_TEXTURE)
-	_spawn_creature("Srmimilghel", "wary", Vector2(1376, 512), Color("#9a7448"), SRMIMILGHEL_TEXTURE)
-	_spawn_creature("Brackenewt", "wary", Vector2(1650, 650), Color("#396858"), BRACKENEWT_TEXTURE)
+	_wild = WildCreatures.new()
+	_wild.name = "WildCreatures"
+	_wild.world = self
+	_wild.encounter_requested.connect(encounter_requested.emit)
+	encounter_requested.connect(_wild.begin_encounter.unbind(2))
+	add_child(_wild)
 	queue_redraw()
 
 
@@ -87,6 +90,7 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 		feature.dialogue = dialogue
 		_features.append(feature)
 		add_child(feature)
+	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
 
@@ -95,14 +99,15 @@ func try_interact() -> bool:
 	for feature in _features:
 		if feature.interact(player.position):
 			return true
-	for creature in _creatures:
-		if creature.interact():
-			return true
-	return false
+	return _wild.try_interact()
 
 
+## The world rests while the player may not move. An encounter is over when they
+## may again.
 func set_player_input_enabled(enabled: bool) -> void:
 	player.input_enabled = enabled
+	if enabled:
+		_wild.end_encounter()
 
 
 ## Move the player at once, without the camera gliding after them.
@@ -115,11 +120,24 @@ func place_player(position_value: Vector2) -> void:
 ## sliding along it. A player who already stands in a blocked place may walk
 ## out, so that a feature can never lock them in.
 func limit_step(from: Vector2, to: Vector2) -> Vector2:
-	to = _inside_world(to)
-	if not _is_blocked(to) or _is_blocked(from):
+	return _slide(from, _inside_world(to), _is_blocked)
+
+
+## The same for a wild creature, which stays in its home and off safe ground.
+func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
+	return _slide(from, to.clamp(home.position, home.end), _is_closed_to_creatures)
+
+
+## The settlement and the surroundings of the clinic.
+func is_safe_ground(position_value: Vector2) -> bool:
+	return position_value.x < SETTLEMENT_RIGHT or position_value.distance_to(CLINIC_DOOR) < CLINIC_PEACE
+
+
+func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
+	if not is_closed.call(to) or is_closed.call(from):
 		return to
 	for slide: Vector2 in [Vector2(to.x, from.y), Vector2(from.x, to.y)]:
-		if not _is_blocked(slide):
+		if not is_closed.call(slide):
 			return slide
 	return from
 
@@ -133,28 +151,8 @@ func _is_blocked(position_value: Vector2) -> bool:
 	return _features.any(func(feature: WorldFeature) -> bool: return feature.blocks(position_value))
 
 
-func _spawn_creature(
-	name_value: String,
-	behavior_value: String,
-	spawn_position: Vector2,
-	color: Color,
-	texture: Texture2D = null
-) -> void:
-	var creature := VisibleCreature.new()
-	creature.creature_name = name_value
-	creature.behavior = behavior_value
-	creature.affinity_color = color
-	creature.creature_texture = texture
-	creature.position = spawn_position
-	creature.approached.connect(encounter_requested.emit)
-	add_child(creature)
-
-	var shape := CollisionShape2D.new()
-	var circle := CircleShape2D.new()
-	circle.radius = 78.0
-	shape.shape = circle
-	creature.add_child(shape)
-	_creatures.append(creature)
+func _is_closed_to_creatures(position_value: Vector2) -> bool:
+	return is_safe_ground(position_value) or _is_blocked(position_value)
 
 
 func _add_player_collision() -> void:
@@ -175,7 +173,7 @@ func _build_terrain() -> void:
 	for y in range(WORLD_SIZE.y / GRID_SIZE):
 		for x in range(HOLLOW_X / GRID_SIZE):
 			var tile := 0
-			if x < 27:
+			if x < SETTLEMENT_RIGHT / GRID_SIZE:
 				tile = 2
 			elif (x * 7 + y * 11) % 9 < 3:
 				tile = 1

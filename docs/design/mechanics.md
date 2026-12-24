@@ -117,6 +117,31 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
   where the party can be changed (**Proposal**).
 
+## Creatures in the world
+
+`CreatureDefinition.behavior` decides how a wild creature treats the player. The
+numbers are constants in `src/world/behavior/` (**Proposal**).
+
+- **Curious:** notices the player, comes over and waits within reach.
+- **Wary:** watches, then runs when the player comes close, hides, and returns
+  after a few seconds. Whoever stands still for a second while it watches or runs
+  is trusted and may walk up to it.
+- **Aggressive:** follows whoever enters its home, half hidden and behind their
+  back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
+  the player starts the encounter. Stepping aside or leaving its home avoids it.
+
+Each state has its own sign over the creature's head; a wandering one has none.
+Creatures never leave the `home` of their spawn, enter the settlement (left of
+x = 864) or come within 400 of the clinic door, and nobody is attacked there.
+They rest whenever the player may not move, and nobody hunts the player for
+8 seconds after an encounter.
+
+After an encounter a befriended creature is gone for good. Any other returns to
+its place after `return_seconds`, once the player is not near it. A spawn with
+`after` appears only when that other one was befriended: a second Mossling moves
+in south of the path. Only friendships are saved, so after a restart every other
+creature is back (**Proposal**).
+
 ## Data and code: who may touch what
 
 Content is data. Files are found by listing their folder with
@@ -133,6 +158,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `roams`, `return_seconds`, `after` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
@@ -263,7 +289,8 @@ static func decode(data: Dictionary) -> WorldState:
 
 Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
-or `pool`), `mill_treat_ready` (a treat waits at the mill).
+or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
+the spawn ID, such as `befriended_mossling`.
 
 **The water decision.** `WaterDecision` (`src/game/water_decision.gd`) reads
 `water_goes_to` and holds what the rival and the familiar say about each result,
@@ -280,6 +307,12 @@ for their own features to use, too. Three features draw it, always from the fact
   at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
   water. If snags are left when the water comes back, they can still be cleared.
   If it goes to the town first, Brackenewt is gone and can no longer be befriended.
+
+**Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
+kinds are rules without nodes. `WildCreatures` moves the creatures and settles
+what becomes of them. An encounter ends when `set_player_input_enabled(true)` is
+called; if `GameSession.add_friend` was used meanwhile, the creature was befriended.
+A feature that moves a creature itself sets `roams = false` in its spawn.
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -324,6 +357,8 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
+| Cindervole clearing | 1360, 740 | wild |
+| Second Mossling, later | 1130, 770 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
