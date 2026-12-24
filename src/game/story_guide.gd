@@ -230,7 +230,6 @@ static func _farms(world_state: WorldState) -> StringName:
 	return _gliding(world_state) if world_state.get_fact(&"farms_ditch_open") else DITCH
 
 
-
 ## What is left of learning to glide, and of what nobody reaches without it, or free play.
 static func _gliding(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(Familiar.GLIDE_FACT):

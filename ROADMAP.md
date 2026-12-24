@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creature of Beast. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first story, played by hand. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
   </picture>
 </p>
 
@@ -48,6 +48,12 @@ Fernwood do, one of them only after rain. It decides by itself whether it stays,
 nobody needs it to see the end of the story.
 
 <img src="design/verification/drovewyrm/8-it-comes-along.png" width="560" alt="The lower path through Fernwood. The player walks ahead with the familiar, and behind them comes a long, low creature with a raised neck, moss on its back and four upright stones in a row, the smallest last.">
+
+**A dog that was told to stay.** Every evening a small dog sits by the cold locomotive and
+looks down the line. No hint speaks of it. What it needs is no trick, and it takes more than
+one evening. It can come with you or stay in Brassleaf, and it is your friend either way.
+
+<img src="design/verification/tarrier/3-second-evening.png" width="560" alt="Evening in Brassleaf. A small rough dog sits on a green coat in front of the cold locomotive and looks along the rails. The player and the familiar keep it company.">
 
 **The first of Poison.** At the farms two waters lie below the same slag heap. One is clear
 and one is foul, and people are sure that they know who spoils it. Look at both, and decide
@@ -163,7 +169,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Creatures | The first of Beast, close to people. It is the last affinity of the first set that nobody in the game has yet. | [vision](VISION.md#creatures-and-affinities) |
+| First story | Every affinity of the first set has a creature now. What is missing is somebody who plays the story by hand and listens to it. What feels wrong then is put right. | [open questions](#open-questions) |
 
 ## Next: February 2027
 

@@ -280,8 +280,8 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   estimate (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
   level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
-  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth, Galewit, Frazel and
-  Drovewyrm have none yet; the first two are the owner's own designs.
+  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth, Galewit, Frazel,
+  Drovewyrm and Tarrier have none yet; the first two are the owner's own designs.
 - **Creatures of the farmland:** Electric, Fungus and Air, at the farms west of the town.
   Who they are and why: [farm-creatures.md](farm-creatures.md).
 - **The farms:** a region of its own with people, landmarks and a place to rest, open from
@@ -467,6 +467,9 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 - **Last in line:** Drovewyrm alone, see "The last in the row". It lies like a row of
   stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`, or, while the
   herd passes, a `GoesWithHerdBehavior`.
+- **Staying:** the Tarrier alone, see "The dog that was told to stay". `tarry.gd` gives it a
+  `TarryBehavior`: it works by day, waits in the evening, sleeps at its post, and goes along
+  as far as the town reaches. Nobody battles it by walking up to it.
 - **Drinking slowly:** Hodmadross alone, see "What the slag leaves behind". `slag.gd` gives
   it a `SlowDrinkerBehavior`. It is never met in a battle there.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
@@ -591,6 +594,84 @@ Corin is hardly easier and Antlermoth is harder than with others, because Mystic
 Dragon and is strong against it. The [pictures and
 numbers](../../design/verification/drovewyrm/README.md).
 
+## The dog that was told to stay
+
+The Tarrier is the first creature of the Beast affinity, and the only one there is.
+Everything here is a **Proposal**; the numbers are in `src/data/`, `tarry.gd` and
+`TarryBehavior`.
+
+**Who it is.** A small rough dog with one ear up and one down, "tarrier" as people there say
+it. It came with the guard of the last train. When the trains stopped, the guard found work
+down the line and a bed in a house that takes no dogs. So he spread his coat out before the
+cold locomotive, told the dog to stay, and said that it was for a week. That was four winters
+ago. Brassleaf feeds it, it keeps the rats of Brassleaf down, and it is nobody's. Around its
+neck the hair is still worn thin where a collar was.
+
+**Why Beast.** It goes by its nose. What is only enchanted has no smell and does not impress
+it, so Beast is strong against Mystic. Fleas are nothing new to it: it resists Bug.
+Ghost is strong against animals, but a dog that lies beside a cold train at night has got used
+to such things, so it takes no more from that than from others. It is afraid of fire, and of
+what is much older and larger than a dog: it is weak against Fire and Dragon. It has no power
+that a dog has not.
+
+**What it asks.** The vision asks what people owe the creatures around them. Here it is not
+about land or water: what does somebody owe an animal that once belonged to a person? The
+answer of the game is a deed and no sentence. The guard is no villain. He writes at
+Christmas, and the porter writes back that it eats well.
+
+**Its day**, which anybody can see from the first minute:
+
+| Hour | Where it is |
+| --- | --- |
+| By day | on its round between the barrels, the wheels and its coat. It has work, and goes on to the next stop when somebody comes too near |
+| By day, in the rain | under the eaves of the ochre house |
+| In the evening | on the coat, looking down the line. In the rain as well |
+| At night | asleep on the coat, its nose to the west |
+
+**The deed is to come back**, on another day. There is no trick at one spot:
+
+1. *One evening.* Whoever stays near it for about twelve seconds has kept it company. It does
+   not look at them, except once. People have stopped there before.
+2. *A second evening, on another day.* It knows the step, and moves over on the coat.
+3. *A third.* It is not looking down the line but up the street, sees the player, gets up and
+   goes along, on the player's own way through the town.
+4. *At the last house it sits down.* It was told to stay once, and it is good at that.
+
+An evening more or a week between two of them changes nothing, and no evening is ever lost.
+The bed in the clinic can bring the evening. The words under the player say what the dog
+does; none of them says that one has to come again.
+
+**Two ends, and both are good.** Once the player is a few steps on, the words say that both
+ways are open, and that it will not think less of anybody.
+
+- **Go back for it.** It smells at both boots, because nobody has come back for it before,
+  and walks past the player over the edge of the town. It joins at level 3 and gets a name.
+  The coat at the rails is folded.
+- **Go on.** It gets up and trots back into the town, but not to the rails. The next time the
+  player comes, it runs to meet them. It has carried the coat to the porter's place and lives
+  there. This is a friendship like any other: it brings the same EXP and fills the same page
+  of the journal. By day and in the evening it goes at the player's heels as far as the last
+  house. It can be scratched behind the ear, and once a day it is ready for a romp, which is a
+  battle at the level of whoever leads the party. At night the porter has gone home to the
+  cab, and it sleeps on the coat beside the crate. It is not waiting for anything.
+
+The second end is final, as the first one is. Whoever leaves for the farms, rests or closes
+the game while it sits there has chosen nothing: it is back on its coat, and there is another
+evening.
+
+**The porter** tells where it comes from, but only to somebody who has kept it company, and
+says what they think of how it ended, at the door of the cab as well. Whoever has heard the story knows its old name, and can
+give it back.
+
+**In battle** it is quick to be glad and has little weight. *Glad to Be Called* raises its
+attack whenever it enters, so it likes to be called in more than once. *Rat Shake* makes
+slow, *Hold Fast* opens the defense, *Dig Out* is of Earth, and *Whole Heart*, from level 8,
+is everything it has. Its Instinct *Stay Put* ends its status and answers a blow.
+
+**Nobody's duty.** No hint, no guide and nothing in the satchel names it, and the ways through
+the story are measured without it. It takes no food as payment. The [pictures and
+numbers](../../design/verification/tarrier/README.md).
+
 ## What the slag leaves behind
 
 Hodmadross is the first creature of the Poison affinity. Everything here is a
@@ -699,6 +780,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Those who were here before | the old wader from dusk until the morning, one before the cold engine in the first two minutes of the morning, one at the farms in the evening, and the first in the row on the fen from dusk until the morning, see [spirits.md](spirits.md) |
 | Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
+| Tarrier | works by day and goes under the eaves in the rain; **in the evening it waits by the rails**, in the rain as well; sleeps there at night |
 | Hodmadross | shut by day, awake in the evening and at night. Rain wakes it, even by day, and it glides faster on wet ground |
 
 Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody has to wait for the
@@ -792,14 +874,14 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | What the player does | What the journal then knows |
 | --- | --- |
 | See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
-| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, you walked ahead, the rival sent it out |
+| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, you walked ahead, you came back, the rival sent it out |
 | Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
 | See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
 | Battle one, or beside one, or walk for three minutes with one in the party | Its affinities, and which ones hurt it or hardly do |
 | Win its friendship | Its story, its trait and what it grows into |
 
 - **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth,
-  Galewit, Frazel, Drovewyrm and Hodmadross can be won without a battle, and so a long way together
+  Galewit, Frazel, Drovewyrm, Hodmadross and Tarrier can be won without a battle, and so a long way together
   tells what a battle would. The others take food only once they are tired, or grow out of a friend who has
   battled, so whoever has one of them has been in a battle. Only walking counts, and only
   for those who walk along.
@@ -1037,7 +1119,11 @@ material, see [milliner.md](milliner.md),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
 `hollow_guardian_lost_with` (how near a defeat there was, in percent), `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
-the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
+the spawn ID, such as `befriended_mossling`. For the Tarrier there are `tarrier_evenings`
+(0 to 2, on how many the player kept it company), `tarrier_last_day` (the day of the last
+one), `tarrier_stays` (1 once it has gone back into the town by itself, 2 once it has greeted
+the player there), `tarrier_told` (how much the porter has told, 0 to 2) and
+`tarrier_romped` (the day of the last romp). The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
 `journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_`,
 `journal_travelled_` (seconds of walking together, at most 180) and `journal_friend_`, each
@@ -1480,6 +1566,7 @@ each of them.
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
+| The dog's coat | 84, 477, its bowl at 132, 501; its round from 117, 393 to 129, 531; it goes along as far as x = 740, and may live at 750, 540 | tarry |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople by day, lamps | elder 309, 408; child 576, 408; porter 840, 543; their ways home are in `PeopleDay`; lamps at 468, 942 and 777, 936 | water decision, town side |
 | Milliner; their finds | 369, 879, the table at 423, 882; 404, 622; 1467, 712; 1860, 264; 2100, 630 | milliner |

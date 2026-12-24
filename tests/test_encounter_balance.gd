@@ -52,7 +52,7 @@ func _init() -> void:
 	)
 	_test_tending()
 	_test_after_the_old_path()
-	for id: StringName in [&"drovewyrm", &"hodmadross"]:
+	for id: StringName in [&"drovewyrm", &"hodmadross", &"tarrier"]:
 		_test_rare_friend(id)
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)

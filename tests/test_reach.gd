@@ -172,7 +172,10 @@ func _test_trait_descriptions() -> void:
 			TraitDefinition.Hook.STATUS_IMMUNITY:
 				_expect(text.contains("never " + ContentCatalog.status(value.status).display_name), "%s: immune" % value.id)
 			TraitDefinition.Hook.ENTER:
-				_expect(value.amount < 0.0 and not value.on_self and text.contains("lower the %s of the creature it faces when it enters" % value.stat), "%s: on entering" % value.id)
+				if value.on_self:
+					_expect(value.amount > 0.0 and text.contains("raises its %s when it enters" % value.stat), "%s: on entering" % value.id)
+					continue
+				_expect(value.amount < 0.0 and text.contains("lower the %s of the creature it faces when it enters" % value.stat), "%s: on entering" % value.id)
 			TraitDefinition.Hook.TURN_END:
 				_expect(text.contains("recovers a little health at the end of each turn"), "%s: each turn" % value.id)
 

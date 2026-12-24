@@ -203,7 +203,10 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/herd")
 		PathDecision.PROPS, PathDecision.STONE, PathDecision.STAKES:
 			Sound.play(&"world/snag")
-		Pool.JOINED, &"befriended_galewit", &"befriended_frazel", &"befriended_drovewyrm", SlagWater.BEFRIENDED:
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel", &"befriended_drovewyrm", SlagWater.BEFRIENDED, &"befriended_tarrier":
+			Sound.play(&"battle/friend")
+		# Not yet when it goes home by itself, but when it greets the player there.
+		&"tarrier_stays" when session.world_state.get_fact(key) == 2:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
