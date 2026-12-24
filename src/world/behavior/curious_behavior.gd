@@ -1,6 +1,7 @@
 class_name CuriousBehavior
 extends CreatureBehavior
-## Notices the player, comes over and waits near them.
+## Notices the player, comes over and waits near them. An uneasy one lets them come nearer
+## first, and thinks about it for longer.
 
 const NOTICE_DISTANCE := 300.0
 const LOSE_DISTANCE := 380.0
@@ -24,12 +25,12 @@ func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 		reset()
 	match state:
 		State.WANDER:
-			if distance > NOTICE_DISTANCE:
+			if distance > NOTICE_DISTANCE / maxf(1.0, nerve):
 				return _wander(delta, place)
 			is_left_be = false
 			_enter(State.NOTICE)
 		State.NOTICE:
-			if seconds >= NOTICE_SECONDS:
+			if seconds >= NOTICE_SECONDS * nerve:
 				_enter(State.APPROACH)
 		State.APPROACH:
 			_held_up = _held_up + delta if place.distance_to(_place_before) < SPEED * delta / 2 else 0.0

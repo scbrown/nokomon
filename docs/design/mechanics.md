@@ -358,6 +358,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw, after a question whose first answer changes nothing. It lies down among the
   friends who live there until the light has moved on. Like the doctor's care it is
   free, heals everything, lets everybody tend again and is saved (**Proposal**).
+- A friend may be out in the evening, and a wild creature may lie in one of the nests, see
+  [Habitats](#habitats).
 - After a lost battle the player wakes inside, beside a bed. The same bed leads to the
   next morning or evening, see [Time and weather](#time-and-weather).
 - A game saved inside continues in front of the clinic door, so that no save
@@ -600,10 +602,51 @@ shivers, a warning stands still instead of flashing, and the fireflies of the st
 and of battles rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
 their shape.
 
+## Habitats
+
+The pool, Fernwood, the farms, the ice pond and the icehouse remember what the player did
+there. The world shows it, by who is about and what grows. There is no meter and no number
+(all of this is a **Proposal**).
+
+| What the player does | What follows | How long |
+| --- | --- | --- |
+| Beats 11 wild creatures or more in one place on one day | Half as many small animals; wild creatures take fright sooner; trampled ground; one wild creature lies at the clinic | Until the next morning |
+| Beats 15 or more there | No small animals at all, Fernwood's own sound is faint, no friend comes to visit, no mushrooms are for sale | Until the next morning |
+| Beats three there on one day | A patch of trampled ground, and one more for every three after them, up to three | Green on the next morning, in flower on the one after it, and the flowers stay |
+| Pulls the first snag out of the pool | One frog | |
+| Pulls out all three | Frogs, kingcups at the edge, cress at the stall | From the next morning, for good |
+| Lets the spring run into the pool | More of both | As before |
+| Lets it run into the town | Thistles in the dry bed with goldfinches on them; the frogs live at the pond now | As before |
+| Lets the old path go through the field, or in a lane | Poppies, and more larks. With cloth along the road there are fewer | As before |
+| Befriends Frazel | The ice melts a little: a puddle, wagtails and something green at the icehouse, butter at the stall | As before |
+| Befriends somebody who has no successor there | One small animal fewer, two at most | Until one of that kind lives in the sanctuary |
+| Lets a friend live in the sanctuary | It visits the place where it comes from, and wild creatures there are braver | Every evening. Several from one place take turns |
+| Picks marigolds, or takes the cocoon | One small animal fewer there, and one kingcup | Two days |
+
+- **Normal play costs nothing.** Whoever goes where the hints say beats six to ten wild
+  creatures before Corin, in all places and on all days together
+  ([the numbers](../../design/verification/pace/README.md)). Every night ten are
+  forgotten, and never more than twenty are counted, so one night is always enough.
+- **Battles stay worth it.** EXP, levels, how soon a creature comes back and every number
+  of a battle are the same in a place that has gone quiet. A wary creature runs from
+  farther away then and wants a longer moment of standing still, 1.7 times as much at
+  most; a curious one still comes over.
+- **Visits.** The friend who is out in the evening is not in the sanctuary meanwhile. It
+  can be greeted and is back at night. The next morning its prints lie there, or frost on
+  the doorstep of the icehouse. When the pool is dry, its friends visit the pond.
+- **Prints in the morning.** Small animals leave theirs too, where there are any, unless
+  it rains.
+- **At the clinic** the wild creature keeps one of the two nests. The party is healed as
+  ever, free and completely, one after the other. The doctor says where it was found.
+- **At the stall** the goods are only looked at, like the bread. They are not for the satchel.
+- **Small animals** are no creatures for the party: finches, larks, wagtails, frogs and a
+  moorhen. They fly up or dive when somebody walks up to them, come back when nobody is
+  near, and block nobody. Birds sleep at night and sit out the rain.
+
 ## The Field Journal
 
-USE on the Field Journal in the satchel opens it: two pages for each species and two
-for what the player has decided. Learning about creatures is worth something here,
+USE on the Field Journal in the satchel opens it: two pages for each species, two for the
+places and two for what the player has decided. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -633,6 +676,9 @@ because what a page says helps the next time (all of this is a **Proposal**).
 - **Hints in pencil.** An empty part says how to fill it, and never what will be there.
 - **A pressed leaf** goes into a page once nothing is missing. Antlermoth belongs to
   nobody, so its page is full without friendship.
+- **Places** have a part each: how it looked when the player was last there, and the two
+  latest things they noticed. Until they have been there it says "?". What has changed
+  since then is not written before they have seen it (see [Habitats](#habitats)).
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
 - **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
@@ -846,6 +892,14 @@ ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WA
 `journal_travelled_` (seconds of walking together, at most 180) and `journal_friend_`, each
 with the species ID.
 
+For the habitats there are `habitat_beaten_`, `habitat_beaten_day_`, `habitat_beaten_kind_`
+(how many wild creatures, on which day, and the last one's species), `habitat_flowers_`
+(patches in flower), `habitat_changed_day_` (the last change for good) and
+`habitat_taken_day_` (something was picked), each with `pool`, `fernwood`, `farms`, `pond` or
+`icehouse`. The journal keeps `journal_place_` (how it looked) and `journal_place_notes_`
+(what was noticed, by ID) for each. A save without them is one where nothing happened lately,
+so the version of the save stays.
+
 **The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
 and is replaced with the world state when a save is loaded. The world feature
 `field_notes.gd` notes who is seen and watched: every `VisibleCreature` in the group
@@ -874,6 +928,19 @@ for their own features to use, too. Three features draw it, always from the fact
   as there is water. If snags are left when the water comes back, they can still be
   cleared. If it goes to the town first, Brackenewt is gone and can no longer be
   befriended.
+
+**Habitats.** `Habitats` (`src/game/habitats.gd`) holds the rules without nodes and works out
+everything from facts, the clock and the sanctuary. Nothing else counts or decides it:
+
+- `main.gd` notes each wild creature that was beaten, in the same save as the EXP.
+- `features/habitats.gd` draws what is about, and `SmallLife` (`src/world/behavior/`) moves the
+  small animals. It also gives each wild creature its `nerve`, which `WaryBehavior` and
+  `CuriousBehavior` multiply their distances and times by.
+- `bread_stall.gd`, `clinic.gd` and `hearing.gd` ask `Habitats` for their part.
+- `PlaceNotes` (`src/game/place_notes.gd`) has the words of the journal.
+
+A new decision that changes a place is an entry in `Habitats.CHANGES`; something new to pick
+is one in `Habitats.PICKED`.
 
 **The old path.** `PathDecision` (`src/game/path_decision.gd`) reads `old_path_goes` and
 says what is still missing before anybody can decide; `HerdWalk` (`src/game/herd_walk.gd`)
@@ -1200,9 +1267,10 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
+| Habitats | small animals, plants and patches lie in the areas of others and are not solid; places in `features/habitats.gd` | habitats |
 | Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
 | The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, old path, herd, nest watch, wild |
-| Bread stall | 852, 846 | bread stall |
+| Bread stall | 852, 846; baskets at 822, 876 and 930, 861 | bread stall |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
