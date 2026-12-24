@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+kind = 1
+status = &"poisoned"
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("2")
+on_self = true
+stat = "defense"
+amount = -1.0
+
+[resource]
+script = ExtResource("1")
+id = &"let_it_out"
+display_name = "Let It Out"
+description = "Gives up what it has kept, and does not like to. The opponent is Poisoned, and its own defense falls."
+affinity = &"Poison"
+power = 5
+effects = Array[ExtResource("2")]([SubResource("effect_1"), SubResource("effect_2")])

@@ -5,7 +5,7 @@ const POINTS := [&"head", &"neck"]
 ## in the attachment points too, and is checked here once that data exists.
 const PLAYABLE := [
 	"ampust", "brackenewt", "cindervole", "gloamoth", "mossling", "srmimilghel",
-	"sparchin", "levinback", "lambcap", "ringram", "galewit", "frazel", "drovewyrm",
+	"sparchin", "levinback", "lambcap", "ringram", "galewit", "frazel", "drovewyrm", "hodmadross",
 ]
 ## The owner of the game drew these by hand. What they wear is drawn over them; not one
 ## pixel of the pictures themselves may change.

@@ -179,13 +179,16 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/herd")
 		PathDecision.PROPS, PathDecision.STONE, PathDecision.STAKES:
 			Sound.play(&"world/snag")
-		Pool.JOINED, &"befriended_galewit", &"befriended_frazel", &"befriended_drovewyrm":
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel", &"befriended_drovewyrm", SlagWater.BEFRIENDED:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
 		Familiar.BURROW_FACT, Familiar.TRACK_FACT:
 			Sound.play(&"battle/friend")
-		&"burrow_stones_cleared", &"tunnel_open":
+		SlagWater.DRUNK:
+			if session.world_state.get_fact(key) >= SlagWater.Kind.CLEAR:
+				Sound.play(&"world/pool_free")
+		&"burrow_stones_cleared", &"tunnel_open", SlagWater.LIME_OPEN:
 			Sound.play(&"world/snag")
 		WaterDecision.FACT:
 			var is_town := WaterDecision.made(session.world_state) == WaterDecision.TOWN
