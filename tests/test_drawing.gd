@@ -29,6 +29,7 @@ func _run() -> void:
 		# Also with the lesson of the ferns still to come, which has signs of its own.
 		_main.session.world_state.set_fact(&"adaptation_glow", place == "the Hollow")
 		await _test_standing_still(place)
+	await _test_signs_that_wait()
 	await _test_view()
 	await _test_view_elsewhere()
 	_main.free()
@@ -50,6 +51,22 @@ func _test_standing_still(place: String) -> void:
 		rests = rests and not _main.world._camera.is_processing_internal()
 	_expect(rests, "the view rests in %s" % place)
 	_expect_little("in " + place)
+
+
+## The words at the burrow stay until the player helps, and are drawn once.
+func _test_signs_that_wait() -> void:
+	var burrow := _main.world.get_node("Burrow")
+	_main.world.place_player(burrow.PLACE + Vector2(0, 75))
+	for step in 1200:
+		if burrow._stuck:
+			break
+		await physics_frame
+	_expect(burrow._stuck, "the vole needs help")
+	await _seconds(2)
+	_count_drawing(burrow)
+	await _seconds(SECONDS)
+	_expect(burrow._stuck and not burrow._words().is_empty(), "it still waits")
+	_expect_little("at the burrow")
 
 
 ## The same walk twice, once with a view that never rests.

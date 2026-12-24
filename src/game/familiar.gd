@@ -6,6 +6,21 @@ extends Wearer
 
 const NAME_FACT := &"familiar_name"
 const GLOW_FACT := &"adaptation_glow"
+const BURROW_FACT := &"adaptation_burrow"
+## What it has learned shows at once, and one thing never hides the other: light on
+## its ears, and paws brown with earth. All looks have the same animations.
+const FRAMES: Dictionary[String, SpriteFrames] = {
+	"": preload("res://assets/gen/familiar/familiar_frames.tres"),
+	"_glow": preload("res://assets/gen/familiar/familiar_glow_frames.tres"),
+	"_burrow": preload("res://assets/gen/familiar/familiar_burrow_frames.tres"),
+	"_glow_burrow": preload("res://assets/gen/familiar/familiar_glow_burrow_frames.tres"),
+}
+const PORTRAITS: Dictionary[String, Texture2D] = {
+	"": preload("res://assets/gen/familiar_portrait.png"),
+	"_glow": preload("res://assets/gen/familiar_portrait_glow.png"),
+	"_burrow": preload("res://assets/gen/familiar_portrait_burrow.png"),
+	"_glow_burrow": preload("res://assets/gen/familiar_portrait_glow_burrow.png"),
+}
 ## Attachment point -> the fact with the ID of what is worn there, or "".
 const OUTFIT_FACTS: Dictionary[StringName, StringName] = {
 	&"head": &"familiar_head", &"neck": &"familiar_neck",
@@ -34,6 +49,22 @@ func rename(given: String) -> void:
 
 func glows() -> bool:
 	return _facts.get_fact(GLOW_FACT) == true
+
+
+func digs() -> bool:
+	return _facts.get_fact(BURROW_FACT) == true
+
+
+func frames() -> SpriteFrames:
+	return FRAMES[_look()]
+
+
+func portrait() -> Texture2D:
+	return PORTRAITS[_look()]
+
+
+func _look() -> String:
+	return ("_glow" if glows() else "") + ("_burrow" if digs() else "")
 
 
 func has_place(point_name: StringName) -> bool:

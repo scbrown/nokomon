@@ -197,6 +197,7 @@ func _test_places() -> void:
 	cleared.set_fact(Pool.SNAGS_CLEARED, 3)
 	_expect(hearing.place_at(Vector2(1662, 860), cleared) == &"pool_full", "a cleared pool")
 	_expect(hearing.place_at(ClinicInside.at(ClinicInside.BY_FRONT_DOOR), cleared) == &"clinic", "the clinic")
+	_expect(hearing.place_at(DenInside.at(DenInside.BY_WAY_IN), cleared) == &"hollow", "the den is not in the town")
 
 
 func _test_steps() -> void:
@@ -242,6 +243,9 @@ func _test_moments() -> void:
 		[func() -> void: state.set_fact(Pool.SNAGS_CLEARED, 1), "world/snag"],
 		[func() -> void: state.set_fact(Pool.SNAGS_CLEARED, 3), "world/pool_free"],
 		[func() -> void: state.set_fact(&"adaptation_glow", true), "world/glow"],
+		[func() -> void: state.set_fact(&"burrow_stones_cleared", 1), "world/snag"],
+		[func() -> void: state.set_fact(Familiar.BURROW_FACT, true), "battle/friend"],
+		[func() -> void: state.set_fact(&"tunnel_open", true), "world/snag"],
 		[_main.session.heal_party, "world/clinic"],
 		[_main._open_inventory, "world/satchel"],
 	]:

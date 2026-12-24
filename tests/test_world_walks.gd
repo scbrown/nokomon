@@ -12,6 +12,8 @@ const PLACES := {
 	"elder": [Vector2(309, 420), 12],
 	"child": [Vector2(576, 420), 12],
 	"porter": [Vector2(840, 555), 12],
+	"burrow": [Vector2(954, 780), 12],
+	"old stump": [Vector2(1335, 312), 12],
 	"path out of town": [Vector2(1090, 500), 12],
 	"Mossling clearing": [Vector2(1180, 430), 12],
 	"Srmimilghel clearing": [Vector2(1376, 512), 12],
@@ -52,7 +54,7 @@ func _run() -> void:
 	root.add_child(dialogue)
 	var session := GameSession.new()
 	# Every way that opens in the course of the game is open.
-	for fact: StringName in [&"adaptation_glow", &"guardian_calmed", &"rival_beaten"]:
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"tunnel_open", &"den_found", &"guardian_calmed", &"rival_beaten"]:
 		session.world_state.set_fact(fact, true)
 	session.world_state.set_fact(&"familiar_name", "Wick")
 	world.add_features(session, dialogue)

@@ -265,8 +265,8 @@ center (1570, 610), with smoothing disabled and player movement locked.
 Every creature idle frame names a `head` and a `neck` point in its Pixelsrc
 metadata (`"metadata": {"points": {...}}`): `head` is the top of the head at its
 center, and `neck` is where the head meets the body. The familiar has both on each
-of its frames, in all four directions; its glow only swaps the palette, so both
-looks share them. The cosmetic sprites in
+of its frames, in all four directions; what it has learned only swaps the palette, so
+all looks share them. The cosmetic sprites in
 `art/pxl/accessories/` set an `origin`, the pixel that sits on the point. A second
 sprite with `_back` behind the name shows a cosmetic from behind, for the familiar
 when it turns its back.

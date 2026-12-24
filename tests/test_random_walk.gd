@@ -4,7 +4,7 @@ extends SceneTree
 ## longer; it prints how each fault came about.
 
 const RANDOM_SEED := 1
-const INPUTS := 1300
+const INPUTS := 1500
 
 
 func _init() -> void:

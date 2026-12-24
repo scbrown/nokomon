@@ -21,6 +21,11 @@ func interact(_player_position: Vector2) -> bool:
 	return false
 
 
+## True for somebody who may stand within reach of another feature, and is meant then.
+func answers_first() -> bool:
+	return false
+
+
 ## True where the player may not walk now.
 func blocks(_position_value: Vector2) -> bool:
 	return false

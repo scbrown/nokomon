@@ -25,8 +25,8 @@ const GROUND: Array[String] = [
 ## The upper left corner of the authored floor picture. Srmimilghel lives on it.
 const FLOOR := Vector2(1215, 291)
 
-## Where a path runs into the picture, only grass grows on its border.
-const FLOOR_OPENINGS: Array[Rect2] = [Rect2(1197, 426, 36, 108), Rect2(1311, 768, 84, 36)]
+## Where a path or the way out of the den runs into the picture, only grass grows on its border.
+const FLOOR_OPENINGS: Array[Rect2] = [Rect2(1197, 426, 36, 108), Rect2(1311, 768, 84, 36), Rect2(1269, 285, 132, 24)]
 
 ## Free of small plants: what world features draw there needs the room.
 const POOL := Rect2(1512, 549, 300, 306)
@@ -37,6 +37,10 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(1500, 420, 312, 129),  # ferns to watch from
 	Rect2(1815, 657, 105, 84),  # tracks at the pool
 	Rect2(1212, 975, 84, 90),  # a lost collar
+	Rect2(846, 636, 216, 135),  # the burrow
+	Rect2(1242, 249, 186, 54),  # the old stump
+	# Where something lies buried.
+	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
 ]
 
 ## Trees stand so close here that nobody gets through, or would be seen there.
@@ -61,7 +65,7 @@ const TOWN: Array[Array] = [
 const FOREST: Array[Array] = [
 	# North of the path, up to the Hollow.
 	["tree_fir", 924, 114], ["tree_oak", 1005, 180], ["tree_birch", 1110, 132], ["tree_fir", 1197, 204],
-	["tree_oak", 1308, 156], ["tree_birch", 1404, 225], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
+	["tree_oak", 1281, 150], ["tree_birch", 1395, 159], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
 	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
 	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
 	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
@@ -75,7 +79,7 @@ const FOREST: Array[Array] = [
 	# Between the way south and the Hollow.
 	["shrub_fern", 1887, 819], ["shrub_berry", 1896, 384], ["shrub_fern", 1488, 147], ["shrub_berry", 1851, 168],
 	# Around the authored floor.
-	["shrub_fern", 1233, 312], ["shrub_berry", 1335, 303], ["shrub_fern", 1455, 306], ["shrub_berry", 1554, 324],
+	["shrub_fern", 1233, 312], ["shrub_fern", 1455, 306], ["shrub_berry", 1554, 324],
 	["shrub_berry", 1218, 630], ["shrub_fern", 1230, 789], ["shrub_berry", 1296, 804], ["shrub_fern", 1470, 801],
 	["shrub_berry", 1575, 414],
 ]
