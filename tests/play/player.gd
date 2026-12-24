@@ -113,7 +113,7 @@ func _run(step: Dictionary) -> void:
 		hands.answers = []
 		hands.deadline = hands.frames + roundi(60 / Hands.FRAME)
 		# A talk that has just begun belongs to the next step, unless this one failed.
-		if hands.main != null and (result == "failed" or hands.screen() in [&"party", &"satchel"]):
+		if hands.main != null and (result == "failed" or hands.screen() in [&"party", &"satchel", &"journal"]):
 			await hands.finish_talking()
 		if result == "done":
 			note = story.remark

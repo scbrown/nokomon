@@ -26,6 +26,9 @@ func _test_answers() -> void:
 	var world := WorldState.new()
 	world.set_fact(&"familiar_name", "Wwwwwwwwwwww")
 	for item in ContentCatalog.items():
+		if item.id == FieldJournal.ITEM:
+			_expect(item.can_use, "the journal can be opened")
+			continue
 		if item.category == COSMETICS:
 			_expect(item.can_use, "%s can be put on" % item.id)
 			continue
@@ -42,19 +45,21 @@ func _test_treats() -> void:
 	var treat := ContentCatalog.item(&"moss_biscuit")
 	_expect(treat.can_use and ContentCatalog.item(&"honeyed_seed").can_use, "treats can be used")
 	var answers: Array[String] = []
-	for friend: StringName in [&"", &"mossling", &"cindervole", &"srmimilghel", &"gloamoth", &"mossling_late", &"cindervole_late", &"gloamoth_late"]:
+	for friend: StringName in [&"", &"mossling", &"cindervole", &"srmimilghel", &"gloamoth", &"lambcap", &"sparchin", &"mossling_late", &"cindervole_late", &"gloamoth_late"]:
 		if not friend.is_empty():
 			world.set_fact(ContentCatalog.spawn(friend).fact(), true)
 		answers.append(ItemUse.answer(treat, world, Vector2.ZERO))
 		_expect(answers[-1].length() <= LONGEST, "one row: '%s'" % answers[-1])
-	_expect(answers.slice(0, 5) == [
+	_expect(answers.slice(0, 7) == [
 		"Offer it in battle to the Mossling just east of town.",
 		"Tire the Cindervole in south Fernwood first, then offer it.",
 		"Tire the Srmimilghel in mid Fernwood first, then offer it.",
 		"Tire the Gloamoth north of the pool first, then offer it.",
+		"Offer it in battle to the Lambcap in the west lane.",
+		"Tire the Sparchin in the west lane first, then offer it.",
 		"Offer it in battle to the Mossling south-east of town.",
 	], "whom and where: %s" % [answers])
-	_expect(answers[-1] == answers[4], "whoever has befriended everybody still finds one")
+	_expect(answers[-1] == answers[6], "whoever has befriended everybody still finds one")
 	for spawn in ContentCatalog.spawns():
 		var takes_food := ItemUse.takes_food(ContentCatalog.creature(spawn.creature))
 		_expect(takes_food != spawn.whereabouts.is_empty(), "%s: the place is known where food helps" % spawn.id)
@@ -92,7 +97,7 @@ func _test_satchel() -> void:
 			await process_frame
 			var item := satchel._visible_entries[index].definition
 			_expect(button.is_visible_in_tree() == item.can_use, "%s: a button only for a use" % item.id)
-			if not item.can_use or category == COSMETICS:
+			if not item.can_use or category == COSMETICS or item.id == FieldJournal.ITEM:
 				continue
 			var before := main.session.inventory.find_entry(item.id).quantity
 			button.pressed.emit()

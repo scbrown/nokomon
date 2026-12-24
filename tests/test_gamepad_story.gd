@@ -15,7 +15,7 @@ const FAST := "fast"
 ## With a folder for pictures nothing is left out.
 const LEFT_OUT: Array[String] = ["town_before", "four_moves", "learn_move", "evolve", "six_species", "town_after", "pool_after"]
 const MUST_BE_DONE: Array[String] = [
-	"menu", "familiar", "mossling", "name_friend", "dress", "satchel", "two_fit", "heal", "clinic_room", "brackenewt",
+	"menu", "familiar", "mossling", "name_friend", "dress", "satchel", "journal", "two_fit", "heal", "clinic_room", "brackenewt",
 	"glow", "full_party", "corin", "hollow", "antlermoth", "decide", "save", "kept",
 ]
 

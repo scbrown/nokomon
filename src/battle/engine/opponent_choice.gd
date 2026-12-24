@@ -8,8 +8,9 @@ extends RefCounted
 ## 1. It uses its Instinct when that helps now, but never twice in a row and at
 ##    most three times on the field: a creature that kept healing could hold out
 ##    for ever, because moves do not run out.
-## 2. Otherwise it uses the technique with the most power, counting affinity, and
-##    counting a status or lowered stage that would work as a little more power.
+## 2. Otherwise it uses the technique with the most power, counting affinity and a
+##    status that makes it worse, such as Soaked against Electric, and counting a
+##    status or lowered stage that would work as a little more power.
 ## On a tie it takes the move that comes first.
 
 const STRIKE := &"strike"
@@ -46,6 +47,7 @@ static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[String
 				return id
 			continue
 		var worth := move.power * BattleRules.effectiveness_against(move.affinity, foe.creature.definition)
+		worth *= foe.status_factor_against(move.affinity)
 		if move.effects.any(func(effect: MoveEffect) -> bool: return _hinders(effect, foe)):
 			worth += EFFECT_WORTH
 		if worth > best_worth:

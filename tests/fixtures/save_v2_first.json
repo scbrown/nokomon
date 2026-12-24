@@ -1,0 +1,282 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 3
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 3
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 3
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 3
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 3
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 3
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"locust_rasp",
+				"tomb_dust",
+				"swarm_descent",
+				"weighing_gaze"
+			],
+			"experience": 0,
+			"given_name": "Old 0",
+			"hp": 54,
+			"known_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk",
+				"swarm_descent",
+				"weighing_gaze"
+			],
+			"level": 12,
+			"species": "ampust",
+			"status": "scorched"
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"reed_lash",
+				"brook_spout",
+				"undertow",
+				"spring_sip"
+			],
+			"experience": 7,
+			"given_name": "Old 1",
+			"hp": 58,
+			"known_moves": [
+				"pond_slap",
+				"reed_lash",
+				"brook_spout",
+				"still_pool",
+				"undertow",
+				"spring_sip"
+			],
+			"level": 12,
+			"species": "brackenewt",
+			"status": ""
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"scamper",
+				"firebox_breath",
+				"flue_gust",
+				"stoke"
+			],
+			"experience": 14,
+			"given_name": "Old 2",
+			"hp": 52,
+			"known_moves": [
+				"ember_nip",
+				"soot_kick",
+				"scamper",
+				"stoke",
+				"firebox_breath",
+				"flue_gust"
+			],
+			"level": 12,
+			"species": "cindervole",
+			"status": ""
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"lamp_rush",
+				"stalking_shade",
+				"night_draught",
+				"lullwing"
+			],
+			"experience": 21,
+			"given_name": "Old 3",
+			"hp": 52,
+			"known_moves": [
+				"dusk_wing",
+				"scale_dust",
+				"lamp_rush",
+				"lullwing",
+				"stalking_shade",
+				"night_draught"
+			],
+			"level": 12,
+			"species": "gloamoth",
+			"status": ""
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"soot_kick",
+				"firebox_breath",
+				"kiln_burst",
+				"bank_the_fire"
+			],
+			"experience": 28,
+			"given_name": "Old 4",
+			"hp": 60,
+			"known_moves": [
+				"ember_nip",
+				"soot_kick",
+				"firebox_breath",
+				"stoke",
+				"kiln_burst",
+				"bank_the_fire"
+			],
+			"level": 12,
+			"species": "kilnvole",
+			"status": ""
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"reed_lash",
+				"brook_spout",
+				"mire_heave",
+				"clear_water"
+			],
+			"experience": 35,
+			"given_name": "Old 5",
+			"hp": 68,
+			"known_moves": [
+				"pond_slap",
+				"reed_lash",
+				"brook_spout",
+				"still_pool",
+				"mire_heave",
+				"clear_water"
+			],
+			"level": 12,
+			"species": "mirewarden",
+			"status": ""
+		}
+	],
+	"player": {
+		"position": [
+			1400.5,
+			610.25
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"sanctuary": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"burr_toss",
+				"ivy_snare",
+				"barrow_slam",
+				"old_growth"
+			],
+			"experience": 42,
+			"given_name": "Old 6",
+			"hp": 62,
+			"known_moves": [
+				"leaf_flick",
+				"burr_toss",
+				"ivy_snare",
+				"dew_rest",
+				"barrow_slam",
+				"old_growth"
+			],
+			"level": 12,
+			"species": "mossbarrow",
+			"status": ""
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"burr_toss",
+				"stump_bump",
+				"ivy_snare",
+				"moss_poultice"
+			],
+			"experience": 49,
+			"given_name": "Old 7",
+			"hp": 52,
+			"known_moves": [
+				"leaf_flick",
+				"burr_toss",
+				"stump_bump",
+				"dew_rest",
+				"ivy_snare",
+				"moss_poultice"
+			],
+			"level": 12,
+			"species": "mossling",
+			"status": ""
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"gravel_spit",
+				"sinkhole_grip",
+				"quarry_fall",
+				"deep_rest"
+			],
+			"experience": 56,
+			"given_name": "Old 8",
+			"hp": 60,
+			"known_moves": [
+				"loam_shove",
+				"gravel_spit",
+				"sinkhole_grip",
+				"settle_in",
+				"quarry_fall",
+				"deep_rest"
+			],
+			"level": 12,
+			"species": "srmimilghel",
+			"status": ""
+		}
+	],
+	"version": 2,
+	"world": {
+		"familiar_name": "Wick"
+	}
+}

@@ -1,10 +1,15 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_1.png" id="3"]
 [ext_resource type="Resource" path="res://src/data/recruitment/takes_treats.tres" id="9"]
 [ext_resource type="AudioStream" path="res://assets/sound/calls/mossling.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/mossling_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/mossling_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/mossling_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/mossling_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/mossling_spent.png" id="pose_spent"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -19,6 +24,8 @@ script = ExtResource("1")
 id = &"mossling"
 species_name = "Mossling"
 species_text = "It follows walkers to the edge of the trees and tends whatever they trample. Where Mosslings gather, the ground heals."
+habits = "Curious. It comes over to whoever walks by and waits to be noticed."
+diet = "It eats moss and seed, and is glad of any treat."
 affinity = &"Plant"
 habitat = Array[StringName]([&"forest", &"clearing"])
 base_max_hp = 28
@@ -40,5 +47,13 @@ evolution_level = 7
 behavior = "curious"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
+face = Vector2i(14, 15)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})
