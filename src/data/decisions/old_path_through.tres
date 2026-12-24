@@ -11,6 +11,6 @@ fact = &"old_path_goes"
 value = "through"
 title = "The old path"
 made_for = "For the herd"
-outcome = "There is an arch in the bank, and the herd sleeps in the stubble."
+outcome = "There is an arch in the bank, and the herd sleeps in the stubble. At dusk it goes through Fernwood, and the last in the row goes with it."
 price = "bread is dear, and three have left the farm for work."
 picture = ExtResource("2")
