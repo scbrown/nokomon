@@ -70,7 +70,7 @@ func _pick(id: StringName) -> void:
 	elif id == SOUND_OFF or SoundSettings.KINDS.has(id):
 		_turn_sound(id)
 	elif id == FULL_SCREEN:
-		get_window().mode = Window.MODE_WINDOWED if _is_full_screen() else Window.MODE_FULLSCREEN
+		PixelView.show_full_screen(get_window(), not _is_full_screen())
 		_name_full_screen()
 	else:
 		picked.emit(id)

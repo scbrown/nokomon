@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends Control
 ## The pause menu, on Escape or Start. It opens only while the player may walk,
-## so never over a battle, a talk or another screen.
+## so never over a battle, a talk or another screen. When the window loses the focus
+## it opens by itself, so that nobody comes back into the middle of a walk.
 
 const START_MENU := "res://src/ui/start/start_menu.tscn"
 const RESUME := &"resume"
@@ -32,6 +33,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible and event.is_action_pressed("pause") and world.player.input_enabled:
 		get_viewport().set_input_as_handled()
 		open()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if is_node_ready() and world.player.input_enabled:
+			open()
 
 
 func open() -> void:
