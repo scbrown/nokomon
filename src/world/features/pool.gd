@@ -8,7 +8,6 @@ const SNAGS_CLEARED := &"pool_snags_cleared"
 const JOINED := &"brackenewt_joined"
 
 const SPECIES := &"brackenewt"
-const LEVEL := 4
 const NAME_IDEAS: PackedStringArray = ["Brackenewt", "Reed", "Puddle", "Another name"]
 
 ## The upper left corner of the pool. Every place below is counted from here, in
@@ -222,7 +221,7 @@ func _tell_joining(first_lines: PackedStringArray) -> void:
 	var given_name := NAME_IDEAS[picked]
 	if picked == NAME_IDEAS.size() - 1:
 		given_name = await dialogue.ask("What will you call it?", definition.species_name)
-	var friend := CreatureInstance.new(definition, LEVEL, given_name)
+	var friend := CreatureInstance.new(definition, ContentCatalog.spawn(SPECIES).lowest_level, given_name)
 	# TODO: befriending gives the same EXP as a win. Once there is a rule for
 	# progress, call it here, before `friend` is in the party.
 	var in_party := session.add_friend(friend)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cindervole_late"
+creature = &"cindervole"
+position = Vector2(1360, 740)
+lowest_level = 5
+highest_level = 7
+home = Rect2(1210, 650, 200, 240)
+after = &"cindervole"
+always_another = true

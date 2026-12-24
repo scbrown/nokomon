@@ -86,6 +86,8 @@ func _test_wild_battle() -> void:
 	await _key(KEY_DOWN)
 	_expect(_focused() == "Locust Rasp", "the arrows move the focus: %s" % _focused())
 	await _key(KEY_UP)
+	# So that the vole's answer is enough, whatever it deals.
+	pip.current_hp = 1
 	await _key(KEY_ENTER)
 	await _until_menu()
 	_expect(vole.current_hp < vole.max_hp() and _shown_hp(1) == vole.current_hp, "the technique hurt it")
