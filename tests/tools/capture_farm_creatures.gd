@@ -86,7 +86,7 @@ func _same_scale() -> void:
 
 ## Brackenewt soaks the opponent, then Sparchin takes its place.
 func _soaked() -> void:
-	var opponent := CreatureInstance.new(ContentCatalog.creature(&"gloamoth"), 6)
+	var opponent := CreatureInstance.new(ContentCatalog.creature(&"galewit"), 6)
 	var sparchin := CreatureInstance.new(ContentCatalog.creature(&"sparchin"), 6, "Thistle")
 	_main.session.party.assign([CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 6, "Puddle"), sparchin])
 	_main.world.battle([opponent] as Array[CreatureInstance], BattleState.Kind.WILD)
@@ -94,7 +94,6 @@ func _soaked() -> void:
 	await _press("Brook Spout")
 	await _press("Switch")
 	await _press("Party1")
-	# It may miss a turn, asleep for example.
 	var give_up := Time.get_ticks_msec() + 30000
 	var said := ""
 	while not said.contains("Being Soaked"):
@@ -139,7 +138,7 @@ func _dressed() -> void:
 			friend.wear(accessory)
 		party.append(friend)
 	_main.session.party.assign(party)
-	_main._open_party()
+	_main.party_screen.open_party()
 	await _save("9-dressed")
 
 

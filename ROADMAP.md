@@ -37,7 +37,7 @@ Others come closer, run away or stalk you, each in its own way.
 town, the first Electric and Fungus creatures and the first bird. Two of them evolve, and
 one cares nothing for food. The lane is there until the farms are built.
 
-<img src="design/verification/farm-creatures/2-lane-by-the-plough.png" width="560" alt="PLACEHOLDER">
+<img src="design/verification/farm-creatures/2-lane-by-the-plough.png" width="560" alt="The lane west of Brassleaf: a sheep-like creature with a mushroom cap on the pasture, and a bird beside its nest on the plough">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Healing comes from your creatures, never from a potion.
