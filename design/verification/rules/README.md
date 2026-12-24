@@ -29,7 +29,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | There was no time of day and no weather, so creatures behaved according to species and home only. | Days, nights and one shower a day. Some sleep, seek shelter, hunt nobody at night, or come only then or in the rain. [Pictures](../time-and-weather/README.md) | `time_and_weather`, `wild_creatures` |
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
 | The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
-| A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Picture](../time-and-weather/sanctuary-night-glow.png) | `time_and_weather` |
+| A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Before](../web-speed/sanctuary-before.png), [after](../web-speed/sanctuary-after.png) | `time_and_weather` |
 | Only a battle told what hurts a creature. Eight kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
 ## Missing
