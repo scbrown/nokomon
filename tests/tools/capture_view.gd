@@ -8,7 +8,7 @@ extends SceneTree
 ##
 ## For the count a sprite shows a ruler of black and white lines, each one source
 ## pixel wide. Every place prints one line of the table. "walk" as a place walks
-## through the town instead and counts the pictures in which the houses are not
+## through the forest instead and counts the pictures in which the trees are not
 ## exactly the picture before, moved by whole pixels.
 
 const PLACES := {
@@ -150,18 +150,22 @@ func _count(image: Image, sprite: CanvasItem, across: bool) -> String:
 			width = 0
 	var keys := widths.keys()
 	keys.sort()
+	if keys.is_empty():
+		return "not in the picture"
 	return ", ".join(keys.map(func(key: int) -> String: return "%d x%d" % [key, widths[key]]))
 
 
-## The houses above the player, while the player walks to the right below them.
+## The trees above the player, while the player walks to the right below them.
 func _walk(main: Main) -> void:
 	main.get_node("Interface/Hud").hide()
 	# Only what stands still, and the player.
 	for thing: Node in main.world.get_children():
 		if thing is Node2D and thing != main.world.player and thing != main.world._scenery:
 			thing.hide()
-	main.world.place_player(Vector2(430, 500))
+	# Far enough from the edge of the world for the view to move.
+	main.world.place_player(Vector2(1000, 500))
 	Input.action_press("move_right")
+	var start := main.world.get_global_transform_with_canvas().origin
 	var before: Image
 	var pictures := 0
 	var broken := 0
@@ -175,6 +179,7 @@ func _walk(main: Main) -> void:
 			broken += 0 if _is_moved(before, strip) else 1
 		before = strip
 	Input.action_release("move_right")
+	assert(main.world.get_global_transform_with_canvas().origin.x < start.x - 100)
 	print("| %d x %d | walk | %d of %d pictures shimmer |" % [_size.x, _size.y, broken, pictures])
 
 
