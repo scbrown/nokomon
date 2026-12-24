@@ -6,7 +6,7 @@ and which test holds it. Tests are in `tests/` and named without `test_` and `.g
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
 every file named here exists, but not that a line is true: whoever changes a rule changes
-its line. Every line was last read against the game in December 2026, after the tracks.
+its line. Every line was last read against the game in December 2026, after the first Dragon.
 
 ## Closed
 
@@ -30,7 +30,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
 | The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
 | A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Picture](../time-and-weather/sanctuary-night-glow.png) | `time_and_weather` |
-| Only a battle told what hurts a creature. Seven kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
+| Only a battle told what hurts a creature. Eight kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
 ## Missing
 
@@ -39,13 +39,12 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Promise in `VISION.md` | What the game does |
 | --- | --- |
-| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, and Frazel in the icehouse. Nobody at the farms minds either. |
+| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, Frazel in the icehouse and Drovewyrm. Nobody at the farms minds either. |
 | A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. At the farms both states of the old path are built, but nothing in the game chooses between them yet. |
 | Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
 | Relationships with communities and conservation-minded groups. | None yet. |
-| Dragon creatures. | None yet. The table of affinities is complete. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
 | Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
 
@@ -68,6 +67,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
 | A creature that has come over and takes food at full health eats from the hand, without a battle | `world/features/hand_feeding.gd` | `hand_feeding` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
+| Befriending by reading signs: Drovewyrm goes behind whoever walks ahead of it | `world/features/drove.gd`, `world/behavior/last_in_line_behavior.gd` | `drovewyrm` |
 | Befriending by watching: Frazel joins whoever stands still in a cold room | `world/features/icehouse.gd`, `world/behavior/cold_behavior.gd` | `icehouse`, `icehouse_changes` |
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |

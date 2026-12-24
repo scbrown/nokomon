@@ -19,6 +19,8 @@ const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
 const Style := BattlePlayer.Style
 
 var failures := 0
+## In every party, if it is not empty.
+var _always: StringName
 
 
 func _init() -> void:
@@ -46,6 +48,7 @@ func _init() -> void:
 		"heeding the guardian's sign helps"
 	)
 	_test_tending()
+	_test_drovewyrm()
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -63,6 +66,19 @@ func _test_tending() -> void:
 	for id: StringName in [&"corin_vale", &"hollow_guardian"]:
 		_expect(wins[[id, Arrival.TENDED]] >= wins[[id, Arrival.WORN]], "%s: tending does not hurt" % id)
 		_expect(wins[[id, Arrival.TENDED]] <= wins[[id, Arrival.RESTED]] - 0.1, "%s: a rest is still better than tending" % id)
+
+
+## Whoever has found the last in the row has a strong friend, but no way around the others.
+func _test_drovewyrm() -> void:
+	print("\n| Three creatures, one of them Drovewyrm | Rival won | Turns | Guardian won | Turns |")
+	print("| --- | --- | --- | --- | --- |")
+	var cells := []
+	_always = &"drovewyrm"
+	for id: StringName in [&"corin_vale", &"hollow_guardian"]:
+		var share := _play_many(ContentCatalog.encounter(id), 3, Style.SENSIBLE, cells)
+		_expect(share >= 0.25 and share <= 0.8, "%s: no easier than with others: %.2f" % [id, share])
+	_always = &""
+	print("| sensible | %s |" % " | ".join(cells))
 
 
 ## The share of battles won. Adds that and the usual length to `cells`.
@@ -94,6 +110,8 @@ func _party(random: RandomNumberGenerator, size: int, levels: Array) -> Array[Cr
 	var species := OTHERS.duplicate()
 	while species.size() > size - 1:
 		species.remove_at(random.randi_range(0, species.size() - 1))
+	if not _always.is_empty():
+		species[0] = _always
 	species.insert(random.randi_range(0, species.size()), STARTER)
 	var party: Array[CreatureInstance] = []
 	for id: StringName in species:

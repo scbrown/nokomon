@@ -54,7 +54,9 @@
   red: {union: [
     // a round one and a long low one
     {ellipse: [28, 17, 5, 5]}, {rect: [24, 11, 1, 2]}, {rect: [30, 11, 1, 2]}, {rect: [25, 22, 2, 2]}, {rect: [30, 22, 2, 2]},
-    {rect: [68, 17, 13, 3]}, {rect: [64, 15, 5, 4]}, {rect: [81, 16, 4, 1]}, {rect: [84, 14, 3, 2]}, {rect: [68, 20, 2, 3]}, {rect: [77, 20, 2, 3]}], z: 2},
+    {rect: [68, 17, 13, 3]}, {rect: [64, 15, 5, 4]}, {rect: [81, 16, 4, 1]}, {rect: [84, 14, 3, 2]}, {rect: [68, 20, 2, 3]}, {rect: [77, 20, 2, 3]},
+    // four stones on its back, the smallest last
+    {rect: [69, 12, 2, 5]}, {rect: [72, 13, 2, 4]}, {rect: [75, 14, 2, 3]}, {rect: [78, 15, 1, 2]}], z: 2},
 }}
 
 // Moss and dry grass around a bed of warm ash.

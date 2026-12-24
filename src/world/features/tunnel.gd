@@ -35,7 +35,10 @@ const ARRIVED: PackedStringArray = [
 const MURAL: PackedStringArray = [
 	"Creatures walk along the wall in a long row, rubbed into the earth with ochre.",
 	"All of them go the same way. There is no road under their feet. When this was made, there was none.",
+	"The last in the row is long and low, with four stones on its back. It looks at the others. Behind it the ground is smooth.",
 ]
+## Once it was read, see drove.gd.
+const MURAL_READ := &"drove_wall_read"
 const STORE: PackedStringArray = ["Seeds and nuts, sorted by size. The Cindervole opens one eye until you step back."]
 
 var _den: DenInside
@@ -130,6 +133,7 @@ func interact(player_position: Vector2) -> bool:
 
 func _look_around(place: Vector2) -> bool:
 	if DenInside.is_in(place, DenInside.MURAL_REACH):
+		session.world_state.set_fact(MURAL_READ, true)
 		_tell("The wall", MURAL)
 	elif DenInside.is_in(place, DenInside.STORE_REACH):
 		_tell("The store", STORE)
