@@ -5,6 +5,7 @@ extends SceneTree
 
 const Burrow := preload("res://src/world/features/burrow.gd")
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const Boulder := preload("res://src/world/features/boulder.gd")
 const DeadTree := preload("res://src/world/features/dead_tree.gd")
 const DitchStone := preload("res://src/world/features/ditch_stone.gd")
@@ -19,6 +20,7 @@ const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Ve
 const WALKS: Array[String] = ["move_left", "move_right", "move_up", "move_down"]
 
 var failures := 0
+var _ears: Ears
 var _folder: DirAccess
 var _path: String
 var _main: Main
@@ -33,6 +35,7 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	_test_rules()
 	_folder = DirAccess.create_temp("nokomon_moving_test")
 	_path = _folder.get_current_dir().path_join("save.json")
@@ -89,8 +92,10 @@ func _too_heavy() -> void:
 	_expect(not _boulder.is_barrow_here(), "nobody leans on the boulder yet")
 	_expect(_main.world._is_blocked(Vector2(1056, 216)), "nobody gets into the glade")
 	_expect(_boulder.mark_over(BY_BOULDER) != WorldFeature.NOBODY, "the boulder can be looked at")
+	_ears.forget()
 	await _push_for(BY_BOULDER, "move_left", 4.0)
 	_expect(_boulder.rolled() == 0 and _boulder.thing.place == Boulder.PLACE, "the boulder is too heavy")
+	_expect(_ears.sounds.count("world/push_holds") == 1 and not _ears.heard("world/push_moves"), "one push that moves nothing is heard once: %s" % [_ears.sounds])
 	await _press(KEY_F)
 	_expect(_text() == Boulder.TOO_HEAVY[0], "and is described: %s" % _text())
 	await _finish_talk()
@@ -105,7 +110,9 @@ func _too_heavy() -> void:
 func _stay(things: Dictionary) -> void:
 	for heavy: String in things:
 		var feature: HeavyFeature = _main.world.get_node(heavy)
+		_ears.forget()
 		await _push_for(things[heavy][0], things[heavy][1], 4.0)
+		_expect(_ears.heard("world/push_holds"), "%s is felt not to move: %s" % [heavy, _ears.sounds])
 		_expect(not feature.is_moved() and not feature._is_sent, "%s stays, and the familiar stays with the player" % heavy)
 		_expect(feature.mark_over(_player().position) != WorldFeature.NOBODY, "%s can be looked at from %s" % [heavy, _player().position])
 		await _press(KEY_F)
@@ -160,8 +167,10 @@ func _lesson() -> void:
 ## Whoever pushes while it rests wakes the birds, and then nothing goes on until they let go.
 func _too_early() -> void:
 	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.REST and _boulder._beat_left > 2.0)
+	_ears.forget()
 	Input.action_press("move_left")
 	await _until(func() -> bool: return _boulder._beat == Boulder.Beat.STARTLED)
+	_expect(_ears.heard("world/push_holds"), "it is heard that nothing moves, before the birds are up: %s" % [_ears.sounds])
 	await _physics(400)
 	_expect(_boulder._beat == Boulder.Beat.STARTLED, "the birds stay up as long as somebody pushes")
 	_expect(_boulder.rolled() == 0, "and pushing alone moves nothing")
@@ -384,15 +393,20 @@ func _push_until(feature: HeavyFeature, from: Vector2, action: String) -> void:
 	_stand(from)
 	await _physics(5)
 	Input.action_press(action)
+	_ears.forget()
 	await _until(func() -> bool: return feature.is_moved())
 	Input.action_release(action)
 	_expect(feature.is_moved(), "together they move %s, from %s" % [feature.name, _player().position])
+	var own: String = {"DeadTree": "world/tree_falls", "NurseLog": "world/log_breaks"}.get(String(feature.name), "world/push_moves")
+	_expect(_ears.heard(own) and not _ears.heard("world/snag"), "%s has its own sound: %s" % [feature.name, _ears.sounds])
 
 
 func _lean_until_it_rolls() -> void:
 	var stage: int = _boulder.rolled()
+	_ears.forget()
 	await _lean_in_time(func() -> bool: return _boulder.rolled() > stage)
 	_expect(_boulder.rolled() == stage + 1, "leaning in time rolls it on from %d: %s" % [stage, _player().position])
+	_expect(_ears.heard("world/push_moves"), "and one hears it roll: %s" % [_ears.sounds])
 
 
 ## Push when it leans, and let go when it rests.

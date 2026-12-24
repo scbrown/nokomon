@@ -18,6 +18,12 @@ const STEP_FRAMES := 2
 ## One foot sounds a little lower than the other.
 const FEET_PITCHES: Array[float] = [1.0, 0.92]
 
+## What each heavy thing sounds like when it gives way.
+const HEAVY: Dictionary[String, StringName] = {
+	"Boulder": &"world/push_moves", "DitchStone": &"world/push_moves",
+	"DeadTree": &"world/tree_falls", "NurseLog": &"world/log_breaks",
+}
+
 ## Under a roof, and under the leaves and the earth of the Hollow, the rain is far away
 ## and the night is not heard at all.
 const COVERED: Array[StringName] = [&"clinic", &"hollow"]
@@ -29,10 +35,8 @@ const ASLEEP_AT_NIGHT: Array[StringName] = [&"town", &"fernwood", &"farmland"]
 const TOWNS: Array[StringName] = [&"town", &"town_water", &"town_still"]
 ## Where the leaves drip after a shower.
 const UNDER_TREES: Array[StringName] = [&"fernwood", &"farmland", &"pool_low", &"pool_full", &"pool_dry"]
-## Those who once were have the sounds of the living, from farther down.
-const SPIRIT_PITCH := 0.72
+## To see those who once were is another glow, from farther down.
 const REVEALED_PITCH := 0.8
-const STONE_PITCH := 0.75
 ## Loudness changes in steps this small, so that nothing is set in every frame.
 const LOUDNESS_STEP := 0.05
 ## So much is left of Fernwood's own sound after a day of nothing but battles.
@@ -61,10 +65,29 @@ func setup() -> void:
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
 	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
-	for heavy: String in ["Boulder", "DeadTree", "DitchStone", "NurseLog"]:
-		world.get_node(heavy).moved.connect(Sound.play.bind(&"world/snag", 0.7))
-	for gap: StringName in [&"BankGap", &"CleftGap", &"SandGap", &"AirLesson"]:
-		world.get_node(NodePath(gap)).jumped.connect(Sound.play.bind(&"strikes/air", 1.3))
+	for heavy in HEAVY:
+		world.get_node(heavy).moved.connect(Sound.play.bind(HEAVY[heavy]))
+		world.get_node(heavy).held.connect(Sound.play.bind(&"world/push_holds"))
+	for gap: String in ["BankGap", "CleftGap", "SandGap", "AirLesson"]:
+		world.get_node(gap).jumped.connect(func(is_carried: bool) -> void:
+			Sound.play(&"world/glide_carries" if is_carried else &"world/glide_drops")
+		)
+		if gap != "AirLesson":
+			world.get_node(gap).stepped_on.connect(Sound.play.bind(&"world/line_holds"))
+	for place: String in ["Spirits", "Fen"]:
+		world.get_node(place).came.connect(Sound.play.bind(&"world/spirit_comes"))
+		world.get_node(place).went.connect(Sound.play.bind(&"world/spirit_goes"))
+	world.get_node("Fen").moss_rose.connect(Sound.play.bind(&"world/moss_bears"))
+	world.get_node("Fen").moss_sank.connect(Sound.play.bind(&"world/moss_sinks"))
+	world.get_node("Tarry").barked.connect(Sound.play.bind(&"world/dog_bark"))
+	world.get_node("Tarry").sniffed.connect(Sound.play.bind(&"world/dog_sniff"))
+	world.get_node("Tarry").lay_down.connect(Sound.play.bind(&"world/dog_sigh"))
+	world.get_node("Listening").asked.connect(Sound.play.bind(&"world/old_asks"))
+	world.get_node("Listening").turned.connect(func(is_its: bool) -> void:
+		Sound.play(&"world/crown_down" if is_its else &"world/crown_up")
+	)
+	world.get_node("OldRow").set_out.connect(Sound.play.bind(&"world/row_comes"))
+	world.get_node("OldRow").fell_behind.connect(Sound.play_stream.bind(ContentCatalog.creature(OldTalk.DROVEWYRM).voice))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
@@ -195,8 +218,6 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/pool_free" if is_last else &"world/snag")
 		FarmsLayout.FOUND:
 			Sound.play(&"world/landmark")
-		_ when key.begins_with("spirit_seen_"):
-			Sound.play(&"world/herd", SPIRIT_PITCH)
 		_ when key in FarmsLayout.LANDMARKS:
 			Sound.play(&"world/landmark")
 		PathDecision.HERD_SEEN, PathDecision.HERD_SEEN_AGAIN, PathDecision.FACT:
@@ -210,12 +231,15 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.MOVE_FACT, Familiar.GLIDE_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.MOVE_FACT, Familiar.GLIDE_FACT, Familiar.LISTEN_FACT:
 			Sound.play(&"battle/friend")
 		Familiar.REVEAL_FACT:
 			Sound.play(&"world/glow", REVEALED_PITCH)
 		&"graves_stone_laid":
-			Sound.play(&"world/landmark", STONE_PITCH)
+			Sound.play(&"world/stone_laid")
+		# Somebody very old sees that the player has understood.
+		OldTalk.ANSWER, OldTalk.LINE_FOUND, RowWalk.WALKED:
+			Sound.play(&"world/old_answers")
 		SlagWater.DRUNK:
 			if session.world_state.get_fact(key) >= SlagWater.Kind.CLEAR:
 				Sound.play(&"world/pool_free")

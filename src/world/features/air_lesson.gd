@@ -8,7 +8,7 @@ extends WorldFeature
 ## not in the way of anything: nobody battles or befriends them. Then they fly to the shelf
 ## over the sand pit, see sand_gap.gd. RisingAir has the rules of the wind.
 
-signal jumped
+signal jumped(is_carried: bool)
 
 const SPECIES := &"galewit"
 ## In source pixels, from the corner of the farms.
@@ -196,7 +196,7 @@ func _jump() -> void:
 	var is_carried := RisingAir.carries(_seconds)
 	_begin(Stage.FLYING if is_carried else Stage.FALLING)
 	_words.be_quiet()
-	jumped.emit()
+	jumped.emit(is_carried)
 
 
 ## Head over ears down the slope, and up again on foot.

@@ -9,8 +9,9 @@ extends WorldFeature
 ## along. Nothing stays behind that a save would have to know. Where the gap is, whether the
 ## air carries and what is over there is up to the feature.
 
-## The familiar has jumped, and somebody has begun to walk on the line.
-signal jumped
+## The familiar has jumped and the wind has it or not, and somebody has begun to walk on
+## the line.
+signal jumped(is_carried: bool)
 signal stepped_on
 
 enum Stage { READY, GOING, FLYING, TYING, CROSSING, PULLING_IN, TURNING_BACK, DROPPING }
@@ -188,7 +189,7 @@ func _go_to_the_rod(delta: float) -> void:
 		world.player.face(_facing(_from))
 		if _familiar.is_there(self):
 			_begin(Stage.FLYING if carries(_from) else Stage.TURNING_BACK)
-			jumped.emit()
+			jumped.emit(_stage == Stage.FLYING)
 
 
 func _fly(delta: float) -> void:

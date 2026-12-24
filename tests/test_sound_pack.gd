@@ -63,6 +63,9 @@ func _test_names() -> void:
 	_expect(FileAccess.get_file_as_string(LINES_PAGE) == Tool.lines_page(), "scripts/sound_pack.gd writes the list of lines as it is")
 	for name: String in SoundPack.read_list(Tool.CHOSEN):
 		_expect(name in Tool.names(), "the game knows %s" % name)
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/sound/new_pieces.json"))
+	for sound: Dictionary in plan.sounds:
+		_expect(sound.name in Tool.names(), "a pack may replace %s" % sound.name)
 
 
 func _test_no_pack() -> void:
