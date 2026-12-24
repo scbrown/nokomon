@@ -67,7 +67,7 @@ var _stoat: VisibleCreature
 var _rules: ColdBehavior
 var _sledge: Sprite2D
 var _shade: ColorRect
-var _words: Label
+var _words := WorldWords.new()
 var _breath: Sprite2D
 var _breathing := 0.0
 var _outside_view: Rect2i
@@ -93,11 +93,6 @@ func setup() -> void:
 	_breath = WorldArt.lay(self, WorldArt.generated("icehouse_breath_0"), DOOR)
 	_breath.z_index = 2
 	_breath.hide()
-	_words = Label.new()
-	_words.label_settings = WorldArt.SIGN_LETTERS
-	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_words.z_index = 4
-	_words.hide()
 	add_child(_words)
 	# It covers the world, but not the interface, which has the next layer.
 	var layer := CanvasLayer.new()
@@ -288,7 +283,7 @@ func _watch_stoat() -> void:
 		_shown_state = state
 	_words.visible = not _words.text.is_empty()
 	if _words.visible:
-		WorldArt.place_words(_words, world.player.global_position + Vector2(0, 24))
+		_words.stand_at(world.player.global_position + Vector2(0, 24))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 

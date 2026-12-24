@@ -33,6 +33,7 @@ func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> vo
 
 func _ready() -> void:
 	theme_type_variation = &"NoticeLabel"
+	add_to_group(WorldWords.COVERS)
 	hide()
 
 

@@ -10,9 +10,6 @@ const SHADOWS := &"ground_shadows"
 const MARK_GAP := 6
 ## Half the size of the shadow of a person or the familiar, in source pixels.
 const SHADOW_RADII := Vector2i(7, 3)
-## Words in the world are no wider than this, nor than the view without its edges.
-const WIDEST_WORDS := 900.0
-const WORDS_MARGIN := 24.0
 const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 const EARTH: Array[Color] = [Color("#926741"), Color("#bd8b57"), Color("#5a4534")]
 ## A clod of earth is in the air for so long.
@@ -100,42 +97,6 @@ static func cast_shadow(sprite: AnimatedSprite2D, ground: int) -> Node2D:
 	)
 	sprite.add_child(shadow)
 	return shadow
-
-
-## Words that stand on the world itself, with the middle of their first line at `at`.
-static func draw_words(canvas: CanvasItem, at: Vector2, text: String) -> void:
-	var place := words_place(text, at, canvas.get_global_transform_with_canvas().affine_inverse() * canvas.get_viewport_rect())
-	for index in SIGN_LETTERS.stacked_shadow_count:
-		_draw_lines(canvas, place, SIGN_LETTERS.get_stacked_shadow_offset(index), text, SIGN_LETTERS.get_stacked_shadow_color(index))
-	_draw_lines(canvas, place, Vector2.ZERO, text, SIGN_LETTERS.font_color)
-
-
-static func _draw_lines(canvas: CanvasItem, place: Rect2, offset: Vector2, text: String, color: Color) -> void:
-	canvas.draw_multiline_string(
-		SIGN_LETTERS.font, place.position + offset, text, HORIZONTAL_ALIGNMENT_CENTER, place.size.x, SIGN_LETTERS.font_size, -1, color
-	)
-
-
-## Where these words go: around `at`, but never over an edge of the view, in more lines
-## if they have to be. The size is that of all their lines.
-static func words_place(text: String, at: Vector2, view: Rect2) -> Rect2:
-	var room := minf(WIDEST_WORDS, view.size.x - 2 * WORDS_MARGIN)
-	var size := SIGN_LETTERS.font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, room, SIGN_LETTERS.font_size).ceil()
-	var side := maxf(0.0, (view.size.x - size.x) / 2 - WORDS_MARGIN)
-	var middle := clampf(at.x, view.get_center().x - side, view.get_center().x + side)
-	return Rect2(Vector2(roundf(middle - size.x / 2), at.y), size)
-
-
-## The same for a label with SIGN_LETTERS. `at` is a place in the world, over its middle.
-static func place_words(label: Label, at: Vector2) -> void:
-	var place := words_place(label.text, at, view_of(label))
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	if label.size != place.size:
-		label.size = place.size
-		# Only with the new width does it know how many lines there are.
-		label.size = place.size
-	if label.global_position != place.position:
-		label.global_position = place.position
 
 
 ## Earth that flies while somebody digs at `from`, after so many seconds of it.
