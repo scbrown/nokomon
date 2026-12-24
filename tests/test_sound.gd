@@ -152,7 +152,7 @@ func _test_menu() -> void:
 	var folder := DirAccess.create_temp("nokomon_sound_menu_test")
 	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
 	menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
-	_heard.clear()
+	_listen()
 	root.add_child(menu)
 	await _settle()
 	_expect(_heard.size() == 1 and _heard[0] == "music/start", "the start menu has its melody, and opens without a click: %s" % [_heard])
@@ -205,7 +205,7 @@ func _test_steps() -> void:
 	]:
 		_main.world.get_node("Clinic")._put_player(ground[0], "left")
 		await _settle()
-		_heard.clear()
+		_listen()
 		Input.action_press("move_left")
 		await create_timer(0.35).timeout
 		Input.action_release("move_left")
@@ -213,7 +213,7 @@ func _test_steps() -> void:
 		var steps := _heard.filter(func(sound: String) -> bool: return sound.contains("step"))
 		_expect(steps.has(ground[1]), "steps at %s: %s" % [ground[0], steps])
 		steps.clear()
-		_heard.clear()
+		_listen()
 		await create_timer(0.3).timeout
 		_expect(not _heard.any(func(sound: String) -> bool: return sound.contains("step")), "and none while standing")
 
@@ -223,7 +223,7 @@ func _test_change_of_place() -> void:
 	_main.world.get_node("Clinic")._put_player(Vector2(430, 500), "down")
 	await create_timer(Sound.PLACE_FADE_SECONDS + 0.5).timeout
 	_expect(_sound._places.keys() == [&"town"] and _sound._places[&"town"].volume_linear == 1.0, "only the town: %s" % [_sound._places.keys()])
-	_heard.clear()
+	_listen()
 	_main.world.place_player(Vector2(1100, 1000))
 	await create_timer(0.4).timeout
 	var town := _sound._places[&"town"].volume_linear
@@ -244,12 +244,12 @@ func _test_moments() -> void:
 		[_main.session.heal_party, "world/clinic"],
 		[_main._open_inventory, "world/satchel"],
 	]:
-		_heard.clear()
+		_listen()
 		moment[0].call()
 		_expect(_heard.has(moment[1]), "%s: %s" % [moment[1], _heard])
 	_main._close_inventory()
 	# Somebody notices the player.
-	_heard.clear()
+	_listen()
 	_main.world.place_player(Vector2(1110, 400))
 	_main.world.get_node("Hearing")._call_pause = 0.0
 	_main.world.creature_named("Mossling").behavior_rules.reset()
@@ -259,7 +259,7 @@ func _test_moments() -> void:
 
 
 func _test_battle() -> void:
-	_heard.clear()
+	_listen()
 	var vole := CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 12)
 	vole.current_hp = 1
 	_main.world.battle([vole] as Array[CreatureInstance], BattleState.Kind.WILD)
@@ -322,3 +322,10 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+
+## From now on. The game runs faster than the clock here, and what sounds twice in a
+## moment of real time would be heard once.
+func _listen() -> void:
+	_heard.clear()
+	_sound._last_played.clear()
