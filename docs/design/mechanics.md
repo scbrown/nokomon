@@ -1027,7 +1027,7 @@ each of them.
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
 | Kilnvole's way home | from 1860, 500 south past the pool, and west along the lower path to 1530, 945 | shelter |
-| Way to the ice pond | 690 to 756, 1057 to 1088; sign at 666, 1077 | pond; it lies below the world |
+| Way to the ice pond | 690 to 756, 1057 to 1088; sign at the end of the fence, 510, 1005 | pond; it lies below the world |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |

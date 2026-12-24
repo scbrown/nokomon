@@ -26,8 +26,9 @@ const FERRY_SEEN := &"pond_ferry_seen"
 const DOOR := PondInside.DOOR
 ## Whoever walks down here goes to the pond.
 const DOORWAY := Rect2(690, 1057, 66, 31)
-const SIGN := Vector2(666, 1077)
-const SIGN_BASE := Rect2(651, 1065, 30, 12)
+## At the end of the fence, where one sees it from the lane.
+const SIGN := Vector2(510, 1005)
+const SIGN_BASE := Rect2(495, 993, 30, 12)
 const SIGN_REACH := 57.0
 const RUTS: Array[Vector2] = [Vector2(687, 1032)]
 const FADE_SECONDS := 0.18
@@ -70,7 +71,7 @@ const STONE_REACH := Rect2(282, 276, 74, 36)
 const HOLLOWS_REACH := Rect2(78, 280, 138, 50)
 
 const SIGN_LINES: PackedStringArray = [
-	"To the ice pond. \"Mind the jetty. In summer the ice is thin.\" Somebody found that funny enough to carve it.",
+	"To the ice pond, down past the icehouse. \"Mind the jetty. In summer the ice is thin.\" Somebody found that funny enough to carve it.",
 ]
 const ARRIVED: PackedStringArray = [
 	"The track of the ice sledges ends at a pond, long and dark, with reeds on every side. A raft lies at the jetty.",
@@ -373,7 +374,7 @@ func _take_line_across() -> void:
 	session.world_state.set_fact(LINE_ACROSS, true)
 	session.save()
 	_familiar.send_to(self, PondInside.at(WAITS_AT), "rest_up")
-	_words.say("Twice around the post. Walk on along the raft, and you pull it over.", world.player.position, 4.0)
+	_words.say("Twice around the post. Walk on, and you pull the raft.", world.player.position, 4.0)
 
 
 ## The first time it waits on the far bank. Otherwise it goes into the water beside the raft.

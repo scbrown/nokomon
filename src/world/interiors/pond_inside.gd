@@ -91,7 +91,7 @@ const THINGS: Array[Array] = [
 	["/reeds_green", 20, 116], ["/reeds_green", 52, 110], ["/reeds_green", 398, 112], ["/reeds_green", 430, 118], ["/reeds_green", 330, 106],
 	["/reeds_green", 10, 168], ["/reeds_green", 440, 176], ["/reeds_green", 14, 226], ["/reeds_green", 434, 232],
 	["/reeds_green", 36, 272], ["/reeds_green", 70, 280], ["/reeds_green", 404, 274], ["/reeds_green", 366, 282],
-	["tree_oak", 18, 330], ["tree_fir", 52, 366], ["shrub_fern", 60, 312], ["tree_oak", 104, 398], ["tree_birch", 164, 392],
+	["tree_oak", 18, 330], ["tree_fir", 52, 366], ["shrub_fern", 60, 312], ["tree_oak", 78, 446], ["tree_birch", 160, 452],
 	["shrub_berry", 196, 388], ["shrub_fern", 256, 388], ["tree_fir", 292, 396], ["tree_oak", 344, 400], ["tree_birch", 396, 370], ["shrub_fern", 394, 318],
 	["tree_fir", 430, 344], ["/farm/waystone_spiral", 364, 344],
 	["grass", 128, 88], ["flowers_gold", 306, 74], ["grass", 176, 78], ["stones", 276, 84],

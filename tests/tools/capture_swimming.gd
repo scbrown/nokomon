@@ -72,7 +72,7 @@ func _run() -> void:
 
 func _lesson() -> void:
 	_at_time(1, 100)
-	_stand_at(PondInside.DOOR + Vector2(0, -6), "down")
+	_stand_at(Pond.SIGN + Vector2(39, 0), "left")
 	await _wait(0.5)
 	await _save("0-the-track-out-of-town")
 	await _go_in()
@@ -137,9 +137,14 @@ func _across() -> void:
 
 
 func _evening() -> void:
-	_at_time(3, 400)
+	_at_time(3, 100)
 	await _go_in()
 	await _walk("move_down", 1.0)
+	Input.action_press("move_down")
+	await _until(func() -> bool: return _pond._pond.raft == PondInside.WAY_ACROSS)
+	await _wait(0.6)
+	Input.action_release("move_down")
+	_at_time(3, WorldClock.start_of(WorldClock.Part.EVENING) + 5)
 	_records = true
 	await _until(func() -> bool: return _pond._ferried > 78.0)
 	await _save("14-in-the-evening")
