@@ -35,11 +35,15 @@ CLINIC_DOOR = (634, 800)
 CLEARING = (1130, 440)
 # Where things are on the 1280 x 720 canvas.
 RING, HAND, BAG = (150, 570), (1178, 618), (1128, 456)
-NAMING_DONE = (904, 521)
-SORT, BACK, COSMETICS, GOGGLES, USE = (977, 672), (1147, 672), (160, 464), (539, 243), (1019, 580)
+NAMING_DONE, FRIEND_DONE = (904, 521), (1017, 609)
+SORT, BACK, COSMETICS, GOGGLES, USE = (962, 675), (1142, 675), (160, 464), (539, 243), (1019, 586)
+SECOND_FRIEND = (514, 210)
 OFFER_TREAT = (334, 671)
 BESIDE = (640, 60)
 WAYS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+# Chrome says this on a phone about any page with sound that is opened by a link.
+# The first tap starts the sound.
+NO_SOUND_YET = "WARNING: The AudioContext was not allowed to start."
 # Counts how often the page lost the focus or was hidden.
 NOTE_LEAVING = """
 window.playLeft = [];
@@ -78,6 +82,9 @@ class TouchGame(WebGame):
     def accept_name(self):
         self.tap(NAMING_DONE)
 
+    def accept_friend_name(self):
+        self.tap(FRIEND_DONE)
+
     def hold(self, way):
         x, y = WAYS[way]
         self._touch("touchStart", RING)
@@ -99,7 +106,7 @@ class TouchGame(WebGame):
         self.tap(BACK)
 
     def use_goggles(self):
-        for at in (COSMETICS, GOGGLES, USE):
+        for at in (COSMETICS, GOGGLES, USE, SECOND_FRIEND):
             self.tap(at)
 
     def offer_treat(self):
@@ -167,6 +174,8 @@ class KeyGame(WebGame):
                 return json.load(answer)["value"]
         except urllib.error.HTTPError as error:
             raise Failure(f"{path}: {json.load(error)['value']['message']}") from None
+        except TimeoutError:
+            raise Failure(f"Firefox did not answer {path}") from None
 
     def _post(self, path, **body):
         return self._call("POST", path, body)
@@ -203,6 +212,8 @@ class KeyGame(WebGame):
     def accept_name(self):
         self.press(self.ENTER)
 
+    accept_friend_name = accept_name
+
     def hold(self, way):
         self._keys({"type": "keyDown", "value": self.WALK[way]})
 
@@ -221,7 +232,7 @@ class KeyGame(WebGame):
         self.press(self.ESCAPE)
 
     def use_goggles(self):
-        self.press("e", "e", "e", self.RIGHT, self.ENTER)
+        self.press("e", "e", "e", self.RIGHT, self.ENTER, "d", "f")
 
     def offer_treat(self):
         self.press(self.DOWN, self.DOWN, self.ENTER)
@@ -268,7 +279,7 @@ def walk_to(game, goal, reach=28):
 
 
 def befriend_mossling(game, picture):
-    """It is curious and comes over. The battle, the treat, and the summary."""
+    """It is curious and comes over. The battle, the treat, the summary, its name."""
     joined = lambda: len(game.save()[1]["party"]) > 1
     for _try in range(6):
         time.sleep(2)
@@ -283,10 +294,12 @@ def befriend_mossling(game, picture):
         game.talk_on()
     else:
         raise Failure("the Mossling was not befriended")
+    time.sleep(1)
     picture("befriended")
-    for _page in range(3):
-        time.sleep(1)
-        game.talk_on()
+    game.talk_on()
+    time.sleep(0.5)
+    picture("friend")
+    game.accept_friend_name()
 
 
 def play(game, pictures):
@@ -341,7 +354,7 @@ def play(game, pictures):
         raise Failure(f"still walking after another tab: {first} to {second}")
     print(f"  stands still after another tab (page events: {left})")
     game.stop()
-    expect_clean_log(game.log)
+    expect_clean_log([line for line in game.log if not line.startswith(NO_SOUND_YET)])
 
 
 def main():
@@ -363,7 +376,7 @@ def main():
             except Failure as failure:
                 failed = True
                 print(f"FAIL {browser}: {failure}", file=sys.stderr)
-                if options.pictures:
+                if options.pictures and game.chrome and game.chrome.poll() is None:
                     game.picture(options.pictures / f"{game.name}-failed.png")
             finally:
                 game.close()

@@ -26,6 +26,7 @@ it on every pull request with the official Godot 4.7.1 Linux build.
 ```sh
 scripts/build_game.sh web linux windows   # or only one of them
 tests/tools/smoke_build.py                # start and play the web and Linux builds
+tests/tools/play_web.py                   # play the web build by touch in Chrome, with keys in Firefox
 ```
 
 The builds go to `build/web/`, `build/linux/` and `build/windows/`, which stay out
