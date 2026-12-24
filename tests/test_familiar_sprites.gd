@@ -153,7 +153,7 @@ func _check_marks() -> void:
 					_expect(not changed_by.has(at), "%s and %s do not both change %s" % [changed_by.get(at, ""), mark, at])
 					changed_by[at] = mark
 			_expect(changes > 0, "%s changes something" % mark)
-	_expect(Familiar.looks().size() == 32, "five marks make 32 looks")
+	_expect(Familiar.looks().size() == 64, "six marks make 64 looks")
 	_expect(Familiar.frames_of("_glow") == Familiar.frames_of("_glow"), "a look is put together once")
 	_expect(Familiar.frames_of("") == Familiar.PLAIN and Familiar.portrait_of("") == Familiar.PLAIN_PORTRAIT, "and the plain one not at all")
 
