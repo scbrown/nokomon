@@ -70,8 +70,7 @@ func working_trait(hook: TraitDefinition.Hook) -> TraitDefinition:
 
 
 func is_hp_at_most(part: float) -> bool:
-	# The margin is for products such as 0.7 * 70, which come out just too small.
-	return creature.current_hp <= creature.max_hp() * part + 0.001
+	return creature.is_hp_at_most(part)
 
 
 func stage(stat: String) -> int:

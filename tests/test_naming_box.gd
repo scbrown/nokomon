@@ -129,6 +129,8 @@ func _run() -> void:
 func _ask(suggestion: String) -> void:
 	_given = ""
 	_wait_for_name(suggestion)
+	# It takes no confirming key at first, see tests/test_reader_pace.gd.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
 	await _settle()
 	_expect(_box.visible, "the box opens")
 

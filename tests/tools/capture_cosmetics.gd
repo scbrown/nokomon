@@ -96,6 +96,8 @@ func _first_friend() -> void:
 		await process_frame
 	while _main.progress.visible:
 		await _press(KEY_F)
+	# A box for a name takes no confirming key at first.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	await _press(KEY_ENTER)
 	await _save("first-friend-1")
 	await _press(KEY_F)
