@@ -56,7 +56,7 @@ func _run() -> void:
 		_expect(opponents.size() == 1 and kind == BattleState.Kind.WILD, "one wild creature")
 		encounters.append(opponents[0].definition.id)
 		return &"won"
-	world.place_player(world.creature_named("Mossling").position)
+	world.place_player(world.creature_named("Mossling").feet() - Vector2(0, VisibleCreature.GROUND))
 	for frame in 4:
 		await physics_frame
 	_expect(world.try_interact() and probe.presses == 1 and encounters.is_empty(), "a feature takes the key first")

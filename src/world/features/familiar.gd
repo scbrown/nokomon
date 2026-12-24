@@ -308,7 +308,7 @@ func _draw_signs() -> void:
 	if _watched <= 0.0:
 		return
 	var moth := world.creature_named("Gloamoth")
-	var from := moth.position if moth != null else GROVE
+	var from := moth.feet() - Vector2(0, VisibleCreature.GROUND) if moth != null else GROVE
 	var to := companion.position + Vector2(0, -30)
 	var progress := _watched / WATCH_TIME
 	var motes := 5 + int(progress * 16.0)

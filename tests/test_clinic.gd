@@ -29,7 +29,7 @@ func _run() -> void:
 
 	# Lose a battle: one hit is enough, and the instinct does no damage.
 	lead.current_hp = 1
-	main.world.place_player(main.world.creature_named("Gloamoth").position + Vector2(0, 30))
+	main.world.place_player(main.world.creature_named("Gloamoth").feet() + Vector2(0, 6))
 	await _physics(4)
 	await _press(KEY_F)
 	_expect(main.battle.visible, "the interact key starts the encounter")

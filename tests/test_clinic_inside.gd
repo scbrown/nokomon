@@ -271,7 +271,7 @@ func _in_nests() -> Array:
 
 
 func _wild_places() -> Array:
-	return _main.world._creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position)
+	return _main.world._creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.feet())
 
 
 func _familiar_gap() -> float:

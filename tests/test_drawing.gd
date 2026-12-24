@@ -101,6 +101,7 @@ func _test_far_creatures() -> void:
 	var ends := []
 	for hides: bool in [true, false]:
 		var main: Main = load("res://src/main/main.tscn").instantiate()
+		main.session.world_state.set_fact(&"familiar_name", "Wick")
 		root.add_child(main)
 		await physics_frame
 		var moth := main.world.creature_named("Gloamoth")
@@ -138,14 +139,16 @@ func _test_view_elsewhere() -> void:
 	_main.world.set_player_input_enabled(true)
 
 
-## The mill turns after one of the water decisions, but not for the forest.
+## The mill turns after one of the water decisions, but not for the Hollow.
 func _test_mill() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.session.world_state.set_fact(&"adaptation_glow", true)
 	_main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
 	root.add_child(_main)
-	await _test_standing_still("Fernwood")
+	await _test_standing_still("the Hollow")
 	var wheel: AnimatedSprite2D = _main.world.get_node("TownWater")._turning_mill
-	_expect(not wheel.is_playing(), "nobody sees the wheel from the forest")
+	_expect(not wheel.is_playing(), "nobody sees the wheel from the Hollow")
 	_main.world.place_player(Vector2(735, 400))
 	await _seconds(0.1)
 	_expect(wheel.is_playing(), "the wheel turns before the player")

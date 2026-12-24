@@ -278,10 +278,10 @@ func _same_level(creature: VisibleCreature, level: int, moment: String) -> void:
 
 func _expect_rest(reason: String) -> void:
 	var moth := _creature("Gloamoth")
-	var places := wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position)
+	var places := wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.feet())
 	var seconds := moth.behavior_rules.seconds
 	await _seconds(4.0)
-	_expect(places == wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position), "nobody moves while %s" % reason)
+	_expect(places == wild.creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.feet()), "nobody moves while %s" % reason)
 	_expect(moth.behavior_rules.seconds - seconds < 0.1, "nor plans to while %s" % reason)
 
 
