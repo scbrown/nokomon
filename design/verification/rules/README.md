@@ -6,7 +6,7 @@ and which test holds it. Tests are in `tests/` and named without `test_` and `.g
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
 every file named here exists, but not that a line is true: whoever changes a rule changes
-its line. Every line was last read against the game in December 2026, after the first Dragon.
+its line. Every line was last read against the game in December 2026, after the choice on the old path.
 
 ## Closed
 
@@ -30,6 +30,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
 | The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
 | A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Before](../web-speed/sanctuary-before.png), [after](../web-speed/sanctuary-after.png) | `time_and_weather` |
+| Choices changed no routes, and the rival did not battle again. | What is decided about the old path opens or leads around the way through the bank and the field, for the herd as well as for the player. Corin then offers one more battle, with somebody whom the answer has brought. [Pictures](../old-path/README.md) | `old_path` |
 | Only a battle told what hurts a creature. Eight kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
 ## Missing
@@ -39,12 +40,11 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Promise in `VISION.md` | What the game does |
 | --- | --- |
-| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, Frazel in the icehouse and Drovewyrm. Nobody at the farms minds either. |
+| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, Frazel in the icehouse and Drovewyrm. At the farms only the herd has its hour, which is dusk; whoever can be met there minds neither. |
 | A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
-| Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. At the farms both states of the old path are built, but nothing in the game chooses between them yet. |
 | Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
-| Relationships with communities and conservation-minded groups. | None yet. |
+| Relationships with communities and conservation-minded groups. | People speak for the town, the fields or the herd, and say what they think of a decision. There are no groups, and nobody becomes closer or colder to the player. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
 | Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
 
@@ -106,7 +106,8 @@ The game does not do these. None is a part of the first playable prototype in
 | Corin: Gloamoth 6, Cindervole 5, Srmimilghel 6; against six also Brackenewt 6 | `data/encounters/corin_vale.tres` | `reach`, `encounters`, `route_balance` |
 | The hints lead to friends, practice or rest until the party can win, by what it can do and not by a level | `game/readiness.gd`, `game/story_guide.gd` | `story_guide`, `readiness`, `route_balance` |
 | Corin and the familiar say that they would wait, but hold up nobody with two fit creatures | `world/features/rival.gd`, `world/features/guardian.gd` | `encounters` |
-| He only talks until two are fit, can be walked around, and does not battle after the decision | `world/features/rival.gd` | `encounters` |
+| He only talks until two are fit, can be walked around, and does not ask for this battle after the water is decided | `world/features/rival.gd` | `encounters` |
+| Once the old path is decided he offers one more battle: Ringram, Levinback or Galewit first, by the answer, and two more, all at level 8 | `data/encounters/`, `world/features/rival.gd` | `old_path`, `encounter_balance` |
 | Antlermoth: level 13, Mystic and Bug, not befriended, stays in the Hollow | `data/encounters/hollow_guardian.tres`, `world/features/guardian.gd` | `reach`, `encounters` |
 | Strikes until half its HP; then Lowered Crown: half the damage, none dealt, three times as hard after a blow; the intent shows it, the journal warns | `battle/engine/opponent_choice.gd`, `world/features/guardian.gd` | `encounters`, `battle_look` |
 | It is never Poisoned | `data/traits/spring_fed.tres` | `reach` |
@@ -196,11 +197,12 @@ The game does not do these. None is a part of the first playable prototype in
 | Nothing is saved during a battle | `game/game_session.gd` | `game_session`, `save_continue` |
 | World facts are bool, int or String | `game/world_state.gd` | `creature_instance` |
 | The sluice: closed by roots, names both costs, asks once more, is final | `world/features/sluice.gd` | `water_decision` |
-| Town: mill, garden, lamps, one biscuit after each rest, not added up | `world/features/town_water.gd` | `water_decision` |
+| Town: mill, garden, lamps, one biscuit after each rest, not added up, and none once the barley has gone | `world/features/town_water.gd` | `water_decision`, `old_path` |
+| The old path: both sides have to be heard and the herd seen, a third answer takes work, and each one changes the farms, the town, the people and the herd for good | `game/path_decision.gd`, `world/features/old_path.gd` | `old_path` |
 | Pool: dry without Brackenewt, or full with a Mirewarden | `world/features/pool_water.gd` | `water_decision` (**closed**) |
 | Features get the key first; nobody is shut in | `world/exploration_world.gd` | `world_features`, `world_walks` |
 | New Game asks and keeps a backup; the pause menu opens only while the player can walk | `ui/start/`, `ui/pause/` | `menus` |
-| Every step of the guide names an act and a place, in at most 62 letters; nothing about the decision | `game/story_guide.gd` | `story_guide` |
+| Every step of the guide names an act and a place, in at most 62 letters; nothing that gives away either decision | `game/story_guide.gd` | `story_guide` |
 | The hint shows for a while when it changes | `ui/notice/notice_line.gd` | `closing` |
 | The closing scene is played once and thanks everybody by name | `world/features/closing.gd` | `closing` |
 | An old save gets the familiar's default name | `world/features/familiar.gd` | `familiar` |
