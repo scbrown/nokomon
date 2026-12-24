@@ -60,7 +60,7 @@ func _test_data() -> void:
 		var place: Vector2 = Feature.FINDS[material].place
 		for spawn in ContentCatalog.spawns():
 			# The cocoons hang at the edge of the grove where the moths live.
-			var is_near: bool = spawn.home.grow(-30 if material == &"empty_cocoon" else 40).has_point(place)
+			var is_near: bool = spawn.home.grow(-30 if material == &"empty_cocoon" and spawn.creature == &"gloamoth" else 40).has_point(place)
 			_expect(not is_near, "%s does not lie where the %s lives" % [material, spawn.id])
 		for find: Dictionary in Buried.FINDS:
 			_expect(find.place.distance_to(place) > 2 * Feature.FIND_REACH, "%s is apart from what lies buried" % material)
