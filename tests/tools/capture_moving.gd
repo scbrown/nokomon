@@ -76,6 +76,7 @@ func _run() -> void:
 			root.min_size = Vector2i.ZERO
 			root.size = Vector2i(390, 800)
 			await _upright()
+			await _party_upright()
 	_saves = null
 	quit()
 
@@ -265,6 +266,7 @@ func _looks() -> void:
 	_main.party_screen.open_party()
 	await _wait(0.2)
 	_main.party_screen._familiar_card.grab_focus()
+	(_main.party_screen._skills.get_node("Move") as Button).grab_focus()
 	await _save("25-party-screen")
 	_main.party_screen.hide()
 	for page in FieldJournal.pages().size():
@@ -380,3 +382,15 @@ func _press(code: Key) -> void:
 		Input.parse_input_event(event)
 	await process_frame
 	await process_frame
+
+
+## The familiar with everything that it can learn, in an upright window.
+func _party_upright() -> void:
+	for fact: StringName in Familiar.MARKS.values():
+		_main.session.world_state.set_fact(fact, true)
+	_main.party_screen.open_party()
+	await _wait(0.2)
+	_main.party_screen._familiar_card.grab_focus()
+	(_main.party_screen._skills.get_node("Move") as Button).pressed.emit()
+	await _wait(0.2)
+	await _save("29-party-screen-upright")

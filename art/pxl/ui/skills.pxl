@@ -1,0 +1,70 @@
+// What the familiar has learned, one small sign for each, in the color of its mark.
+
+// The light on its ears.
+{
+  type: "sprite", name: "skill_glow", size: [12, 12],
+  palette: {edge: "#172422", light: "#ffd16a", core: "#f3e6bd"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 1, 1]}, {rect: [4, 1, 1, 1]}, {rect: [6, 1, 1, 1]}, {rect: [2, 2, 1, 1]}, {rect: [4, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [8, 2, 1, 1]}, {rect: [1, 3, 1, 1]}, {rect: [3, 3, 5, 1]}, {rect: [9, 3, 1, 1]}, {rect: [2, 4, 2, 1]}, {rect: [7, 4, 2, 1]}, {rect: [0, 5, 3, 1]}, {rect: [8, 5, 3, 1]}, {rect: [0, 6, 1, 1]}, {rect: [2, 6, 1, 1]}, {rect: [8, 6, 1, 1]}, {rect: [10, 6, 1, 1]}, {rect: [0, 7, 3, 1]}, {rect: [8, 7, 3, 1]}, {rect: [2, 8, 2, 1]}, {rect: [7, 8, 2, 1]}, {rect: [1, 9, 1, 1]}, {rect: [3, 9, 5, 1]}, {rect: [9, 9, 1, 1]}, {rect: [2, 10, 1, 1]}, {rect: [4, 10, 1, 1]}, {rect: [6, 10, 1, 1]}, {rect: [8, 10, 1, 1]}, {rect: [5, 11, 1, 1]}]},
+    light: {union: [{rect: [5, 1, 1, 1]}, {rect: [5, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [8, 3, 1, 1]}, {rect: [4, 4, 3, 1]}, {rect: [3, 5, 1, 1]}, {rect: [7, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [3, 6, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [9, 6, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [7, 7, 1, 1]}, {rect: [4, 8, 3, 1]}, {rect: [2, 9, 1, 1]}, {rect: [8, 9, 1, 1]}, {rect: [5, 10, 1, 1]}]},
+    core: {union: [{rect: [4, 5, 3, 1]}, {rect: [4, 6, 3, 1]}, {rect: [4, 7, 3, 1]}]},
+  },
+}
+
+// A hole in the earth.
+{
+  type: "sprite", name: "skill_burrow", size: [12, 12],
+  palette: {edge: "#172422", earth_light: "#d0a466", earth: "#926741", earth_shade: "#7f4b2d", hole: "#3d281f"},
+  regions: {
+    edge: {union: [{rect: [4, 1, 4, 1]}, {rect: [2, 2, 2, 1]}, {rect: [8, 2, 2, 1]}, {rect: [1, 3, 1, 1]}, {rect: [10, 3, 1, 1]}, {rect: [1, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [5, 5, 3, 1]}, {rect: [11, 5, 1, 1]}, {rect: [0, 6, 1, 1]}, {rect: [4, 6, 1, 1]}, {rect: [8, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [0, 7, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [0, 8, 1, 1]}, {rect: [3, 8, 1, 1]}, {rect: [9, 8, 1, 1]}, {rect: [11, 8, 1, 1]}, {rect: [0, 9, 1, 1]}, {rect: [3, 9, 1, 1]}, {rect: [9, 9, 1, 1]}, {rect: [11, 9, 1, 1]}, {rect: [0, 10, 1, 1]}, {rect: [3, 10, 1, 1]}, {rect: [9, 10, 1, 1]}, {rect: [11, 10, 1, 1]}, {rect: [0, 11, 12, 1]}]},
+    earth_light: {union: [{rect: [4, 2, 4, 1]}, {rect: [2, 3, 2, 1]}, {rect: [8, 3, 2, 1]}, {rect: [2, 4, 1, 1]}, {rect: [1, 5, 1, 1]}, {rect: [1, 6, 1, 1]}]},
+    earth: {union: [{rect: [4, 3, 4, 1]}, {rect: [3, 4, 7, 1]}, {rect: [2, 5, 3, 1]}, {rect: [8, 5, 3, 1]}, {rect: [2, 6, 2, 1]}, {rect: [9, 6, 2, 1]}, {rect: [1, 7, 2, 1]}, {rect: [10, 7, 1, 1]}, {rect: [1, 8, 2, 1]}, {rect: [2, 9, 1, 1]}]},
+    earth_shade: {union: [{rect: [10, 8, 1, 1]}, {rect: [1, 9, 1, 1]}, {rect: [10, 9, 1, 1]}, {rect: [1, 10, 2, 1]}, {rect: [10, 10, 1, 1]}]},
+    hole: {union: [{rect: [5, 6, 3, 1]}, {rect: [4, 7, 5, 1]}, {rect: [4, 8, 5, 1]}, {rect: [4, 9, 5, 1]}, {rect: [4, 10, 5, 1]}]},
+  },
+}
+
+// Something heavy, and a push.
+{
+  type: "sprite", name: "skill_move", size: [12, 12],
+  palette: {edge: "#172422", stone: "#cbbd98", stone_shade: "#9a8f7c", push: "#ffd16a"},
+  regions: {
+    edge: {union: [{rect: [5, 1, 5, 1]}, {rect: [3, 2, 2, 1]}, {rect: [10, 2, 1, 1]}, {rect: [0, 3, 3, 1]}, {rect: [11, 3, 1, 1]}, {rect: [0, 4, 1, 1]}, {rect: [2, 4, 1, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [3, 5, 1, 1]}, {rect: [11, 5, 1, 1]}, {rect: [3, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [0, 7, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [0, 8, 1, 1]}, {rect: [2, 8, 1, 1]}, {rect: [11, 8, 1, 1]}, {rect: [0, 9, 3, 1]}, {rect: [10, 9, 1, 1]}, {rect: [3, 10, 2, 1]}, {rect: [9, 10, 2, 1]}, {rect: [5, 11, 5, 1]}]},
+    stone: {union: [{rect: [5, 2, 5, 1]}, {rect: [3, 3, 6, 1]}, {rect: [10, 3, 1, 1]}, {rect: [3, 4, 4, 1]}, {rect: [8, 4, 2, 1]}, {rect: [4, 5, 3, 1]}, {rect: [8, 5, 1, 1]}, {rect: [4, 6, 2, 1]}, {rect: [7, 6, 2, 1]}, {rect: [4, 7, 4, 1]}, {rect: [3, 8, 3, 1]}, {rect: [3, 9, 1, 1]}]},
+    stone_shade: {union: [{rect: [9, 3, 1, 1]}, {rect: [7, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [7, 5, 1, 1]}, {rect: [9, 5, 2, 1]}, {rect: [6, 6, 1, 1]}, {rect: [9, 6, 2, 1]}, {rect: [8, 7, 3, 1]}, {rect: [6, 8, 5, 1]}, {rect: [4, 9, 6, 1]}, {rect: [5, 10, 4, 1]}]},
+    push: {union: [{rect: [1, 4, 1, 1]}, {rect: [1, 5, 2, 1]}, {rect: [0, 6, 3, 1]}, {rect: [1, 7, 2, 1]}, {rect: [1, 8, 1, 1]}]},
+  },
+}
+
+// Two waves.
+{
+  type: "sprite", name: "skill_swim", size: [12, 12],
+  palette: {edge: "#172422", crest: "#bfe0d8", water: "#6fb0b8"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 2, 1]}, {rect: [8, 0, 2, 1]}, {rect: [1, 1, 1, 1]}, {rect: [4, 1, 1, 1]}, {rect: [7, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [0, 2, 1, 1]}, {rect: [5, 2, 2, 1]}, {rect: [11, 2, 1, 1]}, {rect: [2, 3, 2, 1]}, {rect: [8, 3, 2, 1]}, {rect: [1, 4, 1, 1]}, {rect: [4, 4, 1, 1]}, {rect: [7, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [2, 5, 2, 1]}, {rect: [5, 5, 2, 1]}, {rect: [8, 5, 2, 1]}, {rect: [11, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [4, 6, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [10, 6, 1, 1]}, {rect: [0, 7, 1, 1]}, {rect: [5, 7, 2, 1]}, {rect: [11, 7, 1, 1]}, {rect: [2, 8, 2, 1]}, {rect: [8, 8, 2, 1]}, {rect: [1, 9, 1, 1]}, {rect: [4, 9, 1, 1]}, {rect: [7, 9, 1, 1]}, {rect: [10, 9, 1, 1]}, {rect: [0, 10, 1, 1]}, {rect: [5, 10, 2, 1]}, {rect: [11, 10, 1, 1]}]},
+    crest: {union: [{rect: [2, 1, 2, 1]}, {rect: [8, 1, 2, 1]}, {rect: [1, 2, 4, 1]}, {rect: [7, 2, 4, 1]}, {rect: [0, 3, 2, 1]}, {rect: [4, 3, 4, 1]}, {rect: [10, 3, 2, 1]}, {rect: [0, 4, 1, 1]}, {rect: [5, 4, 2, 1]}, {rect: [11, 4, 1, 1]}]},
+    water: {union: [{rect: [2, 6, 2, 1]}, {rect: [8, 6, 2, 1]}, {rect: [1, 7, 4, 1]}, {rect: [7, 7, 4, 1]}, {rect: [0, 8, 2, 1]}, {rect: [4, 8, 4, 1]}, {rect: [10, 8, 2, 1]}, {rect: [0, 9, 1, 1]}, {rect: [5, 9, 2, 1]}, {rect: [11, 9, 1, 1]}]},
+  },
+}
+
+// A print in the moss.
+{
+  type: "sprite", name: "skill_track", size: [12, 12],
+  palette: {edge: "#172422", moss_light: "#bdd28c", moss: "#6f9d55"},
+  regions: {
+    edge: {union: [{rect: [3, 0, 2, 1]}, {rect: [7, 0, 2, 1]}, {rect: [2, 1, 1, 1]}, {rect: [5, 1, 2, 1]}, {rect: [9, 1, 1, 1]}, {rect: [2, 2, 1, 1]}, {rect: [5, 2, 2, 1]}, {rect: [9, 2, 1, 1]}, {rect: [0, 3, 3, 1]}, {rect: [5, 3, 2, 1]}, {rect: [9, 3, 3, 1]}, {rect: [2, 4, 4, 1]}, {rect: [7, 4, 3, 1]}, {rect: [2, 5, 1, 1]}, {rect: [4, 5, 4, 1]}, {rect: [9, 5, 1, 1]}, {rect: [0, 6, 1, 1]}, {rect: [2, 6, 2, 1]}, {rect: [8, 6, 2, 1]}, {rect: [11, 6, 1, 1]}, {rect: [1, 7, 2, 1]}, {rect: [9, 7, 2, 1]}, {rect: [2, 8, 1, 1]}, {rect: [9, 8, 1, 1]}, {rect: [2, 9, 1, 1]}, {rect: [9, 9, 1, 1]}, {rect: [2, 10, 1, 1]}, {rect: [5, 10, 2, 1]}, {rect: [9, 10, 1, 1]}, {rect: [3, 11, 2, 1]}, {rect: [7, 11, 2, 1]}]},
+    moss_light: {union: [{rect: [3, 1, 1, 1]}, {rect: [7, 1, 1, 1]}, {rect: [0, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [4, 6, 2, 1]}, {rect: [3, 7, 2, 1]}, {rect: [3, 8, 1, 1]}]},
+    moss: {union: [{rect: [4, 1, 1, 1]}, {rect: [8, 1, 1, 1]}, {rect: [3, 2, 2, 1]}, {rect: [7, 2, 2, 1]}, {rect: [3, 3, 2, 1]}, {rect: [7, 3, 2, 1]}, {rect: [1, 4, 1, 1]}, {rect: [11, 4, 1, 1]}, {rect: [0, 5, 2, 1]}, {rect: [10, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [6, 6, 2, 1]}, {rect: [10, 6, 1, 1]}, {rect: [5, 7, 4, 1]}, {rect: [4, 8, 5, 1]}, {rect: [3, 9, 6, 1]}, {rect: [3, 10, 2, 1]}, {rect: [7, 10, 2, 1]}]},
+  },
+}
+
+// A wing.
+{
+  type: "sprite", name: "skill_glide", size: [12, 12],
+  palette: {edge: "#172422", wing_light: "#b5a3cf", wing: "#7d6a9c"},
+  regions: {
+    edge: {union: [{rect: [9, 0, 2, 1]}, {rect: [6, 1, 3, 1]}, {rect: [11, 1, 1, 1]}, {rect: [4, 2, 2, 1]}, {rect: [11, 2, 1, 1]}, {rect: [2, 3, 2, 1]}, {rect: [10, 3, 1, 1]}, {rect: [1, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [0, 5, 1, 1]}, {rect: [10, 5, 1, 1]}, {rect: [0, 6, 1, 1]}, {rect: [9, 6, 1, 1]}, {rect: [0, 7, 1, 1]}, {rect: [8, 7, 1, 1]}, {rect: [1, 8, 2, 1]}, {rect: [7, 8, 1, 1]}, {rect: [3, 9, 2, 1]}, {rect: [6, 9, 1, 1]}, {rect: [5, 10, 1, 1]}]},
+    wing_light: {union: [{rect: [9, 1, 2, 1]}, {rect: [6, 2, 4, 1]}, {rect: [4, 3, 4, 1]}, {rect: [2, 4, 4, 1]}, {rect: [9, 4, 1, 1]}, {rect: [1, 5, 3, 1]}, {rect: [7, 5, 2, 1]}, {rect: [1, 6, 1, 1]}, {rect: [5, 6, 3, 1]}, {rect: [3, 7, 3, 1]}, {rect: [3, 8, 1, 1]}]},
+    wing: {union: [{rect: [10, 2, 1, 1]}, {rect: [8, 3, 2, 1]}, {rect: [6, 4, 3, 1]}, {rect: [4, 5, 3, 1]}, {rect: [9, 5, 1, 1]}, {rect: [2, 6, 3, 1]}, {rect: [8, 6, 1, 1]}, {rect: [1, 7, 2, 1]}, {rect: [6, 7, 2, 1]}, {rect: [4, 8, 3, 1]}, {rect: [5, 9, 1, 1]}]},
+  },
+}

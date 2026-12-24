@@ -134,10 +134,21 @@ func _test_screens() -> void:
 	_check(party, "party")
 	for fact: StringName in Familiar.MARKS.values():
 		_main.session.world_state.set_fact(fact, true)
+	# One more than there are now, with the longest name so far.
+	var catalog := ContentCatalog._folder("adaptations")
+	var next: AdaptationDefinition = ContentCatalog.adaptation(&"glide").duplicate()
+	next.display_name = "Hear Old Voices"
+	catalog[&"next"] = next
 	party.open_party()
 	party._familiar_card.grab_focus()
 	await _settle()
 	_check(party, "familiar with everything learned")
+	_expect(party._skills.get_child_count() >= 7, "a sign for each thing that it has learned")
+	for skill: Button in party._skills.get_children():
+		skill.pressed.emit()
+		await _settle()
+		_check(party, "familiar, %s" % skill.text)
+	catalog.erase(&"next")
 	party._cards[0].grab_focus()
 	await _settle()
 	await _test_likeness(party)
