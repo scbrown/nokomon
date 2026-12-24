@@ -89,7 +89,7 @@ func _following() -> void:
 	var player := main.world.player
 	_expect(familiar.given_name() == "Fig", "the name is kept")
 	_expect(familiar.companion.position.distance_to(player.position) < 80, "it starts beside the player")
-	_expect(familiar.companion.sprite_frames == Familiar.FRAMES[""], "it does not glow yet")
+	_expect(familiar.companion.sprite_frames == Familiar.frames_of(""), "it does not glow yet")
 
 	# It wears what the player gives it, and the picture follows at once.
 	await _settle()
@@ -221,7 +221,7 @@ func _lesson() -> void:
 	await _press(KEY_TAB)
 	await _physics(int(familiar.WATCH_TIME * 60))
 	_expect(familiar.glows(), "standing still teaches it to glow")
-	_expect(familiar.companion.sprite_frames == Familiar.FRAMES["_glow"], "and it shows")
+	_expect(familiar.companion.sprite_frames == Familiar.frames_of("_glow"), "and it shows")
 	_expect(main.dialogue.visible, "the game says so")
 	_expect(main.dialogue._message.text.contains("folds its wings"), "with the moth that is there")
 	var saved := SaveStore.new(_path).load_save()
@@ -248,7 +248,7 @@ func _hollow_open() -> void:
 	var familiar := main.world.get_node("Familiar")
 	var hollow := main.world.get_node("HollowDark")
 	var player := main.world.player
-	_expect(familiar.companion.sprite_frames == Familiar.FRAMES["_glow"], "it still glows after a restart")
+	_expect(familiar.companion.sprite_frames == Familiar.frames_of("_glow"), "it still glows after a restart")
 	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "and still wears the goggles")
 	_expect(hollow.find_children("*", "Label", true, false).is_empty(), "no words lie in the Hollow")
 	main.world.place_player(ENTRANCE)
