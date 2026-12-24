@@ -228,6 +228,8 @@ func _meet(node_name: String) -> void:
 	await _press(KEY_F)
 	if main.dialogue.visible:
 		# It is much too strong, or has come over by itself. Then "Battle it" is the second answer.
+		# The question takes no answer in its first moment.
+		await create_timer(HeldKeys.SETTLE_SECONDS).timeout
 		await _press(KEY_S)
 		await _press(KEY_F)
 	_expect(main.battle.visible, "%s can be met" % node_name)

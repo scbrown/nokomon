@@ -125,9 +125,9 @@ func _check_newcomer(main: Main) -> void:
 	main.world.place_player(newcomer.position + Vector2(0, 42))
 	await _physics(4)
 	await _press(KEY_F)
-	_expect(main.dialogue.visible and not main.battle.visible, "it is much too strong, and that is said first")
-	await _press(KEY_S)
-	await _press(KEY_F)
+	var is_weak := main.session.party[0].level < 10
+	_expect(main.dialogue.visible == is_weak and main.battle.visible != is_weak, "a weak party hears first that it is much too strong")
+	await _battle_it(main)
 	_expect(main.battle.visible, "the new creature can be met")
 	_expect(main.battle.state.active(1).definition == ContentCatalog.creature(&"mirewarden"), "and is a Mirewarden")
 	while main.battle.menu.get_child_count() == 0:
@@ -149,6 +149,7 @@ func _check_newcomer(main: Main) -> void:
 	main.world.place_player(newcomer.position + Vector2(0, 42))
 	await _physics(4)
 	await _press(KEY_F)
+	await _battle_it(main)
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	(main.battle.menu.get_node("Offer Food") as Button).pressed.emit()
@@ -316,6 +317,15 @@ func _start() -> Main:
 	root.add_child(main)
 	await _settle()
 	return main
+
+
+## The second answer, if there is a question whether to battle. It takes none in its first moment.
+func _battle_it(main: Main) -> void:
+	if not main.dialogue.visible:
+		return
+	await create_timer(HeldKeys.SETTLE_SECONDS).timeout
+	await _press(KEY_S)
+	await _press(KEY_F)
 
 
 func _press(code: Key) -> void:
