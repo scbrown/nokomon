@@ -184,7 +184,7 @@ func _taken_places() -> Array[Rect2]:
 	return taken
 
 
-## The forest below the world, so many units deep: ground, small plants and close trees.
+## The forest below the world, so many units deep: ground, bushes and close trees.
 ## Nobody ever walks there.
 static func forest_beyond(depth: int) -> Node2D:
 	var forest := Node2D.new()

@@ -64,7 +64,8 @@ func make_room() -> void:
 
 
 func _step_back(delta: float) -> bool:
-	if input_enabled or position == _talk_place:
+	# Further away than that, a scene has taken the player somewhere else.
+	if input_enabled or position == _talk_place or position.distance_to(_talk_place) > MakingRoom.FARTHEST + 1.0:
 		_talk_place = Vector2.INF
 	if _talk_place == Vector2.INF:
 		return false

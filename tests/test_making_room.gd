@@ -3,6 +3,8 @@ extends SceneTree
 ## themselves, stays on open ground and within reach, and still looks at them.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+## Of those who stand about and answer.
+const SHORTEST_REACH := 62.0
 const FACES := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 
 var failures := 0
@@ -75,6 +77,8 @@ func _talk(who: Node2D, place: Vector2, facing: String) -> bool:
 	_expect(not world._is_blocked(world.player.position), "%s: on open ground" % what)
 	_expect(world.player.position.distance_to(began) <= MakingRoom.FARTHEST + 0.1, "%s: only a few steps" % what)
 	_expect(world.player._sprite.animation == StringName("idle_" + facing), "%s: and stands again" % what)
+	if who.is_in_group(MakingRoom.PEOPLE) and world.player.position != began:
+		_expect(world.player.position.distance_to(who.global_position) <= SHORTEST_REACH, "%s: near enough to go on talking" % what)
 	main.dialogue._answered.emit(-1)
 	await _physics(2)
 	return before > MakingRoom.COVERED_AT_MOST
@@ -116,6 +120,15 @@ func _test_no_room() -> void:
 	main.dialogue._answered.emit(-1)
 	await _physics(2)
 	var left := world.player.position
+	main.dialogue.say("Corin Vale", ["Wait."])
+	await _physics(3)
+	var elsewhere := Vector2(480, 660)
+	world.player.position = elsewhere
+	await _physics(10)
+	_expect(world.player.position == elsewhere, "whom a scene takes away does not come back for it: %s" % world.player.position)
+	main.dialogue._answered.emit(-1)
+	await _physics(2)
+	world.player.position = left
 	await _physics(10)
 	_expect(left != place and world.player.position == left, "after the talk the player walks alone: %s, %s" % [left, world.player.position])
 

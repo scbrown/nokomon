@@ -128,6 +128,21 @@ func _test_player_finds_them() -> void:
 		words.global_position = root.canvas_transform.affine_inverse() * (cover.global_position - Vector2(30, 20))
 		_expect(player.covered_words().contains(LINES[2]), "words under %s are found: %s" % [cover, player.covered_words()])
 	words.free()
+	# The words that a play with fingers had covered without telling, where they stood then.
+	var burrow := _main.world.get_node("Burrow")
+	_main.world.place_player(burrow.PLACE + Vector2(0, 60))
+	burrow._stuck = true
+	_main.notice.text = ""
+	await _physics(6)
+	_expect(player.covered_words().is_empty(), "the burrow's words are clear now: %s" % player.covered_words())
+	burrow.set_physics_process(false)
+	var told: WorldWords = burrow._told
+	var before := told._plain(burrow.PLACE + burrow.BELOW, WorldArt.view_of(told))
+	told.size = before.size
+	told.global_position = before.position
+	_expect(player.covered_words().contains("cannot move"), "and are found where they were: '%s'" % player.covered_words())
+	burrow.set_physics_process(true)
+	burrow._leave_alone()
 	player.free()
 
 
