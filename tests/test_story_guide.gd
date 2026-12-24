@@ -8,7 +8,7 @@ func _init() -> void:
 	var guide := StoryGuide
 	var alone := _party(1)
 	var two := _party(2)
-	var strong := _party(2, 12)
+	var strong := _party(2, 16)
 	var tired := _party(2)
 	tired[0].current_hp = 0
 	var named := {&"familiar_name": "Soot"}
@@ -66,8 +66,8 @@ func _test_ready_or_not(glowing: Dictionary, past_rival: Dictionary) -> void:
 		var there := guide.HOLLOW if facts == past_rival else guide.RIVAL
 		_expect_step("two weak ones before " + there, _party(2), facts, guide.MORE_FRIENDS)
 		_expect_step("five weak ones before " + there, _party(5, 3), facts, guide.PRACTICE)
-		_expect_step("two strong ones before " + there, _party(2, 12), facts, there)
-		var hurt := _party(2, 12)
+		_expect_step("two strong ones before " + there, _party(2, 16), facts, there)
+		var hurt := _party(2, 16)
 		for creature in hurt:
 			creature.current_hp = 1
 		_expect_step("two strong ones, hurt, before " + there, hurt, facts, guide.REST)

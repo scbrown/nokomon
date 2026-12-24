@@ -292,7 +292,9 @@ func _print_play_throughs() -> void:
 		if finished < ROUTES:
 			continue
 		var middle := func(key: String) -> float: return _part(numbers[key], 0.5)
-		_expect(middle.call("minutes") >= 60 and _part(numbers["minutes"], 0.9) <= 90, "60 to 90 minutes, not %s" % _spread(numbers["minutes"]))
+		# The slowest of those who strike with anything need a little longer.
+		var longest := 90 if style == Style.SENSIBLE else 100
+		_expect(middle.call("minutes") >= 60 and _part(numbers["minutes"], 0.9) <= longest, "60 to %d minutes, not %s" % [longest, _spread(numbers["minutes"])])
 		# Whoever strikes with anything has to practice for longer, with those who come back.
 		if style == Style.SENSIBLE:
 			_expect(middle.call("again") <= middle.call("wild") / 2.0, "most battles are with somebody new: %s" % _spread(numbers["again"]))

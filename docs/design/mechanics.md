@@ -126,7 +126,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   (heals or guards from half HP down, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
   three times for each creature: without that limit a healer holds out for ever.
-  In the wild it recovers only once, so that those battles stay short.
+  Wild creatures do not recover, so that those battles stay short (**Proposal**).
   Otherwise it uses the technique with the most power, counting affinity, plus 4
   if its status or lowered stage would work. It knows only what a player could
   see. It never switches by choice, because no intent would announce that; its

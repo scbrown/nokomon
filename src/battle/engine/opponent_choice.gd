@@ -7,8 +7,8 @@ extends RefCounted
 ##
 ## 1. It uses its Instinct when that helps now, but never twice in a row and at
 ##    most three times on the field: a creature that kept healing could hold out
-##    for ever, because moves do not run out. In the wild it recovers only once,
-##    so that such a battle stays short.
+##    for ever, because moves do not run out. Wild ones do not recover at all, so
+##    that their battles stay short.
 ## 2. Otherwise it uses the technique with the most power, counting affinity, and
 ##    counting a status or lowered stage that would work as a little more power.
 ## On a tie it takes the move that comes first.
@@ -19,7 +19,6 @@ const HINDER := &"hinder"
 const RECOVER := &"recover"
 
 const MOST_INSTINCTS := 3
-const MOST_RECOVERIES_IN_WILD := 1
 const LOW_HP := 0.5
 const EFFECT_WORTH := 4.0
 
@@ -57,8 +56,9 @@ static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[String
 
 
 static func _may_use_instinct(id: StringName, me: BattleFighter, is_wild: bool) -> bool:
-	var tires := is_wild and kind_of(ContentCatalog.move(id)) == RECOVER
-	return id != me.last_move and me.instincts_used < (MOST_RECOVERIES_IN_WILD if tires else MOST_INSTINCTS)
+	if is_wild and kind_of(ContentCatalog.move(id)) == RECOVER:
+		return false
+	return id != me.last_move and me.instincts_used < MOST_INSTINCTS
 
 
 static func _instinct_helps(move: MoveDefinition, me: BattleFighter, foe: BattleFighter) -> bool:

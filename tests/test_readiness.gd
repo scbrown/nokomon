@@ -39,10 +39,10 @@ func _test_rules() -> void:
 	_expect(Readiness.margin([] as Array[CreatureInstance], corin.create_party()) == -100, "nobody at all")
 
 	# A defeat asks for more, a second one with less does not take it back.
-	Readiness.note_defeat(facts, corin, 5)
+	Readiness.note_defeat(facts, corin, 40)
 	Readiness.note_defeat(facts, corin, -60)
-	_expect(Readiness.needed_margin(facts, corin) == 5 + Readiness.AFTER_DEFEAT, "stronger than last time")
-	_expect(WorldState.decode(facts.encode()).get_fact(Readiness.lost_fact(corin)) == 5, "a save keeps it")
+	_expect(Readiness.needed_margin(facts, corin) == 40 + Readiness.AFTER_DEFEAT, "stronger than last time")
+	_expect(WorldState.decode(facts.encode()).get_fact(Readiness.lost_fact(corin)) == 40, "a save keeps it")
 	Readiness.note_defeat(facts, corin, 100)
 	_expect(Readiness.needed_margin(facts, corin) == Readiness.MOST_NEEDED, "but there is a limit")
 	var weak_defeat := WorldState.new()
