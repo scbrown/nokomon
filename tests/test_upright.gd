@@ -200,6 +200,12 @@ func _test_screens() -> void:
 		_main.journal.turn_to(page)
 		await _settle()
 		_check(_main.journal, "journal")
+	for made: Array in [[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [&"water_goes_to", "town"], [&"nurse_log", "broken"], [PathDecision.FACT, "through"]]:
+		_main.session.world_state.set_fact(made[0], made[1])
+	_main.journal.turn_to(_main.journal._decisions_page())
+	_main.journal._show_page()
+	await _settle()
+	_check(_main.journal, "journal, five decisions")
 	_main.journal.hide()
 	_main._update_player_input()
 	_main.pause.open()
