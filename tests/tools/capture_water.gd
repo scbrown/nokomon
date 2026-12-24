@@ -6,12 +6,11 @@ extends SceneTree
 ## start.png        the pool low and choked, with its three snags
 ## wheel.png        the three wheel frames and the standing mill
 ##
-## Everything here is drawn at PIXEL units per source pixel, as the design page
-## settles it. The world still mixes scales, so this tool also brings the ground,
-## the player and the creatures to that size, and hides the borrowed atlas
+## Everything here is drawn at the world's one pixel size. The ground is not yet,
+## so this tool lays it out again at that size, and hides the borrowed atlas
 ## scenery. The cottages keep their ground area, so they stay as they are.
 
-const PIXEL := 3
+const PIXEL := ExplorationWorld.PIXEL
 const TOWN_VIEW := Rect2i(380, 60, 560, 400)
 const POOL_VIEW := Rect2i(1390, 510, 520, 340)
 const SLUICE_VIEW := Rect2i(1980, 400, 480, 220)
@@ -26,6 +25,8 @@ const GAP := 12
 var main: Main
 var world: ExplorationWorld
 var placed: Array[Node] = []
+## Pool and garden lie here: above the painted clearing, behind all that stands.
+var ground := Node2D.new()
 
 
 func _initialize() -> void:
@@ -40,7 +41,8 @@ func capture() -> void:
 	world = main.world
 	world.set_player_input_enabled(false)
 	main.get_node("Interface/Hud").hide()
-	_use_one_pixel_size()
+	_lay_ground()
+	world.add_child(ground)
 	root.get_camera_2d().position_smoothing_enabled = false
 	var args := OS.get_cmdline_user_args()
 
@@ -51,32 +53,32 @@ func capture() -> void:
 		_place_pool("pool_full" if goes_to == "pool" else "pool_dry", "reeds_green" if goes_to == "pool" else "reeds_dry")
 		_place("sluice_" + goes_to, SLUICE)
 		columns.append(_stack([
-			await _shoot(TOWN_VIEW, Vector2(630, 400)),
-			await _shoot(POOL_VIEW, Vector2(1857, 702)),
-			await _shoot(SLUICE_VIEW, Vector2(2090, 550)),
+			await _shoot(TOWN_VIEW, Vector2(630, 424)),
+			await _shoot(POOL_VIEW, Vector2(1857, 726)),
+			await _shoot(SLUICE_VIEW, Vector2(2090, 574)),
 		], true))
 	var result := _stack(columns, false).save_png(args[0])
 
 	_clear()
 	_place_town(false, 0)
 	_place_pool("pool_low", "reeds_choked")
-	_place("pool_scum", POOL + Vector2(150, 66))
-	_place("pool_scum", POOL + Vector2(60, 108))
+	_place("pool_scum", POOL + Vector2(150, 66), true)
+	_place("pool_scum", POOL + Vector2(60, 108), true)
 	_place("snag_log", POOL + Vector2(36, 174))
 	_place("snag_stump", POOL + Vector2(177, 111))
 	_place("snag_brush", POOL + Vector2(135, 195))
-	result = maxi(result, (await _shoot(POOL_VIEW, Vector2(1857, 702))).save_png(args[1]))
+	result = maxi(result, (await _shoot(POOL_VIEW, Vector2(1857, 726))).save_png(args[1]))
 
 	var frames: Array[Image] = []
 	for frame in 4:
 		_clear()
 		_place_town(frame < 3, frame)
-		frames.append(await _shoot(Rect2i(660, 66, 216, 390), Vector2(740, 306)))
+		frames.append(await _shoot(Rect2i(660, 66, 216, 390), Vector2(740, 332)))
 	result = maxi(result, _stack(frames, false).save_png(args[2]))
 	quit(result)
 
 
-func _use_one_pixel_size() -> void:
+func _lay_ground() -> void:
 	var terrain := world.get_node("Terrain") as TileMapLayer
 	terrain.scale = Vector2.ONE * PIXEL
 	var tile := ExplorationWorld.GRID_SIZE * PIXEL
@@ -89,17 +91,13 @@ func _use_one_pixel_size() -> void:
 	for child in world.get_children():
 		if child is Sprite2D and child.texture is AtlasTexture or child is Polygon2D:
 			child.hide()
-	world.player.get_node("Sprite").scale = Vector2.ONE * PIXEL
-	for species: String in ["Mossling", "Cindervole", "Gloamoth", "Brackenewt"]:
-		var creature := world.creature_named(species)
-		creature.scale = Vector2.ONE * 32 * PIXEL / creature.texture_rect().size.y
 
 
 func _place_town(watered: bool, frame: int) -> void:
 	_place("mill_turning_%d" % frame if watered else "mill_standing", MILL)
 	var state := "green" if watered else "brown"
-	_place("garden_cabbage_" + state, GARDEN)
-	_place("garden_%s_%s" % ["squash" if frame % 2 == 1 else "beans", state], GARDEN + Vector2(96, 0))
+	_place("garden_cabbage_" + state, GARDEN, true)
+	_place("garden_%s_%s" % ["squash" if frame % 2 == 1 else "beans", state], GARDEN + Vector2(96, 0), true)
 	if not watered:
 		for cottage in COTTAGES:
 			for window: Vector2 in [Vector2(10, 29), Vector2(47, 29)]:
@@ -116,25 +114,25 @@ func _place_pool(sheet: String, reeds: String) -> void:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = load("res://assets/gen/%s.png" % sheet)
 			atlas.region = Rect2(tile * 32, Vector2(32, 32))
-			_add(atlas, POOL + Vector2(x, y) * 32 * PIXEL)
+			_add(atlas, POOL + Vector2(x, y) * 32 * PIXEL, true)
 	for spot: Vector2 in [Vector2(12, 3), Vector2(177, 6), Vector2(174, 150)]:
 		_place(reeds, POOL + spot)
 
 
-func _place(asset: String, origin: Vector2) -> void:
-	_add(load("res://assets/gen/%s.png" % asset), origin)
+func _place(asset: String, origin: Vector2, flat := false) -> void:
+	_add(load("res://assets/gen/%s.png" % asset), origin, flat)
 
 
-func _add(texture: Texture2D, origin: Vector2) -> void:
+func _add(texture: Texture2D, origin: Vector2, flat := false) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
 	sprite.centered = false
-	sprite.position = origin
+	# The world sorts by position, so a sprite stands on its lower edge.
+	sprite.offset = Vector2(0, -texture.get_height())
+	sprite.position = origin + Vector2(0, texture.get_height() * PIXEL)
 	sprite.scale = Vector2.ONE * PIXEL
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	world.add_child(sprite)
-	# Behind the creatures and the player, in the order placed.
-	world.move_child(sprite, world.player.get_index())
+	(ground if flat else world).add_child(sprite)
 	placed.append(sprite)
 
 
