@@ -16,7 +16,7 @@ const BUTTON_DOWN: Texture2D = preload("res://assets/gen/controls_button_down.pn
 const HAND: Texture2D = preload("res://assets/gen/controls_hand.png")
 const SATCHEL: Texture2D = preload("res://assets/gen/satchel_badge.png")
 const BARS: Texture2D = preload("res://assets/gen/controls_pause.png")
-const PAW: Texture2D = preload("res://assets/gen/pocket_treats.png")
+const PAW: Texture2D = preload("res://assets/gen/controls_paw.png")
 ## Screen pixels to one source pixel, as in the rest of the interface.
 const PIXEL := 3
 ## From the edges, and between the buttons.
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_knob = _add_picture(_ring, KNOB)
 	_add_button(&"interact", HAND, 1)
 	_add_button(&"open_inventory", SATCHEL, PIXEL)
-	_add_button(&"open_party", PAW, PIXEL)
+	_add_button(&"open_party", PAW, 1)
 	_add_button(&"pause", BARS, 1)
 	_add_back()
 	get_viewport().size_changed.connect(_place)

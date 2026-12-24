@@ -110,3 +110,20 @@
     shade: {union: [{rect: [5, 1, 2, 18]}, {rect: [15, 1, 2, 18]}]},
   },
 }
+
+// A paw print, for the party. The prompts call it PAW.
+{
+  type: "sprite", name: "controls_paw", size: [16, 16],
+  palette: {edge: "#172422", pad: "#d0a466", pad_light: "#f0d390"},
+  regions: {
+    edge: {union: [
+      {rect: [0, 4, 4, 5]}, {rect: [3, 0, 5, 6]}, {rect: [8, 0, 5, 6]}, {rect: [12, 4, 4, 5]},
+      {rect: [4, 6, 8, 9]}, {rect: [2, 8, 12, 7]}, {rect: [3, 15, 10, 1]},
+    ]},
+    pad: {union: [
+      {rect: [1, 5, 2, 3]}, {rect: [4, 1, 3, 4]}, {rect: [9, 1, 3, 4]}, {rect: [13, 5, 2, 3]},
+      {rect: [5, 7, 6, 2]}, {rect: [4, 9, 8, 2]}, {rect: [3, 11, 10, 3]}, {rect: [4, 14, 3, 1]}, {rect: [9, 14, 3, 1]},
+    ]},
+    pad_light: {union: [{rect: [1, 5, 1, 2]}, {rect: [4, 1, 1, 3]}, {rect: [9, 1, 1, 3]}, {rect: [13, 5, 1, 1]}, {rect: [5, 7, 3, 1]}, {rect: [4, 9, 1, 2]}, {rect: [3, 11, 1, 2]}]},
+  },
+}

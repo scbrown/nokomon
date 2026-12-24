@@ -1359,6 +1359,11 @@ out = "assets/gen/controls_hand.png"
 scale = 3
 sprite = "controls_pause"
 out = "assets/gen/controls_pause.png"
+
+[[images]]
+scale = 3
+sprite = "controls_paw"
+out = "assets/gen/controls_paw.png"
 #
 # === set: title ===
 [[images]]
