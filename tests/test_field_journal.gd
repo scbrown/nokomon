@@ -46,7 +46,6 @@ func _test_pages() -> void:
 	_expect(pages.size() == ContentCatalog.creatures().size(), "one page for each species: %s" % [ids])
 	_expect(ids[0] == &"ampust" and ids[-1] == &"antlermoth", "from the first friend to the guardian: %s" % [ids])
 	for species in pages:
-		_expect(not species.habits.is_empty() and not species.diet.is_empty(), "%s: how it lives" % species.id)
 		if not species.evolves_to.is_empty():
 			_expect(ids.find(species.evolves_to) == ids.find(species.id) + 1, "%s is followed by what it becomes" % species.id)
 		_expect(FieldJournal.can_befriend(species.id) == (species.id != &"antlermoth"), "%s as a friend" % species.id)

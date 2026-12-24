@@ -432,6 +432,11 @@ Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `recruitment` and `observation`, which are the conditions themselves. IDs are the file name; affinity IDs
 start with a capital (`Plant`).
 
+What a creature must have is written once, in `workbench/creature_checks.gd`. The tests and
+the workbench both ask there, so a new rule goes there. The workbench is a scene for whoever
+makes creatures. It is not exported, and nothing in `src/` may use it. How to add a creature:
+[new-creature.md](new-creature.md).
+
 | `MoveEffect.kind` | Meaning |
 | --- | --- |
 | `STAGE` | moves `stat` by `amount` stages |
