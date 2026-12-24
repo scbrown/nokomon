@@ -23,11 +23,11 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 
-## Button is a Mossling at level 7, 520 EXP short of level 8, with 30 of 42 HP.
-## A wild Mossling at level 4 gives 4 * 140 = 560.
+## Button is a Mossling at level 7, 470 EXP short of level 8, with 30 of 42 HP.
+## The first wild Mossling is at level 3 and gives 3 * 170 = 510.
 func _test_win_to_evolution() -> void:
 	await _start()
-	var button := _lead("mossling", 7, 1400)
+	var button := _lead("mossling", 7, 1450)
 	button.nickname = "Button"
 	button.current_hp = 30
 	button.wear(&"copper_goggles")
@@ -37,8 +37,8 @@ func _test_win_to_evolution() -> void:
 
 	# The EXP is in the save before the player has seen anything.
 	_expect(progress.visible, "the summary is shown")
-	_same([button.level, button.experience, button.current_hp], [8, 40, 32], "1400 + 560 - 1920, and 2 HP more")
-	_same([ampust.level, ampust.experience], [5, 280], "Ampust did not fight and gets half")
+	_same([button.level, button.experience, button.current_hp], [8, 40, 32], "1450 + 510 - 1920, and 2 HP more")
+	_same([ampust.level, ampust.experience], [5, 255], "Ampust did not fight and gets half")
 	_same(_saved().party[0].level, 8, "the level is saved at once")
 	_same(progress._rows.size(), 2, "a row for each")
 	_same(progress._rows[0].level.text, "Lv. 7", "the bar starts at the old level")
@@ -94,7 +94,7 @@ func _test_win_to_evolution() -> void:
 	_same(button.equipped_moves, moves, "moves after a restart")
 	_expect(button.known_moves.has(&"ivy_snare"), "the replaced move is still known")
 	_same(button.cosmetics, {&"head": &"copper_goggles"}, "goggles after a restart")
-	_same(_main.session.party[1].experience, 280, "Ampust's EXP after a restart")
+	_same(_main.session.party[1].experience, 255, "Ampust's EXP after a restart")
 	_reset()
 
 
@@ -140,7 +140,7 @@ func _test_befriending() -> void:
 	await _choose("Offer Food")
 	await _main.battle.hidden
 	await process_frame
-	_same([moss.level, moss.experience], [7, 559], "befriending gives the same 560")
+	_same([moss.level, moss.experience], [7, 509], "befriending gives the same 510")
 	_same(_main.session.party.size(), 3, "the friend joined")
 	_same(_main.session.party[2].experience, 0, "and gets none")
 	_same(_main.progress._rows.size(), 2, "nor a row")

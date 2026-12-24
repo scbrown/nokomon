@@ -6,9 +6,10 @@ const MAX_STAGE := 3
 
 
 ## `multiplier` is affinity and everything else that scales the result. The two
-## factors are stages and statuses. The one for attack scales the statistic. The
-## one for defense divides the damage, so one stage up always takes off a third:
-## scaling the statistic would leave almost nothing of a weak technique.
+## factors are stages and statuses. The one for attack multiplies the damage and
+## the one for defense divides it, never the statistic: so a stage is worth the
+## same share of every technique, where a scaled statistic would leave almost
+## nothing of a weak one.
 static func technique_damage(
 	power: int,
 	attacker: CreatureInstance,
@@ -17,9 +18,9 @@ static func technique_damage(
 	attack_factor := 1.0,
 	defense_factor := 1.0
 ) -> int:
-	var scaled_attack := (attacker.definition.attack + attacker.level) * attack_factor
-	var base := maxf(1.0, power + scaled_attack - defender.definition.defense - defender.level)
-	return maxi(1, roundi(base / defense_factor * multiplier))
+	var attack := power + attacker.definition.attack + attacker.level
+	var base := maxi(1, attack - defender.definition.defense - defender.level)
+	return maxi(1, roundi(base * attack_factor / defense_factor * multiplier))
 
 
 ## What a statistic is multiplied by at this stage, from -3 to +3.

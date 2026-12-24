@@ -36,6 +36,9 @@ func _run() -> void:
 	await _test_approach_and_befriend()
 	main.free()
 	await _start()
+	await _test_levels_and_successors()
+	main.free()
+	await _start()
 	_test_after_restart()
 	main.free()
 	_folder = null
@@ -235,6 +238,42 @@ func _test_after_restart() -> void:
 	_expect(_creature("Mossling").is_away, "after a restart the friend is still gone")
 	_expect(not _creature("MosslingLate").is_away, "and the other one is here")
 	_expect(not _creature("Gloamoth").is_away, "as is everyone else")
+
+
+## Each place has its levels. The next one is stronger only after a victory, and
+## up to a limit.
+func _test_levels_and_successors() -> void:
+	var vole := _creature("Cindervole")
+	_same_level(vole, vole.spawn.lowest_level, "the first one")
+	main.world.start_encounter(vole)
+	_expect(main.battle.state.active(1).level == vole.spawn.lowest_level, "it battles at this level")
+	await _withdraw()
+	_same_level(vole, vole.spawn.lowest_level, "after withdrawing")
+	for victory in 4:
+		main.world.start_encounter(vole)
+		main.battle.state.active(1).current_hp = 1
+		main.battle.state.active(0).current_hp = main.battle.state.active(0).max_hp()
+		while main.battle.visible:
+			if main.battle.menu.get_child_count() > 0:
+				main.battle._chosen.emit(main.battle.state.available_actions(0)[0])
+			await process_frame
+		while main.progress.visible or main.dialogue.visible:
+			await _press(KEY_F)
+		await _settle()
+		_same_level(vole, mini(vole.spawn.lowest_level + victory + 1, vole.spawn.highest_level), "after victory %d" % victory)
+
+	# The later one of a place never stays the last.
+	main.session.world_state.set_fact(vole.spawn.fact(), true)
+	var late := _creature("CindervoleLate")
+	main.session.world_state.set_fact(late.spawn.fact(), true)
+	main.session.saving.disconnect(wild._note_friendship)
+	wild.use_session(main.session)
+	_expect(vole.is_away and not late.is_away, "another one moves in though both were befriended")
+	_expect(late.level > vole.spawn.lowest_level, "a stronger one")
+
+
+func _same_level(creature: VisibleCreature, level: int, moment: String) -> void:
+	_expect(creature.level == level, "%s has level %d, not %d, %s" % [creature.name, level, creature.level, moment])
 
 
 func _expect_rest(reason: String) -> void:

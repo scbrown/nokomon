@@ -3,7 +3,7 @@ extends RefCounted
 ## EXP, levels, moves and evolution. Nothing here knows about screens or saves.
 
 ## EXP for defeating or befriending a creature, for each of its levels.
-const EXP_PER_LEVEL := 140
+const EXP_PER_LEVEL := 170
 ## In halves: 1x, 1.5x and 2x.
 const KIND_HALVES: Dictionary[BattleState.Kind, int] = {
 	BattleState.Kind.WILD: 2,

@@ -148,13 +148,12 @@ class LinuxGame:
         expect_checker_passed(log)
         expect_clean_log(log)
 
-    def start(self):
-        frames = []
+    def launch(self, folder, *arguments):
+        """Start the build in `folder` and collect its log."""
         # A release build holds back what it prints to a pipe, but not to a terminal.
         terminal, output = pty.openpty()
         self.game = subprocess.Popen(
-            [ROOT / "build/linux/nokomon.x86_64", "--display-driver", "x11", "--audio-driver", "Dummy",
-             "--max-fps", "60", "--print-fps"],
+            [folder / "nokomon.x86_64", "--display-driver", "x11", "--audio-driver", "Dummy", *arguments],
             env=self.env, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
         )
         os.close(output)
@@ -164,15 +163,17 @@ class LinuxGame:
                 try:
                     for line in lines:
                         self.log.append(COLOR.sub("", line).rstrip())
-                        if "Project FPS" in line:
-                            frames.append(line)
                 except OSError:
                     pass  # How a terminal reports that the game has ended.
 
         self.reader = threading.Thread(target=read_log, daemon=True)
         self.reader.start()
+
+    def start(self):
+        before = len(self.log)
+        self.launch(ROOT / "build/linux", "--max-fps", "60", "--print-fps")
         # Printed once a second. The first can come while the splash still shows.
-        wait_for("the first frames", lambda: len(frames) > 2)
+        wait_for("the first frames", lambda: sum("Project FPS" in line for line in self.log[before:]) > 2)
         self._xdotool("search", "--class", "Nokomon", "windowfocus")
 
     def _xdotool(self, *args):
@@ -214,28 +215,30 @@ class LinuxGame:
 
 
 class BuildHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves build/web compressed, as web hosts do, plus a page with the checker."""
+    """Serves build/web compressed, as web hosts do, plus pages that add files to the game."""
 
     compressed = {}
+    # Files by name that are not in the build, and pages: the names of the added
+    # files that the game gets, and its command line.
+    added = {}
+    pages = {}
     # Bits per second for all requests together; None does not hold back.
     speed = None
     _line = threading.Lock()
 
     def do_GET(self):
         name = self.path.split("?")[0].lstrip("/") or "index.html"
-        if name == "check.html":
+        if name in self.pages:
+            files, arguments = self.pages[name]
             body = (ROOT / "build/web/index.html").read_text()
             start = "const engine = new Engine(GODOT_CONFIG);"
-            if body.count(start) != 1:
+            if body.count(start) != 1 or body.count('"args":[]') != 1:
                 self.send_error(500, "index.html does not start the engine as expected")
                 return
-            for file in ("override.cfg", "smoke_build.gd"):
-                start += f"\nengine.preloadFile('{file}', '/{file}');"
-            body = body.replace("const engine = new Engine(GODOT_CONFIG);", start).encode()
-        elif name == "override.cfg":
-            body = checker_override("/smoke_build.gd").encode()
-        elif name == "smoke_build.gd":
-            body = CHECKER.read_bytes()
+            added = "".join(f"\nengine.preloadFile('{file}', '/{file}');" for file in files)
+            body = body.replace(start, start + added).replace('"args":[]', '"args":' + json.dumps(arguments)).encode()
+        elif name in self.added:
+            body = self.added[name]
         elif name in self.compressed:
             body = self.compressed[name]
         else:
@@ -306,6 +309,11 @@ class WebGame:
         self.log = []
         for path in (ROOT / "build/web").iterdir():
             BuildHandler.compressed[path.name] = gzip.compress(path.read_bytes(), 6)
+        BuildHandler.added = {
+            "override.cfg": checker_override("/smoke_build.gd").encode(),
+            "smoke_build.gd": CHECKER.read_bytes(),
+        }
+        BuildHandler.pages = {"check.html": (list(BuildHandler.added), [])}
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), BuildHandler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = "http://127.0.0.1:%d/" % self.server.server_port

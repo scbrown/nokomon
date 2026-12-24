@@ -7,4 +7,6 @@ script = ExtResource("1")
 id = &"cindervole"
 creature = &"cindervole"
 position = Vector2(1360, 740)
+lowest_level = 4
+highest_level = 6
 home = Rect2(1210, 650, 200, 240)
