@@ -7,3 +7,6 @@ build/
 
 # Pixelsrc incremental build cache (generated assets are committed)
 assets/gen/.pxl-manifest.json
+
+# Python cache
+__pycache__/
