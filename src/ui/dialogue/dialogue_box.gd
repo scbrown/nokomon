@@ -22,6 +22,7 @@ const MARGIN_UPRIGHT := 24
 const PORTRAITS: Dictionary[String, Texture2D] = {
 	"Doctor": preload("res://assets/gen/doctor_portrait.png"),
 	"Mill keeper": preload("res://assets/gen/mill_keeper_portrait.png"),
+	"Milliner": preload("res://assets/gen/milliner_portrait.png"),
 	"Corin Vale": preload("res://assets/gen/corin_portrait.png"),
 }
 

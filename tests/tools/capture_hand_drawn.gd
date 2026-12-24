@@ -11,6 +11,7 @@ extends SceneTree
 const WEARERS: Array[StringName] = [&"ampust", &"srmimilghel"]
 const ITEMS: Array[StringName] = [
 	&"bowler_hat", &"straw_boater", &"copper_goggles", &"green_neckerchief", &"brass_bell_collar", &"knitted_scarf",
+	&"railway_spectacles", &"marigold_wreath", &"moth_silk_ribbon", &"antler_badge",
 ]
 
 var _folder: String

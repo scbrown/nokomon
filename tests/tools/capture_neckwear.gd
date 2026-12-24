@@ -7,7 +7,8 @@ extends SceneTree
 ## battle.png have a few friends in the running game.
 
 const FOREST_FLOOR := Color("#396858")
-const PAGE := Vector2i(1560, 720)
+const PAGE_WIDTH := 1560
+const ROW := 240
 const DRESSED: Array[Array] = [
 	[&"cindervole", &"green_neckerchief"], [&"kilnvole", &"knitted_scarf"], [&"mossling", &"knitted_scarf"],
 	[&"mossbarrow", &"brass_bell_collar"], [&"mirewarden", &"green_neckerchief"], [&"brackenewt", &"brass_bell_collar"],
@@ -52,12 +53,15 @@ func _run() -> void:
 
 ## A row for each accessory, a pair of frames for each creature, at the world's size.
 func _save_wearers(point_name: String) -> void:
+	var rows := AttachmentPoints.accessory_ids().filter(
+		func(accessory: String) -> bool: return AttachmentPoints.accessory_point(accessory) == point_name
+	).size()
 	var page := ColorRect.new()
 	page.color = FOREST_FLOOR
-	page.size = PAGE
+	page.size = Vector2(PAGE_WIDTH, rows * ROW)
 	root.add_child(page)
-	root.size = PAGE
-	root.content_scale_size = PAGE
+	root.size = page.size
+	root.content_scale_size = root.size
 	var row := 0
 	for accessory: String in AttachmentPoints.accessory_ids():
 		if AttachmentPoints.accessory_point(accessory) != point_name:
@@ -77,7 +81,7 @@ func _save_wearers(point_name: String) -> void:
 				portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				portrait.size = size
-				portrait.position = Vector2(left, row * 240 + 200 - size.y)
+				portrait.position = Vector2(left, row * ROW + 200 - size.y)
 				left += size.x - 12
 		row += 1
 	await _save(point_name)

@@ -18,6 +18,7 @@ const BreadStall := preload("res://src/world/features/bread_stall.gd")
 const NestWatch := preload("res://src/world/features/nest_watch.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
+const Pond := preload("res://src/world/features/pond.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -35,6 +36,7 @@ const BEFORE_SHELTER := Vector2(70, 24)
 const ALL := "all"
 const FARMS := "farms"
 const TRACKS := "tracks"
+const WATER := "water"
 const PATHS := "paths"
 const HINTS := "hints"
 const BADLY := "badly"
@@ -114,6 +116,8 @@ func steps(part: String) -> Array[Dictionary]:
 			return _farm_steps()
 		TRACKS:
 			return _track_steps()
+		WATER:
+			return _water_steps()
 		_:
 			return _guided_steps()
 	var whole: Array[Dictionary] = [
@@ -205,6 +209,21 @@ func _track_steps() -> Array[Dictionary]:
 		_step("tracks", "Go after the familiar to the end of the tracks", 1200, ["nose"], _follow_tracks),
 		_step("shelter", "See Kilnvole asleep, and wake nobody", 180, ["tracks"], _visit_shelter),
 		_step("save", "Save in the pause menu and leave", 60, ["shelter"], _save),
+	]
+
+
+## The ice pond, from a new game: nobody needs the story for it.
+func _water_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("pond", "Walk south out of the town to the ice pond", 180, ["familiar"], _walk_to_pond),
+		_step("swim", "Stand still on the jetty until the familiar swims", 180, ["pond"], _learn_to_swim),
+		_step("across", "Send the line over and pull the raft across", 180, ["swim"], _cross_pond),
+		_step("stone", "Read the stone in the water and look at the hollows", 180, ["across"], _look_over_there),
+		_step("evening", "Wait for the evening and see who is taken over", 900, ["stone"], _watch_ferry),
+		_step("back", "Go back over the water into the town", 180, ["stone"], _come_back_over),
+		_step("save", "Save in the pause menu and leave", 60, ["swim"], _save),
 	]
 
 
@@ -1222,6 +1241,106 @@ func _visit_shelter() -> String:
 	hands.let_go()
 	await hands.wait(0.5)
 	return "" if hands.main.session.journal.has_sheltered(Shelter.SPECIES) else "the journal does not have it"
+
+
+# --- The ice pond ---
+
+
+func _is_at_pond() -> bool:
+	return PondInside.has_place(player.hands.world.player.position)
+
+
+func _walk_to_pond() -> String:
+	var hands = player.hands
+	if not await hands.use(Pond.SIGN, 54.0):
+		return "the sign to the pond says nothing"
+	await player.take("the sign")
+	await hands.finish_talking()
+	if not await hands.walk_to(PondInside.DOOR, 8.0):
+		return "cannot get to the track of the sledges"
+	hands._hold(Vector2.DOWN)
+	await hands.until(_is_at_pond, 4.0)
+	hands.let_go()
+	if not _is_at_pond():
+		return "the track leads nowhere"
+	await hands.until(func() -> bool: return not hands.is_free(), 2.0)
+	await player.take()
+	await hands.finish_talking()
+	return "" if _fact(Pond.FOUND) == true else "nobody says where this is"
+
+
+func _learn_to_swim() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
+		return "cannot get to the end of the jetty"
+	await hands.press(KEY_F)
+	await player.take("no way over")
+	await hands.finish_talking()
+	await hands.wait(4.0)
+	await player.take("somebody comes")
+	await hands.until(func() -> bool: return _fact(Familiar.SWIM_FACT), 40.0)
+	await player.take("learned")
+	await hands.finish_talking()
+	return "" if _fact(Familiar.SWIM_FACT) == true else "nothing was learned"
+
+
+func _cross_pond() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
+		return "cannot get to the end of the jetty"
+	await hands.press(KEY_F)
+	await hands.wait(2.0)
+	await player.take("the line")
+	if not await hands.until(func() -> bool: return _fact(Pond.LINE_ACROSS), 20.0):
+		return "the line does not get across"
+	hands._hold(Vector2.DOWN)
+	await hands.wait(4.0)
+	await player.take("on the raft")
+	var is_over: bool = await hands.until(func() -> bool:
+		return PondInside.is_in(hands.world.player.position, PondInside.FAR_BANK.grow(-6)), 20.0)
+	hands.let_go()
+	await player.take()
+	return "" if is_over else "the raft does not get across"
+
+
+func _look_over_there() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(160, 322)), 8.0):
+		return "cannot get to the hollows"
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the hollows tell nothing"
+	await player.take("hollows")
+	await hands.finish_talking()
+	if not await hands.walk_to(PondInside.at(Vector2(318, 296)), 8.0):
+		return "cannot get to the stone"
+	await hands.press(KEY_F)
+	await player.take("the stone")
+	await hands.finish_talking()
+	return "" if _fact(Pond.STONE_READ) == true else "the stone tells nothing"
+
+
+func _watch_ferry() -> String:
+	var hands = player.hands
+	if not await hands.until(func() -> bool: return _fact(Pond.FERRY_SEEN), 860.0):
+		return "nobody is taken over"
+	await player.take()
+	await hands.finish_talking()
+	return "" if hands.main.session.journal.has_seen_hour(Pond.SPECIES, "ferries") else "the journal does not have it"
+
+
+func _come_back_over() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 294)), 8.0):
+		return "cannot get back to the raft"
+	hands._hold(Vector2.UP)
+	await hands.wait(3.0)
+	await player.take("the familiar swims")
+	await hands.until(func() -> bool: return not _is_at_pond(), 20.0)
+	hands.let_go()
+	await hands.wait(0.5)
+	await player.take()
+	return "" if not _is_at_pond() else "there is no way back"
 
 
 # --- The farms ---

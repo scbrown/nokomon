@@ -256,6 +256,21 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_cre
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd -- <folder>
 ```
 
+## The workbench: make and try a creature
+
+Shows any creature in every pose, with everything it can wear, its numbers beside those of
+the others, its moves and its call, says what is wrong or missing, and starts a battle at
+once. It also writes a new creature from a name, an affinity and a picture. It is not in
+the exported game. [How to add a creature](docs/design/new-creature.md);
+[pictures](design/verification/workbench/README.md).
+
+```sh
+godot --path . res://workbench/workbench.tscn
+godot --headless --path . --script res://workbench/new_creature.gd -- <name> <affinity> <picture.png>
+godot --headless --path . --script tests/test_workbench.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_workbench.gd -- <folder>
+```
+
 ## The icehouse
 
 A mound with a thick door at the south edge of Brassleaf, below the clinic. Frazel, the first
@@ -330,7 +345,8 @@ creatures have their own cuts of what is worn at the neck, in
 `art/pxl/accessories/neckwear_cuts.pxl`. Ampust and Srmimilghel, which the owner drew
 on a finer grid, have their points in `assets/creatures/<id>/points.json`, in the
 pixels of their pictures, and their cuts in `hand_drawn_cuts.pxl`. Their pictures are
-never changed:
+never changed. Spectacles have a cut for every creature, because everybody has eyes
+somewhere else; it follows the head point like the rest:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
@@ -365,6 +381,18 @@ standing, walking and resting in each direction, and
 ```sh
 godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 720
+```
+
+### The milliner
+
+In front of the red house in Brassleaf somebody makes spectacles, a wreath, a ribbon and a
+badge from what the player finds. [Who, what and why](docs/design/milliner.md) gives the
+places away; [pictures](design/verification/milliner/README.md) show every piece on
+everybody.
+
+```sh
+godot --headless --path . --script tests/test_milliner.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_milliner.gd -- <folder> town finds upright worn
 ```
 
 ## Battles
@@ -426,7 +454,7 @@ continues from the save at start. Walking alone does not save, but leaving
 through the pause menu does.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
-  IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
+  IDs, which are the names of the files in `src/data/`. Never rename one.
 - `src/save/save_store.gd` writes a temporary file and then replaces the save.
   A damaged, newer or unknown-content save is renamed to
   `save.aside-1.json` and so on, and the start menu says so.

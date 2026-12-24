@@ -54,6 +54,7 @@ func setup() -> void:
 	session.rested.connect(Sound.play.bind(&"world/clinic"))
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
+	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
@@ -121,6 +122,8 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 		return &"hollow"
 	if GladeInside.has_place(ear):
 		return &"fernwood"
+	if PondInside.has_place(ear):
+		return &"pool_full"
 	if ExplorationWorld.is_at_farms(ear):
 		return &"farmland"
 	var goes_to := WaterDecision.made(world_state)
@@ -152,6 +155,8 @@ func _on_player_frame() -> void:
 func is_wood(place: Vector2) -> bool:
 	if ClinicInside.area_at(place) == ClinicInside.Area.ROOM:
 		return true
+	if PondInside.has_place(place):
+		return PondInside.is_wood(place)
 	return _planks.any(func(planks: Rect2) -> bool: return planks.has_point(place))
 
 
@@ -183,7 +188,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT, Familiar.TRACK_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT:
 			Sound.play(&"battle/friend")
 		SlagWater.DRUNK:
 			if session.world_state.get_fact(key) >= SlagWater.Kind.CLEAR:

@@ -75,53 +75,7 @@ out = "assets/gen/green_neckerchief.png"
 # other marks and the blank comment lines between them alone.
 #
 # === set: familiar ===
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-out = "assets/gen/familiar_portrait.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow" }
-out = "assets/gen/familiar_portrait_glow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_burrow" }
-out = "assets/gen/familiar_portrait_burrow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_burrow" }
-out = "assets/gen/familiar_portrait_glow_burrow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_track" }
-out = "assets/gen/familiar_portrait_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_track" }
-out = "assets/gen/familiar_portrait_glow_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_burrow_track" }
-out = "assets/gen/familiar_portrait_burrow_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_burrow_track" }
-out = "assets/gen/familiar_portrait_glow_burrow_track.png"
-
+# Its sheets and portraits, one for each look, come from scripts/export_familiar.py.
 [[images]]
 scale = 1
 sprite = "cold_locomotive"
@@ -2343,6 +2297,91 @@ scale = 1
 sprite = "frazel_spent"
 out = "assets/gen/poses/frazel_spent.png"
 
+# === set: the ice pond ===
+[[images]]
+scale = 1
+sprite = "pond_jetty"
+out = "assets/gen/pond_jetty.png"
+
+[[images]]
+scale = 1
+sprite = "pond_raft"
+out = "assets/gen/pond_raft.png"
+
+[[images]]
+scale = 1
+sprite = "pond_post"
+out = "assets/gen/pond_post.png"
+
+[[images]]
+scale = 1
+sprite = "pond_turns"
+out = "assets/gen/pond_turns.png"
+
+[[images]]
+scale = 1
+sprite = "pond_coil"
+out = "assets/gen/pond_coil.png"
+
+[[images]]
+scale = 1
+sprite = "pond_ferry_stone"
+out = "assets/gen/pond_ferry_stone.png"
+
+[[images]]
+scale = 1
+sprite = "pond_sign"
+out = "assets/gen/pond_sign.png"
+
+[[images]]
+scale = 1
+sprite = "pond_ruts"
+out = "assets/gen/pond_ruts.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_wide"
+out = "assets/gen/pond_hollow_wide.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_middle"
+out = "assets/gen/pond_hollow_middle.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_small"
+out = "assets/gen/pond_hollow_small.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_tiny"
+out = "assets/gen/pond_hollow_tiny.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_wide"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_wide_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_middle"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_middle_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_small"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_small_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_tiny"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_tiny_wet.png"
+
 # === set: battle poses ===
 # One key frame for each pose, named <creature>_<pose>, then four strips of four frames.
 [[images]]
@@ -2742,3 +2781,280 @@ out = "assets/gen/effects/name_tag.png"
 #
 #
 #
+
+# === set: milliner ===
+
+[[images]]
+scale = 1
+composition = "milliner_sheet"
+out = "assets/gen/milliner_sheet.png"
+
+[[images]]
+scale = 1
+sprite = "milliner_portrait"
+out = "assets/gen/milliner_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "milliner_table"
+out = "assets/gen/milliner_table.png"
+
+[[images]]
+scale = 1
+sprite = "find_bottle_glass"
+out = "assets/gen/find_bottle_glass.png"
+
+[[images]]
+scale = 1
+sprite = "find_marigolds"
+out = "assets/gen/find_marigolds.png"
+
+[[images]]
+scale = 1
+sprite = "find_marigolds_left"
+out = "assets/gen/find_marigolds_left.png"
+
+[[images]]
+scale = 1
+sprite = "find_cocoons"
+out = "assets/gen/find_cocoons.png"
+
+[[images]]
+scale = 1
+sprite = "find_cocoons_left"
+out = "assets/gen/find_cocoons_left.png"
+
+[[images]]
+scale = 1
+sprite = "find_antlers"
+out = "assets/gen/find_antlers.png"
+
+[[images]]
+scale = 1
+sprite = "find_antlers_left"
+out = "assets/gen/find_antlers_left.png"
+
+[[images]]
+scale = 1
+sprite = "item_bottle_glass"
+out = "assets/gen/item_bottle_glass.png"
+
+[[images]]
+scale = 1
+sprite = "item_marsh_marigold"
+out = "assets/gen/item_marsh_marigold.png"
+
+[[images]]
+scale = 1
+sprite = "item_empty_cocoon"
+out = "assets/gen/item_empty_cocoon.png"
+
+[[images]]
+scale = 1
+sprite = "item_shed_antler"
+out = "assets/gen/item_shed_antler.png"
+
+[[images]]
+scale = 1
+sprite = "item_railway_spectacles"
+out = "assets/gen/item_railway_spectacles.png"
+
+[[images]]
+scale = 1
+sprite = "item_marigold_wreath"
+out = "assets/gen/item_marigold_wreath.png"
+
+[[images]]
+scale = 1
+sprite = "item_moth_silk_ribbon"
+out = "assets/gen/item_moth_silk_ribbon.png"
+
+[[images]]
+scale = 1
+sprite = "item_antler_badge"
+out = "assets/gen/item_antler_badge.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon"
+out = "assets/gen/moth_silk_ribbon.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_back"
+out = "assets/gen/moth_silk_ribbon_back.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge"
+out = "assets/gen/antler_badge.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_back"
+out = "assets/gen/antler_badge_back.png"
+
+[[images]]
+scale = 1
+sprite = "marigold_wreath"
+out = "assets/gen/marigold_wreath.png"
+
+[[images]]
+scale = 1
+sprite = "marigold_wreath_back"
+out = "assets/gen/marigold_wreath_back.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles"
+out = "assets/gen/railway_spectacles.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_back"
+out = "assets/gen/railway_spectacles_back.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_cindervole"
+out = "assets/gen/moth_silk_ribbon_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_cindervole"
+out = "assets/gen/antler_badge_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_mossling"
+out = "assets/gen/moth_silk_ribbon_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_mossling"
+out = "assets/gen/antler_badge_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_kilnvole"
+out = "assets/gen/moth_silk_ribbon_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_kilnvole"
+out = "assets/gen/antler_badge_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_mossbarrow"
+out = "assets/gen/moth_silk_ribbon_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_mossbarrow"
+out = "assets/gen/antler_badge_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_mirewarden"
+out = "assets/gen/moth_silk_ribbon_mirewarden.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_mirewarden"
+out = "assets/gen/antler_badge_mirewarden.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_srmimilghel"
+out = "assets/gen/moth_silk_ribbon_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_srmimilghel"
+out = "assets/gen/antler_badge_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "moth_silk_ribbon_ampust"
+out = "assets/gen/moth_silk_ribbon_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "antler_badge_ampust"
+out = "assets/gen/antler_badge_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_brackenewt"
+out = "assets/gen/railway_spectacles_brackenewt.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_cindervole"
+out = "assets/gen/railway_spectacles_cindervole.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_frazel"
+out = "assets/gen/railway_spectacles_frazel.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_galewit"
+out = "assets/gen/railway_spectacles_galewit.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_gloamoth"
+out = "assets/gen/railway_spectacles_gloamoth.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_lambcap"
+out = "assets/gen/railway_spectacles_lambcap.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_mossling"
+out = "assets/gen/railway_spectacles_mossling.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_sparchin"
+out = "assets/gen/railway_spectacles_sparchin.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_kilnvole"
+out = "assets/gen/railway_spectacles_kilnvole.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_levinback"
+out = "assets/gen/railway_spectacles_levinback.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_mirewarden"
+out = "assets/gen/railway_spectacles_mirewarden.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_mossbarrow"
+out = "assets/gen/railway_spectacles_mossbarrow.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_drovewyrm"
+out = "assets/gen/railway_spectacles_drovewyrm.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_ringram"
+out = "assets/gen/railway_spectacles_ringram.png"
+
+[[images]]
+scale = 1
+sprite = "railway_spectacles_srmimilghel"
+out = "assets/gen/railway_spectacles_srmimilghel.png"

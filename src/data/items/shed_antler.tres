@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shed_antler"
+display_name = "Shed Antler"
+description = "One tine from the Hollow. The end is smooth where it came off by itself."
+category = 4
+icon_label = "An"
+sort_order = 150
