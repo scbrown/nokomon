@@ -5,6 +5,7 @@ extends WorldFeature
 
 const DOOR := ExplorationWorld.CLINIC_DOOR
 const REACH := 62.0
+const DOOR_MARK := Vector2(0, -90)
 ## Whoever walks up here goes in.
 const DOORWAY := Rect2(DOOR - Vector2(24, 30), Vector2(48, 32))
 const FADE_SECONDS := 0.18
@@ -108,9 +109,38 @@ func wake_up() -> void:
 	_fade_to(0.0, 4 * FADE_SECONDS)
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	if _is_fading or _is_through_wall(player_position):
+		return NOBODY
+	match ClinicInside.area_at(player_position):
+		ClinicInside.Area.ROOM:
+			if ClinicInside.is_in(player_position, ClinicInside.DOCTOR_REACH):
+				return WorldArt.over_person(ClinicInside.at(ClinicInside.DOCTOR))
+		ClinicInside.Area.SANCTUARY:
+			var guest := inside.guest_near(player_position)
+			if guest != null:
+				return guest.mark_place()
+			for index in ClinicInside.STRAW_REACH.size():
+				if ClinicInside.is_in(player_position, ClinicInside.STRAW_REACH[index]):
+					return ClinicInside.at(ClinicInside.STRAW_MARKS[index])
+			if ClinicInside.is_in(player_position, ClinicInside.SHELTER_REACH):
+				return ClinicInside.at(ClinicInside.SHELTER_MARK)
+		_:
+			if player_position.distance_to(DOOR) <= REACH:
+				return DOOR + DOOR_MARK
+	return NOBODY
+
+
+## The place ahead of the player may be in the next room.
+func _is_through_wall(place: Vector2) -> bool:
+	return ClinicInside.area_at(place) != ClinicInside.area_at(world.player.position)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true
+	if _is_through_wall(player_position):
+		return false
 	var way := _way_at(player_position)
 	match ClinicInside.area_at(player_position):
 		ClinicInside.Area.ROOM:

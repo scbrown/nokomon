@@ -43,8 +43,12 @@ func show_state(state: CreatureBehavior.State, seconds: float) -> void:
 		queue_redraw()
 
 
+func is_shown() -> bool:
+	return PICTURES.has(_state)
+
+
 func _draw() -> void:
-	if not PICTURES.has(_state):
+	if not is_shown():
 		return
 	var color: Color = GOLD if _flashes else PICTURES[_state][0]
 	var rows := PICTURES[_state].slice(1)

@@ -187,9 +187,11 @@ func _add_row(texts: PackedStringArray) -> void:
 		button.text = text
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if text == CONTROLS[0]:
+			button.size_flags_stretch_ratio = 1.35  # The longest words.
 		button.custom_minimum_size = Vector2(0, KEY_HEIGHT)
 		button.clip_text = true
-		button.theme_type_variation = &"ChoiceButton"
+		button.theme_type_variation = &"KeyButton" if text.length() == 1 else &"ChoiceButton"
 		button.pressed.connect(_press.bind(Vector2i(buttons.size(), _rows.size())))
 		buttons.append(button)
 		line.add_child(button)

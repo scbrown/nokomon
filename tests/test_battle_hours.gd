@@ -62,33 +62,34 @@ func _test_creatures_stand_out() -> void:
 	_expect(lights.size() > 15, "many hours: %d" % lights.size())
 	var lowest := 100.0
 	var smallest_share := 100.0
-	for place: StringName in BattleBackdrop.UNDER_THE_SKY:
-		var picture := BattleArt.texture("backdrop_" + place).get_image()
-		var painted := BattleBackdrop.new(BattleScreen.FEET)
-		var shine := painted._paint_lights(place)
-		painted.free()
-		for species in ContentCatalog.creatures():
-			var least: Array[float] = [100.0, 100.0]
-			for side in 2:
-				var edge := _edge_of(species, side)
-				var by_day := 0.0
-				for light in lights:
-					var contrast := _contrast_along(edge, picture, shine, light)
-					if light == Color.WHITE:
-						by_day = contrast
-						least[0] = minf(least[0], contrast)
-						continue
-					least[1] = minf(least[1], contrast)
-					lowest = minf(lowest, contrast)
-					smallest_share = minf(smallest_share, contrast / by_day)
-					_expect(contrast >= LEAST_CONTRAST and contrast >= minf(LEAST_SHARE * by_day, CLEAR_CONTRAST), "%s in the %s: %.2f in %s, %.2f by day" % [species.id, place, contrast, light, by_day])
-			print("| %s | %s | %.2f | %.2f |" % [species.id, place, least[0], least[1]])
+	for layout: BattleLayout in [BattleLayout.wide, BattleLayout.upright]:
+		for place: StringName in BattleBackdrop.UNDER_THE_SKY:
+			var picture := BattleArt.texture("backdrop_" + place).get_image()
+			var painted := BattleBackdrop.new(layout.feet_in_picture())
+			var shine := painted._paint_lights(place)
+			painted.free()
+			for species in ContentCatalog.creatures():
+				var least: Array[float] = [100.0, 100.0]
+				for side in 2:
+					var edge := _edge_of(species, layout.feet_in_picture()[side], side)
+					var by_day := 0.0
+					for light in lights:
+						var contrast := _contrast_along(edge, picture, shine, light)
+						if light == Color.WHITE:
+							by_day = contrast
+							least[0] = minf(least[0], contrast)
+							continue
+						least[1] = minf(least[1], contrast)
+						lowest = minf(lowest, contrast)
+						smallest_share = minf(smallest_share, contrast / by_day)
+						_expect(contrast >= LEAST_CONTRAST and contrast >= minf(LEAST_SHARE * by_day, CLEAR_CONTRAST), "%s in the %s: %.2f in %s, %.2f by day" % [species.id, place, contrast, light, by_day])
+				print("| %s | %s | %.2f | %.2f |" % [species.id, place, least[0], least[1]])
 	print("creatures: contrast at least %.2f to 1, and %.0f %% of that by day" % [lowest, 100 * smallest_share])
 
 
 ## For every second row of the picture on the field: where its left and right end are, and
 ## the brightness of its pixels there, from outside to inside.
-func _edge_of(species: CreatureDefinition, side: int) -> Array[Array]:
+func _edge_of(species: CreatureDefinition, feet: Vector2, side: int) -> Array[Array]:
 	var picture := species.battle_texture.get_image()
 	picture.convert(Image.FORMAT_RGBA8)
 	var used := picture.get_used_rect()
@@ -98,7 +99,7 @@ func _edge_of(species: CreatureDefinition, side: int) -> Array[Array]:
 		used = picture.get_used_rect()
 	var body := picture.get_region(used)
 	body.resize(roundi(used.size.x * zoom), roundi(used.size.y * zoom), Image.INTERPOLATE_NEAREST)
-	var corner := Vector2i(BattleScreen.FEET[side]) - Vector2i(body.get_width() / 2, body.get_height())
+	var corner := Vector2i(feet) - Vector2i(body.get_width() / 2, body.get_height())
 	var result: Array[Array] = []
 	for y in range(0, body.get_height(), 2):
 		var solid := range(body.get_width()).filter(func(x: int) -> bool: return body.get_pixel(x, y).a > 0.5)

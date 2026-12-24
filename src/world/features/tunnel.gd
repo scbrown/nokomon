@@ -14,6 +14,7 @@ const BASE := Rect2(1254, 258, 162, 33)
 ## Whoever walks up here goes in.
 const DOORWAY := Rect2(1311, 288, 48, 24)
 const REACH := 78.0
+const MARK := Vector2(0, -90)
 const NEAR := 200.0
 const FAR := 290.0
 const DIG_SECONDS := 2.6
@@ -97,6 +98,20 @@ func setup() -> void:
 
 func blocks(position_value: Vector2) -> bool:
 	return BASE.has_point(position_value)
+
+
+func mark_over(player_position: Vector2) -> Vector2:
+	if _is_fading:
+		return NOBODY
+	if DenInside.has_place(player_position):
+		for thing: Array in [
+			[DenInside.MURAL_REACH, DenInside.MURAL_MARK], [DenInside.STORE_REACH, DenInside.STORE_MARK],
+			[DenInside.NEST_REACH, DenInside.NEST_MARK],
+		]:
+			if DenInside.is_in(player_position, thing[0]):
+				return DenInside.at(thing[1])
+		return NOBODY
+	return DOOR + MARK if player_position.distance_to(DOOR) <= REACH else NOBODY
 
 
 func interact(player_position: Vector2) -> bool:

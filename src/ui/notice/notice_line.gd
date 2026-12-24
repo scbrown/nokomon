@@ -8,6 +8,8 @@ extends Label
 const SECONDS := 6.0
 const FADE_SECONDS := 0.5
 const MAX_WIDTH := 800.0
+## The room at its right for the pause button on the screen.
+const BUTTON_ROOM := 186.0
 
 var session: GameSession
 var world: ExplorationWorld
@@ -71,9 +73,10 @@ func _process(delta: float) -> void:
 ## As wide as the words, up to a limit, and then a second line.
 func _fit() -> void:
 	var words := get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size"))
-	var is_long := words.x + get_theme_stylebox("normal").get_minimum_size().x > MAX_WIDTH
+	var most := minf(MAX_WIDTH, get_viewport_rect().size.x - position.x - BUTTON_ROOM)
+	var is_long := words.x + get_theme_stylebox("normal").get_minimum_size().x > most
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_long else TextServer.AUTOWRAP_OFF
-	custom_minimum_size.x = MAX_WIDTH if is_long else 0.0
+	custom_minimum_size.x = most if is_long else 0.0
 	reset_size()
 	# The height follows only once the new width is in place.
 	reset_size.call_deferred()

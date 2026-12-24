@@ -113,6 +113,22 @@ func setup() -> void:
 	_show_stage()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	if _is_over() or _busy:
+		return NOBODY
+	var place := player_position - position
+	var stage := _snags_cleared()
+	if stage == SNAGS.size():
+		return _newt.mark_place() if place.distance_to(NEWT_PLACES[stage]) <= NEWT_REACH else NOBODY
+	var snag := _snag_near(place)
+	if snag >= 0:
+		return WorldArt.over(_snags[snag]) + Vector2(_snags[snag].texture.get_width() * ExplorationWorld.PIXEL / 2.0, 0)
+	for reed in REED_PLACES:
+		if place.distance_to(reed + Vector2(48, 48)) < REED_REACH:
+			return position + reed + Vector2(48, -WorldArt.MARK_GAP)
+	return NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_over():
 		return false
@@ -145,6 +161,8 @@ func blocks(position_value: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _hint.visible:
+		_place_hint()
 	if _newt == null or _is_over():
 		return
 	_watch_player(delta)
@@ -352,8 +370,6 @@ func _lift_snag(index: int, part: float) -> void:
 func _make_hint() -> Label:
 	var label := Label.new()
 	label.label_settings = preload("res://src/ui/theme/sign_letters.tres")
-	label.position = Vector2(-120, SIZE + 12)
-	label.size = Vector2(SIZE + 240, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 2
 	label.hide()
@@ -361,8 +377,14 @@ func _make_hint() -> Label:
 	return label
 
 
+## Below the pool, as far as the view shows that.
+func _place_hint() -> void:
+	WorldArt.place_words(_hint, global_position + Vector2(SIZE / 2.0, SIZE + 12))
+
+
 func _show_hint(text: String, seconds: float) -> void:
 	_hint.text = text
+	_place_hint()
 	_hint.show()
 	if _hint_time != null:
 		_hint_time.kill()

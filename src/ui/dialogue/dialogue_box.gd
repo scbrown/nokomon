@@ -15,6 +15,9 @@ signal _answered(index: int)
 
 const STICK_THRESHOLD := 0.5
 const NAME_LENGTH := 12
+## Left and right of the box.
+const MARGIN := 120
+const MARGIN_UPRIGHT := 24
 ## Who has a portrait, by the name above the words. The familiar has one too.
 const PORTRAITS: Dictionary[String, Texture2D] = {
 	"Doctor": preload("res://assets/gen/doctor_portrait.png"),
@@ -25,6 +28,9 @@ const PORTRAITS: Dictionary[String, Texture2D] = {
 ## Knows how the player calls the familiar. Without it the familiar has no portrait.
 var session: GameSession
 
+var _panel: PanelContainer
+## The portrait beside the words, or above them in an upright window.
+var _row: BoxContainer
 var _portrait: TextureRect
 var _portrait_frame: PanelContainer
 var _speaker: Label
@@ -42,6 +48,7 @@ var _settling := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
+	Upright.follow(self, _arrange)
 	hide()
 
 
@@ -215,23 +222,24 @@ func _stick_direction(value: float) -> int:
 
 func _build_interface() -> void:
 	var panel := PanelContainer.new()
+	_panel = panel
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 120
-	panel.offset_right = -120
 	panel.offset_bottom = -24
 	panel.offset_top = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.theme_type_variation = &"MenuFrame"
 	add_child(panel)
 
-	var row := HBoxContainer.new()
+	var row := BoxContainer.new()
+	_row = row
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 21)
 	panel.add_child(row)
 	_portrait_frame = PanelContainer.new()
 	_portrait_frame.theme_type_variation = &"WindowFrame"
 	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_portrait_frame.hide()
 	row.add_child(_portrait_frame)
@@ -267,6 +275,12 @@ func _build_interface() -> void:
 	column.add_child(_board)
 	_hint = _add_label(column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _arrange(upright: bool) -> void:
+	_row.vertical = upright
+	_panel.offset_left = MARGIN_UPRIGHT if upright else MARGIN
+	_panel.offset_right = -_panel.offset_left
 
 
 func _add_label(parent: Control, look: StringName) -> PromptLabel:

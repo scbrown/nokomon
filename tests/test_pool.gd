@@ -169,7 +169,11 @@ func _after() -> void:
 		_stand_at(place)
 		await _physics(6)
 		await _press(KEY_F)
-		_expect(not main.dialogue.visible and not main.battle.visible, "the pool is quiet at %s" % place)
+		# From the stump the player reaches the prints on the bank.
+		var is_quiet: bool = not main.dialogue.visible or main.dialogue._speaker.text == "Webbed prints"
+		_expect(is_quiet and not main.battle.visible, "the pool is quiet at %s: %s" % [place, main.dialogue._message.text])
+		if main.dialogue.visible:
+			await _talk()
 	_expect(main.session.party.size() == 2 and main.session.sanctuary.is_empty(), "it joins only once")
 
 
