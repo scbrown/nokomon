@@ -17,8 +17,11 @@ python tests/play/play_story.py windows --no-build         # on Windows, after s
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
-decision, and then to the farms. There it plays each of the three answers to the old
-path, saves after each and starts again. In the middle it closes the window or the tab without
+decision, and then to the farms. On the way it does what somebody would who looks around:
+it brings the milliner something, sees the ground after many battles, learns to swim at the
+ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on
+the line that the familiar has learned to carry. At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on the evening after and at
+the pool and the field on the next morning, saves after each and starts again. In the middle it closes the window or the tab without
 saving and opens the game again; at the end it saves in the pause menu. Both times it
 compares everything. Then it plays on once more from the decision with the other answer.
 The report,
@@ -51,6 +54,7 @@ failed, which shows that the report can say so.
 | `play_story.py` | starts the builds, collects what the player says, writes the report |
 | `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off or covered |
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
+| `living_world.gd` | those of them for what lives beside the story: the milliner, the habitats, the people, the birds, the snail, the herd, the sounds |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
 | `pad_hands.gd` | the same with the buttons and the stick of a gamepad |
 | `touch_hands.gd` | the same with taps on the screen and the ring to walk with |
@@ -72,6 +76,9 @@ files in `build/` are compared before and after.
 **Fast, but the same steps.** With `--fixed-fps 60` every frame is one step of
 1/60 s, however short it really took. The world is drawn only for the pictures.
 Times in the report are times of play, with time to read every text.
+
+**It hears, too**, as far as the game can say: which sounds have begun, and that the place
+where the player stands has one that plays.
 
 **What it cannot see:** whether something is fun, looks right or sounds right. Look
 at the pictures. It plays one route, with keys, a gamepad or touch: no mouse. A finger that slips, or two thumbs that are in the way, it does not have.
@@ -116,5 +123,6 @@ not know.
 ## Adding a step
 
 Add a line to `steps()` in `story.gd` and a function that plays it and returns what
-went wrong, or nothing. If it shows a line of the vision, add it to `PROTOTYPE` in
+went wrong, or nothing. A step that only looks around goes into `LEFT_OUT` of
+`tests/test_gamepad_story.gd` as well, which has less time. If it shows a line of the vision, add it to `PROTOTYPE` in
 `play_story.py`.
