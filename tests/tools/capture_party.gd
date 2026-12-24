@@ -77,6 +77,8 @@ func _run() -> void:
 
 	_main.world.place_player(Vector2(1020, 480))
 	await _save("11-finds")
+	_main.world.place_player(Vector2(1500, 960))
+	await _save("13-collar")
 	_main.session.inventory.remove_item(&"bowler_hat")
 	_main.world.place_player(Vector2(800, 543))
 	await _press(KEY_F)

@@ -6,7 +6,7 @@ extends WorldFeature
 const ORIGIN := Vector2(804, 580)
 const FENCE := preload("res://assets/gen/town_fence.png")
 const FENCE_STEP := 48
-const COLUMNS := 6
+const COLUMNS := 5
 ## The way in is where these pieces of the lower fence are missing.
 const GATE_COLUMNS: Array[int] = [2, 3]
 const UPPER_FENCE := 72
@@ -14,7 +14,7 @@ const LOWER_FENCE := 264
 const GATE := Vector2(144, LOWER_FENCE)
 const REACH := 84.0
 ## Where friends stand, by their feet. There is room to see this many at once.
-const PLACES: Array[Vector2] = [Vector2(60, 144), Vector2(222, 150), Vector2(60, 240), Vector2(234, 246), Vector2(144, 198)]
+const PLACES: Array[Vector2] = [Vector2(54, 144), Vector2(174, 150), Vector2(54, 240), Vector2(186, 246), Vector2(114, 198)]
 ## World units that a friend may take, so that the owner's large sprites fit too.
 const LONGEST := 150.0
 

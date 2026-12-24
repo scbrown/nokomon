@@ -26,6 +26,8 @@ func _run() -> void:
 		_expect(main.session.inventory.find_entry(item_id) == null, "a new satchel does not hold the %s" % item_id)
 		var is_gift: bool = keepsake.has("person")
 		var place: Vector2 = feature.Town.PEOPLE[keepsake.person] if is_gift else keepsake.place
+		for spawn in ContentCatalog.spawns():
+			_expect(is_gift or not spawn.home.grow(40).has_point(place), "%s does not lie where the %s lives" % [item_id, spawn.id])
 		main.world.place_player(place + Vector2(0, feature.REACH + 6))
 		await _press()
 		_expect(not main.dialogue.visible, "%s is out of reach" % item_id)

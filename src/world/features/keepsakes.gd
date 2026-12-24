@@ -29,7 +29,7 @@ const KEEPSAKES: Array[Dictionary] = [
 		"lines": ["A straw boater hangs on the fence. The wind from a passing train must have taken it."],
 	},
 	{
-		"item": &"brass_bell_collar", "place": Vector2(1290, 930),
+		"item": &"brass_bell_collar", "place": Vector2(1560, 960),
 		"lines": [
 			"A small collar with a brass bell lies between the roots. The leather is worn soft.",
 			"There are goat tracks here, very old ones. They lead away from the town.",

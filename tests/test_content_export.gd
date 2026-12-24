@@ -49,7 +49,7 @@ func _content() -> String:
 	for list: Array in [
 		ContentCatalog.adaptations(), ContentCatalog.affinities(), ContentCatalog.creatures(),
 		ContentCatalog.creature_traits(), ContentCatalog.items(), ContentCatalog.moves(),
-		ContentCatalog.recruitment_conditions(), ContentCatalog.statuses(),
+		ContentCatalog.recruitment_conditions(), ContentCatalog.spawns(), ContentCatalog.statuses(),
 	]:
 		for resource: Resource in list:
 			ids.append(String(resource.id))
