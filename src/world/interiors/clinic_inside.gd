@@ -98,6 +98,8 @@ const STRAW_REACH: Array[Rect2] = [Rect2(168, 36, 56, 42), Rect2(92, 82, 56, 42)
 ## columns where they look for it.
 const LYING_ROOM := Vector2(50, 27)
 const LYING_GRID := Vector2(10, 9)
+## Farther below the player the lines at the bottom of the screen would hide them.
+const LYING_BELOW := 36.0
 const GUEST_REACH := 84.0
 ## What the camera shows of each area. Lines at the bottom of the screen would
 ## cover the end of the sanctuary, so the view may go further down there.
@@ -203,7 +205,7 @@ func _place_to_lie(player_place: Vector2, taken: Array[Vector2]) -> Vector2:
 	for x in range(int(LYING_ROOM.x / 2), int(PADDOCK.size.x - LYING_ROOM.x / 2), int(LYING_GRID.x)):
 		for y in range(int(LYING_ROOM.y), int(PADDOCK.size.y), int(LYING_GRID.y)):
 			var place := at(PADDOCK.position + Vector2(x, y))
-			if _is_solid_for_guest(place):
+			if _is_solid_for_guest(place) or place.y > player_place.y + LYING_BELOW * PIXEL:
 				continue
 			var room := 1.0
 			for other in taken:

@@ -91,7 +91,8 @@ func _go_in() -> void:
 	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
 	await _walk("move_down", 0.3)
 	await _seconds(DOOR_SECONDS)
-	_expect(player.position.distance_to(DOOR) < 40 and _area() == Area.OUTSIDE, "the mat leads to the door: %s" % player.position)
+	# The fade may end while they still walk, so they are up to 0.3 seconds away.
+	_expect(player.position.distance_to(DOOR) < 70 and _area() == Area.OUTSIDE, "the mat leads to the door: %s" % player.position)
 	await _seconds(1.0)
 	_expect(_wild_places() != places, "creatures outside are awake again")
 	_main.world.place_player(DOOR + Vector2(0, 30))
@@ -228,6 +229,7 @@ func _rest_on_straw() -> void:
 	for friend in _inside._resting:
 		var place := (friend.feet() - ClinicInside.ORIGIN) / ClinicInside.PIXEL
 		_expect(ClinicInside.PADDOCK.grow(12).has_point(place), "%s lies inside the fence: %s" % [friend.friend.nickname, place])
+		_expect(place.y <= 72 + ClinicInside.LYING_BELOW, "not behind the words: %s" % place)
 		for other: Vector2 in [player.position, _inside.guests[0].feet()] + _inside._resting.map(func(one: ClinicGuest) -> Vector2: return one.feet()):
 			var room := ((other - friend.feet()) / ClinicInside.PIXEL / ClinicInside.LYING_ROOM).length()
 			_expect(other == friend.feet() or room >= 0.99, "and on nobody: %s" % room)
