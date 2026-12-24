@@ -187,6 +187,13 @@ func _check_prompts(screen: Control, what: String) -> void:
 		Prompts.use_device(device, self)
 		await _settle()
 		_check_fit(screen, "%s, prompts for %s" % [what, Prompts.Device.keys()[device]])
+	Prompts.use_device(Prompts.Device.GAMEPAD, self)
+	for printed: Prompts.Gamepad in Prompts.Gamepad.values():
+		Prompts.gamepad_used = printed
+		call_group(Prompts.GROUP, &"refresh_prompts")
+		await _settle()
+		_check_fit(screen, "%s, prompts for %s" % [what, Prompts.Gamepad.keys()[printed]])
+	Prompts.gamepad_used = Prompts.Gamepad.LETTERS
 	Prompts.use_device(Prompts.Device.KEYS, self)
 
 

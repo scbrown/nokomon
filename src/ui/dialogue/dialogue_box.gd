@@ -103,7 +103,7 @@ func ask(question: String, suggestion: String) -> String:
 	Sound.speak(&"")
 	_hint.show_prompt(
 		"TYPE, OR PICK LETTERS    {ui_accept}  DONE",
-		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE",
 		"TAP THE LETTERS, THEN DONE"
 	)
 	_entry.text = suggestion

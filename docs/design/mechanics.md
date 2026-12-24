@@ -724,13 +724,20 @@ a button:
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
+  gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
+  handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of
+  the maker or by the name; any other gamepad has A, B, X, Y as in the table. The place
+  of a button decides what it does, never its letter (**Proposal**).
 - The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
   A screen that covers the world therefore stops the player, and needs buttons of
   its own for touch, at least 48 units high. The party screen has no way back by
   touch, so the controls add a BACK button to it.
 - `InputGuard` lets go of what is held when the window or browser tab loses the
-  focus and when a gamepad is unplugged. The start menu has one too, so that the
+  focus and when a gamepad is unplugged. Without the focus the whole game stands still
+  (`get_tree().paused`), also a talk or a battle, and a walking player comes back into
+  the pause menu. The start menu has one too, so that the
   game begins with the prompts of the device used there.
 
 A feature starts a battle through the world and waits for the end:
@@ -867,7 +874,7 @@ little more or less around it (`aspect = expand`, no black bars):
 | Window | world and interface | one pixel of the battle view |
 | --- | --- | --- |
 | 640 x 360 | 2 (interface 1.5) | 1 |
-| 1280 x 720, 1366 x 768 | 3 | 2 |
+| 1280 x 720, 1280 x 800, 1366 x 768 | 3 | 2 |
 | 1600 x 900 | 3 | 2 |
 | 1920 x 1080 | 4 | 3 |
 | 2560 x 1440 | 6 | 4 |
@@ -953,6 +960,8 @@ free fonts looked at have one size only or are harder to read in long lines.
 - The editor itself starts without the theme (`theme/custom.editor_hint`), because in a
   fresh checkout it would look for fonts and frames that it has yet to import.
 - No capital is lower than those of the smooth letters that were there before.
+- On a handheld at 1280 x 800 no letter is lower than 9 screen pixels, small ones such
+  as `a` and `x` included. `tests/test_handheld.gd` measures every screen.
 - The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
 - `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
   where they are shown. A line of dialogue may fill four rows beside a portrait.
@@ -994,8 +1003,12 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 - **Menus:** every button confirms, and moving between buttons is heard, without any
   code of the menu: `Sound` listens to the tree and to the focus.
 - **Volume:** *Sound* in the start and pause menus opens a page for sounds, places and
-  music, six steps each, and all off. With a voice in the game it has a fourth volume. It is kept in `user://sound.json`, apart from the
-  save, so it holds for every game (**Proposal**).
+  music, six steps each, and all off. With a voice in the game it has a fourth volume.
+  It is kept in `user://sound.json`, apart from the save, so it holds for every game
+  (**Proposal**). The choice of the full screen is kept the same way, in
+  `user://screen.json`. Before the first choice the game has a window, but fills a
+  screen that is hardly larger than one, such as a handheld's (**Proposal**). A browser
+  always begins with the page.
 - **In a browser** nothing sounds before the first key, click or touch.
 
 ```gdscript

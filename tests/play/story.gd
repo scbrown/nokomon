@@ -72,6 +72,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("mossling", "Befriend Mossling with a treat", 180, ["familiar"], _befriend_mossling),
 		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
 		_step("dress", "Dress it", 90, ["mossling"], _dress),
+		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
@@ -208,7 +209,8 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			await hands.until(
 				func() -> bool: return creature.behavior_rules.state == CreatureBehavior.State.SETTLED or not hands.is_free(), 3.0
 			)
-		if await hands.walk_to(creature.feet(), 60.0, creature):
+		# Somebody else may stand nearer and answer instead. Then come closer.
+		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
 			await hands.press(KEY_F)
 			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
 		await hands.finish_talking(300.0)
@@ -423,6 +425,34 @@ func _dress() -> String:
 		await _close_menus()
 	remark = "wears %s" % ", ".join(friend.cosmetics.values())
 	return "" if friend.cosmetics.size() == 2 else "it wears %s" % friend.cosmetics
+
+
+func _look_through_satchel() -> String:
+	var hands = player.hands
+	var satchel: Control = hands.main.inventory
+	await hands.press(KEY_TAB)
+	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
+		return "the satchel does not open"
+	await hands.press(KEY_S)
+	if not satchel._status_label.text.begins_with("Sorted"):
+		return "nothing is sorted"
+	for category in InventoryScreen.CATEGORIES:
+		await hands.wait(0.2)
+		await player.look_for_cut_text()
+		await player.take(InventoryItemDefinition.category_name(category).to_lower().replace(" ", "-"))
+		await hands.press(KEY_E)
+	for category in InventoryScreen.CATEGORIES:
+		var ids: Array = satchel._visible_entries.map(func(entry: Variant) -> StringName: return entry.definition.id)
+		if ItemUse.COMPASS in ids:
+			await hands.push(satchel._item_buttons[ids.find(ItemUse.COMPASS)])
+			await hands.push(satchel._action_button)
+			break
+		await hands.press(KEY_E)
+	if not satchel._status_label.text.contains("needle"):
+		return "the compass does not answer: %s" % satchel._status_label.text
+	await player.take("used")
+	await hands.press(KEY_ESCAPE)
+	return "" if await hands.until(hands.is_free, 1.0) else "the satchel does not close"
 
 
 func _read_journal() -> String:

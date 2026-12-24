@@ -21,6 +21,7 @@ func _run() -> void:
 	await _test_win_to_evolution()
 	await _test_decline_then_accept()
 	await _test_befriending()
+	await _test_long_news()
 	await _test_no_progress_without_a_win()
 	_folder = null
 	print("progress: %d failure(s)" % failures)
@@ -155,6 +156,35 @@ func _test_befriending() -> void:
 	await _pick(1)
 	_same(moss.equipped_moves[3], &"moss_poultice", "the new Instinct is ready")
 	_same(_saved().party[0].equipped_moves[3], &"moss_poultice", "and saved")
+	_reset()
+
+
+## With a full party the rows stand side by side, and two new moves at once are long.
+func _test_long_news() -> void:
+	await _start()
+	var gains: Array[ProgressGain] = []
+	for index in 6:
+		var gain := ProgressGain.new()
+		gain.creature = CreatureInstance.new(ContentCatalog.creature(&"mossling"), 7)
+		gain.steps.assign([ProgressGain.Step.new(6, 1670, 1600, 1670), ProgressGain.Step.new(7, 1920, 0, 440)])
+		gain.experience = 510
+		gain.hp = 16
+		gain.new_moves.assign([&"ivy_snare", &"moss_poultice"])
+		gains.append(gain)
+	_main.progress.show()
+	_main.progress._show_summary(gains, "AFTER THE BATTLE")
+	_main.progress._advance()
+	for frame in 4:
+		await process_frame
+	for row in _main.progress._rows:
+		var news := row.news
+		_same(news.text.replace("\u00a0", " "), "Level up!  +16 HP   Ivy Snare   Moss Poultice", "both moves")
+		var needed := news.get_theme_font("font").get_multiline_string_size(
+			news.text, HORIZONTAL_ALIGNMENT_LEFT, news.size.x if news.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0,
+			news.get_theme_font_size("font_size")
+		)
+		_expect(needed.x <= news.size.x + 1 and needed.y <= news.size.y + 1, "all of it shows: %s in %s" % [needed, news.size])
+	_expect(root.get_visible_rect().encloses(_main.progress._page.get_global_rect()), "the page fits: %s" % _main.progress._page.get_global_rect())
 	_reset()
 
 

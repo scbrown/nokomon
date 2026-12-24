@@ -18,7 +18,7 @@ const KEY_SIZE := Vector2(80, 60)
 const STICK_THRESHOLD := 0.5
 const HINTS: Array[String] = [
 	"TYPE, OR PICK LETTERS WITH THE ARROWS AND {ui_accept}",
-	"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+	"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE",
 	"TAP THE LETTERS, THEN DONE",
 ]
 

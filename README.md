@@ -412,8 +412,10 @@ godot --headless --path . --script tests/test_save_continue.gd
 The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf in
 the evening made from the scenery art. It opens `Main` with the save. `Main` also
 runs on its own, as in most tests. Escape or Start opens the pause menu while the
-player can walk. Both menus are a `MenuList`, which takes keys, gamepad, mouse and
-touch. The pause menu can turn off shaking and flashes.
+player can walk, and it opens by itself when the window loses the focus. Both menus
+are a `MenuList`, which takes keys, gamepad, mouse and touch. The pause menu can turn
+off shaking and flashes. Such choices, the volume and the full screen are kept beside
+the save, for every game.
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
 step. It shows for six seconds when it changes, and in the satchel and the pause
@@ -426,6 +428,8 @@ and thanks the party; then play goes on.
 godot --headless --path . --script tests/test_menus.gd
 godot --headless --path . --script tests/test_story_guide.gd
 godot --headless --path . --script tests/test_closing.gd
+godot --headless --path . --script tests/test_handheld.gd        # letters, focus and settings at 1280 x 800
+godot --headless --path . --script tests/test_gamepad_story.gd   # the whole story with a gamepad alone
 godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 ```
 
