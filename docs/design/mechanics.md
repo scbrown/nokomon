@@ -1245,7 +1245,7 @@ Measured with the fifth, with Godot 4.7.1 (texture memory after the start, with 
 | --- | --- | --- |
 | 16 looks exported, before | 3,311,196 bytes | 14,505 KB |
 | 32 looks exported | 3,625,804 bytes | 17,433 KB |
-| 32 looks from five marks, now | 3,099,220 bytes | 12,664 KB |
+| 32 looks from five marks | 3,099,220 bytes | 12,664 KB |
 
 Putting one look together takes about 7 ms, once for each skill that is learned. The sixteen looks that
 existed before are the same pixel for pixel.
@@ -1287,6 +1287,9 @@ cosmetic in the satchel, at the sanctuary, where a feature sends
 `world.sanctuary_requested`, and when somebody in the world has something to wear and sends
 `world.outfit_requested(item_id)`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
+What the familiar has learned stands there as small signs with names, and only the chosen one is
+explained. There is room for eight, and upright for nine. A sign is the picture `skill_<id>` in
+`art/pxl/ui/skills.pxl`, 12 x 12, in the color of the mark that the skill leaves on the familiar.
 
 `src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
 any creature: `await naming.ask(question, suggestion,
