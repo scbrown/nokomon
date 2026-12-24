@@ -84,16 +84,16 @@ func _build_interface() -> void:
 	add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = WIDTH
-	panel.add_theme_stylebox_override("panel", InventoryScreen.make_frame("frame_pockets", Vector2i(8, 8), Vector2i(36, 33)))
+	panel.theme_type_variation = &"MenuFrame"
 	center.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 18)
 	panel.add_child(column)
-	var title := InventoryScreen.make_label(34, InventoryScreen.BRASS_LIGHT)
+	var title := InventoryScreen.make_label(&"TitleBrassLabel")
 	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	_hint = InventoryScreen.make_label(24, InventoryScreen.PARCHMENT)
+	_hint = InventoryScreen.make_label(&"LargeLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_hint)

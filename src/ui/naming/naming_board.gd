@@ -12,7 +12,6 @@ const LETTER_ROWS: PackedStringArray = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ-'.&"
 const CONTROLS: PackedStringArray = ["ABC / abc", "SPACE", "DELETE", "DONE"]
 const DONE_PLACE := Vector2i(3, 3)
 const KEY_HEIGHT := 52
-const TEXT_SIZE := 24
 const STICK_THRESHOLD := 0.5
 ## Seconds until a held direction repeats, and between repeats.
 const FIRST_REPEAT := 0.4
@@ -30,17 +29,13 @@ var _upper := true
 var _stick := Vector2i.ZERO
 var _held := Vector2i.ZERO
 var _wait := 0.0
-var _plain: StyleBox
-var _marked: StyleBox
 
 
-func _init(plain: StyleBox, marked: StyleBox, color: Color) -> void:
-	_plain = plain
-	_marked = marked
+func _init() -> void:
 	add_theme_constant_override("separation", 6)
 	for letters in LETTER_ROWS:
-		_add_row(letters.split(""), color)
-	_add_row(CONTROLS, color)
+		_add_row(letters.split(""))
+	_add_row(CONTROLS)
 
 
 func open() -> void:
@@ -179,10 +174,10 @@ func _set_upper(upper: bool) -> void:
 func _show_cursor() -> void:
 	for y in _rows.size():
 		for x in _rows[y].size():
-			(_rows[y][x] as Button).add_theme_stylebox_override("normal", _marked if Vector2i(x, y) == _cursor else _plain)
+			InventoryScreen.mark(_rows[y][x], Vector2i(x, y) == _cursor)
 
 
-func _add_row(texts: PackedStringArray, color: Color) -> void:
+func _add_row(texts: PackedStringArray) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 6)
 	add_child(line)
@@ -194,11 +189,7 @@ func _add_row(texts: PackedStringArray, color: Color) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(0, KEY_HEIGHT)
 		button.clip_text = true
-		button.add_theme_font_size_override("font_size", TEXT_SIZE)
-		for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-			button.add_theme_color_override(state, color)
-		for state: String in ["hover", "pressed"]:
-			button.add_theme_stylebox_override(state, _marked)
+		button.theme_type_variation = &"ChoiceButton"
 		button.pressed.connect(_press.bind(Vector2i(buttons.size(), _rows.size())))
 		buttons.append(button)
 		line.add_child(button)

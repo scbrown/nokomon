@@ -13,23 +13,28 @@ signal closed
 ## The player moved on from a line (-1) or picked an option.
 signal _answered(index: int)
 
-const IRON := Color("#172422")
-const FOREST := Color("#1d5948")
-const SHADOW := Color(0.05, 0.08, 0.07)
-const TEXT := Color(0.94, 0.86, 0.65)
-const BRASS := Color(0.94, 0.79, 0.43)
-## The canvas is 1280 x 720, so a 640 x 360 window shows these at half size.
-const TEXT_SIZE := 28
-const HINT_SIZE := 22
 const STICK_THRESHOLD := 0.5
 const NAME_LENGTH := 12
+## Who has a portrait, by the name above the words. The familiar has one too.
+const PORTRAITS: Dictionary[String, Texture2D] = {
+	"Doctor": preload("res://assets/gen/doctor_portrait.png"),
+	"Mill keeper": preload("res://assets/gen/mill_keeper_portrait.png"),
+	"Corin Vale": preload("res://assets/gen/corin_portrait.png"),
+}
+const FAMILIAR: Texture2D = preload("res://assets/gen/familiar_portrait.png")
+const FAMILIAR_GLOWING: Texture2D = preload("res://assets/gen/familiar_portrait_glow.png")
 
+## Knows how the player calls the familiar. Without it the familiar has no portrait.
+var session: GameSession
+
+var _portrait: TextureRect
+var _portrait_frame: PanelContainer
 var _speaker: Label
 var _message: Label
 var _options: VBoxContainer
 var _entry: LineEdit
 var _board: NamingBoard
-var _hint: Label
+var _hint: PromptLabel
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
 
@@ -44,12 +49,28 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	await _open()
 	_speaker.text = speaker
 	_speaker.show()
-	_hint.text = "F / A  CONTINUE"
+	_show_portrait(portrait_of(speaker))
+	_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
 	for line in lines:
 		_message.text = line
 		Sound.play(&"menu/talk")
 		await _answered
+	_show_portrait(null)
 	_close()
+
+
+## Null for things, and for people and creatures without a finished portrait.
+func portrait_of(speaker: String) -> Texture2D:
+	if PORTRAITS.has(speaker):
+		return PORTRAITS[speaker]
+	if session == null or speaker.is_empty() or speaker != session.world_state.get_fact(&"familiar_name", ""):
+		return null
+	return FAMILIAR_GLOWING if session.world_state.get_fact(&"adaptation_glow") else FAMILIAR
+
+
+func _show_portrait(portrait: Texture2D) -> void:
+	InventoryScreen.set_picture(_portrait, portrait)
+	_portrait_frame.visible = portrait != null
 
 
 ## Returns the index of the option the player picked. There is no way to cancel,
@@ -59,7 +80,9 @@ func choose(question: String, options: PackedStringArray) -> int:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "W / S  SELECT    F / A  CHOOSE"
+	_hint.show_prompt(
+		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
+	)
 	for index in options.size():
 		_add_option(options[index], index)
 	(_options.get_child(0) as Button).grab_focus()
@@ -77,7 +100,11 @@ func ask(question: String, suggestion: String) -> String:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "TYPE, OR PICK LETTERS    ENTER / START  DONE"
+	_hint.show_prompt(
+		"TYPE, OR PICK LETTERS    {ui_accept}  DONE",
+		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+		"TAP THE LETTERS, THEN DONE"
+	)
 	_entry.text = suggestion
 	_entry.show()
 	_board.open()
@@ -178,15 +205,30 @@ func _build_interface() -> void:
 	panel.offset_bottom = -24
 	panel.offset_top = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _style(IRON, BRASS, 3, 20))
+	panel.theme_type_variation = &"MenuFrame"
 	add_child(panel)
+
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 21)
+	panel.add_child(row)
+	_portrait_frame = PanelContainer.new()
+	_portrait_frame.theme_type_variation = &"WindowFrame"
+	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_portrait_frame.hide()
+	row.add_child(_portrait_frame)
+	_portrait = InventoryScreen.make_picture(null)
+	_portrait_frame.add_child(_portrait)
 
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 10)
-	panel.add_child(column)
-	_speaker = _add_label(column, BRASS, HINT_SIZE)
-	_message = _add_label(column, TEXT, TEXT_SIZE)
+	row.add_child(column)
+	_speaker = _add_label(column, &"BrassLabel")
+	_message = _add_label(column, &"LargeLabel")
+	_message.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.custom_minimum_size.y = 84
 	_options = VBoxContainer.new()
@@ -199,28 +241,20 @@ func _build_interface() -> void:
 	# On a touch screen the letters below are enough.
 	_entry.virtual_keyboard_enabled = false
 	_entry.custom_minimum_size.y = 56
-	_entry.add_theme_font_size_override("font_size", TEXT_SIZE)
-	_entry.add_theme_color_override("font_color", TEXT)
-	_entry.add_theme_stylebox_override("normal", _style(FOREST, BRASS, 4, 10))
-	_entry.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_entry.hide()
 	column.add_child(_entry)
-	_board = NamingBoard.new(_style(IRON, FOREST, 2, 6), _style(FOREST, BRASS, 4, 6), TEXT)
+	_board = NamingBoard.new()
 	_board.entry = _entry
 	_board.done.connect(_answered.emit.bind(-1))
 	_board.hide()
 	column.add_child(_board)
-	_hint = _add_label(column, BRASS, HINT_SIZE)
+	_hint = _add_label(column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-func _add_label(parent: Control, color: Color, font_size: int) -> Label:
-	var label := Label.new()
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", SHADOW)
-	label.add_theme_constant_override("shadow_offset_x", 2)
-	label.add_theme_constant_override("shadow_offset_y", 2)
-	label.add_theme_font_size_override("font_size", font_size)
+func _add_label(parent: Control, look: StringName) -> PromptLabel:
+	var label := PromptLabel.new()
+	label.theme_type_variation = look
 	parent.add_child(label)
 	return label
 
@@ -230,21 +264,6 @@ func _add_option(text: String, index: int) -> void:
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size.y = 56
-	button.add_theme_font_size_override("font_size", TEXT_SIZE)
-	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_stylebox_override("normal", _style(IRON, FOREST, 2, 10))
-	button.add_theme_stylebox_override("hover", _style(FOREST, FOREST, 2, 10))
-	button.add_theme_stylebox_override("pressed", _style(FOREST, BRASS, 4, 10))
-	button.add_theme_stylebox_override("focus", _style(FOREST, BRASS, 4, 10))
+	button.theme_type_variation = &"ChoiceButton"
 	button.pressed.connect(_answered.emit.bind(index))
 	_options.add_child(button)
-
-
-func _style(color: Color, border: Color, width: int, margin: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(margin)
-	return style

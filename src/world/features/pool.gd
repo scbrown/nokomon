@@ -351,14 +351,11 @@ func _lift_snag(index: int, part: float) -> void:
 
 func _make_hint() -> Label:
 	var label := Label.new()
+	label.label_settings = preload("res://src/ui/theme/sign_letters.tres")
 	label.position = Vector2(-120, SIZE + 12)
 	label.size = Vector2(SIZE + 240, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 2
-	label.add_theme_font_size_override("font_size", 26)
-	label.add_theme_color_override("font_color", EYE)
-	label.add_theme_color_override("font_outline_color", PUPIL)
-	label.add_theme_constant_override("outline_size", 8)
 	label.hide()
 	add_child(label)
 	return label

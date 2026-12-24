@@ -1,0 +1,129 @@
+// The controls drawn on the screen for touch: a ring to walk with, its knob, a
+// round button and the hand on it. The satchel button wears satchel_badge.
+// pxl.toml builds them at three screen pixels to one source pixel, as the rest
+// of the interface. Light falls from the top left, colours are the earthy ones.
+
+// The ring the thumb rests on: brass around dark iron, an arrow for each way.
+{
+  type: "sprite", name: "controls_ring", size: [80, 80],
+  palette: {
+    edge: "#172422", brass_shade: "#926741", brass: "#b88b4d", brass_light: "#e0b96c", rim: "#172422",
+    field_shade: "#173f39", field: "#285f52", arrows_shade: "#172422", arrows: "#e0b96c",
+  },
+  regions: {
+    edge: {circle: [40, 40, 39]},
+    brass_shade: {circle: [40, 40, 38]},
+    brass_light: {base: {circle: [39, 39, 37]}, subtract: [{circle: [41, 41, 37]}]},
+    brass: {circle: [40, 40, 37]},
+    rim: {circle: [40, 40, 34]},
+    field_shade: {circle: [40, 40, 33]},
+    field: {circle: [40, 41, 32]},
+    arrows_shade: {union: [
+      {polygon: [[40, 12], [34, 18], [46, 18]]}, {polygon: [[40, 70], [34, 64], [46, 64]]},
+      {polygon: [[11, 41], [17, 35], [17, 47]]}, {polygon: [[69, 41], [63, 35], [63, 47]]},
+    ]},
+    arrows: {union: [
+      {polygon: [[40, 11], [34, 17], [46, 17]]}, {polygon: [[40, 69], [34, 63], [46, 63]]},
+      {polygon: [[11, 40], [17, 34], [17, 46]]}, {polygon: [[69, 40], [63, 34], [63, 46]]},
+    ]},
+  },
+}
+
+// The knob that follows the thumb.
+{
+  type: "sprite", name: "controls_knob", size: [32, 32],
+  palette: {
+    edge: "#172422", shade: "#926741", light: "#ffd16a", brass: "#b88b4d", dish_shade: "#926741", dish: "#d0a466",
+  },
+  regions: {
+    edge: {circle: [16, 16, 15]},
+    shade: {circle: [16, 16, 14]},
+    light: {base: {circle: [15, 15, 13]}, subtract: [{circle: [17, 17, 13]}]},
+    brass: {circle: [15, 15, 13]},
+    dish_shade: {circle: [16, 16, 8]},
+    dish: {circle: [17, 17, 7]},
+  },
+}
+
+// A round button in green enamel, and the same one held down.
+{
+  type: "sprite", name: "controls_button", size: [48, 48],
+  palette: {
+    edge: "#172422", brass_shade: "#926741", brass: "#b88b4d", brass_light: "#e0b96c",
+    enamel_shade: "#173f39", enamel_light: "#396858", enamel: "#285f52",
+  },
+  regions: {
+    edge: {circle: [24, 24, 23]},
+    brass_shade: {circle: [24, 24, 22]},
+    brass_light: {base: {circle: [23, 23, 21]}, subtract: [{circle: [25, 25, 21]}]},
+    brass: {circle: [23, 23, 21]},
+    enamel_shade: {circle: [24, 24, 18]},
+    enamel_light: {base: {circle: [23, 23, 17]}, subtract: [{circle: [24, 24, 17]}]},
+    enamel: {circle: [23, 23, 17]},
+  },
+}
+{
+  type: "sprite", name: "controls_button_down", size: [48, 48],
+  palette: {
+    edge: "#172422", brass: "#e0b96c", brass_light: "#ffd16a", enamel_shade: "#172422", enamel: "#396858",
+  },
+  regions: {
+    edge: {circle: [24, 24, 23]},
+    brass: {circle: [24, 24, 22]},
+    brass_light: {base: {circle: [24, 24, 22]}, subtract: [{circle: [25, 25, 22]}]},
+    enamel_shade: {circle: [24, 24, 18]},
+    enamel: {circle: [25, 25, 17]},
+  },
+}
+
+// An open hand, for everything the player does with the interact key.
+{
+  type: "sprite", name: "controls_hand", size: [22, 24],
+  palette: {edge: "#172422", skin: "#e7d59e", shade: "#d0a466", cuff: "#b86537", cuff_light: "#e0b96c"},
+  regions: {
+    edge: {union: [
+      {rect: [5, 3, 5, 12]}, {rect: [8, 0, 5, 14]}, {rect: [11, 1, 5, 14]}, {rect: [14, 4, 5, 12]},
+      {rect: [5, 11, 14, 9]}, {rect: [6, 19, 12, 5]},
+      {polygon: [[0, 9], [3, 8], [8, 13], [8, 19], [5, 18], [0, 12]]},
+    ]},
+    skin: {union: [
+      {rect: [6, 4, 3, 10]}, {rect: [9, 1, 3, 12]}, {rect: [12, 2, 3, 12]}, {rect: [15, 5, 3, 10]},
+      {rect: [6, 12, 11, 7]},
+      {polygon: [[1, 10], [3, 9], [7, 14], [7, 17], [5, 17], [1, 12]]},
+    ]},
+    shade: {union: [
+      {rect: [8, 5, 1, 7]}, {rect: [11, 3, 1, 8]}, {rect: [14, 4, 1, 8]}, {rect: [17, 6, 1, 12]},
+      {rect: [7, 18, 10, 1]},
+    ]},
+    cuff: {rect: [7, 20, 10, 3]},
+    cuff_light: {rect: [7, 20, 10, 1]},
+  },
+}
+
+// Two bars, for the pause menu.
+{
+  type: "sprite", name: "controls_pause", size: [18, 20],
+  palette: {edge: "#172422", light: "#e7d59e", shade: "#d0a466"},
+  regions: {
+    edge: {union: [{rect: [0, 0, 8, 20]}, {rect: [10, 0, 8, 20]}]},
+    light: {union: [{rect: [1, 1, 6, 18]}, {rect: [11, 1, 6, 18]}]},
+    shade: {union: [{rect: [5, 1, 2, 18]}, {rect: [15, 1, 2, 18]}]},
+  },
+}
+
+// A paw print, for the party. The prompts call it PAW.
+{
+  type: "sprite", name: "controls_paw", size: [16, 16],
+  palette: {edge: "#172422", pad: "#d0a466", pad_light: "#f0d390"},
+  regions: {
+    edge: {union: [
+      {rect: [0, 4, 4, 5]}, {rect: [3, 0, 5, 6]}, {rect: [8, 0, 5, 6]}, {rect: [12, 4, 4, 5]},
+      {rect: [4, 6, 8, 9]}, {rect: [2, 8, 12, 7]}, {rect: [3, 15, 10, 1]},
+    ]},
+    pad: {union: [
+      {rect: [1, 5, 2, 3]}, {rect: [4, 1, 3, 4]}, {rect: [9, 1, 3, 4]}, {rect: [13, 5, 2, 3]},
+      {rect: [5, 7, 6, 2]}, {rect: [4, 9, 8, 2]}, {rect: [3, 11, 10, 3]}, {rect: [4, 14, 3, 1]}, {rect: [9, 14, 3, 1]},
+    ]},
+    pad_light: {union: [{rect: [1, 5, 1, 2]}, {rect: [4, 1, 1, 3]}, {rect: [9, 1, 1, 3]}, {rect: [13, 5, 1, 1]}, {rect: [5, 7, 3, 1]}, {rect: [4, 9, 1, 2]}, {rect: [3, 11, 1, 2]}]},
+  },
+}

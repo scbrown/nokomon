@@ -31,6 +31,8 @@ func _ready() -> void:
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()
+	# So that the game begins with the prompts of the device used here.
+	add_child(InputGuard.new())
 	_save = store.load_save()
 	_show_first_page()
 
@@ -116,12 +118,12 @@ func _build_interface() -> void:
 	add_child(column)
 	column.add_child(InventoryScreen.make_picture(TITLE))
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", InventoryScreen.make_frame("frame_pockets", Vector2i(8, 8), Vector2i(30, 30)))
+	plate.theme_type_variation = &"MenuFrame"
 	column.add_child(plate)
 	var inside := VBoxContainer.new()
 	inside.add_theme_constant_override("separation", 18)
 	plate.add_child(inside)
-	_message = InventoryScreen.make_label(26, InventoryScreen.PARCHMENT)
+	_message = InventoryScreen.make_label(&"LargeLabel")
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inside.add_child(_message)
