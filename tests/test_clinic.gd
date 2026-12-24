@@ -3,7 +3,6 @@ extends SceneTree
 ## restart, still healed. Also visits the clinic and opens the satchel by key.
 
 const DOOR := ExplorationWorld.CLINIC_DOOR
-const INSTINCT_COMMAND := 3
 
 var failures := 0
 var _folder: DirAccess
@@ -30,8 +29,11 @@ func _run() -> void:
 	await _physics(4)
 	await _press(KEY_F)
 	_expect(main.battle.visible, "the interact key starts the encounter")
-	(main.battle.command_grid.get_child(INSTINCT_COMMAND) as Button).pressed.emit()
-	await main.battle.battle_finished
+	friend.receive_damage(999)
+	while main.battle.visible:
+		if main.battle.menu.get_child_count() > 0:
+			await _choose(main, "Instinct")
+		await process_frame
 	await _settle()
 	_expect(main.world.player.position == DOOR, "the party wakes at the clinic: %s" % main.world.player.position)
 	_expect(lead.current_hp == lead.max_hp() and friend.current_hp == friend.max_hp(), "everyone is healed")
@@ -75,10 +77,10 @@ func _run() -> void:
 
 	# A fainted creature is not sent out while another can battle.
 	main.session.party[0].receive_damage(999)
-	main._on_encounter_requested("Mossling", "curious")
-	_expect(main.battle.player_creature == main.session.party[1], "the healthy creature battles")
-	main.battle._on_withdraw()
-	await main.battle.battle_finished
+	main.world.start_encounter(main.world.creature_named("Mossling"))
+	_expect(main.battle.state.active(0) == main.session.party[1], "the healthy creature battles")
+	await _choose(main, "Withdraw")
+	await main.battle.hidden
 	await _settle()
 	main.free()
 
@@ -90,7 +92,7 @@ func _run() -> void:
 	main.free()
 	main = await _start()
 	_expect(main.session.next_fighter() == null, "everyone has fainted in the save")
-	main._on_encounter_requested("Gloamoth", "aggressive")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	await _settle()
 	_expect(not main.battle.visible and main.world.player.position == DOOR, "no battle, but the clinic")
 	_expect(not main.session.needs_care(), "and healed")
@@ -119,6 +121,13 @@ func _start() -> Main:
 	root.add_child(main)
 	await _settle()
 	return main
+
+
+## Press a command of the battle as soon as it is there.
+func _choose(main: Main, command: String) -> void:
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node(command) as Button).pressed.emit()
 
 
 func _satchel(main: Main) -> Dictionary:

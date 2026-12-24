@@ -65,9 +65,13 @@ func _start() -> void:
 
 ## A Mossling joins after a battle and is named at once.
 func _test_naming_a_new_friend() -> void:
-	_main._on_encounter_requested("Mossling", "curious")
-	_main.battle._on_offer_treat()
-	await _main.battle.battle_finished
+	_main.world.start_encounter(_main.world.creature_named("Mossling"))
+	while _main.battle.menu.get_child_count() == 0:
+		await process_frame
+	var offers := _main.battle.menu.get_children().filter(func(button: Node) -> bool: return button.name == &"Offer Food")
+	(offers[0] as Button).pressed.emit()
+	while not _main.progress.visible:
+		await process_frame
 	await _settle()
 	await _press("party")
 	_expect(_main.progress.visible and not _screen.visible, "the party stays closed until the EXP is counted")

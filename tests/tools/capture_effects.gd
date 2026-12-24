@@ -38,7 +38,7 @@ func capture() -> void:
 	root.add_child(main)
 	await process_frame
 	main.world.set_player_input_enabled(false)
-	main._on_encounter_requested("Mossling", "curious")
+	main.world.start_encounter(main.world.creature_named("Mossling"))
 	await process_frame
 
 	var page := _new_page()

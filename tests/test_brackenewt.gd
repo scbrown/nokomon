@@ -21,17 +21,22 @@ func _run() -> void:
 	_expect(found != null, "Fernwood contains Brackenewt")
 	if found != null:
 		_expect(found.behavior == "wary", "newt waits for an approach")
-		world.encounter_requested.emit(found.creature_name, found.behavior)
-		var definition = battle.enemy_creature.definition
-		_expect(definition.id == &"brackenewt", "encounter resolves stable resource ID")
+		# It is befriended at its pool, so it is met in battle only as a partner.
+		var newt := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), 4)
+		world.battle([newt] as Array[CreatureInstance], BattleState.Kind.RIVAL)
+		while battle.menu.get_child_count() == 0:
+			await process_frame
+		var definition = battle.state.active(1).definition
+		_expect(definition.id == &"brackenewt", "the world creature names its species")
 		_expect(definition.affinities() == [&"Water"], "sixth species adds Water")
 		_expect(found.creature_texture == definition.battle_texture, "resting art shared with world")
-		_expect(battle.visible, "world signal opens battle")
+		_expect(battle.visible, "the world opens the battle")
 		var idle = definition.battle_idle
 		_expect(idle.get_frame_count(&"idle") == 2, "two idle frames")
 		_expect(idle.get_animation_loop(&"idle"), "idle loops")
 		_expect(idle.get_animation_speed(&"idle") == 2.0, "half-second poses")
-		var portrait = battle.enemy_texture
+		var portrait = battle.actors[1].portrait
+		battle.actors[1].stand(newt)
 		portrait.set_process(false)
 		var first = portrait.texture
 		_expect(first.get_size() == Vector2(32, 32), "32 px resting art")
@@ -43,7 +48,8 @@ func _run() -> void:
 		battle.hide()
 		portrait._process(0.5)
 		_expect(portrait.texture == first, "hidden battle pauses")
-		battle.start_battle("Brackenewt", "wary")
+		battle.show()
+		battle.actors[1].stand(newt)
 		portrait.set_process(false)
 		_expect(portrait.texture == first, "new battle resets idle")
 		if "--screenshots" in OS.get_cmdline_user_args():

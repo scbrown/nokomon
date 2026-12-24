@@ -1,15 +1,13 @@
 extends SceneTree
-## Show the battle interface art in the running game, at the size it is drawn
-## for: a 640 x 360 view at 2x.
+## Lay every part of the battle interface art out beside the existing sprites,
+## with a copy in gray, at the size it is drawn for: a 640 x 360 view at 2x.
 ##
-## godot --path . --script tests/tools/capture_battle_ui.gd -- /tmp/screen.png /tmp/parts.png [creature scale]
+## godot --path . --script tests/tools/capture_battle_ui.gd -- /tmp/parts.png
 ##
-## The first picture is a mock battle screen over a real encounter. The second
-## lays every part out beside the existing sprites, with a copy in gray.
+## capture_battle.gd shows the parts in use.
 
 const ART := "res://assets/gen/battle/"
 const CREAM := Color("#f0e2bd")
-const INK := Color("#202c27")
 const MINT := Color("#a4d6ad")
 const AFFINITIES: Array[String] = [
 	"fire", "water", "earth", "air", "plant", "ice", "ghost",
@@ -29,8 +27,6 @@ const MARGINS := {
 }
 
 var font: Font
-## Screen pixels for one creature pixel; the interface is always at 2.
-var creature_scale := 4
 
 
 func _initialize() -> void:
@@ -40,29 +36,13 @@ func _initialize() -> void:
 func capture() -> void:
 	root.size = Vector2i(1280, 720)
 	font = _pixel_font()
-	var main: Main = load("res://src/main/main.tscn").instantiate()
-	# The familiar is named already, so there is no opening scene.
-	main.session.world_state.set_fact(&"familiar_name", "Wick")
-	root.add_child(main)
-	await process_frame
-	main.world.set_player_input_enabled(false)
-	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 5, "Ember")
-	vole.receive_damage(9)
-	main.session.party.push_front(vole)
-	main._on_encounter_requested("Mossling", "curious")
-	await process_frame
-	var args := OS.get_cmdline_user_args()
-	if args.size() > 2:
-		creature_scale = int(args[2])
-	var view := _new_view(main.battle)
-	_build_screen(view, main.battle)
-	var result := await _save(args[0])
-	view.queue_free()
-	if args.size() > 1:
-		view = _new_view(main.battle)
-		_build_parts(view)
-		result = result if result != OK else await _save(args[1])
-	quit(result)
+	var view := Control.new()
+	view.size = Vector2(640, 360)
+	view.scale = Vector2(2, 2)
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	root.add_child(view)
+	_build_parts(view)
+	quit(await _save(OS.get_cmdline_user_args()[0]))
 
 
 func _save(path: String) -> Error:
@@ -70,46 +50,6 @@ func _save(path: String) -> Error:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	return root.get_texture().get_image().save_png(path)
-
-
-## A 640 x 360 view at 2x on top of the battle screen.
-func _new_view(parent: Control) -> Control:
-	var view := Control.new()
-	view.size = Vector2(640, 360)
-	view.scale = Vector2(2, 2)
-	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	parent.add_child(view)
-	return view
-
-
-func _build_screen(view: Control, battle: BattleScreen) -> void:
-	_sprite(view, "backdrop_forest", Vector2.ZERO)
-	_creature(view, battle.enemy_creature, Vector2(462, 183))
-	_creature(view, battle.player_creature, Vector2(170, 222))
-	_sprite(view, "intent_bubble", Vector2(490, 100))
-	_sprite(view, "intent_guard", Vector2(496, 105))
-
-	var enemy := battle.enemy_creature
-	_frame(view, "card_opponent", Rect2(26, 16, 186, 40))
-	_sprite(view, "medallion_opponent", Vector2(14, 22))
-	_sprite(view, "affinity_" + String(enemy.definition.affinity).to_lower(), Vector2(20, 28))
-	_text(view, enemy.nickname, Vector2(48, 20), CREAM)
-	_text(view, "Lv. %d" % enemy.level, Vector2(150, 20), CREAM, 50)
-	_hp_bar(view, Rect2(47, 38, 134, 10), 1.0)
-	_status(view, "soaked", Vector2(44, 58))
-
-	var player := battle.player_creature
-	_frame(view, "card_player", Rect2(26, 240, 200, 52))
-	_sprite(view, "medallion_player", Vector2(14, 246))
-	_sprite(view, "affinity_" + String(player.definition.affinity).to_lower(), Vector2(20, 252))
-	_text(view, player.nickname, Vector2(48, 244), INK)
-	_text(view, "Lv. %d" % player.level, Vector2(140, 244), INK, 50)
-	_hp_bar(view, Rect2(47, 262, 142, 10), float(player.current_hp) / player.max_hp())
-	_text(view, "%d / %d" % [player.current_hp, player.max_hp()], Vector2(48, 276), CREAM)
-
-	for i in COMMANDS.size():
-		var state := "_focus" if i == 0 else ("_disabled" if i == 3 else "")
-		_command(view, COMMANDS[i], state, Rect2(18 + i * 153, 300, 145, 50))
 
 
 func _build_parts(view: Control) -> void:
@@ -202,17 +142,6 @@ func _frame(view: Control, id: String, rect: Rect2, margins := "") -> void:
 	patch.position = rect.position
 	patch.size = rect.size
 	view.add_child(patch)
-
-
-## Stands the creature on `feet`. Both sides share one whole-number scale.
-func _creature(view: Control, creature: CreatureInstance, feet: Vector2) -> void:
-	var zoom := creature_scale / 2.0
-	var shadow := _sprite(view, "creature_shadow", feet - Vector2(14, 5) * zoom)
-	shadow.scale = Vector2(zoom, zoom)
-	var texture := creature.definition.battle_texture
-	var ground := Vector2(texture.get_width() / 2.0, texture.get_image().get_used_rect().end.y)
-	var picture := _picture(view, texture, feet - ground * zoom)
-	picture.scale = Vector2(zoom, zoom)
 
 
 func _sprite(view: Control, id: String, at: Vector2) -> TextureRect:

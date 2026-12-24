@@ -136,9 +136,10 @@ func _test_decline_then_accept() -> void:
 func _test_befriending() -> void:
 	await _start()
 	var moss := _lead("mossling", 6, 1669)
-	_main._on_encounter_requested("Mossling", "curious")
-	_main.battle._on_offer_treat()
-	await _main.battle.battle_finished
+	_main.world.start_encounter(_main.world.creature_named("Mossling"))
+	await _choose("Offer Food")
+	await _main.battle.hidden
+	await process_frame
 	_same([moss.level, moss.experience], [7, 559], "befriending gives the same 560")
 	_same(_main.session.party.size(), 3, "the friend joined")
 	_same(_main.session.party[2].experience, 0, "and gets none")
@@ -155,9 +156,10 @@ func _test_befriending() -> void:
 
 func _test_no_progress_without_a_win() -> void:
 	await _start()
-	_main._on_encounter_requested("Gloamoth", "aggressive")
-	_main.battle._on_withdraw()
-	await _main.battle.battle_finished
+	_main.world.start_encounter(_main.world.creature_named("Gloamoth"))
+	await _choose("Withdraw")
+	await _main.battle.hidden
+	await process_frame
 	_same(_main.session.party[0].experience, 0, "no EXP for withdrawing")
 	_expect(not _main.progress.visible, "and no summary")
 	await process_frame
@@ -187,11 +189,20 @@ func _lead(id: StringName, level: int, experience: int) -> CreatureInstance:
 	return creature
 
 
+## Press a command of the battle as soon as it is there.
+func _choose(command: String) -> void:
+	while _main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(_main.battle.menu.get_node(command) as Button).pressed.emit()
+
+
 func _win(opponent: String) -> void:
-	_main._on_encounter_requested(opponent, "curious")
-	_main.battle.enemy_creature.current_hp = 1
-	(_main.battle.command_grid.get_child(0) as Button).pressed.emit()
-	await _main.battle.battle_finished
+	_main.world.start_encounter(_main.world.creature_named(opponent))
+	_main.battle.state.active(1).current_hp = 1
+	while _main.battle.visible:
+		if _main.battle.menu.get_child_count() > 0:
+			_main.battle._chosen.emit(_main.battle.state.available_actions(0)[0])
+		await process_frame
 
 
 func _saved() -> SaveData:

@@ -83,8 +83,8 @@ existing curious Mossling encounter in Fernwood (near world position 1180, 430).
 Its two 32×32 idle frames keep the feet planted while the body breathes and the
 leaf crown sways. `pxl build` regenerates both PNGs in `assets/gen/`.
 The creature resource supplies a looping `SpriteFrames` idle at two frames per
-second; battle portraits fit it inside the existing 220×145 enemy area with
-nearest-neighbor filtering. Creatures without an idle retain their static art.
+second; the battle screen draws it at four screen pixels for each of its own,
+with nearest-neighbor filtering. Creatures without an idle retain their static art.
 The overworld uses the first frame. Ecology, recruitment details, and final
 species design remain open.
 
@@ -235,7 +235,7 @@ selection, shrub count, valid tile data, filtering, and layer order.
 **Brackenewt** is a provisional Water-affinity woodland newt, bringing the
 prototype roster to six species. Its fern-shaped tail and pale throat use only
 colors from the shared earthy palette. It waits warily in eastern Fernwood at
-world position (1650, 650); approaching and interacting opens its battle.
+world position (1650, 650), where it is befriended at its pool without a battle.
 The resting overworld pose and two-frame battle idle are authored in
 `art/pxl/creatures/brackenewt.pxl`. At two frames per second, the throat expands
 and the tail tip lifts while the feet stay planted. Detailed ecology and
@@ -249,7 +249,7 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --script tests/test_brackenewt.gd
 ```
 
-The focused test checks the world encounter signal, resource identity, Water
+The focused test checks the battle opened by the world, resource identity, Water
 affinity, shared resting art, frame dimensions, visible pose differences,
 looping, pause, and reset. With a display, append `-- --screenshots` to capture
 the [resting](design/screenshots/brackenewt-battle-0.png) and
@@ -299,6 +299,24 @@ says so.
 ```sh
 godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
+```
+
+## Battles
+
+`src/battle/engine/` decides everything that happens in a battle.
+`src/battle/battle_screen.gd` asks the player what to do and plays the engine's
+events back one by one; holding the confirm key, a mouse button or a finger
+hurries them. Arrows, WASD, stick, D-pad, mouse and touch all move the same
+focus. Every battle starts with `await world.battle(opponents, kind)`.
+
+![A whole wild battle, from refused food to a new friend](design/verification/battle-screen/battle.gif)
+
+[Pictures of each state](design/verification/battle-screen), also at 640×360.
+
+```sh
+godot --headless --path . --script tests/test_battle_screen.gd
+godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- wild <folder>
+godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- rival <folder>
 ```
 
 ## The clinic

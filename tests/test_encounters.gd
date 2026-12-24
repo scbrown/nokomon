@@ -1,0 +1,299 @@
+extends SceneTree
+## Plays the rival and the guardian in the main scene with a temporary save and
+## nothing but keys: turned away, lost and won, with a restart after each.
+
+const PATH := Vector2(964, 501)
+## As far away as a player who has walked up to it in a hurry.
+const HOLLOW := Vector2(2340, 513)
+const SLUICE := Vector2(2721, 570)
+const MOST_PRESSES := 600
+
+var failures := 0
+var _path: String
+var _main: Main
+## Every line and question that was shown since _press_on() began.
+var _heard := ""
+var _battled := false
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	# More and equally long steps: the same walk in an eighth of the time.
+	Engine.time_scale = 8.0
+	Engine.physics_ticks_per_second = 480
+	Engine.max_physics_steps_per_frame = 16
+	var folder := DirAccess.create_temp("nokomon_encounter_test")
+	_path = folder.get_current_dir().path_join("save.json")
+	_test_data()
+	await _test_rival()
+	DirAccess.remove_absolute(_path)
+	await _test_guardian()
+	DirAccess.remove_absolute(_path)
+	await _test_water_decided_first()
+	folder = null
+	print("encounters: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _test_data() -> void:
+	var rival := ContentCatalog.encounter(&"corin_vale")
+	_expect(rival.kind == BattleState.Kind.RIVAL and rival.create_party().size() == 3, "the rival has three creatures")
+	_expect(rival.create_party()[0] != rival.create_party()[0], "new ones for every battle")
+	var guardian := ContentCatalog.encounter(&"hollow_guardian")
+	_expect(guardian.kind == BattleState.Kind.GUARDIAN and guardian.create_party().size() == 1, "the guardian is alone")
+	var antlermoth := guardian.create_party()[0]
+	_expect(antlermoth.definition.recruitment == null, "it cannot be recruited")
+
+	# The change of manner: nothing but strikes above half HP, and at half it
+	# waits, which the intent shows before it happens.
+	var friend := CreatureInstance.new(ContentCatalog.creature(&"srmimilghel"), 30)
+	var battle := BattleState.create([friend], [antlermoth], guardian.kind)
+	antlermoth.current_hp = antlermoth.max_hp() / 2 + 1
+	_expect(battle.enemy_intent() == OpponentChoice.STRIKE, "above half its HP it strikes")
+	antlermoth.current_hp = antlermoth.max_hp() / 2
+	_expect(battle.enemy_intent() == OpponentChoice.GUARD, "at half its HP it is seen to wait")
+	var blow := _damage_in(battle.submit(BattleAction.use_move(&"settle_in")))
+	_expect(blow == 0, "it deals nothing while it waits")
+	var calm_blow := _damage_in(battle.submit(BattleAction.use_move(&"loam_shove")))
+	friend.current_hp = friend.max_hp()
+	battle = BattleState.create([friend], [antlermoth], guardian.kind)
+	antlermoth.current_hp = antlermoth.max_hp() / 2
+	battle.submit(BattleAction.use_move(&"loam_shove"))
+	antlermoth.current_hp = antlermoth.max_hp() / 2
+	var struck_blow := _damage_in(battle.submit(BattleAction.use_move(&"loam_shove")))
+	_expect(struck_blow >= calm_blow * 2, "struck while it waits it hits much harder: %d, not %d" % [struck_blow, calm_blow])
+	_expect(not battle.available_actions(0).any(func(action: BattleAction) -> bool:
+		return action.kind == BattleAction.Kind.OFFER or action.kind == BattleAction.Kind.WITHDRAW
+	), "no food and no leaving")
+
+
+func _damage_in(events: Array[BattleEvent]) -> int:
+	var total := 0
+	for event in events:
+		if event.kind == &"damage" and event.side == BattleState.PLAYER:
+			total += event.data.amount
+	return total
+
+
+func _test_rival() -> void:
+	await _start()
+	var corin: Node2D = _feature("Rival")._corin
+	# One creature: he only talks.
+	await _meet(PATH)
+	_expect(_heard.contains("two that are fit") and not _battled, "he turns one creature away: " + _heard)
+	_expect((await _walk_right(PATH)) < corin.position.x, "he cannot be walked through")
+	_expect((await _walk_right(PATH + Vector2(0, 60))) > corin.position.x + 40, "but around")
+	# Two, one of them fainted.
+	var friend := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5)
+	_main.session.add_friend(friend)
+	friend.current_hp = 0
+	await _meet(PATH)
+	_expect(_heard.contains("two that are fit") and not _battled, "a fainted one does not count")
+
+	# Fit: he says why, and "Not yet" is an answer.
+	friend.current_hp = friend.max_hp()
+	await _meet(PATH, false)
+	_expect(_heard.contains("mother carries water") and _heard.contains("Take your time"), "his reason: " + _heard)
+	_expect(not _battled, "no battle unless the player wants it")
+
+	# Lost: the clinic, nothing decided, and he can be challenged again.
+	_make_weak()
+	await _meet(PATH)
+	_expect(_battled and not _heard.contains("mother"), "he does not tell his story twice")
+	_expect_lost(&"rival_beaten")
+	_main.free()
+	await _start()
+	_expect_lost(&"rival_beaten")
+	_expect(_feature("Rival")._corin.position == corin_place(false), "he still waits on the path")
+
+	# Won.
+	_make_strong()
+	await _meet(PATH)
+	_expect(_battled and _heard.contains("Lantern, Clinker, Datum"), "won, and he talks: " + _heard)
+	_expect_won(&"rival_beaten")
+	_expect(_main.session.party[0].experience > 0, "EXP for the battle")
+	_expect((await _walk_right(PATH)) > 1100, "he has stepped off the path")
+	_main.free()
+	await _start()
+	_expect_won(&"rival_beaten")
+	_expect(_feature("Rival")._corin.position == corin_place(true), "he stands beside the path after a restart")
+	await _meet(corin_place(true) + Vector2(0, 45))
+	_expect(not _battled and _heard.contains("guardian"), "and only talks: " + _heard)
+	_main.session.world_state.set_fact(&"guardian_calmed", true)
+	await _meet(corin_place(true) + Vector2(0, 45))
+	_expect(not _battled and _heard.contains("quiet in there"), "he has heard of the guardian: " + _heard)
+	_main.free()
+
+
+func corin_place(beaten: bool) -> Vector2:
+	var script: Script = load("res://src/world/features/rival.gd")
+	return script.ASIDE if beaten else script.ON_THE_PATH
+
+
+func _test_guardian() -> void:
+	var script: Script = load("res://src/world/features/guardian.gd")
+	await _start()
+	_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5))
+	_expect((await _walk_right(HOLLOW)) < script.ON_WATCH.x, "it stands in the way")
+	await _meet(HOLLOW, false)
+	_expect(not _battled and _heard.contains("people once cut") and _heard.contains("three times as hard"), "its reason and its warning: " + _heard)
+
+	_make_weak()
+	await _meet(HOLLOW)
+	_expect(_battled, "it battles")
+	_expect_lost(&"guardian_calmed")
+	_main.free()
+	await _start()
+	_expect_lost(&"guardian_calmed")
+	_expect(_feature("Guardian")._antlermoth.position == script.ON_WATCH, "it still stands there")
+	_expect((await _walk_right(Vector2(2500, 580))) < 2544, "the roots are closed")
+
+	_make_strong()
+	await _meet(HOLLOW)
+	_expect(_battled and _heard.contains("steps aside"), "it is calm: " + _heard)
+	_expect_won(&"guardian_calmed")
+	_expect_calm(script)
+	_expect(_main.session.party.size() == 2 and _main.session.sanctuary.is_empty(), "it has not been recruited")
+	_expect((await _walk_right(HOLLOW)) > 2640, "the way to the sluice is open")
+	_main.free()
+	await _start()
+	_expect_won(&"guardian_calmed")
+	_expect_calm(script)
+	await _meet(script.ASIDE + Vector2(0, 60))
+	_expect(not _battled and _heard.contains("lets you pass"), "it only watches: " + _heard)
+
+	# The rival appears at the sluice, too far from his other place to be seen twice.
+	var corin: Node2D = _feature("Rival")._corin
+	_expect(SLUICE.x - corin.position.x > 1280, "nobody sees two of him")
+	for goes_to: String in ["town", "pool"]:
+		_main.session.world_state.set_fact(WaterDecision.FACT, goes_to)
+		await _meet(script.ASIDE + Vector2(0, 60))
+		_expect(_heard.contains("listens to the water") and _heard.contains(goes_to), "it hears the water: " + _heard)
+	_main.free()
+
+
+## Someone who never met the rival can still decide about the water.
+func _test_water_decided_first() -> void:
+	await _start()
+	_main.session.world_state.set_fact(WaterDecision.FACT, "town")
+	_expect(_feature("Rival")._corin.position == corin_place(true), "he leaves the path at once")
+	_main.session.save()
+	_main.free()
+	await _start()
+	_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5))
+	await _meet(corin_place(true) + Vector2(0, 45))
+	_expect(not _battled and _heard.contains(WaterDecision.rival_lines("town")[0]), "nothing left to battle about: " + _heard)
+	_main.free()
+
+
+func _expect_lost(fact: StringName) -> void:
+	_expect(not _main.session.world_state.get_fact(fact), "%s is not set after a loss" % fact)
+	_expect(_main.world.player.position == ExplorationWorld.CLINIC_DOOR, "the player wakes at the clinic")
+	_expect(not _main.session.needs_care(), "and everyone is healed")
+	_expect(_main.world.player.input_enabled and _main.get_node("Interface/Hud").visible, "and may walk")
+
+
+func _expect_won(fact: StringName) -> void:
+	_expect(_main.session.world_state.get_fact(fact) == true, "%s is set" % fact)
+	_expect(SaveStore.new(_path).load_save().world.get_fact(fact) == true, "%s is saved" % fact)
+	_expect(_main.world.player.input_enabled and _main.get_node("Interface/Hud").visible, "the player may walk")
+
+
+func _expect_calm(script: Script) -> void:
+	var antlermoth: Sprite2D = _feature("Guardian")._antlermoth
+	_expect(antlermoth.position == script.ASIDE and antlermoth.visible, "it has stepped aside and is still there")
+	_expect(antlermoth.texture.resource_path.ends_with("calmed.png"), "with calm eyes")
+
+
+func _make_weak() -> void:
+	for creature in _main.session.party:
+		creature.current_hp = 1
+
+
+func _make_strong() -> void:
+	for index in _main.session.party.size():
+		var old := _main.session.party[index]
+		_main.session.party[index] = CreatureInstance.new(old.definition, 40)
+
+
+## Talk to whoever is near `place`, and go on until it is over. In the battle
+## the first command is pressed each time.
+func _meet(place: Vector2, accept := true) -> void:
+	_main.world.place_player(place)
+	await _physics(2)
+	_heard = ""
+	_battled = false
+	await _press(KEY_F)
+	_expect(_main.dialogue.visible, "somebody answers at %s" % place)
+	for press in MOST_PRESSES:
+		if not _is_occupied():
+			return
+		_battled = _battled or _main.battle.visible
+		if _main.dialogue.visible:
+			_heard += _main.dialogue._message.text + " "
+			var asks_to_battle := _main.dialogue._message.text in ["Battle Corin and his three creatures?", "It will not let you pass. What do you do?"]
+			if asks_to_battle and accept:
+				await _press(KEY_S)
+		await _press(KEY_ENTER)
+		await _physics(8)
+	_expect(false, "the meeting at %s ends" % place)
+
+
+func _is_occupied() -> bool:
+	return (
+		_main.dialogue.visible or _main.battle.visible or _main.progress.visible
+		or _feature("Rival")._busy or _feature("Guardian")._busy
+	)
+
+
+## Where the player gets to within two seconds.
+func _walk_right(from: Vector2) -> float:
+	_main.world.place_player(from)
+	Input.action_press("move_right")
+	await _physics(120)
+	Input.action_release("move_right")
+	await _physics(2)
+	return _main.world.player.position.x
+
+
+func _feature(feature_name: String) -> Node:
+	return _main.world.get_node(feature_name)
+
+
+func _start() -> void:
+	_main = load("res://src/main/main.tscn").instantiate()
+	_main.save_store = SaveStore.new(_path)
+	# No opening scene, and light enough to walk into the Hollow.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	_main.session.world_state.set_fact(&"adaptation_glow", true)
+	root.add_child(_main)
+	await _settle()
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+func _physics(frames: int) -> void:
+	for frame in frames:
+		await physics_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)
