@@ -30,9 +30,8 @@ func _run() -> void:
 	await _press(KEY_I, "i")
 	await _press(KEY_G, "g")
 	await _press(KEY_ENTER)
-	# One line about its name, three about the first friend.
-	for line in 4:
-		await _press(KEY_F)
+	# One line about its name.
+	await _press(KEY_F)
 
 	await _walk("move_right", 1.6, "3-following")
 	await create_timer(0.8).timeout
