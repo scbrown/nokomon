@@ -165,7 +165,7 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   *Why a Mossbarrow:* the vision asks for creatures as teachers, and its own page says
   that small birds ride on its back and it walks slowly so as not to wake them. So its
   strength is not the lesson; its patience is.
-  *Why so early in sight, and so late:* the other four skills lead to a place that nobody knew. This one
+  *Why so early in sight, and so late:* the other skills lead to places that nobody knew. This one
   gives an answer to something that the player has walked past ever since.
 - **Behind the boulder:** a glade with an old trunk and a nest in every fork. The Mossbarrow
   lies there from then on, and the birds go home. Whoever stands still there by day has one sit down on
@@ -1693,8 +1693,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
   goes into the water is heard as `world/snag`, a little higher.
-  Whatever heavy rolls or falls is `world/snag`, a little lower. The familiar's fifth skill
-  has the sound of the other four, so it adds no file.
+  Whatever heavy rolls or falls is `world/snag`, a little lower. What the familiar learns
+  has one sound for all of it, so moving adds no file.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while
