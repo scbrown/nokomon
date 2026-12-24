@@ -227,7 +227,7 @@ func _sit_with_it() -> void:
 
 
 ## Wherever the porter is at this hour. They may set out for home while the player is on
-## the way, and then the familiar answers there, so go after them. Behind the door they
+## the way, and then something else answers there, so go after them. Behind the door they
 ## say something else first.
 func _hear_porter(words: String) -> bool:
 	for attempt in 4:
