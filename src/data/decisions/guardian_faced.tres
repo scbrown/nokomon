@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/sluice_shut.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"guardian_faced"
+sort_order = 20
+fact = &"guardian_calmed"
+value = "true"
+title = "The way to the spring"
+made_for = "For whoever needs the water"
+outcome = "You stood before Antlermoth until it grew calm, and the roots let you through."
+price = "nothing guards the old sluice now."
+picture = ExtResource("2")

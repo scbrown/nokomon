@@ -1,7 +1,7 @@
 class_name ItemUse
 extends RefCounted
-## What USE in the satchel answers, as rules without nodes. Cosmetics are not here:
-## the party screen asks who wears them. An answer fits into one row of the satchel,
+## What USE in the satchel answers, as rules without nodes. Cosmetics and the Field
+## Journal are not here: each opens a screen of its own. An answer fits into one row of the satchel,
 ## like a line of the StoryGuide.
 
 const COMPASS := &"wayfinder_compass"

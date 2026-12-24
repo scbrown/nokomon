@@ -1,0 +1,100 @@
+// Mossling in battle: one key frame each for winding up, striking, being hit, using its
+// Instinct and being spent. The creature is the one of mossling.pxl, with its colors and
+// size; its feet stay on the same line. It looks left, so forward is left.
+// An outline is its shape moved one pixel each way.
+{type:'palette',name:'mossling_poses',colors:{
+  _:'transparent',
+  leaf_outline:'#172422', leaf:'#6f9d55', leaf_light:'#bdd28c', foot_outline:'#172422', foot:'#6f9d55', body_outline:'#172422', moss:'#6f9d55', under:'#285f52', light:'#bdd28c', eye:'#172422', glint:'#f3e6bd', mouth:'#172422', cheek:'#ffd16a'}}
+
+// Crouched and leaning away, leaves laid back.
+{type:'sprite',name:'mossling_windup',size:[32,32],palette:'mossling_poses',
+metadata:{points:{head:[17,14],neck:[15,23]}},regions:{
+  leaf:{union:[{polygon:[[16,13],[20,10],[24,9],[26,10],[23,12],[18,14]]},{polygon:[[17,14],[22,13],[27,13],[28,14],[24,15]]}],z:2},
+  leaf_outline:{union:[{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf',transform:'translate(0,-1)'}],z:1},
+  leaf_light:{union:[{line:[[19,11],[24,9]]},{line:[[22,13],[26,13]]}],z:3},
+  foot:{union:[{rect:[8,25,4,2]},{rect:[20,25,4,2]}],z:5},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:4},
+  moss:{union:[{ellipse:[16,19,11,5]},{rect:[8,20,16,5],round:1}],z:7},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:6},
+  under:{base:{union:[{ellipse:[16,19,11,5]},{rect:[8,20,16,5],round:1}]},subtract:[{ellipse:[15,17,12,6]}],z:8},
+  light:{ellipse:[14,18,7,3],z:9},
+  eye:{union:[{rect:[9,17,3,2]},{rect:[16,17,3,2]},{points:[[8,16],[9,16],[18,16],[19,16]]}],z:10},
+  glint:{points:[[10,18],[17,18]],z:11},
+  mouth:{rect:[12,21,3,1],z:12},
+  cheek:{union:[{rect:[7,20,2,1]},{rect:[18,20,2,1]}],z:13},
+}}
+
+// Throws itself forward, mouth wide, leaves streaming behind.
+{type:'sprite',name:'mossling_strike',size:[32,32],palette:'mossling_poses',
+metadata:{points:{head:[14,10],neck:[12,22]}},regions:{
+  leaf:{union:[{polygon:[[13,10],[18,6],[23,4],[26,4],[25,6],[20,9],[15,11]]},{polygon:[[14,11],[20,9],[26,9],[28,10],[25,12],[18,12]]}],z:2},
+  leaf_outline:{union:[{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf',transform:'translate(0,-1)'}],z:1},
+  leaf_light:{union:[{line:[[17,7],[22,5],[25,4]]},{line:[[20,9],[26,9]]}],z:3},
+  foot:{union:[{polygon:[[5,24],[10,24],[9,26],[3,26]]},{polygon:[[20,23],[25,22],[27,24],[24,26],[20,26]]}],z:5},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:4},
+  moss:{union:[{ellipse:[12,17,10,7]},{polygon:[[14,11],[22,15],[25,21],[20,24],[10,24]]}],z:7},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:6},
+  under:{base:{union:[{ellipse:[12,17,10,7]},{polygon:[[14,11],[22,15],[25,21],[20,24],[10,24]]}]},subtract:[{ellipse:[10,15,13,7]}],z:8},
+  light:{ellipse:[10,16,7,5],z:9},
+  eye:{union:[{rect:[4,14,3,3]},{rect:[12,14,3,3]},{points:[[3,12],[4,13],[5,13],[13,13],[14,13],[15,12]]}],z:10},
+  glint:{points:[[4,15],[12,15]],z:11},
+  mouth:{union:[{rect:[7,17,4,4]},{rect:[6,18,6,2]}],z:12},
+  cheek:{union:[{rect:[3,18,2,1]},{rect:[15,18,2,1]}],z:13},
+}}
+
+// Knocked back on its heels, eyes pressed shut, leaves flung forward.
+{type:'sprite',name:'mossling_hit',size:[32,32],palette:'mossling_poses',
+metadata:{points:{head:[19,9],neck:[18,20]}},regions:{
+  leaf:{union:[{polygon:[[18,9],[13,8],[9,5],[8,3],[10,3],[15,6],[19,8]]},{polygon:[[20,9],[18,5],[18,2],[20,2],[22,4],[22,8]]}],z:2},
+  leaf_outline:{union:[{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf',transform:'translate(0,-1)'}],z:1},
+  leaf_light:{union:[{line:[[9,3],[14,6]]},{line:[[19,2],[20,6]]}],z:3},
+  foot:{union:[{polygon:[[6,22],[10,23],[11,26],[8,26],[5,24]]},{polygon:[[19,24],[24,24],[24,26],[19,26]]}],z:5},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:4},
+  moss:{union:[{ellipse:[18,16,9,7]},{ellipse:[17,18,9,6]}],z:7},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:6},
+  under:{base:{union:[{ellipse:[18,16,9,7]},{ellipse:[17,18,9,6]}]},subtract:[{ellipse:[16,14,11,9]}],z:8},
+  light:{ellipse:[18,15,7,5],z:9},
+  eye:{union:[{line:[[13,13],[15,14]]},{line:[[13,15],[15,14]]},{line:[[23,13],[21,14]]},{line:[[23,15],[21,14]]}],z:10},
+  mouth:{rect:[17,17,3,2],z:11},
+  cheek:{union:[{rect:[11,17,2,1]},{rect:[23,17,2,1]}],z:12},
+}}
+
+// Stands tall with its eyes closed and its leaves open to the light.
+{type:'sprite',name:'mossling_instinct',size:[32,32],palette:'mossling_poses',
+metadata:{points:{head:[14,10],neck:[14,21]}},regions:{
+  leaf:{union:[{polygon:[[13,9],[8,8],[4,5],[3,2],[6,2],[11,4],[14,8]]},{polygon:[[15,9],[17,4],[22,2],[25,2],[24,5],[20,8]]}],z:2},
+  leaf_outline:{union:[{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf',transform:'translate(0,-1)'}],z:1},
+  leaf_light:{union:[{polygon:[[4,2],[6,2],[11,5],[12,7],[7,5]]},{polygon:[[17,6],[19,3],[24,2],[20,5]]}],z:3},
+  foot:{union:[{rect:[7,25,4,2]},{rect:[18,25,4,2]}],z:5},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:4},
+  moss:{union:[{ellipse:[14,17,10,7]},{rect:[8,20,12,5]}],z:7},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:6},
+  under:{base:{union:[{ellipse:[14,17,10,7]},{rect:[8,20,12,5]}]},subtract:[{ellipse:[12,14,13,9]}],z:8},
+  light:{ellipse:[13,16,8,5],z:9},
+  eye:{union:[{points:[[8,15],[9,16],[10,16],[11,15]]},{points:[[17,15],[18,16],[19,16],[20,15]]}],z:10},
+  mouth:{points:[[12,18],[13,19],[14,19],[15,18]],z:11},
+  cheek:{union:[{rect:[6,18,2,1]},{rect:[20,18,2,1]}],z:12},
+}}
+
+// Sunk to the ground, leaves hanging over its face.
+{type:'sprite',name:'mossling_spent',size:[32,32],palette:'mossling_poses',
+metadata:{points:{head:[15,17],neck:[14,25]}},regions:{
+  leaf:{union:[{polygon:[[14,16],[10,13],[5,13],[2,16],[1,20],[3,20],[6,17],[10,16],[13,18]]},{polygon:[[15,16],[20,13],[25,14],[28,18],[28,21],[26,20],[23,17],[18,17]]}],z:2},
+  leaf_outline:{union:[{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf',transform:'translate(0,-1)'}],z:1},
+  leaf_light:{union:[{line:[[11,14],[6,14],[3,17]]},{line:[[19,14],[24,15]]}],z:3},
+  foot:{union:[{rect:[5,25,4,2]},{rect:[20,25,4,2]}],z:5},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:4},
+  moss:{union:[{ellipse:[15,22,12,4]},{rect:[4,22,22,5],round:2}],z:7},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:6},
+  under:{base:{union:[{ellipse:[15,22,12,4]},{rect:[4,22,22,5],round:2}]},subtract:[{ellipse:[13,20,14,6]}],z:8},
+  light:{ellipse:[13,21,9,3],z:9},
+  eye:{union:[{rect:[8,21,4,1]},{rect:[17,21,4,1]},{points:[[8,20],[11,22],[20,20],[17,22]]}],z:10},
+  mouth:{rect:[13,23,3,1],z:11},
+  cheek:{union:[{rect:[6,23,2,1]},{rect:[21,23,2,1]}],z:12},
+}}
+
+{type:'animation',name:'mossling_windup',frames:['mossling_windup'],duration:1000,loop:false}
+{type:'animation',name:'mossling_strike',frames:['mossling_strike'],duration:1000,loop:false}
+{type:'animation',name:'mossling_hit',frames:['mossling_hit'],duration:1000,loop:false}
+{type:'animation',name:'mossling_instinct',frames:['mossling_instinct'],duration:1000,loop:false}
+{type:'animation',name:'mossling_spent',frames:['mossling_spent'],duration:1000,loop:false}

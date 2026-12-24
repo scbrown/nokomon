@@ -8,9 +8,9 @@ const FOLDER := "res://assets/gen/battle/"
 const EFFECT_FOLDER := "res://assets/gen/effects/"
 ## Kinds of BattleEvent that never have an effect, and what shows them instead.
 const WITHOUT_EFFECT: Dictionary[StringName, String] = {
-	&"entered": "the creature walks in",
+	&"entered": "the creature leaps in and lands",
 	&"left": "the creature walks out",
-	&"move": "the creature lunges or hops, and what it does follows",
+	&"move": "the creature strikes or shows its Instinct, and what it does follows",
 	&"status_ended": "the tag goes from its card",
 	&"counter_ready": "the creature holds still, in its waiting stance if it has one",
 	&"offered": "the creature hops, or the line says what it needs",
