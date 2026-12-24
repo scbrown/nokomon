@@ -8,7 +8,7 @@ extends SceneTree
 const BATTLES := 200
 const LEVELS: Dictionary[StringName, Array] = {&"corin_vale": [5, 7], &"hollow_guardian": [7, 9]}
 const STARTER := &"ampust"
-const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel"]
+const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit"]
 
 const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
 const Style := BattlePlayer.Style

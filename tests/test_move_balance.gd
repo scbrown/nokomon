@@ -1,12 +1,12 @@
 extends SceneTree
 ## Looks for moves that are always best or never worth a turn. Each creature may
-## use everything it can learn and battles each of the six species alone. A search
+## use everything it can learn and battles each of the first forms alone. A search
 ## finds the best line of play it can, with all its moves and then without each
 ## one. A move is worth something if the result is worse without it.
 
 const LEVEL := 9
-const SPECIES: Array[StringName] = [&"ampust", &"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel"]
-const EVOLVED: Array[StringName] = [&"kilnvole", &"mirewarden", &"mossbarrow"]
+const SPECIES: Array[StringName] = [&"ampust", &"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit"]
+const EVOLVED: Array[StringName] = [&"kilnvole", &"mirewarden", &"mossbarrow", &"levinback", &"ringram"]
 const TRIES := 45
 ## No move may take more of the turns than this.
 const MOST_SHARE := 0.65

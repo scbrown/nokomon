@@ -3,7 +3,9 @@ extends SceneTree
 const POINTS := [&"head", &"neck"]
 ## Creatures already in the game. Art made ahead of its creature data is listed
 ## in the attachment points too, and is checked here once that data exists.
-const PLAYABLE := ["brackenewt", "cindervole", "gloamoth", "mossling"]
+const PLAYABLE := [
+	"brackenewt", "cindervole", "gloamoth", "mossling", "sparchin", "levinback", "lambcap", "ringram", "galewit",
+]
 
 var failures := 0
 

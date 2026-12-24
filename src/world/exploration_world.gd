@@ -111,7 +111,7 @@ func reward_friendship(friend: CreatureInstance) -> void:
 ## What lies around a battle that begins where the player stands: town, forest or
 ## hollow.
 func battle_place() -> StringName:
-	if _is_in_lane(player.position):
+	if is_in_lane(player.position):
 		return &"forest"
 	if player.position.x >= HOLLOW_X:
 		return &"hollow"
@@ -156,12 +156,12 @@ func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
 
 ## The settlement and the surroundings of the clinic.
 func is_safe_ground(position_value: Vector2) -> bool:
-	if _is_in_lane(position_value):
+	if is_in_lane(position_value):
 		return false
 	return position_value.x < SETTLEMENT_RIGHT or position_value.distance_to(CLINIC_DOOR) < CLINIC_PEACE
 
 
-func _is_in_lane(position_value: Vector2) -> bool:
+static func is_in_lane(position_value: Vector2) -> bool:
 	return Rect2(LANE_CORNER, LANE_SIZE).has_point(position_value)
 
 

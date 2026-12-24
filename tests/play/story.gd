@@ -254,7 +254,7 @@ func _train_until(check: Callable) -> int:
 			return -1
 		var found: VisibleCreature
 		for creature: VisibleCreature in hands.world._creatures:
-			if creature.is_away or not creature.spawn.roams:
+			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
 				continue
 			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
 				found = creature
