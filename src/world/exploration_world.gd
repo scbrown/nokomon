@@ -204,13 +204,6 @@ func place_player(position_value: Vector2) -> void:
 	_camera.reset_smoothing()
 
 
-## The same for a game that goes on. The world may have changed since it was closed.
-func wake_player(place: Vector2) -> void:
-	for feature in _features:
-		place = feature.wakes_at(place)
-	place_player(place)
-
-
 ## Where a step really ends: inside the world, out of what is solid, and
 ## sliding along it. A player who already stands in a blocked place may walk
 ## out, so that nothing can ever lock them in.

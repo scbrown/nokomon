@@ -366,7 +366,7 @@ func _report_item_result(message: String) -> void:
 func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
-		world.wake_player(session.player_position)
+		world.place_player(session.player_position)
 		notice.text = "Welcome back. Your journey continues." if save_store.notice.is_empty() else save_store.notice
 	elif save_store != null and not save_store.notice.is_empty():
 		notice.text = save_store.notice

@@ -377,12 +377,15 @@ func _test_question() -> void:
 	await _seconds(0.1)
 	_expect(main.dialogue._speaker.text == "The stone", "which can be looked at")
 	await _read_to_the_end()
+	# Closed where the stone came up.
 	var in_stone := Listening.STONE_BASE.get_center()
 	_expect(main.world._is_blocked(in_stone), "the stone is solid")
-	main.world.wake_player(in_stone)
-	_expect(not main.world._is_blocked(main.world.player.position) and main.world.player.position.distance_to(in_stone) < 40.0, "nobody wakes up inside it: %s" % main.world.player.position)
+	main.world.player.position = in_stone
+	main.session.save()
 	main.free()
 	_start_again()
+	_expect(SaveStore.new(_path).load_save().player_position.distance_to(in_stone) < 1.0, "it was closed inside the stone")
+	_expect(not main.world._is_blocked(main.world.player.position) and main.world.player.position.distance_to(in_stone) < 40.0, "nobody wakes up in it: %s" % main.world.player.position)
 	_expect(listening._stone.visible and OldTalk.word(OldTalk.ANTLERMOTH, main.session) == "Kept.", "also after loading")
 	main.free()
 
