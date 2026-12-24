@@ -50,7 +50,7 @@ func _play(goes_to: String) -> void:
 	need = " ".join(await _talk(main, TRACKS))
 	_expect(need.contains("gone") and need.contains("Hollow"), "the tracks tell the pool's need: " + need)
 	_expect((await _walk_right(main, Vector2(2500, 510))) < 2544, "roots close the way")
-	_expect((await _walk_right(main, Vector2(2500, 200))) < 2544, "and there is no way around")
+	_expect((await _walk_right(main, Vector2(2500, 230))) < 2544, "and there is no way around")
 	_expect((await _walk_right(main, Vector2(2500, 900))) < 2544, "on either side")
 	_expect((await _talk(main, Vector2(2523, 591))).size() > 0, "the roots explain themselves")
 	_expect(WaterDecision.made(main.session.world_state) == "", "nothing is decided")
@@ -58,7 +58,7 @@ func _play(goes_to: String) -> void:
 	# Calm: the way opens, and both costs are named before the choice.
 	main.session.world_state.set_fact(&"guardian_calmed", true)
 	_expect((await _walk_right(main, Vector2(2500, 510))) > 2640, "the way to the sluice is open")
-	_expect((await _walk_right(main, Vector2(2500, 200))) < 2544, "only through the gap")
+	_expect((await _walk_right(main, Vector2(2500, 230))) < 2544, "only through the gap")
 	var told := " ".join(await _decide(main, 2, -1))
 	_expect(told.contains("Brackenewts are gone") and told.contains("mill keeper has to leave"), "both costs: " + told)
 	_expect(WaterDecision.made(main.session.world_state) == "", "it can be left for later")

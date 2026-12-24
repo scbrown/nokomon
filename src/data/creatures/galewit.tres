@@ -44,6 +44,7 @@ learnset = Dictionary[StringName, int]({
 &"gale_stoop": 7
 })
 behavior = "wary"
+adaptation_id = &"glide"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")

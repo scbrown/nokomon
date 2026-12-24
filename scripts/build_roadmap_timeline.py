@@ -41,13 +41,15 @@ ALT = (
     "and people who take sides."
 )
 
+# The familiar with all that it can learn so far: its sheet, and the marks over it.
+LEARNED = ("familiar/familiar", *(f"familiar/mark_{mark}" for mark in ("glow", "burrow", "track", "swim", "glide")))
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
         ("item_field_journal", None, "The first story, played by hand"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
-        ("familiar/familiar_glow_burrow_track_swim", 26, "More for the familiar to learn"),
+        (LEARNED, 26, "More for the familiar to learn"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),
@@ -223,10 +225,11 @@ def panel(pictures, part, height, styles):
         css = f"l{part}{index}"
         at = moment(part * WIDTH + WIDTH * (index + 0.5) / len(lines) * 0.9)
         styles.append(lights_up(css, at, 0.6))
-        w, h = pictures.size(name)
         if frame is not None:
-            picture = pictures.crop(name, (frame * 24, 0, 24, 24), 18, y, 1)
+            sheets = (name,) if isinstance(name, str) else name
+            picture = "".join(pictures.crop(sheet, (frame * 24, 0, 24, 24), 18, y, 1) for sheet in sheets)
         else:
+            w, h = pictures.size(name)
             scale = 1.5 if max(w, h) == 16 else min(1, 24 / max(w, h))
             picture = pictures.draw(name, 18 + (24 - w * scale) / 2, y + (24 - h * scale) / 2, scale)
         result.append(f'<g class="{css}">{picture}{text(54, y + 18, 18, "clinic_text", content)}</g>')

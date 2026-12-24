@@ -23,7 +23,7 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 15)
 	add_child(row)
-	_picture = InventoryScreen.make_picture(Familiar.FRAMES[""].get_frame_texture(POSE, 0))
+	_picture = InventoryScreen.make_picture(Familiar.PLAIN.get_frame_texture(POSE, 0))
 	row.add_child(_picture)
 	_outfit = CosmeticLayer.new()
 	_outfit.creature_id = AttachmentPoints.FAMILIAR

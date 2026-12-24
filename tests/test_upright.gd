@@ -139,7 +139,7 @@ func _test_talks() -> void:
 	await _settle()
 	var naming := NamingBox.new()
 	box.get_parent().add_child(naming)
-	naming.ask("What will you call it?", LONGEST_NAME, Familiar.PORTRAITS[""])
+	naming.ask("What will you call it?", LONGEST_NAME, Familiar.portrait_of(""))
 	await _settle()
 	_check(naming, "naming the familiar")
 	naming.free()

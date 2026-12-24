@@ -47,6 +47,7 @@ const WAYS: Dictionary[String, String] = {
 	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"ferried": "It rose beside you and took your familiar out onto the water.",
+	"taught": "It let your familiar jump along with its young.",
 	"followed": "You walked ahead, and it came along behind you.",
 	"came_back": "You came back, evening after evening.",
 	"herd": "You went with the herd, both of you, to the end of the old path.",
@@ -66,6 +67,7 @@ const HOURS: Dictionary[String, String] = {
 	"ferries": "In the evening it takes small ones across the pond.",
 	"glides": "It is faster on wet ground.",
 	"waits": "In the evening it sits by the rails, in the rain as well.",
+	"soars": "By day it rides the wind where a slope sends it up.",
 	"roused": "Rain wakes it, even by day.",
 }
 const PARTS: Dictionary[WorldClock.Part, String] = {
