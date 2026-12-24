@@ -226,22 +226,24 @@ func _sit_with_it() -> void:
 	await hands.wait(0.2)
 
 
-## Wherever the porter is at this hour, once they stand still. Behind the door they say
-## something else first.
+## Wherever the porter is at this hour. They may set out for home while the player is on
+## the way, and then the familiar answers there, so go after them. Behind the door they
+## say something else first.
 func _hear_porter(words: String) -> bool:
-	for attempt in 3:
+	for attempt in 4:
 		await hands.until(func() -> bool: return not PeopleDay.step_of(&"porter", main.session.clock).is_walking(), 30.0)
-		if await hands.use(tarry.porter_place(), Tarry.REACH):
-			break
-	# A line needs a key to be there at once and another to go on.
-	for pressed in 16:
-		if hands.visible_words().contains(words):
-			return true
-		if not main.dialogue.visible:
-			break
-		await hands.press(KEY_F)
-		await hands.wait(0.2)
-	return hands.visible_words().contains(words)
+		if not await hands.use(tarry.porter_place(), Tarry.REACH):
+			continue
+		# A line needs a key to be there at once and another to go on.
+		for pressed in 16:
+			if hands.visible_words().contains(words):
+				return true
+			if not main.dialogue.visible:
+				break
+			await hands.press(KEY_F)
+			await hands.wait(0.2)
+		await hands.finish_talking()
+	return false
 
 
 ## In the bed of the clinic.
