@@ -15,17 +15,19 @@ func _run() -> void:
 	main.world.set_player_input_enabled(false)
 	var ampust: CreatureInstance = main.session.party[0]
 
-	# Only Ampust, which has no attachment points. The familiar can always help.
+	# The first friend can wear something from the start, and so can the familiar.
 	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	main._on_item_action_requested(&"copper_goggles")
 	var screen := main.party_screen
 	_expect(screen.visible, "who wears it?")
 	screen._cards[0].pressed.emit()
-	_expect(screen.visible and screen._status.text == "Ampust has no good place for the Copper Goggles.", "not Ampust")
-	_expect(ampust.cosmetics.is_empty(), "Ampust is unchanged")
+	_expect(ampust.cosmetics == {&"head": &"copper_goggles"}, "Ampust")
+	_expect(main.notice.text == "Ampust now wears the Copper Goggles.", "said by name")
+	main._on_item_action_requested(&"copper_goggles")
 	screen._familiar_card.pressed.emit()
-	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "but the familiar")
-	_expect(main.notice.text == "Wick now wears the Copper Goggles.", "said by name")
+	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "or the familiar")
+	_expect(main.notice.text == "Wick now wears the Copper Goggles. Ampust gave it up.", "one at a time")
+	await _test_hand_drawn(main)
 
 	# Befriend a Brackenewt; the goggles go on its head.
 	var newt := CreatureInstance.new(load("res://src/data/creatures/brackenewt.tres"), 4)
@@ -107,6 +109,37 @@ func _run() -> void:
 
 	print("cosmetics: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## Cosmetics on Ampust and Srmimilghel have the pixels of the creatures beside them.
+func _test_hand_drawn(main: Main) -> void:
+	for id: StringName in [&"ampust", &"srmimilghel"]:
+		var friend := CreatureInstance.new(ContentCatalog.creature(id), 6)
+		_expect(friend.wear(&"straw_boater") and friend.wear(&"knitted_scarf"), "%s wears a hat and a scarf" % id)
+		var guest := ClinicGuest.new(friend)
+		_expect(is_equal_approx(guest.cosmetic_pixel() * guest.scale.x, ExplorationWorld.PIXEL), "%s in the sanctuary" % id)
+		guest.free()
+		var actor := BattleActor.new(BattleState.PLAYER, Vector2.ZERO)
+		root.add_child(actor)
+		for view_pixel: float in [1.0, 2.0, 3.0, 4.0]:
+			actor.view_pixel = view_pixel
+			actor.stand(friend)
+			await process_frame
+			_expect(actor.portrait.cosmetic_layer.rects()[0][1].size == Vector2(13, 7) * 2.0, "%s in battle" % id)
+		actor.free()
+		var card := PartyCard.new(0)
+		root.add_child(card)
+		card.show_creature(friend)
+		card.size = Vector2(320, 160)
+		await process_frame
+		var layer := card._portrait.cosmetic_layer
+		_expect(layer.rects()[0][1].size == Vector2(13, 7) * 2.0, "%s on its card" % id)
+		# The picture without its margins fills the card, and the hat follows it.
+		var used := Rect2(friend.definition.battle_texture.get_image().get_used_rect())
+		var whole := layer.texture_rect()
+		var drawn := Rect2(whole.position + used.position * whole.size / layer.texture_size, used.size * whole.size / layer.texture_size)
+		_expect(is_equal_approx(drawn.size.x, PartyCard.PORTRAIT_SIZE) and Rect2(Vector2.ZERO, layer.size).grow(0.1).encloses(drawn), "%s is trimmed: %s" % [id, drawn])
+		card.free()
 
 
 ## USE in the satchel, then pick who wears it.
