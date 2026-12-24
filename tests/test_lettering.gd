@@ -189,6 +189,10 @@ func _test_satchel() -> void:
 		satchel.show_status(StoryGuide.LINES[step].replace("{name}", "Mothwickling"))
 		await _settle()
 		_check_fit(satchel, step)
+	for text in _texts(["res://src/game/item_use.gd"], "Mothwickling"):
+		satchel.show_status(text)
+		await _settle()
+		_check_fit(satchel, text)
 	_main._close_inventory()
 
 
