@@ -70,7 +70,7 @@ One hand drew it all, so these hold for every new picture in the world:
 - A cosmetic has to be seen on whoever wears it. The first neckerchief had the green of
   Mossling and is madder red now, a color that no creature has; its ID and its files are
   still called `green_neckerchief`, because saves know it by that (**Proposal**).
-- Ampust and Srmimilghel were drawn by the owner on a finer grid, and nothing is painted
+- Ampust and Srmimilghel were drawn by a player on a finer grid, and nothing is painted
   into their pictures. Where a cosmetic sits on them is in `points.json` beside each
   picture, their cuts are in `accessories/hand_drawn_cuts.pxl`, and what lies outside
   `neck_area` is not drawn, so that a scarf ends where the body does. What they wear has

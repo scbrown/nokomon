@@ -29,7 +29,7 @@ today. "At level 1" is what a creature starts from; every level adds to it.
 
 <!-- end of table -->
 
-Ampust and Srmimilghel are drawn by the owner of the game. All the others are shown with each
+Ampust and Srmimilghel are drawn by a player. All the others are shown with each
 of their pixels four times as wide and high.
 
 <!-- table: creature-pages -->
