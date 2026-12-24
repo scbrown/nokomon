@@ -134,7 +134,7 @@ func let_go() -> void:
 # --- What is on the screen ---
 
 
-## battle, naming, line, choice, asking, progress, party, satchel, menu, world, or
+## battle, naming, line, choice, asking, progress, party, journal, satchel, menu, world, or
 ## busy when nothing takes a key now.
 func screen() -> StringName:
 	if main == null:
@@ -151,6 +151,8 @@ func screen() -> StringName:
 		return &"battle"
 	if main.party_screen.visible:
 		return &"party"
+	if main.journal.visible:
+		return &"journal"
 	if main.inventory.visible:
 		return &"satchel"
 	var focused := focus()
@@ -199,7 +201,7 @@ func finish_talking(seconds := 60.0) -> bool:
 				await on_battle.call()
 			&"busy":
 				await frame()
-			&"satchel", &"party":
+			&"satchel", &"party", &"journal":
 				await press(KEY_ESCAPE)
 			_:
 				await answer()

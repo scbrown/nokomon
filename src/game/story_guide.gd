@@ -96,10 +96,13 @@ static func _step_before(
 
 ## The wild creature nearest to the town that has not become a friend, or null when
 ## all have. Those who come after a friend are left out: they are there to practice.
+## So is the lane west of the town, which is a detour.
 static func next_friend(world_state: WorldState) -> SpawnDefinition:
 	var nearest: SpawnDefinition
 	for spawn in ContentCatalog.spawns():
 		if not spawn.roams or not spawn.after.is_empty() or world_state.get_fact(spawn.fact()):
+			continue
+		if ExplorationWorld.is_in_lane(spawn.position):
 			continue
 		if nearest == null or spawn.position.x < nearest.position.x:
 			nearest = spawn

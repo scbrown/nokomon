@@ -316,9 +316,8 @@ func _strike(side: int, move: MoveDefinition, is_punishing: bool) -> void:
 	var taken := target.working_trait(TraitDefinition.Hook.DAMAGE_TAKEN)
 	if taken != null and (taken.affinity.is_empty() or taken.affinity == move.affinity):
 		multiplier *= taken.amount
-	var status := target.status_definition()
-	if status != null and not status.weak_to.is_empty() and status.weak_to == move.affinity:
-		multiplier *= status.weak_factor
+	var is_weakened := target.status_factor_against(move.affinity) > 1.0
+	multiplier *= target.status_factor_against(move.affinity)
 	if is_punishing:
 		for effect in move.effects:
 			if effect.kind == MoveEffect.Kind.PUNISH_SWITCH:
@@ -326,7 +325,7 @@ func _strike(side: int, move: MoveDefinition, is_punishing: bool) -> void:
 	var damage := BattleRules.technique_damage(
 		move.power, user.creature, target.creature, multiplier, user.attack_factor(), target.defense_factor()
 	)
-	_lose_hp(1 - side, damage, move.id, effectiveness)
+	_lose_hp(1 - side, damage, move.id, effectiveness, target.creature.status if is_weakened else &"")
 	if target.can_fight() and target.counter > 0.0:
 		target.charge = target.counter
 		target.counter = 0.0
@@ -395,11 +394,12 @@ func _end_status(side: int) -> void:
 	fighter.clear_status()
 
 
-func _lose_hp(side: int, amount: int, cause: StringName, effectiveness := 1.0) -> void:
+func _lose_hp(side: int, amount: int, cause: StringName, effectiveness := 1.0, weakness := &"") -> void:
 	var creature := active(side)
 	var lost := creature.receive_damage(amount)
 	_add(&"damage", side, {
 		"amount": lost, "hp": creature.current_hp, "cause": cause, "effectiveness": effectiveness,
+		"weakness": weakness,
 	})
 	if creature.is_fainted():
 		_add(&"fainted", side)

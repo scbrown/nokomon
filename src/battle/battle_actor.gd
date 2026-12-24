@@ -1,12 +1,14 @@
 class_name BattleActor
 extends Control
 ## A creature on the field and its simple motions. The node stands where the feet
-## are. Each motion is added to a tween, so the screen decides how fast it goes.
+## are. Each motion is added to a tween whose steps run side by side, so the screen
+## decides how fast it goes and can leave it out.
 
 ## Pixels of the 1280 x 720 screen for one creature pixel.
 const PIXEL := 4
 ## Interface pixels are drawn at 2x, so this is a creature pixel in the view.
 const VIEW_SCALE := 2.0
+const SHADOW := Vector2(-14, -5)
 const EFFECT_FRAMES := 4
 const EFFECT_SIZE := 32
 const EFFECT_FRAME_SECONDS := 0.1
@@ -20,6 +22,29 @@ const SHINE_SECONDS := 0.3
 ## No second shine begins sooner than this after the first, however fast the
 ## events are played: light that flickers can harm people.
 const SHINE_PAUSE := 0.5
+
+## How well a hit works, on a second strip that lies under the first one.
+const STRONG := "hit_strong"
+const WEAK := "hit_weak"
+const LANDING := "landing"
+const IMPACT_FRAME_SECONDS := 0.07
+
+## Every motion below, in seconds and in pixels of the view.
+const DRAW_BACK_SECONDS := 0.12
+const DRAW_BACK := 8.0
+const DASH_SECONDS := 0.1
+const DASH := 56.0
+const RETURN_SECONDS := 0.2
+## A strong hit holds everything still for this long.
+const STOP_SECONDS := 0.1
+const RECOIL_SECONDS := 0.3
+const RECOIL: Dictionary[String, float] = {STRONG: 16.0, "": 8.0, WEAK: 3.0}
+const HOP_SECONDS := 0.24
+const HOP := 10.0
+const LEAP_SECONDS := 0.2
+const LAND_SECONDS := 0.16
+const LEAVE_SECONDS := 0.3
+const SINK_SECONDS := 0.45
 
 ## Creatures that show what they are about to do. "ready" is how they stand
 ## otherwise. Each is a list of pictures and how many seconds they last.
@@ -44,14 +69,20 @@ var stance := ""
 
 var _shadow: TextureRect
 var _effect: TextureRect
+var _impact: TextureRect
 ## Both keep their own time. Whoever hurries through the events moves on without
 ## waiting for them, and they never flicker.
 var _effect_tween: Tween
+var _impact_tween: Tween
 var _shine_tween: Tween
 var _species: StringName
 ## The picture that decides how large the creature is.
 var _drawn: Texture2D
+## The part of it that is not empty. Reading a picture back is slow in a browser.
+var _used: Rect2i
+## Where the portrait stands, and how far it is from there now.
 var _rest := Vector2.ZERO
+var _offset := Vector2.ZERO
 ## Towards the other side.
 var _forward: Vector2
 ## Creatures are drawn looking left, so the player's are mirrored with all they
@@ -65,13 +96,18 @@ func _init(side: int, feet: Vector2) -> void:
 	_is_mirrored = side == BattleState.PLAYER
 	_forward = Vector2(1, -0.25) if _is_mirrored else Vector2(-1, 0.25)
 	var zoom := PIXEL / VIEW_SCALE
-	_shadow = BattleArt.picture(self, BattleArt.texture("creature_shadow"), Vector2(-14, -5) * zoom)
+	_shadow = BattleArt.picture(self, BattleArt.texture("creature_shadow"), SHADOW * zoom)
 	_shadow.scale = Vector2.ONE * zoom
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(portrait)
+	_impact = BattleArt.picture(self, AtlasTexture.new(), Vector2.ZERO)
+	_impact.scale = Vector2.ONE * zoom
+	# Its strips have frames of different sizes.
+	_impact.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_impact.hide()
 	_effect = BattleArt.picture(self, AtlasTexture.new(), Vector2.ZERO)
 	_effect.scale = Vector2.ONE * zoom
 	_effect.hide()
@@ -80,12 +116,15 @@ func _init(side: int, feet: Vector2) -> void:
 
 func stand(creature: CreatureInstance) -> void:
 	_drawn = creature.definition.battle_texture
+	_used = _drawn.get_image().get_used_rect()
+	_offset = Vector2.ZERO
 	portrait.display(creature.definition, creature.cosmetics)
 	if CreaturePortrait.is_hand_drawn(creature.definition):
 		portrait.fit_hand_drawn(PIXEL / VIEW_SCALE)
 	_measure()
 	_effect.hide()
-	for tween: Tween in [_effect_tween, _shine_tween]:
+	_impact.hide()
+	for tween: Tween in [_effect_tween, _impact_tween, _shine_tween]:
 		if tween != null:
 			tween.kill()
 	portrait.modulate = Color.WHITE
@@ -99,15 +138,17 @@ func stand(creature: CreatureInstance) -> void:
 func _measure() -> void:
 	if _drawn == null:
 		return
-	var used := _drawn.get_image().get_used_rect()
-	var zoom := pixel_scale(_drawn, used, view_pixel)
-	portrait.size = _drawn.get_size() * zoom
-	_rest = -Vector2(used.position.x + floorf(used.size.x / 2.0), used.end.y) * zoom
+	var zoom := pixel_scale(_drawn, _used, view_pixel)
+	portrait.size = portrait.texture.get_size() * zoom
+	# A moved picture has an empty edge.
+	var moved := portrait.cosmetic_layer.moved_picture
+	var edge := moved.margin if moved != null else 0
+	_rest = -Vector2(edge + _used.position.x + floorf(_used.size.x / 2.0), edge + _used.end.y) * zoom
 	if _is_mirrored:
 		portrait.scale.x = -1.0
 		_rest.x = -_rest.x
-	reach = Vector2(used.size.x / 2.0, used.size.y) * zoom
-	_shift(Vector2.ZERO)
+	reach = Vector2(_used.size.x / 2.0, _used.size.y) * zoom
+	_shift(_offset)
 	# Over the middle of the creature.
 	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
 
@@ -138,37 +179,75 @@ static func pixel_scale(texture: Texture2D, used: Rect2i, screen_pixels: float) 
 	return (whole if whole > 0.0 else 0.5) / screen_pixels
 
 
-func enter(tween: Tween) -> void:
+## Hold a pose, or stand as before with "".
+func hold(pose: StringName) -> void:
+	if portrait.pose != pose:
+		portrait.hold(pose)
+		_measure()
+
+
+## Leaps in from its own side of the field, or falls from above, and lands.
+func enter(tween: Tween, delay: float, from: Vector2) -> void:
+	var start := from * Vector2(-signf(_forward.x), 1)
+	hold(&"strike")
 	portrait.modulate.a = 0.0
-	_shift(-_forward * 40)
-	tween.tween_method(_shift, -_forward * 40, Vector2.ZERO, 0.3)
-	tween.parallel().tween_property(portrait, "modulate:a", 1.0, 0.2)
+	_shadow.hide()
+	_shift(start)
+	tween.tween_property(portrait, "modulate:a", 1.0, 0.05).set_delay(delay)
+	tween.tween_method(_leap.bind(start), 0.0, 1.0, LEAP_SECONDS).set_delay(delay)
+	tween.tween_callback(_land).set_delay(delay + LEAP_SECONDS)
+	tween.tween_callback(hold.bind(&"")).set_delay(delay + LEAP_SECONDS + LAND_SECONDS)
+
+
+func _leap(progress: float, start: Vector2) -> void:
+	_shift(start * (1.0 - progress) - Vector2(0, HOP * 2 * sin(PI * progress)))
+
+
+## Its feet are on the ground, and it bends under its own weight.
+func _land() -> void:
+	_shadow.show()
+	hold(&"windup")
+	play_impact(LANDING)
 
 
 func leave(tween: Tween) -> void:
-	tween.tween_method(_shift, Vector2.ZERO, -_forward * 40, 0.3)
-	tween.parallel().tween_property(portrait, "modulate:a", 0.0, 0.3)
-	tween.tween_callback(hide)
+	tween.tween_method(_shift, Vector2.ZERO, -_forward * 40, LEAVE_SECONDS)
+	tween.tween_property(portrait, "modulate:a", 0.0, LEAVE_SECONDS)
+	tween.tween_callback(hide).set_delay(LEAVE_SECONDS)
 
 
-func lunge(tween: Tween) -> void:
-	tween.tween_method(_shift, Vector2.ZERO, _forward * 24, 0.12)
-	tween.tween_method(_shift, _forward * 24, Vector2.ZERO, 0.2)
+## Winds up, and reaches the other one at the end of these seconds.
+func strike(tween: Tween, seconds: float) -> void:
+	hold(&"windup")
+	tween.tween_method(_shift, Vector2.ZERO, -_forward * DRAW_BACK, DRAW_BACK_SECONDS)
+	tween.tween_callback(hold.bind(&"strike")).set_delay(seconds - DASH_SECONDS)
+	tween.tween_method(_shift, -_forward * DRAW_BACK, _forward * DASH, DASH_SECONDS).set_delay(seconds - DASH_SECONDS)
+
+
+## Back to its place after a strike.
+func go_back(tween: Tween, delay: float) -> void:
+	tween.tween_method(_shift, _offset, Vector2.ZERO, RETURN_SECONDS).set_delay(delay)
+	tween.tween_callback(hold.bind(&"")).set_delay(delay + RETURN_SECONDS)
 
 
 func hop(tween: Tween) -> void:
-	tween.tween_method(_shift, Vector2.ZERO, Vector2(0, -10), 0.12)
-	tween.tween_method(_shift, Vector2(0, -10), Vector2.ZERO, 0.12)
+	tween.tween_method(_rise, 0.0, 1.0, HOP_SECONDS)
 
 
-## Pushed back by a hit.
-func recoil(tween: Tween) -> void:
-	tween.tween_method(_shift, -_forward * 6, Vector2.ZERO, 0.3)
+func _rise(progress: float) -> void:
+	_shift(Vector2(0, -HOP * sin(PI * progress)))
+
+
+## Pushed back by a hit, further by one that works well. `impact` is STRONG, WEAK or "".
+func recoil(tween: Tween, impact: String, delay: float) -> void:
+	var push := -_forward * RECOIL[impact]
+	_shift(push / 2)
+	tween.tween_method(_shift, push, Vector2.ZERO, RECOIL_SECONDS).set_delay(delay)
 
 
 ## Brightens once and fades, never twice within SHINE_PAUSE.
 func shine(color: Color) -> void:
-	if _shine_tween != null and _shine_tween.is_running():
+	if not Settings.shaking_and_flashes or (_shine_tween != null and _shine_tween.is_running()):
 		return
 	_shine_tween = create_tween()
 	_shine_tween.tween_method(_tint, color, Color.WHITE, SHINE_SECONDS)
@@ -187,15 +266,52 @@ func play_effect(id: String) -> void:
 
 
 func _show_effect(progress: float) -> void:
+	_show_frame(_effect, progress)
+
+
+## How well a hit works, or the dust of a landing. The bright middle of a strong hit is
+## left out for a player who wants no flashes; its rays stay.
+func play_impact(id: String) -> void:
+	if _impact_tween != null:
+		_impact_tween.kill()
+	var strip: Texture2D = load(BattleArt.EFFECT_FOLDER + id + ".png")
+	(_impact.texture as AtlasTexture).atlas = strip
+	_impact.flip_h = _is_mirrored and id == WEAK
+	var frame := Vector2(strip.get_width() / EFFECT_FRAMES, strip.get_height()) * _impact.scale
+	var middle := Vector2(0, -reach.y / 2)
+	if id == WEAK:
+		# It glances off the side that was hit, outside of the effect.
+		middle.x = signf(_forward.x) * (reach.x + 10)
+	elif id == LANDING:
+		middle.y = -frame.y / 2 + 4
+	_impact.position = (middle - frame / 2).round()
+	var first := 1.0 if id == STRONG and not Settings.shaking_and_flashes else 0.0
+	_show_impact(first)
+	_impact_tween = create_tween()
+	_impact_tween.tween_method(_show_impact, first, float(EFFECT_FRAMES), (EFFECT_FRAMES - first) * IMPACT_FRAME_SECONDS)
+
+
+func _show_impact(progress: float) -> void:
+	_show_frame(_impact, progress)
+
+
+## The strip has four frames of the same width.
+func _show_frame(picture: TextureRect, progress: float) -> void:
+	var strip := picture.texture as AtlasTexture
 	var frame := int(progress)
-	_effect.visible = frame < EFFECT_FRAMES
-	(_effect.texture as AtlasTexture).region = Rect2(EFFECT_SIZE * frame, 0, EFFECT_SIZE, EFFECT_SIZE)
+	var size_of_one := Vector2(strip.atlas.get_width() / EFFECT_FRAMES, strip.atlas.get_height())
+	picture.visible = frame < EFFECT_FRAMES
+	strip.region = Rect2(Vector2(size_of_one.x * frame, 0), size_of_one)
+	picture.size = size_of_one
 
 
-func faint(tween: Tween) -> void:
-	tween.tween_method(_shift, Vector2.ZERO, Vector2(0, 16), 0.45)
-	tween.parallel().tween_property(portrait, "modulate:a", 0.0, 0.45)
-	tween.tween_callback(hide)
+## Lies still, then sinks out of sight at the end of these seconds.
+func faint(tween: Tween, seconds: float) -> void:
+	hold(&"spent")
+	var delay := seconds - SINK_SECONDS
+	tween.tween_method(_shift, Vector2.ZERO, Vector2(0, 16), SINK_SECONDS).set_delay(delay)
+	tween.tween_property(portrait, "modulate:a", 0.0, SINK_SECONDS).set_delay(delay)
+	tween.tween_callback(hide).set_delay(seconds)
 
 
 ## How far it has faded in or out is up to another tween.
@@ -203,6 +319,10 @@ func _tint(color: Color) -> void:
 	portrait.modulate = Color(color, portrait.modulate.a)
 
 
-## Whole pixels only, so that the art stays on its grid.
+## Whole pixels only, so that the art stays on its grid. The shadow comes along over
+## the ground, but not up into the air.
 func _shift(offset: Vector2) -> void:
+	_offset = offset
 	portrait.position = (_rest + offset).round()
+	var over_ground := Vector2(offset.x, offset.x * _forward.y / _forward.x)
+	_shadow.position = (SHADOW * _shadow.scale + over_ground).round()

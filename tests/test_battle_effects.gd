@@ -6,6 +6,12 @@ const FOLDER := "res://assets/gen/effects/"
 const EVENTS: Array[String] = ["heal", "guard", "stat_up", "stat_down", "faint", "befriended"]
 const FRAME := Vector2i(32, 32)
 const FRAMES := 4
+## How well a hit works, how a creature lands and the tag that calls it. These have
+## frames of their own size.
+const WEIGHT: Dictionary[String, Vector2i] = {
+	"hit_strong": Vector2i(48, 48), "hit_weak": Vector2i(32, 32),
+	"landing": Vector2i(48, 16), "name_tag": Vector2i(12, 12),
+}
 ## Of 4096 pixels, how many must differ in lightness between two effects.
 const MIN_DIFFERENCE := 600
 ## Between one frame and the next, of 1024.
@@ -31,6 +37,8 @@ func _run() -> void:
 		for j in range(i + 1, ids.size()):
 			var difference := _difference(steps[ids[i]], steps[ids[j]])
 			_expect(difference >= MIN_DIFFERENCE, "%s and %s differ without color (%d)" % [ids[i], ids[j], difference])
+	for id in WEIGHT:
+		_check_weight(id, WEIGHT[id], allowed)
 	if failures == 0:
 		print("Battle effect tests passed.")
 	quit(failures)
@@ -64,6 +72,37 @@ func _check(id: String, allowed: Dictionary) -> void:
 			_expect(_difference(before, now) >= MIN_MOVEMENT, "%s moves" % name)
 		before = now
 	steps[id] = _lightness_steps(strip)
+
+
+func _check_weight(id: String, size: Vector2i, allowed: Dictionary) -> void:
+	var strip := (load(FOLDER + id + ".png") as Texture2D).get_image()
+	_expect(strip.get_size() == Vector2i(size.x * FRAMES, size.y), "%s has four frames" % id)
+	var frames: Array[PackedInt32Array] = []
+	for i in FRAMES:
+		var frame := strip.get_region(Rect2i(Vector2i(i * size.x, 0), size))
+		_check_palette(frame, "%s frame %d" % [id, i], allowed)
+		frames.append(_lightness_steps(frame))
+		_expect(i == 0 or _difference(frames[i - 1], frames[i]) >= 12, "%s frame %d moves" % [id, i])
+
+
+## Only colors of the battle interface, with a dark outline all around.
+func _check_palette(frame: Image, name: String, allowed: Dictionary) -> void:
+	var strays := 0
+	var bare := 0
+	var whole := Rect2i(Vector2i.ZERO, frame.get_size())
+	for y in frame.get_height():
+		for x in frame.get_width():
+			var color := frame.get_pixel(x, y)
+			if color.a == 0.0:
+				continue
+			strays += int(color.a < 1.0 or not allowed.has(color.to_html()))
+			if color.get_luminance() < 0.2:
+				continue
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next := Vector2i(x, y) + step
+				bare += int(not whole.has_point(next) or frame.get_pixelv(next).a == 0.0)
+	_expect(strays == 0, "%s uses only the battle palette (%d stray pixels)" % [name, strays])
+	_expect(bare == 0, "%s has a dark outline all around (%d open edges)" % [name, bare])
 
 
 ## A light body shows over dark creatures and its dark outline over light ones.

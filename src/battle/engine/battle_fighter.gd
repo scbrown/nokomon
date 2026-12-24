@@ -78,6 +78,12 @@ func stage(stat: String) -> int:
 	return stages.get(stat, 0)
 
 
+## How much harder techniques of this affinity hit because of its status.
+func status_factor_against(affinity: StringName) -> float:
+	var status := status_definition()
+	return status.weak_factor if status != null and status.weak_to == affinity else 1.0
+
+
 func attack_factor() -> float:
 	var status := status_definition()
 	return BattleRules.stage_factor(stage("attack")) * (status.attack_factor if status != null else 1.0)

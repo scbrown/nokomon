@@ -6,6 +6,12 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var id: StringName
 @export var species_name: String
 @export_multiline var species_text: String
+## For the Field Journal: how it behaves, and what it eats and whether food wins it over.
+@export_multiline var habits: String
+@export_multiline var diet: String
+## The middle of its face in `battle_texture`, for the tab of its page. Without one
+## the tab shows the top of the picture.
+@export var face: Vector2i
 @export var affinity: StringName
 @export var secondary_affinity: StringName
 @export var habitat: Array[StringName] = []
@@ -41,6 +47,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export_group("Art")
 @export var battle_texture: Texture2D
 @export var battle_idle: SpriteFrames
+## One key frame each for "windup", "strike", "hit", "instinct" and "spent". Where one is
+## missing, the battle picture is moved instead, see MovedPicture.
+@export var battle_poses: Dictionary[StringName, Texture2D] = {}
 
 @export_group("Sound")
 ## Its call. Every species has one.

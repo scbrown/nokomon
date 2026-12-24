@@ -39,7 +39,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. |
 | Adaptations other than light. | Only the glow, as the prototype asks. |
 | Relationships with communities and conservation-minded groups. | None yet. |
-| Electric, Dragon, Ice and Fungus creatures. | None yet, so nobody can use that Soaked is weak to Electric. The table of affinities is complete. |
+| Dragon and Ice creatures. | None yet. The table of affinities is complete. |
 
 ## `VISION.md`
 
@@ -57,6 +57,8 @@ The game does not do these. None is a part of the first playable prototype in
 | Cosmetics change no statistic | `data/wearer.gd`; the engine never reads them | `cosmetics` |
 | Creatures are seen in the world; some run, some come, some stalk and attack; an attack starts an encounter | `world/behavior/` | `creature_behavior`, `wild_creatures` |
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
+| Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
+| A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
 | The familiar goes along, takes no place, never battles | `game/familiar.gd`, `world/features/familiar.gd` | `game_session`, `familiar` |
 | Adaptations are learned for good and never equipped | `world/features/familiar.gd` | `familiar` |

@@ -1,9 +1,14 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/antlermoth_guardian_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/antlermoth_guardian_idle_1.png" id="3"]
 [ext_resource type="AudioStream" path="res://assets/sound/calls/antlermoth.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_spent.png" id="pose_spent"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -18,6 +23,8 @@ script = ExtResource("1")
 id = &"antlermoth"
 species_name = "Antlermoth"
 species_text = "It drank from the spring before anyone had named it. It feels boots on the roots the way others hear a knock."
+habits = "Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard."
+diet = "Nobody has seen it eat. It drinks from the spring."
 affinity = &"Mystic"
 secondary_affinity = &"Bug"
 habitat = Array[StringName]([&"hollow", &"spring"])
@@ -37,5 +44,13 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "wary"
 battle_texture = ExtResource("2")
+face = Vector2i(32, 33)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})

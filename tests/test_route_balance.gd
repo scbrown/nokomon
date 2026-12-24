@@ -58,9 +58,13 @@ class Route:
 		size = route_size
 		player = BattlePlayer.new(style, random)
 		party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), START_LEVEL))
-		for spawn in ContentCatalog.spawns():
+		for spawn in _on_the_way():
 			levels[spawn.id] = spawn.lowest_level
 			meetings[spawn.id] = 0
+
+	## The lane west of the town is a detour, which takes a player longer.
+	static func _on_the_way() -> Array[SpawnDefinition]:
+		return ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool: return not ExplorationWorld.is_in_lane(spawn.position))
 
 	## Brackenewt joins at the pool without a battle. The one who leads gets the EXP
 	## of a fighter.
@@ -73,7 +77,7 @@ class Route:
 	## Meet whoever was met least, the nearest to the town first, but not always.
 	## False when nobody is left.
 	func meet_someone() -> bool:
-		var here := ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool:
+		var here := _on_the_way().filter(func(spawn: SpawnDefinition) -> bool:
 			return spawn.roams and (spawn.always_another or not befriended.has(spawn.id)) and (spawn.after.is_empty() or befriended.has(spawn.after))
 		)
 		if here.is_empty():

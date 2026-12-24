@@ -117,6 +117,7 @@ func _add_newcomer() -> void:
 	_newcomer.behavior = definition.behavior
 	_newcomer.creature_texture = definition.battle_texture
 	_newcomer.position = NEWCOMER_PLACE
+	_newcomer.add_to_group(VisibleCreature.WILD)
 	_newcomer.approached.connect(_meet_newcomer.unbind(2))
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()

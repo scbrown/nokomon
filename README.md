@@ -196,6 +196,20 @@ The pictures in `design/verification/world/` were taken with the last command.
 [here](design/verification/town/before.png) and
 [here](design/verification/fernwood/before.png).
 
+## Creatures of the farmland
+
+Sparchin (Electric, evolves into Levinback), Lambcap (Fungus, evolves into Ringram) and
+the bird Galewit live in a lane west of Brassleaf: walk out of the town along the path
+or the rails on its west edge. The lane is there until the farms are built.
+[Who they are](docs/design/farm-creatures.md) and
+[pictures](design/verification/farm-creatures).
+
+```sh
+godot --headless --path . --script tests/test_farm_creatures.gd
+godot --headless --path . --script tests/test_move_balance_farm.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_creatures.gd -- <folder>
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a provisional Water-affinity woodland newt, bringing the
@@ -286,17 +300,27 @@ godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 
 `src/battle/engine/` decides everything that happens in a battle.
 `src/battle/battle_screen.gd` asks the player what to do and plays the engine's
 events back one by one; holding the confirm key, a mouse button or a finger
-hurries them. Arrows, WASD, stick, D-pad, mouse and touch all move the same
+hurries them, and each new press skips one. Arrows, WASD, stick, D-pad, mouse and touch all move the same
 focus. Every battle starts with `await world.battle(opponents, kind)`.
 
 ![A whole wild battle, from refused food to a new friend](design/verification/battle-screen/battle.gif)
 
 [Pictures of each state](design/verification/battle-screen), also at 640×360.
 
+Every creature winds up, strikes, is hit, uses its Instinct and is spent in a pose of
+its own. The two hand-drawn creatures get theirs by moving the picture that exists.
+[All poses, and the time of each turn before and after](design/verification/battle-poses/README.md).
+
+![Five creatures striking and being hit, from left to right](design/verification/battle-poses/strikes-and-is-hit-1.png)
+
 ```sh
 godot --headless --path . --script tests/test_battle_screen.gd
 godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- wild <folder>
 godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- rival <folder>
+godot --headless --path . --script tests/test_battle_poses.gd
+godot --headless --path . --script tests/test_battle_weight.gd
+godot --headless --fixed-fps 60 --path . --script tests/tools/measure_turns.gd
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 others_1 others_2 dressed weights arrivals
 ```
 
 ## The clinic
@@ -352,7 +376,7 @@ The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf i
 the evening made from the scenery art. It opens `Main` with the save. `Main` also
 runs on its own, as in most tests. Escape or Start opens the pause menu while the
 player can walk. Both menus are a `MenuList`, which takes keys, gamepad, mouse and
-touch.
+touch. The pause menu can turn off shaking and flashes.
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
 step. It shows for six seconds when it changes, and in the satchel and the pause
@@ -370,8 +394,8 @@ godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 
 ## Sound
 
-Every sound is made by `scripts/make_sounds.py`, which needs only Python: ten calls,
-eleven strikes, battles, steps, doors, menus, nine places and two melodies. The files
+Every sound is made by `scripts/make_sounds.py`, which needs only Python: 15 calls,
+eleven strikes, battles, steps, doors, menus, ten places and two melodies. The files
 are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
 in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
