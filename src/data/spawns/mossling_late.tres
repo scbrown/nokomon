@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"mossling_late"
 creature = &"mossling"
 position = Vector2(1130, 770)
+whereabouts = "south-east of town"
 lowest_level = 4
 highest_level = 5
 home = Rect2(1050, 670, 170, 220)

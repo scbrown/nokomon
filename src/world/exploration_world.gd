@@ -29,6 +29,9 @@ const HOLLOW_GROUND := Color("#172422")
 var player: PlayerController
 ## Runs a battle for battle(), with the same arguments and result. Main sets it.
 var battle_runner: Callable
+## Gives the party its EXP for reward_friendship(), with the same argument. Main
+## sets it.
+var friendship_rewarder: Callable
 var _camera: Camera2D
 var _wild: WildCreatures
 var _creatures: Array[VisibleCreature]:
@@ -98,6 +101,12 @@ func try_interact() -> bool:
 func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
 	_wild.begin_encounter()
 	return await battle_runner.call(opponents, kind)
+
+
+## The EXP for a friend who was made without a battle. Call it once the friend has
+## joined, and wait for it: it also saves, and shows the summary.
+func reward_friendship(friend: CreatureInstance) -> void:
+	await friendship_rewarder.call(friend)
 
 
 ## What lies around a battle that begins where the player stands: town, forest or

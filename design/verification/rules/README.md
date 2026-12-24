@@ -1,0 +1,191 @@
+# Rules: promised and kept
+
+Every rule of [`VISION.md`](../../../VISION.md) and
+[`docs/design/mechanics.md`](../../../docs/design/mechanics.md), where the game does it
+and which test holds it. Tests are in `tests/` and named without `test_` and `.gd`;
+code is in `src/`. **Closed** marks a gap that was found and closed with this table,
+**missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
+every file named here exists.
+
+## Closed
+
+| Before | Now | Test |
+| --- | --- | --- |
+| Brackenewt joined at the pool and nobody got EXP. | 170 for each of its levels, as for a battle won: all for the one who leads, half for the rest, saved together with the friend. [Picture](4-pool-experience.png) | `pool`, `route_balance` |
+| USE on a treat, the compass or the whistle said `Used inventory hook`. | A treat names whom to offer it to and where, the compass points to the spring, the familiar hears the whistle. [Treat](1-treat.png), [compass](2-compass.png) | `item_use` |
+| An item without a use had a dead button that said KEY ITEM, also for scrap and spores. | No button. [Picture](3-no-use.png) | `item_use` |
+| Winning against the wild Mirewarden at the full pool ended in a script error. It had level 1 and stood there again at once. | Levels 8 to 10, one more after each victory, and it stays away for a while. | `water_decision` |
+| A creature that takes no food refused it with an empty line. | It says so. [Picture](5-grown-newt-refuses-food.png) | `water_decision` |
+| Treats could run out for good, and then nobody could be befriended by food any more. | The doctor gives one to a player who has none. [Picture](6-doctors-treat.png) | `clinic` |
+| Ivy Snare called itself quick, but does not strike first. | "Creeping ivy". | `reach` |
+| Bank the Fire did not say that it raises defense. | It does. | `reach` |
+| The Brass Bell Collar "hung from a branch", but is found between roots. | "Lay between the roots". | `reach` |
+| The design page said that a gamepad can only accept a suggested name. | The page tells of the board of letters. | `dialogue_box` |
+
+## Missing
+
+The game does not do these. None is a part of the first playable prototype in
+`VISION.md`, except where a line says so.
+
+| Promise in `VISION.md` | What the game does |
+| --- | --- |
+| Creatures and the familiar can wear accessories. | Ampust and Srmimilghel cannot: their pictures have no attachment points. So the first friend of every player wears nothing. |
+| Creatures behave according to species, environment, weather and time. | According to species and home only. There is no weather and no time of day. |
+| Healing creatures are valuable between battles, too. | Healing moves work only in a battle. What they restore is kept afterwards. |
+| Rest at safe locations or sanctuaries. | Only friends who stay in the sanctuary rest. The party rests at the clinic. |
+| A creature definition refers to sounds, portraits and battle behavior. | It has none of these. There is no sound in the game, the battle picture is the portrait, and all opponents choose by the same rules. |
+| Rarity and habitat tags. | They are in the data and checked, but nothing in the game reads or shows them. |
+| Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. |
+| Recruitment by observation or social behavior. | The rules know `OBSERVE`, but no creature uses it. Food, tiring and helping are used. |
+| Adaptations other than light. | Only the glow, as the prototype asks. |
+| Relationships with communities and conservation-minded groups. | None yet. |
+| Electric, Dragon, Ice and Fungus creatures. | None yet, so nobody can use that Soaked is weak to Electric. The table of affinities is complete. |
+
+## `VISION.md`
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| World of 32 x 32 tiles, player 24 x 24, crisp pixels of one size | `world/world_art.gd`, `world/scenery/` | `world_pixel_size`, `world_scenery`, `player_animation` |
+| Earthy palette, one hand | `art/pxl/palettes/` | `art_style`, `palettes` |
+| About 1900, no robots or electronics | all art and words | by eye |
+| Creatures and the familiar have given names, used in party, clinic, talk and battle | `data/creature_instance.gd`, `game/familiar.gd` | `party_screen`, `battle_screen`, `clinic_inside` |
+| The species name stays visible | `ui/party/party_screen.gd` | `party_screen` |
+| Cosmetics change no statistic | `data/wearer.gd`; the engine never reads them | `cosmetics` |
+| Creatures are seen in the world; some run, some come, some stalk and attack; an attack starts an encounter | `world/behavior/` | `creature_behavior`, `wild_creatures` |
+| Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
+| Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
+| The familiar goes along, takes no place, never battles | `game/familiar.gd`, `world/features/familiar.gd` | `game_session`, `familiar` |
+| Adaptations are learned for good and never equipped | `world/features/familiar.gd` | `familiar` |
+| 14 affinities, the whole table, two affinities multiply | `data/affinities/`, `battle/battle_rules.gd` | `battle_rules` |
+| Ampust is Ghost and Bug, Srmimilghel is Earth and lives in the clearing | `data/creatures/`, `data/spawns/` | `content`, `world_walks` |
+| Up to six in the party, one active | `game/game_session.gd`, `battle/engine/battle_state.gd` | `game_session`, `battle_engine` |
+| Name, level, HP and status of the opponent stay visible | `battle/battle_card.gd` | `battle_screen` |
+| Mouse, keys, gamepad and touch in battle | `battle/battle_screen.gd` | `battle_screen` |
+| Three techniques and one Instinct, which deals no damage; more are known than equipped | `data/creature_instance.gd` | `content`, `creature_instance` |
+| Move, switch or withdraw; some techniques punish a switch | `battle/engine/battle_state.gd` | `battle_engine` |
+| Wild battles are short, larger ones are for the rival | `data/encounters/`, `world/exploration_world.gd` | `encounters`, `reach` |
+| EXP for defeating and for befriending | `progress/progress_rules.gd`, `main/main.gd` | `progress_rules`, `progress`, `pool` (**closed**) |
+| 420 to 800 EXP for the first level, 250 more for each | `data/creature_instance.gd` | `creature_instance`, `content` |
+| Evolution and new moves at levels set for each species | `data/creatures/` | `content`, `progress_rules` |
+| No item heals; food heals nobody | `data/items/`: there is no such effect | `battle_engine` |
+| Satchel: pockets left, list in the middle, details right with picture, words and action | `ui/inventory/inventory_screen.gd` | `satchel_art`, `item_use` (**closed**) |
+| Content is data with stable IDs | `data/content_catalog.gd` | `content`, `content_export` |
+| Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export` |
+| One settlement and clinic, one biome, six creatures, one rival, one guardian, one decision that changes town and pool | `world/features/` | `clinic`, `encounters`, `water_decision` |
+
+## The play-through and its proposals
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| Start in Brassleaf with Ampust, name the familiar, Wick is suggested | `main/main.gd`, `world/features/familiar.gd` | `familiar` |
+| It answers only when faced and when nothing else wants the key | `world/features/familiar.gd` | `familiar` |
+| Glow: 4 seconds still in the ferns; walking starts over, the satchel only holds it | `world/features/familiar.gd` | `familiar` |
+| Corin: Gloamoth 6, Cindervole 5, Srmimilghel 6 | `data/encounters/corin_vale.tres` | `reach` |
+| He only talks until two are fit, can be walked around, and does not battle after the decision | `world/features/rival.gd` | `encounters` |
+| Antlermoth: level 13, Mystic and Bug, not befriended, stays in the Hollow | `data/encounters/hollow_guardian.tres`, `world/features/guardian.gd` | `reach`, `encounters` |
+| Strikes until half its HP; then Lowered Crown: half the damage, none dealt, three times as hard after a blow; the intent shows it, the journal warns | `battle/engine/opponent_choice.gd`, `world/features/guardian.gd` | `encounters`, `battle_look` |
+| It is never Poisoned | `data/traits/spring_fed.tres` | `reach` |
+| Three creatures win about two times in three, two one in three, one never | `data/encounters/` | `encounter_balance` |
+| 60 to 90 minutes, about 7 wild battles before Corin, most of them against somebody new | `data/spawns/` | `route_balance` |
+| Mossling 7, Cindervole 8, Brackenewt 8 evolve; the others do not | `data/creatures/` | `content` |
+
+## Battle rules
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| No chance: the same choices give the same battle | `battle/engine/battle_state.gd` | `battle_engine_play` |
+| The damage formula, at least 1 | `battle/battle_rules.gd` | `battle_rules`, `battle_engine` |
+| Stages from -3 to +3, worth the same share for every technique, over when leaving the field | `battle/battle_rules.gd`, `battle/engine/battle_fighter.gd` | `battle_rules`, `battle_engine` |
+| Withdraw, switch, then moves by priority and speed; the player on a tie | `battle/engine/battle_state.gd` | `battle_engine` |
+| A switch uses the turn, a replacement after a faint does not | `battle/engine/battle_state.gd` | `battle_engine` |
+| Withdrawing always works in the wild unless Rooted; never against rival or guardian | `battle/engine/battle_state.gd` | `battle_engine`, `encounters` |
+| Losing costs only the walk; the party wakes healed at the clinic | `main/main.gd` | `clinic` |
+| Food uses the turn, comes first, only in the wild | `battle/engine/battle_state.gd` | `battle_engine` |
+| End of the turn: healing, then status, the player's side first; if both are down the player has lost | `battle/engine/battle_state.gd` | `battle_engine` |
+| One status at a time; its turns count only on the field | `battle/engine/battle_fighter.gd` | `battle_engine` |
+| The six statuses and their numbers, and which last after the battle | `data/statuses/` | `content`, `battle_engine`, `reach` |
+| The intent shows the kind of move and is kept | `battle/engine/opponent_choice.gd` | `battle_engine`, `battle_look` |
+| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
+| Every move is worth a turn against somebody, none is always the best | `data/moves/` | `move_balance` |
+
+## Progress
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| 170 for each level, 1.5 times for the rival, 2 for the guardian | `progress/progress_rules.gd` | `progress_rules` |
+| Fighters all, the rest half, fainted ones and the new friend none | `progress/progress_rules.gd` | `progress_rules`, `progress` |
+| Without a battle the one who leads counts as a fighter | `main/main.gd` | `pool` (**closed**) |
+| HP of a level is added; fainted stays fainted | `progress/progress_rules.gd` | `progress_rules` |
+| A move without a free place asks; it can be changed at any time outside battle | `ui/progress/progress_screen.gd`, `ui/party/party_screen.gd` | `progress`, `party_screen` |
+| Evolution can be declined and is offered again at the next level | `ui/progress/progress_screen.gd` | `progress` |
+| Evolving keeps name, share of HP, EXP, moves and cosmetics, and learns the new form's moves | `progress/progress_rules.gd` | `progress_rules` |
+| The first option changes nothing | `ui/progress/progress_screen.gd`, `world/features/sluice.gd` | `progress`, `water_decision` |
+| Snags in one order, 2 seconds each, no battle | `world/features/pool.gd` | `pool` |
+| The seventh friend goes to the sanctuary, rests there, and somebody fit stays in the party | `game/game_session.gd` | `game_session`, `party_screen` |
+| The first one leads; two members change places | `game/game_session.gd` | `game_session`, `party_screen` |
+| A cosmetic has one wearer; the familiar has its own card; wild creatures wear nothing | `game/game_session.gd`, `ui/party/party_screen.gd` | `game_session`, `cosmetics`, `party_screen` |
+| The party is explained once after the first battle that brings a friend | `main/main.gd` | `save_continue` |
+| Four cosmetics are given or found | `world/features/keepsakes.gd` | `keepsakes`, `reach` |
+| USE always answers; no button without a use | `game/item_use.gd` | `item_use` (**closed**) |
+| Everything in the data can be reached and is described rightly | `data/` | `reach` (**closed**) |
+
+## Clinic and sanctuary
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| Doors work by walking and by key | `world/features/clinic.gd` | `clinic_inside` |
+| The doctor heals for free, two at a time in the nests | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
+| One treat for a player who has none | `world/features/clinic.gd` | `clinic` (**closed**) |
+| Friends walk about in what they wear, answer, and can be exchanged at the shelter | `world/interiors/clinic_inside.gd` | `clinic_inside`, `party_screen` |
+| Waking beside a bed; a save from inside goes on at the door | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
+| Wild creatures rest meanwhile; the familiar comes along | `world/features/clinic.gd` | `clinic_inside` |
+
+## Creatures in the world
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| Curious, wary and aggressive, with their times and distances | `world/behavior/` | `creature_behavior` |
+| Each state has a sign | `world/behavior/creature_sign.gd` | `wild_creatures` |
+| They stay at home, out of town and 400 away from the clinic; nobody is hunted there or for 8 seconds after an encounter | `world/behavior/wild_creatures.gd`, `world/exploration_world.gd` | `wild_creatures` |
+| A friend is gone for good; others come back when the player is not near | `world/behavior/wild_creatures.gd`, `world/features/pool_water.gd` | `wild_creatures`, `water_decision` |
+| `after` and `always_another`: somebody is always there | `data/spawns/` | `wild_creatures`, `content` |
+| One level more after each victory, up to the highest | `world/exploration_world.gd` | `wild_creatures`, `water_decision` |
+
+## Data, session and features
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| Folders are listed, IDs are file names, references exist | `data/content_catalog.gd` | `content`, `content_export` |
+| All kinds of `MoveEffect` and trait hooks | `battle/engine/battle_state.gd` | `battle_engine` |
+| Evolved creatures keep the trait of their first form | `data/creatures/` | `reach` |
+| A new instance equips the latest moves; `equip` refuses an invalid set | `data/creature_instance.gd` | `creature_instance` |
+| Save version 2, upgraded from 1; damaged saves are kept aside | `save/` | `save_store`, `save_continue` |
+| The battle can be written down and read back | `battle/engine/battle_state.gd` | `battle_engine_play` |
+| Nothing is saved during a battle | `game/game_session.gd` | `game_session`, `save_continue` |
+| World facts are bool, int or String | `game/world_state.gd` | `creature_instance` |
+| The sluice: closed by roots, names both costs, asks once more, is final | `world/features/sluice.gd` | `water_decision` |
+| Town: mill, garden, lamps, one biscuit after each rest, not added up | `world/features/town_water.gd` | `water_decision` |
+| Pool: dry without Brackenewt, or full with a Mirewarden | `world/features/pool_water.gd` | `water_decision` (**closed**) |
+| Features get the key first; nobody is shut in | `world/exploration_world.gd` | `world_features`, `world_walks` |
+| New Game asks and keeps a backup; the pause menu opens only while the player can walk | `ui/start/`, `ui/pause/` | `menus` |
+| The nine steps of the guide, at most 62 letters, nothing about the decision | `game/story_guide.gd` | `story_guide` |
+| The hint shows for a while when it changes | `ui/notice/notice_line.gd` | `closing` |
+| The closing scene is played once and thanks everybody by name | `world/features/closing.gd` | `closing` |
+| An old save gets the familiar's default name | `world/features/familiar.gd` | `familiar` |
+| Names of 1 to 12 letters by key, gamepad, mouse and touch | `ui/dialogue/dialogue_box.gd`, `ui/naming/` | `dialogue_box`, `naming_box` |
+| Backdrop by place; every event has its effect; gentle light | `battle/battle_art.gd` | `battle_look`, `battle_effects` |
+
+## Map and art
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| Every place of the map can be walked to | `world/scenery/scenery_layout.gd` | `world_walks` |
+| The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |
+| Solid at the base; nothing solid in the home of a creature | `world/scenery/world_scenery.gd` | `world_scenery` |
+| Sizes of creatures, evolved creatures and the guardian | `assets/gen/` | `pixel_creatures`, `evolved_creatures`, `guardian_art` |
+| Outline, forest floor, shadows, no empty rows | `art/pxl/` | `art_style` |
+| The owner's two sprites are not redrawn | `scripts/check_art_sources.sh` | Ampust in CI; Srmimilghel by eye |
+
+The pictures are taken with
+
+    godot --path . --resolution 1280x720 --script res://tests/tools/capture_rules.gd -- <folder>
