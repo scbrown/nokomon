@@ -1172,7 +1172,11 @@ func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: Str
 
 func _look_at_town(goes_to: String) -> String:
 	var town: Node = player.hands.world.get_node("TownWater")
-	return await _look(town.MILL_DOOR, town.REACH, town.MILL_DOOR + Vector2(-40, 100), "town", goes_to)
+	# At night or in the rain the mill keeper is somewhere else, so go near before asking where.
+	if not await player.hands.walk_to(town.MILL_DOOR + Vector2(-40, 100), 40.0):
+		return "cannot get to the mill"
+	var place: Vector2 = town.place_of(town.KEEPER) if goes_to != POOL else town.MILL_DOOR
+	return await _look(place, town.REACH, place + Vector2(-40, 100), "town", goes_to)
 
 
 func _look_at_pool(goes_to: String) -> String:
@@ -1529,7 +1533,7 @@ func _walk_to_farms() -> String:
 
 func _hear_farm_folk() -> String:
 	for id: String in FarmFolk.PEOPLE:
-		if not await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+		if not await _use_person(player.hands.world.get_node("FarmFolk"), id, FarmFolk.REACH):
 			return "the %s does not answer" % id
 		await player.take(id)
 		await player.hands.finish_talking()
@@ -1722,7 +1726,7 @@ func _work_for_lane() -> String:
 	for part: StringName in OldPath.LOADS:
 		hands.answers.append(OldPath.LOADS[part].yes)
 	for id: String in ["farmhand", "orchardist"]:
-		if not await hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+		if not await _use_person(hands.world.get_node("FarmFolk"), id, FarmFolk.REACH):
 			return "the %s does not answer" % id
 		await player.take(id)
 		await hands.finish_talking()
@@ -1756,7 +1760,7 @@ func _watch_herd_after(goes: String) -> String:
 
 func _hear_farms_after(goes: String) -> String:
 	for id: String in FarmFolk.PEOPLE:
-		if not await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+		if not await _use_person(player.hands.world.get_node("FarmFolk"), id, FarmFolk.REACH):
 			return "nobody answers beside the %s" % id
 		# Where nobody stands any more the familiar answers.
 		var words := await _read_to_the_end(id)
@@ -1771,15 +1775,26 @@ func _hear_farms_after(goes: String) -> String:
 func _hear_town_after(goes: String) -> String:
 	var town: Node = player.hands.world.get_node("TownWater")
 	for id: String in town.PEOPLE:
-		if not await player.hands.use(town.PEOPLE[id], town.REACH):
+		if not await _use_person(town, id, town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
 		# Whoever has something for a friend gives it first, and talks the next time.
-		if not town.PATH_LINES[id][goes] in words and await player.hands.use(town.PEOPLE[id], town.REACH):
+		if not town.PATH_LINES[id][goes] in words and await _use_person(town, id, town.REACH):
 			words = await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]
 	return ""
+
+
+## People go in at dusk and out of the rain, and may have left before one is there.
+func _use_person(folk: Node, id: StringName, reach: float) -> bool:
+	for attempt in 4:
+		if not await player.hands.use(folk.place_of(id), reach):
+			continue
+		if folk.place_of(id).distance_to(player.hands.world.player.position) <= reach:
+			return true
+		await player.hands.finish_talking()
+	return false
 
 
 ## All that is said, with a picture of the last line.

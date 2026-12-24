@@ -309,6 +309,7 @@
   rose:{union:[{rect:[78,55,2,2]},{rect:[73,53,2,2]},{rect:[79,63,2,2]},{rect:[76,81,2,2]},{rect:[80,90,2,2]},{rect:[78,72,2,2]},{rect:[65,51,2,2]}],z:16}, rose_light:{points:[[78,55],[73,53],[79,63],[76,81],[78,72]],z:17},
 }}
 {type:'composition',name:'farm_house',size:[128,104],layers:[{sprite:'farmhouse_body',x:0,y:0},{sprite:'pane_lit',x:19,y:54},{sprite:'pane_lit',x:90,y:54}]}
+{type:'composition',name:'farm_house_dark',size:[128,104],layers:[{sprite:'farmhouse_body',x:0,y:0},{sprite:'pane_dark',x:19,y:54},{sprite:'pane_dark',x:90,y:54}]}
 
 {type:'sprite',name:'farm_barn',size:[128,112],palette:'farm_house',regions:{
   shadow:{union:[{rect:[118,48,5,58]},{rect:[10,107,113,4]}],z:0},
