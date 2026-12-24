@@ -157,7 +157,7 @@ func _build_ground() -> void:
 	for y in ceili(float(ExplorationWorld.WORLD_SIZE.y) / TILE):
 		for x in (ExplorationWorld.WORLD_SIZE.x - EDGE) / TILE:
 			floor_cells[Vector2i(x, y)] = LITTER if (x * 5 + y * 3) % 7 < 3 else GROUND
-	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(3, 9), Vector2i(5, 6)]:
+	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(5, 10), Vector2i(5, 6)]:
 		overlay_cells[cell] = MUSHROOMS
 	for cell: Vector2i in [Vector2i(3, 10), Vector2i(4, 10), Vector2i(3, 2)]:
 		overlay_cells[cell] = ROOTS

@@ -14,7 +14,7 @@ const PLACE := Vector2(2280, 930)
 const LIES_AT := Vector2(2340, 936)
 ## The roots while it stands, and the trunk once it lies.
 const BASE_MIDDLE := Vector2(-42, -18)
-const BASE_RADII := Vector2(54, 24)
+const BASE_RADII := Vector2(72, 24)
 const TRUNK := Rect2(2208, 894, 252, 39)
 ## Before it goes over it creaks for so long.
 const FALL_SECONDS := 0.7
@@ -74,7 +74,8 @@ func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_dark = world.get_node("HollowDark")
-	_standing = WorldArt.stand(self, WorldArt.generated("dead_tree_leans"), PLACE)
+	_standing = WorldArt.stand(self, WorldArt.generated("dead_tree_leans"), thing.sorted_place())
+	_standing.offset.y += HeavyThing.SORTS_AT
 	_lying = WorldArt.stand(self, WorldArt.generated("dead_tree_lies"), LIES_AT)
 	for place in MOTHS:
 		# On the trunk, and drawn after it.

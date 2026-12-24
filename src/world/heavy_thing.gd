@@ -10,6 +10,9 @@ const SECONDS := 2.4
 const SETTLES := 0.5
 ## Whoever is this near to its side leans on it when they walk against it.
 const TOUCH := 12.0
+## Source pixels from its lower edge up to the line by which the world sorts it. Whoever
+## leans on it from the side is in front of it, and does not make it see-through.
+const SORTS_AT := 12
 
 ## The middle of its lower edge, in the world. Its base is an ellipse around `middle`,
 ## counted from here.
@@ -31,6 +34,11 @@ func _init(at: Vector2, base_middle: Vector2, base_radii: Vector2, pushed: Vecto
 ## Nobody walks through it.
 func blocks(position_value: Vector2) -> bool:
 	return ((position_value - place - middle) / radii).length_squared() < 1.0
+
+
+## The position of its picture, which has to hang SORTS_AT lower than its position.
+func sorted_place() -> Vector2:
+	return place - Vector2(0, SORTS_AT * ExplorationWorld.PIXEL)
 
 
 func is_touched_from(position_value: Vector2) -> bool:

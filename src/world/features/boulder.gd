@@ -55,7 +55,7 @@ const BIRDS_UP_SECONDS := 2.6
 ## The familiar pushes against both of them for so long.
 const WRONG_SECONDS := 2.0
 ## Where the familiar looks on from, counted from the boulder, and where it leans.
-const LOOKS_ON := Vector2(150, 45)
+const LOOKS_ON := Vector2(33, 78)
 const WRONG_SIDE := Vector2(-90, -12)
 const RIGHT_SIDE := 23.0
 
@@ -138,6 +138,7 @@ func setup() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_familiar = world.get_node("Familiar")
 	_boulder = WorldArt.stand(self, WorldArt.generated("boulder_0"), PLACE)
+	_boulder.offset.y += HeavyThing.SORTS_AT
 	var tree := WorldArt.stand(self, WorldArt.generated("nest_tree"), NEST_TREE)
 	tree.name = "NestTree"
 	_barrow = VisibleCreature.new()
@@ -287,7 +288,7 @@ func _is_wrong() -> bool:
 func _send_familiar(pushes: bool) -> bool:
 	var leans := pushes and _beat == Beat.LEAN
 	var place := PLACE + LOOKS_ON
-	var pose := "idle_left"
+	var pose := "idle_up"
 	if _is_wrong():
 		place = thing.place + WRONG_SIDE
 		pose = "push_right" if leans else "idle_right"
@@ -332,7 +333,7 @@ func _roll(delta: float) -> void:
 	_rolling = minf(_rolling + delta / ROLL_SECONDS, 1.0)
 	var way := 1.0 - pow(1.0 - _rolling, 2.0)
 	thing.place.x = snappedf(PLACE.x + lerpf(GONE[stage - 1], GONE[stage], way), ExplorationWorld.PIXEL)
-	_boulder.position = thing.place
+	_boulder.position = thing.sorted_place()
 	_boulder.texture = WorldArt.generated("boulder_%d" % roundi(lerpf(PICTURES[stage - 1], PICTURES[stage], way)))
 	if _rolling < 1.0:
 		return
@@ -407,7 +408,7 @@ func _wait_for_a_bird(delta: float) -> void:
 func _show() -> void:
 	var stage := rolled()
 	thing.place.x = PLACE.x + GONE[stage]
-	_boulder.position = thing.place
+	_boulder.position = thing.sorted_place()
 	_boulder.texture = WorldArt.generated("boulder_%d" % PICTURES[stage])
 	_barrow.visible = is_barrow_here()
 	if _is_home():

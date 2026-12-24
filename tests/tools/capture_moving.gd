@@ -108,11 +108,9 @@ func _lesson() -> void:
 	await _save("4-the-birds-are-up")
 	await _lean_once("5-together")
 	await _talk()
-	Input.action_press("move_left")
-	await _until(func() -> bool: return _boulder._wronged > 1.0)
+	await _lean_until(func() -> bool: return _boulder._wronged > 1.0)
 	await _save("6-the-wrong-side")
-	await _until(func() -> bool: return _main.dialogue.visible)
-	Input.action_release("move_left")
+	await _lean_until(func() -> bool: return _main.dialogue.visible)
 	await _press(KEY_F)
 	await _talk()
 	await _lean_once("7-the-right-side")
@@ -135,21 +133,26 @@ func _lesson() -> void:
 	_records = false
 
 
-## Lean when it leans and let go when it rests, until the boulder moves.
-func _lean_once(picture: String) -> void:
-	var stage: int = _boulder.rolled()
-	var is_saved := false
-	for step in 3600:
-		if _boulder.rolled() > stage:
-			break
+## Lean when it leans and let go when it rests.
+func _lean_until(reached: Callable) -> void:
+	await _until(func() -> bool:
+		if reached.call():
+			return true
 		if _boulder._beat == Boulder.Beat.LEAN:
 			Input.action_press("move_left")
 		else:
 			Input.action_release("move_left")
-		if not is_saved and _boulder.thing.leaned > 1.0:
-			is_saved = true
-			await _save(picture)
-		await physics_frame
+		return false
+	)
+	if _main.dialogue.visible:
+		Input.action_release("move_left")
+
+
+func _lean_once(picture: String) -> void:
+	var stage: int = _boulder.rolled()
+	await _lean_until(func() -> bool: return _boulder.thing.leaned > 1.0)
+	await _save(picture)
+	await _lean_until(func() -> bool: return _boulder.rolled() > stage)
 	Input.action_release("move_left")
 	await _until(func() -> bool: return _main.dialogue.visible)
 	await _press(KEY_F)
@@ -175,7 +178,7 @@ func _tree() -> void:
 	await _talk()
 	_records = false
 	await _go_to(Vector2(2145, 1000))
-	await _go_to(Vector2(2310, 1008))
+	await _go_to(Vector2(2310, 975))
 	await _wait(1.0)
 	await _save("14-light-in-the-hollow")
 	_at_time(5, 120)

@@ -75,9 +75,9 @@ const TOWN: Array[Array] = [
 ]
 const FOREST: Array[Array] = [
 	# North of the path, up to the Hollow.
-	["tree_fir", 924, 114], ["tree_oak", 939, 189], ["tree_fir", 1266, 222],
+	["tree_fir", 924, 114], ["tree_oak", 939, 189], ["tree_fir", 1275, 210],
 	["tree_oak", 1281, 150], ["tree_birch", 1395, 159], ["tree_birch", 906, 243],
-	["tree_oak", 1200, 246], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1101, 51], ["tree_fir", 1416, 84],
+	["tree_oak", 1212, 207], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1101, 51], ["tree_fir", 1416, 84],
 	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
 	["shrub_berry", 903, 378], ["shrub_fern", 1200, 291],
 	# Beside the clinic.

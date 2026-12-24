@@ -61,7 +61,8 @@ func setup() -> void:
 		var piece := WorldArt.lay(self, bed, FarmsLayout.at(DRY_CORNER + Vector2(0, down)))
 		piece.region_enabled = true
 		_dry.append(piece)
-	_stone = WorldArt.stand(self, WorldArt.generated("ditch_stone"), thing.place)
+	_stone = WorldArt.stand(self, WorldArt.generated("ditch_stone"), thing.sorted_place())
+	_stone.offset.y += HeavyThing.SORTS_AT
 	for place in FROGS:
 		_frogs.append(WorldArt.stand(self, WorldArt.generated("frog_0"), FarmsLayout.at(place)))
 		_away.append(0.0)
@@ -122,7 +123,7 @@ func _roll(delta: float) -> void:
 	_rolling += delta
 	var way := minf(_rolling / ROLL_SECONDS, 1.0)
 	thing.place = FarmsLayout.at(IN_DITCH.lerp(ON_BANK, way).round())
-	_stone.position = thing.place
+	_stone.position = thing.sorted_place()
 	_show_water(DRY_LENGTH * clampf((_rolling - ROLL_SECONDS) / RUN_SECONDS, 0.0, 1.0))
 	if _rolling >= ROLL_SECONDS + RUN_SECONDS:
 		_rolling = -1.0
@@ -144,7 +145,7 @@ func _show_water(run: float) -> void:
 
 func _show() -> void:
 	thing.place = FarmsLayout.at(ON_BANK if is_moved() else IN_DITCH)
-	_stone.position = thing.place
+	_stone.position = thing.sorted_place()
 	_show_water(DRY_LENGTH if is_moved() else 0)
 	for frog in _frogs:
 		frog.visible = is_moved()

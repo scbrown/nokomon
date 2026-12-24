@@ -92,7 +92,15 @@ func _too_heavy() -> void:
 	await _press(KEY_F)
 	_expect(_text() == Boulder.TOO_HEAVY[0], "and is described: %s" % _text())
 	await _finish_talk()
-	var things := {"DeadTree": [Vector2(2145, 918), "move_right"], "DitchStone": [FarmsLayout.at(Vector2(690, 637)), "move_right"], "NurseLog": [Vector2(1185, 690), "move_up"]}
+	await _stay({"DitchStone": [FarmsLayout.at(Vector2(690, 637)), "move_right"], "NurseLog": [Vector2(1185, 690), "move_up"]})
+	_nobody_shut_in("before anything has moved")
+	# This one stands in the dark, for whoever has a light already.
+	await _start(GLOWS)
+	await _stay({"DeadTree": [Vector2(2145, 918), "move_right"]})
+
+
+## Nobody moves these, from where the player stands and with the key that is held there.
+func _stay(things: Dictionary) -> void:
 	for heavy: String in things:
 		var feature: HeavyFeature = _main.world.get_node(heavy)
 		await _push_for(things[heavy][0], things[heavy][1], 4.0)
@@ -102,7 +110,6 @@ func _too_heavy() -> void:
 		_expect(_main.dialogue.visible, "%s is described" % heavy)
 		await _finish_talk()
 		_expect(not feature.is_moved(), "looking does not move %s" % heavy)
-	_nobody_shut_in("before anything has moved")
 
 
 # --- The lesson ---------------------------------------------------------------
@@ -143,7 +150,7 @@ func _lesson() -> void:
 	await _until(func() -> bool: return _main.dialogue.visible)
 	_expect(_text() == Boulder.LEARNED[0], "and it is explained: %s" % _text())
 	await _finish_talk()
-	_expect(_main.session.familiar.look().contains("_move"), "one can see it on the familiar: %s" % _main.session.familiar.look())
+	_expect(_main.session.familiar._look().contains("_move"), "one can see it on the familiar: %s" % _main.session.familiar._look())
 	_expect(_main.session.party.size() == friends and not _main.session.in_battle, "nobody has battled, and nobody has joined")
 	_expect(_main.session.journal.has_met(Boulder.SPECIES), "but they have met")
 
@@ -278,7 +285,7 @@ func _log_is_pushed() -> void:
 	await _press(KEY_DOWN)
 	await _press(KEY_F)
 	await _finish_talk()
-	_expect(_saved(NurseLog.FACT) == null, "saying it is not doing it")
+	_expect(not _saved(NurseLog.FACT), "saying it is not doing it")
 	_stand(Vector2(1185, 960))
 	await _physics(10)
 	_stand(Vector2(1185, 690))
