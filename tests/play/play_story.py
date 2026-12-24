@@ -2,7 +2,7 @@
 """Play the whole story in the web and the Linux build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
-                                [--way all|hints|badly|farms|tracks] [--until STEP] [--break STEP]
+                                [--way all|hints|badly|farms|tracks|water] [--until STEP] [--break STEP]
                                 [--gamepad] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
@@ -26,7 +26,8 @@ the game says: "hints" with sensible choices, "badly" by striking with anything 
 never healing unless the hint speaks of the clinic. "farms" leaves the story alone: from
 a new game it walks west, meets everybody who lives there, finds the landmarks, comes
 back and saves. "tracks" does the same for the familiar's nose: the moss, the tracks of
-the night to their end, and whoever sleeps there.
+the night to their end, and whoever sleeps there. "water" goes to the ice pond, learns to
+swim there, crosses it, waits for the evening on the far bank and comes back.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
@@ -91,6 +92,7 @@ TITLES = {
     "badly": "A play-through that only follows the hints, and plays badly",
     "farms": "A walk to the farms and back from a new game",
     "tracks": "From a new game to the end of a track",
+    "water": "From a new game over the ice pond and back",
 }
 
 # A browser hands out frames at the pace of the display. This hands out the next

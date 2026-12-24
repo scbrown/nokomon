@@ -1,0 +1,97 @@
+// The ice pond south of Brassleaf, and what lies across it: a jetty, the flat boat of the
+// ice cutters with its line, the hollows where travellers of every size once waited, and
+// the stone that tells who took them over. The water and its banks are those of water.pxl,
+// the stone and its moss those of the waystones in farmland.pxl.
+{type:'palette',name:'pond',colors:{
+  shadow:'#17242259', edge:'#3d281f', wood_dark:'#4d3025', wood:'#9b5a36', wood_mid:'#7f4b2d', wood_light:'#bd8b57', wood_pale:'#d8b27b',
+  iron:'#302c27', iron_light:'#5a4534', rope:'#cbbd98', rope_light:'#e2d3ad', rope_dark:'#9a7448', wet:'#1d4459', ripple:'#5f9fb0',
+}}
+{type:'palette',name:'pond_stone',colors:{
+  water:'#1d4459', ripple:'#5f9fb0', edge:'#302c27', stone_dark:'#9a7448', stone:'#cbbd98', stone_light:'#e2d3ad',
+  mark:'#5a4534', mark_light:'#f3e6bd', moss:'#74843c', moss_light:'#a9b45f',
+}}
+// The same hollow dry, and with rain standing in it.
+{type:'palette',name:'pond_hollow',colors:{blade:'#6f9d55', blade_light:'#9dbc73', rim:'#bd8b57', bed:'#926741', deep:'#7f4b2d', shine:'#9a7448'}}
+{type:'palette',name:'pond_hollow_wet',colors:{blade:'#6f9d55', blade_light:'#9dbc73', rim:'#926741', bed:'#1d4459', deep:'#2f6880', shine:'#cfe6dc'}}
+
+// ---------------------------------------------------------------- over the water
+// Planks across, on piles that stand in the pond. The raft lies against its lower end.
+{type:'sprite',name:'pond_jetty',size:[40,64],palette:'pond',regions:{
+  wet:{union:[{rect:[7,56,32,5]},{rect:[36,8,3,50]}],z:0},
+  edge:{union:[{rect:[3,3,34,56]},{rect:[1,14,5,12]},{rect:[34,14,5,12]},{rect:[1,46,5,15]},{rect:[34,46,5,15]}],z:1},
+  wood:{union:[{rect:[4,4,32,5]},{rect:[5,10,31,5]},{rect:[4,16,32,5]},{rect:[4,22,32,5]},{rect:[5,28,31,5]},{rect:[4,34,32,5]},{rect:[5,40,31,5]},{rect:[4,46,32,5]},{rect:[4,52,32,5]},{rect:[2,17,3,8]},{rect:[35,17,3,8]},{rect:[2,49,3,11]},{rect:[35,49,3,11]}],z:2},
+  wood_light:{union:[{rect:[4,4,32,1]},{rect:[5,10,31,1]},{rect:[4,16,32,1]},{rect:[4,22,32,1]},{rect:[5,28,31,1]},{rect:[4,34,32,1]},{rect:[5,40,31,1]},{rect:[4,46,32,1]},{rect:[4,52,32,1]},{rect:[2,17,1,8]},{rect:[35,17,1,8]},{rect:[2,49,1,11]},{rect:[35,49,1,11]}],z:3},
+  wood_mid:{union:[{rect:[8,6,7,1]},{rect:[27,7,4,1]},{rect:[15,12,7,1]},{rect:[22,13,4,1]},{rect:[22,18,7,1]},{rect:[26,19,4,1]},{rect:[11,24,7,1]},{rect:[21,25,4,1]},{rect:[18,30,7,1]},{rect:[25,31,4,1]},{rect:[25,36,7,1]},{rect:[20,37,4,1]},{rect:[14,42,7,1]},{rect:[24,43,4,1]},{rect:[21,48,7,1]},{rect:[19,49,4,1]},{rect:[10,54,7,1]},{rect:[23,55,4,1]}],z:4},
+  wood_dark:{union:[{rect:[4,9,32,1]},{rect:[6,6,1,1]},{rect:[33,6,1,1]},{rect:[4,15,32,1]},{rect:[6,12,1,1]},{rect:[33,12,1,1]},{rect:[4,21,32,1]},{rect:[6,18,1,1]},{rect:[33,18,1,1]},{rect:[4,27,32,1]},{rect:[6,24,1,1]},{rect:[33,24,1,1]},{rect:[4,33,32,1]},{rect:[6,30,1,1]},{rect:[33,30,1,1]},{rect:[4,39,32,1]},{rect:[6,36,1,1]},{rect:[33,36,1,1]},{rect:[4,45,32,1]},{rect:[6,42,1,1]},{rect:[33,42,1,1]},{rect:[4,51,32,1]},{rect:[6,48,1,1]},{rect:[33,48,1,1]},{rect:[4,57,32,1]},{rect:[6,54,1,1]},{rect:[33,54,1,1]}],z:5},
+  wood_pale:{union:[{rect:[2,15,3,2]},{rect:[35,15,3,2]},{rect:[2,47,3,2]},{rect:[35,47,3,2]}],z:6},
+  ripple:{union:[{rect:[0,61,7,1]},{rect:[33,61,7,1]},{rect:[13,62,10,1]}],z:7},
+}}
+// Flat, with a low rim, and room for blocks of ice, a sledge or a person.
+{type:'sprite',name:'pond_raft',size:[52,40],palette:'pond',regions:{
+  wet:{rect:[3,34,48,4],z:0},
+  edge:{union:[{rect:[1,2,50,34]},{rect:[2,1,48,36]}],z:1},
+  wood:{union:[{rect:[4,5,44,5]},{rect:[5,11,43,5]},{rect:[4,17,44,5]},{rect:[4,23,44,5]},{rect:[5,29,43,5]}],z:2},
+  wood_light:{union:[{rect:[4,5,44,1]},{rect:[5,11,43,1]},{rect:[4,17,44,1]},{rect:[4,23,44,1]},{rect:[5,29,43,1]},{rect:[2,2,48,1]},{rect:[2,31,48,1]},{rect:[2,3,1,31]}],z:3},
+  wood_mid:{union:[{rect:[8,7,7,1]},{rect:[39,8,4,1]},{rect:[15,13,7,1]},{rect:[34,14,4,1]},{rect:[22,19,7,1]},{rect:[38,20,4,1]},{rect:[29,25,7,1]},{rect:[33,26,4,1]},{rect:[36,31,7,1]},{rect:[37,32,4,1]},{rect:[2,2,48,3]},{rect:[2,31,48,5]},{rect:[2,3,3,31]},{rect:[47,3,3,31]}],z:4},
+  wood_dark:{union:[{rect:[4,10,44,1]},{rect:[6,7,1,1]},{rect:[45,7,1,1]},{rect:[4,16,44,1]},{rect:[6,13,1,1]},{rect:[45,13,1,1]},{rect:[4,22,44,1]},{rect:[6,19,1,1]},{rect:[45,19,1,1]},{rect:[4,28,44,1]},{rect:[6,25,1,1]},{rect:[45,25,1,1]},{rect:[4,34,44,1]},{rect:[6,31,1,1]},{rect:[45,31,1,1]}],z:5},
+  rope:{union:[{rect:[8,1,2,4]},{rect:[42,1,2,4]},{rect:[8,31,2,5]},{rect:[42,31,2,5]}],z:6}, rope_dark:{union:[{rect:[9,1,1,4]},{rect:[43,1,1,4]},{rect:[9,31,1,5]},{rect:[43,31,1,5]}],z:7},
+  ripple:{union:[{rect:[0,38,12,1]},{rect:[18,39,14,1]},{rect:[40,38,10,1]}],z:8},
+}}
+// A pile with an iron ring, and the turns of a line around it.
+{type:'sprite',name:'pond_post',size:[12,30],palette:'pond',regions:{
+  shadow:{ellipse:[6,27,5,2],z:0}, edge:{union:[{rect:[2,2,8,25]},{rect:[3,1,6,27]}],z:1}, wood:{rect:[3,3,6,24],z:2}, wood_light:{rect:[3,3,1,23],z:3}, wood_mid:{union:[{rect:[7,4,2,23]},{rect:[5,12,1,6]},{rect:[5,21,1,4]}],z:3}, wood_pale:{rect:[3,2,6,2],z:4},
+  iron:{union:[{rect:[4,8,4,1]},{rect:[3,9,1,3]},{rect:[8,9,1,3]},{rect:[4,12,4,1]}],z:5}, iron_light:{rect:[4,8,2,1],z:6},
+}}
+{type:'sprite',name:'pond_turns',size:[12,30],palette:'pond',regions:{
+  edge:{rect:[1,9,10,8],z:0}, rope:{union:[{rect:[1,10,10,2]},{rect:[1,13,10,2]}],z:1}, rope_light:{union:[{rect:[2,10,5,1]},{rect:[2,13,5,1]}],z:2}, rope_dark:{union:[{rect:[1,12,10,1]},{rect:[1,15,10,1]},{rect:[9,10,2,2]},{rect:[9,13,2,2]}],z:3},
+}}
+// The end of the line, in a coil on the planks.
+{type:'sprite',name:'pond_coil',size:[16,11],palette:'pond',regions:{
+  edge:{ellipse:[8,5,7,5],z:0}, rope:{ellipse:[8,5,6,4],z:1}, rope_dark:{union:[{base:{ellipse:[8,5,5,3]},subtract:[{ellipse:[8,5,4,2]}]},{rect:[3,8,10,1]}],z:2}, rope_light:{union:[{rect:[4,2,5,1]},{rect:[2,4,1,2]}],z:3}, wood_dark:{ellipse:[8,5,2,1],z:4},
+}}
+
+// ---------------------------------------------------------------- where they waited
+// Pressed into the bank by whoever lay there, year after year: from very wide to very small.
+{type:'sprite',name:'pond_hollow_wide',size:[56,28],palette:'pond_hollow',regions:{
+  rim:{ellipse:[28,14,26,13],z:0}, bed:{ellipse:[28,14,25,12],z:1}, deep:{ellipse:[29,15,17,8],z:2},
+  shine:{union:[{rect:[15,10,13,1]},{rect:[28,18,8,1]}],z:3},
+  blade:{union:[{rect:[54,16,1,1]},{rect:[48,20,1,2]},{rect:[49,21,1,1]},{rect:[39,24,1,2]},{rect:[40,25,1,1]},{rect:[29,26,1,1]},{rect:[17,24,1,2]},{rect:[18,25,1,1]},{rect:[8,21,1,2]},{rect:[9,22,1,1]},{rect:[3,17,1,1]},{rect:[2,10,1,2]},{rect:[3,11,1,1]},{rect:[7,5,1,2]},{rect:[8,6,1,1]},{rect:[17,2,1,1]},{rect:[27,0,1,2]},{rect:[28,1,1,1]},{rect:[38,1,1,2]},{rect:[39,2,1,1]},{rect:[48,5,1,1]},{rect:[53,9,1,2]},{rect:[54,10,1,1]}],z:4}, blade_light:{union:[{rect:[53,15,1,2]},{rect:[28,25,1,2]},{rect:[2,16,1,2]},{rect:[16,1,1,2]},{rect:[47,4,1,2]}],z:5},
+}}
+{type:'sprite',name:'pond_hollow_middle',size:[36,19],palette:'pond_hollow',regions:{
+  rim:{ellipse:[18,9,16,8],z:0}, bed:{ellipse:[18,9,15,7],z:1}, deep:{ellipse:[19,10,10,5],z:2},
+  shine:{union:[{rect:[10,7,8,1]},{rect:[18,11,5,1]}],z:3},
+  blade:{union:[{rect:[34,10,1,1]},{rect:[27,14,1,2]},{rect:[28,15,1,1]},{rect:[17,15,1,2]},{rect:[18,16,1,1]},{rect:[8,14,1,1]},{rect:[2,9,1,2]},{rect:[3,10,1,1]},{rect:[4,3,1,2]},{rect:[5,4,1,1]},{rect:[13,1,1,1]},{rect:[23,0,1,2]},{rect:[24,1,1,1]},{rect:[32,4,1,2]},{rect:[33,5,1,1]}],z:4}, blade_light:{union:[{rect:[33,9,1,2]},{rect:[7,13,1,2]},{rect:[12,0,1,2]}],z:5},
+}}
+{type:'sprite',name:'pond_hollow_small',size:[22,13],palette:'pond_hollow',regions:{
+  rim:{ellipse:[11,6,9,5],z:0}, bed:{ellipse:[11,6,8,4],z:1}, deep:{ellipse:[12,7,6,3],z:2},
+  shine:{union:[{rect:[7,5,4,1]},{rect:[11,7,3,1]}],z:3},
+  blade:{union:[{rect:[20,6,1,1]},{rect:[12,9,1,2]},{rect:[13,10,1,1]},{rect:[2,7,1,2]},{rect:[3,8,1,1]},{rect:[5,2,1,1]},{rect:[15,0,1,2]},{rect:[16,1,1,1]}],z:4}, blade_light:{union:[{rect:[19,5,1,2]},{rect:[4,1,1,2]}],z:5},
+}}
+{type:'sprite',name:'pond_hollow_tiny',size:[13,8],palette:'pond_hollow',regions:{
+  rim:{ellipse:[6,4,4,3],z:0}, bed:{ellipse:[6,4,3,2],z:1}, deep:{ellipse:[7,5,2,2],z:2},
+  shine:{union:[{rect:[4,3,2,1]},{rect:[6,5,1,1]}],z:3},
+  blade:{union:[{rect:[10,4,1,1]},{rect:[6,5,1,2]},{rect:[7,6,1,1]},{rect:[2,4,1,2]},{rect:[3,5,1,1]},{rect:[4,1,1,1]},{rect:[7,0,1,2]},{rect:[8,1,1,1]}],z:4}, blade_light:{union:[{rect:[9,3,1,2]},{rect:[3,0,1,2]}],z:5},
+}}
+
+// Broad and low, in the shallow water where the old route comes out of the pond. Cut into
+// it: somebody very wide with reeds on their head, waves below them, and on their back a
+// row of others, from one with antlers to one with two long ears.
+{type:'sprite',name:'pond_ferry_stone',size:[50,40],palette:'pond_stone',regions:{
+  water:{ellipse:[25,35,24,4],z:0},
+  edge:{polygon:[[3,13],[7,5],[15,2],[30,1],[41,4],[46,11],[48,22],[47,35],[2,35],[1,23]],z:1}, stone_dark:{polygon:[[4,13],[8,6],[15,3],[30,2],[40,5],[45,11],[47,22],[46,34],[3,34],[2,23]],z:2}, stone:{polygon:[[4,13],[8,6],[15,3],[30,2],[39,5],[43,11],[44,22],[43,29],[4,31],[3,23]],z:3},
+  stone_light:{union:[{line:[[9,6],[16,3],[30,3],[37,5]]},{line:[[5,13],[4,22]]}],z:4},
+  mark_light:{union:[{rect:[23,7,4,1]},{rect:[22,8,1,1]},{rect:[27,8,1,1]},{rect:[21,9,1,1]},{rect:[28,9,1,1]},{rect:[21,10,8,1]},{rect:[12,11,1,1]},{rect:[14,11,1,1]},{rect:[12,12,3,1]},{rect:[35,12,1,1]},{rect:[38,12,1,1]},{rect:[13,13,1,1]},{rect:[24,13,1,1]},{rect:[26,13,1,1]},{rect:[29,13,1,1]},{rect:[31,13,1,1]},{rect:[35,13,1,1]},{rect:[37,13,2,1]},{rect:[40,13,1,1]},{rect:[11,14,3,1]},{rect:[17,14,2,1]},{rect:[24,14,3,1]},{rect:[29,14,3,1]},{rect:[35,14,1,1]},{rect:[37,14,2,1]},{rect:[40,14,1,1]},{rect:[9,15,5,1]},{rect:[16,15,4,1]},{rect:[24,15,3,1]},{rect:[29,15,3,1]},{rect:[34,15,6,1]},{rect:[9,16,1,1]},{rect:[12,16,2,1]},{rect:[16,16,1,1]},{rect:[19,16,1,1]},{rect:[24,16,1,1]},{rect:[26,16,1,1]},{rect:[29,16,1,1]},{rect:[31,16,1,1]},{rect:[33,16,1,1]},{rect:[40,16,1,1]},{rect:[9,17,1,1]},{rect:[13,17,1,1]},{rect:[16,17,1,1]},{rect:[19,17,1,1]},{rect:[24,17,1,1]},{rect:[26,17,1,1]},{rect:[29,17,1,1]},{rect:[31,17,1,1]},{rect:[33,17,1,1]},{rect:[35,17,1,1]},{rect:[38,17,1,1]},{rect:[40,17,1,1]},{rect:[7,18,26,1]},{rect:[40,18,1,1]},{rect:[7,19,1,1]},{rect:[40,19,1,1]},{rect:[7,20,1,1]},{rect:[34,20,4,1]},{rect:[40,20,1,1]},{rect:[8,21,1,1]},{rect:[39,21,1,1]},{rect:[9,22,30,1]},{rect:[7,24,2,1]},{rect:[11,24,4,1]},{rect:[17,24,4,1]},{rect:[23,24,4,1]},{rect:[29,24,4,1]},{rect:[35,24,4,1]},{rect:[9,25,2,1]},{rect:[15,25,2,1]},{rect:[21,25,2,1]},{rect:[27,25,2,1]},{rect:[33,25,2,1]},{rect:[39,25,2,1]}],z:5},
+  mark:{union:[{rect:[22,6,4,1]},{rect:[21,7,1,1]},{rect:[26,7,1,1]},{rect:[20,8,1,1]},{rect:[27,8,1,1]},{rect:[20,9,8,1]},{rect:[11,10,1,1]},{rect:[13,10,1,1]},{rect:[11,11,3,1]},{rect:[34,11,1,1]},{rect:[37,11,1,1]},{rect:[12,12,1,1]},{rect:[23,12,1,1]},{rect:[25,12,1,1]},{rect:[28,12,1,1]},{rect:[30,12,1,1]},{rect:[34,12,1,1]},{rect:[36,12,2,1]},{rect:[39,12,1,1]},{rect:[10,13,3,1]},{rect:[16,13,2,1]},{rect:[23,13,3,1]},{rect:[28,13,3,1]},{rect:[34,13,1,1]},{rect:[36,13,2,1]},{rect:[39,13,1,1]},{rect:[8,14,5,1]},{rect:[15,14,4,1]},{rect:[23,14,3,1]},{rect:[28,14,3,1]},{rect:[33,14,6,1]},{rect:[8,15,1,1]},{rect:[11,15,2,1]},{rect:[15,15,1,1]},{rect:[18,15,1,1]},{rect:[23,15,1,1]},{rect:[25,15,1,1]},{rect:[28,15,1,1]},{rect:[30,15,1,1]},{rect:[32,15,1,1]},{rect:[39,15,1,1]},{rect:[8,16,1,1]},{rect:[12,16,1,1]},{rect:[15,16,1,1]},{rect:[18,16,1,1]},{rect:[23,16,1,1]},{rect:[25,16,1,1]},{rect:[28,16,1,1]},{rect:[30,16,1,1]},{rect:[32,16,1,1]},{rect:[34,16,1,1]},{rect:[37,16,1,1]},{rect:[39,16,1,1]},{rect:[6,17,26,1]},{rect:[39,17,1,1]},{rect:[6,18,1,1]},{rect:[39,18,1,1]},{rect:[6,19,1,1]},{rect:[33,19,4,1]},{rect:[39,19,1,1]},{rect:[7,20,1,1]},{rect:[38,20,1,1]},{rect:[8,21,30,1]},{rect:[6,23,2,1]},{rect:[10,23,4,1]},{rect:[16,23,4,1]},{rect:[22,23,4,1]},{rect:[28,23,4,1]},{rect:[34,23,4,1]},{rect:[8,24,2,1]},{rect:[14,24,2,1]},{rect:[20,24,2,1]},{rect:[26,24,2,1]},{rect:[32,24,2,1]},{rect:[38,24,2,1]}],z:6},
+  moss:{union:[{rect:[2,29,9,5]},{rect:[11,32,8,2]},{rect:[42,20,5,14]},{rect:[36,31,6,3]},{rect:[33,3,6,2]}],z:7}, moss_light:{union:[{rect:[2,29,5,1]},{rect:[11,32,3,1]},{rect:[42,20,3,1]},{rect:[33,3,3,1]}],z:8},
+  ripple:{union:[{rect:[0,36,14,1]},{rect:[20,38,12,1]},{rect:[36,36,13,1]}],z:9},
+}}
+
+// ---------------------------------------------------------------- the way out of the town
+// A low board with waves on it, and the ruts of the ice sledges.
+{type:'sprite',name:'pond_sign',size:[20,20],palette:'pond',regions:{
+  shadow:{ellipse:[10,18,6,1],z:0}, edge:{union:[{rect:[1,1,18,11]},{rect:[8,12,5,7]}],z:1}, wood_mid:{rect:[9,12,3,6],z:2}, wood_light:{rect:[2,2,16,9],z:2}, wood_pale:{rect:[2,2,16,1],z:3}, wood_dark:{union:[{rect:[3,3,1,1]},{rect:[16,3,1,1]},{rect:[9,12,3,1]}],z:3},
+  wet:{union:[{rect:[4,5,2,1]},{rect:[6,6,2,1]},{rect:[8,5,2,1]},{rect:[10,6,2,1]},{rect:[12,5,2,1]},{rect:[14,6,2,1]},{rect:[4,8,2,1]},{rect:[6,9,2,1]},{rect:[8,8,2,1]},{rect:[10,9,2,1]},{rect:[12,8,2,1]},{rect:[14,9,2,1]}],z:4},
+}}
+{type:'sprite',name:'pond_ruts',size:[22,19],palette:'pond',regions:{
+  rope_dark:{union:[{rect:[3,0,3,19]},{rect:[16,0,3,19]},{rect:[2,6,1,8]},{rect:[19,3,1,9]}],z:0}, wood_mid:{union:[{rect:[4,0,1,19]},{rect:[17,0,1,19]},{rect:[5,4,1,6]},{rect:[16,9,1,7]}],z:1}, wood_pale:{union:[{rect:[6,2,1,5]},{rect:[15,11,1,5]},{rect:[10,8,3,1]},{rect:[9,14,2,1]}],z:2},
+}}

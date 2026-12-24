@@ -8,6 +8,7 @@ const Burrow := preload("res://src/world/features/burrow.gd")
 const Tunnel := preload("res://src/world/features/tunnel.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
+const Pond := preload("res://src/world/features/pond.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const Sluice := preload("res://src/world/features/sluice.gd")
@@ -28,6 +29,9 @@ const HELP := {
 	StoryGuide.TUNNEL: ["dig", "old stump in north Fernwood"],
 	StoryGuide.MOSS: ["Keep still", "moss in south Fernwood"],
 	StoryGuide.SHELTER: ["stand still", "prints before the Hollow"],
+	StoryGuide.SWIM: ["Stand still", "jetty at the ice pond, south of the town"],
+	StoryGuide.CROSSING: ["swim", "over the ice pond"],
+	StoryGuide.FERRY: ["In the evening, look out", "ice pond south of town"],
 	StoryGuide.FARMS: ["Walk west", "to the farms"],
 	StoryGuide.LANDMARKS: ["Look closely", "at the farms, west of town"],
 	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
@@ -69,7 +73,10 @@ func _init() -> void:
 	var both := digging.merged({&"den_found": true})
 	var nose := both.merged({&"adaptation_track": true})
 	var followed := nose.merged({&"shelter_open": true})
-	var been_there := followed.merged({&"farms_found": true})
+	var swims := followed.merged({&"adaptation_swim": true})
+	var across := swims.merged({&"pond_line_across": true, &"pond_stone_read": true})
+	var ferried := across.merged({&"pond_ferry_seen": true})
+	var been_there := ferried.merged({&"farms_found": true})
 	var all_found := been_there.duplicate()
 	for fact in FarmsLayout.LANDMARKS:
 		all_found[fact] = true
@@ -79,7 +86,10 @@ func _init() -> void:
 		_expect_step("and the familiar digs", two, _with(decided, digging), guide.TUNNEL)
 		_expect_step("and the den is found", two, _with(decided, both), guide.MOSS)
 		_expect_step("and the familiar has a nose for tracks", two, _with(decided, nose), guide.SHELTER)
-		_expect_step("and one was followed to its end", two, _with(decided, followed), guide.FARMS)
+		_expect_step("and one was followed to its end", two, _with(decided, followed), guide.SWIM)
+		_expect_step("and the familiar swims", two, _with(decided, swims), guide.CROSSING)
+		_expect_step("and the stone across the pond is read", two, _with(decided, across), guide.FERRY)
+		_expect_step("and somebody was taken over", two, _with(decided, ferried), guide.FARMS)
 		_expect_step("and the farms are found", two, _with(decided, been_there), guide.LANDMARKS)
 		_expect_step("and all that is there", two, _with(decided, all_found), guide.FREE_PLAY)
 
@@ -164,6 +174,7 @@ func _test_places() -> void:
 	var moss: Rect2 = Footprints.MOSS
 	_expect(moss.position.x > town and moss.end.x < hollow and moss.position.y > ExplorationWorld.CLINIC_DOOR.y, "the moss is in the south of Fernwood")
 	_expect(Shelter.ROUTE[0].x < hollow and Shelter.ROUTE[0].x > hollow - 100, "the prints begin before the Hollow")
+	_expect(PondInside.DOOR.y > ExplorationWorld.CLINIC_DOOR.y and PondInside.DOOR.x < town and Pond.DOORWAY.end.y >= ExplorationWorld.WORLD_SIZE.y, "the way to the pond leaves the town in the south")
 	_expect(FarmsLayout.AREA.end.x < 0 and Farms.TOWN_SIGNPOST.x < town / 2.0, "the farms lie west of the town, and a signpost on the way")
 	_expect(Sluice.FEET.x > (hollow + ExplorationWorld.WORLD_SIZE.x) / 2.0, "the way ends far in the Hollow")
 

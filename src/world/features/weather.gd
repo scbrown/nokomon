@@ -1,5 +1,5 @@
 extends WorldFeature
-## Rain over Brassleaf, Fernwood, the farms in the west and the sanctuary: falling drops,
+## Rain over Brassleaf, Fernwood, the farms in the west, the ice pond and the sanctuary: falling drops,
 ## rings where they land, and puddles that fill and dry again. WorldClock says when it rains. The leaves
 ## over the Hollow keep it out.
 ##
@@ -105,7 +105,7 @@ func _show() -> void:
 func _wet_view() -> Rect2:
 	var viewport := get_viewport()
 	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
-	for place: Rect2 in [OUTSIDE, FarmsLayout.AREA]:
+	for place: Rect2 in [OUTSIDE, FarmsLayout.AREA, Rect2(PondInside.ORIGIN, PondInside.SIZE * PIXEL)]:
 		if view.intersects(place):
 			return view.intersection(place)
 	var sanctuary := ClinicInside.OPEN_TO_THE_SKY[0]

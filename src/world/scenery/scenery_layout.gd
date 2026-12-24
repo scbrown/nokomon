@@ -41,6 +41,7 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(846, 636, 216, 135),  # the burrow
 	Rect2(1242, 249, 186, 54),  # the old stump
 	Rect2(540, 846, 300, 204),  # the icehouse
+	Rect2(636, 1020, 126, 68),  # the track to the ice pond
 	# Where something lies buried.
 	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
 ]

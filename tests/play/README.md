@@ -8,6 +8,7 @@ tests/play/play_story.py --way hints         # go only where the game's hint say
 tests/play/play_story.py --way badly         # the same, but strike with anything and never heal
 tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py --way tracks        # from a new game to the end of a track
+tests/play/play_story.py --way water         # from a new game over the ice pond and back
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 ```
 
