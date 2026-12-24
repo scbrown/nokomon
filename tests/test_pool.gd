@@ -48,9 +48,10 @@ func _watch() -> void:
 	_expect(newt.visible, "the newt watches from the reeds")
 	_expect(pool.blocks(Pool.ORIGIN + Vector2(144, 150)), "nobody walks on the water")
 	_expect(not pool.blocks(Pool.ORIGIN + Vector2(-6, 150)), "the shore is free")
-	var shrubs := main.world.get_node("FernwoodShrubs") as TileMapLayer
-	_expect(shrubs.get_cell_source_id(Vector2i(50, 24)) == -1, "no shrub in the water")
-	_expect(shrubs.get_cell_source_id(Vector2i(43, 25)) != -1, "other shrubs stay")
+	var water := Rect2(Pool.ORIGIN + Pool.BASIN.position, Pool.BASIN.size)
+	var plants := main.world.get_node("Scenery").get_children().filter(func(node: Node) -> bool: return node is Sprite2D and node.z_index == 0)
+	_expect(not plants.is_empty(), "plants grow in the forest")
+	_expect(not plants.any(func(plant: Sprite2D) -> bool: return water.has_point(plant.position)), "but none in the water")
 
 	# Standing right beside it does not start a battle, whoever is asked.
 	main.world.place_player(newt.position)

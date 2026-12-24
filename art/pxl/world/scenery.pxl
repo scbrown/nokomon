@@ -21,6 +21,13 @@
   ballast:'#5a4534', ballast_dark:'#302c27', ballast_light:'#9a7448',
   sign_green:'#396858', sign_dark:'#173f39', sign_light:'#6f9d55', sign_pale:'#e7d59e', sign_shade:'#bd8b57', mark:'#4d3025',
 }}
+// The lamp post has its own colors, so that pxl.toml can also render it unlit.
+{type:'palette',name:'scenery_lamp',colors:{
+  shadow:'#5a4534', iron:'#302c27', iron_light:'#5a4534', brass:'#b88b4d', brass_light:'#e0b96c', lamp:'#edbd60', lamp_bright:'#f3e6bd', lamp_shade:'#b77942',
+}}
+{type:'palette',name:'scenery_lamp_unlit',colors:{
+  shadow:'#5a4534', iron:'#302c27', iron_light:'#5a4534', brass:'#b88b4d', brass_light:'#e0b96c', lamp:'#4a2c23', lamp_bright:'#5a4534', lamp_shade:'#241b18',
+}}
 
 // ---------------------------------------------------------------- the buildings
 // One building, 96 x 88, with its shut door in the middle at x 41 to 54 and its
@@ -140,7 +147,7 @@
   wood_dark:{union:[{rect:[9,3,1,19]},{rect:[25,3,1,19]},{points:[[7,7],[23,7],[7,14],[23,14]]}],z:5},
 }}
 // A gas lamp, twice as tall as a child and lit.
-{type:'sprite',name:'scenery_lamp_post',size:[16,46],palette:'scenery_prop',regions:{
+{type:'sprite',name:'scenery_lamp_post',size:[16,46],palette:'scenery_lamp',regions:{
   shadow:{rect:[4,43,11,3],z:0},
   iron:{union:[{rect:[7,0,2,2]},{polygon:[[5,2],[10,2],[13,5],[2,5]]},{rect:[3,6,10,1]},{polygon:[[3,6],[12,6],[10,15],[5,15]]},{rect:[5,15,6,2]},{rect:[6,17,4,26]},{rect:[3,20,10,2]},{rect:[5,26,6,2]},{rect:[5,37,6,2]},{rect:[4,39,8,3]},{rect:[3,42,10,2]}],z:1},
   lamp:{polygon:[[4,7],[11,7],[9,14],[6,14]],z:2},
@@ -687,3 +694,12 @@
       '....CB..',
       '........']},
   ]}
+
+// Where the forest floor sinks into the dark of the Hollow, whose ground begins at
+// the right side of this strip. It joins itself from top to bottom.
+{type:'sprite',name:'scenery_hollow_edge',size:[32,64],palette:{dusk:'#285f52',dark:'#173f39',black:'#172422',blade:'#6f9d55'},regions:{
+  dusk:{union:[{union:[{rect:[15,0,17,1]},{rect:[16,1,16,1]},{rect:[15,2,17,2]},{rect:[14,4,18,2]},{rect:[13,6,19,2]},{rect:[14,8,18,4]},{rect:[15,12,17,2]},{rect:[16,14,16,2]},{rect:[15,16,17,1]},{rect:[16,17,16,2]},{rect:[17,19,15,2]},{rect:[18,21,14,1]},{rect:[17,22,15,1]},{rect:[18,23,14,3]},{rect:[17,26,15,1]},{rect:[16,27,16,3]},{rect:[14,30,18,2]},{rect:[13,32,19,2]},{rect:[12,34,20,2]},{rect:[14,36,18,1]},{rect:[12,37,20,2]},{rect:[14,39,18,4]},{rect:[15,43,17,1]},{rect:[16,44,16,1]},{rect:[18,45,14,1]},{rect:[17,46,15,1]},{rect:[19,47,13,1]},{rect:[18,48,14,1]},{rect:[20,49,12,1]},{rect:[18,50,14,2]},{rect:[17,52,15,1]},{rect:[18,53,14,1]},{rect:[19,54,13,1]},{rect:[17,55,15,1]},{rect:[16,56,16,4]},{rect:[17,60,15,3]},{rect:[14,63,18,1]}]},{union:[{rect:[13,61,1,1]},{rect:[13,61,2,1]},{rect:[10,10,1,1]},{rect:[16,49,1,1]},{rect:[15,61,2,1]},{rect:[12,42,2,1]},{rect:[13,59,1,1]},{rect:[15,20,1,1]},{rect:[13,3,2,1]},{rect:[12,18,2,1]}]}],z:0},
+  dark:{union:[{union:[{rect:[23,0,9,2]},{rect:[25,2,7,1]},{rect:[23,3,9,1]},{rect:[25,4,7,1]},{rect:[23,5,9,1]},{rect:[26,6,6,1]},{rect:[25,7,7,1]},{rect:[24,8,8,1]},{rect:[25,9,7,1]},{rect:[24,10,8,1]},{rect:[23,11,9,1]},{rect:[22,12,10,1]},{rect:[23,13,9,1]},{rect:[22,14,10,1]},{rect:[23,15,9,1]},{rect:[21,16,11,2]},{rect:[19,18,13,1]},{rect:[20,19,12,2]},{rect:[21,21,11,1]},{rect:[20,22,12,1]},{rect:[21,23,11,2]},{rect:[23,25,9,3]},{rect:[26,28,6,1]},{rect:[24,29,8,1]},{rect:[25,30,7,1]},{rect:[22,31,10,2]},{rect:[21,33,11,1]},{rect:[20,34,12,1]},{rect:[19,35,13,3]},{rect:[20,38,12,2]},{rect:[19,40,13,1]},{rect:[21,41,11,1]},{rect:[22,42,10,2]},{rect:[21,44,11,2]},{rect:[20,46,12,1]},{rect:[23,47,9,3]},{rect:[22,50,10,1]},{rect:[21,51,11,1]},{rect:[22,52,10,4]},{rect:[24,56,8,1]},{rect:[23,57,9,2]},{rect:[24,59,8,2]},{rect:[23,61,9,2]},{rect:[22,63,10,1]}]},{union:[{rect:[19,44,1,1]},{rect:[23,2,1,1]},{rect:[18,17,1,1]},{rect:[21,27,2,1]},{rect:[20,27,1,1]},{rect:[18,41,2,1]},{rect:[19,16,2,1]},{rect:[19,58,2,1]},{rect:[17,16,1,1]},{rect:[22,2,1,1]},{rect:[21,0,1,1]},{rect:[16,18,1,1]}]}],z:1},
+  black:{union:[{union:[{rect:[27,0,5,1]},{rect:[28,1,4,1]},{rect:[27,2,5,3]},{rect:[25,5,7,1]},{rect:[28,6,4,1]},{rect:[27,7,5,2]},{rect:[28,9,4,1]},{rect:[26,10,6,1]},{rect:[27,11,5,1]},{rect:[28,12,4,1]},{rect:[27,13,5,2]},{rect:[28,15,4,2]},{rect:[30,17,2,5]},{rect:[29,22,3,1]},{rect:[27,23,5,2]},{rect:[26,25,6,2]},{rect:[27,27,5,1]},{rect:[28,28,4,1]},{rect:[26,29,6,1]},{rect:[27,30,5,1]},{rect:[26,31,6,1]},{rect:[27,32,5,2]},{rect:[26,34,6,1]},{rect:[27,35,5,1]},{rect:[26,36,6,1]},{rect:[27,37,5,1]},{rect:[26,38,6,2]},{rect:[27,40,5,2]},{rect:[28,42,4,1]},{rect:[29,43,3,2]},{rect:[31,45,1,1]},{rect:[29,46,3,3]},{rect:[27,49,5,1]},{rect:[29,50,3,1]},{rect:[27,51,5,1]},{rect:[28,52,4,1]},{rect:[27,53,5,1]},{rect:[29,54,3,1]},{rect:[30,55,2,1]},{rect:[29,56,3,1]},{rect:[30,57,2,2]},{rect:[29,59,3,1]},{rect:[28,60,4,2]},{rect:[29,62,3,1]},{rect:[27,63,5,1]}]},{union:[{rect:[24,7,2,1]},{rect:[25,13,1,1]},{rect:[24,24,1,1]},{rect:[25,12,1,1]},{rect:[24,8,2,1]},{rect:[23,25,2,1]},{rect:[26,61,2,1]},{rect:[23,25,1,1]},{rect:[25,53,2,1]},{rect:[26,56,1,1]}]}],z:2},
+  blade:{points:[[17,5],[14,6],[19,19],[18,20],[14,33],[17,41],[16,42],[18,55]],z:3},
+}}

@@ -6,9 +6,7 @@ extends SceneTree
 ## start.png        the pool low and choked, with its three snags
 ## wheel.png        the three wheel frames and the standing mill
 ##
-## Everything here is drawn at the world's one pixel size. The ground is not yet,
-## so this tool lays it out again at that size, and hides the borrowed atlas
-## scenery. The cottages keep their ground area, so they stay as they are.
+## Everything here is drawn at the world's one pixel size.
 
 const PIXEL := ExplorationWorld.PIXEL
 const TOWN_VIEW := Rect2i(380, 60, 560, 400)
@@ -19,7 +17,6 @@ const GARDEN := Vector2(672, 345)
 const POOL := Vector2(1518, 537)
 const SLUICE := Vector2(2148, 450)
 const POOL_TILES := Vector2i(3, 3)
-const COTTAGES: Array[Vector2] = [Vector2(80, 88), Vector2(396, 88), Vector2(160, 588)]
 const GAP := 12
 
 var main: Main
@@ -43,7 +40,6 @@ func capture() -> void:
 	world = main.world
 	world.set_player_input_enabled(false)
 	main.get_node("Interface/Hud").hide()
-	_lay_ground()
 	world.add_child(ground)
 	root.get_camera_2d().position_smoothing_enabled = false
 	var args := OS.get_cmdline_user_args()
@@ -80,30 +76,11 @@ func capture() -> void:
 	quit(result)
 
 
-func _lay_ground() -> void:
-	var terrain := world.get_node("Terrain") as TileMapLayer
-	terrain.scale = Vector2.ONE * PIXEL
-	var tile := ExplorationWorld.GRID_SIZE * PIXEL
-	terrain.clear()
-	for y in range(ceili(1088.0 / tile)):
-		for x in range(ExplorationWorld.HOLLOW_X / tile):
-			var ground := 2 if x < 9 else int((x * 7 + y * 11) % 9 < 3)
-			terrain.set_cell(Vector2i(x, y), 0, Vector2i(ground, 0))
-	world.get_node("FernwoodShrubs").hide()
-	for child in world.get_children():
-		if child is Sprite2D and child.texture is AtlasTexture or child is Polygon2D:
-			child.hide()
-
-
 func _place_town(watered: bool, frame: int) -> void:
 	_place("mill_turning_%d" % frame if watered else "mill_standing", MILL)
 	var state := "green" if watered else "brown"
 	_place("garden_cabbage_" + state, GARDEN, true)
 	_place("garden_%s_%s" % ["squash" if frame % 2 == 1 else "beans", state], GARDEN + Vector2(96, 0), true)
-	if not watered:
-		for cottage in COTTAGES:
-			for window: Vector2 in [Vector2(10, 29), Vector2(47, 29)]:
-				_place("window_shuttered", cottage + window * 4)
 
 
 ## Lay the 3 x 3 sheet out as a larger pool: corners once, edges and middle repeated.
