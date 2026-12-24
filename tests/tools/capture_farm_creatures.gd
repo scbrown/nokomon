@@ -110,8 +110,8 @@ func _soaked() -> void:
 			said = line
 			print(said)
 	await _save("8-soaked-and-electric")
-	_main.battle.hide()
-	await _frames(2)
+	await _press("Withdraw")
+	await _seconds(2.0)
 
 
 func _battle(friend: StringName, foe: StringName, picture: String) -> void:
@@ -122,6 +122,8 @@ func _battle(friend: StringName, foe: StringName, picture: String) -> void:
 	_main.battle.fight(_main.session.party, [CreatureInstance.new(ContentCatalog.creature(foe), 10)], BattleState.Kind.WILD, _main.session.inventory, &"forest")
 	await _until_menu()
 	await _save(picture)
+	await _press("Withdraw")
+	await _seconds(2.0)
 	_main.battle.hide()
 
 
