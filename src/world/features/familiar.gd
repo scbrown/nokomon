@@ -182,7 +182,8 @@ func _meet() -> void:
 	_facing = "right"
 	_following = true
 	# This also lets the player walk again.
-	dialogue.say(given, ["%s shakes off the soot. Turn to it and press F / A when you want its company." % given])
+	var line := "%s shakes off the soot. Turn to it and press %s when you want its company."
+	dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
 
 
 func _join_player() -> void:
