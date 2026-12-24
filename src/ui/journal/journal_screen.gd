@@ -14,7 +14,9 @@ const TAB_PICTURE := Vector2(28, 15)
 const TAB_SIZE := Vector2(104, 72)
 const TABS_AT := Vector2(28, 15)
 const BOOK := Rect2(28, 78, 1224, 564)
-const DECISIONS_PER_PAGE := 2
+const DECISIONS_LEFT := 1
+## A finger never lies quite still.
+const TAP_SLACK := 12.0
 const MOST_NAMES := 3
 ## How far a finger has to move to turn the page.
 const SWIPE := 80.0
@@ -25,9 +27,9 @@ const STEPS: Dictionary[StringName, int] = {
 }
 ## A leaf from where the species lives is pressed into a full page.
 const LEAVES: Dictionary[StringName, String] = {
-	&"forest": "fern", &"clearing": "birch", &"pool": "reed", &"stream": "reed", &"town": "grass", &"meadow": "grass",
+	&"clearing": "birch", &"pool": "reed", &"railway": "oak", &"dry_grass": "grass",
 }
-const LEAF_ELSEWHERE := "oak"
+const LEAF_ELSEWHERE := "fern"
 
 var session: GameSession
 
@@ -42,7 +44,9 @@ var _turning: PanelContainer
 var _turn: Tween
 var _status: Label
 var _back: Button
+var _name: Label
 var _swiped := 0.0
+var _has_swiped := false
 
 
 func _ready() -> void:
@@ -105,14 +109,15 @@ func _on_book_input(event: InputEvent) -> void:
 				_turn_by(1)
 			MOUSE_BUTTON_LEFT:
 				_swiped = 0.0
+				_has_swiped = false
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		# A finger arrives here as a mouse, too.
 		_swiped += event.relative.x
-		if absf(_swiped) >= SWIPE:
-			_turn_by(-signi(int(_swiped)))
-			_swiped = -INF if _swiped < 0.0 else INF
+		if absf(_swiped) >= SWIPE and not _has_swiped:
+			_has_swiped = true
+			_turn_by(-1 if _swiped > 0.0 else 1)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if _swiped == 0.0:
+		if not _has_swiped and absf(_swiped) < TAP_SLACK:
 			_turn_by(1 if event.position.x > BOOK.size.x / 2.0 else -1)
 
 
@@ -172,10 +177,14 @@ func _show_tab(index: int) -> void:
 func _show_sighting(species: CreatureDefinition) -> void:
 	var journal := session.journal
 	var is_seen := journal.has_seen(species.id)
-	_add(_left, &"HugeInkLabel", species.species_name if is_seen else "?")
+	var affinities: Array[StringName] = []
+	if journal.has_battled(species.id):
+		affinities = species.affinities()
+	_add_name(species.species_name if is_seen else "?", affinities)
 	var mount := PanelContainer.new()
 	mount.theme_type_variation = &"JournalMount"
 	mount.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	mount.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(mount)
 	var picture := _picture_of(species, PICTURE_ROOM)
 	_cover(picture, not is_seen)
@@ -225,11 +234,8 @@ func _show_notes(species: CreatureDefinition) -> void:
 	_add_rule(_right)
 	_add_heading("journal_claws", "In battle")
 	if journal.has_battled(species.id):
-		var affinities: Array[AffinityDefinition] = []
-		affinities.assign(species.affinities().map(ContentCatalog.affinity))
-		_add_affinities("Affinity:", affinities)
-		_add_affinities("Hurt by:", FieldJournal.hurt_by(species))
-		_add_affinities("Resists:", FieldJournal.resists(species))
+		_add(_right, &"InkLabel", "Hurt by: %s." % _names_of(FieldJournal.hurt_by(species)))
+		_add(_right, &"InkLabel", "Resists: %s." % _names_of(FieldJournal.resists(species)))
 	else:
 		_add(_right, &"PencilLabel", "Battle one, or beside one, to learn what hurts it.")
 	_add_rule(_right)
@@ -246,6 +252,12 @@ func _show_notes(species: CreatureDefinition) -> void:
 		_add(_right, &"PencilLabel", "It belongs to nobody, and it follows nobody.")
 
 
+func _names_of(affinities: Array[AffinityDefinition]) -> String:
+	if affinities.is_empty():
+		return "nothing in particular"
+	return ", ".join(affinities.map(func(affinity: AffinityDefinition) -> String: return affinity.display_name))
+
+
 func _growth_of(species: CreatureDefinition) -> String:
 	if species.evolves_to.is_empty():
 		return "It is fully grown."
@@ -256,14 +268,14 @@ func _growth_of(species: CreatureDefinition) -> String:
 
 func _show_decisions() -> void:
 	var decisions := session.journal.decisions()
-	_add(_left, &"HugeInkLabel", "What you decided")
+	_add_name("What you decided", [])
 	_add_rule(_left)
 	if decisions.is_empty():
 		_left.add_child(InventoryScreen.make_picture(preload("res://assets/gen/journal_inkwell.png")))
 		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
 		return
 	for index in decisions.size():
-		_add_decision(_left if index < DECISIONS_PER_PAGE else _right, decisions[index])
+		_add_decision(_left if index < DECISIONS_LEFT else _right, decisions[index])
 
 
 func _add_decision(side: Control, decision: DecisionDefinition) -> void:
@@ -311,8 +323,8 @@ func _build_interface() -> void:
 	pages.add_theme_constant_override("separation", 0)
 	pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.add_child(pages)
-	_left = _build_page(pages, &"JournalPageLeft")
-	_right = _build_page(pages, &"JournalPageRight")
+	_left = _build_page(pages, &"JournalPageLeft", 6)
+	_right = _build_page(pages, &"JournalPageRight", 3)
 	_leaf = InventoryScreen.make_picture(preload("res://assets/gen/journal_leaf_fern.png"))
 	_leaf.position = Vector2(531, 126)
 	_leaf.size = _leaf.custom_minimum_size
@@ -380,16 +392,15 @@ func _cover(picture: TextureRect, is_covered: bool) -> void:
 		picture.material = material_value
 
 
-func _build_page(parent: Control, look: StringName) -> VBoxContainer:
+func _build_page(parent: Control, look: StringName, gap: int) -> VBoxContainer:
 	var page := PanelContainer.new()
 	page.theme_type_variation = look
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.size_flags_stretch_ratio = 1.0
 	page.custom_minimum_size.x = (BOOK.size.x - 30) / 2.0
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(page)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", gap)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(column)
 	return column
@@ -447,26 +458,23 @@ func _add_heading(sign_name: String, text: String) -> void:
 	row.add_child(heading)
 
 
-func _add_affinities(caption: String, affinities: Array[AffinityDefinition]) -> void:
+## The name of the page, and pictures of affinities at its right.
+func _add_name(text: String, affinities: Array[StringName]) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_right.add_child(row)
-	var label := InventoryScreen.make_label(&"PencilLabel")
-	label.text = caption
-	label.custom_minimum_size.x = 100
-	row.add_child(label)
-	for affinity in affinities:
-		var icon := InventoryScreen.make_picture(PartyCard.affinity_icon(affinity.id))
-		icon.custom_minimum_size = icon.texture.get_size() * 2.0
+	_left.add_child(row)
+	_name = InventoryScreen.make_label(&"HugeInkLabel")
+	_name.text = text
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_name)
+	for id in affinities:
+		var icon := InventoryScreen.make_picture(PartyCard.affinity_icon(id))
 		row.add_child(icon)
 		var words := InventoryScreen.make_label(&"InkLabel")
-		words.text = affinity.display_name
+		words.text = ContentCatalog.affinity(id).display_name
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(words)
-	if affinities.is_empty():
-		var nothing := InventoryScreen.make_label(&"InkLabel")
-		nothing.text = "Nothing in particular"
-		row.add_child(nothing)
 
 
 func _add_rule(parent: Control) -> void:

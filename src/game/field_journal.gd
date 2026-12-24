@@ -197,7 +197,8 @@ func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIns
 			names.append(_name(species))
 			learned.append(species)
 	if not names.is_empty():
-		noted.emit("Field Journal: you have noted what hurts %s." % " and ".join(names))
+		var whom := " and ".join(names) if names.size() < 3 else "%d kinds of creatures" % names.size()
+		noted.emit("Field Journal: you have noted what hurts %s." % whom)
 	for species in learned:
 		_tell_if_full(species)
 

@@ -224,6 +224,7 @@ func _test_reading() -> void:
 	_expect(screen._tabs[last].has_focus(), "the tab has the focus")
 	await _key(KEY_ESCAPE)
 	_expect(not screen.visible and main.inventory.visible, "keys: Escape leads back to the satchel")
+	await _key(KEY_RIGHT)
 	await _key(KEY_ENTER)
 	_expect(screen.visible and screen._page == last, "it opens where it was closed")
 	await _key(KEY_TAB)
@@ -232,6 +233,7 @@ func _test_reading() -> void:
 	if not main.inventory.visible:
 		await _key(KEY_TAB)
 
+	await _button(JOY_BUTTON_DPAD_RIGHT)
 	await _button(JOY_BUTTON_A)
 	_expect(screen.visible, "gamepad: A opens it")
 	_expect(screen._back.text == "B  BACK", "gamepad: prompts: " + screen._back.text)
@@ -322,7 +324,7 @@ func _expect_room(screen: JournalScreen, what: String) -> void:
 
 
 func _title() -> String:
-	return main.journal._left.get_child(0).text
+	return main.journal._name.text
 
 
 func _says(words: String) -> bool:
