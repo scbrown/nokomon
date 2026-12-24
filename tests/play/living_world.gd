@@ -1,7 +1,7 @@
 extends RefCounted
 ## Steps of the story for what lives beside it: the milliner, the ground after many battles,
-## who comes back to the pool, the people at dusk, the snail at the slag, the herd in
-## Fernwood, and what is heard of all of it. story.gd says when each of them is played.
+## who comes back to the pool, the people at dusk, the birds on the railway bank and the
+## line over it, the snail at the slag, the herd in Fernwood, and what is heard of all of it. story.gd says when each of them is played.
 
 const Milliner := preload("res://src/world/features/milliner.gd")
 const Slag := preload("res://src/world/features/slag.gd")
@@ -9,9 +9,14 @@ const Farms := preload("res://src/world/features/farms.gd")
 const Town := preload("res://src/world/features/town_water.gd")
 const BreadStall := preload("res://src/world/features/bread_stall.gd")
 const Life := preload("res://src/world/features/habitats.gd")
+const AirLesson := preload("res://src/world/features/air_lesson.gd")
 
 const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
+## A longer night is slept away.
+const SHORT_WAIT := 60.0
+## Below the birds on the railway bank, where the familiar climbs up to them.
+const BY_THE_BIRDS := Vector2(352, 474)
 ## Between the two waters, clear of the way of the snail.
 const BY_THE_BOARDS := Vector2(712, 650)
 ## In the glade north of the lower path in Fernwood, farther from it than the herd is shy,
@@ -220,6 +225,94 @@ func watch_them_go_home() -> String:
 	await hands.wait(1.5)
 	await player.take("the-last-one")
 	return ""
+
+
+# --- The birds on the bank ---
+
+
+## Once too early, as somebody does who has not seen it before, and then with the gust.
+func learn_to_glide() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	var is_day := func() -> bool: return RisingAir.is_bird_time(clock)
+	if not is_day.call() and WorldClock.DAY_SECONDS - clock.seconds > SHORT_WAIT:
+		var slept := await _sleep("In the morning")
+		if not slept.is_empty():
+			return slept
+	var gap: GapFeature = hands.world.get_node("BankGap")
+	if not await hands.use(gap.rods[1], GapFeature.REACH):
+		return "the rod says nothing"
+	await player.take("a-rod")
+	await hands.finish_talking()
+	if not await hands.walk_to(FarmsLayout.at(BY_THE_BIRDS), 12.0):
+		return "cannot get to the birds"
+	if not await _wait_there(is_day, SHORT_WAIT):
+		return "it does not get light"
+	var lesson: Node = hands.world.get_node("AirLesson")
+	var problem := await _jump(lesson, false)
+	if not problem.is_empty():
+		return problem
+	await player.take("too-early")
+	for count: int in AirLesson.GOOD_JUMPS:
+		problem = await _jump(lesson, true)
+		if not problem.is_empty():
+			return problem
+		if count == 0:
+			await hands.wait(AirLesson.FLIGHT_SECONDS / 2.0)
+			await player.take("it-is-carried")
+		var is_down := func() -> bool: return lesson._good > count
+		if not await hands.until(is_down, 5.0):
+			return "it does not land"
+	await player.take("it-has-learned")
+	await hands.finish_talking()
+	return "" if hands.main.session.familiar.glides() else "it has not learned to glide"
+
+
+func _jump(lesson: Node, is_in_time: bool) -> String:
+	var hands = player.hands
+	var is_the_moment := func() -> bool:
+		return lesson._stage == AirLesson.Stage.READY and RisingAir.carries(lesson._seconds) == is_in_time
+	if not await _wait_there(is_the_moment, 30.0):
+		return "the familiar does not get ready"
+	await hands.wait(0.3)
+	if lesson._good + lesson._falls == 0:
+		await player.take("it-waits")
+	if not hands.sees_mark():
+		return "nothing shows that it can be sent off"
+	await hands.press(KEY_F)
+	return "" if lesson._stage in [AirLesson.Stage.FLYING, AirLesson.Stage.FALLING] else "it does not jump"
+
+
+## With the line over the railway bank, and back again.
+func go_over_the_bank() -> String:
+	var hands = player.hands
+	var gap: GapFeature = hands.world.get_node("BankGap")
+	var began: int = hands.frames
+	for side: int in [1, 0]:
+		if not await hands.walk_to(gap.stands[side], 12.0):
+			return "cannot get to the rod"
+		if not hands.sees_mark():
+			return "nothing shows that the rod answers"
+		await hands.press(KEY_F)
+		if side == 1:
+			if not await hands.until(func() -> bool: return gap._stage == GapFeature.Stage.FLYING, 5.0):
+				return "the familiar does not set out"
+			await hands.wait(0.5)
+			await player.take("the-line-goes-over")
+		if not await hands.until(func() -> bool: return gap._stage == GapFeature.Stage.CROSSING, 10.0):
+			return "nobody walks on the line"
+		await hands.wait(1.2)
+		if side == 1:
+			await player.take("on-the-line")
+		if not await hands.until(func() -> bool: return gap.is_ready() or hands.screen() == &"line", 20.0):
+			return "the player does not get across"
+		if side == 1:
+			await player.take("over-there")
+		await hands.finish_talking()
+		if hands.world.player.position.distance_to(gap.stands[1 - side]) > GapFeature.REACH:
+			return "the player is not on the other side"
+	story.remark = "over it and back in %d s" % roundi((hands.frames - began) * hands.FRAME)
+	return "" if story._fact(gap.fact) else "the game does not know of it"
 
 
 # --- The snail at the slag ---

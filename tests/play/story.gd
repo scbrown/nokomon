@@ -173,6 +173,8 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("slag", "Read the board at the goose pond and scuff a gap into the lime", 180, ["farms"], life.read_the_board),
 		_step("snail", "Stand still while Hodmadross creeps over and drinks", 400, ["slag"], life.watch_it_drink),
 		_step("snail_joins", "Ask it to come along", 120, ["snail"], life.take_it_along),
+		_step("glide", "Let the birds on the railway bank teach the familiar to glide", 240, ["farms"], life.learn_to_glide),
+		_step("bank", "Go over the railway bank on a line, and back", 120, ["glide"], life.go_over_the_bank),
 		_step("sounds", "Hear every place, the night, the rain and the music", 60, ["decide"], life.listen),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]

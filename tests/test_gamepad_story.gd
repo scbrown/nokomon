@@ -16,7 +16,7 @@ const SIZE := Vector2i(1280, 800)
 const LEFT_OUT: Array[String] = [
 	"town_before", "milliner", "four_moves", "learn_move", "evolve", "trampled", "six_species", "pond", "swim", "across", "stone",
 	"evening", "back", "homeward", "night", "rain", "fitting", "pool_life", "town_after", "pool_after", "farm_folk",
-	"slag", "snail", "snail_joins", "sounds",
+	"glide", "bank", "slag", "snail", "snail_joins", "sounds",
 ]
 const MUST_BE_DONE: Array[String] = [
 	"menu", "familiar", "mossling", "name_friend", "dress", "satchel", "keys", "journal", "two_fit", "heal", "clinic_room", "brackenewt",
