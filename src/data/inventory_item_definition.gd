@@ -16,6 +16,8 @@ enum Category {
 @export var icon_label: String = "?"
 @export var can_use: bool = false
 @export_range(1, 999, 1) var max_stack: int = 99
+## Place in a new satchel, lowest first.
+@export var sort_order: int = 0
 
 
 static func category_name(value: Category) -> String:

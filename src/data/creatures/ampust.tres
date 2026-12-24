@@ -7,10 +7,24 @@
 script = ExtResource("1")
 id = &"ampust"
 species_name = "Ampust"
+species_text = "A locust with a jackal's patience. It is seen where the old dead lie, and seems to be counting."
 affinity = &"Ghost"
 secondary_affinity = &"Bug"
+habitat = Array[StringName]([&"ruins", &"dry_grass"])
+rarity = 2
 base_max_hp = 30
 attack = 12
 defense = 10
 speed = 15
+trait_id = &"tomb_vigil"
+base_exp = 620
+learnset = Dictionary[StringName, int]({
+&"wraith_pounce": 1,
+&"locust_rasp": 1,
+&"tomb_dust": 1,
+&"shed_husk": 1,
+&"swarm_descent": 7,
+&"weighing_gaze": 10
+})
+behavior = "curious"
 battle_texture = ExtResource("2")

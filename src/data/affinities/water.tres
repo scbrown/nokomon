@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/affinity_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"Water"
+display_name = "Water"
+color = Color(0.309804, 0.52549, 0.658824, 1)
+strong_against = Array[StringName]([&"Fire", &"Earth", &"Ghost", &"Bug"])
+resists = Array[StringName]([&"Fire", &"Bug", &"Fungus"])

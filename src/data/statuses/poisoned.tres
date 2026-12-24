@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/status_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poisoned"
+display_name = "Poisoned"
+description = "Loses a little health each turn, and more the longer it lasts."
+color = Color(0.541176, 0.309804, 0.54902, 1)
+hp_loss = 1
+hp_loss_growth = 1
+hp_loss_most = 4
+hp_loss_of = 16
+lasts_after_battle = true
