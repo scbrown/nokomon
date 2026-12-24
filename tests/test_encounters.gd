@@ -41,6 +41,7 @@ func _test_data() -> void:
 	var rival := ContentCatalog.encounter(&"corin_vale")
 	_expect(rival.kind == BattleState.Kind.RIVAL and rival.create_party().size() == 3, "the rival has three creatures")
 	_expect(rival.create_party()[0] != rival.create_party()[0], "new ones for every battle")
+	_expect(rival.create_party(5).size() == 3 and rival.create_party(6).size() == 4, "one more against a full party")
 	var guardian := ContentCatalog.encounter(&"hollow_guardian")
 	_expect(guardian.kind == BattleState.Kind.GUARDIAN and guardian.create_party().size() == 1, "the guardian is alone")
 	var antlermoth := guardian.create_party()[0]
@@ -96,6 +97,8 @@ func _test_rival() -> void:
 	friend.current_hp = friend.max_hp()
 	await _meet(PATH, false)
 	_expect(_heard.contains("mother carries water") and _heard.contains("Take your time"), "his reason: " + _heard)
+	_expect(_heard.contains("In your place I would wait") and _heard.contains("your choice"), "he would wait, but asks: " + _heard)
+	_expect(_heard.contains("as strong as these") or _heard.contains("grow stronger"), "how many or how strong: " + _heard)
 	_expect(not _battled, "no battle unless the player wants it")
 
 	await _meet(PATH, false)
@@ -111,12 +114,24 @@ func _test_rival() -> void:
 	_main.free()
 	await _start()
 	_expect_lost(&"rival_beaten")
+	_expect(_main.session.world_state.get_fact(&"corin_vale_lost_with", null) != null, "the defeat is remembered")
+	# Six, strong but tired: one more comes along, and he sends them to the doctor.
+	while _main.session.party.size() < GameSession.MAX_PARTY_SIZE:
+		_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 10))
+	for creature in _main.session.party:
+		creature.current_hp = 1
+	await _meet(PATH, false)
+	_expect(_heard.contains("Plumb comes along") and _heard.contains("his four creatures"), "one more against six: " + _heard)
+	_expect(_heard.contains("see the doctor") and not _heard.contains("I would wait"), "tired is not weak: " + _heard)
+	_main.session.party.resize(2)
+	_main.session.heal_party()
 	_expect(_feature("Rival")._corin.position == corin_place(false), "he still waits on the path")
 
 	# Won.
 	_make_strong()
 	await _meet(PATH)
 	_expect(_battled and _heard.contains("Lantern, Clinker, Datum"), "won, and he talks: " + _heard)
+	_expect(not _heard.contains("In your place"), "he holds up nobody who is strong enough: " + _heard)
 	_expect_won(&"rival_beaten")
 	_expect(_main.session.party[0].experience > 0, "EXP for the battle")
 	_expect((await _walk_right(PATH)) > 1100, "he has stepped off the path")
@@ -144,6 +159,7 @@ func _test_guardian() -> void:
 	_expect((await _walk_right(HOLLOW)) < script.ON_WATCH.x, "it stands in the way")
 	await _meet(HOLLOW, false)
 	_expect(not _battled and _heard.contains("people once cut") and _heard.contains("three times as hard"), "its reason and its warning: " + _heard)
+	_expect(_heard.contains("leans against your leg"), "the familiar would wait: " + _heard)
 
 	_make_weak()
 	await _meet(HOLLOW)
@@ -158,6 +174,7 @@ func _test_guardian() -> void:
 	_make_strong()
 	await _meet(HOLLOW)
 	_expect(_battled and _heard.contains("steps aside"), "it is calm: " + _heard)
+	_expect(not _heard.contains("leans against your leg"), "the familiar trusts a strong party: " + _heard)
 	_expect_won(&"guardian_calmed")
 	_expect_calm(script)
 	_expect(_main.session.party.size() == 2 and _main.session.sanctuary.is_empty(), "it has not been recruited")
@@ -241,7 +258,7 @@ func _meet(place: Vector2, accept := true) -> void:
 		_battled = _battled or _main.battle.visible
 		if _main.dialogue.visible:
 			_heard += _main.dialogue._message.text + " "
-			var asks_to_battle := _main.dialogue._message.text in ["Battle Corin and his three creatures?", "It will not let you pass. What do you do?"]
+			var asks_to_battle := _main.dialogue._message.text in ["Battle Corin and his three creatures?", "Battle Corin and his four creatures?", "It will not let you pass. What do you do?"]
 			if asks_to_battle and accept:
 				await _press(KEY_S)
 		await _press(KEY_ENTER)

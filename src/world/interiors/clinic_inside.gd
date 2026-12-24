@@ -82,7 +82,7 @@ const BEHIND_TREE := Rect2(256, -62, 68, 74)
 ## In front of the doors, and where someone who comes through them stands.
 const FRONT_MAT := Rect2(158, 302, 36, 18)
 const BY_FRONT_DOOR := Vector2(176, 304)
-const BACK_DOORWAY := Rect2(288, 190, 28, 12)
+const BACK_DOORWAY := Rect2(288, 190, 28, 16)
 const BY_BACK_DOOR := Vector2(302, 202)
 const BACK_STEP := Rect2(286, 128, 34, 14)
 const BY_BACK_STEP := Vector2(303, 130)

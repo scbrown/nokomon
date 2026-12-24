@@ -2,7 +2,7 @@
 """Play the whole story in the web and the Linux build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
-                                [--until STEP] [--break STEP]
+                                [--way all|hints|badly] [--until STEP] [--break STEP]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
 time. The report, with a picture of every step, goes to build/play/ or FOLDER.
@@ -18,6 +18,11 @@ game to decide, and acts only through key events.
 game runs as fast as the machine can and still takes the very same steps. In the
 browser the page is also given its frames without waiting for the display. The
 times in the report are times of play, with the time a person needs to read.
+
+--way says how to play. "all", the default, shows every step of the story, with
+sensible choices. In the other two the player goes nowhere but where the hint of
+the game says: "hints" with sensible choices, "badly" by striking with anything and
+never healing unless the hint speaks of the clinic.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
@@ -52,6 +57,9 @@ SILENCE = 180
 # A picture smaller than this shows nothing.
 EMPTY_PICTURE = 6000
 
+# Chrome says this until a person touches the page, and the player here is a script.
+NO_SOUND_YET = "WARNING: The AudioContext was not allowed to start."
+
 # The lines of "First playable prototype" in VISION.md, by how they begin, and
 # the steps that show them.
 PROTOTYPE = {
@@ -67,6 +75,13 @@ PROTOTYPE = {
     "One rival battle": ["corin", "antlermoth"],
     "One decision": ["decide", "town_after", "pool_after", "decide_other", "town_other", "pool_other"],
     "Desktop and browser": ["save", "kept"],
+}
+
+# The ways to play.
+TITLES = {
+    "all": "A play-through of the whole story",
+    "hints": "A play-through that only follows the hints",
+    "badly": "A play-through that only follows the hints, and plays badly",
 }
 
 # A browser hands out frames at the pace of the display. This hands out the next
@@ -172,7 +187,7 @@ class Run:
                         end = message
                     else:
                         self._take_in(message)
-                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC:
+                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET):
                     self.problems.append(line)
             now = time.monotonic()
             if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):
@@ -222,7 +237,7 @@ def play_build(run, options):
         game = None
         try:
             game = {"web": WebPlay, "linux": LinuxPlay}[run.name](Path(folder))
-            order = {"part": "story"}
+            order = {"part": "story", "way": options.way}
             if options.broken:
                 order["broken"] = options.broken
             if options.until:
@@ -231,6 +246,7 @@ def play_build(run, options):
             if not options.until:
                 run.play(game, {**order, "part": "restart", "state": end["state"],
                                 "is_saved": run.result("save") == "done"})
+            if not options.until and options.way == "all":
                 run.play(game, {**order, "part": "other", "save": getattr(run, "before_decision", end["save"])})
         except (Failure, OSError, subprocess.SubprocessError) as problem:
             run.problems.append(str(problem))
@@ -260,15 +276,16 @@ def line_result(line, run):
     return "failed", ""
 
 
-def write_report(runs, folder):
+def write_report(runs, folder, way):
     names = [run.name for run in runs]
-    out = ["# A play-through of the whole story", ""]
+    out = ["# " + TITLES[way], ""]
     for run in runs:
         counts = [sum(step["result"] == result for step in run.steps) for result in ("done", "skipped", "failed")]
         out.append("- **%s:** %d steps done, %d skipped, %d failed; %d battles; %.0f minutes of play in %.0f s; %d engine errors and warnings" % (
             run.name, *counts, len(run.battles), run.seconds / 60, run.real_seconds, len(run.problems)))
-    out += ["", "## First playable prototype", "", "| Line of the vision | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
-    for line in prototype_lines():
+    if way == "all":
+        out += ["", "## First playable prototype", "", "| Line of the vision | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
+    for line in prototype_lines() if way == "all" else []:
         cells = ["%s (%s)" % line_result(line, run) for run in runs]
         out.append(f"| {line} | " + " | ".join(cells) + " |")
     for run in runs:
@@ -301,6 +318,7 @@ def main():
     parser.add_argument("builds", nargs="*", metavar="web|linux", help="default: both")
     parser.add_argument("--no-build", action="store_true", help="play what is in build/ already")
     parser.add_argument("--report", type=Path, default=ROOT / "build/play", help="the folder for the report")
+    parser.add_argument("--way", choices=TITLES, default="all", help="how to play; see above")
     parser.add_argument("--until", metavar="STEP", help="stop after this step")
     parser.add_argument("--break", dest="broken", metavar="STEP", help="let no key arrive during this step")
     options = parser.parse_args()
@@ -318,7 +336,7 @@ def main():
         thread.start()
     for thread in threads:
         thread.join()
-    write_report(runs, options.report)
+    write_report(runs, options.report, options.way)
     for run in runs:
         print(run.name, "PASS" if run.is_good() else "FAIL")
         for problem in run.problems[:20]:
