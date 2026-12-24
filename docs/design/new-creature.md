@@ -147,7 +147,8 @@ Some tests also hold a list of creatures, because somebody has to decide:
 | --- | --- |
 | `tests/test_art_style.gd` | its pictures, for pixel art |
 | `tests/test_encounter_balance.gd` | whom the player may bring to the rival and the guardian |
-| `tests/test_move_balance_farm.gd` | whose moves are compared |
+| `tests/test_move_balance_farm.gd` | whose moves are compared, or a file of its own like `test_move_balance_drovewyrm.gd` |
+| `tests/test_picture_sources.py` | who drew it, for a picture in `assets/creatures/`. Pixel art needs only `pxl.toml` |
 | `tests/test_content.gd`, `tests/test_sounds.py` | who evolves into whom |
 | `tests/test_item_use.gd`, `tests/test_story_guide.gd` | whom the hints name, and in which order, when it takes food |
 
