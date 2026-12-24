@@ -851,6 +851,96 @@ out = "assets/gen/knitted_scarf.png"
 #
 #
 # === set: clinic ===
+# One sheet of 32 x 32 tiles; its order is in art/pxl/world/clinic.pxl.
+[[images]]
+scale = 1
+composition = "clinic_tiles"
+out = "assets/gen/clinic_tiles.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_window"
+out = "assets/gen/clinic_window.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_door_back"
+out = "assets/gen/clinic_door_back.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_herbs"
+out = "assets/gen/clinic_herbs.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_bed"
+out = "assets/gen/clinic_bed.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_bed_open"
+out = "assets/gen/clinic_bed_open.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_nest"
+out = "assets/gen/clinic_nest.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_cabinet"
+out = "assets/gen/clinic_cabinet.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_stove_0"
+out = "assets/gen/clinic_stove_0.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_stove_1"
+out = "assets/gen/clinic_stove_1.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_desk"
+out = "assets/gen/clinic_desk.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_rug"
+out = "assets/gen/clinic_rug.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_plant_fern"
+out = "assets/gen/clinic_plant_fern.png"
+
+[[images]]
+scale = 1
+sprite = "clinic_plant_aloe"
+out = "assets/gen/clinic_plant_aloe.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_shelter"
+out = "assets/gen/sanctuary_shelter.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_trough"
+out = "assets/gen/sanctuary_trough.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_straw"
+out = "assets/gen/sanctuary_straw.png"
+
+[[images]]
+scale = 1
+sprite = "sanctuary_tree"
+out = "assets/gen/sanctuary_tree.png"
 #
 #
 #
