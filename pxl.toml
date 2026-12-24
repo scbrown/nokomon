@@ -1422,10 +1422,6 @@ out = "assets/gen/scenery/lamp_dark.png"
 scale = 1
 sprite = "scenery_lamp_post"
 out = "assets/gen/scenery/lamp_lit.png"
-[[images]]
-scale = 1
-composition = "fernwood_floor"
-out = "assets/gen/fernwood_floor.png"
 #
 #
 #

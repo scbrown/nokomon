@@ -22,7 +22,7 @@ const GROUND: Array[String] = [
 	"FFEEEEEEFFFFFFFFFFFFF",
 ]
 
-## The upper left corner of the picture of the forest floor. Srmimilghel lives on it.
+## The upper left corner of the authored floor picture. Srmimilghel lives on it.
 const FLOOR := Vector2(1215, 291)
 
 ## Where a path or the way out of the den runs into the picture, only grass grows on its border.
@@ -80,7 +80,7 @@ const FOREST: Array[Array] = [
 	["shrub_fern", 1692, 1047], ["tree_oak", 1758, 1164], ["tree_fir", 1872, 1116], ["shrub_berry", 1839, 990],
 	# Between the way south and the Hollow.
 	["shrub_fern", 1887, 819], ["shrub_berry", 1896, 384], ["shrub_fern", 1488, 147], ["shrub_berry", 1851, 168],
-	# Around the picture of the floor.
+	# Around the authored floor.
 	["shrub_fern", 1233, 312], ["shrub_fern", 1455, 306], ["shrub_berry", 1554, 324],
 	["shrub_berry", 1218, 630], ["shrub_fern", 1230, 789], ["shrub_berry", 1296, 804], ["shrub_fern", 1470, 801],
 	["shrub_berry", 1575, 414],
