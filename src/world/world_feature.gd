@@ -21,6 +21,11 @@ func interact(_player_position: Vector2) -> bool:
 	return false
 
 
+## True for a thing in the ground. Whoever stands beside it answers first.
+func is_in_the_ground() -> bool:
+	return false
+
+
 ## True where the player may not walk now.
 func blocks(_position_value: Vector2) -> bool:
 	return false

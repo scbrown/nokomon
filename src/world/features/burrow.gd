@@ -105,6 +105,10 @@ func setup() -> void:
 	_show_stage()
 
 
+func is_in_the_ground() -> bool:
+	return true
+
+
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(PLACE) > REACH:
 		return false

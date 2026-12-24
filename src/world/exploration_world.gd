@@ -92,9 +92,10 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 
 
 func try_interact() -> bool:
-	for feature in _features:
-		if feature.interact(player.position):
-			return true
+	for in_the_ground in [false, true]:
+		for feature in _features:
+			if feature.is_in_the_ground() == in_the_ground and feature.interact(player.position):
+				return true
 	return _wild.try_interact()
 
 

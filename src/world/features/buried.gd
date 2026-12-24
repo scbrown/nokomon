@@ -67,6 +67,10 @@ func setup() -> void:
 	_show_finds()
 
 
+func is_in_the_ground() -> bool:
+	return true
+
+
 func interact(player_position: Vector2) -> bool:
 	for index in FINDS.size():
 		if _is_taken(index) or player_position.distance_to(FINDS[index].place) > REACH:
