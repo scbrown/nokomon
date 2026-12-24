@@ -60,9 +60,13 @@ func _test_wild_battle() -> void:
 	_start(func() -> void: results.append(await _main.world.start_encounter(_main.world.creature_named("Cindervole"))))
 	await _until_menu()
 	var vole := _screen.state.active(1)
+	_expect(_screen.state._parties[1].size() == 1, "a wild creature is alone")
 	_expect(_main.session.in_battle and not _main.world.player.input_enabled, "the world waits")
 	_expect(_ids() == ["Techniques", "Instinct", "Switch", "Offer Food", "Withdraw"], "the commands: %s" % [_ids()])
 	_expect(_focused() == "Techniques", "the first command has the focus")
+	for command in _ids():
+		var place := _button(command).get_global_rect().size
+		_expect(place.x >= 96 and place.y >= 48, "%s is large enough for a thumb: %s" % [command, place])
 	_expect(_screen._bubble.visible and _hint().contains("about to guard"), "the intent is shown: %s" % _hint())
 	_expect(_screen.cards[0]._affinities.get_child_count() == 4, "both affinities of Ampust")
 	_expect(_lines.has("Pip comes in.") and _lines.has("The wild Cindervole comes in."), "both come in: %s" % _lines)
@@ -275,6 +279,7 @@ func _check_cards(turn: int) -> void:
 		_expect(_shown_hp(side) == creature.current_hp, "turn %d: HP of side %d" % [turn, side])
 		_expect(card.status == creature.status, "turn %d: status of side %d" % [turn, side])
 		_expect(card._name.text == creature.nickname, "turn %d: name of side %d" % [turn, side])
+		_expect(card._level.text == "Lv. %d" % creature.level, "turn %d: level of side %d: %s" % [turn, side, card._level.text])
 		_expect(_screen.actors[side].visible, "turn %d: side %d is on the field" % [turn, side])
 		for stat: String in ["attack", "defense", "speed"]:
 			var stage := _screen.state._fighter(side).stage(stat)

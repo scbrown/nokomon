@@ -840,8 +840,8 @@ def leave_start_menu(game, picture):
 
 
 def meet_familiar(game, picture):
-    """The opening scene: three lines, the suggested name, one more line and three about
-    the first friend."""
+    """The opening scene: three lines, the suggested name and one more line. Another key press
+    would talk to the familiar."""
     game.pause(0.5)
     picture("opening")
     for _line in range(3):
@@ -851,9 +851,8 @@ def meet_familiar(game, picture):
     game.key("Return")
     named_time, _save = wait_for("the save with the familiar's name", game.save, 15)
     game.pause(0.5)
-    for _line in range(4):
-        game.key("f")
-        game.pause(0.5)
+    game.key("f")
+    game.pause(0.5)
     return named_time
 
 

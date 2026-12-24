@@ -1,7 +1,8 @@
 extends WorldFeature
 ## The familiar: how it is found and named, how it follows, what it says, and how
 ## watching Gloamoth from the ferns teaches it to glow. Where it digs is decided by
-## the features burrow, buried and tunnel, which send it there.
+## the features burrow, buried and tunnel, which send it there. What it helps to move is up to
+## HeavyFeature, and boulder teaches it.
 
 const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
@@ -176,6 +177,13 @@ func carry(sender: WorldFeature, place: Vector2, pose: String) -> void:
 		_errand_pose = pose
 
 
+## Frees it from whoever has it now, for somebody whom the player wants it to help at once.
+## The others ask for it again by themselves.
+func hurry_to(sender: WorldFeature) -> void:
+	if _sender != null and _sender != sender:
+		call_back(_sender)
+
+
 ## It is in the air, so many source pixels over this place, and in front of whatever stands
 ## there. Only for who has sent it, and until it is sent on or called back.
 func fly(sender: WorldFeature, place: Vector2, height: float, pose: String) -> void:
@@ -228,13 +236,23 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.swims():
 			return "{name} shakes itself, and now you are wet as well. It looks very pleased."
 		return "{name} dips one paw into the pond and holds it up to you. It would like to be shown how."
+	if FenInside.has_place(place):
+		if session.familiar.shows_spirits():
+			return "{name} looks along the row and wags the tip of its tail, seven times."
+		return "{name} watches the one who counts. Then it looks at the grass at the end of the row, and does not look away."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
+	if session.familiar.listens() and place.distance_to(DroveWalk.HOME) < 130.0 and not session.world_state.get_fact(&"drove_seen"):
+		return "{name} lays one ear on the smallest of the four stones, and takes it away again. Then it lays the other one there."
 	match ClinicInside.area_at(place):
 		ClinicInside.Area.ROOM:
 			return "{name} hides behind your boots. The clinic smells of soap."
 		ClinicInside.Area.SANCTUARY:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
+	if session.familiar.shows_spirits():
+		var hint := SpiritSights.hint(place, session.world_state)
+		if not hint.is_empty():
+			return hint
 	if ExplorationWorld.is_at_farms(place):
 		return _line_at_farms(place)
 	if Rect2(2040, 0, 504, 270).has_point(place):
@@ -253,6 +271,8 @@ func line_at(place: Vector2) -> String:
 		if glows():
 			return "{name}'s ears brighten. The dark between the trees draws back a little."
 		return "{name} peers into the dark, then back towards the ferns north of the pool. There is light to spare there, for two who stand still."
+	if Rect2(1660, 12, 170, 170).has_point(place) and not session.familiar.shows_spirits():
+		return "{name} stands between the trees in the north with both ears up. Somebody is counting in there, very quietly."
 	if Rect2(1545, 230, 240, 300).has_point(place):
 		if glows():
 			if world.get_node("MothWatch").can_be_watched():
@@ -267,6 +287,12 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.digs():
 			return "{name} looks down the burrow, and then at its own paws."
 		return "{name} will not leave those stones alone. Something scratches underneath, and it scratches back."
+	if Rect2(930, 54, 270, 276).has_point(place):
+		if session.familiar.moves_things():
+			return "{name} looks up at the nests and keeps its ears flat, so that nobody takes them for branches."
+		if glows():
+			return "{name} looks from the boulder to the Mossbarrow and back. It would like to know when exactly one has to push."
+		return "{name} leans on the boulder, slides down, and pretends that it only wanted to sit there."
 	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
 		return "{name} hides behind your boots. The clinic smells of soap."
 	if BY_THE_ENGINE.has_point(place):
@@ -366,7 +392,7 @@ func _show_look() -> void:
 	_outfit.queue_redraw()
 
 
-## On the frame that is shown now. Both looks share their attachment points.
+## On the frame that is shown now. All looks share their attachment points.
 func _draw_outfit() -> void:
 	var picture := companion.sprite_frames.get_frame_texture(companion.animation, companion.frame)
 	if picture == null:

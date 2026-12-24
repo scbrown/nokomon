@@ -38,6 +38,11 @@ func _init() -> void:
 		else:
 			_expect(presets.get_value(options, "binary_format/architecture") == "x86_64", "%s is x86_64" % preset)
 
+	var project := ConfigFile.new()
+	_expect(project.load("res://project.godot") == OK, "the project settings can be read")
+	for key: String in ["renderer/rendering_method", "renderer/rendering_method.mobile"]:
+		_expect(project.get_value("rendering", key, "") == "gl_compatibility", "%s is the Compatibility renderer" % key)
+
 	print("export presets: %d failure(s)" % failures)
 	quit(mini(failures, 1))
 

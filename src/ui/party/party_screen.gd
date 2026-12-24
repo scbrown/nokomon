@@ -23,6 +23,12 @@ const ROW_GAP := 6
 const ACCESSORIES_SEEN := 2.2
 const HINTS := "{move}  MOVE    {interact}  CHOOSE    {ui_cancel}  BACK"
 const COLUMNS := 2
+## What the familiar has learned: there is room for eight things, upright for nine.
+const SKILL_COLUMNS := 2
+const SKILL_COLUMNS_UPRIGHT := 3
+const SKILL_HEIGHT := 42
+## Where the name starts, after the sign.
+const SKILL_WORDS := 48
 const POINTS: Array[StringName] = [&"head", &"neck"]
 const WALK_SIDES: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
@@ -70,6 +76,11 @@ var _note: Label
 var _likeness: LargePortrait
 ## Free room below the words about the familiar when they stand beside the party.
 var _space: Control
+## What the familiar has learned, and the words about the chosen one. Null for a friend.
+var _skills: GridContainer
+var _skill_words: Label
+## Stays chosen while the screen is drawn anew.
+var _skill := &""
 
 
 func _ready() -> void:
@@ -220,6 +231,7 @@ func _clear_side() -> void:
 	_note = null
 	_likeness = null
 	_space = null
+	_skills = null
 	_cards[1].focus_neighbor_right = NodePath()
 	_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(_cards[1])
 	for child in _side.get_children():
@@ -253,18 +265,58 @@ func _show_familiar() -> void:
 	_add_text(session.familiar.called(), &"LargeLabel")
 	_add_note(ABOUT_FAMILIAR)
 	_add_likeness()
-	# A line for each, because there will be more of them. The journal tells who taught it.
+	# The journal tells who taught it.
 	var learned := ContentCatalog.adaptations().filter(
 		func(adaptation: AdaptationDefinition) -> bool: return session.world_state.get_fact(adaptation.fact())
 	)
 	if not learned.is_empty():
-		_add_text("Learned", &"BrassLabel")
-	for adaptation: AdaptationDefinition in learned:
-		_add_text("%s: %s" % [adaptation.display_name, adaptation.description], &"Label")
+		_add_skills(learned)
 	_space = Control.new()
 	_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_side.add_child(_space)
 	_place_likeness()
+
+
+## A sign and a name for each thing it has learned, and in words only what the chosen one is
+## good for, because there will be more of them.
+func _add_skills(learned: Array) -> void:
+	_add_text("Learned", &"BrassLabel")
+	_skills = GridContainer.new()
+	_skills.add_theme_constant_override("h_separation", 6)
+	_skills.add_theme_constant_override("v_separation", 4)
+	_side.add_child(_skills)
+	_place_skills()
+	_skill_words = _add_text("", &"Label")
+	for adaptation: AdaptationDefinition in learned:
+		var button := Button.new()
+		button.name = String(adaptation.id).to_pascal_case()
+		button.theme_type_variation = &"CardButton"
+		button.text = adaptation.display_name
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size.y = SKILL_HEIGHT
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.focus_entered.connect(_choose_skill.bind(button, adaptation))
+		button.pressed.connect(_choose_skill.bind(button, adaptation))
+		_skills.add_child(button)
+		button.add_child(InventoryScreen.make_button_picture(adaptation.sign_picture(), 6))
+		InventoryScreen.move_text(button, SKILL_WORDS)
+		# Beside it is a friend, and that would change what is shown here.
+		button.focus_neighbor_left = button.get_path_to(_familiar_card)
+		if _skill == adaptation.id or _skills.get_child_count() == 1:
+			_choose_skill(button, adaptation)
+
+
+func _choose_skill(button: Button, adaptation: AdaptationDefinition) -> void:
+	_skill = adaptation.id
+	_skill_words.text = "%s: %s" % [adaptation.display_name, adaptation.description]
+	for other: Button in _skills.get_children():
+		InventoryScreen.mark(other, other == button)
+		InventoryScreen.move_text(other, SKILL_WORDS)
+
+
+## Upright the side is wider and has less height.
+func _place_skills() -> void:
+	_skills.columns = SKILL_COLUMNS_UPRIGHT if Upright.is_upright(size) else SKILL_COLUMNS
 
 
 func _show_creature() -> void:
@@ -315,7 +367,11 @@ func _add_actions() -> void:
 		button.focus_neighbor_top = button.get_path_to(_selected_card())
 	_rows[0].focus_neighbor_left = _rows[0].get_path_to(_selected_card())
 	if _selected == FAMILIAR:
-		_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(_rows[0])
+		var below: Button = _rows[0] if _skills == null else _skills.get_child(0)
+		_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(below)
+		if _skills != null:
+			for button in _rows:
+				button.focus_neighbor_top = NodePath()
 	else:
 		# Not to the familiar, which is nearer.
 		_cards[1].focus_neighbor_right = _cards[1].get_path_to(_rows[0])
@@ -782,6 +838,8 @@ func _arrange(upright: bool) -> void:
 	_show_hints()
 	if session != null:
 		_fold_free_places()
+	if _skills != null:
+		_place_skills()
 	if _likeness != null:
 		_place_likeness()
 
