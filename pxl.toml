@@ -75,53 +75,7 @@ out = "assets/gen/green_neckerchief.png"
 # other marks and the blank comment lines between them alone.
 #
 # === set: familiar ===
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-out = "assets/gen/familiar_portrait.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow" }
-out = "assets/gen/familiar_portrait_glow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_burrow" }
-out = "assets/gen/familiar_portrait_burrow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_burrow" }
-out = "assets/gen/familiar_portrait_glow_burrow.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_track" }
-out = "assets/gen/familiar_portrait_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_track" }
-out = "assets/gen/familiar_portrait_glow_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_burrow_track" }
-out = "assets/gen/familiar_portrait_burrow_track.png"
-
-[[images]]
-scale = 1
-sprite = "familiar_portrait"
-palette = { familiar = "familiar_glow_burrow_track" }
-out = "assets/gen/familiar_portrait_glow_burrow_track.png"
-
+# Its sheets and portraits, one for each look, come from scripts/export_familiar.py.
 [[images]]
 scale = 1
 sprite = "cold_locomotive"
@@ -2267,6 +2221,91 @@ out = "assets/gen/poses/frazel_instinct.png"
 scale = 1
 sprite = "frazel_spent"
 out = "assets/gen/poses/frazel_spent.png"
+
+# === set: the ice pond ===
+[[images]]
+scale = 1
+sprite = "pond_jetty"
+out = "assets/gen/pond_jetty.png"
+
+[[images]]
+scale = 1
+sprite = "pond_raft"
+out = "assets/gen/pond_raft.png"
+
+[[images]]
+scale = 1
+sprite = "pond_post"
+out = "assets/gen/pond_post.png"
+
+[[images]]
+scale = 1
+sprite = "pond_turns"
+out = "assets/gen/pond_turns.png"
+
+[[images]]
+scale = 1
+sprite = "pond_coil"
+out = "assets/gen/pond_coil.png"
+
+[[images]]
+scale = 1
+sprite = "pond_ferry_stone"
+out = "assets/gen/pond_ferry_stone.png"
+
+[[images]]
+scale = 1
+sprite = "pond_sign"
+out = "assets/gen/pond_sign.png"
+
+[[images]]
+scale = 1
+sprite = "pond_ruts"
+out = "assets/gen/pond_ruts.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_wide"
+out = "assets/gen/pond_hollow_wide.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_middle"
+out = "assets/gen/pond_hollow_middle.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_small"
+out = "assets/gen/pond_hollow_small.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_tiny"
+out = "assets/gen/pond_hollow_tiny.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_wide"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_wide_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_middle"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_middle_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_small"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_small_wet.png"
+
+[[images]]
+scale = 1
+sprite = "pond_hollow_tiny"
+palette = { pond_hollow = "pond_hollow_wet" }
+out = "assets/gen/pond_hollow_tiny_wet.png"
 
 # === set: battle poses ===
 # One key frame for each pose, named <creature>_<pose>, then four strips of four frames.

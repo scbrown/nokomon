@@ -98,6 +98,7 @@ func setup() -> void:
 	var multiply := CanvasItemMaterial.new()
 	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	_elsewhere.append(_add_shade(Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * PIXEL), multiply))
+	_elsewhere.append(_add_shade(Rect2(PondInside.at(PondInside.AROUND.position), PondInside.AROUND.size * PIXEL), multiply))
 	for area in ClinicInside.OPEN_TO_THE_SKY:
 		_elsewhere.append(_add_shade(Rect2(ClinicInside.at(area.position), area.size * PIXEL), multiply))
 	session.clock.turned.connect(_paint_lamps)

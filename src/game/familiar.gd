@@ -8,33 +8,24 @@ const NAME_FACT := &"familiar_name"
 const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
 const TRACK_FACT := &"adaptation_track"
-## What it has learned shows at once, and one thing never hides the other: light on
-## its ears, paws brown with earth, and a snout green with moss. All looks have the same
-## animations.
-const FRAMES: Dictionary[String, SpriteFrames] = {
-	"": preload("res://assets/gen/familiar/familiar_frames.tres"),
-	"_glow": preload("res://assets/gen/familiar/familiar_glow_frames.tres"),
-	"_burrow": preload("res://assets/gen/familiar/familiar_burrow_frames.tres"),
-	"_glow_burrow": preload("res://assets/gen/familiar/familiar_glow_burrow_frames.tres"),
-	"_track": preload("res://assets/gen/familiar/familiar_track_frames.tres"),
-	"_glow_track": preload("res://assets/gen/familiar/familiar_glow_track_frames.tres"),
-	"_burrow_track": preload("res://assets/gen/familiar/familiar_burrow_track_frames.tres"),
-	"_glow_burrow_track": preload("res://assets/gen/familiar/familiar_glow_burrow_track_frames.tres"),
+const SWIM_FACT := &"adaptation_swim"
+## What it can learn, in the order in which the pictures name it. What it has learned shows
+## at once, and one thing never hides the other: light on its ears, paws brown with earth, a
+## snout green with moss, and a tail blue as deep water.
+const MARKS: Dictionary[String, StringName] = {
+	"_glow": GLOW_FACT, "_burrow": BURROW_FACT, "_track": TRACK_FACT, "_swim": SWIM_FACT,
 }
-const PORTRAITS: Dictionary[String, Texture2D] = {
-	"": preload("res://assets/gen/familiar_portrait.png"),
-	"_glow": preload("res://assets/gen/familiar_portrait_glow.png"),
-	"_burrow": preload("res://assets/gen/familiar_portrait_burrow.png"),
-	"_glow_burrow": preload("res://assets/gen/familiar_portrait_glow_burrow.png"),
-	"_track": preload("res://assets/gen/familiar_portrait_track.png"),
-	"_glow_track": preload("res://assets/gen/familiar_portrait_glow_track.png"),
-	"_burrow_track": preload("res://assets/gen/familiar_portrait_burrow_track.png"),
-	"_glow_burrow_track": preload("res://assets/gen/familiar_portrait_glow_burrow_track.png"),
-}
+const FRAMES_PATH := "res://assets/gen/familiar/familiar%s_frames.tres"
+const PORTRAIT_PATH := "res://assets/gen/familiar_portrait%s.png"
 ## Attachment point -> the fact with the ID of what is worn there, or "".
 const OUTFIT_FACTS: Dictionary[StringName, StringName] = {
 	&"head": &"familiar_head", &"neck": &"familiar_neck",
 }
+
+## The pictures of every look, by the names of its marks, like "_glow_track".
+## All looks have the same animations.
+static var FRAMES := _frames_of_all()
+static var PORTRAITS := _portraits_of_all()
 
 var _facts: WorldState
 
@@ -69,6 +60,10 @@ func follows_tracks() -> bool:
 	return _facts.get_fact(TRACK_FACT) == true
 
 
+func swims() -> bool:
+	return _facts.get_fact(SWIM_FACT) == true
+
+
 func frames() -> SpriteFrames:
 	return FRAMES[_look()]
 
@@ -78,7 +73,34 @@ func portrait() -> Texture2D:
 
 
 func _look() -> String:
-	return ("_glow" if glows() else "") + ("_burrow" if digs() else "") + ("_track" if follows_tracks() else "")
+	var look := ""
+	for mark in MARKS:
+		if _facts.get_fact(MARKS[mark]) == true:
+			look += mark
+	return look
+
+
+## Every combination of the marks, the plain look first.
+static func looks() -> Array[String]:
+	var result: Array[String] = [""]
+	for mark in MARKS:
+		for look: String in result.duplicate():
+			result.append(look + mark)
+	return result
+
+
+static func _frames_of_all() -> Dictionary[String, SpriteFrames]:
+	var result: Dictionary[String, SpriteFrames] = {}
+	for look in looks():
+		result[look] = load(FRAMES_PATH % look)
+	return result
+
+
+static func _portraits_of_all() -> Dictionary[String, Texture2D]:
+	var result: Dictionary[String, Texture2D] = {}
+	for look in looks():
+		result[look] = load(PORTRAIT_PATH % look)
+	return result
 
 
 func has_place(point_name: StringName) -> bool:
