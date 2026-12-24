@@ -11,6 +11,10 @@ const BattleMind := preload("battle_mind.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
+const OldPath := preload("res://src/world/features/old_path.gd")
+const Herd := preload("res://src/world/features/herd.gd")
+const Rival := preload("res://src/world/features/rival.gd")
+const BreadStall := preload("res://src/world/features/bread_stall.gd")
 const NestWatch := preload("res://src/world/features/nest_watch.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
@@ -33,10 +37,15 @@ const ALL := "all"
 const FARMS := "farms"
 const TRACKS := "tracks"
 const WATER := "water"
+const PATHS := "paths"
 const HINTS := "hints"
 const BADLY := "badly"
 ## So often may following the hint lead to nothing before it counts as stuck.
 const MOST_IN_VAIN := 8
+## In the clinic, beside the bed whose blanket is turned back.
+const BESIDE_BED := Vector2(120, 226)
+## How far a walk may go before the game saves it, with a little to spare.
+const WALK_SECONDS := Main.WALK_SECONDS + 1.0
 const TOWN := "town"
 const POOL := "pool"
 
@@ -48,6 +57,7 @@ var remark := ""
 
 var _before: Dictionary[String, Image] = {}
 var _wants_healing_picture := false
+var _wants_techniques_picture := false
 ## Species that have stood in a battle.
 var _met: Dictionary[StringName, bool] = {}
 
@@ -59,13 +69,37 @@ func _init(story_player: Node) -> void:
 		if _wants_healing_picture:
 			_wants_healing_picture = false
 			await player.take("healing")
+	player.mind.on_techniques = func() -> void:
+		if _wants_techniques_picture:
+			_wants_techniques_picture = false
+			await player.take("techniques")
+
+
+## What the steps after a restart have to know of those before it.
+func carry() -> Dictionary:
+	var before := {}
+	for id in _before:
+		before[id] = Marshalls.raw_to_base64(_before[id].save_png_to_buffer())
+	return {"results": results, "met": _met.keys(), "before": before}
+
+
+func take_up(carried: Dictionary) -> void:
+	for id: String in carried.get("results", {}):
+		results[id] = carried.results[id]
+	for id: String in carried.get("met", []):
+		_met[StringName(id)] = true
+	for id: String in carried.get("before", {}):
+		var image := Image.new()
+		image.load_png_from_buffer(Marshalls.base64_to_raw(carried.before[id]))
+		_before[id] = image
 
 
 func steps(part: String) -> Array[Dictionary]:
 	match part:
 		"restart":
+			var kept: String = "kept_" + player.order.answer if player.order.has("answer") else "kept"
 			return [
-				_step("kept", "After a restart all of it is still there", 120, [], _see_all_is_kept, _not_saved),
+				_step(kept, "After a restart all of it is still there", 120, [], _see_all_is_kept, _not_saved),
 			]
 		"other":
 			return [
@@ -73,6 +107,8 @@ func steps(part: String) -> Array[Dictionary]:
 				_step("town_other", "Look at the town without the water", 120, ["decide_other"], _look_at_town.bind(POOL), _no_sluice),
 				_step("pool_other", "Look at the pool with the water", 120, ["decide_other"], _look_at_pool.bind(POOL), _no_sluice),
 			]
+		"path":
+			return _path_steps(player.order.answer)
 	match player.order.get("way", ALL):
 		ALL:
 			pass
@@ -84,7 +120,7 @@ func steps(part: String) -> Array[Dictionary]:
 			return _water_steps()
 		_:
 			return _guided_steps()
-	return [
+	var whole: Array[Dictionary] = [
 		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
 		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
 		_step("town_before", "Look at the dry town and hear what it needs", 120, ["familiar"], _look_at_town.bind("")),
@@ -92,6 +128,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
 		_step("dress", "Dress it", 90, ["mossling"], _dress),
 		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
+		_step("keys", "Use every key once, and see their line go away", 60, ["satchel"], _use_every_key),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
@@ -104,14 +141,23 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
 		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
 		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
+		_step("walk_on", "Walk on, and close the game without a word to it", 120, ["familiar"], _walk_on),
+		_step("reopened", "Open it again: all of it is still there", 60, [], _see_nothing_is_lost),
+		_step("night", "Sleep until the evening and walk about at night", 600, ["heal"], _see_the_night),
+		_step("rain", "Meet somebody in the rain", 1500, ["heal"], _meet_in_the_rain),
 		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
 		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
 		_step("antlermoth", "Calm Antlermoth", 3000, ["hollow"], _calm_antlermoth, _no_feature.bind("Guardian", "the guardian")),
 		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN), _no_sluice),
 		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN), _no_sluice),
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
+		_step("farms", "Walk west to the farms", 180, ["familiar"], _walk_to_farms),
+		_step("farm_folk", "Hear what the people there have to say", 180, ["farms"], _hear_farm_folk),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]
+	if not player.order.get("closes", false):
+		whole = whole.filter(func(step: Dictionary) -> bool: return not step.id in ["walk_on", "reopened"])
+	return whole
 
 
 ## The story for somebody who only follows the hints.
@@ -181,6 +227,32 @@ func _water_steps() -> Array[Dictionary]:
 	]
 
 
+## On from a save after the water decision: both sides, the herd, one answer, and all that it
+## changes. The names have the answer in them, because each answer is played in turn.
+func _path_steps(goes: String) -> Array[Dictionary]:
+	var id := func(name: String) -> String: return "%s_%s" % [goes, name]
+	var steps: Array[Dictionary] = [
+		_step(id.call("road"), "Walk west to the farms again", 240, [], _go_on_to_farms),
+		_step(id.call("sides"), "Hear both sides of the old path", 240, [id.call("road")], _hear_both_sides),
+		_step(id.call("before"), "Look at the bank, the field and the bread stall as they are", 600, [id.call("road")], _look_along_the_path.bind("")),
+		_step(id.call("herd"), "Wait for dusk in the hay and watch the herd", 400, [id.call("sides")], _watch_herd),
+	]
+	var decided_after := "herd"
+	if goes == PathDecision.LANE:
+		steps.append(_step(id.call("work"), "Ask for a lane and work for it", 900, [id.call("herd")], _work_for_lane))
+		decided_after = "work"
+	steps.append_array([
+		_step(id.call("decide"), "Decide: " + OldPath.OPTIONS[goes], 240, [id.call(decided_after)], _decide_path.bind(goes)),
+		_step(id.call("herd_after"), "Watch the herd on the way that it goes now", 300, [id.call("decide")], _watch_herd_after.bind(goes)),
+		_step(id.call("people"), "Hear what the farms say to it", 300, [id.call("decide")], _hear_farms_after.bind(goes)),
+		_step(id.call("after"), "Look at the bank, the field and the bread stall now", 600, [id.call("decide")], _look_along_the_path.bind(goes)),
+		_step(id.call("town"), "Hear what Brassleaf says to it", 300, [id.call("decide")], _hear_town_after.bind(goes)),
+		_step(id.call("corin"), "Battle Corin and his new friend", 900, [id.call("decide")], _battle_corin_again.bind(goes)),
+		_step(id.call("save"), "Save in the pause menu and leave", 60, [id.call("road")], _save),
+	])
+	return steps
+
+
 func _step(id: String, title: String, limit: int, needs: Array, run: Callable, missing := Callable()) -> Dictionary:
 	return {
 		"id": id, "title": title, "limit": limit, "needs": needs, "run": run,
@@ -246,6 +318,8 @@ func _on_first_turn(foe: CreatureInstance) -> void:
 			_met[creature.definition.id] = true
 			if creature == foe:
 				await player.take("battle-" + creature.definition.id)
+	if player.mind._kind() != "wild":
+		await player.take("begins")
 	await player.look_for_cut_text()
 
 
@@ -281,8 +355,10 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			)
 		# Somebody else may stand nearer and answer instead. Then come closer.
 		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
+			var is_marked: bool = hands.sees_mark()
 			await hands.press(KEY_F)
-			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
+			if await hands.until(func() -> bool: return not hands.is_free(), 0.5) and not is_marked:
+				await hands.on_unmarked.call()
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count or _friend_count() > friends:
 			break
@@ -532,6 +608,27 @@ func _look_through_satchel() -> String:
 	return "" if await hands.until(hands.is_free, 1.0) else "the satchel does not close"
 
 
+## Walking, the interact key and the satchel have been used by now.
+func _use_every_key() -> String:
+	var hands = player.hands
+	var line: KeyLine = hands.main.prompt
+	await hands.wait(0.2)
+	await player.take("some-left")
+	var before := line.text
+	if not await _open_party():
+		return "the party does not open"
+	await _close_menus()
+	await hands.press(KEY_ESCAPE)
+	if not await hands.until(func() -> bool: return hands.main.pause.visible, 1.0):
+		return "the pause menu does not open"
+	if not await hands.push(hands.button_with(hands.main.pause, "Resume")):
+		return "cannot press Resume"
+	await hands.wait(0.2)
+	await player.take("gone")
+	remark = "before: %s" % " ".join(before.split(" ", false)).replace("\n", " ")
+	return "" if not line.visible else "the line still says '%s'" % line.text
+
+
 func _read_journal() -> String:
 	var hands = player.hands
 	var satchel: Control = hands.main.inventory
@@ -623,7 +720,7 @@ func _free_pool() -> String:
 	var hands = player.hands
 	var pool: Node2D = hands.world.get_node("Pool")
 	await hands.walk_to(pool.global_position + Vector2(144, 330), 24.0)
-	_before[POOL] = await player.see()
+	_before[POOL] = _small(await player.see())
 	await player.take("choked")
 	for index: int in pool.SNAGS.size():
 		var snag: Dictionary = pool.SNAGS[index]
@@ -710,6 +807,7 @@ func _use_four_moves() -> String:
 	mind.instincts_used.clear()
 	mind.healed_by_moves = 0
 	_wants_healing_picture = true
+	_wants_techniques_picture = true
 	# Mossling's own Instinct heals.
 	if not await _let_lead(_friend([&"mossling", &"mossbarrow"])):
 		return "cannot change who leads"
@@ -717,6 +815,7 @@ func _use_four_moves() -> String:
 		return mind.techniques_used.size() >= 3 and not mind.instincts_used.is_empty() and mind.healed_by_moves > 0
 	await _train_until(has_all)
 	_wants_healing_picture = false
+	_wants_techniques_picture = false
 	remark = "used %s; Instincts %s; %d HP healed by moves" % [
 		", ".join(mind.techniques_used.keys()), ", ".join(mind.instincts_used.keys()), mind.healed_by_moves
 	]
@@ -746,6 +845,86 @@ func _meet_six_species() -> String:
 	await player.take()
 	remark = "%s; affinities %s" % [", ".join(names), ", ".join(affinities.keys())]
 	return "" if names.size() >= SPECIES_WANTED and affinities.size() >= AFFINITIES_WANTED else "only " + remark
+
+
+## Nothing is saved by hand here. Whoever closes a window does not think of it either.
+func _walk_on() -> String:
+	if not await player.hands.walk_to(Vector2(700, 520), 24.0) or not await player.hands.walk_to(Vector2(1014, 590), 24.0):
+		return "cannot walk on"
+	await player.take()
+	return ""
+
+
+## Only the last steps of a walk may be missing, and the time they took.
+func _see_nothing_is_lost() -> String:
+	var problem := await _start_game("Continue")
+	if not problem.is_empty():
+		return problem
+	var now: Dictionary = JSON.parse_string(player.state())
+	var then: Dictionary = JSON.parse_string(player.order.state)
+	var at := _place_in(now)
+	var was_at := _place_in(then)
+	var seconds: float = _seconds_in(then) - _seconds_in(now)
+	await player.hands.finish_talking()
+	await player.take()
+	remark = "%d units and %d s of the last walk are missing" % [at.distance_to(was_at), seconds]
+	if seconds > WALK_SECONDS or at.distance_to(was_at) > WALK_SECONDS * player.hands.world.player.movement_speed:
+		return remark
+	# The game went on for a moment before it was closed, so there may be new facts.
+	for fact: String in then.world:
+		if not fact in ["clock_day", "clock_seconds"] and now.world.get(fact) != then.world[fact]:
+			return "%s changed from %s to %s" % [fact, then.world[fact], now.world.get(fact)]
+	for key: String in then:
+		if key != "world" and key != "player" and now.get(key) != then[key]:
+			return "%s changed from %s to %s" % [key, then[key], now.get(key)]
+	return ""
+
+
+func _place_in(save: Dictionary) -> Vector2:
+	return Vector2(save.player.position[0], save.player.position[1])
+
+
+func _seconds_in(save: Dictionary) -> float:
+	return save.world.clock_day * WorldClock.DAY_SECONDS + save.world.clock_seconds
+
+
+func _see_the_night() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	if not await hands.walk_to(ClinicInside.at(BESIDE_BED), 6.0):
+		return "cannot get to the bed"
+	hands.answers = ["In the evening"]
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the bed does not answer"
+	await player.take("bed")
+	await hands.finish_talking()
+	if clock.part() != WorldClock.Part.EVENING:
+		return "it is not evening after sleeping"
+	if not await hands.walk_to(Vector2(560, 480), 24.0):
+		return "cannot get into the town"
+	await hands.wait(1.5)
+	await player.take("evening")
+	if not await hands.until(func() -> bool: return clock.is_night() and clock.seconds > 600.0, 400.0):
+		return "the night does not come"
+	await player.take()
+	return ""
+
+
+## Whoever is out there then, in the forest.
+func _meet_in_the_rain() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	if not await _rest() or not await hands.walk_to(Vector2(1180, 600), 24.0):
+		return "cannot get into the forest"
+	if not await hands.until(func() -> bool: return clock.downpour() > 0.9, 1100.0):
+		return "it does not rain"
+	await player.take()
+	var count: int = player.battles.size()
+	if not await _practice():
+		return "nobody is out in the rain"
+	remark = "%s, %s" % [player.battles[count].foes[0], player.battles[count].result]
+	return ""
 
 
 func _learn_glow() -> String:
@@ -947,9 +1126,9 @@ func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: Str
 	var now: Image = await player.see()
 	await player.take()
 	if goes_to.is_empty():
-		_before[id] = now
+		_before[id] = _small(now)
 	elif _before.has(id):
-		var changed := _difference(_before[id], now)
+		var changed := _difference(_before[id], _small(now))
 		if changed < 0.01:
 			return "only %.1f%% of the picture has changed" % (changed * 100)
 	if not await hands.use(place, reach):
@@ -974,12 +1153,20 @@ func _look_at_pool(goes_to: String) -> String:
 	return await _look(water.TRACKS_MIDDLE, water.REACH, spot, "pool", goes_to)
 
 
+## Enough to compare, and small enough to be carried over a restart.
+func _small(image: Image) -> Image:
+	var small: Image = image.duplicate()
+	small.resize(ceili(image.get_width() / 4.0), ceili(image.get_height() / 4.0), Image.INTERPOLATE_NEAREST)
+	small.convert(Image.FORMAT_RGB8)
+	return small
+
+
 ## The part of the pixels that differ clearly.
 func _difference(first: Image, second: Image) -> float:
 	var different := 0
 	var looked := 0
-	for y in range(0, first.get_height(), 4):
-		for x in range(0, first.get_width(), 4):
+	for y in first.get_height():
+		for x in first.get_width():
 			var left := first.get_pixel(x, y)
 			var right := second.get_pixel(x, y)
 			looked += 1
@@ -1279,6 +1466,189 @@ func _go_there_again() -> String:
 	if not await player.hands.walk_to(FarmsLayout.at(Vector2(1040, 280)), 24.0):
 		return "cannot get to the farms again"
 	return "" if _is_at_farms() else "the player is not at the farms"
+
+
+# --- The old path ---
+
+
+func _go_on_to_farms() -> String:
+	if player.hands.main == null:
+		var problem := await _start_game("Continue")
+		if not problem.is_empty():
+			return problem
+		await player.hands.finish_talking()
+	if not await player.hands.walk_to(FarmsLayout.at(Vector2(1100, 290)), 24.0):
+		return "cannot get to the farms"
+	return "" if _is_at_farms() else "the player is not at the farms"
+
+
+func _hear_both_sides() -> String:
+	var problem := await _hear_farm_folk()
+	if not problem.is_empty():
+		return problem
+	return "" if PathDecision.is_heard(player.hands.main.session.world_state) else "nobody counts as heard"
+
+
+## The bank from the north, the gate or the field, and the stall in Brassleaf, in the light of
+## the day. After the answer the way through must be as it says.
+func _look_along_the_path(goes: String) -> String:
+	var hands = player.hands
+	var stands_open := goes in [PathDecision.THROUGH, PathDecision.LANE]
+	for spot: Array in [["bank", Vector2(560, 340)], ["field", Vector2(566, 494)]]:
+		if not await hands.walk_to(FarmsLayout.at(spot[1]), 12.0):
+			return "cannot get to the %s" % spot[0]
+		await hands.wait(1.5)
+		await player.take(spot[0])
+	if not await hands.walk_to(FarmsLayout.at(Vector2(484, 340)), 6.0):
+		return "cannot get to the old path"
+	var started: int = hands.frames
+	if not await hands.walk_to(FarmsLayout.at(Vector2(484, 484)), 6.0):
+		return "cannot get behind the bank"
+	var seconds: float = (hands.frames - started) * hands.FRAME
+	if stands_open != (seconds < 5.0):
+		return "the way through the bank takes %.0f s" % seconds
+	if not await hands.use(BreadStall.FEET, BreadStall.REACH):
+		return "the bread stall says nothing"
+	await hands.wait(1.0)
+	await player.take("stall")
+	var words: String = hands.visible_words()
+	await hands.finish_talking()
+	if not BreadStall.LINES[goes][0] in words:
+		return "the stall does not fit: %s" % words
+	remark = "behind the bank after %.0f s" % seconds
+	return ""
+
+
+func _watch_herd() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	# They come once more at the very end of the night, and whoever is late for that waits
+	# for the morning, when the hay leads to the next dusk.
+	if clock.seconds > WorldClock.start_of(WorldClock.Part.NIGHT) + 150.0:
+		await hands.until(func() -> bool: return clock.part() == WorldClock.Part.MORNING, 100.0)
+	if clock.part() == WorldClock.Part.MORNING:
+		hands.answers = [Farms.HAY_WAIT]
+		if not await hands.use(FarmsLayout.at(Farms.HAY), Farms.REACH):
+			return "the hay does not answer"
+		await hands.finish_talking()
+	if clock.part() == WorldClock.Part.MORNING:
+		return "it is not dusk"
+	if not await hands.walk_to(FarmsLayout.at(Vector2(590, 330)), 12.0):
+		return "cannot get near the old path"
+	return await _see_herd(PathDecision.UNDECIDED, PathDecision.HERD_SEEN)
+
+
+## Stand still until they come and are told of.
+func _see_herd(goes: String, fact: StringName) -> String:
+	var hands = player.hands
+	if not await hands.until(func() -> bool: return not hands.is_free(), 200.0):
+		return "the herd does not come"
+	await player.take()
+	var words: String = hands.visible_words()
+	await hands.finish_talking()
+	if not Herd.SEEN[goes][0] in words:
+		return "something else is told: %s" % words
+	return "" if _fact(fact) else "nobody has seen the herd"
+
+
+func _work_for_lane() -> String:
+	var hands = player.hands
+	hands.answers = [FarmFolk.PROPS_ANSWERS[1]]
+	for part: StringName in OldPath.LOADS:
+		hands.answers.append(OldPath.LOADS[part].yes)
+	for id: String in ["farmhand", "orchardist"]:
+		if not await hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+			return "the %s does not answer" % id
+		await player.take(id)
+		await hands.finish_talking()
+	for part: StringName in OldPath.LOADS:
+		if not await hands.use(FarmsLayout.at(OldPath.LOADS[part].place), OldPath.REACH):
+			return "%s does not answer" % OldPath.LOADS[part].name
+		await player.take(part)
+		await hands.finish_talking()
+	return "" if PathDecision.has_lane_parts(hands.main.session.world_state) else "something is missing for the lane"
+
+
+func _decide_path(goes: String) -> String:
+	var hands = player.hands
+	hands.answers = [OldPath.OPTIONS[goes], OldPath.CONFIRM[goes][1]]
+	if not await hands.use(FarmsLayout.at(OldPath.GATE), OldPath.REACH):
+		return "the gate does not answer"
+	while not hands.is_late() and hands.screen() == &"line":
+		await hands.answer()
+	await player.take("question")
+	await hands.finish_talking()
+	await player.take("decided")
+	# An arch and hedges have come and gone.
+	hands.finder.forget()
+	var decided := PathDecision.made(hands.main.session.world_state)
+	return "" if decided == goes else "it is '%s'" % decided
+
+
+func _watch_herd_after(goes: String) -> String:
+	return await _see_herd(goes, PathDecision.HERD_SEEN_AGAIN)
+
+
+func _hear_farms_after(goes: String) -> String:
+	for id: String in FarmFolk.PEOPLE:
+		if not await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+			return "nobody answers beside the %s" % id
+		# Where nobody stands any more the familiar answers.
+		var words := await _read_to_the_end(id)
+		var is_here := words.contains(FarmFolk.PEOPLE[id].name)
+		if is_here != FarmFolk.AFTER[id].has(goes):
+			return "the %s is %s" % [id, "still here" if is_here else "not here"]
+		if is_here and not FarmFolk.AFTER[id][goes][0] in words:
+			return "the %s says nothing about it: %s" % [id, words]
+	return ""
+
+
+func _hear_town_after(goes: String) -> String:
+	var town: Node = player.hands.world.get_node("TownWater")
+	for id: String in town.PEOPLE:
+		if not await player.hands.use(town.PEOPLE[id], town.REACH):
+			return "the %s does not answer" % id
+		var words := await _read_to_the_end(id)
+		# Whoever has something for a friend gives it first, and talks the next time.
+		if not town.PATH_LINES[id][goes] in words and await player.hands.use(town.PEOPLE[id], town.REACH):
+			words = await _read_to_the_end(id)
+		if not town.PATH_LINES[id][goes] in words:
+			return "the %s says nothing about it: %s" % [id, words]
+	return ""
+
+
+## All that is said, with a picture of the last line.
+func _read_to_the_end(picture: String) -> String:
+	var hands = player.hands
+	var words := ""
+	while hands.screen() == &"line" and not hands.is_late():
+		words += hands.visible_words()
+		await player.take(picture)
+		await hands.answer()
+	return words
+
+
+## Won or lost, the one whom the answer has brought is there.
+func _battle_corin_again(goes: String) -> String:
+	var hands = player.hands
+	if not await _rest():
+		return "cannot rest"
+	var count: int = player.battles.size()
+	hands.answers = [Rival.ANSWERS[1], "Become a"]
+	if not await hands.use(_person("Rival"), Rival.REACH):
+		return "Corin does not answer"
+	await player.take("meeting")
+	await hands.finish_talking(900.0)
+	if player.battles.size() == count:
+		return "there was no battle"
+	# After a defeat this leads out of the clinic, where the game would save another place.
+	if not await hands.walk_to(Vector2(430, 500), 24.0):
+		return "cannot walk on after the battle"
+	var newcomer := ContentCatalog.encounter(Rival.ENCOUNTERS_AGAIN[goes]).creatures[0].species
+	newcomer = ContentCatalog.creature(newcomer).species_name
+	var battle: Dictionary = player.battles[-1]
+	remark = "%s, against %s" % [battle.result, ", ".join(battle.foes)]
+	return "" if ", ".join(battle.foes).contains(newcomer) else "without %s: %s" % [newcomer, remark]
 
 
 # --- The end ---

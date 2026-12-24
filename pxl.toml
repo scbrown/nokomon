@@ -1932,6 +1932,57 @@ out = "assets/gen/farm/ground.png"
 #
 #
 #
+# === set: old path ===
+[[images]]
+scale = 1
+composition = "herd_grown_sheet"
+out = "assets/gen/herd/grown_sheet.png"
+
+[[images]]
+scale = 1
+composition = "herd_young_sheet"
+out = "assets/gen/herd/young_sheet.png"
+
+[[images]]
+scale = 1
+composition = "bread_stall_before"
+out = "assets/gen/bread_stall_before.png"
+
+[[images]]
+scale = 1
+composition = "bread_stall_through"
+out = "assets/gen/bread_stall_through.png"
+
+[[images]]
+scale = 1
+composition = "bread_stall_around"
+out = "assets/gen/bread_stall_around.png"
+
+[[images]]
+scale = 1
+composition = "bread_stall_lane"
+out = "assets/gen/bread_stall_lane.png"
+
+[[images]]
+scale = 1
+sprite = "farm_cloth_stake"
+out = "assets/gen/farm/cloth_stake.png"
+
+[[images]]
+scale = 1
+sprite = "farm_lane_stakes"
+out = "assets/gen/farm/lane_stakes.png"
+
+[[images]]
+scale = 1
+sprite = "farm_tree_stump"
+out = "assets/gen/farm/tree_stump.png"
+
+[[images]]
+scale = 1
+sprite = "farm_spores"
+out = "assets/gen/farm/spores.png"
+
 # === set: field journal ===
 # Frames at the size of the interface, like the satchel's.
 [[images]]

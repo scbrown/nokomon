@@ -60,12 +60,17 @@ var _side: VBoxContainer
 ## What can be picked on the right side, from the top.
 var _rows: Array[Button] = []
 var _note: Label
+## Upright, the chosen one stands large above the words on the paper. Null in a list.
+var _likeness: LargePortrait
+## Free room below the words about the familiar when they stand beside the party.
+var _space: Control
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
 	Upright.follow(self, _arrange)
+	resized.connect(_show_hints)
 	hide()
 
 
@@ -196,6 +201,8 @@ func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
 func _clear_side() -> void:
 	_rows.clear()
 	_note = null
+	_likeness = null
+	_space = null
 	_cards[1].focus_neighbor_right = NodePath()
 	_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(_cards[1])
 	for child in _side.get_children():
@@ -228,6 +235,7 @@ func _show_details() -> void:
 func _show_familiar() -> void:
 	_add_text(session.familiar.called(), &"LargeLabel")
 	_add_note(ABOUT_FAMILIAR)
+	_add_likeness().show_familiar(session.familiar)
 	# A line for each, because there will be more of them. The journal tells who taught it.
 	var learned := ContentCatalog.adaptations().filter(
 		func(adaptation: AdaptationDefinition) -> bool: return session.world_state.get_fact(adaptation.fact())
@@ -236,9 +244,10 @@ func _show_familiar() -> void:
 		_add_text("Learned", &"BrassLabel")
 	for adaptation: AdaptationDefinition in learned:
 		_add_text("%s: %s" % [adaptation.display_name, adaptation.description], &"Label")
-	var space := Control.new()
-	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_side.add_child(space)
+	_space = Control.new()
+	_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side.add_child(_space)
+	_place_likeness(Upright.is_upright(size))
 
 
 func _show_creature() -> void:
@@ -253,6 +262,7 @@ func _show_creature() -> void:
 		facts += "   " + ContentCatalog.status(creature.status).display_name
 	_add_text(facts, &"BrassLabel")
 	_add_note(definition.species_text).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_add_likeness().show_creature(creature)
 	var creature_trait := ContentCatalog.creature_trait(definition.trait_id)
 	if creature_trait != null:
 		_add_text("Trait: " + creature_trait.display_name, &"BrassLabel")
@@ -731,7 +741,16 @@ func _arrange(upright: bool) -> void:
 	_top.vertical = upright
 	_body.vertical = upright
 	_hints.reparent(_second_footer if upright else _footer, false)
-	_second_footer.get_parent_control().visible = upright
+	_show_hints()
+	if _likeness != null:
+		_place_likeness(upright)
+
+
+## In the lowest upright window the friend with the longest words needs that line, too. The
+## pause menu names the keys as well.
+func _show_hints() -> void:
+	var has_room := size.y >= PixelView.UPRIGHT_LAYOUT.y + _second_footer.get_parent_control().size.y
+	_second_footer.get_parent_control().visible = Upright.is_upright(size) and has_room
 
 
 func _add_strap(parent: Control, look: StringName, height: int) -> HBoxContainer:
@@ -771,6 +790,27 @@ func _add_note(text: String) -> PanelContainer:
 	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	frame.add_child(_note)
 	return frame
+
+
+## Above the words of the note.
+func _add_likeness() -> LargePortrait:
+	var frame := _note.get_parent()
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 0)
+	frame.add_child(column)
+	_likeness = LargePortrait.new()
+	column.add_child(_likeness)
+	_note.reparent(column, false)
+	_place_likeness(Upright.is_upright(size))
+	return _likeness
+
+
+func _place_likeness(upright: bool) -> void:
+	_likeness.visible = upright
+	if _space != null:
+		_space.visible = not upright
+		_likeness.get_parent().get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL if upright else Control.SIZE_FILL
+	_note.size_flags_vertical = Control.SIZE_FILL if upright else Control.SIZE_EXPAND_FILL
 
 
 func _add_list_note() -> void:
