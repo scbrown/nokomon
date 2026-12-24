@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TemperDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/temper_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"careful"
+description = "Careful: hinders you first"
+hinder_worth = 6.0
+weak_hinder_worth = 8.0
+cost_worth = 4.0
+guards_from = 0.75
+heals_from = 0.75
+idle_pace = 0.75

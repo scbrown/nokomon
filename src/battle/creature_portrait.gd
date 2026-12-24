@@ -4,6 +4,8 @@ extends TextureRect
 var cosmetic_layer: CosmeticLayer
 ## The pose it holds instead of its idle frames, or empty.
 var pose := &""
+## How fast it moves while it stands, see TemperDefinition.
+var pace := 1.0
 
 var _definition: CreatureDefinition
 var _idle: SpriteFrames
@@ -63,7 +65,7 @@ func hold(new_pose: StringName) -> void:
 func _process(delta: float) -> void:
 	if not _has_idle() or not is_visible_in_tree() or not pose.is_empty():
 		return
-	_elapsed += delta
+	_elapsed += delta * pace
 	var before := _frame
 	var duration := _idle.get_frame_duration(&"idle", _frame) / _idle.get_animation_speed(&"idle")
 	while _elapsed >= duration:

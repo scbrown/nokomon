@@ -35,6 +35,7 @@ attack = 13
 defense = 9
 speed = 14
 trait_id = &"light_feet"
+temper = &"playful"
 base_exp = 500
 learnset = Dictionary[StringName, int]({
 &"tumbling_dive": 1,

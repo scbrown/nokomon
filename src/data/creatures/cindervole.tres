@@ -33,6 +33,7 @@ attack = 10
 defense = 9
 speed = 8
 trait_id = &"last_ember"
+temper = &"careful"
 base_exp = 450
 learnset = Dictionary[StringName, int]({
 &"ember_nip": 1,

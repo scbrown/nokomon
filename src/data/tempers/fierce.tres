@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TemperDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/temper_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fierce"
+description = "Fierce: hits hard, never guards"
+hinder_worth = 0.0
+weak_hinder_worth = 0.0
+guards_from = 0.0
+heals_from = 0.0
+instincts_above = 0.5
+idle_pace = 1.75

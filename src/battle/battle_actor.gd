@@ -119,6 +119,7 @@ func stand(creature: CreatureInstance) -> void:
 	_used = _drawn.get_image().get_used_rect()
 	_offset = Vector2.ZERO
 	portrait.display(creature.definition, creature.cosmetics)
+	portrait.pace = OpponentChoice.temper_of(creature).idle_pace
 	if CreaturePortrait.is_hand_drawn(creature.definition):
 		portrait.fit_hand_drawn(PIXEL / VIEW_SCALE)
 	_measure()

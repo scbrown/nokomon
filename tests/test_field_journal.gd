@@ -23,6 +23,8 @@ func _run() -> void:
 	_path = folder.get_current_dir().path_join("save.json")
 	_test_pages()
 	_test_notes()
+	_test_tempers()
+	_test_homes()
 	_test_hours()
 	_test_friends()
 	_test_travelling()
@@ -88,6 +90,40 @@ func _test_notes() -> void:
 	journal.note_battle([], [_creature(&"antlermoth")], BattleState.Kind.GUARDIAN, "hollow")
 	journal.note_watched(&"antlermoth")
 	_expect(journal.is_full(&"antlermoth"), "the page of the guardian is full without friendship")
+
+
+## The temper takes a few battles, on either side, and a full page does not wait for it.
+func _test_tempers() -> void:
+	var facts := WorldState.new()
+	var journal := FieldJournal.new(facts)
+	var lines: PackedStringArray = []
+	journal.noted.connect(func(line: String) -> void: lines.append(line))
+	var battle := func() -> void:
+		journal.note_battle([_creature(&"ampust")], [_creature(&"mossling"), _creature(&"mossling")], BattleState.Kind.WILD, "forest")
+	for count in FieldJournal.BATTLES_TO_KNOW - 1:
+		battle.call()
+	journal.note_friends([_creature(&"mossling")])
+	_expect(not journal.knows_temper(&"mossling") and journal.is_full(&"mossling"), "two of a kind count once, and the page is full without it")
+	lines.clear()
+	battle.call()
+	_expect(journal.knows_temper(&"mossling") and journal.knows_temper(&"ampust"), "then both sides are known")
+	_expect(lines.size() == 1 and lines[0].contains("the temper of Mossling and Ampust."), "said once: %s" % [lines])
+	battle.call()
+	_expect(lines.size() == 1 and journal.battles(&"mossling") == FieldJournal.BATTLES_TO_KNOW, "and nothing after that")
+	journal.note_battle([], [_creature(&"antlermoth")], BattleState.Kind.GUARDIAN, "hollow")
+	_expect(journal.knows_temper(&"antlermoth"), "the guardian is battled only once")
+	# A save from before the battles were counted.
+	facts.set_fact(&"journal_battled_gloamoth", true)
+	_expect(journal.battles(&"gloamoth") == 1 and not journal.knows_temper(&"gloamoth"), "one battle at least")
+
+
+## How rare it is and where it lives, for every species.
+func _test_homes() -> void:
+	_expect(FieldJournal.home_of(ContentCatalog.creature(&"cindervole")) == "Common, in the forest and by the railway.", "common")
+	_expect(FieldJournal.home_of(ContentCatalog.creature(&"ampust")) == "Rare, in ruins and in dry grass.", "rare")
+	for species in FieldJournal.pages():
+		for place in species.habitat:
+			_expect(FieldJournal.HABITATS.has(place), "%s: words for %s" % [species.id, place])
 
 
 ## What the night and the rain change stands there only once it was seen.
@@ -463,7 +499,8 @@ func _test_room() -> void:
 				]:
 					if habit[1]:
 						journal.note_hour(definition.id, habit[0])
-		journal.note_battle([], [_creature(definition.id)], BattleState.Kind.WILD, "pool")
+		for count in FieldJournal.BATTLES_TO_KNOW:
+			journal.note_battle([], [_creature(definition.id)], BattleState.Kind.WILD, "pool")
 		if FieldJournal.can_befriend(definition.id):
 			for count in 5:
 				var friend := _creature(definition.id)
@@ -482,6 +519,10 @@ func _test_room() -> void:
 		screen.turn_to(page)
 		await _settle()
 		_expect_room(screen, _title())
+		if page < FieldJournal.pages().size():
+			var species := FieldJournal.pages()[page]
+			_expect(_says(ContentCatalog.temper(species.temper).description), "%s: how it battles" % _title())
+			_expect(_says(FieldJournal.home_of(species)), "%s: how rare it is, and where it lives" % _title())
 		_expect(screen._leaf.visible == (page < FieldJournal.pages().size()), "%s: a leaf in a full page" % _title())
 	for spirit in ContentCatalog.spirits():
 		_expect(_says(spirit.title), "%s is on the last page" % spirit.id)

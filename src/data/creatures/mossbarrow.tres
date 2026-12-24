@@ -35,6 +35,7 @@ defense = 14
 speed = 7
 adaptation_id = &"move"
 trait_id = &"dew_drinker"
+temper = &"careful"
 base_exp = 600
 learnset = Dictionary[StringName, int]({
 &"leaf_flick": 1,

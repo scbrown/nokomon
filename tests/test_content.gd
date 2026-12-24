@@ -20,6 +20,7 @@ var folders: Dictionary[String, Script] = {
 	"spawns": SpawnDefinition,
 	"spirits": SpiritDefinition,
 	"statuses": StatusDefinition,
+	"tempers": TemperDefinition,
 	"traits": TraitDefinition,
 }
 var failures := 0

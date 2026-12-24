@@ -78,6 +78,9 @@ static func words(creature: CreatureDefinition) -> Array[String]:
 		result.append("the journal cannot tell what it eats: fill in diet")
 	if creature.habitat.is_empty():
 		result.append("no habitat: fill in where it lives")
+	for place in creature.habitat:
+		if not FieldJournal.HABITATS.has(place):
+			result.append("the journal has no words for the habitat '%s': add them to HABITATS in field_journal.gd" % place)
 	return result
 
 
@@ -96,6 +99,8 @@ static func numbers(creature: CreatureDefinition) -> Array[String]:
 			result.append("%s has to be more than 0" % statistic)
 	if creature.behavior not in BEHAVIORS:
 		result.append("there is no behavior '%s', only %s" % [creature.behavior, ", ".join(BEHAVIORS)])
+	if ContentCatalog.temper(creature.temper) == null:
+		result.append("no temper: there is no '%s' in src/data/tempers" % creature.temper)
 	if ContentCatalog.creature_trait(creature.trait_id) == null:
 		result.append("no trait: there is no '%s' in src/data/traits" % creature.trait_id)
 	if not creature.adaptation_id.is_empty() and ContentCatalog.adaptation(creature.adaptation_id) == null:
