@@ -70,10 +70,6 @@ scale = 1
 sprite = "town_fence"
 out = "assets/gen/town_fence.png"
 
-[atlases.fernwood]
-sources = ["world/fernwood.pxl"]
-max_size = [256, 256]
-padding = 0
 
 [[images]]
 scale = 1
@@ -1223,6 +1219,20 @@ out = "assets/gen/scenery_flowers_pale.png"
 scale = 1
 composition = "scenery_ground"
 out = "assets/gen/scenery_ground.png"
+[[images]]
+scale = 1
+sprite = "scenery_hollow_edge"
+out = "assets/gen/scenery_hollow_edge.png"
+# The town's lamps before and after the water decision.
+[[images]]
+scale = 1
+sprite = "scenery_lamp_post"
+palette = { scenery_lamp = "scenery_lamp_unlit" }
+out = "assets/gen/scenery/lamp_dark.png"
+[[images]]
+scale = 1
+sprite = "scenery_lamp_post"
+out = "assets/gen/scenery/lamp_lit.png"
 #
 #
 #

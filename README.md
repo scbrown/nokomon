@@ -18,7 +18,8 @@ Run every `tests/test_*.gd` script headlessly, the same way CI does:
 scripts/run_godot_tests.sh path/to/godot
 ```
 
-The script imports the project first, so it works on a fresh checkout. CI runs
+The script imports the project first, so it works on a fresh checkout. Last it runs
+`tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
 ## Build the game
@@ -71,8 +72,7 @@ Commit regenerated PNGs under `assets/gen/` with palette changes. The
 GitHub Actions check rebuilds with Pixelsrc 0.14.1 and rejects stale or untracked
 generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
-widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs. The Fernwood
-atlas also exports a native Godot TileSet.
+widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs.
 Godot and browser builds consume those committed assets without running Pixelsrc.
 The world sprites reuse these palette colors alongside the remaining terrain drawing.
 
@@ -168,67 +168,27 @@ in Chromium with no JavaScript or console errors; walking to Cindervole and
 interacting displayed its animated battle portrait. The screenshots above were
 captured from the main scene with deterministic idle advancement.
 
-## Town sprite art
+## Town and forest scenery
 
-`art/pxl/world/town.pxl` authors the timber cottage, clinic, repeating rail section,
-and path fence with the shared earthy palette. `pxl build` regenerates their
-committed PNGs. The world places three cottages, one clinic, sixteen rail sections,
-and four fences as nearest-filtered `Sprite2D` nodes; buildings and railway no
-longer use procedural drawing. Ground tints, paths, and labels retain their
-existing drawing, and the remaining vendor scenery is still temporary.
+`src/world/scenery/scenery_layout.gd` says where the ground and every house, tree
+and bench of Brassleaf and Fernwood are. It holds only data: one letter for every
+place where four ground tiles meet, and one line for every thing. `WorldScenery`
+beside it draws them at `ExplorationWorld.PIXEL`, picks the ground tile that fits
+its four corners, grows small plants where nothing else is, and knows which things
+are solid at their base. The pictures come from `art/pxl/world/scenery.pxl`.
 
-Validate the sources together so Pixelsrc can resolve the shared palette:
-
-```sh
-cat art/pxl/palettes/earthy.pxl art/pxl/world/town.pxl > /tmp/town.pxl
-pxl validate --strict /tmp/town.pxl
-python3 scripts/build_pixel_assets.py
-godot --headless --path . --script tests/test_town_sprites.gd
-godot --headless --path . --export-release Web build/web/index.html
-```
-
-[Before](design/verification/town/before.png) and
-[after](design/verification/town/after.png) show the same town overview in Godot
-4.5.1 Compatibility rendering at 1280×1088. Reproduce the overview with
-`godot --path . --script tests/tools/capture_town.gd -- /tmp/town.png`.
-The capture disables movement and centers the camera to show all four buildings.
-The sprite test checks node counts, source margins, integer placement, and
-nearest filtering. The web release export includes the committed sprite textures.
-
-[Web smoke capture](design/verification/town/web.png) shows the release export
-running in Chromium at 1280×720 after moving right. The browser reported no
-JavaScript or console errors.
-
-## Fernwood terrain
-
-`art/pxl/world/fernwood.pxl` authors five 32×32 tiles using the shared earthy
-palette: grass, moss, settlement soil, worn path, and a layered shrub. Pixelsrc
-0.12.0 packs them into `assets/gen/fernwood.png` and exports the native Godot
-TileSet at `assets/gen/godot/fernwood_tileset.tres`. The build wrapper sorts JSON
-metadata keys because the exporter emits frame keys in varying order; it leaves
-pixel and Godot resource output untouched.
-
-The world fills its 60×34 grid through a `Terrain` TileMapLayer and replaces
-nine vendor atlas shrubs through `FernwoodShrubs`. Both use nearest filtering
-and native 32 px cells. The authored creature clearing remains above the ground;
-remaining vendor trees and town props are still temporary. Tile placement uses
-atlas coordinates from the generated metadata; update those coordinates if the
-atlas sprite names or packing change.
+To move or add something, change its line in the layout, then run
 
 ```sh
-python3 scripts/build_pixel_assets.py --force
-godot --headless --path . --editor --import --quit
-godot --headless --path . --script tests/test_fernwood_tiles.gd
-godot --headless --path . --export-release Web build/web/index.html
+godot --headless --path . --script tests/test_world_scenery.gd   # ground, pixel size, clearings
+godot --headless --path . --script tests/test_world_walks.gd     # walks to every place of the map
+godot --path . --script tests/tools/capture_world.gd -- FOLDER map
 ```
 
-[Before](design/verification/fernwood/before.png) and
-[after](design/verification/fernwood/after.png) show the same route east from the
-opening scene in Chromium at 1280×720. Verification used Godot 4.5.1 Compatibility
-web release exports without threads. Both browser runs loaded and moved east
-without JavaScript or console errors. All seven Godot suites and both Python
-palette checks passed. The tile test checks full world coverage, the town/path
-selection, shrub count, valid tile data, filtering, and layer order.
+The pictures in `design/verification/world/` were taken with the last command.
+[The whole world](design/verification/world/map.png), before it
+[here](design/verification/town/before.png) and
+[here](design/verification/fernwood/before.png).
 
 ## Brackenewt prototype
 

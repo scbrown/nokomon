@@ -1,0 +1,85 @@
+class_name SceneryLayout
+extends RefCounted
+## Where the ground and the scenery of Brassleaf and Fernwood are. Only data:
+## WorldScenery draws it. All places are in world units, on whole multiples of
+## ExplorationWorld.PIXEL.
+
+## The ground, one letter for every place where four tiles meet, 96 units apart:
+## E earth, F forest floor, P path. The first letter is the corner of the world.
+const GROUND: Array[String] = [
+	"EEEEEEEEEFFFFFFFFFFFF",
+	"EEEEEEEEEFFFFFFFFFFFF",
+	"EEEEEEEEEEFFFFFFFFFFF",
+	"EEEEEEEEEEFFFFFFFEEFF",
+	"PPPPPPPEEFFFFFFFFFFFF",
+	"PPPPPPPPPPPPPPFFFFFPP",
+	"EEEEEPEEFFFFPFFFFFFPP",
+	"EEEEEPEEFFFFPFFFFFFPP",
+	"EEEEEPEEFFFFPFPFFFFPF",
+	"EPPPPPPPPPPPPPPPPPPPF",
+	"EEEEEEEEEFFFFPPFFPPFF",
+	"FEEEEEEEEFFFFFFFFFFFF",
+	"FFEEEEEEFFFFFFFFFFFFF",
+]
+
+## The upper left corner of the authored floor picture. Srmimilghel lives on it.
+const FLOOR := Vector2(1215, 291)
+
+## Where a path runs into the picture, only grass grows on its border.
+const FLOOR_OPENINGS: Array[Rect2] = [Rect2(1197, 426, 36, 108), Rect2(1311, 768, 84, 36)]
+
+## Free of small plants: what world features draw there needs the room.
+const POOL := Rect2(1512, 549, 300, 306)
+const KEEP_CLEAR: Array[Rect2] = [
+	POOL,
+	Rect2(666, 81, 204, 375),  # mill and garden
+	Rect2(150, 411, 222, 141),  # locomotive
+	Rect2(1500, 420, 312, 129),  # ferns to watch from
+	Rect2(1815, 657, 105, 84),  # tracks at the pool
+	Rect2(1212, 975, 84, 90),  # a lost collar
+]
+
+## Trees stand so close here that nobody gets through, or would be seen there.
+const THICKETS: Array[Rect2] = [Rect2(888, 0, 522, 273), Rect2(1020, 960, 141, 128), Rect2(1335, 960, 585, 128)]
+
+## Picture, and where its lower middle stands.
+const TOWN: Array[Array] = [
+	["rail", 24, 582], ["rail", 72, 582], ["rail", 120, 582], ["rail", 168, 582],
+	["rail", 216, 582], ["rail", 264, 582], ["rail", 312, 582], ["rail", 360, 582],
+	["house_ochre_lit", 225, 351], ["house_red_lit", 303, 852], ["clinic", 633, 786],
+	["planks", 633, 837],
+	["bench", 390, 387], ["barrel", 93, 369], ["barrel", 57, 381], ["crate", 60, 336],
+	["flowers_gold", 372, 366], ["grass", 153, 372],
+	["crate", 903, 573],
+	["signpost", 1029, 444], ["fence", 948, 447],
+	["bench", 303, 930], ["bench", 633, 939],
+	["fence", 96, 1002], ["fence", 192, 1002], ["fence", 288, 1002], ["fence", 384, 1002], ["fence", 480, 1002],
+	["barrel", 132, 840],
+	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 735, 1026], ["shrub_fern", 591, 1056],
+	["shrub_berry", 27, 1068], ["shrub_fern", 141, 1080],
+]
+const FOREST: Array[Array] = [
+	# North of the path, up to the Hollow.
+	["tree_fir", 924, 114], ["tree_oak", 1005, 180], ["tree_birch", 1110, 132], ["tree_fir", 1197, 204],
+	["tree_oak", 1308, 156], ["tree_birch", 1404, 225], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
+	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
+	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
+	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
+	# Beside the clinic.
+	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
+	["tree_birch", 867, 1173], ["tree_fir", 969, 1191], ["tree_oak", 1068, 1170],
+	# South of the path.
+	["tree_fir", 1149, 1200], ["tree_birch", 1317, 1080],
+	["tree_oak", 1440, 1173], ["shrub_berry", 1530, 987], ["tree_fir", 1563, 1188], ["tree_birch", 1638, 1161],
+	["shrub_fern", 1692, 1047], ["tree_oak", 1758, 1164], ["tree_fir", 1872, 1116], ["shrub_berry", 1839, 990],
+	# Between the way south and the Hollow.
+	["shrub_fern", 1887, 819], ["shrub_berry", 1896, 384], ["shrub_fern", 1488, 147], ["shrub_berry", 1851, 168],
+	# Around the authored floor.
+	["shrub_fern", 1233, 312], ["shrub_berry", 1335, 303], ["shrub_fern", 1455, 306], ["shrub_berry", 1554, 324],
+	["shrub_berry", 1218, 630], ["shrub_fern", 1230, 789], ["shrub_berry", 1296, 804], ["shrub_fern", 1470, 801],
+	["shrub_berry", 1575, 414],
+]
+
+
+static func things() -> Array[Array]:
+	return TOWN + FOREST
