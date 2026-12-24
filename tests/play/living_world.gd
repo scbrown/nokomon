@@ -115,7 +115,9 @@ func see_trampled_ground() -> String:
 			found = habitat
 	if found.is_empty():
 		return "nothing is trampled after %s" % _beaten()
-	if not await hands.walk_to(Life.PATCHES[found][0] + Vector2(0, 60), 24.0):
+	# Beside it, so that it can be seen, or below it where there is no room.
+	var beside: Vector2 = Life.PATCHES[found][0]
+	if not await hands.walk_to(beside + Vector2(84, 54), 12.0) and not await hands.walk_to(beside + Vector2(0, 60), 24.0):
 		return "cannot get to the trampled ground"
 	await hands.wait(1.0)
 	await player.take()
@@ -187,7 +189,7 @@ func watch_them_go_home() -> String:
 	if not await hands.until(func() -> bool: return town._folk.step_of(&"child").is_inside(), 60.0):
 		return "the child does not get home"
 	var door: Vector2 = town.place_of(&"child")
-	if not await hands.walk_to(door + Vector2(110, 75), 12.0):
+	if not await hands.walk_to(door + Vector2(190, 50), 12.0):
 		return "cannot get to the red house"
 	await hands.wait(1.0)
 	await player.take("a-light-in-the-window")
