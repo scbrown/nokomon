@@ -41,6 +41,9 @@ enum Comes { ALWAYS, AT_NIGHT, IN_THE_RAIN }
 ## creature that does not mind the rain.
 @export var rain_shelter := Vector2.ZERO
 
+## Asked for in every frame, so it is put together once.
+var _fact := &""
+
 
 func is_about(clock: WorldClock) -> bool:
 	match comes:
@@ -65,4 +68,6 @@ func takes_shelter(clock: WorldClock) -> bool:
 
 ## The WorldState key that is true once this one has joined the player.
 func fact() -> StringName:
-	return StringName("befriended_%s" % id)
+	if _fact.is_empty():
+		_fact = StringName("befriended_%s" % id)
+	return _fact

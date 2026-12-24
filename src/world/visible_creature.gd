@@ -64,8 +64,11 @@ var _shift := Vector2i.ZERO
 var _lean := 0
 var _player_nearby := false
 var _awake_texture: Texture2D
+## What follows from the texture alone, and the texture for which it was worked out.
 var _measured: Texture2D
 var _used: Rect2i
+var _resting: Rect2
+var _highest := -GROUND
 
 
 func _ready() -> void:
@@ -114,7 +117,10 @@ func body() -> Rect2:
 
 
 func _top() -> float:
-	return texture_rect().position.y + _used_rect().position.y * _pixel_scale() if creature_texture != null else -GROUND
+	if creature_texture == null:
+		return -GROUND
+	_measure()
+	return _highest
 
 
 func start_encounter() -> void:
@@ -289,9 +295,8 @@ func creature_id() -> StringName:
 func texture_rect() -> Rect2:
 	if creature_texture == null:
 		return Rect2()
-	var used := _used_rect()
-	var size := creature_texture.get_size() * _pixel_scale()
-	return Rect2(Vector2(-size.x * 0.5, GROUND - used.end.y * _pixel_scale()).round(), size)
+	_measure()
+	return _resting
 
 
 ## Where its picture is in the world.
@@ -311,10 +316,18 @@ func cosmetic_pixel() -> float:
 
 
 func _used_rect() -> Rect2i:
-	if _measured != creature_texture:
-		_measured = creature_texture
-		_used = creature_texture.get_image().get_used_rect()
+	_measure()
 	return _used
+
+
+func _measure() -> void:
+	if _measured == creature_texture:
+		return
+	_measured = creature_texture
+	_used = creature_texture.get_image().get_used_rect()
+	var size := creature_texture.get_size() * _pixel_scale()
+	_resting = Rect2(Vector2(-size.x * 0.5, GROUND - _used.end.y * _pixel_scale()).round(), size)
+	_highest = _resting.position.y + _used.position.y * _pixel_scale()
 
 
 func set_cosmetics(worn: Dictionary) -> void:

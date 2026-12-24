@@ -93,7 +93,7 @@ func interact(player_position: Vector2) -> bool:
 ## The one within reach that is still there, or -1.
 func _find_near(place: Vector2) -> int:
 	for index in FINDS.size():
-		if not _is_taken(index) and place.distance_to(FINDS[index].place) <= REACH:
+		if place.distance_to(FINDS[index].place) <= REACH and not _is_taken(index):
 			return index
 	return -1
 

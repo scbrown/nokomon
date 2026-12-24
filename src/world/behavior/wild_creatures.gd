@@ -90,8 +90,9 @@ func end_encounter() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var view := WorldArt.view_of(self).grow(OUT_OF_VIEW)
 	for creature in creatures:
-		creature.is_in_sight = not _is_far(creature)
+		creature.is_in_sight = not _is_far(creature, view)
 	if not world.player.input_enabled:
 		return
 	_look_at_player(delta)
@@ -113,12 +114,13 @@ func show_all() -> void:
 		creature.is_in_sight = true
 
 
-func _is_far(creature: VisibleCreature) -> bool:
+## `view` is what is in the window, and a little around it.
+func _is_far(creature: VisibleCreature, view: Rect2) -> bool:
 	return (
 		creature.behavior_rules != null
 		and creature.behavior_rules.state == CreatureBehavior.State.WANDER
 		and creature.feet().distance_to(world.player.position) > FAR_AWAY
-		and not WorldArt.view_of(self).grow(OUT_OF_VIEW).intersects(creature.picture_rect())
+		and not view.intersects(creature.picture_rect())
 	)
 
 
@@ -159,7 +161,7 @@ func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
 
 
 func _may_return(spawn: SpawnDefinition) -> bool:
-	return not _is_gone(spawn) and _is_time_for(spawn) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+	return _is_time_for(spawn) and not _is_gone(spawn) and (spawn.after.is_empty() or _is_befriended(spawn.after))
 
 
 ## Without a session there is no time of day yet.

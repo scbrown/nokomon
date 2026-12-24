@@ -65,6 +65,15 @@ func nearest(place: Vector2, reach: float) -> StringName:
 	return result
 
 
+## All places from which one of these people, whoever is out, can be reached.
+static func reached_in(ids: Array, reach: float) -> Rect2:
+	var area := Rect2(PeopleDay.PEOPLE[ids[0]].way[0], Vector2.ZERO)
+	for id: StringName in ids:
+		for place: Vector2 in PeopleDay.PEOPLE[id].way + PeopleDay.PEOPLE[id].get("rain", []):
+			area = area.expand(place)
+	return area.grow(reach + 1.0)
+
+
 func mark_over(place: Vector2, reach: float) -> Vector2:
 	var id := nearest(place, reach)
 	return WorldFeature.NOBODY if id.is_empty() else WorldArt.over_person(step_of(id).place)

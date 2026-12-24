@@ -6,10 +6,14 @@ extends Node2D
 
 ## No place at all: here nobody would answer.
 const NOBODY := Vector2.INF
+const EVERYWHERE := Rect2(-1e6, -1e6, 2e6, 2e6)
 
 var session: GameSession
 var world: ExplorationWorld
 var dialogue: DialogueBox
+## mark_over() has an answer only for places in here. In every frame the world asks only those
+## features for a mark that may have one, so set it in setup() where that is easily said.
+var marks_in := EVERYWHERE
 
 
 ## Called once, in the tree, after the fields above are set and any save is

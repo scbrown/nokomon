@@ -74,6 +74,7 @@ var _turned_back := false
 
 func setup() -> void:
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	_lit_material.shader = Shader.new()
 	_lit_material.shader.code = LIT_CODE
 	_shade_material.shader = Shader.new()

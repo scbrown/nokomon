@@ -116,6 +116,7 @@ var _scenery: FarmScenery
 func setup() -> void:
 	y_sort_enabled = true
 	_folk = Folk.new(world, session.clock, PEOPLE.keys())
+	marks_in = Folk.reached_in(PEOPLE.keys(), REACH)
 	add_child(_folk)
 	session.world_state.changed.connect(func(key: StringName) -> void:
 		if key == PathDecision.FACT:

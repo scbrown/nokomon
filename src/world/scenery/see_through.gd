@@ -9,6 +9,9 @@ extends Node
 
 const TALL := &"tall_things"
 const SEEN := &"always_seen"
+## Whatever stands directly in a node of this group stays where it is for good, and so does
+## the node. Its picture may change, but not the size of it.
+const ROOTED := &"rooted"
 ## Source pixels. Whatever is lower hides nobody.
 const LOWEST := 24
 const OPACITY := 0.3
@@ -21,26 +24,99 @@ const COVERED_AT_MOST := 2
 const SIGHT := Vector2(1100, 800)
 ## Trees made of tiles do not reach this far to the sides, in source pixels.
 const TILE_INSET := 8
+## The side of a square of the world in which the tall things are looked up, in world units.
+const SQUARE := 192.0
 
 var world: ExplorationWorld
 var _images: Dictionary[Texture2D, Image] = {}
+## All tall things, as they were when the lists below were made.
+var _tall: Array[Node] = []
+## The rooted ones, by the squares that their pictures touch, and by their places.
+var _in_square: Dictionary[Vector2i, Array] = {}
+var _at_place: Dictionary[Vector2, Array] = {}
+## The others may move at any time, so each frame looks where they are.
+var _loose: Array[Tall] = []
+## Whatever is not quite opaque now.
+var _faded: Dictionary[Node2D, bool] = {}
+
+
+## A tall thing, where it stands, and the part of the world that its picture covers.
+class Tall extends RefCounted:
+	var thing: Node2D
+	var place: Vector2
+	var area: Rect2
 
 
 func _physics_process(delta: float) -> void:
+	var tall := get_tree().get_nodes_in_group(TALL)
+	if tall != _tall:
+		_sort(tall)
 	var near := Rect2(world.player.global_position - SIGHT, SIGHT * 2)
-	var bodies: Array[Array] = []
+	var loose: Array[Tall] = []
+	for one in _loose:
+		one.place = one.thing.global_position
+		if near.has_point(one.place):
+			one.area = _area(one.thing)
+			loose.append(one)
+	var hiding: Dictionary[Vector2, bool] = {}
 	for who: Node2D in get_tree().get_nodes_in_group(SEEN):
 		if near.has_point(who.global_position) and who.is_visible_in_tree() and who.self_modulate.a > 0.0:
-			bodies.append([who.global_position.y, _body_of(who)])
-	var tall := get_tree().get_nodes_in_group(TALL)
-	var hiding := {}
-	for thing: Node2D in tall:
-		if near.has_point(thing.global_position) and bodies.any(func(body: Array) -> bool: return body[0] < thing.global_position.y and hides(thing, body[1])):
-			hiding[thing.global_position] = true
-	for thing: Node2D in tall:
+			var feet := who.global_position.y
+			var body := _body_of(who)
+			_find_hiding(loose, feet, body, near, hiding)
+			for square in _squares_of(body):
+				if _in_square.has(square):
+					_find_hiding(_in_square[square], feet, body, near, hiding)
+	for place in hiding:
+		for one: Tall in _at_place.get(place, []) + loose:
+			if one.place == place:
+				_faded[one.thing] = true
+	for thing: Node2D in _faded.keys():
 		var wanted := OPACITY if hiding.has(thing.global_position) else 1.0
 		if not is_equal_approx(thing.modulate.a, wanted):
 			thing.modulate.a = move_toward(thing.modulate.a, wanted, FADE_SPEED * delta)
+		elif wanted == 1.0:
+			_faded.erase(thing)
+
+
+## Something tall has come or gone.
+func _sort(tall: Array[Node]) -> void:
+	_tall = tall
+	_in_square.clear()
+	_at_place.clear()
+	_loose.clear()
+	_faded.clear()
+	for thing: Node2D in tall:
+		if thing.modulate.a != 1.0:
+			_faded[thing] = true
+		var one := Tall.new()
+		one.thing = thing
+		if not thing.get_parent().is_in_group(ROOTED):
+			_loose.append(one)
+			continue
+		one.place = thing.global_position
+		one.area = _area(thing)
+		_at_place.get_or_add(one.place, []).append(one)
+		for square in _squares_of(one.area):
+			_in_square.get_or_add(square, []).append(one)
+
+
+static func _squares_of(area: Rect2) -> Array[Vector2i]:
+	var squares: Array[Vector2i] = []
+	var first := Vector2i((area.position / SQUARE).floor())
+	var last := Vector2i((area.end / SQUARE).floor())
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			squares.append(Vector2i(x, y))
+	return squares
+
+
+## Adds the places of all `near` things among these that hide this body, whose feet are at `feet`.
+func _find_hiding(things: Array, feet: float, body: Rect2, near: Rect2, hiding: Dictionary[Vector2, bool]) -> void:
+	for one: Tall in things:
+		if feet < one.place.y and one.area.intersects(body) and near.has_point(one.place):
+			if not hiding.has(one.place) and hides(one.thing, body):
+				hiding[one.place] = true
 
 
 static func _body_of(who: Node2D) -> Rect2:
@@ -53,14 +129,22 @@ static func _body_of(who: Node2D) -> Rect2:
 ## Whether too much of this body is under the picture of a thing in front of it.
 func hides(thing: Node2D, body: Rect2) -> bool:
 	# What lies flat on the ground is under everybody.
-	if thing.z_index < 0 or not thing.is_visible_in_tree() or not _area(thing).intersects(body):
+	if thing.z_index < 0 or not thing.is_visible_in_tree():
 		return false
+	var area := _area(thing)
+	if not area.intersects(body):
+		return false
+	var image: Image = null if thing is TileMapLayer else _image(_texture(thing))
+	var to_picture := thing.global_transform.affine_inverse()
 	var covered := 0
 	for y in POINTS.y:
 		for x in POINTS.x:
-			if _is_drawn_at(thing, body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(POINTS)):
+			var place := body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(POINTS)
+			if area.has_point(place) if image == null else _is_drawn(image, to_picture * place - Vector2(thing.offset)):
 				covered += 1
-	return covered > COVERED_AT_MOST
+				if covered > COVERED_AT_MOST:
+					return true
+	return false
 
 
 func _area(thing: Node2D) -> Rect2:
@@ -72,14 +156,14 @@ func _area(thing: Node2D) -> Rect2:
 	return thing.global_transform * Rect2(thing.offset, _texture(thing).get_size())
 
 
-func _is_drawn_at(thing: Node2D, place: Vector2) -> bool:
-	if thing is TileMapLayer:
-		return _area(thing).has_point(place)
-	var texture := _texture(thing)
+func _image(texture: Texture2D) -> Image:
 	if not _images.has(texture):
 		_images[texture] = texture.get_image()
-	var pixel := Vector2i((thing.global_transform.affine_inverse() * place - Vector2(thing.offset)).floor())
-	var image := _images[texture]
+	return _images[texture]
+
+
+static func _is_drawn(image: Image, place: Vector2) -> bool:
+	var pixel := Vector2i(place.floor())
 	return Rect2i(Vector2i.ZERO, image.get_size()).has_point(pixel) and image.get_pixelv(pixel).a > 0.5
 
 

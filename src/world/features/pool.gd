@@ -44,6 +44,8 @@ const NEWT_PLACES: Array[Vector2] = [Vector2(90, 108), Vector2(126, 156), Vector
 const SNAG_REACH := 93.0
 const REED_REACH := 111.0
 const NEWT_REACH := 96.0
+## All that can be reached at the pool, with room to spare.
+const AROUND := Rect2(ORIGIN - Vector2(150, 150), Vector2(700, 650))
 ## Moving faster than this, this near to the newt, sends it under water.
 const QUICK := 120.0
 const SHY_DISTANCE := 180.0
@@ -98,6 +100,7 @@ var _busy := false
 func setup() -> void:
 	# The water lies flat below everyone; snags and reeds are sorted by depth.
 	position = ORIGIN
+	marks_in = AROUND
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for snag in SNAGS:

@@ -65,6 +65,7 @@ var _taken: Array[Rect2] = []
 func _init(place: FarmPlace, sown: bool, underpass: bool) -> void:
 	name = "FarmScenery"
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	ground = FarmGround.new(place.corners(sown))
 	add_child(ground)
 	_dig(place.ditches)

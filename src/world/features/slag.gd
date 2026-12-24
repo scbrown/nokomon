@@ -126,6 +126,7 @@ var _busy := false
 
 func setup() -> void:
 	y_sort_enabled = true
+	marks_in = FarmsLayout.AREA
 	for picture: String in ["idle_0", "drinks", "asleep"]:
 		_pictures[picture] = WorldArt.generated("hodmadross_" + picture)
 	_lime = WorldArt.lay(self, WorldArt.generated("slag_lime"), FarmsLayout.at(LIME_CORNER))
