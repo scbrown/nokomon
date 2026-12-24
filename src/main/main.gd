@@ -21,6 +21,7 @@ var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
+var _was_walking := true
 
 
 func _ready() -> void:
@@ -60,6 +61,14 @@ func _ready() -> void:
 	notice.setup(session, world)
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
+
+
+## The buttons of the world count only while the player walks. A box that leaves the
+## bottom of the screen free names its own there.
+func _process(_delta: float) -> void:
+	if world.player.input_enabled != _was_walking:
+		_was_walking = not _was_walking
+		prompt.visible = _was_walking
 
 
 ## Before the interface, where TAB would only move the focus.

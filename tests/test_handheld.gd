@@ -60,9 +60,12 @@ func _test_letters() -> void:
 	var naming := NamingBox.new()
 	_main.dialogue.get_parent().add_child(naming)
 	naming.ask("What will you call it?", "Wick", DialogueBox.FAMILIAR)
+	_main.world.set_player_input_enabled(false)
 	await _settle()
+	_expect(not _main.prompt.is_visible_in_tree(), "beside a box the buttons of the world are not named")
 	_measure("naming the familiar")
 	naming.free()
+	_main.world.set_player_input_enabled(true)
 
 	_main._open_inventory()
 	for category in InventoryScreen.CATEGORIES:
@@ -141,7 +144,9 @@ func _measure(screen: String) -> void:
 		while parent != null and not parent is ScrollContainer:
 			parent = parent.get_parent()
 		if parent == null:
-			_expect(root.get_visible_rect().encloses(control.get_global_rect()), "%s: '%s' is on the screen: %s" % [screen, control.text, control.get_global_rect()])
+			# The words of the world move with its camera.
+			var place := control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+			_expect(root.get_visible_rect().encloses(place), "%s: '%s' is on the screen: %s" % [screen, control.text, place])
 	_expect(found > 0, "%s has words" % screen)
 
 
