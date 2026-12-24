@@ -562,6 +562,16 @@
             10
           ]
         },
+        "drovewyrm": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            15,
+            6
+          ]
+        },
         "frazel": {
           "origin": [
             3,

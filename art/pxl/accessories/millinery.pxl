@@ -189,6 +189,17 @@
   },
 }
 {
+  type: "sprite", name: "railway_spectacles_drovewyrm", size: [15, 6],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 0, 2, 1]}, {rect: [6, 1, 1, 4]}, {rect: [7, 2, 8, 1]}, {rect: [0, 4, 1, 1]}, {rect: [1, 5, 5, 1]}]},
+    rim_light: {union: [{rect: [1, 0, 3, 1]}, {rect: [0, 1, 1, 3]}]},
+    glass: {union: [{rect: [3, 1, 3, 4]}, {rect: [2, 2, 1, 3]}, {rect: [1, 3, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [1, 2, 1, 1]}]},
+  },
+}
+{
   type: "sprite", name: "railway_spectacles_ringram", size: [7, 9],
   palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
   metadata: {origin: [6, 0]},

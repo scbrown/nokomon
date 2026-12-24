@@ -2856,6 +2856,11 @@ out = "assets/gen/railway_spectacles_mossbarrow.png"
 
 [[images]]
 scale = 1
+sprite = "railway_spectacles_drovewyrm"
+out = "assets/gen/railway_spectacles_drovewyrm.png"
+
+[[images]]
+scale = 1
 sprite = "railway_spectacles_ringram"
 out = "assets/gen/railway_spectacles_ringram.png"
 

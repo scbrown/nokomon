@@ -84,7 +84,7 @@ const FINDS: Dictionary[StringName, Dictionary] = {
 		],
 	},
 	&"marsh_marigold": {
-		"place": Vector2(1497, 831), "picture": "find_marigolds", "left": "find_marigolds_left",
+		"place": Vector2(1467, 712), "picture": "find_marigolds", "left": "find_marigolds_left",
 		"lines": ["Marsh marigolds, on dry ground. Two bees go from one flower to the next. There are not many flowers left for them."],
 		"question": "Pick some of the marigolds?",
 		"options": ["Leave them to the bees", "Pick three and leave the roots"],

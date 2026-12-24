@@ -75,6 +75,10 @@ func _finds() -> void:
 	for material in Feature.FINDS:
 		var place: Vector2 = Feature.FINDS[material].place
 		_main.world.place_player(place + Vector2(-48, 6))
+		# The familiar waits on the far side, so that it hides nothing.
+		var familiar := _main.world.get_node("Familiar")
+		familiar.set_physics_process(false)
+		familiar.companion.position = place + Vector2(-96, 10)
 		await _physics(30)
 		await _cut_out("find-%s" % material, place, CLOSE_BY)
 		await _press(KEY_F)
