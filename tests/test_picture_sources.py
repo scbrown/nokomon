@@ -21,6 +21,7 @@ MADE_BY_SCRIPTS = {
 DRAWN_BY_HAND = {
     "assets/creatures/ampust/battle.png": "the owner's own drawing; scripts/check_art_sources.sh compares it with source.aseprite",
     "assets/creatures/srmimilghel/battle.png": "the owner's own drawing; VISION.md calls it player-authored",
+    "assets/world/fernwood_floor.png": "added by the owner; VISION.md speaks of the authored forest-floor clearing",
 }
 
 

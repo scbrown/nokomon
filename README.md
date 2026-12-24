@@ -210,9 +210,7 @@ and bench of Brassleaf and Fernwood are. It holds only data: one letter for ever
 place where four ground tiles meet, and one line for every thing. `WorldScenery`
 beside it draws them at `ExplorationWorld.PIXEL`, picks the ground tile that fits
 its four corners, grows small plants where nothing else is, and knows which things
-are solid at their base. The pictures come from `art/pxl/world/scenery.pxl`, and the forest
-floor where Srmimilghel lives from `art/pxl/world/fernwood_floor.pxl`:
-[by day, at night and in rain](design/verification/fernwood-floor/README.md).
+are solid at their base. The pictures come from `art/pxl/world/scenery.pxl`.
 
 To move or add something, change its line in the layout, then run
 
@@ -502,6 +500,8 @@ has neither, and holds the short list of those drawn by hand:
 
 - **Ampust** and **Srmimilghel** are the owner's own drawings. [`VISION.md`](VISION.md) says
   of Srmimilghel: "Its initial player-authored sprite is stored with the game".
+- **The forest floor of Fernwood**, where Srmimilghel lives, was added by the owner too. The
+  same page calls it "an authored forest-floor clearing".
 
 ```sh
 python3 tests/test_picture_sources.py
