@@ -17,6 +17,9 @@ const SMALLEST_MOUNT := 192.0
 const TABS := Rect2(28, 15, 1232, 72)
 const TAB_GAP := 8.0
 const WIDEST_TAB := 104.0
+## Between the tabs for a finger, and between them and the edges of the window.
+const FINGER_GAP := 3.0
+const FINGER_MARGIN := 9.0
 const BOOK := Rect2(28, 78, 1224, 564)
 const FOOTER := Rect2(28, 648, 1224, 54)
 ## All places here are for this size. A higher window makes the book higher, and a wider
@@ -73,10 +76,16 @@ const LEAF_ELSEWHERE := "fern"
 var session: GameSession
 
 var _species: Array[CreatureDefinition] = FieldJournal.pages()
-## All tabs have to fit above the book, so they get narrower with every new species.
-var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
+## All tabs have to fit above the book, so they get narrower with every new species. For a
+## finger on a phone they are larger, see _places_for_finger().
+var _usual_tab := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
+var _tab_size := _usual_tab
 ## The part of a picture that looks out of its tab, in its own pixels.
-var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
+var _tab_picture: Vector2:
+	get:
+		return Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
+## What a finger needed when the tabs were last put in their places.
+var _finger := 0.0
 ## The species in their order, then the places, the old ones, the decisions, and last who was
 ## here before.
 var _page := 0
@@ -674,6 +683,49 @@ func _build_interface() -> void:
 	_desk.add_child(_turning)
 	_build_footer()
 	Upright.follow(self, _arrange)
+	resized.connect(_fit_tabs)
+
+
+## A finger needs larger tabs than a mouse, and how they lie depends on the window.
+func _fit_tabs() -> void:
+	if _finger == 0.0 and FingerSize.least(self) == 0.0:
+		return
+	_arrange(Upright.is_upright(size))
+	if is_visible_in_tree():
+		_show_page()
+
+
+## Where the tabs lie on the desk when each is as large as a finger needs: upright in as many
+## rows as that takes, and otherwise in the free room on both sides of the book. Nothing
+## where the usual ones are large enough or the window has no room.
+func _places_for_finger(upright: bool) -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	_finger = FingerSize.least(self)
+	if _finger <= minf(_usual_tab.x, _usual_tab.y):
+		return places
+	var step := _finger + FINGER_GAP
+	var count := _tabs.size()
+	var tab := Vector2.ONE * _finger
+	if upright:
+		var in_a_row := clampi(floori((size.x - 2 * FINGER_MARGIN + FINGER_GAP) / step), 1, count)
+		var rows := ceili(float(count) / in_a_row)
+		if UPRIGHT_TABS.position.y + rows * step - UPRIGHT_BOOK.position.y > size.y - UPRIGHT_DESK.y:
+			return places
+		var left := (UPRIGHT_DESK.x - in_a_row * step + FINGER_GAP) / 2.0
+		for index in count:
+			places.append(Rect2(Vector2(left + index % in_a_row * step, UPRIGHT_TABS.position.y + floori(float(index) / in_a_row) * step), tab))
+		return places
+	var beside := (size.x - BOOK.size.x) / 2.0 - FINGER_MARGIN
+	var columns := floori(beside / step)
+	var on_left := ceili(count / 2.0)
+	if columns == 0 or ceili(float(on_left) / columns) * step > size.y - BOOK.position.y:
+		return places
+	for index in count:
+		var is_left := index < on_left
+		var place := index if is_left else index - on_left
+		var edge := BOOK.position.x - columns * step if is_left else BOOK.end.x + FINGER_GAP
+		places.append(Rect2(Vector2(edge + place % columns * step, BOOK.position.y + floori(float(place) / columns) * step), tab))
+	return places
 
 
 func _arrange(upright: bool) -> void:
@@ -681,12 +733,19 @@ func _arrange(upright: bool) -> void:
 	_desk.offset_left = -_desk_size.x / 2.0
 	_desk.offset_right = _desk_size.x / 2.0
 	var tabs := UPRIGHT_TABS if upright else TABS
+	var for_finger := _places_for_finger(upright)
+	_tab_size = _usual_tab if for_finger.is_empty() else for_finger[0].size
 	var step := _tab_size.x + TAB_GAP
 	var in_a_row := ceili(_tabs.size() / 2.0) if upright else _tabs.size()
 	for index in _tabs.size():
 		var place := Vector2((index % in_a_row) * step, floorf(float(index) / in_a_row) * UPRIGHT_ROW)
-		_put(_tabs[index], Rect2(tabs.position + place, _tab_size))
+		_put(_tabs[index], Rect2(tabs.position + place, _tab_size) if for_finger.is_empty() else for_finger[index])
+		for picture: Control in _tabs[index].get_children():
+			picture.position.x = _middle_of_tab(picture)
 	_book_place = UPRIGHT_BOOK if upright else BOOK
+	if upright and not for_finger.is_empty():
+		# The rows of tabs push its upper edge down.
+		_book_place = _book_place.grow_side(SIDE_TOP, _book_place.position.y - for_finger[-1].end.y - FINGER_GAP)
 	_put(_book, _book_place, true)
 	_pages.vertical = upright
 	var width := _book_place.size.x - 2 * COVER
@@ -738,8 +797,12 @@ func _build_tab(index: int) -> Button:
 
 func _add_tab_picture(tab: Button, picture: TextureRect) -> void:
 	picture.size = picture.custom_minimum_size
-	picture.position = Vector2(floorf((_tab_size.x - picture.size.x) / 2.0), 15)
+	picture.position = Vector2(_middle_of_tab(picture), 15)
 	tab.add_child(picture)
+
+
+func _middle_of_tab(picture: Control) -> float:
+	return floorf((_tab_size.x - picture.size.x) / 2.0)
 
 
 ## Without its empty margins. Pixel art keeps its size, larger art fills the room.
@@ -815,7 +878,7 @@ func _build_footer() -> void:
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_footer_row.add_child(hints)
 	# For the mouse and touch.
-	_back = Button.new()
+	_back = FingerButton.new()
 	_back.custom_minimum_size = Vector2(160, 48)
 	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_back.focus_mode = Control.FOCUS_NONE
@@ -826,6 +889,7 @@ func _build_footer() -> void:
 
 
 func refresh_prompts() -> void:
+	_fit_tabs()
 	_back.text = Prompts.fill("{ui_cancel}  BACK", "", "BACK")
 
 
