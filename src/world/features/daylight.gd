@@ -1,0 +1,191 @@
+extends WorldFeature
+## Lets the time pass while the player walks, and colors Brassleaf and Fernwood by it.
+##
+## One shade over both places multiplies everything below it by the light of the hour.
+## Around lamps and windows, and around a familiar that glows, it holds back. Where they
+## shine is painted once into a small picture with one pixel for each source pixel, so
+## that the shade costs the same with one lamp or with twenty. By day there is no shade
+## at all. The Hollow has a dark of its own, see hollow_dark.gd.
+
+const TownWater := preload("res://src/world/features/town_water.gd")
+const HollowDark := preload("res://src/world/features/hollow_dark.gd")
+const PIXEL := ExplorationWorld.PIXEL
+## Over everybody, and under the signs over their heads.
+const SHADE_Z := 1
+## The light changes in steps this small, so that it is not set in every frame.
+const STEP := 1.5 / 255.0
+
+## Lamplight falls in three rings, each with a broken rim: how far each reaches, and how
+## strong the light is there.
+const RINGS: Array[Vector2] = [Vector2(0.5, 1.0), Vector2(0.78, 0.6), Vector2(1.0, 0.28)]
+## Half the size of the light on the ground, in source pixels.
+const LAMP_POOL := Vector2(44, 28)
+const DOOR_POOL := Vector2(34, 18)
+const WINDOW_POOL := Vector2(18, 10)
+## Parts of the pictures that shine by themselves, in source pixels: the glass of a
+## lamp, the windows of a house, and the two lanterns at the door of the clinic.
+const LAMP_GLASS := Rect2(3, 4, 10, 13)
+const WINDOWS: Array[Rect2] = [Rect2(15, 42, 17, 18), Rect2(65, 42, 17, 18)]
+const LANTERNS: Array[Rect2] = [Rect2(34, 52, 4, 10), Rect2(58, 52, 4, 10)]
+const LAMP_SIZE := Vector2(16, 46)
+const HOUSE_SIZE := Vector2(96, 88)
+
+const SHADE_CODE := "
+shader_type canvas_item;
+render_mode blend_mul;
+uniform sampler2D lamps : filter_nearest;
+uniform vec3 light = vec3(1.0);
+uniform vec3 lamplight = vec3(1.0, 0.9, 0.7);
+uniform vec2 carried;
+uniform float radius = 0.0;
+varying vec2 at;
+
+void vertex() {
+	at = VERTEX;
+}
+
+void fragment() {
+	vec2 cell = floor(at / 3.0);
+	float lamp = texelFetch(lamps, ivec2(cell), 0).r;
+	float away = distance(cell * 3.0 + 1.5, carried);
+	float rim = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.0 : 18.0;
+	vec3 color = mix(light, max(light, lamplight), lamp);
+	COLOR = vec4(away + rim < radius ? max(color, vec3(0.94)) : color, 1.0);
+}
+"
+
+var _shade: ColorRect
+var _shade_material := ShaderMaterial.new()
+## The sanctuary behind the clinic, and what comes through the window of its room.
+var _elsewhere: Array[ColorRect] = []
+var _shown_light := Color.BLACK
+var _shown_place := Vector2.INF
+var _shown_radius := -1.0
+
+
+func setup() -> void:
+	_shade_material.shader = Shader.new()
+	_shade_material.shader.code = SHADE_CODE
+	var size := Vector2(lamp_picture_size() * PIXEL)
+	_shade = _add_shade(Rect2(Vector2.ZERO, size), _shade_material)
+	_shade.color = Color.WHITE
+	var multiply := CanvasItemMaterial.new()
+	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	for area in ClinicInside.OPEN_TO_THE_SKY:
+		_elsewhere.append(_add_shade(Rect2(ClinicInside.at(area.position), area.size * PIXEL), multiply))
+	session.clock.turned.connect(_paint_lamps)
+	session.world_state.changed.connect(func(key: StringName) -> void:
+		if key == WaterDecision.FACT:
+			_paint_lamps()
+	)
+	_paint_lamps()
+	_show_light()
+
+
+func _physics_process(delta: float) -> void:
+	if world.player.input_enabled:
+		session.clock.advance(delta)
+
+
+func _process(_delta: float) -> void:
+	_show_light()
+
+
+## One pixel for each source pixel of the two places.
+static func lamp_picture_size() -> Vector2i:
+	return Vector2i(ExplorationWorld.HOLLOW_X / PIXEL, ceili(float(ExplorationWorld.WORLD_SIZE.y) / PIXEL))
+
+
+func _show_light() -> void:
+	var light := session.clock.light()
+	if _differs(light, _shown_light):
+		_shown_light = light
+		_shade_material.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
+		var is_plain_day := not _differs(light, Color.WHITE)
+		_shade.visible = not is_plain_day
+		for shade in _elsewhere:
+			shade.visible = not is_plain_day
+			shade.color = light
+	if _shade.visible:
+		_show_carried_light()
+
+
+static func _differs(one: Color, other: Color) -> bool:
+	return maxf(absf(one.r - other.r), maxf(absf(one.g - other.g), absf(one.b - other.b))) > STEP
+
+
+## The same circle that the familiar lights in the Hollow, so that nothing jumps where
+## the two places meet.
+func _show_carried_light() -> void:
+	var place := world.player.position
+	var familiar := get_tree().get_first_node_in_group(&"familiar") as Node2D
+	if familiar != null:
+		place = (place + familiar.position) * 0.5
+	var radius := HollowDark.RADIUS if session.familiar.glows() and session.clock.is_lamp_time() else 0.0
+	if place != _shown_place and radius > 0.0:
+		_shown_place = place
+		_shade_material.set_shader_parameter("carried", place)
+	if radius != _shown_radius:
+		_shown_radius = radius
+		_shade_material.set_shader_parameter("radius", radius)
+
+
+func _add_shade(area: Rect2, with: Material) -> ColorRect:
+	var shade := ColorRect.new()
+	shade.position = area.position
+	shade.size = area.size
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.z_index = SHADE_Z
+	shade.material = with
+	add_child(shade)
+	return shade
+
+
+## Where the lamps and windows shine now, and how strongly.
+func _paint_lamps() -> void:
+	var size := lamp_picture_size()
+	var picture := Image.create_empty(size.x, size.y, false, Image.FORMAT_R8)
+	var goes_to := WaterDecision.made(session.world_state)
+	for feet in TownWater.burning_lamps(goes_to, session.clock.is_lamp_time()):
+		var place := feet / PIXEL
+		_paint_pool(picture, place - Vector2(0, 2), LAMP_POOL)
+		_paint_part(picture, place, LAMP_SIZE, LAMP_GLASS)
+	for thing in SceneryLayout.things():
+		var place := Vector2(thing[1], thing[2]) / PIXEL
+		if thing[0] == "clinic":
+			_paint_pool(picture, place + Vector2(0, 6), DOOR_POOL)
+			_paint_house(picture, place)
+			for lantern in LANTERNS:
+				_paint_part(picture, place, HOUSE_SIZE, lantern)
+		elif thing[0].begins_with("house_") and thing[0].ends_with("_lit"):
+			_paint_house(picture, place)
+	# Nobody is at home there once the mill keeper has left.
+	if goes_to != WaterDecision.POOL:
+		_paint_house(picture, TownWater.HOUSE_FEET / PIXEL)
+	_shade_material.set_shader_parameter("lamps", ImageTexture.create_from_image(picture))
+
+
+func _paint_house(picture: Image, feet: Vector2) -> void:
+	for window in WINDOWS:
+		var below := feet + Vector2(window.get_center().x - HOUSE_SIZE.x / 2, 2)
+		_paint_pool(picture, below, WINDOW_POOL)
+		_paint_part(picture, feet, HOUSE_SIZE, window)
+
+
+## A part of a picture that stands with the middle of its lower edge at `feet`.
+func _paint_part(picture: Image, feet: Vector2, size: Vector2, part: Rect2) -> void:
+	var corner := feet - Vector2(size.x / 2, size.y)
+	picture.fill_rect(Rect2i(Rect2(corner + part.position, part.size)), Color.RED)
+
+
+## Light on the ground. Where two of them meet, the stronger one counts.
+func _paint_pool(picture: Image, middle: Vector2, radii: Vector2) -> void:
+	var area := Rect2i(Rect2(middle - radii, radii * 2)).intersection(Rect2i(Vector2i.ZERO, picture.get_size()))
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var away := ((Vector2(x, y) - middle) / radii).length() + (0.05 if (x + y) % 2 == 0 else 0.0)
+			for ring in RINGS:
+				if away < ring.x:
+					if picture.get_pixel(x, y).r < ring.y:
+						picture.set_pixel(x, y, Color(ring.y, 0, 0))
+					break

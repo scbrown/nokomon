@@ -1,7 +1,8 @@
 class_name AggressiveBehavior
 extends CreatureBehavior
 ## Follows whoever enters its home, half hidden behind their back. Then it stops
-## and warns, and charges. Leaving its home ends the hunt at any time.
+## and warns, and charges. Leaving its home ends the hunt at any time. While it is
+## gentle it hunts nobody. It comes over in plain view and stays near the player.
 
 const STALK_DISTANCE := 210.0
 const STALK_SPEED := 200.0
@@ -18,6 +19,10 @@ const CHARGE_SECONDS := 1.3
 const CHARGE_TURN := 1.0
 const REACH := 44.0
 const REST_SECONDS := 3.0
+const VISIT_SPEED := 110.0
+## Near enough for the player to reach out.
+const VISIT_DISTANCE := 66.0
+const VISIT_AGAIN := 100.0
 
 var _heading := Vector2.ZERO
 
@@ -27,15 +32,28 @@ func opacity() -> float:
 
 
 func _act(delta: float, place: Vector2, player: PlayerView) -> Vector2:
-	var has_prey := player.may_be_attacked and home.has_point(player.place)
+	var is_in_home := home.has_point(player.place)
+	var has_prey := player.may_be_attacked and is_in_home and not is_gentle
 	if not has_prey and state in [State.STALK, State.WARN, State.CHARGE]:
+		reset()
+	if not (is_gentle and is_in_home) and state in [State.APPROACH, State.WAIT]:
 		reset()
 	var distance := place.distance_to(player.place)
 	match state:
 		State.WANDER:
-			if not has_prey:
+			if is_gentle and is_in_home:
+				_enter(State.APPROACH)
+			elif has_prey:
+				_enter(State.STALK)
+			else:
 				return _wander(delta, place)
-			_enter(State.STALK)
+		State.APPROACH:
+			if distance > VISIT_DISTANCE:
+				return _toward(delta, place, player.place, VISIT_SPEED)
+			_enter(State.WAIT)
+		State.WAIT:
+			if distance > VISIT_AGAIN:
+				_enter(State.APPROACH)
 		State.STALK:
 			var is_ready := seconds >= STALK_SECONDS and distance <= CHARGE_DISTANCE
 			if not is_ready and distance > CORNERED_DISTANCE:

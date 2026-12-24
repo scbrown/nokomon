@@ -8,6 +8,11 @@ const LARGEST_PIXEL_ART := 64
 ## Seconds between two hops of a walking creature.
 const HOP_SECONDS := 0.3
 const SHIVER_SECONDS := 0.1
+## Whoever sits in the rain shivers for a moment, and again after so long.
+const SHIVER_AGAIN := 1.8
+const SHIVERING := 0.3
+## Asleep it is drawn like this, if there is such a picture of its kind.
+const ASLEEP := "%s_asleep"
 ## Opacity that comes or goes in a second.
 const FADE_SPEED := 4.0
 const SHADOW := Color(0.02, 0.05, 0.04, 0.48)
@@ -39,6 +44,7 @@ var _walked_seconds := 0.0
 var _shift := Vector2i.ZERO
 var _lean := 0
 var _player_nearby := false
+var _awake_texture: Texture2D
 var _measured: Texture2D
 var _used: Rect2i
 
@@ -47,7 +53,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_sign = CreatureSign.new()
-	_sign.z_index = 1
+	# Over the light of the evening and the night.
+	_sign.z_index = 2
 	add_child(_sign)
 
 
@@ -76,7 +83,9 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var state := behavior_rules.state
 	# It looks where it goes, or at the player who has its attention.
 	var look := step.x if is_walking else player_place.x - to.x
-	var has_attention := state not in [CreatureBehavior.State.WANDER, CreatureBehavior.State.REST]
+	var has_attention := state not in [
+		CreatureBehavior.State.WANDER, CreatureBehavior.State.REST, CreatureBehavior.State.SLEEP,
+	]
 	var faces_right := _faces_right
 	if (is_walking or has_attention) and absf(look) > 1.0 * delta:
 		faces_right = look > 0.0
@@ -84,13 +93,41 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var shift := Vector2i.ZERO
 	if fmod(_walked_seconds, HOP_SECONDS) > HOP_SECONDS / 2:
 		shift.y = -1
-	if state == CreatureBehavior.State.WARN and fmod(behavior_rules.seconds, SHIVER_SECONDS) > SHIVER_SECONDS / 2:
+	if _shivers(state) and fmod(behavior_rules.seconds, SHIVER_SECONDS) > SHIVER_SECONDS / 2:
 		shift.x = 1
+	_show_asleep(state == CreatureBehavior.State.SLEEP)
 	_pose(faces_right, shift, 1 if is_walking else 0)
 	self_modulate.a = move_toward(self_modulate.a, behavior_rules.opacity(), FADE_SPEED * delta)
 	var top := texture_rect().position.y + _used_rect().position.y * _pixel_scale()
 	_sign.position.y = top - SIGN_GAP * ExplorationWorld.PIXEL
 	_sign.show_state(state, behavior_rules.seconds)
+
+
+func _shivers(state: CreatureBehavior.State) -> bool:
+	if CalmView.is_on:
+		return false
+	var is_cold := state == CreatureBehavior.State.SHELTER and fmod(behavior_rules.seconds, SHIVER_AGAIN) < SHIVERING
+	return state == CreatureBehavior.State.WARN or is_cold
+
+
+func _show_asleep(is_asleep: bool) -> void:
+	if is_asleep == (_awake_texture != null):
+		return
+	if is_asleep:
+		var picture := WorldArt.GENERATED % (ASLEEP % creature_id())
+		_awake_texture = creature_texture
+		if ResourceLoader.exists(picture):
+			creature_texture = load(picture)
+	else:
+		creature_texture = _awake_texture
+		_awake_texture = null
+	queue_redraw()
+
+
+## One step of going away for the night, or with the rain. True once it is gone.
+func fade_out(delta: float) -> bool:
+	self_modulate.a = move_toward(self_modulate.a, 0.0, delta)
+	return self_modulate.a == 0.0
 
 
 ## Disappear, at the earliest for so long.

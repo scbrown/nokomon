@@ -25,6 +25,8 @@ var inventory := InventoryModel.new()
 var world_state := WorldState.new()
 ## Never in the party. Replaced together with the world state, which keeps it.
 var familiar := Familiar.new(world_state)
+## The time of day and the weather. Kept in the world state, and replaced with it.
+var clock := WorldClock.new()
 var player_position := Vector2.ZERO
 ## Where the game is saved; null keeps nothing.
 var store: SaveStore
@@ -157,6 +159,12 @@ func heal_party() -> void:
 	rested.emit()
 
 
+## Rest until this part of the day begins, and wake with everybody well.
+func sleep_until(part: WorldClock.Part) -> void:
+	clock.sleep_until(part)
+	heal_party()
+
+
 # What goes from the session into a save and back is decided in the next two
 # functions and nowhere else.
 
@@ -165,6 +173,7 @@ func _make_save() -> SaveData:
 	var data := SaveData.new()
 	data.party = party
 	data.sanctuary = sanctuary
+	clock.write_facts(world_state)
 	data.world = world_state
 	data.inventory = inventory.entries()
 	data.region = ExplorationWorld.REGION_ID
@@ -177,6 +186,7 @@ func _read_save(data: SaveData) -> void:
 	sanctuary = data.sanctuary
 	world_state = data.world
 	familiar = Familiar.new(world_state)
+	clock = WorldClock.from_facts(world_state)
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position
 	_undress_doubles()

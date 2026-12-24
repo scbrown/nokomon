@@ -226,12 +226,18 @@ func _test_spawns() -> void:
 		_expect(spawn.lowest_level >= 1 and span >= 0 and span <= 2, "%s has a small range of levels" % spawn.id)
 		# Whoever comes later is stronger, and so is whoever lives nearer to the Hollow.
 		for other in ContentCatalog.spawns():
-			if other.after.is_empty() == spawn.after.is_empty() and other.position.x > spawn.position.x + 100:
+			var come_together := other.after.is_empty() == spawn.after.is_empty() and _comes_always(other) == _comes_always(spawn)
+			if come_together and other.position.x > spawn.position.x + 100:
 				_expect(other.lowest_level >= spawn.lowest_level, "%s is not weaker than %s" % [other.id, spawn.id])
 			if other.id == spawn.after:
 				_expect(spawn.lowest_level > other.lowest_level, "%s is stronger than %s" % [spawn.id, other.id])
 	_expect(ContentCatalog.spawn(&"mossling").highest_level < ContentCatalog.spawn(&"gloamoth").lowest_level, "the path is easier than the grove")
 	_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return spawn.always_another), "there is always somebody to meet")
+
+
+## Whoever needs the night or the rain is stronger than the others who live there.
+func _comes_always(spawn: SpawnDefinition) -> bool:
+	return spawn.comes == SpawnDefinition.Comes.ALWAYS
 
 
 func _expect(condition: bool, label: String) -> void:

@@ -91,6 +91,8 @@ const BEDSIDE := Vector2(118, 224)
 
 ## The doctor can be reached over the desk, too.
 const DOCTOR_REACH := Rect2(208, 232, 112, 66)
+## Beside the bed whose blanket is turned back.
+const BED_REACH := Rect2(106, 206, 34, 40)
 const SHELTER_REACH := Rect2(30, 0, 80, 34)
 const GUEST_REACH := 84.0
 ## What the camera shows of each area. Lines at the bottom of the screen would
@@ -98,6 +100,13 @@ const GUEST_REACH := 84.0
 const VIEWS: Dictionary[Area, Rect2] = {
 	Area.ROOM: Rect2(-21, 118, 427, 240), Area.SANCTUARY: Rect2(-21, -96, 427, 320),
 }
+
+## Where the light of the hour falls: the sanctuary, the glass of the window, and the
+## patch of sun on the floor below it. The rest of the room has its own light.
+const OPEN_TO_THE_SKY: Array[Rect2] = [
+	Rect2(0, FIRST_ROW * TILE, COLUMNS * TILE, (WALL - FIRST_ROW) * TILE),
+	Rect2(WINDOW * TILE + 5, WALL * TILE + 25, 54, 21), Rect2(WINDOW * TILE, FLOOR_ROW * TILE, 2 * TILE, TILE),
+]
 
 ## The player's friends who live here now.
 var guests: Array[ClinicGuest] = []

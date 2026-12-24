@@ -81,6 +81,9 @@ func _physics_process(delta: float) -> void:
 	for creature in creatures:
 		if creature.is_away:
 			_wait_to_return(creature, delta)
+		elif not _is_time_for(creature.spawn):
+			if creature.fade_out(delta):
+				creature.leave(0.0)
 		elif creature.behavior_rules != null:
 			_move(creature, delta)
 		if not world.player.input_enabled:
@@ -100,6 +103,10 @@ func _look_at_player(delta: float) -> void:
 
 func _move(creature: VisibleCreature, delta: float) -> void:
 	var rules := creature.behavior_rules
+	if session != null:
+		rules.is_sleepy = creature.spawn.is_asleep(session.clock)
+		rules.is_gentle = creature.spawn.is_gentle(session.clock)
+		rules.shelter = creature.spawn.rain_shelter if creature.spawn.takes_shelter(session.clock) else Vector2.INF
 	var from := creature.feet()
 	var wanted := rules.step(delta, from, _player)
 	var to := world.limit_creature_step(from, from + wanted * delta, rules.home)
@@ -120,7 +127,12 @@ func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
 
 
 func _may_return(spawn: SpawnDefinition) -> bool:
-	return not _is_gone(spawn) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+	return not _is_gone(spawn) and _is_time_for(spawn) and (spawn.after.is_empty() or _is_befriended(spawn.after))
+
+
+## Without a session there is no time of day yet.
+func _is_time_for(spawn: SpawnDefinition) -> bool:
+	return session == null or spawn.is_about(session.clock)
 
 
 ## Its place stays empty from now on.
@@ -163,6 +175,8 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	creature.approached.connect(_on_approached.bind(creature).unbind(2))
 	if not spawn.after.is_empty():
 		creature.leave(spawn.return_seconds)
+	elif spawn.comes != SpawnDefinition.Comes.ALWAYS:
+		creature.leave(0.0)
 
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()

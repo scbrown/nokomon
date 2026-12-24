@@ -28,6 +28,7 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
+	CalmView.use_beside(store)
 	_build_interface()
 	# So that the game begins with the prompts of the device used here.
 	add_child(InputGuard.new())
@@ -40,6 +41,7 @@ func _show_first_page() -> void:
 	if _save != null:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
+	options[MenuList.CALM_VIEW] = ""
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"

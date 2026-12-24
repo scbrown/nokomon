@@ -14,6 +14,8 @@ signal cancelled
 
 ## This option is done here: it changes the window and its own words.
 const FULL_SCREEN := &"full_screen"
+## So is this one: less flicker and movement.
+const CALM_VIEW := &"calm_view"
 const ROW_HEIGHT := 63
 const STICK_THRESHOLD := 0.5
 
@@ -42,6 +44,7 @@ func show_options(options: Dictionary[StringName, String]) -> void:
 		add_child(button)
 		_buttons[id] = button
 	_name_full_screen()
+	_name_calm_view()
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	(_buttons.values()[0] as Button).grab_focus()
 
@@ -58,6 +61,9 @@ func _pick(id: StringName) -> void:
 	if id == FULL_SCREEN:
 		get_window().mode = Window.MODE_WINDOWED if _is_full_screen() else Window.MODE_FULLSCREEN
 		_name_full_screen()
+	elif id == CALM_VIEW:
+		CalmView.turn()
+		_name_calm_view()
 	else:
 		picked.emit(id)
 
@@ -70,6 +76,11 @@ func _is_full_screen() -> bool:
 func _name_full_screen() -> void:
 	if has_option(FULL_SCREEN):
 		_buttons[FULL_SCREEN].text = "Leave Full Screen" if _is_full_screen() else "Full Screen"
+
+
+func _name_calm_view() -> void:
+	if has_option(CALM_VIEW):
+		_buttons[CALM_VIEW].text = "Less Movement: %s" % ("On" if CalmView.is_on else "Off")
 
 
 ## Before the focused button sees them, so that every key works the same way.
