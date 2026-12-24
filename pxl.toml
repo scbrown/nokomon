@@ -227,11 +227,11 @@ sources = ["world/hollow.pxl"]
 max_size = [256, 256]
 padding = 0
 
-[atlases.hollow_lit]
-sources = ["world/hollow.pxl"]
-max_size = [256, 256]
-padding = 0
+[[images]]
+scale = 1
+composition = "hollow_sheet"
 palette = { hollow_dark = "hollow_lit" }
+out = "assets/gen/hollow_lit.png"
 
 #
 #

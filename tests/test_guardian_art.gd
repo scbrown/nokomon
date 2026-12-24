@@ -10,6 +10,10 @@ const OVERLAYS := [
 	"trunk_middle_left", "trunk_middle_right",
 	"trunk_foot_left", "trunk_foot_right",
 ]
+const TILE_SETS := {
+	"dark": "res://assets/gen/godot/hollow_dark_tileset.tres",
+	"lit": "res://assets/world/hollow_lit_tileset.tres",
+}
 const SPIRAL := Color("#7f4b2d")
 const TOOTH := Color("#f3e6bd")
 
@@ -52,28 +56,30 @@ func _check_guardian() -> void:
 
 
 func _check_hollow() -> void:
-	var frames := {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/gen/hollow_dark.json"))
+	if not parsed is Dictionary:
+		_expect(false, "hollow metadata")
+		return
+	var frames: Dictionary = parsed["frames"]
+	_expect(frames.size() == FLOOR.size() + OVERLAYS.size(), "every tile")
 	var atlases := {}
-	for version: String in ["dark", "lit"]:
-		var tile_set: TileSet = load("res://assets/gen/godot/hollow_%s_tileset.tres" % version)
+	for version: String in TILE_SETS:
+		var tile_set: TileSet = load(TILE_SETS[version])
 		var atlas := _image("res://assets/gen/hollow_%s.png" % version)
-		var parsed = JSON.parse_string(
-			FileAccess.get_file_as_string("res://assets/gen/hollow_%s.json" % version)
-		)
-		if tile_set == null or atlas.is_empty() or not parsed is Dictionary:
-			_expect(false, "%s tile set, atlas and metadata" % version)
+		if tile_set == null or atlas.is_empty():
+			_expect(false, "%s tile set and atlas" % version)
 			return
 		_expect(tile_set.tile_size == Vector2i(32, 32), "%s tile set of 32 px tiles" % version)
 		_expect(_only_palette(atlas), "the %s Hollow uses the earthy palette" % version)
-		_expect(parsed["frames"].size() == FLOOR.size() + OVERLAYS.size(), "every %s tile" % version)
 		var source := tile_set.get_source(0) as TileSetAtlasSource
-		for tile: String in parsed["frames"]:
-			_expect(source.has_tile(_region(parsed["frames"][tile]).position / 32), "%s is in the tile set" % tile)
-		frames[version] = parsed["frames"]
+		_expect(source.texture.resource_path.ends_with("hollow_%s.png" % version), "%s texture" % version)
+		_expect(source.get_tiles_count() == frames.size(), "%s tile set has every tile" % version)
+		for tile: String in frames:
+			_expect(source.has_tile(_region(frames[tile]).position / 32), "%s is in the tile set" % tile)
 		atlases[version] = atlas
-	_expect(frames["dark"] == frames["lit"], "a tile has the same place in both tile sets")
+	_expect(atlases["dark"].get_size() == atlases["lit"].get_size(), "both atlases are one size")
 	for tile: String in FLOOR + OVERLAYS:
-		var frame = frames["dark"].get("hollow_" + tile)
+		var frame = frames.get("hollow_" + tile)
 		_expect(frame != null, "%s is drawn" % tile)
 		if frame == null:
 			continue
@@ -84,7 +90,17 @@ func _check_hollow() -> void:
 		for image: Image in [dark, lit]:
 			var holes := _count(image, Color.TRANSPARENT)
 			_expect((holes == 0) == (tile in FLOOR), "%s covers its tile only if it is floor" % tile)
+		_expect(_same_place(dark, lit), "%s has the same place in both atlases" % tile)
 		_expect(_luminance(lit) > _luminance(dark) * 1.25, "%s is brighter when lit" % tile)
+
+
+## Is everything drawn in the dark tile drawn in the lit one? The lit tile may add a glow.
+func _same_place(dark: Image, lit: Image) -> bool:
+	for y in dark.get_height():
+		for x in dark.get_width():
+			if dark.get_pixel(x, y).a > 0.0 and lit.get_pixel(x, y).a == 0.0:
+				return false
+	return true
 
 
 func _region(frame: Dictionary) -> Rect2i:

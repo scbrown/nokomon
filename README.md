@@ -323,10 +323,12 @@ points and the guardian cannot be befriended.
 
 `art/pxl/world/hollow.pxl` draws eleven 32×32 tiles: two floors, roots with an
 end piece, mushrooms, and a trunk two tiles wide in top, middle and foot pairs.
-`pxl.toml` builds them once per palette into `hollow_dark_tileset.tres` and
-`hollow_lit_tileset.tres`. Every tile has the same atlas place in both, so a
-`TileMapLayer` is lit by changing its `tile_set`. The single
-`assets/gen/godot/hollow_<tile>.tres` textures show the lit version.
+Each is drawn once and built in two palettes: the packed atlas with
+`assets/gen/godot/hollow_dark_tileset.tres`, and `assets/gen/hollow_lit.png` with
+the hand-kept `assets/world/hollow_lit_tileset.tres`. Every tile has the same
+atlas place in both, so a `TileMapLayer` is lit by changing its `tile_set`. After
+adding a tile, add it to `hollow_sheet` in the source and to the lit tile set; the
+test fails until all of them agree.
 
 ```sh
 python3 scripts/build_pixel_assets.py
@@ -336,4 +338,5 @@ godot --path . --script tests/tools/capture_guardian.gd -- /tmp/guardian.png
 
 [The capture](design/verification/guardian/world.png) lays a patch of the Hollow
 in the running world, dark on the left and lit on the right, with the four frames
-beside existing creatures and the player at the size the game draws them.
+beside existing creatures and the player, one source pixel being three world units
+for all of them.

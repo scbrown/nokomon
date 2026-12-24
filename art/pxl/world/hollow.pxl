@@ -1,7 +1,8 @@
 // The Hollow: the dark wood past Fernwood, where the guardian waits. Eleven
-// 32x32 tiles. pxl.toml builds them twice, once in each palette below, into the
-// tile sets hollow_dark and hollow_lit. A tile has the same place in both, so
-// lighting the Hollow means changing the tile set of its layers and nothing else.
+// 32x32 tiles, drawn once. pxl.toml packs them in the hollow_dark palette, and
+// renders hollow_sheet at the end of this file in the hollow_lit palette. A tile
+// has the same place in both, so lighting the Hollow means changing the tile set
+// of its layers and nothing else.
 // Every color is a color of palettes/earthy.pxl.
 //
 // ground, litter: opaque floor.  roots: joins itself left to right.
@@ -120,3 +121,20 @@
   // a knot, with the grain running round it
   groove: {union: [{line: [[4, 0], [4, 3]]}, {line: [[3, 4], [5, 4], [7, 6], [7, 10], [5, 13], [3, 13], [2, 10], [2, 6], [3, 4]]}, {rect: [4, 7, 2, 3]}, {line: [[5, 14], [7, 22]]}, {line: [[11, 0], [11, 10], [14, 19], [14, 26]]}], z: 4},
 }}
+
+// --- The lit sheet: every tile where the packed atlas puts it. The guardian art test
+// --- fails if the two ever differ.
+
+{type: 'composition', name: 'hollow_sheet', size: [256, 64], layers: [
+  {sprite: 'hollow_ground', x: 0, y: 0},
+  {sprite: 'hollow_litter', x: 32, y: 0},
+  {sprite: 'hollow_roots', x: 64, y: 0},
+  {sprite: 'hollow_roots_end', x: 96, y: 0},
+  {sprite: 'hollow_mushrooms', x: 128, y: 0},
+  {sprite: 'hollow_trunk_top_left', x: 160, y: 0},
+  {sprite: 'hollow_trunk_top_right', x: 192, y: 0},
+  {sprite: 'hollow_trunk_middle_left', x: 224, y: 0},
+  {sprite: 'hollow_trunk_middle_right', x: 0, y: 32},
+  {sprite: 'hollow_trunk_foot_left', x: 32, y: 32},
+  {sprite: 'hollow_trunk_foot_right', x: 64, y: 32},
+]}
