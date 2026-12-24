@@ -19,7 +19,7 @@ const STEP_SECONDS := 0.6
 
 const NOT_READY: PackedStringArray = [
 	"Off to the Hollow? What lives in there does not step aside for one tired creature.",
-	"Come back with two that are fit to battle. The woods are full of friends, and the doctor asks for nothing.",
+	"Come back with two that are fit to battle, or better with more. The woods are full of friends, and the doctor asks for nothing.",
 ]
 const EXPLANATION: PackedStringArray = [
 	"Corin Vale, surveyor's apprentice. The railway pays me to look for water. I would look for it without the pay.",
@@ -32,17 +32,15 @@ const FULL_PARTY: PackedStringArray = [
 	"Six of you! Then Plumb comes along as well. She finds water where I only find maps.",
 ]
 ## What he would do. He turns nobody away for it.
-const WOULD_WAIT := {
-	Readiness.WEAK: [
-		"May I be honest? In your place I would wait. Mine have walked these woods since spring.",
-		"Some more time in Fernwood, with old friends or new ones, and it will be a fair match. But it is your choice.",
-	],
-	Readiness.TIRED: [
-		"Yours look tired from the walk. In your place I would see the doctor first. I am not going anywhere.",
-	],
-}
+const TIRED: PackedStringArray = [
+	"Yours look tired from the walk. In your place I would see the doctor first. I am not going anywhere.",
+]
+const WOULD_WAIT := "May I be honest? In your place I would wait."
+const ONE_BLOW := "One good blow from %s, and %s is down."
+const MORE_FRIENDS := "With %s as strong as these it would be a fair match. But it is your choice."
+const MORE_PRACTICE := "More friends alone will not do. Let them grow stronger in Fernwood first. But it is your choice."
 const QUESTION := "Battle Corin and his %s creatures?"
-const NUMBERS := {3: "three", 4: "four"}
+const NUMBERS := {3: "three", 4: "four", 5: "five"}
 const ANSWERS: PackedStringArray = ["Not yet", "Yes, we are ready"]
 const LATER: PackedStringArray = ["Take your time. The spring has waited longer than I have."]
 const WON: PackedStringArray = [
@@ -105,8 +103,10 @@ func _challenge() -> void:
 	if opponents.size() > encounter.creatures.size():
 		await dialogue.say(SPEAKER, FULL_PARTY)
 	var readiness := Readiness.of(session.party, session.world_state, encounter)
-	if WOULD_WAIT.has(readiness):
-		await dialogue.say(SPEAKER, WOULD_WAIT[readiness])
+	if readiness == Readiness.TIRED:
+		await dialogue.say(SPEAKER, TIRED)
+	elif readiness == Readiness.WEAK:
+		await dialogue.say(SPEAKER, _honest_words(encounter, opponents))
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION % NUMBERS[opponents.size()], ANSWERS) == 0:
 		await dialogue.say(SPEAKER, LATER)
@@ -119,6 +119,17 @@ func _challenge() -> void:
 	_corin.play(&"walk_down")
 	await create_tween().tween_property(_corin, "position", ASIDE, STEP_SECONDS).finished
 	_corin.play(&"idle_left")
+
+
+## How many friends it takes, or that they are not strong enough yet.
+func _honest_words(encounter: EncounterDefinition, opponents: Array[CreatureInstance]) -> PackedStringArray:
+	var words: PackedStringArray = [WOULD_WAIT]
+	var blow := Readiness.one_blow(session.party, opponents)
+	if not blow.is_empty():
+		words[0] += " " + ONE_BLOW % [blow[0].called(), blow[1].called()]
+	var number := Readiness.number_needed(session.party, session.world_state, encounter, StoryGuide.COMPANY)
+	words.append(MORE_PRACTICE if number == 0 else MORE_FRIENDS % NUMBERS[number])
+	return words
 
 
 ## Where the saved facts say he is. During a meeting he walks there by himself.

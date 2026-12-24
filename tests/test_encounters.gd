@@ -99,6 +99,7 @@ func _test_rival() -> void:
 	await _meet(PATH, false)
 	_expect(_heard.contains("mother carries water") and _heard.contains("Take your time"), "his reason: " + _heard)
 	_expect(_heard.contains("In your place I would wait") and _heard.contains("your choice"), "he would wait, but asks: " + _heard)
+	_expect(_heard.contains("as strong as these") or _heard.contains("grow stronger"), "how many or how strong: " + _heard)
 	_expect(not _battled, "no battle unless the player wants it")
 
 	# Lost: the clinic, nothing decided, and he can be challenged again.

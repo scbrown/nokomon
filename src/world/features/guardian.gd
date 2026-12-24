@@ -30,10 +30,10 @@ const WARNING: PackedStringArray = [
 	"Do not strike it then. It takes the blow and gives it back three times as hard. Use the moment to recover.",
 ]
 ## The familiar has a feeling for it. It holds nobody back.
-const WOULD_WAIT := {
-	Readiness.WEAK: "%s leans against your leg and looks back to the light of Fernwood. It would like stronger friends beside you first.",
-	Readiness.TIRED: "%s looks from one tired friend to the next, and then back toward the clinic.",
-}
+const STRONGER_FIRST := "%s leans against your leg and looks back to the light of Fernwood. It would like stronger friends beside you first."
+const MORE_FIRST := "%s leans against your leg and looks for more friends behind you. With %s like these it would feel safe."
+const TIRED := "%s looks from one tired friend to the next, and then back toward the clinic."
+const NUMBERS := {3: "three", 4: "four", 5: "five"}
 const QUESTION := "It will not let you pass. What do you do?"
 const ANSWERS: PackedStringArray = ["Step back", "Stand before it"]
 const CALMING: PackedStringArray = [
@@ -91,14 +91,23 @@ func _meet() -> void:
 	_busy = false
 
 
+## What the familiar would like first.
+func _feeling(readiness: StringName, encounter: EncounterDefinition) -> String:
+	var familiar := session.familiar.called()
+	if readiness == Readiness.TIRED:
+		return TIRED % familiar
+	var number := Readiness.number_needed(session.party, session.world_state, encounter, StoryGuide.COMPANY)
+	return STRONGER_FIRST % familiar if number == 0 else MORE_FIRST % [familiar, NUMBERS[number]]
+
+
 func _face() -> void:
 	Sound.play_stream(ContentCatalog.creature(&"antlermoth").voice)
 	await dialogue.say(SPEAKER, MEETING)
 	await dialogue.say(JOURNAL, WARNING)
 	var encounter := ContentCatalog.encounter(ENCOUNTER)
 	var readiness := Readiness.of(session.party, session.world_state, encounter)
-	if WOULD_WAIT.has(readiness):
-		await dialogue.say(session.familiar.called(), [WOULD_WAIT[readiness] % session.familiar.called()])
+	if readiness != Readiness.READY:
+		await dialogue.say(session.familiar.called(), [_feeling(readiness, encounter)])
 	_show("roused")
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION, ANSWERS) == 0:

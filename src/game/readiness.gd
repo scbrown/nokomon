@@ -46,6 +46,32 @@ static func note_defeat(world_state: WorldState, encounter: EncounterDefinition,
 		world_state.set_fact(lost_fact(encounter), margin_before)
 
 
+## How many like those in the party would be ready together, or 0 if even `most` would
+## not be: then they have to grow stronger.
+static func number_needed(
+	party: Array[CreatureInstance], world_state: WorldState, encounter: EncounterDefinition, most: int
+) -> int:
+	var many := party.duplicate()
+	while not party.is_empty() and many.size() < most:
+		var like := party[many.size() % party.size()]
+		var friend := CreatureInstance.new(like.definition, like.level)
+		friend.equipped_moves = like.equipped_moves
+		many.append(friend)
+		if margin(many, encounter.create_party(many.size()), true) >= needed_margin(world_state, encounter):
+			return many.size()
+	return 0
+
+
+## An opponent and the first in the party who would faint from a single blow of it even
+## when rested, or nothing.
+static func one_blow(party: Array[CreatureInstance], opponents: Array[CreatureInstance]) -> Array[CreatureInstance]:
+	for opponent in opponents:
+		for creature in party:
+			if hardest_blow(opponent, creature) >= creature.max_hp():
+				return [opponent, creature]
+	return []
+
+
 static func lost_fact(encounter: EncounterDefinition) -> StringName:
 	return StringName("%s_lost_with" % encounter.id)
 

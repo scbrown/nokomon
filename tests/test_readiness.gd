@@ -14,6 +14,7 @@ var failures := 0
 
 func _init() -> void:
 	_test_rules()
+	_test_number_needed()
 	for id: StringName in [&"corin_vale", &"hollow_guardian"]:
 		_compare(ContentCatalog.encounter(id))
 	print("readiness: %d failure(s)" % failures)
@@ -50,6 +51,33 @@ func _test_rules() -> void:
 	_expect(Readiness.needed_margin(weak_defeat, corin) == corin.ready_margin, "and never less than at first")
 
 
+## The number that Corin and the familiar name is enough, and one less is not.
+func _test_number_needed() -> void:
+	var corin := ContentCatalog.encounter(&"corin_vale")
+	var facts := WorldState.new()
+	var numbers := {}
+	for level in range(3, 9):
+		var two := _party([&"mossling", &"brackenewt"], level)
+		if Readiness.of(two, facts, corin) == Readiness.READY:
+			continue
+		var number := Readiness.number_needed(two, facts, corin, 5)
+		numbers[number] = level
+		for size in range(3, 6):
+			var many := _party([&"mossling", &"brackenewt", &"mossling", &"brackenewt", &"mossling"].slice(0, size), level)
+			var is_ready := Readiness.of(many, facts, corin) == Readiness.READY
+			if number == 0 or size < number:
+				_expect(not is_ready, "%d at level %d are not enough" % [size, level])
+			elif size == number:
+				_expect(is_ready, "%d at level %d are enough" % [size, level])
+	print("friends needed, with the highest level of two: %s" % numbers)
+	_expect(numbers.has(0) and numbers.size() > 1, "sometimes more help, sometimes only practice: %s" % numbers)
+
+	var newcomer := _party([&"mossling"], 3)
+	var blow := Readiness.one_blow(newcomer, _party([&"cindervole"], 14))
+	_expect(blow.size() == 2 and blow[1] == newcomer[0], "one blow is enough")
+	_expect(Readiness.one_blow(_party([&"mossling"], 20), _party([&"cindervole"], 3)).is_empty(), "or not")
+
+
 func _compare(encounter: EncounterDefinition) -> void:
 	var battles := {true: 0, false: 0}
 	var won := {true: 0, false: 0}
@@ -78,9 +106,9 @@ func _compare(encounter: EncounterDefinition) -> void:
 	_expect(battles[true] >= 40 and battles[false] >= 40, "%s: both happen" % encounter.id)
 
 
-func _party(species: Array[StringName], level: int) -> Array[CreatureInstance]:
+func _party(species: Array, level: int) -> Array[CreatureInstance]:
 	var party: Array[CreatureInstance] = []
-	for id in species:
+	for id: StringName in species:
 		party.append(CreatureInstance.new(ContentCatalog.creature(id), level))
 	return party
 
