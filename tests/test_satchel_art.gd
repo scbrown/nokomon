@@ -2,6 +2,7 @@ extends SceneTree
 ## The satchel's frames and icons: every item and pocket has one, they share the
 ## world's palette, and the satchel screen shows them.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const COSMETICS: Dictionary[StringName, StringName] = {
 	&"straw_boater": &"head",
 	&"bowler_hat": &"head",
@@ -18,6 +19,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_read_palette()
 	_test_icons()
 	_test_palette()

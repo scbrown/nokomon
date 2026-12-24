@@ -2,6 +2,7 @@ extends SceneTree
 ## What USE in the satchel does: every item that has the button gives a sensible
 ## answer, and an item without a use has no button.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const LONGEST := 62
 const COSMETICS := InventoryItemDefinition.Category.COSMETICS
 const TREATS := InventoryItemDefinition.Category.TREATS
@@ -14,6 +15,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_test_answers()
 	_test_treats()
 	_test_compass()
