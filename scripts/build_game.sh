@@ -120,6 +120,12 @@ run_godot() {
 }
 
 echo "Importing the project"
+# In a fresh checkout Godot loads scripts and the theme before it has imported the
+# pictures they use, and reports each as an error. Only the second import counts:
+# everything is there by then, so what it still reports is a real fault.
+if [[ ! -d .godot/imported ]]; then
+	timeout 600 "$tools/$editor" --headless --path . --editor --import --quit >/dev/null 2>&1 || true
+fi
 run_godot --editor --import --quit
 if [[ -n $sound_pack ]]; then
 	echo "Adding the sound pack"

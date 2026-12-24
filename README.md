@@ -49,6 +49,9 @@ host that compresses sends 11.7 MB. Sound is 0.9 MB of both. The first frame cam
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
+`tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
+browser that forbids storage or has no room.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.
