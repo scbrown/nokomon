@@ -36,6 +36,8 @@ func _run() -> void:
 		"moves":
 			await _new_moves()
 		"hand":
+			# One window pixel for each pixel of the game, or a recording takes many minutes.
+			root.size = Vector2i(640, 360)
 			await _befriend_by_hand()
 	temporary = null
 	quit()

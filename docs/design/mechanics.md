@@ -282,7 +282,8 @@ decides here and in a battle. Only creatures that take food at full HP can wait 
 heart today, Mossling and Lambcap; any other is met in a battle as before. The treat is
 used up when the friend joins, in the same save, so closing the game in between costs
 nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
-the first option leaves the creature alone.
+the first option leaves the creature alone. The journal learns the affinities only once
+the new friend has battled beside the player.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of

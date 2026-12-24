@@ -327,6 +327,9 @@ func _physics(ticks: int) -> void:
 
 func _menu() -> void:
 	while main.battle.visible and main.battle.menu.get_child_count() == 0:
+		if main.battle._sign.text.contains("GO ON"):
+			# A refusal waits until it has been read.
+			await _press(KEY_F)
 		await process_frame
 
 

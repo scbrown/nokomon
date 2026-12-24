@@ -493,8 +493,9 @@ func _read_journal() -> String:
 	await player.take()
 	if screen._leaf.visible != hands.main.session.journal.is_full(&"mossling"):
 		return "the leaf does not belong there"
-	if not hands.main.session.journal.is_full(&"mossling"):
-		return "the page of Mossling is not full"
+	# It ate from the hand, so what a battle teaches comes with the first one beside it.
+	if not hands.main.session.journal.has_watched(&"mossling") or not hands.main.session.journal.has_befriended(&"mossling"):
+		return "the page of Mossling does not tell of the friendship"
 	await _close_menus()
 	return ""
 
