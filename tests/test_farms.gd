@@ -6,6 +6,7 @@ extends SceneTree
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const Folk := preload("res://src/world/features/farm_folk.gd")
+const OldPath := preload("res://src/world/features/old_path.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
 const IN_TOWN := Vector2(60, 456)
 ## Every place on this grid is looked at.
@@ -87,24 +88,30 @@ func _test_nothing_covers_them() -> void:
 	_expect(not FarmsLayout.AREA.intersects(Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE)), "and of the town")
 
 
-## In both states of the field and of the line.
+## In both states of the field and of the line, and after every answer.
 func _test_everything_can_be_reached() -> void:
 	var facts := main.session.world_state
-	for state: Array in [[false, false], [true, false], [false, true], [true, true]]:
+	for state: Array in [
+		[false, false, ""], [true, false, ""], [false, true, ""], [true, true, PathDecision.THROUGH],
+		[false, false, PathDecision.AROUND], [false, true, PathDecision.LANE],
+	]:
 		facts.set_fact(FarmsLayout.FIELD_LEFT, state[0])
 		facts.set_fact(FarmsLayout.UNDERPASS_BUILT, state[1])
-		var label := "field left %s, underpass %s: " % state
+		facts.set_fact(PathDecision.FACT, state[2])
+		var label := "field left %s, underpass %s, answer '%s': " % state
 		var free := _free_cells()
 		var reached := _reached(free, FarmsLayout.BY_ROAD_END)
 		var shut_in := free.keys().filter(func(cell: Vector2i) -> bool: return not reached.has(cell))
 		_expect(shut_in.is_empty(), label + "%d places have no way to the road: %s" % [shut_in.size(), shut_in.slice(0, 6).map(func(cell: Vector2i) -> Vector2: return Vector2(cell * GRID) / 3)])
-		var goals := {"hay": [Farms.HAY, Farms.REACH], "signpost": [Farms.SIGNPOST, Farms.REACH], "gate": [Farms.GATE, Farms.REACH]}
+		var goals := {"hay": [Farms.HAY, Farms.REACH], "signpost": [Farms.SIGNPOST, Farms.REACH], "gate": [OldPath.GATE, OldPath.REACH]}
 		for id in Folk.PEOPLE:
 			goals[id] = [Folk.PEOPLE[id].feet, Folk.REACH]
 		for place in Landmarks.PLACES:
 			goals[place.name] = [place.place, place.reach]
 		for stone in Landmarks.STONES:
 			goals["stone %s" % stone] = [stone, Landmarks.REACH]
+		for part in OldPath.LOADS:
+			goals[part] = [OldPath.LOADS[part].place, OldPath.REACH]
 		for goal: String in goals:
 			var at: Vector2 = goals[goal][0] * 3
 			_expect(reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * GRID).distance_to(at) < goals[goal][1] - GRID), label + "there is a way to: " + goal)
@@ -114,6 +121,7 @@ func _test_everything_can_be_reached() -> void:
 			_expect(open.size() > 100, label + "%s has room at home: %d" % [spawn.id, open.size()])
 	facts.set_fact(FarmsLayout.FIELD_LEFT, false)
 	facts.set_fact(FarmsLayout.UNDERPASS_BUILT, false)
+	facts.set_fact(PathDecision.FACT, PathDecision.UNDECIDED)
 	_expect(_spawns().size() == 5, "all five creatures live here")
 
 
@@ -126,9 +134,9 @@ func _test_signposts_and_gate() -> void:
 	await _press(KEY_F)
 	_expect(_text() == Farms.FARM_SIGN[0], "the sign at the farms names the town")
 	await _finish_talking()
-	await _enter(Farms.GATE - Vector2(0, 14))
+	await _enter(OldPath.GATE - Vector2(0, 14))
 	await _press(KEY_F)
-	_expect(_text() == Farms.GATE_LINES[0], "the gate is tied shut")
+	_expect(_text() == OldPath.GATE_LINES[0], "the gate is tied shut")
 	await _finish_talking()
 
 
@@ -191,8 +199,9 @@ func _test_landmarks() -> void:
 func _test_rest() -> void:
 	await _enter(Farms.HAY + Vector2(0, 14))
 	main.session.heal_party()
+	main.session.clock.sleep_until(WorldClock.Part.EVENING)
 	await _press(KEY_F)
-	_expect(_text() == Farms.HAY_DRY, "nobody is tired")
+	_expect(_text() == Farms.HAY_DRY and main.dialogue._options.get_child_count() == 0, "nobody is tired, and it is dusk already")
 	await _finish_talking()
 	var tired := main.session.party[0]
 	tired.current_hp = 1

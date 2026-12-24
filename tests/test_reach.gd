@@ -39,7 +39,7 @@ func _find_creatures() -> void:
 		if not grown.is_empty() and not friends.has(grown):
 			friends.append(grown)
 	for encounter in ContentCatalog.encounters():
-		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER], "somebody starts %s" % encounter.id)
+		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
 		for creature in encounter.creatures:
 			opponents.append(creature.species)
 
@@ -59,6 +59,9 @@ func _test_encounters() -> void:
 	var described := func(id: StringName) -> Array:
 		return ContentCatalog.encounter(id).creatures.map(func(creature: EncounterCreature) -> Array: return [creature.species, creature.level])
 	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 5], [&"srmimilghel", 6]], "the rival's three")
+	for goes: String in Rival.ENCOUNTERS_AGAIN:
+		var newcomer: StringName = {PathDecision.THROUGH: &"ringram", PathDecision.AROUND: &"levinback", PathDecision.LANE: &"galewit"}[goes]
+		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)
 	_expect(described.call(Guardian.ENCOUNTER) == [[&"antlermoth", 13]], "the guardian")
 
 

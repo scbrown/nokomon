@@ -8,12 +8,14 @@ tests/play/play_story.py --way hints         # go only where the game's hint say
 tests/play/play_story.py --way badly         # the same, but strike with anything and never heal
 tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py --way tracks        # from a new game to the end of a track
+tests/play/play_story.py --way paths         # only the three answers to the old path at the farms
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
 decision, saves, starts again, compares, and plays on once more from the decision
-with the other answer. Both builds together take about a minute and a half for half
+with the other answer. From there it goes to the farms and plays each of the three answers
+to the old path, saves after each and starts again. Both builds together take about a minute and a half for half
 an hour of play each. The report, `build/play/report.md`, has for every step the
 result, the time, the battles, the levels, the game's own hint and pictures, and
 says for every line of "First playable prototype" in `VISION.md` whether it was
