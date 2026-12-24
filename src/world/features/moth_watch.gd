@@ -138,7 +138,7 @@ func _moth_definition() -> CreatureDefinition:
 ## Below the player, clear of the moth.
 func _say(text: String) -> void:
 	_words.text = text
-	_words.position = world.player.position + Vector2(-_words.size.x / 2, 66)
+	WorldArt.place_words(_words, world.player.global_position + Vector2(0, 66))
 	_words_left = WORDS_SECONDS
 	_words.show()
 

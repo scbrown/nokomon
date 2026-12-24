@@ -85,8 +85,8 @@ void fragment() {
 }
 "
 
-## The lights of each picture, painted once.
-static var _painted: Dictionary[StringName, ImageTexture] = {}
+## The lights of each picture, painted once for every place where the two can stand.
+static var _painted: Dictionary[Array, ImageTexture] = {}
 
 var _place := &"forest"
 var _light := Color.WHITE
@@ -114,6 +114,13 @@ func _init(feet: Array[Vector2]) -> void:
 	_air.draw.connect(_draw_air)
 	add_child(_air)
 	show_place(&"forest", null)
+
+
+## Where the two who battle have their feet. In an upright window that is elsewhere.
+func stand(feet: Array[Vector2]) -> void:
+	_feet = feet
+	if material != null:
+		_shade.set_shader_parameter("lights", _lights_of(_place))
 
 
 ## `clock` tells the hour and the rain; null is a dry day.
@@ -171,14 +178,14 @@ func _process(delta: float) -> void:
 	_air.queue_redraw()
 
 
-## Where the window has room around the view, the picture goes on in its mirror image.
+## The picture goes on in its mirror image, but only as far as the view shakes.
 func _draw_surroundings() -> void:
 	var area := _whole_area()
 	draw_texture_rect_region(texture, area, area)
 
 
 static func _whole_area() -> Rect2:
-	return Rect2(Vector2.ZERO, VIEW).grow_individual(VIEW.x, VIEW.y * 3, VIEW.x, VIEW.y * 3)
+	return Rect2(Vector2.ZERO, VIEW).grow_individual(BattleScreen.SHAKE, 0, BattleScreen.SHAKE, 0)
 
 
 func _draw_air() -> void:
@@ -190,7 +197,7 @@ func _draw_air() -> void:
 		_draw_fireflies()
 
 
-## As in the world, only fewer. They fall everywhere in the window.
+## As in the world, only fewer.
 func _draw_drops() -> void:
 	var window := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	var area := window.intersection(_whole_area())
@@ -229,9 +236,10 @@ func _draw_fireflies() -> void:
 
 
 func _lights_of(place: StringName) -> ImageTexture:
-	if not _painted.has(place):
-		_painted[place] = ImageTexture.create_from_image(_paint_lights(place))
-	return _painted[place]
+	var key := [place, _feet]
+	if not _painted.has(key):
+		_painted[key] = ImageTexture.create_from_image(_paint_lights(place))
+	return _painted[key]
 
 
 func _paint_lights(place: StringName) -> Image:

@@ -44,9 +44,16 @@ var _item: InventoryItemDefinition
 ## The first of two cards that change places, or null.
 var _picked: PartyCard
 
+var _margin: MarginContainer
+var _page: VBoxContainer
+var _top: BoxContainer
+var _body: BoxContainer
 var _title: Label
 var _count: Label
 var _status: Label
+var _hints: PromptLabel
+var _footer: BoxContainer
+var _second_footer: BoxContainer
 var _cards: Array[PartyCard] = []
 var _familiar_card: FamiliarCard
 var _side: VBoxContainer
@@ -58,6 +65,7 @@ var _note: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
+	Upright.follow(self, _arrange)
 	hide()
 
 
@@ -66,7 +74,7 @@ func open_party() -> void:
 
 
 func open_sanctuary() -> void:
-	_open(Mode.SANCTUARY, "SANCTUARY", "Choose two who change places, or a friend and a free place.")
+	_open(Mode.SANCTUARY, "SANCTUARY", "Choose two to change places, or one and a free place.")
 
 
 ## Ask who wears an accessory from the satchel.
@@ -603,7 +611,7 @@ func _pick(card: PartyCard) -> void:
 		row.set_marked(row == _picked)
 	_show_party()
 	if _picked == null:
-		_status.text = "Choose two who change places, or a friend and a free place."
+		_status.text = "Choose two to change places, or one and a free place."
 	elif _picked.creature == null:
 		_status.text = "Who takes the free place?"
 	else:
@@ -643,16 +651,15 @@ func _build_interface() -> void:
 	background.color = InventoryScreen.IRON
 	add_child(background)
 	var margin := MarginContainer.new()
+	_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: Array in [["left", 28], ["top", 24], ["right", 28], ["bottom", 18]]:
-		margin.add_theme_constant_override("margin_" + side[0], side[1])
 	add_child(margin)
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 14)
+	_page = page
 	margin.add_child(page)
 
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 14)
+	var top := BoxContainer.new()
+	_top = top
 	page.add_child(top)
 	var header := _add_strap(top, &"HeaderStrap", 72)
 	header.get_parent_control().custom_minimum_size.x = 660
@@ -663,11 +670,12 @@ func _build_interface() -> void:
 	_familiar_card = FamiliarCard.new()
 	_familiar_card.focus_entered.connect(_select.bind(FAMILIAR))
 	_familiar_card.pressed.connect(_on_familiar_pressed)
+	_familiar_card.custom_minimum_size.y = 72
 	top.add_child(_familiar_card)
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_body = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
 	var party := PanelContainer.new()
 	party.custom_minimum_size.x = 660
@@ -690,21 +698,36 @@ func _build_interface() -> void:
 
 	var right := PanelContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.theme_type_variation = &"GreenFrame"
 	body.add_child(right)
 	_side = VBoxContainer.new()
 	_side.add_theme_constant_override("separation", 4)
 	right.add_child(_side)
 
-	var footer := _add_strap(page, &"FooterStrap", 54)
-	_status = _add_strap_label(footer, &"Label")
+	_footer = _add_strap(page, &"FooterStrap", 54)
+	_status = _add_strap_label(_footer, &"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var hints := PromptLabel.new()
-	hints.theme_type_variation = &"BrassLabel"
-	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hints.show_prompt(HINTS, "", "TAP  CHOOSE")
-	footer.add_child(hints)
+	_hints = PromptLabel.new()
+	_hints.theme_type_variation = &"BrassLabel"
+	_hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hints.show_prompt(HINTS, "", "TAP  CHOOSE")
+	_footer.add_child(_hints)
+	_second_footer = _add_strap(page, &"FooterStrap", 54)
+
+
+## Upright, the keys need a line of their own.
+func _arrange(upright: bool) -> void:
+	# Six cards above the friend who is chosen: there is no height to spare.
+	for side: Array in [["left", 28, 28], ["top", 24, 12], ["right", 28, 28], ["bottom", 18, 8]]:
+		_margin.add_theme_constant_override("margin_" + side[0], side[2 if upright else 1])
+	for box: BoxContainer in [_page, _top, _body]:
+		box.add_theme_constant_override("separation", 8 if upright else 14)
+	_top.vertical = upright
+	_body.vertical = upright
+	_hints.reparent(_second_footer if upright else _footer, false)
+	_second_footer.get_parent_control().visible = upright
 
 
 func _add_strap(parent: Control, look: StringName, height: int) -> HBoxContainer:

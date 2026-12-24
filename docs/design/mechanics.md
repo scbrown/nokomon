@@ -577,7 +577,8 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
-it wears there, or empty), `party_explained`, `battle_pace_explained`, `adaptation_glow`,
+it wears there, or empty), `party_explained`, `battle_pace_explained`, `keys_used` (one
+bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
@@ -694,7 +695,9 @@ for six seconds of play; when it is empty, a changed hint takes its place.
 **The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
 had its say after `water_goes_to` is set: the town, the pool, then the party by
 name. It is played once and not saved; whoever quits during it goes on in the open
-world (**Proposal**).
+world (**Proposal**). What the words speak of can be seen while they stand there: Corin
+walks in before he speaks at the sluice, the familiar runs along the wet stones (or
+drinks), and the view of the pool lies so low that the bank is clear of the text.
 
 A new game is one without a save: the familiar feature then plays the opening
 scene and sets `familiar_name`. A save without that fact gets the default name.
@@ -766,6 +769,16 @@ a button:
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- The line at the bottom of the world (`KeyLine`) has a dark plate and names each key until
+  the player has used it once in this game; in the end it is gone. It never shows beside
+  a box or a screen. The pause menu names all of them (**Proposal**).
+- `interact` reaches what is under the player first, and then up to 48 units farther in
+  the direction they look. Whoever would answer has a small gold mark overhead
+  (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
+  feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
+  point over what answers, or `NOBODY`. A feature that answers only when nothing else
+  does, such as the familiar, says so in `answers_last()`.
+- "There is nothing close enough" goes away as soon as anything opens.
 - A key that was already down when a menu, a battle, a talk or a box for a name opened
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
   player gets this by itself, through `world.set_player_input_enabled(false)`; anything
@@ -944,6 +957,7 @@ little more or less around it (`aspect = expand`, no black bars):
 
 | Window | world and interface | one pixel of the battle view |
 | --- | --- | --- |
+| 390 x 800, 360 x 640 (upright) | 3, 2 (interface 1.5) | 1 |
 | 640 x 360 | 2 (interface 1.5) | 1 |
 | 1280 x 720, 1280 x 800, 1366 x 768 | 3 | 2 |
 | 1600 x 900 | 3 | 2 |
@@ -953,15 +967,25 @@ little more or less around it (`aspect = expand`, no black bars):
 
 - The interface goes down to the next whole pixel. In a window smaller than its layout
   it stays as large as fits instead, because words come before pixels there; its frames
-  are then uneven.
+  are then uneven. From 0.5 to 0.6 of the layout it is 0.5, where letters are whole. The
+  window cannot be made smaller than that, 640 x 360 or 360 x 640. A browser's can, and
+  there thin letters lose strokes.
 - The world has the interface's pixel, so both have one grain. `WorldCamera` sets this
   with its zoom, draws larger where its limits would leave the window unfilled (the
   clinic's room at 1920 x 1080 has 5), and moves by whole screen pixels only. Use it for
   every camera in the world.
 - The battle view is laid out in pixels of its own, two to a creature pixel, so it takes
-  its own whole number and stands in the middle. The backdrop goes on around it in its
-  mirror image. Below 2 it goes by halves, and only the creatures stay whole.
+  its own whole number and stands in the middle, with plain dark color around it. Only as
+  far as the view shakes the backdrop goes on in its mirror image. Below 2 it goes by
+  halves, and only the creatures stay whole.
 - The start menu's picture fills the window at the next whole number.
+
+**Upright windows** (**Proposal**). A window that is higher than wide has a layout of its
+own, 720 x 1280. A screen calls `Upright.follow(self, _arrange)` and puts one above the
+other what stands side by side otherwise; it is called again when the window is turned,
+and nothing that was open closes. `BattleLayout` has every place of a battle twice, in a
+view of 640 x 360 and one of 360 x 640. A new screen, command or box needs both.
+`tests/test_upright.gd` opens every screen upright, and finds what is cut off or covered.
 
 Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
 1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
@@ -981,6 +1005,12 @@ in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
 colors of its own, and `world/farm_ground.pxl` four greens for the meadow. The setting is
 about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
+
+**Nothing hides anybody.** What is tall and stands in front of the player or a creature is
+see-through for as long as it covers more than a little of them (`SeeThrough`).
+`WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
+Whoever must be seen is in the group `SeeThrough.SEEN`. Words in the world go through
+`WorldArt.draw_words()` or `place_words()`, which keep them inside a narrow view.
 
 One hand drew it all, so these hold for every new picture in the world:
 

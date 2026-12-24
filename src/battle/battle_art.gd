@@ -116,8 +116,10 @@ static func text(parent: Control, words: String, at: Vector2, color: Color, size
 	if size != Vector2.ZERO:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.clip_text = true
-		label.size = size
 	parent.add_child(label)
+	if size != Vector2.ZERO:
+		# Before this the label has not measured its words with these letters.
+		label.size = size
 	return label
 
 
