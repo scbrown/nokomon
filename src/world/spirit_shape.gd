@@ -10,8 +10,8 @@ const LIGHT_Z := 2
 ## How clearly they can be seen by day and at night, and how fast they come and go.
 const CLEAREST := 0.84
 const FADE_SPEED := 0.9
-const GLOW := Color("#cfe6dc")
-const RIPPLE := Color("#5f9fb0")
+const GLOW := Color("#dce7bd")
+const RIPPLE := Color("#a4d6ad")
 
 var is_wanted := false
 ## From nobody at all to as clear as they get.
