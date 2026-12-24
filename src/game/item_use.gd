@@ -70,6 +70,8 @@ static func _point_to_spring(place: Vector2) -> String:
 		place = GladeInside.DOOR
 	elif PondInside.has_place(place):
 		place = PondInside.DOOR
+	elif FenInside.has_place(place):
+		place = FenInside.DOOR
 	elif IcehouseInside.has_place(place):
 		place = IcehouseInside.DOOR
 	if ExplorationWorld.is_at_farms(place) and FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):

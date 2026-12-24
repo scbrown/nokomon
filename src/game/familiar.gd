@@ -9,6 +9,7 @@ const GLOW_FACT := &"adaptation_glow"
 const BURROW_FACT := &"adaptation_burrow"
 const TRACK_FACT := &"adaptation_track"
 const SWIM_FACT := &"adaptation_swim"
+const REVEAL_FACT := &"adaptation_reveal"
 ## What it can learn, in the order in which the pictures name it. What it has learned shows
 ## at once, and one thing never hides the other: light on its ears, paws brown with earth, a
 ## snout green with moss, and a tail blue as deep water.
@@ -62,6 +63,11 @@ func follows_tracks() -> bool:
 
 func swims() -> bool:
 	return _facts.get_fact(SWIM_FACT) == true
+
+
+## Beside whom it sits down, the player can see them.
+func shows_spirits() -> bool:
+	return _facts.get_fact(REVEAL_FACT) == true
 
 
 func frames() -> SpriteFrames:

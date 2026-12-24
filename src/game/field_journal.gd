@@ -227,6 +227,16 @@ func decisions() -> Array[DecisionDefinition]:
 	)
 
 
+## Whether this one who once was has been seen, see SpiritSights.
+func has_seen_spirit(id: StringName) -> bool:
+	return _facts.get_fact(ContentCatalog.spirit(id).fact()) == true
+
+
+## Those who were seen, and nobody else: the journal does not say that there are more.
+func spirits() -> Array[SpiritDefinition]:
+	return ContentCatalog.spirits().filter(func(spirit: SpiritDefinition) -> bool: return has_seen_spirit(spirit.id))
+
+
 # --- Writing ------------------------------------------------------------------
 
 
@@ -395,3 +405,9 @@ static func _first_level(species: StringName) -> int:
 				if opponent.species == species:
 					levels.append(opponent.level)
 	return levels.min() if not levels.is_empty() else 0
+
+
+func note_spirit(id: StringName) -> void:
+	if not has_seen_spirit(id):
+		_facts.set_fact(ContentCatalog.spirit(id).fact(), true)
+		noted.emit("New in your Field Journal: %s." % ContentCatalog.spirit(id).title)

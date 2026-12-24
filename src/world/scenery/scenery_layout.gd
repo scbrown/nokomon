@@ -43,6 +43,7 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(762, 780, 186, 72),  # the bread stall
 	Rect2(540, 846, 300, 204),  # the icehouse
 	Rect2(636, 1020, 126, 68),  # the track to the ice pond
+	Rect2(1680, 0, 132, 114),  # the way to the old graves
 	Rect2(945, 786, 96, 102), Rect2(1425, 825, 270, 93), Rect2(1662, 804, 186, 108),  # on the old path
 	# Where something lies buried.
 	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
@@ -72,7 +73,7 @@ const FOREST: Array[Array] = [
 	["tree_fir", 924, 114], ["tree_oak", 1005, 180], ["tree_birch", 1110, 132], ["tree_fir", 1197, 204],
 	["tree_oak", 1281, 150], ["tree_birch", 1395, 159], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
 	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
-	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
+	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1647, 90], ["tree_oak", 1836, 72], ["tree_fir", 1878, 96],
 	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
 	# Beside the clinic.
 	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],

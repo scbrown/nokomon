@@ -29,6 +29,10 @@ const ASLEEP_AT_NIGHT: Array[StringName] = [&"town", &"fernwood", &"farmland"]
 const TOWNS: Array[StringName] = [&"town", &"town_water", &"town_still"]
 ## Where the leaves drip after a shower.
 const UNDER_TREES: Array[StringName] = [&"fernwood", &"farmland", &"pool_low", &"pool_full", &"pool_dry"]
+## Those who once were have the sounds of the living, from farther down.
+const SPIRIT_PITCH := 0.72
+const REVEALED_PITCH := 0.8
+const STONE_PITCH := 0.75
 ## Loudness changes in steps this small, so that nothing is set in every frame.
 const LOUDNESS_STEP := 0.05
 
@@ -124,6 +128,8 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 		return &"fernwood"
 	if PondInside.has_place(ear):
 		return &"pool_full"
+	if FenInside.has_place(ear):
+		return &"pool_low"
 	if ExplorationWorld.is_at_farms(ear):
 		return &"farmland"
 	var goes_to := WaterDecision.made(world_state)
@@ -178,6 +184,8 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/pool_free" if is_last else &"world/snag")
 		FarmsLayout.FOUND:
 			Sound.play(&"world/landmark")
+		_ when key.begins_with("spirit_seen_"):
+			Sound.play(&"world/herd", SPIRIT_PITCH)
 		_ when key in FarmsLayout.LANDMARKS:
 			Sound.play(&"world/landmark")
 		PathDecision.HERD_SEEN, PathDecision.HERD_SEEN_AGAIN, PathDecision.FACT:
@@ -190,6 +198,10 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/glow")
 		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT:
 			Sound.play(&"battle/friend")
+		Familiar.REVEAL_FACT:
+			Sound.play(&"world/glow", REVEALED_PITCH)
+		&"graves_stone_laid":
+			Sound.play(&"world/landmark", STONE_PITCH)
 		&"burrow_stones_cleared", &"tunnel_open":
 			Sound.play(&"world/snag")
 		WaterDecision.FACT:

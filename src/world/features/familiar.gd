@@ -205,6 +205,10 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.swims():
 			return "{name} shakes itself, and now you are wet as well. It looks very pleased."
 		return "{name} dips one paw into the pond and holds it up to you. It would like to be shown how."
+	if FenInside.has_place(place):
+		if session.familiar.shows_spirits():
+			return "{name} looks along the row and wags the tip of its tail, seven times."
+		return "{name} watches the one who counts. Then it looks at the grass at the end of the row, and does not look away."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
 	match ClinicInside.area_at(place):
@@ -226,6 +230,8 @@ func line_at(place: Vector2) -> String:
 		if glows():
 			return "{name}'s ears brighten. The dark between the trees draws back a little."
 		return "{name} peers into the dark, then back towards the ferns north of the pool. There is light to spare there, for two who stand still."
+	if Rect2(1660, 12, 170, 170).has_point(place) and not session.familiar.shows_spirits():
+		return "{name} stands between the trees in the north with both ears up. Somebody is counting in there, very quietly."
 	if Rect2(1545, 230, 240, 300).has_point(place):
 		if glows():
 			if world.get_node("MothWatch").can_be_watched():

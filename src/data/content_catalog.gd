@@ -44,6 +44,10 @@ static func adaptation(id: StringName) -> AdaptationDefinition:
 	return _folder("adaptations").get(id)
 
 
+static func spirit(id: StringName) -> SpiritDefinition:
+	return _folder("spirits").get(id)
+
+
 static func item(id: StringName) -> InventoryItemDefinition:
 	return _folder("items").get(id)
 
@@ -97,6 +101,16 @@ static func decisions() -> Array[DecisionDefinition]:
 	var result := Array(_folder("decisions").values(), TYPE_OBJECT, &"Resource", DecisionDefinition)
 	result.sort_custom(
 		func(left: DecisionDefinition, right: DecisionDefinition) -> bool:
+			return left.sort_order < right.sort_order
+	)
+	return result
+
+
+## In the order in which they can be met.
+static func spirits() -> Array[SpiritDefinition]:
+	var result := Array(_folder("spirits").values(), TYPE_OBJECT, &"Resource", SpiritDefinition)
+	result.sort_custom(
+		func(left: SpiritDefinition, right: SpiritDefinition) -> bool:
 			return left.sort_order < right.sort_order
 	)
 	return result

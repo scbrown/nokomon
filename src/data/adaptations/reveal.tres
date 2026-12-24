@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AdaptationDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/adaptation_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reveal"
+display_name = "Show Who Was Here"
+description = "it sits down beside nobody. Stand still, and you see them."
