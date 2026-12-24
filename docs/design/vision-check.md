@@ -1,8 +1,8 @@
 # The vision against the game, rule by rule
 
 Every sentence of [VISION.md](../../VISION.md) that says how something works, and what the game
-does. Read in December 2026 at commit `79b80bb4`, together with four open pull requests that
-are counted as there and named: [#97](https://github.com/scbrown/nokomon/pull/97), [#98](https://github.com/scbrown/nokomon/pull/98), [#101](https://github.com/scbrown/nokomon/pull/101) and [#103](https://github.com/scbrown/nokomon/pull/103).
+does. Read in December 2026 at commit `79b80bb4` together with four branches that are in the main line since
+[#104](https://github.com/scbrown/nokomon/pull/104).
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ are counted as there and named: [#97](https://github.com/scbrown/nokomon/pull/97
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
 played the Windows build. Of the mechanics, one is missing altogether: nobody *remembers* the player,
 as communities or groups. One is there but does not
-matter as the vision wants it: *switching*. The rest is small, waits in a pull request, or is a "may" in the vision.
+matter as the vision wants it: *switching*. The rest is small, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
 after the code. The longer table, with the rules of [mechanics.md](mechanics.md), is in
@@ -73,9 +73,9 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Follows creatures by scent and signs | as written | [tracking.gd](../../src/world/features/tracking.gd) | [tracking](../../tests/test_tracking.gd) |
 | Swims through deep water | as written | [pond.gd](../../src/world/features/pond.gd) | [swimming](../../tests/test_swimming.gd) |
 | Glides across gaps | as written | [gap_feature.gd](../../src/world/gap_feature.gd) | [gliding](../../tests/test_gliding.gd) |
-| Moves natural obstacles | as written, in [#97](https://github.com/scbrown/nokomon/pull/97) **[2]** | `heavy_feature.gd` | `test_moving` |
-| Reveals spirits and hidden paths | as written, in [#103](https://github.com/scbrown/nokomon/pull/103) **[2]** | `spirits.gd`, `fen.gd` | `test_spirits`, `test_fen` |
-| Speaks with ancient creatures | as written, in [#101](https://github.com/scbrown/nokomon/pull/101) **[2]** | `listening.gd` | `test_listening` |
+| Moves natural obstacles | as written | [heavy_feature.gd](../../src/world/heavy_feature.gd) | [moving](../../tests/test_moving.gd) |
+| Reveals spirits and hidden paths | as written | [spirits.gd](../../src/world/features/spirits.gd), [fen.gd](../../src/world/features/fen.gd) | [spirits](../../tests/test_spirits.gd), [fen](../../tests/test_fen.gd) |
+| Speaks with ancient creatures | as written | [listening.gd](../../src/world/features/listening.gd) | [listening](../../tests/test_listening.gd) |
 | What it becomes *may* make people ask where creatures end | not there **[12]**: nobody says a word about it | | |
 
 ## Affinities
@@ -88,7 +88,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | An advantage matters, but does not decide a battle alone | as written, **test new**: the better affinity wins about four of five duels at the same level | [battle_rules.gd](../../src/battle/battle_rules.gd) | [encounter_balance](../../tests/test_encounter_balance.gd) |
 | Ampust is Ghost and Bug, Srmimilghel is Earth and lives in its clearing; the owner's pictures stay as they are | as written, **test new** | [creatures/](../../src/data/creatures/) | [content](../../tests/test_content.gd) · [world_scenery](../../tests/test_world_scenery.gd) · [attachment_points](../../tests/test_attachment_points.gd) |
 
-Thirteen of the fourteen affinities have a creature. The first of Beast is in [#98](https://github.com/scbrown/nokomon/pull/98) **[3]**.
+All fourteen affinities have a creature.
 
 ## Battles
 
@@ -171,8 +171,8 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | | What | Size | Proposal |
 | --- | --- | --- | --- |
 | 1 | No relationships with communities or groups | large | The only missing mechanic. Ask the owner first whether it belongs to the first version. If so: begin with the two sides at the farms, who greet, help or avoid the player by what was decided, in words and deeds and without a number |
-| 2 | Obstacles, spirits and ancient creatures are not in the main line yet | small | Merge them one after the other. Each is clean against main, but [#103](https://github.com/scbrown/nokomon/pull/103) holds an earlier state of [#97](https://github.com/scbrown/nokomon/pull/97), and the three conflict with each other, so the second and the third have to be joined with main again |
-| 3 | No creature of Beast in the main line | small | Bring [#98](https://github.com/scbrown/nokomon/pull/98) up to date, it conflicts now, and merge it |
+| 2 | Obstacles, spirits and ancient creatures were on branches only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
+| 3 | The first of Beast was on a branch only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
 | 4 | The familiar only has words for a decision | medium | One lasting habit for each answer: it drinks at the new stream, or lies down by the full pool |
 | 5 | Hour and rain mean nothing to most creatures at the farms | medium | One habit for each species there; the data has the fields, places of shelter are missing |
 | 6 | Switching is hardly worth it. The same 400 battles for each party size, once with a player who switches to a better affinity and once with one who never does by choice: with three against Corin 64 % and 67 % are won, against Antlermoth 65 % and 68 %; other sizes differ as little. The simulated player is simple, so a person may do better | medium | Make a switch pay, for example by letting whoever comes in take less from the first blow, measure again, and let a test hold it |
@@ -205,7 +205,7 @@ These are proposals for the owner, who alone changes VISION.md. Each is in the g
 
 **World**
 
-- More places: the farms as a second region, the icehouse, the ice pond and the den. [#103](https://github.com/scbrown/nokomon/pull/103) adds a fen.
+- More places: the farms as a second region, the icehouse, the ice pond, the den and a fen.
 - 18 creatures instead of about six.
 - A second great decision, the old path, with a third answer that takes work.
 - Day, night and rain with a clock, and people who go home in the evening.
