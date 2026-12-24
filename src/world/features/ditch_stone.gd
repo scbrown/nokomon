@@ -20,7 +20,7 @@ const DRY_CORNER := Vector2(713, 640)
 const DRY_LENGTH := 183
 const ROLL_SECONDS := 0.9
 const RUN_SECONDS := 2.4
-const REACH := 108.0
+const REACH := 90.0
 const FROGS: Array[Vector2] = [Vector2(703, 692), Vector2(738, 734), Vector2(702, 772), Vector2(739, 806)]
 ## They jump in when somebody walks up to them, and come out again when it is quiet.
 const FROG_FLEES := 84.0

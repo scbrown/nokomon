@@ -44,7 +44,7 @@ const ON_ITS_BACK: Array[Vector2] = [Vector2(3, -32), Vector2(10, -30), Vector2(
 
 const NEAR := 300.0
 const FAR := 380.0
-const REACH := 114.0
+const REACH := 92.0
 const NEST_REACH := 75.0
 ## It leans for so long, and then gets its breath back.
 const LEAN_SECONDS := 5.0
