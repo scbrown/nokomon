@@ -1,0 +1,290 @@
+[
+ {
+  "file": "calls/brackenewt_1.mp3",
+  "prompt": "A young marsh newt calls once: a short, soft, round croak from its throat, like a middle-sized bullfrog heard close at the water, low pitched and shy, ending in one small water drip. A living animal, not an instrument, no chirp. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/brackenewt_2.mp3",
+  "prompt": "A young marsh newt calls once: a short, soft, round croak from its throat, like a middle-sized bullfrog heard close at the water, low pitched and shy, ending in one small water drip. A living animal, not an instrument, no chirp. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/brackenewt_3.mp3",
+  "prompt": "A young marsh newt calls once: a short, soft, round croak from its throat, like a middle-sized bullfrog heard close at the water, low pitched and shy, ending in one small water drip. A living animal, not an instrument, no chirp. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/cindervole_1.mp3",
+  "prompt": "A small, shy vole with thick warm fur calls once: a quick, soft, breathy double grunt like a small reed pipe played in its low register, with a faint crackle of embers. Low and husky, no squeak, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/cindervole_2.mp3",
+  "prompt": "A small, shy vole with thick warm fur calls once: a quick, soft, breathy double grunt like a small reed pipe played in its low register, with a faint crackle of embers. Low and husky, no squeak, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/cindervole_3.mp3",
+  "prompt": "A small, shy vole with thick warm fur calls once: a quick, soft, breathy double grunt like a small reed pipe played in its low register, with a faint crackle of embers. Low and husky, no squeak, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/kilnvole_1.mp3",
+  "prompt": "A big, heavy vole with fur like baked brick calls once: a slow, soft, breathy double grunt like a large bass reed pipe played in its lowest register, very deep and warm, with a faint crackle of embers. No squeak, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/kilnvole_2.mp3",
+  "prompt": "A big, heavy vole with fur like baked brick calls once: a slow, soft, breathy double grunt like a large bass reed pipe played in its lowest register, very deep and warm, with a faint crackle of embers. No squeak, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mirewarden_1.mp3",
+  "prompt": "A huge, ancient marsh newt calls once: a long, soft, round croak from deep in its throat, like a very big bullfrog heard close at the water, very low pitched and calm, ending in one small water drip. A living animal, not an instrument. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mirewarden_2.mp3",
+  "prompt": "A huge, ancient marsh newt calls once: a long, soft, round croak from deep in its throat, like a very big bullfrog heard close at the water, very low pitched and calm, ending in one small water drip. A living animal, not an instrument. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mossbarrow_1.mp3",
+  "prompt": "A large, old, slow forest creature, a walking mound of moss, calls once: one long, gentle, rising hoot, very low and warm, like the biggest and deepest wooden ocarina blown softly, with a faint rustle of leaves. Quiet, not distorted. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mossbarrow_2.mp3",
+  "prompt": "A large, old, slow forest creature, a walking mound of moss, calls once: one long, gentle, rising hoot, very low and warm, like the biggest and deepest wooden ocarina blown softly, with a faint rustle of leaves. Quiet, not distorted. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mossling_1.mp3",
+  "prompt": "A small, round, friendly forest creature made of moss calls once: two gentle rising hoots like a wooden ocarina, with a faint rustle of leaves. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mossling_2.mp3",
+  "prompt": "A small, round, friendly forest creature made of moss calls once: two gentle rising hoots like a wooden ocarina, with a faint rustle of leaves. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/mossling_3.mp3",
+  "prompt": "A small, round, friendly forest creature made of moss calls once: two gentle rising hoots like a wooden ocarina, with a faint rustle of leaves. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/fernwood_1.mp3",
+  "prompt": "Quiet old forest in the morning: a light wind in ferns and high leaves, a few small birds far away, now and then a twig. Even and calm, nothing stands out. Natural field recording, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 15,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/fernwood_2.mp3",
+  "prompt": "Quiet old forest in the morning: a light wind in ferns and high leaves, a few small birds far away, now and then a twig. Even and calm, nothing stands out. Natural field recording, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 15,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/fernwood_3.mp3",
+  "prompt": "Quiet old forest in the morning: a light wind in ferns and high leaves, a few small birds far away, now and then a twig. Even and calm, nothing stands out. Natural field recording, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 15,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/mill_wheel_1.mp3",
+  "prompt": "An old wooden water mill wheel turns slowly and evenly: water pours from paddle to paddle, the wooden axle creaks softly in a steady rhythm. Natural field recording, no music, no voices, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/mill_wheel_2.mp3",
+  "prompt": "An old wooden water mill wheel turns slowly and evenly: water pours from paddle to paddle, the wooden axle creaks softly in a steady rhythm. Natural field recording, no music, no voices, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/mill_wheel_3.mp3",
+  "prompt": "An old wooden water mill wheel turns slowly and evenly: water pours from paddle to paddle, the wooden axle creaks softly in a steady rhythm. Natural field recording, no music, no voices, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/leaf_1.mp3",
+  "prompt": "A leafy twig whips once through the air and slaps softly against bark. One quick, light hit with a rustle of leaves, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/leaf_2.mp3",
+  "prompt": "A leafy twig whips once through the air and slaps softly against bark. One quick, light hit with a rustle of leaves, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/leaf_3.mp3",
+  "prompt": "A leafy twig whips once through the air and slaps softly against bark. One quick, light hit with a rustle of leaves, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ }
+]
