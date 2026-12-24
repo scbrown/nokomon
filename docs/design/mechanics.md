@@ -527,6 +527,20 @@ in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
 colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
+One hand drew it all, so these hold for every new picture in the world:
+
+- Whoever lives, everything that grows as large as a bush, and the locomotive have an
+  outline of one pixel in ink, `#172422`: the silhouette moved one pixel up, down, left
+  and right, which leaves the corners open. Lights, feelers and glowing cracks may
+  touch the edge. Grass, flowers and reeds are too thin for an outline. Buildings,
+  furniture and what is made of wood have dark timber instead, `#3d281f` or `#38271f`.
+- Light comes from the top left.
+- The forest floor is `#396858`. No creature has that color, because it then looks as
+  if it had holes; green ones are shaded with `#6f9d55` or `#285f52`.
+- A shadow takes its color from the ground: `#173f39` on forest floor and grass,
+  `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
+- No row of a creature is empty between its head and its feet, in any frame.
+
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.
 
