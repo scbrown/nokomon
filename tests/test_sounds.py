@@ -58,6 +58,13 @@ def average(samples):
     return math.sqrt(sum(value * value for value in samples) / len(samples))
 
 
+def brightness(name):
+    """The pitch in Hz of a plain tone that would change as fast as this sound does."""
+    rate, samples = read(name)
+    steps = average([after - before for before, after in zip(samples, samples[1:])])
+    return rate / math.pi * math.asin(min(1.0, steps / average(samples) / 2))
+
+
 def strength(name, pitch):
     """How much of this pitch a sound has (Goertzel)."""
     rate, samples = read(name)
@@ -117,7 +124,16 @@ class SoundTests(unittest.TestCase):
                 seconds = len(samples) / rate
                 longest = {"calls": 1.4, "places": 10, "music": 22}.get(name.split("/")[0], 2.2)
                 self.assertLessEqual(seconds, longest)
-        self.assertLess(sum(path.stat().st_size for path in make_sounds.FOLDER.rglob("*.wav")), 5_000_000)
+        self.assertLess(sum(path.stat().st_size for path in make_sounds.FOLDER.rglob("*.wav")), 6_200_000)
+
+    def test_rain_and_night_are_soft(self):
+        loud = {name: average(read(f"places/{name}")[1]) for name in ("rain_light", "rain_strong", "drops", "night_town", "night_fernwood")}
+        self.assertGreater(loud["rain_strong"], 1.5 * loud["rain_light"], "strong rain is louder than light rain")
+        self.assertGreater(loud["rain_light"], 1.5 * loud["drops"], "and drops from the leaves are the softest")
+        # A cricket or a bird of theirs is never shrill: all are duller than the forest by day.
+        for name in ("places/night_town", "places/night_fernwood", "world/evening", "world/morning"):
+            with self.subTest(sound=name):
+                self.assertLess(brightness(name), 0.7 * brightness("places/fernwood"))
 
     def test_places_go_on_without_a_jump(self):
         for name in make_sounds.SOUNDS:

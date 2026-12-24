@@ -8,6 +8,7 @@ const Part := WorldClock.Part
 const State := CreatureBehavior.State
 const TownWater := preload("res://src/world/features/town_water.gd")
 const Lane := preload("res://src/world/features/west_lane.gd")
+const HollowDark := preload("res://src/world/features/hollow_dark.gd")
 const Weather := preload("res://src/world/features/weather.gd")
 ## Day and seconds.
 const PLAIN_DAY := Vector2(1, 100)
@@ -268,10 +269,32 @@ func _test_lane() -> void:
 	await main.world.get_node("WestLane")._go(Lane.CORNER + Vector2(760, 560), "left")
 	await _settle()
 	_expect(Lane.AREA.encloses(weather._wet_view()) and weather._wet_view().has_area(), "it rains in the lane")
-	var shade: ColorRect = main.world.get_node("Daylight")._elsewhere[0]
-	_expect(Rect2(shade.position, shade.size) == Lane.AREA and shade.visible, "and it is night there")
-	_expect(shade.color == main.world.get_node("Daylight")._shown_light, "as dark as in the town")
+	var daylight := main.world.get_node("Daylight")
+	_expect(daylight._shade.visible and Lane.AREA in daylight.shaded_places(), "and it is night there, as dark as in the town")
+	for corner: Vector2 in [Lane.AREA.position, Lane.AREA.end]:
+		_expect(corner.posmod(daylight.SQUARE) == Vector2.ZERO, "the lane is made of whole squares of the shade")
+	_expect(daylight._shown_radius == 0.0 and not _is_lit(daylight, main.world.player.position), "no light without a glow")
+
+	# A familiar that glows lights the same circle in the lane as in the forest.
+	main.session.world_state.set_fact(&"adaptation_glow", true)
+	for in_lane: bool in [true, false]:
+		if not in_lane:
+			main.world.get_node("Clinic")._put_player(Vector2(1470, 860), "down")
+		# The familiar comes after, and lies down.
+		await _physics(240)
+		var middle: Vector2 = daylight._shown_place
+		_expect(main.world.is_in_lane(main.world.player.position) == in_lane, "in the lane: %s" % in_lane)
+		_expect(middle.distance_to(main.world.player.position) < 60.0, "the light is around both: %s" % middle)
+		var told: Vector2 = daylight._shade_material.get_shader_parameter("carried")
+		_expect(told == middle and daylight._shade_material.get_shader_parameter("radius") == HollowDark.RADIUS, "the same circle, lane: %s" % in_lane)
+		for turn in 16:
+			var rim := middle + Vector2.from_angle(TAU * turn / 16) * (HollowDark.RADIUS - 1.0)
+			_expect(_is_lit(daylight, rim), "all of it is shown, lane: %s, %s" % [in_lane, rim])
 	await _stop()
+
+
+func _is_lit(daylight: WorldFeature, place: Vector2) -> bool:
+	return daylight._is_reached(Vector2i(place / daylight.SQUARE))
 
 
 ## Only a square that knows of a lamp shows its light, so none may be forgotten.

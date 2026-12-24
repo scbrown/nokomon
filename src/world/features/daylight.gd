@@ -7,7 +7,7 @@ extends WorldFeature
 ## shine is painted once into a small picture with one pixel for each source pixel.
 ## A computer without a graphics card works out every pixel of the shade. So the shade
 ## lies in squares, and only those that some light reaches look into that picture; all
-## others are one plain color. By day there is no shade at all. The Hollow has a dark of
+## others are one plain color. The lane has no lamps, but the same squares. By day there is no shade at all. The Hollow has a dark of
 ## its own, see hollow_dark.gd.
 
 const TownWater := preload("res://src/world/features/town_water.gd")
@@ -55,7 +55,9 @@ void vertex() {
 
 void fragment() {
 	vec2 cell = floor(at / 3.0);
-	float lamp = texelFetch(lamps, ivec2(cell), 0).r * lamp_strength;
+	// The picture of the lamps ends long before the lane.
+	bool has_lamps = all(lessThan(ivec2(cell), textureSize(lamps, 0)));
+	float lamp = has_lamps ? texelFetch(lamps, ivec2(cell), 0).r * lamp_strength : 0.0;
 	float away = distance(cell * 3.0 + 1.5, carried);
 	float rim = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.0 : 18.0;
 	vec3 color = mix(light, max(light, lamplight), lamp);
@@ -80,7 +82,7 @@ var _plain_material := ShaderMaterial.new()
 var _near_lamps: Dictionary[Vector2i, bool] = {}
 ## The squares that the familiar's light reaches now.
 var _near_familiar := Rect2i()
-## The lane, the sanctuary behind the clinic, and the glass of its window. No lamp there.
+## The sanctuary behind the clinic, and the glass of its window. No light falls in there.
 var _elsewhere: Array[ColorRect] = []
 var _shown_light := Color.BLACK
 var _shown_place := Vector2.INF
@@ -95,7 +97,6 @@ func setup() -> void:
 	_add_squares(_plain_material, PLAIN_CODE, false)
 	var multiply := CanvasItemMaterial.new()
 	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-	_elsewhere.append(_add_shade(Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE), multiply))
 	for area in ClinicInside.OPEN_TO_THE_SKY:
 		_elsewhere.append(_add_shade(Rect2(ClinicInside.at(area.position), area.size * PIXEL), multiply))
 	session.clock.turned.connect(_paint_lamps)
@@ -116,7 +117,14 @@ func _process(_delta: float) -> void:
 	_show_light()
 
 
-## One pixel for each source pixel of the two places.
+## What lies under the shade: town and forest, and the lane.
+static func shaded_places() -> Array[Rect2]:
+	return [
+		Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE),
+	]
+
+
+## One pixel for each source pixel of town and forest.
 static func lamp_picture_size() -> Vector2i:
 	return Vector2i(ExplorationWorld.HOLLOW_X / PIXEL, ceili(float(ExplorationWorld.WORLD_SIZE.y) / PIXEL))
 
@@ -127,9 +135,7 @@ func _show_light() -> void:
 		_shown_light = light
 		for material_value: ShaderMaterial in [_shade_material, _plain_material]:
 			material_value.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
-		# By day nobody sees where a lamp shines, not even in the rain.
-		var strength := clampf((LAMPS_FROM - light.get_luminance()) / (LAMPS_FROM - LAMPS_FULL), 0.0, 1.0)
-		_shade_material.set_shader_parameter("lamp_strength", strength)
+		_shade_material.set_shader_parameter("lamp_strength", lamp_strength(light))
 		var is_plain_day := not _differs(light, Color.WHITE)
 		_shade.visible = not is_plain_day
 		for shade in _elsewhere:
@@ -137,6 +143,12 @@ func _show_light() -> void:
 			shade.color = light
 	if _shade.visible:
 		_show_carried_light()
+
+
+## How much of a lamp shows on the ground in this light. By day nobody sees where one
+## shines, not even in the rain.
+static func lamp_strength(light: Color) -> float:
+	return clampf((LAMPS_FROM - light.get_luminance()) / (LAMPS_FROM - LAMPS_FULL), 0.0, 1.0)
 
 
 static func _differs(one: Color, other: Color) -> bool:
@@ -182,17 +194,19 @@ func _redraw_squares() -> void:
 
 ## All squares that some light reaches, or all others. Neighbors in a row are one piece.
 func _draw_squares(layer: Node2D, is_lit: bool) -> void:
-	var size := lamp_picture_size() * PIXEL
-	for y in ceili(float(size.y) / SQUARE):
-		var start := 0
-		var columns := ceili(float(size.x) / SQUARE)
-		for x in columns + 1:
-			if x < columns and _is_reached(Vector2i(x, y)) == is_lit:
-				continue
-			if x > start:
-				var area := Rect2(start * SQUARE, y * SQUARE, (x - start) * SQUARE, SQUARE)
-				layer.draw_rect(area.intersection(Rect2(Vector2.ZERO, size)), Color.WHITE)
-			start = x + 1
+	for place in shaded_places():
+		# Each begins with a whole square.
+		var from := Vector2i(place.position / SQUARE)
+		var end := Vector2i((place.end / SQUARE).ceil())
+		for y in range(from.y, end.y):
+			var start := from.x
+			for x in range(from.x, end.x + 1):
+				if x < end.x and _is_reached(Vector2i(x, y)) == is_lit:
+					continue
+				if x > start:
+					var area := Rect2(start * SQUARE, y * SQUARE, (x - start) * SQUARE, SQUARE)
+					layer.draw_rect(area.intersection(place), Color.WHITE)
+				start = x + 1
 
 
 func _is_reached(square: Vector2i) -> bool:
