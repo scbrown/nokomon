@@ -61,7 +61,25 @@ func _test_start_menu() -> void:
 	for size in SIZES:
 		await _resize(size)
 		_check(menu, "start menu")
+	_expect(not menu._for_adults.visible, "without a sound pack nothing is said about it")
 	menu.free()
+	# With one, the line about it lies apart from the menu, and gives way to the volumes.
+	Sound.use_pack(SoundPack.new(folder.get_current_dir()))
+	menu = load("res://src/ui/start/start_menu.tscn").instantiate()
+	menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+	root.add_child(menu)
+	for size in SIZES:
+		await _resize(size)
+		_check(menu, "start menu for adults")
+		var line := menu._for_adults.get_global_rect()
+		_expect(menu._for_adults.is_visible_in_tree() and root.get_visible_rect().encloses(line), "it says who it is for at %s: %s" % [size, line])
+		_expect(not line.intersects(menu._list.get_global_rect()), "apart from the menu at %s" % size)
+	menu._on_sound_shown(true)
+	_expect(not menu._for_adults.visible, "the volumes need the room")
+	menu._on_sound_shown(false)
+	_expect(menu._for_adults.visible, "and then it is back")
+	menu.free()
+	Sound.use_pack(null)
 
 
 func _test_world() -> void:
@@ -121,7 +139,7 @@ func _test_talks() -> void:
 	await _settle()
 	var naming := NamingBox.new()
 	box.get_parent().add_child(naming)
-	naming.ask("What will you call it?", LONGEST_NAME, Familiar.PORTRAITS[""])
+	naming.ask("What will you call it?", LONGEST_NAME, Familiar.portrait_of(""))
 	await _settle()
 	_check(naming, "naming the familiar")
 	naming.free()

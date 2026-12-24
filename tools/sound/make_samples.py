@@ -2,7 +2,7 @@
 """Ask the ElevenLabs service for sample sounds, a few takes of each.
 
 Usage: tools/sound/make_samples.py PLAN FOLDER [--limit COST] [--dry-run]
-       tools/sound/make_samples.py --list FOLDER FILE
+       tools/sound/make_samples.py --list FOLDER... FILE
 
 The game never calls the service, and neither do its tests or its builds: this is
 run by hand, and only somebody who listens can choose from what comes back. FOLDER
@@ -15,10 +15,12 @@ PLAN is a JSON file:
       {"name": "calls/mossling", "takes": 3, "prompt": "...", "seconds": 1,
        "influence": 0.5, "loop": false, "model": "eleven_text_to_sound_v3"},
       {"name": "speech/a", "voice": "ID", "text": "...", "model": "eleven_v4",
-       "settings": {"stability": 0.5}}
+       "settings": {"stability": 0.5}, "before": "...", "after": "..."}
     ]}
 
-`takes`, `influence`, `loop` and `settings` may be left out. The key of the service is
+`takes`, `influence`, `loop`, `settings`, `before` and `after` may be left out. The last
+two are what is said before and after the text. The service does not speak them, but
+reads the text as a part of the whole. The key of the service is
 read from the file that SOUND_KEY_FILE names, or from SOUND_KEY itself. It is no
 argument, because other programs can read those, and it is never printed.
 
@@ -26,8 +28,8 @@ FOLDER then holds the files and made.json: for each file the prompt, model, sett
 date, hash and cost. What is already there and unchanged is not asked for again. No
 request is made that could take the cost of this folder over --limit.
 
---list writes what may be shown to anybody into FILE: the sound effects without their
-hash and cost, and no speech.
+--list writes what may be shown to anybody into FILE: the sound effects of every FOLDER
+without their hash and cost, and no speech.
 """
 
 import argparse
@@ -47,6 +49,8 @@ FORMAT = "mp3_44100_128"
 # service may charge less and then says so.
 COST_OF_SECOND = 40
 COST_OF_LETTER = 1
+# What the plan calls the neighbours of a text, and what the service does.
+NEIGHBOURS = {"before": "previous_text", "after": "next_text"}
 SHOWN = ("file", "prompt", "model", "settings", "date")
 
 
@@ -122,6 +126,7 @@ def request_for(sound):
     """Where to ask, and what."""
     if "voice" in sound:
         body = {"text": sound["text"], "model_id": sound["model"], "voice_settings": sound.get("settings", {})}
+        body.update({theirs: sound[ours] for ours, theirs in NEIGHBOURS.items() if sound.get(ours)})
         return f"/v1/text-to-speech/{sound['voice']}", body
     return "/v1/sound-generation", {
         "text": sound["prompt"],
@@ -218,15 +223,18 @@ def shown(made):
 
 def main(arguments, environment, address=ADDRESS):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("places", nargs=2, metavar="PLACE", help="PLAN FOLDER, or with --list FOLDER FILE")
+    parser.add_argument("places", nargs="+", metavar="PLACE", help="PLAN FOLDER, or with --list FOLDER... FILE")
     parser.add_argument("--limit", type=int, default=1000, help="the most that FOLDER may cost")
     parser.add_argument("--dry-run", action="store_true", help="only say what is missing and what it should cost")
     parser.add_argument("--list", action="store_true", help="write what may be shown to anybody")
     options = parser.parse_args(arguments)
-    first, second = map(Path, options.places)
+    if len(options.places) < 2 or len(options.places) > 2 and not options.list:
+        parser.error("PLAN FOLDER, or with --list FOLDER... FILE")
+    *folders, second = map(Path, options.places)
+    first = folders[0]
     try:
         if options.list:
-            write_json(second, shown(read_made(first)))
+            write_json(second, [entry for folder in folders for entry in shown(read_made(folder))])
             return 0
         plan = json.loads(first.read_text(encoding="utf-8"))
         if options.dry_run:
