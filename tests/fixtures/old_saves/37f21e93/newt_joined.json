@@ -1,0 +1,154 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 7
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 12
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 1
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 1
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 18
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 6
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"swarm_descent",
+				"shed_husk"
+			],
+			"experience": 420,
+			"given_name": "",
+			"hp": 42,
+			"known_moves": [
+				"wraith_pounce",
+				"locust_rasp",
+				"tomb_dust",
+				"shed_husk",
+				"swarm_descent"
+			],
+			"level": 6,
+			"species": "ampust",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles",
+				"neck": "green_neckerchief"
+			},
+			"equipped_moves": [
+				"leaf_flick",
+				"burr_toss",
+				"stump_bump",
+				"dew_rest"
+			],
+			"experience": 765,
+			"given_name": "Tuffet",
+			"hp": 34,
+			"known_moves": [
+				"leaf_flick",
+				"burr_toss",
+				"stump_bump",
+				"dew_rest"
+			],
+			"level": 3,
+			"species": "mossling",
+			"status": "",
+			"tended": false
+		},
+		{
+			"cosmetics": {},
+			"equipped_moves": [
+				"pond_slap",
+				"reed_lash",
+				"brook_spout",
+				"still_pool"
+			],
+			"experience": 0,
+			"given_name": "Puddle",
+			"hp": 44,
+			"known_moves": [
+				"pond_slap",
+				"reed_lash",
+				"brook_spout",
+				"still_pool"
+			],
+			"level": 5,
+			"species": "brackenewt",
+			"status": "",
+			"tended": false
+		}
+	],
+	"player": {
+		"position": [
+			1794.88562011719,
+			749.9248046875
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"sanctuary": [],
+	"version": 2,
+	"world": {
+		"befriended_mossling": true,
+		"brackenewt_joined": true,
+		"familiar_name": "Pip",
+		"journal_battled_ampust": true,
+		"journal_battled_cindervole": true,
+		"journal_battled_mossling": true,
+		"journal_friend_ampust": true,
+		"journal_friend_brackenewt": true,
+		"journal_friend_mossling": true,
+		"journal_met_ampust": "company",
+		"journal_met_brackenewt": "helped",
+		"journal_met_cindervole": "trusted",
+		"journal_met_mossling": "came",
+		"journal_seen_ampust": "town",
+		"journal_seen_brackenewt": "pool",
+		"journal_seen_cindervole": "cindervole",
+		"journal_seen_mossling": "mossling",
+		"journal_seen_srmimilghel": "srmimilghel",
+		"journal_watched_ampust": true,
+		"journal_watched_brackenewt": true,
+		"journal_watched_mossling": true,
+		"party_explained": true,
+		"pool_snags_cleared": 3
+	}
+}
