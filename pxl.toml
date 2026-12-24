@@ -440,6 +440,16 @@ out = "assets/gen/battle/intent_recover.png"
 scale = 1
 composition = "battle_backdrop_forest"
 out = "assets/gen/battle/backdrop_forest.png"
+
+[[images]]
+scale = 1
+composition = "battle_backdrop_hollow"
+out = "assets/gen/battle/backdrop_hollow.png"
+
+[[images]]
+scale = 1
+composition = "battle_backdrop_town"
+out = "assets/gen/battle/backdrop_town.png"
 #
 #
 # === set: water and mill ===
@@ -1061,6 +1071,16 @@ out = "assets/gen/effects/status_dazed.png"
 scale = 1
 composition = "effect_drowsy"
 out = "assets/gen/effects/status_drowsy.png"
+
+[[images]]
+scale = 1
+composition = "effect_faint"
+out = "assets/gen/effects/faint.png"
+
+[[images]]
+scale = 1
+composition = "effect_friend"
+out = "assets/gen/effects/befriended.png"
 #
 #
 #

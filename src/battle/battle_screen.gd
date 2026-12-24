@@ -19,6 +19,11 @@ const LIST := Rect2(232, 206, 390, 146)
 ## Under the player's card while a list is open.
 const BACK := Rect2(18, 305, 206, 47)
 const BUBBLE := Vector2(28, 32)
+## The one rival of the prototype. His picture shows who sends the creatures.
+const RIVAL_NAME := "Corin Vale"
+const RIVAL_PICTURE := "res://assets/gen/corin_portrait.png"
+const RIVAL_FRAME := Rect2(516, 14, 106, 104)
+const RIVAL_SECONDS := 0.25
 
 ## How long a line stays: this long, and longer for each letter.
 const LINE_SECONDS := 0.45
@@ -45,6 +50,8 @@ var _parties: Array[Array] = [[], []]
 var _names: Array[String] = ["", ""]
 var _satchel: InventoryModel
 var _view: Control
+var _backdrop: TextureRect
+var _rival: NinePatchRect
 var _message: NinePatchRect
 var _hint: NinePatchRect
 var _bubble: TextureRect
@@ -61,9 +68,14 @@ func _ready() -> void:
 
 
 ## Play a whole battle and return its result, see BattleState.result(). Food for
-## a wild creature is taken out of the satchel.
+## a wild creature is taken out of the satchel. `place` is where they stand, see
+## ExplorationWorld.battle_place().
 func fight(
-	party: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, satchel: InventoryModel
+	party: Array[CreatureInstance],
+	opponents: Array[CreatureInstance],
+	kind: BattleState.Kind,
+	satchel: InventoryModel,
+	place := &"forest"
 ) -> StringName:
 	_kind = kind
 	_parties = [party.duplicate(), opponents.duplicate()]
@@ -74,9 +86,14 @@ func fight(
 		actors[side].hide()
 	_close_menu()
 	_message.hide()
+	_rival.hide()
+	_backdrop.texture = BattleArt.texture("backdrop_" + place)
 	show()
 	state = BattleState.create(party, opponents, kind)
+	if kind == BattleState.Kind.RIVAL:
+		await _introduce_rival()
 	await _play(state.opening_events(), "")
+	_dismiss_rival()
 	while state.result().is_empty():
 		if state.needs_replacement():
 			_open_replacements()
@@ -109,11 +126,41 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 	for event in events:
 		_tween = create_tween()
 		_show_event(event, _tween)
-		var line := BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat)
-		_label_of(_message).text = line
-		_tween.tween_interval(LINE_SECONDS + LETTER_SECONDS * line.length())
-		await _tween.finished
+		var effect := BattleArt.effect_of(event)
+		if not effect.is_empty():
+			# The end of a battle has no side, and the friend was the opponent.
+			actors[OPPONENT if event.kind == &"ended" else event.side].play_effect(effect)
+		await _tell(BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat))
 	_message.hide()
+
+
+## Show this line until the motion that was added to the tween is over and there
+## was time to read it.
+func _tell(line: String) -> void:
+	_label_of(_message).text = line
+	_tween.tween_interval(LINE_SECONDS + LETTER_SECONDS * line.length())
+	await _tween.finished
+
+
+func _introduce_rival() -> void:
+	_message.show()
+	_tween = create_tween()
+	_show_rival(_tween)
+	await _tell("%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname])
+
+
+func _show_rival(tween: Tween) -> void:
+	_rival.modulate.a = 0.0
+	_rival.show()
+	tween.tween_property(_rival, "modulate:a", 1.0, RIVAL_SECONDS)
+
+
+## Nobody waits for him to go.
+func _dismiss_rival() -> void:
+	if _rival.visible:
+		var tween := create_tween()
+		tween.tween_property(_rival, "modulate:a", 0.0, RIVAL_SECONDS)
+		tween.tween_callback(_rival.hide)
 
 
 func _show_event(event: BattleEvent, tween: Tween) -> void:
@@ -134,35 +181,35 @@ func _show_event(event: BattleEvent, tween: Tween) -> void:
 		&"left":
 			actor.leave(tween)
 		&"move":
+			actor.take_stance("waiting" if data.kind == OpponentChoice.GUARD else "ready")
 			if data.kind == OpponentChoice.STRIKE:
 				actor.lunge(tween)
-			else:
+			elif actor.stance != "waiting":
 				actor.hop(tween)
 		&"damage":
-			actor.flash(tween)
+			actor.shine(BattleActor.STRUCK)
+			actor.recoil(tween)
 			_move_hp(card, data.hp, tween)
-			var move := ContentCatalog.move(data.cause)
-			actor.play_effect(tween, "affinity_" + String(move.affinity).to_lower() if move != null else "status_" + data.cause)
 		&"heal":
-			actor.glow(tween)
+			if data.amount > 0:
+				actor.shine(BattleActor.HEALED)
 			_move_hp(card, data.hp, tween)
-			actor.play_effect(tween, "heal")
 		&"stage":
 			card.set_stage(data.stat, data.stage)
-			if data.change != 0:
-				actor.play_effect(tween, "stat_up" if data.change > 0 else "stat_down")
 		&"status":
 			card.set_status(data.status)
-			actor.play_effect(tween, "status_" + data.status)
-		&"guarded":
-			actor.play_effect(tween, "guard")
 		&"status_ended":
 			card.set_status(&"")
+		&"counter_charged":
+			actor.take_stance("ready")
 		&"fainted":
 			actor.faint(tween)
 		&"offered":
 			if data.accepted:
 				actor.hop(tween)
+		&"ended":
+			if _kind == BattleState.Kind.RIVAL:
+				_show_rival(tween)
 
 
 func _move_hp(card: BattleCard, hp: int, tween: Tween) -> void:
@@ -380,6 +427,8 @@ func _show_intent() -> void:
 	var at := actor.position + Vector2(minf(actor.reach.x, 90) - 4, -actor.reach.y - 18)
 	_bubble.position = at.clamp(Vector2.ZERO, VIEW_SIZE - BUBBLE).round()
 	_bubble.show()
+	# Whoever knows the field journal sees it before choosing, not only after.
+	actor.take_stance("waiting" if intent == OpponentChoice.GUARD else "ready")
 
 
 ## Keys and gamepad buttons work the same on every button, and at once when
@@ -418,7 +467,7 @@ func _build() -> void:
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_view)
-	BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
+	_backdrop = BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, FEET[side]))
 		cards.append(BattleCard.new(side, CARDS[side]))
@@ -426,6 +475,9 @@ func _build() -> void:
 		_view.add_child(actors[side])
 	for card in cards:
 		_view.add_child(card)
+	_rival = BattleArt.frame(_view, "card_opponent", RIVAL_FRAME)
+	var portrait := BattleArt.picture(_rival, load(RIVAL_PICTURE), Vector2(5, 5))
+	portrait.scale = Vector2.ONE * BattleActor.PIXEL / BattleActor.VIEW_SCALE
 	_bubble = BattleArt.picture(_view, BattleArt.texture("intent_bubble"), Vector2.ZERO)
 	_bubble_icon = BattleArt.picture(_bubble, null, Vector2(6, 5))
 	_hint = _add_text_box(HINT)

@@ -7,20 +7,42 @@ extends Control
 const PIXEL := 4
 ## Interface pixels are drawn at 2x, so this is a creature pixel in the view.
 const VIEW_SCALE := 2.0
-const BRIGHT := Color(3.5, 3.5, 3.5)
-## Pictures of 32 x 32 in a row, as large as a common creature.
-const EFFECTS := "res://assets/gen/effects/%s.png"
 const EFFECT_FRAMES := 4
 const EFFECT_SIZE := 32
 const EFFECT_FRAME_SECONDS := 0.1
-const HEALED := Color(0.8, 1.9, 1.1)
+## These fly to the right, so against the player's creature they are mirrored.
+const FLYING_EFFECTS: Array[String] = ["affinity_air", "affinity_beast", "affinity_dragon"]
+
+## What a creature is tinted with for a moment when it is hit or healed.
+const STRUCK := Color(1.45, 1.4, 1.3)
+const HEALED := Color(0.9, 1.35, 1.0)
+const SHINE_SECONDS := 0.3
+## No second shine begins sooner than this after the first, however fast the
+## events are played: light that flickers can harm people.
+const SHINE_PAUSE := 0.5
+
+## Creatures that show what they are about to do. "ready" is how they stand
+## otherwise. Each is a list of pictures and how many seconds they last.
+const STANCES: Dictionary[StringName, Dictionary] = {
+	&"antlermoth": {
+		"ready": {"antlermoth_guardian_roused": 1.2, "antlermoth_guardian_idle_0": 0.6},
+		"waiting": {"antlermoth_guardian_calmed": 1.0},
+	},
+}
 
 var portrait := CreaturePortrait.new()
 ## How far the creature reaches up from its feet and to the sides.
 var reach := Vector2.ZERO
+## The stance of a creature in STANCES, otherwise empty.
+var stance := ""
 
 var _shadow: TextureRect
 var _effect: TextureRect
+## Both keep their own time. Whoever hurries through the events moves on without
+## waiting for them, and they never flicker.
+var _effect_tween: Tween
+var _shine_tween: Tween
+var _species: StringName
 var _rest := Vector2.ZERO
 ## Towards the other side.
 var _forward: Vector2
@@ -63,9 +85,29 @@ func stand(creature: CreatureInstance) -> void:
 	# Over the middle of the creature.
 	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
 	_effect.hide()
+	for tween: Tween in [_effect_tween, _shine_tween]:
+		if tween != null:
+			tween.kill()
 	portrait.modulate = Color.WHITE
+	_species = creature.definition.id
+	stance = ""
+	take_stance("ready")
 	_shadow.show()
 	show()
+
+
+## "ready" or "waiting"; only creatures in STANCES look different.
+func take_stance(next: String) -> void:
+	if not STANCES.has(_species) or stance == next:
+		return
+	stance = next
+	var frames := SpriteFrames.new()
+	frames.add_animation(&"idle")
+	frames.set_animation_speed(&"idle", 1.0)
+	var pictures: Dictionary = STANCES[_species][next]
+	for id: String in pictures:
+		frames.add_frame(&"idle", load("res://assets/gen/%s.png" % id), pictures[id])
+	portrait.take_stance(frames)
 
 
 ## The player-authored sprites have a finer grain. They take the whole number
@@ -99,19 +141,29 @@ func hop(tween: Tween) -> void:
 	tween.tween_method(_shift, Vector2(0, -10), Vector2.ZERO, 0.12)
 
 
-func flash(tween: Tween) -> void:
-	tween.tween_method(_show_flash, 0.0, 6.0, 0.36)
+## Pushed back by a hit.
+func recoil(tween: Tween) -> void:
+	tween.tween_method(_shift, -_forward * 6, Vector2.ZERO, 0.3)
 
 
-func glow(tween: Tween) -> void:
-	tween.tween_property(portrait, "modulate", HEALED, 0.15)
-	tween.tween_property(portrait, "modulate", Color.WHITE, 0.25)
+## Brightens once and fades, never twice within SHINE_PAUSE.
+func shine(color: Color) -> void:
+	if _shine_tween != null and _shine_tween.is_running():
+		return
+	_shine_tween = create_tween()
+	_shine_tween.tween_method(_tint, color, Color.WHITE, SHINE_SECONDS)
+	_shine_tween.tween_interval(SHINE_PAUSE - SHINE_SECONDS)
 
 
-## An effect over the creature, at the same time as the motion added before it.
-func play_effect(tween: Tween, id: String) -> void:
-	(_effect.texture as AtlasTexture).atlas = load(EFFECTS % id)
-	tween.parallel().tween_method(_show_effect, 0.0, float(EFFECT_FRAMES), EFFECT_FRAMES * EFFECT_FRAME_SECONDS)
+## An effect over the creature. It takes the place of the one before.
+func play_effect(id: String) -> void:
+	if _effect_tween != null:
+		_effect_tween.kill()
+	(_effect.texture as AtlasTexture).atlas = load(BattleArt.EFFECT_FOLDER + id + ".png")
+	_effect.flip_h = _is_mirrored and FLYING_EFFECTS.has(id)
+	_show_effect(0.0)
+	_effect_tween = create_tween()
+	_effect_tween.tween_method(_show_effect, 0.0, float(EFFECT_FRAMES), EFFECT_FRAMES * EFFECT_FRAME_SECONDS)
 
 
 func _show_effect(progress: float) -> void:
@@ -126,11 +178,9 @@ func faint(tween: Tween) -> void:
 	tween.tween_callback(hide)
 
 
-## Bright and pushed back in every other step.
-func _show_flash(progress: float) -> void:
-	var struck := int(progress) % 2 == 0 and progress < 6.0
-	portrait.modulate = BRIGHT if struck else Color.WHITE
-	_shift(-_forward * 4 if struck else Vector2.ZERO)
+## How far it has faded in or out is up to another tween.
+func _tint(color: Color) -> void:
+	portrait.modulate = Color(color, portrait.modulate.a)
 
 
 ## Whole pixels only, so that the art stays on its grid.
