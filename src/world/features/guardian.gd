@@ -1,0 +1,118 @@
+extends WorldFeature
+## Antlermoth stands before the spring in the Hollow. It has seen people take the
+## water once. It cannot be befriended; once it is calm it steps aside and stays.
+
+const CALMED := &"guardian_calmed"
+const ENCOUNTER := &"hollow_guardian"
+const SPEAKER := "Antlermoth"
+
+const ON_WATCH := Vector2(2451, 513)
+## North of the way to the sluice.
+const ASIDE := Vector2(2436, 351)
+const REACH := 126.0
+## Half the ground it stands on.
+const BODY := Vector2(66, 24)
+const STEP_SECONDS := 1.5
+const BREATH_SECONDS := 1.0
+
+const PICTURE := "antlermoth_guardian_%s"
+const BREATHS: Array[String] = ["idle_0", "idle_1"]
+
+const MEETING: PackedStringArray = [
+	"Four eyes open, one after the other. It was not asleep.",
+	"Behind it, roots have closed a channel that people once cut. The channel is dry.",
+	"It has seen the water leave this place once before.",
+]
+## How it behaves from half its health down, told before it matters.
+const JOURNAL := "Field journal"
+const WARNING: PackedStringArray = [
+	"Antlermoth. Once it is hurt, it lowers its antlers and holds quite still.",
+	"Do not strike it then. It takes the blow and gives it back three times as hard. Use the moment to recover.",
+]
+const QUESTION := "It will not let you pass. What do you do?"
+const ANSWERS: PackedStringArray = ["Step back", "Stand before it"]
+const CALMING: PackedStringArray = [
+	"It lifts its antlers and looks at you for a long time. You are still here, and you have cut nothing.",
+	"The four eyes sink half shut. It steps aside. Behind it the roots let go of each other, and you hear water.",
+]
+const AT_PEACE := {
+	WaterDecision.UNDECIDED: ["It watches you and the sluice, and lets you pass."],
+	WaterDecision.TOWN: ["It listens to the water running away toward the town. It does not stop it. It does not look at you, either."],
+	WaterDecision.POOL: ["It listens to the water running down to the pool. One after the other, its eyes fall shut."],
+}
+
+var _antlermoth: Sprite2D
+var _breath := 0.0
+## While it is faced, battled or walking, the key does nothing else here.
+var _busy := false
+
+
+func setup() -> void:
+	y_sort_enabled = true
+	_antlermoth = WorldArt.stand(self, WorldArt.generated(PICTURE % BREATHS[0]), ON_WATCH)
+	session.world_state.changed.connect(func(_key: StringName) -> void: _take_place())
+	_take_place()
+
+
+func interact(player_position: Vector2) -> bool:
+	if player_position.distance_to(_antlermoth.position) > REACH:
+		return false
+	# The roots behind it have their own answer.
+	if not _is_calm() and player_position.x > _antlermoth.position.x + BODY.x:
+		return false
+	if not _busy:
+		_meet()
+	return true
+
+
+func blocks(position_value: Vector2) -> bool:
+	# Another feature may ask while it is set up, before this one is.
+	return _antlermoth != null and Rect2(_antlermoth.position - BODY, BODY * 2).has_point(position_value)
+
+
+func _process(delta: float) -> void:
+	if _busy or _is_calm():
+		return
+	_breath = fmod(_breath + delta, BREATH_SECONDS * BREATHS.size())
+	_show(BREATHS[int(_breath / BREATH_SECONDS)])
+
+
+func _meet() -> void:
+	_busy = true
+	if _is_calm():
+		await dialogue.say(SPEAKER, AT_PEACE[WaterDecision.made(session.world_state)])
+	else:
+		await _face()
+	_busy = false
+
+
+func _face() -> void:
+	await dialogue.say(SPEAKER, MEETING)
+	await dialogue.say(JOURNAL, WARNING)
+	_show("roused")
+	# The first answer changes nothing, because the player may be hurrying through.
+	if await dialogue.choose(QUESTION, ANSWERS) == 0:
+		return
+	var encounter := ContentCatalog.encounter(ENCOUNTER)
+	if await world.battle(encounter.create_party(), encounter.kind) != &"won":
+		return
+	session.world_state.set_fact(CALMED, true)
+	session.save()
+	_show("calmed")
+	await dialogue.say(SPEAKER, CALMING)
+	await create_tween().tween_property(_antlermoth, "position", ASIDE, STEP_SECONDS).finished
+
+
+## Where the saved facts say it is. During a meeting it walks there by itself.
+func _take_place() -> void:
+	if _is_calm() and not _busy:
+		_antlermoth.position = ASIDE
+		_show("calmed")
+
+
+func _is_calm() -> bool:
+	return session.world_state.get_fact(CALMED)
+
+
+func _show(pose: String) -> void:
+	_antlermoth.texture = WorldArt.generated(PICTURE % pose)

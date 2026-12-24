@@ -34,7 +34,6 @@ const KEEP_CLEAR: Array[Rect2] = [
 	POOL,
 	Rect2(666, 81, 204, 375),  # mill and garden
 	Rect2(150, 411, 222, 141),  # locomotive
-	Rect2(768, 555, 303, 300),  # sanctuary
 	Rect2(1500, 420, 312, 129),  # ferns to watch from
 	Rect2(1815, 657, 105, 84),  # tracks at the pool
 	Rect2(1212, 975, 84, 90),  # a lost collar
@@ -66,7 +65,7 @@ const FOREST: Array[Array] = [
 	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
 	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
 	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
-	# Around the sanctuary.
+	# Beside the clinic.
 	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
 	["tree_birch", 867, 1173], ["tree_fir", 969, 1191], ["tree_oak", 1068, 1170],
 	# South of the path.

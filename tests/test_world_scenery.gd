@@ -144,8 +144,8 @@ func _check_solid() -> void:
 		var player_top := base.position.y - PLAYER_HEIGHT
 		_expect(player_top < -size.y and base.position.y > -size.y, "behind the %s the player is partly hidden" % house)
 	_expect(scenery.y_sort_enabled and world.y_sort_enabled, "whoever stands further down is in front")
-	# World features draw the mill keeper's house, the mill and the sanctuary's fence.
-	for place: Vector2 in [Vector2(540, 300), Vector2(777, 280), Vector2(920, 840), Vector2(815, 740)]:
+	# World features draw the mill keeper's house and the mill.
+	for place: Vector2 in [Vector2(540, 300), Vector2(777, 280)]:
 		_expect(world._is_blocked(place), "something solid is at %s" % place)
 
 

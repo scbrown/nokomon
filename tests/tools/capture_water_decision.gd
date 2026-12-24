@@ -51,7 +51,7 @@ func _talk() -> void:
 	var main := _start()
 	await _visit(main, Vector2(702, 366), "talk-1-mill")
 	await _visit(main, Vector2(1860, 660), "talk-2-tracks")
-	await _visit(main, Vector2(2490, 520), "talk-3-roots")
+	await _visit(main, Vector2(2523, 591), "talk-3-roots")
 	main.session.world_state.set_fact(&"guardian_calmed", true)
 	main.world.place_player(Vector2(2721, 582))
 	await _press(KEY_F)

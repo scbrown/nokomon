@@ -1,7 +1,6 @@
 class_name ExplorationWorld
 extends Node2D
 
-signal encounter_requested(creature_name: String, behavior: String)
 ## The player wants to change who travels along.
 signal sanctuary_requested
 
@@ -12,6 +11,7 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
+const WILD_LEVEL := 4
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -25,6 +25,8 @@ const HOLLOW_ENTRANCE_BOTTOM := 620
 const HOLLOW_GROUND := Color("#172422")
 
 var player: PlayerController
+## Runs a battle for battle(), with the same arguments and result. Main sets it.
+var battle_runner: Callable
 var _camera: Camera2D
 var _wild: WildCreatures
 var _creatures: Array[VisibleCreature]:
@@ -58,8 +60,6 @@ func _ready() -> void:
 	_wild = WildCreatures.new()
 	_wild.name = "WildCreatures"
 	_wild.world = self
-	_wild.encounter_requested.connect(encounter_requested.emit)
-	encounter_requested.connect(_wild.begin_encounter.unbind(2))
 	add_child(_wild)
 	queue_redraw()
 
@@ -89,6 +89,20 @@ func try_interact() -> bool:
 		if feature.interact(player.position):
 			return true
 	return _wild.try_interact()
+
+
+## Battle these creatures and wait for the end. Returns won, lost, withdrawn or
+## befriended. After a loss the player already stands at the clinic.
+func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	_wild.begin_encounter()
+	return await battle_runner.call(opponents, kind)
+
+
+## Battle a creature of the world. It wears what it wears there.
+func start_encounter(found: VisibleCreature) -> StringName:
+	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), WILD_LEVEL)
+	wild.cosmetics = found.cosmetics.duplicate()
+	return await battle([wild], BattleState.Kind.WILD)
 
 
 ## The world rests while the player may not move. An encounter is over when they

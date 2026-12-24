@@ -53,7 +53,7 @@ func _play(goes_to: String) -> void:
 	_expect((await _walk_right(main, Vector2(2500, 510))) < 2544, "roots close the way")
 	_expect((await _walk_right(main, Vector2(2500, 200))) < 2544, "and there is no way around")
 	_expect((await _walk_right(main, Vector2(2500, 900))) < 2544, "on either side")
-	_expect((await _talk(main, Vector2(2500, 510))).size() > 0, "the roots explain themselves")
+	_expect((await _talk(main, Vector2(2523, 591))).size() > 0, "the roots explain themselves")
 	_expect(WaterDecision.made(main.session.world_state) == "", "nothing is decided")
 
 	# Calm: the way opens, and both costs are named before the choice.
@@ -116,9 +116,11 @@ func _check_newcomer(main: Main) -> void:
 	await _physics(4)
 	await _press(KEY_F)
 	_expect(main.battle.visible, "the new creature can be met")
-	_expect(main.battle.enemy_creature.definition == ContentCatalog.creature(&"mirewarden"), "and is a Mirewarden")
-	main.battle._on_withdraw()
-	await main.battle.battle_finished
+	_expect(main.battle.state.active(1).definition == ContentCatalog.creature(&"mirewarden"), "and is a Mirewarden")
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node("Withdraw") as Button).pressed.emit()
+	await main.battle.hidden
 	await _settle()
 
 
@@ -131,7 +133,10 @@ func _check_rest(main: Main, goes_to: String) -> void:
 	_expect(_treats(main) == start, "no treat without a rest")
 	for round in 2:
 		main.session.party[0].receive_damage(5)
-		await _talk(main, ExplorationWorld.CLINIC_DOOR)
+		main.world.get_node("Clinic")._put_player(ClinicInside.at(Vector2(218, 276)), "up")
+		await _physics(3)
+		await _press(KEY_F)
+		await _listen(main)
 		_expect(not main.session.needs_care(), "the clinic works")
 		if round == 1:
 			# A treat still waits after a restart.

@@ -4,8 +4,6 @@ extends Node2D
 ## CreatureBehavior decides, and settles what becomes of them after an encounter.
 ## Nothing moves while the player may not: in a menu, a dialogue or a battle.
 
-signal encounter_requested(creature_name: String, behavior: String)
-
 const TOUCH_RADIUS := 78.0
 ## Nobody hunts the player for so long after an encounter.
 const SAFE_SECONDS := 8.0
@@ -139,9 +137,9 @@ func _friend_count() -> int:
 	return session.party.size() + session.sanctuary.size() if session != null else 0
 
 
-func _on_approached(creature_name: String, behavior: String, creature: VisibleCreature) -> void:
+func _on_approached(creature: VisibleCreature) -> void:
 	_met = creature
-	encounter_requested.emit(creature_name, behavior)
+	world.start_encounter(creature)
 
 
 func _add_creature(spawn: SpawnDefinition) -> void:
@@ -156,7 +154,7 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	creature.position = spawn.position
 	if spawn.roams:
 		creature.behavior_rules = _make_behavior(definition.behavior, spawn)
-	creature.approached.connect(_on_approached.bind(creature))
+	creature.approached.connect(_on_approached.bind(creature).unbind(2))
 	if not spawn.after.is_empty():
 		creature.leave(spawn.return_seconds)
 

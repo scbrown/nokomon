@@ -65,9 +65,13 @@ func _start() -> void:
 
 ## A Mossling joins after a battle and is named at once.
 func _test_naming_a_new_friend() -> void:
-	_main._on_encounter_requested("Mossling", "curious")
-	_main.battle._on_offer_treat()
-	await _main.battle.battle_finished
+	_main.world.start_encounter(_main.world.creature_named("Mossling"))
+	while _main.battle.menu.get_child_count() == 0:
+		await process_frame
+	var offers := _main.battle.menu.get_children().filter(func(button: Node) -> bool: return button.name == &"Offer Food")
+	(offers[0] as Button).pressed.emit()
+	while not _main.progress.visible:
+		await process_frame
 	await _settle()
 	await _press("party")
 	_expect(_main.progress.visible and not _screen.visible, "the party stays closed until the EXP is counted")
@@ -229,11 +233,13 @@ func _test_satchel() -> void:
 
 
 func _test_sanctuary() -> void:
-	var feature := _main.world.get_node("Sanctuary")
-	_expect(feature._friends.size() == 2, "both friends can be seen there")
-	_main.world.place_player(feature.position + feature.GATE + Vector2(0, 40))
+	var clinic := _main.world.get_node("Clinic")
+	_expect(clinic.inside.guests.size() == 2, "both friends can be seen there")
+	for guest: ClinicGuest in clinic.inside.guests:
+		guest.stand_at(ClinicInside.at(Vector2(340, 120)))
+	clinic._put_player(ClinicInside.at(ClinicInside.SHELTER_REACH.get_center()), "up")
 	await _press("choose")
-	_expect(_screen.visible and _screen._mode == PartyScreen.Mode.SANCTUARY, "the sanctuary opens at its gate")
+	_expect(_screen.visible and _screen._mode == PartyScreen.Mode.SANCTUARY, "the sanctuary opens at its shelter")
 	var brackenewt := _session.party[2]
 	var cindervole := _session.sanctuary[0]
 	_screen._cards[2].grab_focus()
@@ -251,7 +257,8 @@ func _test_sanctuary() -> void:
 	await _press("choose")
 	_expect(_session.party[2] == cindervole and _session.sanctuary[0] == brackenewt, "they change places")
 	_expect(brackenewt.current_hp == brackenewt.max_hp() and brackenewt.status.is_empty(), "whoever stays rests")
-	_expect(feature._friends[0].creature_name == "Brackenewt", "seen in the sanctuary")
+	var seen: Array = clinic.inside.guests.map(func(guest: ClinicGuest) -> CreatureInstance: return guest.friend)
+	_expect(seen.has(brackenewt) and not seen.has(cindervole), "seen in the sanctuary")
 	_expect(_saved().sanctuary[0].definition == brackenewt.definition, "saved")
 
 	# All but one may stay, and the last must be able to battle.
@@ -284,7 +291,7 @@ func _test_restart() -> void:
 	_main.free()
 	await _start()
 	_expect(_names(_session.party + _session.sanctuary) == names, "everyone is where they were")
-	_expect(_main.world.get_node("Sanctuary")._friends.size() == 4, "as many as there is room for can be seen")
+	_expect(_main.world.get_node("Clinic").inside.guests.size() == _session.sanctuary.size(), "all of them can be seen")
 
 
 ## Every step works with the mouse too; touch is sent as a mouse click.

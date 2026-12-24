@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"antler_sweep"
+display_name = "Antler Sweep"
+description = "One slow swing of the whole crown."
+affinity = &"Beast"
+power = 10

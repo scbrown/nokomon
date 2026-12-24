@@ -6,7 +6,7 @@ extends WorldFeature
 ## The townspeople stand and talk there. This feature comes before it in the
 ## folder, so it can give a present first and then leave the talking to it.
 const Town := preload("res://src/world/features/town_water.gd")
-const REACH := 84.0
+const REACH := 60.0
 
 ## A `person` gives it, or it lies at `place`, or hangs so many source pixels above
 ## it. `lines` go with it.
@@ -26,7 +26,7 @@ const KEEPSAKES: Array[Dictionary] = [
 		],
 	},
 	{
-		"item": &"straw_boater", "place": Vector2(960, 447), "height": 12,
+		"item": &"straw_boater", "place": Vector2(912, 447), "height": 12,
 		"lines": ["A straw boater hangs on the fence. The wind from a passing train must have taken it."],
 	},
 	{

@@ -233,7 +233,7 @@ func _tell_joining(first_lines: PackedStringArray) -> void:
 		await dialogue.say(friend.nickname, ["%s joins your party." % friend.nickname])
 	else:
 		await dialogue.say(friend.nickname, [
-			"Your party is full, so %s goes ahead to the sanctuary beside the clinic." % friend.nickname
+			"Your party is full, so %s goes ahead to the sanctuary behind the clinic." % friend.nickname
 		])
 	_busy = false
 
