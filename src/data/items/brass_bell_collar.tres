@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brass_bell_collar"
+display_name = "Brass Bell Collar"
+description = "It hung from a branch in Fernwood. The goat that wore it stopped coming home long ago."
+category = 3
+icon_label = "L"
+can_use = true
+sort_order = 93

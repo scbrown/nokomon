@@ -104,9 +104,10 @@ func _run() -> void:
 	_pad(JOY_BUTTON_A)
 	await _settle()
 	_expect(not _box.visible and _name == "Wick", "an empty name becomes the suggestion: '%s'" % _name)
+	await _test_naming_board()
 	_say()
 	await _settle()
-	_expect(not _box._entry.visible, "no entry beside a line")
+	_expect(not _box._entry.visible and not _box._board.visible, "no entry beside a line")
 	_key(KEY_F)
 	await _settle()
 	_key(KEY_F)
@@ -123,6 +124,71 @@ func _run() -> void:
 	_box.free()
 	print("dialogue box: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## The same name written with a gamepad only, with touch and with the mouse.
+func _test_naming_board() -> void:
+	_ask()
+	await _settle()
+	_expect(root.get_visible_rect().encloses(_box._message.get_parent().get_parent().get_global_rect()), "the letters fit the smallest window")
+	# From DONE up to the Z, in the third row.
+	_pad(JOY_BUTTON_DPAD_UP)
+	_expect(_letter() == ".", "straight above DONE: %s" % _letter())
+	for step in 3:
+		_pad(JOY_BUTTON_DPAD_LEFT)
+	_expect(_letter() == "Z", "three to the left: %s" % _letter())
+	_pad(JOY_BUTTON_A)
+	_expect(_box._entry.text == "Z", "the first letter replaces the suggestion: %s" % _box._entry.text)
+	_stick(JOY_AXIS_LEFT_Y, -1.0)
+	_expect(_letter() == "p", "the stick moves too, now in small letters: %s" % _letter())
+	_pad(JOY_BUTTON_A)
+	_pad(JOY_BUTTON_X)
+	_pad(JOY_BUTTON_A)
+	_expect(_box._entry.text == "ZpP", "X changes the size of the letters: %s" % _box._entry.text)
+	_pad(JOY_BUTTON_B)
+	_expect(_box._entry.text == "Zp" and _box.visible, "B deletes the last one")
+	for letter in 14:
+		_pad(JOY_BUTTON_A)
+	_expect(_box._entry.text.length() == 12, "never more than 12: %s" % _box._entry.text)
+	var written := _box._entry.text
+	_pad(JOY_BUTTON_START)
+	await _settle()
+	_expect(not _box.visible and _name == written, "START accepts: %s" % _name)
+
+	# A held direction repeats.
+	_ask()
+	await _settle()
+	_box._board._hold(Vector2i.UP)
+	_box._board._process(0.5)
+	_expect(_box._board._cursor.y == 1, "a held direction repeats")
+	_box._board._hold(Vector2i.ZERO)
+	for letter in 6:
+		_pad(JOY_BUTTON_B)
+	_pad(JOY_BUTTON_START)
+	await _settle()
+	_expect(_name == "Wick", "nothing written keeps the suggestion: %s" % _name)
+
+	for press: Callable in [_click, _touch]:
+		_ask()
+		await _settle()
+		for place: Vector2i in [Vector2i(5, 0), Vector2i(8, 0), Vector2i(1, 3), Vector2i(0, 0), Vector2i(2, 3), Vector2i(4, 0)]:
+			press.call(_key_at(place))
+			await _settle()
+		_expect(_box._entry.text == "Fi E", "%s writes: '%s'" % [press.get_method(), _box._entry.text])
+		_key(KEY_N, "n")
+		await _settle()
+		press.call(_key_at(NamingBoard.DONE_PLACE))
+		await _settle()
+		_expect(not _box.visible and _name == "Fi En", "%s and keyboard together: '%s'" % [press.get_method(), _name])
+
+
+func _letter() -> String:
+	var cursor := _box._board._cursor
+	return _box._board._rows[cursor.y][cursor.x].text
+
+
+func _key_at(place: Vector2i) -> Vector2:
+	return (_box._board._rows[place.y][place.x] as Button).get_global_rect().get_center()
 
 
 func _say() -> void:
@@ -162,15 +228,17 @@ func _pad(button: JoyButton) -> void:
 		event.button_index = button
 		event.pressed = pressed
 		Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 ## A real stick sends many events for one push.
-func _stick() -> void:
+func _stick(axis := JOY_AXIS_LEFT_Y, direction := 1.0) -> void:
 	for value: float in [0.3, 0.7, 0.9, 1.0, 0.95, 0.2, 0.0]:
 		var event := InputEventJoypadMotion.new()
-		event.axis = JOY_AXIS_LEFT_Y
-		event.axis_value = value
+		event.axis = axis
+		event.axis_value = value * direction
 		Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _click(at: Vector2) -> void:
