@@ -75,6 +75,7 @@ func _run() -> void:
 	_main.session.world_state.set_fact(SlagWater.BEFRIENDED, true)
 	_main.session.world_state.set_fact(SlagWater.LAST_DRINK, 1)
 	_slag._snail.leave(0.0)
+	_slag._words.be_quiet()
 	_slag._trail.clear()
 	_slag._wet_ground.queue_redraw()
 	_main.session.clock.day = 2
