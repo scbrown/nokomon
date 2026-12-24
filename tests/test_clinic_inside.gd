@@ -254,6 +254,19 @@ func _go_out() -> void:
 	await _walk("move_down", 0.3)
 	await _through_the_door()
 	_expect(_area() == Area.ROOM, "back through the wall into the room")
+	# Whoever has just come in can turn round and use the key.
+	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR)
+	await _physics(2)
+	await _press(KEY_F)
+	await _seconds(DOOR_SECONDS)
+	_expect(_area() == Area.SANCTUARY, "the back door answers the key where one comes in")
+	_expect(not _main.dialogue.visible, "and nobody else does")
+	# The same holds for every door.
+	for way: Array in [
+		[ClinicInside.BY_FRONT_DOOR, ClinicInside.FRONT_MAT], [ClinicInside.BY_BACK_DOOR, ClinicInside.BACK_DOORWAY],
+		[ClinicInside.BY_BACK_STEP, ClinicInside.BACK_STEP],
+	]:
+		_expect(way[1].has_point(way[0]), "the door at %s answers where one comes in" % way[0])
 	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
 	await _physics(2)
 	await _press(KEY_F)

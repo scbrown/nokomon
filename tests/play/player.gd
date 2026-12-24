@@ -8,6 +8,7 @@ extends Node
 ## play/order says what to play:
 ##
 ##     part    story, restart or other, see story.gd
+##     way     all steps, or where the hints lead: hints or badly, see story.gd
 ##     broken  a step during which no key arrives, to see that it is noticed
 ##     until   the last step to play
 ##     state   for restart: the state the game must still be in
@@ -69,7 +70,9 @@ func play_steps() -> void:
 	hands.on_battle = _fight
 	hands.on_seen = _on_seen
 	mind.on_line = func() -> void: await look_for_cut_text(hands.main.battle)
-	hands.on_move_choice = _choose_move
+	mind.is_careless = order.get("way", "") == Story.BADLY
+	if not mind.is_careless:
+		hands.on_move_choice = _choose_move
 	await hands.wait(0.5)
 	var steps := story.steps(order.part)
 	report({"steps": steps.map(func(step: Dictionary) -> Array: return [step.id, step.title])})

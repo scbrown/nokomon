@@ -66,7 +66,10 @@ what lies buried nearby and opens the way to an old den.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
-  Srmimilghel, at levels 6, 5 and 6. He waits on the path, can always be walked
+  Srmimilghel, at levels 6, 5 and 6. Against six that are fit to battle he brings a
+  fourth, Plumb the Brackenewt at level 6, and says so: otherwise six
+  friends who have only just joined would beat him at the first try. He waits on the
+  path, can always be walked
   around, and only talks until the player has two creatures fit to battle. After
   the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
@@ -81,6 +84,16 @@ what lies buried nearby and opens the way to an old den.
   Antlermoth, three creatures and sensible choices win about two times in three or a
   little more, two about one time in three, one never. The test
   `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
+- **Ready or not:** whoever follows the hints should arrive ready. `Readiness`
+  works out how a plain exchange of the hardest blows would end, from what the party
+  can do now and never from a level. Ready means that even somebody who strikes with
+  anything mostly wins. Until then the guide leads to friends,
+  to practice or, when the party is only tired, to the clinic. Corin says kindly that
+  he would wait, and at Antlermoth the familiar shows it. Both name how many friends like
+  these would be enough, or say that they have to grow stronger. Neither turns anybody away
+  who has two fit creatures, and a party that is strong enough hears nothing of it.
+  After a defeat the guide waits for a party that is clearly stronger than the one that
+  lost (**Proposal**).
 - **How long:** 60 to 90 minutes to the sluice. Sensible players are ready for Corin
   after about 7 wild battles and for Antlermoth soon after him, most of them against
   somebody new. A new move comes with the first levels, the first evolution around
@@ -146,6 +159,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   (heals or guards from half HP down, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
   three times for each creature: without that limit a healer holds out for ever.
+  Wild creatures do not recover, so that those battles stay short (**Proposal**).
   Otherwise it uses the technique with the most power, counting affinity and a status
   that makes it worse (Soaked against Electric), plus 4
   if its status or lowered stage would work. It knows only what a player could
@@ -375,7 +389,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
 | `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `observation` (a second way, by watching it, or none), `trait_id`, `adaptation_id`, `voice` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
-| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
+| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name`; `against_full_party`: who else comes against six; `ready_margin` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 | `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
@@ -533,7 +547,8 @@ Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of wh
 it wears there, or empty), `party_explained`, `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
-`brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
+`brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
+`hollow_guardian_lost_with` (how near a defeat there was, in percent), `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
@@ -613,12 +628,19 @@ steps follow the play-through above:
 | Two fit | fewer than two in the party can battle |
 | The pool | not `brackenewt_joined`, and not yet past the rival |
 | The lesson | not `adaptation_glow` |
+| More friends | not ready for the rival, or after him for the guardian; fewer than five in the party, and somebody in the wild has not joined yet |
+| Practice | not ready, and company enough |
+| Rest | ready, but too tired now |
 | The rival | not `rival_beaten` |
 | The Hollow | not `guardian_calmed` |
 | The sluice | no `water_goes_to`; needs no fit party |
 | The burrow | the water is decided, or one stone is gone, and not `adaptation_burrow` |
 | The stump | as the burrow, with `adaptation_burrow` and not `den_found` |
 | Free play | the water is decided and the den is found |
+
+"Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
+the `ready_margin` of the encounter; `test_readiness.gd` compares it with real battles.
+The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
 The pool may be left out (**Proposal**). The burrow and the stump are no part of the
