@@ -26,6 +26,8 @@ const GAP := 18.0
 const REACH := 72.0
 ## In the strap at the top of a screen, halfway between its title and its count.
 const BACK_AREA := Rect2(342, 33, 150, 54)
+## In an upright window that strap is so much higher.
+const UPRIGHT_RISE := 12.0
 ## A thumb that comes down this far beside the ring still finds it.
 const SLACK := 36.0
 const NO_FINGER := -1
@@ -175,6 +177,8 @@ func _place() -> void:
 	# Out of the way of the thumb.
 	var pause := _buttons[&"pause"]
 	pause.position = Vector2(interact.position.x, area.position.y)
+	var is_upright := Upright.is_upright(get_viewport().get_visible_rect().size)
+	_back.position.y = BACK_AREA.position.y - (UPRIGHT_RISE if is_upright else 0.0)
 	_walk(Vector2.ZERO)
 
 

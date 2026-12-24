@@ -27,6 +27,9 @@ const BURROW := &"burrow"
 const TUNNEL := &"tunnel"
 const MOSS := &"moss"
 const SHELTER := &"shelter"
+const SWIM := &"swim"
+const CROSSING := &"crossing"
+const FERRY := &"ferry"
 const FARMS := &"farms"
 const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
@@ -54,6 +57,9 @@ const LINES: Dictionary[StringName, String] = {
 	TUNNEL: "Let {name} dig at the old stump in north Fernwood.",
 	MOSS: "Keep still on the moss in south Fernwood, beside your prints.",
 	SHELTER: "In the morning, stand still by the prints before the Hollow.",
+	SWIM: "Stand still on the jetty at the ice pond, south of the town.",
+	CROSSING: "Let {name} swim the raft's line over the ice pond.",
+	FERRY: "In the evening, look out over the ice pond south of town.",
 	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
 	FARM_FOLK: "Ask at the farms about the old path: farmyard and orchard.",
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
@@ -85,6 +91,8 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		var left := _digging(world_state)
 		if left.is_empty():
 			left = _tracking(world_state)
+		if left.is_empty():
+			left = _swimming(world_state)
 		return _farms(world_state) if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
@@ -149,6 +157,15 @@ static func _tracking(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(Familiar.TRACK_FACT):
 		return MOSS
 	return &"" if world_state.get_fact(&"shelter_open") else SHELTER
+
+
+## What is left of learning to swim, and of what lies across the water, or empty.
+static func _swimming(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.SWIM_FACT):
+		return SWIM
+	if not world_state.get_fact(&"pond_stone_read"):
+		return CROSSING
+	return &"" if world_state.get_fact(&"pond_ferry_seen") else FERRY
 
 
 ## The farms are no part of the story either, so they come last. Whoever has been there

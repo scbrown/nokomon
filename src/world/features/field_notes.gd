@@ -1,7 +1,8 @@
 extends WorldFeature
 ## The player writes the Field Journal on the way: whoever comes into sight gets a
 ## picture, whoever stands still near a wild creature learns how it lives, and what the
-## night and the rain change for one is written down as soon as it is seen.
+## night and the rain change for one is written down as soon as it is seen. Friends who
+## walk along for long enough show what hurts them.
 
 const Pool := preload("res://src/world/features/pool.gd")
 
@@ -10,6 +11,8 @@ const SIGHT := 300.0
 ## A creature that hides is not seen.
 const CLEAR := 0.6
 const WATCH_SECONDS := 4.0
+## Walking together goes into the journal in pieces of so many seconds.
+const TRAVEL_STEP := 10
 ## Above the head of the player while they write.
 const NOTEBOOK_PLACE := Vector2(0, -72)
 const NOTEBOOK: Array[Texture2D] = [
@@ -20,6 +23,8 @@ const NOTEBOOK: Array[Texture2D] = [
 
 ## Seconds of watching so far, by species. Walking on interrupts it and loses nothing.
 var _watched: Dictionary[StringName, float] = {}
+## Seconds of walking that the journal has not counted yet.
+var _walked := 0.0
 var _notebook: Sprite2D
 
 
@@ -37,6 +42,7 @@ func _physics_process(delta: float) -> void:
 	if not player.input_enabled:
 		_notebook.hide()
 		return
+	_travel(delta)
 	var nearest: VisibleCreature
 	for creature in _creatures_in_sight():
 		var species := creature.creature_id()
@@ -52,6 +58,17 @@ func _physics_process(delta: float) -> void:
 		_watch(nearest.creature_id(), delta)
 	else:
 		_notebook.hide()
+
+
+func _travel(delta: float) -> void:
+	if world.player.velocity.is_zero_approx():
+		return
+	_walked += delta
+	if _walked < TRAVEL_STEP:
+		return
+	_walked -= TRAVEL_STEP
+	if session.journal.note_travel(session.party, TRAVEL_STEP):
+		session.save()
 
 
 func _watch(species: StringName, delta: float) -> void:

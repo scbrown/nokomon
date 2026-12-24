@@ -26,6 +26,8 @@ var session: GameSession:
 var on_first_turn: Callable
 ## Called with every new line of the battle.
 var on_line: Callable
+## Called when the techniques to choose from are open.
+var on_techniques: Callable
 ## Called while a move of the player's own creature gives HP back.
 var on_healing: Callable
 
@@ -282,6 +284,7 @@ func _take(choice: Dictionary) -> bool:
 			(instincts_used if move.is_instinct else techniques_used)[move.id] = true
 			pressed = await _press("Instinct" if move.is_instinct else "Techniques")
 			if pressed and not move.is_instinct:
+				await on_techniques.call()
 				pressed = await _press(move.display_name)
 	if not pressed:
 		return false
