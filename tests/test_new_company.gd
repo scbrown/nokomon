@@ -68,10 +68,12 @@ func _test_nobody_is_held_up() -> void:
 	await _win_over_mossling()
 	_expect(_guest() != null, "a new friend stands there")
 	var from := _main.world.player.position
-	Input.action_press("move_down")
+	# No tree stands in the way there.
+	Input.action_press("move_left")
 	await _physics(90)
-	Input.action_release("move_down")
-	_expect(_main.world.player.position.distance_to(from) > 300.0, "whoever walks on is not stopped")
+	Input.action_release("move_left")
+	var walked := _main.world.player.position.distance_to(from)
+	_expect(walked > 300.0, "whoever walks on is not stopped: %d" % walked)
 	_expect(_guest() == null, "and the friend has come along")
 	_end()
 
@@ -106,6 +108,9 @@ func _test_friend_goes_to_the_sanctuary() -> void:
 func _test_heart_asks_first() -> void:
 	await _start()
 	var ram := _main.world.creature_named("Ringram")
+	# The ring it lives in is known. Before that, the ring is looked at first.
+	for fact in FarmsLayout.LANDMARKS:
+		_main.session.world_state.set_fact(fact, true)
 	_main.world.place_player(ram.feet() + Vector2(0, 90))
 	await _until(func() -> bool: return ram.waits_for_player() and ram.is_in_reach())
 	await _key(KEY_F)
@@ -216,13 +221,14 @@ func _test_goal_fits_the_place() -> void:
 	notice.text = ""
 	await _until(func() -> bool: return notice.text == StoryGuide.LINES[StoryGuide.POOL])
 	_main.world.place_player(FarmsLayout.at(PASTURE))
-	await _physics(3)
-	_expect(notice.text.is_empty(), "nobody at the farms is sent to the pool: %s" % notice.text)
-	await _physics(600)
-	_expect(notice.text.is_empty(), "nor later: %s" % notice.text)
+	# There may be news from the journal, but no goal.
+	var goals := 0
+	for step in 600:
+		await physics_frame
+		goals += int(notice.text == StoryGuide.LINES[StoryGuide.POOL] and step > 2)
+	_expect(goals == 0, "nobody at the farms is sent to the pool: %d steps" % goals)
 	notice.add("A note")
-	await _physics(3)
-	_expect(notice.text == "A note", "but news is still told: %s" % notice.text)
+	await _until(func() -> bool: return notice.text == "A note")
 	_main.pause.open()
 	_expect(_main.pause._hint.text == StoryGuide.LINES[StoryGuide.POOL], "whoever asks is told the goal")
 	_main.pause.hide()

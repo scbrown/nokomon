@@ -23,6 +23,8 @@ func _run() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.save_store = SaveStore.new(temporary.get_current_dir().path_join("save.json"))
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
+	for fact in FarmsLayout.LANDMARKS:
+		_main.session.world_state.set_fact(fact, true)
 	root.add_child(_main)
 	await process_frame
 
