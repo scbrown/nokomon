@@ -28,6 +28,10 @@ func setup() -> void:
 		if thing[0] == "planks":
 			var size := WorldScenery.picture("planks").get_size() * ExplorationWorld.PIXEL
 			_planks.append(Rect2(Vector2(thing[1] - size.x / 2, thing[2] - size.y), size))
+	for thing in FarmsLayout.ALWAYS:
+		if thing[0] == "planks":
+			var size := WorldScenery.picture("planks").get_size()
+			_planks.append(FarmsLayout.area(Rect2(Vector2(thing[1] - size.x / 2, thing[2] - size.y), size)))
 	world.player._sprite.frame_changed.connect(_on_player_frame)
 	session.world_state.changed.connect(_on_fact_changed)
 	session.rested.connect(Sound.play.bind(&"world/clinic"))
@@ -61,7 +65,7 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 	# As dark and as far from everybody as the Hollow.
 	if DenInside.has_place(ear):
 		return &"hollow"
-	if ExplorationWorld.is_in_lane(ear):
+	if ExplorationWorld.is_at_farms(ear):
 		return &"farmland"
 	var goes_to := WaterDecision.made(world_state)
 	if ear.distance_to(POOL_MIDDLE) < POOL_REACH:
@@ -111,6 +115,10 @@ func _on_fact_changed(key: StringName) -> void:
 		Pool.SNAGS_CLEARED:
 			var is_last: bool = session.world_state.get_fact(key) >= Pool.SNAGS.size()
 			Sound.play(&"world/pool_free" if is_last else &"world/snag")
+		FarmsLayout.FOUND:
+			Sound.play(&"world/landmark")
+		_ when key in FarmsLayout.LANDMARKS:
+			Sound.play(&"world/landmark")
 		Pool.JOINED, &"befriended_galewit":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":

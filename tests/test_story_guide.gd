@@ -27,11 +27,17 @@ func _init() -> void:
 	_expect_step("the guardian is calm", two, calm, guide.SLUICE)
 	var digging := {&"adaptation_burrow": true}
 	var both := digging.merged({&"den_found": true})
+	var been_there := both.merged({&"farms_found": true})
+	var all_found := been_there.duplicate()
+	for fact in FarmsLayout.LANDMARKS:
+		all_found[fact] = true
 	for goes_to: String in ["town", "pool"]:
 		var decided := _with(calm, {&"water_goes_to": goes_to})
 		_expect_step("the water goes to the " + goes_to, two, decided, guide.BURROW)
 		_expect_step("and the familiar digs", two, _with(decided, digging), guide.TUNNEL)
-		_expect_step("and the den is found", two, _with(decided, both), guide.FREE_PLAY)
+		_expect_step("and the den is found", two, _with(decided, both), guide.FARMS)
+		_expect_step("and the farms are found", two, _with(decided, been_there), guide.LANDMARKS)
+		_expect_step("and all that is there", two, _with(decided, all_found), guide.FREE_PLAY)
 
 	# The burrow is no part of the story: it comes up early only for who began there.
 	var begun := {&"burrow_stones_cleared": 1}
@@ -53,7 +59,7 @@ func _init() -> void:
 		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
 		lines[text] = true
 		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
-	_expect(lines.size() == 11, "eleven different lines")
+	_expect(lines.size() == 13, "thirteen different lines")
 	_expect(guide.line(two, _state(pool_done)).begins_with("Soot watches"), "the familiar is called by its name")
 	for word: String in ["water", "sluice", "mill", "town", "pool", "choose", "decide"]:
 		for step: StringName in [guide.HOLLOW, guide.SLUICE]:

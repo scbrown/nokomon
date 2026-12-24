@@ -183,7 +183,7 @@ func _way_down() -> void:
 func _den() -> void:
 	# Whatever lies below the world keeps to its own ground.
 	var night := Rect2(DenInside.at(DenInside.DARK.position), DenInside.DARK.size * DenInside.PIXEL)
-	_expect(not night.intersects(Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE)), "the den is clear of the lane")
+	_expect(not night.intersects(FarmsLayout.AREA), "the den is clear of the farms")
 	_expect(not night.intersects(Rect2(ClinicInside.at(ClinicInside.DARK.position), ClinicInside.DARK.size * ClinicInside.PIXEL)), "and of the clinic")
 	var tunnel := _main.world.get_node("Tunnel")
 	var player := _main.world.player

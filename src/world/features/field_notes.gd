@@ -83,8 +83,8 @@ func _on_creature_met(creature: VisibleCreature) -> void:
 static func place_of(creature: VisibleCreature) -> String:
 	if ContentCatalog.spawn(creature.spawn.id) != null and not creature.spawn.whereabouts.is_empty():
 		return creature.spawn.id
-	if ExplorationWorld.is_in_lane(creature.position):
-		return "lane"
+	if ExplorationWorld.is_at_farms(creature.position):
+		return "farms"
 	var pool := Rect2(Pool.ORIGIN, Vector2.ONE * float(Pool.SIZE))
 	return "pool" if pool.grow(SIGHT).has_point(creature.position) else "forest"
 

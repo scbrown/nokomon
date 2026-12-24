@@ -83,8 +83,9 @@ outline in ink, what was built one in dark timber.
 data: the ground, the ditches, what always stands there and what belongs to each state.
 It knows what is solid. A map of the farms needs a new `FarmPlace` and no new code.
 
-The arch is 44 pixels wide. Every creature of 32 fits; an evolved one of 48 is wider than
-the arch, and its sides would be hidden for the moment in which it enters.
+The arch is 60 pixels wide and 45 high, and 48 between its solid sides, so a grown creature
+of 48 walks through it as well as a herd of small ones. Only the top of a very tall one is
+hidden for the moment in which it enters.
 
 ## The sample
 

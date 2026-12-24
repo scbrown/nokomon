@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"sparchin"
 creature = &"sparchin"
-position = Vector2(1096, 5566)
-whereabouts = "in the west lane"
+position = Vector2(-2580, 1251)
+whereabouts = "at the farm hedge"
 lowest_level = 4
 highest_level = 6
-home = Rect2(876, 5486, 640, 120)
+home = Rect2(-2964, 1170, 588, 198)

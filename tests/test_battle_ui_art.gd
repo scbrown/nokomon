@@ -31,7 +31,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_icons()
 	_test_frames()
-	for place: String in ["forest", "hollow", "town"]:
+	for place: String in ["forest", "hollow", "town", "farms"]:
 		_test_backdrop("backdrop_" + place)
 	_test_colors()
 	if failures == 0:

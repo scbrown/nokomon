@@ -2,7 +2,6 @@ extends SceneTree
 ## Pictures of the farmland creatures from the running game, into an existing folder:
 ## godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_creatures.gd -- <folder>
 
-const Lane := preload("res://src/world/features/west_lane.gd")
 const Nest := preload("res://src/world/features/nest_watch.gd")
 ## Everybody at one scale: first forms above, grown ones and the guardian's height below.
 const MIDDLES: Array[Array] = [
@@ -29,17 +28,6 @@ func _run() -> void:
 	root.add_child(_main)
 	await _frames(4)
 	_main.world._camera.position_smoothing_enabled = false
-	_main.world.place_player(Vector2(90, 470))
-	await _save("1-way-out-of-town")
-	Input.action_press("move_left")
-	while not ExplorationWorld.is_in_lane(_main.world.player.position):
-		await process_frame
-	Input.action_release("move_left")
-	await _seconds(0.6)
-	await _save("2-lane-by-the-plough")
-	_place(Vector2(560, 420))
-	await _seconds(1.6)
-	await _save("3-pasture-and-hedge")
 	await _nest()
 	await _same_scale()
 	await _battle(&"ringram", &"levinback", "7-grown-in-battle")
@@ -71,7 +59,7 @@ func _same_scale() -> void:
 	var stage := Node2D.new()
 	stage.z_index = 5
 	_main.world.add_child(stage)
-	_place(Vector2(560, 420))
+	_place(Vector2(1080, 620))
 	await _frames(3)
 	var middle := _main.world._camera.get_screen_center_position()
 	for row in ROWS.size():
@@ -120,7 +108,7 @@ func _battle(friend: StringName, foe: StringName, picture: String) -> void:
 	mine.wear(&"straw_boater")
 	mine.wear(&"green_neckerchief")
 	_main.session.party.assign([mine])
-	_main.battle.fight(_main.session.party, [CreatureInstance.new(ContentCatalog.creature(foe), 10)], BattleState.Kind.WILD, _main.session.inventory, &"forest")
+	_main.battle.fight(_main.session.party, [CreatureInstance.new(ContentCatalog.creature(foe), 10)], BattleState.Kind.WILD, _main.session.inventory, &"farms")
 	await _until_menu()
 	await _save(picture)
 	await _press("Withdraw")
@@ -145,7 +133,7 @@ func _dressed() -> void:
 
 
 func _place(place: Vector2) -> void:
-	_main.world.player.position = Lane.CORNER + place
+	_main.world.player.position = FarmsLayout.at(place)
 
 
 func _press(id: String) -> void:

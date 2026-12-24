@@ -17,6 +17,8 @@ const HOLLOW := &"hollow"
 const SLUICE := &"sluice"
 const BURROW := &"burrow"
 const TUNNEL := &"tunnel"
+const FARMS := &"farms"
+const LANDMARKS := &"landmarks"
 const FREE_PLAY := &"free_play"
 
 const LINES: Dictionary[StringName, String] = {
@@ -30,7 +32,9 @@ const LINES: Dictionary[StringName, String] = {
 	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
 	BURROW: "{name} keeps going back to a stony burrow near town.",
 	TUNNEL: "{name} sniffs at an old stump among the trees up north.",
-	FREE_PLAY: "Brassleaf and Fernwood go on. There is still much to see.",
+	FARMS: "West of Brassleaf the road goes on to the farms.",
+	LANDMARKS: "The farms have corners that you have not looked into yet.",
+	FREE_PLAY: "Town, forest and farms go on. There is still much to see.",
 }
 
 
@@ -43,7 +47,7 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		return MEET_FAMILIAR
 	if WaterDecision.made(world_state) != WaterDecision.UNDECIDED:
 		var left := _digging(world_state)
-		return FREE_PLAY if left.is_empty() else left
+		return _farms(world_state) if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
 		return SLUICE
@@ -69,6 +73,15 @@ static func _digging(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(Familiar.BURROW_FACT):
 		return BURROW
 	return &"" if world_state.get_fact(&"den_found") else TUNNEL
+
+
+## The farms are no part of the story either, so they come last, and the places worth
+## finding only for who has been there.
+static func _farms(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(FarmsLayout.FOUND):
+		return FARMS
+	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
+	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

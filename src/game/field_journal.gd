@@ -24,7 +24,9 @@ const PLACES: Dictionary[String, String] = {
 	"forest": "In Fernwood",
 	"pool": "At the pool in Fernwood",
 	"hollow": "In the Hollow",
-	"lane": "In the west lane",
+	"farms": "At the farms",
+	# In saves from before the farms could be walked to.
+	"lane": "At the farms",
 	"friends": "Among your friends",
 }
 ## How it was met.
