@@ -22,6 +22,7 @@ func _run() -> void:
 	await _test_in_a_battle()
 	await _test_between_winning_a_friend_and_naming()
 	await _test_in_the_closing_scene()
+	await _test_on_a_walk()
 	folder = null
 	print("closing the game: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -89,6 +90,36 @@ func _test_in_the_closing_scene() -> void:
 	_expect(not main.has_node("Interface/Closing") and main.world.player.input_enabled, "and the world is open")
 	main.free()
 	_forget()
+
+
+## Nothing happens on the way, so only the walk itself can be lost.
+func _test_on_a_walk() -> void:
+	var main := await _start()
+	main.session.save()
+	main.world.place_player(Vector2(700, 520))
+	main.session.clock.advance(5.0)
+	main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	main = await _start_again(main)
+	_expect(main.world.player.position == Vector2(700, 520), "closing the window keeps the place: %s" % main.world.player.position)
+	_expect(main.session.clock.seconds >= 5.0, "and the time: %s" % main.session.clock.seconds)
+	main.world.place_player(Vector2(760, 520))
+	main._process(Main.WALK_SECONDS)
+	# Nobody asks a browser tab whether it wants to be closed.
+	main = await _start_again(main)
+	_expect(main.world.player.position == Vector2(760, 520), "a walk is saved on the way: %s" % main.world.player.position)
+	main.session.save_failed.emit("No room.")
+	main.notice.text = ""
+	main.world.place_player(Vector2(820, 520))
+	main._process(Main.WALK_SECONDS)
+	_expect(main.notice.text.is_empty(), "who has heard that saving fails does not hear it all the time")
+	main.free()
+	_forget()
+	main = await _start()
+	main.session.world_state.set_fact(&"familiar_name", "")
+	main._process(Main.WALK_SECONDS)
+	main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_expect(not FileAccess.file_exists(_path), "a game that has not begun leaves no save")
+	main.free()
 
 
 func _start() -> Main:

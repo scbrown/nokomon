@@ -23,12 +23,20 @@ const VICTORIES: Dictionary[BattleState.Kind, StringName] = {
 	BattleState.Kind.RIVAL: &"rival_beaten", BattleState.Kind.GUARDIAN: &"guardian_calmed",
 }
 
+## So long a walk may go without a save. Whatever happens is saved at once; this is for
+## the place and the time of day when somebody simply closes the game.
+const WALK_SECONDS := 10.0
+
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
 ## tree to use another file.
 var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
+## Seconds in which the player could walk since the last save.
+var _walked := 0.0
+## False once a save has failed: the player knows, and need not hear it every few seconds.
+var _saves_walks := true
 
 
 func _ready() -> void:
@@ -61,7 +69,10 @@ func _ready() -> void:
 	session.store = save_store
 	if save_store != null:
 		Settings.open(save_store.path)
-	session.saving.connect(func() -> void: session.player_position = world.player.position)
+	session.saving.connect(func() -> void:
+		session.player_position = world.player.position
+		_walked = 0.0
+	)
 	session.save_failed.connect(_on_save_failed)
 	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
 	session.inventory.replace_entries(inventory.contents())
@@ -75,6 +86,26 @@ func _ready() -> void:
 	prompt.setup(session, world, touch_controls)
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
+
+
+func _process(delta: float) -> void:
+	if world.player.input_enabled:
+		_walked += delta
+		if _walked >= WALK_SECONDS:
+			_save_walk()
+
+
+## The window closes, or the browser shows another page and may never come back to this.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		if is_node_ready() and _walked > 0.0:
+			_save_walk()
+
+
+## Not before the familiar has its name: without a save the opening scene comes again.
+func _save_walk() -> void:
+	if _saves_walks and not session.familiar.called().is_empty():
+		session.save()
 
 
 ## Before the interface, where TAB would only move the focus.
@@ -320,6 +351,7 @@ func _continue_from_save() -> void:
 
 
 func _on_save_failed(message: String) -> void:
+	_saves_walks = false
 	if inventory.visible:
 		_report_item_result(message)
 	else:

@@ -132,6 +132,7 @@ func _test_screens() -> void:
 	party.open_party()
 	await _settle()
 	_check(party, "party")
+	await _test_likeness(party)
 	for open: Callable in [party._open_moves, party._open_outfit]:
 		party._show_actions()
 		open.call()
@@ -162,6 +163,37 @@ func _test_screens() -> void:
 	await _settle()
 	_check(_main.pause, "pause")
 	_main.pause._resume()
+
+
+## The paper shows who is chosen, large, above the words about them.
+func _test_likeness(party: PartyScreen) -> void:
+	var drawn := PixelView.drawn_scale(root).x
+	for place: int in [PartyScreen.FAMILIAR, 0, 1]:
+		party._select(place)
+		await _settle()
+		_check(party, "party, chosen %d" % place)
+		var likeness := party._likeness
+		var picture := likeness._portrait.get_global_rect()
+		_expect(likeness.get_parent().get_parent_control().get_global_rect().encloses(picture), "%d: the picture %s is on the paper" % [place, picture])
+		_expect(picture.end.y <= party._note.get_global_rect().position.y, "%d: and above the words" % place)
+		if _size == SIZES[0]:
+			_expect(picture.size.y > 1.5 * PartyCard.PORTRAIT_SIZE, "%d: larger than on a card: %s" % [place, picture.size])
+			_expect(is_equal_approx(likeness.grain() * drawn, roundf(likeness.grain() * drawn)), "%d: in whole pixels" % place)
+	# Whoever has the longest words about them fits, too.
+	var friend := _main.session.party[1]
+	for species: CreatureDefinition in ContentCatalog.creatures():
+		_main.session.party[1] = CreatureInstance.new(species, 12, LONGEST_NAME)
+		_main.session.party[1].status = &"poisoned"
+		party._show_mode(PartyScreen.Mode.DETAILS)
+		await _settle()
+		_check(party, "party, %s" % species.id)
+	_main.session.party[1] = friend
+	party._show_mode(PartyScreen.Mode.DETAILS)
+	var upright := _size
+	await _resize(Vector2i(1280, 720))
+	_expect(not party._likeness.is_visible_in_tree(), "beside the party there is no room for it")
+	await _resize(upright)
+	_expect(party._likeness.is_visible_in_tree(), "upright it is there again")
 
 
 func _test_battle() -> void:

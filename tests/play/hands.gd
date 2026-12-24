@@ -44,6 +44,11 @@ var on_battle: Callable
 ## Called with every new text or screen that is shown.
 var on_seen: Callable
 
+## Called when somebody is about to be spoken to and the mark hangs over them.
+var on_mark: Callable
+## Called when something has answered over which no mark hung.
+var on_unmarked: Callable
+
 ## Answers to pick when they are offered, as parts of the text. Without one the
 ## first option is taken, which in this game never changes anything.
 var answers: PackedStringArray = []
@@ -433,6 +438,11 @@ func _direction(way: Vector2) -> Vector2:
 	)
 
 
+## The small mark over whoever would answer now.
+func sees_mark() -> bool:
+	return is_free() and (world.get_node("InteractMark") as Node2D).visible
+
+
 ## Walk up to something and press the key there. True once something has opened.
 ## Tries it from more than one side.
 func use(place: Vector2, reach: float) -> bool:
@@ -445,6 +455,14 @@ func use(place: Vector2, reach: float) -> bool:
 			continue
 		if not await walk_to(spot, reach * 0.25):
 			continue
+		if not await until(sees_mark, 0.2):
+			# Nobody would answer from here, unless the game has forgotten a mark.
+			await press(KEY_F)
+			if await until(func() -> bool: return not is_free(), 0.5):
+				await on_unmarked.call()
+				return true
+			continue
+		await on_mark.call()
 		await press(KEY_F)
 		if await until(func() -> bool: return not is_free(), 0.5):
 			return true

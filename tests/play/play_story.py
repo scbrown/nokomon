@@ -3,7 +3,7 @@
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
                                 [--way all|hints|badly|farms] [--until STEP] [--break STEP]
-                                [--gamepad] [--size WIDTHxHEIGHT]
+                                [--gamepad | --touch] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
 time. The report, with a picture of every step, goes to build/play/ or FOLDER.
@@ -30,14 +30,19 @@ back and saves.
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
 
---gamepad plays with the buttons and the stick of a gamepad alone, and --size gives
-the window another size than 1280x720, such as the 1280x800 of a handheld.
+--gamepad plays with the buttons and the stick of a gamepad alone, --touch with taps on
+the screen alone, and --size gives the window another size than 1280x720, such as the
+1280x800 of a handheld or the 390x800 of a phone.
+
+The whole story is closed twice and opened again. In the middle nothing is saved by hand:
+the window or the tab is just closed. At the end the player leaves by the pause menu.
 
 Needs what tests/tools/smoke_build.py needs.
 """
 
 import argparse
 import base64
+import ctypes
 import hashlib
 import json
 import shutil
@@ -67,9 +72,9 @@ EMPTY_PICTURE = 6000
 NO_SOUND_YET = "WARNING: The AudioContext was not allowed to start."
 
 # The lines of "First playable prototype" in VISION.md, by how they begin, and
-# the steps that show them.
+# the steps that show them. The first picture named is the one for the table.
 PROTOTYPE = {
-    "One settlement": ["familiar", "town_before", "heal"],
+    "One settlement": ["familiar", "town_before", "heal", "clinic_room"],
     "One nearby biome": ["mossling", "pool_before", "glow"],
     "Approximately six": ["six_species"],
     "A representative subset": ["six_species"],
@@ -80,8 +85,25 @@ PROTOTYPE = {
     "Creature naming": ["name_friend", "dress"],
     "One rival battle": ["corin", "antlermoth"],
     "One decision": ["decide", "town_after", "pool_after", "decide_other", "town_other", "pool_other"],
-    "Desktop and browser": ["save", "kept"],
+    "Desktop and browser": ["reopened", "save", "kept"],
 }
+# The pictures that show these lines best, by the same beginnings.
+SHOWN = {
+    "One settlement": ["town_before", "heal-doctor"],
+    "One nearby biome": ["glow-learned"],
+    "Approximately six": ["six_species"],
+    "A representative subset": ["four_moves-techniques"],
+    "A party of up to six": ["full_party"],
+    "Four-move battles": ["four_moves-techniques", "four_moves-healing"],
+    "One meaningful non-battle": ["pool_before-free", "brackenewt"],
+    "The named familiar": ["familiar-naming", "hollow"],
+    "Creature naming": ["name_friend", "dress-neck"],
+    "One rival battle": ["corin-begins", "antlermoth-begins"],
+    "One decision": ["town_after", "pool_after"],
+    "Desktop and browser": ["reopened", "kept-world"],
+}
+# The step before the game is closed in the middle, and the one after.
+CLOSED_AFTER, REOPENED = "walk_on", "reopened"
 
 # The ways to play.
 TITLES = {
@@ -133,16 +155,50 @@ class LinuxPlay(LinuxGame):
     def end(self, _save):
         self.stop()
 
+    def just_close(self, _save):
+        """What a click on the X of the window does."""
+        ask_to_close(self.env["DISPLAY"], int(self._xdotool("search", "--class", "Nokomon").split()[0]))
+        self.game.wait(timeout=20)
+        self.reader.join(5)
+
+
+class _ClientMessage(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int),
+                ("display", ctypes.c_void_p), ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong),
+                ("format", ctypes.c_int), ("data", ctypes.c_long * 5), ("room", ctypes.c_long * 12)]
+
+
+def ask_to_close(display_name, window):
+    """A window manager would send this. There is none on the display of the play."""
+    x11 = ctypes.CDLL("libX11.so.6")
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    x11.XInternAtom.restype = ctypes.c_ulong
+    x11.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    x11.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+    x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    display = x11.XOpenDisplay(display_name.encode())
+    if not display:
+        raise Failure("no display to close the window on")
+    client_message = 33
+    event = _ClientMessage(type=client_message, window=window, format=32,
+                           message_type=x11.XInternAtom(display, b"WM_PROTOCOLS", 0))
+    event.data[0] = x11.XInternAtom(display, b"WM_DELETE_WINDOW", 0)
+    x11.XSendEvent(display, window, 0, 0, ctypes.byref(event))
+    x11.XCloseDisplay(display)
+
 
 class WebPlay(WebGame):
-    def __init__(self, work):
+    def __init__(self, work, by_touch=False):
         super().__init__(work)
+        self.by_touch = by_touch
         BuildHandler.added.update({name: (PLAYER / name).read_bytes() for name in SCRIPTS})
         BuildHandler.pages["play.html"] = (["override.cfg", *SCRIPTS], FAST)
 
     def begin(self, order):
         BuildHandler.added["override.cfg"] = override("", order).encode()
         self._launch()
+        if self.by_touch:
+            self._send("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
         self._send("Page.addScriptToEvaluateOnNewDocument", source=FRAMES_AT_ONCE)
         self._send("Page.navigate", url=self.url + "play.html")
 
@@ -150,10 +206,20 @@ class WebPlay(WebGame):
         return self.chrome.poll() is None
 
     def end(self, save):
+        self._wait_for_storage(save)
+        self._quit_chrome()
+
+    def just_close(self, save):
+        """Close the tab, as with the X on it, and only then the browser."""
+        self._wait_for_storage(save)
+        self._send("Page.close")
+        time.sleep(1)
+        self._quit_chrome()
+
+    def _wait_for_storage(self, save):
         # The browser writes the file to its storage a moment later.
         if save:
             wait_for("the save in the browser's storage", lambda: (self.save() or [0, None])[1] == json.loads(save), 20)
-        self._quit_chrome()
 
 
 class Run:
@@ -171,8 +237,8 @@ class Run:
         self.seconds = 0.0
         self.real_seconds = 0.0
 
-    def play(self, game, order):
-        """Play one part and return its last message."""
+    def play(self, game, order, just_close=False):
+        """Play one part and return its last message. `just_close` leaves without a word."""
         planned = {}
         started = time.monotonic()
         seen = len(game.log)
@@ -207,7 +273,7 @@ class Run:
             time.sleep(0.05)
         self.seconds += end["seconds"]
         self.real_seconds += time.monotonic() - started
-        game.end(end["save"])
+        (game.just_close if just_close else game.end)(end["save"])
         return end
 
     def _take_in(self, message):
@@ -243,13 +309,19 @@ def play_build(run, options):
     with tempfile.TemporaryDirectory(prefix="nokomon_play_", ignore_cleanup_errors=True) as folder:
         game = None
         try:
-            game = {"web": WebPlay, "linux": LinuxPlay}[run.name](Path(folder))
-            order = {"part": "story", "way": options.way, "gamepad": options.gamepad}
+            game = WebPlay(Path(folder), options.touch) if run.name == "web" else LinuxPlay(Path(folder))
+            order = {"part": "story", "way": options.way, "gamepad": options.gamepad, "touch": options.touch}
             if options.broken:
                 order["broken"] = options.broken
             if options.until:
-                order["until"] = options.until
-            end = run.play(game, order)
+                order["until"] = [options.until]
+            if options.way == "all":
+                order["closes"] = True
+                end = run.play(game, {**order, "until": [CLOSED_AFTER, *order.get("until", [])]}, just_close=True)
+                if run.result(CLOSED_AFTER) == "done" and options.until != CLOSED_AFTER:
+                    end = run.play(game, {**order, "from": REOPENED, "state": end["state"], "carry": end["carry"]})
+            else:
+                end = run.play(game, order)
             if not options.until:
                 run.play(game, {**order, "part": "restart", "state": end["state"],
                                 "is_saved": run.result("save") == "done"})
@@ -283,6 +355,13 @@ def line_result(line, run):
     return "failed", ""
 
 
+def shown(line, run):
+    """Links to the pictures that show a line."""
+    names = next((names for start, names in SHOWN.items() if line.startswith(start)), [])
+    taken = sum(run.pictures.values(), [])
+    return " ".join(f"[{name}]({run.name}/{name}.png)" for name in names if name in taken)
+
+
 def write_report(runs, folder, way):
     names = [run.name for run in runs]
     out = ["# " + TITLES[way], ""]
@@ -293,7 +372,7 @@ def write_report(runs, folder, way):
     if way == "all":
         out += ["", "## First playable prototype", "", "| Line of the vision | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
     for line in prototype_lines() if way == "all" else []:
-        cells = ["%s (%s)" % line_result(line, run) for run in runs]
+        cells = ["%s (%s) %s" % (*line_result(line, run), shown(line, run)) for run in runs]
         out.append(f"| {line} | " + " | ".join(cells) + " |")
     for run in runs:
         out += ["", f"## Steps in the {run.name} build", "", "| Step | Result | Time | Battles | Party after it | The game's hint after it | Pictures |", "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -329,8 +408,11 @@ def main():
     parser.add_argument("--until", metavar="STEP", help="stop after this step")
     parser.add_argument("--break", dest="broken", metavar="STEP", help="let no key arrive during this step")
     parser.add_argument("--gamepad", action="store_true", help="play with a gamepad instead of the keys")
+    parser.add_argument("--touch", action="store_true", help="play with fingers on the screen instead of the keys")
     parser.add_argument("--size", metavar="WIDTHxHEIGHT", help="of the window, default 1280x720")
     options = parser.parse_args()
+    if options.gamepad and options.touch:
+        parser.error("either a gamepad or fingers")
     if options.size:
         smoke_build.SIZE = tuple(int(side) for side in options.size.split("x"))
     builds = options.builds or ["linux", "web"]
