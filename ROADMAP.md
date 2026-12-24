@@ -107,6 +107,12 @@ for the wind. Send your familiar off when the grass bows, and it learns to glide
 take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
 
 <img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
+**Three who are older than every fence.** They have no sentences. Once your familiar has learned
+to leave them time, they show it pictures, and you put together what they mean: where the water
+went, whose path that was before, and when somebody has to go ahead. One of them asks you
+something, and keeps your answer.
+
+<img src="design/verification/listening/5-asks.png" width="560" alt="In the dark Hollow, Antlermoth has lowered its crown, and the familiar sits before it beside the player. Below them are four pictures: reeds in full water, a crowned head, snow, and an empty outline over the spring. Under them stands one word: After?">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
@@ -175,7 +181,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things, showing who was here before and gliding. The vision names talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things, showing who was here before, gliding and listening to the oldest creatures. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

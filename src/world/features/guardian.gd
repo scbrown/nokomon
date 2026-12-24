@@ -47,6 +47,9 @@ const AT_PEACE := {
 	WaterDecision.POOL: ["It listens to the water running down to the pool. One after the other, its eyes fall shut."],
 }
 
+## Until the familiar has learned from it, see listening.gd.
+const TAKES_TURNS := "Then it lowers its crown, lifts it again, and looks at your boots, as if you were next. Whoever stands still beside it may find out."
+
 var _antlermoth: Sprite2D
 var _breath := 0.0
 ## While it is faced, battled or walking, the key does nothing else here.
@@ -93,7 +96,10 @@ func _process(delta: float) -> void:
 func _meet() -> void:
 	_busy = true
 	if _is_calm():
-		await dialogue.say(SPEAKER, AT_PEACE[WaterDecision.made(session.world_state)])
+		var lines := PackedStringArray(AT_PEACE[WaterDecision.made(session.world_state)])
+		if not session.familiar.listens():
+			lines.append(TAKES_TURNS)
+		await dialogue.say(SPEAKER, lines)
 	else:
 		await _face()
 	_busy = false

@@ -242,6 +242,8 @@ func line_at(place: Vector2) -> String:
 		return "{name} watches the one who counts. Then it looks at the grass at the end of the row, and does not look away."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
+	if session.familiar.listens() and place.distance_to(DroveWalk.HOME) < 130.0 and not session.world_state.get_fact(&"drove_seen"):
+		return "{name} lays one ear on the smallest of the four stones, and takes it away again. Then it lays the other one there."
 	match ClinicInside.area_at(place):
 		ClinicInside.Area.ROOM:
 			return "{name} hides behind your boots. The clinic smells of soap."

@@ -143,6 +143,12 @@ func _test_talks() -> void:
 	await _settle()
 	_check(naming, "naming the familiar")
 	naming.free()
+	var listening: ListeningBox = _main.world.get_node("Listening")._box
+	listening.choose(Familiar.portrait_of(""), OldTalk.REPLIES, "After?")
+	await _settle()
+	_check(listening, "showing a picture")
+	listening._answered.emit(0)
+	await _settle()
 
 
 func _test_screens() -> void:

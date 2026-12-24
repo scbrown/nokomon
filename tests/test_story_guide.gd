@@ -51,6 +51,7 @@ const HELP := {
 	StoryGuide.GLIDE: ["By day, watch the birds", "railway bank at the farms"],
 	StoryGuide.SAND_PIT: ["take a line over", "sand pit at the farms"],
 	StoryGuide.CLEFT: ["In the evening, cross", "north of the Hollow"],
+	StoryGuide.LISTEN: ["Stand still", "beside Antlermoth in the Hollow"],
 	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
 }
 ## The same for the next friend, by species.
@@ -136,7 +137,8 @@ func _init() -> void:
 		_expect_step("and the ditch runs", two, _with(decided, ditch_runs), guide.GLIDE)
 		_expect_step("and the familiar glides", two, _with(decided, glides), guide.SAND_PIT)
 		_expect_step("and was over the pit", two, _with(decided, over_the_pit), guide.CLEFT)
-		_expect_step("and over the cleft", two, _with(decided, over_the_cleft), guide.FREE_PLAY)
+		_expect_step("and over the cleft", two, _with(decided, over_the_cleft), guide.LISTEN)
+		_expect_step("and the familiar listens", two, _with(decided, over_the_cleft.merged({&"adaptation_listen": true})), guide.FREE_PLAY)
 
 	# The burrow is no part of the story: it comes up early only for who began there.
 	var begun := {&"burrow_stones_cleared": 1}

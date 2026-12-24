@@ -248,6 +248,13 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   The story needs none of the three. No time passes on the line.
 - **Gliding afterwards:** never equipped and never asked for beyond the key at a rod. Its
   ears, which are its wings, stay violet (**Proposal**).
+- **Listening to the very old ones:** learned from Antlermoth once it is calm.
+  Whoever stands still beside it sees it lower its crown: its turn. Then it lifts it: the
+  player's turn, a step and still again. After three rounds the familiar has learned to
+  listen, and its face stays silver, as if from frost. A step in the wrong turn begins only that
+  turn again. *Why this deed:* the very old have no sentences, so what has to be learned is not
+  a word but to leave each other time. See
+  "[What the very old ones show](#what-the-very-old-ones-show)" (**Proposal**).
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -683,6 +690,64 @@ is everything it has. Its Instinct *Stay Put* ends its status and answers a blow
 the story are measured without it. It takes no food as payment. The [pictures and
 numbers](../../design/verification/tarrier/README.md).
 
+## What the very old ones show
+
+Everything here is a **Proposal**. The rules are in `listening_lesson.gd`, `old_talk.gd` and
+`row_walk.gd` in `src/game/`; `listening.gd` and `old_row.gd` in `src/world/features/` draw them.
+
+**With whom.** With Antlermoth, Hodmadross and Drovewyrm, who are alive and have been here longer
+than any fence. They are not the dead, and no new creature was made for it. Once
+the familiar listens, the key beside one of them asks first: *Do as always* is the first answer
+and leads to whatever was there before, *Listen with it* begins a talk. Hodmadross answers awake at
+its puddle, or as a friend by the slag or in the sanctuary; Drovewyrm at its bed once it was
+seen to get up, or in the sanctuary.
+
+**No sentences.** The familiar lays its ears back, and the player sees what it is shown: up to
+five pictures, one after the other, and one plain word with the last. Nobody explains them.
+The pictures stay in the journal, with a line in pencil that says only what kind of thing it was.
+It turns to ink once the player has *done* something that shows they understood.
+
+| Who | What it shows | What it is for |
+| --- | --- | --- |
+| Antlermoth | where the water went, its crown, snow, and an empty place under the spring. *After?* | **A question.** Who shall be there after it? People, creatures, both or nobody; or silence, and it asks again another time. The answer is kept for good, in the journal and on a stone that comes up beside its roots. Nothing else hangs on it, and nobody calls it right or wrong |
+| Hodmadross | five lines of its shell: a lake, hooves, walls, barley, and one that is still open. *Again.* | **An earlier decision looks different.** One of these years was like the player's own answer on the old path. Whoever points at it sees what came after it, finds what is left of it in the ground at the farms, and has the picture of that year on the page of the decision |
+| Drovewyrm | as a friend: a fern, four stones, a low sun, somebody ahead, and a row. *Ahead.* | **Something that can now be done:** the old row, below |
+
+- **It is the player's own world.** Before the sluice Antlermoth shows both ways of the water and
+  asks nothing. Without an answer on the old path Hodmadross only shows its years. The last
+  picture of Drovewyrm has many in the row, few or nobody, from [how Fernwood is](#habitats).
+- **The line that is like it:** led around is the lake, which they once walked around; the open path
+  is the year of the hooves; the lane is the two walls. Each of them ended, and something else
+  came. That is neither comfort nor reproach: no answer is the last one, and none was the first.
+- **Before it is a friend**, Drovewyrm shows somebody who goes ahead, a wave of the hand and
+  silence. That is how to win its trust, for whoever has not found it out.
+
+**The old row** (`RowWalk`). In the picture the sun is low and *behind* those who walk away from the
+stones. West with the sun behind means early in the morning, in the first two and a half minutes of the
+day. Whoever then sets out from the bed to the west has company: a Mossling, a young one of the
+herd, Brackenewt, a Cindervole, and Drovewyrm last. The player goes ahead, not too fast, and stands
+still at the stone where the tracks end until all have gone past. Nobody joins, battles or gives
+anything. On the stone there are two new prints from then on, a boot and a paw.
+
+| What the player has done | In the row |
+| --- | --- |
+| The path is open, or a lane | the young one with long legs walks along |
+| Led around | its place stays empty, and everybody keeps the gap |
+| The pool has its water | Brackenewt comes from there |
+| Many battles in Fernwood lately | without the Cindervole from 5 on, without the Mossling from 12 on. A few days later they are back |
+
+At another time of day nobody comes, and one line says how the light differs from the picture. It never
+says when to come. Whoever runs ahead loses them, and can set out again at once. In the evening
+the herd has the path (see [The last in the row](#the-last-in-the-row)), so the two never meet.
+
+**Never needed.** No talk is part of the story. The guide names only the place where listening is learned,
+last of all; the satchel and the people say nothing of it. Sounds are the calls that these three already have.
+
+**Open:** where the familiar comes from. Nothing here answers it, and the very old ones show nothing of it.
+**Proposal for the owner, not in the game:** each of the three could one day show the same small
+picture, a fire that has gone out and two ears beside it, each with a different sky above. So it would
+have been found by somebody before, more than once. The [pictures](../../design/verification/listening/README.md).
+
 ## What the slag leaves behind
 
 Hodmadross is the first creature of the Poison affinity. Everything here is a
@@ -878,8 +943,8 @@ there. The world shows it, by who is about and what grows. There is no meter and
 ## The Field Journal
 
 USE on the Field Journal in the satchel opens it: two pages for each species, two for the
-places, two for what the player has decided, and two for those who were here before.
-Learning about creatures is worth something here,
+places, two for what the very old ones have shown, two for what the player has decided, and two
+for those who were here before. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -912,6 +977,9 @@ because what a page says helps the next time (all of this is a **Proposal**).
 - **Places** have a part each: how it looked when the player was last there, and the two
   latest things they noticed. Until they have been there it says "?". What has changed
   since then is not written before they have seen it (see [Habitats](#habitats)).
+- **What the old ones showed** has a part for each of the three: the pictures of the latest
+  talk and one line, in pencil until the player has shown that they understood it
+  (`OldTalk.is_understood`). Until somebody has listened to them it says "?".
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
 - **Who was here before** has only those who were seen, with where and when, and what a later
@@ -1122,6 +1190,9 @@ there), `surveyors_tin_found`, `birds_map_read`,
 `lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
 `herd_spores_ready` (each rest brings one), `drove_alone_since` (the day since which no herd
 will come through Fernwood; the moss grows from then on), `rival_beaten_again`,
+`adaptation_listen`, `old_heard_` with `antlermoth`, `hodmadross` or `drovewyrm` (the pictures of the
+latest talk, with commas between), `old_answer` (`people`, `creatures`, `both` or `nobody`),
+`old_line_found` (the `old_path_goes` whose line was found) and `old_row_walked`,
 `doctor_met` (the doctor has spoken of the letter),
 `slag_lime_open`, `slag_pond_drunk` (0 to 2), `slag_last_drink` (the day) and `slag_tended`
 (see "What the slag leaves behind"), `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
@@ -1285,6 +1356,7 @@ steps follow the play-through above:
 | Gliding | as the ditch, with `farms_ditch_open` and not `adaptation_glide` |
 | The sand pit | as gliding, with `adaptation_glide` and not `glided_sand` |
 | The cleft | as the sand pit, with `glided_sand` and not `glided_cleft` |
+| Listening | the cleft is crossed too, and not `adaptation_listen` |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -1293,7 +1365,8 @@ The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
 The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter,
-the pond, what can be moved, the graves, the farms and the three gaps are no part of the story. The guide names them once the story is over; before that, only to those who have
+the pond, what can be moved, the graves, the farms, the three gaps and listening are no part of
+the story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
@@ -1604,14 +1677,14 @@ each of them.
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
-| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897. The herd comes from 1860, 1236 along y 927 to 948, 1236 | drove, drove herd |
+| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897. The herd comes from 1860, 1236 along y 927 to 948, 1236; the old row walks along y 912 to the stone and leaves to the south | drove, drove herd, old row |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |
 | The cleft and its ledge | 2175 to 2544, 0 to 201; rods at 2160, 150 and 2343, 90 | cleft gap; the ledge cannot be reached on foot |
-| Guardian | 2450, 512; calmed at 2436, 351 | guardian |
+| Guardian | 2450, 512; calmed at 2436, 351, and learning within 210 of it; the kept answer on a stone at 2304, 387 | guardian, listening |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
 

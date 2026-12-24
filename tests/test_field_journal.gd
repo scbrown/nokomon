@@ -493,7 +493,35 @@ func _test_room() -> void:
 	await _settle()
 	_expect_room(screen, "decisions")
 	await _test_full_places(screen)
+	await _test_old_ones(screen)
 	main.free()
+
+
+## Every state of the talks has room, and after the line in the shell the old path has more to say.
+func _test_old_ones(screen: JournalScreen) -> void:
+	var facts := main.session.world_state
+	var old_ones := FieldJournal.pages().size() + 1
+	screen.turn_to(old_ones)
+	await _settle()
+	_expect(_title() == "What the old ones showed" and _says("?"), "a page of its own for the very old ones: " + _title())
+	for goes: String in PathDecision.ANSWERS:
+		facts.set_fact(PathDecision.FACT, goes)
+		for is_done: bool in [false, true]:
+			facts.set_fact(OldTalk.ANSWER, "both" if is_done else "")
+			facts.set_fact(OldTalk.LINE_FOUND, goes if is_done else "")
+			facts.set_fact(RowWalk.WALKED, is_done)
+			for who in OldTalk.ALL:
+				OldTalk.note_heard(who, facts, OldTalk.pictures(who, main.session))
+			screen.turn_to(old_ones)
+			screen._show_page()
+			await _settle()
+			_expect_room(screen, "old ones, %s" % goes)
+			for who in OldTalk.ALL:
+				_expect(_says(OldTalk.line(who, facts)), "%s has its line" % who)
+			screen.turn_to(old_ones + 1)
+			await _settle()
+			_expect_room(screen, "decisions, %s" % goes)
+			_expect(_shows("old_" + OldTalk.LINE_OF[goes]) == is_done, "'%s': the page has the old line once it was found" % goes)
 
 
 ## The longest that can stand on the page of the places, clear of the arrows below it.
@@ -535,6 +563,12 @@ func _title() -> String:
 func _says(words: String) -> bool:
 	return main.journal.find_children("*", "Label", true, false).any(
 		func(label: Label) -> bool: return label.text.contains(words)
+	)
+
+
+func _shows(picture_name: String) -> bool:
+	return main.journal.find_children("*", "TextureRect", true, false).any(
+		func(picture: TextureRect) -> bool: return picture.texture == WorldArt.generated(picture_name)
 	)
 
 

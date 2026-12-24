@@ -2,7 +2,7 @@ extends SceneTree
 ## The familiar's looks share poses and animation names. Only the glow is lit,
 ## only digging leaves earth on its paws, only tracks turn its snout green and only deep water
 ## its tail blue, only leaning on stones its back pale, only those who were here before its
-## eyes and only the air its ears violet; none hides another.
+## eyes, only the air its ears violet and only the very old its face silver; none hides another.
 
 const DIRECTIONS := ["down", "up", "left", "right"]
 const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2, "push": 2, "glide": 2}
@@ -16,6 +16,8 @@ const DUST := Color("#cbbd98")
 const PALE := Color("#8fdcec")
 ## And of a wing on its ears, in the light.
 const SHEEN := Color("#b5a3cf")
+## And of great age on its face.
+const SILVER := Color("#b9b0a4")
 
 var failures := 0
 
@@ -55,6 +57,7 @@ func _initialize() -> void:
 	_check_moving()
 	_check_revealing()
 	_check_gliding()
+	_check_listening()
 	if failures == 0:
 		print("Familiar sprite tests passed.")
 	quit(failures)
@@ -113,7 +116,7 @@ func _check_tracking() -> void:
 ## A blue tail beside everything it has learned before, and only its head above the water.
 func _check_swimming() -> void:
 	for look in Familiar.looks():
-		if "_swim" in look or "_move" in look or "_reveal" in look or "_glide" in look:
+		if "_swim" in look or "_move" in look or "_reveal" in look or "_glide" in look or "_listen" in look:
 			continue
 		var before := Familiar.frames_of(look)
 		var after := Familiar.frames_of(look + "_swim")
@@ -157,7 +160,7 @@ func _check_marks() -> void:
 					_expect(not changed_by.has(at), "%s and %s do not both change %s" % [changed_by.get(at, ""), mark, at])
 					changed_by[at] = mark
 			_expect(changes > 0, "%s changes something" % mark)
-	_expect(Familiar.looks().size() == 128, "seven marks make 128 looks")
+	_expect(Familiar.looks().size() == 256, "eight marks make 256 looks")
 	_expect(Familiar.frames_of("_glow") == Familiar.frames_of("_glow"), "a look is put together once")
 	_expect(Familiar.frames_of("") == Familiar.PLAIN and Familiar.portrait_of("") == Familiar.PLAIN_PORTRAIT, "and the plain one not at all")
 
@@ -224,6 +227,25 @@ func _check_gliding() -> void:
 		_expect(_pose(Familiar.PLAIN, name, 0).get_data() != _pose(Familiar.PLAIN, name, 1).get_data(), "it moves, gliding " + direction)
 		var stands := _pose(Familiar.PLAIN, "idle_" + direction, 0).get_used_rect().size
 		_expect(_pose(Familiar.PLAIN, name, 0).get_used_rect().size.x > stands.x, "it is wider in the air, facing " + direction)
+
+
+## A silver face beside everything else it has learned.
+func _check_listening() -> void:
+	for look: String in ["", "_glow_burrow_track_swim"]:
+		var before := Familiar.frames_of(look)
+		var after := Familiar.frames_of(look + "_listen")
+		_expect(before.get_animation_names() == after.get_animation_names(), "%s_listen has every animation" % look)
+		for name in before.get_animation_names():
+			for index in before.get_frame_count(name):
+				var young := _pose(before, name, index)
+				var silver := _pose(after, name, index)
+				var label := "%s_listen %s %d" % [look, name, index]
+				_expect(_lit(young) == _lit(silver) and _count(young, EARTH) == _count(silver, EARTH) and _count(young, DEEP) == _count(silver, DEEP), label + " keeps what it had")
+				_expect(_same_shape(young, silver), label + " keeps its shape")
+				# With its nose on the ground and seen from behind, its head is behind its back.
+				if name != "sniff_up":
+					_expect(_count(silver, SILVER) >= _count(young, SILVER) + 6, label + " shows it")
+		_expect(_count(Familiar.portrait_of(look + "_listen").get_image(), SILVER) >= 100, "and in the portrait" + look)
 
 
 func _same_shape(one: Image, other: Image) -> bool:

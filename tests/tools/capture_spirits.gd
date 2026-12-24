@@ -186,7 +186,7 @@ func _looks() -> void:
 
 
 func _show_last_page(picture: String) -> void:
-	_main.journal._page = _main.journal.page_count() - 1
+	_main.journal._page = _main.journal._spirits_page()
 	_main.journal.open()
 	await _wait(0.3)
 	await _save(picture)

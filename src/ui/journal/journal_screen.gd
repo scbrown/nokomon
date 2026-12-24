@@ -1,9 +1,9 @@
 class_name JournalScreen
 extends Control
-## The Field Journal, open: a spread for each species, one for the places, one for
-## what the player has decided, and one for those who were here before and have been seen.
-## A row of tabs turns the pages. It only shows what
-## `session.journal` and PlaceNotes know and changes nothing.
+## The Field Journal, open: a spread for each species, one for the places, one for what the
+## very old ones have shown, one for what the player has decided, and one for those who were
+## here before and have been seen. A row of tabs turns the pages. It only shows what
+## `session.journal`, PlaceNotes and OldTalk know and changes nothing.
 
 signal close_requested
 
@@ -42,12 +42,14 @@ const ARROW_NEXT := 76.0
 const LOW_PICTURE_ROOM := Vector2(192, 192)
 ## Upright the last words stay above the arrows.
 const ABOVE_ARROWS := 42.0
-const DECISIONS_LEFT := 1
+## More of them do not fit onto the right page.
+const DECISIONS_RIGHT := 2
 ## The first of Habitats.ALL are on the left page, below its name.
 const PLACES_LEFT := 2
 const SPIRITS_LEFT := 2
 ## The widest one takes more.
 const SPIRIT_ROOM := 144.0
+const OLD_ONES_LEFT := 1
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
 const MOST_NAMES := 3
@@ -71,7 +73,8 @@ var _species: Array[CreatureDefinition] = FieldJournal.pages()
 var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
 ## The part of a picture that looks out of its tab, in its own pixels.
 var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
-## The species in their order, then the places, the decisions, and then who was here before.
+## The species in their order, then the places, the old ones, the decisions, and last who was
+## here before.
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
@@ -116,18 +119,22 @@ func open() -> void:
 
 
 func page_count() -> int:
-	return _species.size() + 3
+	return _species.size() + 4
 
 
 func _places_page() -> int:
 	return _species.size()
 
 
-func _decisions_page() -> int:
+func _old_ones_page() -> int:
 	return _species.size() + 1
 
 
 func _spirits_page() -> int:
+	return _species.size() + 3
+
+
+func _decisions_page() -> int:
 	return _species.size() + 2
 
 
@@ -228,6 +235,8 @@ func _show_page() -> void:
 		_show_places()
 	elif _page == _spirits_page():
 		_show_spirits()
+	elif _page == _old_ones_page():
+		_show_old_ones()
 	else:
 		_show_sighting(_species[_page])
 		_show_notes(_species[_page])
@@ -249,6 +258,8 @@ func _show_tab(index: int) -> void:
 		is_known = PlaceNotes.has_been_anywhere(session)
 	elif index == _spirits_page():
 		is_known = not session.journal.spirits().is_empty()
+	elif index == _old_ones_page():
+		is_known = OldTalk.has_heard_any(session.world_state)
 	else:
 		is_known = session.journal.has_seen(_species[index].id)
 		_show_face(index, is_known)
@@ -473,6 +484,28 @@ func _show_places() -> void:
 			_add(side, &"PencilLabel", "Nothing is written here yet.")
 
 
+## The pictures of the latest talk with each, and what the player has made of them: in ink
+## once they have shown that they understand it, in pencil before.
+func _show_old_ones() -> void:
+	var facts := session.world_state
+	_add_name("What the old ones showed", [])
+	for index in OldTalk.ALL.size():
+		var who := OldTalk.ALL[index]
+		var side := _left if index < OLD_ONES_LEFT else _right
+		if index > OLD_ONES_LEFT:
+			_add_rule(side)
+		var pictures := OldTalk.heard(who, facts)
+		_add(side, &"LargeInkLabel", "?" if pictures.is_empty() else ContentCatalog.creature(who).species_name)
+		if not pictures.is_empty():
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			side.add_child(row)
+			for id in pictures:
+				row.add_child(InventoryScreen.make_picture(WorldArt.generated(ListeningBox.PICTURE % id)))
+		_add(side, &"InkLabel" if OldTalk.is_understood(who, facts) else &"PencilLabel", OldTalk.line(who, facts))
+
+
 func _show_decisions() -> void:
 	var decisions := session.journal.decisions()
 	_add_name("What you decided", [])
@@ -481,9 +514,14 @@ func _show_decisions() -> void:
 		_add_inkwell()
 		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
 		return
+	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
 	for index in decisions.size():
-		_add_decision(_left if index < DECISIONS_LEFT else _right, decisions[index])
-	_add_inkwell()
+		if index > 0 and index != on_left:
+			_add_rule(_left if index < on_left else _right)
+		_add_decision(_left if index < on_left else _right, decisions[index])
+	if on_left == 1:
+		_add_rule(_left)
+		_add_inkwell()
 
 
 func _add_inkwell() -> void:
@@ -499,7 +537,13 @@ func _add_decision(side: Control, decision: DecisionDefinition) -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.custom_minimum_size = picture.custom_minimum_size.max(room)
 	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(picture)
+	var pictures := VBoxContainer.new()
+	row.add_child(pictures)
+	pictures.add_child(picture)
+	if decision.fact == PathDecision.FACT and OldTalk.is_line_found(session.world_state):
+		# It was like this once before. The page about the old ones has the words.
+		var year := OldTalk.LINE_OF[PathDecision.made(session.world_state)]
+		pictures.add_child(InventoryScreen.make_picture(WorldArt.generated(ListeningBox.PICTURE % year)))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
@@ -507,7 +551,6 @@ func _add_decision(side: Control, decision: DecisionDefinition) -> void:
 	_add(words, &"PencilLabel", decision.made_for + ".")
 	_add(words, &"InkLabel", decision.outcome)
 	_add(words, &"InkLabel", "The price: " + decision.price)
-	_add_rule(side)
 
 
 ## Only who has been seen, and not a word about how many there are.
@@ -656,6 +699,8 @@ func _build_tab(index: int) -> Button:
 	_desk.add_child(tab)
 	if index == _places_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_places.png")))
+	elif index == _old_ones_page():
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_old_ones.png")))
 	elif index == _decisions_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	elif index == _spirits_page():
