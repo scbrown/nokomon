@@ -1,6 +1,6 @@
 extends SceneTree
 ## Pictures of the levels in the running game: a creature near the town, one near
-## the Hollow and the guardian, each as its battle begins, with a temporary save.
+## the Hollow and the guardian, each as its battle begins there, with a temporary save.
 ##
 ##     godot --path . --script res://tests/tools/capture_pace.gd -- <folder>
 
@@ -22,8 +22,11 @@ func _run() -> void:
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(_main)
 	await process_frame
+	_main.world.place_player(ContentCatalog.spawn(&"mossling").position)
 	await _begin("near-the-town", func() -> void: _main.world.start_encounter(_main.world.creature_named("Mossling")))
+	_main.world.place_player(ContentCatalog.spawn(&"gloamoth").position)
 	await _begin("near-the-hollow", func() -> void: _main.world.start_encounter(_main.world.creature_named("Gloamoth")))
+	_main.world.place_player(Vector2(2355, 516))
 	var guardian := ContentCatalog.encounter(&"hollow_guardian")
 	await _begin("guardian", func() -> void: _main.world.battle(guardian.create_party(), guardian.kind))
 	temporary = null

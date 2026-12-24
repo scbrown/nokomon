@@ -13,8 +13,8 @@ const GOOD_ODDS := 2.0 / 3.0
 const START_LEVEL := 5
 const SLUGGISH := 60
 
-# To turn a play-through into minutes. The first is measured on the battle screen,
-# the others are estimates.
+# To turn a play-through into minutes. The first is about what a line and its motion
+# take on the battle screen; the others are estimates.
 const EVENT_SECONDS := 1.2
 const CHOICE_SECONDS := 6.0
 ## Finding a creature and reaching it, and the summary afterwards.
