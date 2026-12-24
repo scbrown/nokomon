@@ -9,6 +9,9 @@ const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres
 var input_enabled := true
 ## Decides where the player may walk; without one there are no limits.
 var world: ExplorationWorld
+## Takes the world's place while the player is indoors: from, to -> where the
+## step ends.
+var indoor_limits: Callable
 var _facing := "down"
 var _sprite: AnimatedSprite2D
 
@@ -30,9 +33,21 @@ func _physics_process(_delta: float) -> void:
 		velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * movement_speed
 	var start := position
 	move_and_slide()
-	if world != null:
-		position = world.limit_step(start, position)
+	position = limit_step(start, position)
 	_update_animation()
+
+
+## Where a step from here would really end.
+func limit_step(from: Vector2, to: Vector2) -> Vector2:
+	if indoor_limits.is_valid():
+		return indoor_limits.call(from, to)
+	return world.limit_step(from, to) if world != null else to
+
+
+## Look that way: left, right, up or down.
+func face(direction: String) -> void:
+	_facing = direction
+	_sprite.play("idle_" + _facing)
 
 
 func _update_animation() -> void:

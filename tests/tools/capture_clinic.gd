@@ -29,15 +29,20 @@ func _run() -> void:
 		await process_frame
 	await _save("1-fainted")
 	await main.battle.hidden
-	await process_frame
+	await create_timer(1.0).timeout
 	await _save("2-wake-at-clinic")
 	await _press(KEY_F)
 	await _press(KEY_F)
 
 	lead.receive_damage(9)
+	main.world.get_node("Clinic")._put_player(ClinicInside.at(Vector2(218, 276)), "up")
+	await create_timer(0.3).timeout
 	await _press(KEY_F)
+	await create_timer(0.5).timeout
 	await _save("3-clinic-heals")
 	await _press(KEY_F)
+	await _press(KEY_F)
+	await create_timer(0.5).timeout
 	await _press(KEY_F)
 	await _save("4-clinic-healthy")
 	await _press(KEY_F)

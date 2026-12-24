@@ -191,7 +191,9 @@ func _test_water_decided_first() -> void:
 
 func _expect_lost(fact: StringName) -> void:
 	_expect(not _main.session.world_state.get_fact(fact), "%s is not set after a loss" % fact)
-	_expect(_main.world.player.position == ExplorationWorld.CLINIC_DOOR, "the player wakes at the clinic")
+	# Beside a bed, or in front of the door after a restart.
+	var places: Array[Vector2] = [ClinicInside.at(ClinicInside.BEDSIDE), ExplorationWorld.CLINIC_DOOR]
+	_expect(places.has(_main.world.player.position), "the player wakes at the clinic")
 	_expect(not _main.session.needs_care(), "and everyone is healed")
 	_expect(_main.world.player.input_enabled and _main.get_node("Interface/Hud").visible, "and may walk")
 

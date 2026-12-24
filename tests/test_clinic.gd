@@ -1,8 +1,10 @@
 extends SceneTree
-## Plays the main scene with a temporary save: faint, wake at the clinic healed,
-## restart, still healed. Also visits the clinic and opens the satchel by key.
+## Plays the main scene with a temporary save: faint, wake in the clinic healed,
+## restart, still healed. Also visits the doctor and opens the satchel by key.
 
 const DOOR := ExplorationWorld.CLINIC_DOOR
+## Beside the doctor, in the room's own source pixels.
+const BY_DOCTOR := Vector2(218, 276)
 
 var failures := 0
 var _folder: DirAccess
@@ -35,7 +37,7 @@ func _run() -> void:
 			await _choose(main, "Instinct")
 		await process_frame
 	await _settle()
-	_expect(main.world.player.position == DOOR, "the party wakes at the clinic: %s" % main.world.player.position)
+	_expect(main.world.player.position == ClinicInside.at(ClinicInside.BEDSIDE), "the party wakes in the clinic: %s" % main.world.player.position)
 	_expect(lead.current_hp == lead.max_hp() and friend.current_hp == friend.max_hp(), "everyone is healed")
 	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Doctor", "the doctor explains")
 	_expect(not main.world.player.input_enabled, "the player stands still while talking")
@@ -47,14 +49,16 @@ func _run() -> void:
 	main.free()
 
 	main = await _start()
-	_expect(main.world.player.position == DOOR, "still at the clinic after a restart")
+	_expect(main.world.player.position == DOOR, "at the clinic door after a restart")
 	_expect(main.session.party.size() == 2 and not main.session.needs_care(), "still healed after a restart")
 
 	# A healthy party gets another line and changes nothing.
 	DirAccess.remove_absolute(_path)
+	main.world.get_node("Clinic")._put_player(ClinicInside.at(BY_DOCTOR), "up")
+	await _physics(4)
 	await _press(KEY_F)
 	var healthy_line: String = main.dialogue._message.text
-	_expect(main.dialogue.visible, "the doctor answers at the door")
+	_expect(main.dialogue.visible, "the doctor answers")
 	_expect(not FileAccess.file_exists(_path), "nothing to save")
 	await _press(KEY_F)
 	_expect(not main.dialogue.visible, "the closing key does not talk again")
@@ -64,6 +68,7 @@ func _run() -> void:
 	var satchel_before := _satchel(main)
 	await _press(KEY_F)
 	_expect(main.dialogue._message.text != healthy_line, "another line for a hurt party")
+	await _press(KEY_F)
 	_expect(not main.session.needs_care(), "the clinic heals the whole party")
 	_expect(_satchel(main) == satchel_before, "no cost")
 	var saved := SaveStore.new(_path).load_save()
@@ -94,7 +99,7 @@ func _run() -> void:
 	_expect(main.session.next_fighter() == null, "everyone has fainted in the save")
 	main.world.start_encounter(main.world.creature_named("Gloamoth"))
 	await _settle()
-	_expect(not main.battle.visible and main.world.player.position == DOOR, "no battle, but the clinic")
+	_expect(not main.battle.visible and main.world.player.position == ClinicInside.at(ClinicInside.BEDSIDE), "no battle, but the clinic")
 	_expect(not main.session.needs_care(), "and healed")
 	await _press(KEY_F)
 	await _press(KEY_F)

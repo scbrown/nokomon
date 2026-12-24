@@ -134,9 +134,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
-- With six in the party, a new friend goes to the sanctuary beside the clinic,
+- With six in the party, a new friend goes to the sanctuary behind the clinic,
   where the party can be changed (**Proposal**). Whoever stays there rests and is
-  well again at once; the clinic next door is free too (**Proposal**). Someone who
+  well again at once; the clinic in front is free too (**Proposal**). Someone who
   can battle always stays in the party.
 - The first in the party leads. Two members change places; nobody is pushed along.
 - A cosmetic is worn by one friend at a time and comes off whoever wore it. The
@@ -145,6 +145,21 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
+
+## The clinic and the sanctuary
+
+- The clinic door leads inside: one room, and behind its green back door the
+  fenced sanctuary. Walking against a door or onto the mat goes through, and so
+  does the interact key (**Proposal**).
+- The doctor at the desk heals the whole party for free. Creatures that need care
+  lie in the two nests meanwhile, two at a time (**Proposal**).
+- Friends in `session.sanctuary` walk about there in what they wear, and answer
+  when spoken to. The shelter there is the one place in the clinic that opens the
+  party screen.
+- After a lost battle the player wakes inside, beside a bed.
+- A game saved inside continues in front of the clinic door, so that no save
+  depends on where the furniture stands (**Proposal**).
+- Wild creatures rest while the player is inside. The familiar comes along.
 
 ## Creatures in the world
 
@@ -373,6 +388,14 @@ scene and sets `familiar_name`. A save without that fact gets the default name.
 A test or tool that starts `Main` without a save and wants no opening scene sets
 the fact on `main.session.world_state` before adding `Main` to the tree.
 
+**Indoors** (`src/world/interiors/`): `ClinicInside` draws the room and the
+sanctuary and knows their walls and furniture; the feature `clinic.gd` runs the
+doors, the doctor and the camera. They lie far below the world, at y 2100 to 3500,
+out of reach of every feature. `ClinicInside.area_at(place)` tells whether a place
+is there. While the player is, `PlayerController.indoor_limits` takes the place of
+the world's limits, so ask `world.player.limit_step(from, to)` where the player
+may be. `world.place_player` always leads back out into the world.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
@@ -395,7 +418,7 @@ dialogue box and keeps the player from walking meanwhile.
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
 `BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or
-`&"befriended"`. After a loss the player already stands at the clinic, so the
+`&"befriended"`. After a loss the player already stands in the clinic, so the
 feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
@@ -406,8 +429,7 @@ World size 2880 x 1088. Each feature stays inside its own area.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Clinic door | 634, 800 | clinic |
-| Sanctuary, beside the clinic | 776 to 1064, 560 to 848; gate 920, 848 | sanctuary |
+| Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
