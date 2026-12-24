@@ -386,7 +386,7 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 
 **Food from the hand.** A creature that has come over and waits, with a heart over its
 head, can be offered food right there (`src/world/features/hand_feeding.gd`,
-**Proposal**). It is asked before anybody else who stands there, such as Corin, whose place
+**Proposal**). It is meant before a person who stands there, such as Corin, whose place
 on the road is beside the Mossling's clearing. Once the player has chosen to leave it be,
 the others are meant again, until it comes over anew. The player presses the interact key and may offer a treat, battle it or
 leave it be. The rules of friendship stay the same: `RecruitmentCondition.accepts_treat()`

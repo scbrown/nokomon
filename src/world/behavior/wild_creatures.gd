@@ -71,7 +71,7 @@ func who_answers(place: Vector2) -> VisibleCreature:
 
 
 ## The creature that has come over to the player and waits with a heart, or null. It is
-## meant before anybody else who stands there, until the player has left it be.
+## meant before a person who stands there, until the player has left it be.
 func who_waits() -> VisibleCreature:
 	if not world.player.input_enabled:
 		return null

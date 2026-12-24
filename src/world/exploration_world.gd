@@ -111,8 +111,6 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 
 
 func try_interact() -> bool:
-	if _wild.who_waits() != null:
-		return _wild.try_interact()
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
@@ -123,9 +121,6 @@ func try_interact() -> bool:
 ## Where the mark hangs over whoever would answer the interact key now, or
 ## WorldFeature.NOBODY. It asks in the order of try_interact().
 func mark_place() -> Vector2:
-	var waiting := _wild.who_waits()
-	if waiting != null:
-		return waiting.mark_place()
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		for feature in _in_turn():
@@ -141,10 +136,11 @@ func mark_place() -> Vector2:
 	return WorldFeature.NOBODY
 
 
-## The features in the order in which they are asked, without the one who answers last.
+## The features in the order in which they are asked, without the one who answers last. Those
+## who are meant before others are not meant while a creature waits beside the player.
 func _in_turn() -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
-	for first: bool in [true, false]:
+	for first: bool in [true, false] if _wild.who_waits() == null else [false]:
 		for feature in _features:
 			if feature.answers_first() == first and not feature.answers_last():
 				in_turn.append(feature)
