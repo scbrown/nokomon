@@ -21,8 +21,8 @@ func interact(_player_position: Vector2) -> bool:
 	return false
 
 
-## True for a thing in the ground. Whoever stands beside it answers first.
-func is_in_the_ground() -> bool:
+## True for somebody who may stand within reach of another feature, and is meant then.
+func answers_first() -> bool:
 	return false
 
 
