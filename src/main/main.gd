@@ -36,6 +36,7 @@ func _ready() -> void:
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
+	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
 	var actions := "{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY"
 	# The two bars on the screen need no words.
@@ -144,7 +145,7 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			var friend := opponents[0]
 			var joined := session.add_friend(friend)
 			notice.text = "%s %s." % [
-				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"
+				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary behind the clinic"
 			]
 		&"won":
 			notice.text = "You have won the battle."
@@ -160,6 +161,19 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 		session.save()
 	if result == &"befriended":
 		await _welcome_friend(opponents[0])
+
+
+## Befriending gives the same EXP as a battle won. Nobody fought for this friend, so
+## the one who leads gets what a fighter would.
+func _reward_friendship(friend: CreatureInstance) -> void:
+	var leading: Array[CreatureInstance] = []
+	var leader := session.next_fighter()
+	if leader != null:
+		leading.append(leader)
+	$Interface/Hud.hide()
+	await progress.after_battle(leading, [friend], BattleState.Kind.WILD, "A NEW FRIEND")
+	_update_player_input()
+	$Interface/Hud.show()
 
 
 ## A lost battle costs nothing but the walk.
@@ -210,8 +224,10 @@ func _show_satchel_contents() -> void:
 
 func _on_item_action_requested(item_id: StringName) -> void:
 	var definition := inventory.item_definition(item_id)
-	if definition == null or definition.category != InventoryItemDefinition.Category.COSMETICS:
-		notice.text = "Used inventory hook: %s" % item_id
+	if definition == null:
+		return
+	if definition.category != InventoryItemDefinition.Category.COSMETICS:
+		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))
 		return
 	inventory.hide()
 	party_screen.open_wearer(definition)
