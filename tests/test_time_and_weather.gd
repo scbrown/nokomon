@@ -251,8 +251,21 @@ func _test_lamps() -> void:
 			func(sprite: Sprite2D) -> bool: return sprite.texture.resource_path.ends_with("lamp_lit.png")
 		)
 		_expect(lit.size() == case[2], "%s: %d lamps burn" % [case, lit.size()])
-		_expect(main.world.get_node("Daylight")._shade.visible == (case[0].y > 400), "%s: the light of the hour" % [case])
+		var daylight := main.world.get_node("Daylight")
+		_expect(daylight._shade.visible == (case[0].y > 400), "%s: the light of the hour" % [case])
+		_test_squares(daylight)
 		await _stop()
+
+
+## Only a square that knows of a lamp shows its light, so none may be forgotten.
+func _test_squares(daylight: WorldFeature) -> void:
+	var lamps: Image = (daylight._shade_material.get_shader_parameter("lamps") as Texture2D).get_image()
+	var side: int = daylight.SQUARE / ExplorationWorld.PIXEL
+	for y in lamps.get_height():
+		for x in lamps.get_width():
+			if lamps.get_pixel(x, y).r > 0.0 and not daylight._is_reached(Vector2i(x, y) / side):
+				_expect(false, "light at %d, %d is not shown" % [x, y])
+				return
 
 
 func _test_bed_and_save() -> void:

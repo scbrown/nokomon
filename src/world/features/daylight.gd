@@ -3,15 +3,19 @@ extends WorldFeature
 ##
 ## One shade over both places multiplies everything below it by the light of the hour.
 ## Around lamps and windows, and around a familiar that glows, it holds back. Where they
-## shine is painted once into a small picture with one pixel for each source pixel, so
-## that the shade costs the same with one lamp or with twenty. By day there is no shade
-## at all. The Hollow has a dark of its own, see hollow_dark.gd.
+## shine is painted once into a small picture with one pixel for each source pixel.
+## A computer without a graphics card works out every pixel of the shade. So the shade
+## lies in squares, and only those that some light reaches look into that picture; all
+## others are one plain color. By day there is no shade at all. The Hollow has a dark of
+## its own, see hollow_dark.gd.
 
 const TownWater := preload("res://src/world/features/town_water.gd")
 const HollowDark := preload("res://src/world/features/hollow_dark.gd")
 const PIXEL := ExplorationWorld.PIXEL
 ## Over everybody, and under the signs over their heads.
 const SHADE_Z := 1
+## The side of a square of the shade.
+const SQUARE := 96
 ## The light changes in steps this small, so that it is not set in every frame.
 const STEP := 1.5 / 255.0
 ## Lamps begin to show on the ground when the light is less than this, and shine fully at that.
@@ -58,8 +62,23 @@ void fragment() {
 }
 "
 
-var _shade: ColorRect
+const PLAIN_CODE := "
+shader_type canvas_item;
+render_mode blend_mul;
+uniform vec3 light = vec3(1.0);
+
+void fragment() {
+	COLOR = vec4(light, 1.0);
+}
+"
+
+var _shade: Node2D
 var _shade_material := ShaderMaterial.new()
+var _plain_material := ShaderMaterial.new()
+## The squares that a lamp or a window reaches.
+var _near_lamps: Dictionary[Vector2i, bool] = {}
+## The squares that the familiar's light reaches now.
+var _near_familiar := Rect2i()
 ## The sanctuary behind the clinic, and the glass of its window.
 var _elsewhere: Array[ColorRect] = []
 var _shown_light := Color.BLACK
@@ -68,11 +87,11 @@ var _shown_radius := -1.0
 
 
 func setup() -> void:
-	_shade_material.shader = Shader.new()
-	_shade_material.shader.code = SHADE_CODE
-	var size := Vector2(lamp_picture_size() * PIXEL)
-	_shade = _add_shade(Rect2(Vector2.ZERO, size), _shade_material)
-	_shade.color = Color.WHITE
+	_shade = Node2D.new()
+	_shade.z_index = SHADE_Z
+	add_child(_shade)
+	_add_squares(_shade_material, SHADE_CODE, true)
+	_add_squares(_plain_material, PLAIN_CODE, false)
 	var multiply := CanvasItemMaterial.new()
 	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	for area in ClinicInside.OPEN_TO_THE_SKY:
@@ -104,7 +123,8 @@ func _show_light() -> void:
 	var light := session.clock.light()
 	if _differs(light, _shown_light):
 		_shown_light = light
-		_shade_material.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
+		for material_value: ShaderMaterial in [_shade_material, _plain_material]:
+			material_value.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
 		# By day nobody sees where a lamp shines, not even in the rain.
 		var strength := clampf((LAMPS_FROM - light.get_luminance()) / (LAMPS_FROM - LAMPS_FULL), 0.0, 1.0)
 		_shade_material.set_shader_parameter("lamp_strength", strength)
@@ -135,6 +155,46 @@ func _show_carried_light() -> void:
 	if radius != _shown_radius:
 		_shown_radius = radius
 		_shade_material.set_shader_parameter("radius", radius)
+	var reached := Rect2i()
+	if radius > 0.0:
+		var from := Vector2i((place - Vector2.ONE * radius) / SQUARE).maxi(0)
+		reached = Rect2i(from, Vector2i((place + Vector2.ONE * radius) / SQUARE) + Vector2i.ONE - from)
+	if reached != _near_familiar:
+		_near_familiar = reached
+		_redraw_squares()
+
+
+func _add_squares(with: ShaderMaterial, code: String, is_lit: bool) -> void:
+	with.shader = Shader.new()
+	with.shader.code = code
+	var layer := Node2D.new()
+	layer.material = with
+	layer.draw.connect(_draw_squares.bind(layer, is_lit))
+	_shade.add_child(layer)
+
+
+func _redraw_squares() -> void:
+	for layer: Node2D in _shade.get_children():
+		layer.queue_redraw()
+
+
+## All squares that some light reaches, or all others. Neighbors in a row are one piece.
+func _draw_squares(layer: Node2D, is_lit: bool) -> void:
+	var size := lamp_picture_size() * PIXEL
+	for y in ceili(float(size.y) / SQUARE):
+		var start := 0
+		var columns := ceili(float(size.x) / SQUARE)
+		for x in columns + 1:
+			if x < columns and _is_reached(Vector2i(x, y)) == is_lit:
+				continue
+			if x > start:
+				var area := Rect2(start * SQUARE, y * SQUARE, (x - start) * SQUARE, SQUARE)
+				layer.draw_rect(area.intersection(Rect2(Vector2.ZERO, size)), Color.WHITE)
+			start = x + 1
+
+
+func _is_reached(square: Vector2i) -> bool:
+	return _near_lamps.has(square) or _near_familiar.has_point(square)
 
 
 func _add_shade(area: Rect2, with: Material) -> ColorRect:
@@ -150,6 +210,7 @@ func _add_shade(area: Rect2, with: Material) -> ColorRect:
 
 ## Where the lamps and windows shine now, and how strongly.
 func _paint_lamps() -> void:
+	_near_lamps.clear()
 	var size := lamp_picture_size()
 	var picture := Image.create_empty(size.x, size.y, false, Image.FORMAT_R8)
 	var goes_to := WaterDecision.made(session.world_state)
@@ -170,6 +231,7 @@ func _paint_lamps() -> void:
 	if goes_to != WaterDecision.POOL:
 		_paint_house(picture, TownWater.HOUSE_FEET / PIXEL)
 	_shade_material.set_shader_parameter("lamps", ImageTexture.create_from_image(picture))
+	_redraw_squares()
 
 
 func _paint_house(picture: Image, feet: Vector2) -> void:
@@ -182,12 +244,15 @@ func _paint_house(picture: Image, feet: Vector2) -> void:
 ## A part of a picture that stands with the middle of its lower edge at `feet`.
 func _paint_part(picture: Image, feet: Vector2, size: Vector2, part: Rect2) -> void:
 	var corner := feet - Vector2(size.x / 2, size.y)
-	picture.fill_rect(Rect2i(Rect2(corner + part.position, part.size)), Color.RED)
+	var area := Rect2i(Rect2(corner + part.position, part.size))
+	picture.fill_rect(area, Color.RED)
+	_note_light(area)
 
 
 ## Light on the ground. Where two of them meet, the stronger one counts.
 func _paint_pool(picture: Image, middle: Vector2, radii: Vector2) -> void:
 	var area := Rect2i(Rect2(middle - radii, radii * 2)).intersection(Rect2i(Vector2i.ZERO, picture.get_size()))
+	_note_light(area)
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			var away := ((Vector2(x, y) - middle) / radii).length() + (0.05 if (x + y) % 2 == 0 else 0.0)
@@ -196,3 +261,10 @@ func _paint_pool(picture: Image, middle: Vector2, radii: Vector2) -> void:
 					if picture.get_pixel(x, y).r < ring.y:
 						picture.set_pixel(x, y, Color(ring.y, 0, 0))
 					break
+
+
+## Light falls into this part of the picture.
+func _note_light(area: Rect2i) -> void:
+	for y in range(area.position.y * PIXEL / SQUARE, (area.end.y * PIXEL - 1) / SQUARE + 1):
+		for x in range(area.position.x * PIXEL / SQUARE, (area.end.x * PIXEL - 1) / SQUARE + 1):
+			_near_lamps[Vector2i(x, y)] = true
