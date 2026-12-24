@@ -368,8 +368,6 @@ func _lift_snag(index: int, part: float) -> void:
 func _make_hint() -> Label:
 	var label := Label.new()
 	label.label_settings = preload("res://src/ui/theme/sign_letters.tres")
-	label.position = Vector2(-120, SIZE + 12)
-	label.size = Vector2(SIZE + 240, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 2
 	label.hide()
@@ -379,6 +377,7 @@ func _make_hint() -> Label:
 
 func _show_hint(text: String, seconds: float) -> void:
 	_hint.text = text
+	WorldArt.place_words(_hint, global_position + Vector2(SIZE / 2.0, SIZE + 12))
 	_hint.show()
 	if _hint_time != null:
 		_hint_time.kill()

@@ -33,6 +33,7 @@ func _run() -> void:
 		await _resize(size)
 		_expect(root.get_visible_rect().size.x >= PixelView.UPRIGHT_LAYOUT.x and root.get_visible_rect().size.y >= PixelView.UPRIGHT_LAYOUT.y, "the interface has its room: %s" % root.get_visible_rect())
 		await _test_world()
+		await _test_words_in_the_world()
 		await _test_talks()
 		await _test_screens()
 	await _test_battle()
@@ -81,6 +82,24 @@ func _test_world() -> void:
 				for other in index:
 					_expect(not places[index].intersects(places[other]), "%d and %d are apart, by touch: %s" % [index, other, by_touch])
 	Prompts.use_device(Prompts.Device.KEYS, self)
+
+
+## Also at the edge of the world, where the player is not in the middle of the view.
+func _test_words_in_the_world() -> void:
+	var words := Label.new()
+	words.label_settings = WorldArt.SIGN_LETTERS
+	_main.world.add_child(words)
+	for place: Vector2 in [Vector2(430, 500), Vector2(1250, 620), Vector2(2600, 520)]:
+		_main.world.place_player(place)
+		await _settle()
+		for text: String in ["Keep still.", "%s has found something." % LONGEST_NAME, "It slips into the grass. Stand still and it will come back."]:
+			words.text = text
+			WorldArt.place_words(words, _main.world.player.global_position + Vector2(0, 66))
+			await _settle()
+			var shown := words.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, words.size)
+			_expect(root.get_visible_rect().encloses(shown), "'%s' is on the screen: %s" % [text, shown])
+			_expect(words.get_visible_line_count() == words.get_line_count(), "all lines of '%s'" % text)
+	words.free()
 
 
 func _test_talks() -> void:

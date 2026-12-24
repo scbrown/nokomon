@@ -22,8 +22,9 @@ const DESK := Vector2(1280, 720)
 ## The same for an upright window: the tabs in two rows, and one page above the other.
 const UPRIGHT_TABS := Rect2(12, 15, 696, 72)
 const UPRIGHT_ROW := 66.0
-const UPRIGHT_BOOK := Rect2(12, 144, 696, 1020)
-const UPRIGHT_FOOTER := Rect2(12, 1170, 696, 98)
+const UPRIGHT_BOOK := Rect2(12, 144, 696, 1008)
+const UPRIGHT_STATUS := Rect2(12, 1158, 696, 54)
+const UPRIGHT_FOOTER := Rect2(12, 1218, 696, 54)
 const UPRIGHT_DESK := Vector2(720, 1280)
 ## The cover around the pages.
 const COVER := 15.0
@@ -67,7 +68,9 @@ var _book: PanelContainer
 var _pages: BoxContainer
 var _arrows: Array[TextureRect] = []
 var _footer: PanelContainer
-var _footer_rows: BoxContainer
+var _footer_row: HBoxContainer
+## Upright, the status has a strap of its own.
+var _status_strap: PanelContainer
 var _left: VBoxContainer
 var _right: VBoxContainer
 var _leaf: TextureRect
@@ -424,7 +427,11 @@ func _arrange(upright: bool) -> void:
 		var left := _book_place.position.x + ARROW.x if index == 0 else _book_place.end.x - ARROW_NEXT
 		_put(_arrows[index], Rect2(Vector2(left, _book_place.end.y - ARROW.y), _arrows[index].custom_minimum_size), true, true)
 	_put(_turning, Rect2(_book_place.position + Vector2(0, COVER), Vector2(TURN_WIDTH, _book_place.size.y - 2 * COVER)), true)
-	_footer_rows.vertical = upright
+	_status.reparent(_status_strap if upright else _footer_row, false)
+	if not upright:
+		_footer_row.move_child(_status, 0)
+	_status_strap.visible = upright
+	_put(_status_strap, UPRIGHT_STATUS, true, true)
 	_put(_footer, UPRIGHT_FOOTER if upright else FOOTER, true, true)
 
 
@@ -508,28 +515,29 @@ func _build_footer() -> void:
 	_footer = PanelContainer.new()
 	_footer.theme_type_variation = &"FooterStrap"
 	_desk.add_child(_footer)
-	_footer_rows = BoxContainer.new()
-	_footer.add_child(_footer_rows)
+	_status_strap = PanelContainer.new()
+	_status_strap.theme_type_variation = &"FooterStrap"
+	_desk.add_child(_status_strap)
+	_footer_row = HBoxContainer.new()
+	_footer_row.add_theme_constant_override("separation", 18)
+	_footer_row.alignment = BoxContainer.ALIGNMENT_END
+	_footer.add_child(_footer_row)
 	_status = InventoryScreen.make_label(&"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_footer_rows.add_child(_status)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	row.alignment = BoxContainer.ALIGNMENT_END
-	_footer_rows.add_child(row)
+	_footer_row.add_child(_status)
 	var hints := PromptLabel.new()
 	hints.theme_type_variation = &"BrassLabel"
 	hints.show_prompt("{page_previous} / {page_next}  TURN THE PAGE", "", "TAP OR SWIPE  TURN THE PAGE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(hints)
+	_footer_row.add_child(hints)
 	# For the mouse and touch.
 	_back = Button.new()
 	_back.custom_minimum_size = Vector2(160, 48)
 	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_back.focus_mode = Control.FOCUS_NONE
 	_back.pressed.connect(close_requested.emit)
-	row.add_child(_back)
+	_footer_row.add_child(_back)
 	add_to_group(Prompts.GROUP)
 	refresh_prompts()
 
