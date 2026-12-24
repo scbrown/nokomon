@@ -109,7 +109,7 @@ func _turn_sound(id: StringName) -> void:
 	_name_sound()
 
 
-## A row of marks, as many as it is loud.
+## How loud each kind is, in words the player can read.
 func _name_sound() -> void:
 	if has_option(SOUND):
 		_buttons[SOUND].text = "Sound"

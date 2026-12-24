@@ -42,6 +42,8 @@ func _run() -> void:
 	await _test_moments()
 	await _test_battle()
 	_main.free()
+	Sound.fall_silent()
+	_expect(not _sound.get_children().any(func(player: AudioStreamPlayer) -> bool: return player.playing), "silent at the end")
 	print("sound: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 

@@ -20,6 +20,8 @@ const VOICES := 6
 const ECHO_MSEC := 50
 const PLACE_FADE_SECONDS := 1.5
 const MUSIC_FADE_SECONDS := 1.0
+## Long enough for the audio thread to let go of what it plays.
+const LAST_MIX_MSEC := 150
 
 static var _node: Sound
 
@@ -62,6 +64,17 @@ static func play_music(music: StringName) -> void:
 		_node._play_music(music)
 
 
+## Call this right before the game quits. Godot reports whatever still sounds then as
+## a leak, and at the end of the tree it is too late to stop it.
+static func fall_silent() -> void:
+	if _node == null:
+		return
+	_node._may_sound = false
+	for player: AudioStreamPlayer in _node.get_children():
+		player.stop()
+	OS.delay_msec(LAST_MIX_MSEC)
+
+
 ## The settings that are heard now. Call apply_settings() after a change.
 static func current_settings() -> SoundSettings:
 	return _node.settings
@@ -99,6 +112,11 @@ func _ready() -> void:
 	get_window().window_input.connect(_on_window_input)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	get_tree().node_added.connect(_on_node_added)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		fall_silent()
 
 
 func _process(delta: float) -> void:

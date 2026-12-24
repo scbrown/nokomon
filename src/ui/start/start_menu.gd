@@ -92,6 +92,7 @@ func _on_picked(id: StringName) -> void:
 		BACK:
 			_show_first_page()
 		QUIT:
+			Sound.fall_silent()
 			get_tree().quit()
 
 
