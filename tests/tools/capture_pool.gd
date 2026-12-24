@@ -17,6 +17,8 @@ func _run() -> void:
 	_folder = OS.get_cmdline_user_args()[0]
 	root.size = Vector2i(1280, 720)
 	_main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 

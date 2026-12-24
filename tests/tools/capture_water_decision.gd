@@ -80,6 +80,9 @@ func _visit(main: Main, place: Vector2, picture: String) -> void:
 
 func _start() -> Main:
 	var main: Main = load("res://src/main/main.tscn").instantiate()
+	# No opening scene, and light enough to walk into the Hollow.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	main.session.world_state.set_fact(&"adaptation_glow", true)
 	main.save_store = SaveStore.new(_path)
 	root.add_child(main)
 	main.world._camera.position_smoothing_enabled = false
