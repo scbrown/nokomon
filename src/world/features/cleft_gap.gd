@@ -85,6 +85,14 @@ func blocks(position_value: Vector2) -> bool:
 	return FACE.has_point(position_value) or CLEFT.any(func(part: Rect2) -> bool: return part.has_point(position_value))
 
 
+## A game from before the cleft may have been closed where the rock is now. Whoever stands in
+## it could leave it on any side, also behind the roots, so they go on below the ledge.
+func wakes_at(place: Vector2) -> Vector2:
+	if not blocks(place):
+		return place
+	return Vector2(clampf(place.x, ledge.position.x + 9.0, ledge.end.x - 9.0), drop_to)
+
+
 func mark_over(player_position: Vector2) -> Vector2:
 	if _is_at_stone(player_position):
 		return WorldArt.over_height(STONE, 16)
