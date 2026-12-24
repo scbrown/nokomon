@@ -1,0 +1,337 @@
+// Satchel item icons, 24 x 24. Each region is a part of the object, listed from
+// the back to the front, and every colour comes from the earthy palette.
+// Light falls from the top left. item_<id> belongs to src/data/items/<id>.tres.
+
+// A closed leather journal with a fern on the cover and a brass clasp.
+{
+  type: "sprite", name: "item_field_journal", size: [24, 24],
+  palette: {
+    edge: "#172422", back: "#3d281f", pages: "#e2d3ad", page_lines: "#cbbd98",
+    cover: "#7f4b2d", cover_light: "#9b5a36", spine: "#4a2c23", spine_ribs: "#b88b4d",
+    fern: "#e0b96c", strap: "#4d3025", clasp: "#e0b96c", clasp_shade: "#b88b4d",
+  },
+  regions: {
+    edge: {union: [{rect: [3, 1, 17, 1]}, {rect: [2, 2, 19, 20]}, {rect: [3, 22, 18, 1]}, {rect: [21, 4, 1, 18]}]},
+    back: {rect: [4, 21, 17, 1]},
+    pages: {union: [{rect: [18, 3, 3, 18]}, {rect: [5, 19, 15, 2]}]},
+    page_lines: {union: [{rect: [19, 4, 1, 16]}, {rect: [6, 20, 14, 1]}]},
+    cover: {rect: [3, 2, 15, 17]},
+    cover_light: {union: [{rect: [7, 2, 11, 1]}, {rect: [7, 3, 1, 15]}]},
+    spine: {rect: [3, 2, 4, 18]},
+    spine_ribs: {union: [{rect: [3, 5, 4, 1]}, {rect: [3, 15, 4, 1]}]},
+    fern: {points: [[12, 5], [12, 6], [12, 7], [12, 8], [12, 9], [10, 6], [11, 7], [14, 6], [13, 7], [10, 8], [11, 9], [14, 8], [13, 9]]},
+    strap: {rect: [8, 12, 13, 3]},
+    clasp: {rect: [15, 11, 4, 5]},
+    clasp_shade: {union: [{rect: [15, 15, 4, 1]}, {rect: [18, 12, 1, 3]}, {points: [[16, 13]]}]},
+  },
+}
+
+// An open-faced brass compass: the red end of the needle points north-east.
+{
+  type: "sprite", name: "item_wayfinder_compass", size: [24, 24],
+  palette: {
+    edge: "#172422", ring: "#b88b4d", crown: "#e0b96c", case_shade: "#926741", case: "#b88b4d",
+    case_light: "#ffd16a", rim: "#3d281f", face_shade: "#cbbd98", face: "#f3e6bd", marks: "#5a4534",
+    needle_south: "#285f52", needle_north: "#b86537", hub: "#172422",
+  },
+  regions: {
+    edge: {union: [{circle: [12, 14, 9]}, {rect: [10, 0, 5, 1]}, {rect: [9, 1, 7, 3]}, {rect: [10, 4, 5, 2]}]},
+    ring: {stroke: [10, 1, 5, 3]},
+    crown: {union: [{rect: [11, 4, 3, 2]}, {points: [[10, 1], [11, 1], [12, 1], [10, 2]]}]},
+    case_shade: {circle: [12, 14, 8]},
+    case: {base: {circle: [12, 14, 8]}, subtract: [{polygon: [[21, 11], [21, 23], [9, 23], [16, 20], [19, 16]]}]},
+    case_light: {points: [[5, 11], [5, 12], [5, 13], [6, 9], [6, 10], [7, 8], [8, 7], [9, 7], [10, 6], [11, 6], [12, 6]]},
+    rim: {circle: [12, 14, 6]},
+    face_shade: {circle: [12, 14, 5]},
+    face: {circle: [12, 15, 4]},
+    marks: {points: [[12, 9], [12, 19], [7, 14], [17, 14]]},
+    needle_south: {points: [[11, 15], [10, 16], [11, 16], [9, 17], [10, 17], [12, 15], [11, 14]]},
+    needle_north: {points: [[13, 13], [14, 12], [13, 12], [15, 11], [14, 11], [12, 13], [13, 14]]},
+    hub: {points: [[12, 14]]},
+  },
+}
+
+// A pea whistle with a red cord.
+{
+  type: "sprite", name: "item_signal_whistle", size: [24, 24],
+  palette: {
+    cord_edge: "#172422", cord: "#b86537", edge: "#172422", body_shade: "#926741", body: "#b88b4d",
+    body_light: "#e0b96c", glint: "#f3e6bd", slot: "#172422", bore: "#3d281f", pea: "#9b5a36",
+  },
+  regions: {
+    cord_edge: {path: "M19,12 L21,9 V5 L19,3 H14 L12,5", thickness: 3},
+    cord: {path: "M19,12 L21,9 V5 L19,3 H14 L12,5"},
+    edge: {union: [{rect: [1, 8, 13, 7]}, {circle: [14, 14, 7]}]},
+    body_shade: {union: [{rect: [2, 9, 11, 5]}, {circle: [14, 14, 6]}]},
+    body: {union: [{rect: [2, 9, 11, 3]}, {circle: [13, 13, 5]}]},
+    body_light: {union: [{rect: [2, 9, 7, 1]}, {points: [[13, 8], [14, 8], [15, 9], [16, 9]]}]},
+    slot: {union: [{rect: [9, 8, 4, 3]}, {points: [[9, 11], [10, 11]]}]},
+    bore: {circle: [14, 14, 2]},
+    pea: {points: [[14, 14], [15, 14], [14, 15], [15, 15]]},
+    glint: {points: [[3, 9], [4, 9], [11, 13], [11, 14]]},
+  },
+}
+
+// A stamped card for the valley line, clipped by the conductor.
+{
+  type: "sprite", name: "item_railway_pass", size: [24, 24],
+  palette: {
+    edge: "#172422", card_shade: "#cbbd98", card: "#e2d3ad", band: "#285f52",
+    band_trim: "#e0b96c", engine: "#302c27", smoke: "#cbbd98", rail: "#926741", stamp: "#b86537",
+    print: "#926741", clip: "#172422",
+  },
+  regions: {
+    edge: {base: {rect: [1, 4, 22, 17]}, subtract: [{points: [[1, 4], [22, 4], [1, 20], [22, 20]]}]},
+    card_shade: {rect: [2, 5, 20, 15]},
+    card: {rect: [2, 5, 19, 14]},
+    band: {rect: [2, 5, 20, 3]},
+    band_trim: {union: [{rect: [2, 8, 20, 1]}, {rect: [6, 6, 5, 1]}, {rect: [12, 6, 2, 1]}, {rect: [15, 6, 3, 1]}]},
+    smoke: {points: [[6, 10], [7, 10], [8, 10], [5, 11]]},
+    engine: {union: [{rect: [4, 13, 8, 2]}, {rect: [9, 11, 3, 4]}, {rect: [5, 12, 1, 1]}, {points: [[4, 15], [5, 15], [7, 15], [8, 15], [10, 15], [11, 15]]}]},
+    rail: {rect: [3, 16, 10, 1]},
+    print: {union: [{rect: [3, 18, 6, 1]}, {rect: [10, 18, 3, 1]}]},
+    stamp: {union: [{base: {circle: [17, 14, 3]}, subtract: [{circle: [17, 14, 2]}]}, {points: [[16, 14], [17, 14], [18, 14], [17, 13]]}]},
+    clip: {union: [{rect: [19, 4, 2, 2]}]},
+  },
+}
+
+// The doctor's envelope. The wax seal bears a fern.
+{
+  type: "sprite", name: "item_clinic_letter", size: [24, 24],
+  palette: {
+    edge: "#172422", paper_shade: "#cbbd98", paper: "#e2d3ad", flap: "#f3e6bd", folds: "#926741",
+    seal_edge: "#4d3025", seal: "#8d4b31", seal_light: "#b86537", fern: "#e7d59e",
+  },
+  regions: {
+    edge: {base: {rect: [1, 4, 22, 17]}, subtract: [{points: [[1, 4], [22, 4], [1, 20], [22, 20]]}]},
+    paper_shade: {rect: [2, 5, 20, 15]},
+    paper: {rect: [2, 5, 19, 14]},
+    folds: {union: [
+      {line: [[2, 18], [9, 12]]}, {line: [[21, 18], [14, 12]]},
+      {line: [[2, 6], [11, 14]]}, {line: [[21, 6], [12, 14]]},
+    ]},
+    flap: {polygon: [[3, 5], [20, 5], [12, 12], [11, 12]]},
+    seal_edge: {circle: [12, 13, 4]},
+    seal: {circle: [12, 13, 3]},
+    seal_light: {points: [[10, 11], [11, 10], [10, 12], [12, 10], [11, 11]]},
+    fern: {points: [[12, 12], [12, 13], [12, 14], [12, 15], [11, 13], [13, 13], [11, 15], [13, 15]]},
+  },
+}
+
+// A hard round biscuit flecked with moss, with one bite taken.
+{
+  type: "sprite", name: "item_moss_biscuit", size: [24, 24],
+  palette: {
+    edge: "#172422", side: "#926741", side_shade: "#5a4534", top: "#d0a466", top_light: "#f0d390",
+    crumb: "#bd8b57", holes: "#5a4534", moss_shade: "#396858", moss: "#6f9d55", moss_light: "#bdd28c",
+  },
+  regions: {
+    edge: {base: {union: [{circle: [12, 11, 10]}, {circle: [12, 13, 10]}]}, subtract: [{circle: [21, 3, 4]}]},
+    side: {base: {circle: [12, 13, 9]}, subtract: [{circle: [21, 3, 5]}]},
+    side_shade: {base: {circle: [12, 13, 9]}, subtract: [{circle: [11, 11, 9]}, {circle: [21, 3, 5]}]},
+    crumb: {base: {circle: [12, 11, 9]}, subtract: [{circle: [21, 3, 5]}]},
+    top: {base: {circle: [12, 11, 9]}, subtract: [{circle: [20, 4, 6]}]},
+    top_light: {points: [[4, 8], [5, 7], [4, 9], [5, 6], [6, 5], [7, 4], [8, 3], [9, 3], [3, 10]]},
+    holes: {points: [[12, 5], [7, 9], [12, 10], [17, 12], [7, 14], [12, 15], [16, 17], [10, 18]]},
+    moss_shade: {union: [{rect: [8, 6, 3, 2]}, {rect: [14, 12, 2, 2]}, {rect: [4, 12, 2, 2]}, {rect: [8, 12, 4, 2]}, {rect: [12, 17, 3, 2]}, {rect: [18, 14, 2, 2]}, {rect: [14, 8, 2, 1]}]},
+    moss: {union: [{rect: [8, 5, 2, 2]}, {rect: [14, 11, 2, 2]}, {rect: [4, 11, 1, 2]}, {rect: [8, 11, 3, 2]}, {rect: [12, 16, 2, 2]}, {rect: [18, 13, 1, 2]}]},
+    moss_light: {points: [[8, 5], [14, 11], [8, 11], [12, 16], [18, 13]]},
+  },
+}
+
+// A plump seed under a cap of honey.
+{
+  type: "sprite", name: "item_honeyed_seed", size: [24, 24],
+  palette: {
+    edge: "#172422", seed_shade: "#4d3025", seed: "#7f4b2d", seed_light: "#bd8b57", honey_shade: "#b77942",
+    honey: "#edbd60", honey_light: "#ffd16a", glint: "#f3e6bd",
+  },
+  regions: {
+    edge: {union: [{circle: [12, 14, 8]}, {polygon: [[11, 1], [13, 1], [18, 8], [20, 12], [4, 12], [6, 8]]}]},
+    seed_shade: {union: [{circle: [12, 14, 7]}, {polygon: [[12, 2], [17, 8], [19, 12], [5, 12], [7, 8]]}]},
+    seed: {union: [{circle: [11, 14, 6]}, {rect: [6, 9, 10, 5]}]},
+    seed_light: {points: [[6, 15], [6, 16], [7, 17], [10, 14], [10, 15], [10, 16], [10, 17], [14, 15], [14, 16], [14, 17]]},
+    honey_shade: {union: [{polygon: [[12, 2], [17, 8], [19, 12], [5, 12], [7, 8]]}, {rect: [5, 12, 3, 2]}, {rect: [11, 12, 3, 4]}, {rect: [17, 12, 2, 3]}]},
+    honey: {union: [{polygon: [[12, 2], [15, 7], [17, 11], [5, 11], [7, 8]]}, {rect: [5, 11, 2, 2]}, {rect: [11, 11, 2, 4]}]},
+    honey_light: {union: [{points: [[11, 4], [10, 5], [10, 6], [9, 7], [8, 8], [8, 9], [7, 10], [9, 8]]}]},
+    glint: {points: [[9, 9], [10, 7], [9, 10], [12, 13]]},
+  },
+}
+
+// Workshop goggles on a leather strap.
+{
+  type: "sprite", name: "item_copper_goggles", size: [24, 24],
+  palette: {
+    edge: "#172422", strap: "#4a2c23", strap_light: "#7f4b2d", buckle: "#e0b96c", rim_shade: "#8d4b31",
+    rim: "#b86537", rim_light: "#d7aa62", glass_edge: "#172422", glass: "#285f52", glass_light: "#9dbc73", glint: "#f3e6bd",
+  },
+  regions: {
+    edge: {union: [{circle: [6, 14, 5]}, {circle: [17, 14, 5]}, {rect: [10, 12, 4, 4]}, {path: "M2,11 L4,6 H19 L21,11", thickness: 3}]},
+    strap: {path: "M2,11 L4,6 H19 L21,11"},
+    strap_light: {rect: [5, 6, 9, 1]},
+    buckle: {rect: [15, 5, 2, 3]},
+    rim_shade: {union: [{circle: [6, 14, 4]}, {circle: [17, 14, 4]}, {rect: [10, 13, 4, 2]}]},
+    rim: {union: [{base: {circle: [6, 14, 4]}, subtract: [{polygon: [[11, 13], [11, 19], [5, 19]]}]}, {base: {circle: [17, 14, 4]}, subtract: [{polygon: [[22, 13], [22, 19], [16, 19]]}]}, {rect: [10, 13, 4, 1]}]},
+    rim_light: {points: [[3, 12], [4, 11], [5, 10], [6, 10], [14, 12], [15, 11], [16, 10], [17, 10], [2, 13], [13, 13]]},
+    glass_edge: {union: [{circle: [6, 14, 2]}, {circle: [17, 14, 2]}]},
+    glass: {union: [{rect: [5, 13, 3, 3]}, {rect: [16, 13, 3, 3]}]},
+    glass_light: {points: [[5, 13], [6, 13], [5, 14], [16, 13], [17, 13], [16, 14]]},
+    glint: {points: [[5, 13], [16, 13]]},
+  },
+}
+
+// A folded forest-green neckerchief, knotted through a brass clasp.
+{
+  type: "sprite", name: "item_green_neckerchief", size: [24, 24],
+  palette: {
+    edge: "#172422", cloth_shade: "#173f39", cloth: "#396858", cloth_light: "#6f9d55", hem: "#bdd28c",
+    clasp: "#e0b96c", clasp_shade: "#926741", tails: "#396858", tails_shade: "#173f39",
+  },
+  regions: {
+    edge: {union: [{polygon: [[1, 3], [22, 3], [22, 7], [12, 18], [11, 18], [1, 7]]}, {polygon: [[9, 14], [14, 14], [18, 21], [14, 23], [12, 20], [11, 20], [9, 23], [5, 21]]}]},
+    cloth_shade: {polygon: [[2, 4], [21, 4], [21, 6], [12, 16], [11, 16], [2, 6]]},
+    cloth: {polygon: [[2, 4], [21, 4], [14, 9], [11, 14], [2, 5]]},
+    cloth_light: {union: [{rect: [2, 4, 17, 1]}, {line: [[5, 6], [9, 10]]}]},
+    hem: {points: [[3, 6], [5, 8], [7, 10], [9, 12], [20, 6], [18, 8], [16, 10], [14, 12]]},
+    tails_shade: {union: [{polygon: [[10, 17], [11, 17], [9, 21], [7, 20]]}, {polygon: [[12, 17], [13, 17], [16, 20], [14, 21]]}]},
+    tails: {union: [{polygon: [[10, 17], [10, 18], [8, 21], [6, 20]]}, {polygon: [[13, 17], [13, 18], [15, 21], [14, 20]]}]},
+    clasp: {rect: [9, 14, 6, 3]},
+    clasp_shade: {union: [{rect: [9, 16, 6, 1]}, {rect: [14, 14, 1, 3]}]},
+  },
+}
+
+// Sheet offcuts from a machinist's bench: a bracket, a snipped sheet and a corner.
+{
+  type: "sprite", name: "item_copper_scrap", size: [24, 24],
+  palette: {
+    edge: "#172422", sheet: "#8d4b31", sheet_light: "#b86537", bracket: "#b86537", bracket_light: "#d7aa62",
+    bracket_shade: "#8d4b31", corner: "#b86537", corner_light: "#d7aa62", corner_shade: "#8d4b31", rivet_hole: "#172422",
+  },
+  regions: {
+    edge: {union: [
+      {polygon: [[11, 1], [22, 1], [22, 7], [17, 12], [11, 12]]},
+      {rect: [1, 4, 8, 17]}, {rect: [1, 14, 14, 7]},
+      {polygon: [[21, 11], [22, 12], [22, 22], [11, 22], [11, 21]]},
+    ]},
+    sheet: {polygon: [[12, 2], [21, 2], [21, 6], [16, 11], [12, 11]]},
+    sheet_light: {union: [{rect: [12, 2, 10, 1]}, {rect: [12, 2, 1, 10]}, {points: [[17, 5], [16, 6], [15, 7], [18, 4]]}]},
+    bracket_shade: {union: [{rect: [2, 5, 6, 15]}, {rect: [2, 15, 12, 5]}]},
+    bracket: {union: [{rect: [2, 5, 5, 14]}, {rect: [2, 15, 11, 4]}]},
+    bracket_light: {union: [{rect: [2, 5, 5, 1]}, {rect: [2, 5, 1, 13]}, {rect: [8, 15, 5, 1]}]},
+    rivet_hole: {union: [{rect: [4, 8, 2, 2]}, {rect: [4, 13, 2, 2]}]},
+    corner_shade: {polygon: [[21, 13], [21, 21], [13, 21]]},
+    corner: {polygon: [[20, 14], [20, 20], [14, 20]]},
+    corner_light: {line: [[13, 21], [21, 13]]},
+  },
+}
+
+// A tied linen pouch; the spores inside glow through the open neck.
+{
+  type: "sprite", name: "item_ghostcap_spores", size: [24, 24],
+  palette: {
+    edge: "#172422", pouch_shade: "#5a4534", pouch: "#9a7448", pouch_light: "#d0a466", mouth: "#75638f",
+    tie: "#4a2c23", cap: "#75638f", cap_spots: "#f3e6bd", stem: "#e2d3ad", spores: "#dce7bd", spore_glow: "#bdd28c",
+  },
+  regions: {
+    edge: {union: [{ellipse: [12, 16, 9, 7]}, {rect: [7, 6, 11, 6]}, {rect: [6, 6, 13, 3]}]},
+    pouch_shade: {union: [{ellipse: [12, 16, 8, 6]}, {rect: [8, 8, 9, 4]}]},
+    pouch: {union: [{ellipse: [11, 15, 7, 5]}, {rect: [8, 8, 7, 4]}]},
+    pouch_light: {points: [[5, 13], [5, 14], [6, 12], [6, 13], [7, 12], [5, 15], [7, 11], [8, 9], [9, 9]]},
+    mouth: {rect: [7, 7, 11, 2]},
+    tie: {rect: [8, 10, 9, 1]},
+    cap: {union: [{rect: [9, 14, 6, 3]}, {rect: [10, 13, 4, 1]}]},
+    cap_spots: {points: [[10, 15], [12, 14], [13, 16]]},
+    stem: {rect: [11, 17, 2, 3]},
+    spore_glow: {points: [[8, 7], [10, 7], [13, 7], [15, 7], [9, 4], [14, 2], [17, 4]]},
+    spores: {points: [[9, 7], [11, 7], [12, 6], [14, 7], [16, 7], [10, 4], [9, 3], [14, 3], [15, 2], [12, 1], [17, 5], [6, 3]]},
+  },
+}
+
+// A low straw boater with a rust ribbon.
+{
+  type: "sprite", name: "item_straw_boater", size: [24, 24],
+  palette: {
+    edge: "#172422", brim_shade: "#b88b4d", brim: "#e0b96c", brim_light: "#f3e6bd", crown_shade: "#b88b4d",
+    crown: "#e0b96c", top: "#f0d390", weave: "#d0a466", ribbon: "#8d4b31", ribbon_light: "#b86537",
+  },
+  regions: {
+    edge: {union: [{ellipse: [12, 15, 11, 5]}, {rect: [5, 7, 15, 8]}, {ellipse: [12, 7, 7, 3]}]},
+    brim_shade: {ellipse: [12, 15, 10, 4]},
+    brim: {ellipse: [12, 14, 10, 3]},
+    brim_light: {points: [[2, 14], [3, 13], [4, 12]]},
+    crown_shade: {union: [{rect: [6, 7, 13, 7]}, {rect: [7, 14, 11, 1]}]},
+    crown: {rect: [6, 7, 9, 7]},
+    top: {ellipse: [12, 7, 6, 2]},
+    weave: {union: [{rect: [9, 7, 6, 1]}, {rect: [4, 16, 3, 1]}, {rect: [9, 18, 5, 1]}, {rect: [17, 16, 3, 1]}]},
+    ribbon: {union: [{rect: [6, 11, 13, 3]}, {rect: [7, 14, 11, 1]}]},
+    ribbon_light: {rect: [6, 11, 8, 2]},
+  },
+}
+
+// A round felt bowler.
+{
+  type: "sprite", name: "item_bowler_hat", size: [24, 24],
+  palette: {
+    edge: "#172422", brim: "#4a2c23", brim_light: "#9b5a36", crown_shade: "#3d281f", crown: "#4d3025",
+    crown_light: "#7f4b2d", band: "#172422", band_light: "#b88b4d",
+  },
+  regions: {
+    edge: {union: [{ellipse: [12, 17, 11, 4]}, {circle: [12, 11, 8]}, {rect: [4, 11, 17, 6]}]},
+    brim: {ellipse: [12, 17, 10, 3]},
+    brim_light: {points: [[2, 16], [3, 15], [2, 17], [3, 18], [4, 18], [5, 19], [6, 19]]},
+    crown_shade: {union: [{circle: [12, 11, 7]}, {rect: [5, 11, 15, 5]}]},
+    crown: {union: [{circle: [11, 10, 6]}, {rect: [5, 10, 12, 4]}]},
+    crown_light: {union: [{rect: [8, 5, 4, 1]}, {rect: [7, 6, 3, 2]}, {rect: [6, 8, 2, 3]}]},
+    band: {union: [{rect: [5, 13, 15, 3]}, {rect: [6, 16, 13, 1]}]},
+    band_light: {rect: [16, 14, 2, 2]},
+  },
+}
+
+// A stitched leather collar, buckled at the back, with a round brass bell.
+{
+  type: "sprite", name: "item_brass_bell_collar", size: [24, 24],
+  palette: {
+    edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", leather_shade: "#4d3025", stitches: "#d8b27b",
+    buckle: "#e0b96c", ring: "#b88b4d", bell_shade: "#926741", bell: "#b88b4d", bell_light: "#ffd16a", slot: "#172422",
+  },
+  regions: {
+    edge: {union: [{base: {ellipse: [12, 8, 11, 8]}, subtract: [{ellipse: [12, 7, 7, 4]}]}, {circle: [12, 18, 5]}]},
+    leather_shade: {base: {ellipse: [12, 8, 10, 7]}, subtract: [{ellipse: [12, 7, 8, 5]}]},
+    leather: {intersect: [{rect: [2, 7, 21, 9]}], base: {base: {ellipse: [12, 8, 10, 7]}, subtract: [{ellipse: [12, 7, 8, 5]}]}},
+    leather_light: {points: [[2, 7], [2, 8], [2, 9], [3, 10], [3, 11], [4, 12], [5, 12], [3, 5], [4, 4], [5, 3]]},
+    stitches: {points: [[3, 8], [5, 11], [8, 13], [16, 13], [19, 11], [21, 8]]},
+    buckle: {stroke: [10, 0, 5, 4]},
+    ring: {rect: [11, 13, 3, 2]},
+    bell_shade: {circle: [12, 18, 4]},
+    bell: {circle: [11, 17, 3]},
+    bell_light: {points: [[9, 16], [10, 15], [9, 17], [11, 15], [10, 16]]},
+    slot: {union: [{rect: [9, 19, 7, 1]}, {points: [[12, 20], [12, 21]]}]},
+  },
+}
+
+// A striped knitted scarf: a loose loop, a knot and two fringed ends.
+{
+  type: "sprite", name: "item_knitted_scarf", size: [24, 24],
+  palette: {
+    edge: "#172422", back: "#4d3025", wool_shade: "#8d4b31", wool: "#b86537", stripes: "#e2d3ad", stripes_shade: "#cbbd98",
+    knot: "#b86537", knot_light: "#d7aa62", fringe: "#e2d3ad",
+  },
+  regions: {
+    edge: {union: [
+      {base: {ellipse: [12, 6, 11, 6]}, subtract: [{ellipse: [12, 5, 5, 1]}]},
+      {rect: [4, 11, 8, 10]}, {rect: [12, 11, 8, 7]},
+      {rect: [4, 21, 7, 2]}, {rect: [13, 18, 7, 2]},
+    ]},
+    back: {base: {ellipse: [12, 5, 9, 4]}, subtract: [{ellipse: [12, 5, 6, 2]}]},
+    wool_shade: {union: [
+      {intersect: [{rect: [2, 6, 21, 6]}], base: {base: {ellipse: [12, 6, 10, 5]}, subtract: [{ellipse: [12, 5, 6, 2]}]}},
+      {rect: [5, 11, 6, 10]}, {rect: [13, 11, 6, 7]},
+    ]},
+    wool: {union: [{rect: [3, 5, 2, 4]}, {rect: [5, 7, 13, 3]}, {rect: [5, 11, 4, 10]}]},
+    stripes: {union: [{rect: [5, 7, 2, 4]}, {rect: [5, 13, 4, 2]}, {rect: [5, 17, 4, 2]}]},
+    stripes_shade: {union: [{rect: [18, 7, 2, 3]}, {rect: [9, 13, 2, 2]}, {rect: [9, 17, 2, 2]}, {rect: [13, 14, 6, 2]}]},
+    knot: {rect: [9, 7, 6, 5]},
+    knot_light: {union: [{rect: [9, 7, 4, 1]}, {rect: [9, 8, 1, 3]}]},
+    fringe: {points: [[5, 21], [7, 21], [9, 21], [14, 18], [16, 18], [18, 18]]},
+  },
+}

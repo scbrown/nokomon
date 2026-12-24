@@ -1,6 +1,8 @@
 class_name PlayerController
 extends CharacterBody2D
 
+## Lifts the picture so that the player's position is at the feet, in source pixels.
+const FEET := -8.0
 const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres")
 
 @export var movement_speed := 220.0
@@ -15,6 +17,8 @@ func _ready() -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.name = "Sprite"
 	_sprite.sprite_frames = FRAMES
+	_sprite.scale = Vector2.ONE * ExplorationWorld.PIXEL
+	_sprite.offset = Vector2(0, FEET)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 	_sprite.play("idle_down")
