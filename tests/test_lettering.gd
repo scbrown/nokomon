@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_notices()
 	await _test_satchel()
 	await _test_party()
+	await _test_journal()
 	await _test_menus()
 	await _test_battle()
 	_check_looks(_main)
@@ -230,6 +231,18 @@ func _test_party() -> void:
 	await _settle()
 	_check_fit(screen, "sanctuary")
 	_main._close_party()
+
+
+## tests/test_field_journal.gd measures the full pages.
+func _test_journal() -> void:
+	_main.journal.open()
+	await _check_prompts(_main.journal, "journal")
+	for page in _main.journal.page_count():
+		_main.journal.turn_to(page)
+		await _settle()
+		_check_fit(_main.journal, "journal, page %d" % page)
+		_check_looks(_main.journal)
+	_main.journal.hide()
 
 
 func _test_menus() -> void:
