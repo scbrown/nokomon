@@ -14,7 +14,7 @@ var _name: Label
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	PartyCard.style_card(self)
+	theme_type_variation = &"CardButton"
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 18
@@ -32,9 +32,9 @@ func _init() -> void:
 	_outfit.animation = POSE
 	_outfit.texture_size = _picture.texture.get_size()
 	_picture.add_child(_outfit)
-	_name = _add_label(row, 22, InventoryScreen.PARCHMENT)
+	_name = _add_label(row, &"Label")
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_add_label(row, PartyCard.TEXT_SIZE, InventoryScreen.BRASS_LIGHT).text = "Your familiar"
+	_add_label(row, &"SmallBrassLabel").text = "Your familiar"
 
 
 func show_familiar(familiar: Familiar) -> void:
@@ -44,8 +44,8 @@ func show_familiar(familiar: Familiar) -> void:
 	_name.text = familiar.called()
 
 
-func _add_label(parent: Control, font_size: int, color: Color) -> Label:
-	var label := InventoryScreen.make_label(font_size, color)
+func _add_label(parent: Control, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(label)
 	return label

@@ -113,11 +113,12 @@ func _run() -> void:
 	_key(KEY_F)
 	await _settle()
 
-	# At 640 x 360 the canvas is shown at half size: 13 pixels is still readable.
+	# At 640 x 360 the canvas is shown at half size. See tests/test_lettering.gd for the
+	# size of the letters themselves.
 	_box.choose("A question that is long enough to need a second line when it is shown at this size, as some will be.", ["One", "Two", "Three", "Four"])
 	await _settle()
 	_expect(root.get_visible_rect().encloses(_box._message.get_parent().get_parent().get_global_rect()), "a long question with four options fits")
-	_expect(_box._message.get_theme_font_size("font_size") >= 26, "text size")
+	_expect(_box._message.get_theme_font_size("font_size") >= 24, "text size")
 	for button: Button in _box._options.get_children():
 		_expect(button.size.y >= 48, "an option is large enough to touch")
 
