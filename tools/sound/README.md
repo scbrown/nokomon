@@ -9,13 +9,25 @@ its builds never call the service, and every sound in the game still comes from
 export SOUND_KEY_FILE=/a/private/file        # holds the key of the service, nothing else
 tools/sound/make_samples.py plan.json /a/folder/outside --dry-run
 tools/sound/make_samples.py plan.json /a/folder/outside --limit 1000
-tools/sound/make_samples.py --list /a/folder/outside tools/sound/samples.json
+tools/sound/make_samples.py --list /a/folder/outside /another tools/sound/samples.json
 ```
 
 The head of the script explains the plan and the options. `tests/test_sound_samples.py`
 checks it with a fake server.
 
 [`samples.json`](samples.json) lists the first samples: six calls, a strike and two
-places, with the prompt, model, settings and date of each file. **None of these files is
+places, with the prompt, model, settings and date of each file.
+[`remaining.json`](remaining.json) lists those for the rest of the game: twelve calls, ten
+strikes, five sounds of a battle, eleven of the world, fourteen places and the murmur of
+a talk. **None of these files is
 in the repository or in the game.** The same prompt gives another sound each time, so
 `made.json`, which stays beside the files, also has the hash of each.
+
+Fifteen sounds of the game have no sample and keep their own:
+
+- **What is a melody today,** because the service makes no music for this game:
+  `music/start`, `music/ending`, `battle/evolve`, `battle/exp`, `battle/friend`,
+  `battle/heal`, `battle/level`, `battle/spent`, `world/clinic`, `world/evening`,
+  `world/glow`, `world/landmark` and `world/morning`.
+- **A short click of a menu:** `menu/choose` and `menu/confirm`. They last 0.08 and 0.19
+  seconds, and the service makes nothing shorter than half a second.
