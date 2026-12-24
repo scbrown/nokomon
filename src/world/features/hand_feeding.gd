@@ -106,10 +106,12 @@ func _feed(creature: VisibleCreature, wild: CreatureInstance, treat: InventoryIt
 	world.friend_welcomed.emit()
 
 
-## The creature steps to the side of the player, the nearer one if there is room.
+## The creature steps to the side of the player where the familiar is not, or to the
+## other one if there is no room.
 func _come_beside(creature: VisibleCreature) -> void:
 	var place := world.player.position
-	var side := 1.0 if creature.position.x > place.x else -1.0
+	var familiar: Node2D = world.get_node("Familiar").companion
+	var side := -1.0 if familiar.position.x > place.x else 1.0
 	for step: float in [side, -side]:
 		var spot := place + Vector2(step * BESIDE, 0)
 		if world.limit_creature_step(creature.feet(), spot, creature.behavior_rules.home) != spot:

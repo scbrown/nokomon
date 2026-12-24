@@ -63,6 +63,10 @@ func _test_a_friend() -> void:
 	await _key(KEY_F)
 	_expect(not _main.dialogue.visible and not _main.battle.visible, "nothing else happens meanwhile")
 	await _until(func() -> bool: return _main.dialogue.visible)
+	var place := _main.world.player.position
+	var familiar: Node2D = _main.world.get_node("Familiar").companion
+	_expect(is_equal_approx(moss.feet().y, place.y) and absf(moss.feet().x - place.x) > 50.0, "it eats beside the player: %s" % [moss.feet() - place])
+	_expect(moss.feet().distance_to(familiar.position) > 50.0, "and the familiar does not hide it")
 	_expect(_treats() == treats, "nothing is lost if the game is closed now")
 	await _until_asked()
 	await _type("Fern")
