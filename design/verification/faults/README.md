@@ -1,7 +1,9 @@
 # Faults looked for with fresh eyes
 
-A review of saves, dead ends and the order of events. Every fault below had a test that
-failed before the correction.
+A review of saves, dead ends and the order of events. Each fault was shown on the source as
+it was before: by a test that failed there, or for the two browser faults by playing the old
+web build. In that one the tab that was behind put the player back from x 577 to x 430, and
+the start menu said nothing about forbidden storage.
 
 ## Corrected
 
@@ -52,5 +54,7 @@ looks, and it plays the project and not an exported build.
    last part. A cure needs a page script that asks the browser for its free space.
 2. **Two tabs within the same second.** The mark that a tab has saved is there at once, the
    file a moment later. A page that is loaded in between starts from the older file.
-3. **`test_familiar.gd` depends on the speed of the machine.** On a very busy one it failed
-   once ("around them"), alone it passes.
+3. **Two tests depend on the speed of the machine.** On a very busy one `test_familiar.gd`
+   failed once ("around them") and passed alone, and `test_clinic_inside.gd` failed once
+   ("nobody walks away in the fade"): it counts physics frames while the fade runs by the
+   clock, so the player may be inside already.
