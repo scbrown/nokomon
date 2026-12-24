@@ -43,6 +43,7 @@ const WAYS: Dictionary[String, String] = {
 	"helped": "You helped it, and it stayed with you.",
 	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
+	"followed": "You walked ahead, and it came along behind you.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
 	"guardian": "It stood between you and the spring.",
@@ -56,6 +57,7 @@ const HOURS: Dictionary[String, String] = {
 	"gentle": "It hunts nobody {time}, and only comes to look.",
 	"night": "A wild one is about at night only.",
 	"rain": "A wild one is about in the rain only.",
+	"glides": "It is faster on wet ground.",
 }
 const PARTS: Dictionary[WorldClock.Part, String] = {
 	WorldClock.Part.MORNING: "by day", WorldClock.Part.EVENING: "in the evening", WorldClock.Part.NIGHT: "at night",

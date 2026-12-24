@@ -268,6 +268,20 @@ godot --headless --path . --script tests/test_icehouse_changes.gd
 godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_icehouse.gd -- <folder> outside meeting light night battle journal
 ```
 
+## Drovewyrm, the first Dragon
+
+It walks last in the row, and no hint leads to it. Who it is and how it is met stands in
+[the design](docs/design/mechanics.md#the-last-in-the-row); there are
+[pictures of the place, the meeting and a battle](design/verification/drovewyrm). The test
+finds it from a new game, with keys alone.
+
+```sh
+godot --headless --path . --script tests/test_drovewyrm.gd
+godot --headless --path . --script tests/test_move_balance_drovewyrm.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyrm.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a Water-affinity woodland newt. Its fern-shaped tail and
@@ -504,7 +518,23 @@ tests/tools/measure_sounds.py <folder>    # needs numpy and Pillow
 godot --headless --path . --script res://tests/tools/record_sound.gd -- <folder>
 ```
 
-## Hand-drawn art sources
+## Where the pictures come from
+
+Every picture in the game has a recorded source. Nearly all are built from `art/pxl/` as
+`pxl.toml` says; the player, the familiar and the letters are made by the `export_*.py`
+scripts in `scripts/`. `tests/test_picture_sources.py` names every picture in the export that
+has neither, and holds the short list of those drawn by hand:
+
+- **Ampust** and **Srmimilghel** are the owner's own drawings. [`VISION.md`](VISION.md) says
+  of Srmimilghel: "Its initial player-authored sprite is stored with the game".
+- **The forest floor of Fernwood**, where Srmimilghel lives, was added by the owner too. The
+  same page calls it "an authored forest-floor clearing".
+
+```sh
+python3 tests/test_picture_sources.py
+```
+
+### Hand-drawn art sources
 
 Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`
 is exported from `source.aseprite` in the same folder. `scripts/check_art_sources.sh`
