@@ -179,6 +179,8 @@ func _test_from_a_new_game() -> void:
 	_expect(await _sleep_until("In the morning"), "nor for the day")
 	await hands.walk_to(Vector2(1300, 906))
 	await hands.walk_to(Vector2(1440, 906))
+	# The last step may have been one to the side.
+	await hands.walk_to(main.world.player.position + Vector2(24, 0))
 	_expect(await hands.until(func() -> bool: return drove._is_shown, 5.0), "in the morning it gets up")
 	var distance: float = drove._place.distance_to(main.world.player.position)
 	_expect(distance > 240 and distance < 420, "far away, but in sight in a window of the usual size: %d" % distance)

@@ -7,17 +7,22 @@ extends Node
 ## because that works the same on a desktop and in a browser. The setting
 ## play/order says what to play:
 ##
-##     part       story, restart or other, see story.gd
+##     part       story, restart, other or path, see story.gd
 ##     way        all steps, or where the hints lead: hints or badly, see story.gd
 ##     broken     a step during which no key arrives, to see that it is noticed
-##     until      the last step to play
+##     until      the last steps to play: whichever of them comes first
 ##     state      for restart: the state the game must still be in
 ##     save       a save to start from
+##     closes     true when the game is closed once in the middle, see story.gd
+##     from       the first step to play; `carry` has what the steps before it left behind
+##     answer     for path and restart: what is decided about the old path
 ##     leave_out  steps that are not played
 ##     gamepad    true to play with a gamepad alone instead of the keys
+##     touch      true to play with fingers alone
 
 const Hands := preload("hands.gd")
 const PadHands := preload("pad_hands.gd")
+const TouchHands := preload("touch_hands.gd")
 const BattleMind := preload("battle_mind.gd")
 const Story := preload("story.gd")
 
@@ -44,9 +49,24 @@ func _ready() -> void:
 	if not ProjectSettings.has_setting("play/order"):
 		return  # A test gives the orders itself.
 	order = JSON.parse_string(ProjectSettings.get_setting("play/order"))
-	if order.has("save"):
+	if order.get("way", "") == Story.PATHS and order.part == "path":
+		_begin_after_the_story()
+	elif order.has("save"):
 		FileAccess.open(save_path, FileAccess.WRITE).store_string(order.save)
 	_play.call_deferred()
+
+
+## A save from the end of the story, for whoever only wants to see the old path.
+func _begin_after_the_story() -> void:
+	var session := GameSession.new()
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"adaptation_track", &"shelter_open", &"brackenewt_joined", &"rival_beaten", &"guardian_calmed"]:
+		session.world_state.set_fact(fact, true)
+	session.world_state.set_fact(&"familiar_name", Story.FAMILIAR_NAME)
+	session.world_state.set_fact(WaterDecision.FACT, order.water)
+	for species: StringName in [&"brackenewt", &"mossling", &"cindervole"]:
+		session.party.append(CreatureInstance.new(ContentCatalog.creature(species), 10))
+	session.player_position = Vector2(430, 500)
+	SaveStore.new(save_path).write(session._make_save())
 
 
 func _play() -> void:
@@ -60,27 +80,40 @@ func _play() -> void:
 	if ResourceLoader.exists("res://tests/play/player.gd"):
 		report({"finding": "the build holds the test code", "step": "start"})
 	await play_steps()
-	report({"end": order.part, "seconds": hands.frames * Hands.FRAME, "state": state(), "save": FileAccess.get_file_as_string(save_path)})
+	report({"end": order.part, "seconds": hands.frames * Hands.FRAME, "state": state(), "save": FileAccess.get_file_as_string(save_path), "carry": story.carry()})
 
 
 ## Play the part that the order names, from the start menu that is open.
 func play_steps() -> void:
-	hands = PadHands.new(get_tree()) if order.get("gamepad", false) else Hands.new(get_tree())
+	hands = _hands()
 	mind = BattleMind.new(hands)
 	story = Story.new(self)
 	hands.on_battle = _fight
 	hands.on_seen = _on_seen
+	hands.on_mark = _on_mark
+	hands.on_unmarked = func() -> void: await find("nothing showed that something here would answer")
 	mind.on_line = func() -> void: await look_for_cut_text(hands.main.battle)
 	mind.is_careless = order.get("way", "") == Story.BADLY
 	if not mind.is_careless:
 		hands.on_move_choice = _choose_move
 	await hands.wait(0.5)
+	story.take_up(order.get("carry", {}))
 	var steps := story.steps(order.part).filter(func(step: Dictionary) -> bool: return not step.id in order.get("leave_out", []))
+	if order.has("from"):
+		while steps[0].id != order.from:
+			steps.remove_at(0)
 	report({"steps": steps.map(func(step: Dictionary) -> Array: return [step.id, step.title])})
+	var until: Variant = order.get("until", [])
 	for step: Dictionary in steps:
 		await _run(step)
-		if step.id == order.get("until", ""):
+		if step.id in (until if until is Array else [until]):
 			break
+
+
+func _hands() -> Hands:
+	if order.get("gamepad", false):
+		return PadHands.new(get_tree())
+	return TouchHands.new(get_tree()) if order.get("touch", false) else Hands.new(get_tree())
 
 
 func _run(step: Dictionary) -> void:
@@ -195,6 +228,13 @@ func _fight() -> void:
 	battle.step = _step
 	battles.append(battle)
 	report({"battle": battle})
+
+
+## One picture is enough.
+func _on_mark() -> void:
+	if not _shown.has("mark"):
+		_shown["mark"] = true
+		await take("mark")
 
 
 ## With every new text or screen outside battle.

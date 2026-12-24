@@ -28,7 +28,9 @@ Beside this route, at any time: helping a Cindervole whose burrow is pressed shu
 teaches the familiar to dig. This is the second permanent adaptation. It then turns up
 what lies buried nearby and opens the way to an old den. A Mossling that reads the
 player's footprints in the moss teaches it the third: it follows tracks, and one of them
-leads to a sleeper whom nobody finds without it.
+leads to a sleeper whom nobody finds without it. An old Mirewarden at the ice pond south of
+the town teaches it the fourth: it swims, and takes a line over deep water, on which the
+player follows.
 
 Words help on the way: the signpost where the path leaves the town names what lies
 west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
@@ -111,6 +113,43 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   *Why Kilnvole:* it comes out only at night, and its own text says that smaller creatures
   sleep against its warm back. *Why a charcoal pit:* burners worked there until coal came
   by rail. What people left behind is now somebody's bed.
+- **Swimming lesson:** the ice cutters of Brassleaf had a pond south of the town, dark and
+  too deep for a pole. Whoever stands still on their jetty for about 5 seconds sees a clump
+  of reeds come closer, then eyes under it: an old Mirewarden. It lays its head beside the
+  planks, the familiar steps over, and it carries the familiar out and sinks, so slowly that
+  the familiar has time to paddle. Then it swims back by itself, and has learned it. A step before
+  that sends the reeds back, and patience brings them again. Nothing can be lost, nobody
+  battles, and this Mirewarden cannot be befriended (**Proposal**).
+  *Why a Mirewarden:* the vision asks for creatures as teachers. It is what Brackenewt grows
+  into, its own texts say that reeds lean on it and that it has outlived the maps of its marsh, and
+  it is the one creature of the water that is large enough to carry somebody.
+- **Why the pond and not Brackenewt's pool:** by the time the pool could teach it, the newt
+  there may still sit behind snags, may be a friend already, or may be gone, because the
+  pool is dry once the water goes to the town. Then the choice at the sluice would take away
+  a skill that it never spoke of. A price that somebody names beforehand would have been
+  honest, too, but it would hang on an answer that is about the town and the wild, and
+  whoever chose before the pond was there could never have heard of it. So the lesson is at a water
+  that the sluice does not reach, and is the same for both answers and at any time.
+  Nobody can ask why the town goes thirsty beside a pond: it lies lower than the
+  town and the mill, nothing flows out of it, and it is brown and still. It is good for ice
+  and not for drinking (**Proposal**).
+- **How a person crosses:** never on somebody's back, and nobody here is carried by one who
+  is smaller. The ice cutters had a raft on a line. It has come off the post on
+  the far bank, and in boots and a long coat nobody swims after it in 1900. The familiar
+  takes the end between its teeth, swims over and goes twice around the post. From
+  then on the player pulls the raft over by hand, by walking along its deck, and the
+  familiar swims beside it. The line stays for good; the raft always lies at the jetty when
+  the player comes (**Proposal**).
+- **Across the pond:** a stone stands in the water where the old route goes on. It shows
+  somebody wide with reeds on their head, and a row of others on their back: so the route did
+  not end here, for the big ones swam and one who lived here took the small ones over. Beside it are hollows
+  in the bank where they waited, from as wide as a cart to as small as a hand. The low sun on
+  the stone is a hint: whoever comes back in the evening, after reading it, sees the
+  Mirewarden take somebody small across. In the rain the hollows fill, and two more show that
+  the grass hides otherwise. There is nothing to win but to have seen it (**Proposal**).
+- **Swimming afterwards:** never equipped and never asked for beyond the key at the line. Its
+  tail stays dark blue, beside the light on its ears, the earth on its paws and the
+  moss on its snout (**Proposal**).
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -472,6 +511,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Srmimilghel | nothing; it is always awake |
 | Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
 | Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
+| Mirewarden | the old one of the ice pond takes small ones across **in the evening**, once the player has read the stone there |
 | Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 
@@ -581,6 +621,11 @@ so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). 
 from a newer version is only moved aside. In a browser each tab has its own copy of the
 files, so only the tab that saved or loaded last may save (`SaveTabs`); the other one
 says that the page must be loaded again (**Proposal**).
+Whatever happens is saved at once. A walk, on which nothing happens, is saved where the
+player stops, every ten seconds, and when the window closes or loses the focus
+(`Main.STOP_SECONDS`, `Main.WALK_SECONDS`): a browser tab can be gone at any time without
+asking. After a save that failed it is not tried again on a walk, so that the player hears
+of it once (**Proposal**).
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -700,8 +745,14 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
 `adaptation_track`, `shelter_open` (the way to Kilnvole's day shelter is found),
 `shelter_watched` (the small ones have been seen there),
+`adaptation_swim`, `pond_found`, `pond_line_across` (the line is around the far post),
+`pond_stone_read`, `pond_ferry_seen` (somebody was seen being taken over in the evening),
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
-`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
+`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
+`old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
+`old_path_keeper_heard`, `old_path_herd_seen`, `old_path_herd_seen_again`, `lane_idea`,
+`lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
+`herd_spores_ready` (each rest brings one), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
@@ -739,6 +790,16 @@ for their own features to use, too. Three features draw it, always from the fact
   as there is water. If snags are left when the water comes back, they can still be
   cleared. If it goes to the town first, Brackenewt is gone and can no longer be
   befriended.
+
+**The old path.** `PathDecision` (`src/game/path_decision.gd`) reads `old_path_goes` and
+says what is still missing before anybody can decide; `HerdWalk` (`src/game/herd_walk.gd`)
+says from the clock and the answer where the herd is. Why it is so: [old-path.md](old-path.md).
+
+- `old_path.gd`: the gate with the choice, and what is carried for a lane.
+- `herd.gd`: draws the herd, and notes when it was watched.
+- `farms.gd`, `farm_folk.gd`, `landmarks.gd`: the farms, their people and their places after it.
+- `bread_stall.gd`, `town_water.gd`: bread, and what three people in Brassleaf say.
+- `rival.gd`: Corin offers one more battle, with somebody whom the answer has brought.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -804,8 +865,14 @@ steps follow the play-through above:
 | The stump | as the burrow, with `adaptation_burrow` and not `den_found` |
 | The moss | the water is decided, the den is found, and not `adaptation_track` |
 | The shelter | as the moss, with `adaptation_track` and not `shelter_open` |
-| The farms | the water is decided, `shelter_open`, and not `farms_found` |
-| Landmarks | `farms_found`, and one of the four `landmark_` facts is missing |
+| The jetty | the water is decided, `shelter_open`, and not `adaptation_swim` |
+| The crossing | as the jetty, with `adaptation_swim` and not `pond_stone_read` |
+| The evening | as the crossing, with `pond_stone_read` and not `pond_ferry_seen` |
+| The farms | the water is decided, `pond_ferry_seen`, and not `farms_found` |
+| Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
+| The old path | both are heard, and not `old_path_herd_seen` |
+| The gate | the herd was seen too, and no `old_path_goes` |
+| Landmarks | `old_path_goes` is set, and one of the four `landmark_` facts is missing |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -813,15 +880,16 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter and the farms are no part of the
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond and the farms are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
-the decision. `test_story_guide.gd` knows act and place of every step.
+either decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
-for six seconds of play; when it is empty, a changed hint takes its place.
+for six seconds of play; when it is empty, a changed hint takes its place. News that was
+seen for two seconds does not come back after a talk, a hint does (**Proposal**).
 
 **The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
 had its say after `water_goes_to` is set: the town, the pool, then the party by
@@ -847,6 +915,18 @@ y 7800 to 8424; `DenInside.has_place(place)` tells whether a place is there. A s
 inside goes on at the stump. `GladeInside` with the feature `shelter.gd` is the same for
 Kilnvole's clearing in the thicket, at y 12000 to 12624, but under the sky, so it has the
 light of the hour. The trees keep the rain out.
+`PondInside` with the feature `pond.gd` is the ice pond, at y 14400 to 15600: the light of the
+hour and the rain are the same as in the town, and a save made there goes on in front of it.
+`PondWarden` draws what shows of the Mirewarden, the top rows of its own picture, and who
+stands on its head. `limit_step` keeps the player on ground and planks, and `pull` moves the
+raft and the player along the line. A feature with water sets `is_deep` of the familiar's
+feature: where that is true the familiar swims, whoever sent it.
+
+**Places stay apart.** The camera must never show two of them at once, so
+`tests/test_places_apart.gd` collects them all and fails with both names if two overlap. It
+finds them by a rule: a script below `src/world` that counts from its own `ORIGIN`, or has an
+`AREA`. Everything that its constants name belongs to it: `SIZE` and each rectangle, such as
+`AROUND` or the views of the clinic. So a new place has to name there how far it can be seen.
 
 **Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
 `send_to(self, place, pose)` in every step while it wants the familiar there, asks
@@ -855,7 +935,10 @@ a time; `send_to` returns false to the others. With `"sniff"` as a fourth argume
 goes slowly and with its nose on the ground. When the player is moved far away at
 once, it is called back by itself. How it looks comes only from
 `session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
-`src/game/familiar.gd` alone.
+`src/game/familiar.gd` alone: one entry in `Familiar.MARKS`. Its mark is one palette in
+`familiar.pxl` with only the colors that change, and one name in `MARKS` of
+`scripts/export_familiar.py`, which lays the marks over each other and writes all sixteen
+looks. Two marks may not change the same color; the script then stops. Nobody draws a combination by hand.
 
 **The farms** (`src/world/features/farms.gd`) are outdoors and part of the world, at
 x -5280 to -1440 and y -480 to 1920, west of the town and apart from it. The world's own
@@ -1026,7 +1109,8 @@ each of them.
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
 | Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
-| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, nest watch, wild |
+| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, old path, herd, nest watch, wild |
+| Bread stall | 852, 846 | bread stall |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -1037,6 +1121,7 @@ each of them.
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
 | Kilnvole's way home | from 1860, 500 south past the pool, and west along the lower path to 1530, 945 | shelter |
+| Way to the ice pond | 690 to 756, 1057 to 1088; sign at the end of the fence, 510, 1005 | pond; it lies below the world |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
@@ -1124,6 +1209,9 @@ other what stands side by side otherwise; it is called again when the window is 
 and nothing that was open closes. `BattleLayout` has every place of a battle twice, in a
 view of 640 x 360 and one of 360 x 640. A new screen, command or box needs both.
 `tests/test_upright.gd` opens every screen upright, and finds what is cut off or covered.
+
+Upright, the paper in the party screen has more room than the words need. The chosen friend,
+or the familiar, stands there large and in what it wears (`LargePortrait`, **Proposal**).
 
 Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
 1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
@@ -1236,8 +1324,11 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 
   Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
   (`farmland`: open wind, a lark) have their own. The first steps at the farms and each
-  landmark there are heard as `world/landmark`. The nose that finds a track is
-  `world/sniff`, and whoever goes through the bushes to Kilnvole hears `world/leaves`.
+  landmark there are heard as `world/landmark`, and the herd, when it is watched and when
+  its way is decided, as `world/herd`. The nose that finds a track is `world/sniff`, and
+  whoever goes through the bushes to Kilnvole hears `world/leaves`.
+  At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
+  goes into the water is heard as `world/snag`, a little higher.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

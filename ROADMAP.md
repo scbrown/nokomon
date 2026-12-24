@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creatures of Beast and Poison. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
   </picture>
 </p>
 
@@ -66,6 +66,13 @@ otherwise meet only at night. Whoever walks softly sees it asleep.
 
 <img src="design/verification/tracking/13-asleep.png" width="560" alt="A clearing in the forest: a big Kilnvole sleeps in an old charcoal pit, and a small Cindervole and a Mossling sleep against it. The player and the familiar stand still a few steps away.">
 
+**Deep water, and a way over it.** South of the town the ice cutters had a pond. Stand
+quite still on their jetty, and see whose eyes those are among the reeds. Then your
+familiar can swim a line across, and you pull yourself over by hand. What lies on the
+other bank belongs to a much older route, and looks different in the evening and in the rain.
+
+<img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
@@ -89,6 +96,14 @@ Here the town got the water, and the pool is dry.
 
 <img src="design/verification/handheld/story/pool_after.png" width="560" alt="The same pool after the water went to the town: cracked, dry ground without Brackenewt.">
 
+**The fields or the old path.** At dusk a herd comes down to the railway bank at the farms
+and turns round, because the bank and a field of barley lie across its way. Hear both
+sides, watch the herd, then open the path or lead it around. Whoever asks and works for it
+finds a third answer. Each one costs somebody something, and bread, people, the herd and a
+later battle change with it.
+
+<img src="design/verification/old-path/herd-through-dusk.png" width="560" alt="Dusk at the farms: a herd with antlers has come through a new arch in the railway bank and rests in what used to be a barley field, while the player looks on.">
+
 **An icehouse, and somebody who came in with the ice.** Frazel is the first creature of Ice.
 It lives behind a thick door at the edge of Brassleaf, never wants a battle, and nobody tells
 you how to win it over. Watch what it does.
@@ -110,19 +125,19 @@ Also here:
   none has been recorded yet.
 - **One lettering** on every screen, and one kind of frame.
 
-More pictures, step by step, are in [the play-through](design/verification/handheld/README.md).
+More pictures, step by step, are in [the play-through](design/verification/play-through/README.md).
 
 ## Now: December 2026 to January 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Choice | The fields or the old path: barley and a railway bank lie across it at the farms, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
+| Creatures | The first of Beast, close to people, and the first of Poison, where the mill has spoiled the water. These are the last two affinities of the first set that nobody in the game has yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Next: February 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging and tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking and swimming. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

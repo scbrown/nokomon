@@ -8,7 +8,7 @@ battles, levels and minutes each time, so one column stands for both.
 - [badly.md](badly.md): the same, but strikes with anything and heals only when the hint
   speaks of the clinic
 
-**Before** is the [old report](../report.md). **Between** is `main` after the change to
+**Before** is the [old report](../first-report.md). **Between** is `main` after the change to
 wild levels and EXP, played again before this work began. The 29th step, the Field
 Journal, came from `main` meanwhile, as did poses in battle that save a few seconds.
 

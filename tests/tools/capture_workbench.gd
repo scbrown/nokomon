@@ -53,7 +53,7 @@ func _a_new_one() -> void:
 	var page: Control = _bench._pages["NEW"]
 	page.root = trial
 	page.species_name.text = "Thistlekin"
-	page.picture.text = "/home/me/drawings/thistlekin.png"
+	page.picture.text = "/drawings/thistlekin.png"
 	page._choose(&"Plant")
 	await _save("new-1-form")
 	var made := Maker.make("Thistlekin", &"Plant", SPRITE, trial)

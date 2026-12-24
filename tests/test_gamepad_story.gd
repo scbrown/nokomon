@@ -13,10 +13,10 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIZE := Vector2i(1280, 800)
 ## Steps of tests/play/story.gd that only train or look around, left out to save time.
 ## With a folder for pictures nothing is left out.
-const LEFT_OUT: Array[String] = ["town_before", "four_moves", "learn_move", "evolve", "six_species", "town_after", "pool_after"]
+const LEFT_OUT: Array[String] = ["town_before", "four_moves", "learn_move", "evolve", "six_species", "night", "rain", "town_after", "pool_after", "farm_folk"]
 const MUST_BE_DONE: Array[String] = [
-	"menu", "familiar", "mossling", "name_friend", "dress", "satchel", "journal", "two_fit", "heal", "clinic_room", "brackenewt",
-	"glow", "full_party", "corin", "hollow", "antlermoth", "decide", "save", "kept",
+	"menu", "familiar", "mossling", "name_friend", "dress", "satchel", "keys", "journal", "two_fit", "heal", "clinic_room", "brackenewt",
+	"glow", "full_party", "corin", "hollow", "antlermoth", "decide", "farms", "save", "kept",
 ]
 
 

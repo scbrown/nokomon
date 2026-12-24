@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"track"
 display_name = "Follow a Track"
-description = "A nose for footprints, learned from watching a Mossling. Stand still beside a track, and it goes ahead."
+description = "stand still by a track, and it goes ahead."

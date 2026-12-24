@@ -51,6 +51,16 @@ func _test_line() -> void:
 	await create_timer(NoticeLine.SECONDS + 1.0).timeout
 	_expect(not notice.visible and notice.text.is_empty(), "it goes away: " + notice.text)
 
+	for seconds: float in [0.5, NoticeLine.SEEN_SECONDS + 0.5]:
+		notice.text = "You have won the battle."
+		await create_timer(seconds).timeout
+		main.dialogue.say("", ["It is quiet here."])
+		await _settle()
+		main.dialogue._answered.emit(-1)
+		await _settle()
+		_expect(notice.text.is_empty() == (seconds > NoticeLine.SEEN_SECONDS), "after a talk, seen for %.1f s: %s" % [seconds, notice.text])
+		await create_timer(NoticeLine.SECONDS + 1.0).timeout
+
 	main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4, "Moss"))
 	await _settle()
 	_expect(notice.visible and notice.text == StoryGuide.LINES[StoryGuide.POOL], "a new step shows its hint")

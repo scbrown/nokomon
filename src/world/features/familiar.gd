@@ -43,6 +43,8 @@ const SCRATCH_EVERY := 8.0
 const SCRATCH_SECONDS := 0.75
 ## How fast it runs ahead to something of its own.
 const ERRAND_SPEED := 300.0
+## In the water it keeps its nose up and takes its time.
+const SWIM_SPEED := 126.0
 ## With its nose on the ground it is slower than the player.
 const SNIFF_SPEED := 150.0
 const REACH := 100.0
@@ -87,6 +89,8 @@ var _errand := Vector2.ZERO
 var _errand_pose := ""
 ## How it goes there: "walk", or "sniff" with its nose on the ground.
 var _errand_gait := "walk"
+## Says of a place in the world whether it has to swim there. The pond sets it.
+var is_deep: Callable
 
 
 func setup() -> void:
@@ -158,6 +162,14 @@ func is_there(sender: WorldFeature) -> bool:
 	return _sender == sender and companion.position == _errand
 
 
+## It is on something that moves, and goes along with it. Only for who has sent it.
+func carry(sender: WorldFeature, place: Vector2, pose: String) -> void:
+	if _sender == sender:
+		companion.position = place
+		_errand = place
+		_errand_pose = pose
+
+
 func call_back(sender: WorldFeature) -> void:
 	if _sender != sender:
 		return
@@ -189,6 +201,10 @@ func line_at(place: Vector2) -> String:
 		return "{name} turns round three times on the warm earth, and once more to be sure."
 	if GladeInside.has_place(place):
 		return "{name} breathes without a sound. Only its nose moves."
+	if PondInside.has_place(place):
+		if session.familiar.swims():
+			return "{name} shakes itself, and now you are wet as well. It looks very pleased."
+		return "{name} dips one paw into the pond and holds it up to you. It would like to be shown how."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
 	match ClinicInside.area_at(place):
@@ -217,7 +233,9 @@ func line_at(place: Vector2) -> String:
 			return "{name}'s light swells and fades in time with the moth's wings."
 		return "{name} cannot look away from the pale light over the ferns. It wants to stand still with you among them, just north of the pool."
 	if Rect2(1518, 537, 288, 288).has_point(place):
-		return "{name} sniffs at the reeds and sneezes."
+		if session.familiar.swims():
+			return "{name} looks down at the pool as if it had known all along how that is done."
+		return "{name} sniffs at the reeds, sneezes and stays on the bank. Nobody here has time to teach it to swim."
 	if Rect2(864, 590, 180, 220).has_point(place):
 		if session.familiar.digs():
 			return "{name} looks down the burrow, and then at its own paws."
@@ -341,16 +359,18 @@ func _run_errand(delta: float) -> void:
 	_last_player = world.player.position
 	var way := _errand - companion.position
 	var speed := SNIFF_SPEED if _errand_gait == "sniff" else ERRAND_SPEED
+	if _is_afloat():
+		speed = SWIM_SPEED
 	companion.position = companion.position.move_toward(_errand, speed * delta)
 	if way == Vector2.ZERO:
 		_facing = _errand_pose.get_slice("_", 1)
-		WorldArt.play(companion, _errand_pose)
+		_show_as(_errand_pose.get_slice("_", 0))
 		return
 	if absf(way.x) > absf(way.y):
 		_facing = "right" if way.x > 0.0 else "left"
 	else:
 		_facing = "down" if way.y > 0.0 else "up"
-	WorldArt.play(companion, _errand_gait + "_" + _facing)
+	_show_as(_errand_gait)
 
 
 func _follow(delta: float) -> void:
@@ -369,7 +389,7 @@ func _follow(delta: float) -> void:
 		_walking = true
 	if not _walking:
 		_still_for += delta
-		WorldArt.play(companion, _resting_pose() + _facing)
+		_show_as(_resting_pose())
 		return
 
 	_still_for = 0.0
@@ -387,13 +407,24 @@ func _follow(delta: float) -> void:
 		_facing = "right" if moved.x > 0.0 else "left"
 	elif moved.y != 0.0:
 		_facing = "down" if moved.y > 0.0 else "up"
-	WorldArt.play(companion, "walk_" + _facing)
+	_show_as("walk")
+
+
+## In deep water it swims, whatever it would do on land, and casts no shadow on the ground.
+func _show_as(pose: String) -> void:
+	var is_afloat := _is_afloat()
+	_shadow.visible = not is_afloat
+	WorldArt.play(companion, ("swim" if is_afloat else pose) + "_" + _facing)
+
+
+func _is_afloat() -> bool:
+	return is_deep.is_valid() and is_deep.call(companion.position)
 
 
 func _resting_pose() -> String:
 	if session.familiar.digs() and fmod(_still_for, SCRATCH_EVERY) > SCRATCH_EVERY - SCRATCH_SECONDS:
-		return "dig_"
-	return "rest_" if _still_for > REST_AFTER else "idle_"
+		return "dig"
+	return "rest" if _still_for > REST_AFTER else "idle"
 
 
 ## The lesson. It waits while a box, the satchel or a battle is open, and starts

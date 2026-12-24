@@ -6,6 +6,7 @@ const Checks := preload("res://workbench/creature_checks.gd")
 const Keepsakes := preload("res://src/world/features/keepsakes.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
+const Pond := preload("res://src/world/features/pond.gd")
 
 var failures := 0
 ## Species that can travel with the player.
@@ -34,16 +35,21 @@ func _test_creatures() -> void:
 	for condition in ContentCatalog.recruitment_conditions():
 		_expect(friends.any(func(id: StringName) -> bool: return condition in [ContentCatalog.creature(id).recruitment, ContentCatalog.creature(id).observation]), "%s is used" % condition.id)
 	for adaptation in ContentCatalog.adaptations():
-		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id), "%s can be learned" % adaptation.id)
+		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id) or adaptation.id == &"swim", "%s can be learned" % adaptation.id)
+	# Its teacher is no wild one: the old Mirewarden of the ice pond, which is always there.
+	_expect(ContentCatalog.creature(Pond.SPECIES).adaptation_id == &"swim", "and swimming at the pond")
 
 
 ## As the design page says.
 func _test_encounters() -> void:
 	for encounter in ContentCatalog.encounters():
-		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER], "somebody starts %s" % encounter.id)
+		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
 	var described := func(id: StringName) -> Array:
 		return ContentCatalog.encounter(id).creatures.map(func(creature: EncounterCreature) -> Array: return [creature.species, creature.level])
 	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 5], [&"srmimilghel", 6]], "the rival's three")
+	for goes: String in Rival.ENCOUNTERS_AGAIN:
+		var newcomer: StringName = {PathDecision.THROUGH: &"ringram", PathDecision.AROUND: &"levinback", PathDecision.LANE: &"galewit"}[goes]
+		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)
 	_expect(described.call(Guardian.ENCOUNTER) == [[&"antlermoth", 13]], "the guardian")
 
 

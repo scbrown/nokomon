@@ -6,7 +6,10 @@ extends SceneTree
 ## test_route_balance.gd).
 
 const BATTLES := 200
-const LEVELS: Dictionary[StringName, Array] = {&"corin_vale": [5, 7], &"hollow_guardian": [7, 9]}
+const LEVELS: Dictionary[StringName, Array] = {
+	&"corin_vale": [5, 7], &"hollow_guardian": [7, 9],
+	&"corin_through": [8, 10], &"corin_around": [8, 10], &"corin_lane": [8, 10],
+}
 const STARTER := &"ampust"
 const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit", &"frazel"]
 
@@ -48,9 +51,21 @@ func _init() -> void:
 		"heeding the guardian's sign helps"
 	)
 	_test_tending()
+	_test_after_the_old_path()
 	_test_drovewyrm()
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## Whom the answer about the old path has brought to Corin makes no answer the wrong one.
+func _test_after_the_old_path() -> void:
+	var shares: Array[float] = []
+	for id: StringName in [&"corin_through", &"corin_around", &"corin_lane"]:
+		var cells := []
+		shares.append(_play_many(ContentCatalog.encounter(id), 3, Style.SENSIBLE, cells))
+		print("%s, three at level 8 to 10: %s" % [id, " | ".join(cells)])
+		_expect(shares[-1] >= 0.55 and shares[-1] <= 0.9, "%s: three win more often than not" % id)
+	_expect(shares.max() - shares.min() <= 0.2, "no answer makes him much harder: %s" % [shares])
 
 
 ## Friends who tend each other on the way are worth having, but are no way around a rest.

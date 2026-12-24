@@ -22,8 +22,8 @@ const NEST := Vector2(642, 128)
 ## Where the old path comes to the line. It cannot go on until somebody lets it.
 const OLD_PATH := Rect2(436, 0, 100, 800)
 
-## Two facts that say what became of the old path. Both are false until a decision sets
-## them; farms.gd then draws the farms anew.
+## Two facts that say what became of the old path. Both are false until PathDecision sets
+## them; farms.gd then draws the farms anew. A lane has the underpass and a sown field.
 const FIELD_LEFT := &"farms_field_left"
 const UNDERPASS_BUILT := &"farms_underpass_built"
 
@@ -99,8 +99,7 @@ const ALWAYS: Array[Array] = [
 	["wall", 80, 792], ["wall", 112, 792], ["wall", 144, 792], ["wall", 176, 792], ["wall", 208, 792],
 	["wall", 240, 792], ["wall", 272, 792],
 	["tree_apple", 44, 594], ["tree_apple", 114, 594], ["tree_plum", 184, 594], ["tree_apple", 56, 666],
-	["tree_plum", 126, 666], ["tree_apple", 196, 666], ["tree_plum", 44, 738], ["tree_apple", 114, 738],
-	["tree_apple", 184, 738], ["ladder", 70, 602], ["basket", 150, 610], ["basket", 254, 702],
+	["tree_plum", 126, 666], ["tree_apple", 196, 666], ["ladder", 70, 602], ["basket", 150, 610],
 	# Along the old path: its stones, and the prints of everybody who used it.
 	["waystone_spiral", 520, 60], ["waystone_tracks", 446, 226], ["waystone_antlers", 534, 356],
 	["waystone_spiral", 444, 748], ["waystone_tracks", 560, 778], ["prints", 480, 100],
@@ -135,16 +134,46 @@ const WHEN_OPEN: Array[Array] = [
 	["underpass_floor", 480, 448], ["embankment_underpass", 480, 448], ["prints", 480, 482],
 ]
 
+## The last row of the orchard, whose apples are left for the ones with antlers.
+const LAST_ROW: Array[Array] = [["tree_plum", 44, 738], ["tree_apple", 114, 738], ["tree_apple", 184, 738], ["basket", 254, 702]]
+## The herd is led west: cloth on stakes along the road, and nobody comes to the bank or
+## through the gate any more. The apples are picked.
+const LED_AROUND: Array[Array] = [
+	["cloth_stake", 452, 262], ["cloth_stake", 512, 262], ["cloth_stake", 404, 262], ["cloth_stake", 356, 262], ["cloth_stake", 308, 262],
+	["cloth_stake", 260, 262], ["cloth_stake", 212, 262], ["fence", 464, 330], ["fence", 496, 330],
+	["hedge", 476, 518], ["hedge", 500, 518],
+	["tree_plum", 44, 738], ["tree_apple", 114, 738], ["tree_apple", 184, 738], ["ladder", 122, 746], ["basket", 90, 760], ["basket", 146, 762], ["basket", 254, 702],
+]
+## The trees of the last row are the props of the arch now, and stakes keep the herd to its lane.
+const LANE_CUT: Array[Array] = [
+	["lane_stakes", 440, 560], ["lane_stakes", 440, 592], ["lane_stakes", 440, 624], ["lane_stakes", 440, 656], ["lane_stakes", 440, 688], ["lane_stakes", 440, 718],
+	["lane_stakes", 536, 560], ["lane_stakes", 536, 592], ["lane_stakes", 536, 624], ["lane_stakes", 536, 656], ["lane_stakes", 536, 688], ["lane_stakes", 536, 718],
+	["prints", 480, 560], ["prints_b", 486, 620], ["prints", 480, 680], ["prints_b", 488, 725],
+	["tree_stump", 44, 738], ["tree_stump", 114, 738], ["tree_stump", 184, 738],
+]
 
-static func place() -> FarmPlace:
+
+## The farms after this answer of PathDecision.
+static func place(goes := PathDecision.UNDECIDED) -> FarmPlace:
 	var result := FarmPlace.new()
 	result.ground = GROUND
 	result.ditches = DITCHES
 	result.always = ALWAYS
-	result.when_sown = WHEN_SOWN
-	result.when_left = WHEN_LEFT
+	result.when_sown = WHEN_SOWN + LAST_ROW
+	result.when_left = WHEN_LEFT + LAST_ROW
 	result.when_closed = WHEN_CLOSED
 	result.when_open = WHEN_OPEN
+	match goes:
+		PathDecision.AROUND:
+			result.when_sown = LED_AROUND
+			result.when_closed = WHEN_CLOSED.filter(func(thing: Array) -> bool: return thing[0] != "trampled")
+		PathDecision.LANE:
+			result.when_sown = LANE_CUT
+			# Barley stands on both sides, and the path between is open.
+			var ground: Array[String] = []
+			for row in GROUND:
+				ground.append(row.replace("m", "M").replace("p", "P"))
+			result.ground = ground
 	return result
 
 
