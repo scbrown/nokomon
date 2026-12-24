@@ -7,6 +7,20 @@ extends Camera2D
 ## Camera2D sets the view in every frame, which draws the whole window anew. So it
 ## rests as soon as the view has arrived, until something moves it again.
 
+## By touch the window is small, and the controls lie over a part of it.
+const FROM_EDGE := 36.0
+const FROM_CONTROL := 9.0
+## The player themselves stays so far from the edges, in units of the world.
+const FROM_PLAYER := 60.0
+## Whoever wants something to be seen asks for it in every step.
+const ASKED_FOR := 0.2
+const ASIDE_SPEED := 7.0
+
+## What else has to be seen now, in the world, and how much longer.
+var _also_seen := Rect2()
+var _asked := 0.0
+## How far the view is aside for it. Others may move `offset`, too.
+var _aside := Vector2.ZERO
 ## What the view depends on, and where it was in the frame before.
 var _cause := []
 var _center := Vector2.INF
@@ -20,12 +34,13 @@ func _init() -> void:
 
 
 ## Camera2D has moved the view just before this, unless it rests.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_current():
 		# Another camera has the view, so this one has to set it anew afterwards.
 		_cause = []
 		set_process_internal(true)
 		return
+	_go_aside(delta)
 	var viewport := get_viewport()
 	var window := PixelView.window_size(viewport)
 	var drawn := PixelView.drawn_scale(viewport)
@@ -42,6 +57,54 @@ func _process(_delta: float) -> void:
 		set_process_internal(false)
 	_center = center
 	_cause = cause
+
+
+## On a phone, let this part of the world be seen as well as the player: the far side of a gap,
+## or somebody to go after. The view goes aside as far as it has to, so that it lies in the
+## window and under no control. Everywhere else the window is large enough.
+func show_too(part: Rect2) -> void:
+	_also_seen = part
+	_asked = ASKED_FOR
+
+
+func _go_aside(delta: float) -> void:
+	_asked = maxf(0.0, _asked - delta)
+	var goal := _way_aside() if _asked > 0.0 and Prompts.device == Prompts.Device.TOUCH else Vector2.ZERO
+	if goal == _aside:
+		return
+	var next := _aside.lerp(goal, 1.0 - exp(-ASIDE_SPEED * delta))
+	if next.distance_to(goal) < 1.0:
+		next = goal
+	offset += next - _aside
+	_aside = next
+
+
+## In the world, from where the view is without it.
+func _way_aside() -> Vector2:
+	var shown := get_viewport_rect().size / zoom
+	var first := Vector2(limit_left, limit_top)
+	var last := (Vector2(limit_right, limit_bottom) - shown).max(first)
+	var plain := (global_position - shown / 2.0).clamp(first, last)
+	var edge := FROM_EDGE / zoom.x
+	var place := _also_seen
+	var way := Vector2.ZERO
+	for axis in 2:
+		var over := place.end[axis] - (plain[axis] + shown[axis] - edge)
+		var under := place.position[axis] - (plain[axis] + edge)
+		way[axis] = over if over > 0.0 else minf(under, 0.0)
+	# Out from under the controls, to the middle of the window. There may be another beside it.
+	for time in 2:
+		for control: Control in get_tree().get_nodes_in_group(WorldWords.COVERS):
+			if not control is TextureRect:
+				continue
+			var seen := Rect2((place.position - plain - way) * zoom, place.size * zoom)
+			var cover := control.get_global_rect().grow(FROM_CONTROL)
+			if cover.intersects(seen):
+				var is_left := cover.get_center().x < shown.x * zoom.x / 2.0
+				way.x += (seen.position.x - cover.end.x if is_left else seen.end.x - cover.position.x) / zoom.x
+	var here := global_position - plain
+	way = way.clamp(here - shown + Vector2.ONE * FROM_PLAYER, here - Vector2.ONE * FROM_PLAYER)
+	return way.clamp(first - plain, last - plain)
 
 
 ## Returns the part of the world that this window shows, in world units.

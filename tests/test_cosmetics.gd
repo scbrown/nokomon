@@ -79,6 +79,7 @@ func _run() -> void:
 		AttachmentPoints.accessory_texture(&"copper_goggles") == AttachmentPoints.accessory_texture(&"copper_goggles"),
 		"accessory texture stays loaded between draws"
 	)
+	layer.animation = &"idle"
 	layer.frame = 0
 	var first: Rect2 = layer.rects()[0][1]
 	layer.frame = 1

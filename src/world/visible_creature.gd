@@ -44,11 +44,16 @@ var is_up := false:
 	set(value):
 		is_up = value
 		z_index = UP_Z if value else 0
+## Nobody can win it over. When it comes to the player it wants to know who is stronger, and
+## shows that instead of a heart.
+var wants_battle := false
 ## Null for a creature that a world feature moves.
 var behavior_rules: CreatureBehavior
 ## Hidden, until WildCreatures brings it back.
 var is_away := false
 var away_seconds := 0.0
+## How long it is tired once it is back.
+var _tired_seconds := 0.0
 ## Whoever is out of sight goes on as ever, but is not moved on the canvas: that
 ## would draw the whole window anew.
 var is_in_sight := true:
@@ -104,9 +109,19 @@ func is_in_reach(from := Vector2.INF) -> bool:
 	return behavior_rules == null or behavior_rules.can_be_met()
 
 
-## It has come over by itself and waits, with a heart over its head.
+## It has come over by itself and waits, with a heart over its head if it could be a friend.
 func waits_for_player() -> bool:
 	return behavior_rules != null and behavior_rules.state == CreatureBehavior.State.WAIT
+
+
+## It has battled a moment ago. It can be seen, but not battled.
+func is_tired() -> bool:
+	return behavior_rules != null and behavior_rules.tired_seconds > 0.0
+
+
+## Whether the player could find it and battle it now.
+func can_battle() -> bool:
+	return not is_away and not is_tired()
 
 
 ## The place for a mark: over its head, and over the sign that hangs there.
@@ -168,7 +183,7 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	var over_it := _top() - SIGN_GAP * ExplorationWorld.PIXEL
 	if _sign.position.y != over_it:
 		_sign.position.y = over_it
-	_sign.show_state(state, behavior_rules.seconds)
+	_sign.show_state(state, behavior_rules.seconds, wants_battle)
 
 
 ## Lean over to something, and back again. For a creature that stands still.
@@ -208,10 +223,11 @@ func fade_out(delta: float) -> bool:
 	return self_modulate.a == 0.0
 
 
-## Disappear, at the earliest for so long.
-func leave(for_seconds: float) -> void:
+## Disappear, at the earliest for so long, and be tired for a while after that.
+func leave(for_seconds: float, then_tired := 0.0) -> void:
 	is_away = true
 	away_seconds = for_seconds
+	_tired_seconds = then_tired
 	hide()
 
 
@@ -224,6 +240,7 @@ func come_back() -> void:
 	self_modulate.a = 0.0
 	if behavior_rules != null:
 		behavior_rules.reset()
+		behavior_rules.tired_seconds = _tired_seconds
 	show()
 
 

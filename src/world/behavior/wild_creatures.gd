@@ -7,7 +7,8 @@ extends Node2D
 const TOUCH_RADIUS := 78.0
 ## Nobody hunts the player for so long after an encounter.
 const SAFE_SECONDS := 8.0
-## How long a creature that ran away stays hidden.
+## How long a creature that ran away stays hidden. After an encounter it is seen again as
+## soon, but it is tired and rests at its place for the rest of its time.
 const HIDE_SECONDS := 6.0
 ## Creatures do not come back while the player is this near to their place.
 const RETURN_DISTANCE := 260.0
@@ -46,15 +47,12 @@ func use_session(game_session: GameSession) -> void:
 			creature.come_back()
 
 
-## Start an encounter with the nearest creature in reach of this place. One that waits
-## with a heart is offered food first.
+## Meet the nearest creature in reach of this place.
 func try_interact(place := world.player.position) -> bool:
 	var creature := who_answers(place)
 	if creature == null:
 		return false
-	var is_fed: bool = creature.waits_for_player() and world.hand_feeder.is_valid() and world.hand_feeder.call(creature)
-	if not is_fed:
-		creature.start_encounter()
+	world.meet(creature)
 	return true
 
 
@@ -100,7 +98,7 @@ func begin_encounter() -> void:
 
 
 ## The player may walk again. A creature that made friends meanwhile now travels
-## with the player; any other stays away for a while.
+## with the player; any other goes home and is tired for a while.
 func end_encounter() -> void:
 	if not _in_encounter:
 		return
@@ -108,8 +106,25 @@ func end_encounter() -> void:
 	_safe_seconds = SAFE_SECONDS
 	if _met != null:
 		_note_friendship()
-		_met.leave(_met.spawn.return_seconds)
+		if _met.spawn.roams:
+			_met.leave(HIDE_SECONDS, _met.spawn.return_seconds - HIDE_SECONDS)
+		else:
+			_met.leave(_met.spawn.return_seconds)
 		_met = null
+
+
+## After a lost battle the player wakes far away. Whoever was only out of sight for a
+## moment is home before they are back, so that the woods are not empty. Those who move
+## in after somebody else still take their time.
+func show_everybody() -> void:
+	for creature in creatures:
+		if creature.is_away and creature.away_seconds <= HIDE_SECONDS and _may_return(creature.spawn) and _is_far_from_home(creature):
+			creature.come_back()
+
+
+## Nobody hunts the player for a while.
+func give_peace() -> void:
+	_safe_seconds = SAFE_SECONDS
 
 
 func _physics_process(delta: float) -> void:
@@ -176,7 +191,7 @@ func _move(creature: VisibleCreature, delta: float) -> void:
 		CreatureBehavior.Event.LEFT:
 			creature.leave(HIDE_SECONDS)
 		CreatureBehavior.Event.ATTACKED:
-			creature.start_encounter()
+			world.meet(creature, true)
 
 
 ## On the way to a shelter that is on top of something solid, and down from it again, nothing
@@ -197,8 +212,13 @@ func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
 	if not _may_return(creature.spawn):
 		return
 	creature.away_seconds -= delta
-	if creature.away_seconds <= 0.0 and creature.spawn.position.distance_to(_player.place) > RETURN_DISTANCE:
+	if creature.away_seconds <= 0.0 and _is_far_from_home(creature):
 		creature.come_back()
+
+
+## The player is, so nobody appears before their eyes.
+func _is_far_from_home(creature: VisibleCreature) -> bool:
+	return creature.spawn.position.distance_to(world.player.position) > RETURN_DISTANCE
 
 
 func _may_return(spawn: SpawnDefinition) -> bool:
@@ -242,6 +262,7 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	creature.level = spawn.lowest_level
 	creature.creature_name = definition.species_name
 	creature.behavior = definition.behavior
+	creature.wants_battle = definition.recruitment == null
 	creature.affinity_color = ContentCatalog.affinity(definition.affinity).color
 	creature.creature_texture = definition.battle_texture
 	creature.position = spawn.position

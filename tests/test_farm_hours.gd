@@ -144,6 +144,12 @@ func _test_meeting() -> void:
 		main.world.place_player(place)
 		await _physics(3)
 		await _press(KEY_F)
+		if main.dialogue.visible:
+			# It is much too strong. "Battle it" is the second answer, and the question takes
+			# none in its first moment.
+			await create_timer(HeldKeys.SETTLE_SECONDS).timeout
+			await _press(KEY_S)
+			await _press(KEY_F)
 		_expect(main.battle.visible, "%s can be met where it is" % id)
 		while main.battle.visible and main.battle.menu.get_child_count() == 0:
 			await process_frame

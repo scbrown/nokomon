@@ -54,6 +54,10 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 ## One key frame each for "windup", "strike", "hit", "instinct" and "spent". Where one is
 ## missing, the battle picture is moved instead, see MovedPicture.
 @export var battle_poses: Dictionary[StringName, Texture2D] = {}
+## How it moves in battle, made by scripts/export_battle.py: "stance" and "calm", which go
+## on and on, the frames of each pose, and "back", the way home after a strike. Null for a
+## creature that has only its key frames.
+@export var battle_motion: SpriteFrames
 
 @export_group("Sound")
 ## Its call. Every species has one.

@@ -10,6 +10,8 @@ signal save_failed(message: String)
 ## Who is in the party or the sanctuary, their order, or what anybody wears, the
 ## familiar too.
 signal friends_changed
+## Somebody has just been won over, and joined the party or went to the sanctuary.
+signal friend_joined(friend: CreatureInstance, in_party: bool)
 ## The party has rested, at the clinic, in the sanctuary or after a lost battle. Sent before the
 ## save that follows, so facts set now are in it.
 signal rested
@@ -68,6 +70,7 @@ func add_friend(creature: CreatureInstance) -> bool:
 		creature.heal()
 		sanctuary.append(creature)
 	friends_changed.emit()
+	friend_joined.emit(creature, has_room)
 	return has_room
 
 

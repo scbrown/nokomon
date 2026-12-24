@@ -1,5 +1,5 @@
-// Levinback in battle: one key frame each for winding up, striking, being hit, using its
-// Instinct and being spent. The creature is the one of levinback.pxl, with its colors and
+// Levinback in battle: its stance, and the frames in which it winds up, strikes, goes back,
+// is hit, uses its Instinct and is spent. The creature is the one of levinback.pxl, with its colors and
 // size; its feet stay on the same line. The bolt on its flank and the bands on its quills
 // are bright when it strikes, brightest when it raises them, and gone when it is hit or
 // spent. It looks left, so forward is left.
@@ -132,8 +132,235 @@ metadata:{points:{head:[12,32],neck:[18,40]}},regions:{
   cheek:{rect:[13,41,3,1],z:16},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Down in front with its chin just over its paw, up behind, and every quill leaning at the
+// other one. The quills stretch in a wave from the brow to the tail, the charge jumps
+// with it, and the front paw scrapes the ground. The first frame and stance_3 are the two of the calm loop, so there
+// is no spark in them.
+// Ready.
+{type:'sprite',name:'levinback_stance_0',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[14,29],neck:[18,39]}},translate:{by:[-1,2],regions:['face','face_shadow','nose','mouth','cheek','eye','eye_glint','brow']},regions:{
+  spines:{polygon:[[13,30],[4,23],[15,25],[8,15],[20,20],[15,9],[25,16],[21,5],[31,13],[29,1],[37,13],[38,1],[41,17],[45,9],[43,23],[46,19],[42,30],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[6,24],[21,31]]},{line:[[11,17],[24,28]]},{line:[[17,11],[28,24]]},{line:[[23,7],[33,21]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[30,4],[38,23]]},{line:[[38,5],[40,26]]},{line:[[44,12],[39,29]]}],z:8},
+  tips:{points:[[4,23],[5,23],[6,24],[8,15],[9,16],[10,17],[15,9],[15,10],[16,11],[21,5],[22,5],[22,6],[29,1],[29,2],[30,3],[38,1],[38,2],[38,3],[45,9],[45,10],[45,11],[46,19],[45,20],[45,21]],z:9},
+  bolt:{union:[{line:[[34,23],[30,28],[34,29],[29,35]]},{line:[[35,23],[31,28],[35,29],[30,35]]}],z:10},
+  leg:{union:[{polygon:[[12,40],[18,40],[17,43],[15,44],[4,44],[4,42],[11,42]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[15,44]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+  ear:{polygon:[[17,29],[19,27],[23,28],[24,30],[22,32],[18,32]],z:15},
+  ear_inside:{polygon:[[19,29],[22,29],[21,31],[19,31]],z:16},
+}}
+// The wave begins at the brow, and the paw comes up.
+{type:'sprite',name:'levinback_stance_1',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[13,29],neck:[17,39]}},translate:{by:[-1,0],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,30],[2,22],[15,25],[6,14],[20,20],[14,8],[25,16],[21,5],[31,13],[30,3],[37,13],[38,4],[41,17],[45,10],[43,23],[46,19],[42,30],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[5,23],[22,31]]},{line:[[9,16],[25,29]]},{line:[[16,10],[29,25]]},{line:[[23,7],[33,21]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[31,6],[37,21]]},{line:[[38,7],[40,24]]},{line:[[44,12],[39,28]]}],z:8},
+  tips:{points:[[2,22],[3,23],[4,23],[6,14],[7,14],[8,15],[14,8],[15,9],[15,10],[21,5],[22,6],[23,7],[30,3],[30,4],[31,5],[38,4],[38,5],[38,6],[45,10],[45,11],[44,12],[46,19],[46,20],[45,21]],z:9},
+  bolt:{union:[{line:[[34,23],[30,28],[34,29],[29,35]]},{line:[[35,23],[31,28],[35,29],[30,35]]}],z:10},
+  leg:{union:[{polygon:[[12,39],[18,40],[16,43],[10,42],[3,42],[2,40],[8,40]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[15,43]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+  spark:{line:[[9,20],[13,22],[12,15],[17,18],[17,11],[21,14]],z:11},
+}}
+// It reaches forward while the charge jumps over the back.
+{type:'sprite',name:'levinback_stance_2',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[13,30],neck:[17,40]}},translate:{by:[-1,1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,31],[2,23],[15,26],[5,13],[20,21],[12,7],[25,17],[20,5],[31,14],[30,4],[37,14],[38,7],[41,18],[45,11],[43,24],[46,21],[42,31],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[5,24],[22,32]]},{line:[[8,16],[26,31]]},{line:[[15,10],[30,27]]},{line:[[22,7],[33,23]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[31,7],[37,22]]},{line:[[38,9],[40,24]]},{line:[[44,14],[40,29]]}],z:8},
+  tips:{points:[[2,23],[3,24],[4,24],[5,13],[6,14],[7,15],[12,7],[13,8],[14,9],[20,5],[21,5],[22,6],[30,4],[30,5],[31,6],[38,7],[38,8],[38,9],[45,11],[45,13],[44,14],[46,21],[45,22],[45,23]],z:9},
+  bolt:{union:[{line:[[34,24],[30,29],[34,30],[29,36]]},{line:[[35,24],[31,29],[35,30],[30,36]]}],z:10},
+  leg:{union:[{polygon:[[12,40],[18,40],[16,43],[13,44],[1,44],[1,42],[9,42]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[14,44]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+  spark:{line:[[19,11],[23,15],[24,8],[28,13],[30,6],[33,12],[36,7]],z:11},
+}}
+// Sets the paw down, and the wave runs out at the tail.
+{type:'sprite',name:'levinback_stance_3',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[13,30],neck:[17,40]}},translate:{by:[-1,1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,31],[4,24],[15,26],[6,14],[20,21],[11,6],[25,17],[19,2],[31,14],[29,2],[37,14],[38,6],[41,18],[45,12],[43,24],[46,22],[42,31],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[6,25],[21,32]]},{line:[[9,16],[26,30]]},{line:[[14,9],[30,28]]},{line:[[21,6],[34,25]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[30,5],[38,24]]},{line:[[38,8],[40,24]]},{line:[[44,14],[40,28]]}],z:8},
+  tips:{points:[[4,24],[5,24],[6,25],[6,14],[6,15],[7,15],[11,6],[12,7],[13,8],[19,2],[20,3],[20,4],[29,2],[29,3],[30,4],[38,6],[38,7],[38,8],[45,12],[44,13],[44,14],[46,22],[45,23],[45,24]],z:9},
+  bolt:{union:[{line:[[34,24],[30,29],[34,30],[29,36]]},{line:[[35,24],[31,29],[35,30],[30,36]]}],z:10},
+  leg:{union:[{polygon:[[12,40],[18,40],[16,43],[13,44],[1,44],[1,42],[9,42]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[14,44]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+}}
+// Drags the paw back, ears twitching.
+{type:'sprite',name:'levinback_stance_4',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[14,30],neck:[18,40]}},translate:{by:[0,1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,31],[6,25],[15,26],[8,15],[20,21],[12,7],[25,17],[19,2],[31,14],[28,2],[37,14],[38,3],[41,18],[45,11],[43,24],[46,22],[42,31],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[8,26],[20,31]]},{line:[[10,17],[24,29]]},{line:[[15,10],[30,27]]},{line:[[21,5],[35,25]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[30,5],[39,24]]},{line:[[38,6],[40,26]]},{line:[[44,14],[40,29]]}],z:8},
+  tips:{points:[[6,25],[7,25],[8,26],[8,15],[8,16],[9,17],[12,7],[13,8],[14,9],[19,2],[19,3],[20,4],[28,2],[29,3],[29,4],[38,3],[38,4],[38,6],[45,11],[45,13],[44,14],[46,22],[45,23],[44,24]],z:9},
+  bolt:{union:[{line:[[34,24],[30,29],[34,30],[29,36]]},{line:[[35,24],[31,29],[35,30],[30,36]]}],z:10},
+  leg:{union:[{polygon:[[12,40],[18,40],[17,43],[15,44],[3,44],[3,42],[11,42]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[15,44]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+  ear:{polygon:[[17,32],[18,28],[21,26],[23,28],[22,32],[20,34]],z:15},
+  ear_inside:{polygon:[[19,29],[21,28],[21,31],[19,32]],z:16},
+}}
+// Rises a little behind, and the next charge gathers.
+{type:'sprite',name:'levinback_stance_5',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[14,29],neck:[18,39]}},regions:{
+  spines:{polygon:[[13,30],[6,24],[15,25],[9,16],[20,20],[14,8],[25,16],[20,2],[31,13],[28,1],[37,13],[38,1],[41,17],[45,10],[43,23],[46,20],[42,30],[41,36],[30,37],[20,41],[14,42]],z:7},
+  spines_light:{union:[{line:[[8,25],[20,30]]},{line:[[11,17],[23,27]]},{line:[[16,10],[29,25]]},{line:[[22,5],[34,23]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,36],[42,30],[44,22],[40,23],[36,24],[32,30],[24,36],[17,41],[20,41],[30,37]]},{line:[[30,4],[39,23]]},{line:[[38,4],[40,26]]},{line:[[44,12],[39,28]]}],z:8},
+  tips:{points:[[6,24],[7,24],[8,25],[9,16],[10,16],[11,17],[14,8],[15,9],[15,10],[20,2],[20,3],[21,4],[28,1],[29,2],[29,3],[38,1],[38,2],[38,3],[45,10],[45,11],[44,12],[46,20],[45,21],[45,22]],z:9},
+  bolt:{union:[{line:[[34,23],[30,28],[34,29],[29,35]]},{line:[[35,23],[31,28],[35,29],[30,35]]}],z:10},
+  leg:{union:[{polygon:[[12,40],[18,40],[17,43],[15,44],[6,44],[6,42],[11,42]]},{polygon:[[33,34],[40,34],[40,38],[38,41],[38,44],[31,44],[31,43],[34,42],[34,39]]}],z:4},
+  leg_shadow:{union:[{line:[[17,41],[15,44]]},{line:[[39,35],[39,38],[37,41],[37,44]]}],z:5},
+  spark:{line:[[35,8],[37,13],[40,7],[41,14],[44,12],[43,19]],z:11},
+}}
+
+// --- Between the key frames ---
+// Draws its weight back, and the quills go with it.
+{type:'sprite',name:'levinback_windup_0',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[15,26],neck:[18,38]}},translate:{by:[0,-1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,28],[6,18],[15,22],[11,10],[18,16],[19,6],[24,13],[29,4],[31,13],[38,6],[38,17],[45,13],[41,22],[46,22],[42,28],[46,31],[42,34],[43,41],[15,41]],z:7},
+  spines_light:{union:[{line:[[9,20],[18,27]]},{line:[[13,14],[20,24]]},{line:[[20,10],[24,22]]},{line:[[29,8],[28,21]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,41],[42,35],[45,31],[41,28],[38,28],[33,35],[24,38],[17,41]]},{line:[[37,10],[32,22]]},{line:[[43,16],[36,25]]}],z:8},
+  tips:{points:[[6,18],[7,19],[8,19],[11,10],[12,11],[12,12],[19,6],[19,7],[20,8],[29,4],[29,5],[29,6],[38,6],[38,7],[37,8],[45,13],[44,14],[44,15],[46,22],[45,23],[44,23],[46,31],[45,31],[44,31]],z:9},
+  bolt:{union:[{line:[[34,25],[30,30],[34,31],[29,37]]},{line:[[35,25],[31,30],[35,31],[30,37]]}],z:10},
+}}
+// Flat to the ground and shaking, the charge gathering at its back.
+{type:'sprite',name:'levinback_windup_2',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[16,29],neck:[19,40]}},translate:{by:[1,2],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[14,30],[12,22],[18,23],[20,16],[25,19],[29,12],[33,17],[38,12],[39,19],[45,17],[41,24],[46,24],[42,29],[46,32],[42,35],[43,42],[15,42]],z:7},
+  spines_light:{union:[{line:[[14,24],[21,30]]},{line:[[21,19],[24,28]]},{line:[[29,16],[28,26]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,42],[42,36],[45,32],[41,29],[38,29],[33,36],[24,39],[17,42]]},{line:[[37,16],[32,26]]},{line:[[43,20],[36,28]]}],z:8},
+  tips:{points:[[12,22],[13,23],[14,24],[20,16],[20,17],[21,18],[29,12],[29,13],[29,14],[38,12],[38,13],[37,14],[45,17],[44,18],[44,19],[46,24],[45,25],[44,25],[46,32],[45,32],[44,33]],z:9},
+  bolt:{union:[{line:[[34,26],[30,31],[34,32],[29,38]]},{line:[[35,26],[31,31],[35,32],[30,38]]}],z:10},
+  leg:{union:[{rect:[13,41,6,4]},{rect:[11,43,8,2]},{rect:[34,41,6,4]},{rect:[32,43,8,2]}],z:4},
+  leg_shadow:{union:[{rect:[17,41,2,4]},{rect:[38,41,2,4]}],z:5},
+  spark:{line:[[28,16],[30,20],[33,16],[35,21],[38,16],[40,21],[43,19],[42,24],[44,27]],z:11},
+}}
+// Off: long and low, the quills blown back.
+{type:'sprite',name:'levinback_strike_0',size:[48,48],palette:'levinback_poses',extends:'levinback_strike',
+metadata:{points:{head:[14,24],neck:[18,37]}},regions:{
+  spines:{polygon:[[14,28],[9,19],[17,21],[17,13],[24,17],[26,8],[32,14],[36,6],[39,16],[44,9],[42,20],[46,16],[42,28],[46,26],[41,34],[39,39],[15,38]],z:7},
+  spines_light:{union:[{line:[[12,21],[19,27]]},{line:[[19,16],[23,25]]},{line:[[26,12],[27,22]]}],z:8},
+  spines_shadow:{union:[{polygon:[[39,39],[41,34],[44,27],[40,25],[37,25],[33,32],[24,36],[18,38]]},{line:[[35,10],[32,21]]},{line:[[42,12],[35,23]]}],z:8},
+  tips:{points:[[9,19],[10,20],[11,20],[17,13],[18,14],[18,15],[26,8],[26,9],[26,10],[36,6],[36,7],[35,8],[44,9],[43,10],[43,11],[46,16],[45,17],[44,18],[46,26],[45,26],[44,27]],z:9},
+  bolt:{union:[{line:[[34,23],[30,28],[34,29],[29,35]]},{line:[[35,23],[31,28],[35,29],[30,35]]}],z:10},
+  leg:{union:[{polygon:[[9,36],[15,36],[12,40],[6,43],[1,43],[1,41],[6,39]]},{polygon:[[31,36],[38,35],[41,39],[46,43],[45,44],[40,44],[35,41]]}],z:4},
+  leg_shadow:{union:[{line:[[14,37],[11,40],[6,42]]},{line:[[38,37],[41,41],[44,44]]}],z:5},
+  spark:{line:[[18,17],[21,20],[25,14],[28,18],[32,12],[35,17],[39,12]],z:11},
+  mouth:{line:[[7,36],[11,35]],z:16},
+}}
+// Thrown back by its own blow, head up, the last sparks leaving the quills.
+{type:'sprite',name:'levinback_back_0',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[18,20],neck:[20,33]}},translate:{by:[3,-6],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[15,24],[9,13],[17,17],[16,7],[22,13],[24,3],[29,11],[33,2],[36,12],[41,6],[40,17],[46,14],[42,23],[46,24],[42,29],[46,33],[42,35],[42,41],[16,40]],z:7},
+  spines_light:{union:[{line:[[12,16],[19,24]]},{line:[[18,11],[23,21]]},{line:[[25,7],[26,20]]},{line:[[32,6],[30,19]]}],z:8},
+  spines_shadow:{union:[{polygon:[[42,41],[42,35],[45,33],[41,28],[38,27],[34,34],[25,38],[18,40]]},{line:[[39,10],[34,21]]},{line:[[43,17],[36,24]]}],z:8},
+  tips:{points:[[9,13],[10,14],[11,15],[16,7],[16,8],[17,9],[24,3],[24,4],[24,5],[33,2],[33,3],[33,4],[41,6],[41,7],[40,8],[46,14],[45,15],[44,16],[46,24],[45,25],[44,25],[46,33],[45,33],[44,33]],z:9},
+  bolt:{union:[{line:[[34,24],[30,29],[34,30],[29,36]]},{line:[[35,24],[31,29],[35,30],[30,36]]}],z:10},
+  leg:{union:[{polygon:[[13,37],[19,37],[18,41],[12,43],[7,42],[7,40],[12,39]]},{rect:[32,40,6,5]},{rect:[30,43,8,2]}],z:4},
+  leg_shadow:{union:[{line:[[18,38],[17,41]]},{rect:[36,40,2,5]}],z:5},
+  brow:{line:[[11,30],[14,31]],z:17},
+  spark:{union:[{points:[[5,9],[6,8],[4,10]]},{points:[[12,2],[13,3]]},{points:[[37,1],[38,2]]}],z:11},
+}}
+// Lands on all four, and the quills swing over to the front.
+{type:'sprite',name:'levinback_back_1',size:[48,48],palette:'levinback_poses',extends:'levinback_stance_0',
+metadata:{points:{head:[14,28],neck:[17,40]}},translate:{by:[0,-1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,28],[6,24],[14,24],[7,15],[16,18],[13,8],[20,15],[22,5],[28,14],[32,6],[35,16],[41,11],[40,22],[46,21],[42,28],[46,31],[42,34],[43,41],[15,41]],z:7},
+  spines_light:{union:[{line:[[9,26],[18,30]]},{line:[[10,18],[18,26]]},{line:[[15,12],[21,23]]},{line:[[23,9],[25,22]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,41],[42,34],[45,31],[41,28],[38,27],[34,34],[24,38],[17,41]]},{line:[[31,10],[29,22]]},{line:[[39,14],[33,24]]}],z:8},
+  tips:{points:[[6,24],[7,25],[8,25],[7,15],[8,16],[9,17],[13,8],[14,9],[14,10],[22,5],[22,6],[22,7],[32,6],[32,7],[32,8],[41,11],[40,12],[40,13],[46,21],[45,22],[44,22],[46,31],[45,31],[44,31]],z:9},
+  bolt:{union:[{line:[[33,26],[29,31],[33,32],[28,38]]},{line:[[34,26],[30,31],[34,32],[29,38]]}],z:10},
+  leg:{union:[{rect:[10,41,6,4]},{rect:[7,43,9,2]},{rect:[34,41,6,4]},{rect:[32,43,8,2]}],z:4},
+  leg_shadow:{union:[{rect:[14,41,2,4]},{rect:[38,41,2,4]}],z:5},
+}}
+// The blow itself: pushed together from the front, one eye wide.
+{type:'sprite',name:'levinback_hit_0',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[20,22],neck:[22,35]}},remove:['bolt'],translate:{by:[5,-4],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[17,24],[20,14],[23,18],[27,9],[30,15],[35,8],[37,15],[42,12],[40,20],[46,19],[42,25],[46,26],[42,30],[46,34],[42,36],[43,41],[17,41]],z:7},
+  spines_light:{union:[{line:[[21,17],[26,26]]},{line:[[27,13],[29,23]]},{line:[[34,12],[32,23]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,41],[42,36],[45,33],[41,29],[38,29],[33,36],[25,39],[19,41]]},{line:[[40,15],[35,25]]},{line:[[44,21],[37,28]]}],z:8},
+  tips:{points:[[20,14],[27,9],[35,8],[42,12],[46,19],[46,26],[46,34]],z:9},
+  leg:{union:[{polygon:[[14,39],[19,39],[18,42],[18,44],[10,44],[11,42]]},{rect:[35,40,6,5]},{rect:[33,43,8,2]}],z:4},
+  leg_shadow:{union:[{line:[[18,40],[16,43]]},{rect:[39,40,2,5]}],z:5},
+  eye:{rect:[14,27,4,5],z:16},
+  eye_glint:{rect:[15,28,2,3],z:17},
+  brow:{line:[[13,25],[17,24]],z:17},
+  mouth:{rect:[11,33,3,2],z:16},
+}}
+// Drops back onto its paws and shakes its head.
+{type:'sprite',name:'levinback_hit_2',size:[48,48],palette:'levinback_poses',extends:'levinback_windup',
+metadata:{points:{head:[17,24],neck:[20,36]}},remove:['bolt','eye_glint','brow'],translate:{by:[2,-3],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[14,25],[12,15],[18,18],[21,9],[25,14],[29,5],[33,13],[38,7],[39,17],[45,14],[42,23],[46,23],[42,29],[46,32],[42,35],[42,41],[16,41]],z:7},
+  spines_light:{union:[{line:[[14,18],[21,26]]},{line:[[22,13],[25,23]]},{line:[[29,9],[28,22]]}],z:8},
+  spines_shadow:{union:[{polygon:[[42,41],[42,35],[45,31],[41,28],[38,27],[33,34],[25,38],[18,41]]},{line:[[37,11],[32,22]]},{line:[[43,17],[36,26]]}],z:8},
+  tips:{points:[[12,15],[13,16],[21,9],[21,10],[29,5],[29,6],[38,7],[38,8],[45,14],[44,15],[46,23],[45,24],[46,32],[45,32]],z:9},
+  leg:{union:[{rect:[14,39,5,6]},{rect:[11,43,8,2]},{rect:[34,40,5,5]},{rect:[32,43,7,2]}],z:4},
+  leg_shadow:{union:[{rect:[17,39,2,6]},{rect:[37,40,2,5]}],z:5},
+  eye:{union:[{line:[[12,28],[15,30]]},{line:[[12,32],[15,30]]}],z:16},
+}}
+// Shuts its eyes and lays the quills down.
+{type:'sprite',name:'levinback_instinct_0',size:[48,48],palette:'levinback_poses',extends:'levinback_instinct',
+metadata:{points:{head:[14,25],neck:[17,38]}},remove:['spark'],translate:{by:[-1,4],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[12,29],[10,22],[15,24],[15,16],[19,20],[23,12],[26,18],[31,11],[34,17],[39,14],[39,21],[45,20],[41,26],[46,26],[42,30],[46,33],[42,35],[42,41],[15,41]],z:7},
+  spines_light:{union:[{line:[[13,24],[20,30]]},{line:[[17,19],[22,27]]},{line:[[24,15],[26,25]]},{line:[[31,14],[29,25]]}],z:8},
+  spines_shadow:{union:[{polygon:[[42,41],[42,35],[45,32],[40,29],[37,29],[32,35],[24,38],[17,41]]},{line:[[37,17],[33,26]]},{line:[[43,22],[36,29]]}],z:8},
+  tips:{points:[[10,22],[11,23],[12,23],[15,16],[16,17],[16,18],[23,12],[23,13],[23,14],[31,11],[31,12],[31,13],[39,14],[38,15],[38,16],[45,20],[44,21],[43,22],[46,26],[45,27],[44,27],[46,33],[45,33],[44,33]],z:9},
+  bolt:{union:[{line:[[33,25],[29,30],[33,31],[28,37]]},{line:[[34,25],[30,30],[34,31],[29,37]]}],z:10},
+  leg:{union:[{rect:[13,40,5,5]},{rect:[11,43,7,2]},{rect:[33,40,5,5]},{rect:[31,43,7,2]}],z:4},
+  leg_shadow:{union:[{rect:[16,40,2,5]},{rect:[36,40,2,5]}],z:5},
+}}
+// The charge has come round, and jumps back the other way.
+{type:'sprite',name:'levinback_instinct_2',size:[48,48],palette:'levinback_poses',extends:'levinback_instinct',
+metadata:{points:{head:[15,21],neck:[18,34]}},regions:{
+  spark:{line:[[9,24],[13,22],[11,18],[16,19],[15,14],[20,18],[21,12],[24,17],[27,12],[29,17],[32,11],[34,18],[38,14],[38,20],[42,20],[39,24],[43,29]],z:11},
+}}
+// Drawn up as far as the quills go, and the charge runs down its legs into the ground.
+{type:'sprite',name:'levinback_instinct_3',size:[48,48],palette:'levinback_poses',extends:'levinback_instinct',
+metadata:{points:{head:[15,20],neck:[18,33]}},translate:{by:[0,-1],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[11,28],[3,25],[12,23],[3,16],[14,18],[8,8],[18,14],[16,3],[23,12],[24,1],[28,12],[32,1],[33,14],[40,5],[37,18],[46,13],[39,23],[46,22],[39,28],[46,31],[40,34],[41,39],[15,39]],z:7},
+  spines_light:{union:[{line:[[6,26],[16,28]]},{line:[[6,18],[16,24]]},{line:[[11,11],[18,20]]},{line:[[17,7],[22,18]]},{line:[[24,5],[25,17]]}],z:8},
+  spines_shadow:{union:[{polygon:[[41,39],[39,34],[35,31],[28,35],[18,37],[17,39]]},{line:[[31,5],[29,17]]},{line:[[38,8],[32,19]]},{line:[[43,15],[35,22]]}],z:8},
+  tips:{points:[[3,25],[4,25],[5,25],[6,26],[7,26],[9,26],[3,16],[4,17],[5,17],[6,18],[7,18],[8,19],[8,8],[9,9],[9,10],[10,11],[11,12],[12,12],[16,3],[16,4],[17,5],[17,6],[18,7],[18,8],[24,1],[24,2],[24,3],[24,4],[24,6],[24,7],[32,1],[32,2],[32,3],[31,4],[31,6],[31,7],[40,5],[39,6],[39,7],[38,8],[38,9],[37,10],[46,13],[45,14],[44,14],[43,15],[42,16],[42,17],[46,22],[45,22],[44,23],[43,23],[42,24],[41,24],[46,31],[45,31],[44,31],[43,31],[41,31],[40,31]],z:9},
+  spark:{union:[{line:[[20,36],[18,38],[21,40],[19,42],[21,44]]},{line:[[39,36],[41,38],[39,40],[41,42],[40,44]]},{line:[[14,15],[17,11],[20,15],[24,10],[28,14],[32,10],[35,15]]}],z:11},
+}}
+// Its front legs give way.
+{type:'sprite',name:'levinback_spent_0',size:[48,48],palette:'levinback_poses',extends:'levinback_hit_2',
+metadata:{points:{head:[18,27],neck:[21,39]}},translate:{by:[1,3],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[16,24],[16,14],[21,18],[25,9],[29,15],[33,8],[37,16],[41,11],[41,22],[46,19],[42,28],[46,28],[42,35],[43,42],[17,42]],z:7},
+  spines_light:{union:[{line:[[18,17],[23,26]]},{line:[[26,13],[27,24]]},{line:[[32,12],[31,23]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,42],[42,35],[45,30],[40,28],[37,28],[32,36],[25,40],[19,42]]},{line:[[39,14],[34,25]]},{line:[[44,21],[37,28]]}],z:8},
+  tips:{points:[[16,14],[25,9],[33,8],[41,11],[46,19],[46,28]],z:9},
+  leg:{union:[{polygon:[[10,42],[18,40],[19,44],[8,44],[8,43]]},{rect:[34,41,5,4]},{rect:[32,43,7,2]}],z:4},
+  leg_shadow:{union:[{line:[[18,41],[18,44]]},{rect:[37,41,2,4]}],z:5},
+  eye:{line:[[13,30],[16,31]],z:16},
+}}
+// Goes down on its belly, and the quills fall after it.
+{type:'sprite',name:'levinback_spent_1',size:[48,48],palette:'levinback_poses',extends:'levinback_spent',
+metadata:{points:{head:[13,29],neck:[18,38]}},translate:{by:[1,-2],regions:['face','face_shadow','ear','ear_inside','eye','eye_glint','brow','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[13,33],[15,24],[20,26],[23,18],[28,23],[32,15],[36,22],[40,18],[41,27],[46,26],[43,33],[46,35],[43,38],[43,44],[14,44]],z:7},
+  spines_light:{union:[{line:[[17,26],[22,32]]},{line:[[24,21],[26,30]]},{line:[[31,18],[30,28]]}],z:8},
+  spines_shadow:{union:[{polygon:[[43,44],[43,38],[40,35],[33,39],[23,42],[21,44]]},{line:[[38,21],[33,30]]},{line:[[43,28],[36,33]]}],z:8},
+  tips:{points:[[15,24],[23,18],[32,15],[40,18],[46,26],[46,35]],z:9},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'levinback_windup',frames:['levinback_windup'],duration:1000,loop:false}
 {type:'animation',name:'levinback_strike',frames:['levinback_strike'],duration:1000,loop:false}
 {type:'animation',name:'levinback_hit',frames:['levinback_hit'],duration:1000,loop:false}
 {type:'animation',name:'levinback_instinct',frames:['levinback_instinct'],duration:1000,loop:false}
 {type:'animation',name:'levinback_spent',frames:['levinback_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'levinback_stance_motion',frames:['levinback_stance_0','levinback_stance_1','levinback_stance_2','levinback_stance_3','levinback_stance_4','levinback_stance_5'],
+  frame_durations:[150,120,130,150,130,120],loop:true}
+{type:'animation',name:'levinback_calm_motion',frames:['levinback_stance_0','levinback_stance_3'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'levinback_windup_motion',frames:['levinback_windup_0','levinback_windup','levinback_windup_2'],
+  frame_durations:[80,120,400],loop:false}
+{type:'animation',name:'levinback_strike_motion',frames:['levinback_strike_0','levinback_strike'],
+  frame_durations:[60,400],loop:false}
+{type:'animation',name:'levinback_back_motion',frames:['levinback_back_0','levinback_back_1'],
+  frame_durations:[100,100],loop:false}
+{type:'animation',name:'levinback_hit_motion',frames:['levinback_hit_0','levinback_hit','levinback_hit_2'],
+  frame_durations:[70,140,90],loop:false}
+{type:'animation',name:'levinback_instinct_motion',frames:['levinback_instinct_0','levinback_instinct','levinback_instinct_2','levinback_instinct_3','levinback_instinct_2','levinback_instinct','levinback_instinct_3'],
+  frame_durations:[140,220,220,260,220,220,260],loop:false}
+{type:'animation',name:'levinback_spent_motion',frames:['levinback_spent_0','levinback_spent_1','levinback_spent'],
+  frame_durations:[130,130,400],loop:false}

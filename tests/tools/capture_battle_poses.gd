@@ -8,7 +8,8 @@ extends SceneTree
 ##     godot --path . --resolution 640x360 --fixed-fps 60 \
 ##         --script tests/tools/capture_battle_poses.gd -- /tmp/pictures blows_1 weights
 ##
-## "film" plays one turn for --write-movie turn.avi --fixed-fps 30.
+## "film" plays one turn for --write-movie turn.avi --fixed-fps 30, and "motion" shows how
+## six creatures stand ready and move between their poses.
 
 const FIRST_HALF: Array[StringName] = [&"mossling", &"cindervole", &"gloamoth", &"brackenewt", &"ampust"]
 const SECOND_HALF: Array[StringName] = [&"mossbarrow", &"kilnvole", &"mirewarden", &"antlermoth", &"srmimilghel"]
@@ -178,6 +179,23 @@ func _film() -> void:
 		(_screen.menu.get_child(0) as BattleButton).pressed.emit()
 	await _until_menu()
 	await _seconds(0.8)
+
+
+## How they stand ready and move between their poses, for --write-movie motion.avi: each of
+## the six stands, strikes, is hit, uses its Instinct, is hit once more and is spent.
+func _motion() -> void:
+	for id: StringName in [&"mossling", &"levinback", &"cindervole", &"galewit", &"ampust", &"srmimilghel"]:
+		await _begin(id, id, BattleState.Kind.WILD, "forest", [&"bowler_hat", &"knitted_scarf"])
+		await _seconds(1.6)
+		var own := _screen.state.active(0).equipped_moves[0]
+		_screen._close_menu()
+		await _screen._play([
+			_move(0, own), _damage(1, own, 1.0, 12), _move(1, own), _damage(0, own, 2.0, 9),
+			BattleEvent.new(&"move", 0, {"move": &"dew_rest", "kind": OpponentChoice.RECOVER}),
+			BattleEvent.new(&"heal", 0, {"amount": 6, "hp": 15, "cause": &"dew_rest"}),
+			_damage(1, own, 1.0, 0), BattleEvent.new(&"fainted", 1),
+		] as Array[BattleEvent], "")
+		await _end()
 
 
 ## Plays the events and takes a picture of each moment.

@@ -371,7 +371,7 @@ func _build_footer() -> Control:
 
 
 func _footer_button(action: Callable) -> Button:
-	var button := Button.new()
+	var button := FingerButton.new()
 	button.custom_minimum_size = Vector2(160, 48)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.focus_mode = Control.FOCUS_NONE
