@@ -240,6 +240,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
+- Four more are made by the milliner in Brassleaf from what the player finds: spectacles,
+  a wreath, a ribbon and a badge. Each takes a night, and then the player says who wears
+  it: [milliner.md](milliner.md) (**Proposal**).
 
 - USE in the satchel always answers in one row (`ItemUse`, `src/game/item_use.gd`): a
   cosmetic asks who wears it, a treat tells whom to offer it to and where, the compass
@@ -584,6 +587,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
+`milliner_met`, `milliner_making`, `milliner_since_day` and `gathered_` with the ID of a
+material, see [milliner.md](milliner.md),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
 `hollow_guardian_lost_with` (how near a defeat there was, in percent), `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
@@ -736,12 +741,13 @@ which returns the index of the option. `await dialogue.ask(question, suggestion)
 returns a name of at most 12 letters, never an empty one. It is typed, or written on
 the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
 mouse or a finger. The player stands still while the box is open. `say` shows the
-portrait of the doctor, the mill keeper, Corin Vale and the familiar beside their lines;
+portrait of the doctor, the mill keeper, the milliner, Corin Vale and the familiar beside their lines;
 `portrait_of(speaker)` knows whose there are.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
-cosmetic in the satchel, and at the sanctuary, where a feature sends
-`world.sanctuary_requested`. All menus accept with A and go back with B; `project.godot` adds
+cosmetic in the satchel, at the sanctuary, where a feature sends
+`world.sanctuary_requested`, and when somebody in the world has something to wear and sends
+`world.outfit_requested(item_id)`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
 `src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
@@ -899,6 +905,7 @@ each of them.
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| Milliner; their finds | 369, 879, the table at 420, 882; 426, 570; 1452, 846; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
@@ -1030,7 +1037,8 @@ One hand drew it all, so these hold for every new picture in the world:
 - What is worn at the neck goes around its wearer. A round creature has its own cut of
   each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
   the middle of a round body looks like an open mouth. A new round creature, or a new
-  cosmetic for the neck, needs such cuts too.
+  cosmetic for the neck, needs such cuts too. Glasses sit on the eyes, which are somewhere
+  else in every creature, so they have a cut for each.
 - Ampust and Srmimilghel were drawn by the owner on a finer grid, and nothing is painted
   into their pictures. Where a cosmetic sits on them is in `points.json` beside each
   picture, their cuts are in `accessories/hand_drawn_cuts.pxl`, and what lies outside

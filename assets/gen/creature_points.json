@@ -1,5 +1,98 @@
 {
   "accessories": {
+    "antler_badge": {
+      "back": {
+        "origin": [
+          5,
+          1
+        ],
+        "size": [
+          11,
+          3
+        ]
+      },
+      "cuts": {
+        "ampust": {
+          "origin": [
+            2,
+            13
+          ],
+          "size": [
+            10,
+            18
+          ]
+        },
+        "cindervole": {
+          "origin": [
+            10,
+            0
+          ],
+          "size": [
+            20,
+            8
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            15,
+            2
+          ],
+          "size": [
+            35,
+            11
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            17,
+            7
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            13,
+            1
+          ],
+          "size": [
+            36,
+            10
+          ]
+        },
+        "mossling": {
+          "origin": [
+            9,
+            0
+          ],
+          "size": [
+            18,
+            8
+          ]
+        },
+        "srmimilghel": {
+          "origin": [
+            25,
+            0
+          ],
+          "size": [
+            50,
+            7
+          ]
+        }
+      },
+      "origin": [
+        5,
+        1
+      ],
+      "point": "neck",
+      "size": [
+        11,
+        8
+      ]
+    },
     "bowler_hat": {
       "origin": [
         5,
@@ -321,6 +414,263 @@
       "size": [
         13,
         8
+      ]
+    },
+    "marigold_wreath": {
+      "origin": [
+        6,
+        4
+      ],
+      "point": "head",
+      "size": [
+        13,
+        5
+      ]
+    },
+    "moth_silk_ribbon": {
+      "back": {
+        "origin": [
+          5,
+          1
+        ],
+        "size": [
+          11,
+          3
+        ]
+      },
+      "cuts": {
+        "ampust": {
+          "origin": [
+            3,
+            13
+          ],
+          "size": [
+            11,
+            18
+          ]
+        },
+        "cindervole": {
+          "origin": [
+            10,
+            0
+          ],
+          "size": [
+            20,
+            7
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            15,
+            2
+          ],
+          "size": [
+            35,
+            10
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            6,
+            1
+          ],
+          "size": [
+            17,
+            7
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            13,
+            1
+          ],
+          "size": [
+            36,
+            9
+          ]
+        },
+        "mossling": {
+          "origin": [
+            9,
+            0
+          ],
+          "size": [
+            18,
+            7
+          ]
+        },
+        "srmimilghel": {
+          "origin": [
+            25,
+            1
+          ],
+          "size": [
+            50,
+            7
+          ]
+        }
+      },
+      "origin": [
+        5,
+        1
+      ],
+      "point": "neck",
+      "size": [
+        11,
+        7
+      ]
+    },
+    "railway_spectacles": {
+      "back": {
+        "origin": [
+          4,
+          0
+        ],
+        "size": [
+          9,
+          2
+        ]
+      },
+      "cuts": {
+        "brackenewt": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            10,
+            7
+          ]
+        },
+        "cindervole": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            11,
+            10
+          ]
+        },
+        "galewit": {
+          "origin": [
+            2,
+            0
+          ],
+          "size": [
+            7,
+            6
+          ]
+        },
+        "gloamoth": {
+          "origin": [
+            3,
+            0
+          ],
+          "size": [
+            7,
+            4
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            8,
+            0
+          ],
+          "size": [
+            18,
+            14
+          ]
+        },
+        "lambcap": {
+          "origin": [
+            4,
+            0
+          ],
+          "size": [
+            9,
+            15
+          ]
+        },
+        "levinback": {
+          "origin": [
+            5,
+            0
+          ],
+          "size": [
+            12,
+            9
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            9,
+            0
+          ],
+          "size": [
+            20,
+            9
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            7,
+            0
+          ],
+          "size": [
+            19,
+            11
+          ]
+        },
+        "mossling": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            12,
+            10
+          ]
+        },
+        "ringram": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            7,
+            9
+          ]
+        },
+        "sparchin": {
+          "origin": [
+            4,
+            0
+          ],
+          "size": [
+            9,
+            7
+          ]
+        },
+        "srmimilghel": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            13,
+            8
+          ]
+        }
+      },
+      "origin": [
+        4,
+        1
+      ],
+      "point": "head",
+      "size": [
+        9,
+        4
       ]
     },
     "straw_boater": {

@@ -293,7 +293,8 @@ creatures have their own cuts of what is worn at the neck, in
 `art/pxl/accessories/neckwear_cuts.pxl`. Ampust and Srmimilghel, which the owner drew
 on a finer grid, have their points in `assets/creatures/<id>/points.json`, in the
 pixels of their pictures, and their cuts in `hand_drawn_cuts.pxl`. Their pictures are
-never changed:
+never changed. Spectacles have a cut for every creature, because everybody has eyes
+somewhere else; it follows the head point like the rest:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
@@ -328,6 +329,18 @@ standing, walking and resting in each direction, and
 ```sh
 godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 720
+```
+
+### The milliner
+
+In front of the red house in Brassleaf somebody makes spectacles, a wreath, a ribbon and a
+badge from what the player finds. [Who, what and why](docs/design/milliner.md) gives the
+places away; [pictures](design/verification/milliner/README.md) show every piece on
+everybody.
+
+```sh
+godot --headless --path . --script tests/test_milliner.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_milliner.gd -- <folder> town finds upright worn
 ```
 
 ## Battles

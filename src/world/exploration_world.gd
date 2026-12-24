@@ -3,6 +3,9 @@ extends Node2D
 
 ## The player wants to change who travels along.
 signal sanctuary_requested
+## Somebody in the world has something to wear for the player's friends, and it is in the
+## satchel already.
+signal outfit_requested(item_id: StringName)
 ## An encounter with a wild creature begins.
 signal creature_met(creature: VisibleCreature)
 ## A creature has joined that was won over in the world, and everything about it is said.
