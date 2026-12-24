@@ -31,9 +31,11 @@ jobs:
           persist-credentials: false
       - name: Build the game
         run: scripts/build_game.sh windows
-      # The game's window is larger than the screen that the runner begins with.
+      # The game's window is larger than the screen that the runner begins with. If this
+      # fails, the pictures are cut off, but the game can still be played.
       - name: Set the size of the screen
-        shell: pwsh
+        continue-on-error: true
+        shell: powershell
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - name: Play the build
         run: |

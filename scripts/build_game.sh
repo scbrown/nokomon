@@ -14,7 +14,7 @@
 # the project and that folder is read or written, and no window is opened.
 #
 # Runs on Linux, and on Windows in Git Bash with the Windows editor of the same
-# release. There, check the project out with core.autocrlf=false.
+# release. There, check the project out with core.autocrlf=false. Needs Python 3.
 set -euo pipefail
 
 version=4.7.1
@@ -24,7 +24,6 @@ templates="Godot_v$version-stable_export_templates.tpz"
 template_dir="xdg/godot/export_templates/$version.stable"
 
 # The official archives; their sha512 match the release's SHA512-SUMS.txt.
-# The editor archive holds the files of editor_sums and nothing else.
 case "$(uname -s)" in
 	MINGW* | MSYS*)
 		# This one starts the other and passes on what it prints.
@@ -33,14 +32,17 @@ case "$(uname -s)" in
 		editor_zip_sha256="c7a289051eaefb460b0106b60e9cd5bee0ef55fd102dcb2bed1eb356cf3d90a1"
 		editor_sha256="35dab11e04ece16a2b93035e65204f4a944a3e00b020d43e54409193379d5eef"
 		started_editor_sha256="323f9c4cc5db674e98815cdd8e69da007d5efc779abedc8c0e42883b7fdea12a"
+		started_editor="Godot_v$version-stable_win64.exe"
+		editor_files=("$editor" "$started_editor")
 		editor_sums="$editor_sha256  $editor
-$started_editor_sha256  Godot_v$version-stable_win64.exe"
+$started_editor_sha256  $started_editor"
 		;;
 	*)
 		editor="Godot_v$version-stable_linux.x86_64"
 		editor_zip="$editor.zip"
 		editor_zip_sha256="c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba"
 		editor_sha256="32f8d7596c4b41185512b1c49d69f2da3be018fd784a53e349fa92a98a97bcde"
+		editor_files=("$editor")
 		editor_sums="$editor_sha256  $editor"
 		;;
 esac
@@ -93,6 +95,21 @@ tools_are_good() {
 	(cd "$tools" && sha256sum --check >/dev/null 2>&1 <<<"$tool_sums")
 }
 
+# unpack ARCHIVE FOLDER FILE... puts files of a zip archive into the folder, without the
+# folders they have in the archive. Git Bash may have no unzip.
+unpack() {
+	local python=python3
+	"$python" --version >/dev/null 2>&1 || python=python
+	"$python" -c '
+import pathlib, shutil, sys, zipfile
+archive, folder, *names = sys.argv[1:]
+with zipfile.ZipFile(archive) as files:
+    for name in names:
+        with files.open(name) as source, open(pathlib.Path(folder, pathlib.PurePosixPath(name).name), "wb") as target:
+            shutil.copyfileobj(source, target, 1 << 20)
+' "$@"
+}
+
 fetch_tools() {
 	local download
 	download="$(mktemp -d "$tools/download.XXXXXX")"
@@ -104,10 +121,9 @@ fetch_tools() {
 		--output "$download/$templates" "$release/$templates"
 	(cd "$download" && sha256sum --check <<<"$archive_sums")
 	mkdir -p "$tools/$template_dir"
-	unzip -q -o "$download/$editor_zip" -d "$tools"
-	unzip -q -o -j "$download/$templates" templates/web_nothreads_release.zip \
-		templates/linux_release.x86_64 templates/windows_release_x86_64.exe \
-		-d "$tools/$template_dir"
+	unpack "$download/$editor_zip" "$tools" "${editor_files[@]}"
+	unpack "$download/$templates" "$tools/$template_dir" templates/web_nothreads_release.zip \
+		templates/linux_release.x86_64 templates/windows_release_x86_64.exe
 	chmod +x "$tools/$editor"
 	rm -rf "$download"
 	trap - EXIT

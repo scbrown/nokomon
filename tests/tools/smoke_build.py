@@ -287,6 +287,8 @@ class WindowsGame:
     WM_CLOSE, WM_NULL = 0x10, 0
     KEY_UP, KEY_SCAN_CODE = 2, 8
     COPY_PIXELS = 0x00CC0020
+    ON_TOP, SAME_SIZE_AND_PLACE = -1, 3
+    LEFT_DOWN, LEFT_UP = 2, 4
 
     def __init__(self, work):
         self.data = work / "data"
@@ -327,6 +329,8 @@ class WindowsGame:
         wait_for("the first picture", lambda: self._answers() and colors(self._pixels()[2]) > self.DRAWN_COLORS)
         time.sleep(3)  # The splash has many colors as well, on some screens.
         self._bring_to_front()
+        screen = self.user32.GetSystemMetrics(0), self.user32.GetSystemMetrics(1)
+        print("  window %d x %d on a screen of %d x %d" % (*self._pixels()[:2], *screen))
 
     def _find_window(self):
         """The window of the game. It may also show a message instead and wait."""
@@ -364,16 +368,27 @@ class WindowsGame:
         return self.user32.GetForegroundWindow() == self.window.value
 
     def _bring_to_front(self):
+        # Above every other window, so that the pictures show nothing else.
+        self.user32.SetWindowPos(self.window, ctypes.c_void_p(self.ON_TOP), 0, 0, 0, 0, self.SAME_SIZE_AND_PLACE)
+
         def bring():
             self.user32.SetForegroundWindow(self.window)
+            time.sleep(0.2)
+            if not self._in_front():
+                # Windows does not let every program do that. A click on the title always works.
+                area = (ctypes.c_long * 4)()
+                self.user32.GetWindowRect(self.window, area)
+                self.user32.SetCursorPos(area[0] + 120, area[1] + 12)
+                for button in (self.LEFT_DOWN, self.LEFT_UP):
+                    self.user32.mouse_event(button, 0, 0, 0, None)
             return self._in_front()
 
         wait_for("the game's window to come to the front", bring, 15)
 
     def key(self, name, seconds=0.1):
-        # The key would go to another program.
         if not self._in_front():
-            raise Failure("the game's window is not in front any more")
+            print("  another window came to the front")
+            self._bring_to_front()
         code = self.SCAN_CODES[name]
         self.user32.keybd_event(0, code, self.KEY_SCAN_CODE, None)
         time.sleep(seconds)
@@ -417,12 +432,13 @@ class WindowsGame:
     def save(self):
         """When the game was last saved, and the save; None without one."""
         path = self.data / "Godot/app_userdata/Nokomon/save.json"
-        if not path.exists():
-            return None
-        # The game cannot replace a file that is open here, so look into it only once.
-        time_saved = path.stat().st_mtime_ns
-        if not self.last_save or self.last_save[0] != time_saved:
-            self.last_save = time_saved, json.loads(path.read_text(encoding="utf-8"))
+        try:
+            time_saved = path.stat().st_mtime_ns
+            # The game cannot replace a file that is open here, so look into it only once.
+            if not self.last_save or self.last_save[0] != time_saved:
+                self.last_save = time_saved, json.loads(path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, PermissionError):
+            return None  # No save yet, or the game is just replacing it.
         return self.last_save
 
     def stop(self):
@@ -926,7 +942,7 @@ def smoke(name, pictures, tones):
 
 
 def main():
-    sys.stdout.reconfigure(line_buffering=True)
+    sys.stdout.reconfigure(line_buffering=True, encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("builds", nargs="*", metavar="web|linux|windows", help="default: web and linux")
     parser.add_argument("--pictures", type=Path, help="save a picture of each moment in this folder")
