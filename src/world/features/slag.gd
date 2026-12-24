@@ -57,7 +57,7 @@ const BOARD_GONE: PackedStringArray = [
 ]
 const BOARD_TURNS: PackedStringArray = [
 	"Everything on the board is struck through, down to the last line.",
-	"\"The skin is back, and there is no snail far and wide. So it never was the snail.\"",
+	"\"The skin is back, and no snail sits in it. So it never was the snail.\"",
 ]
 const BOARD_TENDED: PackedStringArray = [
 	"Everything on the board is struck through, down to the last line.",
@@ -327,6 +327,9 @@ func _tell() -> void:
 		_say(NOTICES)
 	elif state == CreatureBehavior.State.APPROACH and _last_state == CreatureBehavior.State.NOTICE:
 		_say(CREEPS)
+	elif state == CreatureBehavior.State.APPROACH:
+		# It creeps on, so the words about its fright are over.
+		_words.end_soon()
 	elif state == CreatureBehavior.State.FLEE and _rules.is_open and not _rules.has_arrived():
 		_say(DRAWS_IN)
 	_last_state = state

@@ -58,7 +58,8 @@ const SWIMS_BESIDE := Vector2(-40, 2)
 const FERRY: PackedVector2Array = [Vector2(338, 262), Vector2(286, 226), Vector2(224, 214), Vector2(160, 176), Vector2(92, 128)]
 const FERRY_SPEED := 21.0
 const FERRY_PAUSE := 3.0
-## Nobody is taken over the line while the raft is in the way.
+## Nobody is taken over the line while the raft is in the way, and no raft sets out while
+## somebody is taken over it.
 const RAFT_ROOM := Rect2(165, 0, 118, 400)
 const PASSENGERS: Array[StringName] = [&"mossling", &"cindervole", &"brackenewt"]
 const SEEN_AFTER := 4.0
@@ -105,6 +106,8 @@ const FERRY_LINES: PackedStringArray = [
 	"It goes across without a wave, low in the water, and somebody small stands on its head and looks straight ahead.",
 	"No line goes this way on any map, and no train ever stopped here. It has never stopped, either.",
 ]
+
+const FERRY_FIRST := "Somebody is on their way across. The raft can wait."
 
 enum Lesson { WAITING, STEPPING_OVER, CARRYING, PADDLING, SWIMMING_BACK }
 
@@ -380,6 +383,12 @@ func _take_line_across() -> void:
 ## The first time it waits on the far bank. Otherwise it goes into the water beside the raft.
 func _haul(delta: float) -> void:
 	var player := world.player
+	if _is_way_taken():
+		if player.velocity.y != 0.0 and _pond.is_on_raft(player.position):
+			_words.say(FERRY_FIRST, player.position)
+		return
+	if _words.text == FERRY_FIRST:
+		_words.end_soon()
 	var pulled := _pond.pull(player.position, player.velocity.y * delta)
 	if pulled == Vector2.ZERO:
 		return
@@ -391,6 +400,12 @@ func _haul(delta: float) -> void:
 	elif not _is_hauling and not _waits_over_there():
 		_is_hauling = true
 		splashed.emit()
+
+
+## Whoever is under way goes first: the raft stays at its bank until they are past.
+func _is_way_taken() -> bool:
+	var is_docked := _pond.raft == 0.0 or _pond.raft == PondInside.WAY_ACROSS
+	return is_docked and _warden.rider != null and RAFT_ROOM.has_point(_warden.place)
 
 
 func _waits_over_there() -> bool:

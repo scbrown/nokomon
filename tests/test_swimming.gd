@@ -239,6 +239,7 @@ func _evening() -> void:
 	_expect(_saved(Pond.FERRY_SEEN) == true, "whoever watches knows why the stone shows a low sun")
 	_expect(_main.session.journal.has_seen_hour(Pond.SPECIES, "ferries"), "and it is written down")
 	await _finish_talk()
+	await _raft_waits_for_them()
 	var first: Texture2D = _pond._warden.rider
 	# It gets dark before they are across, and nobody is dropped.
 	_main.session.clock.seconds = WorldClock.start_of(WorldClock.Part.NIGHT) + 1
@@ -247,6 +248,32 @@ func _evening() -> void:
 	await _until(func() -> bool: return _pond._warden.rider == null, 1500)
 	await _physics(600)
 	_expect(_pond._warden.rider == null, "but at night nobody else comes")
+
+
+## Nobody pulls a raft through somebody who is on their way.
+func _raft_waits_for_them() -> void:
+	var player := _main.world.player
+	var stood := player.position
+	var raft := _place.raft
+	var is_on_the_line := func() -> bool: return _pond._warden.rider != null and Pond.RAFT_ROOM.has_point(_pond._warden.place)
+	await _until(is_on_the_line, 1500)
+	player.position = _place.deck_middle()
+	var away := "move_up" if raft > 0.0 else "move_down"
+	Input.action_press(away)
+	await _physics(30)
+	_expect(is_on_the_line.call() and _place.raft == raft, "the raft waits while somebody is taken across: %s" % _place.raft)
+	_expect(_pond._words.visible and _pond._words.text == Pond.FERRY_FIRST, "and the game says why")
+	await _until(func() -> bool: return not is_on_the_line.call(), 600)
+	await _physics(75)
+	Input.action_release(away)
+	_expect(_place.raft != raft, "then it sets out")
+	_expect(not (_pond._words.visible and _pond._words.text == Pond.FERRY_FIRST), "and nobody says any more that it can wait")
+	_place.raft = raft
+	player.position = stood
+	await _physics(5)
+	# The next one, who has only begun.
+	await _until(func() -> bool: return _pond._warden.rider == null, 1500)
+	await _until(func() -> bool: return _pond._warden.rider != null, 900)
 
 
 func _rain() -> void:
