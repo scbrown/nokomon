@@ -81,6 +81,8 @@ func _init(side: int, feet: Vector2) -> void:
 func stand(creature: CreatureInstance) -> void:
 	_drawn = creature.definition.battle_texture
 	portrait.display(creature.definition, creature.cosmetics)
+	if CreaturePortrait.is_hand_drawn(creature.definition):
+		portrait.fit_hand_drawn(PIXEL / VIEW_SCALE)
 	_measure()
 	_effect.hide()
 	for tween: Tween in [_effect_tween, _shine_tween]:

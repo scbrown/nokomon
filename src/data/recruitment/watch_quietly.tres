@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"watch_quietly"
+kind = 2
+seconds = 9.0
+hint = "The moth keeps looking at the light on {name}'s ears. Perhaps it would come to someone who stood quite still."

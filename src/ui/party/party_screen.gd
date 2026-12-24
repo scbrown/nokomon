@@ -13,7 +13,7 @@ signal close_requested
 ## The player picked who wears an item from the satchel; empty when nobody.
 signal wearer_chosen(message: String)
 
-enum Mode { DETAILS, ORDER, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEARER, SANCTUARY }
+enum Mode { DETAILS, ORDER, TEND, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEARER, SANCTUARY }
 
 const BADGE: Texture2D = preload("res://assets/gen/party_badge.png")
 const TEXT := InventoryScreen.PARCHMENT
@@ -129,9 +129,10 @@ func _go_back() -> void:
 			_rows[_slot].grab_focus()
 		Mode.MOVES, Mode.OUTFIT:
 			_show_actions("MOVES" if _mode == Mode.MOVES else "OUTFIT")
-		Mode.ORDER:
+		Mode.ORDER, Mode.TEND:
+			var action := "ORDER" if _mode == Mode.ORDER else "TEND"
 			_selected = _picked.place
-			_show_actions("ORDER")
+			_show_actions(action)
 		Mode.WEARER:
 			wearer_chosen.emit("")
 		Mode.SANCTUARY when _picked != null:
@@ -176,14 +177,14 @@ func _show_party() -> void:
 		card.focus_mode = Control.FOCUS_NONE if in_list or card.disabled else Control.FOCUS_ALL
 		card.set_marked(card == _picked or (_mode != Mode.SANCTUARY and card.place == _selected))
 	_familiar_card.show_familiar(session.familiar)
-	_familiar_card.disabled = _mode in [Mode.ORDER, Mode.SANCTUARY]
+	_familiar_card.disabled = _mode in [Mode.ORDER, Mode.TEND, Mode.SANCTUARY]
 	_familiar_card.focus_mode = Control.FOCUS_NONE if in_list or _familiar_card.disabled else Control.FOCUS_ALL
 	PartyCard.mark(_familiar_card, _mode != Mode.SANCTUARY and _selected == FAMILIAR)
 
 
 func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
 	if card == _picked:
-		return "MOVING"
+		return "TENDS" if _mode == Mode.TEND else "MOVING"
 	if creature == null or card.in_sanctuary:
 		return ""
 	return "LEAD" if card.place == 0 else str(card.place + 1)
@@ -264,6 +265,9 @@ func _add_actions() -> void:
 	line.add_theme_constant_override("separation", 6)
 	_side.add_child(line)
 	var actions := [["ORDER", _start_order], ["MOVES", _open_moves], ["NAME", _rename], ["OUTFIT", _open_outfit]]
+	# Only for a friend who has a healing move equipped.
+	if _selected != FAMILIAR and Tending.move_of(_creature()) != null:
+		actions.append(["TEND", _start_tending])
 	for action: Array in actions.slice(2) if _selected == FAMILIAR else actions:
 		var button := Button.new()
 		button.text = action[0]
@@ -318,6 +322,8 @@ func _on_card_pressed(card: PartyCard) -> void:
 			_pick(card)
 		Mode.ORDER:
 			_finish_order(card)
+		Mode.TEND:
+			_finish_tending(card)
 		Mode.WEARER:
 			_give_item(session.party[card.place])
 		Mode.DETAILS:
@@ -372,6 +378,35 @@ func _finish_order(card: PartyCard) -> void:
 	_selected = card.place
 	_show_mode(Mode.DETAILS)
 	card.grab_focus()
+
+
+func _start_tending() -> void:
+	var healer := _creature()
+	if not Tending.can_tend(healer):
+		var reason := "%s has fainted and needs rest." if healer.is_fainted() else "%s has tended somebody and needs rest first."
+		_status.text = reason % healer.nickname
+		return
+	var card := _cards[_selected]
+	_show_mode(Mode.TEND)
+	_picked = card
+	_show_party()
+	_status.text = "Whom does %s tend with %s?" % [healer.nickname, Tending.move_of(healer).display_name]
+	card.grab_focus()
+
+
+func _finish_tending(card: PartyCard) -> void:
+	var healer := _picked.creature
+	var patient := card.creature
+	var restored := session.tend(_picked.place, card.place)
+	if restored < 0:
+		var reason := "%s has fainted. Only rest helps now." if patient.is_fainted() else "%s needs no tending."
+		_status.text = reason % patient.nickname
+		return
+	session.save()
+	_selected = _picked.place
+	var whom := "itself" if patient == healer else patient.nickname
+	var outcome := "%d HP restored." % restored if restored > 0 else "the status is gone."
+	_show_actions("TEND", "%s tends %s: %s" % [healer.nickname, whom, outcome])
 
 
 func _rename() -> void:

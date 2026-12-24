@@ -11,6 +11,11 @@ extends RefCounted
 ## The familiar is no creature. It has animations for each direction, and some
 ## accessories have a second picture for a wearer that turns its back. A creature
 ## that is too round for the common form of an accessory has a cut of its own.
+##
+## The two creatures drawn by hand have finer pixels than the cosmetics. Whoever draws
+## one says how large a pixel of the cosmetics is there: as large as in the creatures
+## around it. Their neckwear is shown only within a part of their picture, because how
+## much of it fits depends on that.
 
 const DATA_PATH := "res://assets/gen/creature_points.json"
 ## Stands in the place of a creature ID.
@@ -95,19 +100,23 @@ static func accessory_point(accessory_id: StringName) -> StringName:
 
 
 ## Where worn cosmetics are drawn when the creature texture fills `rect`:
-## [[picture, Rect2], ...] in point order, skipping hidden points.
+## [[picture, Rect2, the part of the picture that is shown there], ...] in point order,
+## skipping hidden points. `pixel` is the size of a cosmetic's pixel on the canvas; 0
+## makes it that of the creature's own.
 static func cosmetic_rects(
 	rect: Rect2,
 	texture_size: Vector2,
 	creature_id: StringName,
 	animation: StringName,
 	frame: int,
-	cosmetics: Dictionary
+	cosmetics: Dictionary,
+	pixel := 0.0
 ) -> Array:
 	var result := []
 	if texture_size.x <= 0 or texture_size.y <= 0:
 		return result
 	var scale := rect.size / texture_size
+	var grain := scale if pixel <= 0.0 else Vector2(pixel, pixel)
 	# Sort as strings: StringName ordering is not alphabetical.
 	var points: Array[String] = []
 	for point_name in cosmetics.keys():
@@ -115,13 +124,20 @@ static func cosmetic_rects(
 	points.sort()
 	for point_name in points:
 		var accessory := StringName(cosmetics.get(StringName(point_name), cosmetics.get(point_name, &"")))
-		var at = accessory_position(creature_id, animation, frame, accessory)
+		var at = point(creature_id, animation, frame, accessory_point(accessory))
 		if at == null:
 			continue
-		var size: Array = _anchor(accessory, creature_id, animation)["size"]
-		var accessory_size := Vector2(float(size[0]), float(size[1]))
+		var anchor := _anchor(accessory, creature_id, animation)
+		var corner := rect.position + Vector2(at) * scale - Vector2(anchor["origin"][0], anchor["origin"][1]) * grain
+		var part := Rect2(0, 0, anchor["size"][0], anchor["size"][1])
+		var area = data().get("neck_areas", {}).get(String(creature_id))
+		if area != null and point_name == "neck":
+			# In whole pixels of the cosmetic.
+			var from := rect.position + Vector2(area[0], area[1]) * scale
+			var to := from + Vector2(area[2], area[3]) * scale
+			part = part.intersection(Rect2(((from - corner) / grain).round(), Vector2.ZERO).expand(((to - corner) / grain).round()))
 		var picture := accessory_picture(accessory, creature_id, animation)
-		result.append([picture, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
+		result.append([picture, Rect2(corner + part.position * grain, part.size * grain), part])
 	return result
 
 
@@ -136,16 +152,17 @@ static func draw_cosmetics(
 	frame: int,
 	cosmetics: Dictionary,
 	lean := Vector2.ZERO,
-	waist := 0.0
+	waist := 0.0,
+	pixel := 0.0
 ) -> void:
 	var waist_line := rect.position.y + waist * rect.size.y / maxf(texture_size.y, 1.0)
-	for placed in cosmetic_rects(rect, texture_size, creature_id, animation, frame, cosmetics):
+	for placed in cosmetic_rects(rect, texture_size, creature_id, animation, frame, cosmetics, pixel):
 		var texture := accessory_texture(placed[0])
 		var place: Rect2 = placed[1]
 		if place.position.y < waist_line:
 			place.position += lean
 		if texture != null:
-			canvas.draw_texture_rect(texture, place, false)
+			canvas.draw_texture_rect_region(texture, place, placed[2])
 
 
 static var _accessory_textures := {}

@@ -954,6 +954,43 @@ out = "assets/gen/green_neckerchief_mirewarden.png"
 scale = 1
 sprite = "knitted_scarf_mirewarden"
 out = "assets/gen/knitted_scarf_mirewarden.png"
+
+# Cuts for the two creatures that the owner drew by hand.
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_ampust"
+out = "assets/gen/brass_bell_collar_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_ampust"
+out = "assets/gen/green_neckerchief_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_ampust"
+out = "assets/gen/knitted_scarf_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_srmimilghel"
+out = "assets/gen/brass_bell_collar_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "copper_goggles_srmimilghel"
+out = "assets/gen/copper_goggles_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_srmimilghel"
+out = "assets/gen/green_neckerchief_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_srmimilghel"
+out = "assets/gen/knitted_scarf_srmimilghel.png"
 #
 #
 #
