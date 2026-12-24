@@ -132,6 +132,8 @@ was the one thing noticed in the [Windows play](windows.md) as well.
 
 ## Left alone, most important first
 
+Numbers 1 to 5 are done since: [words apart](../words-apart/README.md).
+
 1. **The box with the words covers those who speak**, wherever the world ends in the south and
    the view cannot go further down: at [the milliner](web/milliner-the-milliner.png), at
    [the red house](web/homeward-a-knock.png), at the sign to the pond. *Proposal:* the box goes
