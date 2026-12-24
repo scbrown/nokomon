@@ -122,12 +122,14 @@ def checker_override(script_path):
     )
 
 
-def expect_clean_log(log):
-    problems = [
-        line for line in log
-        if PROBLEM.search(line) and line not in (NO_VSYNC, NO_OPENGL)
+def is_problem(line):
+    """Whether a line of the log is an error or a warning that the game is to blame for."""
+    return bool(PROBLEM.search(line)) and line not in (NO_VSYNC, NO_OPENGL) \
         and not NO_BRIGHTNESS.fullmatch(line) and not SLOW_READ.search(line)
-    ]
+
+
+def expect_clean_log(log):
+    problems = [line for line in log if is_problem(line)]
     if problems:
         raise Failure("errors in the log:\n" + "\n".join(problems))
 
@@ -318,11 +320,12 @@ class WindowsGame:
     def check_contents(self, work):
         check_exported("windows", "nokomon.exe", self.env, work)
 
-    def start(self):
+    def launch(self, folder, *arguments):
+        """Start the build in `folder`, collect its log and wait for its window."""
         self.started, self.started_at = True, len(self.log)
         self.window = None
         self.game = subprocess.Popen(
-            [ROOT / "build/windows/nokomon.exe", "--audio-driver", "Dummy", "--max-fps", "60", "--print-fps"],
+            [folder / "nokomon.exe", "--audio-driver", "Dummy", *arguments],
             env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", errors="replace",
         )
@@ -334,6 +337,9 @@ class WindowsGame:
         self.reader = threading.Thread(target=read_log, args=(self.game.stdout,), daemon=True)
         self.reader.start()
         self.window = ctypes.c_void_p(wait_for("the window", self._find_window))
+
+    def start(self):
+        self.launch(ROOT / "build/windows", "--max-fps", "60", "--print-fps")
         wait_for("the first picture", lambda: self._answers() and colors(self._pixels()[2]) > self.DRAWN_COLORS)
         time.sleep(3)  # The splash has many colors as well, on some screens.
         self._bring_to_front()
