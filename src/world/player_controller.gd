@@ -3,12 +3,10 @@ extends CharacterBody2D
 
 const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres")
 
-## The player stays within these world positions.
-const MIN_POSITION := Vector2(12, 12)
-const MAX_POSITION := Vector2(1908, 1076)
-
 @export var movement_speed := 220.0
 var input_enabled := true
+## Decides where the player may walk; without one there are no limits.
+var world: ExplorationWorld
 var _facing := "down"
 var _sprite: AnimatedSprite2D
 
@@ -26,8 +24,10 @@ func _physics_process(_delta: float) -> void:
 	velocity = Vector2.ZERO
 	if input_enabled:
 		velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * movement_speed
+	var start := position
 	move_and_slide()
-	global_position = global_position.clamp(MIN_POSITION, MAX_POSITION)
+	if world != null:
+		position = world.limit_step(start, position)
 	_update_animation()
 
 

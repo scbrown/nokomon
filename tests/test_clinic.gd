@@ -1,0 +1,152 @@
+extends SceneTree
+## Plays the main scene with a temporary save: faint, wake at the clinic healed,
+## restart, still healed. Also visits the clinic and opens the satchel by key.
+
+const DOOR := ExplorationWorld.CLINIC_DOOR
+const INSTINCT_COMMAND := 3
+
+var failures := 0
+var _folder: DirAccess
+var _path: String
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	Engine.time_scale = 8.0
+	_folder = DirAccess.create_temp("nokomon_clinic_test")
+	_path = _folder.get_current_dir().path_join("save.json")
+	var main := await _start()
+	var lead: CreatureInstance = main.session.party[0]
+	var friend := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 3)
+	main.session.add_friend(friend)
+	friend.receive_damage(5)
+
+	# Lose a battle: one hit is enough, and the instinct does no damage.
+	lead.current_hp = 1
+	main.world.place_player(main.world.creature_named("Gloamoth").position + Vector2(0, 30))
+	await _physics(4)
+	await _press(KEY_F)
+	_expect(main.battle.visible, "the interact key starts the encounter")
+	(main.battle.command_grid.get_child(INSTINCT_COMMAND) as Button).pressed.emit()
+	await main.battle.battle_finished
+	await _settle()
+	_expect(main.world.player.position == DOOR, "the party wakes at the clinic: %s" % main.world.player.position)
+	_expect(lead.current_hp == lead.max_hp() and friend.current_hp == friend.max_hp(), "everyone is healed")
+	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Doctor", "the doctor explains")
+	_expect(not main.world.player.input_enabled, "the player stands still while talking")
+	await _press(KEY_TAB)
+	_expect(not main.inventory.visible, "the satchel stays closed while talking")
+	await _press(KEY_F)
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible and main.world.player.input_enabled, "then the player may walk")
+	main.free()
+
+	main = await _start()
+	_expect(main.world.player.position == DOOR, "still at the clinic after a restart")
+	_expect(main.session.party.size() == 2 and not main.session.needs_care(), "still healed after a restart")
+
+	# A healthy party gets another line and changes nothing.
+	DirAccess.remove_absolute(_path)
+	await _press(KEY_F)
+	var healthy_line: String = main.dialogue._message.text
+	_expect(main.dialogue.visible, "the doctor answers at the door")
+	_expect(not FileAccess.file_exists(_path), "nothing to save")
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible, "the closing key does not talk again")
+
+	# A hurt party is healed and saved, for free.
+	main.session.party[1].receive_damage(999)
+	var satchel_before := _satchel(main)
+	await _press(KEY_F)
+	_expect(main.dialogue._message.text != healthy_line, "another line for a hurt party")
+	_expect(not main.session.needs_care(), "the clinic heals the whole party")
+	_expect(_satchel(main) == satchel_before, "no cost")
+	var saved := SaveStore.new(_path).load_save()
+	_expect(saved != null and saved.party[1].current_hp == saved.party[1].max_hp(), "the clinic saves")
+	await _press(KEY_F)
+
+	# Out of reach the key does nothing.
+	main.world.place_player(DOOR + Vector2(0, 80))
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible, "the clinic is out of reach")
+
+	# A fainted creature is not sent out while another can battle.
+	main.session.party[0].receive_damage(999)
+	main._on_encounter_requested("Mossling", "curious")
+	_expect(main.battle.player_creature == main.session.party[1], "the healthy creature battles")
+	main.battle._on_withdraw()
+	await main.battle.battle_finished
+	await _settle()
+	main.free()
+
+	# An older save can hold a party that has fainted: an encounter leads home.
+	main = await _start()
+	for creature: CreatureInstance in main.session.party:
+		creature.receive_damage(999)
+	main.session.save()
+	main.free()
+	main = await _start()
+	_expect(main.session.next_fighter() == null, "everyone has fainted in the save")
+	main._on_encounter_requested("Gloamoth", "aggressive")
+	await _settle()
+	_expect(not main.battle.visible and main.world.player.position == DOOR, "no battle, but the clinic")
+	_expect(not main.session.needs_care(), "and healed")
+	await _press(KEY_F)
+	await _press(KEY_F)
+
+	# TAB opens and closes the satchel, as the prompt says. So does Backspace.
+	_expect(main.prompt.text.contains("TAB"), "the prompt names TAB")
+	for key: Key in [KEY_TAB, KEY_BACKSPACE]:
+		await _press(key)
+		_expect(main.inventory.visible, "%s opens the satchel" % OS.get_keycode_string(key))
+		await _press(key)
+		_expect(not main.inventory.visible, "%s closes the satchel" % OS.get_keycode_string(key))
+	main.free()
+
+	_folder = null
+	print("clinic: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _start() -> Main:
+	var main: Main = load("res://src/main/main.tscn").instantiate()
+	main.save_store = SaveStore.new(_path)
+	root.add_child(main)
+	await _settle()
+	return main
+
+
+func _satchel(main: Main) -> Dictionary:
+	var quantities := {}
+	for entry in main.session.inventory.entries():
+		quantities[entry.definition.id] = entry.quantity
+	return quantities
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+func _physics(frames: int) -> void:
+	for frame in frames:
+		await physics_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

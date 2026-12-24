@@ -156,7 +156,22 @@ screen only plays events back; it never computes a result.
 
 **Session** (`src/game/game_session.gd`): owns the party, the sanctuary, the
 inventory and `WorldState`, and does the saving. Screens and features change the
-game only through it.
+game only through it, then call `save()`, which does nothing during a battle.
+
+```gdscript
+class_name GameSession extends RefCounted
+var party: Array[CreatureInstance]
+var sanctuary: Array[CreatureInstance]
+var inventory: InventoryModel
+var world_state: WorldState
+func save() -> bool
+func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func next_fighter() -> CreatureInstance               # null when every one has fainted
+func needs_care() -> bool
+func heal_party() -> void                             # HP and status
+```
+
+What goes into a save and back is decided in `_make_save` and `_read_save`.
 
 **World state** (`src/game/world_state.gd`), exactly:
 
@@ -205,20 +220,26 @@ Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
-and is found by listing the folder. A feature draws and runs one thing: the
+(`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
 clinic, the pool, the rival. It does not edit `exploration_world.gd` or `main.gd`.
 
 ```gdscript
 class_name WorldFeature extends Node2D
 var session: GameSession
 var world: ExplorationWorld
-func setup() -> void                    # called once, after session and world are set
+var dialogue: DialogueBox
+func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
 ```
 
+`interact` answers at once, so a feature that talks does it in a second function.
+Features get the interact key before creatures do. The player slides along a
+blocked place, and may always walk out of one they already stand in.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
-`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`.
+`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
+which returns the index of the option. The player stands still while it is open.
 
 ## Map
 

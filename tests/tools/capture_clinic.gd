@@ -1,0 +1,62 @@
+extends SceneTree
+## Plays a lost battle and a clinic visit, and saves a picture of each step.
+##
+##     godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd -- <folder>
+
+var _folder: String
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_folder = OS.get_cmdline_user_args()[0]
+	var main: Main = load("res://src/main/main.tscn").instantiate()
+	root.add_child(main)
+	main.world._camera.position_smoothing_enabled = false
+	var lead: CreatureInstance = main.session.party[0]
+
+	lead.current_hp = 1
+	main._on_encounter_requested("Gloamoth", "aggressive")
+	(main.battle.command_grid.get_child(3) as Button).pressed.emit()
+	await create_timer(1.2).timeout
+	await _save("1-fainted")
+	await main.battle.battle_finished
+	await _save("2-wake-at-clinic")
+	await _press(KEY_F)
+	await _press(KEY_F)
+
+	lead.receive_damage(9)
+	await _press(KEY_F)
+	await _save("3-clinic-heals")
+	await _press(KEY_F)
+	await _press(KEY_F)
+	await _save("4-clinic-healthy")
+	await _press(KEY_F)
+
+	main.dialogue.choose("Where should the water go?", ["To the town", "Back to the pool", "I need to think about it"])
+	await _press(KEY_S)
+	await _save("5-choose")
+	await _press(KEY_F)
+
+	main.world.place_player(Vector2(1900, 510))
+	await _save("6-hollow-entrance")
+	quit()
+
+
+func _save(picture: String) -> void:
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await process_frame
+	await process_frame
