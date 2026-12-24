@@ -42,6 +42,10 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var battle_texture: Texture2D
 @export var battle_idle: SpriteFrames
 
+@export_group("Sound")
+## Its call. Every species has one.
+@export var voice: AudioStream
+
 
 func affinity_label() -> String:
 	if secondary_affinity.is_empty():

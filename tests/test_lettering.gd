@@ -253,6 +253,13 @@ func _test_menus() -> void:
 		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
 		await _settle()
 		_check_fit(_main.pause, "pause: " + step)
+	# One row more, under the longest hint.
+	_main.pause._list._open_sound()
+	for step in StoryGuide.LINES:
+		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
+		await _settle()
+		_check_fit(_main.pause, "sound in the pause menu: " + step)
+	_main.pause._list._close_sound()
 	_main.pause._resume()
 	var folder := DirAccess.create_temp("nokomon_test_lettering")
 	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
@@ -261,6 +268,9 @@ func _test_menus() -> void:
 	menu._ask_to_start_over()
 	await _settle()
 	_check_fit(menu, "start menu")
+	menu._list._open_sound()
+	await _settle()
+	_check_fit(menu, "sound in the start menu")
 	_check_looks(menu)
 	menu.free()
 
