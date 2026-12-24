@@ -176,13 +176,13 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| First story | Every affinity of the first set has a creature now. What is missing is somebody who plays the story by hand and listens to it. What feels wrong then is put right. | [open questions](#open-questions) |
+| First story | Every affinity of the first set has a creature now. What is missing is somebody who plays the story by hand and listens to it. What feels wrong then is put right. | [open questions](ROADMAP.md#open-questions) |
 
 ## Next: February 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things, showing who was here before, gliding and listening to the oldest creatures. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | It can learn all eight things that the vision names. What follows is open: what two of them can do together, and what the familiar is becoming. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

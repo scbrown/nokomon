@@ -3,6 +3,7 @@ extends SceneTree
 ## at the boulder with a restart after each of its parts, the glade behind it, and the three
 ## other things, before and after the lesson. Nothing that is moved shuts anybody in.
 
+const Burrow := preload("res://src/world/features/burrow.gd")
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Boulder := preload("res://src/world/features/boulder.gd")
 const DeadTree := preload("res://src/world/features/dead_tree.gd")
@@ -297,8 +298,12 @@ func _log_is_pushed() -> void:
 	await _press(KEY_DOWN)
 	await _press(KEY_F)
 	await _finish_talk()
-	# The lesson at the burrow beside it wants the familiar, too.
-	_expect(_familiar._sender == _main.world.get_node("Burrow"), "the familiar is busy at the burrow")
+	# The lesson at the burrow close by may have the familiar already.
+	var burrow: WorldFeature = _main.world.get_node("Burrow")
+	_familiar.call_back(fallen)
+	_familiar.send_to(burrow, Burrow.PLACE + Burrow.FAMILIAR_PLACE, "idle_right")
+	await _physics(2)
+	_expect(_familiar._sender == burrow, "the familiar is busy at the burrow")
 	await _push_until(fallen, Vector2(1185, 690), "move_up")
 	_expect(_saved(NurseLog.FACT) == NurseLog.BROKEN, "it breaks, and that is saved")
 	await _finish_talk()

@@ -14,7 +14,7 @@ const PIXEL := ExplorationWorld.PIXEL
 const ORIGIN := Vector2(0, 17400)
 const SIZE := Vector2(448, 480)
 ## Where the path to the graves leaves Fernwood, in the world.
-const DOOR := Vector2(1725, 51)
+const DOOR := Vector2(1725, 78)
 const SHADE := Color("#173f39")
 const VIEW := Rect2(0, 0, 448, 480)
 ## The forest lies around it.
