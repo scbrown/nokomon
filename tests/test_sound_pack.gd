@@ -169,6 +169,7 @@ func _test_voice() -> void:
 	_expect(AudioServer.get_bus_volume_linear(sounds) == 1.0, "and other sounds do not")
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line() == &"narration/ending/farewell", "the next line stops the one before")
+	_expect(_sound._pack._known.keys() == ["narration/ending/farewell"], "and only the one that is spoken stays in memory: %s" % [_sound._pack._known.keys()])
 	await _voice_ends()
 	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
 	_expect(Sound.spoken_line().is_empty() and is_equal_approx(AudioServer.get_bus_volume_linear(places), 1.0), "then all is as loud as before")
