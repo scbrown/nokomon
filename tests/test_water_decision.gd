@@ -71,6 +71,7 @@ func _play(goes_to: String) -> void:
 	_expect(told.contains("Wick") and told.contains(WaterDecision.rival_lines(goes_to)[0]), "the familiar and the rival react: " + told)
 	await _settle()
 	_expect(not _pictures(main).has("corin"), "the rival has gone again")
+	await _watch_closing(main)
 	await _check_result(main, goes_to, before)
 	main.free()
 
@@ -80,6 +81,14 @@ func _play(goes_to: String) -> void:
 	await _check_result(main, goes_to, before)
 	_expect((await _talk(main, SLUICE)).size() == 1 and WaterDecision.made(main.session.world_state) == goes_to, "it is final")
 	await _check_rest(main, goes_to)
+
+
+## The closing scene has its own test.
+func _watch_closing(main: Main) -> void:
+	while not main.world.player.input_enabled:
+		if main.dialogue.visible:
+			await _press(KEY_F)
+		await process_frame
 
 
 func _check_result(main: Main, goes_to: String, before: Array[String]) -> void:

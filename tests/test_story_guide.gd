@@ -38,11 +38,11 @@ func _init() -> void:
 
 	var lines := {}
 	for step in guide.LINES:
-		var text: String = guide.LINES[step]
+		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
 		lines[text] = true
-		_expect(text.length() <= 105, "%s fits its places: %d letters" % [step, text.length()])
+		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
 	_expect(lines.size() == 9, "nine different lines")
-	_expect(guide.line(two, _state(pool_done)).begins_with("Soot keeps looking"), "the familiar is called by its name")
+	_expect(guide.line(two, _state(pool_done)).begins_with("Soot watches"), "the familiar is called by its name")
 	for word: String in ["water", "sluice", "mill", "town", "pool", "choose", "decide"]:
 		for step: StringName in [guide.HOLLOW, guide.SLUICE]:
 			_expect(not guide.LINES[step].to_lower().contains(word), "%s does not tell of the %s" % [step, word])

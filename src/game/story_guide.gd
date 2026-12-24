@@ -4,7 +4,8 @@ extends RefCounted
 ## facts of the world decide the step; nothing about it is saved.
 ##
 ## A line hints at a place or a creature. It gives no orders, and before the
-## water decision it does not say what is to be decided.
+## water decision it does not say what is to be decided. The satchel has a single
+## row for it, so it is short.
 
 const MEET_FAMILIAR := &"meet_familiar"
 const FIRST_FRIEND := &"first_friend"
@@ -17,15 +18,15 @@ const SLUICE := &"sluice"
 const FREE_PLAY := &"free_play"
 
 const LINES: Dictionary[StringName, String] = {
-	MEET_FAMILIAR: "Something stirs in the cold locomotive at the end of the line.",
-	FIRST_FRIEND: "East of Brassleaf the forest begins. Something small and green there is curious about you.",
-	TWO_FIT: "Two fit companions are safer than one. The doctor in Brassleaf looks after tired ones for free.",
-	POOL: "In the east of Fernwood, two gold eyes watch from a choked pool. They are not looking for a fight.",
-	LESSON: "{name} keeps looking toward the pale moth's grove. The ferns below it would hide you both.",
-	RIVAL: "Corin Vale, the surveyor's apprentice, waits where the path leaves Brassleaf.",
-	HOLLOW: "With {name}'s light, the Hollow east of Fernwood is no longer too dark. Something keeps watch inside.",
-	SLUICE: "The Hollow has grown calm, and the roots at its far end have drawn back.",
-	FREE_PLAY: "The water has found its way. Brassleaf and Fernwood go on, and there is still much to see.",
+	MEET_FAMILIAR: "Something stirs in the cold locomotive by the tracks.",
+	FIRST_FRIEND: "Something small and green east of town is curious about you.",
+	TWO_FIT: "Two fit friends are safer than one. The clinic is open.",
+	POOL: "Two gold eyes watch from a choked pool in east Fernwood.",
+	LESSON: "{name} watches the pale moth above the ferns.",
+	RIVAL: "Corin Vale waits where the path leaves Brassleaf.",
+	HOLLOW: "The Hollow in the east is dark, but {name} glows now.",
+	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
+	FREE_PLAY: "Brassleaf and Fernwood go on. There is still much to see.",
 }
 
 
