@@ -491,7 +491,23 @@ tests/tools/measure_sounds.py <folder>    # needs numpy and Pillow
 godot --headless --path . --script res://tests/tools/record_sound.gd -- <folder>
 ```
 
-## Hand-drawn art sources
+## Where the pictures come from
+
+Every picture in the game has a recorded source. Nearly all are built from `art/pxl/` as
+`pxl.toml` says; the player, the familiar and the letters are made by the `export_*.py`
+scripts in `scripts/`. `tests/test_picture_sources.py` names every picture in the export that
+has neither, and holds the short list of those drawn by hand:
+
+- **Ampust** and **Srmimilghel** are the owner's own drawings. [`VISION.md`](VISION.md) says
+  of Srmimilghel: "Its initial player-authored sprite is stored with the game".
+- **The forest floor of Fernwood**, where Srmimilghel lives, was added by the owner too. The
+  same page calls it "an authored forest-floor clearing".
+
+```sh
+python3 tests/test_picture_sources.py
+```
+
+### Hand-drawn art sources
 
 Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`
 is exported from `source.aseprite` in the same folder. `scripts/check_art_sources.sh`
