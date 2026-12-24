@@ -44,13 +44,13 @@ this was finished is not in the list.
 | 7 | bug | name of a new friend | F closes the page, the name box opens | One F too many replaces the suggested name with "f" ([picture](stray-f.png)) | Take no letters for the first moment, or until F was let go |
 | 8 | unclear | signpost (960, 480) | I can read it, and I can see myself | It cannot be read. Behind it the player disappears ([picture](behind-the-sign.png)), and F started a battle with a Mossling that was hidden there as well. The same between the trees of the Hollow, where only Soot can be seen ([picture](behind-the-trees.png)) | Give it one line of text; make what is tall see-through while somebody is behind them |
 | 9 | ugly | line with the keys, everywhere | I can read it, and later it is gone | Thin yellow letters straight on the world, without a plate. The new letters are whole, but water, sand and roofs still show through ([now](keys-over-the-pool.png)). It never goes away, and in the build of #45 not behind a name box either ([then](key-line-under-box.png)) | A dark plate like the notice has; hide it once every key was used, and show it in Pause |
-| 10 | unclear | people | F works when I stand before them | I have to overlap them. "There is nothing close enough to interact with." comes often, and stays while a talk is open | A longer reach in the direction one looks, and a small mark over whoever would answer |
-| 11 | unclear | first battle | I know who battles for me | An Ampust that nobody has mentioned. Its name stands in the first menu, and that is all | One line by the porter or the doctor |
-| 12 | unclear | OFFER FOOD | A refusal keeps the biscuit, or says why | The food is gone, and the reason is on the screen for about a second | Leave that one line until a key is pressed |
-| 13 | unclear | shelter in the sanctuary | A friend there can be asked to come along | Brackenewt "stays where it is" ([picture](newt-stays.png)), which sounds like a no. Only the doctor names the shelter, and only when everybody is healthy | Let the friend look towards the shelter in its line |
-| 14 | unclear | switch menu | The first card is marked | The first card that may be chosen is marked, so the same keys lead to another creature than the last time | Start at the creature that is in now |
-| 15 | unclear | lost battle | A little for what I did beat | Lantern was beaten, and there are 0 EXP | EXP for each beaten creature, or say why not |
-| 16 | ugly | narrow window (390x800) | I can read what is said | The box shrinks with the width: the letters are about five pixels high and lose strokes ([enlarged](portrait-window.png)) | A larger scale for the interface in a portrait window |
+| 10 | ugly | narrow window, as on an upright phone (390x800) | I can play | The backdrop of a battle repeats up and down, mirrored: five Soots, two of them on their heads ([picture](portrait-battle.png)). Battle and text box shrink with the width, so letters are about five pixels high and lose strokes ([enlarged](portrait-window.png)) | Fill the rest with a plain dark colour, and a larger scale for the interface when the window is upright |
+| 11 | unclear | people | F works when I stand before them | I have to overlap them. "There is nothing close enough to interact with." comes often, and stays while a talk is open | A longer reach in the direction one looks, and a small mark over whoever would answer |
+| 12 | unclear | first battle | I know who battles for me | An Ampust that nobody has mentioned. Its name stands in the first menu, and that is all | One line by the porter or the doctor |
+| 13 | unclear | OFFER FOOD | A refusal keeps the biscuit, or says why | The food is gone, and the reason is on the screen for about a second | Leave that one line until a key is pressed |
+| 14 | unclear | shelter in the sanctuary | A friend there can be asked to come along | Brackenewt "stays where it is" ([picture](newt-stays.png)), which sounds like a no. Only the doctor names the shelter, and only when everybody is healthy | Let the friend look towards the shelter in its line |
+| 15 | unclear | switch menu | The first card is marked | The first card that may be chosen is marked, so the same keys lead to another creature than the last time | Start at the creature that is in now |
+| 16 | unclear | lost battle | A little for what I did beat | Lantern was beaten, and there are 0 EXP | EXP for each beaten creature, or say why not |
 | 17 | ugly | closing scene | I see what the words say | Corin speaks and is nowhere to be seen. Soot "cannot stand still", and lies asleep before the sluice. "Something wide" on the bank is half behind the text ([picture](closing-scene.png)) | Let Corin come in; let the familiar run; move that view up by a tile |
 | 18 | ugly | after a battle | I can read the name of the new move | "Swarm Desce..." ([picture](after-the-battle.png)) | Put it on a line of its own |
 | 19 | unclear | satchel, Doctor's Letter | I can read it, or hand it over | Neither, and the doctor does not mention it | One line by the doctor |
@@ -59,7 +59,17 @@ this was finished is not in the list.
 
 ## Special cases
 
-The last of these are still being played.
+- **Page loaded again in a battle, in a talk, after the closing scene.** Continue leads back
+  to the last save. After the battle the party stood in the ferns, all healthy. Nothing was
+  lost and nothing hung. A battle that goes badly can be left that way at no cost.
+- **Keys pressed quickly.** Satchel, party and pause one after the other, and up to 30
+  times F: no hang, and never two menus at once. Only the name box takes an F too many
+  (finding 7).
+- **Lost on purpose.** Healed in the clinic, with kind words. There are no EXP (finding 16).
+- **A full party.** The sixth friend fits, and the next one goes to the sanctuary, as it is told.
+- **Sizes.** 480x270, 640x360, 1000x700, 1280x720 and 1920x1080 are fine. In the build of
+  #45 small letters lost rows at 640x360 ([then](small-window-text.png)); with the new
+  letters they are whole. 390x800 is not fine (finding 10).
 
 ## Against the vision
 
@@ -68,7 +78,7 @@ The last of these are still being played.
   Mossling that comes singing, with a heart, can only be answered with a battle
   (finding 5).
 - **"Attachment".** Strong for the familiar, which has an entrance and gets a name.
-  Ampust, who fights in front all the way, has neither (finding 11).
+  Ampust, who fights in front all the way, has neither (finding 12).
 - **"Minimal friction, short interactions".** The world is quick. Battles are not: eight
   seconds of text a round, and more than twenty rounds with the guardian (finding 4).
 - **"Reading their behavior".** The intent over the opponent does that very well. The
@@ -109,5 +119,4 @@ scrap.
 
 ## Not tested
 
-Sound, gamepad, touch, a real graphics card (this was software rendering at about 30
-frames a second), Windows and Linux builds, and the water sent to the town.
+Sound, gamepad, touch, a real graphics card (this was software rendering), Windows and Linux builds, and the water sent to the town.

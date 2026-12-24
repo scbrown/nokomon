@@ -108,7 +108,7 @@ newer build, from the same save.
     weaken the guardian for the whole battle. Ampust and Lid bring it to half health.
     When it closes its eyes, nobody strikes. The Brackenewt ends it with 23 HP left. I
     am proud of that. Coal and the Brackenewt go up two levels, and the Brackenewt may become a
-    Mirewarden.
+    Mirewarden ([picture](guardian-calm-changes.png)).
 28. "It lifts its antlers and looks at you for a long time. You are still here, and you
     have cut nothing." It steps aside, and the roots let go of the sluice.
 29. **The sluice.** It says what each gate costs before it asks
