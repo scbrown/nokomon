@@ -82,12 +82,15 @@ func risen() -> Vector2:
 
 ## The part that bears somebody now: all of it once she is over.
 func firm() -> Vector2:
-	var part := risen()
-	if from == Bank.NEAR and part.y < length():
-		part.y = maxf(part.y - HEEL, 0.0)
-	elif from == Bank.FAR and part.x > 0.0:
-		part.x = minf(part.x + HEEL, part.y)
-	return part
+	if not is_under_way or _is_over():
+		return risen()
+	if from == Bank.NEAR:
+		return Vector2(0.0, maxf(walked - HEEL, 0.0))
+	return Vector2(minf(walked + HEEL, length()), length())
+
+
+func _is_over() -> bool:
+	return walked == (length() if from == Bank.NEAR else 0.0)
 
 
 ## The nearest place to this one where the moss bears, or Vector2.INF without any.
@@ -120,8 +123,7 @@ func advance(delta: float, who: Vector2, bank: int) -> void:
 			_left_alone = 0.0
 		_has_met = _has_met and _is_near(who, bank)
 		return
-	var is_over := walked == (length() if from == Bank.NEAR else 0.0)
-	if is_over:
+	if _is_over():
 		if bank == -1:
 			return
 		# On a bank, whichever it is. She is ready there for the next time.

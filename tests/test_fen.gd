@@ -79,6 +79,7 @@ func _rules() -> void:
 			walk.advance(0.05, walk.place(), -1)
 			left = left or not walk.is_under_way
 		_expect(not left, "nobody on the way loses it")
+		_expect(walk.bears(walk.place()), "once she is over, the last step to the bank bears, too")
 		walk.advance(0.05, walk.place(), goal)
 		_expect(not walk.is_under_way and walk.from == goal, "on the bank it is over")
 		walk.advance(0.05, walk.place(), goal)
