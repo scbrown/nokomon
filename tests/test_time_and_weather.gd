@@ -14,10 +14,11 @@ const EVENING_RAIN := Vector2(1, 450)
 const NIGHT_RAIN := Vector2(3, 620)
 const MOMENTS: Array[Vector2] = [PLAIN_DAY, EVENING_RAIN, NIGHT_RAIN]
 ## Where somebody or something of the story answers: the mill, the town, Corin, a snag
-## of the pool, the webbed prints, the guardian.
+## of the pool, the burrow, the webbed prints, the guardian.
 const STORY: Array[Vector2] = [
 	Vector2(735, 345), Vector2(309, 438), Vector2(576, 438), Vector2(840, 573), Vector2(960, 501),
 	Vector2(1560, 790), Vector2(1872, 720), Vector2(2360, 520),
+	Vector2(954, 770),
 ]
 ## The ground creatures walk on, and the lightest color of three of them.
 const GROUND := Color("#396858")

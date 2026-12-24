@@ -24,6 +24,10 @@ change it.
    free. A short closing scene shows both and thanks the party, and the world stays
    open.
 
+Beside this route, at any time: helping a Cindervole whose burrow is pressed shut
+teaches the familiar to dig. This is the second permanent adaptation. It then turns up
+what lies buried nearby and opens the way to an old den.
+
 **Proposals**
 
 - **Familiar:** a small soot-grey, long-eared spirit found sleeping in a cold
@@ -34,6 +38,31 @@ change it.
 - **Glow lesson:** the player stands still for 4 seconds in the ferns south of
   the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
   Walking starts it over; the satchel or a battle only holds it.
+- **Digging lesson:** two stones have rolled off a ballast cart onto a burrow in the
+  meadow by the town. The familiar runs ahead to it whenever the player passes, which
+  is how the player sees the lesson coming. Whoever stands still for about 4 seconds
+  sees a Cindervole come and dig until a stone stops it, and lifts the stone away by
+  standing still for 2 more. The first time the familiar looks on, the second time it
+  tries, and after the second stone it digs along and has learned it. No reason to
+  hurry and nothing to lose: a step only makes the vole hide for a moment. It is one
+  more creature than those in `src/data/spawns/`, never battles and cannot be
+  befriended, so the lesson is there whatever became of the others (**Proposal**).
+  *Why a Cindervole:* the vision asks for creatures as teachers, and this one is a
+  burrower that players know as the one who runs away. *Why stones from the railway:*
+  the vision's conflict in small. Nobody meant any harm.
+- **Digging afterwards:** never equipped and never asked for. Within 160 units of
+  something buried the familiar leaves the player's side, digs it up and comes back;
+  the player picks it up. Five places hold things that are in the game already, each
+  once, and can be seen before the lesson, when they are too hard for hands. Its paws
+  stay brown with earth, its portrait has earth on the nose, and at rest it scratches
+  the ground now and then. The glow is not touched: each look exists with and without
+  it (**Proposal**).
+- **The way under the stump:** the familiar opens it by itself, north of the Mossling
+  clearing. It leads to a small den and to nothing else. The party can rest there as at
+  the clinic, which is a long walk from there, and a drawing on its
+  wall shows creatures walking where no road was yet. The vision allows a rest in
+  sanctuaries. It is a place and not a shorter way, because Fernwood is one open screen
+  wide and has no long way round to shorten (**Proposal**).
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -501,7 +530,9 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
-it wears there, or empty), `party_explained`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
+it wears there, or empty), `party_explained`, `adaptation_glow`,
+`adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
+`dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
@@ -585,10 +616,15 @@ steps follow the play-through above:
 | The rival | not `rival_beaten` |
 | The Hollow | not `guardian_calmed` |
 | The sluice | no `water_goes_to`; needs no fit party |
-| Free play | the water is decided |
+| The burrow | the water is decided, or one stone is gone, and not `adaptation_burrow` |
+| The stump | as the burrow, with `adaptation_burrow` and not `den_found` |
+| Free play | the water is decided and the den is found |
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). A line hints and gives no orders, has at
+The pool may be left out (**Proposal**). The burrow and the stump are no part of the
+story. The guide names them once the story is over; before that, only to those who have
+moved a stone, and then ahead of the pool and all that follows, because it is nearer and
+half done (**Proposal**). A line hints and gives no orders, has at
 most 62 letters so that it fits into the satchel, and says nothing of the decision.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place.
@@ -610,6 +646,18 @@ out of reach of every feature. `ClinicInside.area_at(place)` tells whether a pla
 is there. While the player is, `PlayerController.indoor_limits` takes the place of
 the world's limits, so ask `world.player.limit_step(from, to)` where the player
 may be. `world.place_player` always leads back out into the world.
+`DenInside` and the feature `tunnel.gd` do the same for the den under the thicket, at
+y 7800 to 8424, below the lane; `DenInside.has_place(place)` tells whether a place is there. A save made
+inside goes on at the stump.
+
+**Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
+`send_to(self, place, pose)` in every step while it wants the familiar there, asks
+`is_there(self)`, and lets it go with `call_back(self)`. Only one feature can have it at
+a time; `send_to` returns false to the others. When the player is moved far away at
+once, it is called back by itself. How it looks comes only from
+`session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
+`src/game/familiar.gd` alone.
+
 The lane west of the town (`west_lane.gd`) works the same way, at y 5376 to 6240,
 below the night around the clinic's rooms;
 `ExplorationWorld.is_in_lane(place)` tells whether a place is there. Its creatures are
@@ -738,6 +786,9 @@ each of them.
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| The burrow | 954, 705 | burrow, digging lesson |
+| Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
+| Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |

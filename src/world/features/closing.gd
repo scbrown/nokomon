@@ -139,8 +139,7 @@ func _show_party() -> void:
 		if CreaturePortrait.is_hand_drawn(creature.definition):
 			portrait.fit_hand_drawn(COSMETIC_PIXEL, true)
 		_add_card(row, portrait, creature.nickname)
-	var glows: bool = session.world_state.get_fact(&"adaptation_glow")
-	var familiar := InventoryScreen.make_picture(WorldArt.generated("familiar_portrait_glow" if glows else "familiar_portrait"))
+	var familiar := InventoryScreen.make_picture(session.familiar.portrait())
 	_add_card(_party, familiar, WaterDecision.familiar_name(session.world_state))
 
 

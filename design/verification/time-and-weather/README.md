@@ -25,7 +25,7 @@ rules and their reasons are in the
 
 `tests/test_time_and_weather.gd`: each day has a morning, an evening, a night and a shower;
 everybody is there on each of eight days for at least 100 seconds; nobody who comes only at
-night or in the rain is needed for anything; eight places of the story answer with the same
+night or in the rain is needed for anything; nine places of the story answer with the same
 words by day, in the evening rain and in the night rain; the save brings back the hour and
 the rain; the bed leads to the morning or the evening, and its first answer changes nothing;
 in every second of four days creatures have a contrast of at least 2 to 1 against the

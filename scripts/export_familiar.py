@@ -1,8 +1,8 @@
-"""Export the familiar's sheets and SpriteFrames, plain and glowing, with Pixelsrc 0.14.1.
+"""Export the familiar's sheets and SpriteFrames, one for each look, with Pixelsrc 0.14.1.
 
-Both states come from the same drawings: the glow only swaps the palette. The
-two SpriteFrames therefore share their animation names, and showing the learned
-glow is one assignment to `sprite_frames`. The portraits are built by `pxl build`.
+All looks come from the same drawings: what it has learned only swaps the palette.
+The SpriteFrames therefore share their animation names, and showing something
+learned is one assignment to `sprite_frames`. The portraits are built by `pxl build`.
 """
 import json
 from pathlib import Path
@@ -17,7 +17,10 @@ SOURCE = ROOT / "art/pxl/characters/familiar.pxl"
 OUT = ROOT / "assets/gen/familiar"
 SIZE = 24
 # Output name and the palette swap that draws it.
-STATES = {"familiar": [], "familiar_glow": ["--palette", "familiar=familiar_glow"]}
+STATES = {"familiar": []} | {
+    look: ["--palette", f"familiar={look}"]
+    for look in ("familiar_glow", "familiar_burrow", "familiar_glow_burrow")
+}
 
 
 def sprite_frames(texture, names, animations):

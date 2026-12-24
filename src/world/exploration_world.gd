@@ -92,9 +92,10 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 
 
 func try_interact() -> bool:
-	for feature in _features:
-		if feature.interact(player.position):
-			return true
+	for first in [true, false]:
+		for feature in _features:
+			if feature.answers_first() == first and feature.interact(player.position):
+				return true
 	return _wild.try_interact()
 
 

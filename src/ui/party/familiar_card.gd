@@ -3,8 +3,6 @@ extends Button
 ## The familiar at a glance, in what it wears. It stands apart from the cards of
 ## the party, because it takes no place there.
 
-const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
-const GLOWING: SpriteFrames = preload("res://assets/gen/familiar/familiar_glow_frames.tres")
 const POSE := &"idle_down"
 
 var _picture: TextureRect
@@ -25,7 +23,7 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 15)
 	add_child(row)
-	_picture = InventoryScreen.make_picture(PLAIN.get_frame_texture(POSE, 0))
+	_picture = InventoryScreen.make_picture(Familiar.FRAMES[""].get_frame_texture(POSE, 0))
 	row.add_child(_picture)
 	_outfit = CosmeticLayer.new()
 	_outfit.creature_id = AttachmentPoints.FAMILIAR
@@ -38,7 +36,7 @@ func _init() -> void:
 
 
 func show_familiar(familiar: Familiar) -> void:
-	_picture.texture = (GLOWING if familiar.glows() else PLAIN).get_frame_texture(POSE, 0)
+	_picture.texture = familiar.frames().get_frame_texture(POSE, 0)
 	_outfit.cosmetics = familiar.cosmetics.duplicate()
 	_outfit.queue_redraw()
 	_name.text = familiar.called()
