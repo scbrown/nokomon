@@ -50,11 +50,20 @@ func _run() -> void:
 	await process_frame
 	_expect(FileAccess.file_exists(_path), "the resolved encounter is saved")
 
-	# Name it, dress it, sort a pocket, then start again.
-	main.session.party[1].nickname = "Button"
+	# Read what the battle brought, name the friend, dress it, sort a pocket,
+	# then start again.
+	main.progress._advance()
+	main.progress._advance()
+	await process_frame
+	_expect(main.dialogue.visible, "the new friend gets a name")
+	main.dialogue._entry.text = "Button"
+	main.dialogue._answered.emit(-1)
+	await process_frame
+	_expect(not main.dialogue.visible, "named")
 	main.world.player.position = Vector2(1400.5, 610.25)
 	main._open_inventory()
 	main._on_item_action_requested(&"copper_goggles")
+	main.party_screen._cards[1].pressed.emit()
 	main.inventory._on_category_pressed(InventoryItemDefinition.Category.MATERIALS)
 	main.inventory._sort_current_category()
 	var before := _state(main)

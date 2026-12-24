@@ -200,8 +200,8 @@ func _test_items() -> void:
 	var order := ContentCatalog.items().map(func(item: InventoryItemDefinition) -> StringName: return item.id)
 	_expect(order == [
 		&"field_journal", &"wayfinder_compass", &"signal_whistle", &"railway_pass", &"clinic_letter",
-		&"moss_biscuit", &"honeyed_seed", &"copper_goggles", &"green_neckerchief", &"copper_scrap",
-		&"ghostcap_spores",
+		&"moss_biscuit", &"honeyed_seed", &"copper_goggles", &"green_neckerchief", &"straw_boater",
+		&"bowler_hat", &"brass_bell_collar", &"knitted_scarf", &"copper_scrap", &"ghostcap_spores",
 	], "the satchel keeps its order: %s" % [order])
 
 

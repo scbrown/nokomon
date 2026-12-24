@@ -27,10 +27,10 @@ func _run() -> void:
 	# Befriend a Brackenewt; the goggles go on its head.
 	var newt := CreatureInstance.new(load("res://src/data/creatures/brackenewt.tres"), 4)
 	main.session.add_friend(newt)
-	main._on_item_action_requested(&"copper_goggles")
+	_give(main, &"copper_goggles", 1)
 	_expect(newt.cosmetics == {&"head": &"copper_goggles"}, "Brackenewt wears goggles on its head")
-	_expect(main.notice.text == "Brackenewt now wears Copper Goggles.", "wear notice")
-	main._on_item_action_requested(&"green_neckerchief")
+	_expect(main.notice.text == "Brackenewt now wears the Copper Goggles.", "wear notice")
+	_give(main, &"green_neckerchief", 1)
 	_expect(newt.cosmetics.size() == 2 and newt.cosmetics[&"neck"] == &"green_neckerchief", "neckerchief on its neck")
 
 	# The overworld Brackenewt shows both, at its points scaled to the resting sprite.
@@ -53,9 +53,10 @@ func _run() -> void:
 	# Meeting a dressed companion in battle draws its cosmetics frame by frame.
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 4)
 	main.session.add_friend(vole)
-	main._on_item_action_requested(&"copper_goggles")
-	_expect(vole.cosmetics == {&"head": &"copper_goggles"}, "latest companion is dressed")
-	_expect(newt.cosmetics.size() == 2, "earlier companion keeps its cosmetics")
+	_give(main, &"copper_goggles", 2)
+	_expect(vole.cosmetics == {&"head": &"copper_goggles"}, "another companion gets them")
+	_expect(newt.cosmetics == {&"neck": &"green_neckerchief"}, "one friend at a time wears them")
+	_expect(world_newt.cosmetics.size() == 1, "in the world too")
 	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
@@ -97,15 +98,24 @@ func _run() -> void:
 	_expect(goggles_index >= 0, "goggles listed in the cosmetics pocket")
 	satchel._select_entry(goggles_index)
 	satchel._action_button.pressed.emit()
-	_expect(satchel._status_label.text == "Mossling now wears Copper Goggles.", "satchel status shows the wearer")
+	_expect(main.party_screen.visible and not satchel.visible, "the party screen asks who wears it")
+	main.party_screen._cards[3].pressed.emit()
+	var result := "Mossling now wears the Copper Goggles. Cindervole gave it up."
+	_expect(satchel.visible and satchel._status_label.text == result, "satchel status shows the wearer")
 	main._close_inventory()
-	_expect(main.notice.text == "Mossling now wears Copper Goggles.", "result kept on the HUD after closing")
+	_expect(main.notice.text == result, "result kept on the HUD after closing")
 	main._open_inventory()
 	main._close_inventory()
 	_expect(main.notice.text == "Satchel closed.", "plain close still says so")
 
 	print("cosmetics: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## USE in the satchel, then pick who wears it.
+func _give(main: Main, item_id: StringName, place: int) -> void:
+	main._on_item_action_requested(item_id)
+	main.party_screen._cards[place].pressed.emit()
 
 
 func _expect(condition: bool, label: String) -> void:
