@@ -43,6 +43,7 @@ func capture() -> void:
 	await process_frame
 
 	var page := _new_page()
+	_ground(page, Rect2i(0, 0, GROUP.x * COLUMNS, GROUP.y * rows), Color("#376c55"))
 	for i in NAMES.size():
 		var corner := Vector2i(i % COLUMNS, i / COLUMNS) * GROUP
 		_ground(page, Rect2i(corner, GROUP), Color("#376c55") if (i % COLUMNS + i / COLUMNS) % 2 == 0 else Color("#123f38"))

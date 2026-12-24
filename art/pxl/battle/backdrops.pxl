@@ -173,7 +173,7 @@
   {sprite:'dark_trunk',x:-8,y:-26}, {sprite:'dark_trunk',x:584,y:-30},
   {sprite:'dark_root_wall_a',x:402,y:18}, {sprite:'dark_root_arch',x:0,y:20},
   {sprite:'dark_bush',x:596,y:118}, {sprite:'dark_shrub',x:-14,y:142}, {sprite:'dark_bush',x:-34,y:112},
-  {sprite:'dark_root_low',x:-4,y:122},
+  {sprite:'dark_root_low',x:-52,y:118},
   {sprite:'dark_mushrooms',x:234,y:136}, {sprite:'dark_mushrooms',x:28,y:176}, {sprite:'dark_mushrooms',x:388,y:138}, {sprite:'dark_mushrooms',x:584,y:176}, {sprite:'dark_mushrooms',x:330,y:232},
   {sprite:'dark_ring_far',x:412,y:167}, {sprite:'dark_ring_near',x:106,y:201},
   {sprite:'dark_familiar',x:278,y:98}, {sprite:'dark_mote',x:208,y:58},
@@ -324,7 +324,7 @@
     {rect:[325,35,4,1]}, {rect:[350,58,6,1]}, {rect:[333,18,6,1]}, {rect:[323,88,4,1]}, {rect:[319,104,9,1]},
     {rect:[325,34,9,1]}, {rect:[327,77,9,1]}, {rect:[348,68,6,1]}]},
 }}
-{type:'palette',name:'edge_flags',colors:{gap:'#4a2c23',flag:'#376c55',flag_lit:'#a4d6ad'}}
+{type:'palette',name:'edge_flags',colors:{gap:'#202c27',flag:'#4a2c23',flag_lit:'#d2a44f'}}
 {type:'sprite',name:'edge_ring_far',source:'wood_ring_far',palette:'edge_flags'}
 {type:'sprite',name:'edge_ring_near',source:'wood_ring_near',palette:'edge_flags'}
 {type:'composition',name:'battle_backdrop_town',size:[640,360],layers:[

@@ -423,6 +423,17 @@ feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
 
+**What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
+by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`
+from x = 1920, `forest` between. Each has its `backdrop_` picture. In the Hollow the
+light comes from the familiar, who sits and watches (**Proposal**).
+`BattleArt.effect_of(event)` names the effect of an event. A new kind of event needs
+one there or a line in `BattleArt.WITHOUT_EFFECT`. Effects keep their own time, so
+nobody who holds the confirm key waits for them, and a creature brightens gently at
+most twice a second. Antlermoth stands roused and lowers its antlers as soon as its
+intent is a guard, so the player sees it before choosing (`BattleActor.STANCES`).
+Corin is seen when he sends out his first creature and when the battle ends.
+
 ## Map
 
 World size 2880 x 1088. Each feature stays inside its own area. The scenery keeps
