@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"copper_goggles"
 display_name = "Copper Goggles"
-description = "Stat-neutral eyewear sized for a creature's head attachment point."
+description = "Workshop goggles, the glass ground down to fit a smaller face."
 category = 3
 icon_label = "G"
 can_use = true

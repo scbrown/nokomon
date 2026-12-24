@@ -40,7 +40,8 @@ func setup() -> void:
 	inside = ClinicInside.new()
 	inside.name = "Inside"
 	add_child(inside)
-	inside.show_guests(session.sanctuary)
+	session.friends_changed.connect(_show_guests)
+	_show_guests()
 	# It covers the world, but not the interface, which comes later in the tree.
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -60,6 +61,10 @@ func setup() -> void:
 		if ClinicInside.area_at(world.player.position) != ClinicInside.Area.OUTSIDE:
 			session.player_position = DOOR
 	)
+
+
+func _show_guests() -> void:
+	inside.show_guests(session.sanctuary)
 
 
 ## Main calls this after a lost battle.
@@ -84,7 +89,7 @@ func interact(player_position: Vector2) -> bool:
 				_greet(guest)
 				return true
 			if ClinicInside.is_in(player_position, ClinicInside.SHELTER_REACH):
-				_change_party()
+				world.sanctuary_requested.emit()
 				return true
 		_:
 			if player_position.distance_to(DOOR) <= REACH:
@@ -101,7 +106,6 @@ func _physics_process(delta: float) -> void:
 	if _is_fading or not player.input_enabled:
 		return
 	if _area != ClinicInside.Area.OUTSIDE:
-		inside.show_guests(session.sanctuary)
 		_player_view.place = player.position
 		inside.move_guests(delta, _player_view)
 	var way := _way_at(player.position)
@@ -203,12 +207,3 @@ func _greet(guest: ClinicGuest) -> void:
 	guest.greet(world.player.position)
 	var lines: Array = GREETINGS[guest.friend.definition.behavior]
 	dialogue.say(guest.friend.nickname, [lines[inside.guests.find(guest) % lines.size()] % guest.friend.nickname])
-
-
-## PARTY SCREEN: this is the one place in the clinic that opens it. It belongs to
-## Main, which listens to this signal of the world once the screen is there.
-func _change_party() -> void:
-	if world.has_signal(&"sanctuary_requested"):
-		world.emit_signal(&"sanctuary_requested")
-	else:
-		dialogue.say("Shelter", ["Dry straw and a good roof. Friends who stay behind sleep here."])

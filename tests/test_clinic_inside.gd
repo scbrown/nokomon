@@ -144,6 +144,7 @@ func _sanctuary() -> void:
 	tuft.wear(&"copper_goggles")
 	var big := CreatureInstance.new(ContentCatalog.creature(&"ampust"), 3, "Grandfather")
 	session.sanctuary.append_array([tuft, big])
+	session.friends_changed.emit()
 	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR + Vector2(0, 8))
 	await _walk("move_up", 0.4)
 	await _seconds(DOOR_SECONDS)
@@ -183,21 +184,18 @@ func _sanctuary() -> void:
 		await _press(KEY_F)
 
 	# Who leaves or changes clothes does so at once.
-	session.sanctuary.erase(big)
-	tuft.wear(&"green_neckerchief")
-	await _physics(4)
+	_expect(session.exchange(session.party.size(), 1), "one friend comes along")
+	session.dress(tuft, &"green_neckerchief")
 	_expect(_inside.guests.size() == 1 and _inside.guests[0].cosmetics.size() == 2, "the sanctuary is up to date")
 
 	# The one place that changes the party.
 	_inside.guests[0].stand_at(ClinicInside.at(Vector2(340, 120)))
 	player.position = ClinicInside.at(Vector2(70, 18))
-	var asked := [false]
-	if _main.world.has_signal(&"sanctuary_requested"):
-		_main.world.connect(&"sanctuary_requested", func() -> void: asked[0] = true)
 	await _physics(2)
 	await _press(KEY_F)
-	_expect(asked[0] or _main.dialogue.visible, "the shelter answers")
-	await _press(KEY_ESCAPE if asked[0] else KEY_F)
+	_expect(_main.party_screen.visible and _main.party_screen._mode == PartyScreen.Mode.SANCTUARY, "the shelter opens the party screen")
+	await _press(KEY_ESCAPE)
+	_expect(not _main.party_screen.visible and player.input_enabled, "and the player may go on")
 
 
 func _go_out() -> void:

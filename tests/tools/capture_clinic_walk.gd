@@ -24,12 +24,13 @@ func _run() -> void:
 	session.add_friend(hurt)
 	for guest: Array in [
 		[&"mossling", "Tuft", &"copper_goggles"], [&"brackenewt", "Reed", &"green_neckerchief"],
-		[&"gloamoth", "Dusk", &""], [&"kilnvole", "Ember", &"green_neckerchief"],
+		[&"gloamoth", "Dusk", &""], [&"kilnvole", "Ember", &"knitted_scarf"],
 	]:
 		var friend := CreatureInstance.new(ContentCatalog.creature(guest[0]), 5, guest[1])
 		if guest[2] != &"":
 			friend.wear(guest[2])
 		session.sanctuary.append(friend)
+	session.friends_changed.emit()
 
 	_main.world.place_player(ExplorationWorld.CLINIC_DOOR)
 	await _physics(30)

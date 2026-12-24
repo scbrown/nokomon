@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bowler_hat"
+display_name = "Bowler Hat"
+description = "Three years in the lost property room at Brassleaf. The porter brushed it every Sunday."
+category = 3
+icon_label = "B"
+can_use = true
+sort_order = 92
