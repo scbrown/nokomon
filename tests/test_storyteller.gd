@@ -78,7 +78,8 @@ func _test_one_after_the_other() -> void:
 	_expect(Sound.spoken_line() == SECOND, "the next line")
 	var last := 1.0
 	for frame in 60:
-		if _sound._voice.stream != before:
+		# In between there is none, for the one before is let go of.
+		if _sound._voice.stream != before and _sound._voice.stream != null:
 			break
 		last = _sound._voice.volume_linear if _sound._voice.playing else 0.0
 		await process_frame
