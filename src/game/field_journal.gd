@@ -65,6 +65,7 @@ const HOURS: Dictionary[String, String] = {
 	"ferries": "In the evening it takes small ones across the pond.",
 	"glides": "It is faster on wet ground.",
 	"soars": "By day it rides the wind where a slope sends it up.",
+	"roused": "Rain wakes it, even by day.",
 }
 const PARTS: Dictionary[WorldClock.Part, String] = {
 	WorldClock.Part.MORNING: "by day", WorldClock.Part.EVENING: "in the evening", WorldClock.Part.NIGHT: "at night",

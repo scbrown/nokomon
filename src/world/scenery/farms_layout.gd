@@ -121,6 +121,8 @@ const ALWAYS: Array[Array] = [
 	["split_oak", 822, 640],
 	["sheaves", 806, 700], ["sheaves", 842, 744], ["sheaves", 896, 702], ["haystack", 906, 760], ["cart", 800, 784],
 	["birch", 1014, 786],
+	# The slag heap at the head of the ditch, see the feature slag.gd.
+	["slag_ground", 720, 668], ["ditch_boards", 721, 608], ["slag_heap", 719, 558], ["slag_board", 682, 534],
 	# The pasture, closed to the south and east.
 	["mushroom_ring", 1136, 692], ["birch", 1240, 610], ["tree_apple", 1244, 790], ["shrub_berry", 1090, 792],
 	["hedge", 1136, 796], ["hedge", 1168, 796], ["hedge_bush", 1196, 797],
