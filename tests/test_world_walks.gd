@@ -2,6 +2,7 @@ extends SceneTree
 ## Walks from the start to every place in the map table of docs/design/mechanics.md
 ## with the movement keys, and looks for places where the player would be shut in.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const START := Vector2(430, 500)
 ## Place, and how near the player must come: features stand in some of them.
 const PLACES := {
@@ -45,10 +46,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
-	Engine.max_physics_steps_per_frame = 32
+	if SteadyClock.start_again(self):
+		return
 	world = ExplorationWorld.new()
 	root.add_child(world)
 	var dialogue := DialogueBox.new()

@@ -49,7 +49,14 @@ const LIGHTS := {
 	"scenery_lamp_post": [Rect2(4, 5, 8, 11)],
 }
 
+## The fireflies are slow, so they take only so many steps in a second. Everything
+## else stands still.
+const STEPS := 10.0
+
 var _time := 0.0
+## The window that the picture was last fitted to.
+var _window := Vector2.ZERO
+var _drawn := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -79,14 +86,16 @@ func _ready() -> void:
 	traveler.position = Vector2(278, 170)
 	standing.add_child(traveler)
 	WorldArt.cast_shadow(traveler, PlayerController.GROUND)
-	traveler.play("idle_right")
+	WorldArt.play(traveler, "idle_right")
 	_fit()
 
 
 func _process(delta: float) -> void:
+	var step := floorf(_time * STEPS)
 	_time += delta
 	_fit()
-	queue_redraw()
+	if floorf(_time * STEPS) != step:
+		queue_redraw()
 
 
 ## Fill the window with whole screen pixels. If the picture has to go beyond it,
@@ -94,8 +103,12 @@ func _process(delta: float) -> void:
 func _fit() -> void:
 	var viewport := get_viewport()
 	var window := PixelView.window_size(viewport)
-	var pixel := PixelView.world_pixel(window, PixelView.stretched(viewport), VIEW + Vector2i.ONE * 2 * MARGIN)
 	var drawn := PixelView.drawn_scale(viewport)
+	if window == _window and drawn == _drawn:
+		return
+	_window = window
+	_drawn = drawn
+	var pixel := PixelView.world_pixel(window, PixelView.stretched(viewport), VIEW + Vector2i.ONE * 2 * MARGIN)
 	var room := window - Vector2(VIEW * pixel)
 	scale = Vector2.ONE * pixel / drawn
 	position = PixelView.on_screen_pixels(Vector2(minf(room.x, room.x / 2), room.y / 2) / drawn, viewport)

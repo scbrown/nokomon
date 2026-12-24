@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the main scene with a temporary save: faint, wake in the clinic healed,
 ## restart, still healed. Also visits the doctor and opens the satchel by key.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const DOOR := ExplorationWorld.CLINIC_DOOR
 ## Beside the doctor, in the room's own source pixels.
 const BY_DOCTOR := Vector2(218, 276)
@@ -16,7 +17,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	Engine.time_scale = 8.0
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_clinic_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	var main := await _start()
@@ -27,7 +29,7 @@ func _run() -> void:
 
 	# Lose a battle: one hit is enough, and the instinct does no damage.
 	lead.current_hp = 1
-	main.world.place_player(main.world.creature_named("Gloamoth").position + Vector2(0, 30))
+	main.world.place_player(main.world.creature_named("Gloamoth").feet() + Vector2(0, 6))
 	await _physics(4)
 	await _press(KEY_F)
 	_expect(main.battle.visible, "the interact key starts the encounter")
