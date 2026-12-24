@@ -17,7 +17,12 @@ enum Mode { DETAILS, ORDER, TEND, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEA
 
 const BADGE: Texture2D = preload("res://assets/gen/party_badge.png")
 const ROW_HEIGHT := 60
+const PICTURE_ROW_HEIGHT := 84
+const ROW_GAP := 6
+## Two accessories, and a part of a third to show that the list goes on.
+const ACCESSORIES_SEEN := 2.2
 const HINTS := "{move}  MOVE    {interact}  CHOOSE    {ui_cancel}  BACK"
+const COLUMNS := 2
 const POINTS: Array[StringName] = [&"head", &"neck"]
 const WALK_SIDES: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
@@ -60,7 +65,8 @@ var _side: VBoxContainer
 ## What can be picked on the right side, from the top.
 var _rows: Array[Button] = []
 var _note: Label
-## Upright, the chosen one stands large above the words on the paper. Null in a list.
+## The chosen one stands large above the words on the paper: upright, and wherever it is
+## about an outfit. Null in the other lists.
 var _likeness: LargePortrait
 ## Free room below the words about the familiar when they stand beside the party.
 var _space: Control
@@ -158,6 +164,7 @@ func _show_mode(mode: Mode) -> void:
 	_mode = mode
 	_picked = null
 	_show_party()
+	_fold_free_places()
 	_clear_side()
 	match mode:
 		Mode.MOVES:
@@ -188,6 +195,16 @@ func _show_party() -> void:
 	_familiar_card.disabled = _mode in [Mode.ORDER, Mode.TEND, Mode.SANCTUARY]
 	_familiar_card.focus_mode = Control.FOCUS_NONE if in_list or _familiar_card.disabled else Control.FOCUS_ALL
 	InventoryScreen.mark(_familiar_card, _mode != Mode.SANCTUARY and _selected == FAMILIAR)
+
+
+## Upright the chosen friend needs the room of the rows where nobody is. At the sanctuary a
+## free place can be chosen.
+func _fold_free_places() -> void:
+	var places := _cards.size()
+	if Upright.is_upright(size) and _mode != Mode.SANCTUARY:
+		places = ceili(session.party.size() / float(COLUMNS)) * COLUMNS
+	for card in _cards:
+		card.visible = card.place < maxi(places, COLUMNS)
 
 
 func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
@@ -235,7 +252,7 @@ func _show_details() -> void:
 func _show_familiar() -> void:
 	_add_text(session.familiar.called(), &"LargeLabel")
 	_add_note(ABOUT_FAMILIAR)
-	_add_likeness().show_familiar(session.familiar)
+	_add_likeness()
 	# A line for each, because there will be more of them. The journal tells who taught it.
 	var learned := ContentCatalog.adaptations().filter(
 		func(adaptation: AdaptationDefinition) -> bool: return session.world_state.get_fact(adaptation.fact())
@@ -247,7 +264,7 @@ func _show_familiar() -> void:
 	_space = Control.new()
 	_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_side.add_child(_space)
-	_place_likeness(Upright.is_upright(size))
+	_place_likeness()
 
 
 func _show_creature() -> void:
@@ -262,7 +279,7 @@ func _show_creature() -> void:
 		facts += "   " + ContentCatalog.status(creature.status).display_name
 	_add_text(facts, &"BrassLabel")
 	_add_note(definition.species_text).size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_add_likeness().show_creature(creature)
+	_add_likeness()
 	var creature_trait := ContentCatalog.creature_trait(definition.trait_id)
 	if creature_trait != null:
 		_add_text("Trait: " + creature_trait.display_name, &"BrassLabel")
@@ -533,6 +550,7 @@ func _list_points() -> void:
 		else:
 			_add_row(list, item.display_name, InventoryScreen.item_icon(item.id), part, item.description, _choose_accessory.bind(index))
 	_add_list_note()
+	_give_room_to_likeness(list)
 
 
 func _worn_item(point: StringName) -> InventoryItemDefinition:
@@ -563,7 +581,27 @@ func _list_accessories() -> void:
 		var wearer := session.wearer_of(item.id)
 		var tag := "" if wearer == null else ("Take off" if wearer == _wearer() else "On " + wearer.called())
 		_add_row(list, item.display_name, InventoryScreen.item_icon(item.id), tag, item.description, _wear.bind(item))
+		_rows[-1].focus_entered.connect(_try_on.bind(item))
 	_add_list_note()
+	_give_room_to_likeness(list)
+
+
+## Only in the picture.
+func _try_on(item: InventoryItemDefinition) -> void:
+	var worn := _wearer().cosmetics.duplicate()
+	worn[POINTS[_slot]] = item.id
+	_show_likeness(worn)
+
+
+## The list is as high as it must be, and the friend stands large in the rest.
+func _give_room_to_likeness(list: Control) -> void:
+	var scroll := list.get_parent() as ScrollContainer
+	scroll.size_flags_vertical = Control.SIZE_FILL
+	scroll.custom_minimum_size.y = minf(
+		list.get_combined_minimum_size().y, floorf(ACCESSORIES_SEEN * PICTURE_ROW_HEIGHT) + 2 * ROW_GAP
+	)
+	_note.get_parent_control().size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_add_likeness()
 
 
 func _wear(item: InventoryItemDefinition) -> void:
@@ -696,7 +734,7 @@ func _build_interface() -> void:
 	party.theme_type_variation = &"LeatherFrame"
 	body.add_child(party)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	party.add_child(grid)
@@ -742,8 +780,10 @@ func _arrange(upright: bool) -> void:
 	_body.vertical = upright
 	_hints.reparent(_second_footer if upright else _footer, false)
 	_show_hints()
+	if session != null:
+		_fold_free_places()
 	if _likeness != null:
-		_place_likeness(upright)
+		_place_likeness()
 
 
 ## In the lowest upright window the friend with the longest words needs that line, too. The
@@ -792,25 +832,44 @@ func _add_note(text: String) -> PanelContainer:
 	return frame
 
 
-## Above the words of the note.
-func _add_likeness() -> LargePortrait:
-	var frame := _note.get_parent()
-	var column := VBoxContainer.new()
+## Above the words of the note, or beside them.
+func _add_likeness() -> void:
+	var frame := _note.get_parent_control()
+	var column := BoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
 	frame.add_child(column)
 	_likeness = LargePortrait.new()
+	_likeness.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(_likeness)
 	_note.reparent(column, false)
-	_place_likeness(Upright.is_upright(size))
-	return _likeness
+	_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_show_likeness(_wearer().cosmetics)
+	_place_likeness()
+	# Also when the words get another width, and with it another height.
+	column.sort_children.connect(_place_likeness)
 
 
-func _place_likeness(upright: bool) -> void:
-	_likeness.visible = upright
+func _show_likeness(worn: Dictionary) -> void:
+	if _selected == FAMILIAR:
+		_likeness.show_familiar(session.familiar, worn)
+	else:
+		_likeness.show_creature(_creature().definition, worn)
+
+
+## Few words, about an outfit, stand beside the picture where it gets larger by that. And
+## where the words leave no room for a picture, they have the paper for themselves.
+func _place_likeness() -> void:
+	var is_outfit := _mode in [Mode.OUTFIT, Mode.OUTFIT_CHOICE]
+	var is_large := is_outfit or Upright.is_upright(size)
+	var column := _likeness.get_parent() as BoxContainer
 	if _space != null:
-		_space.visible = not upright
-		_likeness.get_parent().get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL if upright else Control.SIZE_FILL
-	_note.size_flags_vertical = Control.SIZE_FILL if upright else Control.SIZE_EXPAND_FILL
+		_space.visible = not is_large
+		column.get_parent_control().size_flags_vertical = Control.SIZE_EXPAND_FILL if is_large else Control.SIZE_FILL
+	var above := _likeness.grain_in(column.size - Vector2(0, _note.get_combined_minimum_size().y))
+	var beside := _likeness.grain_in(column.size / Vector2(2, 1)) if is_outfit else 0
+	column.vertical = above >= beside
+	_likeness.visible = is_large and maxi(above, beside) > 0
+	_note.size_flags_vertical = Control.SIZE_FILL if _likeness.visible and column.vertical else Control.SIZE_EXPAND_FILL
 
 
 func _add_list_note() -> void:
@@ -825,7 +884,7 @@ func _add_list() -> VBoxContainer:
 	_side.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", ROW_GAP)
 	scroll.add_child(list)
 	return list
 
@@ -845,7 +904,7 @@ func _add_row(list: Control, text: String, icon: Texture2D, tag_text: String, no
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
-	button.custom_minimum_size.y = ROW_HEIGHT if icon == null or icon.get_height() <= 16 else 84
+	button.custom_minimum_size.y = ROW_HEIGHT if icon == null or icon.get_height() <= 16 else PICTURE_ROW_HEIGHT
 	button.theme_type_variation = &"RowButton"
 	if not tag_text.is_empty():
 		var tag := InventoryScreen.make_tag()

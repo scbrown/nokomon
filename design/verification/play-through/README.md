@@ -80,7 +80,8 @@ the first friend, the clinic and one battle won; it played the whole story.
 
 ## Left alone, most important first
 
-Seen by looking at the pictures as somebody who does not know the game.
+Seen by looking at the pictures as somebody who does not know the game. All but number 3 are
+settled since then: [room for words, pictures and people](../room/README.md).
 
 1. **By touch, buttons cover words in the world.** "It cannot move the stone. It looks at
    you." at the burrow lies partly under the ring and the satchel

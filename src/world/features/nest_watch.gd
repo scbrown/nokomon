@@ -7,7 +7,6 @@ const SPAWN := &"galewit"
 ## Between the furrows of the farms, see FarmsLayout.
 const NEST := FarmsLayout.CORNER + FarmsLayout.NEST * ExplorationWorld.PIXEL
 const NEST_PICTURE: Texture2D = preload("res://assets/gen/farm/nest.png")
-const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 const WORDS: Dictionary[CreatureBehavior.State, String] = {
 	CreatureBehavior.State.FLEE: "It trails a wing and looks back. It wants you to follow.",
 	CreatureBehavior.State.APPROACH: "It turns back to its nest. Stay as you are.",
@@ -16,7 +15,7 @@ const WORDS: Dictionary[CreatureBehavior.State, String] = {
 const TOO_SOON := "Too soon. It is off again, one wing trailing."
 
 var _bird: VisibleCreature
-var _words: Label
+var _words := WorldWords.new()
 var _shown := CreatureBehavior.State.WANDER
 var _busy := false
 
@@ -31,11 +30,6 @@ func setup() -> void:
 	_bird.behavior_rules = DecoyBehavior.new(
 		_bird.spawn.home, String(SPAWN).hash(), NEST, _definition().recruitment.seconds
 	)
-	_words = Label.new()
-	_words.label_settings = SIGN_LETTERS
-	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_words.z_index = 4
-	_words.hide()
 	add_child(_words)
 
 
@@ -57,7 +51,7 @@ func _physics_process(_delta: float) -> void:
 	_words.visible = not _words.text.is_empty()
 	# Below the player, clear of the bird.
 	if _words.visible:
-		WorldArt.place_words(_words, world.player.global_position + Vector2(0, 66))
+		_words.stand_at(world.player.global_position + Vector2(0, WorldWords.BELOW))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 

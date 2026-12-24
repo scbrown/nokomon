@@ -84,7 +84,7 @@ var _snags: Array[Sprite2D] = []
 var _reeds: Array[Sprite2D] = []
 var _surface: ImageTexture
 var _newt: VisibleCreature
-var _hint: Label
+var _hint := WorldWords.new()
 var _hint_time: Tween
 ## Seconds since the player last hurried near the newt.
 var _calm := CALM_SECONDS
@@ -104,7 +104,7 @@ func setup() -> void:
 		_snags.append(_stand(snag.texture, snag.place))
 	for place in REED_PLACES:
 		_reeds.append(_stand(REEDS_CHOKED, place))
-	_hint = _make_hint()
+	add_child(_hint)
 	_newt = world.creature_named(ContentCatalog.creature(SPECIES).species_name)
 	# It no longer notices the player by itself, so it never starts a battle.
 	_newt.monitoring = false
@@ -367,19 +367,9 @@ func _lift_snag(index: int, part: float) -> void:
 		_snags[index].offset.y = -_snags[index].texture.get_height() - roundi(LIFT * part)
 
 
-func _make_hint() -> Label:
-	var label := Label.new()
-	label.label_settings = preload("res://src/ui/theme/sign_letters.tres")
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.z_index = 2
-	label.hide()
-	add_child(label)
-	return label
-
-
 ## Below the pool, as far as the view shows that.
 func _place_hint() -> void:
-	WorldArt.place_words(_hint, global_position + Vector2(SIZE / 2.0, SIZE + 12))
+	_hint.stand_at(global_position + Vector2(SIZE / 2.0, SIZE + 12))
 
 
 func _show_hint(text: String, seconds: float) -> void:

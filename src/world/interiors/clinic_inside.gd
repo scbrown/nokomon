@@ -132,6 +132,8 @@ var has_sun := true:
 ## The player's friends who live here now.
 var guests: Array[ClinicGuest] = []
 var _patients: Array[ClinicGuest] = []
+## A wild one that somebody has brought in. It keeps the last nest until it is well.
+var _kept: ClinicGuest
 ## The party while it rests in the sanctuary.
 var _resting: Array[ClinicGuest] = []
 var _ground: Node2D
@@ -193,12 +195,31 @@ func turn_doctor(player_place: Vector2) -> void:
 		WorldArt.play(_doctor, &"idle_down" if towards.y > 0.0 else &"idle_up")
 
 
-## One creature in each nest, at most; an empty list clears them.
+## For the party there are so many now.
+func free_nests() -> int:
+	return NEST_PLACES.size() - int(_kept != null)
+
+
+## The wild creature that lies in the last nest, or nothing for none.
+func keep_wild(species: StringName) -> void:
+	if _kept != null and _kept.creature_id() == species:
+		return
+	if _kept != null:
+		_kept.queue_free()
+		_kept = null
+	if species.is_empty():
+		return
+	_kept = ClinicGuest.new(CreatureInstance.new(ContentCatalog.creature(species), 1))
+	_kept.stand_at(at(NEST_PLACES[-1]))
+	add_child(_kept)
+
+
+## One creature in each free nest, at most; an empty list clears them.
 func lay_in_nests(creatures: Array[CreatureInstance]) -> void:
 	for patient in _patients:
 		patient.queue_free()
 	_patients.clear()
-	for index in mini(creatures.size(), NEST_PLACES.size()):
+	for index in mini(creatures.size(), free_nests()):
 		var patient := ClinicGuest.new(creatures[index])
 		patient.stand_at(at(NEST_PLACES[index]))
 		add_child(patient)

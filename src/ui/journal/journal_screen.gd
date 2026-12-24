@@ -1,14 +1,16 @@
 class_name JournalScreen
 extends Control
-## The Field Journal, open: a spread for each species, and one for what the player
-## has decided. A row of tabs turns the pages. It only shows what
-## `session.journal` knows and changes nothing.
+## The Field Journal, open: a spread for each species, one for the places, and one for
+## what the player has decided. A row of tabs turns the pages. It only shows what
+## `session.journal` and PlaceNotes know and changes nothing.
 
 signal close_requested
 
 const PIXEL := InventoryScreen.PIXEL
 const UNSEEN: Shader = preload("res://src/ui/journal/unseen.gdshader")
 const PICTURE_ROOM := Vector2(300, 192)
+## Upright the picture may get this large, and leaves the leaf its place.
+const UPRIGHT_PICTURE_ROOM := Vector2(384, 384)
 ## So that small and large ones have a frame of about one size.
 const SMALLEST_MOUNT := 192.0
 const TABS := Rect2(28, 15, 1232, 72)
@@ -34,7 +36,14 @@ const LEAF := Vector2(115, 123)
 ## From the lower corners of the book.
 const ARROW := Vector2(32, 60)
 const ARROW_NEXT := 76.0
+## And this large in a low window, where the words about a full page need the room and
+## those of the upper page stand beside the picture.
+const LOW_PICTURE_ROOM := Vector2(192, 192)
+## Upright the last words stay above the arrows.
+const ABOVE_ARROWS := 42.0
 const DECISIONS_LEFT := 1
+## The first of Habitats.ALL are on the left page, below its name.
+const PLACES_LEFT := 2
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
 const MOST_NAMES := 3
@@ -58,7 +67,7 @@ var _species: Array[CreatureDefinition] = FieldJournal.pages()
 var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
 ## The part of a picture that looks out of its tab, in its own pixels.
 var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
-## The species in their order, and then the decisions.
+## The species in their order, then the places, and then the decisions.
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
@@ -74,6 +83,13 @@ var _status_strap: PanelContainer
 var _left: VBoxContainer
 var _right: VBoxContainer
 var _leaf: TextureRect
+## The room for the picture of the page, with the picture in its mount. Null at the decisions.
+var _picture_place: Control
+var _mount: PanelContainer
+var _picture: TextureRect
+var _above_arrows: Control
+## The words of the upper page, below its picture or beside it.
+var _is_beside := false
 var _turning: PanelContainer
 var _turn: Tween
 var _status: Label
@@ -96,6 +112,14 @@ func open() -> void:
 
 
 func page_count() -> int:
+	return _species.size() + 2
+
+
+func _places_page() -> int:
+	return _species.size()
+
+
+func _decisions_page() -> int:
 	return _species.size() + 1
 
 
@@ -184,27 +208,123 @@ func _show_page() -> void:
 	for index in _tabs.size():
 		_show_tab(index)
 	_leaf.hide()
+	_picture_place = null
 	var journal := session.journal
 	var full := _species.filter(func(species: CreatureDefinition) -> bool: return journal.is_full(species.id)).size()
 	_status.text = "%d of %d seen, %d %s full." % [
 		journal.seen_count(), _species.size(), full, "page" if full == 1 else "pages",
 	]
-	if _page == _species.size():
+	if _page == _decisions_page():
 		_show_decisions()
+	elif _page == _places_page():
+		_show_places()
 	else:
 		_show_sighting(_species[_page])
 		_show_notes(_species[_page])
+	_above_arrows = Control.new()
+	_above_arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_right.add_child(_above_arrows)
+	_is_beside = false
+	_share_height()
+	if _picture_place != null and _pages.vertical and _is_too_high():
+		_put_words_beside()
+		_share_height()
 
 
 func _show_tab(index: int) -> void:
 	var is_known: bool
-	if index == _species.size():
+	if index == _decisions_page():
 		is_known = not session.journal.decisions().is_empty()
+	elif index == _places_page():
+		is_known = PlaceNotes.has_been_anywhere(session)
 	else:
 		is_known = session.journal.has_seen(_species[index].id)
 		_show_face(index, is_known)
 	var look := &"JournalTab" if is_known else &"JournalTabEmpty"
 	_tabs[index].theme_type_variation = &"JournalTabOpen" if index == _page else look
+
+
+## Upright, one page takes the height it needs and the other the rest: that with the picture,
+## or the lower one of the decisions.
+func _share_height() -> void:
+	var has_picture := _picture_place != null
+	(_pages.get_child(0) as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL if has_picture else Control.SIZE_FILL
+	(_pages.get_child(1) as Control).size_flags_vertical = Control.SIZE_FILL if has_picture else Control.SIZE_EXPAND_FILL
+	_above_arrows.custom_minimum_size.y = ABOVE_ARROWS if _pages.vertical else 0.0
+	if has_picture:
+		_picture_place.size_flags_vertical = Control.SIZE_EXPAND_FILL if _pages.vertical else Control.SIZE_FILL
+		_fit_picture()
+
+
+## Before the containers have sorted anything: the width of every line is known.
+func _is_too_high() -> bool:
+	for side: VBoxContainer in [_left, _right]:
+		var page := side.get_parent() as PanelContainer
+		var width := _book_place.size.x - 2 * COVER - page.get_theme_stylebox("panel").get_minimum_size().x
+		for line in side.get_children():
+			if line is Label:
+				line.size.x = width
+				# It does not tell by itself that it is lower now.
+				line.update_minimum_size()
+	return _spare_height() < 0.0
+
+
+## What the pages leave of the book.
+func _spare_height() -> float:
+	return _desk.size.y - _desk_size.y + _book_place.size.y - _book.get_combined_minimum_size().y
+
+
+func _put_words_beside() -> void:
+	_is_beside = true
+	var words := _left.get_children().slice(_picture_place.get_index() + 1)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left.add_child(row)
+	_picture_place.reparent(row, false)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	for part: Control in words:
+		if part is Label:
+			part.reparent(column, false)
+		else:
+			part.hide()
+	if _leaf.visible:
+		var beside_leaf := Control.new()
+		beside_leaf.custom_minimum_size.x = _leaf.custom_minimum_size.x
+		beside_leaf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(beside_leaf)
+
+
+## Beside the notes the picture has the pixels of everything around it. Upright it grows
+## into the free room.
+func _fit_picture() -> void:
+	var species := _species[_page]
+	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else Vector2.ONE * SMALLEST_MOUNT
+	_size_picture(species, LOW_PICTURE_ROOM / 2.0 if _is_beside else PICTURE_ROOM, false)
+	_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+	if _is_beside:
+		var room := Vector2(LOW_PICTURE_ROOM.x, _picture.custom_minimum_size.y + maxf(_spare_height(), 0.0))
+		_size_picture(species, room.min(LOW_PICTURE_ROOM), true)
+		_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+	elif _pages.vertical:
+		var around := _mount.get_theme_stylebox("panel").get_minimum_size()
+		_size_picture(species, (_picture_place.size - around).clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM), true)
+	_mount.size = _mount.get_combined_minimum_size()
+	_mount.position = ((_picture_place.size - _mount.size) / 2.0).floor()
+
+
+func _size_picture(species: CreatureDefinition, room: Vector2, may_grow: bool) -> void:
+	var drawn := _picture.texture.get_size()
+	var drawn_scale := float(PIXEL)
+	if _is_large(species):
+		drawn_scale = minf(room.x / drawn.x, room.y / drawn.y)
+	elif may_grow:
+		drawn_scale = PictureRoom.grain_in(room, drawn)
+	_picture.custom_minimum_size = (drawn * drawn_scale).round()
 
 
 ## Who has been seen looks out of the tab; of the others only the outline of the
@@ -228,18 +348,21 @@ func _show_sighting(species: CreatureDefinition) -> void:
 	if journal.knows_what_hurts(species.id):
 		affinities = species.affinities()
 	_add_name(species.species_name if is_seen else "?", affinities)
-	var mount := PanelContainer.new()
-	mount.theme_type_variation = &"JournalMount"
-	mount.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	mount.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_left.add_child(mount)
-	var picture := _picture_of(species, PICTURE_ROOM)
-	_cover(picture, not is_seen)
+	_picture_place = Control.new()
+	_picture_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left.add_child(_picture_place)
+	_mount = PanelContainer.new()
+	_mount.theme_type_variation = &"JournalMount"
+	_mount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture_place.add_child(_mount)
+	_picture = _picture_of(species, PICTURE_ROOM)
+	_cover(_picture, not is_seen)
 	var room := CenterContainer.new()
 	room.custom_minimum_size = Vector2.ONE * SMALLEST_MOUNT
 	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	room.add_child(picture)
-	mount.add_child(room)
+	room.add_child(_picture)
+	_mount.add_child(room)
+	_picture_place.resized.connect(_fit_picture)
 	_add_rule(_left)
 	if not is_seen:
 		_add(_left, &"PencilLabel", "Nobody has drawn this one yet. Who walks through the valley with open eyes may see it.")
@@ -322,6 +445,22 @@ func _growth_of(species: CreatureDefinition) -> String:
 	return "From level %d it can grow into %s." % [species.evolution_level, grown]
 
 
+## How the player last saw each habitat, and the latest that they noticed there.
+func _show_places() -> void:
+	_add_name("Places", [])
+	for index in Habitats.ALL.size():
+		var habitat := Habitats.ALL[index]
+		var side := _left if index < PLACES_LEFT else _right
+		if index > 0 and index != PLACES_LEFT:
+			_add_rule(side)
+		var is_known := PlaceNotes.has_been(session, habitat)
+		_add(side, &"LargeInkLabel", PlaceNotes.TITLES[habitat] if is_known else "?")
+		if is_known:
+			_add(side, &"InkLabel", " ".join(PlaceNotes.lines(session, habitat)))
+		else:
+			_add(side, &"PencilLabel", "Nothing is written here yet.")
+
+
 func _show_decisions() -> void:
 	var decisions := session.journal.decisions()
 	_add_name("What you decided", [])
@@ -374,6 +513,10 @@ func _build_interface() -> void:
 	_desk.anchor_top = 0.0
 	_desk.anchor_bottom = 1.0
 	add_child(_desk)
+	_desk.resized.connect(func() -> void:
+		if is_visible_in_tree() and _pages.vertical:
+			_show_page()
+	)
 	for index in page_count():
 		_tabs.append(_build_tab(index))
 	for index in _tabs.size():
@@ -425,8 +568,8 @@ func _arrange(upright: bool) -> void:
 	var width := _book_place.size.x - 2 * COVER
 	for page: Control in _pages.get_children():
 		page.custom_minimum_size.x = width if upright else width / 2.0
-	# The upper page takes what it needs, and the lower one the rest.
-	(_pages.get_child(0) as Control).size_flags_vertical = Control.SIZE_FILL
+	if _above_arrows != null:
+		_share_height()
 	var edge := _book_place.end.x - COVER if upright else _book_place.get_center().x
 	_put(_leaf, Rect2(Vector2(edge - LEAF.x, _book_place.position.y + LEAF.y), _leaf.custom_minimum_size))
 	for index in _arrows.size():
@@ -458,7 +601,9 @@ func _build_tab(index: int) -> Button:
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
 	_desk.add_child(tab)
-	if index == _species.size():
+	if index == _places_page():
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_places.png")))
+	elif index == _decisions_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	return tab
 
@@ -474,7 +619,7 @@ func _add_tab_picture(tab: Button, picture: TextureRect) -> void:
 func _picture_of(species: CreatureDefinition, room: Vector2, for_tab := false, show_face := false) -> TextureRect:
 	var texture := species.battle_texture
 	var used := Rect2(texture.get_image().get_used_rect())
-	var is_large := texture.get_height() > VisibleCreature.LARGEST_PIXEL_ART
+	var is_large := _is_large(species)
 	var drawn_scale := float(PIXEL)
 	if is_large:
 		drawn_scale = minf(room.x / used.size.x, room.y / used.size.y)
@@ -492,6 +637,10 @@ func _picture_of(species: CreatureDefinition, room: Vector2, for_tab := false, s
 	picture.custom_minimum_size = (used.size * drawn_scale).round()
 	picture.texture_filter = TEXTURE_FILTER_LINEAR if is_large else TEXTURE_FILTER_NEAREST
 	return picture
+
+
+static func _is_large(species: CreatureDefinition) -> bool:
+	return species.battle_texture.get_height() > VisibleCreature.LARGEST_PIXEL_ART
 
 
 ## Nothing but a dark shape until it is seen.
