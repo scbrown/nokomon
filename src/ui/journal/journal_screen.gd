@@ -1,7 +1,7 @@
 class_name JournalScreen
 extends Control
-## The Field Journal, open: a spread for each species, and one for what the player
-## has decided. A row of tabs turns the pages. It only shows what
+## The Field Journal, open: a spread for each species, one for what the player has
+## decided, and one for those who were here before and have been seen. A row of tabs turns the pages. It only shows what
 ## `session.journal` knows and changes nothing.
 
 signal close_requested
@@ -35,6 +35,9 @@ const LEAF := Vector2(115, 123)
 const ARROW := Vector2(32, 60)
 const ARROW_NEXT := 76.0
 const DECISIONS_LEFT := 1
+const SPIRITS_LEFT := 2
+## The widest one takes more.
+const SPIRIT_ROOM := 144.0
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
 const MOST_NAMES := 3
@@ -58,7 +61,7 @@ var _species: Array[CreatureDefinition] = FieldJournal.pages()
 var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
 ## The part of a picture that looks out of its tab, in its own pixels.
 var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
-## The species in their order, and then the decisions.
+## The species in their order, then the decisions, and then who was here before.
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
@@ -96,7 +99,7 @@ func open() -> void:
 
 
 func page_count() -> int:
-	return _species.size() + 1
+	return _species.size() + 2
 
 
 func turn_to(page: int) -> void:
@@ -191,6 +194,8 @@ func _show_page() -> void:
 	]
 	if _page == _species.size():
 		_show_decisions()
+	elif _page > _species.size():
+		_show_spirits()
 	else:
 		_show_sighting(_species[_page])
 		_show_notes(_species[_page])
@@ -200,6 +205,8 @@ func _show_tab(index: int) -> void:
 	var is_known: bool
 	if index == _species.size():
 		is_known = not session.journal.decisions().is_empty()
+	elif index > _species.size():
+		is_known = not session.journal.spirits().is_empty()
 	else:
 		is_known = session.journal.has_seen(_species[index].id)
 		_show_face(index, is_known)
@@ -359,6 +366,47 @@ func _add_decision(side: Control, decision: DecisionDefinition) -> void:
 	_add_rule(side)
 
 
+## Only who has been seen, and not a word about how many there are.
+func _show_spirits() -> void:
+	var spirits := session.journal.spirits()
+	_add_name("Who was here before", [])
+	_add_rule(_left)
+	if spirits.is_empty():
+		_add(_left, &"PencilLabel", "Nobody yet. The valley is older than everybody in it, and a familiar may learn to show you.")
+		return
+	for index in spirits.size():
+		if index not in [0, SPIRITS_LEFT]:
+			_add_rule(_left if index < SPIRITS_LEFT else _right)
+		_add_spirit(_left if index < SPIRITS_LEFT else _right, spirits[index])
+
+
+## Where something is drawn in a part of a sheet.
+static func _drawn_part(picture: AtlasTexture) -> Rect2:
+	var used := picture.atlas.get_image().get_region(Rect2i(picture.region)).get_used_rect()
+	return Rect2(picture.region.position + Vector2(used.position), used.size)
+
+
+func _add_spirit(side: Control, spirit: SpiritDefinition) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 15)
+	side.add_child(row)
+	var part := AtlasTexture.new()
+	part.atlas = (spirit.picture as AtlasTexture).atlas
+	part.region = _drawn_part(spirit.picture)
+	var picture := InventoryScreen.make_picture(part)
+	var room := CenterContainer.new()
+	room.custom_minimum_size.x = SPIRIT_ROOM
+	room.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	room.add_child(picture)
+	row.add_child(room)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	_add(words, &"LargeInkLabel", spirit.title)
+	_add(words, &"PencilLabel", spirit.whereabouts + ".")
+	_add(words, &"InkLabel", spirit.words(session.world_state))
+
+
 # --- Building -----------------------------------------------------------------
 
 
@@ -460,6 +508,8 @@ func _build_tab(index: int) -> Button:
 	_desk.add_child(tab)
 	if index == _species.size():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
+	elif index > _species.size():
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/spirits/grave_paw.png")))
 	return tab
 
 

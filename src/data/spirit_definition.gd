@@ -13,7 +13,8 @@ extends Resource
 ## What a later decision has added to it: the fact, and the words for what it holds.
 @export var after: StringName
 @export var after_words: Dictionary[String, String] = {}
-@export var picture: Texture2D
+## One picture of their sheet.
+@export var picture: AtlasTexture
 
 
 ## The WorldState key that is true once they were seen.

@@ -42,12 +42,12 @@ const COUNT_SECONDS := 1.1
 ## It waits at the empty place for so long, and for as long as somebody is there.
 const SEVENTH_SECONDS := 5.0
 const NUMBERS: PackedStringArray = ["One.", "Two.", "Three.", "Four.", "Five.", "Six.", "Seven."]
-const COUNT_WORDS_ABOVE := -174.0
-const AT_SEVENTH := 44.0
+const COUNT_WORDS_ABOVE := -147.0
+const AT_SEVENTH := 62.0
 const SEEN_AFTER := 3.0
-const YOUNG_LIES := Vector2(233, 413)
-const FAMILIAR_SITS := Vector2(204, 420)
-const LAY_REACH := 34.0
+const YOUNG_LIES := Vector2(251, 408)
+const FAMILIAR_SITS := Vector2(224, 420)
+const LAY_REACH := 52.0
 
 const YOUNG_BEHIND := 25.0
 const YOUNG_BESIDE := Vector2(-28, 10)

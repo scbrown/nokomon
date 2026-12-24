@@ -5,17 +5,17 @@
 
 [sub_resource type="AtlasTexture" id="3"]
 atlas = ExtResource("2")
-region = Rect2(0, 96, 48, 48)
+region = Rect2(144, 96, 48, 48)
 
 [resource]
 script = ExtResource("1")
 id = &"lead"
 sort_order = 20
 title = "The first in the row"
-whereabouts = "On the fen behind the graves, from dusk until the morning"
-story = "She went in front for forty years. Where she has walked, the moss still bears."
+whereabouts = "On the fen, after dusk"
+story = "She went in front for forty years. The moss still bears where she has walked."
 after = &"fen_crossed"
 after_words = Dictionary[String, String]({
-"true": "On the far bank there is a hollow in her shape, and a small one beside it."
+"true": "On the far bank there is a hollow in her shape."
 })
 picture = SubResource("3")

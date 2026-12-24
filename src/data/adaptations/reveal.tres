@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1")
 id = &"reveal"
-display_name = "Show Who Was Here"
+display_name = "Reveal"
 description = "it sits down beside nobody. Stand still, and you see them."

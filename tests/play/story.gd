@@ -19,6 +19,7 @@ const NestWatch := preload("res://src/world/features/nest_watch.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const Pond := preload("res://src/world/features/pond.gd")
+const Fen := preload("res://src/world/features/fen.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -37,6 +38,7 @@ const ALL := "all"
 const FARMS := "farms"
 const TRACKS := "tracks"
 const WATER := "water"
+const SPIRITS := "spirits"
 const PATHS := "paths"
 const HINTS := "hints"
 const BADLY := "badly"
@@ -118,6 +120,8 @@ func steps(part: String) -> Array[Dictionary]:
 			return _track_steps()
 		WATER:
 			return _water_steps()
+		SPIRITS:
+			return _spirit_steps()
 		_:
 			return _guided_steps()
 	var whole: Array[Dictionary] = [
@@ -224,6 +228,23 @@ func _water_steps() -> Array[Dictionary]:
 		_step("evening", "Wait for the evening and see who is taken over", 900, ["stone"], _watch_ferry),
 		_step("back", "Go back over the water into the town", 180, ["stone"], _come_back_over),
 		_step("save", "Save in the pause menu and leave", 60, ["swim"], _save),
+	]
+
+
+## The old graves, from a new game: nobody needs the story for them either.
+func _spirit_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("graves", "Walk north through Fernwood to the old graves", 240, ["familiar"], _walk_to_graves),
+		_step("seventh", "Stand still with the one who counts", 180, ["graves"], _learn_to_show),
+		_step("laid", "Lay a stone for the seventh", 90, ["seventh"], _lay_seventh_stone),
+		_step("over", "Wait for dusk and go over the fen behind her", 900, ["laid"], _go_over_fen),
+		_step("stone", "Read the stone on the far bank", 90, ["over"], _read_far_stone),
+		_step("back", "Come back behind her", 240, ["over"], _come_back_over_fen),
+		_step("wader", "See who stands under the mill wheel after dusk", 300, ["back"], _see_wader),
+		_step("written", "Read about them in the Field Journal", 60, ["wader"], _read_about_spirits),
+		_step("save", "Save in the pause menu and leave", 60, ["seventh"], _save),
 	]
 
 
@@ -630,22 +651,11 @@ func _use_every_key() -> String:
 
 
 func _read_journal() -> String:
+	var problem := await _open_journal()
+	if not problem.is_empty():
+		return problem
 	var hands = player.hands
-	var satchel: Control = hands.main.inventory
 	var screen: Control = hands.main.journal
-	await hands.press(KEY_TAB)
-	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
-		return "the satchel does not open"
-	for pocket in satchel.CATEGORIES.size():
-		if satchel._visible_entries.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == FieldJournal.ITEM):
-			break
-		await hands.press(KEY_E)
-	for index: int in satchel._visible_entries.size():
-		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
-			await hands.focus_on(satchel._item_buttons[index])
-	await hands.push(satchel._action_button)
-	if not await hands.until(func() -> bool: return hands.screen() == &"journal", 1.0):
-		return "the journal does not open"
 	var species := FieldJournal.pages()
 	for page: int in screen.page_count():
 		if species[screen._page].id == &"mossling":
@@ -661,6 +671,24 @@ func _read_journal() -> String:
 		return "the page of Mossling does not tell of the friendship"
 	await _close_menus()
 	return ""
+
+
+## Out of the satchel, as a player finds it.
+func _open_journal() -> String:
+	var hands = player.hands
+	var satchel: Control = hands.main.inventory
+	await hands.press(KEY_TAB)
+	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
+		return "the satchel does not open"
+	for pocket in satchel.CATEGORIES.size():
+		if satchel._visible_entries.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == FieldJournal.ITEM):
+			break
+		await hands.press(KEY_E)
+	for index: int in satchel._visible_entries.size():
+		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
+			await hands.focus_on(satchel._item_buttons[index])
+	await hands.push(satchel._action_button)
+	return "" if await hands.until(func() -> bool: return hands.screen() == &"journal", 1.0) else "the journal does not open"
 
 
 func _have_two_fit() -> String:
@@ -1341,6 +1369,143 @@ func _come_back_over() -> String:
 	await hands.wait(0.5)
 	await player.take()
 	return "" if not _is_at_pond() else "there is no way back"
+
+
+# --- The old graves ---
+
+
+func _is_at_graves() -> bool:
+	return FenInside.has_place(player.hands.world.player.position)
+
+
+func _walk_to_graves() -> String:
+	var hands = player.hands
+	if not await hands.use(Fen.SIGN, 54.0):
+		return "the stone in the forest says nothing"
+	await player.take("the sign")
+	await hands.finish_talking()
+	if not await hands.walk_to(FenInside.DOOR, 8.0):
+		return "cannot get to the gap in the trees"
+	hands._hold(Vector2.UP)
+	await hands.until(_is_at_graves, 4.0)
+	hands.let_go()
+	if not _is_at_graves():
+		return "the gap leads nowhere"
+	await hands.until(func() -> bool: return not hands.is_free(), 2.0)
+	await player.take()
+	await hands.finish_talking()
+	return "" if _fact(Fen.FOUND) == true else "nobody says where this is"
+
+
+func _learn_to_show() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(FenInside.at(Vector2(268, 418)), 8.0):
+		return "cannot get to the end of the row"
+	await hands.wait(10.0)
+	await player.take("it counts")
+	await hands.until(func() -> bool: return _fact(Familiar.REVEAL_FACT), 60.0)
+	await player.take("the seventh")
+	await hands.finish_talking()
+	return "" if _fact(Familiar.REVEAL_FACT) == true else "nothing was learned"
+
+
+func _lay_seventh_stone() -> String:
+	var hands = player.hands
+	hands.answers = ["Lay the stone"]
+	await hands.press(KEY_F)
+	await player.take("the question")
+	await hands.finish_talking()
+	await player.take()
+	return "" if _fact(Fen.STONE_LAID) == true else "there is no stone to lay"
+
+
+func _go_over_fen() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(FenInside.at(Vector2(300, 366)), 8.0):
+		return "cannot get to the edge of the fen"
+	if not await hands.until(func() -> bool: return not hands.is_free(), 800.0):
+		return "nobody comes"
+	await player.take("she comes")
+	await hands.finish_talking()
+	await _follow_her(FenWalk.Bank.FAR)
+	await player.take()
+	await hands.finish_talking()
+	return "" if _fact(Fen.CROSSED) == true else "the moss does not lead over"
+
+
+## Only a little ahead of oneself on her way, so that nobody cuts a corner.
+func _follow_her(bank: FenWalk.Bank) -> void:
+	var hands = player.hands
+	var walk: FenWalk = hands.world.get_node("Fen")._fen.walk
+	var has_looked := false
+	while not hands.is_late():
+		var place := FenInside.inside(hands.world.player.position)
+		if walk.from == bank and not walk.is_under_way and FenInside.bank_at(hands.world.player.position) == bank:
+			break
+		if not hands.is_free():
+			break
+		var ahead := 14.0 if bank == FenWalk.Bank.FAR else -14.0
+		hands._hold(hands._direction(FenInside.at(FenWalk.place_at(FenWalk.nearest(place) + ahead)) - hands.world.player.position, 4.0))
+		await hands.frame()
+		if not has_looked and absf(walk.walked - FenWalk.length() / 2.0) < 10.0:
+			has_looked = true
+			hands.let_go()
+			await player.take("on the way")
+	hands.let_go()
+
+
+func _read_far_stone() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(FenInside.at(Vector2(306, 84)), 8.0):
+		return "cannot get to the stone"
+	await hands.press(KEY_F)
+	await player.take()
+	await hands.finish_talking()
+	return "" if _fact(Fen.STONE_READ) == true else "the stone tells nothing"
+
+
+func _come_back_over_fen() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(FenInside.at(Vector2(250, 96)), 8.0):
+		return "cannot get back to the edge"
+	await _follow_her(FenWalk.Bank.NEAR)
+	if not await hands.walk_to(FenInside.at(FenInside.BY_WAY_IN), 8.0):
+		return "nobody brings the player back"
+	hands._hold(Vector2.DOWN)
+	await hands.until(func() -> bool: return not _is_at_graves(), 5.0)
+	hands.let_go()
+	await hands.wait(0.5)
+	await player.take()
+	return "" if not _is_at_graves() else "there is no way back"
+
+
+func _see_wader() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(SpiritSights.AT_MILL + Vector2(-60, 126), 12.0):
+		return "cannot get to the wheel"
+	await player.take("it sits down beside nobody")
+	if not await hands.until(func() -> bool: return not hands.is_free(), 60.0):
+		return "nobody is there"
+	await player.take()
+	await hands.finish_talking()
+	return "" if hands.main.session.journal.has_seen_spirit(SpiritSights.WADER) else "the journal does not have it"
+
+
+func _read_about_spirits() -> String:
+	var problem := await _open_journal()
+	if not problem.is_empty():
+		return problem
+	# Back past the first page is the last.
+	var screen: Control = player.hands.main.journal
+	for page: int in screen.page_count():
+		if screen._page == screen.page_count() - 1:
+			break
+		await player.hands.press(KEY_Q)
+	await player.hands.wait(0.4)
+	await player.look_for_cut_text()
+	await player.take()
+	await _close_menus()
+	return "" if screen._name.text == "Who was here before" else "the last page is '%s'" % screen._name.text
 
 
 # --- The farms ---

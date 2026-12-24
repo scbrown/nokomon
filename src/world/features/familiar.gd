@@ -216,6 +216,10 @@ func line_at(place: Vector2) -> String:
 			return "{name} hides behind your boots. The clinic smells of soap."
 		ClinicInside.Area.SANCTUARY:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
+	if session.familiar.shows_spirits():
+		var hint := SpiritSights.hint(place, session.world_state)
+		if not hint.is_empty():
+			return hint
 	if ExplorationWorld.is_at_farms(place):
 		return _line_at_farms(place)
 	if place.x >= ExplorationWorld.HOLLOW_X:

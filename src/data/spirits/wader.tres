@@ -12,11 +12,11 @@ script = ExtResource("1")
 id = &"wader"
 sort_order = 30
 title = "The old wader"
-whereabouts = "After dusk, where the water of the spring is"
-story = "It lived in the pool before there was a mill, and came to Brassleaf with the water."
+whereabouts = "After dusk, where the spring runs"
+story = "It lived in the pool before the mill."
 after = &"water_goes_to"
 after_words = Dictionary[String, String]({
-"town": "The water has come to town a second time.",
-"pool": "You have sent the water back, and it has gone home."
+"town": "The water came to town once more.",
+"pool": "It has gone home with the water."
 })
 picture = SubResource("3")

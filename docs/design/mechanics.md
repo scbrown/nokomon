@@ -30,7 +30,9 @@ what lies buried nearby and opens the way to an old den. A Mossling that reads t
 player's footprints in the moss teaches it the third: it follows tracks, and one of them
 leads to a sleeper whom nobody finds without it. An old Mirewarden at the ice pond south of
 the town teaches it the fourth: it swims, and takes a line over deep water, on which the
-player follows.
+player follows. At the old graves behind Fernwood an Ampust counts one more than there are
+stones, and whoever stands still with it learns why: from then on the familiar shows who was
+here before.
 
 Words help on the way: the signpost where the path leaves the town names what lies
 west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
@@ -150,6 +152,14 @@ once, and friends in the sanctuary look towards the shelter where they are chose
 - **Swimming afterwards:** never equipped and never asked for beyond the key at the line. Its
   tail stays dark blue, beside the light on its ears, the earth on its paws and the
   moss on its snout (**Proposal**).
+- **Showing who was here:** the vision says that the world contains spiritual creatures, too.
+  They are somebody who has been, no monster and no fright: pale, busy with what they always
+  did, and gone when the player walks on. At certain places and hours the familiar sits down beside
+  nobody, and whoever stands still there sees them. Each tells one thing about the mill, the
+  railway, the farms or the old route that nobody living says, and the old wader at the
+  mill shows the answer about the water from another side, whichever it was. One of
+  them leads over a fen, on moss that bears only where she has just walked. Who, where, when and why:
+  [spirits.md](spirits.md) (**Proposal**).
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -516,6 +526,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
 | Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
 | Mirewarden | the old one of the ice pond takes small ones across **in the evening**, once the player has read the stone there |
+| Those who were here before | the old wader from dusk until the morning, one before the cold engine in the first two minutes of the morning, one at the farms in the evening, and the first in the row on the fen from dusk until the morning, see [spirits.md](spirits.md) |
 | Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 
@@ -532,8 +543,8 @@ their shape.
 
 ## The Field Journal
 
-USE on the Field Journal in the satchel opens it: two pages for each species and two
-for what the player has decided. Learning about creatures is worth something here,
+USE on the Field Journal in the satchel opens it: two pages for each species, two
+for what the player has decided, and two for those who were here before. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -565,6 +576,8 @@ because what a page says helps the next time (all of this is a **Proposal**).
   nobody, so its page is full without friendship.
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
+- **Who was here before** has only those who were seen, with where and when, and what a later
+  decision has added. It never says how many there are or that somebody is missing.
 - **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
   journal are only a first proposal for the owner, taken from their `species_text`.
 - **Older saves** know the friendships and the battles with Corin and Antlermoth from
@@ -586,6 +599,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name`; `against_full_party`: who else comes against six; `ready_margin` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
+| `src/data/spirits/` | `SpiritDefinition` | `id`, `sort_order`, `title`, `whereabouts`, `story`, `after` (a fact) and `after_words` (what each of its values adds), `picture` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 | `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
@@ -756,6 +770,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `shelter_watched` (the small ones have been seen there),
 `adaptation_swim`, `pond_found`, `pond_line_across` (the line is around the far post),
 `pond_stone_read`, `pond_ferry_seen` (somebody was seen being taken over in the evening),
+`adaptation_reveal`, `graves_found`, `graves_stone_laid`, `fen_crossed`, `fen_stone_read`, and
+`spirit_seen_` with the ID of a file in `src/data/spirits/`,
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
@@ -881,7 +897,11 @@ steps follow the play-through above:
 | The jetty | the water is decided, `shelter_open`, and not `adaptation_swim` |
 | The crossing | as the jetty, with `adaptation_swim` and not `pond_stone_read` |
 | The evening | as the crossing, with `pond_stone_read` and not `pond_ferry_seen` |
-| The farms | the water is decided, `pond_ferry_seen`, and not `farms_found` |
+| The graves | as the evening, with `pond_ferry_seen` and not `adaptation_reveal` |
+| The seventh stone | as the graves, with `adaptation_reveal` and not `graves_stone_laid` |
+| The mill, or the pool | as the stone, with `graves_stone_laid` and not `spirit_seen_wader`; it names the place where the water is |
+| The fen | as that, with `spirit_seen_wader` and not `fen_crossed` |
+| The farms | the water is decided, `fen_crossed`, and not `farms_found` |
 | Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
 | The old path | both are heard, and not `old_path_herd_seen` |
 | The gate | the herd was seen too, and no `old_path_goes` |
@@ -893,7 +913,7 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond and the farms are no part of the
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond, the graves and the farms are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
@@ -934,6 +954,10 @@ hour and the rain are the same as in the town, and a save made there goes on in 
 stands on its head. `limit_step` keeps the player on ground and planks, and `pull` moves the
 raft and the player along the line. A feature with water sets `is_deep` of the familiar's
 feature: where that is true the familiar swims, whoever sent it.
+
+`FenInside` with the feature `fen.gd` is the old graves and the fen, at y 17400 to 18840, with the
+light and the rain of the hour; a save made there goes on in front of it. `limit_step` asks
+`FenWalk` what bears just now.
 
 **Places stay apart.** The camera must never show two of them at once, so
 `tests/test_places_apart.gd` collects them all and fails with both names if two overlap. It
@@ -1137,6 +1161,8 @@ each of them.
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
 | Kilnvole's way home | from 1860, 500 south past the pool, and west along the lower path to 1530, 945 | shelter |
 | Way to the ice pond | 690 to 756, 1057 to 1088; sign at the end of the fence, 510, 1005 | pond; it lies below the world |
+| Way to the old graves | 1695 to 1755, 0 to 51; stone at 1776, 102 | fen; it lies below the world |
+| Those who were here before | 828, 303 at the mill, with a bowl at 867, 312, or 1605, 720 in the pool; 84, 555 on the rails; source pixels 1186, 206 of the farms | spirits |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
@@ -1345,6 +1371,9 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
   goes into the water is heard as `world/snag`, a little higher.
+  At the old graves it is the slow drip of the choked pool. The fifth thing that the familiar learns,
+  the seventh stone and those who are seen have the sounds of the glow, of a landmark and of the
+  herd, each deeper, so none of them adds a file.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

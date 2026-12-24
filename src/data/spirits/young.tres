@@ -12,10 +12,10 @@ script = ExtResource("1")
 id = &"young"
 sort_order = 10
 title = "The seventh"
-whereabouts = "At the old graves in north Fernwood"
-story = "Too small for any stone that was there. An Ampust has counted this one all the same."
+whereabouts = "The old graves in north Fernwood"
+story = "Too small for any stone that was there, and counted all the same."
 after = &"graves_stone_laid"
 after_words = Dictionary[String, String]({
-"true": "Now there is a stone, and at dusk somebody comes over the fen."
+"true": "Now there is one."
 })
 picture = SubResource("3")

@@ -73,6 +73,14 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**Somebody who was here before.** Behind Fernwood six old stones stand in a row, and an
+Ampust counts them and comes to seven. Stand still with it, and your familiar learns to show
+who once lived or walked in the valley. They are no monsters and want nothing from you; each tells
+something that nobody living says. After dusk one of them goes over a fen where there is no way,
+and the moss holds for whoever walks behind her.
+
+<img src="design/verification/spirits/10-by-night.png" width="560" alt="A dark fen at night. A pale, see-through deer with wide antlers and a small one behind it walk between dead birches, and behind them lies a winding row of moss cushions that rise from the water only where they have walked. The player follows with the glowing familiar.">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
@@ -140,7 +148,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking and swimming. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming and showing who was here before. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

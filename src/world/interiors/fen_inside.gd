@@ -82,7 +82,7 @@ const THINGS: Array[Array] = [
 	["/reeds_green", 16, 262], ["/reeds_green", 430, 290], ["/reeds_green", 432, 222], ["/reeds_green", 14, 132], ["/reeds_green", 422, 132],
 	["/reeds_green", 28, 338], ["/reeds_green", 416, 340],
 	# The bank with the graves.
-	["tree_oak", 14, 396], ["tree_birch", 38, 452], ["shrub_fern", 78, 454], ["tree_fir", 112, 494], ["shrub_berry", 156, 456], ["tree_oak", 200, 508],
+	["tree_oak", 14, 396], ["tree_birch", 18, 474], ["shrub_fern", 78, 454], ["tree_fir", 112, 494], ["shrub_berry", 156, 456], ["tree_oak", 200, 508],
 	["shrub_fern", 246, 460], ["tree_birch", 290, 482], ["shrub_fern", 316, 452], ["tree_fir", 398, 478], ["tree_oak", 436, 424], ["shrub_berry", 400, 368],
 	["/farm/waystone_tracks", 386, 420],
 	["flowers_pale", 112, 424], ["grass", 176, 428], ["grass", 40, 372], ["ferns", 276, 432], ["flowers_pale", 214, 424], ["stones", 334, 372], ["grass", 142, 372],
@@ -102,8 +102,7 @@ var walk := FenWalk.new()
 var is_stone_laid := false:
 	set(value):
 		is_stone_laid = value
-		if _seventh != null:
-			_seventh.position = at(SEVENTH if value else LOOSE_STONE)
+		_seventh.position = at(SEVENTH if value else LOOSE_STONE)
 
 var _seventh: Sprite2D
 
@@ -152,7 +151,6 @@ func _ready() -> void:
 		WorldArt.stand(self, _picture("/spirits/" + grave[0]), at(Vector2(grave[1], grave[2])))
 	WorldArt.stand(self, _picture("/spirits/fen_stone"), at(STONE))
 	_seventh = WorldArt.stand(self, _picture("/spirits/grave_seventh"), at(LOOSE_STONE))
-	is_stone_laid = is_stone_laid
 
 
 ## Where a step of the player ends: on a bank, sliding along things, or on the moss that
@@ -212,10 +210,12 @@ func _draw_water(water: Node2D) -> void:
 		var row := 0 if y == 0 else (2 if y == rows - 1 else 1)
 		for x in int(WATER.size.x) / TILE:
 			var place := Rect2(at(WATER.position + Vector2(x, y) * TILE), Vector2.ONE * TILE * PIXEL)
-			if row == 1 and (x * 3 + y * 5) % 3 != 0:
-				# The specks of the picture would stand in rows without this.
+			if row == 1:
+				# The specks of the picture would stand in rows, so there are some of its own.
 				water.draw_rect(place, MURK)
-				if (x + y * 2) % 3 == 0:
-					water.draw_rect(Rect2(place.position + Vector2(7, 19) * PIXEL, Vector2(5, 1) * PIXEL), SCUM)
+				var number := hash(Vector2i(x, y))
+				for speck in number % 3:
+					var corner := Vector2(number / (7 + speck) % 26, number / (31 + speck * 6) % 30)
+					water.draw_rect(Rect2(place.position + corner * PIXEL, Vector2(3 + speck * 2, 1) * PIXEL), SCUM)
 			else:
 				water.draw_texture_rect_region(WATER_PICTURE, place, Rect2(TILE, row * TILE, TILE, TILE))

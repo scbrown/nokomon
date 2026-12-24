@@ -23,8 +23,9 @@ const SPEED := 44.0
 ## She stops when they are so far behind, and goes on when they are this near again.
 const WAIT := 74.0
 const GO_ON := 46.0
-## Whoever comes so near to her on a bank is taken along.
-const MEET := 58.0
+## Whoever comes so near to her on a bank is taken along. What there is to see on the far
+## bank is farther off than that.
+const MEET := 36.0
 ## Whoever has left the way for so long does not want to go over now.
 const PATIENCE := 4.0
 

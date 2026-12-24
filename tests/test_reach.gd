@@ -8,6 +8,7 @@ const Milliner := preload("res://src/world/features/milliner.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
 const Pond := preload("res://src/world/features/pond.gd")
+const Fen := preload("res://src/world/features/fen.gd")
 
 var failures := 0
 ## Species that can travel with the player.
@@ -36,9 +37,11 @@ func _test_creatures() -> void:
 	for condition in ContentCatalog.recruitment_conditions():
 		_expect(friends.any(func(id: StringName) -> bool: return condition in [ContentCatalog.creature(id).recruitment, ContentCatalog.creature(id).observation]), "%s is used" % condition.id)
 	for adaptation in ContentCatalog.adaptations():
-		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id) or adaptation.id == &"swim", "%s can be learned" % adaptation.id)
+		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id) or adaptation.id in [&"swim", &"reveal"], "%s can be learned" % adaptation.id)
 	# Its teacher is no wild one: the old Mirewarden of the ice pond, which is always there.
 	_expect(ContentCatalog.creature(Pond.SPECIES).adaptation_id == &"swim", "and swimming at the pond")
+	# And this one counts at the old graves, whether the player has one or not.
+	_expect(ContentCatalog.creature(Fen.SPECIES).adaptation_id == &"reveal", "and showing who was here at the graves")
 
 
 ## As the design page says.

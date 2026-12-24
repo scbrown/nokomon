@@ -382,8 +382,12 @@ func _test_reading() -> void:
 	await _key(KEY_A)
 	await _key(KEY_Q)
 	await _key(KEY_Q)
-	_expect(screen._page == last and _title() == "What you decided", "back past the first is the last: %d" % screen._page)
+	_expect(screen._page == last and _title() == "Who was here before", "back past the first is the last: %d" % screen._page)
+	_expect(_says("Nobody yet"), "nobody was seen so far")
+	await _key(KEY_Q)
+	_expect(_title() == "What you decided", "before it are the decisions")
 	_expect(_says("Nothing yet"), "no decision so far")
+	await _key(KEY_E)
 	_expect(screen._tabs[last].has_focus(), "the tab has the focus")
 	await _key(KEY_ESCAPE)
 	_expect(not screen.visible and main.inventory.visible, "keys: Escape leads back to the satchel")
@@ -468,13 +472,21 @@ func _test_room() -> void:
 	main.session.note_friends()
 	for fact: Array in [[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [&"water_goes_to", "town"]]:
 		main.session.world_state.set_fact(fact[0], fact[1])
+	for spirit in ContentCatalog.spirits():
+		main.session.journal.note_spirit(spirit.id)
+		if not spirit.after.is_empty():
+			main.session.world_state.set_fact(spirit.after, main.session.world_state.get_fact(spirit.after, true))
 	var screen := main.journal
 	screen.open()
 	for page in screen.page_count():
 		screen.turn_to(page)
 		await _settle()
 		_expect_room(screen, _title())
-		_expect(screen._leaf.visible == (page < screen.page_count() - 1), "%s: a leaf in a full page" % _title())
+		_expect(screen._leaf.visible == (page < screen._species.size()), "%s: a leaf in a full page" % _title())
+	for spirit in ContentCatalog.spirits():
+		_expect(_says(spirit.title), "%s is on the last page" % spirit.id)
+	screen.turn_to(screen._species.size())
+	await _settle()
 	_expect(_says("The price"), "the page of decisions tells the price")
 	main.session.world_state.set_fact(&"water_goes_to", "pool")
 	screen._show_page()
