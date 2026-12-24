@@ -5,6 +5,11 @@ extends CharacterBody2D
 const FEET := -8.0
 ## The lower edge of the feet, counted from that position.
 const GROUND := 3
+## The part of the picture that has to be seen, in source pixels from that position.
+const BODY := Rect2(-6, -18, 12, 20)
+const WAYS: Dictionary[String, Vector2] = {
+	"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN,
+}
 const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres")
 
 @export var movement_speed := 220.0
@@ -28,6 +33,12 @@ func _ready() -> void:
 	add_child(_sprite)
 	WorldArt.cast_shadow(_sprite, GROUND)
 	WorldArt.play(_sprite, &"idle_down")
+	add_to_group(SeeThrough.SEEN)
+
+
+## The direction in which the player looks.
+func ahead() -> Vector2:
+	return WAYS[_facing]
 
 
 func _physics_process(_delta: float) -> void:

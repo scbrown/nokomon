@@ -17,8 +17,9 @@ One run through the lesson, a track and what lies at its end, in the running gam
 | [16](16-journal-kilnvole.png), [16](16-journal-mossling.png) | What the Field Journal says afterwards |
 | [17](17-others-walk-too.png), [18](18-water-in-the-prints.png) | The tracks of others, and in the rain |
 | [19](19-party-screen.png) | The adaptation on the party screen |
+| [20](20-upright-gap.png), [21](21-upright-too-loud.png), [journal](16-journal-kilnvole-upright.png) | The same in an upright window |
 
-Taken with, for each of the parts `lesson`, `way`, `clearing`, `journal` and `others`,
+Taken with, for each of the parts `lesson`, `way`, `clearing`, `journal`, `upright` and `others`,
 
     godot --path . --fixed-fps 60 --script res://tests/tools/capture_tracking.gd -- <folder> <part> [frames folder]
 

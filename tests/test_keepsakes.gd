@@ -35,7 +35,12 @@ func _run() -> void:
 		_expect(place.distance_to(newcomer) > 2 * feature.REACH, "nor where a new one moves in")
 		main.world.place_player(place - Vector2(feature.REACH + 6, 0))
 		await _press()
-		_expect(not main.dialogue.visible, "%s is out of reach" % item_id)
+		_expect(main.session.inventory.find_entry(item_id) == null, "%s is out of reach" % item_id)
+		# Somebody else may stand ahead there and answer.
+		for line in 9:
+			if main.dialogue.visible:
+				await _press()
+		_expect(not main.dialogue.visible, "and whoever answers comes to an end")
 
 		main.world.place_player(place + Vector2(0, 40))
 		if is_gift:

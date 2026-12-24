@@ -110,6 +110,7 @@ func _never_learned() -> void:
 	_expect(_familiar._sender == null, "and stays with the player")
 	_expect(_seen(Shelter.SPAWN) > 3, "the prints are there for everybody: %d" % _seen(Shelter.SPAWN))
 	_main.world.place_player(Shelter.DOOR)
+	_expect(_shelter.mark_over(Shelter.DOOR) == WorldFeature.NOBODY, "no mark gives the bushes away")
 	await _press(KEY_F)
 	await _finish_talk()
 	await _walk("move_down", 60)
@@ -210,6 +211,9 @@ func _follow() -> void:
 	await _stand_at_tracks(5, 10)
 	_expect(_tracking.is_following(), "it finds the tracks by itself")
 	_expect(_tracking._track.maker == Shelter.SPAWN, "those of the night")
+	var words: Label = _tracking._words
+	var over: float = _main.world.player.position.y - words.get_global_rect().end.y
+	_expect(words.visible and over > 40.0 and over < 130.0, "the words are over the player, clear of both: %s" % over)
 	# It waits, and looks back.
 	await _until(func() -> bool: return _tracking._waits)
 	await _physics(20)
@@ -232,6 +236,10 @@ func _follow() -> void:
 	await _go_after()
 	_expect(_fact(Shelter.OPEN) and _saved(Shelter.OPEN) == true, "at the end is the way through the bushes, and it is saved")
 	_expect(_shelter._gap.visible and not _shelter._bush.visible, "which is seen now")
+	_expect(_shelter.mark_over(Shelter.DOOR) != WorldFeature.NOBODY, "and has a mark")
+	var inside := GladeInside.at(GladeInside.MAT.get_center())
+	_expect(_shelter.mark_over(inside) != WorldFeature.NOBODY, "as the way out has")
+	_expect(_shelter.mark_over(GladeInside.at(GladeInside.SLEEPER)) == WorldFeature.NOBODY, "but not the sleeper")
 	await _finish_talk()
 
 

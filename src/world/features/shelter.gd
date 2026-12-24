@@ -30,6 +30,8 @@ const DOOR := GladeInside.DOOR
 ## Whoever walks down here goes in.
 const DOORWAY := Rect2(1500, 933, 60, 27)
 const REACH := 75.0
+## In the dark of the gap. The player comes from above and would be under a higher one.
+const MARK := Vector2(0, 21)
 const FADE_SECONDS := 0.18
 
 ## How loud the player is, from 0 to 1. Standing still, it gets quiet again.
@@ -133,16 +135,23 @@ func setup() -> void:
 	_lay_tracks()
 
 
+## Over the way through, on both sides of it.
+func mark_over(player_position: Vector2) -> Vector2:
+	if _is_fading:
+		return NOBODY
+	if GladeInside.has_place(player_position):
+		return GladeInside.at(GladeInside.MARK) if GladeInside.is_in(player_position, GladeInside.MAT) else NOBODY
+	return DOOR + MARK if _is_open() and player_position.distance_to(DOOR) <= REACH else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true
+	if mark_over(player_position) == NOBODY:
+		return false
 	if GladeInside.has_place(player_position):
-		if GladeInside.is_in(player_position, GladeInside.MAT):
-			_go(DOOR, "up")
-			return true
-		return false
-	if not _is_open() or player_position.distance_to(DOOR) > REACH:
-		return false
+		_go(DOOR, "up")
+		return true
 	_go(GladeInside.at(GladeInside.BY_WAY_IN), "down")
 	return true
 

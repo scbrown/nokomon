@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/world/exploration_world.tscn" id="2_world"]
@@ -7,12 +7,11 @@
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="5_dialogue"]
 [ext_resource type="Script" path="res://src/ui/party/party_screen.gd" id="6_party"]
 [ext_resource type="Script" path="res://src/ui/progress/progress_screen.gd" id="6_progress"]
-[ext_resource type="Script" path="res://src/ui/prompts/prompt_label.gd" id="9_prompt"]
+[ext_resource type="Script" path="res://src/ui/prompts/key_line.gd" id="9_prompt"]
 [ext_resource type="Script" path="res://src/ui/controls/touch_controls.gd" id="10_touch"]
 [ext_resource type="Script" path="res://src/ui/notice/notice_line.gd" id="7_notice"]
 [ext_resource type="Script" path="res://src/ui/pause/pause_menu.gd" id="8_pause"]
 [ext_resource type="Script" path="res://src/ui/journal/journal_screen.gd" id="9_journal"]
-[ext_resource type="LabelSettings" path="res://src/ui/theme/prompt_letters.tres" id="9_letters"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -39,17 +38,7 @@ offset_bottom = 64.0
 script = ExtResource("7_notice")
 
 [node name="Prompt" type="Label" parent="Interface/Hud"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -54.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-label_settings = ExtResource("9_letters")
-text = "CONTROLS"
+layout_mode = 0
 horizontal_alignment = 1
 script = ExtResource("9_prompt")
 

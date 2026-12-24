@@ -15,9 +15,25 @@ const TABS := Rect2(28, 15, 1232, 72)
 const TAB_GAP := 8.0
 const WIDEST_TAB := 104.0
 const BOOK := Rect2(28, 78, 1224, 564)
+const FOOTER := Rect2(28, 648, 1224, 54)
 ## All places here are for this size. A higher window makes the book higher, and a wider
 ## one leaves it in the middle.
 const DESK := Vector2(1280, 720)
+## The same for an upright window: the tabs in two rows, and one page above the other.
+const UPRIGHT_TABS := Rect2(12, 15, 696, 72)
+const UPRIGHT_ROW := 66.0
+const UPRIGHT_BOOK := Rect2(12, 144, 696, 1008)
+const UPRIGHT_STATUS := Rect2(12, 1158, 696, 54)
+const UPRIGHT_FOOTER := Rect2(12, 1218, 696, 54)
+const UPRIGHT_DESK := Vector2(720, 1280)
+## The cover around the pages.
+const COVER := 15.0
+## The leaf is between the picture and the edge of the page, so far from that edge and
+## from the top of the book.
+const LEAF := Vector2(115, 123)
+## From the lower corners of the book.
+const ARROW := Vector2(32, 60)
+const ARROW_NEXT := 76.0
 const DECISIONS_LEFT := 1
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
@@ -46,6 +62,15 @@ var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
+var _desk_size := DESK
+var _book_place := BOOK
+var _book: PanelContainer
+var _pages: BoxContainer
+var _arrows: Array[TextureRect] = []
+var _footer: PanelContainer
+var _footer_row: HBoxContainer
+## Upright, the status has a strap of its own.
+var _status_strap: PanelContainer
 var _left: VBoxContainer
 var _right: VBoxContainer
 var _leaf: TextureRect
@@ -127,7 +152,7 @@ func _on_book_input(event: InputEvent) -> void:
 			_turn_by(-1 if _swiped > 0.0 else 1)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not _has_swiped and absf(_swiped) < TAP_SLACK:
-			_turn_by(1 if event.position.x > BOOK.size.x / 2.0 else -1)
+			_turn_by(1 if event.position.x > _book.size.x / 2.0 else -1)
 
 
 func _turn_by(step: int) -> void:
@@ -138,12 +163,12 @@ func _turn_by(step: int) -> void:
 func _play_turn(direction: int) -> void:
 	if _turn != null:
 		_turn.kill()
-	var room := BOOK.size.x - TURN_WIDTH - 30.0
+	var room := _book_place.size.x - TURN_WIDTH - 2 * COVER
 	_turning.show()
 	_turn = create_tween()
 	_turn.tween_method(func(part: float) -> void:
 		var along := part if direction < 0 else 1.0 - part
-		_turning.position.x = BOOK.position.x + 15.0 + snappedf(room * along, PIXEL)
+		_turning.position.x = _book_place.position.x + COVER + snappedf(room * along, PIXEL)
 	, 0.0, 1.0, TURN_SECONDS)
 	_turn.tween_callback(_turning.hide)
 
@@ -348,54 +373,82 @@ func _build_interface() -> void:
 	_desk.anchor_right = 0.5
 	_desk.anchor_top = 0.0
 	_desk.anchor_bottom = 1.0
-	_desk.offset_left = -DESK.x / 2.0
-	_desk.offset_right = DESK.x / 2.0
 	add_child(_desk)
 	for index in page_count():
 		_tabs.append(_build_tab(index))
 	for index in _tabs.size():
 		_tabs[index].focus_neighbor_left = _tabs[index].get_path_to(_tabs[index - 1])
 		_tabs[index].focus_neighbor_right = _tabs[index].get_path_to(_tabs[(index + 1) % _tabs.size()])
+		# There may be a second row, but only a turned page moves the focus.
+		_tabs[index].focus_neighbor_top = ^"."
+		_tabs[index].focus_neighbor_bottom = ^"."
 
-	var cover := PanelContainer.new()
-	cover.theme_type_variation = &"JournalCover"
-	_put(cover, BOOK, true)
-	cover.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	cover.gui_input.connect(_on_book_input)
-	var pages := HBoxContainer.new()
-	pages.add_theme_constant_override("separation", 0)
-	pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cover.add_child(pages)
-	_left = _build_page(pages, &"JournalPageLeft", 6)
-	_right = _build_page(pages, &"JournalPageRight", 3)
+	_book = PanelContainer.new()
+	_book.theme_type_variation = &"JournalCover"
+	_book.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_book.gui_input.connect(_on_book_input)
+	_desk.add_child(_book)
+	_pages = BoxContainer.new()
+	_pages.add_theme_constant_override("separation", 0)
+	_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.add_child(_pages)
+	_left = _build_page(&"JournalPageLeft", 6)
+	_right = _build_page(&"JournalPageRight", 3)
 	_leaf = InventoryScreen.make_picture(preload("res://assets/gen/journal_leaf_fern.png"))
-	# Between the picture and the edge of the page.
-	_put(_leaf, Rect2(Vector2(525, 201), _leaf.custom_minimum_size))
-	_add_arrow(preload("res://assets/gen/journal_previous.png"), Vector2(60, 582))
-	_add_arrow(preload("res://assets/gen/journal_next.png"), Vector2(1176, 582))
+	_desk.add_child(_leaf)
+	# A tap anywhere on a page turns it. These only show it.
+	for texture: Texture2D in [preload("res://assets/gen/journal_previous.png"), preload("res://assets/gen/journal_next.png")]:
+		_arrows.append(InventoryScreen.make_picture(texture))
+		_desk.add_child(_arrows.back())
 	_turning = PanelContainer.new()
 	_turning.theme_type_variation = &"JournalPageTurning"
-	_put(_turning, Rect2(BOOK.position + Vector2(0, 15), Vector2(TURN_WIDTH, BOOK.size.y - 30)), true)
 	_turning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_turning.hide()
+	_desk.add_child(_turning)
 	_build_footer()
+	Upright.follow(self, _arrange)
 
 
-## A tap anywhere on a page turns it. This only shows it.
-func _add_arrow(texture: Texture2D, place: Vector2) -> void:
-	var arrow := InventoryScreen.make_picture(texture)
-	_put(arrow, Rect2(place, arrow.custom_minimum_size), true, true)
+func _arrange(upright: bool) -> void:
+	_desk_size = UPRIGHT_DESK if upright else DESK
+	_desk.offset_left = -_desk_size.x / 2.0
+	_desk.offset_right = _desk_size.x / 2.0
+	var tabs := UPRIGHT_TABS if upright else TABS
+	var step := _tab_size.x + TAB_GAP
+	var in_a_row := ceili(_tabs.size() / 2.0) if upright else _tabs.size()
+	for index in _tabs.size():
+		var place := Vector2((index % in_a_row) * step, floorf(float(index) / in_a_row) * UPRIGHT_ROW)
+		_put(_tabs[index], Rect2(tabs.position + place, _tab_size))
+	_book_place = UPRIGHT_BOOK if upright else BOOK
+	_put(_book, _book_place, true)
+	_pages.vertical = upright
+	var width := _book_place.size.x - 2 * COVER
+	for page: Control in _pages.get_children():
+		page.custom_minimum_size.x = width if upright else width / 2.0
+	# The upper page takes what it needs, and the lower one the rest.
+	(_pages.get_child(0) as Control).size_flags_vertical = Control.SIZE_FILL
+	var edge := _book_place.end.x - COVER if upright else _book_place.get_center().x
+	_put(_leaf, Rect2(Vector2(edge - LEAF.x, _book_place.position.y + LEAF.y), _leaf.custom_minimum_size))
+	for index in _arrows.size():
+		var left := _book_place.position.x + ARROW.x if index == 0 else _book_place.end.x - ARROW_NEXT
+		_put(_arrows[index], Rect2(Vector2(left, _book_place.end.y - ARROW.y), _arrows[index].custom_minimum_size), true, true)
+	_put(_turning, Rect2(_book_place.position + Vector2(0, COVER), Vector2(TURN_WIDTH, _book_place.size.y - 2 * COVER)), true)
+	_status.reparent(_status_strap if upright else _footer_row, false)
+	if not upright:
+		_footer_row.move_child(_status, 0)
+	_status_strap.visible = upright
+	_put(_status_strap, UPRIGHT_STATUS, true, true)
+	_put(_footer, UPRIGHT_FOOTER if upright else FOOTER, true, true)
 
 
 ## On the desk. Its bottom edge, and its top one too, may go down with that of the window.
 func _put(control: Control, place: Rect2, bottom_moves := false, top_moves := false) -> void:
-	_desk.add_child(control)
 	control.anchor_top = 1.0 if top_moves else 0.0
 	control.anchor_bottom = 1.0 if bottom_moves else 0.0
 	control.offset_left = place.position.x
 	control.offset_right = place.end.x
-	control.offset_top = place.position.y - DESK.y * control.anchor_top
-	control.offset_bottom = place.end.y - DESK.y * control.anchor_bottom
+	control.offset_top = place.position.y - _desk_size.y * control.anchor_top
+	control.offset_bottom = place.end.y - _desk_size.y * control.anchor_bottom
 
 
 func _build_tab(index: int) -> Button:
@@ -404,7 +457,7 @@ func _build_tab(index: int) -> Button:
 	tab.clip_contents = true
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
-	_put(tab, Rect2(TABS.position + Vector2(index * (_tab_size.x + TAB_GAP), 0), _tab_size))
+	_desk.add_child(tab)
 	if index == _species.size():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	return tab
@@ -450,13 +503,13 @@ func _cover(picture: TextureRect, is_covered: bool) -> void:
 		picture.material = material_value
 
 
-func _build_page(parent: Control, look: StringName, gap: int) -> VBoxContainer:
+func _build_page(look: StringName, gap: int) -> VBoxContainer:
 	var page := PanelContainer.new()
 	page.theme_type_variation = look
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.custom_minimum_size.x = (BOOK.size.x - 30) / 2.0
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(page)
+	_pages.add_child(page)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", gap)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -465,28 +518,32 @@ func _build_page(parent: Control, look: StringName, gap: int) -> VBoxContainer:
 
 
 func _build_footer() -> void:
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"FooterStrap"
-	_put(panel, Rect2(28, 648, 1224, 54), true, true)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	panel.add_child(row)
+	_footer = PanelContainer.new()
+	_footer.theme_type_variation = &"FooterStrap"
+	_desk.add_child(_footer)
+	_status_strap = PanelContainer.new()
+	_status_strap.theme_type_variation = &"FooterStrap"
+	_desk.add_child(_status_strap)
+	_footer_row = HBoxContainer.new()
+	_footer_row.add_theme_constant_override("separation", 18)
+	_footer_row.alignment = BoxContainer.ALIGNMENT_END
+	_footer.add_child(_footer_row)
 	_status = InventoryScreen.make_label(&"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_status)
+	_footer_row.add_child(_status)
 	var hints := PromptLabel.new()
 	hints.theme_type_variation = &"BrassLabel"
 	hints.show_prompt("{page_previous} / {page_next}  TURN THE PAGE", "", "TAP OR SWIPE  TURN THE PAGE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(hints)
+	_footer_row.add_child(hints)
 	# For the mouse and touch.
 	_back = Button.new()
 	_back.custom_minimum_size = Vector2(160, 48)
 	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_back.focus_mode = Control.FOCUS_NONE
 	_back.pressed.connect(close_requested.emit)
-	row.add_child(_back)
+	_footer_row.add_child(_back)
 	add_to_group(Prompts.GROUP)
 	refresh_prompts()
 

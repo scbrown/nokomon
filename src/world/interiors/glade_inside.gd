@@ -29,6 +29,8 @@ const SOLID: Array[Rect2] = [Rect2(140, 116, 88, 30)]
 ## Whoever walks up here goes out, and whoever comes in stands below it.
 const MAT := Rect2(140, 0, 40, 18)
 const BY_WAY_IN := Vector2(160, 30)
+## Where the mark hangs over the way out.
+const MARK := Vector2(160, -6)
 ## What the camera shows.
 const VIEW := Rect2(-54, -16, 427, 240)
 ## The forest lies around it.

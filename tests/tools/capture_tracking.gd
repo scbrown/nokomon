@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ##     godot --path . --fixed-fps 60 --script res://tests/tools/capture_tracking.gd -- <folder> <part> [frames folder]
 ##
-## The parts are lesson, way, clearing, journal and others, and can run side by side. With a second
+## The parts are lesson, way, clearing, journal, upright and others, and can run side by side. With a second
 ## folder it also saves every eighth frame of the way or the clearing, for a recording.
 ## Nothing is drawn between the pictures, so that it is quick without a graphics card.
 
@@ -65,6 +65,10 @@ func _run() -> void:
 			await _clearing()
 		"journal":
 			await _journal()
+		"upright":
+			root.min_size = Vector2i.ZERO
+			root.size = Vector2i(390, 800)
+			await _upright()
 		"others":
 			await _other_tracks()
 	_saves = null
@@ -159,6 +163,28 @@ func _journal() -> void:
 			_main.journal.open()
 			await _wait(0.3)
 			await _save("16-journal-%s" % FieldJournal.pages()[page].id)
+
+
+## The longest words and pages in a window that is higher than wide.
+func _upright() -> void:
+	await _journal()
+	_main.journal.hide()
+	_main._update_player_input()
+	_main.session.world_state.set_fact(Shelter.OPEN, true)
+	_shelter._show_bush()
+	_at_time(3, 60)
+	_stand_at(Shelter.DOOR + Vector2(0, -20), "down")
+	await _wait(0.5)
+	await _save("20-upright-gap")
+	await _walk("move_down", 0.5)
+	await _until(func() -> bool: return _shelter._is_inside)
+	await _wait(0.5)
+	await _save("22-upright-asleep")
+	await _walk("move_down", 0.4)
+	await _walk("move_left", 0.7)
+	await _walk("move_right", 0.7)
+	await _wait(0.3)
+	await _save("21-upright-too-loud")
 
 
 ## Those of the others, in the forest and in the rain.

@@ -90,6 +90,13 @@ func _process(_delta: float) -> void:
 		_turning_mill.pause()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	for place: Vector2 in [MILL_DOOR] + PEOPLE.values():
+		if player_position.distance_to(place) <= REACH:
+			return WorldArt.over_person(place)
+	return NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(MILL_DOOR) <= REACH:
 		_visit_mill()
@@ -199,6 +206,7 @@ func _build_turning_mill() -> void:
 	mill.position = MILL_FEET
 	mill.scale = Vector2.ONE * ExplorationWorld.PIXEL
 	mill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mill.add_to_group(SeeThrough.TALL)
 	_standing.add_child(mill)
 	mill.play()
 	_turning_mill = mill

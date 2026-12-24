@@ -8,13 +8,14 @@ extends Node
 @onready var journal: JournalScreen = $Interface/JournalScreen
 @onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
-@onready var prompt: PromptLabel = $Interface/Hud/Prompt
+@onready var prompt: KeyLine = $Interface/Hud/Prompt
 @onready var touch_controls: TouchControls = $TouchControls
 @onready var notice: NoticeLine = $Interface/Hud/Notice
 @onready var pause: PauseMenu = $Interface/PauseMenu
 
 ## The fact that the player was told how to look at the party and dress a friend.
 const PARTY_EXPLAINED := &"party_explained"
+const NOTHING_NEAR := "There is nothing close enough to interact with."
 ## The fact that a battle has said how its text goes on.
 const PACE_EXPLAINED := &"battle_pace_explained"
 ## What winning these battles changes for good.
@@ -28,12 +29,9 @@ var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
-var _was_walking := true
 
 
 func _ready() -> void:
-	if not OS.has_feature("web"):
-		get_viewport().get_window().min_size = Vector2i(640, 360)
 	inventory.hide()
 	inventory.close_requested.connect(_close_inventory)
 	inventory.item_action_requested.connect(_on_item_action_requested)
@@ -49,10 +47,11 @@ func _ready() -> void:
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
+	pause.visibility_changed.connect(func() -> void:
+		if pause.visible:
+			prompt.note_used(&"pause")
+	)
 	world.friend_welcomed.connect(_explain_party)
-	var actions := "{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY"
-	# The two bars on the screen need no words.
-	prompt.show_prompt(actions + "    {pause}  PAUSE", "", actions)
 	touch_controls.player = world.player
 	touch_controls.needs_back = func() -> bool: return party_screen.visible and not dialogue.visible
 	# Only the running game uses the player's save. A test or tool that adds this
@@ -73,16 +72,9 @@ func _ready() -> void:
 	inventory.contents_changed.connect(_on_satchel_changed)
 	progress.setup(session, dialogue, world)
 	notice.setup(session, world)
+	prompt.setup(session, world, touch_controls)
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
-
-
-## The buttons of the world count only while the player walks. A box that leaves the
-## bottom of the screen free names its own there.
-func _process(_delta: float) -> void:
-	if world.player.input_enabled != _was_walking:
-		_was_walking = not _was_walking
-		prompt.visible = _was_walking
 
 
 ## Before the interface, where TAB would only move the focus.
@@ -96,6 +88,7 @@ func _input(event: InputEvent) -> void:
 			_close_inventory()
 		else:
 			_open_inventory()
+			prompt.note_used(&"open_inventory")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_party"):
 		inventory.hide()
@@ -104,6 +97,7 @@ func _input(event: InputEvent) -> void:
 			_close_party()
 		else:
 			party_screen.open_party()
+			prompt.note_used(&"open_party")
 			Sound.play(&"world/satchel")
 			_update_player_input()
 		get_viewport().set_input_as_handled()
@@ -115,10 +109,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_covered():
 		return
 	if world.try_interact():
+		prompt.note_used(&"interact")
 		return
 	# With nothing at hand, the key cuts the guide's hint short.
 	if Sound.spoken_line().is_empty():
-		notice.text = "There is nothing close enough to interact with."
+		notice.text = NOTHING_NEAR
 	else:
 		Sound.stop_speaking()
 
@@ -127,8 +122,11 @@ func _is_covered() -> bool:
 	return inventory.visible or journal.visible or party_screen.visible or battle.visible or progress.visible or dialogue.visible
 
 
-## The player walks only while nothing covers the world.
+## The player walks only while nothing covers the world. Whatever covers it proves that
+## something was near.
 func _update_player_input() -> void:
+	if _is_covered() and notice.text == NOTHING_NEAR:
+		notice.text = ""
 	world.set_player_input_enabled(not _is_covered())
 
 
