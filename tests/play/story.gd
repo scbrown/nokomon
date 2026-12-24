@@ -20,6 +20,13 @@ const MOST_TRAINING := 40
 ## In the clinic, in source pixels like everything in ClinicInside.
 const BEFORE_DESK := Vector2(272, 284)
 const BEFORE_SHELTER := Vector2(70, 24)
+## The ways to play. In the last two the player goes nowhere but where the hint of
+## the game says; "badly" also strikes with anything and never heals by itself.
+const ALL := "all"
+const HINTS := "hints"
+const BADLY := "badly"
+## So often may following the hint lead to nothing before it counts as stuck.
+const MOST_IN_VAIN := 8
 const TOWN := "town"
 const POOL := "pool"
 
@@ -56,6 +63,8 @@ func steps(part: String) -> Array[Dictionary]:
 				_step("town_other", "Look at the town without the water", 120, ["decide_other"], _look_at_town.bind(POOL), _no_sluice),
 				_step("pool_other", "Look at the pool with the water", 120, ["decide_other"], _look_at_pool.bind(POOL), _no_sluice),
 			]
+	if player.order.get("way", ALL) != ALL:
+		return _guided_steps()
 	return [
 		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
 		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
@@ -63,6 +72,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("mossling", "Befriend Mossling with a treat", 180, ["familiar"], _befriend_mossling),
 		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
 		_step("dress", "Dress it", 90, ["mossling"], _dress),
+		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
@@ -81,6 +91,26 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN), _no_sluice),
 		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN), _no_sluice),
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
+		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
+	]
+
+
+## The story for somebody who only follows the hints.
+func _guided_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("friend", "Follow the hints to a first friend", 1200, ["familiar"], _follow_hints.bind(
+			func() -> bool: return _party().size() > 1)),
+		_step("newt", "Follow them to Brackenewt", 2400, ["friend"], _follow_hints.bind(_fact.bind(&"brackenewt_joined"))),
+		_step("glow", "Follow them to the glow", 1200, ["newt"], _follow_hints.bind(_fact.bind(&"adaptation_glow"))),
+		_step("ready", "Follow them until they lead to Corin", 7200, ["glow"], _follow_hints.bind(_leads_to.bind(StoryGuide.RIVAL))),
+		_step("corin", "Follow them until Corin is beaten", 7200, ["ready"], _follow_hints.bind(_fact.bind(&"rival_beaten"))),
+		_step("ready_again", "Follow them until they lead to the Hollow", 7200, ["corin"], _follow_hints.bind(_leads_to.bind(StoryGuide.HOLLOW))),
+		_step("antlermoth", "Follow them until Antlermoth is calm", 7200, ["ready_again"], _follow_hints.bind(_fact.bind(&"guardian_calmed"))),
+		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN)),
+		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN)),
+		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN)),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]
 
@@ -183,12 +213,16 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			await hands.until(
 				func() -> bool: return creature.behavior_rules.state == CreatureBehavior.State.SETTLED or not hands.is_free(), 3.0
 			)
-		if await hands.walk_to(creature.feet(), 60.0, creature):
+		# Somebody else may stand nearer and answer instead. Then come closer.
+		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
 			await hands.press(KEY_F)
 			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count or _friend_count() > friends:
 			break
+		# Somebody else stood nearer and answered. Lead it back to where it lives.
+		if creature.spawn.home.has_area():
+			await hands.walk_to(creature.spawn.home.get_center(), 60.0)
 	hands.answers.erase("Battle it")
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
@@ -402,6 +436,34 @@ func _dress() -> String:
 		await _close_menus()
 	remark = "wears %s" % ", ".join(friend.cosmetics.values())
 	return "" if friend.cosmetics.size() == 2 else "it wears %s" % friend.cosmetics
+
+
+func _look_through_satchel() -> String:
+	var hands = player.hands
+	var satchel: Control = hands.main.inventory
+	await hands.press(KEY_TAB)
+	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
+		return "the satchel does not open"
+	await hands.press(KEY_S)
+	if not satchel._status_label.text.begins_with("Sorted"):
+		return "nothing is sorted"
+	for category in InventoryScreen.CATEGORIES:
+		await hands.wait(0.2)
+		await player.look_for_cut_text()
+		await player.take(InventoryItemDefinition.category_name(category).to_lower().replace(" ", "-"))
+		await hands.press(KEY_E)
+	for category in InventoryScreen.CATEGORIES:
+		var ids: Array = satchel._visible_entries.map(func(entry: Variant) -> StringName: return entry.definition.id)
+		if ItemUse.COMPASS in ids:
+			await hands.push(satchel._item_buttons[ids.find(ItemUse.COMPASS)])
+			await hands.push(satchel._action_button)
+			break
+		await hands.press(KEY_E)
+	if not satchel._status_label.text.contains("needle"):
+		return "the compass does not answer: %s" % satchel._status_label.text
+	await player.take("used")
+	await hands.press(KEY_ESCAPE)
+	return "" if await hands.until(hands.is_free, 1.0) else "the satchel does not close"
 
 
 func _read_journal() -> String:
@@ -669,6 +731,109 @@ func _overcome(node_name: String, reach: float, fact: StringName, answer: String
 
 func _beat_corin() -> String:
 	return await _overcome("Rival", 72.0, &"rival_beaten", "Yes")
+
+
+# --- Where the hints lead ---
+
+
+func _hint() -> StringName:
+	var session: GameSession = player.hands.main.session
+	return StoryGuide.step(session.party, session.world_state)
+
+
+func _leads_to(step: StringName) -> bool:
+	return _hint() == step
+
+
+## Do what the hint says until `is_there`. Only the sensible player also goes to the
+## doctor unasked.
+func _follow_hints(is_there: Callable) -> String:
+	var is_careless: bool = player.mind.is_careless
+	var battles_before: int = player.battles.size()
+	var in_vain := 0
+	var hint := _hint()
+	while not is_there.call():
+		if player.hands.is_late() or in_vain >= MOST_IN_VAIN:
+			return "the hint '%s' leads to nothing" % hint
+		hint = _hint()
+		var count: int = player.battles.size()
+		if not is_careless and not (await _rest_if_weak()):
+			return "cannot get to the clinic"
+		var problem := await _do_what_it_says(hint)
+		await player.hands.finish_talking()
+		in_vain = in_vain + 1 if not problem.is_empty() or (count == player.battles.size() and hint == _hint()) else 0
+	var here: Array = player.battles.slice(battles_before)
+	remark = "%d battles, %d lost; %s" % [
+		here.size(), here.filter(func(battle: Dictionary) -> bool: return battle.result == "lost").size(), _levels()
+	]
+	return ""
+
+
+func _do_what_it_says(hint: StringName) -> String:
+	match hint:
+		StoryGuide.FIRST_FRIEND, StoryGuide.MORE_FRIENDS:
+			return await _seek(StoryGuide.next_friend(player.hands.main.session.world_state).id)
+		StoryGuide.PRACTICE:
+			return "" if await _practice() else "nobody to practice with"
+		StoryGuide.TWO_FIT, StoryGuide.REST:
+			return "" if await _rest() else "cannot rest"
+		StoryGuide.POOL:
+			return await _free_pool()
+		StoryGuide.LESSON:
+			return await _learn_glow()
+		StoryGuide.RIVAL:
+			return await _face("Rival", 72.0, &"rival_beaten", "Yes")
+		StoryGuide.HOLLOW:
+			return await _face("Guardian", 126.0, &"guardian_calmed", "Stand before it")
+	return "nothing to do for '%s'" % hint
+
+
+## Look for the friend that the hint speaks of.
+func _seek(spawn_id: StringName) -> String:
+	var found: VisibleCreature
+	for creature: VisibleCreature in player.hands.world._creatures:
+		if creature.spawn.id == spawn_id:
+			found = creature
+	if found.is_away:
+		await player.hands.walk_to(Vector2(820, 640))
+		if not await player.hands.until(func() -> bool: return not found.is_away, 120.0):
+			return "%s does not come" % spawn_id
+	var friends := _friend_count()
+	var battle := await _battle_with(found, BattleMind.Goal.BEFRIEND)
+	return "" if not battle.is_empty() or _friend_count() > friends else "cannot get near %s" % spawn_id
+
+
+## Battle whoever is nearest.
+func _practice() -> bool:
+	var hands = player.hands
+	var nearest: VisibleCreature
+	for creature: VisibleCreature in hands.world._creatures:
+		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
+			continue
+		var here: Vector2 = hands.world.player.position
+		if nearest == null or creature.feet().distance_to(here) < nearest.feet().distance_to(here):
+			nearest = creature
+	if nearest == null:
+		await hands.walk_to(Vector2(820, 640))
+		await hands.wait(5.0)
+		return false
+	player.hands.answers = ["Become a"] if not player.mind.is_careless else []
+	return not (await _battle_with(nearest, BattleMind.Goal.WIN)).is_empty()
+
+
+func _face(node_name: String, reach: float, fact: StringName, answer: String) -> String:
+	var hands = player.hands
+	if not player.mind.is_careless and not await _rest():
+		return "cannot rest"
+	var levels := _levels()
+	hands.answers = [answer] if player.mind.is_careless else [answer, "Become a"]
+	if not await hands.use(_person(node_name), reach):
+		return "%s does not answer" % node_name
+	await player.take("meeting")
+	await hands.finish_talking(900.0)
+	if _fact(fact) != true:
+		await player.find("the hint led to the %s too early, with %s" % [node_name.to_lower(), levels])
+	return ""
 
 
 func _enter_hollow() -> String:

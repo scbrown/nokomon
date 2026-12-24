@@ -3,6 +3,8 @@ extends SceneTree
 ## battle, a friend with a name, EXP and a save. The battle stays possible, leaving
 ## costs nothing, and whoever is not ready for food is met as before.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 const State := CreatureBehavior.State
 ## The Mossling's clearing.
 const CLEARING := Vector2(1180, 470)
@@ -18,9 +20,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_hand_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	_test_same_rules()

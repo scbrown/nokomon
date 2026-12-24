@@ -37,6 +37,7 @@ func _init() -> void:
 	_test_offering_food()
 	_test_opponent_choice()
 	_test_intent_is_kept()
+	_test_wild_ones_do_not_recover()
 	print("battle engine: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -578,11 +579,13 @@ func _test_intent_is_kept() -> void:
 		var expected: StringName = {
 			&"lullwing": &"hinder", &"dew_rest": &"recover", &"stoke": &"guard", &"shed_husk": &"guard",
 		}[move]
-		for choice in 4:
+		# Only wild ones take food, and those do not recover.
+		var recovers := expected == &"recover"
+		for choice in 3 if recovers else 4:
 			var enemy := _creature(&"kilnvole", 5, [&"ember_nip", move])
 			if move in [&"dew_rest", &"shed_husk"]:
 				enemy.current_hp = 20
-			var battle := BattleState.create([_creature(&"mirewarden", 5), _creature(&"ampust", 5)], [enemy], WILD)
+			var battle := BattleState.create([_creature(&"mirewarden", 5), _creature(&"ampust", 5)], [enemy], RIVAL if recovers else WILD)
 			_expect_equal(battle.enemy_intent(), expected, "the intent of %s" % move)
 			var events := battle.submit([
 				BattleAction.use_move(&"reed_lash"), BattleAction.use_move(&"still_pool"),
@@ -590,6 +593,15 @@ func _test_intent_is_kept() -> void:
 			][choice])
 			var data := _first(events, &"move", 1)
 			_expect(data.get("move") == move and data.get("kind") == expected, "%s after choice %d" % [move, choice])
+
+
+## A wild healer would only make its battle longer.
+func _test_wild_ones_do_not_recover() -> void:
+	for kind: BattleState.Kind in [WILD, RIVAL]:
+		var enemy := _creature(&"mossling", 5, [&"leaf_flick", &"dew_rest"])
+		enemy.current_hp = 5
+		var battle := BattleState.create([_creature(&"mossling", 5)], [enemy], kind)
+		_expect_equal(battle.enemy_intent(), &"strike" if kind == WILD else &"recover", "low on HP in battle %d" % kind)
 
 
 ## A creature that knows and has equipped exactly these moves, or its own.

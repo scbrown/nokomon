@@ -3,6 +3,8 @@ extends SceneTree
 ## a move does goes on in its line, a refusal waits, and no key does something that was
 ## meant for what was open before.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 var _main: Main
 var _screen: BattleScreen
@@ -15,6 +17,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")

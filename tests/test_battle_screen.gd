@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays whole battles through the real buttons of the running game, by keyboard,
 ## gamepad, mouse and touch, and checks that the screen shows what the engine decided.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const TREATS := [&"moss_biscuit", &"honeyed_seed"]
 
 var failures := 0
@@ -16,6 +17,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	Engine.time_scale = 30.0
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.

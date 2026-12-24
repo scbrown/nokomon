@@ -37,8 +37,6 @@ class SummaryRow:
 	var level: Label
 	var bar: ProgressBar
 	var news: Label
-	## Its new moves, on lines of their own, or null.
-	var moves: Label
 
 	## Show the row as it is after this share of the EXP, from 0 to 1.
 	func fill(share: float) -> void:
@@ -49,10 +47,8 @@ class SummaryRow:
 				_show(step, step.from + left)
 				break
 			left -= step.to - step.from
-		news.visible = share >= 1.0
-		if moves != null:
-			# The room is there from the beginning, so that nothing jumps.
-			moves.modulate.a = float(share >= 1.0)
+		# Always there, so that nothing moves when it shows.
+		news.modulate.a = 1.0 if share >= 1.0 else 0.0
 
 	func _show(step: ProgressGain.Step, experience: int) -> void:
 		level.text = "Lv. %d" % step.level
@@ -285,21 +281,24 @@ func _add_row(parent: Control, gain: ProgressGain) -> void:
 	var facts := HBoxContainer.new()
 	facts.add_theme_constant_override("separation", 20)
 	column.add_child(facts)
-	_add_label(facts, "Fainted" if creature.is_fainted() else "+%d EXP" % gain.experience, &"Label")
+	var earned := _add_label(facts, "Fainted" if creature.is_fainted() else "+%d EXP" % gain.experience, &"Label")
+	earned.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.news = _add_label(facts, _news(gain), &"MintLabel")
 	row.news.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.news.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if not gain.new_moves.is_empty():
-		var names := gain.new_moves.map(func(id: StringName) -> String: return ContentCatalog.move(id).display_name)
-		row.moves = _add_label(column, "Learned " + " and ".join(names), &"MintLabel")
-		row.moves.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Two new moves at once need a second line beside another creature.
+	row.news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rows.append(row)
 
 
 func _news(gain: ProgressGain) -> String:
 	if gain.levels() == 0:
 		return ""
-	return "Level up!  +%d HP" % gain.hp if gain.hp > 0 else "Level up!"
+	var parts: PackedStringArray = ["Level up!  +%d HP" % gain.hp if gain.hp > 0 else "Level up!"]
+	for move_id in gain.new_moves:
+		# A name stays on one line.
+		parts.append(ContentCatalog.move(move_id).display_name.replace(" ", "\u00a0"))
+	return "   ".join(parts)
 
 
 func _add_move_card(parent: Control, move: MoveDefinition, is_new: bool) -> void:

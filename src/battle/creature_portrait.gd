@@ -64,12 +64,14 @@ func _process(delta: float) -> void:
 	if not _has_idle() or not is_visible_in_tree() or not pose.is_empty():
 		return
 	_elapsed += delta
+	var before := _frame
 	var duration := _idle.get_frame_duration(&"idle", _frame) / _idle.get_animation_speed(&"idle")
 	while _elapsed >= duration:
 		_elapsed -= duration
 		_frame = (_frame + 1) % _idle.get_frame_count(&"idle")
 		duration = _idle.get_frame_duration(&"idle", _frame) / _idle.get_animation_speed(&"idle")
-	_show_frame()
+	if _frame != before:
+		_show_frame()
 
 
 func _has_idle() -> bool:

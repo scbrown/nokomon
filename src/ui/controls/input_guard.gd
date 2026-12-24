@@ -2,18 +2,33 @@ class_name InputGuard
 extends Node
 ## Notes which device the player uses, for the prompts, and lets go of what is
 ## held down when the game can no longer see it being released: the window lost
-## the focus, the browser shows another tab, or the gamepad was unplugged. It stands
-## last in the tree, so it is the first to get every event, see HeldKeys.
+## the focus, the browser shows another tab, or the gamepad was unplugged. Without
+## the focus the game also stands still, wherever it is, until the player is back.
+## The pause menu opens by itself as well, see PauseMenu.
+##
+## It stands last in the tree, so it is the first to get every event, see HeldKeys.
 
 ## A stick at rest is never quite still.
 const STICK_THRESHOLD := 0.5
 
 
 func _ready() -> void:
+	# It has to see the player come back.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 
+func _exit_tree() -> void:
+	get_tree().paused = false
+
+
 func _input(event: InputEvent) -> void:
+	if get_tree().paused:
+		# A gamepad is heard without the focus, too; everything else only with it, so
+		# the player is back even if the system has not said so.
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion or not event.is_pressed():
+			return
+		get_tree().paused = false
 	if HeldKeys.note(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -26,11 +41,14 @@ func _input(event: InputEvent) -> void:
 			Prompts.use_device(Prompts.Device.KEYS, get_tree())
 	elif event is InputEventJoypadButton and event.is_pressed() \
 			or event is InputEventJoypadMotion and absf(event.axis_value) > STICK_THRESHOLD:
-		Prompts.use_device(Prompts.Device.GAMEPAD, get_tree())
+		Prompts.use_device(Prompts.Device.GAMEPAD, get_tree(), event.device)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		get_tree().paused = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		get_tree().paused = true
 		for action in InputMap.get_actions():
 			if Input.is_action_pressed(action):
 				Input.action_release(action)

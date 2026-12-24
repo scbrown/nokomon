@@ -13,10 +13,19 @@ const FADE_SECONDS := 0.18
 const NESTS_VIEW := Vector2(0, 150)
 ## How dark the sanctuary gets while the party sleeps.
 const DUSK := 0.55
+## A rest on the straw is a nap. For a whole night there is the bed.
+const NAP_SECONDS := 45.0
 const REST_QUESTION := "The straw is dry and warm. Rest here for a while?"
 ## Without a treat nobody else could be won over, so the doctor always has one left.
 const TREAT := &"honeyed_seed"
 const TREAT_LINE := "Not one treat left in that satchel? Take this honeyed seed. My patients never finish theirs."
+const BED_QUESTION := "The blanket is turned back. Sleep here, and wake up when?"
+## The first answer changes nothing, because the player may be hurrying through.
+const BED_ANSWERS: PackedStringArray = ["Not now", "In the morning", "In the evening"]
+const WAKING := {
+	WorldClock.Part.MORNING: "You wake in the morning. The doctor has opened the shutters, and everyone is rested.",
+	WorldClock.Part.EVENING: "You wake in the evening. The lamps are lit, and everyone is rested.",
+}
 const GREETINGS := {
 	"curious": [
 		"%s bumps its head against your hand, then looks past you to see who else has come.",
@@ -47,6 +56,8 @@ func setup() -> void:
 	inside = ClinicInside.new()
 	inside.name = "Inside"
 	add_child(inside)
+	session.clock.turned.connect(_show_sun)
+	_show_sun()
 	session.friends_changed.connect(_show_guests)
 	_show_guests()
 	# It covers the world, but not the interface, which has the next layer.
@@ -71,6 +82,10 @@ func setup() -> void:
 	)
 
 
+func _show_sun() -> void:
+	inside.has_sun = not session.clock.is_lamp_time() and not session.clock.is_raining()
+
+
 func _show_guests() -> void:
 	inside.show_guests(session.sanctuary)
 
@@ -90,6 +105,9 @@ func interact(player_position: Vector2) -> bool:
 		ClinicInside.Area.ROOM:
 			if ClinicInside.is_in(player_position, ClinicInside.DOCTOR_REACH):
 				_see_doctor()
+				return true
+			if ClinicInside.is_in(player_position, ClinicInside.BED_REACH):
+				_go_to_bed()
 				return true
 		ClinicInside.Area.SANCTUARY:
 			var guest := inside.guest_near(player_position)
@@ -196,7 +214,7 @@ func _see_doctor() -> void:
 	inside.turn_doctor(world.player.position)
 	var patients := session.patients()
 	if patients.is_empty():
-		var lines: PackedStringArray = ["Bright eyes, all of them. Nothing for me to do here."]
+		var lines: PackedStringArray = ["Bright eyes, all of them. If it is you who is tired, the open bed is free."]
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
 			lines.append("And if yours would rather sleep under the sky, there is clean straw beside them.")
@@ -219,6 +237,23 @@ func _see_doctor() -> void:
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
 
 
+## Sleep as long as the player likes. So nobody has to wait for the evening or the day.
+func _go_to_bed() -> void:
+	var answer := await dialogue.choose(BED_QUESTION, BED_ANSWERS)
+	if answer == 0:
+		return
+	var part := WorldClock.Part.MORNING if answer == 1 else WorldClock.Part.EVENING
+	_is_fading = true
+	world.set_player_input_enabled(false)
+	await _fade_to(1.0, 2 * FADE_SECONDS).finished
+	session.sleep_until(part)
+	_put_player(ClinicInside.at(ClinicInside.BEDSIDE), "down")
+	session.save()
+	await _fade_to(0.0, 4 * FADE_SECONDS).finished
+	_is_fading = false
+	dialogue.say("", [WAKING[part]])
+
+
 ## As good as the doctor, and free, too.
 func _rest_on_straw() -> void:
 	if session.patients().is_empty():
@@ -236,6 +271,7 @@ func _rest_on_straw() -> void:
 	lines.append("%s curls up between your boots. For a while there is only breathing." % session.familiar.called())
 	_change_in_the_dark(inside.lay_on_straw.bind(session.party, world.player.position), DUSK)
 	await dialogue.say("", lines)
+	session.clock.advance(NAP_SECONDS)
 	session.heal_party()
 	session.save()
 	_change_in_the_dark(inside.lay_on_straw.bind([] as Array[CreatureInstance], Vector2.ZERO), 0.0)

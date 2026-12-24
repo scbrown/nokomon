@@ -2,6 +2,8 @@ extends SceneTree
 ## Talks and chooses with the keyboard, a gamepad, the mouse and touch, in the
 ## smallest window.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 var _box: DialogueBox
 var _finished := 0
@@ -14,6 +16,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	root.size = Vector2i(640, 360)
 	_box = DialogueBox.new()
 	root.add_child(_box)

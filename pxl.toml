@@ -1422,6 +1422,47 @@ out = "assets/gen/title.png"
 #
 #
 #
+# === set: weather and sleep ===
+[[images]]
+scale = 1
+sprite = "puddle_wide"
+out = "assets/gen/puddle_wide.png"
+
+[[images]]
+scale = 1
+sprite = "puddle_round"
+out = "assets/gen/puddle_round.png"
+
+[[images]]
+scale = 1
+sprite = "puddle_small"
+out = "assets/gen/puddle_small.png"
+
+[[images]]
+scale = 1
+sprite = "rain_ring_0"
+out = "assets/gen/rain_ring_0.png"
+
+[[images]]
+scale = 1
+sprite = "rain_ring_1"
+out = "assets/gen/rain_ring_1.png"
+
+[[images]]
+scale = 1
+sprite = "rain_ring_2"
+out = "assets/gen/rain_ring_2.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_asleep"
+out = "assets/gen/mossling_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_asleep"
+out = "assets/gen/cindervole_asleep.png"
+
 #
 #
 #
@@ -2103,6 +2144,131 @@ out = "assets/gen/poses/antlermoth_instinct.png"
 scale = 1
 composition = "antlermoth_guardian_spent"
 out = "assets/gen/poses/antlermoth_spent.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_windup"
+out = "assets/gen/poses/sparchin_windup.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_strike"
+out = "assets/gen/poses/sparchin_strike.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_hit"
+out = "assets/gen/poses/sparchin_hit.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_instinct"
+out = "assets/gen/poses/sparchin_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_spent"
+out = "assets/gen/poses/sparchin_spent.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_windup"
+out = "assets/gen/poses/levinback_windup.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_strike"
+out = "assets/gen/poses/levinback_strike.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_hit"
+out = "assets/gen/poses/levinback_hit.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_instinct"
+out = "assets/gen/poses/levinback_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_spent"
+out = "assets/gen/poses/levinback_spent.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_windup"
+out = "assets/gen/poses/lambcap_windup.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_strike"
+out = "assets/gen/poses/lambcap_strike.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_hit"
+out = "assets/gen/poses/lambcap_hit.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_instinct"
+out = "assets/gen/poses/lambcap_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_spent"
+out = "assets/gen/poses/lambcap_spent.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_windup"
+out = "assets/gen/poses/ringram_windup.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_strike"
+out = "assets/gen/poses/ringram_strike.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_hit"
+out = "assets/gen/poses/ringram_hit.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_instinct"
+out = "assets/gen/poses/ringram_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_spent"
+out = "assets/gen/poses/ringram_spent.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_windup"
+out = "assets/gen/poses/galewit_windup.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_strike"
+out = "assets/gen/poses/galewit_strike.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_hit"
+out = "assets/gen/poses/galewit_hit.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_instinct"
+out = "assets/gen/poses/galewit_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_spent"
+out = "assets/gen/poses/galewit_spent.png"
 
 [[images]]
 scale = 1

@@ -3,6 +3,7 @@ extends SceneTree
 ## lane they live in, how each is befriended, and that they fight, grow, dress and
 ## come back from a save.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const State := CreatureBehavior.State
 const Lane := preload("res://src/world/features/west_lane.gd")
 const Nest := preload("res://src/world/features/nest_watch.gd")
@@ -21,9 +22,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_farm_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	_test_decoy_rules()

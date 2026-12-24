@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EncounterDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="EncounterDefinition" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/encounter_definition.gd" id="1"]
 [ext_resource type="Script" path="res://src/data/encounter_creature.gd" id="2"]
@@ -21,8 +21,16 @@ species = &"srmimilghel"
 level = 6
 given_name = "Datum"
 
+[sub_resource type="Resource" id="creature_4"]
+script = ExtResource("2")
+species = &"brackenewt"
+level = 6
+given_name = "Plumb"
+
 [resource]
 script = ExtResource("1")
 id = &"corin_vale"
 kind = 1
 creatures = Array[ExtResource("2")]([SubResource("creature_1"), SubResource("creature_2"), SubResource("creature_3")])
+against_full_party = Array[ExtResource("2")]([SubResource("creature_4")])
+ready_margin = 30
