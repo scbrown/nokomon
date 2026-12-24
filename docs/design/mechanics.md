@@ -34,7 +34,8 @@ player follows. The fifth opens no new way: with a Mossbarrow it learns to move 
 everybody has walked past since the first minutes, and then other heavy things that have
 been in plain sight. The sixth is learned at the old graves behind Fernwood, where an
 Ampust counts one more than there are stones: from then on the familiar shows who was here
-before.
+before. At the farms an old Galewit teaches it to glide, and then it takes a line over
+three gaps, too.
 
 Words help on the way: the signpost where the path leaves the town names what lies
 west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
@@ -204,6 +205,42 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   them leads over a fen, on moss that bears only where she has just walked. Its eyes stay as pale
   as they are. Who, where, when and why:
   [spirits.md](spirits.md) (**Proposal**).
+- **Gliding lesson:** by day an old Galewit and its two young stand on the railway bank at the
+  farms, a few steps from the road to the mill, where the wind over the fields has nowhere to
+  go but up. The young can fly already; what they learn is to wait. When the player stops on the
+  grass below, the familiar climbs up beside them. Every 5 seconds a gust comes, and 0.8 seconds
+  before it the grass bows. The key sends the familiar off: with the gust it is carried, a little farther each time,
+  and after three times it can glide. Without it, it rolls down through soft grass, and after two
+  such falls it waits for the grass by itself. So nobody needs quick fingers, whoever walks away
+  takes the familiar along, and nothing can be lost (**Proposal**).
+  *Why a Galewit:* the vision asks for creatures as teachers. It is the one creature
+  of the air here, it lives on the plough beside the bank already, and it is known for how it looks after its young.
+  This one is not the wild one at the nest: it is never battled or befriended, and at night the
+  three sleep on the shelf over the sand pit, where they also stay after the lesson.
+- **How a person crosses a gap:** the familiar reaches to the player's knee and cannot carry
+  anybody. It carries a line. The surveyors of the railway left red and white rods with two iron
+  eyes on both sides, and a coil of line in the grass where the birds are. The familiar glides over with the
+  middle of it between its teeth and goes round the far rod; so there are two strands, one for the boots and one for the
+  hands. From over there the player pulls at one end, and the line comes along. So nothing
+  stays behind, and the way is open from both sides again (**Proposal**).
+- **The three gaps** (**Proposal**):
+
+  | Gap | What for | When |
+  | --- | --- | --- |
+  | The railway bank in the west of the farms | the short way between the road to the mill and the orchard; on foot it leads round by the level crossing in the east, which takes more than three times as long | always |
+  | The sand pit in the north-east of the farms | a shelf of turf that nobody can climb to, with hollows of birds, the three of the lesson, and a tin of the surveyors with 4 pieces of copper and a notebook | always |
+  | The cleft in the north of the Hollow | a ledge twice as high as a person, with a stone that shows the old ways from above | in the evening and at night |
+
+  By day the cleft draws the cold air in, and leaves with it. From the evening until the morning it
+  breathes out what the ground has kept of the warmth, and glowing spores rise from it, which can be seen
+  from the path. Whoever tries by day sees the familiar jump, turn round in the air and stand
+  where it stood; the player has not moved. The way back from the ledge goes at any hour, because it leads down.
+- **Nobody can be shut in:** from the shelf and from the ledge one step over the lower edge leads
+  down, without the familiar and at any hour, and below there is a way on foot. Up there is none. A
+  game that is saved in the middle of a line goes on at the rod where the player stepped on.
+  The story needs none of the three. No time passes on the line.
+- **Gliding afterwards:** never equipped and never asked for beyond the key at a rod. Its
+  ears, which are its wings, stay violet (**Proposal**).
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -982,6 +1019,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `nurse_log` (`left` or `broken`) and `nurse_log_day` (the day of that answer),
 `adaptation_reveal`, `graves_found`, `graves_stone_laid`, `fen_crossed`, `fen_stone_read`, and
 `spirit_seen_` with the ID of a file in `src/data/spirits/`,
+`adaptation_glide`, `glided_bank`, `glided_sand`, `glided_cleft` (the player has been over
+there), `surveyors_tin_found`, `birds_map_read`,
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
@@ -1093,6 +1132,7 @@ var dialogue: DialogueBox
 func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
+func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where something stands now
 ```
 
 `interact` answers at once, so a feature that talks does it in a second function.
@@ -1144,6 +1184,9 @@ steps follow the play-through above:
 | The gate | the herd was seen too, and no `old_path_goes` |
 | Landmarks | `old_path_goes` is set, and one of the four `landmark_` facts is missing |
 | The ditch | all four are there, and not `farms_ditch_open` |
+| Gliding | `farms_ditch_open` is set, and not `adaptation_glide` |
+| The sand pit | as gliding, with `adaptation_glide` and not `glided_sand` |
+| The cleft | as the sand pit, with `glided_sand` and not `glided_cleft` |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -1151,8 +1194,8 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond, what can be moved, the graves and the farms are no part of the
-story. The guide names them once the story is over; before that, only to those who have
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter,
+the pond, what can be moved, the graves, the farms and the three gaps are no part of the story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
@@ -1219,8 +1262,8 @@ once, it is called back by itself. How it looks comes only from
 the pixels that it changes. Two marks may not change the same color; the script then
 stops. Nobody draws a combination by hand.
 
-**The 32 looks are put together at run time.** Each skill used to double the exported pictures.
-With the fifth that was too much, so now there is the plain sheet and five marks, and
+**The looks are put together at run time.** Each skill used to double the exported pictures.
+With the fifth that was too much, so now there is the plain sheet and one mark for each skill, and
 `Familiar.frames_of(look)` lays them over each other when a look is first needed, and keeps it.
 Measured with Godot 4.7.1 (texture memory after the start, with every skill learned):
 
@@ -1230,9 +1273,12 @@ Measured with Godot 4.7.1 (texture memory after the start, with every skill lear
 | 32 looks exported | 3,625,804 bytes | 17,433 KB |
 | 32 looks from five marks, now | 3,099,220 bytes | 12,664 KB |
 
-The sixth mark, the eyes, was added in this way without a further look being exported.
+The eyes and the wings of the ears were added in this way without a further look being exported.
 Putting one look together takes about 7 ms, once for each skill that is learned. The sixteen looks that
 existed before are the same pixel for pixel.
+
+While a feature has the familiar, `fly(self, place, height, pose)` puts it somewhere in the air, and
+it is drawn over whatever stands below; `call_back(self)` brings it down.
 
 **Heavy things** (`src/world/heavy_thing.gd`, `src/world/heavy_feature.gd`): `HeavyThing` holds
 the rules without nodes: what it blocks, from which side it can be pushed, and how long two
@@ -1240,6 +1286,15 @@ have leaned on it. `HeavyFeature` sends the familiar there, moves the thing a li
 lean, and calls `give_way()`. A new one is a feature that extends it: set `thing` in
 `_init()`, call `begin()` at the end of `setup()`, and answer `is_moved()`. `boulder.gd` runs the
 lesson by itself; `dead_tree.gd`, `ditch_stone.gd` and `nurse_log.gd` are the others.
+
+**Gaps** (`src/world/gap_feature.gd`): a feature that extends `GapFeature` says in `_init()` where the
+two rods stand, where one steps on and off, how high the familiar flies and what the rod says, and gets
+the flight, the line, the way over it and the save from there. `carries(side)` says whether the air
+carries now, and `why_not()` what is said if it does not. A `ledge` can only be left on foot, over its lower
+edge down to `drop_to`. `bank_gap.gd`, `sand_gap.gd` and `cleft_gap.gd` are the three there are, and
+`air_lesson.gd` is the lesson. `RisingAir` (`src/game/rising_air.gd`) has the rules of the wind and the
+hours. While a feature moves the player itself, it sets `player.led` to the way they go and
+`player.lift` to the height of their feet.
 
 **The farms** (`src/world/features/farms.gd`) are outdoors and part of the world, at
 x -5280 to -1440 and y -480 to 1920, west of the town and apart from it. The world's own
@@ -1445,6 +1500,7 @@ each of them.
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |
+| The cleft and its ledge | 2175 to 2544, 0 to 201; rods at 2160, 150 and 2343, 90 | cleft gap; the ledge cannot be reached on foot |
 | Guardian | 2450, 512; calmed at 2436, 351 | guardian |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |

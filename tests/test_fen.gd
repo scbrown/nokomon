@@ -33,6 +33,7 @@ func _run() -> void:
 	await _nobody_crosses_by_day()
 	await _lesson()
 	await _learned_and_restarted()
+	await _closed_where_the_gap_is_now()
 	await _nobody_crosses_without_the_stone()
 	await _stone()
 	await _over()
@@ -165,6 +166,16 @@ func _learned_and_restarted() -> void:
 	_expect(_main.world.player.position == FenInside.DOOR, "the game goes on in front of the graves")
 	_expect(_main.session.familiar.shows_spirits(), "it still shows them")
 	_expect(not _place.is_stone_laid, "the stone still lies at the edge of the fen")
+
+
+func _closed_where_the_gap_is_now() -> void:
+	for place: Vector2 in [Fen.SIGN_BASE.get_center(), Vector2(1647, 81), Vector2(1836, 60)]:
+		_expect(_main.world._is_blocked(place), "something stands at %s now" % place)
+		_main.world.place_player(place)
+		_main.session.save()
+		await _start()
+		var woke := _main.world.player.position
+		_expect(woke == Fen.DOOR and not _main.world._is_blocked(woke), "nobody wakes up inside it, but at %s" % woke)
 
 
 # --- The stone ----------------------------------------------------------------

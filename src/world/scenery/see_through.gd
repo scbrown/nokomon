@@ -5,6 +5,8 @@ extends Node
 ## must be seen is in SEEN. Whoever is not as large as a person has a `body()`, the area
 ## of its picture in the world.
 ##
+## Whoever is drawn over the thing, in the air or on a line, is in front of it.
+##
 ## Several parts that stand on the same place, like a tree of the Hollow, are one thing.
 
 const TALL := &"tall_things"
@@ -31,11 +33,11 @@ func _physics_process(delta: float) -> void:
 	var bodies: Array[Array] = []
 	for who: Node2D in get_tree().get_nodes_in_group(SEEN):
 		if near.has_point(who.global_position) and who.is_visible_in_tree() and who.self_modulate.a > 0.0:
-			bodies.append([who.global_position.y, _body_of(who)])
+			bodies.append([who.global_position.y, _body_of(who), who.z_index])
 	var tall := get_tree().get_nodes_in_group(TALL)
 	var hiding := {}
 	for thing: Node2D in tall:
-		if near.has_point(thing.global_position) and bodies.any(func(body: Array) -> bool: return body[0] < thing.global_position.y and hides(thing, body[1])):
+		if near.has_point(thing.global_position) and bodies.any(func(body: Array) -> bool: return body[2] <= thing.z_index and body[0] < thing.global_position.y and hides(thing, body[1])):
 			hiding[thing.global_position] = true
 	for thing: Node2D in tall:
 		var wanted := OPACITY if hiding.has(thing.global_position) else 1.0

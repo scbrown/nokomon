@@ -24,6 +24,8 @@ const DOORWAY := Rect2(1695, 0, 60, 33)
 const SIGN := Vector2(1776, 99)
 const SIGN_BASE := Rect2(1758, 87, 36, 12)
 const SIGN_REACH := 57.0
+## Around the gap: the stone and two trees stand where one could walk before there was one.
+const GAP := Rect2(1608, 0, 288, 105)
 const FADE_SECONDS := 0.18
 
 const LEAD_SHEET: Texture2D = preload("res://assets/gen/spirits/lead_sheet.png")
@@ -199,6 +201,11 @@ func _add_spirit(called: String, sheet: Texture2D, side: int, glow: Vector2i) ->
 
 func blocks(position_value: Vector2) -> bool:
 	return SIGN_BASE.has_point(position_value)
+
+
+## A game from before the gap may have been closed where the stone or a tree is now.
+func wakes_at(place: Vector2) -> Vector2:
+	return DOOR if GAP.has_point(place) and world._is_blocked(place) else place
 
 
 ## What takes the key from here, or nothing.

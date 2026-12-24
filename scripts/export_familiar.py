@@ -20,7 +20,7 @@ SOURCE = ROOT / "art/pxl/characters/familiar.pxl"
 OUT = ROOT / "assets/gen/familiar"
 SIZE = 24
 # What it can learn, as in Familiar.MARKS.
-MARKS = ("glow", "burrow", "track", "swim", "move", "reveal")
+MARKS = ("glow", "burrow", "track", "swim", "move", "reveal", "glide")
 
 
 def marks(content):
