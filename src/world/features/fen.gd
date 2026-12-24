@@ -454,9 +454,10 @@ func _take_along(delta: float, place: Vector2, bank: int) -> void:
 		walk.advance(delta, place, bank)
 		if walk.is_under_way:
 			if walk.is_waiting and not was_waiting:
+				_words.clear_of = _way_to(walk.place())
 				_words.say(FOLLOW, world.player.position)
 			_lead_place = walk.place()
-			world._camera.show_too(Rect2(FenInside.at(_lead_place), Vector2.ZERO).grow_individual(66, 135, 66, 12))
+			world._camera.show_too(_body_at(_lead_place))
 			_show_along(_lead, walk.walked, not walk.is_waiting)
 		elif was_waiting:
 			_words.say(COMES_BACK, world.player.position)
@@ -469,6 +470,19 @@ func _take_along(delta: float, place: Vector2, bank: int) -> void:
 	_move(_lead, goal, GO_TO_REST, delta)
 	if not is_asked or _lead_place == walk.place():
 		walk.advance(delta, place, bank)
+
+
+## Where she is seen when she stands there.
+static func _body_at(place: Vector2) -> Rect2:
+	return Rect2(FenInside.at(place), Vector2.ZERO).grow_individual(66, 135, 66, 12)
+
+
+## From the player to her, for whoever plays by touch: a small window has little room, and the
+## words would lie on the moss.
+func _way_to(ahead: Vector2) -> Rect2:
+	if Prompts.device != Prompts.Device.TOUCH:
+		return Rect2()
+	return _body_at(ahead).expand(world.player.position)
 
 
 ## The player is on a bank again, and the moss goes under.

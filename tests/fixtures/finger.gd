@@ -220,6 +220,12 @@ func too_small() -> PackedStringArray:
 	return faults
 
 
+## What they are about may be out of sight, and then they leave the window with it.
+func _is_in_sight(words: WorldWords, window: Rect2) -> bool:
+	var edge := WorldWords.MARGIN * words.get_global_transform_with_canvas().get_scale().y
+	return window.grow(-edge).has_point(Vector2(window.get_center().x, place_of(words).position.y))
+
+
 ## A button may take a finger a little above and below itself. Only what is in the window counts.
 func _height_for_finger(button: BaseButton) -> float:
 	if not button.has_method(&"_has_point"):
@@ -243,7 +249,7 @@ func lost_words() -> PackedStringArray:
 		if not label.is_visible_in_tree() or label.text.is_empty() or label.modulate.a == 0.0 or _is_in_list(label):
 			continue
 		# Words in the world wait while somebody talks, and go on afterwards.
-		if label is WorldWords and (main.dialogue.visible or not window.intersects(place_of(label))):
+		if label is WorldWords and (main.dialogue.visible or not _is_in_sight(label, window)):
 			continue
 		var place := place_of(label)
 		var called := "'%s'" % label.text.left(40)

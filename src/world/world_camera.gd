@@ -11,10 +11,10 @@ extends Camera2D
 const FROM_EDGE := 36.0
 const FROM_CONTROL := 9.0
 ## The player themselves stays so far from the edges, in units of the world.
-const FROM_PLAYER := 90.0
+const FROM_PLAYER := 60.0
 ## Whoever wants something to be seen asks for it in every step.
 const ASKED_FOR := 0.2
-const ASIDE_SPEED := 5.0
+const ASIDE_SPEED := 7.0
 
 ## What else has to be seen now, in the world, and how much longer.
 var _also_seen := Rect2()

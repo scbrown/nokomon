@@ -229,6 +229,7 @@ func _play_gap() -> void:
 	main.session.clock.seconds = EVENING
 	await _over("CleftGap", Vector2(-60, 30))
 	await finger.walk_to(CleftGap.STONE + Vector2(0, 24))
+	await _until(func() -> bool: return not main.notice.visible)
 	await _look("on the ledge", {"the stone": finger.around(CleftGap.STONE - Vector2(0, 20), Vector2(24, 24)), "the edge to jump from": finger.around(Vector2(main.world.player.position.x, cleft.ledge.end.y))})
 	await _expect_talk("the stone on the ledge can be read")
 	await _finish_talk()
@@ -274,6 +275,7 @@ func _play_fen() -> void:
 	await finger.walk_to(FenInside.DOOR + Vector2(0, 12))
 	await _push_until(Vector2.UP, func() -> bool: return fen._is_inside)
 	await _until(func() -> bool: return main.dialogue.visible)
+	await finger.frames(3)
 	await _look("the graves")
 	await _finish_talk()
 	await finger.walk_to(FenInside.at(Vector2(268, 420)))
@@ -542,6 +544,7 @@ func _play_dog() -> void:
 		await _until(func() -> bool: return tarry._company > 1.0)
 		await _look("evening %d" % (evening + 1), {"the dog": dog.call(), "the player": _player()})
 		await _until(func() -> bool: return tarry._is_done_today())
+		await finger.frames(3)
 		await _look("evening %d, at its end" % (evening + 1), {"the dog": dog.call(), "the player": _player()})
 	await finger.walk_to(Tarry.RAILS + Vector2(36, 42))
 	await _expect_talk("the hand asks the dog")
@@ -558,7 +561,7 @@ func _play_dog() -> void:
 	main.session.clock.seconds = EVENING
 	tarry._put_at_post()
 	await _come(Vector2(420, 560), Vector2(320, 560))
-	await _until(func() -> bool: return tarry._looked_for > 0.5)
+	await _until(func() -> bool: return tarry._looked_for > 1.2)
 	await _look("the third evening", {"the dog": dog.call(), "the player": _player()})
 	await _until(func() -> bool: return tarry._rules.is_along)
 	for place: Vector2 in [Vector2(560, 560), Vector2(700, 560), Vector2(840, 566)]:
@@ -568,7 +571,7 @@ func _play_dog() -> void:
 	_expect(tarry._rules.has_sat_down, "it sits down where the town ends")
 	await finger.walk_to(Vector2(850, 594))
 	await _push_until(Vector2.RIGHT, func() -> bool: return tarry._rules.is_left_behind())
-	await finger.frames(4)
+	await finger.frames(40)
 	await _look("back or on", {"the dog": dog.call(), "the player": _player()})
 	for place: Vector2 in [Vector2(850, 594), Vector2(830, 566)]:
 		await finger.walk_to(place)
