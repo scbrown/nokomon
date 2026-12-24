@@ -3,6 +3,9 @@ name: Windows build
 # Builds the game on Windows and plays it for a moment. Not for every pull request:
 # only a change to one of these files starts it, on any branch, or somebody by hand.
 #
+# Whoever starts it by hand can choose the whole story: a program then plays it from a new
+# game to the end (tests/play/README.md), in about ten minutes. Nothing else starts that.
+#
 # It proves that the build starts, draws, takes keys, saves, and reads the save again
 # after a restart. The runner has no graphics card and no sound: Windows draws in
 # software, through Direct3D. It says nothing about a real graphics card or its driver,
@@ -16,6 +19,12 @@ on:
       - scripts/build_game.sh
       - tests/tools/smoke_build.*
   workflow_dispatch:
+    inputs:
+      play:
+        description: What to play
+        type: choice
+        options: [a moment, the whole story]
+        default: a moment
 
 permissions:
   contents: read
@@ -55,5 +64,42 @@ jobs:
           path: |
             ${{ runner.temp }}/smoke/*.png
             ${{ runner.temp }}/smoke/log.txt
+          if-no-files-found: ignore
+          retention-days: 3
+
+  windows-story:
+    if: github.event_name == 'workflow_dispatch' && inputs.play == 'the whole story'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep the files as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build the game
+        run: scripts/build_game.sh windows
+      - name: Set the size of the screen
+        continue-on-error: true
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Play the story
+        run: |
+          mkdir -p "$RUNNER_TEMP/story"
+          python tests/play/play_story.py windows --no-build --report "$RUNNER_TEMP/story" 2>&1 | tee "$RUNNER_TEMP/story/log.txt"
+      # Only pictures, the report and the log. The game itself stays on the runner.
+      - name: Keep the pictures, the report and the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-story
+          path: |
+            ${{ runner.temp }}/story/windows/*.png
+            ${{ runner.temp }}/story/report.md
+            ${{ runner.temp }}/story/report.json
+            ${{ runner.temp }}/story/log.txt
           if-no-files-found: ignore
           retention-days: 3

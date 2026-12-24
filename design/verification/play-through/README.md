@@ -111,7 +111,8 @@ settled since then: [room for words, pictures and people](../room/README.md).
 - It did not go to the new places beside the story: the icehouse, the tracks and the glade
   have tests and pages of their own.
 - Touch was a browser without a screen, not a phone in a hand. Nobody listened to the
-  sound. The Windows build was not played, and neither Firefox nor Safari was tried.
+  sound. Neither Firefox nor Safari was tried. The Windows build was played later, and has
+  [a page of its own](windows.md).
 
 ## Earlier plays
 
