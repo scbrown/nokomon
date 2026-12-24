@@ -4,7 +4,7 @@ extends RefCounted
 ## WildCreatures calls step() with what the creature sees, moves it, and does what
 ## `event` says. All places are where the feet are.
 
-enum State { WANDER, NOTICE, APPROACH, WAIT, WATCH, FLEE, SETTLED, STALK, WARN, CHARGE, REST }
+enum State { WANDER, NOTICE, APPROACH, WAIT, WATCH, FLEE, SETTLED, STALK, WARN, CHARGE, REST, SLEEP, SHELTER }
 ## What came of the last step.
 enum Event { NONE, LEFT, ATTACKED }
 
@@ -23,12 +23,19 @@ const STROLL_LENGTH := 120.0
 const STROLL_SECONDS := 4.0
 const PAUSE_SHORT := 1.0
 const PAUSE_LONG := 3.5
+const SHELTER_SPEED := 90.0
 
 var home: Rect2
 var state := State.WANDER
 ## Time spent in this state.
 var seconds := 0.0
 var event := Event.NONE
+## Set from outside, by the time and the weather.
+var is_sleepy := false
+## An aggressive one only comes to look now.
+var is_gentle := false
+## Where it sits out the rain now, or INF.
+var shelter := Vector2.INF
 var _random := RandomNumberGenerator.new()
 var _goal: Vector2
 ## Time left to stand, and then to walk to `_goal`, while wandering.
@@ -54,6 +61,12 @@ func reset() -> void:
 func step(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	seconds += delta
 	event = Event.NONE
+	_mind_time_and_weather()
+	match state:
+		State.SLEEP:
+			return Vector2.ZERO
+		State.SHELTER:
+			return _toward(delta, place, shelter, SHELTER_SPEED)
 	return _act(delta, place, player)
 
 
@@ -65,6 +78,24 @@ func can_be_met() -> bool:
 ## 1 is in plain view.
 func opacity() -> float:
 	return 1.0
+
+
+## Whoever is busy with the player goes to sleep only afterwards.
+func _mind_time_and_weather() -> void:
+	var is_free := state in [State.WANDER, State.REST, State.SLEEP, State.SHELTER]
+	var wanted := State.WANDER
+	if is_sleepy:
+		wanted = State.SLEEP
+	elif shelter != Vector2.INF:
+		wanted = State.SHELTER
+	# From the rain it goes at once, unless it is running already.
+	is_free = is_free or (wanted == State.SHELTER and state != State.FLEE)
+	if not is_free or state == wanted:
+		return
+	if wanted != State.WANDER:
+		_enter(wanted)
+	elif state != State.REST:
+		reset()
 
 
 func _act(delta: float, place: Vector2, _player: PlayerView) -> Vector2:

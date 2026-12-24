@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route, and day, night and rain. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
   </picture>
 </p>
 
@@ -27,6 +27,11 @@ the Windows build so far. All of these pictures come from the running game.
 your party healed at the clinic for free.
 
 <img src="design/verification/play-through/web/town_before.png" width="560" alt="Brassleaf from above: three houses with lit windows, a mill, a cold locomotive on its rails, the clinic, and townspeople on the path beside a forest.">
+
+**Days, nights and rain.** The light changes while you walk, lamps come on, and showers
+leave puddles. Some creatures sleep at night, others come only then or in the rain.
+
+<img src="design/verification/time-and-weather/fernwood-night-rain.png" width="560" alt="Fernwood on a rainy night, in blue light: puddles on the path, rain falling, and creatures asleep.">
 
 **Friends without a battle.** Brackenewt trusts you once you have cleared its pool.
 Others come closer, run away or stalk you, each in its own way.
@@ -89,7 +94,6 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | Area | What you will notice | More |
 | --- | --- | --- |
 | Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
-| Weather | Day, night and rain. Creatures behave to match. | [vision](VISION.md#exploration) |
 
 ## Later: March to May 2027
 

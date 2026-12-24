@@ -91,6 +91,8 @@ const BEDSIDE := Vector2(118, 224)
 
 ## The doctor can be reached over the desk, too.
 const DOCTOR_REACH := Rect2(208, 232, 112, 66)
+## Beside the bed whose blanket is turned back.
+const BED_REACH := Rect2(106, 206, 34, 40)
 const SHELTER_REACH := Rect2(30, 0, 80, 34)
 ## Beside the two heaps of straw.
 const STRAW_REACH: Array[Rect2] = [Rect2(168, 36, 56, 42), Rect2(92, 82, 56, 42)]
@@ -109,11 +111,26 @@ const VIEWS: Dictionary[Area, Rect2] = {
 	Area.ROOM: Rect2(-21, 118, 427, 240), Area.SANCTUARY: Rect2(-21, -96, 427, 320),
 }
 
+## Where the light of the hour falls: the sanctuary down to the wall of the house, the
+## ground beside that wall, and the glass of the window. The room has its own light.
+const OPEN_TO_THE_SKY: Array[Rect2] = [
+	Rect2(0, FIRST_ROW * TILE, COLUMNS * TILE, (WALL - FIRST_ROW + 0.5) * TILE),
+	Rect2(0, (WALL + 0.5) * TILE, 24, TILE / 2.0), Rect2(COLUMNS * TILE - 24, (WALL + 0.5) * TILE, 24, TILE / 2.0),
+	Rect2(WINDOW * TILE + 5, WALL * TILE + 25, 54, 21),
+]
+
+## The sun shines through the window onto the floor.
+var has_sun := true:
+	set(value):
+		if value != has_sun:
+			has_sun = value
+			_ground.queue_redraw()
 ## The player's friends who live here now.
 var guests: Array[ClinicGuest] = []
 var _patients: Array[ClinicGuest] = []
 ## The party while it rests in the sanctuary.
 var _resting: Array[ClinicGuest] = []
+var _ground: Node2D
 var _doctor: AnimatedSprite2D
 var _stove: Sprite2D
 var _stove_seconds := 0.0
@@ -138,6 +155,7 @@ static func is_in(world_place: Vector2, area: Rect2) -> bool:
 func _ready() -> void:
 	y_sort_enabled = true
 	var ground := Node2D.new()
+	_ground = ground
 	ground.z_index = -1
 	ground.draw.connect(_draw_ground.bind(ground))
 	add_child(ground)
@@ -323,7 +341,8 @@ func _draw_room(ground: Node2D) -> void:
 		for x in range(1, LAST):
 			var kind := FLOOR_WORN if (x * 3 + y * 5) % 7 == 0 else FLOOR
 			if y == FLOOR_ROW:
-				kind = FLOOR_SUN + Vector2i(x - WINDOW, 0) if x == WINDOW or x == WINDOW + 1 else FLOOR_SHADE
+				var is_sunny := has_sun and (x == WINDOW or x == WINDOW + 1)
+				kind = FLOOR_SUN + Vector2i(x - WINDOW, 0) if is_sunny else FLOOR_SHADE
 			elif y == END_ROW - 1 and x == FRONT_DOOR:
 				kind = FLOOR_MAT
 			_tile(ground, kind, x, y)

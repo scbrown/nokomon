@@ -40,7 +40,7 @@ func _run() -> void:
 	var player := await _play({"part": "story", "until": "clinic_room"})
 	_test_way_finder(player)
 	await _test_cut_text(player)
-	for step: String in ["menu", "familiar", "town_before", "mossling", "name_friend", "dress", "journal", "two_fit", "heal", "clinic_room"]:
+	for step: String in ["menu", "familiar", "town_before", "mossling", "name_friend", "dress", "satchel", "journal", "two_fit", "heal", "clinic_room"]:
 		_expect(player.result_of(step) == "done", "%s is done: %s" % [step, _last(player, step)])
 	var main: Main = player.hands.main
 	_expect(main.session.party.size() == 2, "Mossling has really joined")

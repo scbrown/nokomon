@@ -16,6 +16,10 @@ const RADIUS := 270.0
 const EDGE_DEPTH := 96
 ## The player must walk this far back before the dark turns them away again.
 const STEP_BACK := 60.0
+const TOO_DARK: PackedStringArray = [
+	"Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.",
+	"You would need a light that walks beside you. Something in the grove knows how to make one.",
+]
 
 const GROUND := Vector2i(0, 0)
 const LITTER := Vector2i(1, 0)
@@ -109,10 +113,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if absf(player.position.x - EDGE) < 6.0 and _in_entrance(player.position):
 		_turned_back = true
-		dialogue.say("", [
-			"Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.",
-			"You would need a light that walks beside you. Something in the grove knows how to make one.",
-		])
+		dialogue.say("", TOO_DARK)
 
 
 func _process(delta: float) -> void:

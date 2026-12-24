@@ -5,7 +5,7 @@ extends SceneTree
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIZES: Array[Vector2i] = [
-	Vector2i(640, 360), Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080),
+	Vector2i(640, 360), Vector2i(1280, 720), Vector2i(1280, 800), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080),
 	Vector2i(2560, 1440), Vector2i(2880, 1800), Vector2i(844, 390), Vector2i(2532, 1170), Vector2i(390, 844),
 	Vector2i(1170, 2532),
 ]
@@ -45,7 +45,7 @@ func _run() -> void:
 func _test_sizes() -> void:
 	var world := Vector2(ExplorationWorld.WORLD_SIZE) / ExplorationWorld.PIXEL
 	for expected: Array in [
-		[Vector2(640, 360), 2, 1.0], [Vector2(1280, 720), 3, 2.0], [Vector2(1366, 768), 3, 2.0],
+		[Vector2(640, 360), 2, 1.0], [Vector2(1280, 720), 3, 2.0], [Vector2(1280, 800), 3, 2.0], [Vector2(1366, 768), 3, 2.0],
 		[Vector2(1920, 1080), 4, 3.0], [Vector2(2560, 1440), 6, 4.0], [Vector2(3840, 2160), 9, 6.0],
 	]:
 		var window: Vector2 = expected[0]

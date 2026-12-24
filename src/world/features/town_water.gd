@@ -11,6 +11,9 @@ const LAMPS: Array[Vector2] = [
 	Vector2(234, 423), Vector2(474, 423), Vector2(642, 423), Vector2(468, 942), Vector2(777, 936),
 ]
 const LAMP := "scenery/lamp_%s"
+## These burn from the evening on while the town has to save its oil. With the water
+## comes oil enough for all of them, by day as well.
+const LAMPS_OF_THE_POOR: Array[Vector2] = [Vector2(474, 423), Vector2(777, 936)]
 ## The mill keeper's house, and its windows in source pixels of its picture.
 const HOUSE_FEET := Vector2(540, 351)
 const WINDOWS: Array[Vector2] = [Vector2(13, 41), Vector2(63, 41)]
@@ -70,6 +73,7 @@ func setup() -> void:
 		_solid.append(WorldScenery.base_of("lamp_post", feet))
 	session.rested.connect(_on_rested)
 	session.world_state.changed.connect(_on_fact_changed)
+	session.clock.turned.connect(_show_state)
 	for id: String in PEOPLE:
 		WorldArt.person(self, id, PEOPLE[id])
 	_show_state()
@@ -99,6 +103,15 @@ func interact(player_position: Vector2) -> bool:
 
 func blocks(position_value: Vector2) -> bool:
 	return _solid.any(func(base: Rect2) -> bool: return base.has_point(position_value))
+
+
+## The feet of the lamps that give light now.
+static func burning_lamps(goes_to: String, is_lamp_time: bool) -> Array[Vector2]:
+	if goes_to == WaterDecision.TOWN:
+		return LAMPS
+	if is_lamp_time:
+		return LAMPS_OF_THE_POOR
+	return []
 
 
 func _visit_mill() -> void:
@@ -145,11 +158,12 @@ func _show_state() -> void:
 	var goes_to := WaterDecision.made(session.world_state)
 	var watered := goes_to == WaterDecision.TOWN
 	var crops := "green" if watered else "brown"
+	var burning := burning_lamps(goes_to, session.clock.is_lamp_time())
 	for feet in LAMPS:
-		if watered:
+		if feet in burning:
 			var light := WorldArt.generated("lamp_light")
 			WorldArt.lay(_ground, light, feet - light.get_size() * ExplorationWorld.PIXEL / 2)
-		WorldArt.stand(_standing, WorldArt.generated(LAMP % ("lit" if watered else "dark")), feet)
+		WorldArt.stand(_standing, WorldArt.generated(LAMP % ("lit" if feet in burning else "dark")), feet)
 	WorldArt.lay(_ground, WorldArt.generated("garden_cabbage_" + crops), GARDEN)
 	WorldArt.lay(_ground, WorldArt.generated("garden_beans_" + crops), GARDEN + BED)
 	if watered:

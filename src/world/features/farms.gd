@@ -4,6 +4,7 @@ extends WorldFeature
 ## truly west of the town, a little apart from it, so whoever leaves the town along the
 ## path or the rails is on the road there after a short dark.
 
+const Clinic := preload("res://src/world/features/clinic.gd")
 ## The end of the town, on the path and on the rails.
 const TOWN_END := Rect2(0, 390, 15, 210)
 const BACK_IN_TOWN := Vector2(30, 456)
@@ -139,6 +140,7 @@ func _offer_rest() -> void:
 	world.set_player_input_enabled(false)
 	await _fade_to(1.0, 3 * FADE_SECONDS).finished
 	session.heal_party()
+	session.clock.advance(Clinic.NAP_SECONDS)
 	session.save()
 	await _fade_to(0.0, 3 * FADE_SECONDS).finished
 	dialogue.say("", [HAY_SLEPT])

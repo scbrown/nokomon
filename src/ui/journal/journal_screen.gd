@@ -15,6 +15,9 @@ const TABS := Rect2(28, 15, 1232, 72)
 const TAB_GAP := 8.0
 const WIDEST_TAB := 104.0
 const BOOK := Rect2(28, 78, 1224, 564)
+## All places here are for this size. A higher window makes the book higher, and a wider
+## one leaves it in the middle.
+const DESK := Vector2(1280, 720)
 const DECISIONS_LEFT := 1
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
@@ -42,6 +45,7 @@ var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
 ## The species in their order, and then the decisions.
 var _page := 0
 var _tabs: Array[Button] = []
+var _desk: Control
 var _left: VBoxContainer
 var _right: VBoxContainer
 var _leaf: TextureRect
@@ -332,6 +336,15 @@ func _build_interface() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.color = InventoryScreen.IRON
 	add_child(background)
+	_desk = Control.new()
+	_desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_desk.anchor_left = 0.5
+	_desk.anchor_right = 0.5
+	_desk.anchor_top = 0.0
+	_desk.anchor_bottom = 1.0
+	_desk.offset_left = -DESK.x / 2.0
+	_desk.offset_right = DESK.x / 2.0
+	add_child(_desk)
 	for index in page_count():
 		_tabs.append(_build_tab(index))
 	for index in _tabs.size():
@@ -340,11 +353,9 @@ func _build_interface() -> void:
 
 	var cover := PanelContainer.new()
 	cover.theme_type_variation = &"JournalCover"
-	cover.position = BOOK.position
-	cover.size = BOOK.size
+	_put(cover, BOOK, true)
 	cover.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	cover.gui_input.connect(_on_book_input)
-	add_child(cover)
 	var pages := HBoxContainer.new()
 	pages.add_theme_constant_override("separation", 0)
 	pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,38 +364,41 @@ func _build_interface() -> void:
 	_right = _build_page(pages, &"JournalPageRight", 3)
 	_leaf = InventoryScreen.make_picture(preload("res://assets/gen/journal_leaf_fern.png"))
 	# Between the picture and the edge of the page.
-	_leaf.position = Vector2(525, 201)
-	_leaf.size = _leaf.custom_minimum_size
-	add_child(_leaf)
+	_put(_leaf, Rect2(Vector2(525, 201), _leaf.custom_minimum_size))
 	_add_arrow(preload("res://assets/gen/journal_previous.png"), Vector2(60, 582))
 	_add_arrow(preload("res://assets/gen/journal_next.png"), Vector2(1176, 582))
 	_turning = PanelContainer.new()
 	_turning.theme_type_variation = &"JournalPageTurning"
-	_turning.position = BOOK.position + Vector2(0, 15)
-	_turning.size = Vector2(TURN_WIDTH, BOOK.size.y - 30)
+	_put(_turning, Rect2(BOOK.position + Vector2(0, 15), Vector2(TURN_WIDTH, BOOK.size.y - 30)), true)
 	_turning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_turning.hide()
-	add_child(_turning)
 	_build_footer()
 
 
 ## A tap anywhere on a page turns it. This only shows it.
 func _add_arrow(texture: Texture2D, place: Vector2) -> void:
 	var arrow := InventoryScreen.make_picture(texture)
-	arrow.position = place
-	arrow.size = arrow.custom_minimum_size
-	add_child(arrow)
+	_put(arrow, Rect2(place, arrow.custom_minimum_size), true, true)
+
+
+## On the desk. Its bottom edge, and its top one too, may go down with that of the window.
+func _put(control: Control, place: Rect2, bottom_moves := false, top_moves := false) -> void:
+	_desk.add_child(control)
+	control.anchor_top = 1.0 if top_moves else 0.0
+	control.anchor_bottom = 1.0 if bottom_moves else 0.0
+	control.offset_left = place.position.x
+	control.offset_right = place.end.x
+	control.offset_top = place.position.y - DESK.y * control.anchor_top
+	control.offset_bottom = place.end.y - DESK.y * control.anchor_bottom
 
 
 func _build_tab(index: int) -> Button:
 	var tab := Button.new()
 	tab.theme_type_variation = &"JournalTabEmpty"
 	tab.clip_contents = true
-	tab.position = TABS.position + Vector2(index * (_tab_size.x + TAB_GAP), 0)
-	tab.size = _tab_size
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
-	add_child(tab)
+	_put(tab, Rect2(TABS.position + Vector2(index * (_tab_size.x + TAB_GAP), 0), _tab_size))
 	if index == _species.size():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	return tab
@@ -447,9 +461,7 @@ func _build_page(parent: Control, look: StringName, gap: int) -> VBoxContainer:
 func _build_footer() -> void:
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"FooterStrap"
-	panel.position = Vector2(28, 648)
-	panel.size = Vector2(1224, 54)
-	add_child(panel)
+	_put(panel, Rect2(28, 648, 1224, 54), true, true)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)

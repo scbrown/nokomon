@@ -47,6 +47,7 @@ func _run() -> void:
 	await _test_start_menu()
 	await _start()
 	await _test_gamepad_actions()
+	await _test_gamepad_names()
 	await _test_letting_go()
 	await _test_controls_on_screen()
 	main.free()
@@ -270,6 +271,52 @@ func _test_gamepad_actions() -> void:
 			_expect(GAMEPAD_BUTTONS.has(action), "%s is tested with a gamepad" % action)
 
 
+## Named as printed on the gamepad that is used, wherever Godot can tell.
+func _test_gamepad_names() -> void:
+	for known: Array in [
+		["PS4 Controller", {"vendor_id": "1356", "product_id": "2508"}, Prompts.Gamepad.PLAYSTATION],
+		["PS5 Controller", {}, Prompts.Gamepad.PLAYSTATION],
+		["DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)", {}, Prompts.Gamepad.PLAYSTATION],
+		["054c-09cc-Wireless Controller", {}, Prompts.Gamepad.PLAYSTATION],
+		["Nintendo Switch Pro Controller", {"vendor_id": "1406", "product_id": "8201"}, Prompts.Gamepad.NINTENDO],
+		["Wireless Gamepad (STANDARD GAMEPAD Vendor: 057e Product: 2009)", {}, Prompts.Gamepad.NINTENDO],
+		["Joy-Con (L/R)", {}, Prompts.Gamepad.NINTENDO],
+		["Controller", {"vendor_id": "10462", "product_id": "4613"}, Prompts.Gamepad.HANDHELD],
+		["Virtual Gamepad", {"vendor_id": "10462", "product_id": "4607"}, Prompts.Gamepad.LETTERS],
+		["Xbox Series X Controller", {"vendor_id": "1118", "product_id": "2834"}, Prompts.Gamepad.LETTERS],
+		["", {}, Prompts.Gamepad.LETTERS],
+	]:
+		_expect(Prompts.gamepad_kind(known[0], known[1]) == known[2], "what is printed on '%s' %s" % [known[0], known[1]])
+
+	# Two gamepads side by side: the prompts follow the one in use.
+	main.prompt.refresh_prompts()
+	Input.joy_connection_changed.emit(0, false)
+	var names := {
+		Prompts.Gamepad.LETTERS: "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    START  PAUSE",
+		Prompts.Gamepad.PLAYSTATION: "LEFT STICK  MOVE    CROSS  INTERACT    TRIANGLE  SATCHEL    SQUARE  PARTY    OPTIONS  PAUSE",
+		Prompts.Gamepad.NINTENDO: "LEFT STICK  MOVE    B  INTERACT    X  SATCHEL    Y  PARTY    +  PAUSE",
+		Prompts.Gamepad.HANDHELD: "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    MENU  PAUSE",
+	}
+	await _button(JOY_BUTTON_BACK)
+	for printed: Prompts.Gamepad in names:
+		Prompts.gamepad_used = printed
+		call_group(Prompts.GROUP, &"refresh_prompts")
+		_expect_text(main.prompt, names[printed])
+		_expect(main.prompt.get_minimum_size().x <= 1280 - 48, "it fits: %s" % main.prompt.get_minimum_size())
+		var font: Font = main.prompt.label_settings.font
+		for letter in main.prompt.text:
+			_expect(font.has_char(letter.unicode_at(0)), "the font has %s" % letter)
+		for button: JoyButton in GAMEPAD_BUTTONS.values():
+			_expect(not Prompts.PRINTED[printed].get(button, Prompts.BUTTON_NAMES[button]).is_empty(), "button %d has a name" % button)
+	# The next button comes from another gamepad, which prints the usual letters.
+	Prompts.gamepad_used = Prompts.Gamepad.PLAYSTATION
+	_send_button(JOY_BUTTON_BACK, true, 1)
+	_send_button(JOY_BUTTON_BACK, false, 1)
+	await _settle()
+	_expect_text(main.prompt, names[Prompts.Gamepad.LETTERS])
+	await _button(JOY_BUTTON_BACK)
+
+
 func _test_letting_go() -> void:
 	# Unplugged with the stick and the cross held. A held key stays held.
 	_send_stick(JOY_AXIS_LEFT_X, 1.0)
@@ -293,23 +340,32 @@ func _test_letting_go() -> void:
 	_expect(_push() == Vector2.RIGHT, "plugged in again: the stick works")
 	_send_stick(JOY_AXIS_LEFT_X, 0.0)
 
-	# The window or the browser tab loses the focus.
-	for notice: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+	# The window or the browser tab loses the focus. That also opens the pause menu, see
+	# tests/test_handheld.gd.
+	for out: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		var back := (
+			Node.NOTIFICATION_APPLICATION_FOCUS_IN if out == Node.NOTIFICATION_APPLICATION_FOCUS_OUT
+			else Node.NOTIFICATION_WM_WINDOW_FOCUS_IN
+		)
 		_send_key(KEY_D, true)
 		await _settle()
 		_expect(_push() == Vector2.RIGHT, "a key is held")
-		root.propagate_notification(notice)
+		root.propagate_notification(out)
 		await _settle()
 		_expect(_push() == Vector2.ZERO, "without the focus it is let go")
+		root.propagate_notification(back)
 		_send_key(KEY_D, false)
+		await _tap(_middle(main.pause._list._buttons[PauseMenu.RESUME]))
 		await _tap(Vector2(640, 100))
 		_send_touch(_middle(touch._ring) + Vector2(100, 0), true)
 		await _settle()
 		_expect(_push().x > 0.9, "the ring is held")
-		root.propagate_notification(notice)
+		root.propagate_notification(out)
 		await _settle()
 		_expect(_push() == Vector2.ZERO and touch._walking_finger == TouchControls.NO_FINGER, "and so is the ring")
+		root.propagate_notification(back)
 		_send_touch(_middle(touch._ring), false)
+		await _tap(_middle(main.pause._list._buttons[PauseMenu.RESUME]))
 	await _settle()
 
 

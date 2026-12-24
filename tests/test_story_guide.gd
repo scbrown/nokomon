@@ -93,6 +93,16 @@ func _test_ready_or_not(glowing: Dictionary, past_rival: Dictionary) -> void:
 	for spawn in ContentCatalog.spawns():
 		all_friends[spawn.fact()] = true
 	_expect_step("nobody left to befriend", _party(2), all_friends, guide.PRACTICE)
+	# Nobody is sent to somebody who comes only at night or in the rain.
+	var always_there := glowing.duplicate()
+	var comes_and_goes := 0
+	for spawn in ContentCatalog.spawns():
+		if spawn.comes == SpawnDefinition.Comes.ALWAYS:
+			always_there[spawn.fact()] = true
+		else:
+			comes_and_goes += 1
+	_expect(comes_and_goes > 0, "some come only now and then")
+	_expect_step("only those are left", _party(2), always_there, guide.PRACTICE)
 
 	# The nearest first, and then the next one.
 	var weak := _party(2)

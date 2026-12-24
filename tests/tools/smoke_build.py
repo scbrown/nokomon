@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start the builds in build/ and play them for a moment.
 
-Usage: tests/tools/smoke_build.py [web] [linux] [--pictures FOLDER]
+Usage: tests/tools/smoke_build.py [web] [linux] [--tones] [--pictures FOLDER]
 
 Run scripts/build_game.sh first. For each build this checks, from inside the
 exported game, that every resource of the project is there. Then it plays the
@@ -9,6 +9,10 @@ untouched build with real key presses: choose New Game, name the familiar, walk 
 satchel, sort a pocket (which saves), quit, start again, choose Continue, and save again without walking. The
 second save must equal the first, so the position was kept. Any error or warning
 in the log fails the run.
+
+With --tones the builds must have been made with the pack of tests/tools/tone_pack.py.
+Then this plays the opening and walks to the first creature, and measures whether the
+voice and the call of the pack come out of the game. Without it neither may be heard.
 
 The web build runs in headless Chrome, the Linux build on a private Xvfb
 display. Neither uses the desktop, a player's save or a browser profile. Needs
@@ -36,12 +40,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = Path(__file__).with_suffix(".gd")
+LISTENER = Path(__file__).with_name("smoke_hear.gd")
 SHIPPED_FOLDERS = ("assets", "src")
 # Everything else in those folders must be in the game.
 SOURCE_ONLY = {"", ".aseprite", ".import", ".md", ".txt", ".uid"}
 SIZE = (1280, 720)
 START_X = 430
 TIMEOUT = 60
+# At least so many seconds of each tone. A busy browser measures it only now and then.
+HEARD_SECONDS = 0.2
 COLOR = re.compile(r"\x1b\[[0-9;]*m")
 # Software drawing on the virtual display has no V-Sync; not the game's doing.
 NO_VSYNC = (
@@ -176,6 +183,20 @@ class LinuxGame:
         wait_for("the first frames", lambda: sum("Project FPS" in line for line in self.log[before:]) > 2)
         self._xdotool("search", "--class", "Nokomon", "windowfocus")
 
+    def start_listening(self, work):
+        """Start a copy of the build that prints what it hears."""
+        copy = work / "listening"
+        shutil.copytree(ROOT / "build/linux", copy)
+        (copy / "override.cfg").write_text(f'[autoload]\nSmokeHear="*{LISTENER}"\n')
+        self.launch(copy, "--max-fps", "60", "--print-fps")
+        wait_for("the first frames", lambda: sum("Project FPS" in line for line in self.log) > 2)
+        self._xdotool("search", "--class", "Nokomon", "windowfocus")
+
+    def tones(self):
+        """Tone -> for how many seconds it was heard."""
+        found = [re.fullmatch(r"smoke: heard the tone of the (\w+) for ([\d.]+) s", line) for line in self.log]
+        return {match[1]: float(match[2]) for match in found if match}
+
     def _xdotool(self, *args):
         return subprocess.run(
             ["xdotool", *args], env=self.env, text=True, check=True, stdout=subprocess.PIPE
@@ -293,7 +314,8 @@ FRAMES_FOR_A_KEY = 12
 # the browser allows any sound. Ten times a second it measures what leaves the page.
 NOTE_SOUND = """
 (() => {
-  window.smokeSound = {early: 0, begun: 0, loudest: 0, state: () => 'none'};
+  window.smokeSound = {early: 0, begun: 0, loudest: 0, tones: {call: 0, voice: 0}, state: () => 'none'};
+  const hertz = {call: 2600, voice: 3100};  // As in tone_pack.py.
   const Context = window.AudioContext;
   window.AudioContext = class extends Context {
     constructor(...options) {
@@ -305,11 +327,18 @@ NOTE_SOUND = """
   AudioNode.prototype.connect = function (target, ...rest) {
     if (target === this.context.destination) {
       const meter = this.context.createAnalyser();
+      meter.smoothingTimeConstant = 0;
       const values = new Float32Array(meter.fftSize);
+      const strengths = new Float32Array(meter.frequencyBinCount);
       connect.call(this, meter);
       setInterval(() => {
         meter.getFloatTimeDomainData(values);
         window.smokeSound.loudest = values.reduce((top, value) => Math.max(top, Math.abs(value)), window.smokeSound.loudest);
+        meter.getFloatFrequencyData(strengths);
+        for (const tone in hertz) {
+          const at = Math.round(hertz[tone] * meter.fftSize / this.context.sampleRate);
+          if (Math.max(...strengths.slice(at - 1, at + 2)) > -45) window.smokeSound.tones[tone] += 0.1;
+        }
       }, 100);
     }
     return connect.call(this, target, ...rest);
@@ -347,6 +376,7 @@ class WebGame:
     """The web build in headless Chrome, driven over the DevTools pipe."""
 
     KEYS = {"d": ("d", "KeyD", 68), "f": ("f", "KeyF", 70), "s": ("s", "KeyS", 83), "Return": ("Enter", "Enter", 13)}
+    has_tones = False
     KEYS.update({name: rest for name, *rest in SPECIAL_KEYS.values()})
 
     def __init__(self, work):
@@ -478,18 +508,26 @@ class WebGame:
         self._launch()
         self._open()
         time.sleep(1)
-        state, early, _begun, _loudest = self._sound()
+        state, early, _begun, _loudest, _tones = self._sound()
         if early or state == "running":
             raise Failure(f"sound before the first key: {early} begun, the browser's sound is {state}")
 
     def _sound(self):
-        return self._evaluate("[smokeSound.state(), smokeSound.early, smokeSound.begun, smokeSound.loudest]")
+        return self._evaluate("[smokeSound.state(), smokeSound.early, smokeSound.begun, smokeSound.loudest, smokeSound.tones]")
+
+    def start_listening(self, _work):
+        self.start()
+
+    def tones(self):
+        return self._sound()[4]
 
     def stop(self):
-        state, early, begun, loudest = self._sound()
+        state, early, begun, loudest, tones = self._sound()
         print(f"  sound: {early} before the first key, {begun} after it, the browser's sound is {state}, peak {loudest:.3f}")
         if early or not begun or state != "running" or not 0.0 < loudest < 1.0:
             raise Failure("the game is not heard in the browser as it should be")
+        if any(tones.values()) and not self.has_tones:
+            raise Failure(f"a game without a pack plays its tones: {tones}")
         self._quit_chrome()
 
     def key(self, name, seconds=0.1):
@@ -596,6 +634,34 @@ def play(game, name, pictures):
           "saved, restarted, saved the same state again")
 
 
+def hear_tones(game, name, work, pictures):
+    """The voice in the opening, and the call of the creature that comes to meet the player."""
+    game.has_tones = True
+    game.start_listening(work)
+    leave_start_menu(game, lambda _moment: None)
+    time.sleep(1.5)
+    if pictures:
+        game.picture(pictures / f"{name}-spoken.png")
+    meet_familiar(game, lambda _moment: None)
+    # Along the street, until the Mossling at its end has seen the player.
+    for _stretch in range(6):
+        if game.tones().get("call", 0):
+            break
+        game.key("d", 1)
+    if pictures:
+        game.picture(pictures / f"{name}-called.png")
+    try:
+        wait_for("the call", lambda: game.tones().get("call", 0) >= HEARD_SECONDS, 10)
+    except Failure as problem:
+        raise Failure(f"{problem}: heard {game.tones()}") from None
+    tones = game.tones()
+    if tones.get("voice", 0) < HEARD_SECONDS:
+        raise Failure(f"no voice was heard: {tones}")
+    game.stop()
+    expect_clean_log([line for line in game.log if line != NO_VSYNC])
+    print("  tones of the pack: the voice for %.1f s, the call for %.1f s" % (tones["voice"], tones["call"]))
+
+
 def report_web_size(game):
     files = {path.name: path.stat().st_size for path in (ROOT / "build/web").iterdir()}
     packed = {name: len(BuildHandler.compressed[name]) for name in files}
@@ -607,13 +673,16 @@ def report_web_size(game):
         print("  first frame %s: %.1f s (%.1f to %.1f)" % (name, times[1], times[0], times[2]))
 
 
-def smoke(name, pictures):
+def smoke(name, pictures, tones):
     print(name)
     with tempfile.TemporaryDirectory(prefix="nokomon_smoke_", ignore_cleanup_errors=True) as folder:
         work = Path(folder)
         game = {"web": WebGame, "linux": LinuxGame}[name](work)
         try:
             game.check_contents(work)
+            if tones:
+                hear_tones(game, name, work, pictures)
+                return
             play(game, name, pictures)
             if name == "web":
                 report_web_size(game)
@@ -626,6 +695,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("builds", nargs="*", metavar="web|linux", help="default: both")
     parser.add_argument("--pictures", type=Path, help="save a picture of each moment in this folder")
+    parser.add_argument("--tones", action="store_true", help="the builds have the pack of tone_pack.py")
     options = parser.parse_args()
     if set(options.builds) - {"web", "linux"}:
         parser.error("only the web and linux builds can be run")
@@ -634,7 +704,7 @@ def main():
     failed = False
     for name in options.builds or ["web", "linux"]:
         try:
-            smoke(name, options.pictures)
+            smoke(name, options.pictures, options.tones)
             print("  PASS")
         except (Failure, OSError, subprocess.SubprocessError) as problem:
             print(f"  FAIL: {problem}")

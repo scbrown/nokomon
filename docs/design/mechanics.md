@@ -252,7 +252,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw, after a question whose first answer changes nothing. It lies down among the
   friends who live there until the light has moved on. Like the doctor's care it is
   free, heals everything, lets everybody tend again and is saved (**Proposal**).
-- After a lost battle the player wakes inside, beside a bed.
+- After a lost battle the player wakes inside, beside a bed. The same bed leads to the
+  next morning or evening, see [Time and weather](#time-and-weather).
 - A game saved inside continues in front of the clinic door, so that no save
   depends on where the furniture stands (**Proposal**).
 - Wild creatures rest while the player is inside. The familiar comes along.
@@ -291,6 +292,60 @@ withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
 stronger one of their kind moves in. These have `always_another`: they come again even
 when they were befriended, so that whoever befriends everybody can still find a battle.
 Levels start again after a restart (**Proposal**).
+
+## Time and weather
+
+`WorldClock` (`src/game/world_clock.gd`, `session.clock`) holds the rules, without
+nodes. Everything in this section is a **Proposal**; the reasons stand beside it.
+
+- **A day** takes 13 minutes of walking: 6 of morning and daylight, 3 of evening, 4 of
+  night. Time stands still in menus, talks and battles, so reading slowly costs
+  nothing. A game of the first story sees about two days, and with them every light.
+- **One shower each day**, for about two and a half minutes: in the evening, in the
+  morning, at night, around noon, and then again. The weather follows from the day
+  alone. So it is the same for everybody, needs no place in the save, and nobody can
+  have bad luck with it.
+- **The save** keeps two facts of the world, `clock_day` and `clock_seconds`. A save
+  from before begins on the first morning; its version stays the same.
+- **The story does not know the time.** Everybody who says or does something for it is
+  there at every hour. `tests/test_time_and_weather.gd` asks them by day, in the evening
+  rain and in the night rain, and gets the same words.
+- **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the farms by one color. The night is
+  blue but never black: creatures and paths must be readable, and dark
+  is what the Hollow is for. Over the heads of creatures the signs keep their colors.
+- **Lamps:** two of the five lamps of Brassleaf burn from the evening until the morning.
+  The town saves its oil while the mill stands still. When the water goes to the town
+  all five burn, by day as well, as before. The windows shine at night, but not those of
+  the mill keeper's house once the family has left. A familiar that glows lights the
+  same circle as in the Hollow.
+- **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
+  that fill in twenty seconds and dry in fifty, and rings on both and on the pool, if it
+  has water. The leaves keep the rain out of the Hollow.
+- **The bed in the clinic** whose blanket is turned back asks: not now, until the
+  morning, or until the evening. The first answer changes nothing. Sleeping heals and
+  saves. So whoever wants to see the night need not wait for it. A lost battle takes no
+  time, because it is enough of a loss. A rest on the straw in the sanctuary or in
+  the hay at the farms takes 45 seconds of the day.
+
+| Creature | What the hour and the rain change |
+| --- | --- |
+| Mossling | sleeps at night. It can be woken, and meets the player as by day |
+| Cindervole | sleeps at night. In the rain it sits under the trees and shivers, and does not run: rain is a good time to meet it |
+| Gloamoth | hunts in its grove by day and in the evening. **At night it hunts nobody**: it comes over and stays with the player, for the night is its own time |
+| Srmimilghel | nothing; it is always awake |
+| Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
+| Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
+
+The last two take no food and are named in no hint, so that nobody has to wait for the
+night or the rain to go on, to fill the party or to win. The world has always somebody
+else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
+`comes`.
+
+**Shaking and Flashes** in the pause menu is also for players whom flicker and movement
+in the world tire. When it is off, no drops fall, the rings change twice a second, nobody
+shivers, a warning stands still instead of flashing, and the fireflies of the start menu
+rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
+their shape.
 
 ## The Field Journal
 
@@ -677,13 +732,20 @@ a button:
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
+  gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
+  handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of
+  the maker or by the name; any other gamepad has A, B, X, Y as in the table. The place
+  of a button decides what it does, never its letter (**Proposal**).
 - The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
   A screen that covers the world therefore stops the player, and needs buttons of
   its own for touch, at least 48 units high. The party screen has no way back by
   touch, so the controls add a BACK button to it.
 - `InputGuard` lets go of what is held when the window or browser tab loses the
-  focus and when a gamepad is unplugged. The start menu has one too, so that the
+  focus and when a gamepad is unplugged. Without the focus the whole game stands still
+  (`get_tree().paused`), also a talk or a battle, and a walking player comes back into
+  the pause menu. The start menu has one too, so that the
   game begins with the prompts of the device used there.
 
 A feature starts a battle through the world and waits for the end:
@@ -821,7 +883,7 @@ little more or less around it (`aspect = expand`, no black bars):
 | Window | world and interface | one pixel of the battle view |
 | --- | --- | --- |
 | 640 x 360 | 2 (interface 1.5) | 1 |
-| 1280 x 720, 1366 x 768 | 3 | 2 |
+| 1280 x 720, 1280 x 800, 1366 x 768 | 3 | 2 |
 | 1600 x 900 | 3 | 2 |
 | 1920 x 1080 | 4 | 3 |
 | 2560 x 1440 | 6 | 4 |
@@ -907,6 +969,8 @@ free fonts looked at have one size only or are harder to read in long lines.
 - The editor itself starts without the theme (`theme/custom.editor_hint`), because in a
   fresh checkout it would look for fonts and frames that it has yet to import.
 - No capital is lower than those of the smooth letters that were there before.
+- On a handheld at 1280 x 800 no letter is lower than 9 screen pixels, small ones such
+  as `a` and `x` included. `tests/test_handheld.gd` measures every screen.
 - The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
 - `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
   where they are shown. A line of dialogue may fill four rows beside a portrait.
@@ -918,7 +982,8 @@ only under your own mark, so that sets can be made at the same time.
 
 `scripts/make_sounds.py` makes every file in `assets/sound/` from a few notes and
 filtered noise, the same bytes on every run. Nothing is recorded or downloaded, and
-CI compares the files with the script (`tests/test_sounds.py`). The tone is 1900:
+CI compares the files with the script (`tests/test_sounds.py`), which also fails for any
+other audio file in the repository. The tone is 1900:
 wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 
 - **Nothing is told by sound alone.** Whatever is heard is also written or seen.
@@ -948,8 +1013,12 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 - **Menus:** every button confirms, and moving between buttons is heard, without any
   code of the menu: `Sound` listens to the tree and to the focus.
 - **Volume:** *Sound* in the start and pause menus opens a page for sounds, places and
-  music, six steps each, and all off. It is kept in `user://sound.json`, apart from the
-  save, so it holds for every game (**Proposal**).
+  music, six steps each, and all off. With a voice in the game it has a fourth volume.
+  It is kept in `user://sound.json`, apart from the save, so it holds for every game
+  (**Proposal**). The choice of the full screen is kept the same way, in
+  `user://screen.json`. Before the first choice the game has a window, but fills a
+  screen that is hardly larger than one, such as a handheld's (**Proposal**). A browser
+  always begins with the page.
 - **In a browser** nothing sounds before the first key, click or touch.
 
 ```gdscript
@@ -957,10 +1026,53 @@ Sound.play(&"battle/heal")          # a file in assets/sound/, by its name
 Sound.play_stream(creature.voice)   # one that content names
 Sound.stay_in(&"fernwood")          # the place that is heard; &"" for none
 Sound.play_music(&"ending")         # &"" lets it fade
+Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one before
 ```
 
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
+
+### A sound pack
+
+The game is complete with its own sounds. A pack may take their place, name by name, and
+is the only thing that can speak. It is never in this repository.
+
+- **What it is:** a folder with the names of `assets/sound/`, such as
+  `calls/mossling.ogg` or `places/fernwood.mp3`, and `narration/...` for spoken lines;
+  `.ogg`, `.mp3` or `.wav`. Or a `.pck` file that holds this folder as `res://sound_pack/`.
+- **What it lacks** is heard as before. So is what is damaged, and a damaged line is
+  silent. `list.json` in the pack has the length and fingerprint of every file, so that a
+  file which was cut off is noticed.
+- **Building with it:** `NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux`
+  puts the files into the game file as they are. A name that the game does not know, or a
+  file that is no sound, stops the build.
+- **Trying it:** the same variable, naming a folder or a `.pck`, works for the running
+  game too. A finished desktop game also looks for `sound_pack/` and `sound_pack.pck`
+  beside itself (**Proposal**).
+- **In the repository** is only `scripts/sound_pack.json`: names, lengths and fingerprints
+  of the pack that was chosen. It is empty, because none is chosen yet. The build says how
+  many files differ from it.
+
+```sh
+godot --headless --path . --script res://scripts/sound_pack.gd -- list /a/folder
+godot --headless --path . --script res://scripts/sound_pack.gd -- lines docs/design/narration.md
+```
+
+### The voice of the story
+
+One storyteller speaks lines that are on the screen anyway: the opening, the guide's
+hints, the first sight of the pool, the dark Hollow, the roots and the guardian, the
+sluice and the closing scene. `Narration` names them and takes the words from where the
+game shows them; [`narration.md`](narration.md) lists them for whoever records them.
+
+- **Silent** stay lines with the name that the player gave the familiar, and what people
+  say, such as Corin at the sluice (**Proposal**).
+- Moving on ends the voice. In the world, where the guide's hint is spoken while the
+  player walks, the interact key, button or hand does when nothing else wants it.
+- A new line ends the one before, recorded or not. So does whatever covers the hint, like
+  the pause menu, and the window losing the focus. No line is spoken twice in a row.
+- A hint stays on the screen for as long as it is spoken.
+- Places and music go down to a third meanwhile (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
 hand, and nothing that it made is in the game or in the repository.

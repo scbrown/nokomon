@@ -2,6 +2,10 @@
 # Build the game with a pinned Godot and its export templates.
 #
 # Usage: scripts/build_game.sh web|linux|windows [...]
+#   NOKOMON_SOUND_PACK=/path/to/folder scripts/build_game.sh web
+#
+# With a sound pack (see src/audio/sound_pack.gd), its files go into the game file.
+# Without one the game has its own sounds and no voice.
 #
 # Each build replaces build/<target>/. The first run downloads Godot and the
 # export templates (1.3 GB) and keeps the four files it needs (330 MB) in
@@ -45,6 +49,14 @@ for target in "$@"; do
 	[[ $target =~ ^(web|linux|windows)$ ]] || usage
 done
 
+sound_pack="${NOKOMON_SOUND_PACK:-}"
+if [[ -n $sound_pack ]]; then
+	sound_pack="$(cd "$sound_pack" && pwd)" || {
+		echo "NOKOMON_SOUND_PACK is not a folder" >&2
+		exit 1
+	}
+fi
+
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p build
 # Keeps Godot from importing the builds as part of the project.
@@ -52,6 +64,10 @@ touch build/.gdignore
 tools="${NOKOMON_BUILD_TOOLS:-build/tools}"
 mkdir -p "$tools"
 tools="$(cd "$tools" && pwd)"
+if [[ -e sound_pack ]]; then
+	echo "sound_pack/ is in the project, perhaps from a build that was broken off. Remove it." >&2
+	exit 1
+fi
 
 tools_are_good() {
 	(cd "$tools" && sha256sum --check >/dev/null 2>&1 <<<"$tool_sums")
@@ -99,6 +115,7 @@ run_godot() {
 		echo "Godot failed (exit $status): $*" >&2
 		return 1
 	fi
+	grep '^pack: ' "$log" || true
 	rm -f "$log"
 }
 
@@ -110,6 +127,12 @@ if [[ ! -d .godot/imported ]]; then
 	timeout 600 "$tools/$editor" --headless --path . --editor --import --quit >/dev/null 2>&1 || true
 fi
 run_godot --editor --import --quit
+if [[ -n $sound_pack ]]; then
+	echo "Adding the sound pack"
+	trap 'rm -rf sound_pack' EXIT
+	run_godot --script res://scripts/sound_pack.gd -- copy "$sound_pack" "$PWD/sound_pack"
+	run_godot --editor --import --quit
+fi
 
 for target in "$@"; do
 	case $target in

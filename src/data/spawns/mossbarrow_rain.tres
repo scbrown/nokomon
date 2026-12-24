@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mossbarrow_rain"
+creature = &"mossbarrow"
+position = Vector2(1640, 858)
+lowest_level = 7
+highest_level = 9
+home = Rect2(1600, 842, 170, 60)
+always_another = true
+comes = 2

@@ -7,18 +7,19 @@ extends Node
 ## because that works the same on a desktop and in a browser. The setting
 ## play/order says what to play:
 ##
-##     part    story, restart or other, see story.gd
-##     way     all steps, or where the hints lead: hints or badly, see story.gd
-##     broken  a step during which no key arrives, to see that it is noticed
-##     until   the last step to play
-##     state   for restart: the state the game must still be in
-##     save    a save to start from
+##     part       story, restart or other, see story.gd
+##     way        all steps, or where the hints lead: hints or badly, see story.gd
+##     broken     a step during which no key arrives, to see that it is noticed
+##     until      the last step to play
+##     state      for restart: the state the game must still be in
+##     save       a save to start from
+##     leave_out  steps that are not played
+##     gamepad    true to play with a gamepad alone instead of the keys
 
 const Hands := preload("hands.gd")
+const PadHands := preload("pad_hands.gd")
 const BattleMind := preload("battle_mind.gd")
 const Story := preload("story.gd")
-
-const SIZE := Vector2i(1280, 720)
 
 var order: Dictionary
 var save_path := "user://save.json"
@@ -64,7 +65,7 @@ func _play() -> void:
 
 ## Play the part that the order names, from the start menu that is open.
 func play_steps() -> void:
-	hands = Hands.new(get_tree())
+	hands = PadHands.new(get_tree()) if order.get("gamepad", false) else Hands.new(get_tree())
 	mind = BattleMind.new(hands)
 	story = Story.new(self)
 	hands.on_battle = _fight
@@ -74,7 +75,7 @@ func play_steps() -> void:
 	if not mind.is_careless:
 		hands.on_move_choice = _choose_move
 	await hands.wait(0.5)
-	var steps := story.steps(order.part)
+	var steps := story.steps(order.part).filter(func(step: Dictionary) -> bool: return not step.id in order.get("leave_out", []))
 	report({"steps": steps.map(func(step: Dictionary) -> Array: return [step.id, step.title])})
 	for step: Dictionary in steps:
 		await _run(step)
@@ -250,7 +251,7 @@ func _cut(control: Control) -> String:
 	var scroll := control.get_parent()
 	while scroll != null and not scroll is ScrollContainer:
 		scroll = scroll.get_parent()
-	if scroll == null and not Rect2(Vector2.ZERO, SIZE).grow(1).encloses(area) and not _is_in_world(control):
+	if scroll == null and not get_tree().root.get_visible_rect().grow(1).encloses(area) and not _is_in_world(control):
 		return "outside the screen"
 	var font := control.get_theme_font("font")
 	var font_size := control.get_theme_font_size("font_size")
