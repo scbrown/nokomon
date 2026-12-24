@@ -63,8 +63,8 @@ func _rules() -> void:
 		if walk.is_waiting:
 			break
 	_expect(walk.is_waiting and walk.walked < 160.0, "she waits for whoever stays behind: %s" % walk.walked)
-	_expect(walk.bears(FenWalk.place_at(walk.walked - 5.0)) and not walk.bears(FenWalk.place_at(walk.walked + 30.0)), "the moss bears behind her, not before her")
-	_expect(not walk.bears(FenWalk.place_at(30.0) + Vector2(40, 0)), "nor beside the way")
+	_expect(walk.bears(FenWalk.place_at(walk.walked - FenWalk.HEEL)) and not walk.bears(FenWalk.place_at(walk.walked)), "the moss bears behind her, not before her")
+	_expect(not walk.bears(FenWalk.place_at(20.0) + Vector2(40, 0)), "nor beside the way")
 	for step in 200:
 		walk.advance(0.05, FenWalk.WAY[0], FenWalk.Bank.NEAR)
 		if not walk.is_under_way:

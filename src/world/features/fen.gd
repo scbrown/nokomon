@@ -524,7 +524,7 @@ func _show(spirit: SpiritShape, facing: String, column: int) -> void:
 
 
 func _move_steps(delta: float) -> void:
-	var part := _fen.walk.firm()
+	var part := _fen.walk.risen()
 	var has_changed := false
 	for index in _firm.size():
 		var along := index * STEP_GAP

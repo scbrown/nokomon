@@ -20,9 +20,11 @@ const WAY: PackedVector2Array = [
 ## So far from its middle one can stand.
 const WIDTH := 11.0
 const SPEED := 44.0
+## The moss bears nobody nearer to her than this: the small one walks there.
+const HEEL := 38.0
 ## She stops when they are so far behind, and goes on when they are this near again.
-const WAIT := 74.0
-const GO_ON := 46.0
+const WAIT := 80.0
+const GO_ON := 52.0
 ## Whoever comes so near to her on a bank is taken along. What there is to see on the far
 ## bank is farther off than that.
 const MEET := 36.0
@@ -71,11 +73,21 @@ static func nearest(place_value: Vector2, first := 0.0, last := INF) -> float:
 	return best
 
 
-## The part of the way that bears somebody now, as its two ends. Empty while nobody walks.
-func firm() -> Vector2:
+## The part of the way that is out of the water, as its two ends. Empty while nobody walks.
+func risen() -> Vector2:
 	if not is_under_way:
 		return Vector2.ZERO
 	return Vector2(0.0, walked) if from == Bank.NEAR else Vector2(walked, length())
+
+
+## The part that bears somebody now: all of it once she is over.
+func firm() -> Vector2:
+	var part := risen()
+	if from == Bank.NEAR and part.y < length():
+		part.y = maxf(part.y - HEEL, 0.0)
+	elif from == Bank.FAR and part.x > 0.0:
+		part.x = minf(part.x + HEEL, part.y)
+	return part
 
 
 ## The nearest place to this one where the moss bears, or Vector2.INF without any.

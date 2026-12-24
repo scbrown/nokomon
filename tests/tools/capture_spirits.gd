@@ -84,7 +84,8 @@ func _run() -> void:
 func _lesson() -> void:
 	_at_time(1, 200)
 	_stand_at(FenInside.DOOR + Vector2(0, 90), "up")
-	await _wait(1.5)
+	# The hint at the top goes away.
+	await _wait(8.0)
 	await _save("00-a-gap-in-the-trees")
 	await _go_in()
 	await _save("01-six-stones")
