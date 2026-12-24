@@ -130,6 +130,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
 - Defeating and befriending give the same EXP: `170 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
+- For a friend made without a battle, as at the pool, the one who leads counts as
+  having fought (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
 - HP gained by a level is added to the present HP. A fainted creature stays
@@ -162,6 +164,13 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
 
+- USE in the satchel always answers in one row (`ItemUse`, `src/game/item_use.gd`): a
+  cosmetic asks who wears it, a treat tells whom to offer it to and where, the compass
+  points to the spring where the old paths meet, and the familiar hears the whistle.
+  Nothing is used up. An item without a use has no USE button (**Proposal**).
+- Every item, creature, move and trait can be reached, and every description says what
+  the engine does. `test_reach.gd` works both out from the data.
+
 ## The clinic and the sanctuary
 
 - The clinic door leads inside: one room, and behind its green back door the
@@ -169,6 +178,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   does the interact key (**Proposal**).
 - The doctor at the desk heals the whole party for free. Creatures that need care
   lie in the two nests meanwhile, two at a time (**Proposal**).
+- To a player without a single treat the doctor gives one honeyed seed, so that nobody
+  is out of reach for good (**Proposal**).
 - Friends in `session.sanctuary` walk about there in what they wear, and answer
   when spoken to. The shelter there is the one place in the clinic that opens the
   party screen.
@@ -227,7 +238,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
-| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
@@ -385,9 +396,11 @@ for their own features to use, too. Three features draw it, always from the fact
   (`GameSession.rested`) makes one moss biscuit ready at the mill. They do not
   add up (**Proposal**).
 - `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
-  at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
-  water. If snags are left when the water comes back, they can still be cleared.
-  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
+  at the full one, levels 8 to 10. It refuses food, battles, and comes back after a
+  while like any other wild creature (**Proposal**). `pool.gd` draws the pool as long
+  as there is water. If snags are left when the water comes back, they can still be
+  cleared. If it goes to the town first, Brackenewt is gone and can no longer be
+  befriended.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -475,9 +488,8 @@ cosmetic in the satchel, and at the sanctuary, where a feature sends
 `InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
-With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
-also has letters to pick with a gamepad, the arrow keys, the mouse or touch, and
-fits the familiar and any creature: `await naming.ask(question, suggestion,
+`src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
+any creature: `await naming.ask(question, suggestion,
 portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
 dialogue box and keeps the player from walking meanwhile.
 
@@ -488,6 +500,9 @@ A feature starts a battle through the world and waits for the end:
 feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
+A feature that makes a friend without a battle calls
+`await world.reward_friendship(friend)` once the friend has joined. That gives the EXP,
+saves and shows the summary.
 
 **What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
 by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`

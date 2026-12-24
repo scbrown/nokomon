@@ -9,6 +9,8 @@ const TRACKS_MIDDLE := TRACKS + Vector2(48, 36)
 const REACH := 62.0
 const NEWCOMER_PLACE := Vector2(1512, 852)
 const NEWCOMER_REACH := 84.0
+## Fully grown, so no weaker than a Brackenewt that grows up.
+const NEWCOMER_LEVELS := Vector2i(8, 10)
 
 const TRACKS_CHOKED := "Small webbed prints go round and round the last of the water. Some lead away, stop in the dry grass and turn back."
 const TRACKS_CLEARED := "Small webbed prints go round and round the pool. The water is clear now, but it stands a little lower every day."
@@ -34,6 +36,18 @@ func setup() -> void:
 	WorldArt.lay(self, WorldArt.generated("newt_tracks"), TRACKS).z_index = -1
 	session.world_state.changed.connect(_on_fact_changed)
 	_show_state()
+
+
+## Like the other wild creatures it stays away for a while after an encounter, and
+## comes back when the player is not near.
+func _physics_process(delta: float) -> void:
+	if _newcomer == null or not _newcomer.is_away or not world.player.input_enabled:
+		return
+	_newcomer.away_seconds -= delta
+	var distance := NEWCOMER_PLACE.distance_to(world.player.position)
+	if _newcomer.away_seconds <= 0.0 and distance > WildCreatures.RETURN_DISTANCE:
+		_newcomer.is_away = false
+		_newcomer.show()
 
 
 func interact(player_position: Vector2) -> bool:
@@ -91,16 +105,28 @@ func _draw_dry_pool() -> void:
 ## The grown form of the newts has not been seen here until the water is back.
 func _add_newcomer() -> void:
 	var definition := ContentCatalog.creature(&"mirewarden")
+	var spawn := SpawnDefinition.new()
+	spawn.position = NEWCOMER_PLACE
+	spawn.lowest_level = NEWCOMER_LEVELS.x
+	spawn.highest_level = NEWCOMER_LEVELS.y
 	_newcomer = VisibleCreature.new()
+	_newcomer.spawn = spawn
+	_newcomer.level = spawn.lowest_level
 	_newcomer.name = "Newcomer"
 	_newcomer.creature_name = definition.species_name
 	_newcomer.behavior = definition.behavior
 	_newcomer.creature_texture = definition.battle_texture
 	_newcomer.position = NEWCOMER_PLACE
-	_newcomer.approached.connect(world.start_encounter.bind(_newcomer).unbind(2))
+	_newcomer.approached.connect(_meet_newcomer.unbind(2))
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = NEWCOMER_REACH
 	shape.shape = circle
 	_newcomer.add_child(shape)
 	_shown.add_child(_newcomer)
+
+
+func _meet_newcomer() -> void:
+	var met := _newcomer
+	await world.start_encounter(met)
+	met.leave(met.spawn.return_seconds)
