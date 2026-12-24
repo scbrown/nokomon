@@ -19,6 +19,8 @@ var seen_blocking: Array[StringName] = []
 var stages: Dictionary[String, int] = {}
 ## The move it used last.
 var last_move: StringName
+## How often it has used an Instinct.
+var instincts_used := 0
 ## The part of maximum HP restored at the end of each of `heal_turns` turns.
 var heal_amount := 0.0
 var heal_turns := 0
@@ -110,6 +112,7 @@ func clear_status() -> void:
 func leave_field() -> void:
 	stages.clear()
 	last_move = &""
+	instincts_used = 0
 	heal_amount = 0.0
 	heal_turns = 0
 	heal_cause = &""
@@ -133,6 +136,7 @@ func to_dict() -> Dictionary:
 		"seen_blocking": seen_blocking.map(func(id: StringName) -> String: return String(id)),
 		"stages": stages.duplicate(),
 		"last_move": String(last_move),
+		"instincts_used": instincts_used,
 		"heal_amount": heal_amount,
 		"heal_turns": heal_turns,
 		"heal_cause": String(heal_cause),
@@ -150,6 +154,7 @@ static func from_dict(data: Dictionary, fighting_creature: CreatureInstance) -> 
 	for stat: String in data["stages"]:
 		fighter.stages[stat] = int(data["stages"][stat])
 	fighter.last_move = StringName(data["last_move"])
+	fighter.instincts_used = int(data["instincts_used"])
 	fighter.heal_amount = data["heal_amount"]
 	fighter.heal_turns = int(data["heal_turns"])
 	fighter.heal_cause = StringName(data["heal_cause"])

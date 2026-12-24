@@ -545,6 +545,8 @@ func _test_opponent_choice() -> void:
 	)
 	_expect_equal(_choices(&"kilnvole", [&"ember_nip", &"stoke"], &"srmimilghel", 3), [&"stoke", &"ember_nip", &"ember_nip"], "it raises its stages once")
 	_expect_equal(_choices(&"mossling", [&"leaf_flick", &"dew_rest"], &"brackenewt", 3, 0.5), [&"dew_rest", &"leaf_flick", &"dew_rest"], "it heals when low, not twice in a row")
+	var rests := _choices(&"mossling", [&"leaf_flick", &"dew_rest"], &"brackenewt", 12, 0.5).count(&"dew_rest")
+	_expect_equal(rests, 3, "and three times at most, so that it cannot hold out for ever")
 	_expect_equal(_choices(&"ampust", [&"wraith_pounce", &"shed_husk"], &"mirewarden", 2, 0.5), [&"shed_husk", &"wraith_pounce"], "or guards")
 	_expect_equal(_choices(&"mirewarden", [&"pond_slap", &"still_pool"], &"mirewarden", 2, 1.0, &"poisoned"), [&"still_pool", &"pond_slap"], "or ends its status")
 

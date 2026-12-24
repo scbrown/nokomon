@@ -287,6 +287,8 @@ func _move_order(moves: Array[StringName]) -> Array[int]:
 func _use_move(side: int, move: MoveDefinition, is_punishing := false) -> void:
 	var user := _fighter(side)
 	user.last_move = move.id
+	if move.is_instinct:
+		user.instincts_used += 1
 	var status := user.status_definition()
 	if status != null and (status.misses_turn or (status.blocks_instinct and move.is_instinct)):
 		# It has cost a move, so the turn counts even if the status is new.
