@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/data/affinity_definition.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/sound/strikes/sting.wav" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ display_name = "Poison"
 color = Color(0.541176, 0.309804, 0.54902, 1)
 strong_against = Array[StringName]([&"Plant", &"Water", &"Ice", &"Mystic"])
 resists = Array[StringName]([&"Ice", &"Fungus", &"Air"])
+strike = ExtResource("sound")

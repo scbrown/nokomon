@@ -48,7 +48,7 @@ func _test_creatures() -> void:
 		_expect(friends.has(creature.id) or opponents.has(creature.id), "%s can be met" % creature.id)
 	_expect(friends.size() == ContentCatalog.creatures().size() - 1, "everybody but the guardian can be a friend: %s" % [friends])
 	for condition in ContentCatalog.recruitment_conditions():
-		_expect(friends.any(func(id: StringName) -> bool: return ContentCatalog.creature(id).recruitment == condition), "%s is used" % condition.id)
+		_expect(friends.any(func(id: StringName) -> bool: return condition in [ContentCatalog.creature(id).recruitment, ContentCatalog.creature(id).observation]), "%s is used" % condition.id)
 	for adaptation in ContentCatalog.adaptations():
 		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id), "%s can be learned" % adaptation.id)
 

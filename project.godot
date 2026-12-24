@@ -16,6 +16,7 @@ run/low_processor_mode.template=true
 [autoload]
 
 PixelViewFit="*res://src/view/pixel_view.gd"
+SoundPlayer="*res://src/audio/sound.gd"
 
 [display]
 

@@ -31,6 +31,7 @@ func _run() -> void:
 	await _go_in()
 	await _heal()
 	await _sanctuary()
+	await _rest_on_straw()
 	await _go_out()
 	await _wake_and_restart()
 	_main.free()
@@ -49,7 +50,7 @@ func _check_layout() -> void:
 	_expect(_is_near_any(ClinicInside.BY_BACK_STEP, sanctuary), "the back step is free")
 	for zone: Rect2 in [ClinicInside.FRONT_MAT, ClinicInside.BACK_DOORWAY, ClinicInside.DOCTOR_REACH]:
 		_expect(room.any(func(place: Vector2) -> bool: return zone.has_point(place)), "%s can be reached" % zone)
-	for zone: Rect2 in [ClinicInside.BACK_STEP, ClinicInside.SHELTER_REACH]:
+	for zone: Rect2 in [ClinicInside.BACK_STEP, ClinicInside.SHELTER_REACH] + ClinicInside.STRAW_REACH:
 		_expect(sanctuary.any(func(place: Vector2) -> bool: return zone.has_point(place)), "%s can be reached" % zone)
 	for thing in ClinicInside.SOLID:
 		var middle := thing.get_center()
@@ -200,6 +201,52 @@ func _sanctuary() -> void:
 	_expect(not _main.party_screen.visible and player.input_enabled, "and the player may go on")
 
 
+## The party rests among the friends who live here, as well as at the doctor's.
+func _rest_on_straw() -> void:
+	var session := _main.session
+	var player := _main.world.player
+	var by_straw := ClinicInside.at(Vector2(196, 72))
+	player.position = by_straw
+	_inside.guests[0].stand_at(ClinicInside.at(Vector2(330, 120)))
+	await _press(KEY_F)
+	_expect(_main.dialogue.visible and session.patients().is_empty(), "nobody needs a rest")
+	await _press(KEY_F)
+	_expect(not _main.dialogue.visible and _inside._resting.is_empty(), "so nothing happens")
+
+	session.party[0].receive_damage(3)
+	session.party[1].receive_damage(999)
+	session.party[2].has_tended = true
+	session.party[3].status = &"scorched"
+	DirAccess.remove_absolute(_path)
+	await _press(KEY_F)
+	await _press(KEY_F)
+	_expect(not _main.dialogue.visible and session.party[1].is_fainted(), "the first answer changes nothing")
+	await _press(KEY_F)
+	await _press(KEY_S)
+	await _press(KEY_F)
+	_expect(_main.dialogue.visible and _main.dialogue._message.text.contains(session.party[0].nickname), "they lie down: %s" % _main.dialogue._message.text)
+	await _fade_ends()
+	_expect(_inside._resting.map(func(friend: ClinicGuest) -> CreatureInstance: return friend.friend) == session.party, "all of them")
+	for friend in _inside._resting:
+		var place := (friend.feet() - ClinicInside.ORIGIN) / ClinicInside.PIXEL
+		_expect(ClinicInside.PADDOCK.grow(12).has_point(place), "%s lies inside the fence: %s" % [friend.friend.nickname, place])
+		_expect(place.y <= 72 + ClinicInside.LYING_BELOW, "not behind the words: %s" % place)
+		for other: Vector2 in [player.position, _inside.guests[0].feet()] + _inside._resting.map(func(one: ClinicGuest) -> Vector2: return one.feet()):
+			var room := ((other - friend.feet()) / ClinicInside.PIXEL / ClinicInside.LYING_ROOM).length()
+			_expect(other == friend.feet() or room >= 0.99, "and on nobody: %s" % room)
+	_expect(_clinic._shade.color.a > 0.3 and _clinic._shade.color.a < 0.8, "it is dusk: %s" % _clinic._shade.color.a)
+	_expect(session.needs_care() and not player.input_enabled, "they are resting")
+	await _press(KEY_F)
+	await _press(KEY_F)
+	_expect(not session.needs_care() and not session.party[2].has_tended, "then all are well, and can tend again")
+	await _fade_ends()
+	_expect(_inside._resting.is_empty() and _clinic._shade.color.a == 0.0, "and up")
+	await _press(KEY_F)
+	_expect(not _main.dialogue.visible and player.input_enabled, "the player may go on")
+	var saved := SaveStore.new(_path).load_save()
+	_expect(saved != null and saved.party[1].current_hp == saved.party[1].max_hp(), "it is saved")
+
+
 func _go_out() -> void:
 	var player := _main.world.player
 	player.position = ClinicInside.at(ClinicInside.BY_BACK_STEP)
@@ -219,6 +266,7 @@ func _go_out() -> void:
 	_clinic.wake_up()
 	_main.world.place_player(Vector2(1130, 460))
 	await _physics(2)
+	_expect(player.position == Vector2(1130, 460), "put into the world, they stay there: %s" % player.position)
 	_expect(not player.indoor_limits.is_valid() and _main.world._wild.is_physics_processing(), "moved out of the clinic")
 
 
@@ -304,6 +352,15 @@ func _walk(action: String, seconds: float) -> void:
 func _through_the_door() -> void:
 	for tick in roundi(DOOR_LIMIT * 60.0):
 		if not _clinic._is_fading and _clinic._shade.color.a == 0.0:
+			return
+		await _physics(1)
+	_expect(false, "the fade ends")
+
+
+## It is as dark, or as light, as it will be.
+func _fade_ends() -> void:
+	for tick in roundi(DOOR_LIMIT * 60.0):
+		if not _clinic._fade.is_running():
 			return
 		await _physics(1)
 	_expect(false, "the fade ends")

@@ -16,6 +16,8 @@ var known_moves: Array[StringName] = []
 var equipped_moves: Array[StringName] = []
 ## A StatusDefinition ID, or empty.
 var status: StringName
+## It has tended somebody since the last rest, see Tending.
+var has_tended := false
 
 
 func _init(creature_definition: CreatureDefinition, creature_level: int, given_name := "") -> void:
@@ -41,10 +43,11 @@ func receive_damage(amount: int) -> int:
 	return previous - current_hp
 
 
-## A full rest: HP and status.
+## A full rest: HP and status, and it can tend again.
 func heal() -> void:
 	current_hp = max_hp()
 	status = &""
+	has_tended = false
 
 
 ## EXP needed to leave the present level.

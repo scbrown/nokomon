@@ -92,6 +92,14 @@ const BEDSIDE := Vector2(118, 224)
 ## The doctor can be reached over the desk, too.
 const DOCTOR_REACH := Rect2(208, 232, 112, 66)
 const SHELTER_REACH := Rect2(30, 0, 80, 34)
+## Beside the two heaps of straw.
+const STRAW_REACH: Array[Rect2] = [Rect2(168, 36, 56, 42), Rect2(92, 82, 56, 42)]
+## The room that each one takes who lies down in the sanctuary, and the rows and
+## columns where they look for it.
+const LYING_ROOM := Vector2(50, 27)
+const LYING_GRID := Vector2(10, 9)
+## Farther below the player the lines at the bottom of the screen would hide them.
+const LYING_BELOW := 36.0
 const GUEST_REACH := 84.0
 ## What the camera shows of each area. Lines at the bottom of the screen would
 ## cover the end of the sanctuary, so the view may go further down there.
@@ -102,6 +110,8 @@ const VIEWS: Dictionary[Area, Rect2] = {
 ## The player's friends who live here now.
 var guests: Array[ClinicGuest] = []
 var _patients: Array[ClinicGuest] = []
+## The party while it rests in the sanctuary.
+var _resting: Array[ClinicGuest] = []
 var _doctor: AnimatedSprite2D
 var _stove: Sprite2D
 var _stove_seconds := 0.0
@@ -143,8 +153,11 @@ func _process(delta: float) -> void:
 		_stove.texture = WorldArt.generated("clinic_stove_%d" % (int(_stove_seconds / STOVE_SECONDS) % 2))
 
 
-## Where a step of the player ends. Someone in a wall or a chair may walk out.
+## Where a step of the player ends. Someone in a wall or a chair may walk out, and
+## someone who was just put out into the world stays there.
 func limit_step(from: Vector2, to: Vector2) -> Vector2:
+	if area_at(from) == Area.OUTSIDE:
+		return to
 	return _limit(from, to, _is_solid)
 
 
@@ -166,6 +179,44 @@ func lay_in_nests(creatures: Array[CreatureInstance]) -> void:
 		patient.stand_at(at(NEST_PLACES[index]))
 		add_child(patient)
 		_patients.append(patient)
+
+
+## The party lies down in the sanctuary, clear of the player and of those who live there.
+## An empty list lets it get up.
+func lay_on_straw(creatures: Array[CreatureInstance], player_place: Vector2) -> void:
+	for friend in _resting:
+		friend.queue_free()
+	_resting.clear()
+	var taken: Array[Vector2] = [player_place]
+	for guest in guests:
+		taken.append(guest.feet())
+	for creature in creatures:
+		var friend := ClinicGuest.new(creature)
+		friend.stand_at(_place_to_lie(player_place, taken))
+		taken.append(friend.feet())
+		add_child(friend)
+		_resting.append(friend)
+
+
+## The free place nearest to the player. In a full sanctuary the one with the most room.
+func _place_to_lie(player_place: Vector2, taken: Array[Vector2]) -> Vector2:
+	var best := at(PADDOCK.get_center())
+	var best_room := 0.0
+	var best_distance := INF
+	for x in range(int(LYING_ROOM.x / 2), int(PADDOCK.size.x - LYING_ROOM.x / 2), int(LYING_GRID.x)):
+		for y in range(int(LYING_ROOM.y), int(PADDOCK.size.y), int(LYING_GRID.y)):
+			var place := at(PADDOCK.position + Vector2(x, y))
+			if _is_solid_for_guest(place) or place.y > player_place.y + LYING_BELOW * PIXEL:
+				continue
+			var room := 1.0
+			for other in taken:
+				room = minf(room, ((other - place) / PIXEL / LYING_ROOM).length())
+			var distance := place.distance_to(player_place)
+			if room > best_room or (room == best_room and distance < best_distance):
+				best = place
+				best_room = room
+				best_distance = distance
+	return best
 
 
 ## Bring the sanctuary up to date with who lives there and what they wear.

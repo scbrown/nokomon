@@ -41,6 +41,7 @@ func _run() -> void:
 		_add_friends()
 		await _test_order()
 		await _test_moves()
+		await _test_tending()
 		await _test_name()
 		await _test_outfit()
 		await _test_familiar()
@@ -165,6 +166,61 @@ func _test_moves() -> void:
 	_expect(_screen._mode == PartyScreen.Mode.DETAILS and _focused() == _screen._rows[1], "back to MOVES")
 
 
+## Button has Dew Rest or Moss Poultice equipped. Whatever is changed here is put back.
+func _test_tending() -> void:
+	var button := _session.party[0]
+	var hurt := _session.party[2]
+	var kept := [button.equipped_moves.duplicate(), hurt.current_hp, hurt.status, _session.party[3].current_hp]
+	button.heal()
+	button.equip([&"leaf_flick", &"burr_toss", &"stump_bump", &"moss_poultice"])
+	hurt.current_hp = 5
+	hurt.status = &"poisoned"
+	_session.party[3].current_hp = 0
+	await _press("back")
+	await _press("back")
+	await _press("party")
+	_expect(_texts(_screen._cards[0]).has("Can tend"), "the card says who can tend: %s" % [_texts(_screen._cards[0])])
+	_expect(not _texts(_screen._cards[1]).has("Can tend"), "and nobody else")
+	_screen._cards[0].grab_focus()
+	await _press("choose")
+	_expect(_screen._rows.map(func(row: Button) -> String: return row.text) == ["ORDER", "MOVES", "NAME", "OUTFIT", "TEND"], "a fifth action")
+	for step in 4:
+		await _press("right")
+	await _press("choose")
+	_expect(_screen._mode == PartyScreen.Mode.TEND and _screen._status.text.contains("Moss Poultice"), "asked for whom: %s" % _screen._status.text)
+	await _press("back")
+	_expect(_screen._mode == PartyScreen.Mode.DETAILS and _focused().text == "TEND", "back to TEND")
+	_expect(not button.has_tended and hurt.current_hp == 5, "nothing has happened")
+
+	# Refused: one who has fainted, and one who is well.
+	await _press("choose")
+	_screen._cards[3].grab_focus()
+	await _press("choose")
+	_expect(_screen._mode == PartyScreen.Mode.TEND and _screen._status.text.contains("fainted"), "not a fainted one: %s" % _screen._status.text)
+	_screen._cards[0].grab_focus()
+	await _press("choose")
+	_expect(not button.has_tended and _screen._status.text.contains("needs no tending"), "nor a healthy one: %s" % _screen._status.text)
+
+	_screen._cards[2].grab_focus()
+	await _press("choose")
+	var restored := roundi(hurt.max_hp() * 0.25)
+	_expect(hurt.current_hp == 5 + restored and hurt.status.is_empty(), "a quarter of its HP, and no poison: %d" % hurt.current_hp)
+	_expect(_screen._status.text.contains("%d HP" % restored), "the screen says how much: %s" % _screen._status.text)
+	_expect(_texts(_screen._cards[0]).has("Has tended"), "and who has done so")
+	_expect(_saved().party[0].has_tended and _saved().party[2].current_hp == hurt.current_hp, "it is saved")
+	await _press("choose")
+	_expect(_screen._mode == PartyScreen.Mode.DETAILS and _screen._status.text.contains("needs rest"), "once until it rests: %s" % _screen._status.text)
+
+	button.heal()
+	button.equip(kept[0])
+	hurt.current_hp = kept[1]
+	hurt.status = kept[2]
+	_session.party[3].current_hp = kept[3]
+	_session.save()
+	_screen._show_mode(PartyScreen.Mode.DETAILS)
+	_screen._rows[1].grab_focus()
+
+
 func _test_name() -> void:
 	var button := _session.party[0]
 	await _press("right")
@@ -203,14 +259,23 @@ func _test_outfit() -> void:
 	_expect(pip.cosmetics == {&"neck": &"green_neckerchief"}, "taken off")
 	_expect(_saved().party[0].cosmetics == pip.cosmetics, "the outfit is saved")
 	await _press("back")
-	# The first friend has no place for a hat.
+	# So can the first friend of every player.
 	await _press("up")
 	await _press("right")
 	await _press("choose")
 	for step in 3:
 		await _press("right")
 	await _press("choose")
-	_expect(_screen._mode == PartyScreen.Mode.DETAILS and _screen._status.text.contains("no good place"), "Ampust wears nothing")
+	_expect(_screen._mode == PartyScreen.Mode.OUTFIT and _screen._rows.size() == 2, "Ampust has a head and a neck, too")
+	await _press("choose")
+	await _press("choose")
+	var ampust := _session.party[1]
+	_expect(ampust.definition.id == &"ampust" and ampust.cosmetics == {&"head": &"copper_goggles"}, "and wears goggles: %s" % ampust.cosmetics)
+	_expect(_screen._cards[1]._portrait.cosmetic_layer.cosmetics == ampust.cosmetics, "seen on the card")
+	await _press("choose")
+	await _press("choose")
+	_expect(ampust.cosmetics.is_empty(), "and takes them off")
+	await _press("back")
 	await _press("back")
 	_expect(_screen.visible and _focused() == _screen._cards[1], "back to the card")
 	await _press("back")

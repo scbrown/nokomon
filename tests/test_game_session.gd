@@ -130,8 +130,8 @@ func _test_cosmetics() -> void:
 	_expect(first.cosmetics == {&"neck": &"green_neckerchief"}, "only the goggles came off")
 	session.undress(first, &"neck")
 	_expect(first.cosmetics.is_empty(), "taken off")
-	var ampust := CreatureInstance.new(AMPUST, 5)
-	_expect(not session.dress(ampust, &"copper_goggles") and session.wearer_of(&"copper_goggles") == away, "refused without a place for it")
+	var guardian := CreatureInstance.new(ContentCatalog.creature(&"antlermoth"), 5)
+	_expect(not session.dress(guardian, &"copper_goggles") and session.wearer_of(&"copper_goggles") == away, "refused without a place for it")
 
 	# The familiar shares the same things, and its outfit is saved.
 	_expect(session.dress(session.familiar, &"copper_goggles") and away.cosmetics.is_empty(), "the familiar takes the goggles")

@@ -7,7 +7,7 @@ enum Kind {
 	TREAT,
 	## Accepts a treat once its HP is at or below `calm_hp` of maximum HP.
 	CALM_THEN_TREAT,
-	## Must be watched quietly for `seconds`.
+	## Must be watched quietly for `seconds`. {name} in the hint is the familiar.
 	OBSERVE,
 	## Needs help in the world: the world fact `fact` must reach `fact_count`.
 	HELP,
