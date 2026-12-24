@@ -35,6 +35,11 @@ static func over(sprite: Sprite2D) -> Vector2:
 	return sprite.global_position + Vector2(0, sprite.offset.y * sprite.global_scale.y - MARK_GAP)
 
 
+## Over something that has its feet here and is so many source pixels high.
+static func over_height(feet: Vector2, height: int) -> Vector2:
+	return feet - Vector2(0, height * ExplorationWorld.PIXEL + MARK_GAP)
+
+
 static func over_person(feet: Vector2) -> Vector2:
 	return feet + Vector2(0, (PlayerController.FEET - 12) * ExplorationWorld.PIXEL - MARK_GAP)
 

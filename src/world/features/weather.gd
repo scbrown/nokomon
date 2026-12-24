@@ -1,5 +1,5 @@
 extends WorldFeature
-## Rain over Brassleaf, Fernwood, the lane in the west and the sanctuary: falling drops,
+## Rain over Brassleaf, Fernwood, the farms in the west and the sanctuary: falling drops,
 ## rings where they land, and puddles that fill and dry again. WorldClock says when it rains. The leaves
 ## over the Hollow keep it out.
 ##
@@ -10,7 +10,6 @@ extends WorldFeature
 const Pool := preload("res://src/world/features/pool.gd")
 const PIXEL := ExplorationWorld.PIXEL
 const OUTSIDE := Rect2(0, 0, ExplorationWorld.HOLLOW_X, ExplorationWorld.WORLD_SIZE.y)
-const LANE := Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE)
 
 const STEPS_PER_SECOND := 15.0
 const CALM_STEPS_PER_SECOND := 2.0
@@ -106,7 +105,7 @@ func _show() -> void:
 func _wet_view() -> Rect2:
 	var viewport := get_viewport()
 	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
-	for place: Rect2 in [OUTSIDE, LANE]:
+	for place: Rect2 in [OUTSIDE, FarmsLayout.AREA]:
 		if view.intersects(place):
 			return view.intersection(place)
 	var sanctuary := ClinicInside.OPEN_TO_THE_SKY[0]
@@ -135,7 +134,7 @@ func _draw_ground_rings() -> void:
 		var life := _step + index
 		var drop := life / RING_STEPS
 		_draw_ring(_ground_rings, _into(view, Vector2(_chance(index, drop), _chance(index + 500, drop)) * 4096.0), life)
-	if view.end.y > OUTSIDE.end.y:
+	if not view.intersects(OUTSIDE):
 		return
 	for index in PUDDLES.size():
 		var size := _puddles[index].texture.get_size() * PIXEL

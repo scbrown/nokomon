@@ -62,9 +62,9 @@ class Route:
 			levels[spawn.id] = spawn.lowest_level
 			meetings[spawn.id] = 0
 
-	## The lane west of the town is a detour, which takes a player longer.
+	## The farms west of the town are a detour, which takes a player longer.
 	static func _on_the_way() -> Array[SpawnDefinition]:
-		return ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool: return not ExplorationWorld.is_in_lane(spawn.position))
+		return ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool: return not ExplorationWorld.is_at_farms(spawn.position))
 
 	## Brackenewt joins at the pool without a battle. The one who leads gets the EXP
 	## of a fighter.

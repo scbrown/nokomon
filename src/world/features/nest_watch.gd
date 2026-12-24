@@ -4,9 +4,9 @@ extends WorldFeature
 ## are in DecoyBehavior.
 
 const SPAWN := &"galewit"
-## Between the furrows of the field in west_lane.gd.
-const NEST := ExplorationWorld.LANE_CORNER + Vector2(990, 456)
-const NEST_PICTURE: Texture2D = preload("res://assets/gen/lane_nest.png")
+## Between the furrows of the farms, see FarmsLayout.
+const NEST := FarmsLayout.CORNER + FarmsLayout.NEST * ExplorationWorld.PIXEL
+const NEST_PICTURE: Texture2D = preload("res://assets/gen/farm/nest.png")
 const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 const WORDS: Dictionary[CreatureBehavior.State, String] = {
 	CreatureBehavior.State.FLEE: "It trails a wing and looks back. It wants you to follow.",

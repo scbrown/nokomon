@@ -30,10 +30,9 @@ const TOWN_EDGE := 1096
 const HOLLOW_X := 1920
 const HOLLOW_ENTRANCE_TOP := 400
 const HOLLOW_ENTRANCE_BOTTOM := 620
-## The lane west of Brassleaf lies far below the map and the night around the clinic's
-## rooms, see west_lane.gd.
-const LANE_CORNER := Vector2(576, 5376)
-const LANE_SIZE := Vector2(1344, 864)
+## A strip of pasture lay here before the farms were built. A game saved in it goes on at
+## the farms.
+const FORMER_LANE := Rect2(576, 5376, 1344, 864)
 const HOLLOW_GROUND := Color("#172422")
 
 var player: PlayerController
@@ -155,11 +154,11 @@ func reward_friendship(friend: CreatureInstance) -> void:
 	await friendship_rewarder.call(friend)
 
 
-## What lies around a battle that begins where the player stands: town, forest or
-## hollow.
+## What lies around a battle that begins where the player stands: town, forest, hollow
+## or farms.
 func battle_place() -> StringName:
-	if is_in_lane(player.position):
-		return &"forest"
+	if is_at_farms(player.position):
+		return &"farms"
 	if player.position.x >= HOLLOW_X:
 		return &"hollow"
 	return &"town" if player.position.x < TOWN_EDGE else &"forest"
@@ -190,7 +189,9 @@ func set_player_input_enabled(enabled: bool) -> void:
 ## Move the player at once, without the camera gliding after them.
 func place_player(position_value: Vector2) -> void:
 	_wild.show_all()
-	player.position = _inside_world(position_value)
+	if FORMER_LANE.has_point(position_value):
+		position_value = FarmsLayout.at(FarmsLayout.BY_ROAD_END)
+	player.position = _inside_world(position_value, position_value)
 	_camera.reset_smoothing()
 
 
@@ -198,7 +199,7 @@ func place_player(position_value: Vector2) -> void:
 ## sliding along it. A player who already stands in a blocked place may walk
 ## out, so that nothing can ever lock them in.
 func limit_step(from: Vector2, to: Vector2) -> Vector2:
-	return _slide(from, _inside_world(to), _is_blocked)
+	return _slide(from, _inside_world(to, from), _is_blocked)
 
 
 ## The same for a wild creature, which stays in its home and off safe ground.
@@ -206,15 +207,15 @@ func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
 	return _slide(from, to.clamp(home.position, home.end), _is_closed_to_creatures)
 
 
-## The settlement and the surroundings of the clinic.
+## The settlement, the surroundings of the clinic, and the farmyard.
 func is_safe_ground(position_value: Vector2) -> bool:
-	if is_in_lane(position_value):
-		return false
+	if is_at_farms(position_value):
+		return FarmsLayout.is_in(position_value, FarmsLayout.YARD)
 	return position_value.x < SETTLEMENT_RIGHT or position_value.distance_to(CLINIC_DOOR) < CLINIC_PEACE
 
 
-static func is_in_lane(position_value: Vector2) -> bool:
-	return Rect2(LANE_CORNER, LANE_SIZE).has_point(position_value)
+static func is_at_farms(position_value: Vector2) -> bool:
+	return FarmsLayout.AREA.has_point(position_value)
 
 
 func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
@@ -226,9 +227,11 @@ func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
 	return from
 
 
-func _inside_world(position_value: Vector2) -> Vector2:
-	var margin := Vector2.ONE * EDGE_MARGIN
-	return position_value.clamp(margin, Vector2(WORLD_SIZE) - margin)
+## Inside the farms for whoever comes `from` there, else inside town and forest.
+func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
+	var area := FarmsLayout.AREA if is_at_farms(from) else Rect2(Vector2.ZERO, WORLD_SIZE)
+	area = area.grow(-EDGE_MARGIN)
+	return position_value.clamp(area.position, area.end)
 
 
 func _is_blocked(position_value: Vector2) -> bool:

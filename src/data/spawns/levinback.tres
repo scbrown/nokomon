@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"levinback"
+creature = &"levinback"
+position = Vector2(-1680, 906)
+lowest_level = 8
+highest_level = 10
+home = Rect2(-1944, 780, 450, 252)

@@ -1,13 +1,13 @@
 extends WorldFeature
 ## Lets the time pass while the player walks, and colors Brassleaf, Fernwood and the
-## lane in the west by it.
+## farms in the west by it.
 ##
 ## One shade over the town and the forest multiplies everything below it by the light of the hour.
 ## Around lamps and windows, and around a familiar that glows, it holds back. Where they
 ## shine is painted once into a small picture with one pixel for each source pixel.
 ## A computer without a graphics card works out every pixel of the shade. So the shade
 ## lies in squares, and only those that some light reaches look into that picture; all
-## others are one plain color. The lane has no lamps, but the same squares. By day there is no shade at all. The Hollow has a dark of
+## others are one plain color. The farms have no lamps, but the same squares. By day there is no shade at all. The Hollow has a dark of
 ## its own, see hollow_dark.gd.
 
 const TownWater := preload("res://src/world/features/town_water.gd")
@@ -55,8 +55,8 @@ void vertex() {
 
 void fragment() {
 	vec2 cell = floor(at / 3.0);
-	// The picture of the lamps ends long before the lane.
-	bool has_lamps = all(lessThan(ivec2(cell), textureSize(lamps, 0)));
+	// The picture of the lamps does not reach to the farms, which lie left of zero.
+	bool has_lamps = cell.x >= 0.0 && cell.y >= 0.0 && all(lessThan(ivec2(cell), textureSize(lamps, 0)));
 	float lamp = has_lamps ? texelFetch(lamps, ivec2(cell), 0).r * lamp_strength : 0.0;
 	float away = distance(cell * 3.0 + 1.5, carried);
 	float rim = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.0 : 18.0;
@@ -117,10 +117,10 @@ func _process(_delta: float) -> void:
 	_show_light()
 
 
-## What lies under the shade: town and forest, and the lane.
+## What lies under the shade: town and forest, and the farms.
 static func shaded_places() -> Array[Rect2]:
 	return [
-		Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE),
+		Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), FarmsLayout.AREA,
 	]
 
 
@@ -171,8 +171,8 @@ func _show_carried_light() -> void:
 		_shade_material.set_shader_parameter("radius", radius)
 	var reached := Rect2i()
 	if radius > 0.0:
-		var from := Vector2i((place - Vector2.ONE * radius) / SQUARE).maxi(0)
-		reached = Rect2i(from, Vector2i((place + Vector2.ONE * radius) / SQUARE) + Vector2i.ONE - from)
+		var from := square_at(place - Vector2.ONE * radius)
+		reached = Rect2i(from, square_at(place + Vector2.ONE * radius) + Vector2i.ONE - from)
 	if reached != _near_familiar:
 		_near_familiar = reached
 		_redraw_squares()
@@ -207,6 +207,11 @@ func _draw_squares(layer: Node2D, is_lit: bool) -> void:
 					var area := Rect2(start * SQUARE, y * SQUARE, (x - start) * SQUARE, SQUARE)
 					layer.draw_rect(area.intersection(place), Color.WHITE)
 				start = x + 1
+
+
+## Places left of zero and above it have squares too.
+static func square_at(place: Vector2) -> Vector2i:
+	return Vector2i((place / SQUARE).floor())
 
 
 func _is_reached(square: Vector2i) -> bool:

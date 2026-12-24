@@ -7,6 +7,12 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIGNPOST := Vector2(1029, 444)
 const CORIN := Vector2(1014, 501)
 const CHILD := Vector2(576, 408)
+## In source pixels: the sign, the farmer, the farmhand, the hay, the mill, two stones, the
+## oak, the ring, the orchard and the gate.
+const FARM_PLACES: Array[Vector2] = [
+	Vector2(1226, 276), Vector2(856, 252), Vector2(1040, 276), Vector2(1096, 262), Vector2(116, 288), Vector2(534, 370),
+	Vector2(520, 74), Vector2(836, 654), Vector2(1100, 684), Vector2(236, 682), Vector2(488, 502),
+]
 const FACES := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 
 var failures := 0
@@ -39,12 +45,33 @@ func _run() -> void:
 ## is see-through.
 func _test_tall_things() -> void:
 	world._wild.set_physics_process(false)
+	_expect(await _hidden_in(FarmsLayout.AREA) > 40, "many things of the farms would hide the player")
+	_expect(await _hidden_in(Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE)) > 30, "and many of the town and the forest")
+	var tall := _tall_things()
+	var rail: Node2D = tall.filter(func(thing: Node2D) -> bool: return thing.z_index < 0).front()
+	world.player.position = rail.global_position - Vector2(0, 30)
+	await _physics(10)
+	_expect(rail.modulate.a == 1.0, "what lies flat under the player stays as it is")
+
+	var sign_post: Node2D = tall.filter(func(thing: Node2D) -> bool: return thing.global_position.is_equal_approx(SIGNPOST)).front()
+	world.player.position = SIGNPOST - Vector2(0, 30)
+	await _physics(20)
+	_expect(sign_post.modulate.a < 0.5, "the signpost in the town does")
+	world.player.position = SIGNPOST + Vector2(0, 30)
+	await _physics(20)
+	_expect(sign_post.modulate.a == 1.0, "and is whole again when the player stands before it")
+	world._wild.set_physics_process(true)
+
+
+## How many tall things of this area would hide the player.
+func _hidden_in(area: Rect2) -> int:
 	var see_through: SeeThrough = world.get_node("SeeThrough")
 	var hid := 0
-	var tall := get_nodes_in_group(SeeThrough.TALL).filter(func(thing: Node2D) -> bool: return thing.is_visible_in_tree())
-	_expect(tall.size() > 80, "the world has tall things: %d" % tall.size())
+	world.player.position = area.get_center()
+	await _physics(2)
+	var tall := _tall_things()
 	for thing: Node2D in tall:
-		if not Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE).has_point(thing.global_position):
+		if not area.has_point(thing.global_position):
 			continue
 		world.player.position = thing.global_position - Vector2(0, 30)
 		await _physics(1)
@@ -57,20 +84,11 @@ func _test_tall_things() -> void:
 		await _physics(10)
 		for other: Node2D in covering:
 			_expect(other.modulate.a < SeeThrough.OPACITY + 0.01, "%s lets the player be seen" % other.global_position)
-	var rail: Node2D = tall.filter(func(thing: Node2D) -> bool: return thing.z_index < 0).front()
-	world.player.position = rail.global_position - Vector2(0, 30)
-	await _physics(10)
-	_expect(rail.modulate.a == 1.0, "what lies flat under the player stays as it is")
-	_expect(hid > 30, "many of them would hide the player: %d" % hid)
+	return hid
 
-	var sign_post: Node2D = tall.filter(func(thing: Node2D) -> bool: return thing.global_position.is_equal_approx(SIGNPOST)).front()
-	world.player.position = SIGNPOST - Vector2(0, 30)
-	await _physics(20)
-	_expect(sign_post.modulate.a < 0.5, "the signpost in the town does")
-	world.player.position = SIGNPOST + Vector2(0, 30)
-	await _physics(20)
-	_expect(sign_post.modulate.a == 1.0, "and is whole again when the player stands before it")
-	world._wild.set_physics_process(true)
+
+func _tall_things() -> Array[Node]:
+	return get_nodes_in_group(SeeThrough.TALL).filter(func(thing: Node2D) -> bool: return thing.is_visible_in_tree())
 
 
 func _test_creature_behind() -> void:
@@ -113,6 +131,8 @@ func _test_mark() -> void:
 		Vector2(912, 480), Vector2(1250, 1040), Vector2(954, 780), Vector2(634, 850), Vector2(1335, 360), Vector2(1560, 860),
 		Vector2(1180, 640), Vector2(700, 620), Vector2(2450, 510), Vector2(1100, 900),
 	]
+	for inside: Vector2 in FARM_PLACES:
+		places.append(FarmsLayout.at(inside))
 	for creature in world._creatures:
 		places.append(creature.feet() + Vector2(0, 40))
 	for place in places:
@@ -136,7 +156,7 @@ func _test_mark() -> void:
 		# Some of them are doors.
 		while world.get_node("Clinic")._is_fading or world.get_node("Tunnel")._is_fading:
 			await process_frame
-	_expect(answered > 12, "most of them answer: %d" % answered)
+	_expect(answered > 24, "most of them answer: %d" % answered)
 	world._wild.set_physics_process(true)
 
 

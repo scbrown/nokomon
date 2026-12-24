@@ -112,8 +112,10 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
   Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth and Galewit have none
   yet; the first two are the owner's own designs.
-- **Creatures of the farmland:** Electric, Fungus and Air, in a lane west of the town
-  until the farms are there. Who they are and why: [farm-creatures.md](farm-creatures.md).
+- **Creatures of the farmland:** Electric, Fungus and Air, at the farms west of the town.
+  Who they are and why: [farm-creatures.md](farm-creatures.md).
+- **The farms:** a region of its own with people, landmarks and a place to rest, open from
+  the first minute and no part of the story: [farms.md](farms.md).
 
 ## Battle rules
 
@@ -331,7 +333,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 - **The story does not know the time.** Everybody who says or does something for it is
   there at every hour. `tests/test_time_and_weather.gd` asks them by day, in the evening
   rain and in the night rain, and gets the same words.
-- **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the west lane by one color. The night is
+- **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the farms by one color. The night is
   blue but never black: creatures and paths must be readable, and dark
   is what the Hollow is for. Over the heads of creatures the signs keep their colors.
 - **Lamps:** two of the five lamps of Brassleaf burn from the evening until the morning.
@@ -348,8 +350,8 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 - **The bed in the clinic** whose blanket is turned back asks: not now, until the
   morning, or until the evening. The first answer changes nothing. Sleeping heals and
   saves. So whoever wants to see the night need not wait for it. A lost battle takes no
-  time, because it is enough of a loss. A rest on the straw in the sanctuary takes 45
-  seconds of the day.
+  time, because it is enough of a loss. A rest on the straw in the sanctuary or in
+  the hay at the farms takes 45 seconds of the day.
 
 | Creature | What the hour and the rain change |
 | --- | --- |
@@ -578,6 +580,8 @@ Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of wh
 it wears there, or empty), `party_explained`, `battle_pace_explained`, `keys_used` (one
 bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
+`farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
+`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
@@ -669,14 +673,16 @@ steps follow the play-through above:
 | The sluice | no `water_goes_to`; needs no fit party |
 | The burrow | the water is decided, or one stone is gone, and not `adaptation_burrow` |
 | The stump | as the burrow, with `adaptation_burrow` and not `den_found` |
-| Free play | the water is decided and the den is found |
+| The farms | the water is decided, the den is found, and not `farms_found` |
+| Landmarks | `farms_found`, and one of the four `landmark_` facts is missing |
+| Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
 the `ready_margin` of the encounter; `test_readiness.gd` compares it with real battles.
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow and the stump are no part of the
+The pool may be left out (**Proposal**). The burrow, the stump and the farms are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
@@ -706,7 +712,7 @@ is there. While the player is, `PlayerController.indoor_limits` takes the place 
 the world's limits, so ask `world.player.limit_step(from, to)` where the player
 may be. `world.place_player` always leads back out into the world.
 `DenInside` and the feature `tunnel.gd` do the same for the den under the thicket, at
-y 7800 to 8424, below the lane; `DenInside.has_place(place)` tells whether a place is there. A save made
+y 7800 to 8424; `DenInside.has_place(place)` tells whether a place is there. A save made
 inside goes on at the stump.
 
 **Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
@@ -717,10 +723,12 @@ once, it is called back by itself. How it looks comes only from
 `session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
 `src/game/familiar.gd` alone.
 
-The lane west of the town (`west_lane.gd`) works the same way, at y 5376 to 6240,
-below the night around the clinic's rooms;
-`ExplorationWorld.is_in_lane(place)` tells whether a place is there. Its creatures are
-ordinary spawns.
+**The farms** (`src/world/features/farms.gd`) are outdoors and part of the world, at
+x -5280 to -1440 and y -480 to 1920, west of the town and apart from it. The world's own
+limits hold there: whoever is at the farms stays inside them, and `place_player` leaves
+such a place as it is. `ExplorationWorld.is_at_farms(place)` tells whether a place is there.
+The creatures are ordinary spawns, and `FarmsLayout` says where everything stands. While
+the player is elsewhere the scenery is hidden and rests.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
@@ -806,8 +814,8 @@ A feature that makes a friend without a battle calls
 saves and shows the summary.
 
 **What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
-by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`
-from x = 1920, `forest` between. Each has its `backdrop_` picture. In the Hollow the
+by the place of the player and never by the opponent: `farms` at the farms, `town` up to x = 1096,
+`hollow` from x = 1920, `forest` between. Each has its `backdrop_` picture. In the Hollow the
 light comes from the familiar, who sits and watches (**Proposal**).
 `BattleBackdrop` shows town and forest in the light of the hour, with a few drops in the
 rain, the lamp and the windows of the town, and fireflies in dry nights (**Proposal**).
@@ -883,7 +891,8 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Way to the west lane | 0 to 15, 390 to 600 | west lane, nest watch; the lane lies below the world |
+| Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
+| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, nest watch, wild |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -916,9 +925,9 @@ plants are soft. In two thickets, north and south, the trees stand too close to 
 through (**Proposal**). Nothing solid stands in the home of a creature. A feature that
 draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
 
-**The farms west of town** have their ground and scenery, but no map yet: `FarmGround`,
-`FarmScenery` and `FarmPlace` in the same folder, see [farmland.md](farmland.md)
-(**Proposal**).
+**The farms west of town** are drawn by `FarmGround` and `FarmScenery` from the data of
+`FarmsLayout`, all in the same folder. How they look is in [farmland.md](farmland.md), what
+is there in [farms.md](farms.md) (**Proposal**).
 
 Two paths leave the town. The upper one passes the rival and ends at the authored
 floor of Fernwood. The lower one passes the clinic and goes around the pool to
@@ -1087,8 +1096,9 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 | Town | `town`: wind, somebody hammers | `town_water`: brook and mill wheel | `town_still`: more wind, a loose shutter |
 | Pool | `pool_low`: a slow drip; cleared, `pool_full` | `pool_dry`: dry reeds, cracking mud | `pool_full`: water, bubbles, croaks |
 
-  Fernwood and the sanctuary share one, and the Hollow, the clinic and the west lane
-  (`farmland`: open wind, a lark) have their own.
+  Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
+  (`farmland`: open wind, a lark) have their own. The first steps at the farms and each
+  landmark there are heard as `world/landmark`.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

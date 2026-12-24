@@ -12,7 +12,7 @@ const Daylight := preload("res://src/world/features/daylight.gd")
 const Weather := preload("res://src/world/features/weather.gd")
 const VIEW := Vector2i(640, 360)
 ## The Hollow has no sky. Its light comes from the familiar, at every hour.
-const UNDER_THE_SKY: Array[StringName] = [&"town", &"forest"]
+const UNDER_THE_SKY: Array[StringName] = [&"town", &"forest", &"farms"]
 
 ## What shines by itself in each picture, and the light that it throws: the middle and
 ## half the size of each.
@@ -33,8 +33,9 @@ const POOLS: Dictionary[StringName, Array] = {
 const FIREFLY_AREAS: Dictionary[StringName, Array] = {
 	&"forest": [Rect2(20, 120, 230, 40), Rect2(330, 110, 220, 45), Rect2(250, 200, 130, 60), Rect2(520, 190, 100, 70)],
 	&"town": [Rect2(360, 100, 250, 45), Rect2(400, 200, 210, 60)],
+	&"farms": [Rect2(20, 150, 180, 40), Rect2(330, 170, 90, 60), Rect2(560, 140, 70, 60)],
 }
-const FIREFLIES: Dictionary[StringName, int] = {&"forest": 18, &"town": 7}
+const FIREFLIES: Dictionary[StringName, int] = {&"forest": 18, &"town": 7, &"farms": 9}
 const FIREFLY := Color("#f0d178")
 const FIREFLY_STEPS := 8.0
 ## A moment with many of them, for players who want less movement.

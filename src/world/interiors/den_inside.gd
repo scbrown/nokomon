@@ -1,7 +1,7 @@
 class_name DenInside
 extends Node2D
 ## The old den under the north thicket: what it looks like and where the player can
-## walk. It lies far below the world, the clinic's rooms and the lane west of the town,
+## walk. It lies far below the world, the clinic's rooms and the farms west of the town,
 ## so that nothing of them shows or reaches in here.
 ##
 ## All places are in source pixels, counted from the picture's upper left corner.

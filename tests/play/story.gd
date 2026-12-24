@@ -8,6 +8,10 @@ extends RefCounted
 ## state says so, never because the keys were pressed.
 
 const BattleMind := preload("battle_mind.gd")
+const Farms := preload("res://src/world/features/farms.gd")
+const FarmFolk := preload("res://src/world/features/farm_folk.gd")
+const Landmarks := preload("res://src/world/features/landmarks.gd")
+const NestWatch := preload("res://src/world/features/nest_watch.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -23,6 +27,7 @@ const BEFORE_SHELTER := Vector2(70, 24)
 ## The ways to play. In the last two the player goes nowhere but where the hint of
 ## the game says; "badly" also strikes with anything and never heals by itself.
 const ALL := "all"
+const FARMS := "farms"
 const HINTS := "hints"
 const BADLY := "badly"
 ## So often may following the hint lead to nothing before it counts as stuck.
@@ -63,8 +68,13 @@ func steps(part: String) -> Array[Dictionary]:
 				_step("town_other", "Look at the town without the water", 120, ["decide_other"], _look_at_town.bind(POOL), _no_sluice),
 				_step("pool_other", "Look at the pool with the water", 120, ["decide_other"], _look_at_pool.bind(POOL), _no_sluice),
 			]
-	if player.order.get("way", ALL) != ALL:
-		return _guided_steps()
+	match player.order.get("way", ALL):
+		ALL:
+			pass
+		FARMS:
+			return _farm_steps()
+		_:
+			return _guided_steps()
 	return [
 		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
 		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
@@ -112,6 +122,26 @@ func _guided_steps() -> Array[Dictionary]:
 		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN)),
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN)),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
+	]
+
+
+## From a new game straight to the farms and back.
+func _farm_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("road", "Read the signpost and walk west to the farms", 120, ["familiar"], _walk_to_farms),
+		_step("people", "Hear what the people there have to say", 180, ["road"], _hear_farm_folk),
+		_step("galewit", "Stand still until Galewit joins", 240, ["road"], _wait_for_galewit),
+		_step("lambcap", "Befriend Lambcap", 600, ["road"], _befriend_at_farms.bind(&"lambcap")),
+		_step("sparchin", "Befriend Sparchin", 900, ["road"], _befriend_at_farms.bind(&"sparchin")),
+		_step("ringram", "Meet Ringram", 600, ["road"], _meet_at_farms.bind(&"ringram")),
+		_step("levinback", "Meet Levinback", 600, ["road"], _meet_at_farms.bind(&"levinback")),
+		_step("landmarks", "Find all that is worth finding", 600, ["road"], _find_landmarks),
+		_step("hay", "Sleep in the hay", 400, ["road"], _sleep_in_hay),
+		_step("back", "Walk back to Brassleaf", 180, ["road"], _walk_back),
+		_step("return", "Go to the farms once more", 180, ["back"], _go_there_again),
+		_step("save", "Save there in the pause menu and leave", 60, ["return"], _save),
 	]
 
 
@@ -300,7 +330,7 @@ func _train_until(check: Callable) -> int:
 			return -1
 		var found: VisibleCreature
 		for creature: VisibleCreature in hands.world._creatures:
-			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
+			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 				continue
 			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
 				found = creature
@@ -809,7 +839,7 @@ func _practice() -> bool:
 	var hands = player.hands
 	var nearest: VisibleCreature
 	for creature: VisibleCreature in hands.world._creatures:
-		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
+		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 			continue
 		var here: Vector2 = hands.world.player.position
 		if nearest == null or creature.feet().distance_to(here) < nearest.feet().distance_to(here):
@@ -920,6 +950,134 @@ func _difference(first: Image, second: Image) -> float:
 			if absf(left.r - right.r) + absf(left.g - right.g) + absf(left.b - right.b) > 0.15:
 				different += 1
 	return float(different) / looked
+
+
+# --- The farms ---
+
+
+func _is_at_farms() -> bool:
+	return ExplorationWorld.is_at_farms(player.hands.world.player.position)
+
+
+func _walk_to_farms() -> String:
+	var hands = player.hands
+	if not await hands.use(Farms.TOWN_SIGNPOST, 72.0):
+		return "the signpost in the town says nothing"
+	await player.take("signpost")
+	await hands.finish_talking()
+	if not await hands.walk_to(FarmsLayout.at(Vector2(1100, 290)), 24.0):
+		return "cannot get to the farms"
+	await player.take()
+	return "" if _is_at_farms() and _fact(FarmsLayout.FOUND) else "the game does not know that the player is there"
+
+
+func _hear_farm_folk() -> String:
+	for id: String in FarmFolk.PEOPLE:
+		if not await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+			return "the %s does not answer" % id
+		await player.take(id)
+		await player.hands.finish_talking()
+	return ""
+
+
+func _wait_for_galewit() -> String:
+	var hands = player.hands
+	hands.answers = ["Another name"]
+	hands.names = ["Reed"]
+	if not await hands.walk_to(NestWatch.NEST + Vector2(260, 100), 24.0):
+		return "cannot get near the nest"
+	await player.take("leads-away")
+	if not await hands.until(func() -> bool: return not hands.is_free(), 60.0):
+		return "it does not come"
+	await player.take("joins")
+	await hands.finish_talking()
+	return "" if _friend([&"galewit"]) != null else "Galewit is not in the party"
+
+
+func _befriend_at_farms(species: StringName) -> String:
+	for attempt in 6:
+		var creature := await _await_at_farms(species)
+		if creature == null:
+			return "no wild %s comes" % species
+		player.hands.answers = ["Become a"]
+		var friends := _friend_count()
+		await _battle_with(creature, BattleMind.Goal.BEFRIEND)
+		if _friend_count() > friends:
+			return "" if _friend([species]) != null else "%s is not in the party" % species
+		if player.hands.is_late():
+			break
+	return "%s did not become a friend" % species
+
+
+func _meet_at_farms(species: StringName) -> String:
+	var creature := await _await_at_farms(species)
+	if creature == null:
+		return "no wild %s comes" % species
+	player.hands.answers = ["Become a"]
+	var battle := await _battle_with(creature, BattleMind.Goal.WIN)
+	remark = "" if battle.is_empty() else "the battle was %s" % battle.result
+	return "cannot get near it" if battle.is_empty() else ""
+
+
+## Rested, and with this creature in its place.
+func _await_at_farms(species: StringName) -> VisibleCreature:
+	if _party().any(func(creature: CreatureInstance) -> bool: return creature.current_hp < creature.max_hp() * 0.7):
+		await _use_hay()
+	if _wild(species) == null:
+		await player.hands.walk_to(FarmsLayout.at(Vector2(1100, 290)), 24.0)
+		await player.hands.until(func() -> bool: return _wild(species) != null, 120.0)
+	return _wild(species)
+
+
+func _use_hay() -> bool:
+	player.hands.answers = ["Sleep in the hay"]
+	if not await player.hands.use(FarmsLayout.at(Farms.HAY), Farms.REACH):
+		return false
+	await player.hands.finish_talking()
+	return not player.hands.main.session.needs_care()
+
+
+func _find_landmarks() -> String:
+	var found: PackedStringArray = []
+	for place: Dictionary in Landmarks.PLACES:
+		var at := FarmsLayout.at(place.place)
+		for attempt in 3:
+			if _fact(place.fact):
+				break
+			if not await player.hands.use(at, place.reach):
+				return "%s does not answer" % place.name
+			if _fact(place.fact):
+				await player.take(String(place.fact).trim_prefix("landmark_"))
+			await player.hands.finish_talking(300.0)
+		if not _fact(place.fact):
+			return "%s is not found" % place.name
+		found.append(place.name)
+	remark = ", ".join(found)
+	return ""
+
+
+func _sleep_in_hay() -> String:
+	if not player.hands.main.session.needs_care():
+		# Nobody is tired, so make somebody tired.
+		await _meet_at_farms(&"lambcap" if _wild(&"lambcap") != null else &"ringram")
+	if not player.hands.main.session.needs_care():
+		return "nobody is tired"
+	return "" if await _use_hay() else "the hay does not heal"
+
+
+func _walk_back() -> String:
+	if not await player.hands.walk_to(Vector2(430, 500), 24.0):
+		return "cannot get back to the town"
+	return ""
+
+
+func _go_there_again() -> String:
+	if not await player.hands.walk_to(FarmsLayout.at(Vector2(1040, 280)), 24.0):
+		return "cannot get to the farms again"
+	return "" if _is_at_farms() else "the player is not at the farms"
+
+
+# --- The end ---
 
 
 func _save() -> String:

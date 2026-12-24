@@ -1,9 +1,9 @@
 extends SceneTree
-## The people of Brassleaf: standing poses, the rival's walk, portraits, and
+## The people of Brassleaf and the farms: standing poses, the rival's walk, portraits, and
 ## the shared world palette.
 
 const DIRECTIONS: Array[String] = ["down", "up", "left", "right"]
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "elder", "porter", "child"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
 const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper"]
 ## The row of the outline under the player's soles while standing, counted from the top.
 const GROUND_ROW := 22

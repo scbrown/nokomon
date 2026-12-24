@@ -232,15 +232,17 @@ The pictures and the times of the web build are in
 ## Creatures of the farmland
 
 Sparchin (Electric, evolves into Levinback), Lambcap (Fungus, evolves into Ringram) and
-the bird Galewit live in a lane west of Brassleaf: walk out of the town along the path
-or the rails on its west edge. The lane is there until the farms are built.
-[Who they are](docs/design/farm-creatures.md) and
-[pictures](design/verification/farm-creatures).
+the bird Galewit live at the farms west of Brassleaf: walk out of the town along the path
+or the rails on its west edge. [The place](docs/design/farms.md),
+[who they are](docs/design/farm-creatures.md) and pictures of
+[both](design/verification/farms) [of them](design/verification/farm-creatures).
 
 ```sh
+godot --headless --path . --script tests/test_farms.gd
 godot --headless --path . --script tests/test_farm_creatures.gd
 godot --headless --path . --script tests/test_move_balance_farm.gd
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_creatures.gd -- <folder>
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd -- <folder>
 ```
 
 ## Brackenewt prototype
