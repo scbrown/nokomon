@@ -605,6 +605,10 @@ plants are soft. In two thickets, north and south, the trees stand too close to 
 through (**Proposal**). Nothing solid stands in the home of a creature. A feature that
 draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
 
+**The farms west of town** have their ground and scenery, but no map yet: `FarmGround`,
+`FarmScenery` and `FarmPlace` in the same folder, see [farmland.md](farmland.md)
+(**Proposal**).
+
 Two paths leave the town. The upper one passes the rival and ends at the authored
 floor of Fernwood. The lower one passes the clinic and goes around the pool to
 the Hollow entrance. A third joins them at x = 1150.
@@ -667,7 +671,8 @@ Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
 in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
-colors of its own. The setting is about 1900: no robots, no modern electronics. The
+colors of its own, and `world/farm_ground.pxl` four greens for the meadow. The setting is
+about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 One hand drew it all, so these hold for every new picture in the world:
