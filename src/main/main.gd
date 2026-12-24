@@ -4,6 +4,7 @@ extends Node
 @onready var world: ExplorationWorld = $ExplorationWorld
 @onready var inventory: InventoryScreen = $Interface/InventoryScreen
 @onready var battle: BattleScreen = $Interface/BattleScreen
+@onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: Label = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_continue_from_save()
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
+	progress.setup(session, dialogue, world)
 	world.add_features(session, dialogue)
 
 
@@ -93,6 +95,8 @@ func _on_encounter_requested(creature_name: String, behavior: String) -> void:
 
 func _on_battle_finished(player_won: bool) -> void:
 	session.in_battle = false
+	if player_won:
+		await progress.after_battle([battle.player_creature], [battle.enemy_creature], 0)
 	world.set_player_input_enabled(true)
 	$Interface/Hud.show()
 	if not player_won and battle.player_creature.is_fainted():
