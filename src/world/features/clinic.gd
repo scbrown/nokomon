@@ -31,6 +31,13 @@ const LETTER_LINES: PackedStringArray = [
 	"Fernwood begins where the path leaves the town to the east. See how its creatures live, and bring me anybody who is hurt.",
 ]
 const TREAT_LINE := "Not one treat left in that satchel? Take this honeyed seed. My patients never finish theirs."
+## A wild one lies in one of the nests, after a day with too many battles in one place.
+const WILD_PATIENT := "The other nest is taken. Somebody found that %s %s, worn out and nothing worse. It wants one quiet night."
+const WILD_PLACES: Dictionary[StringName, String] = {
+	Habitats.FERNWOOD: "in Fernwood", Habitats.POOL: "at the pool", Habitats.FARMS: "at the farms",
+	Habitats.POND: "at the ice pond", Habitats.ICEHOUSE: "by the icehouse",
+}
+const OUT_VISITING := "%s has gone out for the evening, to see where it used to live. It comes back by itself."
 const BED_QUESTION := "The blanket is turned back. Sleep here, and wake up when?"
 ## The first answer changes nothing, because the player may be hurrying through.
 const BED_ANSWERS: PackedStringArray = ["Not now", "In the morning", "In the evening"]
@@ -71,7 +78,14 @@ func setup() -> void:
 	session.clock.turned.connect(_show_sun)
 	_show_sun()
 	session.friends_changed.connect(_show_guests)
+	session.clock.turned.connect(_show_guests_unseen)
 	_show_guests()
+	session.world_state.changed.connect(func(key: StringName) -> void:
+		if String(key).begins_with("habitat_"):
+			_show_wild_patient()
+	)
+	session.clock.turned.connect(_show_wild_patient)
+	_show_wild_patient()
 	# It covers the world, but not the interface, which has the next layer.
 	var layer := CanvasLayer.new()
 	layer.layer = 0
@@ -98,8 +112,19 @@ func _show_sun() -> void:
 	inside.has_sun = not session.clock.is_lamp_time() and not session.clock.is_raining()
 
 
+## Without those who are out on a visit, see Habitats.
 func _show_guests() -> void:
-	inside.show_guests(session.sanctuary)
+	inside.show_guests(Habitats.at_the_sanctuary(session))
+
+
+## Nobody goes or comes back before the player's eyes.
+func _show_guests_unseen() -> void:
+	if _area != ClinicInside.Area.SANCTUARY:
+		_show_guests()
+
+
+func _show_wild_patient() -> void:
+	inside.keep_wild(Habitats.patient(session))
 
 
 ## Main calls this after a lost battle.
@@ -215,6 +240,7 @@ func _put_player(place: Vector2, facing: String) -> void:
 	world.player.position = place
 	world.player.face(facing)
 	_area = ClinicInside.area_at(place)
+	_show_guests()
 	_arrange()
 
 
@@ -223,6 +249,7 @@ func _fit_to_area() -> void:
 	var area := ClinicInside.area_at(world.player.position)
 	if area != _area:
 		_area = area
+		_show_guests()
 		_arrange()
 
 
@@ -260,11 +287,12 @@ func _see_doctor() -> void:
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
 			lines.append("And if yours would rather sleep under the sky, there is clean straw beside them.")
+		lines.append_array(_speak_of_the_others())
 		lines.append_array(_give_treat())
 		dialogue.say("Doctor", lines)
 		return
 	create_tween().tween_property(_camera, "offset", NESTS_VIEW, FADE_SECONDS)
-	var nests := ClinicInside.NEST_PLACES.size()
+	var nests := inside.free_nests()
 	for first in range(0, patients.size(), nests):
 		var lying := patients.slice(first, first + nests)
 		inside.lay_in_nests(lying)
@@ -274,10 +302,23 @@ func _see_doctor() -> void:
 	session.heal_party()
 	var words: PackedStringArray = ["There now. Everyone is rested and well again."]
 	words.append_array(_speak_of_letter())
+	words.append_array(_speak_of_the_others())
 	words.append_array(_give_treat())
 	session.save()
 	await dialogue.say("Doctor", words)
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+## Of the wild one in the nest, and of a friend who is not in the sanctuary now.
+func _speak_of_the_others() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var species := Habitats.patient(session)
+	if not species.is_empty():
+		lines.append(WILD_PATIENT % [ContentCatalog.creature(species).species_name, WILD_PLACES[Habitats.uneasy(session)]])
+	var out := Habitats.away(session)
+	if not out.is_empty():
+		lines.append(OUT_VISITING % out[0].nickname)
+	return lines
 
 
 ## Main calls this when the letter is used in the satchel.
@@ -317,11 +358,11 @@ func _rest_on_straw() -> void:
 		dialogue.say("", ["The straw is dry and warm. Nobody in your party is tired or hurt."])
 		return
 	# The first option changes nothing.
-	if await dialogue.choose(REST_QUESTION, ["Not now", "Rest among the others" if not session.sanctuary.is_empty() else "Rest"]) == 0:
+	if await dialogue.choose(REST_QUESTION, ["Not now", "Rest among the others" if not inside.guests.is_empty() else "Rest"]) == 0:
 		return
 	var lines: PackedStringArray = ["%s turns around three times and lies down." % session.party[0].nickname]
-	if not session.sanctuary.is_empty():
-		var names := session.sanctuary.slice(0, 2).map(func(friend: CreatureInstance) -> String: return friend.nickname)
+	if not inside.guests.is_empty():
+		var names := inside.guests.slice(0, 2).map(func(guest: ClinicGuest) -> String: return guest.friend.nickname)
 		lines[0] += " %s %s closer." % [" and ".join(names), "come" if names.size() > 1 else "comes"]
 		for guest in inside.guests:
 			guest.greet(world.player.position)

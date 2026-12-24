@@ -31,6 +31,8 @@ const TOWNS: Array[StringName] = [&"town", &"town_water", &"town_still"]
 const UNDER_TREES: Array[StringName] = [&"fernwood", &"farmland", &"pool_low", &"pool_full", &"pool_dry"]
 ## Loudness changes in steps this small, so that nothing is set in every frame.
 const LOUDNESS_STEP := 0.05
+## So much is left of Fernwood's own sound after a day of nothing but battles.
+const HUSHED := 0.35
 
 var _planks: Array[Rect2] = []
 var _states: Dictionary[VisibleCreature, CreatureBehavior.State] = {}
@@ -77,7 +79,11 @@ func _listen() -> void:
 	if camera != null and camera.get_parent() != world.player:
 		ear = camera.global_position
 	_place = place_at(ear, session.world_state)
-	Sound.stay_among(heard_in(_place, session.clock))
+	var heard := heard_in(_place, session.clock)
+	# Where everybody has gone into hiding, only the leaves are left of the birds.
+	if _place == Habitats.FERNWOOD and heard.has(_place) and Habitats.ease_in(session, Habitats.FERNWOOD) == Habitats.Ease.HUSHED:
+		heard[_place] = snappedf(heard[_place] * HUSHED, LOUDNESS_STEP)
+	Sound.stay_among(heard)
 
 
 ## The place itself, and the rain and the night in it, each with how loud it is.

@@ -145,7 +145,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return
-	if _is_covered():
+	# While somebody bows or a door opens another text would let the player go too early.
+	if _is_covered() or not world.player.input_enabled:
 		return
 	if world.try_interact():
 		prompt.note_used(&"interact")
@@ -239,6 +240,8 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			# Now, so that it is in the same save as the EXP.
 			if VICTORIES.has(kind):
 				session.world_state.set_fact(VICTORIES[kind], true)
+			elif kind == BattleState.Kind.WILD:
+				Habitats.note_beaten(session, world.player.position, opponents[0].definition.id)
 		&"withdrawn":
 			notice.text = "You withdrew safely."
 	if result == &"won" or result == &"befriended":

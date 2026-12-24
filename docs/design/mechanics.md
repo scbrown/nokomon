@@ -350,6 +350,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw, after a question whose first answer changes nothing. It lies down among the
   friends who live there until the light has moved on. Like the doctor's care it is
   free, heals everything, lets everybody tend again and is saved (**Proposal**).
+- A friend may be out in the evening, and a wild creature may lie in one of the nests, see
+  [Habitats](#habitats).
 - After a lost battle the player wakes inside, beside a bed. The same bed leads to the
   next morning or evening, see [Time and weather](#time-and-weather).
 - A game saved inside continues in front of the clinic door, so that no save
@@ -371,7 +373,8 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
   `ColdBehavior`: it lies flat in warm air, runs from warm places and quick steps, and comes
   to whoever stands still in the cold. It is never met in a battle there.
 - **Last in line:** Drovewyrm alone, see "The last in the row". It lies like a row of
-  stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`.
+  stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`, or, while the
+  herd passes, a `GoesWithHerdBehavior`.
 - **Drinking slowly:** Hodmadross alone, see "What the slag leaves behind". `slag.gd` gives
   it a `SlowDrinkerBehavior`. It is never met in a battle there.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
@@ -454,6 +457,31 @@ player's back. From then on it decides:
 
 So the player does what the herd did, and no more: walk ahead, and wait for the last. The
 words under the player say what it does, and only at the end of the path what to do.
+
+**After the answer at the farms** ([old-path.md](old-path.md)) the lower path goes on, or
+does not. `DroveWalk` (`src/game/drove_walk.gd`) says from the clock and the answer where
+everybody is; the numbers are a **Proposal**. The herd comes only in the evening, three
+times, about a minute apart: out of the thicket in the southeast, west past the four
+stones, and away to the south by the stone with the tracks.
+
+| Answer | In Fernwood |
+| --- | --- |
+| none yet | nothing passes. Three signs, as above |
+| The path is open | five of them walk by slowly. As the last one passes, Drovewyrm gets up by itself, goes last as far as the stone, looks after them and comes back alone. Whoever is with it for most of that way, and there at its end, has its trust |
+| Led around | nobody comes. It lies there alone, and the moss grows over it: a little after three days, nearly all of it after eight |
+| A lane | four of them hurry by without a stop. When it is up, the last one is far ahead. It looks after them and lies down again |
+
+- The three signs lead to its trust after every answer, so no answer takes Drovewyrm away
+  from anybody. The one thing that waits is an evening on which the herd walks by slowly:
+  then it gets up for the herd, not for the player.
+- Whoever comes nearer to the animals than a few steps makes them run, and whoever stands
+  in the way of Drovewyrm makes it turn round. Both are over by the next time.
+- Whoever only looks on wins nothing and loses nothing, but has now seen the stones get up.
+- **As a friend** it goes ahead to its old bed for such an evening and looks after them
+  until the last one is gone. It comes and goes while nobody sees the place, and stays in
+  the party all the while.
+- By day prints of hooves lie on the path and beside the stones, where the herd passes.
+- The page about the decision in the journal says what has become of the path in Fernwood.
 
 **A battle** is possible. The key beside the stones, once they have been seen to get up,
 asks first, and the first answer leaves it in peace. It takes no food, a battle does not
@@ -541,16 +569,18 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
   have bad luck with it.
 - **The save** keeps two facts of the world, `clock_day` and `clock_seconds`. A save
   from before begins on the first morning; its version stays the same.
-- **The story does not know the time.** Everybody who says or does something for it is
-  there at every hour. `tests/test_time_and_weather.gd` asks them by day, in the evening
-  rain and in the night rain, and gets the same words.
+- **The story does not know the time.** Everybody who says or does something for it can
+  be asked at every hour, if need be through a door, and says the same.
+  `tests/test_people_day.gd` asks every person at hours all over four days, dry and wet,
+  and `tests/test_time_and_weather.gd` the places that answer.
+- **The people have a day**, see "The hours of the people".
 - **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the farms by one color. The night is
   blue but never black: creatures and paths must be readable, and dark
   is what the Hollow is for. Over the heads of creatures the signs keep their colors.
 - **Lamps:** two of the five lamps of Brassleaf burn from the evening until the morning.
   The town saves its oil while the mill stands still. When the water goes to the town
-  all five burn, by day as well, as before. The windows shine at night, but not those of
-  the mill keeper's house once the family has left. A familiar that glows lights the
+  all five burn, by day as well, as before. A window shines while somebody is at home
+  behind it, see "The hours of the people". A familiar that glows lights the
   same circle as in the Hollow, at the farms, in the clearing in the thicket and in
   the sanctuary behind the clinic as well. From inside the clinic it does not shine out through the wall.
 - **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
@@ -583,16 +613,86 @@ night or the rain to go on, to fill the party or to win. The world has always so
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
 `comes`.
 
+### The hours of the people
+
+`PeopleDay` (`src/game/people_day.gd`) says from the clock alone where each of them is;
+`Folk` (`src/world/folk.gd`) draws them. All of it is a **Proposal**.
+
+| Who | In the evening and at night | In the rain |
+| --- | --- | --- |
+| Elder | in the ochre house, the first to go | there, too |
+| Child | in the red house by the clinic | there, too |
+| Porter | in the cab of the cold locomotive, with a lantern | there, too |
+| Mill keeper | in their house, the last to go; a note at the mill says so | in the mill |
+| Farmer | in the farmhouse | there, too |
+| Farmhand | in the open door of the barn, in sight | there, too |
+| Orchard keeper | stays out: whoever waits for antlers does not go to bed | under an apple tree, in sight |
+| Corin, the ice keeper, the milliner, the doctor | always where they are | always where they are |
+
+- They set out one after another, from the first part of the evening on, and are all out again soon after
+  dawn. A shower sends them in as well, and nobody comes out for less than a minute.
+- **They walk**, along ways that are free, and open a door at the end. Nobody vanishes in
+  sight. After a sleep they are simply where they are at that hour.
+- **A knock is answered.** The mark hangs over the door, the key asks there, and after a
+  word about the hour or the rain they say what they would say outside. Gifts, the biscuit,
+  both sides of the old path, the farmhand's idea and the trees for the lane are all to be
+  had at a door. So nobody waits for the morning to go on.
+- On the way they can be spoken to. Time stands still meanwhile, and so do they.
+- **A lit window means that somebody is at home**, by day in the rain as well. An empty
+  house is dark: the red house by the clinic stays so until the child is in, and that of the
+  mill keeper for good once the family has left.
+
 **Shaking and Flashes** in the pause menu is also for players whom flicker and movement
 in the world tire. When it is off, no drops fall, not in battles either, the rings change twice a second, nobody
 shivers, a warning stands still instead of flashing, and the fireflies of the start menu
 and of battles rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
 their shape.
 
+## Habitats
+
+The pool, Fernwood, the farms, the ice pond and the icehouse remember what the player did
+there. The world shows it, by who is about and what grows. There is no meter and no number
+(all of this is a **Proposal**).
+
+| What the player does | What follows | How long |
+| --- | --- | --- |
+| Beats 11 wild creatures or more in one place on one day | Half as many small animals; wild creatures take fright sooner; trampled ground; one wild creature lies at the clinic | Until the next morning |
+| Beats 15 or more there | No small animals at all, Fernwood's own sound is faint, no friend comes to visit, no mushrooms are for sale | Until the next morning |
+| Beats three there on one day | A patch of trampled ground, and one more for every three after them, up to three | Green on the next morning, in flower on the one after it, and the flowers stay |
+| Pulls the first snag out of the pool | One frog | |
+| Pulls out all three | Frogs, kingcups at the edge, cress at the stall | From the next morning, for good |
+| Lets the spring run into the pool | More of both | As before |
+| Lets it run into the town | Thistles in the dry bed with goldfinches on them; the frogs live at the pond now | As before |
+| Lets the old path go through the field, or in a lane | Poppies, and more larks. With cloth along the road there are fewer | As before |
+| Befriends Frazel | The ice melts a little: a puddle, wagtails and something green at the icehouse, butter at the stall | As before |
+| Befriends somebody who has no successor there | One small animal fewer, two at most | Until one of that kind lives in the sanctuary |
+| Lets a friend live in the sanctuary | It visits the place where it comes from, and wild creatures there are braver | Every evening. Several from one place take turns |
+| Picks marigolds, or takes the cocoon | One small animal fewer there, and one kingcup | Two days |
+
+- **Normal play costs nothing.** Whoever goes where the hints say beats six to ten wild
+  creatures before Corin, in all places and on all days together
+  ([the numbers](../../design/verification/pace/README.md)). Every night ten are
+  forgotten, and never more than twenty are counted, so one night is always enough.
+- **Battles stay worth it.** EXP, levels, how soon a creature comes back and every number
+  of a battle are the same in a place that has gone quiet. A wary creature runs from
+  farther away then and wants a longer moment of standing still, 1.7 times as much at
+  most; a curious one still comes over.
+- **Visits.** The friend who is out in the evening is not in the sanctuary meanwhile. It
+  can be greeted and is back at night. The next morning its prints lie there, or frost on
+  the doorstep of the icehouse. When the pool is dry, its friends visit the pond.
+- **Prints in the morning.** Small animals leave theirs too, where there are any, unless
+  it rains.
+- **At the clinic** the wild creature keeps one of the two nests. The party is healed as
+  ever, free and completely, one after the other. The doctor says where it was found.
+- **At the stall** the goods are only looked at, like the bread. They are not for the satchel.
+- **Small animals** are no creatures for the party: finches, larks, wagtails, frogs and a
+  moorhen. They fly up or dive when somebody walks up to them, come back when nobody is
+  near, and block nobody. Birds sleep at night and sit out the rain.
+
 ## The Field Journal
 
-USE on the Field Journal in the satchel opens it: two pages for each species and two
-for what the player has decided. Learning about creatures is worth something here,
+USE on the Field Journal in the satchel opens it: two pages for each species, two for the
+places and two for what the player has decided. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -622,6 +722,9 @@ because what a page says helps the next time (all of this is a **Proposal**).
 - **Hints in pencil.** An empty part says how to fill it, and never what will be there.
 - **A pressed leaf** goes into a page once nothing is missing. Antlermoth belongs to
   nobody, so its page is full without friendship.
+- **Places** have a part each: how it looked when the player was last there, and the two
+  latest things they noticed. Until they have been there it says "?". What has changed
+  since then is not written before they have seen it (see [Habitats](#habitats)).
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
 - **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
@@ -820,7 +923,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
 `old_path_keeper_heard`, `old_path_herd_seen`, `old_path_herd_seen_again`, `lane_idea`,
 `lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
-`herd_spores_ready` (each rest brings one), `rival_beaten_again`,
+`herd_spores_ready` (each rest brings one), `drove_alone_since` (the day since which no herd
+will come through Fernwood; the moss grows from then on), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `slag_lime_open`, `slag_pond_drunk` (0 to 2), `slag_last_drink` (the day) and `slag_tended`
 (see "What the slag leaves behind"), `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
@@ -834,6 +938,14 @@ ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WA
 `journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_`,
 `journal_travelled_` (seconds of walking together, at most 180) and `journal_friend_`, each
 with the species ID.
+
+For the habitats there are `habitat_beaten_`, `habitat_beaten_day_`, `habitat_beaten_kind_`
+(how many wild creatures, on which day, and the last one's species), `habitat_flowers_`
+(patches in flower), `habitat_changed_day_` (the last change for good) and
+`habitat_taken_day_` (something was picked), each with `pool`, `fernwood`, `farms`, `pond` or
+`icehouse`. The journal keeps `journal_place_` (how it looked) and `journal_place_notes_`
+(what was noticed, by ID) for each. A save without them is one where nothing happened lately,
+so the version of the save stays.
 
 **The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
 and is replaced with the world state when a save is loaded. The world feature
@@ -864,6 +976,19 @@ for their own features to use, too. Three features draw it, always from the fact
   cleared. If it goes to the town first, Brackenewt is gone and can no longer be
   befriended.
 
+**Habitats.** `Habitats` (`src/game/habitats.gd`) holds the rules without nodes and works out
+everything from facts, the clock and the sanctuary. Nothing else counts or decides it:
+
+- `main.gd` notes each wild creature that was beaten, in the same save as the EXP.
+- `features/habitats.gd` draws what is about, and `SmallLife` (`src/world/behavior/`) moves the
+  small animals. It also gives each wild creature its `nerve`, which `WaryBehavior` and
+  `CuriousBehavior` multiply their distances and times by.
+- `bread_stall.gd`, `clinic.gd` and `hearing.gd` ask `Habitats` for their part.
+- `PlaceNotes` (`src/game/place_notes.gd`) has the words of the journal.
+
+A new decision that changes a place is an entry in `Habitats.CHANGES`; something new to pick
+is one in `Habitats.PICKED`.
+
 **The old path.** `PathDecision` (`src/game/path_decision.gd`) reads `old_path_goes` and
 says what is still missing before anybody can decide; `HerdWalk` (`src/game/herd_walk.gd`)
 says from the clock and the answer where the herd is. Why it is so: [old-path.md](old-path.md).
@@ -871,6 +996,8 @@ says from the clock and the answer where the herd is. Why it is so: [old-path.md
 - `old_path.gd`: the gate with the choice, and what is carried for a lane.
 - `herd.gd`: draws the herd, and notes when it was watched.
 - `farms.gd`, `farm_folk.gd`, `landmarks.gd`: the farms, their people and their places after it.
+- `drove_herd.gd`: draws the herd on the lower path in Fernwood; `drove.gd` has Drovewyrm.
+  `DroveWalk` holds the rules, and both herds are drawn as `HerdAnimal`.
 - `bread_stall.gd`, `town_water.gd`: bread, and what three people in Brassleaf say.
 - `rival.gd`: Corin offers one more battle, with somebody whom the answer has brought.
 
@@ -1184,15 +1311,16 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
+| Habitats | small animals, plants and patches lie in the areas of others and are not solid; places in `features/habitats.gd` | habitats |
 | Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
 | The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, old path, herd, nest watch, wild |
-| Bread stall | 852, 846 | bread stall |
+| Bread stall | 852, 846; baskets at 822, 876 and 930, 861 | bread stall |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
-| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| Townspeople by day, lamps | elder 309, 408; child 576, 408; porter 840, 543; their ways home are in `PeopleDay`; lamps at 468, 942 and 777, 936 | water decision, town side |
 | Milliner; their finds | 369, 879, the table at 423, 882; 404, 622; 1467, 712; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
@@ -1206,7 +1334,7 @@ each of them.
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
-| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897 | drove |
+| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897. The herd comes from 1860, 1236 along y 927 to 948, 1236 | drove, drove herd |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
@@ -1468,6 +1596,28 @@ Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one be
 
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
+
+### How much room sounds have
+
+- **Two kinds of files.** Short sounds are `.wav`. Places and music are long, and are kept
+  as `.tres`: the script packs them (QOA) into the same bytes that Godot's import makes of
+  a `.wav`, a fifth of the size, or a quarter as text. The game plays the same samples
+  either way. `Sound.path_of(name)` knows the ending, so code only names the sound. What is
+  longer than about 2.4 seconds belongs in `PACKED`, in the script and in `Sound`.
+- **The end of a loop:** Godot 4.7 plays one sample from behind it, and in a packed sound
+  that is a wrong one, which clicks. So the script puts the first sample there once more.
+  `tests/test_sound.gd` listens to the seam as the engine plays it. A loop therefore has to
+  be among `PACKED`.
+- **The limit** is 6.2 MB for all files in `assets/sound/` (`tests/test_sounds.py`). It is for
+  the repository, which keeps every version of every file for ever. A short sound is about
+  24 kB there, a place 65 kB.
+- **The game file** holds every sound packed, so there a short sound costs about 5 kB and a
+  place 49 kB, whichever file it comes from.
+- **No lower rate for the places.** They have rustling up to their highest pitch. At 8000
+  instead of 12000 samples a second, what lies around 8000 Hz gets 26 dB weaker as the
+  engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
+- **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
+  this way.
 
 ### A sound pack
 
