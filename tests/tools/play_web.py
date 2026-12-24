@@ -31,14 +31,16 @@ import smoke_build
 from smoke_build import Failure, WebGame, expect_clean_log, saved_since, wait_for
 
 SPEED = 220
-CLINIC_DOOR = (634, 800)
-CLEARING = (1130, 440)
+# Between the houses and along the street to the clinic, and from its door by the
+# lower path to the clearing of the Mossling.
+TO_CLINIC = [(470, 500), (470, 820), (634, 820)]
+TO_CLEARING = [(634, 850), (1130, 850), (1130, 470)]
 # Where things are on the 1280 x 720 canvas.
 RING, HAND, BAG = (150, 570), (1178, 618), (1128, 456)
 NAMING_DONE, FRIEND_DONE = (904, 521), (1017, 609)
 SORT, BACK, COSMETICS, GOGGLES, USE = (962, 675), (1142, 675), (160, 464), (539, 243), (1019, 586)
 SECOND_FRIEND = (514, 210)
-OFFER_TREAT = (334, 671)
+OFFER_FOOD = (876, 657)
 BESIDE = (640, 60)
 WAYS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 # Chrome says this on a phone about any page with sound that is opened by a link.
@@ -110,7 +112,7 @@ class TouchGame(WebGame):
             self.tap(at)
 
     def offer_treat(self):
-        self.tap(OFFER_TREAT)
+        self.tap(OFFER_FOOD)
 
     def leave_and_return(self):
         """Another tab comes to the front. The finger stays on the ring until after."""
@@ -138,7 +140,7 @@ class KeyGame(WebGame):
 
     name = "firefox-keys"
     ENTER, TAB, ESCAPE = "\ue007", "\ue004", "\ue00c"
-    RIGHT, DOWN = "\ue014", "\ue015"
+    RIGHT = "\ue014"
     WALK = {"left": "a", "right": "d", "up": "w", "down": "s"}
 
     def _launch(self):
@@ -235,7 +237,7 @@ class KeyGame(WebGame):
         self.press("e", "e", "e", self.RIGHT, self.ENTER, "d", "f")
 
     def offer_treat(self):
-        self.press(self.DOWN, self.DOWN, self.ENTER)
+        self.press("d", "d", "d", "f")
 
     def leave_and_return(self):
         """Another tab comes to the front, and the key is let go there."""
@@ -263,17 +265,20 @@ def look_up(game):
     return save
 
 
-def walk_to(game, goal, reach=28):
+def walk(game, way, seconds):
+    game.hold(way)
+    time.sleep(seconds)
+    game.let_go(way)
+
+
+def walk_to(game, goal, reach=16):
     """One way after the other, looking at the save in between."""
     for axis, (back, forth) in enumerate((("left", "right"), ("up", "down"))):
         for _try in range(12):
             missing = goal[axis] - look_up(game)["player"]["position"][axis]
             if abs(missing) <= reach:
                 break
-            way = forth if missing > 0 else back
-            game.hold(way)
-            time.sleep(abs(missing) / SPEED)
-            game.let_go(way)
+            walk(game, forth if missing > 0 else back, abs(missing) / SPEED)
         else:
             raise Failure(f"did not reach {goal}, still {missing:.0f} away")
 
@@ -284,12 +289,14 @@ def befriend_mossling(game, picture):
     for _try in range(6):
         time.sleep(2)
         game.interact()
-        time.sleep(0.5)
+        time.sleep(4)  # Both come in first.
         picture("battle")
         game.offer_treat()
-        time.sleep(2.5)
-        if joined():
+        try:
+            wait_for("the friend", joined, 10)
             break
+        except Failure:
+            pass
         # Nobody was near yet. Whatever was opened instead is closed by going on.
         game.talk_on()
     else:
@@ -321,14 +328,24 @@ def play(game, pictures):
     if named["world"].get("familiar_name") != "Wick":
         raise Failure(f"the familiar's name is not saved: {named['world']}")
     game.talk_on()
-    walk_to(game, CLINIC_DOOR)
+    for place in TO_CLINIC:
+        walk_to(game, place)
     picture("clinic")
+    # In at the door, over to the desk, and out again.
+    walk(game, "up", 0.8)
+    time.sleep(1)
+    walk(game, "right", 0.8)
+    walk(game, "up", 0.3)
     game.interact()
     picture("doctor")
     game.talk_on()
+    walk(game, "left", 0.8)
+    walk(game, "down", 0.8)
+    time.sleep(1)
     print("  named the familiar and finished the talk with the doctor")
 
-    walk_to(game, CLEARING)
+    for place in TO_CLEARING:
+        walk_to(game, place)
     befriend_mossling(game, picture)
     game.open_satchel()
     game.use_goggles()

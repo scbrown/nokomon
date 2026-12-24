@@ -14,6 +14,13 @@ const GAMEPAD_BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
 	&"ui_left": JOY_BUTTON_DPAD_LEFT, &"ui_right": JOY_BUTTON_DPAD_RIGHT,
 }
+## Around the clinic to its door, where the last step up leads in.
+const TO_CLINIC: Array[Vector2] = [Vector2(470, 500), Vector2(470, 820), Vector2(634, 820), Vector2(634, 780)]
+## From the mat to the doctor's desk, in the clinic's own source pixels.
+const TO_DESK: Array[Vector2] = [Vector2(214, 304), Vector2(214, 288)]
+const WALK_KEYS: Dictionary[Vector2, Key] = {
+	Vector2.UP: KEY_W, Vector2.DOWN: KEY_S, Vector2.LEFT: KEY_A, Vector2.RIGHT: KEY_D,
+}
 const WAYS := {
 	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN, &"move_left": Vector2.LEFT, &"move_right": Vector2.RIGHT,
 }
@@ -56,10 +63,7 @@ func _play_with_keys() -> void:
 	await _key(KEY_ENTER)
 	await _key(KEY_F)
 	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY")
-	await _walk_to_doctor(
-		func(way: Vector2) -> void: _send_key(KEY_D if way == Vector2.RIGHT else KEY_S, true),
-		func(way: Vector2) -> void: _send_key(KEY_D if way == Vector2.RIGHT else KEY_S, false),
-	)
+	await _walk_to_doctor(func(way: Vector2, held: bool) -> void: _send_key(WALK_KEYS[way], held))
 	await _key(KEY_F)
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "keys: the doctor talks")
 	await _key(KEY_F)
@@ -94,18 +98,12 @@ func _play_with_gamepad() -> void:
 	await _button(JOY_BUTTON_START)
 	await _button(JOY_BUTTON_A)
 	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY")
-	# The stick to the right, then the cross down.
-	await _walk_to_doctor(
-		func(way: Vector2) -> void:
-			if way == Vector2.RIGHT:
-				_send_stick(JOY_AXIS_LEFT_X, 1.0)
-			else:
-				_send_button(JOY_BUTTON_DPAD_DOWN, true),
-		func(way: Vector2) -> void:
-			if way == Vector2.RIGHT:
-				_send_stick(JOY_AXIS_LEFT_X, 0.0)
-			else:
-				_send_button(JOY_BUTTON_DPAD_DOWN, false),
+	# The stick to the sides, and the cross up and down.
+	await _walk_to_doctor(func(way: Vector2, held: bool) -> void:
+		if way.x != 0:
+			_send_stick(JOY_AXIS_LEFT_X, way.x if held else 0.0)
+		else:
+			_send_button(JOY_BUTTON_DPAD_DOWN if way.y > 0 else JOY_BUTTON_DPAD_UP, held)
 	)
 	await _button(JOY_BUTTON_A)
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "gamepad: the doctor talks")
@@ -146,10 +144,7 @@ func _play_by_touch() -> void:
 	await _tap(_middle(touch._buttons[&"interact"]))
 	_expect(not main.dialogue.visible and touch.visible, "touch: the controls show in the world")
 	_expect_text(main.prompt, "RING  MOVE    HAND  INTERACT    BAG  SATCHEL    PAW  PARTY")
-	await _walk_to_doctor(
-		func(way: Vector2) -> void: _send_touch(_middle(touch._ring) + way * 100, true, 0),
-		func(way: Vector2) -> void: _send_touch(_middle(touch._ring) + way * 100, false, 0),
-	)
+	await _walk_to_doctor(func(way: Vector2, held: bool) -> void: _send_touch(_middle(touch._ring) + way * 100, held))
 	await _tap(_middle(touch._buttons[&"interact"]))
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "touch: the doctor talks")
 	_expect(not touch.visible, "touch: and the controls are gone")
@@ -196,22 +191,24 @@ func _play_by_touch() -> void:
 	main.free()
 
 
-## A used to do nothing there: Godot's own accept action has no gamepad button.
 func _test_battle_with_gamepad() -> void:
 	await _start()
-	main._on_encounter_requested("Mossling", "curious")
-	await _settle()
-	await _button(JOY_BUTTON_A)
-	_expect(main.battle.phase == BattleScreen.Phase.RESOLVING, "gamepad: A picks a battle command")
-	while main.battle.phase != BattleScreen.Phase.COMMAND:
+	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)], BattleState.Kind.WILD)
+	while main.battle.menu.get_child_count() == 0:
 		await process_frame
-	for button: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_A]:
-		await _button(button)
-	_expect(main.battle.phase == BattleScreen.Phase.FINISHED, "gamepad: the cross reaches WITHDRAW")
-	await _tap(Vector2(640, 100))
+	await _button(JOY_BUTTON_A)
+	_expect(main.battle.menu.has_node("Back"), "gamepad: A opens the techniques")
+	await _button(JOY_BUTTON_B)
+	_expect(main.battle.menu.has_node("Withdraw"), "gamepad: B goes back")
+	await _tap(Vector2(640, 20))
 	_expect(not touch.visible, "no controls over a battle")
-	await main.battle.battle_finished
+	for step in 4:
+		await _button(JOY_BUTTON_DPAD_RIGHT)
+	await _button(JOY_BUTTON_A)
+	while main.battle.visible:
+		await process_frame
 	await _settle()
+	await _tap(Vector2(640, 100))
 	_expect(touch.visible, "but after it")
 	main.free()
 
@@ -367,20 +364,35 @@ func _start(opening := false) -> void:
 	await _settle()
 
 
-func _walk_to_doctor(hold: Callable, let_go: Callable) -> void:
-	for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
-		hold.call(way)
-		var ticks := 0
-		while main.world.player.position.dot(way) < ExplorationWorld.CLINIC_DOOR.dot(way) and ticks < 1200:
-			await physics_frame
-			ticks += 1
-		let_go.call(way)
-		await _settle()
+func _walk_to_doctor(hold: Callable) -> void:
+	for place in TO_CLINIC:
+		await _walk_to(place, hold)
+	for frame in 600:
+		if ClinicInside.area_at(main.world.player.position) == ClinicInside.Area.ROOM:
+			break
+		await physics_frame
+	for place in TO_DESK:
+		await _walk_to(ClinicInside.at(place), hold)
 	var stop := main.world.player.position
-	_expect(stop.distance_to(ExplorationWorld.CLINIC_DOOR) < 40, "walked to the clinic: %s" % stop)
+	_expect(ClinicInside.is_in(stop, ClinicInside.DOCTOR_REACH), "walked to the doctor: %s" % stop)
 	for tick in 5:
 		await physics_frame
 	_expect(main.world.player.position == stop, "and stopped there")
+
+
+## Straight on until the player is there or somewhere else, as through a door.
+func _walk_to(place: Vector2, hold: Callable) -> void:
+	var player := main.world.player
+	var gap := place - player.position
+	var way := Vector2(signf(gap.x), 0) if absf(gap.x) > absf(gap.y) else Vector2(0, signf(gap.y))
+	var area := ClinicInside.area_at(player.position)
+	hold.call(way, true)
+	for tick in 1200:
+		if (place - player.position).dot(way) <= 0 or ClinicInside.area_at(player.position) != area:
+			break
+		await physics_frame
+	hold.call(way, false)
+	await _settle()
 
 
 func _expect_item_used(device: String) -> void:
