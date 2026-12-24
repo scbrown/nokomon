@@ -37,13 +37,13 @@ func _run() -> void:
 		_expect(first == definition.battle_texture, "overworld and battle share resting pose")
 		_expect(first.get_size() == Vector2(32, 32), "consistent native pixel density")
 		_expect(portrait.size == Vector2(64, 64), "4x, half of it from the view")
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture != first, "idle advances")
 		_expect(portrait.texture.get_image().get_data() != first.get_image().get_data(), "poses visibly differ")
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture == first, "idle returns to rest")
 		battle.hide()
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture == first, "hidden encounter pauses")
 		battle.show()
 		battle.actors[1].stand(opponents[0])
@@ -54,7 +54,7 @@ func _run() -> void:
 		if "--screenshots" in OS.get_cmdline_user_args():
 			for frame in range(2):
 				if frame == 1:
-					portrait._process(0.5)
+					portrait._process(0.5 / portrait.pace)
 				await process_frame
 				await RenderingServer.frame_post_draw
 				var path := "res://design/screenshots/%s-battle-%d.png" % [definition.id, frame]

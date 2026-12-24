@@ -13,6 +13,12 @@ const LONGEST_NAME := "Mothwickling"
 const STANDS_OUT := 0.12
 ## A color with less than this part of what lies under a cloth does not count.
 const MUCH := 0.12
+## A page of the journal gets its place within so many frames, and the picture its room in so
+## many steps. One that lays itself out for ever ends the game.
+const FRAMES_TO_REST := 4
+const STEPS_TO_REST := 12
+## Words for the last line beside the picture, from none to more than there ever are.
+const MOST_WORDS := 24
 
 var failures := 0
 var _main: Main
@@ -50,6 +56,9 @@ func _run() -> void:
 	for size in UPRIGHT:
 		await _resize(size)
 		await _test_journal(true)
+	for size: Vector2i in UPRIGHT + WIDE:
+		await _resize(size)
+		await _test_rest()
 	_main.free()
 	print("large pictures: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -156,6 +165,7 @@ func _fill_journal() -> void:
 	for species in FieldJournal.pages():
 		for known: String in [FieldJournal.SEEN, FieldJournal.WATCHED, FieldJournal.BATTLED, FieldJournal.FRIEND, FieldJournal.SHELTERED]:
 			state.set_fact(known + species.id, "forest" if known == FieldJournal.SEEN else true)
+		state.set_fact(FieldJournal.FOUGHT + species.id, FieldJournal.BATTLES_TO_KNOW)
 		for habit: String in ["asleep", "gentle"]:
 			if ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool:
 				return spawn.creature == species.id and (spawn.sleeps if habit == "asleep" else spawn.gentle) != 0
@@ -196,6 +206,52 @@ func _test_journal(is_full: bool) -> void:
 		for arrow in journal._arrows:
 			_expect(not (words.back() as Label).get_global_rect().intersects(arrow.get_global_rect()), what + ": the words end above the arrows")
 	journal.hide()
+
+
+## Every page comes to rest, whatever its words are.
+func _test_rest() -> void:
+	var journal := _main.journal
+	journal.open()
+	for page in journal.page_count():
+		journal.turn_to(page)
+		if page >= journal._species.size():
+			await _expect_rest("page %d" % page)
+			continue
+		var species := journal._species[page]
+		_expect(journal.session.journal.knows_temper(species.id), "%s: everything is known" % species.id)
+		# The place that the picture is given now must not change again because of the picture.
+		var steps: Array[int] = [0]
+		journal._picture_place.resized.connect(func() -> void:
+			steps[0] += 1
+			if steps[0] > STEPS_TO_REST and journal._picture_place.resized.is_connected(journal._fit_picture):
+				# Without this the engine runs out of memory, and nobody learns which page it was.
+				journal._picture_place.resized.disconnect(journal._fit_picture)
+		)
+		await _expect_rest(species.id)
+		_expect(steps[0] <= STEPS_TO_REST, "%s: lays itself out without end" % species.id)
+		var line: Label = journal._left.find_children("*", "Label", true, false).back()
+		for count in range(0, MOST_WORDS + 1, 3):
+			steps[0] = 0
+			line.text = "Mossling ".repeat(count)
+			await _expect_rest("%s, %d words" % [species.id, count])
+			_expect(steps[0] <= STEPS_TO_REST, "%s, %d words: lays itself out without end" % [species.id, count])
+	journal.hide()
+
+
+func _expect_rest(what: String) -> void:
+	for frame in FRAMES_TO_REST:
+		await process_frame
+	var before := _places_in_book()
+	for frame in 2:
+		await process_frame
+		_expect(_places_in_book() == before, what + ": has come to rest")
+
+
+func _places_in_book() -> Array[Rect2]:
+	var places: Array[Rect2] = [_main.journal._book.get_global_rect()]
+	for part: Control in _main.journal._book.find_children("*", "Control", true, false):
+		places.append(part.get_global_rect())
+	return places
 
 
 func _test_satchel() -> void:
