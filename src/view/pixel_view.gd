@@ -49,6 +49,14 @@ func _ready() -> void:
 		_limit_window()
 
 
+## Safari on an iPhone gives the whole screen to films only. A button that does nothing would
+## look broken, so the menus leave it out there.
+static func has_full_screen() -> bool:
+	if not OS.has_feature("web"):
+		return true
+	return JavaScriptBridge.eval("Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled)", true) == true
+
+
 ## As the player chooses it in a menu; it is kept for the next start.
 static func show_full_screen(window: Window, full_screen: bool) -> void:
 	window.mode = Window.MODE_FULLSCREEN if full_screen else Window.MODE_WINDOWED

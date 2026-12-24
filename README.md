@@ -95,6 +95,10 @@ tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow 
 tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
 ```
 
+That is Chrome. `tests/tools/play_engines.py` plays the page in the engines of Safari and
+Firefox; it needs Playwright, and says how to get it.
+[What it asks, and what only a real iPhone can answer](design/verification/public-page/engines.md).
+
 Then the contents of `build/page/` replace the branch `gh-pages`, as one commit without the
 older ones, so that nothing of an old page stays in it. Saved games stay, and whoever has the
 old page open is told that there is a newer one.
@@ -583,7 +587,10 @@ is complete without one:
 NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux
 tests/tools/tone_pack.py /a/folder        # a pack of plain tones, to try it; needs ffmpeg
 tests/tools/smoke_build.py --tones        # hear them in the web and Linux builds
+tests/tools/hear_web.py                   # clicks, scraps and a hidden page in the web build; needs numpy
 godot --headless --path . --script tests/test_sound_pack.gd
+godot --headless --path . --script tests/test_storyteller.gd
+godot --headless --path . --script res://tests/tools/count_sounds.gd -- <file.md>  # how often each is heard
 godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
 ```
 

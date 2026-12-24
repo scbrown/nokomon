@@ -423,21 +423,29 @@ func _test_controls_on_screen() -> void:
 	# Two thumbs: one walks, the other one presses. Nobody is near who would answer.
 	main.world.place_player(Vector2(1100, 900))
 	var ring := _middle(touch._ring)
+	# An iPhone numbers its fingers on and on, with numbers of any size.
+	for fingers: Vector2i in [Vector2i(0, 1), Vector2i(1738566069, 1738566070), Vector2i(-1738566069, -1738566068)]:
+		_send_touch(ring, true, fingers.x)
+		await _settle()
+		_expect(_push() == Vector2.ZERO, "the middle of the ring is still")
+		_send_drag(ring + Vector2(0, -400), fingers.x)
+		await _settle()
+		_expect(_push().is_equal_approx(Vector2.UP), "the thumb may leave the ring: %s" % _push())
+		_send_drag(ring + Vector2(44, 0), fingers.x)  # Away from the familiar, which would talk.
+		await _settle()
+		_expect(_push().x > 0.2 and _push().x < 0.8, "a small push walks slowly: %s" % _push())
+		_send_touch(_middle(touch._buttons[&"interact"]), true, fingers.y)
+		await _settle()
+		_expect(Input.is_action_pressed("interact") and _push().x > 0, "both at once")
+		_send_touch(_middle(touch._buttons[&"interact"]), false, fingers.y)
+		await _settle()
+		_expect(not Input.is_action_pressed("interact") and _push().x > 0, "one is let go")
+		_send_touch(ring, false, fingers.x)
+		await _settle()
+		_expect(_push() == Vector2.ZERO, "and so is the other")
 	_send_touch(ring, true, 0)
+	_send_drag(ring + Vector2(44, 0), 0)
 	await _settle()
-	_expect(_push() == Vector2.ZERO, "the middle of the ring is still")
-	_send_drag(ring + Vector2(0, -400), 0)
-	await _settle()
-	_expect(_push().is_equal_approx(Vector2.UP), "the thumb may leave the ring: %s" % _push())
-	_send_drag(ring + Vector2(44, 0), 0)  # Away from the familiar, which would talk.
-	await _settle()
-	_expect(_push().x > 0.2 and _push().x < 0.8, "a small push walks slowly: %s" % _push())
-	_send_touch(_middle(touch._buttons[&"interact"]), true, 1)
-	await _settle()
-	_expect(Input.is_action_pressed("interact") and _push().x > 0, "both at once")
-	_send_touch(_middle(touch._buttons[&"interact"]), false, 1)
-	await _settle()
-	_expect(not Input.is_action_pressed("interact") and _push().x > 0, "one is let go")
 
 	# A talk begins under the thumb: the walk ends and does not come back.
 	main.dialogue.say("", ["Stop."])

@@ -1301,7 +1301,7 @@ var dialogue: DialogueBox
 func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
-func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where something stands now
+func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where this stands now; the world itself then leads out of anything solid
 ```
 
 `interact` answers at once, so a feature that talks does it in a second function.
@@ -1953,7 +1953,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   (**Proposal**). The choice of the full screen is kept the same way, in
   `user://screen.json`. Before the first choice the game has a window, but fills a
   screen that is hardly larger than one, such as a handheld's (**Proposal**). A browser
-  always begins with the page.
+  always begins with the page, and one that has no full screen to give, such as Safari on
+  an iPhone, gets no line for it in the menus.
 - **In a browser** nothing sounds before the first key, click or touch.
 
 ```gdscript
@@ -1990,6 +1991,10 @@ A new sound is a function and a line in `SOUNDS` in the script, then
   engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
 - **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
   this way.
+- **In the memory of a browser** a sound is not packed: 0.4 MB for each second, and Godot 4.7
+  keeps it until the page is closed. So `Sound` lets go of a line, a place and a piece of
+  music when it is over (`BrowserSound`), and keeps only the short sounds. Whoever adds
+  another player for something long has to end it with `_end()`.
 
 ### A sound pack
 
@@ -2030,8 +2035,14 @@ game shows them; [`narration.md`](narration.md) lists them for whoever records t
   player walks, the interact key, button or hand does when nothing else wants it.
 - A new line ends the one before, recorded or not. So does whatever covers the hint, like
   the pause menu, and the window losing the focus. No line is spoken twice in a row.
+- A line begins a quarter of a second after its words, so whoever taps on quickly hears no
+  scraps. One that is cut short fades for a tenth of a second first, because a browser ends
+  a sound within one sample, which clicks. Two lines never sound at once (**Proposal**).
+- Behind another tab, or on a locked phone, a browser stops the game but not its sounds. So
+  the page tells `Sound` when it is hidden, and all of it is silent until the player is back.
 - A hint stays on the screen for as long as it is spoken.
-- Places and music go down to a third meanwhile (**Proposal**).
+- Places and music go down to a third meanwhile, and calls, steps and all other sounds to
+  half, because a call is as loud as the voice (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
 hand, and nothing that it made is in the repository. `tools/sound/new_pieces.json` is a plan

@@ -138,6 +138,17 @@ class PublicPage(unittest.TestCase):
             self.assertIn(needed, before.rsplit("if (", 1)[1])
         self.assertIn("element('play').hidden = element('how').hidden = false;", after)
 
+    def test_it_does_not_rely_on_what_safari_ignores(self):
+        """Safari zooms in spite of the viewport, takes the whole screen only for films, and
+        may delete what a page has saved. What the browser itself does is played by
+        tests/tools/play_engines.py."""
+        _files, page = self.make()
+        self.assertRegex(page, r"\nhtml \{[^}]*touch-action: pan-x pan-y;")
+        self.assertIn('<meta name="apple-mobile-web-app-capable" content="yes">', page)
+        self.assertLess(page.index("const isApple = 'standalone' in navigator;"), page.index("if (isApple) navigator.storage?.persist?.()"))
+        elements = {attributes["id"]: attributes for _tag, attributes in Elements(page).found if "id" in attributes}
+        self.assertIn("hidden", elements["apple"], "only an iPhone shows it")
+
     def test_the_front_page_is_light(self):
         files, page = self.make()
         self.assertLess(len(page) + public_page.PICTURE.stat().st_size, 60_000)
