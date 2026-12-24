@@ -52,6 +52,8 @@ const STONE_LINES: PackedStringArray = [
 	"Hoof, paw and boot are cut into the stone. All of them go west.",
 	"Under them, behind the last, runs one long wave. It is on every side of the stone, and it is always behind the last.",
 ]
+## Once somebody has gone ahead again, see old_row.gd.
+const STONE_NEW := "Before the first of them a boot has been scratched, and beside it a small paw. Both are new."
 const SKIN_LINES: PackedStringArray = [
 	"A cast skin, as long as a cart and still wet. Whoever crept out of it has gone, and the ground behind is as smooth as a table.",
 	"Four stiff plates stand along the back, one behind the other. The first is the tallest, the last no longer than your hand.",
@@ -186,7 +188,8 @@ func mark_over(player_position: Vector2) -> Vector2:
 
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(STONE) <= REACH:
-		_read(SIGNS[0], "The stone", STONE_LINES)
+		var walked: bool = session.world_state.get_fact(RowWalk.WALKED)
+		_read(SIGNS[0], "The stone", STONE_LINES + PackedStringArray([STONE_NEW] if walked else []))
 	elif _is_at_skin(player_position):
 		_read(SIGNS[2], "The skin", SKIN_LINES)
 	elif player_position.distance_to(_place) > REACH:

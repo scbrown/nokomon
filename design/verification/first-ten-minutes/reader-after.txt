@@ -1,0 +1,57 @@
+wait 3
+tap Enter
+wait 0.3
+read 3
+wait 1.5
+type Ash
+tap Enter
+wait 0.5
+read
+wait 0.5
+look 01
+tap F                 # It said: press F when you want its company.
+wait 0.3
+peek 02
+read
+hold D 0.1            # And who is that, on the other side?
+wait 0.3
+peek 03
+tap F
+wait 0.3
+peek 04
+read 1
+peek 05
+read
+wait 0.3
+peek 06
+wait 1
+look 07
+hold D 2.3
+wait 3
+look 08
+tap F
+wait 0.6
+peek 09
+tap F                 # A biscuit, of course.
+wait 3
+peek 10
+read
+wait 1
+type Clover
+tap Enter
+wait 0.5
+read
+wait 1
+look 11
+tap F                 # Now the young man in the road.
+wait 0.4
+peek 12
+read
+wait 0.6
+look 13
+tap F                 # Not yet.
+read
+wait 6
+look 14
+hold D 2
+look 15

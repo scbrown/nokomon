@@ -1,7 +1,8 @@
 extends WorldFeature
 ## The familiar: how it is found and named, how it follows, what it says, and how
 ## watching Gloamoth from the ferns teaches it to glow. Where it digs is decided by
-## the features burrow, buried and tunnel, which send it there.
+## the features burrow, buried and tunnel, which send it there. What it helps to move is up to
+## HeavyFeature, and boulder teaches it.
 
 const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
@@ -9,7 +10,7 @@ const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
 const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const DEFAULT_NAME := "Wick"
-## Said in the opening scene about the first friend, who stands beside the player then.
+## What the first friend is introduced with, see first_friend.gd.
 const FIRST_FRIEND: PackedStringArray = [
 	"%s waits on your other side: a locust with a jackal's patience, and your first friend.",
 	"It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along.",
@@ -32,9 +33,6 @@ const ON_FOOTPLATE := Vector2(0, -24)
 const START_GAP := 88.0
 const REST_GAP := 54.0
 const BESIDE := Vector2(-51, 3)
-## Where the first friend stands in the opening scene, clear of the familiar.
-const OTHER_SIDE := Vector2(105, 3)
-const STEP_BACK_SECONDS := 0.6
 ## Farther than the player can walk in one step: they were put somewhere else.
 const JUMP := 60.0
 const REST_AFTER := 1.2
@@ -66,6 +64,8 @@ const FOUND: PackedStringArray = [
 	"The old locomotive at the end of the line has been cold for years.",
 	"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
 ]
+## Here it still thinks of the firebox. The player begins at its edge.
+const BY_THE_ENGINE := Rect2(120, 400, 320, 200)
 const COMES_DOWN := "It hops down, sniffs your hand and decides to stay."
 
 ## Sprite in the world, with its feet at its position.
@@ -177,6 +177,13 @@ func carry(sender: WorldFeature, place: Vector2, pose: String) -> void:
 		_errand_pose = pose
 
 
+## Frees it from whoever has it now, for somebody whom the player wants it to help at once.
+## The others ask for it again by themselves.
+func hurry_to(sender: WorldFeature) -> void:
+	if _sender != null and _sender != sender:
+		call_back(_sender)
+
+
 ## It is in the air, so many source pixels over this place, and in front of whatever stands
 ## there. Only for who has sent it, and until it is sent on or called back.
 func fly(sender: WorldFeature, place: Vector2, height: float, pose: String) -> void:
@@ -229,13 +236,23 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.swims():
 			return "{name} shakes itself, and now you are wet as well. It looks very pleased."
 		return "{name} dips one paw into the pond and holds it up to you. It would like to be shown how."
+	if FenInside.has_place(place):
+		if session.familiar.shows_spirits():
+			return "{name} looks along the row and wags the tip of its tail, seven times."
+		return "{name} watches the one who counts. Then it looks at the grass at the end of the row, and does not look away."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
+	if session.familiar.listens() and place.distance_to(DroveWalk.HOME) < 130.0 and not session.world_state.get_fact(&"drove_seen"):
+		return "{name} lays one ear on the smallest of the four stones, and takes it away again. Then it lays the other one there."
 	match ClinicInside.area_at(place):
 		ClinicInside.Area.ROOM:
 			return "{name} hides behind your boots. The clinic smells of soap."
 		ClinicInside.Area.SANCTUARY:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
+	if session.familiar.shows_spirits():
+		var hint := SpiritSights.hint(place, session.world_state)
+		if not hint.is_empty():
+			return hint
 	if ExplorationWorld.is_at_farms(place):
 		return _line_at_farms(place)
 	if Rect2(2040, 0, 504, 270).has_point(place):
@@ -254,6 +271,8 @@ func line_at(place: Vector2) -> String:
 		if glows():
 			return "{name}'s ears brighten. The dark between the trees draws back a little."
 		return "{name} peers into the dark, then back towards the ferns north of the pool. There is light to spare there, for two who stand still."
+	if Rect2(1660, 12, 170, 170).has_point(place) and not session.familiar.shows_spirits():
+		return "{name} stands between the trees in the north with both ears up. Somebody is counting in there, very quietly."
 	if Rect2(1545, 230, 240, 300).has_point(place):
 		if glows():
 			if world.get_node("MothWatch").can_be_watched():
@@ -268,9 +287,15 @@ func line_at(place: Vector2) -> String:
 		if session.familiar.digs():
 			return "{name} looks down the burrow, and then at its own paws."
 		return "{name} will not leave those stones alone. Something scratches underneath, and it scratches back."
+	if Rect2(930, 54, 270, 276).has_point(place):
+		if session.familiar.moves_things():
+			return "{name} looks up at the nests and keeps its ears flat, so that nobody takes them for branches."
+		if glows():
+			return "{name} looks from the boulder to the Mossbarrow and back. It would like to know when exactly one has to push."
+		return "{name} leans on the boulder, slides down, and pretends that it only wanted to sit there."
 	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
 		return "{name} hides behind your boots. The clinic smells of soap."
-	if Rect2(120, 400, 300, 200).has_point(place):
+	if BY_THE_ENGINE.has_point(place):
 		return "{name} looks at the cold firebox, then leans on your leg. This is the better place."
 	if place.x < 864:
 		return "{name} keeps close to your heels. There are too many people here."
@@ -309,11 +334,6 @@ func _meet() -> void:
 	WorldArt.play(companion, "rest_right")
 	# Up there it stands on iron, not on the ground.
 	_shadow.hide()
-	var first := session.party[0]
-	var friend := ClinicGuest.new(first)
-	friend.name = "FirstFriend"
-	friend.stand_at(world.player.position + OTHER_SIDE)
-	add_child(friend)
 	await dialogue.say("", FOUND)
 	WorldArt.play(companion, "walk_right")
 	_shadow.show()
@@ -321,6 +341,8 @@ func _meet() -> void:
 	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
 	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)
 	hop.tween_callback(WorldArt.play.bind(companion, &"idle_right"))
+	# So the key that it is about to teach means the familiar, whoever tries it at once.
+	hop.tween_callback(world.player.face.bind("left"))
 	await dialogue.say("", [COMES_DOWN])
 	world.set_player_input_enabled(false)
 	var naming := NamingBox.new()
@@ -334,12 +356,7 @@ func _meet() -> void:
 	_following = true
 	# This also lets the player walk again.
 	var line := "%s shakes off the soot. Turn to it and press %s when you want its company."
-	await dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
-	await dialogue.say(first.nickname, about_first_friend(first.nickname))
-	# Friends of the party are not seen in the world.
-	var step_back := create_tween()
-	step_back.tween_property(friend, "modulate:a", 0.0, STEP_BACK_SECONDS)
-	step_back.tween_callback(friend.queue_free)
+	dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
 
 
 func _join_player() -> void:
@@ -375,7 +392,7 @@ func _show_look() -> void:
 	_outfit.queue_redraw()
 
 
-## On the frame that is shown now. Both looks share their attachment points.
+## On the frame that is shown now. All looks share their attachment points.
 func _draw_outfit() -> void:
 	var picture := companion.sprite_frames.get_frame_texture(companion.animation, companion.frame)
 	if picture == null:

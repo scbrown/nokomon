@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creature of Beast. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first story, played by hand. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
   </picture>
 </p>
 
@@ -50,6 +50,12 @@ nobody needs it to see the end of the story.
 
 <img src="design/verification/drovewyrm/8-it-comes-along.png" width="560" alt="The lower path through Fernwood. The player walks ahead with the familiar, and behind them comes a long, low creature with a raised neck, moss on its back and four upright stones in a row, the smallest last.">
 
+**A dog that was told to stay.** Every evening a small dog sits by the cold locomotive and
+looks down the line. No hint speaks of it. What it needs is no trick, and it takes more than
+one evening. It can come with you or stay in Brassleaf, and it is your friend either way.
+
+<img src="design/verification/tarrier/3-second-evening.png" width="560" alt="Evening in Brassleaf. A small rough dog sits on a green coat in front of the cold locomotive and looks along the rails. The player and the familiar keep it company.">
+
 **The first of Poison.** At the farms two waters lie below the same slag heap. One is clear
 and one is foul, and people are sure that they know who spoils it. Look at both, and decide
 what you do about it.
@@ -81,11 +87,33 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**What lay in the way from the beginning.** You have walked past the boulder north of the
+path since the first minutes. Now a Mossbarrow leans on it, with birds asleep on its back.
+Lean on it, too, at the right moment, and your familiar learns to move heavy things with you.
+A dead tree, a stone in a ditch and an old log have been waiting for that, and one of them
+is better left where it is.
+
+<img src="design/verification/moving/5-together.png" width="560" alt="A Mossbarrow with three small birds on its back and the player lean on a round boulder in a gap between the trees, side by side. The familiar looks on.">
+
+**Somebody who was here before.** Behind Fernwood six old stones stand in a row, and an
+Ampust counts them and comes to seven. Stand still with it, and your familiar learns to show
+who once lived or walked in the valley. They are no monsters and want nothing from you; each tells
+something that nobody living says. After dusk one of them goes over a fen where there is no way,
+and the moss holds for whoever walks behind her.
+
+<img src="design/verification/spirits/10-by-night.png" width="560" alt="A dark fen at night. A pale, see-through deer with wide antlers and a small one behind it walk between dead birches, and behind them lies a winding row of moss cushions that rise from the water only where they have walked. The player follows with the glowing familiar.">
+
 **Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
 for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
 take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
 
 <img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
+**Three who are older than every fence.** They have no sentences. Once your familiar has learned
+to leave them time, they show it pictures, and you put together what they mean: where the water
+went, whose path that was before, and when somebody has to go ahead. One of them asks you
+something, and keeps your answer.
+
+<img src="design/verification/listening/5-asks.png" width="560" alt="In the dark Hollow, Antlermoth has lowered its crown, and the familiar sits before it beside the player. Below them are four pictures: reeds in full water, a crowned head, snow, and an empty outline over the spring. Under them stands one word: After?">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
@@ -148,13 +176,13 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Creatures | The first of Beast, close to people. It is the last affinity of the first set that nobody in the game has yet. | [vision](VISION.md#creatures-and-affinities) |
+| First story | Every affinity of the first set has a creature now. What is missing is somebody who plays the story by hand and listens to it. What feels wrong then is put right. | [open questions](ROADMAP.md#open-questions) |
 
 ## Next: February 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming and gliding. The vision names moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | It can learn all eight things that the vision names. What follows is open: what two of them can do together, and what the familiar is becoming. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

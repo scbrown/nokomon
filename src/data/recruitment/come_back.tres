@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"come_back"
+kind = 2
+seconds = 12.0
+hint = "It sniffs at the food and at your hand, and wags its tail. It does not want to be paid for this."

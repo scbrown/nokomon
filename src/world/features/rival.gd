@@ -17,12 +17,14 @@ const REACH := 72.0
 const BODY := Vector2(27, 15)
 const STEP_SECONDS := 0.6
 
-const NOT_READY: PackedStringArray = [
-	"Off to the Hollow? What lives in there does not step aside for one tired creature.",
-	"Come back with two that are fit to battle, or better with more. The woods are full of friends, and the doctor asks for nothing.",
-]
+## Who he is. The first thing that he says to anybody.
+const NAME := "Corin Vale, surveyor's apprentice. The railway pays me to look for water. I would look for it without the pay."
+## To somebody whose only friend is the one they came with.
+const NOT_READY := "I would like a battle, but not against one alone. Come back when you have made some friends. Four or five would be wise."
+## To somebody whose friends could not battle now.
+const TIRED_OUT := "Yours can hardly stand. The doctor in town asks for nothing. Come back when they are well."
+## What he wants, for whoever could win against him or battles him all the same.
 const EXPLANATION: PackedStringArray = [
-	"Corin Vale, surveyor's apprentice. The railway pays me to look for water. I would look for it without the pay.",
 	"My family lives in Brassleaf. The well is dry, and my mother carries water up from the river, every day, twice.",
 	"There is a spring in the Hollow and one old sluice. Before anyone decides where that water goes, I want to know whose hands it is in.",
 ]
@@ -72,8 +74,10 @@ const QUESTION_AGAIN := "Battle Corin's three creatures once more?"
 const WON_AGAIN: PackedStringArray = ["Well fought. I shall draw all of this on the map, with you in the middle."]
 
 var _corin: AnimatedSprite2D
-## He has told his story since the game was started.
+## Since the game was started he has said who he is, told his story, and asked for a battle.
+var _is_known := false
 var _explained := false
+var _has_asked := false
 ## He has won against the player since the game was started.
 var _has_won := false
 ## While he talks, battles or walks, the key does nothing else here.
@@ -115,29 +119,37 @@ func _meet(player_position: Vector2) -> void:
 		await dialogue.say(SPEAKER, _later_lines())
 		await _offer_again()
 	elif _fit_creatures() < FIT_NEEDED:
-		await dialogue.say(SPEAKER, NOT_READY)
+		await dialogue.say(SPEAKER, _name() + PackedStringArray([NOT_READY if session.party.size() < FIT_NEEDED else TIRED_OUT]))
 	else:
 		await _challenge()
 	_busy = false
 
 
 func _challenge() -> void:
-	var greeting := AGAIN if _has_won else READY_NOW
-	await dialogue.say(SPEAKER, greeting if _explained else EXPLANATION)
-	_explained = true
 	var encounter := ContentCatalog.encounter(ENCOUNTER)
 	var opponents := encounter.create_party(_fit_creatures())
+	var readiness := Readiness.of(session.party, session.world_state, encounter)
+	if _has_asked:
+		await dialogue.say(SPEAKER, AGAIN if _has_won else READY_NOW)
+	elif readiness == Readiness.WEAK:
+		# Nobody has to hear all of it only to be told to wait.
+		if not _is_known:
+			await dialogue.say(SPEAKER, _name())
+	else:
+		await _explain()
 	if opponents.size() > encounter.creatures.size():
 		await dialogue.say(SPEAKER, FULL_PARTY)
-	var readiness := Readiness.of(session.party, session.world_state, encounter)
 	if readiness == Readiness.TIRED:
 		await dialogue.say(SPEAKER, TIRED)
 	elif readiness == Readiness.WEAK:
 		await dialogue.say(SPEAKER, _honest_words(encounter, opponents))
+	_has_asked = true
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION % NUMBERS[opponents.size()], ANSWERS) == 0:
 		await dialogue.say(SPEAKER, LATER)
 		return
+	if not _explained:
+		await _explain()
 	if not await wins_against(encounter, opponents):
 		_has_won = true
 		return
@@ -147,6 +159,18 @@ func _challenge() -> void:
 	WorldArt.play(_corin, &"walk_down")
 	await create_tween().tween_property(_corin, "position", ASIDE, STEP_SECONDS).finished
 	WorldArt.play(_corin, &"idle_left")
+
+
+## His name, once.
+func _name() -> PackedStringArray:
+	var words: PackedStringArray = [] if _is_known else [NAME]
+	_is_known = true
+	return words
+
+
+func _explain() -> void:
+	_explained = true
+	await dialogue.say(SPEAKER, _name() + EXPLANATION)
 
 
 ## Only for whoever wants it. Nothing depends on it.

@@ -343,6 +343,21 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyr
 godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
 ```
 
+## The Tarrier, the first Beast
+
+A small dog waits by the cold locomotive every evening, and no hint speaks of it. Who it
+waits for, how it is won over and how it can end otherwise stands in
+[the design](docs/design/mechanics.md#the-dog-that-was-told-to-stay); there are
+[pictures of the place, both ends and a battle](design/verification/tarrier). The test
+befriends it from a new game, with keys alone, and then plays the other end.
+
+```sh
+godot --headless --path . --script tests/test_tarrier.gd
+godot --headless --path . --script tests/test_move_balance_tarrier.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_tarrier.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> tarrier
+```
+
 ## Hodmadross, the first of Poison
 
 It lives at the farms by the slag heap, and no hint leads to it. Who it is and what becomes

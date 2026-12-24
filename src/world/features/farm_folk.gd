@@ -37,6 +37,8 @@ const PEOPLE: Dictionary[String, Dictionary] = {
 		],
 	},
 }
+## In place of the words about the water once the ditch runs, and after the decision as one more line.
+const DITCH_RUNS := "Somebody has moved the stone out of my ditch. My father meant to do that. The barley drinks, and the frogs do not let me sleep."
 ## Once it travels along, the farmhand misses it.
 const BIRD_GONE: PackedStringArray = [
 	"So the bird went with you. The plough is quiet now. I had got used to being led about.",
@@ -194,8 +196,12 @@ func _may_ask_for_props() -> bool:
 func lines_of(id: String) -> PackedStringArray:
 	var facts := session.world_state
 	var goes := PathDecision.made(facts)
+	var has_ditch: bool = id == "farmer" and facts.get_fact(&"farms_ditch_open")
 	if goes != PathDecision.UNDECIDED:
-		return PackedStringArray(AFTER[id].get(goes, []))
+		var after := PackedStringArray(AFTER[id].get(goes, []))
+		if has_ditch:
+			after.append(DITCH_RUNS)
+		return after
 	if id == "farmhand" and PathDecision.is_open(facts):
 		if PathDecision.has_lane_parts(facts):
 			return [IDEA_READY]
@@ -206,5 +212,5 @@ func lines_of(id: String) -> PackedStringArray:
 		return BIRD_GONE
 	var lines := PackedStringArray(PEOPLE[id].lines)
 	if PEOPLE[id].has(WATER):
-		lines.append(PEOPLE[id][WATER][WaterDecision.made(session.world_state)])
+		lines.append(DITCH_RUNS if has_ditch else PEOPLE[id][WATER][WaterDecision.made(session.world_state)])
 	return lines
