@@ -1,0 +1,68 @@
+// The title of the start menu, in the slab letters of an old station sign. Each
+// letter is drawn once. Light falls from the top left: the upper edge of the
+// brass shines and its lower edge is in shade.
+{
+  type: "palette", name: "title_brass",
+  colors: {shadow: "#172422", edge: "#4a2c23", brass: "#edbd60", brass_light: "#f3e6bd", brass_shade: "#b88b4d"},
+}
+{
+  type: "sprite", name: "title_n", size: [24, 26], palette: "title_brass",
+  regions: {
+    brass: {z: 2, union: [
+      {rect: [4, 2, 5, 20]}, {rect: [2, 2, 6, 3]}, {rect: [2, 19, 9, 3]}, {rect: [15, 2, 5, 20]}, {rect: [13, 2, 9, 3]},
+      {polygon: [[5, 2], [9, 2], [18, 21], [14, 21]]},
+    ]},
+    brass_shade: {z: 3, union: [{rect: [2, 20, 9, 2]}, {rect: [15, 20, 5, 2]}, {rect: [21, 3, 1, 2]}]},
+    brass_light: {z: 4, union: [{rect: [2, 2, 7, 1]}, {rect: [13, 2, 9, 1]}, {rect: [2, 19, 2, 1]}]},
+    edge: {"auto-outline": "brass", thickness: 1, z: 1},
+    shadow: {"auto-shadow": "brass", offset: [2, 3], z: 0},
+  },
+}
+{
+  type: "sprite", name: "title_o", size: [22, 26], palette: "title_brass",
+  regions: {
+    brass: {z: 2, base: {path: "M7,2 H13 L18,7 V16 L13,21 H7 L2,16 V7 Z"}, subtract: [{path: "M9,6 H11 L13,8 V15 L11,17 H9 L7,15 V8 Z"}]},
+    brass_shade: {z: 3, union: [{polygon: [[5, 19], [15, 19], [13, 21], [7, 21]]}]},
+    brass_light: {z: 4, union: [{rect: [7, 2, 7, 1]}, {points: [[6, 3], [5, 4], [4, 5], [3, 6]]}]},
+    edge: {"auto-outline": "brass", thickness: 1, z: 1},
+    shadow: {"auto-shadow": "brass", offset: [2, 3], z: 0},
+  },
+}
+{
+  type: "sprite", name: "title_k", size: [26, 26], palette: "title_brass",
+  regions: {
+    brass: {z: 2, union: [
+      {rect: [4, 2, 5, 20]}, {rect: [2, 2, 9, 3]}, {rect: [2, 19, 9, 3]}, {rect: [14, 2, 7, 3]}, {rect: [15, 19, 8, 3]},
+      {polygon: [[9, 10], [15, 3], [19, 3], [11, 13]]}, {polygon: [[9, 11], [13, 10], [21, 21], [16, 21]]},
+    ]},
+    brass_shade: {z: 3, union: [{rect: [2, 20, 9, 2]}, {rect: [15, 20, 8, 2]}, {rect: [10, 3, 1, 2]}, {rect: [20, 3, 1, 2]}]},
+    brass_light: {z: 4, union: [{rect: [2, 2, 9, 1]}, {rect: [14, 2, 7, 1]}, {rect: [2, 19, 2, 1]}]},
+    edge: {"auto-outline": "brass", thickness: 1, z: 1},
+    shadow: {"auto-shadow": "brass", offset: [2, 3], z: 0},
+  },
+}
+{
+  type: "sprite", name: "title_m", size: [28, 26], palette: "title_brass",
+  regions: {
+    brass: {z: 2, union: [
+      {rect: [4, 2, 5, 20]}, {rect: [2, 2, 6, 3]}, {rect: [2, 19, 9, 3]}, {rect: [19, 2, 5, 20]}, {rect: [20, 2, 6, 3]}, {rect: [17, 19, 9, 3]},
+      {polygon: [[5, 2], [8, 2], [15, 14], [13, 16], [12, 16]]}, {polygon: [[23, 2], [20, 2], [13, 14], [15, 16], [16, 16]]},
+    ]},
+    brass_shade: {z: 3, union: [{rect: [2, 20, 9, 2]}, {rect: [17, 20, 9, 2]}, {rect: [25, 3, 1, 2]}]},
+    brass_light: {z: 4, union: [{rect: [2, 2, 7, 1]}, {rect: [19, 2, 7, 1]}, {rect: [2, 19, 2, 1]}, {rect: [17, 19, 2, 1]}]},
+    edge: {"auto-outline": "brass", thickness: 1, z: 1},
+    shadow: {"auto-shadow": "brass", offset: [2, 3], z: 0},
+  },
+}
+{
+  type: "composition", name: "title", size: [156, 26],
+  layers: [
+    {sprite: "title_n", x: 0, y: 0},
+    {sprite: "title_o", x: 23, y: 0},
+    {sprite: "title_k", x: 43, y: 0},
+    {sprite: "title_o", x: 66, y: 0},
+    {sprite: "title_m", x: 86, y: 0},
+    {sprite: "title_o", x: 113, y: 0},
+    {sprite: "title_n", x: 132, y: 0},
+  ],
+}

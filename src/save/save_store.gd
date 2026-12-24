@@ -55,6 +55,19 @@ func write(save: SaveData) -> bool:
 	return true
 
 
+## Move the present save out of the way of a new game, and keep it as
+## `save.backup-1.json` and so on. False if that failed; then nothing changed.
+func keep_backup() -> bool:
+	var source := path if FileAccess.file_exists(path) else _temporary_path()
+	if DirAccess.rename_absolute(source, _beside(_free_number("backup"), "backup")) != OK:
+		notice = "Your present game could not be kept, so no new game was started."
+		return false
+	# An unfinished write would otherwise be taken for the save.
+	if FileAccess.file_exists(_temporary_path()):
+		DirAccess.remove_absolute(_temporary_path())
+	return true
+
+
 func _temporary_path() -> String:
 	return path + ".tmp"
 
@@ -79,15 +92,21 @@ func _set_aside(source: String, problem: SaveData.Problem) -> void:
 		reason = "is from a newer version"
 	elif problem == SaveData.Problem.UNKNOWN_ID:
 		reason = "has content this version does not know"
-	var number := 1
-	while FileAccess.file_exists(_aside_path(number)):
-		number += 1
-	if DirAccess.rename_absolute(source, _aside_path(number)) == OK:
-		notice = "Your save %s. Kept as %s; new game started." % [reason, _aside_path(number).get_file()]
+	var number := _free_number("aside")
+	if DirAccess.rename_absolute(source, _beside(number, "aside")) == OK:
+		notice = "Your save %s. It is kept as %s." % [reason, _beside(number, "aside").get_file()]
 	else:
 		_blocked = true
-		notice = "Your save %s. New game started; saving is off to protect it." % reason
+		notice = "Your save %s, so saving is off to protect it." % reason
 
 
-func _aside_path(number: int) -> String:
-	return "%s.aside-%d.%s" % [path.get_basename(), number, path.get_extension()]
+## The first number that no file of this kind has yet.
+func _free_number(kind: String) -> int:
+	var number := 1
+	while FileAccess.file_exists(_beside(number, kind)):
+		number += 1
+	return number
+
+
+func _beside(number: int, kind: String) -> String:
+	return "%s.%s-%d.%s" % [path.get_basename(), kind, number, path.get_extension()]
