@@ -1694,6 +1694,81 @@ scale = 1
 sprite = "drove_bed"
 out = "assets/gen/drove_bed.png"
 
+[[images]]
+scale = 1
+sprite = "hodmadross_idle_0"
+out = "assets/gen/hodmadross_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_idle_1"
+out = "assets/gen/hodmadross_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_asleep"
+out = "assets/gen/hodmadross_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_drinks"
+out = "assets/gen/hodmadross_drinks.png"
+
+[[images]]
+scale = 1
+sprite = "slag_lime"
+out = "assets/gen/slag_lime.png"
+
+[[images]]
+scale = 1
+sprite = "slag_lime_open"
+out = "assets/gen/slag_lime_open.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_foul"
+out = "assets/gen/slag_pool_foul.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_clearing"
+out = "assets/gen/slag_pool_clearing.png"
+
+[[images]]
+scale = 1
+sprite = "slag_pool_clear"
+out = "assets/gen/slag_pool_clear.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_foul"
+out = "assets/gen/slag_reeds_foul.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_clearing"
+out = "assets/gen/slag_reeds_clearing.png"
+
+[[images]]
+scale = 1
+sprite = "slag_reeds_clear"
+out = "assets/gen/slag_reeds_clear.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_heap"
+out = "assets/gen/farm/slag_heap.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_ground"
+out = "assets/gen/farm/slag_ground.png"
+
+[[images]]
+scale = 1
+sprite = "farm_slag_board"
+out = "assets/gen/farm/slag_board.png"
+
 # === set: farmland ===
 [[images]]
 scale = 1
@@ -2658,6 +2733,31 @@ out = "assets/gen/poses/drovewyrm_instinct.png"
 scale = 1
 sprite = "drovewyrm_spent"
 out = "assets/gen/poses/drovewyrm_spent.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_windup"
+out = "assets/gen/poses/hodmadross_windup.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_strike"
+out = "assets/gen/poses/hodmadross_strike.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_hit"
+out = "assets/gen/poses/hodmadross_hit.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_instinct"
+out = "assets/gen/poses/hodmadross_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "hodmadross_spent"
+out = "assets/gen/poses/hodmadross_spent.png"
 
 [[images]]
 scale = 1

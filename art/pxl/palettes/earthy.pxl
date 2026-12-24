@@ -40,7 +40,10 @@
     "boots": "#173f39",
     "creature_green": "#71a45b",
     "outline": "#172422",
-    "eye_light": "#f3e6bd"
+    "eye_light": "#f3e6bd",
+    "madder": "#c2394f",
+    "madder_light": "#e07a72",
+    "madder_shade": "#7d2740"
   }
 }
 
@@ -48,7 +51,7 @@
   "type": "sprite",
   "name": "earthy_swatches",
   "size": [
-    156,
+    168,
     4
   ],
   "palette": "earthy",
@@ -360,6 +363,30 @@
     "eye_light": {
       "rect": [
         152,
+        0,
+        4,
+        4
+      ]
+    },
+    "madder": {
+      "rect": [
+        156,
+        0,
+        4,
+        4
+      ]
+    },
+    "madder_light": {
+      "rect": [
+        160,
+        0,
+        4,
+        4
+      ]
+    },
+    "madder_shade": {
+      "rect": [
+        164,
         0,
         4,
         4

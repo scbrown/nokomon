@@ -29,6 +29,7 @@ the old path is still cut. From the arrival to the farthest corner is about half
 | Level crossing | 1040 to 1104, 390 to 440 | the way to the south; Levinback east of it |
 | Loads for a lane | 128, 524 and 800, 784 | fallen wall, old cart; they mean something only to whoever heard of the lane |
 | Orchard | 0 to 288, 512 to 800 | the orchard keeper, by the gap in the east wall |
+| Slag heap and two waters | 660 to 800, 520 to 650 | Hodmadross, see [mechanics.md](mechanics.md#what-the-slag-leaves-behind); nothing points to it |
 | Hedge and split oak | 772 to 970, 540 to 640 | Sparchin; landmark at 822, 640 |
 | Pasture | 1008 to 1264, 516 to 776 | Lambcap; Ringram and the ring, landmark at 1136, 664 |
 

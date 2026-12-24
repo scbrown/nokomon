@@ -38,11 +38,14 @@ const FINDS: Array[Dictionary] = [
 		"line": "Seeds again, here in the dark, and pressed in deep by a very large hoof. A gift, perhaps, or a plan.",
 	},
 ]
+## Where the words begin, from what was found.
+const BELOW := Vector2(0, 45)
 
 var _familiar: WorldFeature
 var _grounds: Array[Sprite2D] = []
 var _bundles: Array[Sprite2D] = []
 var _signs: Node2D
+var _words := WorldWords.new()
 ## What the signs were drawn from. They are drawn anew only when it changes.
 var _shown_signs := []
 ## Turned up, but not yet picked up.
@@ -67,6 +70,7 @@ func setup() -> void:
 	_signs.z_index = 2
 	_signs.draw.connect(_draw_signs)
 	add_child(_signs)
+	add_child(_words)
 	_show_finds()
 
 
@@ -173,7 +177,11 @@ func _show_finds() -> void:
 
 
 func _show_signs() -> void:
-	var signs := [_target, _dug, _familiar.is_there(self), _told > 0.0, _told_at]
+	_words.visible = _told > 0.0
+	if _words.visible:
+		_words.text = "%s has found something." % session.familiar.called()
+		_words.stand_at(_told_at + BELOW)
+	var signs := [_target, _dug, _familiar.is_there(self)]
 	if signs != _shown_signs:
 		_shown_signs = signs
 		_signs.queue_redraw()
@@ -182,5 +190,3 @@ func _show_signs() -> void:
 func _draw_signs() -> void:
 	if _target >= 0 and _familiar.is_there(self):
 		WorldArt.draw_clods(_signs, FINDS[_target].place + Vector2(-6, 0), 1.0, _dug)
-	if _told > 0.0:
-		WorldArt.draw_words(_signs, _told_at + Vector2(0, 66), "%s has found something." % session.familiar.called())
