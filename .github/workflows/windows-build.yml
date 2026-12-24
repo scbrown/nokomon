@@ -1,0 +1,52 @@
+name: Windows build
+
+# Builds the game on Windows and plays it for a moment. Not for every pull request:
+# only a change to one of these files starts it, on any branch, or somebody by hand.
+on:
+  push:
+    paths:
+      - .github/workflows/windows-build.yml
+      - export_presets.cfg
+      - project.godot
+      - scripts/build_game.sh
+      - tests/tools/smoke_build.*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Otherwise git on Windows changes the line ends, also those of the shell scripts.
+      - name: Keep the files as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build the game
+        run: scripts/build_game.sh windows
+      # The game's window is larger than the screen that the runner begins with.
+      - name: Set the size of the screen
+        shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Play the build
+        run: |
+          mkdir -p "$RUNNER_TEMP/smoke"
+          python tests/tools/smoke_build.py windows --pictures "$RUNNER_TEMP/smoke" 2>&1 | tee "$RUNNER_TEMP/smoke/log.txt"
+      # Only pictures and the log. The game itself stays on the runner.
+      - name: Keep the pictures and the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-smoke-run
+          path: |
+            ${{ runner.temp }}/smoke/*.png
+            ${{ runner.temp }}/smoke/log.txt
+          if-no-files-found: ignore
+          retention-days: 3

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start the builds in build/ and play them for a moment.
 
-Usage: tests/tools/smoke_build.py [web] [linux] [--tones] [--pictures FOLDER]
+Usage: tests/tools/smoke_build.py [web] [linux] [windows] [--tones] [--pictures FOLDER]
 
 Run scripts/build_game.sh first. For each build this checks, from inside the
 exported game, that every resource of the project is there. Then it plays the
@@ -16,26 +16,31 @@ voice and the call of the pack come out of the game. Without it neither may be h
 
 The web build runs in headless Chrome, the Linux build on a private Xvfb
 display. Neither uses the desktop, a player's save or a browser profile. Needs
-google-chrome (or CHROME) for web; Xvfb, xdotool and ffmpeg for Linux. The
-Windows build cannot be run here.
+google-chrome (or CHROME) for web; Xvfb, xdotool and ffmpeg for Linux.
+
+The Windows build runs only on Windows, with a window on the desktop: leave the
+keyboard and the mouse alone until it has ended. Only Python is needed. It is closed
+as a player closes it, and its user data goes to a temporary folder.
 """
 
 import argparse
 import base64
+import ctypes
 import gzip
 import http.server
 import json
 import os
-import pty
 import queue
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +60,11 @@ COLOR = re.compile(r"\x1b\[[0-9;]*m")
 # Software drawing on the virtual display has no V-Sync; not the game's doing.
 NO_VSYNC = (
     "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+)
+# Without a driver for OpenGL, as on a computer without a graphics card, the engine draws with
+# Direct3D instead. A player sees nothing of it.
+NO_OPENGL = (
+    "WARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE."
 )
 # Chrome's note to itself, now and then, that reading a picture back is slow. Nothing is wrong.
 SLOW_READ = re.compile(r"GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels")
@@ -84,7 +94,7 @@ def wait_for(what, check, timeout=TIMEOUT):
 
 def satchel_key():
     """The first key the project binds to the satchel."""
-    project = (ROOT / "project.godot").read_text()
+    project = (ROOT / "project.godot").read_text(encoding="utf-8")
     binding = project.split("\nopen_inventory={", 1)[1].split("\n}", 1)[0]
     code = int(re.search(r'"physical_keycode":(\d+)', binding)[1])
     if code not in SPECIAL_KEYS:
@@ -111,7 +121,7 @@ def checker_override(script_path):
 
 
 def expect_clean_log(log):
-    problems = [line for line in log if PROBLEM.search(line) and line != NO_VSYNC and not SLOW_READ.search(line)]
+    problems = [line for line in log if PROBLEM.search(line) and line not in (NO_VSYNC, NO_OPENGL) and not SLOW_READ.search(line)]
     if problems:
         raise Failure("errors in the log:\n" + "\n".join(problems))
 
@@ -121,6 +131,20 @@ def expect_checker_passed(log):
     print("\n".join("  " + line for line in lines))
     if not lines or not lines[-1].endswith(" 0 failure(s)"):
         raise Failure("resources are missing from the exported game")
+
+
+def check_exported(name, program, env, work):
+    """Start a copy of the desktop build `name` that only looks for its resources."""
+    copy = work / "checked"
+    shutil.copytree(ROOT / "build" / name, copy)
+    (copy / "override.cfg").write_text(checker_override(CHECKER.as_posix()), encoding="utf-8")
+    result = subprocess.run(
+        [copy / program, "--headless"], env=env, encoding="utf-8", errors="replace", timeout=TIMEOUT,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    log = result.stdout.splitlines()
+    expect_checker_passed(log)
+    expect_clean_log(log)
 
 
 class LinuxGame:
@@ -148,19 +172,12 @@ class LinuxGame:
             self.env[name] = str(self.data)
 
     def check_contents(self, work):
-        copy = work / "checked"
-        shutil.copytree(ROOT / "build/linux", copy)
-        (copy / "override.cfg").write_text(checker_override(CHECKER))
-        result = subprocess.run(
-            [copy / "nokomon.x86_64", "--headless"], env=self.env, text=True, timeout=TIMEOUT,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        )
-        log = result.stdout.splitlines()
-        expect_checker_passed(log)
-        expect_clean_log(log)
+        check_exported("linux", "nokomon.x86_64", self.env, work)
 
     def launch(self, folder, *arguments):
         """Start the build in `folder` and collect its log."""
+        import pty  # Not on Windows.
+
         # A release build holds back what it prints to a pipe, but not to a terminal.
         terminal, output = pty.openpty()
         self.game = subprocess.Popen(
@@ -240,6 +257,207 @@ class LinuxGame:
             self.game.kill()
         self.xvfb.terminate()
         self.xvfb.wait()
+
+
+def png(width, height, bgrx):
+    """A PNG of a picture as Windows gives it: four bytes a pixel, blue first."""
+    rgb = bytearray(width * height * 3)
+    rgb[0::3], rgb[1::3], rgb[2::3] = bgrx[2::4], bgrx[1::4], bgrx[0::4]
+    row = width * 3
+    rows = b"".join(b"\0" + rgb[start:start + row] for start in range(0, len(rgb), row))
+    parts = (b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)), (b"IDAT", zlib.compress(rows)), (b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + b"".join(
+        struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)) for kind, data in parts
+    )
+
+
+def colors(bgrx):
+    """How many different colors a picture has."""
+    return len(set(memoryview(bgrx).cast("I")))
+
+
+class WindowsGame:
+    """The Windows build on the desktop of this Windows session, which it needs for itself:
+    keys go to the window in front, and pictures are taken from the screen."""
+
+    # Where the keys are on a keyboard.
+    SCAN_CODES = {"Return": 0x1C, "Tab": 0x0F, "BackSpace": 0x0E, "d": 0x20, "f": 0x21, "s": 0x1F}
+    # An empty window has one color, the splash a few. Each screen of the game has far more.
+    DRAWN_COLORS = 60
+    WM_CLOSE, WM_NULL = 0x10, 0
+    KEY_UP, KEY_SCAN_CODE = 2, 8
+    COPY_PIXELS = 0x00CC0020
+
+    def __init__(self, work):
+        self.data = work / "data"
+        self.data.mkdir()
+        self.log = []
+        self.last_save = None
+        self.env = {**os.environ, "APPDATA": str(self.data), "LOCALAPPDATA": str(self.data)}
+        self.user32 = ctypes.WinDLL("user32")
+        self.gdi32 = ctypes.WinDLL("gdi32")
+        # Handles are as wide as pointers, but ctypes takes every result for an int.
+        for library, names in (
+            (self.user32, ("GetDC", "GetForegroundWindow")),
+            (self.gdi32, ("CreateCompatibleDC", "CreateCompatibleBitmap", "SelectObject")),
+        ):
+            for name in names:
+                getattr(library, name).restype = ctypes.c_void_p
+        self.user32.SetProcessDPIAware()
+
+    def check_contents(self, work):
+        check_exported("windows", "nokomon.exe", self.env, work)
+
+    def start(self):
+        before = len(self.log)
+        self.game = subprocess.Popen(
+            [ROOT / "build/windows/nokomon.exe", "--audio-driver", "Dummy", "--max-fps", "60", "--print-fps"],
+            env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace",
+        )
+
+        def read_log(lines):
+            for line in lines:
+                self.log.append(COLOR.sub("", line).rstrip())
+
+        self.reader = threading.Thread(target=read_log, args=(self.game.stdout,), daemon=True)
+        self.reader.start()
+        self.started_at = before
+        self.window = ctypes.c_void_p(wait_for("the window", self._find_window))
+        wait_for("the first picture", lambda: self._answers() and colors(self._pixels()[2]) > self.DRAWN_COLORS)
+        time.sleep(3)  # The splash has many colors as well, on some screens.
+        self._bring_to_front()
+
+    def _find_window(self):
+        """The window of the game. It may also show a message instead and wait."""
+        if self.game.poll() is not None:
+            self.reader.join(5)
+            raise Failure(f"the game ended by itself with exit {self.game.returncode}")
+        found = []
+
+        def look(window, _):
+            owner = ctypes.c_ulong()
+            window = ctypes.c_void_p(window)
+            self.user32.GetWindowThreadProcessId(window, ctypes.byref(owner))
+            if owner.value == self.game.pid and self.user32.IsWindowVisible(window):
+                name, title = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(256)
+                self.user32.GetClassNameW(window, name, 256)
+                self.user32.GetWindowTextW(window, title, 256)
+                found.append((name.value, title.value, window.value))
+            return True
+
+        kind = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        self.user32.EnumWindows(kind(look), None)
+        for name, title, window in found:
+            if name == "#32770":
+                raise Failure(f"the game shows a message: {title}")
+            if name == "Engine":
+                return window
+        return None
+
+    def _answers(self):
+        """Whether the game takes messages, which it does between two frames."""
+        answer = ctypes.c_size_t()
+        return self.user32.SendMessageTimeoutW(self.window, self.WM_NULL, None, None, 2, 1000, ctypes.byref(answer))
+
+    def _in_front(self):
+        return self.user32.GetForegroundWindow() == self.window.value
+
+    def _bring_to_front(self):
+        def bring():
+            self.user32.SetForegroundWindow(self.window)
+            return self._in_front()
+
+        wait_for("the game's window to come to the front", bring, 15)
+
+    def key(self, name, seconds=0.1):
+        # The key would go to another program.
+        if not self._in_front():
+            raise Failure("the game's window is not in front any more")
+        code = self.SCAN_CODES[name]
+        self.user32.keybd_event(0, code, self.KEY_SCAN_CODE, None)
+        time.sleep(seconds)
+        self.user32.keybd_event(0, code, self.KEY_SCAN_CODE | self.KEY_UP, None)
+
+    def pause(self, seconds):
+        time.sleep(seconds)
+
+    def _pixels(self):
+        """Width, height and pixels of what the screen shows where the game's window is."""
+        area = (ctypes.c_long * 4)()
+        corner = (ctypes.c_long * 2)()
+        self.user32.GetClientRect(self.window, area)
+        self.user32.ClientToScreen(self.window, corner)
+        width, height = area[2], area[3]
+        if not width or not height:
+            return 0, 0, b""
+        screen = ctypes.c_void_p(self.user32.GetDC(None))
+        copy = ctypes.c_void_p(self.gdi32.CreateCompatibleDC(screen))
+        bitmap = ctypes.c_void_p(self.gdi32.CreateCompatibleBitmap(screen, width, height))
+        unused = ctypes.c_void_p(self.gdi32.SelectObject(copy, bitmap))
+        copied = self.gdi32.BitBlt(copy, 0, 0, width, height, screen, corner[0], corner[1], self.COPY_PIXELS)
+        self.gdi32.SelectObject(copy, unused)
+        # A negative height is a picture that begins with its upper row.
+        header = ctypes.create_string_buffer(struct.pack("<IiiHHIIiiII", 40, width, -height, 1, 32, 0, 0, 0, 0, 0, 0), 64)
+        pixels = ctypes.create_string_buffer(width * height * 4)
+        rows = self.gdi32.GetDIBits(copy, bitmap, 0, height, pixels, header, 0)
+        self.gdi32.DeleteObject(bitmap)
+        self.gdi32.DeleteDC(copy)
+        self.user32.ReleaseDC(None, screen)
+        if not copied or rows != height:
+            raise Failure("cannot take a picture of the screen")
+        return width, height, pixels.raw[:width * height * 4]
+
+    def picture(self, path):
+        width, height, pixels = self._pixels()
+        if colors(pixels) <= self.DRAWN_COLORS:
+            raise Failure(f"the game's window is empty: {colors(pixels)} colors, for {Path(path).name}")
+        Path(path).write_bytes(png(width, height, pixels))
+
+    def save(self):
+        """When the game was last saved, and the save; None without one."""
+        path = self.data / "Godot/app_userdata/Nokomon/save.json"
+        if not path.exists():
+            return None
+        # The game cannot replace a file that is open here, so look into it only once.
+        time_saved = path.stat().st_mtime_ns
+        if not self.last_save or self.last_save[0] != time_saved:
+            self.last_save = time_saved, json.loads(path.read_text(encoding="utf-8"))
+        return self.last_save
+
+    def stop(self):
+        """Close the window, as its button does."""
+        if self.game.poll() is not None:
+            raise Failure(f"the game ended by itself with exit {self.game.returncode}")
+        self.user32.PostMessageW(self.window, self.WM_CLOSE, None, None)
+        try:
+            self.game.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            raise Failure("the game does not close") from None
+        self.reader.join(5)
+        if self.game.returncode:
+            raise Failure(f"the game closed with exit {self.game.returncode}")
+        # The game gives its log only now.
+        log = self.log[self.started_at:]
+        drawn_by = [line for line in log if "Using Device" in line]
+        frames = sorted(int(match[1]) for line in log if (match := re.search(r"Project FPS: (\d+)", line)))
+        print("\n".join("  " + line for line in drawn_by))
+        if frames:
+            print(f"  frames per second: {frames[len(frames) // 2]} ({frames[0]} to {frames[-1]})")
+
+    def close(self):
+        game = getattr(self, "game", None)
+        if game and game.poll() is None:
+            # Something went wrong. The log may say what, but comes only from a game that ends by itself.
+            if getattr(self, "window", None):
+                self.user32.PostMessageW(self.window, self.WM_CLOSE, None, None)
+            try:
+                game.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                game.kill()
+                game.wait()
+            self.reader.join(5)
+            print("\n".join("  | " + line for line in self.log[self.started_at:]))
 
 
 class BuildHandler(http.server.SimpleHTTPRequestHandler):
@@ -636,6 +854,7 @@ def play(game, name, pictures):
     game.stop()
 
     game.start()
+    first_time, _save = game.save()  # In case the game saved while it closed.
     leave_start_menu(game, lambda _moment: None)
     picture("continued")
     game.key(satchel_key())
@@ -693,7 +912,7 @@ def smoke(name, pictures, tones):
     print(name)
     with tempfile.TemporaryDirectory(prefix="nokomon_smoke_", ignore_cleanup_errors=True) as folder:
         work = Path(folder)
-        game = {"web": WebGame, "linux": LinuxGame}[name](work)
+        game = {"web": WebGame, "linux": LinuxGame, "windows": WindowsGame}[name](work)
         try:
             game.check_contents(work)
             if tones:
@@ -709,12 +928,14 @@ def smoke(name, pictures, tones):
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("builds", nargs="*", metavar="web|linux", help="default: both")
+    parser.add_argument("builds", nargs="*", metavar="web|linux|windows", help="default: web and linux")
     parser.add_argument("--pictures", type=Path, help="save a picture of each moment in this folder")
     parser.add_argument("--tones", action="store_true", help="the builds have the pack of tone_pack.py")
     options = parser.parse_args()
-    if set(options.builds) - {"web", "linux"}:
-        parser.error("only the web and linux builds can be run")
+    if set(options.builds) - {"web", "linux", "windows"}:
+        parser.error("only the web, linux and windows builds can be run")
+    if "windows" in options.builds and (sys.platform != "win32" or options.tones):
+        parser.error("the windows build runs only on Windows, and without --tones")
     if options.pictures:
         options.pictures.mkdir(parents=True, exist_ok=True)
     failed = False

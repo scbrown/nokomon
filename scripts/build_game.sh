@@ -12,29 +12,49 @@
 # build/tools/; set NOKOMON_BUILD_TOOLS to share that folder between checkouts.
 # Every file is checked against its checksum before each use. Nothing outside
 # the project and that folder is read or written, and no window is opened.
+#
+# Runs on Linux, and on Windows in Git Bash with the Windows editor of the same
+# release. There, check the project out with core.autocrlf=false.
 set -euo pipefail
 
 version=4.7.1
 release="https://github.com/godotengine/godot/releases/download/$version-stable"
-editor="Godot_v$version-stable_linux.x86_64"
 templates="Godot_v$version-stable_export_templates.tpz"
 
 template_dir="xdg/godot/export_templates/$version.stable"
 
-# The two official archives; their sha512 match the release's SHA512-SUMS.txt.
-editor_zip_sha256="c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba"
+# The official archives; their sha512 match the release's SHA512-SUMS.txt.
+# The editor archive holds the files of editor_sums and nothing else.
+case "$(uname -s)" in
+	MINGW* | MSYS*)
+		# This one starts the other and passes on what it prints.
+		editor="Godot_v$version-stable_win64_console.exe"
+		editor_zip="Godot_v$version-stable_win64.exe.zip"
+		editor_zip_sha256="c7a289051eaefb460b0106b60e9cd5bee0ef55fd102dcb2bed1eb356cf3d90a1"
+		editor_sha256="35dab11e04ece16a2b93035e65204f4a944a3e00b020d43e54409193379d5eef"
+		started_editor_sha256="323f9c4cc5db674e98815cdd8e69da007d5efc779abedc8c0e42883b7fdea12a"
+		editor_sums="$editor_sha256  $editor
+$started_editor_sha256  Godot_v$version-stable_win64.exe"
+		;;
+	*)
+		editor="Godot_v$version-stable_linux.x86_64"
+		editor_zip="$editor.zip"
+		editor_zip_sha256="c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba"
+		editor_sha256="32f8d7596c4b41185512b1c49d69f2da3be018fd784a53e349fa92a98a97bcde"
+		editor_sums="$editor_sha256  $editor"
+		;;
+esac
 templates_sha256="86409db6200b6f8fd3230989c2d2002851f3dd18acf11d7bdbafddf5a0dd0f72"
-# The files used from them.
-editor_sha256="32f8d7596c4b41185512b1c49d69f2da3be018fd784a53e349fa92a98a97bcde"
+# The templates used from theirs.
 web_template_sha256="b7b7d7da29fc6cc2f4934fdd26cc571a40e7af57f716ea3eb7e18da720dae28a"
 linux_template_sha256="2cb27aee3f7fdf763d0ae16972f6975606959a071f4cd33f6ef1429eb8385049"
 windows_template_sha256="76269a403bb832599edeee4432a5b7a7e88c018eb5c9c798dfd8289359b0ec07"
 
 archive_sums="\
-$editor_zip_sha256  $editor.zip
+$editor_zip_sha256  $editor_zip
 $templates_sha256  $templates"
 tool_sums="\
-$editor_sha256  $editor
+$editor_sums
 $web_template_sha256  $template_dir/web_nothreads_release.zip
 $linux_template_sha256  $template_dir/linux_release.x86_64
 $windows_template_sha256  $template_dir/windows_release_x86_64.exe"
@@ -80,11 +100,11 @@ fetch_tools() {
 	trap "rm -rf '$download'" EXIT
 	echo "Downloading Godot $version and its export templates"
 	curl --fail --silent --show-error --location --retry 3 --parallel \
-		--output "$download/$editor.zip" "$release/$editor.zip" \
+		--output "$download/$editor_zip" "$release/$editor_zip" \
 		--output "$download/$templates" "$release/$templates"
 	(cd "$download" && sha256sum --check <<<"$archive_sums")
 	mkdir -p "$tools/$template_dir"
-	unzip -q -o "$download/$editor.zip" "$editor" -d "$tools"
+	unzip -q -o "$download/$editor_zip" -d "$tools"
 	unzip -q -o -j "$download/$templates" templates/web_nothreads_release.zip \
 		templates/linux_release.x86_64 templates/windows_release_x86_64.exe \
 		-d "$tools/$template_dir"
@@ -103,6 +123,11 @@ tools_are_good || {
 # templates through XDG_DATA_HOME, so installed ones are neither used nor changed.
 unset DISPLAY WAYLAND_DISPLAY
 export XDG_DATA_HOME="$tools/xdg" XDG_CONFIG_HOME="$tools/xdg" XDG_CACHE_HOME="$tools/xdg"
+if [[ $editor == *.exe ]]; then
+	# What Windows has in place of them.
+	APPDATA="$(cygpath -w "$tools/xdg")"
+	export APPDATA LOCALAPPDATA="$APPDATA"
+fi
 
 # Godot can report an error and still exit with 0.
 run_godot() {
