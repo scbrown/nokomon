@@ -10,6 +10,11 @@ var _outfit: CosmeticLayer
 var _name: Label
 
 
+## Its strap is a little too low for a finger.
+func _has_point(point: Vector2) -> bool:
+	return FingerSize.area_of(self).has_point(point)
+
+
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	theme_type_variation = &"CardButton"

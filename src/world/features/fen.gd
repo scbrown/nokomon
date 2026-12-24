@@ -363,6 +363,7 @@ func _teach(delta: float) -> void:
 		_forget()
 		return
 	_familiar.send_to(self, FenInside.at(FAMILIAR_SITS), "rest_right")
+	world._camera.show_too(Rect2(FenInside.at(FAMILIAR_SITS), Vector2.ZERO).grow_individual(36, 45, 36, 12))
 	if player.velocity != Vector2.ZERO:
 		if _still > 0.6:
 			_words.say("There was somebody. Stand still, and look where it looks.", player.position)
@@ -455,6 +456,7 @@ func _take_along(delta: float, place: Vector2, bank: int) -> void:
 			if walk.is_waiting and not was_waiting:
 				_words.say(FOLLOW, world.player.position)
 			_lead_place = walk.place()
+			world._camera.show_too(Rect2(FenInside.at(_lead_place), Vector2.ZERO).grow_individual(66, 135, 66, 12))
 			_show_along(_lead, walk.walked, not walk.is_waiting)
 		elif was_waiting:
 			_words.say(COMES_BACK, world.player.position)

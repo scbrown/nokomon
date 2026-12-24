@@ -21,6 +21,8 @@ const PIXEL := ExplorationWorld.PIXEL
 const FOR_BOOTS := 5
 const FOR_HANDS := 18
 const ROD_HEIGHT := 29
+## Beside a rod that has to be seen from the other side, in units of the world.
+const ROD_ROOM := 24.0
 ## Over whoever lies on the ground and whatever stands, and still in the Hollow's shade.
 const LINE_Z := 1
 const WALKER_Z := 2
@@ -156,6 +158,9 @@ func _begin(stage: Stage) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var near := _from if _stage in [Stage.GOING, Stage.FLYING, Stage.TYING] else _side_at(world.player.position)
+	if near >= 0 and session.familiar.glides():
+		world._camera.show_too(Rect2(rods[1 - near], Vector2.ZERO).grow_individual(ROD_ROOM, ROD_HEIGHT * PIXEL, ROD_ROOM, 0))
 	match _stage:
 		Stage.READY:
 			if world.player.input_enabled:

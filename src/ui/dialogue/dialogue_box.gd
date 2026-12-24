@@ -15,6 +15,10 @@ signal _answered(index: int)
 
 const STICK_THRESHOLD := 0.5
 const NAME_LENGTH := 12
+const OPTION_HEIGHT := 56
+const OPTION_GAP := 8
+## What the frame, the question and the hint need of the window.
+const AROUND_OPTIONS := 300.0
 ## Left and right of the box.
 const MARGIN := 120
 const MARGIN_UPRIGHT := 24
@@ -96,7 +100,7 @@ func choose(question: String, options: PackedStringArray, settles := false) -> i
 		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
 	)
 	for index in options.size():
-		_add_option(options[index], index)
+		_add_option(options[index], index, options.size())
 	(_options.get_child(0) as Button).grab_focus()
 	var picked: int = await _answered
 	Sound.play(&"menu/confirm")
@@ -259,7 +263,7 @@ func _build_interface() -> void:
 	_message.custom_minimum_size.y = 84
 	_options = VBoxContainer.new()
 	_options.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_options.add_theme_constant_override("separation", 8)
+	_options.add_theme_constant_override("separation", OPTION_GAP)
 	column.add_child(_options)
 	_entry = LineEdit.new()
 	_entry.max_length = NAME_LENGTH
@@ -291,11 +295,13 @@ func _add_label(parent: Control, look: StringName) -> PromptLabel:
 	return label
 
 
-func _add_option(text: String, index: int) -> void:
+## Large enough for a finger, unless there are so many that they would not fit.
+func _add_option(text: String, index: int, count: int) -> void:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size.y = 56
+	var room := floorf((size.y - AROUND_OPTIONS) / count) - OPTION_GAP
+	button.custom_minimum_size.y = maxf(OPTION_HEIGHT, minf(FingerSize.least(self, OPTION_HEIGHT), room))
 	button.theme_type_variation = &"ChoiceButton"
 	button.pressed.connect(_answered.emit.bind(index))
 	_options.add_child(button)
