@@ -10,9 +10,13 @@ const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "elder", "porte
 const CREATURES: Array[String] = [
 	"mossling_idle", "cindervole_idle", "gloamoth_idle", "brackenewt_idle",
 	"mossbarrow_idle", "kilnvole_idle", "mirewarden_idle", "antlermoth_guardian_idle",
+	"sparchin_idle", "levinback_idle", "lambcap_idle", "ringram_idle", "galewit_idle",
 ]
 ## These meet the player on the floor of the forest.
-const IN_THE_FOREST: Array[String] = ["mossling", "cindervole", "gloamoth", "brackenewt", "mossbarrow", "kilnvole", "mirewarden"]
+const IN_THE_FOREST: Array[String] = [
+	"mossling", "cindervole", "gloamoth", "brackenewt", "mossbarrow", "kilnvole", "mirewarden",
+	"sparchin", "levinback", "lambcap", "ringram", "galewit",
+]
 const FOREST_FLOOR := Color("#396858")
 const SHADOW_ON_BOARDS := Color("#38271f")
 ## The ink that battles had before.

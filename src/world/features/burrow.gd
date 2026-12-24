@@ -164,6 +164,8 @@ func _watch(delta: float) -> void:
 	_watched += delta
 	if _watched >= WATCH_SECONDS:
 		_stuck = true
+		session.journal.note_seen(SPECIES, "town")
+		session.journal.note_watched(SPECIES)
 
 
 ## A stone comes up only while the player stands still.

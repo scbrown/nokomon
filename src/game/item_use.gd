@@ -1,7 +1,7 @@
 class_name ItemUse
 extends RefCounted
-## What USE in the satchel answers, as rules without nodes. Cosmetics are not here:
-## the party screen asks who wears them. An answer fits into one row of the satchel,
+## What USE in the satchel answers, as rules without nodes. Cosmetics and the Field
+## Journal are not here: each opens a screen of its own. An answer fits into one row of the satchel,
 ## like a line of the StoryGuide.
 
 const COMPASS := &"wayfinder_compass"
@@ -29,7 +29,8 @@ static func answer(item: InventoryItemDefinition, world_state: WorldState, playe
 
 
 ## Names somebody who takes food: first those who can join only once, then the ones
-## who always come again, and the weakest and nearest to the town before the others.
+## who always come again, then the ones on the way before those in the lane beside it, and
+## the weakest and nearest to the town before the others.
 static func _whom_to_offer(world_state: WorldState) -> String:
 	var here := ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool:
 		var is_free: bool = spawn.always_another or not world_state.get_fact(spawn.fact())
@@ -38,7 +39,8 @@ static func _whom_to_offer(world_state: WorldState) -> String:
 	)
 	here.sort_custom(func(one: SpawnDefinition, other: SpawnDefinition) -> bool:
 		var ranks := [one, other].map(func(spawn: SpawnDefinition) -> float:
-			return 1000000.0 * int(spawn.always_another) + 10000.0 * spawn.lowest_level + spawn.position.x
+			var aside := 500000.0 * int(ExplorationWorld.is_in_lane(spawn.position))
+			return 1000000.0 * int(spawn.always_another) + aside + 10000.0 * spawn.lowest_level + spawn.position.x
 		)
 		return ranks[0] < ranks[1]
 	)

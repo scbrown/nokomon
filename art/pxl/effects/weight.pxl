@@ -1,0 +1,108 @@
+// What gives a battle weight: how well a hit works, the landing of a creature, and the
+// brass tag that calls a friend onto the field. Strips of four frames, played once from
+// left to right at the creature's own scale.
+//
+// Every color comes from palettes/battle_ui.pxl. Each shape has a light body inside a dark
+// outline, so that it can be read over light and dark creatures alike and without color:
+// a strong hit is a wide ring of rays, a weak one a small arc with falling chips.
+{type:'palette',name:'battle_weight',colors:{
+  outline:'#172422', burst:'#d2a44f', core:'#f0e2bd', shell:'#a4d6ad', shell_lit:'#f0e2bd',
+  dust:'#a4d6ad', dust_lit:'#f0e2bd', brass:'#d2a44f', brass_lit:'#f0e2bd', ribbon:'#26866a', mark:'#4a2c23'}}
+
+// ---- A hit that works very well: a star that breaks into rays around the creature
+{type:'sprite',name:'hit_strong_0',size:[48,48],palette:'battle_weight',regions:{
+  burst:{polygon:[[39,26],[31,28],[34,35],[27,31],[24,39],[21,32],[15,36],[17,28],[9,27],[16,23],[11,17],[19,18],[19,10],[24,16],[29,10],[29,18],[37,16],[32,22]],z:2},
+  outline:{union:[{from:'burst',transform:'translate(1,0)'},{from:'burst',transform:'translate(-1,0)'},{from:'burst',transform:'translate(0,1)'},{from:'burst',transform:'translate(0,-1)'}],z:1},
+  core:{polygon:[[34,26],[28,26],[31,32],[26,29],[24,34],[22,29],[18,32],[20,27],[14,26],[19,23],[15,19],[21,20],[20,15],[24,19],[27,15],[27,20],[33,19],[29,23]],z:3},
+}}
+{type:'sprite',name:'hit_strong_1',size:[48,48],palette:'battle_weight',regions:{
+  burst:{union:[{polygon:[[36,23],[45,27],[35,29]]},{polygon:[[34,30],[37,37],[30,34]]},{polygon:[[29,35],[27,45],[23,36]]},{polygon:[[22,36],[16,40],[16,33]]},{polygon:[[15,32],[5,34],[12,26]]},{polygon:[[12,25],[6,21],[13,19]]},{polygon:[[14,18],[9,9],[18,14]]},{polygon:[[19,13],[21,6],[25,12]]},{polygon:[[26,12],[34,5],[32,15]]},{polygon:[[33,16],[40,16],[36,22]]}],z:2},
+  outline:{union:[{from:'burst',transform:'translate(1,0)'},{from:'burst',transform:'translate(-1,0)'},{from:'burst',transform:'translate(0,1)'},{from:'burst',transform:'translate(0,-1)'}],z:1},
+  core:{union:[{polygon:[[37,25],[43,27],[37,27]]},{polygon:[[34,32],[35,35],[32,34]]},{polygon:[[27,37],[27,43],[25,37]]},{polygon:[[19,36],[17,38],[17,35]]},{polygon:[[13,31],[7,33],[12,29]]},{polygon:[[11,23],[8,21],[11,21]]},{polygon:[[14,16],[11,11],[16,14]]},{polygon:[[21,11],[21,8],[23,11]]},{polygon:[[29,12],[33,7],[31,13]]},{polygon:[[35,17],[38,17],[36,19]]}],z:3},
+}}
+{type:'sprite',name:'hit_strong_2',size:[48,48],palette:'battle_weight',regions:{
+  burst:{union:[{polygon:[[40,24],[45,27],[39,29]]},{polygon:[[37,33],[38,38],[33,37]]},{polygon:[[29,39],[27,45],[24,40]]},{polygon:[[19,39],[15,42],[15,37]]},{polygon:[[11,33],[5,34],[9,29]]},{polygon:[[8,24],[4,21],[9,19]]},{polygon:[[11,15],[9,9],[15,11]]},{polygon:[[19,9],[21,4],[24,8]]},{polygon:[[29,9],[34,5],[33,11]]},{polygon:[[37,15],[42,15],[39,19]]}],z:2},
+  outline:{union:[{from:'burst',transform:'translate(1,0)'},{from:'burst',transform:'translate(-1,0)'},{from:'burst',transform:'translate(0,1)'},{from:'burst',transform:'translate(0,-1)'}],z:1},
+  core:{union:[{polygon:[[40,26],[43,27],[40,27]]},{polygon:[[36,35],[37,37],[35,36]]},{polygon:[[27,40],[27,43],[26,40]]},{polygon:[[17,39],[16,40],[16,38]]},{polygon:[[10,32],[7,33],[9,31]]},{polygon:[[8,22],[6,21],[8,21]]},{polygon:[[12,13],[11,11],[13,12]]},{polygon:[[21,8],[21,6],[22,8]]},{polygon:[[31,9],[33,7],[32,10]]},{polygon:[[38,16],[40,16],[39,17]]}],z:3},
+}}
+{type:'sprite',name:'hit_strong_3',size:[48,48],palette:'battle_weight',regions:{
+  burst:{union:[{rect:[43,26,2,2]},{rect:[38,38,2,2]},{rect:[26,43,2,2]},{rect:[13,42,2,2]},{rect:[5,32,2,2]},{rect:[2,20,2,2]},{rect:[9,9,2,2]},{rect:[20,2,2,2]},{rect:[32,5,2,2]},{rect:[42,13,2,2]}],z:2},
+  outline:{union:[{from:'burst',transform:'translate(1,0)'},{from:'burst',transform:'translate(-1,0)'},{from:'burst',transform:'translate(0,1)'},{from:'burst',transform:'translate(0,-1)'}],z:1},
+  core:{union:[{rect:[43,26,1,1]},{rect:[38,38,1,1]},{rect:[26,43,1,1]},{rect:[13,42,1,1]},{rect:[5,32,1,1]},{rect:[2,20,1,1]},{rect:[9,9,1,1]},{rect:[20,2,1,1]},{rect:[32,5,1,1]},{rect:[42,13,1,1]}],z:3},
+}}
+{type:'composition',name:'hit_strong',size:[192,48],cell_size:[48,48],layers:[{sprite:'hit_strong_0',x:0,y:0},{sprite:'hit_strong_1',x:48,y:0},{sprite:'hit_strong_2',x:96,y:0},{sprite:'hit_strong_3',x:144,y:0}]}
+
+// ---- A hit that does not do much: it glances off, and three chips fall. Drawn for a blow from the left
+{type:'sprite',name:'hit_weak_0',size:[32,32],palette:'battle_weight',regions:{
+  shell:{union:[{polygon:[[17,8],[15,8],[12,12],[11,16],[12,20],[15,24],[17,24],[14,20],[14,12]]},{rect:[4,15,5,2]}],z:2},
+  outline:{union:[{from:'shell',transform:'translate(1,0)'},{from:'shell',transform:'translate(-1,0)'},{from:'shell',transform:'translate(0,1)'},{from:'shell',transform:'translate(0,-1)'},{from:'shell_lit',transform:'translate(1,0)'},{from:'shell_lit',transform:'translate(-1,0)'},{from:'shell_lit',transform:'translate(0,1)'},{from:'shell_lit',transform:'translate(0,-1)'}],z:1},
+  shell_lit:{union:[{line:[[15,8],[12,12],[11,16]]},{rect:[4,15,5,1]}],z:3},
+}}
+{type:'sprite',name:'hit_weak_1',size:[32,32],palette:'battle_weight',regions:{
+  shell:{union:[{polygon:[[19,8],[17,8],[14,12],[13,16],[14,20],[17,24],[19,24],[16,20],[16,12]]},{union:[{rect:[8,7,3,2]},{rect:[5,16,3,2]},{rect:[8,24,3,2]}]}],z:2},
+  outline:{union:[{from:'shell',transform:'translate(1,0)'},{from:'shell',transform:'translate(-1,0)'},{from:'shell',transform:'translate(0,1)'},{from:'shell',transform:'translate(0,-1)'},{from:'shell_lit',transform:'translate(1,0)'},{from:'shell_lit',transform:'translate(-1,0)'},{from:'shell_lit',transform:'translate(0,1)'},{from:'shell_lit',transform:'translate(0,-1)'}],z:1},
+  shell_lit:{union:[{line:[[17,8],[14,12],[13,16]]},{rect:[8,7,2,1]},{rect:[5,16,2,1]},{rect:[8,24,2,1]}],z:3},
+}}
+{type:'sprite',name:'hit_weak_2',size:[32,32],palette:'battle_weight',regions:{
+  shell:{union:[{rect:[15,9,2,3]},{rect:[14,20,2,3]},{union:[{rect:[4,7,3,2]},{rect:[2,17,3,2]},{rect:[5,25,3,2]}]}],z:2},
+  outline:{union:[{from:'shell',transform:'translate(1,0)'},{from:'shell',transform:'translate(-1,0)'},{from:'shell',transform:'translate(0,1)'},{from:'shell',transform:'translate(0,-1)'},{from:'shell_lit',transform:'translate(1,0)'},{from:'shell_lit',transform:'translate(-1,0)'},{from:'shell_lit',transform:'translate(0,1)'},{from:'shell_lit',transform:'translate(0,-1)'}],z:1},
+  shell_lit:{union:[{rect:[15,9,1,2]},{rect:[4,7,2,1]},{rect:[2,17,2,1]},{rect:[5,25,2,1]}],z:3},
+}}
+{type:'sprite',name:'hit_weak_3',size:[32,32],palette:'battle_weight',regions:{
+  shell:{union:[{rect:[3,10,3,2]},{rect:[1,22,3,2]},{rect:[4,28,3,2]},{rect:[8,27,3,2]}],z:2},
+  outline:{union:[{from:'shell',transform:'translate(1,0)'},{from:'shell',transform:'translate(-1,0)'},{from:'shell',transform:'translate(0,1)'},{from:'shell',transform:'translate(0,-1)'},{from:'shell_lit',transform:'translate(1,0)'},{from:'shell_lit',transform:'translate(-1,0)'},{from:'shell_lit',transform:'translate(0,1)'},{from:'shell_lit',transform:'translate(0,-1)'}],z:1},
+  shell_lit:{union:[{rect:[3,10,2,1]},{rect:[1,22,2,1]},{rect:[4,28,2,1]},{rect:[8,27,2,1]}],z:3},
+}}
+{type:'composition',name:'hit_weak',size:[128,32],cell_size:[32,32],layers:[{sprite:'hit_weak_0',x:0,y:0},{sprite:'hit_weak_1',x:32,y:0},{sprite:'hit_weak_2',x:64,y:0},{sprite:'hit_weak_3',x:96,y:0}]}
+
+// ---- Landing: dust to both sides of the feet
+{type:'sprite',name:'landing_0',size:[48,16],palette:'battle_weight',regions:{
+  dust:{union:[{ellipse:[19,12,3,2]},{ellipse:[28,12,3,2]}],z:2},
+  outline:{union:[{from:'dust',transform:'translate(1,0)'},{from:'dust',transform:'translate(-1,0)'},{from:'dust',transform:'translate(0,1)'},{from:'dust',transform:'translate(0,-1)'}],z:1},
+  dust_lit:{union:[{rect:[17,10,3,1]},{rect:[26,10,3,1]}],z:3},
+}}
+{type:'sprite',name:'landing_1',size:[48,16],palette:'battle_weight',regions:{
+  dust:{union:[{ellipse:[13,11,4,3]},{ellipse:[8,13,2,1]},{ellipse:[34,11,4,3]},{ellipse:[39,13,2,1]}],z:2},
+  outline:{union:[{from:'dust',transform:'translate(1,0)'},{from:'dust',transform:'translate(-1,0)'},{from:'dust',transform:'translate(0,1)'},{from:'dust',transform:'translate(0,-1)'}],z:1},
+  dust_lit:{union:[{rect:[10,9,4,1]},{rect:[31,9,4,1]}],z:3},
+}}
+{type:'sprite',name:'landing_2',size:[48,16],palette:'battle_weight',regions:{
+  dust:{union:[{ellipse:[8,9,3,2]},{ellipse:[4,12,2,1]},{ellipse:[39,9,3,2]},{ellipse:[43,12,2,1]},{ellipse:[14,13,1,1]},{ellipse:[33,13,1,1]}],z:2},
+  outline:{union:[{from:'dust',transform:'translate(1,0)'},{from:'dust',transform:'translate(-1,0)'},{from:'dust',transform:'translate(0,1)'},{from:'dust',transform:'translate(0,-1)'}],z:1},
+  dust_lit:{union:[{rect:[6,7,3,1]},{rect:[37,7,3,1]}],z:3},
+}}
+{type:'sprite',name:'landing_3',size:[48,16],palette:'battle_weight',regions:{
+  dust:{union:[{ellipse:[5,6,2,1]},{ellipse:[2,11,1,1]},{ellipse:[42,6,2,1]},{ellipse:[45,11,1,1]}],z:2},
+  outline:{union:[{from:'dust',transform:'translate(1,0)'},{from:'dust',transform:'translate(-1,0)'},{from:'dust',transform:'translate(0,1)'},{from:'dust',transform:'translate(0,-1)'}],z:1},
+  dust_lit:{union:[{rect:[4,5,2,1]},{rect:[41,5,2,1]}],z:3},
+}}
+{type:'composition',name:'landing',size:[192,16],cell_size:[48,16],layers:[{sprite:'landing_0',x:0,y:0},{sprite:'landing_1',x:48,y:0},{sprite:'landing_2',x:96,y:0},{sprite:'landing_3',x:144,y:0}]}
+
+// ---- The tag: a round of brass on a ribbon, turning in the air
+{type:'sprite',name:'name_tag_0',size:[12,12],palette:'battle_weight',regions:{
+  brass:{union:[{ellipse:[6,7,3,3]},{rect:[5,3,2,1]}],z:2},
+  outline:{union:[{from:'brass',transform:'translate(1,0)'},{from:'brass',transform:'translate(-1,0)'},{from:'brass',transform:'translate(0,1)'},{from:'brass',transform:'translate(0,-1)'},{from:'ribbon',transform:'translate(1,0)'},{from:'ribbon',transform:'translate(-1,0)'},{from:'ribbon',transform:'translate(0,1)'},{from:'ribbon',transform:'translate(0,-1)'}],z:1},
+  brass_lit:{union:[{rect:[4,5,2,1]},{rect:[4,6,1,1]}],z:3},
+  ribbon:{rect:[5,1,2,2],z:4},
+  mark:{union:[{rect:[6,7,2,1]},{rect:[6,8,1,1]}],z:5},
+}}
+{type:'sprite',name:'name_tag_1',size:[12,12],palette:'battle_weight',regions:{
+  brass:{union:[{ellipse:[6,7,2,3]},{rect:[5,3,2,1]}],z:2},
+  outline:{union:[{from:'brass',transform:'translate(1,0)'},{from:'brass',transform:'translate(-1,0)'},{from:'brass',transform:'translate(0,1)'},{from:'brass',transform:'translate(0,-1)'},{from:'ribbon',transform:'translate(1,0)'},{from:'ribbon',transform:'translate(-1,0)'},{from:'ribbon',transform:'translate(0,1)'},{from:'ribbon',transform:'translate(0,-1)'}],z:1},
+  brass_lit:{rect:[5,5,1,2],z:3},
+  ribbon:{rect:[4,1,2,2],z:4},
+  mark:{rect:[6,7,1,2],z:5},
+}}
+{type:'sprite',name:'name_tag_2',size:[12,12],palette:'battle_weight',regions:{
+  brass:{rect:[5,4,2,6],z:2},
+  outline:{union:[{from:'brass',transform:'translate(1,0)'},{from:'brass',transform:'translate(-1,0)'},{from:'brass',transform:'translate(0,1)'},{from:'brass',transform:'translate(0,-1)'},{from:'ribbon',transform:'translate(1,0)'},{from:'ribbon',transform:'translate(-1,0)'},{from:'ribbon',transform:'translate(0,1)'},{from:'ribbon',transform:'translate(0,-1)'}],z:1},
+  brass_lit:{rect:[5,5,1,3],z:3},
+  ribbon:{rect:[4,2,2,2],z:4},
+}}
+{type:'sprite',name:'name_tag_3',size:[12,12],palette:'battle_weight',regions:{
+  brass:{union:[{ellipse:[6,7,2,3]},{rect:[5,3,2,1]}],z:2},
+  outline:{union:[{from:'brass',transform:'translate(1,0)'},{from:'brass',transform:'translate(-1,0)'},{from:'brass',transform:'translate(0,1)'},{from:'brass',transform:'translate(0,-1)'},{from:'ribbon',transform:'translate(1,0)'},{from:'ribbon',transform:'translate(-1,0)'},{from:'ribbon',transform:'translate(0,1)'},{from:'ribbon',transform:'translate(0,-1)'}],z:1},
+  brass_lit:{rect:[5,5,2,1],z:3},
+  ribbon:{rect:[6,1,2,2],z:4},
+}}
+{type:'composition',name:'name_tag',size:[48,12],cell_size:[12,12],layers:[{sprite:'name_tag_0',x:0,y:0},{sprite:'name_tag_1',x:12,y:0},{sprite:'name_tag_2',x:24,y:0},{sprite:'name_tag_3',x:36,y:0}]}

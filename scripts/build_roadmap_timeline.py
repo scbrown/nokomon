@@ -36,8 +36,7 @@ ALT = (
     "one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, "
     "and friends made by observing. "
     "Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a "
-    "Gloamoth: farmland with an old migration route, the first Electric and Fungus creatures, day, night and "
-    "rain, a field journal, and more poses and weight in battle. "
+    "Gloamoth: farmland with an old migration route, and day, night and rain. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and "
     "the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions."
 )
@@ -54,10 +53,7 @@ PARTS = [
     ]),
     ("NEXT", "January and February 2027", ["JAN", "FEB"], [
         ("item_honeyed_seed", None, "Farms and an old migration route"),
-        ("battle/affinity_electric", None, "Electric and Fungus creatures"),
         ("battle/status_soaked", None, "Day, night and rain"),
-        ("item_field_journal", None, "A field journal"),
-        ("battle/intent_strike", None, "More poses and weight in battle"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("scenery_signpost", None, "The farms or the migration route?"),

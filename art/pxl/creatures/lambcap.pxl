@@ -1,0 +1,74 @@
+// Lambcap: the fleece is a heap of puffballs, and a cap grows between the ears. Rings of
+// mushrooms come up where it has grazed. When it breathes in, a little spore dust rises.
+// The light comes from the top left.
+{type:'palette',name:'lambcap',colors:{
+  _:'transparent',
+  fleece_outline:'#172422', fleece:'#e7d59e', fleece_light:'#f3e6bd', fleece_shadow:'#cbbd98', fold:'#9a7448',
+  leg_outline:'#172422', leg:'#4a2c23', face_outline:'#172422', face:'#7f4b2d', face_light:'#9b5a36',
+  ear_outline:'#172422', ear:'#7f4b2d',
+  cap_outline:'#172422', cap:'#b77942', cap_light:'#d0a466', cap_spot:'#f3e6bd', gill:'#cbbd98',
+  eye:'#172422', eye_glint:'#f3e6bd', muzzle:'#d8b27b', nose:'#172422', tail_outline:'#172422', tail:'#cbbd98'}}
+
+{type:'sprite',name:'lambcap_idle_0',size:[32,32],palette:'lambcap',
+metadata:{points:{head:[9, 5],neck:[11, 21]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[13,24,3,5]},{rect:[18,25,2,3]},{rect:[24,24,3,5]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  tail:{ellipse:[29,17,1,2],z:5},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:4},
+  // fleece: round puffballs, one beside the other
+  fleece:{union:[{ellipse:[14,19,5,5]},{ellipse:[17,14,5,4]},{ellipse:[23,14,5,4]},{ellipse:[25,20,4,5]},{ellipse:[19,20,6,5]}],z:7},
+  fleece_outline:{union:[{from:'fleece',transform:'translate(1,0)'},{from:'fleece',transform:'translate(-1,0)'},{from:'fleece',transform:'translate(0,1)'},{from:'fleece',transform:'translate(0,-1)'}],z:6},
+  fleece_shadow:{union:[{rect:[14,23,14,2]},{rect:[26,19,3,4]},{rect:[12,22,3,1]}],z:8},
+  fleece_light:{union:[{rect:[15,11,4,2]},{rect:[21,11,4,2]},{rect:[17,17,3,2]}],z:8},
+  fold:{union:[{line:[[20,13],[20,15],[18,16]]},{line:[[23,17],[25,18],[27,17]]},{line:[[17,21],[19,22],[21,21]]}],z:9},
+  // head
+  ear:{polygon:[[12,14],[16,14],[17,16],[14,17]],z:11},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:10},
+  face:{union:[{ellipse:[8,17,4,5]},{rect:[4,18,6,4]}],z:13},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:12},
+  face_light:{rect:[6,14,3,2],z:14},
+  muzzle:{rect:[4,20,4,2],z:14},
+  nose:{rect:[3,19,2,1],z:15},
+  eye:{rect:[7,16,2,3],z:15},
+  eye_glint:{rect:[7,16,1,1],z:16},
+  // cap
+  gill:{rect:[6,11,6,1],z:19},
+  cap:{polygon:[[3,10],[4,7],[7,5],[11,5],[14,7],[15,10]],z:18},
+  cap_outline:{union:[{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(0,1)'},{from:'cap',transform:'translate(0,-1)'},{from:'gill',transform:'translate(1,0)'},{from:'gill',transform:'translate(-1,0)'},{from:'gill',transform:'translate(0,1)'},{from:'gill',transform:'translate(0,-1)'}],z:17},
+  cap_light:{union:[{rect:[6,6,4,1]},{rect:[5,7,2,1]}],z:19},
+  cap_spot:{union:[{rect:[8,7,2,2]},{rect:[12,8,1,1]},{rect:[5,9,1,1]}],z:20},
+}}
+
+{type:'sprite',name:'lambcap_idle_1',size:[32,32],palette:'lambcap',
+metadata:{points:{head:[9, 4],neck:[11, 20]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[13,24,3,5]},{rect:[18,25,2,3]},{rect:[24,24,3,5]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  tail:{ellipse:[29,17,1,2],z:5,translate:[0,-1]},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:4},
+  // fleece: round puffballs, one beside the other
+  fleece:{union:[{ellipse:[14,19,5,5]},{ellipse:[17,14,5,4]},{ellipse:[23,14,5,4]},{ellipse:[25,20,4,5]},{ellipse:[19,20,6,5]}],z:7,translate:[0,-1]},
+  fleece_outline:{union:[{from:'fleece',transform:'translate(1,0)'},{from:'fleece',transform:'translate(-1,0)'},{from:'fleece',transform:'translate(0,1)'},{from:'fleece',transform:'translate(0,-1)'}],z:6},
+  fleece_shadow:{union:[{rect:[14,23,14,2]},{rect:[26,19,3,4]},{rect:[12,22,3,1]}],z:8,translate:[0,-1]},
+  fleece_light:{union:[{rect:[15,11,4,2]},{rect:[21,11,4,2]},{rect:[17,17,3,2]}],z:8,translate:[0,-1]},
+  fold:{union:[{line:[[20,13],[20,15],[18,16]]},{line:[[23,17],[25,18],[27,17]]},{line:[[17,21],[19,22],[21,21]]}],z:9,translate:[0,-1]},
+  // head
+  ear:{polygon:[[12,14],[16,14],[17,16],[14,17]],z:11,translate:[0,-1]},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:10},
+  face:{union:[{ellipse:[8,17,4,5]},{rect:[4,18,6,4]}],z:13,translate:[0,-1]},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:12},
+  face_light:{rect:[6,14,3,2],z:14,translate:[0,-1]},
+  muzzle:{rect:[4,20,4,2],z:14,translate:[0,-1]},
+  nose:{rect:[3,19,2,1],z:15,translate:[0,-1]},
+  eye:{rect:[7,16,2,3],z:15,translate:[0,-1]},
+  eye_glint:{rect:[7,16,1,1],z:16,translate:[0,-1]},
+  // cap
+  gill:{rect:[6,11,6,1],z:19,translate:[0,-1]},
+  cap:{polygon:[[3,10],[4,7],[7,5],[11,5],[14,7],[15,10]],z:18,translate:[0,-1]},
+  cap_outline:{union:[{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(0,1)'},{from:'cap',transform:'translate(0,-1)'},{from:'gill',transform:'translate(1,0)'},{from:'gill',transform:'translate(-1,0)'},{from:'gill',transform:'translate(0,1)'},{from:'gill',transform:'translate(0,-1)'}],z:17},
+  cap_light:{union:[{rect:[6,6,4,1]},{rect:[5,7,2,1]}],z:19,translate:[0,-1]},
+  cap_spot:{union:[{rect:[8,7,2,2]},{rect:[12,8,1,1]},{rect:[5,9,1,1]}],z:20,translate:[0,-1]},
+}}
+
+{type:'animation',name:'lambcap_idle',frames:['lambcap_idle_0','lambcap_idle_1'],duration:1000,loop:true}

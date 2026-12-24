@@ -1,13 +1,13 @@
 class_name DenInside
 extends Node2D
 ## The old den under the north thicket: what it looks like and where the player can
-## walk. Like the clinic's room it lies far below the world, so that nothing of the
-## world shows or reaches in here.
+## walk. It lies far below the world, the clinic's rooms and the lane west of the town,
+## so that nothing of them shows or reaches in here.
 ##
 ## All places are in source pixels, counted from the picture's upper left corner.
 
 const PIXEL := ExplorationWorld.PIXEL
-const ORIGIN := Vector2(0, 5400)
+const ORIGIN := Vector2(0, 7800)
 const SIZE := Vector2(320, 208)
 ## In front of the stump, where the way comes up again, in the world.
 const STUMP := Vector2(1335, 309)
@@ -35,6 +35,8 @@ const STORE_REACH := Rect2(62, 86, 68, 32)
 const NEST_REACH := Rect2(180, 98, 104, 60)
 ## What the camera shows.
 const VIEW := Rect2(-54, -16, 427, 240)
+## Night lies around it.
+const DARK := Rect2(-300, -200, 920, 610)
 
 
 static func at(place: Vector2) -> Vector2:
@@ -55,7 +57,7 @@ func _ready() -> void:
 	var ground := Node2D.new()
 	ground.z_index = -1
 	ground.draw.connect(func() -> void:
-		ground.draw_rect(Rect2(at(Vector2(-300, -200)), Vector2(920, 610) * PIXEL), NIGHT)
+		ground.draw_rect(Rect2(at(DARK.position), DARK.size * PIXEL), NIGHT)
 	)
 	add_child(ground)
 	WorldArt.lay(ground, WorldArt.generated("den_room"), at(Vector2.ZERO))

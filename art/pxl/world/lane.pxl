@@ -1,0 +1,17 @@
+// What lies in the lane west of Brassleaf: the nest of a bird, at the world's one pixel
+// size. Colors are from palettes/earthy.pxl.
+
+{type:'palette',name:'lane_ground',colors:{
+  _:'transparent', hollow:'#4d3025', rim:'#9a7448', straw:'#d8b27b', straw_light:'#e7d59e', shell:'#f3e6bd', shell_shade:'#cbbd98', speck:'#5a4534',
+}}
+
+// The young have flown: empty shells in a scrape between the furrows.
+{type:'sprite',name:'lane_nest',size:[24,12],palette:'lane_ground',regions:{
+  rim:{ellipse:[12,6,11,5],z:0},
+  hollow:{ellipse:[12,6,8,3],z:1},
+  straw:{union:[{line:[[2,5],[6,2]]},{line:[[17,2],[21,5]]},{line:[[4,9],[9,11]]},{line:[[15,11],[20,8]]},{line:[[10,1],[14,1]]}],z:2},
+  straw_light:{points:[[3,4],[18,3],[6,10],[12,1],[19,9],[1,6]],z:3},
+  shell:{union:[{rect:[8,5,3,2]},{rect:[14,6,3,2]}],z:4},
+  shell_shade:{union:[{rect:[8,7,3,1]},{rect:[14,8,3,1]}],z:4},
+  speck:{points:[[9,5],[15,7]],z:5},
+}}

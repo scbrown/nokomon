@@ -10,7 +10,8 @@ extends RefCounted
 ## left             index
 ## move             move, kind (strike, guard, hinder, recover)
 ## missed           move, status (the reason why nothing happens)
-## damage           amount, hp, cause (a move or status ID), effectiveness
+## damage           amount, hp, cause (a move or status ID), effectiveness,
+##                  weakness (the status that made it worse, or empty)
 ## heal             amount (0 when nothing was missing), hp, cause (a move or trait ID)
 ## stage            stat, change (0 at the limit), stage, cause (a move or trait ID)
 ## status           status

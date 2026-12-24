@@ -1,0 +1,72 @@
+// Levinback, the grown urchin of the embankment: it stands high on its legs before a
+// storm, and the lightning runs down its spines into the ground instead of into a barn.
+// Pale bands on the spines and a bolt down the flank. In the second frame the charge
+// jumps from spine to spine. The light comes from the top left.
+{type:'palette',name:'levinback',colors:{
+  _:'transparent',
+  spines_outline:'#172422', spines:'#5a4534', spines_light:'#9a7448', spines_shadow:'#3d281f', tips:'#ffd16a',
+  spark:'#ffd16a', bolt:'#e0b96c',
+  face_outline:'#172422', face:'#e7d59e', face_shadow:'#d7aa62', ear_outline:'#172422', ear:'#d7aa62', ear_inside:'#b86537',
+  leg_outline:'#172422', leg:'#d7aa62', leg_shadow:'#9a7448',
+  eye:'#172422', eye_glint:'#f3e6bd', nose:'#172422', mouth:'#172422', cheek:'#b86537', brow:'#3d281f'}}
+
+{type:'sprite',name:'levinback_idle_0',size:[48,48],palette:'levinback',
+metadata:{points:{head:[15, 22],neck:[18, 34]}},regions:{
+  // feet stay planted
+  leg:{union:[{rect:[14,37,5,8]},{rect:[12,43,7,2]},{rect:[33,37,5,8]},{rect:[31,43,7,2]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  leg_shadow:{union:[{rect:[17,38,2,7]},{rect:[36,38,2,7]}],z:5},
+  // coat: each point of the edge is a bundle of spines
+  spines:{polygon:[[13,22],[8,15],[14,16],[11,7],[18,12],[18,2],[24,9],[28,1],[31,9],[38,3],[37,12],[44,9],[41,17],[46,20],[42,25],[46,31],[41,32],[42,39],[15,39]],z:7},
+  spines_outline:{union:[{from:'spines',transform:'translate(1,0)'},{from:'spines',transform:'translate(-1,0)'},{from:'spines',transform:'translate(0,1)'},{from:'spines',transform:'translate(0,-1)'}],z:6},
+  spines_light:{union:[{line:[[11,9],[15,20]]},{line:[[9,16],[13,21]]},{line:[[18,4],[20,18]]},{line:[[21,8],[24,20]]},{line:[[27,4],[27,14]]},{line:[[17,16],[21,25]]},{line:[[32,10],[31,17]]},{line:[[25,22],[27,28]]}],z:8},
+  spines_shadow:{union:[{polygon:[[42,39],[41,32],[45,31],[42,25],[38,24],[34,31],[24,35],[18,37],[17,39]]},{line:[[37,5],[33,18]]},{line:[[42,11],[35,22]]},{line:[[30,20],[27,25]]},{line:[[36,14],[31,26]]}],z:8},
+  tips:{points:[[8,15],[9,16],[11,7],[11,8],[12,9],[18,2],[18,3],[18,4],[28,1],[28,2],[28,3],[38,3],[37,4],[37,5],[44,9],[43,10],[42,11],[46,20],[45,20],[44,20],[46,31],[45,31],[44,31]],z:9},
+  bolt:{union:[{line:[[33,22],[29,27],[33,28],[28,34]]},{line:[[34,22],[30,27],[34,28],[29,34]]}],z:10},
+  // sparks only in the second frame
+  // face
+  face:{union:[{ellipse:[15,28,8,7]},{polygon:[[3,29],[8,23],[14,22],[14,34],[6,33]]}],z:12},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:11},
+  face_shadow:{union:[{rect:[8,34,11,1]},{rect:[19,31,3,2]},{rect:[16,33,5,1]},{rect:[6,32,3,1]}],z:13},
+  ear:{union:[{rect:[18,20,4,4]},{rect:[19,19,2,6]}],z:15},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:14},
+  ear_inside:{rect:[19,21,2,3],z:16},
+  eye:{rect:[11,26,3,4],z:16},
+  eye_glint:{rect:[11,26,1,2],z:17},
+  brow:{line:[[10,24],[14,25]],z:17},
+  nose:{rect:[2,27,3,3],z:16},
+  mouth:{line:[[6,31],[9,31]],z:16},
+  cheek:{rect:[15,31,3,1],z:16},
+}}
+
+{type:'sprite',name:'levinback_idle_1',size:[48,48],palette:'levinback',
+metadata:{points:{head:[15, 21],neck:[18, 33]}},regions:{
+  // feet stay planted
+  leg:{union:[{rect:[14,37,5,8]},{rect:[12,43,7,2]},{rect:[33,37,5,8]},{rect:[31,43,7,2]}],z:4},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
+  leg_shadow:{union:[{rect:[17,38,2,7]},{rect:[36,38,2,7]}],z:5},
+  // coat: each point of the edge is a bundle of spines
+  spines:{polygon:[[13,22],[8,15],[14,16],[11,7],[18,12],[18,2],[24,9],[28,1],[31,9],[38,3],[37,12],[44,9],[41,17],[46,20],[42,25],[46,31],[41,32],[42,39],[15,39]],z:7,translate:[0,-1]},
+  spines_outline:{union:[{from:'spines',transform:'translate(1,0)'},{from:'spines',transform:'translate(-1,0)'},{from:'spines',transform:'translate(0,1)'},{from:'spines',transform:'translate(0,-1)'}],z:6},
+  spines_light:{union:[{line:[[11,9],[15,20]]},{line:[[9,16],[13,21]]},{line:[[18,4],[20,18]]},{line:[[21,8],[24,20]]},{line:[[27,4],[27,14]]},{line:[[17,16],[21,25]]},{line:[[32,10],[31,17]]},{line:[[25,22],[27,28]]}],z:8,translate:[0,-1]},
+  spines_shadow:{union:[{polygon:[[42,39],[41,32],[45,31],[42,25],[38,24],[34,31],[24,35],[18,37],[17,39]]},{line:[[37,5],[33,18]]},{line:[[42,11],[35,22]]},{line:[[30,20],[27,25]]},{line:[[36,14],[31,26]]}],z:8,translate:[0,-1]},
+  tips:{points:[[8,15],[9,16],[11,7],[11,8],[12,9],[18,2],[18,3],[18,4],[28,1],[28,2],[28,3],[38,3],[37,4],[37,5],[44,9],[43,10],[42,11],[46,20],[45,20],[44,20],[46,31],[45,31],[44,31]],z:9,translate:[0,-1]},
+  bolt:{union:[{line:[[33,22],[29,27],[33,28],[28,34]]},{line:[[34,22],[30,27],[34,28],[29,34]]}],z:10,translate:[0,-1]},
+  // sparks only in the second frame
+  spark:{union:[{line:[[13,11],[16,14],[18,11],[20,14],[22,10]]},{line:[[24,11],[26,14],[29,10],[31,14],[33,11]]},{line:[[35,13],[37,17],[39,14],[41,19]]}],z:11,translate:[0,-1]},
+  // face
+  face:{union:[{ellipse:[15,28,8,7]},{polygon:[[3,29],[8,23],[14,22],[14,34],[6,33]]}],z:12,translate:[0,-1]},
+  face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:11},
+  face_shadow:{union:[{rect:[8,34,11,1]},{rect:[19,31,3,2]},{rect:[16,33,5,1]},{rect:[6,32,3,1]}],z:13,translate:[0,-1]},
+  ear:{union:[{rect:[18,20,4,4]},{rect:[19,19,2,6]}],z:15,translate:[0,-1]},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:14},
+  ear_inside:{rect:[19,21,2,3],z:16,translate:[0,-1]},
+  eye:{rect:[11,26,3,4],z:16,translate:[0,-1]},
+  eye_glint:{rect:[11,26,1,2],z:17,translate:[0,-1]},
+  brow:{line:[[10,24],[14,25]],z:17,translate:[0,-1]},
+  nose:{rect:[2,27,3,3],z:16,translate:[0,-1]},
+  mouth:{line:[[6,31],[9,31]],z:16,translate:[0,-1]},
+  cheek:{rect:[15,31,3,1],z:16,translate:[0,-1]},
+}}
+
+{type:'animation',name:'levinback_idle',frames:['levinback_idle_0','levinback_idle_1'],duration:1000,loop:true}
