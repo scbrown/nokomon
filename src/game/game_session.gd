@@ -10,7 +10,7 @@ signal save_failed(message: String)
 ## Who is in the party or the sanctuary, their order, or what anybody wears, the
 ## familiar too.
 signal friends_changed
-## The party has rested, at the clinic or after a lost battle. Sent before the
+## The party has rested, at the clinic, in the sanctuary or after a lost battle. Sent before the
 ## save that follows, so facts set now are in it.
 signal rested
 
@@ -144,11 +144,17 @@ func needs_care() -> bool:
 	return not patients().is_empty()
 
 
-## Those in the party who are hurt or have a status.
+## Those in the party whom a rest would do good: hurt, with a status, or tired from
+## tending somebody.
 func patients() -> Array[CreatureInstance]:
 	return party.filter(func(creature: CreatureInstance) -> bool:
-		return creature.current_hp < creature.max_hp() or not creature.status.is_empty()
+		return creature.current_hp < creature.max_hp() or not creature.status.is_empty() or creature.has_tended
 	)
+
+
+## One member tends another, or itself. Returns the HP restored, or -1 if refused.
+func tend(healer: int, patient: int) -> int:
+	return Tending.tend(party[healer], party[patient])
 
 
 func heal_party() -> void:

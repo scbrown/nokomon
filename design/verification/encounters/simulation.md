@@ -10,3 +10,12 @@ compares this with the numbers before.
 | 4 | sensible | 95 % | 25 | 93 % | 11 |
 | 3 | heedless | 74 % | 23 | 43 % | 11 |
 | 3 | random | 13 % | 19 | 19 % | 14 |
+
+Friends who tend each other are no way around a rest: three creatures, sensible, each
+with 40 percent of its HP, then tended by whoever can.
+
+| Three creatures, sensible | Rival won | Turns | Guardian won | Turns |
+| --- | --- | --- | --- | --- |
+| rested | 74 % | 23 | 71 % | 12 |
+| worn | 0 % | 11 | 20 % | 9 |
+| tended | 1 % | 12 | 20 % | 9 |

@@ -20,6 +20,10 @@ every file named here exists.
 | Ivy Snare called itself quick, but does not strike first. | "Creeping ivy". | `reach` |
 | Bank the Fire did not say that it raises defense. | It does. | `reach` |
 | The Brass Bell Collar "hung from a branch", but is found between roots. | "Lay between the roots". | `reach` |
+| Ampust and Srmimilghel had no attachment points, so the first friend of every player wore nothing. | Both wear every cosmetic in battle, in the world and in the party screen, and not a pixel of their pictures has changed. [Battle](../four-promises/battle-1280.png), [sanctuary](../four-promises/sanctuary-1280.png), [party](../four-promises/party-1280.png) | `attachment_points`, `cosmetics` |
+| Healing moves worked only in a battle. | A friend who has one tends a hurt member in the party screen, once until the party rests. [Picture](../four-promises/tending-3-done-1280.png) | `tending`, `party_screen`, `encounter_balance` |
+| Only friends who stay in the sanctuary rested there. | The party rests on the straw among them. [Picture](../four-promises/resting-2-asleep-1280.png) | `clinic_inside` |
+| The rules knew `OBSERVE`, but no creature used it. | Gloamoth comes to a player who stays still in the ferns, once the familiar glows. [Picture](../four-promises/observing-2-near-1280.png) | `moth_watch` |
 | The design page said that a gamepad can only accept a suggested name. | The page tells of the board of letters. | `dialogue_box` |
 
 ## Missing
@@ -29,14 +33,10 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Promise in `VISION.md` | What the game does |
 | --- | --- |
-| Creatures and the familiar can wear accessories. | Ampust and Srmimilghel cannot: their pictures have no attachment points. So the first friend of every player wears nothing. |
 | Creatures behave according to species, environment, weather and time. | According to species and home only. There is no weather and no time of day. |
-| Healing creatures are valuable between battles, too. | Healing moves work only in a battle. What they restore is kept afterwards. |
-| Rest at safe locations or sanctuaries. | Only friends who stay in the sanctuary rest. The party rests at the clinic. |
 | A creature definition refers to sounds, portraits and battle behavior. | It has none of these. There is no sound in the game, the battle picture is the portrait, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | They are in the data and checked, but nothing in the game reads or shows them. |
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. |
-| Recruitment by observation or social behavior. | The rules know `OBSERVE`, but no creature uses it. Food, tiring and helping are used. |
 | Adaptations other than light. | Only the glow, as the prototype asks. |
 | Relationships with communities and conservation-minded groups. | None yet. |
 | Electric, Dragon, Ice and Fungus creatures. | None yet, so nobody can use that Soaked is weak to Electric. The table of affinities is complete. |
@@ -50,6 +50,10 @@ The game does not do these. None is a part of the first playable prototype in
 | About 1900, no robots or electronics | all art and words | by eye |
 | Creatures and the familiar have given names, used in party, clinic, talk and battle | `data/creature_instance.gd`, `game/familiar.gd` | `party_screen`, `battle_screen`, `clinic_inside` |
 | The species name stays visible | `ui/party/party_screen.gd` | `party_screen` |
+| Creatures and the familiar can wear accessories, the owner's two as well | `data/attachment_points.gd` | `attachment_points`, `cosmetics` (**closed**) |
+| Healing creatures are valuable between battles, too | `game/tending.gd`, `ui/party/party_screen.gd` | `tending`, `party_screen` (**closed**) |
+| Rest at safe locations or sanctuaries | `world/features/clinic.gd` | `clinic`, `clinic_inside` (**closed**) |
+| Recruitment by observation | `world/features/moth_watch.gd`, `world/behavior/drawn_behavior.gd` | `moth_watch` (**closed**) |
 | Cosmetics change no statistic | `data/wearer.gd`; the engine never reads them | `cosmetics` |
 | Creatures are seen in the world; some run, some come, some stalk and attack; an attack starts an encounter | `world/behavior/` | `creature_behavior`, `wild_creatures` |
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
@@ -123,6 +127,9 @@ The game does not do these. None is a part of the first playable prototype in
 | The first option changes nothing | `ui/progress/progress_screen.gd`, `world/features/sluice.gd` | `progress`, `water_decision` |
 | Snags in one order, 2 seconds each, no battle | `world/features/pool.gd` | `pool` |
 | The seventh friend goes to the sanctuary, rests there, and somebody fit stays in the party | `game/game_session.gd` | `game_session`, `party_screen` |
+| Tending: a fit one with a healing move, one member, once until a rest; nobody who has fainted; saved | `game/tending.gd`, `save/save_data.gd` | `tending`, `save_store`, `party_screen` |
+| Tending is no way around a rest before Corin or Antlermoth | `game/tending.gd` | `encounter_balance`, `route_balance` |
+| Gloamoth by watching: only after the lesson and a walk, quick steps or a battle end the attempt, never for good; EXP as at the pool | `world/features/moth_watch.gd` | `moth_watch` |
 | The first one leads; two members change places | `game/game_session.gd` | `game_session`, `party_screen` |
 | A cosmetic has one wearer; the familiar has its own card; wild creatures wear nothing | `game/game_session.gd`, `ui/party/party_screen.gd` | `game_session`, `cosmetics`, `party_screen` |
 | The party is explained once after the first battle that brings a friend | `main/main.gd` | `save_continue` |
@@ -136,6 +143,7 @@ The game does not do these. None is a part of the first playable prototype in
 | --- | --- | --- |
 | Doors work by walking and by key | `world/features/clinic.gd` | `clinic_inside` |
 | The doctor heals for free, two at a time in the nests | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
+| Resting on the straw in the sanctuary is as good as the doctor | `world/features/clinic.gd`, `world/interiors/clinic_inside.gd` | `clinic_inside` |
 | One treat for a player who has none | `world/features/clinic.gd` | `clinic` (**closed**) |
 | Friends walk about in what they wear, answer, and can be exchanged at the shelter | `world/interiors/clinic_inside.gd` | `clinic_inside`, `party_screen` |
 | Waking beside a bed; a save from inside goes on at the door | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
@@ -186,7 +194,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Sizes of creatures, evolved creatures and the guardian | `assets/gen/` | `pixel_creatures`, `evolved_creatures`, `guardian_art` |
 | Outline, forest floor, shadows, no empty rows, cuts of neckwear for round creatures | `art/pxl/` | `art_style`, `attachment_points` |
 | Whole pixels in every usual window: interface, world and battle view | `view/pixel_view.gd`, `world/world_camera.gd` | `view` |
-| The owner's two sprites are not redrawn | `scripts/check_art_sources.sh` | Ampust in CI; Srmimilghel by eye |
+| The owner's two sprites are not redrawn | `scripts/check_art_sources.sh` | `attachment_points` compares checksums |
 
 The pictures are taken with
 
