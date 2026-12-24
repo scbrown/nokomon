@@ -1,0 +1,93 @@
+// Mossbarrow, the grown form of Mossling: the same crown leaves, square eyes and
+// gold cheeks on a wide, heavy body that carries a mound of earth with a sapling.
+// The light comes from the top left. An outline is its shape moved one pixel each way.
+{type:'palette',name:'mossbarrow',colors:{
+  _:'transparent',
+  body_outline:'#172422', moss:'#6f9d55', moss_light:'#bdd28c', moss_shadow:'#396858',
+  foot_outline:'#172422', foot:'#6f9d55', foot_light:'#bdd28c', foot_shadow:'#396858',
+  crown_outline:'#172422', crown:'#6f9d55', crown_light:'#bdd28c',
+  mound_outline:'#172422', mound:'#926741', mound_light:'#bd8b57', mound_shadow:'#5a4534', pebble:'#d8b27b',
+  turf:'#6f9d55', turf_light:'#bdd28c',
+  trunk_outline:'#172422', trunk:'#9b5a36', trunk_light:'#bd8b57',
+  leaves_outline:'#172422', leaves:'#6f9d55', leaves_light:'#bdd28c', leaves_shadow:'#396858',
+  eye:'#172422', eye_glint:'#f3e6bd', mouth:'#172422', cheek:'#ffd16a'}}
+
+{type:'sprite',name:'mossbarrow_idle_0',size:[48,48],palette:'mossbarrow',
+metadata:{points:{head:[15,23],neck:[17,38]}},regions:{
+  // sapling: a thin trunk with three leaf clumps
+  leaves:{union:[{rect:[27,2,6,5],round:2},{rect:[22,6,5,4],round:1},{rect:[33,5,5,4],round:1}],z:4},
+  leaves_outline:{union:[{from:'leaves',transform:'translate(1,0)'},{from:'leaves',transform:'translate(-1,0)'},{from:'leaves',transform:'translate(0,1)'},{from:'leaves',transform:'translate(0,-1)'}],z:3},
+  leaves_light:{union:[{rect:[28,2,3,2]},{rect:[27,3,2,2]},{rect:[23,6,2,1]},{rect:[22,7,2,1]},{rect:[34,5,2,1]},{rect:[33,6,1,1]}],z:5},
+  leaves_shadow:{union:[{rect:[30,6,2,1]},{rect:[32,4,1,2]},{rect:[25,9,1,1]},{rect:[26,8,1,1]},{rect:[35,8,2,1]},{rect:[37,7,1,1]}],z:5},
+  trunk:{union:[{rect:[29,7,2,9]},{line:[[27,9],[29,11]]},{line:[[33,8],[30,11]]}],z:2},
+  trunk_outline:{union:[{from:'trunk',transform:'translate(1,0)'},{from:'trunk',transform:'translate(-1,0)'},{from:'trunk',transform:'translate(0,1)'},{from:'trunk',transform:'translate(0,-1)'}],z:1},
+  trunk_light:{rect:[29,8,1,7],z:3},
+  // mound of earth on the back, with turf growing over its top
+  mound:{union:[{ellipse:[28,25,11,9]},{rect:[21,25,18,6]}],z:7},
+  mound_outline:{union:[{from:'mound',transform:'translate(1,0)'},{from:'mound',transform:'translate(-1,0)'},{from:'mound',transform:'translate(0,1)'},{from:'mound',transform:'translate(0,-1)'}],z:6},
+  mound_light:{union:[{rect:[21,20,5,3]},{rect:[27,21,4,1]}],z:8},
+  mound_shadow:{base:{union:[{ellipse:[28,25,11,9]},{rect:[21,25,18,6]}]},subtract:[{ellipse:[25,24,11,10]}],z:8},
+  pebble:{union:[{rect:[30,23,2,1]},{rect:[35,22,1,1]},{rect:[25,22,1,1]}],z:9},
+  turf:{union:[{ellipse:[28,18,8,2]},{rect:[21,18,3,3]},{rect:[27,19,3,3]},{rect:[33,19,3,2]}],z:10},
+  turf_light:{union:[{rect:[23,16,5,1]},{rect:[21,17,5,1]}],z:11},
+  // feet stay planted
+  foot:{union:[{rect:[6,42,9,4]},{rect:[29,42,9,4]}],z:13},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:12},
+  foot_light:{union:[{rect:[6,44,3,1]},{rect:[29,44,3,1]}],z:14},
+  foot_shadow:{union:[{rect:[6,42,9,2]},{rect:[29,42,9,2]},{rect:[14,44,1,2]},{rect:[37,44,1,2]}],z:14},
+  // body
+  moss:{union:[{ellipse:[21,33,18,9]},{rect:[4,28,36,12],round:5}],z:16},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:15},
+  moss_light:{union:[{ellipse:[17,31,13,6]},{rect:[6,29,24,6],round:2}],z:17},
+  moss_shadow:{base:{union:[{ellipse:[21,33,18,9]},{rect:[4,28,36,12],round:5}]},subtract:[{ellipse:[18,30,21,10]}],z:17},
+  // crown leaves
+  crown:{union:[{polygon:[[14,23],[9,18],[7,15],[7,14],[10,14],[13,17],[15,21]]},{polygon:[[15,23],[16,19],[18,16],[21,13],[23,13],[23,15],[20,19],[17,22]]}],z:20},
+  crown_outline:{union:[{from:'crown',transform:'translate(1,0)'},{from:'crown',transform:'translate(-1,0)'},{from:'crown',transform:'translate(0,1)'},{from:'crown',transform:'translate(0,-1)'}],z:19},
+  crown_light:{union:[{polygon:[[7,14],[9,14],[13,18],[13,20],[9,17]]},{polygon:[[16,20],[17,17],[21,13],[22,13],[19,17]]}],z:21},
+  // face
+  eye:{union:[{rect:[9,29,4,4]},{rect:[22,29,4,4]}],z:22},
+  eye_glint:{union:[{rect:[10,30,2,2]},{rect:[23,30,2,2]}],z:23},
+  mouth:{rect:[16,35,3,1],z:22},
+  cheek:{union:[{rect:[6,34,3,1]},{rect:[26,34,3,1]}],z:22},
+}}
+
+{type:'sprite',name:'mossbarrow_idle_1',size:[48,48],palette:'mossbarrow',
+metadata:{points:{head:[15,22],neck:[17,37]}},regions:{
+  // sapling: a thin trunk with three leaf clumps
+  leaves:{union:[{rect:[27,2,6,5],round:2},{rect:[22,6,5,4],round:1},{rect:[33,5,5,4],round:1}],z:4,translate:[1,-1]},
+  leaves_outline:{union:[{from:'leaves',transform:'translate(1,0)'},{from:'leaves',transform:'translate(-1,0)'},{from:'leaves',transform:'translate(0,1)'},{from:'leaves',transform:'translate(0,-1)'}],z:3},
+  leaves_light:{union:[{rect:[28,2,3,2]},{rect:[27,3,2,2]},{rect:[23,6,2,1]},{rect:[22,7,2,1]},{rect:[34,5,2,1]},{rect:[33,6,1,1]}],z:5,translate:[1,-1]},
+  leaves_shadow:{union:[{rect:[30,6,2,1]},{rect:[32,4,1,2]},{rect:[25,9,1,1]},{rect:[26,8,1,1]},{rect:[35,8,2,1]},{rect:[37,7,1,1]}],z:5,translate:[1,-1]},
+  trunk:{union:[{rect:[29,7,2,9]},{line:[[27,9],[29,11]]},{line:[[33,8],[30,11]]}],z:2,translate:[0,-1]},
+  trunk_outline:{union:[{from:'trunk',transform:'translate(1,0)'},{from:'trunk',transform:'translate(-1,0)'},{from:'trunk',transform:'translate(0,1)'},{from:'trunk',transform:'translate(0,-1)'}],z:1},
+  trunk_light:{rect:[29,8,1,7],z:3,translate:[0,-1]},
+  // mound of earth on the back, with turf growing over its top
+  mound:{union:[{ellipse:[28,25,11,9]},{rect:[21,25,18,6]}],z:7,translate:[0,-1]},
+  mound_outline:{union:[{from:'mound',transform:'translate(1,0)'},{from:'mound',transform:'translate(-1,0)'},{from:'mound',transform:'translate(0,1)'},{from:'mound',transform:'translate(0,-1)'}],z:6},
+  mound_light:{union:[{rect:[21,20,5,3]},{rect:[27,21,4,1]}],z:8,translate:[0,-1]},
+  mound_shadow:{base:{union:[{ellipse:[28,25,11,9]},{rect:[21,25,18,6]}]},subtract:[{ellipse:[25,24,11,10]}],z:8,translate:[0,-1]},
+  pebble:{union:[{rect:[30,23,2,1]},{rect:[35,22,1,1]},{rect:[25,22,1,1]}],z:9,translate:[0,-1]},
+  turf:{union:[{ellipse:[28,18,8,2]},{rect:[21,18,3,3]},{rect:[27,19,3,3]},{rect:[33,19,3,2]}],z:10,translate:[0,-1]},
+  turf_light:{union:[{rect:[23,16,5,1]},{rect:[21,17,5,1]}],z:11,translate:[0,-1]},
+  // feet stay planted
+  foot:{union:[{rect:[6,42,9,4]},{rect:[29,42,9,4]}],z:13},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:12},
+  foot_light:{union:[{rect:[6,44,3,1]},{rect:[29,44,3,1]}],z:14},
+  foot_shadow:{union:[{rect:[6,42,9,2]},{rect:[29,42,9,2]},{rect:[14,44,1,2]},{rect:[37,44,1,2]}],z:14},
+  // body
+  moss:{union:[{ellipse:[21,33,18,9]},{rect:[4,28,36,12],round:5}],z:16,translate:[0,-1]},
+  body_outline:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:15},
+  moss_light:{union:[{ellipse:[17,31,13,6]},{rect:[6,29,24,6],round:2}],z:17,translate:[0,-1]},
+  moss_shadow:{base:{union:[{ellipse:[21,33,18,9]},{rect:[4,28,36,12],round:5}]},subtract:[{ellipse:[18,30,21,10]}],z:17,translate:[0,-1]},
+  // crown leaves
+  crown:{union:[{polygon:[[14,23],[9,18],[7,15],[7,14],[10,14],[13,17],[15,21]]},{polygon:[[15,23],[16,19],[18,16],[21,13],[23,13],[23,15],[20,19],[17,22]]}],z:20,translate:[1,-1]},
+  crown_outline:{union:[{from:'crown',transform:'translate(1,0)'},{from:'crown',transform:'translate(-1,0)'},{from:'crown',transform:'translate(0,1)'},{from:'crown',transform:'translate(0,-1)'}],z:19},
+  crown_light:{union:[{polygon:[[7,14],[9,14],[13,18],[13,20],[9,17]]},{polygon:[[16,20],[17,17],[21,13],[22,13],[19,17]]}],z:21,translate:[1,-1]},
+  // face
+  eye:{union:[{rect:[9,29,4,4]},{rect:[22,29,4,4]}],z:22,translate:[0,-1]},
+  eye_glint:{union:[{rect:[10,30,2,2]},{rect:[23,30,2,2]}],z:23,translate:[0,-1]},
+  mouth:{rect:[16,35,3,1],z:22,translate:[0,-1]},
+  cheek:{union:[{rect:[6,34,3,1]},{rect:[26,34,3,1]}],z:22,translate:[0,-1]},
+}}
+
+{type:'animation',name:'mossbarrow_idle',frames:['mossbarrow_idle_0','mossbarrow_idle_1'],duration:1000,loop:true}
