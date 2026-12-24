@@ -272,7 +272,9 @@ A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
 `BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or
 `&"befriended"`. After a loss the player already stands at the clinic, so the
-feature only tidies up. Wild encounters go the same way.
+feature only tidies up. Wild encounters go the same way, through
+`world.start_encounter(creature_name)`. What a battle leaves behind (a new friend,
+the clinic, later EXP) is settled in one place, `_settle_battle` in `main.gd`.
 
 ## Map
 
@@ -300,7 +302,8 @@ creatures and features alike: no other scale, and positions on whole multiples
 of 3 for things that stand still. The player is then 72 units tall and a creature
 96. In battle one whole-number scale fits both sides. The two player-authored
 sprites have a finer grain; they take the whole-number scale that comes closest
-in size to the creatures around them. (**Proposal**: 3 keeps the present map
+in size to the creatures around them. Creatures are drawn looking left; in battle
+the player's are mirrored, with what they wear, to face the opponent. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
 
 A door is at least 24 source pixels high, so that people fit through it: a house
