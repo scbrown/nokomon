@@ -956,7 +956,18 @@ func _see_the_night() -> String:
 func _meet_in_the_rain() -> String:
 	var hands = player.hands
 	var clock: WorldClock = hands.main.session.clock
-	if not await _rest() or not await hands.walk_to(Vector2(1180, 600), 24.0):
+	if not await _rest():
+		return "cannot rest"
+	# Nobody stands in the forest for a whole day until it rains: they sleep in between.
+	if clock.seconds > clock.shower().y - 60.0:
+		var slept := await life._sleep("In the morning")
+		if not slept.is_empty():
+			return slept
+	if clock.part() == WorldClock.Part.MORNING and clock.shower().x > WorldClock.start_of(WorldClock.Part.EVENING):
+		var slept := await life._sleep("In the evening")
+		if not slept.is_empty():
+			return slept
+	if not await hands.walk_to(Vector2(1180, 600), 24.0):
 		return "cannot get into the forest"
 	if not await hands.until(func() -> bool: return clock.downpour() > 0.9, 1100.0):
 		return "it does not rain"
