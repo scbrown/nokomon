@@ -59,7 +59,9 @@ func _test_data() -> void:
 	for material in Feature.FINDS:
 		var place: Vector2 = Feature.FINDS[material].place
 		for spawn in ContentCatalog.spawns():
-			_expect(spawn.home.get_center().distance_to(place) > 200.0, "%s does not lie in the middle of somebody's home" % material)
+			# The cocoons hang at the edge of the grove where the moths live.
+			var is_near: bool = spawn.home.grow(-30 if material == &"empty_cocoon" else 40).has_point(place)
+			_expect(not is_near, "%s does not lie where the %s lives" % [material, spawn.id])
 		for find: Dictionary in Buried.FINDS:
 			_expect(find.place.distance_to(place) > 2 * Feature.FIND_REACH, "%s is apart from what lies buried" % material)
 	for place: Vector2 in Town.PEOPLE.values() + Town.LAMPS:
@@ -77,7 +79,7 @@ func _test_from_bottle_to_friend() -> void:
 	_main.session.add_friend(friend)
 	var feature: Feature = _main.world.get_node("Milliner")
 	var place: Vector2 = Feature.FINDS[&"bottle_glass"].place
-	_expect(_main.world.mark_place() != place + Feature.MARK, "no mark from far away")
+	_expect(feature.mark_over(place - Vector2(0, Feature.FIND_REACH + 6)) == WorldFeature.NOBODY, "no mark from far away")
 	await _walk_by_keys(place - Vector2(0, 40))
 	_expect(_main.world.mark_place() == place + Feature.MARK, "a mark hangs over the bottles")
 	_expect(feature._finds[&"bottle_glass"].visible, "they lie there")

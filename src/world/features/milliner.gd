@@ -6,7 +6,7 @@ extends WorldFeature
 const SPEAKER := "Milliner"
 const FEET := Vector2(369, 879)
 const TABLE := Vector2(423, 882)
-const TABLE_BASE := Rect2(390, 855, 66, 27)
+const TABLE_BASE := Rect2(390, 855, 63, 27)
 ## On the wooden head, in source pixels of the picture of the table.
 const ON_THE_HEAD := {&"head": Vector2(11, 4), &"neck": Vector2(11, 8)}
 const REACH := 62.0

@@ -12,6 +12,7 @@ const FOREST_FLOOR := Color("#396858")
 ## The common height of a row of creatures, and the room between two of them.
 const ROW := 180.0
 const GAP := 18.0
+const CLOSE_BY := Vector2(420, 300)
 
 var _main: Main
 var _folder: String
@@ -31,7 +32,7 @@ func _run() -> void:
 ## The person, the talk, the choice, the finished piece and who wears it.
 func _town() -> void:
 	await _start()
-	_main.world.place_player(BEFORE + Vector2(24, 24))
+	_main.world.place_player(BEFORE + Vector2(24, 0))
 	await _physics(20)
 	await _save("1-in-front-of-the-red-house")
 	await _press(KEY_F)
@@ -67,20 +68,24 @@ func _town() -> void:
 		await _cut_out("on-the-table-" + piece, Feature.TABLE, Vector2(240, 180))
 
 
-## Before and after, close by.
+## Before and after, from beside it, and the one question.
 func _finds() -> void:
 	await _start()
 	_main.session.world_state.set_fact(&"adaptation_glow", true)
 	for material in Feature.FINDS:
-		_main.world.place_player(Feature.FINDS[material].place + Vector2(-12, 42))
+		var place: Vector2 = Feature.FINDS[material].place
+		_main.world.place_player(place + Vector2(-48, 6))
 		await _physics(30)
-		await _save("find-%s" % material)
+		await _cut_out("find-%s" % material, place, CLOSE_BY)
 		await _press(KEY_F)
 		await _save("find-%s-words" % material)
+		if Feature.FINDS[material].has("question"):
+			await _press(KEY_F)
+			await _save("find-%s-question" % material)
+			await _press(KEY_S)
 		await _finish_talk()
-		Millinery.gather(_main.session, material)
 		await _physics(10)
-		await _save("find-%s-after" % material)
+		await _cut_out("find-%s-after" % material, place, CLOSE_BY)
 
 
 func _upright() -> void:
