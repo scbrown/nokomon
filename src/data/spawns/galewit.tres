@@ -9,4 +9,4 @@ creature = &"galewit"
 position = Vector2(-3354, -120)
 lowest_level = 4
 highest_level = 6
-home = Rect2(-3540, -330, 474, 630)
+home = Rect2(-3465, -330, 345, 630)
