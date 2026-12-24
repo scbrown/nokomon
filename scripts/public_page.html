@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="description" content="A pixel art game about making friends with creatures, in a town of the steam age and the forest beside it. Play it in the browser, with keys, a gamepad or touch. For players 18 and over.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{NAME}}">
+<meta property="og:description" content="Make friends with creatures, and decide what becomes of the forest. Plays in the browser.">
+<meta property="og:url" content="{{ADDRESS}}">
+<meta property="og:image" content="{{ADDRESS}}{{PICTURE}}">
+<link rel="icon" href="{{ICON}}">
+<style>
+:root { color-scheme: dark; --edge: 24px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #21343a; color: #eadbb5; font: 17px/1.45 system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; display: block; outline: 0; touch-action: none; }
+#front { position: fixed; inset: 0; overflow: auto; background: #21343a; }
+#picture { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; image-rendering: pixelated; }
+#menu { position: relative; width: min(468px, 48vw); margin: 57px 0 24px 66px; }
+h1 { margin: 0 0 20px; color: #f0be5d; font: 700 62px/1 Rockwell, "Roboto Slab", ui-serif, Georgia, serif; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 3px #b9803d, 0 6px #2b211b, 3px 3px #2b211b, -3px 3px #2b211b; }
+#plate { padding: 9px; border: var(--edge) solid transparent; border-image: url("{{FRAME}}") 24 fill / var(--edge) repeat; image-rendering: pixelated; }
+p { margin: 0 0 12px; }
+button { display: block; width: 100%; min-height: 54px; margin: 0 0 14px; padding: 0 12px; border: 15px solid transparent; border-image: url("{{BUTTON}}") 15 fill / 15px repeat; background: none; color: #eadbb5; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; image-rendering: pixelated; }
+button:hover, button:focus-visible { border-image-source: url("{{BUTTON_CHOSEN}}"); color: #fff; outline: 0; }
+progress { display: block; width: 100%; height: 15px; margin: 0 0 14px; border: 3px solid #2b211b; background: #2b211b; appearance: none; }
+progress::-webkit-progress-bar { background: #2b211b; }
+progress::-webkit-progress-value { background: #f0c86d; }
+progress::-moz-progress-bar { background: #f0c86d; }
+a { color: #f0c86d; }
+#age { color: #f0c86d; font-weight: 700; }
+#small { margin: 0; font-size: 15px; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } .keys { display: none; } }
+/* A phone held sideways. */
+@media (max-width: 1000px), (max-height: 600px) {
+  :root { --edge: 12px; }
+  html, body { font-size: 15px; }
+  #menu { width: min(400px, 50vw); margin: 14px 0 14px 20px; }
+  h1 { margin-bottom: 14px; font-size: 38px; }
+  p { margin-bottom: 8px; }
+  #small { font-size: 14px; }
+}
+/* Upright, the picture stands above the words. */
+@media (max-aspect-ratio: 1/1) {
+  #front { display: flex; flex-direction: column; }
+  #picture { position: static; flex: 1 1 0; min-height: 30vh; object-position: 87% 50%; }
+  #menu { width: min(100%, 720px); margin: 0 auto; padding: 14px; }
+  html, body { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="front">
+<img id="picture" src="{{PICTURE}}" alt="The edge of a town at dusk: two houses with lit windows, street lamps, a traveler, and a steam locomotive with two eyes in its cab.">
+<div id="menu">
+<h1>{{NAME}}</h1>
+<div id="plate">
+<!-- Shown until the script below has found that all is well. So it is also seen where that script does not run. -->
+<p id="old">This browser cannot show the game. It needs JavaScript, WebGL 2 and a browser from 2023 or later: Chrome, Edge, Firefox, or Safari 16.4.</p>
+<button id="play" type="button" hidden>Play</button>
+<p id="say" role="status" hidden></p>
+<progress id="bar" max="1" value="0" hidden></progress>
+<button id="again" type="button" hidden>Load Again</button>
+<p id="how" hidden><span class="keys">Walk with WASD or the arrow keys, talk and choose with F. A gamepad works, too.</span><span class="touch">Walk with the ring on the left. The buttons on the right do the rest.</span> The game saves by itself, in this browser.</p>
+<p id="age">For players 18 and over</p>
+<p id="small">A preview of an unfinished game, {{MEGABYTES}} MB to load.{{SOUNDS}}{{MADE_FROM}}<br><a href="{{LICENCES}}">Licences</a> · <a href="{{SOURCE}}">Source</a> · <a href="{{SOURCE}}/issues">Report a problem</a></p>
+</div>
+</div>
+</main>
+<script>
+{
+  'use strict';
+  const config = {{CONFIG}};
+  // What the engine asks for -> the file that holds it, compressed.
+  // The host would send these two as large as they are.
+  const packed = {{PACKED}};
+  const total = {{TOTAL}};
+  const element = (id) => document.getElementById(id);
+  const loaded = {};
+  let reason = '';
+
+  const fail = (error) => {
+    console.error(error);
+    element('front').hidden = false;
+    element('bar').hidden = true;
+    element('say').hidden = false;
+    element('say').textContent = reason || `The game did not start. ${error?.message ?? error}`;
+    element('again').hidden = false;
+  };
+
+  const show = () => {
+    const now = Object.values(loaded).reduce((sum, size) => sum + size, 0);
+    element('bar').value = now / total;
+    element('say').textContent = now < total
+      ? `Loading, ${(now / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB` : 'Starting';
+  };
+
+  const own = window.fetch.bind(window);
+  window.fetch = async (what, how) => {
+    const name = String(what.url ?? what).split('/').pop();
+    if (!(name in packed)) return own(what, how);
+    let answer;
+    try {
+      answer = await own(packed[name]);
+    } catch (error) {
+      reason = 'The game could not be loaded. Is there a connection?';
+      throw error;
+    }
+    if (!answer.ok) {
+      reason = answer.status === 404 ? 'There is a newer version of the game. Load this page again.' : '';
+      throw new Error(`${packed[name]}: ${answer.status}`);
+    }
+    // The engine asks again when a connection breaks off, and then all of it comes anew.
+    loaded[name] = 0;
+    const count = new TransformStream({
+      transform(chunk, to) {
+        loaded[name] += chunk.length;
+        show();
+        to.enqueue(chunk);
+      },
+    });
+    const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+    return new Response(answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+  };
+
+  const start = () => {
+    const missing = Engine.getMissingFeatures({ threads: false });
+    if (missing.length) {
+      fail(missing.join(', '));
+      return;
+    }
+    new Engine(config).startGame().then(() => {
+      element('front').hidden = true;
+      element('canvas').focus();
+    }, fail);
+  };
+
+  element('play').addEventListener('click', () => {
+    element('play').hidden = true;
+    element('say').hidden = element('bar').hidden = false;
+    show();
+    const engine = document.createElement('script');
+    engine.src = config.executable + '.js';
+    engine.onload = start;
+    engine.onerror = () => {
+      reason = 'The game could not be loaded. There may be a newer version of it, or no connection.';
+      fail(engine.src);
+    };
+    document.body.append(engine);
+  });
+  element('again').addEventListener('click', () => location.reload());
+
+  if (window.DecompressionStream && window.TransformStream && window.WebAssembly && document.createElement('canvas').getContext('webgl2')) {
+    element('old').hidden = true;
+    element('play').hidden = element('how').hidden = false;
+  }
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@ Nokomon is made for adults, for players 18 and over.
 
 <img src="design/verification/time-and-weather/brassleaf-night-with-water.png" width="640" alt="Brassleaf at night: lamps light the path beside a locomotive, the clinic's windows shine, the mill wheel turns, and a small green creature sleeps at the edge of the forest.">
 
+**[Play it in the browser](https://scbrown.github.io/nokomon/)**: an unfinished preview, about 13 MB,
+with keys, a gamepad or touch.
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
 **[Vision](VISION.md)**: the whole idea.
 
@@ -80,6 +82,30 @@ Pictures from the smoke run are in `design/verification/builds/`.
 
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
 browser that forbids storage or has no room.
+
+### The public page
+
+<https://scbrown.github.io/nokomon/> is a front page with the game behind it. It does not
+follow `main` by itself: somebody who may write to the repository renews it by hand.
+
+```sh
+scripts/build_game.sh web
+scripts/public_page.py       # make the page in build/page/, with the licences of what others made
+tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow line, and with trouble
+tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
+```
+
+Then the contents of `build/page/` replace the branch `gh-pages`, as one commit without the
+older ones, so that nothing of an old page stays in it. Saved games stay, and whoever has the
+old page open is told that there is a newer one.
+
+`scripts/public_page.py` refuses a game with any sound that `scripts/make_sounds.py` has not
+made: what is recorded belongs to somebody. Only whoever may publish a sound pack names its
+folder, with `--sound-pack`. A pack is never in the repository, so no workflow can make that
+page. Nothing on the page comes from another host, and every file but `index.html` has the
+version in its name, so a browser never mixes an old one with a new one. The front page is
+`scripts/public_page.html`, and `tests/tools/capture_front.gd` takes its picture.
+[How it looks](design/verification/public-page/README.md).
 
 ### Draw only what has changed
 

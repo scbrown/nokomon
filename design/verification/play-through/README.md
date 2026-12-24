@@ -56,6 +56,19 @@ stops, every ten seconds, and when the window closes.
 closes it while still walking loses up to ten seconds of that walk. In the web play the tab
 is closed only once the browser has put the last save away, which takes it a moment.
 
+## Played again in the browser, up to the last word
+
+What the game says while its tab is closed was not looked at in the play above. It is now, so
+the web build of commit `7dda2fc620f2` was played once more from a new game to the end, with
+keys. **The engine reported no error and no warning, not while playing and none of the times
+that the tab was closed.** 73 of 74 steps are done, in 71 minutes of play and 20 battles, none
+of them lost. [web-report.md](web-report.md) has every step.
+
+The one that is not done is no fault of the game. It rained when the player asked at the mill
+what the water has changed, so the mill keeper spoke
+[from behind the door](web-again/town_after-words.png), first of the rain. The player reads only
+the first line and took that for the answer. It has to read on.
+
 ## With fingers, upright
 
 The web build in a window of 390 x 800, with touch events and nothing else. Asked for were
