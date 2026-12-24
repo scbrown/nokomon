@@ -8,7 +8,8 @@ extends Node
 @onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: Label = $Interface/Hud/Prompt
-@onready var notice: Label = $Interface/Hud/Notice
+@onready var notice: NoticeLine = $Interface/Hud/Notice
+@onready var pause: PauseMenu = $Interface/PauseMenu
 
 ## The fact that the player was told how to look at the party and dress a friend.
 const PARTY_EXPLAINED := &"party_explained"
@@ -35,8 +36,7 @@ func _ready() -> void:
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.sanctuary_requested.connect(_open_sanctuary)
-	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL    P / X  PARTY"
-	notice.text = "Explore Brassleaf and approach a visible Nokomon."
+	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL    P / X  PARTY    ESC / START  PAUSE"
 	# Only the running game uses the player's save. A test or tool that adds this
 	# scene itself is not the current scene, so it cannot touch that file.
 	if save_store == null and get_tree().current_scene == self:
@@ -50,6 +50,8 @@ func _ready() -> void:
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
 	progress.setup(session, dialogue, world)
+	notice.setup(session, world)
+	pause.setup(session, world)
 	world.add_features(session, dialogue)
 
 
@@ -104,6 +106,7 @@ func _close_party() -> void:
 
 func _open_inventory() -> void:
 	inventory.show()
+	inventory.show_status(StoryGuide.line(session.party, session.world_state))
 	world.set_player_input_enabled(false)
 
 

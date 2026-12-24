@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/start/start_menu.gd" id="1_start"]
+[ext_resource type="Script" path="res://src/ui/start/evening_town.gd" id="2_town"]
+
+[node name="StartMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_start")
+
+[node name="EveningTown" type="Node2D" parent="."]
+script = ExtResource("2_town")

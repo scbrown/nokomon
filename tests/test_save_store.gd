@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_clamping()
 	_test_interrupted_write()
 	_test_failed_write()
+	_test_backup()
 	_test_save_that_cannot_be_moved()
 	_test_migration()
 	_test_version_1_file()
@@ -155,6 +156,22 @@ func _test_interrupted_write() -> void:
 func _test_failed_write() -> void:
 	var store := SaveStore.new(_folder.get_current_dir().path_join("no_such_folder/save.json"))
 	_expect(not store.write(_sample()) and not store.notice.is_empty(), "a failed write is reported")
+
+
+## Before a new game the present save moves out of the way, each into its own file.
+func _test_backup() -> void:
+	var store := _new_store()
+	for number: int in [1, 2]:
+		store.write(_sample())
+		var before := FileAccess.get_file_as_string(store.path)
+		# Left by a write that was interrupted; it must not turn up as a save.
+		_write_text(store.path + ".tmp", before)
+		_expect(store.keep_backup(), "backup %d is made" % number)
+		_expect(store.load_save() == null and store.notice.is_empty(), "then there is no save")
+		var backup := "%s.backup-%d.json" % [store.path.get_basename(), number]
+		_expect(FileAccess.get_file_as_string(backup) == before, "backup %d holds it" % number)
+	_write_text(store.path + ".tmp", JSON.stringify(_sample().encode()))
+	_expect(store.keep_backup() and store.load_save() == null, "a save that is only a finished temporary file is kept, too")
 
 
 func _test_save_that_cannot_be_moved() -> void:

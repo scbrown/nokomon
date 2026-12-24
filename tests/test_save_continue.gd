@@ -23,7 +23,7 @@ func _run() -> void:
 	main.free()
 
 	main = await _start()
-	_expect(main.notice.text.begins_with("Explore Brassleaf"), "a missing save starts a new game")
+	_expect(main.notice.text == StoryGuide.LINES[StoryGuide.FIRST_FRIEND], "a missing save starts a new game")
 	_expect(not FileAccess.file_exists(_path), "starting does not write a save")
 
 	# S sorts the open satchel but also walks; walking alone does not save.

@@ -36,7 +36,7 @@ any installed Godot. The same source gives the same game files each time, except
 for the scene node IDs and the order of two index files, which Godot does not fix.
 
 The smoke run loads every resource, and lists every resource folder, from inside
-the exported games. Then it plays them with key presses: name the familiar, walk, open the satchel,
+the exported games. Then it plays them with key presses: choose New Game, name the familiar, walk, open the satchel,
 save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
@@ -222,12 +222,16 @@ center (1570, 610), with smoothing disabled and player movement locked.
 
 Every creature idle frame names a `head` and a `neck` point in its Pixelsrc
 metadata (`"metadata": {"points": {...}}`): `head` is the top of the head at its
-center, and `neck` is where the head meets the body. The cosmetic sprites in
-`art/pxl/accessories/` set an `origin`, the pixel that sits on the point.
+center, and `neck` is where the head meets the body. The familiar has both on each
+of its frames, in all four directions; its glow only swaps the palette, so both
+looks share them. The cosmetic sprites in
+`art/pxl/accessories/` set an `origin`, the pixel that sits on the point. A second
+sprite with `_back` behind the name shows a cosmetic from behind, for the familiar
+when it turns its back.
 
 `scripts/build_pixel_assets.py` renders a Pixelsrc atlas of the sources and
 writes `assets/gen/creature_points.json`: one per-frame track per point for each
-creature animation, and each accessory's origin and point. `AttachmentPoints`
+animation of a creature or the familiar, and each accessory's origin and point. `AttachmentPoints`
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
 through its animation without a combined sprite for every pairing:
 
@@ -235,30 +239,32 @@ through its animation without a combined sprite for every pairing:
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
 ```
 
-Wearing cosmetics in battle or the world is not wired up yet.
-
 ```sh
 python3 scripts/build_pixel_assets.py
 godot --headless --path . --script tests/test_attachment_points.gd
 ```
 
-The test checks that every creature frame has both points inside its canvas
-and on the creature, and that both accessories land on every creature frame.
+The test checks that every frame has both points inside its canvas and on the
+creature, and that every accessory lands on every frame.
 
 ### Wearing a cosmetic
 
-Use a cosmetic from the satchel and your most recently befriended companion
-that has the accessory's point wears it. Each point holds one cosmetic, and
-cosmetics do not change stats. A worn cosmetic is drawn on that species in the
-world and on its battle portrait, where it follows the idle animation. Ampust
-has no attachment points, so it wears nothing; with no companion the satchel
-says so.
+Use a cosmetic from the satchel, or OUTFIT in the party screen, to dress a friend
+or the familiar, which has its own card there. Each point holds one cosmetic, and
+cosmetics do not change stats. They are drawn in the party screen, in battle, in the
+sanctuary and on the familiar at the player's side. A wild creature wears nothing,
+whatever a friend of its species wears. Ampust has no attachment points, so it wears
+nothing either.
 
-![A Cindervole wearing goggles and a neckerchief, in the world and in battle](design/screenshots/cosmetics-worn.png)
+![A dressed Mossling and a bare wild one in battle](design/verification/cosmetics/friend-and-wild-battle-1280.png)
+
+[The familiar](design/verification/cosmetics/familiar-dark.png) with each cosmetic,
+standing, walking and resting in each direction, and
+[the same when it glows](design/verification/cosmetics/familiar-glowing.png).
 
 ```sh
 godot --headless --path . --script tests/test_cosmetics.gd
-godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
+godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 720
 ```
 
 ## Battles
@@ -306,13 +312,16 @@ the party and the sanctuary with given names, level, HP, moves, status and
 cosmetics, the satchel, facts about the world, and the
 player's region and position. It saves by itself after an encounter ends, after
 a satchel change and when the clinic heals someone, never during a battle, and
-continues from the save at start. Walking alone does not save.
+continues from the save at start. Walking alone does not save, but leaving
+through the pause menu does.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
   IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
 - `src/save/save_store.gd` writes a temporary file and then replaces the save.
   A damaged, newer or unknown-content save is renamed to
-  `save.aside-1.json` and so on, and a new game starts with a notice.
+  `save.aside-1.json` and so on, and the start menu says so.
+- New Game keeps the present save as `save.backup-1.json` and so on. To go back to
+  it, rename it to `save.json`.
 - `src/save/save_migrations.gd` is the table of upgrades between versions.
 
 To start over, delete `save.json`. Tests and tools that add the main scene
@@ -321,6 +330,28 @@ themselves have no save file unless they set `Main.save_store`.
 ```sh
 godot --headless --path . --script tests/test_save_store.gd
 godot --headless --path . --script tests/test_save_continue.gd
+```
+
+## Start menu, pause menu and the guide
+
+The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf in
+the evening made from the scenery art. It opens `Main` with the save. `Main` also
+runs on its own, as in most tests. Escape or Start opens the pause menu while the
+player can walk. Both menus are a `MenuList`, which takes keys, gamepad, mouse and
+touch.
+
+`StoryGuide` turns the party and the facts of the world into one hint for the next
+step. It shows for six seconds when it changes, and in the satchel and the pause
+menu. After the water decision a short closing scene looks at the town and the pool
+and thanks the party; then play goes on.
+
+![The start menu with a saved game](design/verification/menus/2-start-continue.png)
+
+```sh
+godot --headless --path . --script tests/test_menus.gd
+godot --headless --path . --script tests/test_story_guide.gd
+godot --headless --path . --script tests/test_closing.gd
+godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 ```
 
 ## Hand-drawn art sources
