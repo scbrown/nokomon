@@ -37,7 +37,7 @@ ALT = (
     "and friends made by observing. "
     "Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a "
     "Gloamoth: farmland with an old migration route, a familiar that "
-    "learns to dig, day, night and rain, a field journal, and more poses and weight in battle. "
+    "learns to dig, and day, night and rain. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and "
     "the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions."
 )
@@ -56,8 +56,6 @@ PARTS = [
         ("item_honeyed_seed", None, "Farms and an old migration route"),
         ("familiar/familiar", 9, "The familiar learns to dig"),
         ("battle/status_soaked", None, "Day, night and rain"),
-        ("item_field_journal", None, "A field journal"),
-        ("battle/intent_strike", None, "More poses and weight in battle"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("scenery_signpost", None, "The farms or the migration route?"),

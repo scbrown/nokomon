@@ -26,6 +26,9 @@ func _test_answers() -> void:
 	var world := WorldState.new()
 	world.set_fact(&"familiar_name", "Wwwwwwwwwwww")
 	for item in ContentCatalog.items():
+		if item.id == FieldJournal.ITEM:
+			_expect(item.can_use, "the journal can be opened")
+			continue
 		if item.category == COSMETICS:
 			_expect(item.can_use, "%s can be put on" % item.id)
 			continue
@@ -94,7 +97,7 @@ func _test_satchel() -> void:
 			await process_frame
 			var item := satchel._visible_entries[index].definition
 			_expect(button.is_visible_in_tree() == item.can_use, "%s: a button only for a use" % item.id)
-			if not item.can_use or category == COSMETICS:
+			if not item.can_use or category == COSMETICS or item.id == FieldJournal.ITEM:
 				continue
 			var before := main.session.inventory.find_entry(item.id).quantity
 			button.pressed.emit()

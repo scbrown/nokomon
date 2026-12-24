@@ -1,0 +1,100 @@
+// Cindervole in battle: one key frame each for winding up, striking, being hit, using its
+// Instinct and being spent. The creature is the one of cindervole.pxl, with its colors and
+// size; its feet stay on the same line. It looks left, so forward is left.
+// An outline is its shape moved one pixel each way.
+{type:'palette',name:'cindervole_poses',colors:{
+  _:'transparent',
+  foot_outline:'#172422', foot:'#c94e32', ear_outline:'#172422', ear:'#e7d59e', fur_outline:'#172422', fur:'#b86537', shade:'#7f4b2d', light:'#d7aa62', belly:'#e7d59e', brow:'#172422', eye:'#172422', glint:'#e7d59e', nose:'#172422'}}
+
+// Pressed low like a spring, ears flat, looking out from under its brow.
+{type:'sprite',name:'cindervole_windup',size:[32,32],palette:'cindervole_poses',
+metadata:{points:{head:[17,11],neck:[15,20]}},regions:{
+  ear:{union:[{rect:[12,9,3,3]},{rect:[23,10,3,3]}],z:2},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:1},
+  foot:{union:[{polygon:[[6,21],[12,22],[11,24],[8,24]]},{polygon:[[21,22],[27,21],[25,24],[21,24]]}],z:4},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:3},
+  fur:{union:[{ellipse:[17,17,11,6]},{rect:[8,17,18,6],round:2}],z:6},
+  fur_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:5},
+  shade:{base:{union:[{ellipse:[17,17,11,6]},{rect:[8,17,18,6],round:2}]},subtract:[{ellipse:[13,16,12,8]}],z:7},
+  light:{rect:[10,12,3,1],z:8},
+  belly:{ellipse:[14,21,6,2],z:9},
+  brow:{union:[{line:[[9,13],[12,15]]},{line:[[19,13],[16,15]]}],z:10},
+  eye:{union:[{rect:[10,15,2,2]},{rect:[17,15,2,2]}],z:11},
+  glint:{points:[[11,16],[17,16]],z:12},
+  nose:{rect:[13,17,2,1],z:13},
+}}
+
+// Headlong, nose first and teeth bare, feet kicking off behind.
+{type:'sprite',name:'cindervole_strike',size:[32,32],palette:'cindervole_poses',
+metadata:{points:{head:[11,6],neck:[11,16]}},regions:{
+  ear:{union:[{rect:[10,3,3,3]},{rect:[20,6,3,3]}],z:2},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:1},
+  foot:{union:[{polygon:[[22,19],[28,17],[29,19],[25,23],[21,23]]},{polygon:[[5,21],[12,21],[11,24],[4,24]]}],z:4},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:3},
+  fur:{union:[{ellipse:[12,14,10,8]},{polygon:[[14,7],[23,12],[26,17],[22,21],[12,21]]}],z:6},
+  fur_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:5},
+  shade:{base:{union:[{ellipse:[12,14,10,8]},{polygon:[[14,7],[23,12],[26,17],[22,21],[12,21]]}]},subtract:[{ellipse:[10,13,13,9]}],z:7},
+  light:{rect:[7,7,3,1],z:8},
+  belly:{ellipse:[10,20,4,1],z:9},
+  brow:{union:[{line:[[4,9],[6,10]]},{line:[[14,8],[11,10]]}],z:10},
+  eye:{union:[{rect:[4,10,2,3]},{rect:[11,10,2,3]}],z:11},
+  glint:{points:[[5,11],[11,11],[7,14],[9,14],[7,18],[9,18]],z:12},
+  nose:{union:[{rect:[7,12,2,1]},{ellipse:[8,16,3,2]}],z:13},
+}}
+
+// Thrown back, eyes pressed shut, one foot off the ground.
+{type:'sprite',name:'cindervole_hit',size:[32,32],palette:'cindervole_poses',
+metadata:{points:{head:[19,5],neck:[18,16]}},regions:{
+  ear:{union:[{rect:[11,2,3,3]},{rect:[23,2,3,3]}],z:2},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:1},
+  foot:{union:[{polygon:[[3,17],[8,18],[10,21],[8,22],[3,19]]},{polygon:[[18,21],[26,21],[24,24],[18,24]]}],z:4},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:3},
+  fur:{union:[{ellipse:[18,13,10,8]},{ellipse:[17,15,10,7]}],z:6},
+  fur_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:5},
+  shade:{base:{union:[{ellipse:[18,13,10,8]},{ellipse:[17,15,10,7]}]},subtract:[{ellipse:[15,13,11,9]}],z:7},
+  light:{union:[{rect:[12,6,3,1]},{rect:[11,7,2,1]}],z:8},
+  belly:{ellipse:[18,18,6,3],z:9},
+  brow:{union:[{line:[[12,9],[14,10]]},{line:[[12,11],[14,10]]},{line:[[22,9],[20,10]]},{line:[[22,11],[20,10]]}],z:10},
+  eye:{points:[[13,10],[21,10]],z:11},
+  nose:{rect:[16,13,3,2],z:12},
+}}
+
+// Sits up and draws breath, paws at its belly, the coals inside it bright.
+{type:'sprite',name:'cindervole_instinct',size:[32,32],palette:'cindervole_poses',
+metadata:{points:{head:[15,5],neck:[15,16]}},regions:{
+  ear:{union:[{rect:[6,2,3,4]},{rect:[20,2,3,4]}],z:2},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:1},
+  foot:{union:[{polygon:[[5,21],[12,22],[12,24],[7,24]]},{polygon:[[18,22],[25,21],[23,24],[18,24]]}],z:4},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:3},
+  fur:{union:[{ellipse:[15,13,10,9]},{rect:[8,15,15,7],round:2}],z:6},
+  fur_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:5},
+  shade:{base:{union:[{ellipse:[15,13,10,9]},{rect:[8,15,15,7],round:2}]},subtract:[{ellipse:[12,12,12,11]}],z:7},
+  light:{union:[{rect:[9,5,3,1]},{rect:[8,6,2,1]}],z:8},
+  belly:{ellipse:[14,17,7,5],z:9},
+  brow:{union:[{points:[[8,9],[9,8],[10,8],[11,9]]},{points:[[17,9],[18,8],[19,8],[20,9]]}],z:10},
+  eye:{points:[[9,8],[18,8]],z:11},
+  nose:{rect:[14,11,2,1],z:12},
+}}
+
+// Flat on its belly, ears down, out of breath.
+{type:'sprite',name:'cindervole_spent',size:[32,32],palette:'cindervole_poses',
+metadata:{points:{head:[14,16],neck:[14,22]}},regions:{
+  ear:{union:[{polygon:[[5,15],[7,15],[6,18],[3,19],[3,17]]},{polygon:[[22,15],[24,15],[27,18],[26,19],[23,18]]}],z:2},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:1},
+  foot:{union:[{polygon:[[1,22],[5,22],[6,24],[2,24]]},{polygon:[[24,22],[29,22],[28,24],[23,24]]}],z:4},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:3},
+  fur:{union:[{ellipse:[15,20,12,4]},{rect:[4,19,22,5],round:2}],z:6},
+  fur_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:5},
+  shade:{base:{union:[{ellipse:[15,20,12,4]},{rect:[4,19,22,5],round:2}]},subtract:[{ellipse:[12,19,13,5]}],z:7},
+  light:{rect:[8,17,3,1],z:8},
+  belly:{rect:[9,23,10,1],z:9},
+  brow:{union:[{line:[[8,18],[11,19]]},{line:[[20,18],[17,19]]}],z:10},
+  eye:{union:[{rect:[8,20,4,1]},{rect:[17,20,4,1]}],z:11},
+  nose:{rect:[13,21,2,1],z:12},
+}}
+
+{type:'animation',name:'cindervole_windup',frames:['cindervole_windup'],duration:1000,loop:false}
+{type:'animation',name:'cindervole_strike',frames:['cindervole_strike'],duration:1000,loop:false}
+{type:'animation',name:'cindervole_hit',frames:['cindervole_hit'],duration:1000,loop:false}
+{type:'animation',name:'cindervole_instinct',frames:['cindervole_instinct'],duration:1000,loop:false}
+{type:'animation',name:'cindervole_spent',frames:['cindervole_spent'],duration:1000,loop:false}

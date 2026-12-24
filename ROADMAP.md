@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route, a familiar that learns to dig, day, night and rain, a field journal, and more poses and weight in battle. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route, a familiar that learns to dig, and day, night and rain. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
   </picture>
 </p>
 
@@ -40,7 +40,8 @@ one cares nothing for food. The lane is there until the farms are built.
 <img src="design/verification/farm-creatures/2-lane-by-the-plough.png" width="560" alt="The lane west of Brassleaf: a sheep-like creature with a mushroom cap on the pasture, and a bird beside its nest on the plough">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
-about to make. Healing comes from your creatures, never from a potion.
+about to make. Every creature winds up, strikes and is hit in its own way, and you see
+how well a hit works. Healing comes from your creatures, never from a potion.
 
 <img src="design/verification/play-through/web/mossling-battle-mossling.png" width="560" alt="A battle at the edge of town: Ampust against a wild Mossling. A sign over Mossling shows that it is about to strike. Below are the commands Techniques, Instinct, Switch, Offer Food and Withdraw.">
 
@@ -53,6 +54,11 @@ of them evolve.
 Only then can you enter the dark Hollow.
 
 <img src="design/verification/play-through/web/hollow.png" width="560" alt="The glowing familiar lights a circle of forest floor in the dark Hollow. Antlermoth, the guardian, waits at its edge.">
+
+**A field journal.** It fills with whom you saw, watched, battled and befriended, and
+with what you decided. Creatures that you have not met are only an outline.
+
+<img src="design/verification/journal/half-1-full-page.png" width="560" alt="The open field journal at the page of Mossling: its picture with a pressed leaf, where it was met and its name on the left, and how it lives, what hurts it and what it grows into on the right.">
 
 **A choice with a price.** The spring can fill the mill stream or the pool, not both.
 Here the town got the water, and the pool is dry.
@@ -79,8 +85,6 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
 | Familiar | It learns to dig: into tunnels, and for what lies buried. | [vision](VISION.md#the-familiar) |
 | Weather | Day, night and rain. Creatures behave to match. | [vision](VISION.md#exploration) |
-| Journal | A field journal that you can open and read. Today it is only an item in the satchel. | [item](src/data/items/field_journal.tres) |
-| Battles | More poses, and hits with more weight. | [today](design/verification/battle-look) |
 
 ## Later: March to May 2027
 

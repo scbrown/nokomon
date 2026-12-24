@@ -3,6 +3,8 @@ extends Node2D
 
 ## The player wants to change who travels along.
 signal sanctuary_requested
+## An encounter with a wild creature begins.
+signal creature_met(creature: VisibleCreature)
 
 ## Stable ID of this map in save data; it is not shown to the player.
 const REGION_ID := &"brassleaf_fernwood"
@@ -122,6 +124,7 @@ func battle_place() -> StringName:
 ## Battle a wild creature of the world. Whoever takes the place of a defeated one
 ## is a level higher.
 func start_encounter(found: VisibleCreature) -> StringName:
+	creature_met.emit(found)
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
 	var result := await battle([wild], BattleState.Kind.WILD)
 	if result == &"won":
