@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route, the first Electric and Fungus creatures, a familiar that learns to dig, day, night and rain, a field journal, and more poses and weight in battle. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route, the first Electric and Fungus creatures, day, night and rain, a field journal, and more poses and weight in battle. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
   </picture>
 </p>
 
@@ -48,6 +48,12 @@ Only then can you enter the dark Hollow.
 
 <img src="design/verification/play-through/web/hollow.png" width="560" alt="The glowing familiar lights a circle of forest floor in the dark Hollow. Antlermoth, the guardian, waits at its edge.">
 
+**And learns again.** Help a Cindervole back into its burrow, and your familiar learns to
+dig. From then on it finds what lies buried near your path, and it knows of a way under
+an old stump.
+
+<img src="design/verification/burrow/5-digging-along.png" width="560" alt="The familiar and a Cindervole dig side by side at a burrow in the meadow. Earth flies, and the two stones that had shut the burrow lie beside it.">
+
 **A choice with a price.** The spring can fill the mill stream or the pool, not both.
 Here the town got the water, and the pool is dry.
 
@@ -72,7 +78,6 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | --- | --- | --- |
 | Farmland | A new place west of town, with an old migration route running through it. | [vision](VISION.md#choices-carry-visible-consequences) |
 | Creatures | New ones to meet, Electric and Fungus first. Nobody in the game has these affinities yet. | [affinities](VISION.md#creatures-and-affinities) |
-| Familiar | It learns to dig: into tunnels, and for what lies buried. | [vision](VISION.md#the-familiar) |
 | Weather | Day, night and rain. Creatures behave to match. | [vision](VISION.md#exploration) |
 | Journal | A field journal that you can open and read. Today it is only an item in the satchel. | [item](src/data/items/field_journal.tres) |
 | Battles | More poses, and hits with more weight. | [today](design/verification/battle-look) |
@@ -83,7 +88,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | --- | --- | --- |
 | Choice | A second big choice, between the farms and the migration route. | [vision](VISION.md#choices-carry-visible-consequences) |
 | Results | You see the result in the places, the paths and the creatures. | [vision](VISION.md#narrative-foundation) |
-| Familiar | More to learn. The vision names swimming, gliding, tracking and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing and digging. The vision names swimming, gliding, tracking and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
 
 ## Open questions

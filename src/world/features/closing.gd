@@ -140,8 +140,7 @@ func _show_party() -> void:
 			drawn.region = portrait.texture.get_image().get_used_rect()
 			portrait.texture = drawn
 		_add_card(row, portrait, creature.nickname)
-	var glows: bool = session.world_state.get_fact(&"adaptation_glow")
-	var familiar := InventoryScreen.make_picture(WorldArt.generated("familiar_portrait_glow" if glows else "familiar_portrait"))
+	var familiar := InventoryScreen.make_picture(session.familiar.portrait())
 	_add_card(_party, familiar, WaterDecision.familiar_name(session.world_state))
 
 

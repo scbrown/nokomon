@@ -38,5 +38,6 @@ evolves_to = &"kilnvole"
 evolution_level = 8
 behavior = "wary"
 recruitment = ExtResource("9")
+adaptation_id = &"burrow"
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")

@@ -1,9 +1,8 @@
 extends WorldFeature
 ## The familiar: how it is found and named, how it follows, what it says, and how
-## watching Gloamoth from the ferns teaches it to glow.
+## watching Gloamoth from the ferns teaches it to glow. Where it digs is decided by
+## the features burrow, buried and tunnel, which send it there.
 
-const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
-const GLOWING: SpriteFrames = preload("res://assets/gen/familiar/familiar_glow_frames.tres")
 const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
 const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
@@ -28,6 +27,12 @@ const BESIDE := Vector2(-51, 3)
 ## Farther than the player can walk in one step: they were put somewhere else.
 const JUMP := 60.0
 const REST_AFTER := 1.2
+## Once it can dig, its paws cannot keep still: it scratches the ground so long, every
+## so many seconds of rest.
+const SCRATCH_EVERY := 8.0
+const SCRATCH_SECONDS := 0.75
+## How fast it runs ahead to something of its own.
+const ERRAND_SPEED := 300.0
 const REACH := 100.0
 
 ## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
@@ -36,7 +41,6 @@ const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT := Color("#ffd16a")
 const LIGHT_PALE := Color("#f3e6bd")
-const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
@@ -56,6 +60,10 @@ var _watched := 0.0
 ## Seconds left to say that the player moved too soon.
 var _broken_off := 0.0
 var _signs: Node2D
+## The feature that has sent it somewhere, or null, and where and what for.
+var _sender: WorldFeature
+var _errand := Vector2.ZERO
+var _errand_pose := ""
 
 
 func setup() -> void:
@@ -107,7 +115,30 @@ func given_name() -> String:
 
 
 func glows() -> bool:
-	return session.world_state.get_fact(&"adaptation_glow") == true
+	return session.familiar.glows()
+
+
+## It runs ahead to this place, by itself, and stays there in this pose until it is
+## called back. False while another feature has sent it somewhere.
+func send_to(sender: WorldFeature, place: Vector2, pose: String) -> bool:
+	if not _following or (_sender != null and _sender != sender):
+		return false
+	_sender = sender
+	_errand = place
+	_errand_pose = pose
+	return true
+
+
+func is_there(sender: WorldFeature) -> bool:
+	return _sender == sender and companion.position == _errand
+
+
+func call_back(sender: WorldFeature) -> void:
+	if _sender != sender:
+		return
+	_sender = null
+	_still_for = 0.0
+	_trail.assign([world.player.position])
 
 
 ## The familiar is always near, so it answers only when the player has turned to
@@ -126,6 +157,8 @@ func interact(player_position: Vector2) -> bool:
 
 ## What the familiar does when greeted here.
 func line_at(place: Vector2) -> String:
+	if DenInside.has_place(place):
+		return "{name} turns round three times on the warm earth, and once more to be sure."
 	match ClinicInside.area_at(place):
 		ClinicInside.Area.ROOM:
 			return "{name} hides behind your boots. The clinic smells of soap."
@@ -143,6 +176,10 @@ func line_at(place: Vector2) -> String:
 		return "{name} cannot look away from the moth's wings. Perhaps if you both stood still among the ferns..."
 	if Rect2(1518, 537, 288, 288).has_point(place):
 		return "{name} sniffs at the reeds and sneezes."
+	if Rect2(864, 590, 180, 220).has_point(place):
+		if session.familiar.digs():
+			return "{name} looks down the burrow, and then at its own paws."
+		return "{name} will not leave those stones alone. Something scratches underneath, and it scratches back."
 	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
 		return "{name} hides behind your boots. The clinic smells of soap."
 	if Rect2(120, 400, 300, 200).has_point(place):
@@ -196,11 +233,12 @@ func _join_player() -> void:
 			break
 	_trail.clear()
 	_walking = false
+	_sender = null
 	_following = true
 
 
 func _show_look() -> void:
-	companion.sprite_frames = GLOWING if glows() else PLAIN
+	companion.sprite_frames = session.familiar.frames()
 	_outfit.queue_redraw()
 
 
@@ -229,9 +267,27 @@ func _player_faces_it(player_position: Vector2) -> bool:
 func _physics_process(delta: float) -> void:
 	if not _following:
 		return
-	_follow(delta)
+	if _sender != null and world.player.position.distance_to(_last_player) <= JUMP:
+		_run_errand(delta)
+	else:
+		_follow(delta)
 	if not glows():
 		_watch(delta)
+
+
+func _run_errand(delta: float) -> void:
+	_last_player = world.player.position
+	var way := _errand - companion.position
+	companion.position = companion.position.move_toward(_errand, ERRAND_SPEED * delta)
+	if way == Vector2.ZERO:
+		_facing = _errand_pose.get_slice("_", 1)
+		companion.play(_errand_pose)
+		return
+	if absf(way.x) > absf(way.y):
+		_facing = "right" if way.x > 0.0 else "left"
+	else:
+		_facing = "down" if way.y > 0.0 else "up"
+	companion.play("walk_" + _facing)
 
 
 func _follow(delta: float) -> void:
@@ -250,7 +306,7 @@ func _follow(delta: float) -> void:
 		_walking = true
 	if not _walking:
 		_still_for += delta
-		companion.play(("rest_" if _still_for > REST_AFTER else "idle_") + _facing)
+		companion.play(_resting_pose() + _facing)
 		return
 
 	_still_for = 0.0
@@ -269,6 +325,12 @@ func _follow(delta: float) -> void:
 	elif moved.y != 0.0:
 		_facing = "down" if moved.y > 0.0 else "up"
 	companion.play("walk_" + _facing)
+
+
+func _resting_pose() -> String:
+	if session.familiar.digs() and fmod(_still_for, SCRATCH_EVERY) > SCRATCH_EVERY - SCRATCH_SECONDS:
+		return "dig_"
+	return "rest_" if _still_for > REST_AFTER else "idle_"
 
 
 ## The lesson. It waits while a box, the satchel or a battle is open, and starts
@@ -329,11 +391,4 @@ func _draw_mote(at: Vector2, size: int) -> void:
 
 func _draw_words(text: String) -> void:
 	# Below the ferns, clear of the moth.
-	var at := world.player.position + Vector2(-450, 93)
-	for index in SIGN_LETTERS.stacked_shadow_count:
-		_draw_line(at + SIGN_LETTERS.get_stacked_shadow_offset(index), text, SIGN_LETTERS.get_stacked_shadow_color(index))
-	_draw_line(at, text, SIGN_LETTERS.font_color)
-
-
-func _draw_line(at: Vector2, text: String, color: Color) -> void:
-	_signs.draw_string(SIGN_LETTERS.font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 900, SIGN_LETTERS.font_size, color)
+	WorldArt.draw_words(_signs, world.player.position + Vector2(0, 93), text)

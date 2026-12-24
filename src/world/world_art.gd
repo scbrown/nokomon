@@ -8,6 +8,10 @@ const PEOPLE := "res://assets/people/%s_frames.tres"
 const SHADOWS := &"ground_shadows"
 ## Half the size of the shadow of a person or the familiar, in source pixels.
 const SHADOW_RADII := Vector2i(7, 3)
+const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
+const EARTH: Array[Color] = [Color("#926741"), Color("#bd8b57"), Color("#5a4534")]
+## A clod of earth is in the air for so long.
+const CLOD_SECONDS := 0.45
 
 
 ## Something that stands. `feet` is the middle of its lower edge, and the world
@@ -52,6 +56,34 @@ static func cast_shadow(sprite: AnimatedSprite2D, ground: int) -> Node2D:
 	)
 	sprite.add_child(shadow)
 	return shadow
+
+
+## Words that stand on the world itself, with the middle of their line at `at`.
+static func draw_words(canvas: CanvasItem, at: Vector2, text: String) -> void:
+	var corner := at - Vector2(450, 0)
+	for index in SIGN_LETTERS.stacked_shadow_count:
+		_draw_line(canvas, corner + SIGN_LETTERS.get_stacked_shadow_offset(index), text, SIGN_LETTERS.get_stacked_shadow_color(index))
+	_draw_line(canvas, corner, text, SIGN_LETTERS.font_color)
+
+
+static func _draw_line(canvas: CanvasItem, at: Vector2, text: String, color: Color) -> void:
+	canvas.draw_string(SIGN_LETTERS.font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 900, SIGN_LETTERS.font_size, color)
+
+
+## Earth that flies while somebody digs at `from`, after so many seconds of it.
+## `side` is -1 or 1, the way it is thrown.
+static func draw_clods(canvas: CanvasItem, from: Vector2, side: float, seconds: float) -> void:
+	var pixel := float(ExplorationWorld.PIXEL)
+	for index in 9:
+		var since := seconds - index * CLOD_SECONDS / 9.0
+		if since < 0.0:
+			continue
+		var way := fmod(since, CLOD_SECONDS) / CLOD_SECONDS
+		var far := 30.0 + 13.0 * (index % 4)
+		var high := 42.0 + 15.0 * (index % 3)
+		var at := from + Vector2(side * far * way, -4.0 * high * way * (1.0 - way))
+		var size := Vector2.ONE * pixel * (2 if index % 3 == 0 else 1)
+		canvas.draw_rect(Rect2(at.snappedf(pixel), size), EARTH[index % EARTH.size()])
 
 
 static func generated(asset: String) -> Texture2D:

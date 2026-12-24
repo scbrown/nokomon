@@ -174,6 +174,8 @@ func _test_creatures() -> void:
 		_expect(ContentCatalog.creature(id) != null, "%s is still there" % id)
 	_expect(ContentCatalog.creature(&"gloamoth").adaptation_id == &"glow", "Gloamoth teaches the glow")
 	_expect(ContentCatalog.adaptation(&"glow").fact() == &"adaptation_glow", "the fact of the glow")
+	_expect(ContentCatalog.creature(&"cindervole").adaptation_id == &"burrow", "Cindervole teaches digging")
+	_expect(ContentCatalog.adaptation(&"burrow").fact() == Familiar.BURROW_FACT, "the fact of digging")
 	_expect(ContentCatalog.creature(&"brackenewt").recruitment.kind == RecruitmentCondition.Kind.HELP, "Brackenewt wants help")
 	_expect(ContentCatalog.creature(&"brackenewt").recruitment.fact == &"pool_snags_cleared", "with its pool")
 

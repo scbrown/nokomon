@@ -21,8 +21,6 @@ const PORTRAITS: Dictionary[String, Texture2D] = {
 	"Mill keeper": preload("res://assets/gen/mill_keeper_portrait.png"),
 	"Corin Vale": preload("res://assets/gen/corin_portrait.png"),
 }
-const FAMILIAR: Texture2D = preload("res://assets/gen/familiar_portrait.png")
-const FAMILIAR_GLOWING: Texture2D = preload("res://assets/gen/familiar_portrait_glow.png")
 
 ## Knows how the player calls the familiar. Without it the familiar has no portrait.
 var session: GameSession
@@ -64,7 +62,7 @@ func portrait_of(speaker: String) -> Texture2D:
 		return PORTRAITS[speaker]
 	if session == null or speaker.is_empty() or speaker != session.world_state.get_fact(&"familiar_name", ""):
 		return null
-	return FAMILIAR_GLOWING if session.world_state.get_fact(&"adaptation_glow") else FAMILIAR
+	return session.familiar.portrait()
 
 
 func _show_portrait(portrait: Texture2D) -> void:
