@@ -18,7 +18,7 @@ const TITLES: Dictionary[StringName, String] = {
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	Habitats.POOL: {
 		"choked": "Snags lie in it, and the water is brown and still.",
-		"opened": "Something has come loose, and clear water stands there.",
+		"opened": "Something came loose, and clear water stands there.",
 		"free": "The water runs free, and is clear down to the ground.",
 		"full": "The spring runs into it, as high as the reeds.",
 		"dry": "Its bed is dry and has cracked into plates.",
@@ -28,7 +28,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	},
 	Habitats.FARMS: {
 		"sown": "Barley to the bank, and the old path ends at a gate.",
-		"through": "The field is left alone, and a wide path crosses it.",
+		"through": "A wide path crosses the field, left alone.",
 		"around": "Barley to the last corner, and cloth along the road.",
 		"lane": "Two strips of barley, and a lane that nobody ploughs.",
 	},
@@ -37,30 +37,30 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	},
 	Habitats.ICEHOUSE: {
 		"cold": "So cold by the door that nothing grows there.",
-		"fetched": "Water runs out under the door, and it is green there.",
+		"fetched": "Water runs out under the door, and grass grows.",
 	},
 }
 const WORDS: Dictionary[String, String] = {
 	"finches": "Goldfinches peck on the path.",
-	"frogs": "Frogs are in the water before a boot comes down.",
+	"frogs": "Frogs dive before a boot comes down.",
 	"larks": "Larks run ahead of you, and go straight up.",
-	"moorhen": "A moorhen looks after something in the reeds.",
+	"moorhen": "A moorhen hides something in the reeds.",
 	"wagtails": "Wagtails drink what the ice has lost.",
 	"thistles": "Goldfinches hang on the thistles in the bed.",
 	"kingcups": "Kingcups stand at the edge, with wet feet.",
 	"lilies": "The water lilies open by day.",
-	"poppies": "Poppies grow where nobody ploughs any more.",
-	"trampled": "The ground was trampled where you had battled.",
-	"sprouts": "Something green came up on the trampled ground.",
+	"poppies": "Poppies grow where nobody ploughs.",
+	"trampled": "The ground was trampled where you battled.",
+	"sprouts": "Something green came up where you battled.",
 	"flowers": "Foxgloves stand where it was once trampled.",
 	"field_flowers": "Poppies stand where it was once trampled.",
-	"wary": "After many battles they were off at the first step.",
-	"quiet": "After a day of battles nobody was to be seen.",
-	"back": "It was quiet once, and then they all came back.",
-	"visitor": "In the evening a friend came to see it again.",
-	"visited": "A friend had left prints here in the evening.",
-	"frost": "One morning the doorstep was white with frost.",
-	"picked": "For a day it missed what is in your satchel.",
+	"wary": "After many battles they fled at one step.",
+	"quiet": "After a day of battles nobody was about.",
+	"back": "It was quiet once, and then all came back.",
+	"visitor": "A friend came to see it in the evening.",
+	"visited": "A friend left prints here in the evening.",
+	"frost": "One morning frost lay on the doorstep.",
+	"picked": "It missed what is in your satchel.",
 }
 ## How everybody there is changes from day to day, so the latest of these counts.
 const MOODS: Array[String] = ["wary", "quiet", "back"]

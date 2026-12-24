@@ -459,6 +459,8 @@ func _test_visit_in_the_world() -> void:
 ## The same scene goes on: what a place remembers is in the save.
 func _test_after_restart() -> void:
 	_beat(_main.session, Habitats.WARY_FROM)
+	# The player looks around first, and the note of it is saved with the rest.
+	await _wait(40)
 	var before := _all_of(_main.session)
 	var known := PlaceNotes.lines(_main.session, Habitats.FERNWOOD)
 	_expect(_main.session.save(), "saved")
