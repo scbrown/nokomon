@@ -43,6 +43,8 @@ func show_options(options: Dictionary[StringName, String]) -> void:
 		button.queue_free()
 	_buttons.clear()
 	for id in options:
+		if id == FULL_SCREEN and not PixelView.has_full_screen():
+			continue
 		var button := Button.new()
 		button.text = options[id]
 		button.custom_minimum_size.y = ROW_HEIGHT
