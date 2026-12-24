@@ -58,7 +58,11 @@ func _set_party(species: Array[StringName], level: int, hp := 1.0) -> void:
 
 func _hint(picture: String) -> void:
 	_main.world.place_player(TOWN)
-	await create_timer(1.0).timeout
+	# The line shows each hint for a while before the next one.
+	var line := StoryGuide.line(_main.session.party, _main.session.world_state)
+	while _main.notice.text != line:
+		await process_frame
+	await create_timer(0.5).timeout
 	await _save(picture)
 
 

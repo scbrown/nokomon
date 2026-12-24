@@ -10,6 +10,11 @@ const LEVELS: Dictionary[StringName, Array] = {&"corin_vale": [5, 7], &"hollow_g
 const STARTER := &"ampust"
 const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel"]
 
+## What everybody has left who comes from other battles without a rest.
+const WORN_HP := 0.4
+## How the party comes to the battle.
+enum Arrival { RESTED, WORN, TENDED }
+
 const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
 const Style := BattlePlayer.Style
 
@@ -40,19 +45,43 @@ func _init() -> void:
 		wins[[&"hollow_guardian", 3, Style.HEEDLESS]] <= wins[[&"hollow_guardian", 3, Style.SENSIBLE]] - 0.15,
 		"heeding the guardian's sign helps"
 	)
+	_test_tending()
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
 
+## Friends who tend each other on the way are worth having, but are no way around a rest.
+func _test_tending() -> void:
+	print("\n| Three creatures, sensible | Rival won | Turns | Guardian won | Turns |")
+	print("| --- | --- | --- | --- | --- |")
+	var wins := {}
+	for arrival: Arrival in [Arrival.RESTED, Arrival.WORN, Arrival.TENDED]:
+		var cells := []
+		for id: StringName in [&"corin_vale", &"hollow_guardian"]:
+			wins[[id, arrival]] = _play_many(ContentCatalog.encounter(id), 3, Style.SENSIBLE, cells, arrival)
+		print("| %s | %s |" % [Arrival.find_key(arrival).to_lower(), " | ".join(cells)])
+	for id: StringName in [&"corin_vale", &"hollow_guardian"]:
+		_expect(wins[[id, Arrival.TENDED]] >= wins[[id, Arrival.WORN]], "%s: tending does not hurt" % id)
+		_expect(wins[[id, Arrival.TENDED]] <= wins[[id, Arrival.RESTED]] - 0.1, "%s: a rest is still better than tending" % id)
+
+
 ## The share of battles won. Adds that and the usual length to `cells`.
-func _play_many(encounter: EncounterDefinition, size: int, style: Style, cells: Array) -> float:
+func _play_many(
+	encounter: EncounterDefinition, size: int, style: Style, cells: Array, arrival := Arrival.RESTED
+) -> float:
 	var won := 0
 	var turns := 0
 	for battle_seed in BATTLES:
 		var random := RandomNumberGenerator.new()
 		random.seed = battle_seed
 		var player := BattlePlayer.new(style, random)
-		var result := player.play(_party(random, size, LEVELS[encounter.id]), encounter.create_party(size), encounter.kind)
+		var party := _party(random, size, LEVELS[encounter.id])
+		if arrival != Arrival.RESTED:
+			for creature in party:
+				creature.current_hp = ceili(creature.max_hp() * WORN_HP)
+		if arrival == Arrival.TENDED:
+			BattlePlayer.tend_each_other(party)
+		var result := player.play(party, encounter.create_party(size), encounter.kind)
 		_expect(not result.is_empty(), "%s, battle %d ends" % [encounter.id, battle_seed])
 		won += int(result == &"won")
 		turns += player.turns

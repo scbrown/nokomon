@@ -72,8 +72,8 @@ func _test_pause() -> void:
 	for code: Key in [KEY_TAB, KEY_P]:
 		await _key(code)
 		_expect(not main.inventory.visible and not main.party_screen.visible, "no other screen over the pause menu")
-	await _stick()
-	await _stick()
+	for step in 3:
+		await _stick()
 	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "the stick moves one step for each push")
 	await _pad(JOY_BUTTON_A)
 	_expect(current_scene is StartMenu, "back at the start menu")
@@ -142,7 +142,9 @@ func _test_start_over() -> void:
 
 
 func _test_failures() -> void:
-	# A damaged save.
+	# A damaged save, and no copy of it.
+	if FileAccess.file_exists(_beside("previous")):
+		DirAccess.remove_absolute(_beside("previous"))
 	_write(_path, "{")
 	await _open_start_menu()
 	_expect(not _menu()._list.has_option(StartMenu.CONTINUE), "a damaged save cannot be continued")

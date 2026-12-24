@@ -28,6 +28,8 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
+	Sound.stay_in(&"")
+	Sound.play_music(&"start")
 	_build_interface()
 	# So that the game begins with the prompts of the device used here.
 	add_child(InputGuard.new())
@@ -40,11 +42,13 @@ func _show_first_page() -> void:
 	if _save != null:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
+	options[MenuList.SOUND] = ""
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"
 	_list.show_options(options)
-	_say(describe(_save) if _save != null else store.notice)
+	# There is no room for both.
+	_say(store.notice if not store.notice.is_empty() or _save == null else describe(_save))
 
 
 ## The careful answer comes first, so that pressing on by habit changes nothing.
@@ -91,6 +95,7 @@ func _on_picked(id: StringName) -> void:
 		BACK:
 			_show_first_page()
 		QUIT:
+			Sound.fall_silent()
 			get_tree().quit()
 
 

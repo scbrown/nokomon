@@ -954,6 +954,43 @@ out = "assets/gen/green_neckerchief_mirewarden.png"
 scale = 1
 sprite = "knitted_scarf_mirewarden"
 out = "assets/gen/knitted_scarf_mirewarden.png"
+
+# Cuts for the two creatures that the owner drew by hand.
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_ampust"
+out = "assets/gen/brass_bell_collar_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_ampust"
+out = "assets/gen/green_neckerchief_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_ampust"
+out = "assets/gen/knitted_scarf_ampust.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_srmimilghel"
+out = "assets/gen/brass_bell_collar_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "copper_goggles_srmimilghel"
+out = "assets/gen/copper_goggles_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_srmimilghel"
+out = "assets/gen/green_neckerchief_srmimilghel.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_srmimilghel"
+out = "assets/gen/knitted_scarf_srmimilghel.png"
 #
 #
 #
@@ -1370,6 +1407,229 @@ out = "assets/gen/controls_paw.png"
 scale = 1
 composition = "title"
 out = "assets/gen/title.png"
+#
+#
+#
+# === set: farmland ===
+[[images]]
+scale = 1
+composition = "farm_hedge"
+out = "assets/gen/farm/hedge.png"
+
+[[images]]
+scale = 1
+composition = "farm_hedge_down"
+out = "assets/gen/farm/hedge_down.png"
+
+[[images]]
+scale = 1
+composition = "farm_hedge_bush"
+out = "assets/gen/farm/hedge_bush.png"
+
+[[images]]
+scale = 1
+sprite = "farm_wall"
+out = "assets/gen/farm/wall.png"
+
+[[images]]
+scale = 1
+sprite = "farm_wall_down"
+out = "assets/gen/farm/wall_down.png"
+
+[[images]]
+scale = 1
+sprite = "farm_wall_end"
+out = "assets/gen/farm/wall_end.png"
+
+[[images]]
+scale = 1
+sprite = "farm_wall_fallen"
+out = "assets/gen/farm/wall_fallen.png"
+
+[[images]]
+scale = 1
+sprite = "farm_gate"
+out = "assets/gen/farm/gate.png"
+
+[[images]]
+scale = 1
+composition = "farm_ditches"
+out = "assets/gen/farm/ditches.png"
+
+[[images]]
+scale = 1
+sprite = "farm_ditch_boards"
+out = "assets/gen/farm/ditch_boards.png"
+
+[[images]]
+scale = 1
+composition = "farm_tree_apple"
+out = "assets/gen/farm/tree_apple.png"
+
+[[images]]
+scale = 1
+composition = "farm_tree_plum"
+out = "assets/gen/farm/tree_plum.png"
+
+[[images]]
+scale = 1
+sprite = "farm_ladder"
+out = "assets/gen/farm/ladder.png"
+
+[[images]]
+scale = 1
+sprite = "farm_basket"
+out = "assets/gen/farm/basket.png"
+
+[[images]]
+scale = 1
+sprite = "farm_sheaves"
+out = "assets/gen/farm/sheaves.png"
+
+[[images]]
+scale = 1
+sprite = "farm_haystack"
+out = "assets/gen/farm/haystack.png"
+
+[[images]]
+scale = 1
+sprite = "farm_cart"
+out = "assets/gen/farm/cart.png"
+
+[[images]]
+scale = 1
+sprite = "farm_scarecrow"
+out = "assets/gen/farm/scarecrow.png"
+
+[[images]]
+scale = 1
+composition = "farm_house"
+out = "assets/gen/farm/house.png"
+
+[[images]]
+scale = 1
+sprite = "farm_barn"
+out = "assets/gen/farm/barn.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_0"
+out = "assets/gen/farm/windmill_0.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_1"
+out = "assets/gen/farm/windmill_1.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_2"
+out = "assets/gen/farm/windmill_2.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_3"
+out = "assets/gen/farm/windmill_3.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_4"
+out = "assets/gen/farm/windmill_4.png"
+
+[[images]]
+scale = 1
+composition = "farm_windmill_5"
+out = "assets/gen/farm/windmill_5.png"
+
+[[images]]
+scale = 1
+composition = "farm_embankment"
+out = "assets/gen/farm/embankment.png"
+
+[[images]]
+scale = 1
+composition = "farm_embankment_stony"
+out = "assets/gen/farm/embankment_stony.png"
+
+[[images]]
+scale = 1
+composition = "farm_embankment_worn"
+out = "assets/gen/farm/embankment_worn.png"
+
+[[images]]
+scale = 1
+composition = "farm_embankment_underpass"
+out = "assets/gen/farm/embankment_underpass.png"
+
+[[images]]
+scale = 1
+sprite = "farm_underpass_floor"
+out = "assets/gen/farm/underpass_floor.png"
+
+[[images]]
+scale = 1
+sprite = "farm_embankment_end"
+out = "assets/gen/farm/embankment_end.png"
+
+[[images]]
+scale = 1
+sprite = "farm_waystone_spiral"
+out = "assets/gen/farm/waystone_spiral.png"
+
+[[images]]
+scale = 1
+sprite = "farm_waystone_tracks"
+out = "assets/gen/farm/waystone_tracks.png"
+
+[[images]]
+scale = 1
+sprite = "farm_waystone_antlers"
+out = "assets/gen/farm/waystone_antlers.png"
+
+[[images]]
+scale = 1
+sprite = "farm_waystone_fallen"
+out = "assets/gen/farm/waystone_fallen.png"
+
+[[images]]
+scale = 1
+sprite = "farm_prints"
+out = "assets/gen/farm/prints.png"
+
+[[images]]
+scale = 1
+sprite = "farm_prints_b"
+out = "assets/gen/farm/prints_b.png"
+
+[[images]]
+scale = 1
+composition = "farm_birch"
+out = "assets/gen/farm/birch.png"
+
+[[images]]
+scale = 1
+sprite = "farm_trampled"
+out = "assets/gen/farm/trampled.png"
+
+[[images]]
+scale = 1
+sprite = "farm_poppies"
+out = "assets/gen/farm/poppies.png"
+
+[[images]]
+scale = 1
+sprite = "farm_cornflowers"
+out = "assets/gen/farm/cornflowers.png"
+
+[[images]]
+scale = 1
+sprite = "farm_tall_grass"
+out = "assets/gen/farm/tall_grass.png"
+
+[[images]]
+scale = 1
+composition = "farm_ground"
+out = "assets/gen/farm/ground.png"
 #
 #
 #

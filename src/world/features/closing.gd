@@ -9,6 +9,8 @@ const TOWN_VIEW := Vector2(640, 360)
 const POOL_VIEW := Vector2(1662, 728)
 ## Five screen pixels to one of a creature's 32.
 const PORTRAIT_SIZE := 160
+## The size of a pixel of what a hand-drawn creature wears.
+const COSMETIC_PIXEL := 3.0
 
 const TOWN_LINES := {
 	WaterDecision.TOWN: "The wheel turns again, and the garden drinks for the first time since spring.",
@@ -52,6 +54,7 @@ func _process(_delta: float) -> void:
 
 func _play(goes_to: String) -> void:
 	world.set_player_input_enabled(false)
+	Sound.play_music(&"ending")
 	_build_cover()
 	_hud = dialogue.get_node("../Hud")
 	_hud.hide()
@@ -133,12 +136,8 @@ func _show_party() -> void:
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.display(creature.definition, creature.cosmetics)
-		if portrait.texture.get_height() > VisibleCreature.LARGEST_PIXEL_ART:
-			# The large hand-drawn pictures have wide empty edges.
-			var drawn := AtlasTexture.new()
-			drawn.atlas = portrait.texture
-			drawn.region = portrait.texture.get_image().get_used_rect()
-			portrait.texture = drawn
+		if CreaturePortrait.is_hand_drawn(creature.definition):
+			portrait.fit_hand_drawn(COSMETIC_PIXEL, true)
 		_add_card(row, portrait, creature.nickname)
 	var glows: bool = session.world_state.get_fact(&"adaptation_glow")
 	var familiar := InventoryScreen.make_picture(WorldArt.generated("familiar_portrait_glow" if glows else "familiar_portrait"))

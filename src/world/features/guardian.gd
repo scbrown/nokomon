@@ -92,6 +92,7 @@ func _meet() -> void:
 
 
 func _face() -> void:
+	Sound.play_stream(ContentCatalog.creature(&"antlermoth").voice)
 	await dialogue.say(SPEAKER, MEETING)
 	await dialogue.say(JOURNAL, WARNING)
 	var encounter := ContentCatalog.encounter(ENCOUNTER)

@@ -180,6 +180,22 @@ static func best_partner(battle: BattleState, party: Array[CreatureInstance]) ->
 	return best
 
 
+## Between battles: everybody who can tends whoever has lost the greatest share of HP.
+## Returns how often that was.
+static func tend_each_other(party: Array[CreatureInstance]) -> int:
+	var times := 0
+	for healer in party:
+		var patient: CreatureInstance = null
+		for creature in party:
+			if creature.is_fainted() or creature.current_hp * 4 > creature.max_hp() * 3:
+				continue
+			if patient == null or creature.current_hp * patient.max_hp() < patient.current_hp * creature.max_hp():
+				patient = creature
+		if patient != null and Tending.tend(healer, patient) > 0:
+			times += 1
+	return times
+
+
 ## The best technique against `foe`, compared with its best against this one, by
 ## affinity alone.
 static func advantage(creature: CreatureInstance, foe: CreatureInstance) -> float:
