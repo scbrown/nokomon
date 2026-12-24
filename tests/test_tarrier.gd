@@ -4,6 +4,7 @@ extends SceneTree
 ## happens to whoever goes about it in another way. With a temporary save.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const Tarry := preload("res://src/world/features/tarry.gd")
 const TownWater := preload("res://src/world/features/town_water.gd")
 const Hands := preload("res://tests/play/hands.gd")
@@ -26,6 +27,7 @@ class QuietPlayer:
 
 
 var failures := 0
+var _ears: Ears
 var main: Main
 var hands: Hands
 var tarry: WorldFeature
@@ -42,6 +44,7 @@ func _initialize() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	_folder = DirAccess.create_temp("nokomon_tarrier")
 	_path = _folder.get_current_dir().path_join("save.json")
 	_test_rules()
@@ -178,7 +181,9 @@ func _test_from_a_new_game() -> void:
 	await _sleep_until("In the morning")
 	await _sleep_until("In the evening")
 	await hands.walk_to(Tarry.RAILS + Vector2(260, 60), 12.0)
+	_ears.forget()
 	_expect(await hands.until(func() -> bool: return tarry._rules.is_along, 20.0), "on the third evening it gets up")
+	_expect(_ears.sounds.count("world/dog_bark") == 1, "with one bark: %s" % [_ears.sounds])
 	_expect(hands.visible_words().contains(Tarry.NOT_THE_LINE), "it was looking out for the player")
 	await hands.walk_to(STREET, 12.0)
 	await hands.wait(1.0)
@@ -379,6 +384,7 @@ func _test_other_ways() -> void:
 	main.session.clock.seconds = WorldClock.start_of(WorldClock.Part.NIGHT) + 5.0
 	await _physics(10)
 	_expect(tarry._rules.state == State.SLEEP and tarry._company == 0.0, "at night it sleeps on the coat")
+	_expect(_ears.sounds.count("world/dog_sigh") == 1, "and is heard to lie down: %s" % [_ears.sounds])
 	await _press()
 	_expect(main.dialogue._message.text == Tarry.ASLEEP[0], "with its nose to the west")
 	await _talk()
@@ -389,6 +395,35 @@ func _test_other_ways() -> void:
 	main.world.place_player(Tarry.RAILS + Vector2(90, 60))
 	await _physics(60)
 	_expect(tarry._rules.state == State.WATCH and tarry._company > 0.0, "it knows the player after five days as well")
+
+	_ears.forget()
+	main.world.place_player(Tarry.RAILS + Vector2(50, 0))
+	await _physics(3)
+	await _press()
+	_expect(main.dialogue._message.text == Tarry.KNOWS_YOU[0] and _ears.heard("world/dog_sniff"), "it smells at a hand, and one hears it: %s" % [_ears.sounds])
+	await _talk()
+	# On a dry day it has its nose under something at every stop of its round.
+	main.session.clock.day = 1
+	main.session.clock.seconds = 100.0
+	main.world.place_player(Tarry.RAILS + Vector2(130, 0))
+	await _physics(5)
+	_ears.forget()
+	var stops := 0
+	var was_there: bool = tarry._rules.is_searching
+	for step in 60 * 24:
+		await physics_frame
+		if tarry._rules.is_searching and not was_there:
+			stops += 1
+		was_there = tarry._rules.is_searching
+	_expect(stops > 1 and _ears.sounds.count("world/dog_sniff") == stops, "once at each of %d stops: %s" % [stops, _ears.sounds])
+	main.world.place_player(Vector2(900, 560))
+	await _physics(5)
+	_ears.forget()
+	await _physics(60 * 12)
+	_expect(not _ears.heard("world/dog_sniff"), "but not from the other end of the town: %s" % [_ears.sounds])
+	_evening_of(6)
+	main.world.place_player(Tarry.RAILS + Vector2(90, 60))
+	await _physics(120)
 
 	# On the third evening the player goes to bed without having led it anywhere.
 	main.session.world_state.set_fact(Tarry.EVENINGS, 2)

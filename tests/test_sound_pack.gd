@@ -63,6 +63,9 @@ func _test_names() -> void:
 	_expect(FileAccess.get_file_as_string(LINES_PAGE) == Tool.lines_page(), "scripts/sound_pack.gd writes the list of lines as it is")
 	for name: String in SoundPack.read_list(Tool.CHOSEN):
 		_expect(name in Tool.names(), "the game knows %s" % name)
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/sound/new_pieces.json"))
+	for sound: Dictionary in plan.sounds:
+		_expect(sound.name in Tool.names(), "a pack may replace %s" % sound.name)
 
 
 func _test_no_pack() -> void:
@@ -104,6 +107,7 @@ func _test_pack() -> void:
 	Sound.play_music(&"ending")
 	_expect(_sound._music.stream == pack.sound("music/ending") and _sound._music.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "music is played once")
 	Sound.play_music(&"")
+	_expect(_sound._short.has(pack.sound(CALL)) and not _sound._short.has(place), "what is short is kept, what is long is not")
 	_expect(not SoundPack.open(_pack({CALL: 0.3}, false)).has_narration(), "a pack without lines has no voice")
 
 
@@ -169,6 +173,7 @@ func _test_voice() -> void:
 	_expect(AudioServer.get_bus_volume_linear(sounds) == 1.0, "and other sounds do not")
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line() == &"narration/ending/farewell", "the next line stops the one before")
+	_expect(_sound._pack._known.keys() == ["narration/ending/farewell"], "and only the one that is spoken stays in memory: %s" % [_sound._pack._known.keys()])
 	await _voice_ends()
 	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
 	_expect(Sound.spoken_line().is_empty() and is_equal_approx(AudioServer.get_bus_volume_linear(places), 1.0), "then all is as loud as before")

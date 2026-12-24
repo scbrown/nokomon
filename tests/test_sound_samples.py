@@ -11,8 +11,10 @@ import sys
 import tempfile
 import threading
 import unittest
+import wave
 
 ROOT = Path(__file__).resolve().parents[1]
+PLAN = ROOT / "tools/sound/new_pieces.json"
 spec = importlib.util.spec_from_file_location("make_samples", ROOT / "tools/sound/make_samples.py")
 make_samples = importlib.util.module_from_spec(spec)
 sys.dont_write_bytecode = True
@@ -219,6 +221,32 @@ class SampleTests(unittest.TestCase):
             with self.subTest(file=entry["file"]):
                 self.assertEqual(set(entry), set(make_samples.SHOWN))
                 self.assertTrue(entry["prompt"] and entry["model"])
+
+    def test_the_plan_for_the_newer_pieces_fits_the_game(self):
+        """Nobody has asked for these yet. Each has the name that a pack needs, the length of
+        the game's own sound, and one plain sentence about what is heard."""
+        plan = json.loads(PLAN.read_text(encoding="utf-8"))
+        for sound in plan["sounds"]:
+            with self.subTest(sound=sound["name"]):
+                with wave.open(str(ROOT / "assets/sound" / (sound["name"] + ".wav"))) as file:
+                    length = file.getnframes() / file.getframerate()
+                self.assertAlmostEqual(sound["length"], length, 2)
+                # The service makes nothing shorter than half a second.
+                self.assertEqual(sound["seconds"], max(0.5, sound["length"]))
+                self.assertRegex(sound["heard"], r"^[A-Z][^.!?]+\.$")
+                self.assertTrue(sound["prompt"].startswith(sound["heard"]))
+        code, said = self.run_tool(plan["sounds"], "--dry-run", environment={})
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.server.asked, [])
+
+    def test_every_sound_of_the_world_is_listed_or_is_a_melody(self):
+        listed = {sound["name"] for sound in json.loads(PLAN.read_text(encoding="utf-8"))["sounds"]}
+        for name in ("samples.json", "remaining.json"):
+            entries = json.loads((ROOT / "tools/sound" / name).read_text(encoding="utf-8"))
+            listed |= {entry["file"].rsplit("_", 1)[0] for entry in entries}
+        melodies = {f"world/{name}" for name in ("clinic", "evening", "glow", "landmark", "morning")}
+        own = {f"world/{path.stem}" for path in (ROOT / "assets/sound/world").glob("*.wav")}
+        self.assertEqual(own - listed, melodies)
 
 
 if __name__ == "__main__":

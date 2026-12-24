@@ -3,6 +3,10 @@ extends WorldFeature
 ## Drovewyrm shows: early in the morning, somebody has to go ahead from its bed. RowWalk
 ## holds the rules, and says who comes along behind; this draws them and says little.
 
+## They come along behind the player, and the last one is too far behind.
+signal set_out
+signal fell_behind
+
 const Drove := preload("res://src/world/features/drove.gd")
 
 ## Whoever was so near to the bed and then goes west has set out.
@@ -95,7 +99,7 @@ func _begin() -> void:
 		_walkers.append(walker)
 		_before.append(_walk.place_of(index))
 	_show_walkers()
-	Sound.play_stream(ContentCatalog.creature(OldTalk.DROVEWYRM).voice)
+	set_out.emit()
 	_say(COMES_ALONE if RowWalk.picture(session) == &"row_none" else COMES)
 
 
@@ -125,6 +129,7 @@ func _go_on(delta: float) -> void:
 	_familiar.send_to(self, player.position + AHEAD, "idle_right" if _walk.phase == RowWalk.Phase.PASSES else "idle_left")
 	if _walk.is_far and not was_far:
 		_say(FALLS_BEHIND)
+		fell_behind.emit()
 	elif phase == RowWalk.Phase.WALKS and _walk.phase == RowWalk.Phase.PASSES:
 		_say(GO_PAST if _walk.row.size() > 1 else AT_END)
 	elif _walk.phase == RowWalk.Phase.WALKS and RowWalk.END.has_point(player.position):
