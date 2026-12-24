@@ -95,6 +95,10 @@ tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow 
 tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
 ```
 
+That is Chrome. `tests/tools/play_engines.py` plays the page in the engines of Safari and
+Firefox; it needs Playwright, and says how to get it.
+[What they showed, and what only a real iPhone can](design/verification/public-page/engines.md).
+
 Then the contents of `build/page/` replace the branch `gh-pages`, as one commit without the
 older ones, so that nothing of an old page stays in it. Saved games stay, and whoever has the
 old page open is told that there is a newer one.

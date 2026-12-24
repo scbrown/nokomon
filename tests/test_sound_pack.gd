@@ -104,6 +104,7 @@ func _test_pack() -> void:
 	Sound.play_music(&"ending")
 	_expect(_sound._music.stream == pack.sound("music/ending") and _sound._music.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "music is played once")
 	Sound.play_music(&"")
+	_expect(_sound._short.has(pack.sound(CALL)) and not _sound._short.has(place), "what is short is kept, what is long is not")
 	_expect(not SoundPack.open(_pack({CALL: 0.3}, false)).has_narration(), "a pack without lines has no voice")
 
 
