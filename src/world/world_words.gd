@@ -160,7 +160,7 @@ func _meets(place: Rect2, covers: Array[Rect2]) -> bool:
 ## Everybody in sight.
 func _bodies(view: Rect2) -> Array[Rect2]:
 	var bodies: Array[Rect2] = []
-	for who: Node2D in get_tree().get_nodes_in_group(SeeThrough.SEEN):
+	for who: Node2D in get_tree().get_nodes_in_group(SeeThrough.SEEN) + get_tree().get_nodes_in_group(MakingRoom.PEOPLE):
 		if who.is_visible_in_tree():
 			var body := SeeThrough._body_of(who).grow_side(SIDE_TOP, SIGNS)
 			if body.intersects(view):

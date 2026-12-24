@@ -185,6 +185,8 @@ func _test_journal(is_full: bool) -> void:
 		if _size == PHONE and not JournalScreen._is_large(species):
 			var grain := picture.size.y / journal._picture.texture.get_height()
 			_expect(grain >= InventoryScreen.PIXEL * (1.3 if is_full else 2.0), "%s: larger than before: %.1f" % [what, grain])
+		if journal._is_beside:
+			_expect(maxf(picture.size.x, picture.size.y) >= 140.0, "%s: beside the words it is still large: %s" % [what, picture.size])
 		var words := journal._right.get_children().filter(func(child: Node) -> bool: return child is Label)
 		for line: Label in journal._left.find_children("*", "Label", true, false):
 			_expect(not journal._leaf.visible or not journal._leaf.get_global_rect().intersects(line.get_global_rect()), what + ": the words are beside the leaf")

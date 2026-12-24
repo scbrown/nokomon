@@ -252,7 +252,12 @@ func _is_too_high() -> bool:
 				line.size.x = width
 				# It does not tell by itself that it is lower now.
 				line.update_minimum_size()
-	return _book.get_combined_minimum_size().y > _desk.size.y - _desk_size.y + _book_place.size.y
+	return _spare_height() < 0.0
+
+
+## What the pages leave of the book.
+func _spare_height() -> float:
+	return _desk.size.y - _desk_size.y + _book_place.size.y - _book.get_combined_minimum_size().y
 
 
 func _put_words_beside() -> void:
@@ -285,9 +290,13 @@ func _put_words_beside() -> void:
 func _fit_picture() -> void:
 	var species := _species[_page]
 	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else Vector2.ONE * SMALLEST_MOUNT
-	_size_picture(species, LOW_PICTURE_ROOM if _is_beside else PICTURE_ROOM, false)
+	_size_picture(species, LOW_PICTURE_ROOM / 2.0 if _is_beside else PICTURE_ROOM, false)
 	_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
-	if _pages.vertical and not _is_beside:
+	if _is_beside:
+		var room := Vector2(LOW_PICTURE_ROOM.x, _picture.custom_minimum_size.y + maxf(_spare_height(), 0.0))
+		_size_picture(species, room.min(LOW_PICTURE_ROOM), true)
+		_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+	elif _pages.vertical:
 		var around := _mount.get_theme_stylebox("panel").get_minimum_size()
 		_size_picture(species, (_picture_place.size - around).clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM), true)
 	_mount.size = _mount.get_combined_minimum_size()

@@ -1273,8 +1273,8 @@ group `MakingRoom.PEOPLE`, which `WorldArt.person()` puts them in.
 
 **Words in the world lie under nothing.** They are a `WorldWords`, which is told in every step
 where it belongs. It stays inside the view and goes the shortest way up, down or aside until
-it is clear of the buttons, the line of keys and the notice line, and of whoever it would stand
-on. Whatever covers a part of the world is in the group `WorldWords.COVERS`. Never draw
+it is clear of the buttons, the line of keys and the notice line, and where there is room also
+of people and creatures. Whatever covers a part of the world is in the group `WorldWords.COVERS`. Never draw
 words into the world by hand. The automatic player reports words that are covered
 (`tests/play/README.md`).
 

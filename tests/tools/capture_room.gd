@@ -120,6 +120,14 @@ func _journal() -> void:
 			_main.journal.turn_to(_main.journal._species.find(ContentCatalog.creature(page[1])))
 			await _save("journal-" + page[0], size)
 		_main.journal.hide()
+	# And with everything known that fills a page.
+	for known: String in [FieldJournal.WATCHED, FieldJournal.BATTLED, FieldJournal.FRIEND, FieldJournal.SHELTERED, FieldJournal.HOURS_SEEN % "asleep"]:
+		_main.session.world_state.set_fact(known + "mossling", true)
+	_main.journal.open()
+	_main.journal.turn_to(_main.journal._species.find(ContentCatalog.creature(&"mossling")))
+	_main.journal._show_page()
+	await _save("journal-full", SMALLEST)
+	_main.journal.hide()
 
 
 func _satchel() -> void:

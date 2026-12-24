@@ -101,6 +101,14 @@ func _test_burrow() -> void:
 		_expect(words.visible and words.text.contains("cannot move"), "the burrow says it: %s" % words.text)
 		for cover in _covers():
 			_expect(not cover.intersects(_on_screen(words)), "the words of the burrow are clear of %s" % cover)
+	# From here the words have to go far, and people stand where they went at first.
+	_size = Vector2i(390, 800)
+	root.size = _size
+	_main.world.place_player(Vector2(912, 600))
+	await _physics(6)
+	for who: Node2D in get_nodes_in_group(MakingRoom.PEOPLE):
+		if who.is_visible_in_tree():
+			_expect(not SeeThrough._body_of(who).intersects(burrow._told.get_global_rect()), "the words of the burrow do not stand on %s" % who.name)
 	burrow._leave_alone()
 
 
