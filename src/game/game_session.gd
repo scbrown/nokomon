@@ -7,7 +7,8 @@ extends RefCounted
 ## to date.
 signal saving
 signal save_failed(message: String)
-## Who is in the party or the sanctuary, their order, or what they wear.
+## Who is in the party or the sanctuary, their order, or what anybody wears, the
+## familiar too.
 signal friends_changed
 ## The party has rested, at the clinic or after a lost battle. Sent before the
 ## save that follows, so facts set now are in it.
@@ -22,6 +23,8 @@ var sanctuary: Array[CreatureInstance] = []
 var inventory := InventoryModel.new()
 ## Loading replaces this object, but only before any world feature is set up.
 var world_state := WorldState.new()
+## Never in the party. Replaced together with the world state, which keeps it.
+var familiar := Familiar.new(world_state)
 var player_position := Vector2.ZERO
 ## Where the game is saved; null keeps nothing.
 var store: SaveStore
@@ -96,30 +99,37 @@ func exchange(party_index: int, sanctuary_index: int) -> bool:
 	return true
 
 
-## The friend who wears this accessory, or null.
-func wearer_of(accessory_id: StringName) -> CreatureInstance:
-	for creature in party + sanctuary:
-		if creature.cosmetics.values().has(accessory_id):
-			return creature
+## The friend or the familiar who wears this accessory, or null.
+func wearer_of(accessory_id: StringName) -> Wearer:
+	for candidate in _wearers():
+		if candidate.cosmetics.values().has(accessory_id):
+			return candidate
 	return null
 
 
-## Put an accessory on. Each is worn by one friend at a time, so it comes off
+## Put an accessory on. Each is worn by one of them at a time, so it comes off
 ## whoever wore it.
-func dress(creature: CreatureInstance, accessory_id: StringName) -> bool:
-	if not creature.can_wear(accessory_id):
+func dress(who: Wearer, accessory_id: StringName) -> bool:
+	if not who.can_wear(accessory_id):
 		return false
 	var wearer := wearer_of(accessory_id)
 	if wearer != null:
 		wearer.take_off(AttachmentPoints.accessory_point(accessory_id))
-	creature.wear(accessory_id)
+	who.wear(accessory_id)
 	friends_changed.emit()
 	return true
 
 
-func undress(creature: CreatureInstance, point_name: StringName) -> void:
-	if creature.take_off(point_name):
+func undress(who: Wearer, point_name: StringName) -> void:
+	if who.take_off(point_name):
 		friends_changed.emit()
+
+
+func _wearers() -> Array[Wearer]:
+	var result: Array[Wearer] = [familiar]
+	for creature in party + sanctuary:
+		result.append(creature)
+	return result
 
 
 ## The creature to send into battle, or null when every one has fainted.
@@ -166,6 +176,7 @@ func _read_save(data: SaveData) -> void:
 	party = data.party
 	sanctuary = data.sanctuary
 	world_state = data.world
+	familiar = Familiar.new(world_state)
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position
 	_undress_doubles()
@@ -174,11 +185,11 @@ func _read_save(data: SaveData) -> void:
 ## Older games let several friends wear the same accessory. The latest keeps it.
 func _undress_doubles() -> void:
 	var worn := {}
-	var friends := party + sanctuary
-	friends.reverse()
-	for creature in friends:
-		for point_name: StringName in creature.cosmetics.keys():
-			if worn.has(creature.cosmetics[point_name]):
-				creature.take_off(point_name)
+	var wearers := _wearers()
+	wearers.reverse()
+	for who in wearers:
+		for point_name: StringName in who.cosmetics.keys():
+			if worn.has(who.cosmetics[point_name]):
+				who.take_off(point_name)
 			else:
-				worn[creature.cosmetics[point_name]] = true
+				worn[who.cosmetics[point_name]] = true

@@ -1,8 +1,10 @@
 class_name CosmeticLayer
 extends Control
-## Draws worn cosmetics over a CreaturePortrait, following its idle frames.
+## Draws worn cosmetics over a CreaturePortrait, following its idle frames, or
+## over a picture of the familiar.
 
 var creature_id: StringName
+var animation := &"idle"
 var cosmetics: Dictionary = {}
 var frame := 0
 var texture_size := Vector2.ZERO
@@ -24,11 +26,11 @@ func texture_rect() -> Rect2:
 
 func rects() -> Array:
 	return AttachmentPoints.cosmetic_rects(
-		texture_rect(), texture_size, creature_id, &"idle", frame, cosmetics
+		texture_rect(), texture_size, creature_id, animation, frame, cosmetics
 	)
 
 
 func _draw() -> void:
 	AttachmentPoints.draw_cosmetics(
-		self, texture_rect(), texture_size, creature_id, &"idle", frame, cosmetics
+		self, texture_rect(), texture_size, creature_id, animation, frame, cosmetics
 	)

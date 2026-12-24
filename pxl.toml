@@ -90,6 +90,26 @@ out = "assets/gen/familiar_portrait_glow.png"
 scale = 1
 sprite = "cold_locomotive"
 out = "assets/gen/cold_locomotive.png"
+
+[[images]]
+scale = 1
+sprite = "copper_goggles_back"
+out = "assets/gen/copper_goggles_back.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_back"
+out = "assets/gen/green_neckerchief_back.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_back"
+out = "assets/gen/brass_bell_collar_back.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_back"
+out = "assets/gen/knitted_scarf_back.png"
 #
 #
 #

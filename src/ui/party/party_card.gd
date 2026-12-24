@@ -35,15 +35,8 @@ func _init(place_value: int, is_in_sanctuary := false) -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	custom_minimum_size.y = 154
 	add_theme_font_size_override("font_size", TEXT_SIZE)
-	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		add_theme_color_override(state, TEXT)
-	add_theme_color_override("font_disabled_color", InventoryScreen.DULL_BRASS)
-	for state: String in ["focus", "pressed"]:
-		add_theme_stylebox_override(state, _card_frame("tab_selected"))
-	add_theme_stylebox_override("hover", _card_frame("tab_hover"))
-	add_theme_stylebox_override("disabled", _card_frame("tab"))
+	style_card(self)
 	_build_content()
-	set_marked(false)
 
 
 ## `tag_text` stands in the corner: the place, or what is happening to it.
@@ -66,9 +59,25 @@ func show_creature(value: CreatureInstance, tag_text := "") -> void:
 	_set_bar(_experience, "EXP", creature.experience, creature.experience_to_next_level(), EXPERIENCE)
 
 
+## The look of a card, the familiar's too.
+static func style_card(card: Button) -> void:
+	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		card.add_theme_color_override(state, TEXT)
+	card.add_theme_color_override("font_disabled_color", InventoryScreen.DULL_BRASS)
+	for state: String in ["focus", "pressed"]:
+		card.add_theme_stylebox_override(state, _card_frame("tab_selected"))
+	card.add_theme_stylebox_override("hover", _card_frame("tab_hover"))
+	card.add_theme_stylebox_override("disabled", _card_frame("tab"))
+	mark(card, false)
+
+
 ## The chosen card keeps its light frame while the focus is elsewhere.
+static func mark(card: Button, marked: bool) -> void:
+	card.add_theme_stylebox_override("normal", _card_frame("tab_selected" if marked else "tab"))
+
+
 func set_marked(marked: bool) -> void:
-	add_theme_stylebox_override("normal", _card_frame("tab_selected" if marked else "tab"))
+	mark(self, marked)
 
 
 static func affinity_icon(affinity_id: StringName) -> Texture2D:
@@ -182,7 +191,7 @@ func _flat(color: Color) -> StyleBoxFlat:
 	return style
 
 
-func _card_frame(frame_name: String) -> StyleBoxTexture:
+static func _card_frame(frame_name: String) -> StyleBoxTexture:
 	return InventoryScreen.make_frame(frame_name, Vector2i(5, 5))
 
 

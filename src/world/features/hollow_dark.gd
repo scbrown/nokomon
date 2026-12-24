@@ -138,12 +138,6 @@ func _build_ground() -> void:
 		overlay_cells[cell] = ROOTS
 	_add_tiles(floor_cells, Vector2(EDGE, 0))
 	_add_tiles(overlay_cells, Vector2(EDGE, 0))
-	var sign_label := Label.new()
-	sign_label.text = "THE HOLLOW"
-	sign_label.add_theme_font_size_override("font_size", 26)
-	sign_label.add_theme_color_override("font_color", Color("#cbbd98"))
-	sign_label.position = Vector2(2130, 45)
-	add_child(sign_label)
 
 
 func _build_trees() -> void:
