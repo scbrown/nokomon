@@ -6,7 +6,6 @@ extends SceneTree
 ## out of the picture.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
-const START := Vector2(430, 500)
 ## Where somebody stands who walks along the road until Corin is in the way.
 const BEFORE_CORIN := Vector2(984, 500)
 
@@ -56,9 +55,9 @@ func _test_opening() -> void:
 	_expect(letters > 0 and letters < 340, "after %d letters" % letters)
 	var guest: ClinicGuest = _main.world.get_node("FirstFriend").get_node("Guest")
 	_expect(guest.modulate.a == 1.0, "the first friend stands there")
-	await _hold("move_left", 100)
-	_expect(is_instance_valid(guest), "it waits while the player looks about")
-	await _hold("move_up", 90)
+	await _hold("move_up", 30)
+	_expect(is_instance_valid(guest) and guest.modulate.a == 1.0, "it waits while the player looks about")
+	await _hold("move_left", 75)
 	await _physics(50)
 	_expect(not is_instance_valid(guest), "and comes along with whoever goes on without a word")
 	_expect(_main.session.party.size() == 1, "it is in the party all the time")
