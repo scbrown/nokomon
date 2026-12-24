@@ -33,4 +33,4 @@ id = &"corin_vale"
 kind = 1
 creatures = Array[ExtResource("2")]([SubResource("creature_1"), SubResource("creature_2"), SubResource("creature_3")])
 against_full_party = Array[ExtResource("2")]([SubResource("creature_4")])
-ready_margin = -10
+ready_margin = 30

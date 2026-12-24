@@ -19,7 +19,7 @@ const OPPONENT_WEIGHT := 1.5
 ## Whoever has lost there should come back clearly stronger, by this margin ...
 const AFTER_DEFEAT := 15
 ## ... but nobody is asked for more than this.
-const MOST_NEEDED := 50
+const MOST_NEEDED := 75
 
 ## The last margin for each question, because the guide asks in every frame.
 static var _known: Dictionary[String, Array] = {}
