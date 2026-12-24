@@ -1561,6 +1561,16 @@ out = "assets/gen/farm/prints.png"
 
 [[images]]
 scale = 1
+sprite = "farm_prints_b"
+out = "assets/gen/farm/prints_b.png"
+
+[[images]]
+scale = 1
+composition = "farm_birch"
+out = "assets/gen/farm/birch.png"
+
+[[images]]
+scale = 1
 sprite = "farm_trampled"
 out = "assets/gen/farm/trampled.png"
 

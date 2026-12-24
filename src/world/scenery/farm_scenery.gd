@@ -12,7 +12,7 @@ const WINDMILL_FRAMES := 6
 ## A quarter of a turn, after which all sails look the same, takes this long.
 const QUARTER_SECONDS := 1.8
 ## These lie on the ground, so whoever stands on them is in front.
-const FLAT: Array[String] = ["prints", "trampled", "underpass_floor", "ditch_boards", "basket", "rail", "planks"]
+const FLAT: Array[String] = ["prints", "prints_b", "trampled", "underpass_floor", "ditch_boards", "basket", "rail", "planks"]
 const WALL_END := Rect2(-10, -11, 20, 12)
 const STONE := Rect2(-12, -9, 24, 10)
 const BANK := Rect2(-16, -80, 32, 81)
@@ -23,7 +23,7 @@ const BASES: Dictionary[String, Array] = {
 	"hedge": [Rect2(-16, -14, 32, 15)], "hedge_down": [Rect2(-13, -32, 26, 33)], "hedge_bush": [Rect2(-13, -14, 26, 15)],
 	"wall": [Rect2(-16, -11, 32, 12)], "wall_down": [Rect2(-10, -32, 20, 33)], "wall_end": [WALL_END],
 	"gate": [Rect2(-24, -8, 48, 9)],
-	"tree_apple": [Rect2(-12, -12, 24, 13)], "tree_plum": [Rect2(-12, -12, 24, 13)],
+	"tree_apple": [Rect2(-12, -12, 24, 13)], "tree_plum": [Rect2(-12, -12, 24, 13)], "birch": [Rect2(-12, -10, 18, 11)],
 	"haystack": [Rect2(-22, -16, 44, 17)], "cart": [Rect2(-29, -13, 54, 14)], "sheaves": [Rect2(-10, -8, 20, 9)], "scarecrow": [Rect2(-6, -5, 12, 6)],
 	"house": [Rect2(-60, -88, 120, 89)], "barn": [Rect2(-60, -96, 120, 97)], "windmill": [Rect2(-30, -92, 62, 93)],
 	"waystone_spiral": [STONE], "waystone_tracks": [STONE], "waystone_antlers": [STONE], "waystone_fallen": [Rect2(-19, -9, 38, 10)],

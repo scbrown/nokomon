@@ -48,25 +48,25 @@ const GROUND: Array[String] = [
 const DITCHES: Array[Vector2i] = [
 	Vector2i(17, 14), Vector2i(18, 14), Vector2i(19, 14), Vector2i(20, 14), Vector2i(21, 14), Vector2i(22, 14),
 	Vector2i(22, 15), Vector2i(22, 16), Vector2i(22, 17), Vector2i(22, 18), Vector2i(22, 19), Vector2i(22, 20),
-	Vector2i(22, 21), Vector2i(22, 22), Vector2i(22, 23), Vector2i(22, 24),
+	Vector2i(22, 21), Vector2i(22, 22), Vector2i(22, 23), Vector2i(22, 24), Vector2i(22, 25),
 ]
 const ALWAYS: Array[Array] = [
 	# The line: embankment, its end, and the rails down to the town.
-	["embankment", 16, 448], ["embankment_stony", 48, 448], ["embankment", 80, 448], ["embankment_worn", 112, 448],
-	["embankment", 144, 448], ["embankment_stony", 176, 448], ["embankment", 208, 448], ["embankment_worn", 240, 448],
-	["embankment", 272, 448], ["embankment_stony", 304, 448], ["embankment", 336, 448], ["embankment_worn", 368, 448],
-	["embankment", 400, 448], ["embankment_stony", 560, 448], ["embankment", 592, 448], ["embankment_worn", 624, 448],
-	["embankment", 656, 448], ["embankment_stony", 688, 448], ["embankment", 720, 448], ["embankment_worn", 752, 448],
-	["embankment", 784, 448], ["embankment_stony", 816, 448], ["embankment", 848, 448], ["embankment_end", 928, 448],
-	["rail", 1000, 431], ["rail", 1016, 431], ["rail", 1032, 431], ["rail", 1048, 431], ["rail", 1064, 431],
-	["rail", 1080, 431], ["rail", 1096, 431], ["rail", 1112, 431], ["rail", 1128, 431], ["rail", 1144, 431],
-	["rail", 1160, 431], ["rail", 1176, 431], ["rail", 1192, 431], ["rail", 1208, 431], ["rail", 1224, 431],
-	["rail", 1240, 431], ["rail", 1256, 431], ["rail", 1272, 431],
+	["embankment", 0, 448], ["embankment", 32, 448], ["embankment", 64, 448], ["embankment_stony", 96, 448],
+	["embankment", 128, 448], ["embankment", 160, 448], ["embankment", 192, 448], ["embankment_worn", 224, 448],
+	["embankment", 256, 448], ["embankment", 288, 448], ["embankment", 320, 448], ["embankment", 352, 448],
+	["embankment_stony", 384, 448], ["embankment", 416, 448], ["embankment", 544, 448], ["embankment_worn", 576, 448],
+	["embankment", 608, 448], ["embankment_stony", 640, 448], ["embankment", 672, 448], ["embankment", 704, 448],
+	["embankment", 736, 448], ["embankment", 768, 448], ["embankment_stony", 800, 448], ["embankment", 832, 448],
+	["embankment", 864, 448], ["embankment_end", 944, 448], ["rail", 1016, 431], ["rail", 1032, 431],
+	["rail", 1048, 431], ["rail", 1064, 431], ["rail", 1080, 431], ["rail", 1096, 431], ["rail", 1112, 431],
+	["rail", 1128, 431], ["rail", 1144, 431], ["rail", 1160, 431], ["rail", 1176, 431], ["rail", 1192, 431],
+	["rail", 1208, 431], ["rail", 1224, 431], ["rail", 1240, 431], ["rail", 1256, 431], ["rail", 1272, 431],
 	# The farmstead.
 	["house", 830, 206], ["barn", 990, 222], ["cart", 905, 262], ["crate", 1062, 216], ["barrel", 752, 206],
 	["barrel", 742, 212], ["haystack", 1100, 190], ["bench", 800, 226], ["basket", 880, 214],
 	# A windmill on the way west.
-	["windmill", 110, 268], ["fence", 48, 262], ["fence", 16, 262],
+	["windmill", 110, 268], ["hedge", 16, 262], ["hedge_bush", 42, 263],
 	# Brassleaf begins in the east.
 	["house_ochre_lit", 1222, 150], ["house_red_lit", 1236, 268], ["barrel", 1168, 152], ["crate", 1172, 270],
 	["lamp_post", 1160, 300], ["signpost", 1130, 280], ["shrub_fern", 1262, 370],
@@ -79,9 +79,9 @@ const ALWAYS: Array[Array] = [
 	["hedge", 368, 518], ["hedge", 400, 518], ["hedge", 432, 518], ["hedge_bush", 454, 520], ["hedge_bush", 318, 520],
 	["hedge", 544, 518], ["hedge", 576, 518], ["hedge", 608, 518], ["hedge", 640, 518], ["hedge_bush", 524, 520],
 	["hedge_bush", 658, 520], ["wall", 32, 512], ["wall", 64, 512], ["wall", 96, 512], ["wall_fallen", 128, 512],
-	["wall", 160, 512], ["wall", 192, 512], ["wall", 224, 512], ["wall", 256, 512], ["wall_down", 280, 544],
-	["wall_down", 280, 576], ["wall_down", 280, 608], ["wall_end", 280, 632], ["wall_down", 280, 712],
-	["wall_down", 280, 744], ["wall_down", 280, 776], ["wall_end", 280, 790], ["wall", 16, 792], ["wall", 48, 792],
+	["wall", 160, 512], ["wall", 192, 512], ["wall", 224, 512], ["wall", 256, 512], ["wall_down", 280, 518],
+	["wall_down", 280, 550], ["wall_down", 280, 582], ["wall_down", 280, 614], ["wall_end", 280, 638],
+	["wall_down", 280, 716], ["wall_down", 280, 748], ["wall_down", 280, 780], ["wall", 16, 792], ["wall", 48, 792],
 	["wall", 80, 792], ["wall", 112, 792], ["wall", 144, 792], ["wall", 176, 792], ["wall", 208, 792],
 	["wall", 240, 792], ["wall", 272, 792],
 	# The orchard.
@@ -94,22 +94,22 @@ const ALWAYS: Array[Array] = [
 	# The first trees of Fernwood.
 	["tree_fir", 1250, 610], ["tree_oak", 1190, 648], ["tree_birch", 1120, 600], ["tree_fir", 1080, 700],
 	["tree_oak", 1240, 740], ["tree_birch", 1160, 740], ["tree_oak", 1050, 790], ["tree_fir", 1200, 796],
-	["shrub_fern", 1070, 620], ["shrub_berry", 1130, 660], ["shrub_berry", 1010, 744], ["tree_birch", 700, 790],
-	["tree_birch", 420, 60],
+	["shrub_fern", 1070, 620], ["shrub_berry", 1130, 660], ["shrub_berry", 1010, 744], ["birch", 690, 790],
+	["birch", 420, 60],
 	# Along the old path.
-	["waystone_spiral", 516, 60], ["waystone_tracks", 446, 226], ["waystone_antlers", 524, 482],
-	["waystone_spiral", 444, 738], ["waystone_tracks", 560, 778], ["prints", 480, 100], ["prints", 488, 170],
-	["prints", 478, 250], ["prints", 482, 768],
+	["ditch_boards", 624, 480], ["waystone_spiral", 516, 60], ["waystone_tracks", 446, 226],
+	["waystone_antlers", 524, 482], ["waystone_spiral", 444, 738], ["waystone_tracks", 560, 778], ["prints", 480, 100],
+	["prints_b", 488, 170], ["prints", 478, 250], ["prints", 482, 768],
 ]
 const WHEN_SOWN: Array[Array] = [
 	["gate", 488, 520],
 ]
 const WHEN_LEFT: Array[Array] = [
-	["prints", 480, 560], ["prints", 486, 620], ["prints", 480, 680], ["prints", 488, 725],
+	["prints", 480, 560], ["prints_b", 486, 620], ["prints", 480, 680], ["prints_b", 488, 725],
 	["waystone_antlers", 520, 640], ["waystone_fallen", 428, 606],
 ]
 const WHEN_CLOSED: Array[Array] = [
-	["embankment", 448, 448], ["embankment_worn", 480, 448], ["embankment_stony", 512, 448], ["trampled", 482, 482],
+	["embankment", 448, 448], ["embankment_worn", 480, 448], ["embankment", 512, 448], ["trampled", 482, 482],
 	["trampled", 480, 362],
 ]
 const WHEN_OPEN: Array[Array] = [
