@@ -50,12 +50,36 @@ func _init() -> void:
 		wins[[&"hollow_guardian", 3, Style.HEEDLESS]] <= wins[[&"hollow_guardian", 3, Style.SENSIBLE]] - 0.15,
 		"heeding the guardian's sign helps"
 	)
+	_test_advantage()
 	_test_tending()
 	_test_after_the_old_path()
 	for id: StringName in [&"drovewyrm", &"hodmadross", &"tarrier"]:
 		_test_rare_friend(id)
 	print("encounter balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## One against one at the same level: a player with the better affinity wins often, but not always.
+func _test_advantage() -> void:
+	var won := 0
+	var duels := 0
+	for level: int in [5, 8, 11]:
+		for strong in ContentCatalog.creatures():
+			for weak in ContentCatalog.creatures():
+				# The guardian is far stronger than anybody of its level.
+				if strong == weak or strong.id == &"antlermoth" or weak.id == &"antlermoth":
+					continue
+				var mine := CreatureInstance.new(strong, level)
+				var theirs := CreatureInstance.new(weak, level)
+				if BattlePlayer.advantage(mine, theirs) < 2.0 * BattlePlayer.advantage(theirs, mine):
+					continue
+				var player := BattlePlayer.new(Style.SENSIBLE, RandomNumberGenerator.new())
+				won += int(player.play([mine], [theirs], BattleState.Kind.RIVAL) == &"won")
+				duels += 1
+	var share := float(won) / maxi(duels, 1)
+	print("\nThe better affinity wins %d of %d duels at the same level." % [won, duels])
+	_expect(duels >= 100, "there are advantages: %d" % duels)
+	_expect(share >= 0.6 and share <= 0.9, "an advantage matters, but does not decide alone: %.2f" % share)
 
 
 ## Whom the answer about the old path has brought to Corin makes no answer the wrong one.
