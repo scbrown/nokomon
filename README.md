@@ -4,6 +4,8 @@ A top-down pixel-art creature-collecting RPG built with Godot 4 and typed
 GDScript. The project targets desktop and browser play through Godot's
 Compatibility renderer.
 
+**[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
+
 ## Open the project
 
 Import `project.godot` in Godot 4, then run the main scene. The current project
