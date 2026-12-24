@@ -28,6 +28,10 @@ Beside this route, at any time: helping a Cindervole whose burrow is pressed shu
 teaches the familiar to dig. This is the second permanent adaptation. It then turns up
 what lies buried nearby and opens the way to an old den.
 
+Words help on the way: the signpost where the path leaves the town names what lies
+west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
+once, and friends in the sanctuary look towards the shelter where they are chosen.
+
 **Proposals**
 
 - **Familiar:** a small soot-grey, long-eared spirit found sleeping in a cold
@@ -35,6 +39,11 @@ what lies buried nearby and opens the way to an old den.
   Nobody in town agrees on what it is, which keeps its origin open. It answers
   the interact key only when the player has turned to it and nothing else there
   wants the key, because it is always near.
+- **First friend:** once the familiar has its name, Ampust is introduced in three
+  lines: it sat by the old graves, began to count the player's steps, and has not
+  finished, so it comes along. Its body and its patience are taken from its
+  `species_text`; the graves and the counting are for the owner to change, like all
+  about how it lives.
 - **Glow lesson:** the player stands still for 4 seconds in the ferns south of
   the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
   Walking starts it over; the satchel or a battle only holds it.
@@ -546,6 +555,7 @@ static func decode(data: Dictionary) -> WorldState:
 Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
 it wears there, or empty), `party_explained`, `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
+`doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
 `hollow_guardian_lost_with` (how near a defeat there was, in percent), `water_goes_to` (`town`
@@ -646,8 +656,10 @@ The first one that holds counts, but a calm guardian leads straight to the sluic
 The pool may be left out (**Proposal**). The burrow and the stump are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
-half done (**Proposal**). A line hints and gives no orders, has at
-most 62 letters so that it fits into the satchel, and says nothing of the decision.
+half done (**Proposal**). A line names an act and a place, for somebody who does not
+know the game (**Proposal**). It is true whoever is there at the moment, names no level
+and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
+the decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place.
 

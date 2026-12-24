@@ -272,6 +272,11 @@ func _on_item_action_requested(item_id: StringName) -> void:
 		Sound.play(&"world/satchel", 1.15)
 		journal.open()
 		return
+	if item_id == ItemUse.LETTER:
+		inventory.hide()
+		await world.get_node("Clinic").read_letter()
+		_open_inventory()
+		return
 	if definition.category != InventoryItemDefinition.Category.COSMETICS:
 		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))
 		return

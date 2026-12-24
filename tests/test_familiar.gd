@@ -62,8 +62,21 @@ func _opening() -> void:
 	_expect(_naming(main) == null, "the naming box is gone")
 	_expect(main.session.world_state.get_fact(&"familiar_name") == "Fig", "its name is Fig")
 	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Fig", "Fig is introduced by name")
+	# Then the friend who battles for the player, with its picture beside them.
+	var ampust: ClinicGuest = familiar.get_node("FirstFriend")
+	_expect(ampust.friend == main.session.party[0] and ampust.creature_texture == ampust.friend.definition.battle_texture, "the first friend is there")
 	await _press(KEY_F)
+	var words := ""
+	for line in familiar.FIRST_FRIEND.size():
+		_expect(main.dialogue.visible and main.dialogue._speaker.text == "Ampust", "Ampust is introduced by name")
+		words += main.dialogue._message.text + " "
+		await _press(KEY_F)
+	for word: String in ["locust", "friend", "comes along", "battle"]:
+		_expect(words.contains(word), "who it is and why it comes: '%s' in %s" % [word, words])
+	_expect(not words.contains("%"), "no gaps: " + words)
 	_expect(not main.dialogue.visible and main.world.player.input_enabled, "then the player may walk")
+	await _physics(60)
+	_expect(not familiar.has_node("FirstFriend"), "and it is out of sight, like all of the party")
 	main.free()
 
 
@@ -208,11 +221,23 @@ func _lesson() -> void:
 	_expect(familiar.glows(), "standing still teaches it to glow")
 	_expect(familiar.companion.sprite_frames == Familiar.FRAMES["_glow"], "and it shows")
 	_expect(main.dialogue.visible, "the game says so")
+	_expect(main.dialogue._message.text.contains("folds its wings"), "with the moth that is there")
 	var saved := SaveStore.new(_path).load_save()
 	_expect(saved.world.get_fact(&"adaptation_glow") == true, "the glow is saved")
 	await _press(KEY_F)
 	await _press(KEY_F)
 	_expect(not main.dialogue.visible, "two lines")
+
+	# Nobody has to be in the grove, and then nobody is spoken of who is not there.
+	for creature in main.world._creatures:
+		if creature.creature_id() == &"gloamoth":
+			creature.leave(999.0)
+	main.session.world_state.set_fact(&"adaptation_glow", false)
+	await _physics(int(familiar.WATCH_TIME * 60) + 20)
+	_expect(familiar.glows() and main.dialogue.visible, "the lesson works without a moth")
+	_expect(not main.dialogue._message.text.contains("folds its wings"), "and says so: " + main.dialogue._message.text)
+	await _press(KEY_F)
+	await _press(KEY_F)
 	main.free()
 
 
