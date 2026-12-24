@@ -21,10 +21,10 @@ const WAY: PackedVector2Array = [
 const WIDTH := 11.0
 const SPEED := 44.0
 ## The moss bears nobody nearer to her than this: the small one walks there.
-const HEEL := 38.0
+const HEEL := 54.0
 ## She stops when they are so far behind, and goes on when they are this near again.
-const WAIT := 80.0
-const GO_ON := 52.0
+const WAIT := 96.0
+const GO_ON := 68.0
 ## Whoever comes so near to her on a bank is taken along. What there is to see on the far
 ## bank is farther off than that.
 const MEET := 36.0
