@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/antlermoth_guardian_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/antlermoth_guardian_idle_1.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"antlermoth"
+species_name = "Antlermoth"
+species_text = "It drank from the spring before anyone had named it. It feels boots on the roots the way others hear a knock."
+affinity = &"Mystic"
+secondary_affinity = &"Bug"
+habitat = Array[StringName]([&"hollow", &"spring"])
+rarity = 2
+base_max_hp = 110
+attack = 13
+defense = 8
+speed = 7
+trait_id = &"spring_fed"
+base_exp = 800
+learnset = Dictionary[StringName, int]({
+&"antler_sweep": 1,
+&"spiral_stare": 1,
+&"needle_clasp": 1,
+&"lowered_crown": 1,
+&"night_draught": 14
+})
+behavior = "wary"
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")

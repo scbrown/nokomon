@@ -1,348 +1,446 @@
 class_name BattleScreen
 extends Control
+## Shows a battle and asks the player what to do. BattleState decides everything:
+## this only submits choices and plays the events back, one after the other.
 
-signal battle_finished(player_won: bool)
-signal treat_requested
-signal creature_befriended(creature: CreatureInstance)
+signal _chosen(action: BattleAction)
 
-enum Phase { COMMAND, RESOLVING, FINISHED }
+const VIEW_SIZE := Vector2(640, 360)
+const PLAYER := BattleState.PLAYER
+const OPPONENT := BattleState.OPPONENT
+const FEET: Array[Vector2] = [Vector2(170, 222), Vector2(462, 183)]
+const CARDS: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
+## The commands, or the events while they are played.
+const ROW := Rect2(18, 305, 604, 47)
+## Beside the player's card: what the opponent is about to do and what a command
+## does. The lists cover it.
+const HINT := Rect2(232, 247, 390, 52)
+const LIST := Rect2(232, 206, 390, 146)
+## Under the player's card while a list is open.
+const BACK := Rect2(18, 305, 206, 47)
+const BUBBLE := Vector2(28, 32)
 
-const AMPUST: CreatureDefinition = preload("res://src/data/creatures/ampust.tres")
-const SRMIMILGHEL: CreatureDefinition = preload("res://src/data/creatures/srmimilghel.tres")
-const MOSSLING: CreatureDefinition = preload("res://src/data/creatures/mossling.tres")
-const CINDERVOLE: CreatureDefinition = preload("res://src/data/creatures/cindervole.tres")
-const GLOAMOTH: CreatureDefinition = preload("res://src/data/creatures/gloamoth.tres")
-const BRACKENEWT: CreatureDefinition = preload("res://src/data/creatures/brackenewt.tres")
-const CREAM := Color("#f0e2bd")
-const GREEN := Color("#1d5948")
-const TEAL := Color("#123f38")
-const BRASS := Color("#d2a44f")
-const INK := Color("#202c27")
+## How long a line stays: this long, and longer for each letter.
+const LINE_SECONDS := 0.45
+const LETTER_SECONDS := 0.012
+const HP_SECONDS := 0.45
+## How much faster it goes while a confirm key, a mouse button or a finger is held.
+const HURRY := 6.0
+## The stick and the arrows move the focus by themselves.
+const WALK_KEYS: Dictionary[StringName, Side] = {
+	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
+}
 
-var player_creature := CreatureInstance.new(AMPUST, 5, "Ampust")
-var enemy_creature: CreatureInstance
-var phase := Phase.COMMAND
-var guarded := false
-var enemy_behavior := "curious"
-var _befriended := false
+var state: BattleState
+## The player's creatures that have stood on the field in this battle.
+var fought: Array[CreatureInstance] = []
+## Card and creature of each side.
+var cards: Array[BattleCard] = []
+var actors: Array[BattleActor] = []
+## The buttons the player can choose from now; empty while events are played.
+var menu: Control
 
-var player_name_label: Label
-var player_hp_bar: ProgressBar
-var player_hp_label: Label
-var enemy_name_label: Label
-var enemy_hp_bar: ProgressBar
-var enemy_hp_label: Label
-var message_label: Label
-var command_grid: GridContainer
-var creature_texture: CreaturePortrait
-var enemy_texture: CreaturePortrait
+var _kind := BattleState.Kind.WILD
+var _parties: Array[Array] = [[], []]
+var _names: Array[String] = ["", ""]
+var _satchel: InventoryModel
+var _view: Control
+var _message: NinePatchRect
+var _hint: NinePatchRect
+var _bubble: TextureRect
+var _bubble_icon: TextureRect
+## The event that is being played.
+var _tween: Tween
+## Reopens the commands from a list; empty when there is no way back.
+var _go_back := Callable()
 
 
 func _ready() -> void:
-	_build_interface()
+	_build()
 	hide()
 
 
-## Send out this creature in the player's battles.
-func set_player_creature(creature: CreatureInstance) -> void:
-	player_creature = creature
-	creature_texture.display(creature.definition, creature.cosmetics)
-
-
-func start_battle(enemy_name: String, enemy_behavior: String, worn: Dictionary = {}) -> void:
-	var definition := _enemy_definition(enemy_name, enemy_behavior)
-	enemy_creature = CreatureInstance.new(definition, 4)
-	enemy_creature.cosmetics = worn.duplicate()
-	enemy_texture.display(definition, worn)
-	self.enemy_behavior = enemy_behavior
-	_befriended = false
-	phase = Phase.COMMAND
-	guarded = false
-	_update_hud()
-	message_label.text = "A wild %s watches your next move." % enemy_name
-	command_grid.show()
+## Play a whole battle and return its result, see BattleState.result(). Food for
+## a wild creature is taken out of the satchel.
+func fight(
+	party: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, satchel: InventoryModel
+) -> StringName:
+	_kind = kind
+	_parties = [party.duplicate(), opponents.duplicate()]
+	_satchel = satchel
+	fought.clear()
+	for side in [PLAYER, OPPONENT]:
+		cards[side].hide()
+		actors[side].hide()
+	_close_menu()
+	_message.hide()
 	show()
-	_focus_first_command()
-
-
-func _build_interface() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color("#102a25")
-	add_child(backdrop)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 34)
-	margin.add_theme_constant_override("margin_top", 26)
-	margin.add_theme_constant_override("margin_right", 34)
-	margin.add_theme_constant_override("margin_bottom", 24)
-	add_child(margin)
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 14)
-	margin.add_child(page)
-
-	var arena := PanelContainer.new()
-	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	arena.add_theme_stylebox_override("panel", _style(Color("#376c55"), BRASS, 3, 14))
-	page.add_child(arena)
-	var field := Control.new()
-	field.custom_minimum_size.y = 320
-	arena.add_child(field)
-	creature_texture = CreaturePortrait.new()
-	creature_texture.position = Vector2(35, 5)
-	creature_texture.size = Vector2(430, 310)
-	creature_texture.display(AMPUST)
-	creature_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	creature_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	field.add_child(creature_texture)
-	enemy_texture = CreaturePortrait.new()
-	enemy_texture.position = Vector2(470, 20)
-	enemy_texture.size = Vector2(220, 145)
-	enemy_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	enemy_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	enemy_texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	field.add_child(enemy_texture)
-
-	var enemy_card := _make_status_card(true)
-	enemy_card.position = Vector2(710, 38)
-	enemy_card.size = Vector2(450, 116)
-	field.add_child(enemy_card)
-	var player_card := _make_status_card(false)
-	player_card.position = Vector2(630, 195)
-	player_card.size = Vector2(520, 116)
-	field.add_child(player_card)
-
-	var dialogue_panel := PanelContainer.new()
-	dialogue_panel.custom_minimum_size.y = 82
-	dialogue_panel.add_theme_stylebox_override("panel", _style(Color("#080b0a"), CREAM, 3, 0))
-	page.add_child(dialogue_panel)
-	message_label = Label.new()
-	message_label.text = "* Battle narration appears here."
-	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	message_label.add_theme_color_override("font_color", CREAM)
-	message_label.add_theme_font_size_override("font_size", 20)
-	dialogue_panel.add_child(message_label)
-
-	command_grid = GridContainer.new()
-	command_grid.columns = 2
-	command_grid.add_theme_constant_override("h_separation", 12)
-	command_grid.add_theme_constant_override("v_separation", 10)
-	page.add_child(command_grid)
-	_add_command("WRAITH POUNCE", 11, &"Ghost", false)
-	_add_command("LOCUST RASP", 8, &"Bug", false)
-	_add_command("TOMB DUST", 10, &"Ghost", false)
-	_add_command("SHED HUSK · INSTINCT", 0, &"Bug", true)
-	_add_special_command("OFFER MOSS BISCUIT", _on_offer_treat)
-	_add_special_command("WITHDRAW", _on_withdraw)
-
-
-func _make_status_card(enemy: bool) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(CREAM, BRASS, 3, 10))
-	var column := VBoxContainer.new()
-	panel.add_child(column)
-	var name_label := Label.new()
-	name_label.add_theme_color_override("font_color", INK)
-	name_label.add_theme_font_size_override("font_size", 20)
-	column.add_child(name_label)
-	var bar := ProgressBar.new()
-	bar.custom_minimum_size.y = 24
-	bar.show_percentage = false
-	column.add_child(bar)
-	var hp_label := Label.new()
-	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hp_label.add_theme_color_override("font_color", INK)
-	column.add_child(hp_label)
-	if enemy:
-		enemy_name_label = name_label
-		enemy_hp_bar = bar
-		enemy_hp_label = hp_label
-	else:
-		player_name_label = name_label
-		player_hp_bar = bar
-		player_hp_label = hp_label
-	return panel
-
-
-func _add_command(label: String, power: int, affinity: StringName, instinct: bool) -> void:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 48)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.text = label
-	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_stylebox_override("normal", _style(TEAL, BRASS, 2, 9))
-	button.add_theme_stylebox_override("hover", _style(GREEN, CREAM, 3, 9))
-	button.add_theme_stylebox_override("focus", _style(GREEN, CREAM, 4, 9))
-	button.pressed.connect(_on_command.bind(label, power, affinity, instinct))
-	command_grid.add_child(button)
-
-
-func _add_special_command(label: String, callback: Callable) -> void:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 48)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.text = label
-	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_stylebox_override("normal", _style(Color("#4a2c23"), BRASS, 2, 9))
-	button.add_theme_stylebox_override("hover", _style(GREEN, CREAM, 3, 9))
-	button.add_theme_stylebox_override("focus", _style(GREEN, CREAM, 4, 9))
-	button.pressed.connect(callback)
-	command_grid.add_child(button)
-
-
-func _on_command(label: String, power: int, affinity: StringName, instinct: bool) -> void:
-	if phase != Phase.COMMAND:
-		return
-	phase = Phase.RESOLVING
-	_set_commands_disabled(true)
-	guarded = instinct
-	if instinct:
-		message_label.text = "* %s leaves a spectral husk to soften the next blow!" % player_creature.nickname
-	else:
-		var multiplier := BattleRules.effectiveness_against(affinity, enemy_creature.definition)
-		var damage := BattleRules.technique_damage(power, player_creature, enemy_creature, multiplier)
-		enemy_creature.receive_damage(damage)
-		message_label.text = "* %s used %s for %d damage%s" % [player_creature.nickname, label, damage, " — effective!" if multiplier > 1.0 else "."]
-	_update_hud()
-	if enemy_creature.is_fainted():
-		_finish_battle(true)
-		return
-	await get_tree().create_timer(0.8).timeout
-	_resolve_enemy_turn()
-
-
-func _resolve_enemy_turn() -> void:
-	var power := 9
-	var damage := BattleRules.technique_damage(power, enemy_creature, player_creature)
-	if guarded:
-		damage = maxi(1, ceili(float(damage) * 0.4))
-	player_creature.receive_damage(damage)
-	message_label.text = "* %s struck back for %d damage%s" % [
-		enemy_creature.nickname,
-		damage,
-		" — Brace softened the blow." if guarded else ".",
-	]
-	_update_hud()
-	if player_creature.is_fainted():
-		_finish_battle(false)
-		return
-	guarded = false
-	await get_tree().create_timer(0.8).timeout
-	phase = Phase.COMMAND
-	message_label.text = "* What will %s do?" % player_creature.nickname
-	_set_commands_disabled(false)
-	_focus_first_command()
-
-
-func _on_offer_treat() -> void:
-	if phase != Phase.COMMAND:
-		return
-	phase = Phase.RESOLVING
-	_set_commands_disabled(true)
-	message_label.text = "* You offer the wild %s a moss biscuit..." % enemy_creature.nickname
-	treat_requested.emit()
-
-
-func resolve_treat_offer(had_treat: bool) -> void:
-	if phase != Phase.RESOLVING:
-		return
-	if not had_treat:
-		message_label.text = "* Your treat pocket is empty."
-		await get_tree().create_timer(0.8).timeout
-		_return_to_commands()
-		return
-	var hp_ratio := float(enemy_creature.current_hp) / float(enemy_creature.max_hp())
-	var succeeds := enemy_behavior == "curious"
-	if enemy_behavior == "wary":
-		succeeds = hp_ratio <= 0.7
-	elif enemy_behavior == "aggressive":
-		succeeds = hp_ratio <= 0.4
-	if succeeds:
-		_befriended = true
-		message_label.text = "* %s accepts the food and chooses to travel with you!" % enemy_creature.nickname
-		creature_befriended.emit(enemy_creature)
-		_finish_battle(true)
-		return
-	message_label.text = "* %s eats, but still keeps its distance." % enemy_creature.nickname
-	await get_tree().create_timer(0.9).timeout
-	_resolve_enemy_turn()
-
-
-func _on_withdraw() -> void:
-	if phase != Phase.COMMAND:
-		return
-	phase = Phase.FINISHED
-	command_grid.hide()
-	message_label.text = "* You give the wild Nokomon space and withdraw."
-	await get_tree().create_timer(1.0).timeout
+	state = BattleState.create(party, opponents, kind)
+	await _play(state.opening_events(), "")
+	while state.result().is_empty():
+		if state.needs_replacement():
+			_open_replacements()
+			var next: BattleAction = await _chosen
+			_close_menu()
+			await _play(state.replace_fainted(next.party_index), "")
+			continue
+		_open_commands()
+		var action: BattleAction = await _chosen
+		_close_menu()
+		var treat := treat_to_offer()
+		if action.kind == BattleAction.Kind.OFFER:
+			_satchel.remove_item(treat.id)
+		await _play(state.submit(action), treat.display_name if treat != null else "")
 	hide()
-	battle_finished.emit(false)
+	return state.result()
 
 
-func _return_to_commands() -> void:
-	phase = Phase.COMMAND
-	_set_commands_disabled(false)
-	message_label.text = "* What will %s do?" % player_creature.nickname
-	_focus_first_command()
+## The first food in the satchel, or null. Which one it is makes no difference.
+func treat_to_offer() -> InventoryItemDefinition:
+	var treats := _satchel.entries_for_category(InventoryItemDefinition.Category.TREATS)
+	return treats[0].definition if not treats.is_empty() else null
 
 
-func _finish_battle(player_won: bool) -> void:
-	phase = Phase.FINISHED
-	command_grid.hide()
-	if not _befriended:
-		message_label.text = "* %s" % ("Ampust prevailed! The wild Nokomon withdraws." if player_won else "Ampust can no longer battle. Return to the clinic.")
-	await get_tree().create_timer(1.5).timeout
-	hide()
-	battle_finished.emit(player_won)
+# --- Playing events back ---
 
 
-func _set_commands_disabled(disabled: bool) -> void:
-	for child in command_grid.get_children():
-		(child as Button).disabled = disabled
+func _play(events: Array[BattleEvent], treat: String) -> void:
+	_message.show()
+	for event in events:
+		_tween = create_tween()
+		_show_event(event, _tween)
+		var line := BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat)
+		_label_of(_message).text = line
+		_tween.tween_interval(LINE_SECONDS + LETTER_SECONDS * line.length())
+		await _tween.finished
+	_message.hide()
 
 
-func _update_hud() -> void:
-	player_name_label.text = "%s · Lv.%d · %s" % [player_creature.nickname, player_creature.level, player_creature.definition.affinity_label()]
-	player_hp_bar.max_value = player_creature.max_hp()
-	player_hp_bar.value = player_creature.current_hp
-	player_hp_label.text = "%d / %d HP" % [player_creature.current_hp, player_creature.max_hp()]
-	enemy_name_label.text = "%s · Lv.%d · %s" % [enemy_creature.nickname, enemy_creature.level, enemy_creature.definition.affinity_label()]
-	enemy_hp_bar.max_value = enemy_creature.max_hp()
-	enemy_hp_bar.value = enemy_creature.current_hp
-	enemy_hp_label.text = "%d / %d HP" % [enemy_creature.current_hp, enemy_creature.max_hp()]
+func _show_event(event: BattleEvent, tween: Tween) -> void:
+	var side := event.side
+	var card := cards[side]
+	var actor := actors[side]
+	var data := event.data
+	match event.kind:
+		&"entered":
+			var creature: CreatureInstance = _parties[side][data.index]
+			_names[side] = BattleText.name_of(creature, side, _kind)
+			if side == PLAYER and not fought.has(creature):
+				fought.append(creature)
+			card.show_creature(creature, data.hp, data.status)
+			card.show()
+			actor.stand(creature)
+			actor.enter(tween)
+		&"left":
+			actor.leave(tween)
+		&"move":
+			if data.kind == OpponentChoice.STRIKE:
+				actor.lunge(tween)
+			else:
+				actor.hop(tween)
+		&"damage":
+			actor.flash(tween)
+			_move_hp(card, data.hp, tween)
+			var move := ContentCatalog.move(data.cause)
+			actor.play_effect(tween, "affinity_" + String(move.affinity).to_lower() if move != null else "status_" + data.cause)
+		&"heal":
+			actor.glow(tween)
+			_move_hp(card, data.hp, tween)
+			actor.play_effect(tween, "heal")
+		&"stage":
+			card.set_stage(data.stat, data.stage)
+			if data.change != 0:
+				actor.play_effect(tween, "stat_up" if data.change > 0 else "stat_down")
+		&"status":
+			card.set_status(data.status)
+			actor.play_effect(tween, "status_" + data.status)
+		&"guarded":
+			actor.play_effect(tween, "guard")
+		&"status_ended":
+			card.set_status(&"")
+		&"fainted":
+			actor.faint(tween)
+		&"offered":
+			if data.accepted:
+				actor.hop(tween)
 
 
-func _enemy_definition(enemy_name: String, behavior: String) -> CreatureDefinition:
-	for definition: CreatureDefinition in [MOSSLING, CINDERVOLE, GLOAMOTH, BRACKENEWT]:
-		if enemy_name == definition.species_name:
-			return definition
-	if enemy_name == SRMIMILGHEL.species_name:
-		return SRMIMILGHEL
-	var authored := ContentCatalog.creature(StringName(enemy_name.to_snake_case()))
-	if authored != null:
-		return authored
-	var definition := CreatureDefinition.new()
-	definition.id = StringName(enemy_name.to_snake_case())
-	definition.species_name = enemy_name
-	definition.affinity = &"Fire" if enemy_name == "Cindervole" else (&"Ghost" if enemy_name == "Gloamoth" else &"Plant")
-	definition.base_max_hp = 28
-	definition.attack = 10 if behavior != "aggressive" else 13
-	definition.defense = 9
-	definition.speed = 8
-	return definition
+func _move_hp(card: BattleCard, hp: int, tween: Tween) -> void:
+	tween.parallel().tween_method(card.set_hp, card.hp_bar.hp, float(hp), HP_SECONDS)
 
 
-func _focus_first_command() -> void:
-	if command_grid.get_child_count() > 0:
-		(command_grid.get_child(0) as Button).grab_focus()
+func _process(_delta: float) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
 
 
-func _style(color: Color, border: Color, width: int, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(radius)
-	style.set_content_margin_all(12)
-	return style
+func _is_hurried() -> bool:
+	return (
+		Input.is_action_pressed("interact")
+		or Input.is_action_pressed("ui_accept")
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	)
+
+
+# --- Choosing ---
+
+
+func _open_commands(focused := "Techniques") -> void:
+	_close_menu()
+	_show_intent()
+	var actions := state.available_actions(PLAYER)
+	var creature := state.active(PLAYER)
+	var status := ContentCatalog.status(creature.status)
+	var is_held := status != null and status.blocks_switch
+	var is_wild := _kind == BattleState.Kind.WILD
+	var instinct := _instinct_of(creature)
+	var instinct_action := _find(actions, BattleAction.Kind.MOVE, instinct.id if instinct != null else &"")
+
+	var widths := [122, 124, 98, 122, 118] if is_wild else [145, 145, 145, 0, 145]
+	var gap := 5 if is_wild else 8
+	var x := ROW.position.x
+	var places: Array[Rect2] = []
+	for width: int in widths:
+		places.append(Rect2(x, ROW.position.y, width, ROW.size.y))
+		x += width + gap if width > 0 else 0
+
+	var techniques := _add_command("Techniques", "techniques", places[0])
+	techniques.hint = "Strike with one of %s's techniques." % creature.nickname
+	techniques.pressed.connect(_open_techniques)
+
+	var note := ""
+	if instinct != null:
+		note = instinct.display_name if instinct_action != null or status == null else status.display_name
+	var instinct_button := _add_command("Instinct", "instinct", places[1], note, instinct_action != null)
+	if instinct != null:
+		instinct_button.hint = "%s: %s" % [instinct.display_name, instinct.description]
+	instinct_button.pressed.connect(func() -> void: _chosen.emit(instinct_action))
+
+	var can_switch := _find(actions, BattleAction.Kind.SWITCH) != null
+	note = "" if can_switch else (status.display_name if is_held else "nobody left")
+	var switch := _add_command("Switch", "switch", places[2], note, can_switch)
+	switch.hint = "Send in another creature. This uses the turn."
+	switch.pressed.connect(_open_party)
+
+	if is_wild:
+		var treat := treat_to_offer()
+		note = "none left" if treat == null else "%d left" % _satchel.find_entry(treat.id).quantity
+		var offer := _add_command("Offer Food", "instinct", places[3], note, treat != null)
+		offer.pressed.connect(func() -> void: _chosen.emit(BattleAction.offer()))
+		if treat != null:
+			offer.hint = "Offer a %s. Food heals nobody, but it can win a friend." % treat.display_name
+
+	var can_withdraw := _find(actions, BattleAction.Kind.WITHDRAW) != null
+	note = status.display_name if is_wild and is_held else ""
+	var withdraw := _add_command("Withdraw", "withdraw", places[4], note, can_withdraw)
+	withdraw.hint = "Give it space and leave. This costs nothing."
+	withdraw.pressed.connect(func() -> void: _chosen.emit(BattleAction.withdraw()))
+
+	_hint.show()
+	(menu.get_node(focused) as BattleButton).grab_focus()
+
+
+func _open_techniques() -> void:
+	_close_menu()
+	_show_intent()
+	var row := Rect2(LIST.position, Vector2(LIST.size.x, 46))
+	for action in state.available_actions(PLAYER):
+		if action.kind != BattleAction.Kind.MOVE:
+			continue
+		var move := ContentCatalog.move(action.move_id)
+		if move.is_instinct:
+			continue
+		var button := _add_button(move.display_name, "switch", row)
+		BattleArt.picture(button.content, BattleArt.affinity_texture(move.affinity), Vector2(12, 14))
+		BattleArt.text(button.content, move.display_name, Vector2(36, 6), BattleArt.CREAM)
+		BattleArt.text_right(button.content, "%s, power %d" % [move.affinity, move.power], Vector2(row.size.x - 14, 6), BattleArt.MINT)
+		BattleArt.text(button.content, move.description, Vector2(36, 22), BattleArt.MINT)
+		button.pressed.connect(_chosen.emit.bind(action))
+		row.position.y += 50
+	_add_back("Techniques")
+	(menu.get_child(0) as BattleButton).grab_focus()
+
+
+func _open_party() -> void:
+	_close_menu()
+	_show_intent()
+	var actions := state.available_actions(PLAYER)
+	_add_party(func(index: int) -> bool: return actions.any(BattleAction.switch_to(index).equals))
+	_add_back("Switch")
+
+
+## After a faint somebody has to come in, so there is no way back.
+func _open_replacements() -> void:
+	_close_menu()
+	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted())
+	var question := BattleArt.frame(menu, "card_opponent", BACK)
+	BattleArt.text(question, "Who comes in next?", Vector2(14, 15), BattleArt.CREAM)
+
+
+## The whole party, at most six. Only those for whom `can_enter` is true can be
+## chosen, and the first of them gets the focus.
+func _add_party(can_enter: Callable) -> void:
+	var first: BattleButton
+	for index in _parties[PLAYER].size():
+		var creature: CreatureInstance = _parties[PLAYER][index]
+		var at := LIST.position + Vector2(197 * (index % 2), 50 * (index / 2))
+		var button := _add_button("Party%d" % index, "switch", Rect2(at, Vector2(193, 46)), can_enter.call(index))
+		_fill_party_button(button.content, creature)
+		button.pressed.connect(func() -> void: _chosen.emit(BattleAction.switch_to(index)))
+		if first == null and not button.disabled:
+			first = button
+	first.grab_focus()
+
+
+func _fill_party_button(content: Control, creature: CreatureInstance) -> void:
+	var affinities := creature.definition.affinities()
+	for place in affinities.size():
+		var y := 15.0 if affinities.size() == 1 else 6.0 + 17 * place
+		BattleArt.picture(content, BattleArt.affinity_texture(affinities[place]), Vector2(10, y))
+	BattleArt.text(content, creature.nickname, Vector2(31, 6), BattleArt.CREAM)
+	BattleArt.text_right(content, "Lv. %d" % creature.level, Vector2(181, 6), BattleArt.CREAM)
+	if creature.is_fainted():
+		BattleArt.text(content, "Fainted", Vector2(31, 22), BattleArt.BRASS)
+		return
+	var bar := BattleHpBar.new(Rect2(31, 25, 64, BattleHpBar.HEIGHT))
+	bar.max_hp = creature.max_hp()
+	bar.hp = creature.current_hp
+	content.add_child(bar)
+	BattleArt.text(content, "%d / %d" % [creature.current_hp, creature.max_hp()], Vector2(100, 22), BattleArt.MINT)
+	if not creature.status.is_empty():
+		BattleArt.picture(content, BattleArt.texture("status_" + creature.status), Vector2(165, 22))
+
+
+func _add_back(command: String) -> void:
+	_go_back = _open_commands.bind(command)
+	var button := _add_button("Back", "withdraw", BACK)
+	BattleArt.text(button.content, "BACK", Vector2(14, 15), BattleArt.CREAM)
+	button.pressed.connect(_go_back)
+
+
+## `note` is a short second line.
+func _add_command(id: String, look: String, rect: Rect2, note := "", usable := true) -> BattleButton:
+	var button := _add_button(id, look, rect, usable)
+	if id == "Offer Food":
+		var treat := treat_to_offer()
+		var picture := load("res://assets/gen/item_%s.png" % (treat.id if treat != null else &"moss_biscuit"))
+		BattleArt.picture(button.content, picture, Vector2(10, 10))
+	else:
+		BattleArt.picture(button.content, BattleArt.texture("command_" + look), Vector2(10, 10))
+	BattleArt.text(button.content, id.to_upper(), Vector2(37, 15 if note.is_empty() else 7), BattleArt.CREAM)
+	BattleArt.text(button.content, note, Vector2(37, 21), BattleArt.MINT)
+	return button
+
+
+func _add_button(id: String, look: String, rect: Rect2, usable := true) -> BattleButton:
+	var button := BattleButton.new(id, look, rect)
+	button.set_usable(usable)
+	button.focus_entered.connect(func() -> void: _show_hint(button.hint))
+	menu.add_child(button)
+	return button
+
+
+## `move_id` matters only for moves.
+func _find(actions: Array[BattleAction], kind: BattleAction.Kind, move_id := &"") -> BattleAction:
+	for action in actions:
+		if action.kind == kind and (kind != BattleAction.Kind.MOVE or action.move_id == move_id):
+			return action
+	return null
+
+
+func _instinct_of(creature: CreatureInstance) -> MoveDefinition:
+	for id in creature.equipped_moves:
+		var move := ContentCatalog.move(id)
+		if move.is_instinct:
+			return move
+	return null
+
+
+func _close_menu() -> void:
+	_go_back = Callable()
+	_hint.hide()
+	_bubble.hide()
+	for child in menu.get_children():
+		# Out of the tree at once, so that nothing can be chosen twice.
+		menu.remove_child(child)
+		child.queue_free()
+
+
+func _show_hint(words: String) -> void:
+	_label_of(_hint).text = "%s\n%s" % [BattleText.intent(state.enemy_intent(), _names[OPPONENT]), words]
+
+
+## The kind of move the opponent is about to make, over its head. When it will
+## miss its turn, the status that is to blame.
+func _show_intent() -> void:
+	var intent := state.enemy_intent()
+	var actor := actors[OPPONENT]
+	var picture := "intent_" + intent if not intent.is_empty() else "status_" + state.active(OPPONENT).status
+	_bubble_icon.texture = BattleArt.texture(picture)
+	var at := actor.position + Vector2(minf(actor.reach.x, 90) - 4, -actor.reach.y - 18)
+	_bubble.position = at.clamp(Vector2.ZERO, VIEW_SIZE - BUBBLE).round()
+	_bubble.show()
+
+
+## Keys and gamepad buttons work the same on every button, and at once when
+## pressed: whoever keeps holding the key hurries the turn that follows.
+func _input(event: InputEvent) -> void:
+	if not visible or menu.get_child_count() == 0:
+		return
+	var focused := get_viewport().gui_get_focus_owner() as BattleButton
+	if event.is_action_pressed("ui_cancel") and _go_back.is_valid():
+		_go_back.call()
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		if focused != null:
+			focused.pressed.emit()
+	elif event is InputEventKey and focused != null:
+		var next: Control
+		for action in WALK_KEYS:
+			if event.is_action_pressed(action, true):
+				next = focused.find_valid_focus_neighbor(WALK_KEYS[action])
+		if next == null:
+			return
+		next.grab_focus()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+# --- Building ---
+
+
+func _build() -> void:
+	# Nothing behind the battle can be clicked.
+	mouse_filter = MOUSE_FILTER_STOP
+	_view = Control.new()
+	_view.size = VIEW_SIZE
+	_view.scale = Vector2.ONE * BattleActor.VIEW_SCALE
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_view.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_view)
+	BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
+	for side in [PLAYER, OPPONENT]:
+		actors.append(BattleActor.new(side, FEET[side]))
+		cards.append(BattleCard.new(side, CARDS[side]))
+	for side in [OPPONENT, PLAYER]:
+		_view.add_child(actors[side])
+	for card in cards:
+		_view.add_child(card)
+	_bubble = BattleArt.picture(_view, BattleArt.texture("intent_bubble"), Vector2.ZERO)
+	_bubble_icon = BattleArt.picture(_bubble, null, Vector2(6, 5))
+	_hint = _add_text_box(HINT)
+	_message = _add_text_box(ROW)
+	_label_of(_message).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	menu = Control.new()
+	menu.mouse_filter = MOUSE_FILTER_IGNORE
+	_view.add_child(menu)
+
+
+func _add_text_box(rect: Rect2) -> NinePatchRect:
+	var box := BattleArt.frame(_view, "card_opponent", rect)
+	BattleArt.text(box, "", Vector2(12, 5), BattleArt.CREAM, rect.size - Vector2(24, 9))
+	return box
+
+
+func _label_of(box: NinePatchRect) -> Label:
+	return box.get_child(0) as Label

@@ -97,7 +97,7 @@ func _add_newcomer() -> void:
 	_newcomer.behavior = definition.behavior
 	_newcomer.creature_texture = definition.battle_texture
 	_newcomer.position = NEWCOMER_PLACE
-	_newcomer.approached.connect(world.encounter_requested.emit)
+	_newcomer.approached.connect(world.start_encounter.bind(_newcomer).unbind(2))
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = NEWCOMER_REACH

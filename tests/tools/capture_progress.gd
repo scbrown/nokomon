@@ -81,10 +81,12 @@ func _creature(id: StringName, level: int, given_name := "") -> CreatureInstance
 
 
 func _win(main: Main) -> void:
-	main._on_encounter_requested("Mossling", "curious")
-	main.battle.enemy_creature.current_hp = 1
-	(main.battle.command_grid.get_child(0) as Button).pressed.emit()
-	await main.battle.battle_finished
+	main.world.start_encounter(main.world.creature_named("Mossling"))
+	main.battle.state.active(1).current_hp = 1
+	while main.battle.visible:
+		if main.battle.menu.get_child_count() > 0:
+			main.battle._chosen.emit(main.battle.state.available_actions(0)[0])
+		await process_frame
 
 
 func _save(picture: String) -> void:

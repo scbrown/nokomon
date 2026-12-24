@@ -13,7 +13,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	main.world.set_player_input_enabled(false)
-	var ampust: CreatureInstance = main.battle.player_creature
+	var ampust: CreatureInstance = main.session.party[0]
 
 	# Only Ampust: it has no attachment points, so nothing can wear a cosmetic.
 	main._on_item_action_requested(&"copper_goggles")
@@ -26,7 +26,7 @@ func _run() -> void:
 
 	# Befriend a Brackenewt; the goggles go on its head.
 	var newt := CreatureInstance.new(load("res://src/data/creatures/brackenewt.tres"), 4)
-	main._on_creature_befriended(newt)
+	main.session.add_friend(newt)
 	_give(main, &"copper_goggles", 1)
 	_expect(newt.cosmetics == {&"head": &"copper_goggles"}, "Brackenewt wears goggles on its head")
 	_expect(main.notice.text == "Brackenewt now wears the Copper Goggles.", "wear notice")
@@ -52,17 +52,19 @@ func _run() -> void:
 
 	# Meeting a dressed companion in battle draws its cosmetics frame by frame.
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 4)
-	main._on_creature_befriended(vole)
+	main.session.add_friend(vole)
 	_give(main, &"copper_goggles", 2)
 	_expect(vole.cosmetics == {&"head": &"copper_goggles"}, "another companion gets them")
 	_expect(newt.cosmetics == {&"neck": &"green_neckerchief"}, "one friend at a time wears them")
 	_expect(world_newt.cosmetics.size() == 1, "in the world too")
-	main._on_encounter_requested("Cindervole", "wary")
-	var layer: CosmeticLayer = main.battle.enemy_texture.cosmetic_layer
+	main.world.start_encounter(main.world.creature_named("Cindervole"))
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	var layer: CosmeticLayer = main.battle.actors[1].portrait.cosmetic_layer
 	_expect(layer != null and layer.cosmetics == vole.cosmetics, "battle portrait wears the companion's goggles")
-	_expect(main.battle.enemy_creature.cosmetics == vole.cosmetics, "enemy instance carries cosmetics")
+	_expect(main.battle.state.active(1).cosmetics == vole.cosmetics, "enemy instance carries cosmetics")
 	await process_frame
-	_expect(layer != null and layer.size == main.battle.enemy_texture.size, "cosmetic layer fills the portrait")
+	_expect(layer != null and layer.size == main.battle.actors[1].portrait.size, "cosmetic layer fills the portrait")
 	_expect(
 		AttachmentPoints.accessory_texture(&"copper_goggles") == AttachmentPoints.accessory_texture(&"copper_goggles"),
 		"accessory texture stays loaded between draws"
@@ -77,13 +79,15 @@ func _run() -> void:
 
 	# A wild creature with no dressed companion wears nothing.
 	main.battle.hide()
-	main._on_encounter_requested("Gloamoth", "aggressive")
-	_expect(main.battle.enemy_texture.cosmetic_layer.cosmetics.is_empty(), "wild creature wears nothing")
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	_expect(main.battle.actors[1].portrait.cosmetic_layer.cosmetics.is_empty(), "wild creature wears nothing")
 
 	# The real USE path with the satchel open: the result is visible there and kept on close.
 	main.battle.hide()
 	var moss := CreatureInstance.new(load("res://src/data/creatures/mossling.tres"), 4)
-	main._on_creature_befriended(moss)
+	main.session.add_friend(moss)
 	main._open_inventory()
 	var satchel: InventoryScreen = main.inventory
 	satchel._on_category_pressed(InventoryItemDefinition.Category.COSMETICS)

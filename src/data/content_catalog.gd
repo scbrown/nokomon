@@ -48,6 +48,10 @@ static func item(id: StringName) -> InventoryItemDefinition:
 	return _folder("items").get(id)
 
 
+static func encounter(id: StringName) -> EncounterDefinition:
+	return _folder("encounters").get(id)
+
+
 static func spawn(id: StringName) -> SpawnDefinition:
 	return _folder("spawns").get(id)
 
@@ -78,6 +82,10 @@ static func recruitment_conditions() -> Array[RecruitmentCondition]:
 
 static func adaptations() -> Array[AdaptationDefinition]:
 	return Array(_folder("adaptations").values(), TYPE_OBJECT, &"Resource", AdaptationDefinition)
+
+
+static func encounters() -> Array[EncounterDefinition]:
+	return Array(_folder("encounters").values(), TYPE_OBJECT, &"Resource", EncounterDefinition)
 
 
 static func spawns() -> Array[SpawnDefinition]:
