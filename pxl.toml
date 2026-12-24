@@ -3224,3 +3224,164 @@ out = "assets/gen/habitat_goods_butter.png"
 scale = 1
 sprite = "journal_places"
 out = "assets/gen/journal_places.png"
+
+# === set: the old ones ===
+[[images]]
+scale = 1
+sprite = "old_water_town"
+out = "assets/gen/old_water_town.png"
+
+[[images]]
+scale = 1
+sprite = "old_water_pool"
+out = "assets/gen/old_water_pool.png"
+
+[[images]]
+scale = 1
+sprite = "old_water_both"
+out = "assets/gen/old_water_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_crown"
+out = "assets/gen/old_crown.png"
+
+[[images]]
+scale = 1
+sprite = "old_snow"
+out = "assets/gen/old_snow.png"
+
+[[images]]
+scale = 1
+sprite = "old_empty"
+out = "assets/gen/old_empty.png"
+
+[[images]]
+scale = 1
+sprite = "old_silence"
+out = "assets/gen/old_silence.png"
+
+[[images]]
+scale = 1
+sprite = "old_person"
+out = "assets/gen/old_person.png"
+
+[[images]]
+scale = 1
+sprite = "old_paw"
+out = "assets/gen/old_paw.png"
+
+[[images]]
+scale = 1
+sprite = "old_both"
+out = "assets/gen/old_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_nobody"
+out = "assets/gen/old_nobody.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_lake"
+out = "assets/gen/old_line_lake.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_hooves"
+out = "assets/gen/old_line_hooves.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_walls"
+out = "assets/gen/old_line_walls.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_barley"
+out = "assets/gen/old_line_barley.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_open"
+out = "assets/gen/old_line_open.png"
+
+[[images]]
+scale = 1
+sprite = "old_leaf"
+out = "assets/gen/old_leaf.png"
+
+[[images]]
+scale = 1
+sprite = "old_sun_low"
+out = "assets/gen/old_sun_low.png"
+
+[[images]]
+scale = 1
+sprite = "old_stones"
+out = "assets/gen/old_stones.png"
+
+[[images]]
+scale = 1
+sprite = "old_ahead"
+out = "assets/gen/old_ahead.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_many"
+out = "assets/gen/old_row_many.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_few"
+out = "assets/gen/old_row_few.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_none"
+out = "assets/gen/old_row_none.png"
+
+[[images]]
+scale = 1
+sprite = "old_wave"
+out = "assets/gen/old_wave.png"
+
+[[images]]
+scale = 1
+sprite = "old_points"
+out = "assets/gen/old_points.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_people"
+out = "assets/gen/old_stone_people.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_creatures"
+out = "assets/gen/old_stone_creatures.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_both"
+out = "assets/gen/old_stone_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_nobody"
+out = "assets/gen/old_stone_nobody.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_around"
+out = "assets/gen/old_ground_around.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_through"
+out = "assets/gen/old_ground_through.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_lane"
+out = "assets/gen/old_ground_lane.png"
