@@ -209,6 +209,11 @@ out = "assets/gen/battle/intent_bubble.png"
 
 [[images]]
 scale = 1
+sprite = "battle_creature_shadow"
+out = "assets/gen/battle/creature_shadow.png"
+
+[[images]]
+scale = 1
 sprite = "battle_hp_trough"
 out = "assets/gen/battle/hp_trough.png"
 
@@ -366,6 +371,11 @@ out = "assets/gen/battle/intent_hinder.png"
 scale = 1
 sprite = "battle_intent_recover"
 out = "assets/gen/battle/intent_recover.png"
+
+[[images]]
+scale = 1
+composition = "battle_backdrop_forest"
+out = "assets/gen/battle/backdrop_forest.png"
 #
 #
 # === set: water and mill ===
