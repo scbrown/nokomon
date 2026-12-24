@@ -34,7 +34,7 @@ var _message: Label
 var _options: VBoxContainer
 var _entry: LineEdit
 var _board: NamingBoard
-var _hint: Label
+var _hint: PromptLabel
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
 
@@ -50,7 +50,7 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	_speaker.text = speaker
 	_speaker.show()
 	_show_portrait(portrait_of(speaker))
-	_hint.text = "F / A  CONTINUE"
+	_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
 	for line in lines:
 		_message.text = line
 		await _answered
@@ -79,7 +79,9 @@ func choose(question: String, options: PackedStringArray) -> int:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "W / S  SELECT    F / A  CHOOSE"
+	_hint.show_prompt(
+		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
+	)
 	for index in options.size():
 		_add_option(options[index], index)
 	(_options.get_child(0) as Button).grab_focus()
@@ -96,7 +98,11 @@ func ask(question: String, suggestion: String) -> String:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "TYPE, OR PICK LETTERS    ENTER / START  DONE"
+	_hint.show_prompt(
+		"TYPE, OR PICK LETTERS    {ui_accept}  DONE",
+		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+		"TAP THE LETTERS, THEN DONE"
+	)
 	_entry.text = suggestion
 	_entry.show()
 	_board.open()
@@ -244,8 +250,9 @@ func _build_interface() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-func _add_label(parent: Control, look: StringName) -> Label:
-	var label := InventoryScreen.make_label(look)
+func _add_label(parent: Control, look: StringName) -> PromptLabel:
+	var label := PromptLabel.new()
+	label.theme_type_variation = look
 	parent.add_child(label)
 	return label
 

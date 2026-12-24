@@ -8,7 +8,6 @@ signal close_requested
 
 const PIXEL := InventoryScreen.PIXEL
 const UNSEEN: Shader = preload("res://src/ui/journal/unseen.gdshader")
-const HINTS := "Q E / LB RB  PAGE    ESC / B  BACK"
 const PICTURE_ROOM := Vector2(300, 192)
 ## The part of a picture that looks out of its tab, in its own pixels.
 const TAB_PICTURE := Vector2(28, 15)
@@ -42,6 +41,7 @@ var _leaf: TextureRect
 var _turning: PanelContainer
 var _turn: Tween
 var _status: Label
+var _back: Button
 var _swiped := 0.0
 
 
@@ -77,18 +77,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close_requested.emit()
-	elif event is InputEventKey and event.pressed:
-		match event.physical_keycode:
-			KEY_Q:
-				_turn_by(-1)
-			KEY_E:
-				_turn_by(1)
-	elif event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_LEFT_SHOULDER:
-				_turn_by(-1)
-			JOY_BUTTON_RIGHT_SHOULDER:
-				_turn_by(1)
+	elif event.is_action_pressed("page_previous"):
+		_turn_by(-1)
+	elif event.is_action_pressed("page_next"):
+		_turn_by(1)
 
 
 ## The tab with the focus gets everything first. Without this a stick that is held
@@ -416,18 +408,24 @@ func _build_footer() -> void:
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_status)
-	var hints := InventoryScreen.make_label(&"BrassLabel")
-	hints.text = HINTS
+	var hints := PromptLabel.new()
+	hints.theme_type_variation = &"BrassLabel"
+	hints.show_prompt("{page_previous} / {page_next}  TURN THE PAGE", "", "TAP OR SWIPE  TURN THE PAGE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(hints)
 	# For the mouse and touch.
-	var back := Button.new()
-	back.text = "BACK"
-	back.custom_minimum_size = Vector2(120, 48)
-	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back.focus_mode = Control.FOCUS_NONE
-	back.pressed.connect(close_requested.emit)
-	row.add_child(back)
+	_back = Button.new()
+	_back.custom_minimum_size = Vector2(160, 48)
+	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_back.focus_mode = Control.FOCUS_NONE
+	_back.pressed.connect(close_requested.emit)
+	row.add_child(_back)
+	add_to_group(Prompts.GROUP)
+	refresh_prompts()
+
+
+func refresh_prompts() -> void:
+	_back.text = Prompts.fill("{ui_cancel}  BACK", "", "BACK")
 
 
 func _add(parent: Control, look: StringName, text: String) -> Label:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/world/exploration_world.tscn" id="2_world"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="5_dialogue"]
 [ext_resource type="Script" path="res://src/ui/party/party_screen.gd" id="6_party"]
 [ext_resource type="Script" path="res://src/ui/progress/progress_screen.gd" id="6_progress"]
+[ext_resource type="Script" path="res://src/ui/prompts/prompt_label.gd" id="9_prompt"]
+[ext_resource type="Script" path="res://src/ui/controls/touch_controls.gd" id="10_touch"]
 [ext_resource type="Script" path="res://src/ui/notice/notice_line.gd" id="7_notice"]
 [ext_resource type="Script" path="res://src/ui/pause/pause_menu.gd" id="8_pause"]
 [ext_resource type="Script" path="res://src/ui/journal/journal_screen.gd" id="9_journal"]
@@ -49,6 +51,7 @@ grow_vertical = 0
 label_settings = ExtResource("9_letters")
 text = "CONTROLS"
 horizontal_alignment = 1
+script = ExtResource("9_prompt")
 
 [node name="InventoryScreen" parent="Interface" instance=ExtResource("3_inventory")]
 anchors_preset = 15
@@ -108,3 +111,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("8_pause")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("10_touch")
