@@ -80,6 +80,12 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
+for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
+take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
+
+<img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
