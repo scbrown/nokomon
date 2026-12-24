@@ -75,9 +75,12 @@ func who_answers(place: Vector2) -> VisibleCreature:
 func who_waits() -> VisibleCreature:
 	if not world.player.input_enabled:
 		return null
-	var creature := who_answers(world.player.position)
-	var rules := creature.behavior_rules as CuriousBehavior if creature != null else null
-	return creature if rules != null and creature.waits_for_player() and not rules.is_left_be else null
+	for reach in ExplorationWorld.REACHES:
+		var creature := who_answers(world.player.position + world.player.ahead() * reach)
+		var rules := creature.behavior_rules as CuriousBehavior if creature != null else null
+		if rules != null and creature.waits_for_player() and not rules.is_left_be:
+			return creature
+	return null
 
 
 ## Any encounter, with one of these creatures or with one of a world feature.

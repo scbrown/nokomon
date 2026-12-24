@@ -83,16 +83,18 @@ func _test_who_waits_is_meant() -> void:
 	_expect(_main.dialogue._speaker.text == "Corin Vale", "then Corin can be spoken to: %s" % _main.dialogue._speaker.text)
 	_end()
 
-	# Straight behind Corin it cannot come nearer, and waits there.
-	await _start()
-	moss = _main.world.creature_named("Mossling")
-	moss.move_feet(Vector2(1090, 501), BEFORE_CORIN, 1.0)
-	_main.world.place_player(BEFORE_CORIN)
-	_main.world.player.face("right")
-	await _until(func() -> bool: return moss.waits_for_player())
-	await _key(KEY_F)
-	_expect(_main.dialogue._message.text.begins_with("Mossling has come over"), "Corin does not keep it off: %s" % _main.dialogue._message.text)
-	_end()
+	# Straight behind Corin it cannot come nearer, and waits there, within reach of a hand
+	# held out.
+	for before: Vector2 in [BEFORE_CORIN, BEFORE_CORIN - Vector2(26, 0)]:
+		await _start()
+		moss = _main.world.creature_named("Mossling")
+		moss.move_feet(Vector2(1090, 501), before, 1.0)
+		_main.world.place_player(before)
+		_main.world.player.face("right")
+		await _until(func() -> bool: return moss.waits_for_player())
+		await _key(KEY_F)
+		_expect(_main.dialogue._message.text.begins_with("Mossling has come over"), "from %s Corin does not keep it off: %s" % [before, _main.dialogue._message.text])
+		_end()
 
 
 func _test_familiar_stays_on_the_road() -> void:

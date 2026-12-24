@@ -369,7 +369,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 `CreatureDefinition.behavior` decides how a wild creature treats the player. The
 numbers are constants in `src/world/behavior/` (**Proposal**).
 
-- **Curious:** notices the player, comes over and waits within reach.
+- **Curious:** notices the player, comes over and waits within reach. If somebody
+  stands in its way, it waits on their other side.
 - **Wary:** watches, then runs when the player comes close, hides, and returns
   after a few seconds. Whoever stands still for a second while it watches or runs
   is trusted and may walk up to it.
@@ -1019,7 +1020,11 @@ a button:
   (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
   feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
   point over what answers, or `NOBODY`. A feature that answers only when nothing else
-  does, such as the familiar, says so in `answers_last()`.
+  does, such as the familiar, says so in `answers_last()`. Whoever `answers_first()`, such
+  as Corin, is not asked at all while a creature that has come over waits in reach.
+- The player stays 60 units below the upper edge of the world and of the farms, so that
+  their head stays in the picture. At the sides they may walk to the edge, where the ways
+  out are.
 - "There is nothing close enough" goes away as soon as anything opens.
 - A key that was already down when a menu, a battle, a talk or a box for a name opened
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
