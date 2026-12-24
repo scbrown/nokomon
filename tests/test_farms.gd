@@ -7,6 +7,7 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const Folk := preload("res://src/world/features/farm_folk.gd")
 const OldPath := preload("res://src/world/features/old_path.gd")
+const Slag := preload("res://src/world/features/slag.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
 const IN_TOWN := Vector2(60, 456)
 ## Every place on this grid is looked at.
@@ -110,6 +111,7 @@ func _test_everything_can_be_reached() -> void:
 			goals[place.name] = [place.place, place.reach]
 		for stone in Landmarks.STONES:
 			goals["stone %s" % stone] = [stone, Landmarks.REACH]
+		goals.merge({"the slag board": [Slag.BOARD, Slag.BOARD_REACH], "the gap in the lime": [Slag.GAP, Slag.GAP_REACH], "the puddle": [Slag.PUDDLE, Slag.WATER_REACH], "the pond": [Slag.POND, Slag.WATER_REACH]})
 		for part in OldPath.LOADS:
 			goals[part] = [OldPath.LOADS[part].place, OldPath.REACH]
 		for goal: String in goals:
@@ -122,7 +124,7 @@ func _test_everything_can_be_reached() -> void:
 	facts.set_fact(FarmsLayout.FIELD_LEFT, false)
 	facts.set_fact(FarmsLayout.UNDERPASS_BUILT, false)
 	facts.set_fact(PathDecision.FACT, PathDecision.UNDECIDED)
-	_expect(_spawns().size() == 5, "all five creatures live here")
+	_expect(_spawns().size() == 6, "all six creatures live here")
 
 
 func _test_signposts_and_gate() -> void:

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/hodmadross_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/hodmadross_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/let_it_through.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/hodmadross.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_spent.png" id="pose_spent"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"hodmadross"
+species_name = "Hodmadross"
+species_text = "It drinks where slag runs into the water, and keeps what it drinks. Each whorl of its shell is a year of that, turned to glass."
+habits = "Slow, and shy of quick steps. By day it is shut, unless it is wet out."
+diet = "Foul water. Food does not win it over."
+face = Vector2i(11, 15)
+affinity = &"Poison"
+habitat = Array[StringName]([&"farmland"])
+rarity = 1
+base_max_hp = 35
+attack = 11
+defense = 14
+speed = 6
+trait_id = &"locked_away"
+base_exp = 600
+learnset = Dictionary[StringName, int]({
+&"slag_glass": 1,
+&"slick_trail": 1,
+&"shell_roll": 1,
+&"take_it_in": 1,
+&"let_it_out": 8,
+&"glass_lid": 11
+})
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})
