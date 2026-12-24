@@ -765,7 +765,7 @@ func _practice() -> bool:
 	var hands = player.hands
 	var nearest: VisibleCreature
 	for creature: VisibleCreature in hands.world._creatures:
-		if creature.is_away or not creature.spawn.roams:
+		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
 			continue
 		var here: Vector2 = hands.world.player.position
 		if nearest == null or creature.feet().distance_to(here) < nearest.feet().distance_to(here):
