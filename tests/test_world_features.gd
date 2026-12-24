@@ -1,5 +1,7 @@
 extends SceneTree
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 
 
@@ -23,6 +25,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var world := ExplorationWorld.new()
 	root.add_child(world)
 	var session := GameSession.new()

@@ -22,6 +22,11 @@ The script imports the project first, so it works on a fresh checkout. Last it r
 `tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
+A test that lets the game run begins with `SteadyClock.start_again(self)`, from
+`tests/fixtures/steady_clock.gd`. The game then takes exactly one step of a sixtieth of
+a second for each frame, so a busy computer changes nothing, and nothing waits for the
+clock on the wall. `tests/test_steady_clock.gd` finds a test that forgets it.
+
 ## Build the game
 
 ```sh

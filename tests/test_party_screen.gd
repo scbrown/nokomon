@@ -3,6 +3,7 @@ extends SceneTree
 ## running game with a temporary save: once with the keyboard only, once with a
 ## gamepad only, in the smallest window.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const KEYS: Dictionary[String, Key] = {
 	"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "choose": KEY_F, "back": KEY_ESCAPE,
 	"party": KEY_P, "satchel": KEY_TAB, "next pocket": KEY_E, "use": KEY_ENTER, "satchel right": KEY_RIGHT,
@@ -28,8 +29,9 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	root.size = Vector2i(640, 360)
-	Engine.time_scale = 8.0
 	for gamepad: bool in [false, true]:
 		_gamepad = gamepad
 		_folder = DirAccess.create_temp("nokomon_party_test")

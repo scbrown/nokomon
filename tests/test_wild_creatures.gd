@@ -3,6 +3,7 @@ extends SceneTree
 ## comes over, Cindervole runs or stays, Gloamoth stalks and charges. Then what
 ## becomes of them after an encounter, and where they never go.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const State := CreatureBehavior.State
 
 var failures := 0
@@ -19,9 +20,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Eight times as fast, in the same steps as the game.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_wild_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _start()

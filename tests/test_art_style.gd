@@ -3,6 +3,7 @@ extends SceneTree
 ## without a gap, stands out from the forest floor and has a shadow of whole pixels.
 ## Neckwear goes around its wearer, and no two things share a sign.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## The outline color of everything that lives or grows.
 const INK := Color("#172422")
 const GEN := "res://assets/gen/%s.png"
@@ -33,6 +34,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_check_frames("player", load("res://assets/gen/player/player_frames.tres"))
 	for id in PEOPLE:
 		_check_frames(id, load("res://assets/people/%s_frames.tres" % id))

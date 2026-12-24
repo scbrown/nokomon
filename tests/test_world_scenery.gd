@@ -2,6 +2,7 @@ extends SceneTree
 ## The scenery of town and forest: ground without holes or hard lines, one pixel
 ## size for everything, solid buildings, and free places for whoever lives here.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const PIXEL := ExplorationWorld.PIXEL
 const PLAYER_HEIGHT := 24 * PIXEL
 const FLOOR_FILE := "res://assets/world/fernwood_floor.png"
@@ -19,6 +20,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	world = ExplorationWorld.new()
 	root.add_child(world)
 	world.set_player_input_enabled(false)
