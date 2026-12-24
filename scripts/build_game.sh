@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Build the game with a pinned Godot and its export templates.
+#
+# Usage: scripts/build_game.sh web|linux|windows [...]
+#
+# Each build replaces build/<target>/. The first run downloads Godot and the
+# export templates (1.3 GB) and keeps the four files it needs (330 MB) in
+# build/tools/; set NOKOMON_BUILD_TOOLS to share that folder between checkouts.
+# Every file is checked against its checksum before each use. Nothing outside
+# the project and that folder is read or written, and no window is opened.
+set -euo pipefail
+
+version=4.7.1
+release="https://github.com/godotengine/godot/releases/download/$version-stable"
+editor="Godot_v$version-stable_linux.x86_64"
+templates="Godot_v$version-stable_export_templates.tpz"
+
+template_dir="xdg/godot/export_templates/$version.stable"
+
+# The two official archives; their sha512 match the release's SHA512-SUMS.txt.
+editor_zip_sha256="c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba"
+templates_sha256="86409db6200b6f8fd3230989c2d2002851f3dd18acf11d7bdbafddf5a0dd0f72"
+# The files used from them.
+editor_sha256="32f8d7596c4b41185512b1c49d69f2da3be018fd784a53e349fa92a98a97bcde"
+web_template_sha256="b7b7d7da29fc6cc2f4934fdd26cc571a40e7af57f716ea3eb7e18da720dae28a"
+linux_template_sha256="2cb27aee3f7fdf763d0ae16972f6975606959a071f4cd33f6ef1429eb8385049"
+windows_template_sha256="76269a403bb832599edeee4432a5b7a7e88c018eb5c9c798dfd8289359b0ec07"
+
+archive_sums="\
+$editor_zip_sha256  $editor.zip
+$templates_sha256  $templates"
+tool_sums="\
+$editor_sha256  $editor
+$web_template_sha256  $template_dir/web_nothreads_release.zip
+$linux_template_sha256  $template_dir/linux_release.x86_64
+$windows_template_sha256  $template_dir/windows_release_x86_64.exe"
+
+usage() {
+	echo "Usage: scripts/build_game.sh web|linux|windows [...]" >&2
+	exit 2
+}
+
+[[ $# -gt 0 ]] || usage
+for target in "$@"; do
+	[[ $target =~ ^(web|linux|windows)$ ]] || usage
+done
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+mkdir -p build
+# Keeps Godot from importing the builds as part of the project.
+touch build/.gdignore
+tools="${NOKOMON_BUILD_TOOLS:-build/tools}"
+mkdir -p "$tools"
+tools="$(cd "$tools" && pwd)"
+
+tools_are_good() {
+	(cd "$tools" && sha256sum --check >/dev/null 2>&1 <<<"$tool_sums")
+}
+
+fetch_tools() {
+	local download
+	download="$(mktemp -d "$tools/download.XXXXXX")"
+	# shellcheck disable=SC2064
+	trap "rm -rf '$download'" EXIT
+	echo "Downloading Godot $version and its export templates"
+	curl --fail --silent --show-error --location --retry 3 --parallel \
+		--output "$download/$editor.zip" "$release/$editor.zip" \
+		--output "$download/$templates" "$release/$templates"
+	(cd "$download" && sha256sum --check <<<"$archive_sums")
+	mkdir -p "$tools/$template_dir"
+	unzip -q -o "$download/$editor.zip" "$editor" -d "$tools"
+	unzip -q -o -j "$download/$templates" templates/web_nothreads_release.zip \
+		templates/linux_release.x86_64 templates/windows_release_x86_64.exe \
+		-d "$tools/$template_dir"
+	chmod +x "$tools/$editor"
+	rm -rf "$download"
+	trap - EXIT
+}
+
+tools_are_good || fetch_tools
+tools_are_good || {
+	echo "The build tools in $tools do not match their checksums" >&2
+	exit 1
+}
+
+# Without a display, even an engine error cannot open a dialog. Godot finds the
+# templates through XDG_DATA_HOME, so installed ones are neither used nor changed.
+unset DISPLAY WAYLAND_DISPLAY
+export XDG_DATA_HOME="$tools/xdg" XDG_CONFIG_HOME="$tools/xdg" XDG_CACHE_HOME="$tools/xdg"
+
+# Godot can report an error and still exit with 0.
+run_godot() {
+	local log status=0
+	log="$(mktemp -p "$tools")"
+	timeout 600 "$tools/$editor" --headless --path . "$@" >"$log" 2>&1 || status=$?
+	if [[ $status -ne 0 ]] || grep -q 'ERROR' "$log"; then
+		cat "$log" >&2
+		rm -f "$log"
+		echo "Godot failed (exit $status): $*" >&2
+		return 1
+	fi
+	rm -f "$log"
+}
+
+echo "Importing the project"
+run_godot --editor --import --quit
+
+for target in "$@"; do
+	case $target in
+		web) preset=Web file=index.html pack=index.pck ;;
+		linux) preset=Linux file=nokomon.x86_64 pack=nokomon.pck ;;
+		windows) preset=Windows file=nokomon.exe pack=nokomon.pck ;;
+	esac
+	echo "Building $target"
+	rm -rf "build/$target"
+	mkdir -p "build/$target"
+	run_godot --export-release "$preset" "build/$target/$file"
+	[[ -s build/$target/$file && -s build/$target/$pack ]] || {
+		echo "Godot wrote no $target build" >&2
+		exit 1
+	}
+	(cd "build/$target" && sha256sum -- * && du -b --total -- * | tail -n 1)
+done
