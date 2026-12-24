@@ -36,7 +36,7 @@ func _run() -> void:
 	for shot in SHOTS:
 		await _start(shot[4], shot[1], shot[2])
 		if shot[3] == Vector2.ZERO:
-			main.world.player.position = ClinicInside.at(ClinicInside.BY_BACK_STEP)
+			main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BY_BACK_STEP + Vector2(0, -20)), "down")
 		else:
 			main.world.place_player(shot[3])
 		if shot[0].ends_with("less-movement"):
@@ -48,7 +48,7 @@ func _run() -> void:
 		main.free()
 	# The bed asks, and then it is evening.
 	await _start({}, 1, 100)
-	main.world.player.position = ClinicInside.at(ClinicInside.BEDSIDE)
+	main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BEDSIDE), "down")
 	for frame in 30:
 		await physics_frame
 	main.world.try_interact()

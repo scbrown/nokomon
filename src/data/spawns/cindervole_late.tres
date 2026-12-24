@@ -14,4 +14,4 @@ home = Rect2(1210, 650, 200, 240)
 after = &"cindervole"
 always_another = true
 sleeps = 4
-rain_shelter = Vector2(1338, 801)
+rain_shelter = Vector2(1374, 798)

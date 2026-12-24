@@ -6,8 +6,9 @@
 script = ExtResource("1")
 id = &"kilnvole_night"
 creature = &"kilnvole"
-position = Vector2(1720, 900)
+position = Vector2(1860, 500)
 lowest_level = 8
 highest_level = 10
-home = Rect2(1590, 855, 260, 90)
+home = Rect2(1810, 440, 95, 140)
+always_another = true
 comes = 1

@@ -28,17 +28,17 @@ const DRY_SECONDS := 50.0
 
 ## The color of the light through the day. What lies in it is multiplied by it.
 const LIGHT: Array[Array] = [
-	[0.0, Color(1.0, 0.86, 0.72)],
+	[0.0, Color(1.0, 0.91, 0.82)],
 	[50.0, Color(1.0, 1.0, 1.0)],
 	[330.0, Color(1.0, 1.0, 1.0)],
-	[390.0, Color(1.0, 0.82, 0.62)],
-	[480.0, Color(0.9, 0.66, 0.6)],
-	[540.0, Color(0.6, 0.54, 0.7)],
-	[580.0, Color(0.42, 0.48, 0.72)],
-	[740.0, Color(0.42, 0.48, 0.72)],
-	[780.0, Color(1.0, 0.86, 0.72)],
+	[390.0, Color(1.0, 0.89, 0.75)],
+	[480.0, Color(0.94, 0.77, 0.7)],
+	[540.0, Color(0.7, 0.62, 0.74)],
+	[580.0, Color(0.54, 0.54, 0.76)],
+	[740.0, Color(0.54, 0.54, 0.76)],
+	[780.0, Color(1.0, 0.91, 0.82)],
 ]
-## Rain clouds take this much of it.
+## Rain clouds take this much of the full daylight, and less when there is less to take.
 const CLOUDS := Color(0.78, 0.86, 0.92)
 
 ## Counted from 1.
@@ -135,4 +135,4 @@ func light() -> Color:
 			var way: float = (seconds - from) / (LIGHT[index][0] - from)
 			result = (LIGHT[index - 1][1] as Color).lerp(LIGHT[index][1], way)
 			break
-	return result * Color.WHITE.lerp(CLOUDS, rain())
+	return result * Color.WHITE.lerp(CLOUDS, rain() * result.g)

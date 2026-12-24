@@ -72,7 +72,7 @@ func _test_pause() -> void:
 	for code: Key in [KEY_TAB, KEY_P]:
 		await _key(code)
 		_expect(not main.inventory.visible and not main.party_screen.visible, "no other screen over the pause menu")
-	for step in 3:
+	for step in 4:
 		await _stick()
 	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "the stick moves one step for each push")
 	await _pad(JOY_BUTTON_A)

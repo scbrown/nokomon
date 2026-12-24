@@ -14,6 +14,9 @@ const PIXEL := ExplorationWorld.PIXEL
 const SHADE_Z := 1
 ## The light changes in steps this small, so that it is not set in every frame.
 const STEP := 1.5 / 255.0
+## Lamps begin to show on the ground when the light is less than this, and shine fully at that.
+const LAMPS_FROM := 0.84
+const LAMPS_FULL := 0.64
 
 ## Lamplight falls in three rings, each with a broken rim: how far each reaches, and how
 ## strong the light is there.
@@ -38,6 +41,7 @@ uniform vec3 light = vec3(1.0);
 uniform vec3 lamplight = vec3(1.0, 0.9, 0.7);
 uniform vec2 carried;
 uniform float radius = 0.0;
+uniform float lamp_strength = 0.0;
 varying vec2 at;
 
 void vertex() {
@@ -46,7 +50,7 @@ void vertex() {
 
 void fragment() {
 	vec2 cell = floor(at / 3.0);
-	float lamp = texelFetch(lamps, ivec2(cell), 0).r;
+	float lamp = texelFetch(lamps, ivec2(cell), 0).r * lamp_strength;
 	float away = distance(cell * 3.0 + 1.5, carried);
 	float rim = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.0 : 18.0;
 	vec3 color = mix(light, max(light, lamplight), lamp);
@@ -101,6 +105,9 @@ func _show_light() -> void:
 	if _differs(light, _shown_light):
 		_shown_light = light
 		_shade_material.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
+		# By day nobody sees where a lamp shines, not even in the rain.
+		var strength := clampf((LAMPS_FROM - light.get_luminance()) / (LAMPS_FROM - LAMPS_FULL), 0.0, 1.0)
+		_shade_material.set_shader_parameter("lamp_strength", strength)
 		var is_plain_day := not _differs(light, Color.WHITE)
 		_shade.visible = not is_plain_day
 		for shade in _elsewhere:

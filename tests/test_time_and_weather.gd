@@ -21,7 +21,9 @@ const STORY: Array[Vector2] = [
 ## The ground creatures walk on, and the lightest color of three of them.
 const GROUND := Color("#396858")
 const BODIES: Array[Color] = [Color("#bdd28c"), Color("#e7d59e"), Color("#f3e6bd")]
-const PATH := Color("#92673f")
+## A path, and the bare earth beside it.
+const PATH := Color("#bd8b57")
+const EARTH := Color("#926741")
 
 var failures := 0
 var main: Main
@@ -121,6 +123,7 @@ func _test_facts() -> void:
 	var again := WorldClock.from_facts(facts)
 	_expect(again.day == 3 and again.seconds == 600.0 and again.is_raining(), "the time and the weather come back")
 	for nonsense: Variant in [-5, 100000, "noon", true]:
+		facts = WorldState.new()
 		facts.set_fact(WorldClock.SECONDS_FACT, nonsense)
 		again = WorldClock.from_facts(facts)
 		_expect(again.seconds >= 0.0 and again.seconds < WorldClock.DAY_SECONDS, "%s is no time" % nonsense)
@@ -137,7 +140,8 @@ func _test_light() -> void:
 		var floor_light := _brightness(GROUND * light)
 		for body in BODIES:
 			_expect(_contrast(_brightness(body * light), floor_light) >= 2.0, "%s stands out at %d" % [body, second])
-		_expect(_contrast(_brightness(PATH * light), floor_light) >= 1.1, "the path can be seen at %d" % second)
+		_expect(_contrast(_brightness(PATH * light), floor_light) >= 1.4, "the path can be seen at %d" % second)
+		_expect(_contrast(_brightness(EARTH * light), floor_light) >= 1.08, "and the earth at %d" % second)
 		_expect(light.v >= 0.5, "never dark: %s at %d" % [light, second])
 		_expect(absf(light.v - before.v) < 0.05, "no jump at %d" % second)
 		before = light
@@ -254,7 +258,7 @@ func _test_lamps() -> void:
 func _test_bed_and_save() -> void:
 	await _start(PLAIN_DAY)
 	main.session.party[0].receive_damage(3)
-	main.world.player.position = ClinicInside.at(ClinicInside.BEDSIDE)
+	main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BEDSIDE), "down")
 	await _physics(3)
 	await _press(KEY_F)
 	_expect(main.dialogue._options.get_child_count() == 3, "the bed asks")

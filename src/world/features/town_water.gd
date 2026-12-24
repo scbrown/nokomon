@@ -97,7 +97,9 @@ func blocks(position_value: Vector2) -> bool:
 static func burning_lamps(goes_to: String, is_lamp_time: bool) -> Array[Vector2]:
 	if goes_to == WaterDecision.TOWN:
 		return LAMPS
-	return LAMPS_OF_THE_POOR if is_lamp_time else [] as Array[Vector2]
+	if is_lamp_time:
+		return LAMPS_OF_THE_POOR
+	return []
 
 
 func _visit_mill() -> void:

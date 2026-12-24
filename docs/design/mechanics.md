@@ -282,8 +282,8 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Cindervole | sleeps at night. In the rain it sits under the trees and shivers, and does not run: rain is a good time to meet it |
 | Gloamoth | hunts in its grove by day and in the evening. **At night it hunts nobody**: it comes over and stays with the player, for the night is its own time |
 | Srmimilghel | nothing; it is always awake |
-| Kilnvole | a wild one comes only at night, south of the pool |
-| Mossbarrow | a wild one comes only in the rain, by the lower path |
+| Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
+| Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
 
 The last two take no food and are named in no hint, so that nobody has to wait for the
 night or the rain to go on, to fill the party or to win. The world has always somebody
