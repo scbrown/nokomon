@@ -38,8 +38,10 @@ func _run() -> void:
 	await _hint("3-hint-rest")
 
 	await _hear(CORIN, "see the doctor", "4-corin-tired")
-	_set_party([&"ampust", &"mossling"], 5)
+	_set_party([&"mossling", &"brackenewt"], 3)
 	await _hear(CORIN, "In your place", "5-corin-would-wait")
+	_set_party([&"mossling", &"brackenewt"], 6)
+	await _hear(CORIN, "as strong as these", "9-corin-how-many")
 	_set_party([&"ampust", &"mossling", &"brackenewt", &"cindervole", &"srmimilghel", &"gloamoth"], 4)
 	await _hear(CORIN, "Plumb", "6-corin-against-six")
 	await _hear(CORIN, "four creatures", "7-corin-still-asks")
