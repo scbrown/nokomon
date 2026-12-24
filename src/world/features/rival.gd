@@ -35,7 +35,7 @@ const FULL_PARTY: PackedStringArray = [
 const WOULD_WAIT := {
 	Readiness.WEAK: [
 		"May I be honest? In your place I would wait. Mine have walked these woods since spring.",
-		"A few more friends, a little practice, and it will be a fair match. But it is your choice.",
+		"Some more time in Fernwood, with old friends or new ones, and it will be a fair match. But it is your choice.",
 	],
 	Readiness.TIRED: [
 		"Yours look tired from the walk. In your place I would see the doctor first. I am not going anywhere.",
