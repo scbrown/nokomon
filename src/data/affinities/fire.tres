@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/data/affinity_definition.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/sound/strikes/fire.wav" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ display_name = "Fire"
 color = Color(0.768627, 0.376471, 0.184314, 1)
 strong_against = Array[StringName]([&"Plant", &"Ice", &"Bug", &"Beast"])
 resists = Array[StringName]([&"Plant", &"Ice", &"Mystic", &"Electric"])
+strike = ExtResource("sound")
