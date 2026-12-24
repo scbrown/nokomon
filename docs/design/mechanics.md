@@ -240,7 +240,19 @@ World size 2880 x 1088. Each feature stays inside its own area.
 
 ## Art
 
-One source pixel is the same size everywhere in a scene. Tiles are 32 x 32,
+One source pixel is the same size everywhere in a scene. In the world it is 3 x 3
+world units, `ExplorationWorld.PIXEL := 3`, for the ground, buildings, people,
+creatures and features alike: no other scale, and positions on whole multiples
+of 3 for things that stand still. The player is then 72 units tall and a creature
+96. In battle one whole-number scale fits both sides. The two player-authored
+sprites have a finer grain; they take the whole-number scale that comes closest
+in size to the creatures around them. (**Proposal**: 3 keeps the present map
+and makes people readable at 1280 x 720.)
+
+A door is at least 24 source pixels high, so that people fit through it: a house
+is 96 x 88 source pixels and covers the same ground as before.
+
+Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
 in battle. The setting is about 1900: no robots, no modern electronics. The

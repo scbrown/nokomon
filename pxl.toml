@@ -99,11 +99,50 @@ out = "assets/gen/green_neckerchief.png"
 # other marks and the blank comment lines between them alone.
 #
 # === set: familiar ===
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+out = "assets/gen/familiar_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "familiar_portrait"
+palette = { familiar = "familiar_glow" }
+out = "assets/gen/familiar_portrait_glow.png"
 #
 #
 #
 # === set: evolutions ===
 #
+[[images]]
+scale = 1
+sprite = "mossbarrow_idle_0"
+out = "assets/gen/mossbarrow_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_idle_1"
+out = "assets/gen/mossbarrow_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_idle_0"
+out = "assets/gen/kilnvole_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_idle_1"
+out = "assets/gen/kilnvole_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_idle_0"
+out = "assets/gen/mirewarden_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_idle_1"
+out = "assets/gen/mirewarden_idle_1.png"
 #
 #
 # === set: people ===
