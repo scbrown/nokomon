@@ -37,6 +37,7 @@ func _run() -> void:
 		for frame in 2:
 			var name_and_frame := "%s_idle_%d" % [id, frame]
 			_expect(_count(_picture(name_and_frame), FOREST_FLOOR) == 0, name_and_frame + " is nowhere the color of the forest floor")
+	_expect(_count(_picture("green_neckerchief"), FOREST_FLOOR) == 0, "the neckerchief is no hole in its wearer")
 	_check_outline(_picture("cold_locomotive"), "the locomotive")
 	_expect(_count(_picture("sanctuary_tree"), FOREST_FLOOR) < 300, "the crown of the apple tree is not the color of the grass")
 	_check_shadow()
