@@ -7,6 +7,8 @@ extends RefCounted
 ## to date.
 signal saving
 signal save_failed(message: String)
+## Who is in the party or the sanctuary, their order, or what they wear.
+signal friends_changed
 
 const MAX_PARTY_SIZE := SaveData.MAX_PARTY_SIZE
 
@@ -49,8 +51,72 @@ func save() -> bool:
 ## Returns whether it joined the party.
 func add_friend(creature: CreatureInstance) -> bool:
 	var has_room := party.size() < MAX_PARTY_SIZE
-	(party if has_room else sanctuary).append(creature)
+	if has_room:
+		party.append(creature)
+	else:
+		creature.heal()
+		sanctuary.append(creature)
+	friends_changed.emit()
 	return has_room
+
+
+## Two party members change places. The first place leads.
+func swap_places(first: int, second: int) -> void:
+	var creature := party[first]
+	party[first] = party[second]
+	party[second] = creature
+	friends_changed.emit()
+
+
+## A party member and a friend in the sanctuary change places. The index after
+## the last one is a free place, so that a friend can also just stay or come
+## along. Whoever stays rests. Refused, and nothing changes, when the party would
+## be too large or have nobody left who can battle.
+func exchange(party_index: int, sanctuary_index: int) -> bool:
+	var staying := party[party_index] if party_index < party.size() else null
+	var coming := sanctuary[sanctuary_index] if sanctuary_index < sanctuary.size() else null
+	var next_party := party.duplicate()
+	if staying != null:
+		next_party.erase(staying)
+	if coming != null:
+		next_party.insert(mini(party_index, next_party.size()), coming)
+	var can_battle := next_party.any(func(creature: CreatureInstance) -> bool: return not creature.is_fainted())
+	if next_party.size() > MAX_PARTY_SIZE or not can_battle:
+		return false
+	party = next_party
+	if coming != null:
+		sanctuary.erase(coming)
+	if staying != null:
+		staying.heal()
+		sanctuary.insert(mini(sanctuary_index, sanctuary.size()), staying)
+	friends_changed.emit()
+	return true
+
+
+## The friend who wears this accessory, or null.
+func wearer_of(accessory_id: StringName) -> CreatureInstance:
+	for creature in party + sanctuary:
+		if creature.cosmetics.values().has(accessory_id):
+			return creature
+	return null
+
+
+## Put an accessory on. Each is worn by one friend at a time, so it comes off
+## whoever wore it.
+func dress(creature: CreatureInstance, accessory_id: StringName) -> bool:
+	if not creature.can_wear(accessory_id):
+		return false
+	var wearer := wearer_of(accessory_id)
+	if wearer != null:
+		wearer.take_off(AttachmentPoints.accessory_point(accessory_id))
+	creature.wear(accessory_id)
+	friends_changed.emit()
+	return true
+
+
+func undress(creature: CreatureInstance, point_name: StringName) -> void:
+	if creature.take_off(point_name):
+		friends_changed.emit()
 
 
 ## The creature to send into battle, or null when every one has fainted.
@@ -69,8 +135,7 @@ func needs_care() -> bool:
 
 func heal_party() -> void:
 	for creature in party:
-		creature.current_hp = creature.max_hp()
-		creature.status = &""
+		creature.heal()
 
 
 # What goes from the session into a save and back is decided in the next two
@@ -94,3 +159,17 @@ func _read_save(data: SaveData) -> void:
 	world_state = data.world
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position
+	_undress_doubles()
+
+
+## Older games let several friends wear the same accessory. The latest keeps it.
+func _undress_doubles() -> void:
+	var worn := {}
+	var friends := party + sanctuary
+	friends.reverse()
+	for creature in friends:
+		for point_name: StringName in creature.cosmetics.keys():
+			if worn.has(creature.cosmetics[point_name]):
+				creature.take_off(point_name)
+			else:
+				worn[creature.cosmetics[point_name]] = true
