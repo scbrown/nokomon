@@ -28,7 +28,7 @@ the old path is still cut. From the arrival to the farthest corner is about half
 | Old path | 436 to 536, from north to south | landmark at the stone, 534, 356; the gate at 488, 518 |
 | Level crossing | 1040 to 1104, 390 to 440 | the way to the south; Levinback east of it |
 | Orchard | 0 to 288, 512 to 800 | the orchard keeper, by the gap in the east wall |
-| Hedge and split oak | 772 to 968, 540 to 640 | Sparchin; landmark at 822, 640 |
+| Hedge and split oak | 772 to 970, 540 to 640 | Sparchin; landmark at 822, 640 |
 | Pasture | 1008 to 1264, 516 to 776 | Lambcap; Ringram and the ring, landmark at 1136, 664 |
 
 ## What there is to find

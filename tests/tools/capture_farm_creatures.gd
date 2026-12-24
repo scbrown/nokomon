@@ -42,7 +42,7 @@ func _nest() -> void:
 	await _seconds(0.9)
 	Input.action_release("move_left")
 	await _save("4-leads-away")
-	await _seconds(5.0)
+	await _seconds(2.5)
 	await _save("5-comes-back")
 
 
@@ -59,7 +59,7 @@ func _same_scale() -> void:
 	var stage := Node2D.new()
 	stage.z_index = 5
 	_main.world.add_child(stage)
-	_place(Vector2(1080, 620))
+	_place(Vector2(700, 300))
 	await _frames(3)
 	var middle := _main.world._camera.get_screen_center_position()
 	for row in ROWS.size():

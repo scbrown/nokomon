@@ -10,4 +10,4 @@ position = Vector2(-2580, 1251)
 whereabouts = "at the farm hedge"
 lowest_level = 4
 highest_level = 6
-home = Rect2(-2964, 1170, 588, 198)
+home = Rect2(-2682, 1170, 312, 198)

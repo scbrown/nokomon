@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: the old migration route through the farms. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
   </picture>
 </p>
 
@@ -38,11 +38,16 @@ Others come closer, run away or stalk you, each in its own way.
 
 <img src="design/verification/play-through/web/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
 
-**Creatures of the fields.** Sparchin, Lambcap and Galewit live in a lane west of the
-town, the first Electric and Fungus creatures and the first bird. Two of them evolve, and
-one cares nothing for food. The lane is there until the farms are built.
+**The farms.** Walk west out of Brassleaf, past barley, a windmill and an orchard. Hear what
+the people there say about the old path under their field, look into the corners nobody
+shows you, and sleep in the hay for free.
 
-<img src="design/verification/farm-creatures/2-lane-by-the-plough.png" width="560" alt="The lane west of Brassleaf: a sheep-like creature with a mushroom cap on the pasture, and a bird beside its nest on the plough">
+<img src="design/verification/farms/1-arrival.png" width="560" alt="The road into the farms: a barn, a cart with hay and a haystack beside a wide road. A farmhand with a hay fork stands by the yard, and the player has just come in from the right.">
+
+**Creatures of the fields.** Sparchin, Lambcap and Galewit live there, the first Electric
+and Fungus creatures and the first bird. Two of them evolve, and one cares nothing for food.
+
+<img src="design/verification/farm-creatures/4-leads-away.png" width="560" alt="Galewit on the ploughed field trails a wing and leads the player away from its nest.">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in its own way, and you see
@@ -93,7 +98,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
+| Old path | An old migration route runs through the farms. A field and the railway cut it off today; next it becomes part of a story. | [the place](docs/design/farms.md) |
 
 ## Later: March to May 2027
 
