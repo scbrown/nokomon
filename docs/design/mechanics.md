@@ -91,7 +91,15 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
-  where the party can be changed (**Proposal**).
+  where the party can be changed (**Proposal**). Whoever stays there rests and is
+  well again at once; the clinic next door is free too (**Proposal**). Someone who
+  can battle always stays in the party.
+- The first in the party leads. Two members change places; nobody is pushed along.
+- A cosmetic is worn by one friend at a time and comes off whoever wore it. The
+  familiar's sprites have no attachment points yet, so it wears nothing yet.
+- Four cosmetics are not in a new satchel. Two are gifts from townspeople, two are
+  finds (**Proposal**): bowler hat (porter), knitted scarf (elder), straw boater
+  (on the fence by the path) and brass bell collar (under the trees in Fernwood).
 
 ## Data and code: who may touch what
 
@@ -168,7 +176,13 @@ var sanctuary: Array[CreatureInstance]
 var inventory: InventoryModel
 var world_state: WorldState
 func save() -> bool
+signal friends_changed                                # who is where, and what they wear
 func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func swap_places(first: int, second: int) -> void     # in the party
+func exchange(party_index: int, sanctuary_index: int) -> bool   # false if refused; the index after the last is a free place
+func wearer_of(accessory_id: StringName) -> CreatureInstance
+func dress(creature: CreatureInstance, accessory_id: StringName) -> bool
+func undress(creature: CreatureInstance, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
 func needs_care() -> bool
 func heal_party() -> void                             # HP and status
@@ -244,8 +258,15 @@ blocked place, and may always walk out of one they already stand in.
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
-returns a name the player types, at most 12 letters. The player stands still while
-the box is open.
+returns a name of at most 12 letters, never an empty one. It is typed, or written on
+the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
+mouse or a finger. The player stands still while the box is open.
+
+The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
+cosmetic in the satchel, and at the sanctuary, where a feature sends
+`world.sanctuary_requested`. Its frames and labels come from the static functions of
+`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -259,7 +280,10 @@ World size 2880 x 1088. Each feature stays inside its own area.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Clinic door | 634, 800 | clinic, sanctuary |
+| Clinic door | 634, 800 | clinic |
+| Sanctuary, beside the clinic | 804 to 1092, 580 to 844; gate 948, 844 | sanctuary |
+| Porter; elder | 612, 440; 330, 920 | gifts |
+| Fence by the path; trees in the south | 960, 447; 1290, 930 | finds |
 | Start, familiar | 430, 500 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |

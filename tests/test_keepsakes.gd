@@ -1,0 +1,96 @@
+extends SceneTree
+## The four things to wear that are given or found on the way, in the running
+## game with a temporary save.
+
+const KEEPSAKES: Array[StringName] = [&"bowler_hat", &"knitted_scarf", &"straw_boater", &"brass_bell_collar"]
+
+var failures := 0
+var _folder: DirAccess
+var _path: String
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_folder = DirAccess.create_temp("nokomon_keepsakes_test")
+	_path = _folder.get_current_dir().path_join("save.json")
+	var main := await _start()
+	var feature := main.world.get_node("Keepsakes")
+	_expect(feature.KEEPSAKES.size() == KEEPSAKES.size(), "four keepsakes")
+	for keepsake: Dictionary in feature.KEEPSAKES:
+		var item_id: StringName = keepsake.item
+		_expect(KEEPSAKES.has(item_id) and ContentCatalog.item(item_id) != null, "%s is a known item" % item_id)
+		_expect(main.session.inventory.find_entry(item_id) == null, "a new satchel does not hold the %s" % item_id)
+		main.world.place_player(keepsake.place + Vector2(0, feature.REACH + 6))
+		await _press()
+		_expect(not main.dialogue.visible, "%s is out of reach" % item_id)
+
+		main.world.place_player(keepsake.place + Vector2(0, 40))
+		var is_find: bool = feature._finds.has(item_id)
+		_expect(is_find != keepsake.has("person"), "%s lies there or is given" % item_id)
+		_expect(not is_find or feature._finds[item_id].visible, "%s can be seen" % item_id)
+		await _press()
+		_expect(main.dialogue.visible and main.dialogue._message.text == keepsake.lines[0], "%s has a story" % item_id)
+		_expect(main.session.inventory.find_entry(item_id).quantity == 1, "%s is in the satchel" % item_id)
+		_expect(_saved_quantity(item_id) == 1, "%s is saved" % item_id)
+		_expect(not is_find or not feature._finds[item_id].visible, "%s no longer lies there" % item_id)
+		for line in keepsake.lines.size():
+			await _press()
+		_expect(main.dialogue._speaker.text == "Satchel", "the game says what it is for")
+		await _press()
+		_expect(not main.dialogue.visible, "and that is all")
+
+		await _press()
+		_expect(main.dialogue.visible == keepsake.has("person"), "only a person has more to say")
+		if main.dialogue.visible:
+			_expect(main.dialogue._message.text == keepsake.later, "something else")
+			await _press()
+		_expect(main.session.inventory.find_entry(item_id).quantity == 1, "no second %s" % item_id)
+	main.free()
+
+	main = await _start()
+	feature = main.world.get_node("Keepsakes")
+	for item_id in KEEPSAKES:
+		_expect(main.session.inventory.find_entry(item_id).quantity == 1, "%s is kept" % item_id)
+		_expect(not feature._finds.has(item_id) or not feature._finds[item_id].visible, "%s does not come back" % item_id)
+	main.free()
+	_folder = null
+	print("keepsakes: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _start() -> Main:
+	var main: Main = load("res://src/main/main.tscn").instantiate()
+	main.save_store = SaveStore.new(_path)
+	root.add_child(main)
+	await _settle()
+	return main
+
+
+func _saved_quantity(item_id: StringName) -> int:
+	for entry in SaveStore.new(_path).load_save().inventory:
+		if entry.definition.id == item_id:
+			return entry.quantity
+	return 0
+
+
+func _press() -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_F
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

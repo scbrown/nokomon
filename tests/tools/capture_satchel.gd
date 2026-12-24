@@ -25,10 +25,10 @@ func capture() -> void:
 	await process_frame
 	main.world.set_player_input_enabled(false)
 
-	# The new cosmetics have icons but no item files yet, so stand-ins hold them.
+	# A new satchel does not hold these yet.
 	var entries := main.inventory.contents()
 	for id: StringName in HATS + NECKWEAR:
-		entries.append(InventoryEntry.new(_stand_in(id), 1))
+		entries.append(InventoryEntry.new(ContentCatalog.item(id), 1))
 	main.inventory.restore_contents(entries)
 	main._open_inventory()
 	for category in InventoryScreen.CATEGORIES:
@@ -62,16 +62,6 @@ func capture() -> void:
 
 func _outfit(index: int) -> Dictionary:
 	return {&"head": HATS[index % 2], &"neck": NECKWEAR[index % 2]}
-
-
-func _stand_in(id: StringName) -> InventoryItemDefinition:
-	var definition := InventoryItemDefinition.new()
-	definition.id = id
-	definition.display_name = String(id).capitalize()
-	definition.description = "Shown for the picture only."
-	definition.category = InventoryItemDefinition.Category.COSMETICS
-	definition.can_use = true
-	return definition
 
 
 func _save(picture: String) -> void:

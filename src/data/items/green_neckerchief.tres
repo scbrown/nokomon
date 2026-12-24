@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"green_neckerchief"
 display_name = "Green Neckerchief"
-description = "A soft forest-green neck cosmetic with a small brass clasp."
+description = "A soft, forest-green cloth that closes with a small brass clasp."
 category = 3
 icon_label = "C"
 can_use = true

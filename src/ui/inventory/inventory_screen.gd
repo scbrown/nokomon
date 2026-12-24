@@ -79,6 +79,8 @@ func _ready() -> void:
 	_build_interface()
 	_refresh_all()
 	call_deferred("_focus_first_item")
+	# A hidden button cannot keep the focus, and a gamepad needs one to start from.
+	visibility_changed.connect(_focus_first_item)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -219,11 +221,7 @@ func _build_item_panel() -> Control:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
-	var bar := scroll.get_v_scroll_bar()
-	for state: String in ["scroll", "scroll_focus"]:
-		bar.add_theme_stylebox_override(state, make_frame("scroll_track", Vector2i(2, 3), Vector2i(9, 9)))
-	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		bar.add_theme_stylebox_override(state, make_frame("scroll_grip", Vector2i(2, 4), Vector2i(9, 12)))
+	style_scroll_bar(scroll.get_v_scroll_bar())
 
 	_item_list = VBoxContainer.new()
 	_item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -309,21 +307,17 @@ func _build_footer() -> Control:
 	row.add_theme_constant_override("separation", 20)
 	panel.add_child(row)
 
-	_status_label = Label.new()
+	_status_label = make_label(FOOTER_TEXT, PARCHMENT)
 	_status_label.text = "Choose a pocket or inspect an item."
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_status_label.add_theme_color_override("font_color", PARCHMENT)
-	_status_label.add_theme_font_size_override("font_size", FOOTER_TEXT)
 	# A long message is shortened here instead of pushing the hints off the screen.
 	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(_status_label)
 
-	var hints := Label.new()
+	var hints := make_label(FOOTER_TEXT, BRASS_LIGHT)
 	hints.text = "Q E / LB RB  POCKET    S  SORT    ESC / B  BACK"
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hints.add_theme_color_override("font_color", BRASS_LIGHT)
-	hints.add_theme_font_size_override("font_size", FOOTER_TEXT)
 	row.add_child(hints)
 	return panel
 
@@ -457,7 +451,7 @@ func show_status(message: String) -> void:
 
 
 func _focus_first_item() -> void:
-	if not _item_buttons.is_empty():
+	if is_visible_in_tree() and not _item_buttons.is_empty():
 		_item_buttons[_selected_index].grab_focus()
 
 
@@ -555,6 +549,16 @@ static func make_row_frame(frame_name: String, text_left: int) -> StyleBoxTextur
 	return style
 
 
+## Text on its own. In a small window it can lie between two screen pixels, where
+## the nearest filter that the game uses would drop a row of every letter.
+static func make_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
 static func style_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 20)
 	button.add_theme_stylebox_override("normal", make_frame("button", Vector2i(5, 5)))
@@ -563,6 +567,13 @@ static func style_button(button: Button) -> void:
 	button.add_theme_stylebox_override("disabled", make_frame("button_disabled", Vector2i(5, 5)))
 	button.add_theme_color_override("font_disabled_color", DULL_BRASS)
 	button.add_theme_color_override("font_color", PARCHMENT)
+
+
+static func style_scroll_bar(bar: ScrollBar) -> void:
+	for state: String in ["scroll", "scroll_focus"]:
+		bar.add_theme_stylebox_override(state, make_frame("scroll_track", Vector2i(2, 3), Vector2i(9, 9)))
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, make_frame("scroll_grip", Vector2i(2, 4), Vector2i(9, 12)))
 
 
 ## A nine-patch frame from art/pxl/ui/satchel.pxl. `corner` is in source pixels,
