@@ -28,7 +28,7 @@ func _run() -> void:
 		_expect(KEEPSAKES.has(item_id) and ContentCatalog.item(item_id) != null, "%s is a known item" % item_id)
 		_expect(main.session.inventory.find_entry(item_id) == null, "a new satchel does not hold the %s" % item_id)
 		var is_gift: bool = keepsake.has("person")
-		var place: Vector2 = feature.Town.PEOPLE[keepsake.person] if is_gift else keepsake.place
+		var place: Vector2 = PeopleDay.PEOPLE[StringName(keepsake.person)].way[0] if is_gift else keepsake.place
 		for spawn in ContentCatalog.spawns():
 			_expect(is_gift or not spawn.home.grow(40).has_point(place), "%s does not lie where the %s lives" % [item_id, spawn.id])
 		var newcomer: Vector2 = main.world.get_node("PoolWater").NEWCOMER_PLACE

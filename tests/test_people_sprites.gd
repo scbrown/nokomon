@@ -1,9 +1,11 @@
 extends SceneTree
-## The people of Brassleaf and the farms: standing poses, the rival's walk, portraits, and
+## The people of Brassleaf and the farms: standing poses, walking, portraits, and
 ## the shared world palette.
 
 const DIRECTIONS: Array[String] = ["down", "up", "left", "right"]
 const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
+## Whoever only ever stands has no walk.
+const WALKERS: Array[String] = ["corin", "mill_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
 const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper"]
 ## The row of the outline under the player's soles while standing, counted from the top.
 const GROUND_ROW := 22
@@ -22,7 +24,8 @@ func _run() -> void:
 		palette.append(swatches.get_pixel(x, 0))
 	for id in PEOPLE:
 		_check_person(id)
-	_check_walk()
+	for id in WALKERS:
+		_check_walk(id)
 	for id in PORTRAITS:
 		var portrait := _image("res://assets/gen/%s_portrait.png" % id)
 		_expect(portrait.get_size() == Vector2i(48, 48), id + " portrait is 48 px")
@@ -48,18 +51,19 @@ func _check_person(id: String) -> void:
 		_check_colors(pose, label)
 
 
-func _check_walk() -> void:
-	var frames: SpriteFrames = load("res://assets/people/corin_frames.tres")
+func _check_walk(id: String) -> void:
+	var frames: SpriteFrames = load("res://assets/people/%s_frames.tres" % id)
 	for direction in DIRECTIONS:
 		var animation := "walk_" + direction
-		_expect(frames.get_frame_count(animation) == 4, animation + " has four beats")
+		var label := "%s %s" % [id, animation]
+		_expect(frames.get_frame_count(animation) == 4, label + " has four beats")
 		var beats: Array[PackedByteArray] = []
 		for index in 4:
 			var beat := frames.get_frame_texture(animation, index).get_image()
 			beats.append(beat.get_data())
-			_check_colors(beat, "corin " + animation)
-		_expect(beats[0] == beats[2], animation + " passes through standing")
-		_expect(beats[1] != beats[0] and beats[3] != beats[0] and beats[1] != beats[3], animation + " has two steps")
+			_check_colors(beat, label)
+		_expect(beats[0] == beats[2], label + " passes through standing")
+		_expect(beats[1] != beats[0] and beats[3] != beats[0] and beats[1] != beats[3], label + " has two steps")
 
 
 ## Every pixel is clear or exactly one of the world colors.

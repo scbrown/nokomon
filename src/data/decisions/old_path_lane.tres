@@ -11,6 +11,6 @@ fact = &"old_path_goes"
 value = "lane"
 title = "The old path"
 made_for = "For both, and for neither"
-outcome = "The herd passes between two fields at night."
+outcome = "The herd passes between two fields at night. In Fernwood it hurries by, and whoever would go last gets up too late."
 price = "the old trees of the orchard, less bread, and no rest for the herd."
 picture = ExtResource("2")

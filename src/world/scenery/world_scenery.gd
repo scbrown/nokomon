@@ -45,7 +45,12 @@ const PLANTS := {
 const BORDER_STEP := 24
 const BORDER_PLANTS: Array[String] = ["ferns", "grass", "ferns", "flowers_pale", "grass", "ferns", "flowers_gold"]
 
+const LIT := "_lit"
+const DARK := "_dark"
+
 var _solid: Array[Rect2] = SceneryLayout.THICKETS.duplicate()
+## By their names in SceneryLayout: the houses whose windows go on and off.
+var _houses: Dictionary[String, Sprite2D] = {}
 
 
 func _init() -> void:
@@ -63,6 +68,11 @@ func _init() -> void:
 ## True inside the base of something solid, and in a thicket.
 func blocks(place: Vector2) -> bool:
 	return _solid.any(func(base: Rect2) -> bool: return base.has_point(place))
+
+
+## Somebody is at home in this house, or nobody.
+func light_windows(house: String, is_lit: bool) -> void:
+	_houses[house].texture = picture(house if is_lit else house.replace(LIT, DARK))
 
 
 ## The solid base of a thing that stands with its lower middle at `feet`.
@@ -143,6 +153,8 @@ func _lay_hollow_edge() -> void:
 
 func _place(thing: String, feet: Vector2) -> void:
 	var sprite := WorldArt.stand(self, picture(thing), feet)
+	if thing.ends_with(LIT):
+		_houses[thing] = sprite
 	if thing in FLAT:
 		sprite.z_index = FLAT_Z
 	if BASES.has(thing):

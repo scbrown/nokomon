@@ -125,10 +125,10 @@ func _test_learning(goes: String) -> void:
 	await _use(OldPath.GATE - Vector2(0, 16))
 	_expect(OldPath.NEEDS_FARMER in await _read_all(), "the gate asks for whoever sowed here")
 	_expect(_guide() == StoryGuide.FARM_FOLK, "the guide leads to the people: %s" % _guide())
-	await _use(Folk.PEOPLE["farmer"].feet + Vector2(0, 16))
+	await _use_person(&"farmer")
 	await _finish_talking()
 	_expect(facts.get_fact(PathDecision.FARMER_HEARD) and OldPath.what_is_missing(facts) == OldPath.NEEDS_KEEPER, "the farmer was heard")
-	await _use(Folk.PEOPLE["orchardist"].feet + Vector2(0, 16))
+	await _use_person(&"orchardist")
 	await _finish_talking()
 	_expect(facts.get_fact(PathDecision.KEEPER_HEARD) and OldPath.what_is_missing(facts) == OldPath.NEEDS_HERD, "and the orchard keeper")
 	_expect(_guide() == StoryGuide.OLD_PATH, "then to the old path: %s" % _guide())
@@ -196,13 +196,13 @@ func _test_lane_work() -> void:
 	for part: StringName in OldPath.LOADS:
 		await _use(_beside(OldPath.LOADS[part].place))
 		_expect(not main.dialogue.visible, "%s means nothing without the idea" % OldPath.LOADS[part].name)
-	await _use(Folk.PEOPLE["farmhand"].feet + Vector2(0, 16))
+	await _use_person(&"farmhand")
 	lines = await _read_all()
 	_expect(lines == Folk.IDEA and facts.get_fact(PathDecision.LANE_IDEA), "the farmhand has an idea")
-	await _use(Folk.PEOPLE["orchardist"].feet + Vector2(0, 16))
+	await _use_person(&"orchardist")
 	await _choose(Folk.PROPS_ANSWERS[0])
 	_expect(not facts.get_fact(PathDecision.PROPS), "the trees may be left alone")
-	await _use(Folk.PEOPLE["orchardist"].feet + Vector2(0, 16))
+	await _use_person(&"orchardist")
 	await _choose(Folk.PROPS_ANSWERS[1])
 	await _finish_talking()
 	_expect(facts.get_fact(PathDecision.PROPS), "or asked for")
@@ -365,6 +365,11 @@ func _beside(inside: Vector2) -> Vector2:
 
 
 ## Stand at this place of the farms, in source pixels, and press the key.
+## Wherever they are at this hour.
+func _use_person(id: StringName) -> void:
+	await _use((_folk().place_of(id) - FarmsLayout.CORNER) / 3 + Vector2(0, 12))
+
+
 func _use(inside: Vector2) -> void:
 	# Nobody else stands there and answers.
 	for creature in main.world._creatures:

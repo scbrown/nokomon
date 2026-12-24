@@ -1,8 +1,9 @@
 extends WorldFeature
 ## Brassleaf before and after the water decision: the mill and its keeper, the
 ## garden, the lamps, one house and three townspeople. All of it is drawn from
-## the saved fact.
+## the saved fact. Where the people are at this hour says PeopleDay.
 
+const Familiar := preload("res://src/world/features/familiar.gd")
 const MILL_FEET := Vector2(777, 297)
 const MILL_DOOR := Vector2(735, 330)
 const GARDEN := Vector2(672, 345)
@@ -27,7 +28,15 @@ const TREAT := &"moss_biscuit"
 ## True while a treat waits at the mill. A rest sets it; taking the treat ends it.
 const TREAT_READY := &"mill_treat_ready"
 
-const PEOPLE := {"elder": Vector2(309, 408), "child": Vector2(576, 408), "porter": Vector2(840, 543)}
+const PEOPLE: Array[StringName] = [&"elder", &"child", &"porter"]
+const KEEPER := &"mill_keeper"
+## What somebody says first who is inside: when it rains, and in the evening and at night.
+const AT_THE_DOOR := {
+	"elder": ["Stand under the eaves, you are dripping.", "Come into the light, so that I can see who knocks. Ah. It is you."],
+	"child": ["Mother says no puddles today. Are there good ones?", "I was not asleep! I was only in bed."],
+	"porter": ["Come to the step. A cab keeps dry, even a cold one.", "Good evening. Somebody has to sit up in case a train comes."],
+	"mill_keeper": ["Stay in the doorway, please. Flour and rain do not go together.", "Who knocks so late? Wait. Now, what is it?"],
+}
 const LINES := {
 	"elder": {
 		WaterDecision.UNDECIDED: ["I have seen dry summers. I have never seen the bottom of our well."],
@@ -72,10 +81,22 @@ const MILL_NEED: PackedStringArray = [
 const MILL_TREAT: PackedStringArray = ["You look rested. Here, a biscuit from this morning's flour, for one of your friends."]
 const MILL_FULL: PackedStringArray = ["Your satchel is full of biscuits. I will keep this one for you."]
 const MILL_WAIT: PackedStringArray = ["The wheel has not stopped since the water came. Come by after your next rest, and I will have a biscuit for you."]
+const MILL_AT_NIGHT: PackedStringArray = ["\"Gone home. It is the next house, the one beside the beds. Knock, if it cannot wait.\""]
 const MILL_NOTE: PackedStringArray = ["\"Closed. Gone down the line to look for work. The key is at the station.\""]
 
 const MILL_LITTLE: PackedStringArray = ["The wheel turns, but there is little barley to put under the stone. No biscuits these days, I am sorry. Every crumb goes into the loaves."]
 
+const CAB_LIT: Texture2D = preload("res://assets/gen/cold_locomotive_cab_lit.png")
+## The dark opening of the cab, in source pixels from the wheels of the locomotive.
+const CAB_CORNER := Vector2(14, -35)
+## The houses of SceneryLayout by who is at home in them.
+const HOUSES: Dictionary[StringName, String] = {PeopleDay.OCHRE: "house_ochre_lit", PeopleDay.RED: "house_red_lit"}
+
+var _folk: Folk
+var _cab: Sprite2D
+## The house at HOUSE_FEET.
+var _house: Sprite2D
+var _lit_homes: Array[StringName] = []
 ## Everything that changes with the decision, built anew each time.
 var _ground: Node2D
 var _standing: Node2D
@@ -94,13 +115,16 @@ func setup() -> void:
 	session.rested.connect(_on_rested)
 	session.world_state.changed.connect(_on_fact_changed)
 	session.clock.turned.connect(_show_state)
-	for id: String in PEOPLE:
-		WorldArt.person(self, id, PEOPLE[id])
+	_folk = Folk.new(world, session.clock, PEOPLE + [KEEPER])
+	add_child(_folk)
+	_cab = WorldArt.stand(self, CAB_LIT, Familiar.LOCOMOTIVE_PLACE + Vector2(0, 1))
+	_cab.offset = CAB_CORNER
 	_show_state()
 
 
 ## The wheel turns only for those who see it.
 func _process(_delta: float) -> void:
+	_show_windows()
 	if not is_instance_valid(_turning_mill):
 		return
 	var is_seen := WorldArt.is_near_view(self, MILL_FEET, 400.0)
@@ -111,21 +135,39 @@ func _process(_delta: float) -> void:
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	for place: Vector2 in [MILL_DOOR] + PEOPLE.values():
-		if player_position.distance_to(place) <= REACH:
-			return WorldArt.over_person(place)
-	return NOBODY
+	var mark := _folk.mark_over(player_position, REACH)
+	if mark == NOBODY and player_position.distance_to(MILL_DOOR) <= REACH:
+		return WorldArt.over_person(MILL_DOOR)
+	return mark
 
 
+## Whoever is inside comes to the door.
 func interact(player_position: Vector2) -> bool:
-	if player_position.distance_to(MILL_DOOR) <= REACH:
-		_visit_mill()
-		return true
-	for id: String in PEOPLE:
-		if player_position.distance_to(PEOPLE[id]) <= REACH:
-			dialogue.say(id.capitalize(), lines_of(id))
-			return true
-	return false
+	var id := _folk.nearest(player_position, REACH)
+	if id == KEEPER:
+		_folk.look_at_place(id, player_position)
+		_visit_mill_keeper()
+	elif not id.is_empty():
+		_folk.look_at_place(id, player_position)
+		dialogue.say(id.capitalize(), greeting(id) + lines_of(id))
+	elif player_position.distance_to(MILL_DOOR) <= REACH:
+		var has_left := WaterDecision.made(session.world_state) == WaterDecision.POOL
+		dialogue.say("Note on the door", MILL_NOTE if has_left else MILL_AT_NIGHT)
+	else:
+		return false
+	return true
+
+
+## Where one finds somebody now, be it in the open or behind a door.
+func place_of(id: StringName) -> Vector2:
+	return _folk.step_of(id).place
+
+
+## Only from behind a door. Outside, all of them come to the point at once.
+func greeting(id: StringName) -> PackedStringArray:
+	if not _folk.step_of(id).is_inside():
+		return []
+	return [AT_THE_DOOR[String(id)][0 if session.clock.is_raining() else 1]]
 
 
 func lines_of(id: String) -> PackedStringArray:
@@ -149,14 +191,9 @@ static func burning_lamps(goes_to: String, is_lamp_time: bool) -> Array[Vector2]
 	return []
 
 
-func _visit_mill() -> void:
-	match WaterDecision.made(session.world_state):
-		WaterDecision.TOWN:
-			dialogue.say(MILL_KEEPER, _give_treat())
-		WaterDecision.POOL:
-			dialogue.say("Note on the door", MILL_NOTE)
-		_:
-			dialogue.say(MILL_KEEPER, MILL_NEED)
+func _visit_mill_keeper() -> void:
+	var has_water := WaterDecision.made(session.world_state) == WaterDecision.TOWN
+	dialogue.say(MILL_KEEPER, greeting(KEEPER) + (_give_treat() if has_water else MILL_NEED))
 
 
 ## Hands over a waiting treat, if there is room for it, and returns the words.
@@ -208,17 +245,33 @@ func _show_state() -> void:
 	else:
 		WorldArt.stand(_standing, WorldArt.generated("mill_standing"), MILL_FEET)
 	_build_house(goes_to == WaterDecision.POOL)
-	if goes_to != WaterDecision.POOL:
-		WorldArt.person(_standing, "mill_keeper", MILL_DOOR)
+	_folk.set_here(KEEPER, goes_to != WaterDecision.POOL)
+	_lit_homes = PeopleDay.lit_homes(session.clock, session.world_state)
+	_light_windows()
 
 
-## Dark and shuttered once the mill keeper has left.
+## A light in the window tells who is at home.
+func _show_windows() -> void:
+	var lit := PeopleDay.lit_homes(session.clock, session.world_state)
+	if lit != _lit_homes:
+		_lit_homes = lit
+		_light_windows()
+
+
+func _light_windows() -> void:
+	for home in HOUSES:
+		world._scenery.light_windows(HOUSES[home], home in _lit_homes)
+	_house.texture = WorldScenery.picture("house_red_lit" if PeopleDay.MILL_HOUSE in _lit_homes else "house_red_dark")
+	_cab.visible = PeopleDay.CAB in _lit_homes
+
+
+## Shuttered once the mill keeper has left.
 func _build_house(is_empty: bool) -> void:
-	var house := WorldArt.stand(_standing, WorldScenery.picture("house_red_dark" if is_empty else "house_red_lit"), HOUSE_FEET)
+	_house = WorldArt.stand(_standing, WorldScenery.picture("house_red_dark"), HOUSE_FEET)
 	if not is_empty:
 		return
 	for window in WINDOWS:
-		var shutters := WorldArt.lay(house, WorldArt.generated("window_shuttered"), house.offset + window)
+		var shutters := WorldArt.lay(_house, WorldArt.generated("window_shuttered"), _house.offset + window)
 		# The house already has the world's pixel size.
 		shutters.scale = Vector2.ONE
 

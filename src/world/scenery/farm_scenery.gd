@@ -8,6 +8,8 @@ const PIXEL := ExplorationWorld.PIXEL
 const TILE := FarmGround.TILE
 const PICTURE := "farm/%s"
 const WINDMILL := "windmill"
+const HOUSE := "house"
+const HOUSE_DARK := "house_dark"
 const WINDMILL_FRAMES := 6
 ## A quarter of a turn, after which all sails look the same, takes this long.
 const QUARTER_SECONDS := 1.8
@@ -51,6 +53,8 @@ const PLANTS := {
 }
 
 var ground: FarmGround
+## Its windows are lit while somebody is in. Not every place has one.
+var _house: Sprite2D
 var _solid: Array[Rect2] = []
 ## Ways over or through something solid.
 var _open: Array[Rect2] = []
@@ -74,6 +78,11 @@ func blocks(place: Vector2) -> bool:
 	if ground.letter_at(place) == FarmGround.SOWN:
 		return true
 	return _solid.any(inside) and not _open.any(inside)
+
+
+func light_windows(is_lit: bool) -> void:
+	if _house != null:
+		_house.texture = picture(HOUSE if is_lit else HOUSE_DARK)
 
 
 static func picture(thing: String) -> Texture2D:
@@ -108,6 +117,8 @@ func _place(thing: String, feet: Vector2) -> void:
 		return
 	var texture := picture(thing)
 	var sprite := WorldArt.stand(self, texture, feet)
+	if thing == HOUSE:
+		_house = sprite
 	if thing in FLAT:
 		sprite.z_index = WorldScenery.FLAT_Z
 	var size := texture.get_size() * PIXEL

@@ -10,6 +10,8 @@ const TOWN_END := Rect2(0, 390, 15, 210)
 const BACK_IN_TOWN := Vector2(30, 456)
 ## In the town, clear of barrels and rails.
 const TOWN_SIGNPOST := Vector2(162, 414)
+## Shorter, because the elder's door is beside it.
+const TOWN_SIGN_REACH := 54.0
 const TOWN_SIGN := ["West: the farms.", "East: Fernwood."]
 const FARM_SIGN := ["East: Brassleaf.", "West: the mill. Hay by the barn is free to whoever is tired."]
 const ARRIVED: PackedStringArray = [
@@ -55,7 +57,7 @@ func setup() -> void:
 func mark_over(player_position: Vector2) -> Vector2:
 	if _is_fading:
 		return NOBODY
-	if player_position.distance_to(TOWN_SIGNPOST) <= REACH:
+	if player_position.distance_to(TOWN_SIGNPOST) <= TOWN_SIGN_REACH:
 		return WorldArt.over_height(TOWN_SIGNPOST, FarmScenery.picture("signpost").get_height())
 	const things: Dictionary[String, Vector2] = {"signpost": SIGNPOST, "haystack": HAY}
 	for thing in things:
@@ -67,7 +69,7 @@ func mark_over(player_position: Vector2) -> Vector2:
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true
-	if player_position.distance_to(TOWN_SIGNPOST) <= REACH:
+	if player_position.distance_to(TOWN_SIGNPOST) <= TOWN_SIGN_REACH:
 		dialogue.say("Signpost", TOWN_SIGN)
 	elif _is_near(player_position, SIGNPOST):
 		dialogue.say("Signpost", FARM_SIGN)

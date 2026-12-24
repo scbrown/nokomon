@@ -182,7 +182,7 @@ func _test_places() -> void:
 	_expect(Shelter.ROUTE[0].x < hollow and Shelter.ROUTE[0].x > hollow - 100, "the prints begin before the Hollow")
 	_expect(FarmsLayout.AREA.end.x < 0 and Farms.TOWN_SIGNPOST.x < town / 2.0, "the farms lie west of the town, and a signpost on the way")
 	_expect(OldPath.GATE.y > 448 and FarmsLayout.GROUND[14].contains("PP"), "the gate is south of the bank, and a crossing leads there")
-	_expect(FarmFolk.PEOPLE["farmer"].feet.y < 346 and FarmFolk.PEOPLE["orchardist"].feet.x < 288, "one side is heard in the yard, the other in the orchard")
+	_expect(PeopleDay.PEOPLE[&"farmer"].way[0].y < FarmsLayout.at(Vector2(0, 346)).y and PeopleDay.PEOPLE[&"orchardist"].way[0].x < FarmsLayout.at(Vector2(288, 0)).x, "one side is heard in the yard, the other in the orchard")
 	_expect(Sluice.FEET.x > (hollow + ExplorationWorld.WORLD_SIZE.x) / 2.0, "the way ends far in the Hollow")
 
 
