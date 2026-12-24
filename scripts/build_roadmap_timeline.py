@@ -38,7 +38,7 @@ ALT = (
     "Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third "
     "skill for the familiar. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, "
-    "more for the familiar to learn, people who take sides, and creatures of Ice and Dragon."
+    "more for the familiar to learn, people who take sides, and creatures of Dragon."
 )
 
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
@@ -53,7 +53,7 @@ PARTS = [
         ("item_railway_pass", None, "More settlements and regions"),
         ("familiar/familiar_glow_burrow", 16, "More for the familiar to learn"),
         ("scenery_signpost", None, "People who take sides"),
-        ("battle/affinity_ice", None, "Creatures of Ice and Dragon"),
+        ("battle/affinity_dragon", None, "Creatures of Dragon"),
     ]),
 ]
 

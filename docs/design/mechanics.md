@@ -110,12 +110,17 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   estimate (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
   level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
-  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth and Galewit have none
+  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth, Galewit and Frazel have none
   yet; the first two are the owner's own designs.
 - **Creatures of the farmland:** Electric, Fungus and Air, at the farms west of the town.
   Who they are and why: [farm-creatures.md](farm-creatures.md).
 - **The farms:** a region of its own with people, landmarks and a place to rest, open from
   the first minute and no part of the story: [farms.md](farms.md).
+- **The icehouse:** half in the earth at the south edge of Brassleaf, with Frazel, the first
+  creature of Ice, who came in with the ice. It flees from warmth. The player finds out what
+  keeps it calm by watching: a shut door, stillness, and no light beside it. When it goes
+  along, the ice begins to melt and people fetch it again. No part of the story and in no
+  hint. Everything about it: [icehouse.md](icehouse.md) (**Proposal**).
 
 ## Battle rules
 
@@ -281,6 +286,9 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
   is trusted and may walk up to it.
 - **Leading away:** Galewit alone, see [farm-creatures.md](farm-creatures.md). Its spawn
   is wary in the data, and `nest_watch.gd` gives it a `DecoyBehavior`.
+- **Keeping cool:** Frazel alone, see [icehouse.md](icehouse.md). `icehouse.gd` gives it a
+  `ColdBehavior`: it lies flat in warm air, runs from warm places and quick steps, and comes
+  to whoever stands still in the cold. It is never met in a battle there.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
   back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
   the player starts the encounter. Stepping aside or leaving its home avoids it.
@@ -362,8 +370,9 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Srmimilghel | nothing; it is always awake |
 | Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
 | Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
+| Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
 
-The last two take no food and are named in no hint, so that nobody has to wait for the
+Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody has to wait for the
 night or the rain to go on, to fill the party or to win. The world has always somebody
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
 `comes`.
@@ -389,8 +398,8 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | Battle one, or beside one, or walk for three minutes with one in the party | Its affinities, and which ones hurt it or hardly do |
 | Win its friendship | Its story, its trait and what it grows into |
 
-- **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth
-  and Galewit can be won without a battle, and so a long way together tells what a battle
+- **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth,
+  Galewit and Frazel can be won without a battle, and so a long way together tells what a battle
   would. The others take food only once they are tired, or grow out of a friend who has
   battled, so whoever has one of them has been in a battle. Only walking counts, and only
   for those who walk along.

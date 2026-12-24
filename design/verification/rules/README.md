@@ -6,7 +6,7 @@ and which test holds it. Tests are in `tests/` and named without `test_` and `.g
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
 every file named here exists, but not that a line is true: whoever changes a rule changes
-its line. Every line was last read against the game in December 2026, after the farms.
+its line. Every line was last read against the game in December 2026, after the icehouse.
 
 ## Closed
 
@@ -30,7 +30,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
 | The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) | `burrow` |
 | A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Picture](../time-and-weather/sanctuary-night-glow.png) | `time_and_weather` |
-| Only a battle told what hurts a creature. Six kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
+| Only a battle told what hurts a creature. Seven kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
 ## Missing
 
@@ -39,13 +39,13 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Promise in `VISION.md` | What the game does |
 | --- | --- |
-| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood. Nobody at the farms minds either. |
+| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, and Frazel in the icehouse. Nobody at the farms minds either. |
 | A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. At the farms both states of the old path are built, but nothing in the game chooses between them yet. |
 | Swimming, gliding, tracking, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow and to dig, and nothing else. |
 | Relationships with communities and conservation-minded groups. | None yet. |
-| Dragon and Ice creatures. | None yet. The table of affinities is complete. |
+| Dragon creatures. | None yet. The table of affinities is complete. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
 | Desktop builds, a part of the prototype. | All three are built, and those for Linux and the browser are played by a program. Nobody has run the one for Windows yet. |
 
@@ -68,6 +68,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
 | A creature that has come over and takes food at full health eats from the hand, without a battle | `world/features/hand_feeding.gd` | `hand_feeding` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
+| Befriending by watching: Frazel joins whoever stands still in a cold room | `world/features/icehouse.gd`, `world/behavior/cold_behavior.gd` | `icehouse`, `icehouse_changes` |
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
 | The familiar goes along, takes no place, never battles | `game/familiar.gd`, `world/features/familiar.gd` | `game_session`, `familiar` |
@@ -91,6 +92,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Content is data with stable IDs | `data/content_catalog.gd` | `content`, `content_export` |
 | Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export` |
 | One settlement and clinic, one biome, at least six creatures, one rival, one guardian, one decision that changes town and pool | `world/features/` | `clinic`, `encounters`, `water_decision` |
+| More to find that is no part of the story: the icehouse in the town | `world/features/icehouse.gd` | `icehouse`, `icehouse_changes` |
 | A second region to explore, no part of the story: the farms | `world/features/farms.gd`, `world/scenery/farms_layout.gd` | `farms`, `farm_creatures` |
 
 ## The play-through and its proposals
@@ -210,6 +212,9 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Rule | Where | Test |
 | --- | --- | --- |
+| Whoever would answer the key has a mark overhead, and each key is named until it was used once | `world/interact_mark.gd`, `ui/prompts/key_line.gd` | `seeing` |
+| What stands in front of the player or a creature is see-through | `world/scenery/see_through.gd` | `seeing` |
+| Every screen has a layout for an upright window | `view/upright.gd`, `battle/battle_layout.gd` | `upright` |
 | Every place of the map can be walked to, the farms too | `world/scenery/scenery_layout.gd`, `world/scenery/farms_layout.gd` | `world_walks`, `farms` |
 | Night is blue and never black; lamps, windows and a familiar that glows hold it back | `world/features/daylight.gd` | `time_and_weather` |
 | The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |

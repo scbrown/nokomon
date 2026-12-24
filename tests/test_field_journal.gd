@@ -168,7 +168,7 @@ func _test_every_page_without_battles() -> void:
 		journal.note_travel(party, FieldJournal.TRAVEL_SECONDS)
 		_expect(journal.is_full(species.id), "%s: full without a battle" % species.id)
 	peaceful.sort_custom(func(one: StringName, other: StringName) -> bool: return String(one) < String(other))
-	_expect(peaceful == ([&"ampust", &"brackenewt", &"galewit", &"gloamoth", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
+	_expect(peaceful == ([&"ampust", &"brackenewt", &"frazel", &"galewit", &"gloamoth", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
 
 
 func _test_decisions() -> void:

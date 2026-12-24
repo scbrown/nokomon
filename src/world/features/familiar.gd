@@ -181,6 +181,8 @@ func interact(player_position: Vector2) -> bool:
 func line_at(place: Vector2) -> String:
 	if DenInside.has_place(place):
 		return "{name} turns round three times on the warm earth, and once more to be sure."
+	if IcehouseInside.has_place(place):
+		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
 	match ClinicInside.area_at(place):
 		ClinicInside.Area.ROOM:
 			return "{name} hides behind your boots. The clinic smells of soap."
