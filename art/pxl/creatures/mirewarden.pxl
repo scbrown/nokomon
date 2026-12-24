@@ -1,0 +1,84 @@
+// Mirewarden, the grown form of Brackenewt: the same wide head, far-set eyes, pale
+// throat and raised tail, now thickset, with a crest of reeds and broad webbed feet.
+// The light comes from the top left. An outline is its shape moved one pixel each way.
+{type:'palette',name:'mirewarden',colors:{
+  _:'transparent',
+  reed_outline:'#172422', reed_root:'#172422', reed:'#9dbc73', reed_shadow:'#396858', bulrush_outline:'#172422', bulrush:'#7f4b2d', bulrush_light:'#b77942',
+  tail_outline:'#172422', tail:'#396858', tail_light:'#9dbc73',
+  body_outline:'#172422', skin:'#396858', skin_light:'#9dbc73', belly:'#e2d3ad',
+  arm_outline:'#172422', arm:'#396858', arm_light:'#9dbc73',
+  foot_outline:'#172422', foot:'#9dbc73', foot_shadow:'#396858',
+  head_outline:'#172422', head:'#9dbc73', head_shadow:'#396858',
+  eye:'#172422', eye_glint:'#e2d3ad', mouth:'#e2d3ad'}}
+
+{type:'sprite',name:'mirewarden_idle_0',size:[48,48],palette:'mirewarden',
+metadata:{points:{head:[15,13],neck:[17,27]}},regions:{
+  // tail
+  tail:{polygon:[[28,40],[36,34],[39,27],[38,20],[41,14],[45,10],[46,12],[44,17],[45,25],[44,33],[39,40],[32,44]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{polygon:[[33,38],[38,33],[40,27],[39,21],[42,16],[41,22],[42,28],[40,34]],z:3},
+  // feet stay planted: three toes with a web between them
+  foot:{union:[{polygon:[[1,43],[8,38],[13,38],[18,43]]},{polygon:[[20,43],[25,38],[30,38],[38,43]]},{rect:[1,43,3,3]},{rect:[8,43,4,3]},{rect:[15,43,4,3]},{rect:[20,43,4,3]},{rect:[27,43,4,3]},{rect:[36,43,3,3]},{rect:[1,43,18,2]},{rect:[20,43,19,2]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:7},
+  foot_shadow:{union:[{polygon:[[5,44],[7,44],[9,40]]},{polygon:[[12,44],[14,44],[11,40]]},{polygon:[[24,44],[26,44],[28,40]]},{polygon:[[31,44],[35,44],[30,40]]}],z:9},
+  // body
+  skin:{union:[{ellipse:[19,32,12,11]}],z:5},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:4},
+  skin_light:{base:{ellipse:[17,32,11,10]},subtract:[{rect:[27,22,8,22]}],z:6},
+  belly:{ellipse:[16,35,7,7],z:7},
+  arm:{union:[{polygon:[[6,27],[10,28],[7,34],[4,37],[2,35]]},{polygon:[[27,28],[30,28],[33,34],[32,37],[29,35]]}],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  arm_light:{union:[{line:[[7,28],[4,34]]},{line:[[28,29],[30,33]]}],z:12},
+  // reed crest: blades fanned back from the brow, with two bulrushes among them
+  reed:{union:[{polygon:[[11,14],[8,8],[7,4],[10,7],[14,13]]},{polygon:[[18,13],[17,7],[18,2],[20,7],[21,13]]},{polygon:[[24,14],[28,9],[33,6],[31,10],[27,15]]},{line:[[14,13],[13,7]]},{line:[[24,13],[25,8]]}],z:14},
+  reed_outline:{union:[{from:'reed',transform:'translate(1,0)'},{from:'reed',transform:'translate(-1,0)'},{from:'reed',transform:'translate(0,1)'},{from:'reed',transform:'translate(0,-1)'}],z:12},
+  reed_root:{rect:[12,11,17,4],z:11},
+  reed_shadow:{union:[{line:[[10,8],[13,13]]},{line:[[19,6],[20,12]]},{line:[[31,9],[26,14]]}],z:15},
+  bulrush:{union:[{rect:[12,2,3,6],round:1},{rect:[24,3,3,5],round:1}],z:16},
+  bulrush_outline:{union:[{from:'bulrush',transform:'translate(1,0)'},{from:'bulrush',transform:'translate(-1,0)'},{from:'bulrush',transform:'translate(0,1)'},{from:'bulrush',transform:'translate(0,-1)'}],z:13},
+  bulrush_light:{union:[{rect:[12,3,1,3]},{rect:[24,4,1,2]}],z:17},
+  // head
+  head:{union:[{ellipse:[16,19,13,7]}],z:19},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:18},
+  head_shadow:{base:{ellipse:[16,19,13,7]},subtract:[{ellipse:[14,18,13,7]}],z:20},
+  eye:{union:[{rect:[7,17,3,3]},{rect:[21,17,3,3]}],z:21},
+  eye_glint:{union:[{rect:[7,17,1,2]},{rect:[21,17,1,2]}],z:22},
+  mouth:{rect:[13,23,5,1],z:21},
+}}
+
+{type:'sprite',name:'mirewarden_idle_1',size:[48,48],palette:'mirewarden',
+metadata:{points:{head:[15,12],neck:[17,26]}},regions:{
+  // tail
+  tail:{polygon:[[28,40],[36,34],[39,27],[38,20],[41,14],[45,10],[46,12],[44,17],[45,25],[44,33],[39,40],[32,44]],z:2,translate:[0,-1]},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{polygon:[[33,38],[38,33],[40,27],[39,21],[42,16],[41,22],[42,28],[40,34]],z:3,translate:[0,-1]},
+  // feet stay planted: three toes with a web between them
+  foot:{union:[{polygon:[[1,43],[8,38],[13,38],[18,43]]},{polygon:[[20,43],[25,38],[30,38],[38,43]]},{rect:[1,43,3,3]},{rect:[8,43,4,3]},{rect:[15,43,4,3]},{rect:[20,43,4,3]},{rect:[27,43,4,3]},{rect:[36,43,3,3]},{rect:[1,43,18,2]},{rect:[20,43,19,2]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:7},
+  foot_shadow:{union:[{polygon:[[5,44],[7,44],[9,40]]},{polygon:[[12,44],[14,44],[11,40]]},{polygon:[[24,44],[26,44],[28,40]]},{polygon:[[31,44],[35,44],[30,40]]}],z:9},
+  // body
+  skin:{union:[{ellipse:[19,32,12,11]}],z:5,translate:[0,-1]},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:4},
+  skin_light:{base:{ellipse:[17,32,11,10]},subtract:[{rect:[27,22,8,22]}],z:6,translate:[0,-1]},
+  belly:{ellipse:[16,35,7,7],z:7,translate:[0,-1]},
+  arm:{union:[{polygon:[[6,27],[10,28],[7,34],[4,37],[2,35]]},{polygon:[[27,28],[30,28],[33,34],[32,37],[29,35]]}],z:11,translate:[0,-1]},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  arm_light:{union:[{line:[[7,28],[4,34]]},{line:[[28,29],[30,33]]}],z:12,translate:[0,-1]},
+  // reed crest: blades fanned back from the brow, with two bulrushes among them
+  reed:{union:[{polygon:[[11,14],[8,8],[7,4],[10,7],[14,13]]},{polygon:[[18,13],[17,7],[18,2],[20,7],[21,13]]},{polygon:[[24,14],[28,9],[33,6],[31,10],[27,15]]},{line:[[14,13],[13,7]]},{line:[[24,13],[25,8]]}],z:14,translate:[1,-1]},
+  reed_outline:{union:[{from:'reed',transform:'translate(1,0)'},{from:'reed',transform:'translate(-1,0)'},{from:'reed',transform:'translate(0,1)'},{from:'reed',transform:'translate(0,-1)'}],z:12},
+  reed_root:{rect:[12,11,17,4],z:11,translate:[0,-1]},
+  reed_shadow:{union:[{line:[[10,8],[13,13]]},{line:[[19,6],[20,12]]},{line:[[31,9],[26,14]]}],z:15,translate:[1,-1]},
+  bulrush:{union:[{rect:[12,2,3,6],round:1},{rect:[24,3,3,5],round:1}],z:16,translate:[1,-1]},
+  bulrush_outline:{union:[{from:'bulrush',transform:'translate(1,0)'},{from:'bulrush',transform:'translate(-1,0)'},{from:'bulrush',transform:'translate(0,1)'},{from:'bulrush',transform:'translate(0,-1)'}],z:13},
+  bulrush_light:{union:[{rect:[12,3,1,3]},{rect:[24,4,1,2]}],z:17,translate:[1,-1]},
+  // head
+  head:{union:[{ellipse:[16,19,13,7]}],z:19,translate:[0,-1]},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:18},
+  head_shadow:{base:{ellipse:[16,19,13,7]},subtract:[{ellipse:[14,18,13,7]}],z:20,translate:[0,-1]},
+  eye:{union:[{rect:[7,17,3,3]},{rect:[21,17,3,3]}],z:21,translate:[0,-1]},
+  eye_glint:{union:[{rect:[7,17,1,2]},{rect:[21,17,1,2]}],z:22,translate:[0,-1]},
+  mouth:{rect:[13,23,5,1],z:21,translate:[0,-1]},
+}}
+
+{type:'animation',name:'mirewarden_idle',frames:['mirewarden_idle_0','mirewarden_idle_1'],duration:1000,loop:true}
