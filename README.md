@@ -256,6 +256,21 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_cre
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd -- <folder>
 ```
 
+## The workbench: make and try a creature
+
+Shows any creature in every pose, with everything it can wear, its numbers beside those of
+the others, its moves and its call, says what is wrong or missing, and starts a battle at
+once. It also writes a new creature from a name, an affinity and a picture. It is not in
+the exported game. [How to add a creature](docs/design/new-creature.md);
+[pictures](design/verification/workbench/README.md).
+
+```sh
+godot --path . res://workbench/workbench.tscn
+godot --headless --path . --script res://workbench/new_creature.gd -- <name> <affinity> <picture.png>
+godot --headless --path . --script tests/test_workbench.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_workbench.gd -- <folder>
+```
+
 ## The icehouse
 
 A mound with a thick door at the south edge of Brassleaf, below the clinic. Frazel, the first
@@ -280,6 +295,21 @@ godot --headless --path . --script tests/test_drovewyrm.gd
 godot --headless --path . --script tests/test_move_balance_drovewyrm.gd
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyrm.gd -- <folder>
 godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
+```
+
+## The Tarrier, the first Beast
+
+A small dog waits by the cold locomotive every evening, and no hint speaks of it. Who it
+waits for, how it is won over and how it can end otherwise stands in
+[the design](docs/design/mechanics.md#the-dog-that-was-told-to-stay); there are
+[pictures of the place, both ends and a battle](design/verification/tarrier). The test
+befriends it from a new game, with keys alone, and then plays the other end.
+
+```sh
+godot --headless --path . --script tests/test_tarrier.gd
+godot --headless --path . --script tests/test_move_balance_tarrier.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_tarrier.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> tarrier
 ```
 
 ## Brackenewt prototype
@@ -426,7 +456,7 @@ continues from the save at start. Walking alone does not save, but leaving
 through the pause menu does.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
-  IDs. New creatures and items must be added to `src/data/content_catalog.gd`.
+  IDs, which are the names of the files in `src/data/`. Never rename one.
 - `src/save/save_store.gd` writes a temporary file and then replaces the save.
   A damaged, newer or unknown-content save is renamed to
   `save.aside-1.json` and so on, and the start menu says so.

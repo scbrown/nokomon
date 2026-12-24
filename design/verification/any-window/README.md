@@ -7,7 +7,7 @@ name of each picture. It answers finding 10 of [a first play](../first-play/READ
 | Pictures | What to look for |
 | --- | --- |
 | `battle-390x800.png`, [techniques](battle-techniques-390x800.png), [a turn](battle-turn-390x800.png) | The field once, with plain dark above and below it. The commands stand under it, two and two. Before, the backdrop went on upside down with the creatures in it. |
-| `party-`, `journal-`, [`satchel-`](satchel-390x800.png), [`name-390x800.png`](name-390x800.png) | What stands side by side in a wide window is one above the other here. The journal has its tabs in two rows. |
+| `party-`, `journal-`, [`satchel-`](satchel-390x800.png), [`name-390x800.png`](name-390x800.png) | What stands side by side in a wide window is one above the other here. The journal has its tabs in two rows. In [the party](party-390x800.png) the chosen friend stands large above its words; at 360 x 640 there is no room for that. |
 | `talk-390x800.png` | The portrait stands above the words, so that a line is as wide as the box |
 | [`touch/`](touch/town-390x800.png) | With the controls on the screen: the line with the keys stands above them, the notice beside the two bars, and a talk or battle has none of them |
 | [`battle-farms-390x800.png`](battle-farms-390x800.png) | A battle at the farms |

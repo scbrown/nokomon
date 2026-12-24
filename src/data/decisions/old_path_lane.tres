@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/farm/tree_stump.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"old_path_lane"
+sort_order = 42
+fact = &"old_path_goes"
+value = "lane"
+title = "The old path"
+made_for = "For both, and for neither"
+outcome = "The herd passes between two fields at night."
+price = "the old trees of the orchard, less bread, and no rest for the herd."
+picture = ExtResource("2")

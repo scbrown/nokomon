@@ -565,6 +565,17 @@ def landmark(sheet):
     sheet.bell(0.6, tone("B4"), 0.14, 0.2)
 
 
+def herd(sheet):
+    """Many hooves on soft ground, one low call, and a glint of the amber."""
+    for index in range(9):
+        at = 0.02 + index * 0.17 + 0.03 * (index % 3)
+        sheet.knock(at, 82 + 9 * (index * 2 % 5), 0.42 + 0.12 * (index % 2), 0.045)
+        sheet.noise(at, 0.07, 300, 0.22, 0.8, 0.008, 0.02, 0.03)
+    sheet.note(0.35, 1.05, tone("D3"), 0.42, "reed", 0.2, None, 0.4, bend_from=-2, bend=3, sway=0.15, sway_rate=4)
+    sheet.note(0.4, 0.95, tone("A3"), 0.16, "flute", 0.25, None, 0.4, bend_from=-2, bend=3)
+    sheet.bell(1.0, tone("A4"), 0.12, 0.2)
+
+
 def glow(sheet):
     for index, name in enumerate(("D4", "A4", "D5", "F#5")):
         sheet.note(index * 0.22, 1.5 - index * 0.22, tone(name), 0.4, "flute", 0.2, None, 0.6, sway=0.1)
@@ -884,6 +895,7 @@ SOUNDS = {
     "world/door": (door, 0.55, -22),
     "world/evening": (evening, 2.0, -25),
     "world/glow": (glow, 1.6, -21),
+    "world/herd": (herd, 1.6, -22),
     "world/landmark": (landmark, 1.25, -22),
     "world/leaves": (leaves, 0.68, -24),
     "world/morning": (morning, 2.0, -25),

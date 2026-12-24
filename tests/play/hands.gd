@@ -44,6 +44,11 @@ var on_battle: Callable
 ## Called with every new text or screen that is shown.
 var on_seen: Callable
 
+## Called when somebody is about to be spoken to and the mark hangs over them.
+var on_mark: Callable
+## Called when something has answered over which no mark hung.
+var on_unmarked: Callable
+
 ## Answers to pick when they are offered, as parts of the text. Without one the
 ## first option is taken, which in this game never changes anything.
 var answers: PackedStringArray = []
@@ -379,7 +384,8 @@ func walk_to(place: Vector2, reach := 8.0, creature: Node2D = null) -> bool:
 					return false
 		while path.size() > 1 and at.distance_to(path[0]) < WayFinder.CELL / 2:
 			path.remove_at(0)
-		_hold(_direction(path[0] - at))
+		# Close beside its line something may still be in the way, so then keep to it exactly.
+		_hold(_direction(path[0] - at, 2.0 if stuck < 10 else 0.0))
 		await frame()
 	let_go()
 	return false
@@ -426,11 +432,16 @@ func _walk_out(by_the_end: Vector2, direction: Vector2) -> bool:
 
 
 ## Which keys lead there: none for a side that is closer than one step.
-func _direction(way: Vector2) -> Vector2:
+func _direction(way: Vector2, step := 2.0) -> Vector2:
 	return Vector2(
-		signf(way.x) if absf(way.x) > 2.0 else 0.0,
-		signf(way.y) if absf(way.y) > 2.0 else 0.0
+		signf(way.x) if absf(way.x) > step else 0.0,
+		signf(way.y) if absf(way.y) > step else 0.0
 	)
+
+
+## The small mark over whoever would answer now.
+func sees_mark() -> bool:
+	return is_free() and (world.get_node("InteractMark") as Node2D).visible
 
 
 ## Walk up to something and press the key there. True once something has opened.
@@ -445,6 +456,14 @@ func use(place: Vector2, reach: float) -> bool:
 			continue
 		if not await walk_to(spot, reach * 0.25):
 			continue
+		if not await until(sees_mark, 0.2):
+			# Nobody would answer from here, unless the game has forgotten a mark.
+			await press(KEY_F)
+			if await until(func() -> bool: return not is_free(), 0.5):
+				await on_unmarked.call()
+				return true
+			continue
+		await on_mark.call()
 		await press(KEY_F)
 		if await until(func() -> bool: return not is_free(), 0.5):
 			return true

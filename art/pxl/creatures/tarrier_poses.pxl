@@ -2,7 +2,7 @@
 // Instinct and being spent. The dog is the one of tarrier.pxl, with its colors and size, and
 // its feet stay on the same line. It looks left, so forward is left.
 {type:'palette',name:'tarrier_poses',colors:{
-  _:'transparent', dark:'#5a4534', dark_ink:'#172422', coat:'#e7d59e', far:'#9a7448', far_ink:'#172422', far_2:'#9a7448', far_2_ink:'#172422', coat_2:'#e7d59e', coat_2_ink:'#172422', dark_2:'#5a4534', darker:'#3d281f', shade:'#cbbd98', coat_3:'#e7d59e', coat_3_ink:'#172422', light:'#fff4c8', coat_4:'#e7d59e', coat_4_ink:'#172422', coat_5:'#e7d59e', coat_5_ink:'#172422', worn:'#d8b27b', dark_3:'#5a4534', dark_3_ink:'#172422', tan_dark:'#926741', tan:'#b77942', tan_ink:'#172422', tan_light:'#e0b96c', tan_dark_2:'#926741', coat_6:'#e7d59e', coat_6_ink:'#172422', light_2:'#fff4c8', shade_2:'#cbbd98', tan_dark_3:'#926741', nose:'#241b18', eye:'#172422', glint:'#f3e6bd', coat_7:'#e7d59e', dark_4:'#5a4534', dark_4_ink:'#172422', coat_ink:'#172422', mouth:'#8d4b31', tongue:'#d0532f'}}
+  _:'transparent', dark:'#5a4534', dark_ink:'#172422', coat:'#e7d59e', far:'#9a7448', far_ink:'#172422', far_2:'#9a7448', far_2_ink:'#172422', coat_2:'#e7d59e', coat_2_ink:'#172422', dark_2:'#5a4534', darker:'#3d281f', shade:'#cbbd98', coat_3:'#e7d59e', coat_3_ink:'#172422', light:'#f3e6bd', coat_4:'#e7d59e', coat_4_ink:'#172422', coat_5:'#e7d59e', coat_5_ink:'#172422', worn:'#d8b27b', dark_3:'#5a4534', dark_3_ink:'#172422', tan_dark:'#926741', tan:'#b77942', tan_ink:'#172422', tan_light:'#e0b96c', tan_dark_2:'#926741', coat_6:'#e7d59e', coat_6_ink:'#172422', light_2:'#f3e6bd', shade_2:'#cbbd98', tan_dark_3:'#926741', nose:'#241b18', eye:'#172422', glint:'#f3e6bd', coat_7:'#e7d59e', dark_4:'#5a4534', dark_4_ink:'#172422', coat_ink:'#172422', mouth:'#8d4b31', tongue:'#d0532f'}}
 
 // Chest on the ground and the other end up: a terrier asks before it means it.
 {type:'sprite',name:'tarrier_windup',size:[32,32],palette:'tarrier_poses',
@@ -47,7 +47,7 @@ metadata:{points:{head:[11,11],neck:[12,24]}},regions:{
   dark_4_ink:{union:[{from:'dark_4',transform:'translate(1,0)'},{from:'dark_4',transform:'translate(-1,0)'},{from:'dark_4',transform:'translate(0,1)'},{from:'dark_4',transform:'translate(0,-1)'}],z:53},
 }}
 
-// All four feet off the ground, teeth first.
+// On the very tips of its hind feet, and teeth first.
 {type:'sprite',name:'tarrier_strike',size:[32,32],palette:'tarrier_poses',
 metadata:{points:{head:[11,1],neck:[12,15]}},regions:{
   dark:{union:[{polygon:[[27,13],[29,10],[30,11],[30,13],[28,16]]}],z:2},
@@ -61,7 +61,7 @@ metadata:{points:{head:[11,1],neck:[12,15]}},regions:{
   dark_2:{union:[{polygon:[[16,11],[25,12],[28,15],[27,17],[21,16],[17,16]]}],z:10},
   darker:{union:[{points:[[19,13],[22,14],[24,13],[21,15],[25,15]]}],z:12},
   shade:{union:[{line:[[12,21],[24,21]]},{points:[[18,18],[21,18]]}],z:14},
-  coat_2:{union:[{polygon:[[24,17],[27,17],[28,20],[30,28],[28,29],[26,24],[23,21]]}],z:16},
+  coat_2:{union:[{polygon:[[24,17],[27,17],[28,20],[30,29],[30,30],[27,30],[26,24],[23,21]]}],z:16},
   coat_2_ink:{union:[{from:'coat_2',transform:'translate(1,0)'},{from:'coat_2',transform:'translate(-1,0)'},{from:'coat_2',transform:'translate(0,1)'},{from:'coat_2',transform:'translate(0,-1)'}],z:15},
   coat_3:{union:[{polygon:[[10,18],[14,19],[9,23],[3,24],[2,22],[7,21]]}],z:18},
   coat_3_ink:{union:[{from:'coat_3',transform:'translate(1,0)'},{from:'coat_3',transform:'translate(-1,0)'},{from:'coat_3',transform:'translate(0,1)'},{from:'coat_3',transform:'translate(0,-1)'}],z:17},

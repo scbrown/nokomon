@@ -12,13 +12,13 @@ on_self = true
 script = ExtResource("2")
 kind = 5
 on_self = true
-amount = 2.0
+amount = 1.5
 
 [resource]
 script = ExtResource("1")
 id = &"stay_put"
 display_name = "Stay Put"
-description = "Sits down, and stays. Ends its status. If it is struck this turn, its next technique hits twice as hard."
+description = "Sits down, and stays. Ends its status. If it is struck this turn, its next technique hits half as hard again."
 affinity = &"Beast"
 is_instinct = true
 priority = 2

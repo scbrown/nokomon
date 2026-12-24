@@ -34,7 +34,7 @@ ALT = (
     "Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. "
     "The player and the familiar walk along a path from month to month. "
     "Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple "
-    "tree at the farms west of the town: the choice between the fields and the old path. "
+    "tree at the farms west of the town: the first creature of Poison. "
     "Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the "
     "familiar to learn. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, "
@@ -44,10 +44,10 @@ ALT = (
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
-        ("farm/waystone_spiral", None, "The fields or the old path?"),
+        ("battle/affinity_poison", None, "The first of Poison"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
-        ("familiar/familiar_glow_burrow_track", 22, "More for the familiar to learn"),
+        ("familiar/familiar_glow_burrow_track_swim", 26, "More for the familiar to learn"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),
@@ -193,7 +193,7 @@ def walkers(pictures, part):
     result = [f'<svg width="{WIDTH}" height="{SCENE}"><g transform="translate({month_places(0)[0] - part * WIDTH:g} 0)"><g class="walk">']
     top = (FEET - 24) * PIXEL
     # The frames of walking to the right in each sheet, standing or resting last.
-    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (22, 23, 22, 24, 22))):
+    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (26, 27, 26, 28, 26))):
         result.append(f'<path d="M{x + 10} {top + 46}h28v4h-28z" fill="{COLORS["rail_tie"]}" opacity=".5"/>')
         for index, frame in enumerate(order):
             css = "idle" if index == 4 else f"s{index}"

@@ -7,6 +7,8 @@ extends Label
 
 const SECONDS := 6.0
 const FADE_SECONDS := 0.5
+## What has been seen for so long is old news after a talk, and does not come back.
+const SEEN_SECONDS := 2.0
 const MAX_WIDTH := 800.0
 ## The room at its right for the pause button on the screen.
 const BUTTON_ROOM := 186.0
@@ -21,6 +23,7 @@ var _hint := ""
 var _line := &""
 ## Lines that wait until the present one is gone.
 var _waiting: PackedStringArray = []
+var _was_covered := false
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> void:
@@ -41,6 +44,9 @@ func add(line: String) -> void:
 func _process(delta: float) -> void:
 	# Time stands still for the line while something covers the world.
 	var walking := world.player.input_enabled
+	if walking and _was_covered and text == _shown and text != _hint and _left < SECONDS - SEEN_SECONDS:
+		text = ""
+	_was_covered = not walking
 	if text.is_empty() and walking and not _waiting.is_empty():
 		text = _waiting[0]
 		_waiting.remove_at(0)

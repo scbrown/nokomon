@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"glad_to_be_called"
 display_name = "Glad to Be Called"
-description = "Somebody has called it. Whenever it enters, its attack rises."
+description = "Somebody has called it, and its joy raises its attack when it enters."
 hook = 3
 amount = 1.0
 stat = "attack"

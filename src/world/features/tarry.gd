@@ -290,8 +290,7 @@ func _ask() -> void:
 	else:
 		session.world_state.set_fact(ROMPED, session.clock.day)
 		# As strong as whoever leads, so that both enjoy it.
-		var leader := session.next_fighter()
-		var level := clampi(leader.level, _dog.spawn.lowest_level, _dog.spawn.highest_level)
+		var level := session.next_fighter().level
 		world.battle([CreatureInstance.new(_species(), level, PUNCH if _count(TOLD) > 0 else "")] as Array[CreatureInstance], BattleState.Kind.WILD)
 
 
