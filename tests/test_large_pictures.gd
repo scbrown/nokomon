@@ -163,6 +163,8 @@ func _fill_journal() -> void:
 				state.set_fact(FieldJournal.HOURS_SEEN % habit + species.id, true)
 	for adaptation in ContentCatalog.adaptations():
 		state.set_fact(adaptation.fact(), true)
+	for decided: Array in [[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [WaterDecision.FACT, WaterDecision.TOWN], [PathDecision.FACT, PathDecision.THROUGH]]:
+		state.set_fact(decided[0], decided[1])
 
 
 func _test_journal(is_full: bool) -> void:

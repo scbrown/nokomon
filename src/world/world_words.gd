@@ -27,6 +27,8 @@ const SIGNS := 45.0
 ## Always over the head, where what they look at lies below them.
 var stays_above := false
 var above := -126.0
+## A part of the world that they must not cover now, such as the way to go.
+var clear_of := Rect2()
 var _left := 0.0
 var _at := Vector2.ZERO
 ## What the place depends on, as it was when it was last chosen.
@@ -99,6 +101,8 @@ func _covers() -> Array[Rect2]:
 	for cover: Control in get_tree().get_nodes_in_group(COVERS):
 		if cover.is_visible_in_tree():
 			covers.append((to_world * cover.get_global_rect()).grow(GAP))
+	if clear_of.has_area():
+		covers.append(clear_of.grow(GAP))
 	return covers
 
 

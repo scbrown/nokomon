@@ -588,7 +588,10 @@ is complete without one:
 NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux
 tests/tools/tone_pack.py /a/folder        # a pack of plain tones, to try it; needs ffmpeg
 tests/tools/smoke_build.py --tones        # hear them in the web and Linux builds
+tests/tools/hear_web.py                   # clicks, scraps and a hidden page in the web build; needs numpy
 godot --headless --path . --script tests/test_sound_pack.gd
+godot --headless --path . --script tests/test_storyteller.gd
+godot --headless --path . --script res://tests/tools/count_sounds.gd -- <file.md>  # how often each is heard
 godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
 ```
 

@@ -30,6 +30,8 @@ func _run() -> void:
 		_expect(idle.get_animation_loop(&"idle"), "idle loops")
 		var portrait = battle.actors[1].portrait
 		battle.actors[1].stand(opponents[0])
+		# As in the world. How it stands in a battle is in test_battle_motion.gd.
+		portrait.display(definition)
 		portrait.set_process(false)
 		var first = portrait.texture
 		_expect(first == definition.battle_texture, "overworld and battle share resting pose")
@@ -45,6 +47,8 @@ func _run() -> void:
 		_expect(portrait.texture == first, "hidden encounter pauses")
 		battle.show()
 		battle.actors[1].stand(opponents[0])
+		# As in the world. How it stands in a battle is in test_battle_motion.gd.
+		portrait.display(definition)
 		portrait.set_process(false)
 		_expect(portrait.texture == first, "encounter resets pose")
 		if "--screenshots" in OS.get_cmdline_user_args():

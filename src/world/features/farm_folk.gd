@@ -91,6 +91,8 @@ const AT_THE_DOOR: Array[String] = [
 	"The barley likes it. I like it better from in here.",
 	"It is open. It is always open here. Come as far as the lamp.",
 ]
+## In the rain, once nothing is sown there any more.
+const RAIN_ON_NO_FIELD := "It rains on nothing of mine out there now. Come in all the same."
 ## Who has heard them out knows one side.
 const HEARD: Dictionary[String, StringName] = {
 	"farmer": PathDecision.FARMER_HEARD, "orchardist": PathDecision.KEEPER_HEARD,
@@ -167,7 +169,11 @@ func interact(player_position: Vector2) -> bool:
 
 ## Only from behind a door.
 func greeting(id: StringName) -> PackedStringArray:
-	return [AT_THE_DOOR[0 if session.clock.is_raining() else 1]] if _folk.step_of(id).is_inside() else []
+	if not _folk.step_of(id).is_inside():
+		return []
+	if not session.clock.is_raining():
+		return [AT_THE_DOOR[1]]
+	return [RAIN_ON_NO_FIELD if PathDecision.made(session.world_state) == PathDecision.THROUGH else AT_THE_DOOR[0]]
 
 
 func _talk(id: String) -> void:

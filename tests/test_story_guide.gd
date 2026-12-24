@@ -53,6 +53,7 @@ const HELP := {
 	StoryGuide.CLEFT: ["In the evening, cross", "north of the Hollow"],
 	StoryGuide.LISTEN: ["Stand still", "beside Antlermoth in the Hollow"],
 	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
+	StoryGuide.HAY: ["rest in the hay", "farm barn"],
 }
 ## The same for the next friend, by species.
 const FRIEND_HELP := {
@@ -60,6 +61,7 @@ const FRIEND_HELP := {
 	&"srmimilghel": ["Tire", "in mid Fernwood", "offer it a treat"],
 	&"cindervole": ["Tire", "in south Fernwood", "offer it a treat"],
 	&"gloamoth": ["Tire", "north of the pool", "offer it a treat"],
+	&"lambcap": ["Offer a treat", "on the farm pasture"],
 }
 
 var failures := 0
@@ -155,6 +157,7 @@ func _init() -> void:
 	_expect_step("tired in front of the Hollow", tired, past_rival, guide.TWO_FIT)
 	_expect_step("tired, but nothing left to battle", tired, calm, guide.SLUICE)
 	_test_ready_or_not(glowing, past_rival)
+	_test_from_where_one_stands()
 
 	var lines := {}
 	for step in guide.LINES:
@@ -232,6 +235,31 @@ func _test_places() -> void:
 	_expect(OldPath.GATE.y > 448 and FarmsLayout.GROUND[14].contains("PP"), "the gate is south of the bank, and a crossing leads there")
 	_expect(PeopleDay.PEOPLE[&"farmer"].way[0].y < FarmsLayout.at(Vector2(0, 346)).y and PeopleDay.PEOPLE[&"orchardist"].way[0].x < FarmsLayout.at(Vector2(288, 0)).x, "one side is heard in the yard, the other in the orchard")
 	_expect(Sluice.FEET.x > (hollow + ExplorationWorld.WORLD_SIZE.x) / 2.0, "the way ends far in the Hollow")
+
+
+## The line at the top is for somebody who stands somewhere. At the farms it names what is
+## there, or is quiet.
+func _test_from_where_one_stands() -> void:
+	var guide := StoryGuide
+	var town := Vector2(700, 500)
+	var pasture := FarmsLayout.at(Vector2(1100, 600))
+	var named := {&"familiar_name": "Soot"}
+	var alone := _party(1)
+	_expect(guide.line_at(town, alone, _state(named)) == guide.LINES[guide.FIRST_FRIEND], "in the town the first friend is the one in the east")
+	_expect(guide.line_at(pasture, alone, _state(named)) == guide.FRIEND_LINES[&"lambcap"], "on the pasture it is the one who lives there")
+	_expect(ExplorationWorld.is_at_farms(ContentCatalog.spawn(FarmsLayout.FRIEND).position), "who does live there")
+	var two := _party(2)
+	_expect(guide.line_at(town, two, _state(named)) == guide.LINES[guide.POOL], "the pool")
+	_expect(guide.line_at(pasture, two, _state(named)).is_empty(), "is not spoken of at the farms")
+	_expect(guide.line(two, _state(named), pasture) == guide.LINES[guide.POOL], "but whoever asks there hears it")
+	two[0].current_hp = 0
+	_expect(guide.step(two, _state(named), town) == guide.TWO_FIT, "the tired go to the clinic")
+	_expect(guide.step(two, _state(named), pasture) == guide.HAY, "or into the hay")
+	_expect(guide.step(alone, _state(_with(named, {&"befriended_mossling": true})), pasture) == guide.TWO_FIT, "which is no help to one who is alone and well")
+	# Every step that has to be done at the farms is spoken of there, and no other.
+	for step: StringName in guide.LINES:
+		var is_there: bool = guide.LINES[step].contains("at the farms") or step == guide.HAY
+		_expect(guide.AT_THE_FARMS.has(step) == is_there, "%s: %s" % [step, guide.LINES[step]])
 
 
 ## Friends and practice come before the rival and the guardian, until the party can

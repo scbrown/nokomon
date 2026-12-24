@@ -64,6 +64,7 @@ CUTS = [
 
 TITLES = {chapter: title for _, chapter, title in reversed(CUTS)} | {
     "README": "Making it",
+    "battle-animation": "How a creature moves in battle",
     "farm-creatures": "Creatures of the farmland",
     "farmland": "Ground and scenery of the farms",
     "farms": "The farms",

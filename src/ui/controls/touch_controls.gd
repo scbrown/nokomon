@@ -31,6 +31,11 @@ const UPRIGHT_RISE := 12.0
 ## A thumb that comes down this far beside the ring still finds it.
 const SLACK := 36.0
 const NO_FINGER := -1
+## A control under which the player stands lets them show through, and so much of it stays.
+const FADED := 0.35
+const FADES_PER_SECOND := 4.0
+## The player from the hat to the boots, around their place in the world.
+const BODY := Rect2(-18, -54, 36, 60)
 const DIRECTIONS: Dictionary[StringName, Vector2] = {
 	&"move_left": Vector2.LEFT, &"move_right": Vector2.RIGHT,
 	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN,
@@ -68,7 +73,7 @@ func _ready() -> void:
 
 
 ## Only here do they appear, so the tap that ends a talk cannot also press them.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var by_touch := Prompts.device == Prompts.Device.TOUCH
 	var walking := by_touch and player != null and player.input_enabled
 	if walking and not _ring.visible:
@@ -78,6 +83,8 @@ func _process(_delta: float) -> void:
 	_ring.visible = walking
 	for button: TextureRect in _buttons.values():
 		button.visible = walking
+		_fade(button, delta)
+	_fade(_ring, delta)
 	_back.visible = by_touch and needs_back.call()
 	visible = walking or _back.visible
 
@@ -137,9 +144,31 @@ func top_between(left: float, right: float) -> float:
 
 
 func _let_go() -> void:
-	_lift(_walking_finger)
-	for finger: int in _pressing_fingers.keys():
+	for finger: int in [_walking_finger] + _pressing_fingers.keys():
 		_lift(finger)
+		if finger != NO_FINGER:
+			_give_mouse_free(finger)
+
+
+## The engine makes a mouse of the first finger alone, and everything else in the game is
+## touched as with a mouse. When a talk begins while a thumb is still on the ring, the other
+## thumb has to be able to tap. So the first one counts as lifted.
+func _give_mouse_free(finger: int) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = get_viewport().get_final_transform() * _ring.get_global_rect().get_center()
+	event.pressed = false
+	event.canceled = true
+	Input.parse_input_event(event)
+
+
+## At the edge of the world the view cannot move on, and the player walks under a control.
+func _fade(control: Control, delta: float) -> void:
+	if not control.visible:
+		return
+	var body := player.get_canvas_transform() * Rect2(player.global_position + BODY.position, BODY.size)
+	var is_over_player := control.get_global_rect().intersects(body)
+	control.modulate.a = move_toward(control.modulate.a, FADED if is_over_player else 1.0, FADES_PER_SECOND * delta)
 
 
 func _push(at: Vector2) -> void:
@@ -207,7 +236,7 @@ func _add_button(action: StringName, icon: Texture2D, icon_scale: int) -> void:
 
 
 func _add_back() -> void:
-	_back = Button.new()
+	_back = FingerButton.new()
 	_back.text = "BACK"
 	_back.focus_mode = Control.FOCUS_NONE
 	_back.position = BACK_AREA.position

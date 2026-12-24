@@ -29,6 +29,7 @@ Corin is seen when he sends out his first creature and when the battle ends.
   game runs: it leaves out, repeats and moves whole pixels of the picture, so that it
   squashes, stretches and leans over its feet. No pixel in a pose is new, and the files
   stay as they are. Any creature without key frames gets its poses this way.
+- Some stand ready in a loop and have frames between their poses, see [How a creature moves in battle](battle-animation.md).
 - Cosmetics follow the poses, through the points of a key frame or through
   `MovedPicture.moved()`.
 

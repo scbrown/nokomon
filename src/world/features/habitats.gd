@@ -304,7 +304,9 @@ func _show_prints(habitat: StringName) -> void:
 	if session.clock.part() != WorldClock.Part.MORNING or session.clock.is_raining():
 		return
 	if Habitats.small_ones_in(session, habitat) > 0:
-		var picture := WorldArt.generated("habitat_prints_frog" if habitat in FROG_PRINTS else "habitat_prints_bird")
+		# In a dry pool the small ones are goldfinches.
+		var is_dry := habitat == Habitats.POOL and Habitats.water(session) == Habitats.Water.DRY
+		var picture := WorldArt.generated("habitat_prints_frog" if habitat in FROG_PRINTS and not is_dry else "habitat_prints_bird")
 		for corner: Vector2 in PRINTS[habitat].slice(0, ceili(Habitats.small_ones_in(session, habitat) / 2.0)):
 			_lay(picture, corner)
 	var visitor := _visitor_before(habitat)

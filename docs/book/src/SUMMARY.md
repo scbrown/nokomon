@@ -73,6 +73,7 @@
   - [Windows and whole pixels](making/windows.md)
   - [Letters and frames](making/lettering.md)
   - [What a battle looks like](making/battle-look.md)
+  - [How a creature moves in battle](making/battle-animation.md)
 - [Sound](making/sound.md)
 - [Proof](making/proof.md)
 - [The vision against the game](making/vision-check.md)

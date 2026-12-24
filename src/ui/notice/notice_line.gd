@@ -24,6 +24,7 @@ var _line := &""
 ## Lines that wait until the present one is gone.
 var _waiting: PackedStringArray = []
 var _was_covered := false
+var _was_at_farms := false
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> void:
@@ -49,10 +50,16 @@ func _process(delta: float) -> void:
 	if walking and _was_covered and text == _shown and text != _hint and _left < SECONDS - SEEN_SECONDS:
 		text = ""
 	_was_covered = not walking
+	var is_at_farms := ExplorationWorld.is_at_farms(world.player.position)
+	if walking and is_at_farms != _was_at_farms:
+		_was_at_farms = is_at_farms
+		# From here the way to the same goal is another one, or it is not meant here.
+		if text == _hint and _hint != _goal():
+			text = ""
 	if text.is_empty() and walking:
 		# Asked anew each time: the party does not tell when someone faints. A new hint
 		# goes before the lines that wait, or many of them keep it back for a minute.
-		var hint := StoryGuide.line(session.party, session.world_state)
+		var hint := _goal()
 		if hint != _hint:
 			_hint = hint
 			text = hint
@@ -77,6 +84,10 @@ func _process(delta: float) -> void:
 			_shown = ""
 	visible = not text.is_empty()
 	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
+
+
+func _goal() -> String:
+	return StoryGuide.line_at(world.player.position, session.party, session.world_state)
 
 
 ## As wide as the words, up to a limit, and then a second line.

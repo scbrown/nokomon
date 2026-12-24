@@ -55,6 +55,13 @@ half done (**Proposal**). A line names an act and a place, for somebody who does
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
 either decision. `test_story_guide.gd` knows act and place of every step.
+
+**From where one stands** (**Proposal**). At the farms the line at the top speaks only of what
+is there: of the steps in `StoryGuide.AT_THE_FARMS`, of Lambcap on the pasture for whoever
+looks for a friend, and of the hay instead of the clinic for the tired. About everything else it
+is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in the satchel or
+the pause menu, hears the whole goal everywhere.
+
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place, and only then
 the lines of `notice.add()` that wait, one after the other. News that was

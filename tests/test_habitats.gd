@@ -233,6 +233,12 @@ func _test_place_notes() -> void:
 	_expect(PlaceNotes.lines(session, Habitats.POOL) == before, "the page does not know what the player has not seen")
 	PlaceNotes.note_look(session, Habitats.POOL)
 	_expect(PlaceNotes.lines(session, Habitats.POOL)[0] == PlaceNotes.LOOKS[Habitats.POOL]["dry"], "now they have")
+	for what: String in ["picked", "frogs", "kingcups"]:
+		PlaceNotes.note(session, Habitats.POOL, what)
+	_expect(PlaceNotes.lines(session, Habitats.POOL).slice(1) == PackedStringArray([PlaceNotes.WORDS["picked"]]), "beside a dry bed the page speaks of no frogs: %s" % PlaceNotes.lines(session, Habitats.POOL))
+	PlaceNotes.note(session, Habitats.POND, "frogs")
+	PlaceNotes.note_look(session, Habitats.POND)
+	_expect(PlaceNotes.lines(session, Habitats.POND).has(PlaceNotes.WORDS["frogs"]), "but at the pond it does")
 	for what: String in ["finches", "trampled", "quiet"]:
 		PlaceNotes.note(session, Habitats.FERNWOOD, what)
 	PlaceNotes.note(session, Habitats.FERNWOOD, "finches")
@@ -393,6 +399,7 @@ func _test_in_the_world() -> void:
 	_main.session.sleep_until(WorldClock.Part.MORNING)
 	await _wait(3)
 	_expect(_count(&"frog") == 3 and _count(&"wagtail") == 2, "a day later there are more, and birds at the icehouse")
+	_expect(_prints_at_the_pool() == ["frog"], "and the prints of the frogs are there in the morning: %s" % [_prints_at_the_pool()])
 	_expect(_stall()._cress.visible and _stall()._butter.visible, "cress and butter are for sale")
 	_expect(_stall()._goods_lines().size() == 3, "the board tells of all three")
 	facts.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
@@ -401,6 +408,7 @@ func _test_in_the_world() -> void:
 	_expect(_feature().small.filter(func(animal: SmallAnimal) -> bool: return animal.kind == &"frog").all(
 		func(animal: SmallAnimal) -> bool: return Habitats.at(animal.life.spot) == Habitats.POND
 	) and _count(&"frog") == 3, "from a dry pool they have gone to the pond")
+	_expect(_prints_at_the_pool() == ["bird"], "and only birds leave prints there: %s" % [_prints_at_the_pool()])
 	_main.free()
 	DirAccess.remove_absolute(_path)
 
@@ -490,6 +498,17 @@ func _test_places_are_free() -> void:
 
 func _count(kind: StringName) -> int:
 	return _feature().small.filter(func(animal: SmallAnimal) -> bool: return animal.kind == kind).size()
+
+
+## Whose they are, each once.
+func _prints_at_the_pool() -> Array:
+	var kinds := {}
+	for sprite: Node in _feature()._still.get_children():
+		if sprite is Sprite2D and sprite.position in _feature().PRINTS[Habitats.POOL]:
+			for kind: String in ["frog", "bird"]:
+				if sprite.texture == WorldArt.generated("habitat_prints_" + kind):
+					kinds[kind] = true
+	return kinds.keys()
 
 
 func _stall() -> WorldFeature:
