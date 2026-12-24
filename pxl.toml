@@ -94,3 +94,43 @@ out = "assets/gen/copper_goggles.png"
 scale = 1
 sprite = "green_neckerchief"
 out = "assets/gen/green_neckerchief.png"
+
+# Art sets made side by side. Add images only under your own mark, and leave the
+# other marks and the blank comment lines between them alone.
+#
+# === set: familiar ===
+#
+#
+#
+# === set: evolutions ===
+#
+#
+#
+# === set: people ===
+#
+#
+#
+# === set: battle interface ===
+#
+#
+#
+# === set: water and mill ===
+#
+#
+#
+# === set: guardian ===
+#
+#
+#
+# === set: satchel and items ===
+#
+#
+#
+# === set: clinic ===
+#
+#
+#
+# === set: effects ===
+#
+#
+#

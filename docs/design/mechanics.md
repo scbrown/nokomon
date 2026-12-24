@@ -1,0 +1,232 @@
+# Gameplay mechanics: design for the first playable prototype
+
+[`VISION.md`](../../VISION.md) is the canon. This page turns it into rules,
+data shapes and a map that several people can build on at once. Anything marked
+**Proposal** is a choice made here where the vision is open; the owner may
+change it.
+
+## The prototype in one play-through
+
+1. The game starts in Brassleaf. The player names the familiar and sets out
+   with Ampust.
+2. The doctor in the clinic heals the party for free.
+3. In Fernwood, creatures behave in their own ways. Mossling comes closer,
+   Cindervole runs, Gloamoth stalks and attacks.
+4. Brackenewt's pool is choked with snags. Clearing them without a battle earns
+   its trust. This is the non-battle recruitment.
+5. Watching Gloamoth quietly from the ferns teaches the familiar to glow. This
+   is the permanent adaptation.
+6. The rival waits where the path leaves the settlement and battles with three
+   creatures.
+7. The glow opens the dark Hollow. Its guardian, Antlermoth, blocks the spring.
+8. Behind it is an old sluice. The player sends the water to the drought-stricken
+   town or back to the pool. Both places visibly change, and neither choice is
+   free.
+
+**Proposals**
+
+- **Familiar:** a small soot-grey, long-eared spirit found sleeping in a cold
+  locomotive firebox. Curious, loyal and wary of crowds. Default name: Wick.
+  Nobody in town agrees on what it is, which keeps its origin open.
+- **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
+  for the town because his family lives there. He is not a villain.
+- **Guardian:** Antlermoth, from the existing concept art. It cannot be
+  befriended in the prototype. After it is calmed it stays in the Hollow.
+- **Evolutions:** Mossling to Mossbarrow at level 8, Cindervole to Kilnvole at
+  level 9, Brackenewt to Mirewarden at level 9. Ampust, Srmimilghel and Gloamoth
+  have none yet; the first two are the owner's own designs.
+
+## Battle rules
+
+All rules are deterministic. The same state and the same choices give the same
+result, so there are no misses, critical hits or damage rolls (**Proposal**).
+
+- **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
+  attacker's list names the defender, and half if the *defender's* list names the
+  attacker. Both can apply. With two affinities the factors multiply.
+- **Damage:** `max(1, round(max(1, power + attack - defense) * affinity * other))`,
+  where attack and defense include level and stage.
+- **Stages:** attack, defense and speed each go from -3 to +3. The factor is
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. They end with the battle or
+  when the creature leaves the field.
+- **Turn order:** withdraw, then switch, then moves by priority, then by speed.
+  On an exact tie the player's side goes first (**Proposal**).
+- **Moves:** three techniques and one Instinct, which never deals damage. There
+  are no uses to run out of (**Proposal**).
+- **Switching** uses the turn. After a faint the replacement is free. Some
+  techniques strike a creature that is switching out before it leaves.
+- **Withdrawing** always works in a wild encounter unless the creature is Rooted.
+  It is not offered against the rival or the guardian. Losing costs nothing but
+  the walk: the party wakes at the clinic, healed.
+- **Status:** one at a time. A new one does not replace the old.
+
+| Status | Effect |
+| --- | --- |
+| Scorched | Loses 1/12 of maximum HP each turn; attack is 3/4 |
+| Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
+| Soaked | Speed is halved; takes 1.5x from Electric. Ends Scorched |
+| Rooted | Cannot switch or withdraw for 3 turns |
+| Dazed | Cannot use an Instinct for 3 turns |
+| Drowsy | Misses its next turn, then recovers |
+
+  Scorched and Poisoned last after the battle until the clinic, a rest or a
+  cleansing move. The others end with it (**Proposal**).
+- **Enemy intent (Proposal):** the game shows the kind of move the opponent is
+  about to make (strike, guard, hinder, recover), never which one.
+- **Healing** comes from creature moves, the clinic and rest. No item heals.
+
+## Progress
+
+- The first level takes a species value from 420 to 800 EXP, and each further
+  level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
+- Defeating and befriending give the same EXP: `140 * level` of the opponent,
+  1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
+- Creatures that fought get all of it, the rest of the party half. Fainted ones
+  get none (**Proposal**).
+- A learned move joins the known moves. When three techniques are equipped the
+  player chooses; the choice can be changed any time outside battle.
+- Evolution is offered after the battle and can be declined. It is offered again
+  at the next level.
+- With six in the party, a new friend goes to the sanctuary beside the clinic,
+  where the party can be changed (**Proposal**).
+
+## Data and code: who may touch what
+
+Content is data. Files are found by listing their folder with
+`ResourceLoader.list_directory`, so adding one never edits a shared list.
+
+| Folder | Class | Holds |
+| --- | --- | --- |
+| `src/data/affinities/` | `AffinityDefinition` | `id`, `display_name`, `color`, `strong_against`, `resists` |
+| `src/data/moves/` | `MoveDefinition` | `id`, `display_name`, `description`, `affinity`, `is_instinct`, `power`, `priority`, `effects` |
+| (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
+| `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
+| `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `base_exp`, `learnset`, `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id` |
+| `src/data/recruitment/` | `RecruitmentCondition` | `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
+| `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
+| `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
+
+`MoveEffect.kind` is one of `STAGE`, `STATUS`, `HEAL`, `CLEANSE`, `GUARD`,
+`COUNTER` and `PUNISH_SWITCH`.
+
+**Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
+
+```gdscript
+class_name BattleState extends RefCounted
+enum Kind { WILD, RIVAL, GUARDIAN }
+static func create(player_party: Array[CreatureInstance], enemy_party: Array[CreatureInstance], kind: Kind) -> BattleState
+func active(side: int) -> CreatureInstance          # 0 is the player, 1 the opponent
+func available_actions(side: int) -> Array[BattleAction]
+func enemy_intent() -> StringName                   # strike, guard, hinder, recover
+func submit(player_action: BattleAction) -> Array[BattleEvent]   # resolves the whole turn
+func needs_replacement() -> bool
+func replace_fainted(party_index: int) -> Array[BattleEvent]
+func result() -> StringName                         # "", won, lost, withdrawn, befriended
+func to_dict() -> Dictionary
+static func from_dict(data: Dictionary) -> BattleState
+```
+
+`BattleEvent` has `kind: StringName`, `side: int` and `data: Dictionary`. The
+screen only plays events back; it never computes a result.
+
+**Session** (`src/game/game_session.gd`): owns the party, the sanctuary, the
+inventory and `WorldState`, and does the saving. Screens and features change the
+game only through it.
+
+**World state** (`src/game/world_state.gd`), exactly:
+
+```gdscript
+class_name WorldState
+extends RefCounted
+## Lasting facts about this play-through, by stable ID. Values are bool, int or
+## String, so a save can hold them without knowing what they mean.
+
+signal changed(key: StringName)
+
+var _facts: Dictionary[StringName, Variant] = {}
+
+
+func get_fact(key: StringName, default_value: Variant = false) -> Variant:
+	return _facts.get(key, default_value)
+
+
+func set_fact(key: StringName, value: Variant) -> void:
+	assert(value is bool or value is int or value is String)
+	if _facts.get(key) == value:
+		return
+	_facts[key] = value
+	changed.emit(key)
+
+
+func encode() -> Dictionary:
+	var result := {}
+	for key in _facts:
+		result[String(key)] = _facts[key]
+	return result
+
+
+static func decode(data: Dictionary) -> WorldState:
+	var state := WorldState.new()
+	for key in data:
+		var value = data[key]
+		if value is float and value == floorf(value):
+			value = int(value)
+		if key is String and (value is bool or value is int or value is String):
+			state._facts[StringName(key)] = value
+	return state
+```
+
+Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
+`rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
+
+**World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
+and is found by listing the folder. A feature draws and runs one thing: the
+clinic, the pool, the rival. It does not edit `exploration_world.gd` or `main.gd`.
+
+```gdscript
+class_name WorldFeature extends Node2D
+var session: GameSession
+var world: ExplorationWorld
+func setup() -> void                    # called once, after session and world are set
+func interact(player_position: Vector2) -> bool   # true if this feature took the key press
+func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
+```
+
+Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
+`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`.
+
+## Map
+
+World size 2880 x 1088. Each feature stays inside its own area.
+
+| Area | Place (x, y) | Feature |
+| --- | --- | --- |
+| Clinic door | 634, 800 | clinic, sanctuary |
+| Start, familiar | 430, 500 | familiar |
+| Mill and garden | 700 to 850, 100 to 330 | water decision, town side |
+| Path out of town | 1090, 500 | rival |
+| Mossling clearing | 1180, 430 | wild |
+| Srmimilghel clearing | 1376, 512 | wild |
+| Gloamoth grove | 1670, 330 | wild, glow lesson |
+| Pool | 1560 to 1760, 600 to 760 | Brackenewt, water decision, wild side |
+| Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
+| Guardian | 2450, 512 | guardian |
+| Sluice | 2720, 512 | the decision |
+
+## Art
+
+One source pixel is the same size everywhere in a scene. Tiles are 32 x 32,
+people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
+the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
+in battle. The setting is about 1900: no robots, no modern electronics. The
+Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
+
+Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
+only under your own mark, so that sets can be made at the same time.
+
+## Proof
+
+A rule needs a test in `tests/`. A mechanic also needs a picture or recording
+from the running game in `design/verification/<name>/`. Tests never use a
+player's real save.
