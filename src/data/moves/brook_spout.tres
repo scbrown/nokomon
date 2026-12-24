@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+kind = 1
+status = &"soaked"
+
+[resource]
+script = ExtResource("1")
+id = &"brook_spout"
+display_name = "Brook Spout"
+description = "A cold jet leaves the opponent Soaked."
+affinity = &"Water"
+power = 6
+effects = Array[ExtResource("2")]([SubResource("effect_1")])

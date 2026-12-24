@@ -10,3 +10,4 @@ description = "Notes, sketches, and observations gathered while studying wild No
 category = 0
 icon_label = "J"
 max_stack = 1
+sort_order = 10

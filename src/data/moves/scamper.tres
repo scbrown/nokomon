@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"scamper"
+display_name = "Scamper"
+description = "Darts between the feet and strikes first."
+affinity = &"Beast"
+power = 6
+priority = 1

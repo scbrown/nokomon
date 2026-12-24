@@ -10,3 +10,4 @@ description = "An earthy creature treat. Useful for earning trust, but it does n
 category = 2
 icon_label = "M"
 can_use = true
+sort_order = 60

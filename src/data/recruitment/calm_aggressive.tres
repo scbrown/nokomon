@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"calm_aggressive"
+kind = 1
+calm_hp = 0.4
+hint = "It is far too fierce to eat. Tire it out before you offer anything."
