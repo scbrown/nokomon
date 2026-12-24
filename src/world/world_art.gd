@@ -56,6 +56,7 @@ static func person(parent: Node2D, id: String, feet: Vector2, animation := &"idl
 	sprite.sprite_frames = load(PEOPLE % id)
 	sprite.position = feet
 	sprite.offset = Vector2(0, PlayerController.FEET)
+	sprite.add_to_group(MakingRoom.PEOPLE)
 	_add(parent, sprite)
 	cast_shadow(sprite, PlayerController.GROUND)
 	play(sprite, animation)

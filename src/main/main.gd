@@ -54,6 +54,7 @@ func _ready() -> void:
 	journal.close_requested.connect(_close_journal)
 	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
+	dialogue.opened.connect(func() -> void: world.player.make_room())
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
