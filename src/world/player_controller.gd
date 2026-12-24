@@ -12,6 +12,9 @@ const WAYS: Dictionary[String, Vector2] = {
 }
 const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres")
 
+## A few steps back, slower than walking.
+const BACK_SPEED := 130.0
+
 @export var movement_speed := 220.0
 var input_enabled := true
 ## Decides where the player may walk; without one there are no limits.
@@ -19,6 +22,8 @@ var world: ExplorationWorld
 ## Takes the world's place while the player is indoors: from, to -> where the
 ## step ends.
 var indoor_limits: Callable
+## Where a talk wants the player to stand, or INF.
+var _talk_place := Vector2.INF
 var _facing := "down"
 var _sprite: AnimatedSprite2D
 
@@ -41,7 +46,7 @@ func ahead() -> Vector2:
 	return WAYS[_facing]
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	velocity = Vector2.ZERO
 	if input_enabled:
 		velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * movement_speed
@@ -49,7 +54,23 @@ func _physics_process(_delta: float) -> void:
 		var start := position
 		move_and_slide()
 		position = limit_step(start, position)
-	_update_animation()
+	var steps_back := _step_back(delta)
+	_update_animation(steps_back)
+
+
+## A talk has begun. Whoever stands in front of somebody steps back, and still looks at them.
+func make_room() -> void:
+	_talk_place = MakingRoom.place_for(self)
+
+
+func _step_back(delta: float) -> bool:
+	# Further away than that, a scene has taken the player somewhere else.
+	if input_enabled or position == _talk_place or position.distance_to(_talk_place) > MakingRoom.FARTHEST + 1.0:
+		_talk_place = Vector2.INF
+	if _talk_place == Vector2.INF:
+		return false
+	position = position.move_toward(_talk_place, BACK_SPEED * delta)
+	return true
 
 
 ## Where a step from here would really end.
@@ -65,11 +86,11 @@ func face(direction: String) -> void:
 	WorldArt.play(_sprite, "idle_" + _facing)
 
 
-func _update_animation() -> void:
+func _update_animation(steps_back: bool) -> void:
 	var moving := velocity.length_squared() > 0.0
 	if moving:
 		if absf(velocity.x) > absf(velocity.y):
 			_facing = "right" if velocity.x > 0.0 else "left"
 		else:
 			_facing = "down" if velocity.y > 0.0 else "up"
-	WorldArt.play(_sprite, ("walk_" if moving else "idle_") + _facing)
+	WorldArt.play(_sprite, ("walk_" if moving or steps_back else "idle_") + _facing)

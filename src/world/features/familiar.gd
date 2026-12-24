@@ -55,6 +55,8 @@ const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT_FROM_MOTH := "The moth folds its wings, and the light stays behind on %s's ears."
 const LIGHT_LEFT_BEHIND := "Pale dust from a moth's wings still drifts over the ferns. It settles on %s's ears, and the light stays."
+## Where the words of the lesson begin, from the player.
+const BELOW := Vector2(0, 72)
 const LIGHT := Color("#ffd16a")
 const LIGHT_PALE := Color("#f3e6bd")
 
@@ -83,6 +85,8 @@ var _watched := 0.0
 ## Seconds left to say that the player moved too soon.
 var _broken_off := 0.0
 var _signs: Node2D
+## What the lesson says, below the ferns and clear of the moth.
+var _words := WorldWords.new()
 ## The feature that has sent it somewhere, or null, and where and what for.
 var _sender: WorldFeature
 var _errand := Vector2.ZERO
@@ -124,6 +128,7 @@ func setup() -> void:
 	_signs.z_index = 4
 	_signs.draw.connect(_draw_signs)
 	add_child(_signs)
+	add_child(_words)
 	session.world_state.changed.connect(func(_key: StringName) -> void: _show_look())
 	_show_look()
 
@@ -443,6 +448,18 @@ func _watch(delta: float) -> void:
 			_learn()
 	if had_signs or _watched > 0.0:
 		_signs.queue_redraw()
+	_words.text = _said()
+	_words.visible = not _words.text.is_empty()
+	if _words.visible:
+		_words.stand_at(player.position + BELOW)
+
+
+func _said() -> String:
+	if glows():
+		return ""
+	if _broken_off > 0.0:
+		return "The light scatters. Stand still and it will come back."
+	return "Keep still" + ".".repeat(1 + int(_watched * 2.0) % 3) if _watched > 0.0 else ""
 
 
 func _learn() -> void:
@@ -464,11 +481,7 @@ func _is_moth_there() -> bool:
 
 ## Light drifts from the moth to the familiar, more of it the longer they watch.
 func _draw_signs() -> void:
-	if glows():
-		return
-	if _broken_off > 0.0:
-		_draw_words("The light scatters. Stand still and it will come back.")
-	if _watched <= 0.0:
+	if glows() or _watched <= 0.0:
 		return
 	var moth := world.creature_named("Gloamoth")
 	var from := moth.feet() - Vector2(0, VisibleCreature.GROUND) if moth != null else GROVE
@@ -482,16 +495,9 @@ func _draw_signs() -> void:
 	# A ring of light closes around the familiar as the lesson nears its end.
 	for index in int(progress * 24.0):
 		_draw_mote(to + Vector2.UP.rotated(TAU * index / 24.0) * 42.0, 1)
-	if _broken_off <= 0.0:
-		_draw_words("Keep still" + ".".repeat(1 + int(_watched * 2.0) % 3))
 
 
 ## `size` is in source pixels, on the world's pixel grid.
 func _draw_mote(at: Vector2, size: int) -> void:
 	var pixel := float(ExplorationWorld.PIXEL)
 	_signs.draw_rect(Rect2(at.snappedf(pixel), Vector2.ONE * pixel * size), LIGHT if size == 1 else LIGHT_PALE)
-
-
-func _draw_words(text: String) -> void:
-	# Below the ferns, clear of the moth.
-	WorldArt.draw_words(_signs, world.player.position + Vector2(0, 93), text)

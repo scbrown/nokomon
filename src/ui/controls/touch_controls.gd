@@ -60,6 +60,8 @@ func _ready() -> void:
 	_add_button(&"open_party", PAW, 1)
 	_add_button(&"pause", BARS, 1)
 	_add_back()
+	for control: Control in [_ring, _buttons[&"interact"], _buttons[&"open_inventory"], _buttons[&"open_party"], _buttons[&"pause"]]:
+		control.add_to_group(WorldWords.COVERS)
 	get_viewport().size_changed.connect(_place)
 	_place()
 	hide()
