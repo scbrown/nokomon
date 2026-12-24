@@ -1,0 +1,52 @@
+// The same cosmetics seen from behind, for a wearer that turns its back: only
+// the familiar does. A cosmetic without a picture here looks the same from both
+// sides. The name is the cosmetic's with _back, and the origin the same pixel.
+
+// The strap of the goggles with its buckle.
+{
+  type: "sprite", name: "copper_goggles_back", size: [9, 3],
+  palette: {edge: "#172422", leather: "#8d4b31", buckle: "#b88b4d"},
+  metadata: {origin: [4, 1]},
+  regions: {
+    edge: {rect: [0, 0, 9, 3]},
+    leather: {rect: [0, 1, 9, 1]},
+    buckle: {rect: [4, 1, 2, 1]},
+  },
+}
+
+// The band of the neckerchief, its knot and two short ends.
+{
+  type: "sprite", name: "green_neckerchief_back", size: [9, 5],
+  palette: {edge: "#172422", cloth: "#396858", knot: "#6f9d55"},
+  metadata: {origin: [4, 0]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 9, 3]}, {rect: [2, 3, 5, 1]}, {points: [[2, 4], [6, 4]]}]},
+    cloth: {union: [{rect: [1, 1, 7, 1]}, {points: [[3, 2], [3, 3], [5, 3], [5, 2]]}]},
+    knot: {rect: [4, 1, 1, 2]},
+  },
+}
+
+// The strap of the collar. The bell hangs in front.
+{
+  type: "sprite", name: "brass_bell_collar_back", size: [11, 3],
+  palette: {edge: "#172422", leather: "#8d4b31", buckle: "#b88b4d"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 11, 2]}, {rect: [1, 2, 9, 1]}]},
+    leather: {rect: [1, 1, 9, 1]},
+    buckle: {rect: [5, 1, 2, 1]},
+  },
+}
+
+// The wrap of the scarf. The loose end hangs in front.
+{
+  type: "sprite", name: "knitted_scarf_back", size: [13, 4],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [6, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 11, 1]}, {rect: [0, 1, 13, 2]}, {rect: [1, 3, 11, 1]}]},
+    wool: {rect: [1, 1, 11, 2]},
+    wool_shade: {rect: [1, 2, 10, 1]},
+    stripes: {union: [{rect: [3, 1, 1, 2]}, {rect: [6, 1, 1, 2]}, {rect: [9, 1, 1, 2]}]},
+  },
+}

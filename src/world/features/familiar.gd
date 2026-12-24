@@ -40,6 +40,8 @@ const LIGHT_PALE := Color("#f3e6bd")
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
 var _shadow: Node2D
+## Draws what the familiar wears over its sprite.
+var _outfit: Node2D
 ## False until the opening scene is over.
 var _following := false
 ## Where the player walked, so that the familiar takes the same way round things.
@@ -74,6 +76,12 @@ func setup() -> void:
 	companion.add_to_group(GROUP)
 	add_child(companion)
 	_shadow = WorldArt.cast_shadow(companion, GROUND)
+	_outfit = Node2D.new()
+	_outfit.name = "Outfit"
+	_outfit.draw.connect(_draw_outfit)
+	companion.add_child(_outfit)
+	companion.frame_changed.connect(_outfit.queue_redraw)
+	companion.animation_changed.connect(_outfit.queue_redraw)
 	_signs = Node2D.new()
 	_signs.name = "Signs"
 	_signs.z_index = 4
@@ -191,6 +199,19 @@ func _join_player() -> void:
 
 func _show_look() -> void:
 	companion.sprite_frames = GLOWING if glows() else PLAIN
+	_outfit.queue_redraw()
+
+
+## On the frame that is shown now. Both looks share their attachment points.
+func _draw_outfit() -> void:
+	var picture := companion.sprite_frames.get_frame_texture(companion.animation, companion.frame)
+	if picture == null:
+		return
+	var size := picture.get_size()
+	AttachmentPoints.draw_cosmetics(
+		_outfit, Rect2(companion.offset - size / 2, size), size,
+		AttachmentPoints.FAMILIAR, companion.animation, companion.frame, session.familiar.cosmetics
+	)
 
 
 func _player_faces_it(player_position: Vector2) -> bool:

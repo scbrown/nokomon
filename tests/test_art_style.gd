@@ -113,7 +113,9 @@ func _check_neckwear() -> void:
 		for accessory: String in AttachmentPoints.accessory_ids():
 			if AttachmentPoints.accessory_point(accessory) != &"neck":
 				continue
-			var cloth := AttachmentPoints.accessory_texture(accessory, id).get_image()
+			var cloth := AttachmentPoints.accessory_texture(
+				AttachmentPoints.accessory_picture(accessory, id, &"idle")
+			).get_image()
 			for frame in idle.get_frame_count(&"idle"):
 				var body := idle.get_frame_texture(&"idle", frame).get_image()
 				var corner: Vector2i = AttachmentPoints.accessory_position(id, &"idle", frame, accessory)

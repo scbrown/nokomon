@@ -1,15 +1,20 @@
 class_name AttachmentPoints
 extends RefCounted
-## Creature attachment points for cosmetics, generated from the Pixelsrc
-## sources by scripts/build_pixel_assets.py.
+## Attachment points for cosmetics, of the creatures and the familiar, generated
+## from the Pixelsrc sources by scripts/build_pixel_assets.py.
 ##
 ## A creature animation has one track per point (head, neck): one position per
 ## frame in battle texture pixels, or null where the frame hides the point. An
 ## accessory names the point it attaches to and its own origin, the pixel of
-## the accessory that sits on the point. A creature that is too round for the
-## common form of an accessory has a cut of its own, with its own origin and size.
+## the accessory that sits on the point.
+##
+## The familiar is no creature. It has animations for each direction, and some
+## accessories have a second picture for a wearer that turns its back. A creature
+## that is too round for the common form of an accessory has a cut of its own.
 
 const DATA_PATH := "res://assets/gen/creature_points.json"
+## Stands in the place of a creature ID.
+const FAMILIAR := &"familiar"
 
 static var _data: Dictionary = {}
 
@@ -34,10 +39,11 @@ static func accessory_ids() -> Array:
 static func point(
 	creature_id: StringName, animation: StringName, frame: int, point_name: StringName
 ) -> Variant:
-	var tracks: Dictionary = data().get("creatures", {}).get(String(creature_id), {}).get(
-		String(animation), {}
+	var animations: Dictionary = (
+		data().get("familiar", {}) if creature_id == FAMILIAR
+		else data().get("creatures", {}).get(String(creature_id), {})
 	)
-	var track = tracks.get(String(point_name))
+	var track = animations.get(String(animation), {}).get(String(point_name))
 	if not track is Array or frame < 0 or frame >= track.size() or track[frame] == null:
 		return null
 	return Vector2i(int(track[frame][0]), int(track[frame][1]))
@@ -48,26 +54,38 @@ static func point(
 static func accessory_position(
 	creature_id: StringName, animation: StringName, frame: int, accessory_id: StringName
 ) -> Variant:
-	var at = point(creature_id, animation, frame, accessory_point(accessory_id))
+	var point_name := accessory_point(accessory_id)
+	if point_name.is_empty():
+		return null
+	var at = point(creature_id, animation, frame, point_name)
 	if at == null:
 		return null
-	var origin: Array = _form(accessory_id, creature_id)["origin"]
+	var origin: Array = _anchor(accessory_id, creature_id, animation)["origin"]
 	return at - Vector2i(int(origin[0]), int(origin[1]))
 
 
-## The picture of an accessory on that creature, or by itself.
-static func accessory_texture_path(accessory_id: StringName, creature_id := &"") -> String:
-	var cut := "_%s" % creature_id if _cuts(accessory_id).has(String(creature_id)) else ""
-	return "res://assets/gen/%s%s.png" % [accessory_id, cut]
+## The picture of a known accessory on that wearer in that animation: the accessory
+## ID, with _back or the ID of the creature behind it when it has a form for that.
+static func accessory_picture(accessory_id: StringName, creature_id: StringName, animation: StringName) -> StringName:
+	var accessory: Dictionary = data()["accessories"][String(accessory_id)]
+	if accessory.get("cuts", {}).has(String(creature_id)):
+		return StringName("%s_%s" % [accessory_id, creature_id])
+	if String(animation).ends_with("_up") and accessory.has("back"):
+		return StringName(accessory_id + "_back")
+	return accessory_id
 
 
-## Origin and size of an accessory as that creature wears it.
-static func _form(accessory_id: StringName, creature_id: StringName) -> Dictionary:
-	return _cuts(accessory_id).get(String(creature_id), data()["accessories"][String(accessory_id)])
+## Origin and size of that picture.
+static func _anchor(accessory_id: StringName, creature_id: StringName, animation: StringName) -> Dictionary:
+	var accessory: Dictionary = data()["accessories"][String(accessory_id)]
+	var form := String(accessory_picture(accessory_id, creature_id, animation)).trim_prefix(accessory_id + "_")
+	if form == "back":
+		return accessory["back"]
+	return accessory.get("cuts", {}).get(form, accessory)
 
 
-static func _cuts(accessory_id: StringName) -> Dictionary:
-	return data().get("accessories", {}).get(String(accessory_id), {}).get("cuts", {})
+static func accessory_texture_path(accessory_id: StringName) -> String:
+	return "res://assets/gen/%s.png" % accessory_id
 
 
 ## The creature point an accessory attaches to, or an empty name.
@@ -77,7 +95,7 @@ static func accessory_point(accessory_id: StringName) -> StringName:
 
 
 ## Where worn cosmetics are drawn when the creature texture fills `rect`:
-## [[accessory_id, Rect2], ...] in point order, skipping hidden points.
+## [[picture, Rect2], ...] in point order, skipping hidden points.
 static func cosmetic_rects(
 	rect: Rect2,
 	texture_size: Vector2,
@@ -100,9 +118,10 @@ static func cosmetic_rects(
 		var at = accessory_position(creature_id, animation, frame, accessory)
 		if at == null:
 			continue
-		var size: Array = _form(accessory, creature_id)["size"]
+		var size: Array = _anchor(accessory, creature_id, animation)["size"]
 		var accessory_size := Vector2(float(size[0]), float(size[1]))
-		result.append([accessory, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
+		var picture := accessory_picture(accessory, creature_id, animation)
+		result.append([picture, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
 	return result
 
 
@@ -121,7 +140,7 @@ static func draw_cosmetics(
 ) -> void:
 	var waist_line := rect.position.y + waist * rect.size.y / maxf(texture_size.y, 1.0)
 	for placed in cosmetic_rects(rect, texture_size, creature_id, animation, frame, cosmetics):
-		var texture := accessory_texture(placed[0], creature_id)
+		var texture := accessory_texture(placed[0])
 		var place: Rect2 = placed[1]
 		if place.position.y < waist_line:
 			place.position += lean
@@ -134,8 +153,7 @@ static var _accessory_textures := {}
 
 ## The accessory's texture, kept alive: a canvas only holds the texture's RID,
 ## so a texture freed after _draw renders as a blank white rectangle.
-static func accessory_texture(accessory_id: StringName, creature_id := &"") -> Texture2D:
-	var path := accessory_texture_path(accessory_id, creature_id)
-	if not _accessory_textures.has(path):
-		_accessory_textures[path] = load(path)
-	return _accessory_textures[path]
+static func accessory_texture(accessory_id: StringName) -> Texture2D:
+	if not _accessory_textures.has(accessory_id):
+		_accessory_textures[accessory_id] = load(accessory_texture_path(accessory_id))
+	return _accessory_textures[accessory_id]

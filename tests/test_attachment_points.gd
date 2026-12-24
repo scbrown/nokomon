@@ -42,8 +42,11 @@ func _run() -> void:
 				)
 				_expect(position != null, "%s places %s" % [id, accessory])
 				if position != null:
-					var art := _image(AttachmentPoints.accessory_texture_path(StringName(accessory), StringName(id)))
+					var art := _image(AttachmentPoints.accessory_texture_path(
+						AttachmentPoints.accessory_picture(accessory, id, &"idle")
+					))
 					_expect(_overlaps(image, art, position), "%s on %s frame %d" % [accessory, id, frame])
+	_test_familiar()
 	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 9, &"head") == null, "no frame 9")
 	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 0, &"tail") == null, "no tail point")
 	_expect(
@@ -53,6 +56,39 @@ func _run() -> void:
 	)
 	print("attachment points: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## Every frame of the familiar, in both looks and all four directions.
+func _test_familiar() -> void:
+	var checked := 0
+	for look: String in ["familiar", "familiar_glow"]:
+		var frames: SpriteFrames = load("res://assets/gen/familiar/%s_frames.tres" % look)
+		for animation in frames.get_animation_names():
+			for frame in frames.get_frame_count(animation):
+				var label := "%s %s %d" % [look, animation, frame]
+				var image := frames.get_frame_texture(animation, frame).get_image()
+				image.convert(Image.FORMAT_RGBA8)
+				for point_name: StringName in POINTS:
+					var at = AttachmentPoints.point(AttachmentPoints.FAMILIAR, animation, frame, point_name)
+					_expect(at != null and image.get_pixelv(at).a > 0.0, "%s has %s" % [label, point_name])
+				for accessory: StringName in AttachmentPoints.accessory_ids():
+					var worn := {AttachmentPoints.accessory_point(accessory): accessory}
+					var placed := AttachmentPoints.cosmetic_rects(
+						Rect2(0, 0, 24, 24), Vector2(24, 24), AttachmentPoints.FAMILIAR, animation, frame, worn
+					)
+					_expect(placed.size() == 1, "%s wears %s" % [label, accessory])
+					if placed.is_empty():
+						continue
+					var art := _image(AttachmentPoints.accessory_texture_path(placed[0][0]))
+					var place: Rect2 = placed[0][1]
+					_expect(Vector2(art.get_size()) == place.size, "%s: the size of %s" % [label, placed[0][0]])
+					_expect(_overlaps(image, art, Vector2i(place.position)), "%s: %s sits on it" % [label, accessory])
+					# No lenses and no bell on its back.
+					var has_back: bool = accessory not in [&"straw_boater", &"bowler_hat"]
+					var is_back: bool = String(placed[0][0]).ends_with("_back")
+					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
+					checked += 1
+	_expect(checked == 2 * 24 * 6, "two looks, 24 frames, six cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

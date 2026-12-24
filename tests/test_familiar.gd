@@ -77,6 +77,15 @@ func _following() -> void:
 	_expect(familiar.companion.position.distance_to(player.position) < 80, "it starts beside the player")
 	_expect(familiar.companion.sprite_frames == familiar.PLAIN, "it does not glow yet")
 
+	# It wears what the player gives it, and the picture follows at once.
+	await _settle()
+	var drawn := [0]
+	familiar._outfit.draw.connect(func() -> void: drawn[0] += 1)
+	main.session.dress(main.session.familiar, &"copper_goggles")
+	await _settle()
+	_expect(drawn[0] > 0, "its outfit is drawn anew")
+	main.session.save()
+
 	# It sets off after the player, follows round a corner and rests.
 	var before: Vector2 = familiar.companion.position
 	main.world.place_player(before + Vector2(51, 0))
@@ -212,6 +221,8 @@ func _hollow_open() -> void:
 	var hollow := main.world.get_node("HollowDark")
 	var player := main.world.player
 	_expect(familiar.companion.sprite_frames == familiar.GLOWING, "it still glows after a restart")
+	_expect(main.session.familiar.cosmetics == {&"head": &"copper_goggles"}, "and still wears the goggles")
+	_expect(hollow.find_children("*", "Label", true, false).is_empty(), "no words lie in the Hollow")
 	main.world.place_player(ENTRANCE)
 	Input.action_press("move_right")
 	await _physics(90)
@@ -249,6 +260,7 @@ func _old_save() -> void:
 	var main := await _start()
 	_expect(not main.dialogue.visible and main.world.player.input_enabled, "an old save has no opening scene")
 	_expect(main.session.world_state.get_fact(&"familiar_name") == "Wick", "and the default name")
+	_expect(main.session.familiar.cosmetics.is_empty(), "it wears nothing yet")
 	_expect(main.session.save(), "it saves")
 	_expect(SaveStore.new(_path).load_save().world.get_fact(&"familiar_name") == "Wick", "with the name")
 

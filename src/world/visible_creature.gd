@@ -20,7 +20,8 @@ signal approached(creature_name: String, behavior: String)
 @export_enum("curious", "wary", "aggressive") var behavior := "curious"
 @export var affinity_color := Color("#71a45b")
 @export var creature_texture: Texture2D
-## Worn cosmetics: attachment point -> accessory item id.
+## Worn cosmetics: attachment point -> accessory item id. Only the player's own
+## friends wear any, see ClinicGuest. A wild creature wears nothing.
 var cosmetics: Dictionary = {}
 var spawn: SpawnDefinition
 ## Null for a creature that a world feature moves.
