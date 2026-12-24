@@ -48,7 +48,11 @@ func _run() -> void:
 	await process_frame
 	_expect(FileAccess.file_exists(_path), "the resolved encounter is saved")
 
-	# Name it, dress it, sort a pocket, then start again.
+	# Read what the battle brought, name the friend, dress it, sort a pocket,
+	# then start again.
+	main.progress._advance()
+	main.progress._advance()
+	await process_frame
 	_expect(main.dialogue.visible, "the new friend gets a name")
 	main.dialogue._entry.text = "Button"
 	main.dialogue._answered.emit(-1)

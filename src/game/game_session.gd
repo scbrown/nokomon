@@ -9,6 +9,9 @@ signal saving
 signal save_failed(message: String)
 ## Who is in the party or the sanctuary, their order, or what they wear.
 signal friends_changed
+## The party has rested, at the clinic or after a lost battle. Sent before the
+## save that follows, so facts set now are in it.
+signal rested
 
 const MAX_PARTY_SIZE := SaveData.MAX_PARTY_SIZE
 
@@ -136,6 +139,7 @@ func needs_care() -> bool:
 func heal_party() -> void:
 	for creature in party:
 		creature.heal()
+	rested.emit()
 
 
 # What goes from the session into a save and back is decided in the next two

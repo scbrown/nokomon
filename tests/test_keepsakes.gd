@@ -18,18 +18,28 @@ func _run() -> void:
 	_path = _folder.get_current_dir().path_join("save.json")
 	var main := await _start()
 	var feature := main.world.get_node("Keepsakes")
+	main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 3))
 	_expect(feature.KEEPSAKES.size() == KEEPSAKES.size(), "four keepsakes")
 	for keepsake: Dictionary in feature.KEEPSAKES:
 		var item_id: StringName = keepsake.item
 		_expect(KEEPSAKES.has(item_id) and ContentCatalog.item(item_id) != null, "%s is a known item" % item_id)
 		_expect(main.session.inventory.find_entry(item_id) == null, "a new satchel does not hold the %s" % item_id)
-		main.world.place_player(keepsake.place + Vector2(0, feature.REACH + 6))
+		var is_gift: bool = keepsake.has("person")
+		var place: Vector2 = feature.Town.PEOPLE[keepsake.person] if is_gift else keepsake.place
+		main.world.place_player(place + Vector2(0, feature.REACH + 6))
 		await _press()
 		_expect(not main.dialogue.visible, "%s is out of reach" % item_id)
 
-		main.world.place_player(keepsake.place + Vector2(0, 40))
+		main.world.place_player(place + Vector2(0, 40))
+		if is_gift:
+			var friend: CreatureInstance = main.session.party.pop_back()
+			await _press()
+			_expect(main.dialogue._message.text != keepsake.lines[0], "no gift before there is a friend")
+			await _press()
+			_expect(main.session.inventory.find_entry(item_id) == null, "the %s waits" % item_id)
+			main.session.party.append(friend)
 		var is_find: bool = feature._finds.has(item_id)
-		_expect(is_find != keepsake.has("person"), "%s lies there or is given" % item_id)
+		_expect(is_find != is_gift, "%s lies there or is given" % item_id)
 		_expect(not is_find or feature._finds[item_id].visible, "%s can be seen" % item_id)
 		await _press()
 		_expect(main.dialogue.visible and main.dialogue._message.text == keepsake.lines[0], "%s has a story" % item_id)
@@ -43,9 +53,9 @@ func _run() -> void:
 		_expect(not main.dialogue.visible, "and that is all")
 
 		await _press()
-		_expect(main.dialogue.visible == keepsake.has("person"), "only a person has more to say")
+		_expect(main.dialogue.visible == is_gift, "only a person has more to say")
 		if main.dialogue.visible:
-			_expect(main.dialogue._message.text == keepsake.later, "something else")
+			_expect(not keepsake.lines.has(main.dialogue._message.text), "something else")
 			await _press()
 		_expect(main.session.inventory.find_entry(item_id).quantity == 1, "no second %s" % item_id)
 	main.free()

@@ -5,6 +5,7 @@ extends Node
 @onready var inventory: InventoryScreen = $Interface/InventoryScreen
 @onready var party_screen: PartyScreen = $Interface/PartyScreen
 @onready var battle: BattleScreen = $Interface/BattleScreen
+@onready var progress: ProgressScreen = $Interface/ProgressScreen
 @onready var dialogue: DialogueBox = $Interface/DialogueBox
 @onready var prompt: Label = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
@@ -51,12 +52,13 @@ func _ready() -> void:
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
 	session.friends_changed.connect(_dress_world)
+	progress.setup(session, dialogue, world)
 	world.add_features(session, dialogue)
 
 
 ## Before the interface, where TAB would only move the focus.
 func _input(event: InputEvent) -> void:
-	if battle.visible or dialogue.visible:
+	if battle.visible or progress.visible or dialogue.visible:
 		return
 	if event.is_action_pressed("open_inventory"):
 		_close_party()
@@ -85,7 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _is_covered() -> bool:
-	return inventory.visible or party_screen.visible or battle.visible or dialogue.visible
+	return inventory.visible or party_screen.visible or battle.visible or progress.visible or dialogue.visible
 
 
 ## The player walks only while nothing covers the world.
@@ -131,6 +133,8 @@ func _on_encounter_requested(creature_name: String, behavior: String) -> void:
 
 func _on_battle_finished(player_won: bool) -> void:
 	session.in_battle = false
+	if player_won:
+		await progress.after_battle([battle.player_creature], [battle.enemy_creature], BattleState.Kind.WILD)
 	world.set_player_input_enabled(true)
 	$Interface/Hud.show()
 	if not player_won and battle.player_creature.is_fainted():

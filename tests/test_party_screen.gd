@@ -68,6 +68,11 @@ func _test_naming_a_new_friend() -> void:
 	_main.battle._on_offer_treat()
 	await _main.battle.battle_finished
 	await _settle()
+	await _press("party")
+	_expect(_main.progress.visible and not _screen.visible, "the party stays closed until the EXP is counted")
+	await _press("choose")
+	await _press("choose")
+	_expect(not _main.progress.visible, "the EXP is counted")
 	_expect(_main.dialogue.visible and not _main.world.player.input_enabled, "a new friend is named at once")
 	await _write("Button")
 	_expect(_session.party[1].nickname == "Button", "its name: %s" % _session.party[1].nickname)

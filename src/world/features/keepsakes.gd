@@ -1,29 +1,28 @@
 extends WorldFeature
-## Four things to wear, each with a story: two are given by townspeople, two lie
-## where somebody lost them. Whoever has one already gets no second.
+## Four things to wear, each with a story: two are given by townspeople to a
+## player who has made a friend, two lie where somebody lost them. Whoever has
+## one already gets no second.
 
+## The townspeople stand and talk there. This feature comes before it in the
+## folder, so it can give a present first and then leave the talking to it.
+const Town := preload("res://src/world/features/town_water.gd")
 const REACH := 84.0
-## Lifts a person's picture so that its position is at the feet.
-const FEET := -8.0
 
-## `person` stands at `place`; without one the thing itself can be seen there.
-## `lines` go with the gift, `later` is what the person says afterwards.
+## A `person` gives it, or it lies at `place`. `lines` go with it.
 const KEEPSAKES: Array[Dictionary] = [
 	{
-		"item": &"bowler_hat", "person": "porter", "place": Vector2(612, 440),
+		"item": &"bowler_hat", "person": "porter",
 		"lines": [
 			"Three years this bowler sat in lost property. I brushed it every Sunday.",
-			"Nobody is coming back for it. Your friends have heads, haven't they? Take it.",
+			"Nobody is coming back for it. Your new friend has a head, hasn't it? Take it.",
 		],
-		"later": "The next train is late. The one after that is later.",
 	},
 	{
-		"item": &"knitted_scarf", "person": "elder", "place": Vector2(330, 920),
+		"item": &"knitted_scarf", "person": "elder",
 		"lines": [
 			"I knitted this last winter. My hands wanted something to do while the mill stood still.",
 			"It came out too small for people. It may be the right size for one of yours.",
 		],
-		"later": "The marsh used to sing at night. You could hear it from this bench.",
 	},
 	{
 		"item": &"straw_boater", "place": Vector2(960, 447),
@@ -46,9 +45,7 @@ func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for keepsake in KEEPSAKES:
-		if keepsake.has("person"):
-			_add_person(keepsake.person, keepsake.place)
-		else:
+		if not keepsake.has("person"):
 			_add_find(keepsake.item, keepsake.place)
 	session.inventory.changed.connect(_show_finds)
 	_show_finds()
@@ -56,15 +53,17 @@ func setup() -> void:
 
 func interact(player_position: Vector2) -> bool:
 	for keepsake in KEEPSAKES:
-		if player_position.distance_to(keepsake.place) > REACH:
-			continue
-		if not _is_owned(keepsake.item):
+		if not _is_owned(keepsake.item) and _is_near(keepsake, player_position):
 			_hand_over(keepsake)
 			return true
-		if keepsake.has("person"):
-			dialogue.say(keepsake.person.capitalize(), [keepsake.later])
-			return true
 	return false
+
+
+func _is_near(keepsake: Dictionary, player_position: Vector2) -> bool:
+	if not keepsake.has("person"):
+		return player_position.distance_to(keepsake.place) <= REACH
+	var has_friend := session.party.size() + session.sanctuary.size() > 1
+	return has_friend and player_position.distance_to(Town.PEOPLE[keepsake.person]) <= Town.REACH
 
 
 func _hand_over(keepsake: Dictionary) -> void:
@@ -93,13 +92,3 @@ func _add_find(item_id: StringName, place: Vector2) -> void:
 	sprite.scale = Vector2.ONE * ExplorationWorld.PIXEL
 	add_child(sprite)
 	_finds[item_id] = sprite
-
-
-func _add_person(person: String, place: Vector2) -> void:
-	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = load("res://assets/people/%s_frames.tres" % person)
-	sprite.position = place
-	sprite.offset = Vector2(0, FEET)
-	sprite.scale = Vector2.ONE * ExplorationWorld.PIXEL
-	add_child(sprite)
-	sprite.play("idle_down")
