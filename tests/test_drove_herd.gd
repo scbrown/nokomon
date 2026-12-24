@@ -150,6 +150,8 @@ func _test_walk_with_them() -> void:
 		before = drove._wyrm.feet()
 	_expect(fastest < 8.0, "it walks and does not jump: %.1f" % fastest)
 	_expect(before.distance_to(DroveWalk.END) < 30.0, "it has gone to the end: %s" % before)
+	# The key does nothing while it bows, though the burrow is within reach.
+	_expect(drove._busy and not main.dialogue.visible, "it bows")
 	await _read_to_the_end()
 	_expect(drove._is_friend(), "and whoever went with them has its trust")
 	_expect(main.session.journal._fact(FieldJournal.MET, Drove.SPAWN, "") == "herd", "the journal knows how")

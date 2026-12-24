@@ -144,7 +144,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return
-	if _is_covered():
+	# While somebody bows or a door opens another text would let the player go too early.
+	if _is_covered() or not world.player.input_enabled:
 		return
 	if world.try_interact():
 		prompt.note_used(&"interact")
