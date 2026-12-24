@@ -148,7 +148,7 @@ func _test_scorched() -> void:
 	var events := battle.submit(BattleAction.use_move(&"stoke"))
 	# Stump Bump 8 + 15 - 16 would be 7.
 	_expect_equal(_first(events, &"damage", 0).amount, 5, "three quarters of the damage")
-	_expect_equal(_first(events, &"damage", 1), {"amount": 3, "hp": 29, "cause": &"scorched", "effectiveness": 1.0}, "a twelfth of 38, after 2 from Dew Drinker")
+	_expect_equal(_first(events, &"damage", 1), {"amount": 3, "hp": 29, "cause": &"scorched", "effectiveness": 1.0, "weakness": &""}, "a twelfth of 38, after 2 from Dew Drinker")
 	for turn in 4:
 		events = battle.submit(BattleAction.use_move(&"stoke"))
 		_expect_equal(_last(events, &"damage", 1).amount, 3, "the same each turn")

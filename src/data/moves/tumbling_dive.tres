@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tumbling_dive"
+display_name = "Tumbling Dive"
+description = "Falls out of the sky and thinks better of it at the last moment."
+affinity = &"Air"
+power = 9

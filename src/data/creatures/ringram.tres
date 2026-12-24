@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/ringram_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/ringram_idle_1.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"ringram"
+species_name = "Ringram"
+species_text = "Its horns grow a ring each autumn, like the shelves on an old birch. Sheep sleep in its circle, and foxes walk around it."
+affinity = &"Fungus"
+habitat = Array[StringName]([&"pasture"])
+rarity = 1
+base_max_hp = 42
+attack = 13
+defense = 14
+speed = 7
+trait_id = &"oiled_fleece"
+base_exp = 640
+learnset = Dictionary[StringName, int]({
+&"puffball": 1,
+&"stump_bump": 1,
+&"fairy_ring": 1,
+&"quiet_grazing": 1,
+&"shelf_charge": 9,
+&"overnight_growth": 12
+})
+behavior = "curious"
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")

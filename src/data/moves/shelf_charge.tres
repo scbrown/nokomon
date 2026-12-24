@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shelf_charge"
+display_name = "Shelf Charge"
+description = "Horns first, with the whole meadow behind them."
+affinity = &"Fungus"
+power = 12

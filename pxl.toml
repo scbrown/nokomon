@@ -1387,3 +1387,13 @@ out = "assets/gen/galewit_idle_0.png"
 scale = 1
 sprite = "galewit_idle_1"
 out = "assets/gen/galewit_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "lane_furrows"
+out = "assets/gen/lane_furrows.png"
+
+[[images]]
+scale = 1
+sprite = "lane_nest"
+out = "assets/gen/lane_nest.png"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sparchin"
+creature = &"sparchin"
+position = Vector2(1096, 4414)
+whereabouts = "in the lane west of town"
+lowest_level = 4
+highest_level = 6
+home = Rect2(876, 4334, 640, 200)
