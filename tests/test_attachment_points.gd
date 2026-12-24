@@ -12,7 +12,7 @@ func _init() -> void:
 func _run() -> void:
 	var ids := AttachmentPoints.creature_ids()
 	_expect(ids.size() == 4, "every creature has attachment points")
-	_expect(AttachmentPoints.accessory_ids().size() == 2, "goggles and neckerchief anchors")
+	_expect(AttachmentPoints.accessory_ids().size() == 6, "three head and three neck cosmetics")
 	for id: String in ids:
 		var definition: CreatureDefinition = load("res://src/data/creatures/%s.tres" % id)
 		_expect(definition != null and definition.id == StringName(id), "%s resource" % id)

@@ -1,0 +1,446 @@
+// The satchel interface. satchel_frame_*, satchel_tab_*, satchel_row_*,
+// satchel_button_*, satchel_scroll_*, satchel_note, satchel_window, satchel_tag,
+// satchel_rule and the straps satchel_header and satchel_footer are nine-patches:
+// the corners keep their size, the rest repeats. pxl.toml builds them at three
+// screen pixels to one source pixel, the size the interface is shown at. Light
+// falls from the top left, and every colour comes from the earthy palette.
+
+// Pocket list: stitched leather in dark iron with riveted brass corners. Margin 8.
+{
+  type: "sprite", name: "satchel_frame_pockets", size: [24, 24],
+  palette: {
+    edge: "#172422", iron: "#5a4534", iron_shade: "#302c27", leather: "#4a2c23", leather_shade: "#3d281f",
+    stitches: "#9b5a36", brass: "#b88b4d", brass_light: "#e0b96c", brass_shade: "#926741", rivets: "#172422",
+  },
+  regions: {
+    edge: {base: {rect: [0, 0, 24, 24]}, subtract: [{points: [[0, 0], [23, 0], [0, 23], [23, 23]]}]},
+    iron_shade: {rect: [1, 1, 22, 22]},
+    iron: {union: [{rect: [1, 1, 22, 1]}, {rect: [1, 1, 1, 22]}]},
+    leather_shade: {rect: [3, 3, 18, 18]},
+    leather: {rect: [4, 4, 17, 17]},
+    stitches: {union: [
+      {rect: [9, 5, 2, 1]}, {rect: [13, 5, 2, 1]}, {rect: [9, 18, 2, 1]}, {rect: [13, 18, 2, 1]},
+      {rect: [5, 9, 1, 2]}, {rect: [5, 13, 1, 2]}, {rect: [18, 9, 1, 2]}, {rect: [18, 13, 1, 2]},
+    ]},
+    brass_shade: {union: [
+      {rect: [1, 1, 6, 4]}, {rect: [1, 1, 4, 6]}, {rect: [17, 1, 6, 4]}, {rect: [19, 1, 4, 6]},
+      {rect: [1, 19, 6, 4]}, {rect: [1, 17, 4, 6]}, {rect: [17, 19, 6, 4]}, {rect: [19, 17, 4, 6]},
+    ]},
+    brass: {union: [
+      {rect: [1, 1, 5, 3]}, {rect: [1, 1, 3, 5]}, {rect: [17, 1, 5, 3]}, {rect: [19, 1, 3, 5]},
+      {rect: [1, 19, 5, 3]}, {rect: [1, 17, 3, 5]}, {rect: [17, 19, 5, 3]}, {rect: [19, 17, 3, 5]},
+    ]},
+    brass_light: {union: [
+      {rect: [1, 1, 6, 1]}, {rect: [1, 1, 1, 6]}, {rect: [17, 1, 6, 1]}, {rect: [19, 5, 1, 2]},
+      {rect: [1, 17, 1, 6]}, {rect: [5, 19, 2, 1]}, {rect: [17, 19, 2, 1]}, {rect: [19, 17, 1, 2]},
+    ]},
+    rivets: {points: [[3, 3], [20, 3], [3, 20], [20, 20]]},
+  },
+}
+
+// Item list: a parchment sheet held in a brass rim. Margin 8.
+{
+  type: "sprite", name: "satchel_frame_items", size: [24, 24],
+  palette: {
+    edge: "#172422", brass: "#b88b4d", brass_light: "#e0b96c", brass_shade: "#926741", sheet_edge: "#926741",
+    parchment: "#e2d3ad", parchment_shade: "#cbbd98", corners: "#d0a466", glints: "#ffd16a",
+  },
+  regions: {
+    edge: {base: {rect: [0, 0, 24, 24]}, subtract: [{points: [[0, 0], [23, 0], [0, 23], [23, 23]]}]},
+    brass_shade: {rect: [1, 1, 22, 22]},
+    brass: {rect: [1, 1, 21, 21]},
+    brass_light: {union: [{rect: [1, 1, 22, 1]}, {rect: [1, 1, 1, 22]}]},
+    glints: {union: [{rect: [1, 1, 4, 1]}, {rect: [1, 1, 1, 4]}]},
+    sheet_edge: {stroke: [3, 3, 18, 18]},
+    parchment_shade: {rect: [4, 4, 16, 16]},
+    parchment: {rect: [4, 4, 15, 15]},
+    corners: {union: [
+      {rect: [5, 5, 3, 1]}, {rect: [5, 5, 1, 3]}, {rect: [16, 5, 3, 1]}, {rect: [18, 5, 1, 3]},
+      {rect: [5, 18, 3, 1]}, {rect: [5, 16, 1, 3]}, {rect: [16, 18, 3, 1]}, {rect: [18, 16, 1, 3]},
+    ]},
+  },
+}
+
+// Detail panel: green baize in dark iron, a brass inner rim and brass corner plates. Margin 8.
+{
+  type: "sprite", name: "satchel_frame_detail", size: [24, 24],
+  palette: {
+    edge: "#172422", iron: "#5a4534", iron_shade: "#302c27", rim: "#b88b4d", rim_shade: "#926741", baize: "#173f39",
+    plate_shade: "#926741", plate: "#b88b4d", plate_light: "#e0b96c", screws: "#172422",
+  },
+  regions: {
+    edge: {base: {rect: [0, 0, 24, 24]}, subtract: [{points: [[0, 0], [23, 0], [0, 23], [23, 23]]}]},
+    iron_shade: {rect: [1, 1, 22, 22]},
+    iron: {union: [{rect: [1, 1, 22, 1]}, {rect: [1, 1, 1, 22]}]},
+    rim: {union: [{rect: [3, 3, 18, 1]}, {rect: [3, 3, 1, 18]}]},
+    rim_shade: {union: [{rect: [3, 20, 18, 1]}, {rect: [20, 3, 1, 18]}]},
+    baize: {rect: [4, 4, 16, 16]},
+    plate_shade: {union: [
+      {polygon: [[1, 1], [7, 1], [1, 7]]}, {polygon: [[22, 1], [16, 1], [22, 7]]},
+      {polygon: [[1, 22], [7, 22], [1, 16]]}, {polygon: [[22, 22], [16, 22], [22, 16]]},
+    ]},
+    plate: {union: [
+      {polygon: [[1, 1], [6, 1], [1, 6]]}, {polygon: [[21, 1], [17, 1], [21, 5]]},
+      {polygon: [[1, 21], [5, 21], [1, 17]]}, {polygon: [[21, 21], [17, 21], [21, 17]]},
+    ]},
+    plate_light: {union: [{rect: [1, 1, 6, 1]}, {rect: [1, 1, 1, 6]}, {rect: [17, 1, 6, 1]}, {rect: [1, 17, 1, 6]}]},
+    screws: {points: [[3, 3], [20, 3], [3, 20], [20, 20]]},
+  },
+}
+
+// Header: a stitched leather strap with a brass stud at each end. It is
+// drawn at its full height and only repeats across. Margin 8 across.
+{
+  type: "sprite", name: "satchel_header", size: [24, 24],
+  palette: {
+    edge: "#172422", leather_shade: "#3d281f", leather: "#4a2c23", leather_light: "#7f4b2d", stitches: "#b77942",
+    stud_edge: "#172422", stud: "#b88b4d", stud_light: "#ffd16a",
+  },
+  regions: {
+    edge: {union: [{rect: [2, 0, 20, 24]}, {rect: [0, 2, 24, 20]}, {rect: [1, 1, 22, 22]}]},
+    leather_shade: {union: [{rect: [2, 1, 20, 22]}, {rect: [1, 2, 22, 20]}]},
+    leather: {union: [{rect: [2, 1, 20, 21]}, {rect: [1, 2, 21, 19]}]},
+    leather_light: {union: [{rect: [2, 1, 20, 1]}, {rect: [1, 2, 1, 19]}]},
+    stitches: {union: [{rect: [9, 3, 2, 1]}, {rect: [13, 3, 2, 1]}, {rect: [9, 20, 2, 1]}, {rect: [13, 20, 2, 1]}]},
+    stud_edge: {union: [{rect: [3, 10, 4, 4]}, {rect: [17, 10, 4, 4]}]},
+    stud: {union: [{rect: [4, 11, 2, 2]}, {rect: [18, 11, 2, 2]}]},
+    stud_light: {points: [[4, 11], [18, 11]]},
+  },
+}
+
+// Footer: a stitched leather strap with a brass stud at each end. It is
+// drawn at its full height and only repeats across. Margin 8 across.
+{
+  type: "sprite", name: "satchel_footer", size: [24, 18],
+  palette: {
+    edge: "#172422", leather_shade: "#3d281f", leather: "#4a2c23", leather_light: "#7f4b2d", stitches: "#b77942",
+    stud_edge: "#172422", stud: "#b88b4d", stud_light: "#ffd16a",
+  },
+  regions: {
+    edge: {union: [{rect: [2, 0, 20, 18]}, {rect: [0, 2, 24, 14]}, {rect: [1, 1, 22, 16]}]},
+    leather_shade: {union: [{rect: [2, 1, 20, 16]}, {rect: [1, 2, 22, 14]}]},
+    leather: {union: [{rect: [2, 1, 20, 15]}, {rect: [1, 2, 21, 13]}]},
+    leather_light: {union: [{rect: [2, 1, 20, 1]}, {rect: [1, 2, 1, 13]}]},
+    stitches: {union: [{rect: [9, 3, 2, 1]}, {rect: [13, 3, 2, 1]}, {rect: [9, 14, 2, 1]}, {rect: [13, 14, 2, 1]}]},
+    stud_edge: {union: [{rect: [3, 7, 4, 4]}, {rect: [17, 7, 4, 4]}]},
+    stud: {union: [{rect: [4, 8, 2, 2]}, {rect: [18, 8, 2, 2]}]},
+    stud_light: {points: [[4, 8], [18, 8]]},
+  },
+}
+
+// A pocket that is not open: a leather flap. Margin 5.
+{
+  type: "sprite", name: "satchel_tab", size: [18, 18],
+  palette: {edge: "#172422", flap: "#4d3025", flap_light: "#7f4b2d", flap_shade: "#3d281f", stitches: "#9b5a36"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [17, 0], [0, 17], [17, 17]]}]},
+    flap_shade: {rect: [1, 1, 16, 16]},
+    flap: {rect: [1, 1, 15, 15]},
+    flap_light: {union: [{rect: [1, 1, 15, 1]}, {rect: [1, 1, 1, 15]}]},
+    stitches: {union: [
+      {rect: [6, 3, 2, 1]}, {rect: [10, 3, 2, 1]}, {rect: [6, 14, 2, 1]}, {rect: [10, 14, 2, 1]},
+      {rect: [3, 6, 1, 2]}, {rect: [3, 10, 1, 2]}, {rect: [14, 6, 1, 2]}, {rect: [14, 10, 1, 2]},
+    ]},
+  },
+}
+
+// The open pocket: green cloth in a polished brass rim. Margin 5.
+{
+  type: "sprite", name: "satchel_tab_selected", size: [18, 18],
+  palette: {edge: "#172422", brass: "#e0b96c", brass_light: "#ffd16a", brass_shade: "#b88b4d", inner_edge: "#173f39", cloth: "#285f52"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [17, 0], [0, 17], [17, 17]]}]},
+    brass_shade: {rect: [1, 1, 16, 16]},
+    brass: {rect: [1, 1, 15, 15]},
+    brass_light: {union: [{rect: [1, 1, 15, 1]}, {rect: [1, 1, 1, 15]}]},
+    inner_edge: {rect: [3, 3, 12, 12]},
+    cloth: {rect: [4, 4, 11, 11]},
+  },
+}
+
+// The pocket the pointer or the keyboard rests on. Margin 5.
+{
+  type: "sprite", name: "satchel_tab_hover", size: [18, 18],
+  palette: {edge: "#172422", brass: "#b88b4d", flap: "#285f52", flap_shade: "#173f39", stitches: "#6f9d55"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [17, 0], [0, 17], [17, 17]]}]},
+    brass: {rect: [1, 1, 16, 16]},
+    flap_shade: {rect: [2, 2, 14, 14]},
+    flap: {rect: [3, 3, 13, 13]},
+    stitches: {union: [
+      {rect: [6, 4, 2, 1]}, {rect: [10, 4, 2, 1]}, {rect: [6, 13, 2, 1]}, {rect: [10, 13, 2, 1]},
+      {rect: [4, 6, 1, 2]}, {rect: [4, 10, 1, 2]}, {rect: [13, 6, 1, 2]}, {rect: [13, 10, 1, 2]},
+    ]},
+  },
+}
+
+// One line of the item list: a paper card. Margin 4.
+{
+  type: "sprite", name: "satchel_row", size: [16, 16],
+  palette: {edge: "#926741", card_shade: "#cbbd98", card: "#e7d59e", card_light: "#f3e6bd"},
+  regions: {
+    edge: {base: {rect: [0, 0, 16, 16]}, subtract: [{points: [[0, 0], [15, 0], [0, 15], [15, 15]]}]},
+    card_shade: {rect: [1, 1, 14, 14]},
+    card: {rect: [1, 1, 13, 13]},
+    card_light: {union: [{rect: [1, 1, 13, 1]}, {rect: [1, 1, 1, 13]}]},
+  },
+}
+
+// The chosen line: green cloth in a polished brass rim. Margin 4.
+{
+  type: "sprite", name: "satchel_row_selected", size: [16, 16],
+  palette: {edge: "#172422", brass: "#e0b96c", brass_light: "#ffd16a", brass_shade: "#b88b4d", cloth: "#285f52", cloth_shade: "#173f39"},
+  regions: {
+    edge: {base: {rect: [0, 0, 16, 16]}, subtract: [{points: [[0, 0], [15, 0], [0, 15], [15, 15]]}]},
+    brass_shade: {rect: [1, 1, 14, 14]},
+    brass: {rect: [1, 1, 13, 13]},
+    brass_light: {union: [{rect: [1, 1, 13, 1]}, {rect: [1, 1, 1, 13]}]},
+    cloth_shade: {rect: [2, 2, 12, 12]},
+    cloth: {rect: [3, 3, 11, 11]},
+  },
+}
+
+// The line the pointer rests on. Margin 4.
+{
+  type: "sprite", name: "satchel_row_hover", size: [16, 16],
+  palette: {edge: "#172422", cloth: "#396858", cloth_shade: "#285f52", cloth_light: "#6f9d55"},
+  regions: {
+    edge: {base: {rect: [0, 0, 16, 16]}, subtract: [{points: [[0, 0], [15, 0], [0, 15], [15, 15]]}]},
+    cloth_shade: {rect: [1, 1, 14, 14]},
+    cloth: {rect: [1, 1, 13, 13]},
+    cloth_light: {union: [{rect: [1, 1, 13, 1]}, {rect: [1, 1, 1, 13]}]},
+  },
+}
+
+// The dark recess an item is shown in. Margin 4.
+{
+  type: "sprite", name: "satchel_window", size: [16, 16],
+  palette: {edge: "#172422", brass: "#926741", brass_light: "#b88b4d", wood_shade: "#3d281f", wood: "#4d3025"},
+  regions: {
+    edge: {rect: [0, 0, 16, 16]},
+    brass: {rect: [1, 1, 14, 14]},
+    brass_light: {union: [{rect: [1, 14, 14, 1]}, {rect: [14, 1, 1, 14]}]},
+    wood_shade: {rect: [2, 2, 12, 12]},
+    wood: {rect: [4, 4, 10, 10]},
+  },
+}
+
+// The chart an item is laid on inside the window: a river, hills, a rail line and a rose.
+{
+  type: "sprite", name: "satchel_chart", size: [104, 50],
+  palette: {
+    shadow: "#3d281f", edge: "#172422", sheet_shade: "#cbbd98", sheet: "#e2d3ad", sheet_light: "#f3e6bd", folds: "#cbbd98",
+    border: "#d0a466", river: "#9dbc73", hills: "#b88b4d", rail: "#926741", rose: "#926741", curl_edge: "#172422", curl: "#bd8b57",
+  },
+  regions: {
+    shadow: {rect: [3, 3, 101, 47]},
+    edge: {union: [{rect: [1, 0, 100, 48]}, {rect: [0, 1, 102, 46]}]},
+    sheet_shade: {rect: [1, 1, 100, 46]},
+    sheet: {rect: [1, 1, 99, 45]},
+    sheet_light: {union: [{rect: [1, 1, 99, 1]}, {rect: [1, 1, 1, 45]}]},
+    folds: {union: [{rect: [34, 2, 1, 44]}, {rect: [67, 2, 1, 44]}]},
+    border: {stroke: [4, 4, 94, 40]},
+    river: {path: "M5,31 L12,31 L16,27 L22,27 L27,22 V14 L30,11 V5", thickness: 2},
+    hills: {union: [
+      {path: "M9,17 L13,13 L17,17"}, {path: "M15,12 L19,8 L23,12"},
+      {path: "M72,14 L76,10 L80,14"}, {path: "M79,19 L83,15 L87,19"},
+    ]},
+    rail: {union: [{path: "M5,38 H74 L82,30 H97"}, {rect: [8, 37, 1, 3], repeat: [11, 1], spacing: [5, 0]}, {rect: [86, 29, 1, 3], repeat: [2, 1], spacing: [5, 0]}]},
+    rose: {union: [{line: [[91, 7], [91, 15]]}, {line: [[87, 11], [95, 11]]}, {rect: [90, 10, 3, 3]}]},
+    curl_edge: {polygon: [[101, 39], [101, 47], [92, 47]]},
+    curl: {polygon: [[99, 42], [99, 45], [95, 45]]},
+  },
+}
+
+// Description paper. Margin 5.
+{
+  type: "sprite", name: "satchel_note", size: [18, 18],
+  palette: {edge: "#172422", brass: "#b88b4d", paper: "#e2d3ad", paper_light: "#f3e6bd", paper_shade: "#cbbd98", corners: "#b88b4d"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [17, 0], [0, 17], [17, 17]]}]},
+    brass: {rect: [1, 1, 16, 16]},
+    paper_shade: {rect: [2, 2, 14, 14]},
+    paper: {rect: [2, 2, 13, 13]},
+    paper_light: {union: [{rect: [2, 2, 13, 1]}, {rect: [2, 2, 1, 13]}]},
+    corners: {points: [[2, 2], [15, 2], [2, 15], [15, 15], [4, 4], [13, 4], [4, 13], [13, 13]]},
+  },
+}
+
+// Action button: an enamelled green plate in brass. Margin 5.
+{
+  type: "sprite", name: "satchel_button", size: [18, 18],
+  palette: {edge: "#172422", brass: "#b88b4d", brass_light: "#e0b96c", brass_shade: "#926741", enamel: "#285f52", enamel_light: "#396858", enamel_shade: "#173f39"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [1, 0], [0, 1], [17, 0], [16, 0], [17, 1], [0, 17], [1, 17], [0, 16], [17, 17], [16, 17], [17, 16]]}]},
+    brass_shade: {base: {rect: [1, 1, 16, 16]}, subtract: [{points: [[1, 1], [16, 1], [1, 16], [16, 16]]}]},
+    brass_light: {union: [{rect: [2, 1, 14, 1]}, {rect: [1, 2, 1, 14]}]},
+    brass: {union: [{rect: [2, 2, 14, 1]}, {rect: [2, 2, 1, 14]}]},
+    enamel_shade: {rect: [3, 3, 12, 12]},
+    enamel: {rect: [3, 3, 12, 11]},
+    enamel_light: {rect: [3, 3, 12, 1]},
+  },
+}
+
+// Action button under the pointer or the focus. Margin 5.
+{
+  type: "sprite", name: "satchel_button_hover", size: [18, 18],
+  palette: {edge: "#172422", brass: "#e0b96c", brass_light: "#ffd16a", brass_shade: "#b88b4d", enamel: "#396858", enamel_light: "#6f9d55", enamel_shade: "#285f52"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [1, 0], [0, 1], [17, 0], [16, 0], [17, 1], [0, 17], [1, 17], [0, 16], [17, 17], [16, 17], [17, 16]]}]},
+    brass_shade: {base: {rect: [1, 1, 16, 16]}, subtract: [{points: [[1, 1], [16, 1], [1, 16], [16, 16]]}]},
+    brass_light: {union: [{rect: [2, 1, 14, 1]}, {rect: [1, 2, 1, 14]}]},
+    brass: {union: [{rect: [2, 2, 14, 1]}, {rect: [2, 2, 1, 14]}]},
+    enamel_shade: {rect: [3, 3, 12, 12]},
+    enamel: {rect: [3, 3, 12, 11]},
+    enamel_light: {rect: [3, 3, 12, 1]},
+  },
+}
+
+// Action button for an item that cannot be used: a plain iron plate. Margin 5.
+{
+  type: "sprite", name: "satchel_button_disabled", size: [18, 18],
+  palette: {edge: "#172422", rim: "#5a4534", iron: "#302c27"},
+  regions: {
+    edge: {base: {rect: [0, 0, 18, 18]}, subtract: [{points: [[0, 0], [1, 0], [0, 1], [17, 0], [16, 0], [17, 1], [0, 17], [1, 17], [0, 16], [17, 17], [16, 17], [17, 16]]}]},
+    rim: {base: {rect: [1, 1, 16, 16]}, subtract: [{points: [[1, 1], [16, 1], [1, 16], [16, 16]]}]},
+    iron: {rect: [2, 2, 14, 14]},
+  },
+}
+
+// A luggage tag for a quantity. Margin 3.
+{
+  type: "sprite", name: "satchel_tag", size: [10, 10],
+  palette: {edge: "#172422", card: "#f3e6bd", card_shade: "#cbbd98"},
+  regions: {
+    edge: {base: {rect: [0, 0, 10, 10]}, subtract: [{points: [[0, 0], [9, 0], [0, 9], [9, 9]]}]},
+    card_shade: {rect: [1, 1, 8, 8]},
+    card: {rect: [1, 1, 8, 7]},
+  },
+}
+
+// The groove beside a long item list. Margin 2 by 3.
+{
+  type: "sprite", name: "satchel_scroll_track", size: [6, 10],
+  palette: {edge: "#172422", groove: "#4a2c23", groove_shade: "#3d281f"},
+  regions: {
+    edge: {base: {rect: [0, 0, 6, 10]}, subtract: [{points: [[0, 0], [5, 0], [0, 9], [5, 9]]}]},
+    groove: {rect: [1, 1, 4, 8]},
+    groove_shade: {union: [{rect: [1, 1, 4, 1]}, {rect: [1, 1, 1, 8]}]},
+  },
+}
+
+// The brass slide that runs in the groove. Margin 2 by 4.
+{
+  type: "sprite", name: "satchel_scroll_grip", size: [6, 12],
+  palette: {edge: "#172422", brass: "#b88b4d", brass_light: "#ffd16a", brass_shade: "#926741", rivets: "#172422"},
+  regions: {
+    edge: {base: {rect: [0, 0, 6, 12]}, subtract: [{points: [[0, 0], [5, 0], [0, 11], [5, 11]]}]},
+    brass_shade: {rect: [1, 1, 4, 10]},
+    brass: {rect: [1, 1, 3, 9]},
+    brass_light: {union: [{rect: [1, 1, 4, 1]}, {rect: [1, 1, 1, 9]}]},
+    rivets: {points: [[3, 3], [3, 8]]},
+  },
+}
+
+// The line under a heading, with a diamond at each end. Margin 6 across.
+{
+  type: "sprite", name: "satchel_rule", size: [18, 5],
+  palette: {brass: "#926741", diamonds: "#b88b4d", diamond_light: "#e0b96c"},
+  regions: {
+    brass: {rect: [3, 2, 12, 1]},
+    diamonds: {union: [{points: [[0, 2], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3], [4, 2]]}, {points: [[17, 2], [16, 1], [16, 2], [16, 3], [15, 0], [15, 1], [15, 2], [15, 3], [15, 4], [14, 1], [14, 2], [14, 3], [13, 2]]}]},
+    diamond_light: {points: [[1, 1], [2, 0], [2, 1], [1, 2], [14, 1], [15, 0], [15, 1], [14, 2]]},
+  },
+}
+
+// The satchel itself, for the header.
+{
+  type: "sprite", name: "satchel_badge", size: [18, 16],
+  palette: {
+    edge: "#172422", handle: "#7f4b2d", body: "#7f4b2d", body_shade: "#4d3025", flap: "#9b5a36", flap_light: "#b77942",
+    fold: "#172422", straps: "#4a2c23", buckles: "#ffd16a",
+  },
+  regions: {
+    edge: {union: [{rect: [5, 0, 8, 4]}, {rect: [1, 3, 16, 12]}, {rect: [2, 2, 14, 14]}]},
+    handle: {stroke: [6, 1, 6, 3]},
+    body_shade: {rect: [2, 4, 14, 11]},
+    body: {rect: [2, 4, 13, 10]},
+    flap: {union: [{rect: [2, 3, 14, 5]}, {rect: [3, 8, 12, 1]}]},
+    flap_light: {union: [{rect: [2, 3, 13, 1]}, {rect: [2, 3, 1, 5]}]},
+    fold: {union: [{rect: [2, 8, 1, 1]}, {rect: [3, 9, 12, 1]}, {rect: [15, 8, 1, 1]}]},
+    straps: {union: [{rect: [5, 3, 2, 8]}, {rect: [11, 3, 2, 8]}]},
+    buckles: {union: [{rect: [5, 9, 2, 2]}, {rect: [11, 9, 2, 2]}]},
+  },
+}
+
+// Pocket: tools. A compass rose in a brass ring.
+{
+  type: "sprite", name: "pocket_tools", size: [16, 16],
+  palette: {edge: "#172422", brass: "#b88b4d", brass_light: "#ffd16a", field: "#3d281f", star: "#f3e6bd", star_shade: "#d0a466"},
+  regions: {
+    edge: {union: [{circle: [8, 8, 7]}, {rect: [6, 0, 5, 2]}]},
+    brass: {circle: [8, 8, 6]},
+    brass_light: {points: [[2, 7], [2, 8], [3, 5], [3, 4], [4, 3], [5, 3], [6, 2], [7, 2], [8, 2]]},
+    field: {circle: [8, 8, 5]},
+    star_shade: {points: [[9, 9], [9, 10], [10, 9], [7, 9], [6, 10], [10, 6], [9, 7], [8, 11], [8, 12], [11, 8], [12, 8]]},
+    star: {points: [[8, 4], [8, 5], [8, 6], [8, 7], [8, 8], [8, 9], [8, 10], [4, 8], [5, 8], [6, 8], [7, 8], [9, 8], [10, 8], [7, 7], [7, 6], [6, 7]]},
+  },
+}
+
+// Pocket: key items. A brass key.
+{
+  type: "sprite", name: "pocket_key_items", size: [16, 16],
+  palette: {edge: "#172422", brass: "#b88b4d", brass_light: "#ffd16a", brass_shade: "#926741"},
+  regions: {
+    edge: {union: [
+      {base: {circle: [10, 5, 5]}, subtract: [{rect: [10, 4, 1, 2]}]},
+      {polygon: [[6, 6], [9, 9], [4, 15], [0, 15], [0, 12]]}, {polygon: [[3, 13], [6, 11], [9, 13], [6, 15]]},
+    ]},
+    brass: {union: [{base: {circle: [10, 5, 4]}, subtract: [{circle: [10, 5, 2]}]}, {line: [[7, 8], [1, 14]]}, {line: [[8, 8], [2, 14]]}]},
+    brass_shade: {union: [{points: [[5, 12], [6, 13], [3, 14], [4, 14]]}, {points: [[14, 6], [13, 8], [12, 9], [11, 9], [14, 5]]}]},
+    brass_light: {points: [[6, 4], [6, 5], [7, 2], [8, 2], [9, 1], [10, 1], [6, 8], [5, 9], [4, 10], [3, 11]]},
+  },
+}
+
+// Pocket: treats. A paw print.
+{
+  type: "sprite", name: "pocket_treats", size: [16, 16],
+  palette: {edge: "#172422", pad: "#d0a466", pad_light: "#f0d390"},
+  regions: {
+    edge: {union: [
+      {rect: [0, 4, 4, 5]}, {rect: [3, 0, 5, 6]}, {rect: [8, 0, 5, 6]}, {rect: [12, 4, 4, 5]},
+      {rect: [4, 6, 8, 9]}, {rect: [2, 8, 12, 7]}, {rect: [3, 15, 10, 1]},
+    ]},
+    pad: {union: [
+      {rect: [1, 5, 2, 3]}, {rect: [4, 1, 3, 4]}, {rect: [9, 1, 3, 4]}, {rect: [13, 5, 2, 3]},
+      {rect: [5, 7, 6, 2]}, {rect: [4, 9, 8, 2]}, {rect: [3, 11, 10, 3]}, {rect: [4, 14, 3, 1]}, {rect: [9, 14, 3, 1]},
+    ]},
+    pad_light: {union: [{rect: [1, 5, 1, 2]}, {rect: [4, 1, 1, 3]}, {rect: [9, 1, 1, 3]}, {rect: [13, 5, 1, 1]}, {rect: [5, 7, 3, 1]}, {rect: [4, 9, 1, 2]}, {rect: [3, 11, 1, 2]}]},
+  },
+}
+
+// Pocket: cosmetics. A top hat.
+{
+  type: "sprite", name: "pocket_cosmetics", size: [16, 16],
+  palette: {edge: "#172422", felt: "#d0a466", felt_light: "#f0d390", felt_shade: "#926741", band: "#285f52"},
+  regions: {
+    edge: {union: [{rect: [2, 1, 12, 11]}, {rect: [0, 10, 16, 4]}, {rect: [1, 14, 14, 1]}]},
+    felt: {union: [{rect: [3, 2, 10, 9]}, {rect: [1, 11, 14, 3]}]},
+    felt_light: {union: [{rect: [3, 2, 10, 1]}, {rect: [4, 3, 2, 5]}, {rect: [1, 11, 3, 1]}]},
+    felt_shade: {union: [{rect: [11, 3, 2, 8]}, {rect: [2, 13, 13, 1]}]},
+    band: {rect: [3, 8, 10, 3]},
+  },
+}
+
+// Pocket: materials. A cast gear wheel.
+{
+  type: "sprite", name: "pocket_materials", size: [16, 16],
+  palette: {edge: "#172422", brass: "#b88b4d", brass_light: "#f0d390", brass_shade: "#926741", bore: "#172422"},
+  regions: {
+    edge: {union: [{rect: [5, 0, 6, 16]}, {rect: [0, 5, 16, 6]}, {rect: [2, 2, 12, 12]}, {rect: [1, 2, 4, 3]}, {rect: [2, 1, 3, 4]}, {rect: [11, 1, 3, 4]}, {rect: [11, 2, 4, 3]}, {rect: [1, 11, 4, 3]}, {rect: [2, 11, 3, 4]}, {rect: [11, 11, 4, 3]}, {rect: [11, 11, 3, 4]}]},
+    brass: {union: [{rect: [6, 1, 4, 14]}, {rect: [1, 6, 14, 4]}, {rect: [4, 4, 8, 8]}, {rect: [2, 2, 2, 2]}, {rect: [12, 2, 2, 2]}, {rect: [2, 12, 2, 2]}, {rect: [12, 12, 2, 2]}, {points: [[3, 3], [4, 4], [11, 4], [4, 11], [11, 11]]}]},
+    brass_shade: {union: [{rect: [9, 12, 1, 3]}, {rect: [12, 9, 3, 1]}, {rect: [5, 11, 7, 1]}, {rect: [11, 5, 1, 6]}, {rect: [12, 13, 2, 1]}, {rect: [13, 12, 1, 1]}]},
+    brass_light: {union: [{rect: [6, 1, 3, 1]}, {rect: [1, 6, 1, 3]}, {rect: [2, 2, 2, 1]}, {rect: [2, 3, 1, 1]}, {rect: [4, 4, 5, 1]}, {rect: [4, 5, 1, 4]}]},
+    bore: {rect: [6, 6, 4, 4]},
+  },
+}

@@ -27,29 +27,39 @@ const CATEGORIES: Array[InventoryItemDefinition.Category] = [
 	InventoryItemDefinition.Category.MATERIALS,
 ]
 
-const CATEGORY_MARKS: Array[String] = ["⌖", "◆", "●", "◇", "▦"]
+const CATEGORY_ICONS: Array[Texture2D] = [
+	preload("res://assets/gen/pocket_tools.png"),
+	preload("res://assets/gen/pocket_key_items.png"),
+	preload("res://assets/gen/pocket_treats.png"),
+	preload("res://assets/gen/pocket_cosmetics.png"),
+	preload("res://assets/gen/pocket_materials.png"),
+]
+const BADGE: Texture2D = preload("res://assets/gen/satchel_badge.png")
+const CHART: Texture2D = preload("res://assets/gen/satchel_chart.png")
+const RULE: Texture2D = preload("res://assets/gen/satchel_rule.png")
+
+## Screen pixels to one source pixel, for every picture in the satchel. The
+## nine-patch frames are built at this size already.
+const PIXEL := 3
 
 const IRON := Color("#172422")
-const DEEP_TEAL := Color("#123f38")
-const FOREST := Color("#1d5948")
-const BRASS := Color("#c9943d")
 const BRASS_LIGHT := Color("#f0c86d")
-const COPPER := Color("#8f4d2f")
-const LEATHER := Color("#4a2c23")
 const PARCHMENT := Color("#eadbb5")
 const INK := Color("#2b211b")
-const MUTED_INK := Color("#665443")
+const DULL_BRASS := Color("#b88b4d")
 
 var _model := InventoryModel.new()
 var _current_category: InventoryItemDefinition.Category = InventoryItemDefinition.Category.TOOLS
 var _selected_index := 0
 var _visible_entries: Array[InventoryEntry] = []
 var _category_buttons: Array[Button] = []
+var _category_counts: Array[Label] = []
 var _item_buttons: Array[Button] = []
 
 var _category_list: VBoxContainer
 var _items_title: Label
 var _item_list: VBoxContainer
+var _detail_icon: TextureRect
 var _detail_mark: Label
 var _detail_name: Label
 var _detail_category: Label
@@ -127,21 +137,15 @@ func _build_interface() -> void:
 
 func _build_header() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.y = 74
-	panel.add_theme_stylebox_override("panel", _panel_style(LEATHER, BRASS, 3, 12))
+	# The strap is drawn at its full height and only repeats across.
+	panel.custom_minimum_size.y = 72
+	panel.add_theme_stylebox_override("panel", _frame("header", Vector2i(8, 12), Vector2i(30, 0)))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)
 
-	var badge := Label.new()
-	badge.custom_minimum_size.x = 64
-	badge.text = "▣"
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_color_override("font_color", BRASS_LIGHT)
-	badge.add_theme_font_size_override("font_size", 34)
-	row.add_child(badge)
+	row.add_child(_picture(BADGE))
 
 	var title := Label.new()
 	title.text = "FIELD SATCHEL"
@@ -162,19 +166,23 @@ func _build_header() -> Control:
 
 func _build_category_panel() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 210
-	panel.add_theme_stylebox_override("panel", _panel_style(LEATHER, COPPER, 2, 10))
+	panel.custom_minimum_size.x = 264
+	panel.add_theme_stylebox_override("panel", _frame("frame_pockets", Vector2i(8, 8), Vector2i(21, 21)))
 
 	_category_list = VBoxContainer.new()
-	_category_list.add_theme_constant_override("separation", 8)
+	_category_list.add_theme_constant_override("separation", 6)
 	panel.add_child(_category_list)
 
 	for index in CATEGORIES.size():
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(188, 72)
-		button.text = "%s  %s" % [CATEGORY_MARKS[index], InventoryItemDefinition.category_name(CATEGORIES[index])]
+		button.custom_minimum_size = Vector2(222, 90)
+		button.text = InventoryItemDefinition.category_name(CATEGORIES[index])
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_size_override("font_size", 17)
+		button.add_theme_font_size_override("font_size", 16)
+		button.add_child(_button_picture(CATEGORY_ICONS[index], 15))
+		var count := _quantity_tag()
+		button.add_child(count)
+		_category_counts.append(count)
 		button.pressed.connect(_on_category_pressed.bind(CATEGORIES[index]))
 		_category_buttons.append(button)
 		_category_list.add_child(button)
@@ -185,7 +193,7 @@ func _build_item_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 430
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(PARCHMENT, BRASS, 3, 12))
+	panel.add_theme_stylebox_override("panel", _frame("frame_items", Vector2i(8, 8), Vector2i(24, 21)))
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
@@ -197,14 +205,22 @@ func _build_item_panel() -> Control:
 	_items_title.add_theme_font_size_override("font_size", 25)
 	column.add_child(_items_title)
 
-	var rule := HSeparator.new()
-	rule.add_theme_color_override("separator", COPPER)
+	var rule := NinePatchRect.new()
+	rule.texture = RULE
+	rule.custom_minimum_size.y = RULE.get_height()
+	rule.patch_margin_left = 6 * PIXEL
+	rule.patch_margin_right = 6 * PIXEL
 	column.add_child(rule)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
+	var bar := scroll.get_v_scroll_bar()
+	for state: String in ["scroll", "scroll_focus"]:
+		bar.add_theme_stylebox_override(state, _frame("scroll_track", Vector2i(2, 3), Vector2i(9, 9)))
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, _frame("scroll_grip", Vector2i(2, 4), Vector2i(9, 12)))
 
 	_item_list = VBoxContainer.new()
 	_item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -217,10 +233,10 @@ func _build_detail_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 400
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(DEEP_TEAL, BRASS, 3, 12))
+	panel.add_theme_stylebox_override("panel", _frame("frame_detail", Vector2i(8, 8), Vector2i(24, 21)))
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
 
 	_detail_category = Label.new()
@@ -237,21 +253,26 @@ func _build_detail_panel() -> Control:
 	column.add_child(_detail_name)
 
 	var display_frame := PanelContainer.new()
-	display_frame.custom_minimum_size.y = 245
+	display_frame.custom_minimum_size.y = 174
 	display_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	display_frame.add_theme_stylebox_override("panel", _panel_style(IRON, COPPER, 2, 10))
+	display_frame.add_theme_stylebox_override("panel", _frame("window", Vector2i(4, 4), Vector2i(12, 12)))
 	column.add_child(display_frame)
+
+	# The item lies on a chart, at the same pixel size as everything around it.
+	display_frame.add_child(_picture(CHART))
+	_detail_icon = _picture(null)
+	display_frame.add_child(_detail_icon)
 
 	_detail_mark = Label.new()
 	_detail_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_detail_mark.add_theme_color_override("font_color", BRASS_LIGHT)
-	_detail_mark.add_theme_font_size_override("font_size", 92)
+	_detail_mark.add_theme_color_override("font_color", INK)
+	_detail_mark.add_theme_font_size_override("font_size", 72)
 	display_frame.add_child(_detail_mark)
 
 	var description_frame := PanelContainer.new()
-	description_frame.custom_minimum_size.y = 120
-	description_frame.add_theme_stylebox_override("panel", _panel_style(PARCHMENT, BRASS, 2, 10))
+	description_frame.custom_minimum_size.y = 102
+	description_frame.add_theme_stylebox_override("panel", _frame("note", Vector2i(5, 5), Vector2i(21, 9)))
 	column.add_child(description_frame)
 
 	_detail_description = Label.new()
@@ -268,13 +289,14 @@ func _build_detail_panel() -> Control:
 	column.add_child(_detail_quantity)
 
 	_action_button = Button.new()
-	_action_button.custom_minimum_size.y = 58
+	_action_button.custom_minimum_size.y = 54
 	_action_button.text = "USE"
 	_action_button.add_theme_font_size_override("font_size", 20)
-	_action_button.add_theme_stylebox_override("normal", _panel_style(FOREST, BRASS, 2, 10))
-	_action_button.add_theme_stylebox_override("hover", _panel_style(Color("#26705b"), BRASS_LIGHT, 3, 10))
-	_action_button.add_theme_stylebox_override("focus", _panel_style(Color("#26705b"), BRASS_LIGHT, 4, 10))
-	_action_button.add_theme_stylebox_override("disabled", _panel_style(Color("#34413d"), Color("#72634b"), 1, 10))
+	_action_button.add_theme_stylebox_override("normal", _frame("button", Vector2i(5, 5)))
+	for state: String in ["hover", "pressed", "focus"]:
+		_action_button.add_theme_stylebox_override(state, _frame("button_hover", Vector2i(5, 5)))
+	_action_button.add_theme_stylebox_override("disabled", _frame("button_disabled", Vector2i(5, 5)))
+	_action_button.add_theme_color_override("font_disabled_color", DULL_BRASS)
 	_action_button.add_theme_color_override("font_color", PARCHMENT)
 	_action_button.pressed.connect(_on_action_pressed)
 	column.add_child(_action_button)
@@ -284,7 +306,7 @@ func _build_detail_panel() -> Control:
 func _build_footer() -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.y = 54
-	panel.add_theme_stylebox_override("panel", _panel_style(LEATHER, COPPER, 2, 10))
+	panel.add_theme_stylebox_override("panel", _frame("footer", Vector2i(8, 9), Vector2i(30, 0)))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
@@ -316,18 +338,12 @@ func _refresh_categories() -> void:
 	for index in _category_buttons.size():
 		var button := _category_buttons[index]
 		var is_current := CATEGORIES[index] == _current_category
-		button.text = "%s  %s  %d" % [
-			CATEGORY_MARKS[index],
-			InventoryItemDefinition.category_name(CATEGORIES[index]),
-			_model.item_count(CATEGORIES[index]),
-		]
+		_category_counts[index].text = str(_model.item_count(CATEGORIES[index]))
 		button.add_theme_color_override("font_color", PARCHMENT if is_current else BRASS_LIGHT)
-		button.add_theme_stylebox_override(
-			"normal",
-			_panel_style(FOREST if is_current else LEATHER, BRASS_LIGHT if is_current else COPPER, 3 if is_current else 1, 8)
-		)
-		button.add_theme_stylebox_override("hover", _panel_style(FOREST, BRASS_LIGHT, 2, 8))
-		button.add_theme_stylebox_override("focus", _panel_style(FOREST, BRASS_LIGHT, 4, 8))
+		button.add_theme_stylebox_override("normal", _tab_frame("tab_selected" if is_current else "tab"))
+		button.add_theme_stylebox_override("hover", _tab_frame("tab_selected" if is_current else "tab_hover"))
+		button.add_theme_stylebox_override("pressed", _tab_frame("tab_selected"))
+		button.add_theme_stylebox_override("focus", _tab_frame("tab_selected"))
 
 
 func _refresh_item_list() -> void:
@@ -342,21 +358,27 @@ func _refresh_item_list() -> void:
 	for index in _visible_entries.size():
 		var entry := _visible_entries[index]
 		var button := Button.new()
-		button.custom_minimum_size.y = 68
-		button.text = "  [%s]  %s                                 ×%d" % [
-			entry.definition.icon_label,
-			entry.definition.display_name,
-			entry.quantity,
-		]
+		button.custom_minimum_size.y = 84
+		button.text = entry.definition.display_name
+		var icon := item_icon(entry.definition.id)
+		if icon != null:
+			button.add_child(_button_picture(icon, 9))
+		else:
+			button.text = "[%s]  %s" % [entry.definition.icon_label, entry.definition.display_name]
+		var quantity := _quantity_tag()
+		quantity.text = "×%d" % entry.quantity
+		button.add_child(quantity)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.add_theme_font_size_override("font_size", 18)
 		button.add_theme_color_override("font_color", INK)
 		button.add_theme_color_override("font_hover_color", PARCHMENT)
 		button.add_theme_color_override("font_focus_color", PARCHMENT)
-		button.add_theme_stylebox_override("normal", _panel_style(Color("#dfcc9f"), Color("#b79760"), 1, 7))
-		button.add_theme_stylebox_override("hover", _panel_style(FOREST, BRASS_LIGHT, 2, 7))
-		button.add_theme_stylebox_override("focus", _panel_style(FOREST, BRASS_LIGHT, 4, 7))
+		var text_left := 93 if icon != null else 18
+		button.add_theme_stylebox_override("normal", _row_frame("row", text_left))
+		button.add_theme_stylebox_override("hover", _row_frame("row_hover", text_left))
+		button.add_theme_stylebox_override("pressed", _row_frame("row_selected", text_left))
+		button.add_theme_stylebox_override("focus", _row_frame("row_selected", text_left))
 		button.pressed.connect(_select_entry.bind(index, false))
 		button.focus_entered.connect(_select_entry.bind(index, false))
 		_item_buttons.append(button)
@@ -367,6 +389,7 @@ func _refresh_item_list() -> void:
 
 func _refresh_detail() -> void:
 	if _visible_entries.is_empty():
+		_detail_icon.hide()
 		_detail_mark.text = "—"
 		_detail_name.text = "POCKET EMPTY"
 		_detail_category.text = InventoryItemDefinition.category_name(_current_category)
@@ -376,7 +399,10 @@ func _refresh_detail() -> void:
 		return
 
 	var entry := _visible_entries[_selected_index]
-	_detail_mark.text = entry.definition.icon_label
+	var icon := item_icon(entry.definition.id)
+	_detail_icon.visible = icon != null
+	_set_picture(_detail_icon, icon)
+	_detail_mark.text = "" if icon != null else entry.definition.icon_label
 	_detail_name.text = entry.definition.display_name.to_upper()
 	_detail_category.text = InventoryItemDefinition.category_name(entry.definition.category)
 	_detail_description.text = entry.definition.description
@@ -469,14 +495,80 @@ func item_quantity(item_id: StringName) -> int:
 	return entry.quantity if entry != null else 0
 
 
-func _panel_style(color: Color, border_color: Color, border_width: int, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border_color
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = 14
-	style.content_margin_top = 10
-	style.content_margin_right = 14
-	style.content_margin_bottom = 10
+## The item's drawn icon, or null: items without one show their icon label.
+static func item_icon(item_id: StringName) -> Texture2D:
+	var path := "res://assets/gen/item_%s.png" % item_id
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## A picture at the satchel's pixel size, centered in the container it is put in.
+func _picture(texture: Texture2D) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_set_picture(picture, texture)
+	return picture
+
+
+func _set_picture(picture: TextureRect, texture: Texture2D) -> void:
+	picture.texture = texture
+	if texture != null:
+		picture.custom_minimum_size = texture.get_size() * PIXEL
+
+
+## A picture at the left of a button, halfway down.
+func _button_picture(texture: Texture2D, left: int) -> TextureRect:
+	var picture := _picture(texture)
+	var drawn := picture.custom_minimum_size
+	picture.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	picture.offset_left = left
+	picture.offset_right = left + drawn.x
+	picture.offset_top = -drawn.y / 2.0
+	picture.offset_bottom = drawn.y / 2.0
+	return picture
+
+
+## A small tag at the right of a button, halfway down. It grows to the left.
+func _quantity_tag() -> Label:
+	var tag := Label.new()
+	tag.add_theme_stylebox_override("normal", _frame("tag", Vector2i(3, 3), Vector2i(9, 3)))
+	tag.add_theme_color_override("font_color", INK)
+	tag.add_theme_font_size_override("font_size", 16)
+	tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tag.grow_vertical = Control.GROW_DIRECTION_BOTH
+	tag.offset_left = -15
+	tag.offset_right = -15
+	return tag
+
+
+func _tab_frame(frame_name: String) -> StyleBoxTexture:
+	var style := _frame(frame_name, Vector2i(5, 5), Vector2i(15, 9))
+	style.content_margin_left = 73
+	return style
+
+
+func _row_frame(frame_name: String, text_left: int) -> StyleBoxTexture:
+	var style := _frame(frame_name, Vector2i(4, 4), Vector2i(12, 6))
+	style.content_margin_left = text_left
+	return style
+
+
+## A nine-patch frame from art/pxl/ui/satchel.pxl. `corner` is in source pixels,
+## `padding` in screen pixels.
+func _frame(frame_name: String, corner: Vector2i, padding := Vector2i(12, 9)) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = load("res://assets/gen/satchel_%s.png" % frame_name)
+	style.texture_margin_left = corner.x * PIXEL
+	style.texture_margin_right = corner.x * PIXEL
+	style.texture_margin_top = corner.y * PIXEL
+	style.texture_margin_bottom = corner.y * PIXEL
+	style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	style.content_margin_left = padding.x
+	style.content_margin_right = padding.x
+	style.content_margin_top = padding.y
+	style.content_margin_bottom = padding.y
 	return style
