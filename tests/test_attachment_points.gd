@@ -1,12 +1,7 @@
 extends SceneTree
 
+const Checks := preload("res://workbench/creature_checks.gd")
 const POINTS := [&"head", &"neck"]
-## Creatures already in the game. Art made ahead of its creature data is listed
-## in the attachment points too, and is checked here once that data exists.
-const PLAYABLE := [
-	"ampust", "brackenewt", "cindervole", "gloamoth", "mossling", "srmimilghel",
-	"sparchin", "levinback", "lambcap", "ringram", "galewit", "frazel", "drovewyrm",
-]
 ## The owner of the game drew these by hand. What they wear is drawn over them; not one
 ## pixel of the pictures themselves may change.
 const HAND_DRAWN: Dictionary[StringName, String] = {
@@ -27,42 +22,12 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var ids := AttachmentPoints.creature_ids()
-	for id: String in PLAYABLE:
-		_expect(id in ids, "%s has attachment points" % id)
-	_expect(AttachmentPoints.accessory_ids().size() == 6, "three head and three neck cosmetics")
-	for id: String in ids:
-		var path := "res://src/data/creatures/%s.tres" % id
-		if not id in PLAYABLE and not ResourceLoader.exists(path):
-			continue
-		var definition: CreatureDefinition = load(path)
-		_expect(definition != null and definition.id == StringName(id), "%s resource" % id)
-		if definition == null:
-			continue
-		if HAND_DRAWN.has(definition.id):
-			_test_hand_drawn(definition)
-			continue
-		var idle := definition.battle_idle
-		for frame in idle.get_frame_count(&"idle"):
-			var image := _image(idle.get_frame_texture(&"idle", frame).resource_path)
-			var size := image.get_size()
-			for point_name: StringName in POINTS:
-				var at = AttachmentPoints.point(StringName(id), &"idle", frame, point_name)
-				_expect(at != null, "%s frame %d has %s" % [id, frame, point_name])
-				if at == null:
-					continue
-				_expect(Rect2i(Vector2i.ZERO, size).has_point(at), "%s %s inside canvas" % [id, point_name])
-				_expect(image.get_pixelv(at).a > 0.0, "%s %s sits on the creature" % [id, point_name])
-			for accessory: String in AttachmentPoints.accessory_ids():
-				var position = AttachmentPoints.accessory_position(
-					StringName(id), &"idle", frame, StringName(accessory)
-				)
-				_expect(position != null, "%s places %s" % [id, accessory])
-				if position != null:
-					var art := _image(AttachmentPoints.accessory_texture_path(
-						AttachmentPoints.accessory_picture(accessory, id, &"idle")
-					))
-					_expect(_overlaps(image, art, position), "%s on %s frame %d" % [accessory, id, frame])
+	_expect(AttachmentPoints.accessory_ids().size() == 10, "five head and five neck cosmetics")
+	for creature in ContentCatalog.creatures():
+		for problem in Checks.places(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
+	for id in HAND_DRAWN:
+		_test_hand_drawn(ContentCatalog.creature(id))
 	_test_familiar()
 	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 9, &"head") == null, "no frame 9")
 	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 0, &"tail") == null, "no tail point")
@@ -95,8 +60,8 @@ func _test_hand_drawn(definition: CreatureDefinition) -> void:
 			var place: Rect2 = placed[0][1]
 			var part: Rect2 = placed[0][2]
 			_expect(part == Rect2(Rect2i(part)) and place.size.is_equal_approx(part.size * grain), label + ": whole pixels")
-			# A hat stands on the head with its brim, all else lies on the creature.
-			var touching := Vector2(place.get_center().x, place.end.y - 1.0) if accessory in [&"bowler_hat", &"straw_boater"] else place.get_center()
+			# A hat or a wreath stands on the head with its lower edge, all else lies on the creature.
+			var touching := Vector2(place.get_center().x, place.end.y - 1.0) if accessory in [&"bowler_hat", &"straw_boater", &"marigold_wreath"] else place.get_center()
 			_expect(image.get_pixelv(Vector2i(touching)).a > 0.0, label + ": it touches")
 			if point_name != &"neck":
 				continue
@@ -110,7 +75,7 @@ func _test_hand_drawn(definition: CreatureDefinition) -> void:
 				_expect(absf(place.position.y - 148.0) <= grain, label + ": %s" % place)
 
 
-## Every frame of the familiar, in all eight looks and all four directions.
+## Every frame of the familiar, in every look and all four directions.
 func _test_familiar() -> void:
 	var checked := 0
 	for look: String in Familiar.FRAMES:
@@ -140,7 +105,7 @@ func _test_familiar() -> void:
 					var is_back: bool = String(placed[0][0]).ends_with("_back")
 					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
 					checked += 1
-	_expect(checked == 8 * 41 * 6, "eight looks, 41 frames, six cosmetics: %d" % checked)
+	_expect(checked == 16 * 49 * 10, "sixteen looks, 49 frames, ten cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

@@ -3,10 +3,10 @@ extends SceneTree
 ## the shared world palette.
 
 const DIRECTIONS: Array[String] = ["down", "up", "left", "right"]
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand", "milliner"]
 ## Whoever only ever stands has no walk.
 const WALKERS: Array[String] = ["corin", "mill_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
-const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper"]
+const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper", "milliner"]
 ## The row of the outline under the player's soles while standing, counted from the top.
 const GROUND_ROW := 22
 

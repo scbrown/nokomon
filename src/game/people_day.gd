@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## In the evening, one after another, they go in, and at dawn they come out again. A shower
 ## sends them under a roof as well. Whoever is inside answers a knock, so nobody can ever
-## be missed. The ice keeper, Corin and the doctor have no day: they are always there.
+## be missed. The ice keeper, the milliner, Corin and the doctor have no day: they are always there.
 
 enum Where { OUT, WALKS, INSIDE, SHELTERED }
 
@@ -29,7 +29,7 @@ const PEOPLE: Dictionary[StringName, Dictionary] = {
 	},
 	&"child": {
 		"home": RED, "speed": 90.0, "evening": 478.0, "morning": 764.0,
-		"way": [Vector2(576, 408), Vector2(564, 468), Vector2(480, 501), Vector2(480, 876), Vector2(303, 879), Vector2(303, 855)],
+		"way": [Vector2(576, 408), Vector2(564, 468), Vector2(480, 501), Vector2(480, 876), Vector2(468, 912), Vector2(330, 912), Vector2(303, 885), Vector2(303, 855)],
 	},
 	&"porter": {
 		"home": CAB, "speed": 60.0, "evening": 508.0, "morning": 750.0,

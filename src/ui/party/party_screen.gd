@@ -236,10 +236,14 @@ func _show_familiar() -> void:
 	_add_text(session.familiar.called(), &"LargeLabel")
 	_add_note(ABOUT_FAMILIAR)
 	_add_likeness().show_familiar(session.familiar)
-	for adaptation in ContentCatalog.adaptations():
-		if session.world_state.get_fact(adaptation.fact()):
-			_add_text("Learned: " + adaptation.display_name, &"BrassLabel")
-			_add_text(adaptation.description, &"Label")
+	# A line for each, because there will be more of them. The journal tells who taught it.
+	var learned := ContentCatalog.adaptations().filter(
+		func(adaptation: AdaptationDefinition) -> bool: return session.world_state.get_fact(adaptation.fact())
+	)
+	if not learned.is_empty():
+		_add_text("Learned", &"BrassLabel")
+	for adaptation: AdaptationDefinition in learned:
+		_add_text("%s: %s" % [adaptation.display_name, adaptation.description], &"Label")
 	_space = Control.new()
 	_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_side.add_child(_space)

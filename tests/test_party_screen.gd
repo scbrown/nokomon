@@ -482,7 +482,15 @@ func _test_everything_fits() -> void:
 	_screen._familiar_card.grab_focus()
 	await _settle()
 	_check_frame("familiar")
-	_expect(_texts(_screen._side).has("Learned: Glow"), "what it has learned")
+	_expect(_texts(_screen._side).any(func(text: String) -> bool: return text.begins_with("Glow: ")), "what it has learned")
+	for fact: StringName in Familiar.MARKS.values():
+		_session.world_state.set_fact(fact, true)
+	_screen.open_party()
+	_screen._familiar_card.grab_focus()
+	await _settle()
+	_check_frame("familiar with everything learned")
+	for adaptation in ContentCatalog.adaptations():
+		_expect(_texts(_screen._side).has("%s: %s" % [adaptation.display_name, adaptation.description]), "it has learned %s" % adaptation.id)
 	_screen.open_sanctuary()
 	await _settle()
 	_check_frame("sanctuary")

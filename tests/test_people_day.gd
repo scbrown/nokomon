@@ -8,6 +8,7 @@ const TownWater := preload("res://src/world/features/town_water.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const OldPath := preload("res://src/world/features/old_path.gd")
 const Rival := preload("res://src/world/features/rival.gd")
+const Milliner := preload("res://src/world/features/milliner.gd")
 const Icehouse := preload("res://src/world/features/icehouse.gd")
 const Where := PeopleDay.Where
 ## Walking, nobody covers more than this in a second.
@@ -128,6 +129,7 @@ func _test_everybody_at_every_hour() -> void:
 				asked += 1
 			if turn % 4 == 0:
 				_expect(not (await _ask(Icehouse.KEEPER + Vector2(0, 30), Icehouse.SPEAKER)).is_empty(), hour + ": the ice keeper answers")
+				_expect(not (await _ask(Milliner.FEET + Vector2(0, 30), Milliner.SPEAKER)).is_empty(), hour + ": the milliner answers")
 				_expect(not (await _ask(main.world.get_node("Rival")._corin.position - Vector2(50, 0), Rival.SPEAKER)).is_empty(), hour + ": Corin answers")
 				_expect(not (await _ask(ClinicInside.at(ClinicInside.DOCTOR_REACH.get_center()), "Doctor")).is_empty(), hour + ": the doctor answers")
 		_expect(parts.size() == 6, "by day, in the evening and at night, dry and wet: %d" % parts.size())

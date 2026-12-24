@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"glow"
 display_name = "Glow"
-description = "A soft light, learned from watching Gloamoth. It opens dark places."
+description = "its soft light opens dark places."

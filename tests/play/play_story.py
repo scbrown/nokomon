@@ -2,7 +2,7 @@
 """Play the whole story in the web and the Linux build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
-                                [--way all|hints|badly|farms|tracks|paths] [--until STEP] [--break STEP]
+                                [--way all|hints|badly|farms|tracks|paths|water] [--until STEP] [--break STEP]
                                 [--gamepad | --touch] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
@@ -26,7 +26,8 @@ the game says: "hints" with sensible choices, "badly" by striking with anything 
 never healing unless the hint speaks of the clinic. "farms" leaves the story alone: from
 a new game it walks west, meets everybody who lives there, finds the landmarks, comes
 back and saves. "tracks" does the same for the familiar's nose: the moss, the tracks of
-the night to their end, and whoever sleeps there. "paths" begins with a save after the
+the night to their end, and whoever sleeps there. "water" goes to the ice pond, learns to
+swim there, crosses it, waits for the evening on the far bank and comes back. "paths" begins with a save after the
 story and plays only the three answers to the old path at the farms, which "all" plays, too.
 
 --break STEP drops every key during that step. The step has to be reported as
@@ -115,6 +116,7 @@ TITLES = {
     "paths": "The three answers to the old path at the farms",
     "farms": "A walk to the farms and back from a new game",
     "tracks": "From a new game to the end of a track",
+    "water": "From a new game over the ice pond and back",
 }
 
 # The answers to the old path, each with where the water went before it.
