@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pictures of battles at the reader's pace and of food from the hand, in the running
-## game with a temporary save. The second argument picks a part, `battle` or `hand`. The
-## frames of `hand` are for a recording at 15 pictures a second.
+## game with a temporary save. The second argument picks a part, `wild`, `guardian`,
+## `moves` or `hand`. The frames of `hand` are for a recording at 15 pictures a second.
 ##
 ##     godot --path . --fixed-fps 60 --script res://tests/tools/capture_reader_pace.gd -- <folder> <part>
 
@@ -28,15 +28,20 @@ func _run() -> void:
 	root.add_child(_main)
 	_screen = _main.battle
 	await process_frame
-	if OS.get_cmdline_user_args()[1] == "hand":
-		await _befriend_by_hand()
-	else:
-		await _battles()
+	match OS.get_cmdline_user_args()[1]:
+		"wild":
+			await _wild_battle()
+		"guardian":
+			await _guardian()
+		"moves":
+			await _new_moves()
+		"hand":
+			await _befriend_by_hand()
 	temporary = null
 	quit()
 
 
-func _battles() -> void:
+func _wild_battle() -> void:
 	_begin([_creature(&"brackenewt", 9), _creature(&"mossling", 9)], [_creature(&"cindervole", 5)], BattleState.Kind.WILD)
 	await _wait(1.0)
 	await _save("1-first-battle")
@@ -59,11 +64,10 @@ func _battles() -> void:
 		await process_frame
 	await _wait(0.3)
 	await _save("2-one-line")
-	await _until_menu()
-	_screen.menu.get_node("Withdraw").pressed.emit()
-	await _screen.hidden
-	await _wait(0.2)
 
+
+func _guardian() -> void:
+	_main.world.place_player(Vector2(2355, 516))
 	var guardian := _creature(&"antlermoth", 13)
 	guardian.current_hp = int(guardian.max_hp() * 0.45)
 	_begin([_creature(&"brackenewt", 9), _creature(&"mossling", 9)], [guardian], BattleState.Kind.GUARDIAN)
@@ -71,10 +75,9 @@ func _battles() -> void:
 	await _save("5-guardian-holds-still")
 	_screen.menu.get_node("Techniques").grab_focus()
 	await _save("6-guardian-techniques")
-	_screen.state._finish(&"withdrawn")
-	_screen._chosen.emit(BattleAction.withdraw())
-	await _screen.hidden
 
+
+func _new_moves() -> void:
 	var party: Array[CreatureInstance] = []
 	for creature in ContentCatalog.creatures().slice(0, 6):
 		party.append(CreatureInstance.new(creature, 5))
