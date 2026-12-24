@@ -5,6 +5,9 @@ extends Node2D
 const GROUND: TileSet = preload("res://assets/world/scenery_ground_tileset.tres")
 const PIXEL := ExplorationWorld.PIXEL
 const VIEW := Vector2i(427, 240)
+## The ground goes on for a tile on every side of the view, for windows that have
+## room for more at the next whole number of screen pixels.
+const MARGIN := 32
 ## Everything but the lights is seen through this.
 const DUSK := Color("#8c7ca4")
 const FIREFLY := Color("#ffd16a")
@@ -50,11 +53,10 @@ var _time := 0.0
 
 
 func _ready() -> void:
-	scale = Vector2.ONE * PIXEL
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var ground := _add_layer(DUSK)
 	_lay_ground(ground)
-	for x in range(RAIL_LEFT, VIEW.x + 16, 16):
+	for x in range(RAIL_LEFT, VIEW.x + MARGIN, 16):
 		_put(ground, "scenery_rail", Vector2(x, RAIL_TOP))
 	var glow := _add_layer(Color.WHITE)
 	var standing := _add_layer(DUSK)
@@ -77,11 +79,25 @@ func _ready() -> void:
 	traveler.position = Vector2(278, 170)
 	standing.add_child(traveler)
 	traveler.play("idle_right")
+	_fit()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_fit()
 	queue_redraw()
+
+
+## Fill the window with whole screen pixels. If the picture has to go beyond it,
+## that is on the left, where the menu covers it.
+func _fit() -> void:
+	var viewport := get_viewport()
+	var window := PixelView.window_size(viewport)
+	var pixel := PixelView.world_pixel(window, PixelView.stretched(viewport), VIEW + Vector2i.ONE * 2 * MARGIN)
+	var drawn := PixelView.drawn_scale(viewport)
+	var room := window - Vector2(VIEW * pixel)
+	scale = Vector2.ONE * pixel / drawn
+	position = PixelView.on_screen_pixels(Vector2(minf(room.x, room.x / 2), room.y / 2) / drawn, viewport)
 
 
 ## Fireflies between the trees, each on its own slow round, and the eyes, which
@@ -133,6 +149,13 @@ func _lay_ground(parent: Node2D) -> void:
 			key += LETTERS[source.get_tile_data(cell, 0).get_terrain_peering_bit(corner)]
 		if not tiles.has(key):
 			tiles[key] = cell
-	for y in CORNERS.size() - 1:
-		for x in CORNERS[y].length() - 1:
-			layer.set_cell(Vector2i(x, y), 0, tiles[CORNERS[y].substr(x, 2) + CORNERS[y + 1].substr(x, 2)])
+	for y in range(-1, CORNERS.size()):
+		for x in range(-1, CORNERS[0].length()):
+			var key := _corner(x, y) + _corner(x + 1, y) + _corner(x, y + 1) + _corner(x + 1, y + 1)
+			layer.set_cell(Vector2i(x, y), 0, tiles[key])
+
+
+## Around the view the ground goes on as it is at its edge.
+func _corner(x: int, y: int) -> String:
+	var row := CORNERS[clampi(y, 0, CORNERS.size() - 1)]
+	return row[clampi(x, 0, row.length() - 1)]
