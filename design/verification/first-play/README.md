@@ -22,10 +22,40 @@ The guardian was beaten at the fifth try. Only the fourth was lost: the first th
 went badly and were cut off by the time limits of my runs. The vision and the design
 page were read when I had found the sluice and its question.
 
-The first part was played in the build with the start menu (#38), the Hollow and the
-guardian in main at #45, @LAST@.
+The story was played to its end, with the water sent back to the pool.
 
-@TABLE@
+The first part was played in the build with the start menu (#38), the Hollow and the
+guardian in main at #45, and the decision over the water in main at #54.
+
+## Findings, worst first
+
+"Then" is the build of the start menu (#38), "now" is a later one. Places are world
+coordinates. All of these are left alone here. What had been corrected in main before
+this was finished is not in the list.
+
+| # | Kind | Place | Expected | What happened | Proposal |
+| --- | --- | --- | --- | --- | --- |
+| 1 | unclear | ferns above the pool (1650, 480) | The hint leads to the light | "Soot watches the pale moth above the ferns." I had befriended the moth, the grove was empty, and I looked in the grove, not in the ferns. Stuck for 17 steps ([then](grove-without-moth.png)). The lesson works without a moth, but its text speaks of one ([here](moth-that-is-not-there.png)). Now another moth comes after a while, so the place is the open part | Name the act and the place: "Soot wants to sit still with you in the ferns by the pool." |
+| 2 | unclear | Corin (1014, 501) and the Hollow | Whoever does what the hint says is ready | Corin asks for "two that are fit", has three, and takes 36 of 36 HP in one hit. The guardian was level 10 then and is 13 now; my six were 5 to 7 | Let Corin and the journal say what level or how many friends would be wise |
+| 3 | unclear | guardian, half health | The screen helps me to do the right thing | The journal says not to strike while it holds still. In that very turn the line under its shield says "Strike with one of Lid's techniques." ([picture](strike-while-it-guards.png)) | "Choose one of Lid's techniques.", and the marked command need not be TECHNIQUES |
+| 4 | slow | every battle, most of all the guardian | I can go on when I have read | About eight seconds of text for each round. Holding F makes it faster, and nothing says so | Say it once in the first battle, and show a small sign while text plays |
+| 5 | unclear | a creature with a heart | A friend takes a biscuit from my hand | F starts a battle, in which it "is about to strike" ([a heart behind the sign](behind-the-sign.png)) | Offer food in the world when it has a heart; a battle only if the player wants one |
+| 6 | unclear | Gloamoth, grove | It flees, so I may walk after it | Touching it starts the battle at once, and the held walking key moves the cursor to INSTINCT ([picture](battle-while-walking.png)) | Take no keys that were down before the menu opened |
+| 7 | bug | name of a new friend | F closes the page, the name box opens | One F too many replaces the suggested name with "f" ([picture](stray-f.png)) | Take no letters for the first moment, or until F was let go |
+| 8 | unclear | signpost (960, 480) | I can read it, and I can see myself | It cannot be read. Behind it the player disappears ([picture](behind-the-sign.png)), and F started a battle with a Mossling that was hidden there as well. The same between the trees of the Hollow, where only Soot can be seen ([picture](behind-the-trees.png)) | Give it one line of text; make what is tall see-through while somebody is behind them |
+| 9 | ugly | line with the keys, everywhere | I can read it, and later it is gone | Thin yellow letters straight on the world, without a plate. The new letters are whole, but water, sand and roofs still show through ([now](keys-over-the-pool.png)). It never goes away, and in the build of #45 not behind a name box either ([then](key-line-under-box.png)) | A dark plate like the notice has; hide it once every key was used, and show it in Pause |
+| 10 | unclear | people | F works when I stand before them | I have to overlap them. "There is nothing close enough to interact with." comes often, and stays while a talk is open | A longer reach in the direction one looks, and a small mark over whoever would answer |
+| 11 | unclear | first battle | I know who battles for me | An Ampust that nobody has mentioned. Its name stands in the first menu, and that is all | One line by the porter or the doctor |
+| 12 | unclear | OFFER FOOD | A refusal keeps the biscuit, or says why | The food is gone, and the reason is on the screen for about a second | Leave that one line until a key is pressed |
+| 13 | unclear | shelter in the sanctuary | A friend there can be asked to come along | Brackenewt "stays where it is" ([picture](newt-stays.png)), which sounds like a no. Only the doctor names the shelter, and only when everybody is healthy | Let the friend look towards the shelter in its line |
+| 14 | unclear | switch menu | The first card is marked | The first card that may be chosen is marked, so the same keys lead to another creature than the last time | Start at the creature that is in now |
+| 15 | unclear | lost battle | A little for what I did beat | Lantern was beaten, and there are 0 EXP | EXP for each beaten creature, or say why not |
+| 16 | ugly | narrow window (390x800) | I can read what is said | The box shrinks with the width: the letters are about five pixels high and lose strokes ([enlarged](portrait-window.png)) | A larger scale for the interface in a portrait window |
+| 17 | ugly | closing scene | I see what the words say | Corin speaks and is nowhere to be seen. Soot "cannot stand still", and lies asleep before the sluice. "Something wide" on the bank is half behind the text ([picture](closing-scene.png)) | Let Corin come in; let the familiar run; move that view up by a tile |
+| 18 | ugly | after a battle | I can read the name of the new move | "Swarm Desce..." ([picture](after-the-battle.png)) | Put it on a line of its own |
+| 19 | unclear | satchel, Doctor's Letter | I can read it, or hand it over | Neither, and the doctor does not mention it | One line by the doctor |
+| 20 | unclear | porter (780, 600) | What he says fits what I see | "The train brings the water in barrels", and the only train has been cold for years | "...used to bring" |
+| 21 | ugly | Ampust, Srmimilghel | They look like the others | Both are drawn by another hand than everybody around them ([Ampust](battle-while-walking.png), [Srmimilghel](corin-after-not-yet.png)). The vision says that both are the owner's own pictures and confirmed, so this is only what a stranger sees | None; the owner decides |
 
 ## Special cases
 
@@ -48,7 +78,8 @@ The last of these are still being played.
   early (finding 2).
 - **"No obviously perfect solution".** Yes. Corin's mother carries water, the pool has
   eyes, and the sluice names both costs before one chooses.
-@VISION@
+- **"Choices carry visible consequences".** Yes: the sluice, the town and the pool all look
+  different afterwards, and Corin says what it costs him ([picture](closing-scene.png)).
 
 ## What was good
 

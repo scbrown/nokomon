@@ -111,3 +111,11 @@ newer build, from the same save.
     Mirewarden.
 28. "It lifts its antlers and looks at you for a long time. You are still here, and you
     have cut nothing." It steps aside, and the roots let go of the sluice.
+29. **The sluice.** It says what each gate costs before it asks
+    ([picture](sluice-cost.png)). I like that I cannot say later that I did not know. I
+    leave it for now, and hammer F to see whether it can happen by accident. It cannot:
+    "Not yet" is always marked first.
+30. **The water goes back to the pool.** The mill was a good place, but I have stood in
+    that pool. Corin: "So that is your answer. My family lives down there, you know." The
+    wheel stands still, one house stays dark, the pool is full. Then all six and Soot are
+    thanked by name. It is a sad and friendly end, and the right one for this game.
