@@ -29,6 +29,10 @@ var _counts: Dictionary[String, int] = {}
 ## Second and name of every line.
 var _lines: Array[Array] = []
 var _seconds := 0.0
+var _player: QuietPlayer
+## What the line at the top of the world has shown: second, words, and what became of the voice.
+var _notices: Array[Array] = []
+var _notice := ""
 
 
 func _initialize() -> void:
@@ -50,6 +54,7 @@ func _run() -> void:
 		_seconds += 1.0 / 60.0
 		# Two steps of a walk are closer together here than an echo.
 		Sound._node._last_played.clear()
+		_look_at_notice()
 	)
 
 	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
@@ -57,6 +62,7 @@ func _run() -> void:
 	change_scene_to_node(menu)
 	await scene_changed
 	var player := QuietPlayer.new()
+	_player = player
 	player.order = {"part": "story", "way": "hints"}
 	if arguments.size() > 1:
 		player.order.until = arguments[1]
@@ -79,6 +85,9 @@ func _run() -> void:
 	for line in _lines:
 		times[line[1]] = times.get(line[1], 0) + 1
 		out.append("| %.0f | %s | %d. |" % [line[0], line[1], times[line[1]]])
+	out.append_array(["", "## The line at the top of the world", "", "| Second | Words | Voice |", "| --- | --- | --- |"])
+	for notice in _notices:
+		out.append("| %.0f | %s | %s |" % notice)
 	var file := FileAccess.open(arguments[0], FileAccess.WRITE)
 	file.store_string("\n".join(out) + "\n")
 	file.close()
@@ -86,7 +95,21 @@ func _run() -> void:
 	quit()
 
 
+func _look_at_notice() -> void:
+	var main: Main = _player.hands.main if _player != null and _player.hands != null else null
+	if not is_instance_valid(main) or not main.is_inside_tree():
+		return
+	var text := main.notice._shown
+	if text != _notice:
+		_notice = text
+		if not text.is_empty():
+			var name := Narration.name_of(text)
+			_notices.append([_seconds, text, "no recording" if name.is_empty() else "cut before it began"])
+
+
 func _note(sound: String) -> void:
 	_counts[sound] = _counts.get(sound, 0) + 1
 	if sound.begins_with(Narration.FOLDER):
 		_lines.append([_seconds, sound.trim_prefix(Narration.FOLDER)])
+		if not _notices.is_empty() and Narration.name_of(_notices[-1][1]) == StringName(sound):
+			_notices[-1][2] = "spoken"

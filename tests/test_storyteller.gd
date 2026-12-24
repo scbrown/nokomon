@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_quick_taps()
 	await _test_covers()
 	await _test_same_hint()
+	await _test_new_hint()
 	Sound.fall_silent()
 	print("storyteller: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -184,6 +185,26 @@ func _test_same_hint() -> void:
 		await _wait(NoticeLine.SECONDS + 1.0)
 	_expect(_began == [String(GUIDE)], "a hint that has not changed is spoken once: %s" % [_began])
 	_main.free()
+
+
+## A new hint is spoken as soon as the old one has gone, also if it came during a talk.
+func _test_new_hint() -> void:
+	for during_a_talk: bool in [false, true]:
+		Sound.use_pack(_pack)
+		await _open_main({&"familiar_name": "Wick"})
+		await _wait(0.5)
+		_began.clear()
+		if during_a_talk:
+			_main.dialogue.say("", ["Nobody speaks this."])
+			await _wait(0.3)
+		_main.session.world_state.set_fact(&"guardian_calmed", true)
+		if during_a_talk:
+			_key(KEY_F)
+		else:
+			Sound.stop_speaking()
+		await _wait(NoticeLine.SECONDS + 1.0)
+		_expect(_began == ["narration/guide/sluice"], "the new hint is spoken: %s" % [_began])
+		_main.free()
 
 
 func _hear(line: StringName) -> void:

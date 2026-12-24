@@ -348,9 +348,12 @@ func _test_story() -> void:
 		_key(KEY_F)
 		var end := Time.get_ticks_msec() + 15000
 		while not _heard.has("narration/ending/farewell") and Time.get_ticks_msec() < end:
-			await _breathe()
+			await process_frame
 			if _main.dialogue.visible:
+				# From when the words are there: a key before the breath is over skips the voice.
+				await _breathe()
 				_key(KEY_F)
+				await _settle()
 		var expected := ["sluice/1", "sluice/2", "sluice/3", "sluice/4", "sluice/question", "sluice/to_the_" + goes_to]
 		for place: String in ["brassleaf", "pool"]:
 			expected.append("ending/to_the_%s_%s" % [goes_to, place])
