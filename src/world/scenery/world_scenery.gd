@@ -93,7 +93,7 @@ func _lay_ground() -> void:
 	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.z_index = GROUND_Z
 	add_child(layer)
-	var tiles := _tiles_by_corners()
+	var tiles := tiles_by_corners()
 	for y in SceneryLayout.GROUND.size() - 1:
 		for x in SceneryLayout.GROUND[y].length() - 1:
 			var cell := Vector2i(x, y)
@@ -103,7 +103,7 @@ func _lay_ground() -> void:
 
 
 ## Which tiles have these grounds at their corners, in the order of _corners().
-static func _tiles_by_corners() -> Dictionary:
+static func tiles_by_corners() -> Dictionary:
 	var result := {}
 	var source := GROUND.get_source(0) as TileSetAtlasSource
 	for index in source.get_tiles_count():
