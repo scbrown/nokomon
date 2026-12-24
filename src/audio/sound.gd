@@ -130,6 +130,11 @@ static func spoken_line() -> StringName:
 	return _node._last_line if _node != null and _node._voice.playing else &""
 
 
+## Whether this game comes with other sounds than its own.
+static func has_pack() -> bool:
+	return _node != null and _node._pack != null
+
+
 ## Whether there is a voice in this game that the player could turn up or down.
 static func has_voice() -> bool:
 	return _node != null and _node._pack != null and _node._pack.has_narration()

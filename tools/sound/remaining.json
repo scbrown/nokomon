@@ -1,0 +1,1418 @@
+[
+ {
+  "file": "calls/ringram_1.mp3",
+  "prompt": "A big, old, calm ram with rings of mushrooms on its horns bleats once: a slow, soft, very deep, slightly trembling bleat from its chest, ending in a faint puff of dry spores. A living animal, quiet and warm. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.1,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/ringram_2.mp3",
+  "prompt": "A big, old, calm ram with rings of mushrooms on its horns bleats once: a slow, soft, very deep, slightly trembling bleat from its chest, ending in a faint puff of dry spores. A living animal, quiet and warm. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.1,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/sparchin_1.mp3",
+  "prompt": "A small, shy hedgehog with dry quills: two quick, soft, snuffling grunts from its nose, then a faint dry crackle that runs over its quills. A living animal, low and husky, no squeak. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/sparchin_2.mp3",
+  "prompt": "A small, shy hedgehog with dry quills: two quick, soft, snuffling grunts from its nose, then a faint dry crackle that runs over its quills. A living animal, low and husky, no squeak. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/levinback_1.mp3",
+  "prompt": "A big, heavy, old porcupine: two slow, soft, deep snuffling grunts from its chest, then a faint dry crackle that runs over its long quills. A living animal, very low and calm. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/levinback_2.mp3",
+  "prompt": "A big, heavy, old porcupine: two slow, soft, deep snuffling grunts from its chest, then a faint dry crackle that runs over its long quills. A living animal, very low and calm. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/drovewyrm_1.mp3",
+  "prompt": "A huge, gentle, old earth dragon that lies on a path breathes out once: a long, soft, very deep sigh from its chest, then a few small stones settle. Calm and friendly, no roar. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.1,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/drovewyrm_2.mp3",
+  "prompt": "A huge, gentle, old earth dragon that lies on a path breathes out once: a long, soft, very deep sigh from its chest, then a few small stones settle. Calm and friendly, no roar. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.1,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/hodmadross_1.mp3",
+  "prompt": "A large snail drinks: one short, wet pull, one small swallow, and a tiny clink of glass. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/ampust_1.mp3",
+  "prompt": "A large, patient locust calls: first a slow, dry, wooden rattle of its legs, low like a comb drawn over a stick, then one low, soft, husky bark like a small jackal far away. Quiet, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/ampust_2.mp3",
+  "prompt": "A large, patient locust calls: first a slow, dry, wooden rattle of its legs, low like a comb drawn over a stick, then one low, soft, husky bark like a small jackal far away. Quiet, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/frazel_1.mp3",
+  "prompt": "A small stoat calls once: a short, soft, low, husky chatter from its throat, then two small icicles tick dully against each other. A living animal, quiet and mellow, not shrill, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/frazel_2.mp3",
+  "prompt": "A small stoat calls once: a short, soft, low, husky chatter from its throat, then two small icicles tick dully against each other. A living animal, quiet and mellow, not shrill, no whistle. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/gloamoth_2.mp3",
+  "prompt": "A large dusk moth flutters past a lamp: quick, light, papery wing beats, soft and dusty, and a thin, falling, breathy sigh. Quiet, no deep rumble. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/hodmadross_2.mp3",
+  "prompt": "A large snail drinks: one short, wet pull, one small swallow, and a tiny clink of glass. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/antlermoth_1.mp3",
+  "prompt": "A huge, ancient forest beast calls once from far away: one long, soft, very low and deep, warm bellow from its chest, like the biggest wooden horn blown softly, swelling and sinking, and behind it one slow beat of soft wings. Quiet, calm and solemn, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/antlermoth_2.mp3",
+  "prompt": "A huge, ancient forest beast calls once from far away: one long, soft, very low and deep, warm bellow from its chest, like the biggest wooden horn blown softly, swelling and sinking, and behind it one slow beat of soft wings. Quiet, calm and solemn, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/gloamoth_1.mp3",
+  "prompt": "A large dusk moth flutters past a lamp: quick, light, papery wing beats, soft and dusty, and a thin, falling, breathy sigh. Quiet, no deep rumble. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/galewit_1.mp3",
+  "prompt": "Somebody blows softly into a small, old, wooden ocarina, twice: one low, breathy, dark note, then a second one that tumbles upwards, and a small bird's wings flutter softly. Low register, warm and shy. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/galewit_2.mp3",
+  "prompt": "Somebody blows softly into a small, old, wooden ocarina, twice: one low, breathy, dark note, then a second one that tumbles upwards, and a small bird's wings flutter softly. Low register, warm and shy. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/galewit_3.mp3",
+  "prompt": "Somebody blows softly into a small, old, wooden ocarina, twice: one low, breathy, dark note, then a second one that tumbles upwards, and a small bird's wings flutter softly. Low register, warm and shy. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/galewit_4.mp3",
+  "prompt": "Somebody blows softly into a small, old, wooden ocarina, twice: one low, breathy, dark note, then a second one that tumbles upwards, and a small bird's wings flutter softly. Low register, warm and shy. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/srmimilghel_1.mp3",
+  "prompt": "Very quiet and far off: heavy, damp earth shifts slowly, two stones rub dully against each other, and a low, calm, sleepy grunt comes from under the ground. Deep, dark and slow, no bang, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/srmimilghel_2.mp3",
+  "prompt": "Very quiet and far off: heavy, damp earth shifts slowly, two stones rub dully against each other, and a low, calm, sleepy grunt comes from under the ground. Deep, dark and slow, no bang, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/srmimilghel_3.mp3",
+  "prompt": "Very quiet and far off: heavy, damp earth shifts slowly, two stones rub dully against each other, and a low, calm, sleepy grunt comes from under the ground. Deep, dark and slow, no bang, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/srmimilghel_4.mp3",
+  "prompt": "Very quiet and far off: heavy, damp earth shifts slowly, two stones rub dully against each other, and a low, calm, sleepy grunt comes from under the ground. Deep, dark and slow, no bang, not frightening. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/lambcap_1.mp3",
+  "prompt": "A small woolly forest lamb with mushrooms on its back bleats once: a short, soft, low, slightly trembling bleat, shy and curious, ending in a faint puff of dry spores. A living animal, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/lambcap_2.mp3",
+  "prompt": "A small woolly forest lamb with mushrooms on its back bleats once: a short, soft, low, slightly trembling bleat, shy and curious, ending in a faint puff of dry spores. A living animal, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/lambcap_3.mp3",
+  "prompt": "A small woolly forest lamb with mushrooms on its back bleats once: a short, soft, low, slightly trembling bleat, shy and curious, ending in a faint puff of dry spores. A living animal, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "calls/lambcap_4.mp3",
+  "prompt": "A small woolly forest lamb with mushrooms on its back bleats once: a short, soft, low, slightly trembling bleat, shy and curious, ending in a faint puff of dry spores. A living animal, not shrill. One single call, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/air_1.mp3",
+  "prompt": "One gust of wind sweeps past, soft at first, then quick, and is gone. Warm and airy, no whistle. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/air_2.mp3",
+  "prompt": "One gust of wind sweeps past, soft at first, then quick, and is gone. Warm and airy, no whistle. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/earth_1.mp3",
+  "prompt": "A heavy clod of damp earth lands on the forest floor: one deep, dull, warm thud with a few crumbs. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/ice_1.mp3",
+  "prompt": "A thin sheet of pond ice cracks: one small, dull crack and a few short, soft clinks of ice. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/ice_2.mp3",
+  "prompt": "A thin sheet of pond ice cracks: one small, dull crack and a few short, soft clinks of ice. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spirit_1.mp3",
+  "prompt": "A cold breath of air goes through an old wooden house and through somebody: one soft, hollow, wavering whoosh that sinks. Eerie but gentle, no scream. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spirit_2.mp3",
+  "prompt": "A cold breath of air goes through an old wooden house and through somebody: one soft, hollow, wavering whoosh that sinks. Eerie but gentle, no scream. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spore_1.mp3",
+  "prompt": "A big ripe puffball mushroom bursts: one soft, dull, dusty puff. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spore_2.mp3",
+  "prompt": "A big ripe puffball mushroom bursts: one soft, dull, dusty puff. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/water_1.mp3",
+  "prompt": "A bucket of water slaps against wet stone: one short, round splash and a few drops. Warm, not hissing. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/water_2.mp3",
+  "prompt": "A bucket of water slaps against wet stone: one short, round splash and a few drops. Warm, not hissing. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_down_1.mp3",
+  "prompt": "A small leather bellows sinks together: one short, soft sigh of air that falls, and a dull tap of wood. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_down_2.mp3",
+  "prompt": "A small leather bellows sinks together: one short, soft sigh of air that falls, and a dull tap of wood. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/door_1.mp3",
+  "prompt": "An old wooden house door: the latch clicks, a short, soft creak, and the door falls shut with one dull, low knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/door_2.mp3",
+  "prompt": "An old wooden house door: the latch clicks, a short, soft creak, and the door falls shut with one dull, low knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/herd_1.mp3",
+  "prompt": "A small herd of heavy, calm animals walks by on soft ground: many slow, dull hooves, and one low, gentle call. Nearby but quiet. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/herd_2.mp3",
+  "prompt": "A small herd of heavy, calm animals walks by on soft ground: many slow, dull hooves, and one low, gentle call. Nearby but quiet. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/snag_2.mp3",
+  "prompt": "A sunken branch is pulled out of a pond: a soft wet drag, one dull wooden knock and a few round drops of water. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/step_earth_1.mp3",
+  "prompt": "One single footstep of a leather boot on damp forest earth. Very soft and dull. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/step_earth_2.mp3",
+  "prompt": "One single footstep of a leather boot on damp forest earth. Very soft and dull. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/step_wood_1.mp3",
+  "prompt": "One single footstep of a leather boot on an old wooden floor. Soft, low and dull. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/step_wood_2.mp3",
+  "prompt": "One single footstep of a leather boot on an old wooden floor. Soft, low and dull. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "menu/talk_1.mp3",
+  "prompt": "Two quick, soft, dull taps of a wooden pipe on a wooden table, the second a little lower. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "menu/talk_2.mp3",
+  "prompt": "Two quick, soft, dull taps of a wooden pipe on a wooden table, the second a little lower. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/claw_1.mp3",
+  "prompt": "A badger's paw swipes three times very quickly over thick leather: three short, soft, scratching strokes. Dull and warm, no deep rumble, not bloody. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/claw_2.mp3",
+  "prompt": "A badger's paw swipes three times very quickly over thick leather: three short, soft, scratching strokes. Dull and warm, no deep rumble, not bloody. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/earth_2.mp3",
+  "prompt": "A heavy clod of damp earth lands on the forest floor: one deep, dull, warm thud with a few crumbs. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/sting_1.mp3",
+  "prompt": "A fat bumblebee whirs for a moment, very low, and then a thorn taps once into soft wood. Dull and short, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/sting_2.mp3",
+  "prompt": "A fat bumblebee whirs for a moment, very low, and then a thorn taps once into soft wood. Dull and short, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/switch_1.mp3",
+  "prompt": "A thick, heavy blanket is thrown over a wooden rail: one low, dull, soft whump of cloth, then one light wooden knock. Dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/switch_2.mp3",
+  "prompt": "A thick, heavy blanket is thrown over a wooden rail: one low, dull, soft whump of cloth, then one light wooden knock. Dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/leaves_1.mp3",
+  "prompt": "Somebody pushes slowly through a thick bush of big, soft, damp leaves: a low, dull, soft rustle and one small twig that breaks. Dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/leaves_2.mp3",
+  "prompt": "Somebody pushes slowly through a thick bush of big, soft, damp leaves: a low, dull, soft rustle and one small twig that breaks. Dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/satchel_1.mp3",
+  "prompt": "The flap of a thick old leather satchel is opened: one low, short creak of leather and one dull tap of a brass buckle. Close, dark and warm, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/satchel_2.mp3",
+  "prompt": "The flap of a thick old leather satchel is opened: one low, short creak of leather and one dull tap of a brass buckle. Close, dark and warm, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/snag_1.mp3",
+  "prompt": "A sunken branch is pulled out of a pond: a soft wet drag, one dull wooden knock and a few round drops of water. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/sniff_1.mp3",
+  "prompt": "A small dog's nose close to the ground: two short sniffs and one longer one, low, round and breathy. Curious, dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/sniff_2.mp3",
+  "prompt": "A small dog's nose close to the ground: two short sniffs and one longer one, low, round and breathy. Curious, dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/water_town_1.mp3",
+  "prompt": "Very quiet: an old wooden sluice, a lever creaks softly and knocks into place, then for the rest of the time water runs into a wooden channel and a mill wheel begins to turn with slow, dull wooden knocks. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 2.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/water_town_2.mp3",
+  "prompt": "Very quiet: an old wooden sluice, a lever creaks softly and knocks into place, then for the rest of the time water runs into a wooden channel and a mill wheel begins to turn with slow, dull wooden knocks. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 2.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/fire_1.mp3",
+  "prompt": "Flames flare up once from a log fire: one short, warm, low whoof of fire with three dull crackles of wood. Close by, dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/fire_2.mp3",
+  "prompt": "Flames flare up once from a log fire: one short, warm, low whoof of fire with three dull crackles of wood. Close by, dark, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spark_1.mp3",
+  "prompt": "Dry hazelnuts crack in a wooden bowl: six tiny, very quick, dull, woody ticks, the first ones the strongest. Low, no hiss, no buzz. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "strikes/spark_2.mp3",
+  "prompt": "Dry hazelnuts crack in a wooden bowl: six tiny, very quick, dull, woody ticks, the first ones the strongest. Low, no hiss, no buzz. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/status_1.mp3",
+  "prompt": "A half blocked old wooden reed pipe gives one short, low, wavering moan that sinks. Dark, uneasy but small, close by, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/status_2.mp3",
+  "prompt": "A half blocked old wooden reed pipe gives one short, low, wavering moan that sinks. Dark, uneasy but small, close by, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/guard_1.mp3",
+  "prompt": "Very quiet: a gloved fist knocks once on a thick oak board with a brass rim. One dull, warm, short knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/guard_2.mp3",
+  "prompt": "Very quiet: a gloved fist knocks once on a thick oak board with a brass rim. One dull, warm, short knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/guard_3.mp3",
+  "prompt": "Very quiet: a gloved fist knocks once on a thick oak board with a brass rim. One dull, warm, short knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/guard_4.mp3",
+  "prompt": "Very quiet: a gloved fist knocks once on a thick oak board with a brass rim. One dull, warm, short knock. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_up_1.mp3",
+  "prompt": "Very quiet: a small leather bellows breathes in: one short, warm, soft breath of air that rises, and a faint tick of wood at its end. No deep rumble, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_up_2.mp3",
+  "prompt": "Very quiet: a small leather bellows breathes in: one short, warm, soft breath of air that rises, and a faint tick of wood at its end. No deep rumble, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_up_3.mp3",
+  "prompt": "Very quiet: a small leather bellows breathes in: one short, warm, soft breath of air that rises, and a faint tick of wood at its end. No deep rumble, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "battle/stat_up_4.mp3",
+  "prompt": "Very quiet: a small leather bellows breathes in: one short, warm, soft breath of air that rises, and a faint tick of wood at its end. No deep rumble, no hiss. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/herd_3.mp3",
+  "prompt": "A small herd of heavy, calm animals walks by on soft ground: many slow, dull hooves, and one low, gentle call. Nearby but quiet. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 1.7,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/pool_free_1.mp3",
+  "prompt": "A blocked forest spring comes free: water wells up slowly, soft and round, big bubbles rise all the time and it keeps flowing evenly until the end. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 2.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/pool_free_2.mp3",
+  "prompt": "A blocked forest spring comes free: water wells up slowly, soft and round, big bubbles rise all the time and it keeps flowing evenly until the end. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 2.2,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/water_pool_1.mp3",
+  "prompt": "Very quiet: an old wooden sluice, a lever creaks softly and knocks into place, then water runs down gently over stones into a pool and keeps running until the end. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "world/water_pool_2.mp3",
+  "prompt": "Very quiet: an old wooden sluice, a lever creaks softly and knocks into place, then water runs down gently over stones into a pool and keeps running until the end. Once, soft and short, then silence. Close and dry, no music, no voice, no hum, no electronic sound.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.6,
+   "loop": false,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_1.mp3",
+  "prompt": "A small town street on a dry morning: a light wind between wooden houses, far away now and then a hammer on a roof, a wooden sign creaks softly. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_2.mp3",
+  "prompt": "A small town street on a dry morning: a light wind between wooden houses, far away now and then a hammer on a roof, a wooden sign creaks softly. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_water_1.mp3",
+  "prompt": "A brook runs through a small town to an old wooden mill wheel: water pours evenly from paddle to paddle, soft wooden knocks in a slow, steady rhythm. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_water_2.mp3",
+  "prompt": "A brook runs through a small town to an old wooden mill wheel: water pours evenly from paddle to paddle, soft wooden knocks in a slow, steady rhythm. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_still_1.mp3",
+  "prompt": "An empty small town street on a dry, windy day: a low, dusty wind between wooden houses, a loose shutter knocks softly now and then, a sign creaks. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/town_still_2.mp3",
+  "prompt": "An empty small town street on a dry, windy day: a low, dusty wind between wooden houses, a loose shutter knocks softly now and then, a sign creaks. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/farmland_1.mp3",
+  "prompt": "Open farmland on a dry summer morning: a light, low wind over the fields, dry barley stalks rustle softly, a lark very far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/farmland_2.mp3",
+  "prompt": "Open farmland on a dry summer morning: a light, low wind over the fields, dry barley stalks rustle softly, a lark very far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/clinic_1.mp3",
+  "prompt": "A quiet, warm room of a country doctor: a wall clock ticks slowly and evenly, a small iron stove crackles very softly, a kettle is about to boil. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/clinic_2.mp3",
+  "prompt": "A quiet, warm room of a country doctor: a wall clock ticks slowly and evenly, a small iron stove crackles very softly, a kettle is about to boil. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_low_2.mp3",
+  "prompt": "A forest pool with little water left: a light wind in the leaves, a slow single drip into shallow water, soft mud. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_full_1.mp3",
+  "prompt": "The bank of a full forest pool: small waves lap softly, bubbles rise, now and then a low, shy frog among the reeds. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_full_2.mp3",
+  "prompt": "The bank of a full forest pool: small waves lap softly, bubbles rise, now and then a low, shy frog among the reeds. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_dry_1.mp3",
+  "prompt": "A dried-up pool: dry reeds rub softly against each other in a light wind, now and then dry mud cracks very quietly. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_dry_2.mp3",
+  "prompt": "A dried-up pool: dry reeds rub softly against each other in a light wind, now and then dry mud cracks very quietly. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/rain_light_1.mp3",
+  "prompt": "Light rain on leaves and earth: single soft drops close by and a thin, low hush behind them. No thunder. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/rain_light_2.mp3",
+  "prompt": "Light rain on leaves and earth: single soft drops close by and a thin, low hush behind them. No thunder. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/rain_strong_1.mp3",
+  "prompt": "Steady, strong rain on wooden roofs and on the ground, a low, even rush, water runs off. No thunder, no wind. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/rain_strong_2.mp3",
+  "prompt": "Steady, strong rain on wooden roofs and on the ground, a low, even rush, water runs off. No thunder, no wind. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/drops_1.mp3",
+  "prompt": "After the rain in a forest: the rain is over, single round drops fall from the leaves, one here and one there, and it is quiet between them. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/drops_2.mp3",
+  "prompt": "After the rain in a forest: the rain is over, single round drops fall from the leaves, one here and one there, and it is quiet between them. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/night_town_1.mp3",
+  "prompt": "A small town at night around 1900: hardly any wind, a few soft, low crickets by a wall, a wooden gate creaks once far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/night_fernwood_1.mp3",
+  "prompt": "An old forest at night: hardly a leaf moves, soft, low crickets near and far, and an owl hoots once far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/hollow_1.mp3",
+  "prompt": "Inside a deep, dark hollow under the roots of an old forest: a steady, soft, low breath of air all the time, and very soft, small drops of water far away with a faint echo. Calm, not frightening. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/hollow_2.mp3",
+  "prompt": "Inside a deep, dark hollow under the roots of an old forest: a steady, soft, low breath of air all the time, and very soft, small drops of water far away with a faint echo. Calm, not frightening. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/pool_low_1.mp3",
+  "prompt": "A forest pool with little water left: a light wind in the leaves, a slow single drip into shallow water, soft mud. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/night_town_2.mp3",
+  "prompt": "A small town at night around 1900: hardly any wind, a few soft, low crickets by a wall, a wooden gate creaks once far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/night_fernwood_2.mp3",
+  "prompt": "An old forest at night: hardly a leaf moves, soft, low crickets near and far, and an owl hoots once far away. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ },
+ {
+  "file": "places/hollow_3.mp3",
+  "prompt": "Inside a deep, dark hollow under the roots of an old forest: a steady, soft, low breath of air all the time, and very soft, small drops of water far away with a faint echo. Calm, not frightening. Even and calm, nothing stands out. Natural field recording around 1900, no music, no voices, no people, no engines.",
+  "model": "eleven_text_to_sound_v3",
+  "settings": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.4,
+   "loop": true,
+   "output_format": "mp3_44100_128"
+  },
+  "date": "2026-12-24"
+ }
+]

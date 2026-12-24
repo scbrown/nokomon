@@ -22,6 +22,13 @@ const NEST := Vector2(642, 128)
 ## Where the old path comes to the line. It cannot go on until somebody lets it.
 const OLD_PATH := Rect2(436, 0, 100, 800)
 
+## Where the railway took the earth for its bank, and the corner of turf that it left
+## standing, which nobody can climb.
+const SAND_PIT := Rect2(1132, 0, 148, 130)
+const SHELF := Rect2(1207, 4, 69, 56)
+## The slope where the young Galewits learn from the wind, and the grass below it.
+const BIRD_SLOPE := Rect2(312, 400, 92, 96)
+
 ## Two facts that say what became of the old path. Both are false until PathDecision sets
 ## them; farms.gd then draws the farms anew. A lane has the underpass and a sown field.
 const FIELD_LEFT := &"farms_field_left"
@@ -83,7 +90,7 @@ const ALWAYS: Array[Array] = [
 	["signpost", 1226, 262], ["fence", 1150, 238], ["fence", 1182, 238],
 	["hedge", 760, 40], ["hedge", 792, 40], ["hedge", 824, 40], ["hedge", 856, 40], ["hedge", 888, 40], ["hedge", 920, 40],
 	["hedge", 952, 40], ["hedge", 984, 40], ["hedge", 1016, 40], ["hedge", 1048, 40], ["hedge_bush", 1072, 41],
-	["tree_apple", 1130, 78], ["tree_plum", 1206, 66], ["birch", 1250, 172], ["shrub_berry", 1170, 128],
+	["sand_pit", 1202, 140], ["tree_apple", 1060, 98], ["tree_plum", 1204, 204], ["birch", 1250, 182], ["shrub_berry", 1112, 142],
 	# The windmill at the west end of the road.
 	["windmill", 110, 268], ["hedge", 16, 262], ["hedge_bush", 42, 263], ["barrel", 158, 262],
 	# The ploughed field, open to the yard.

@@ -108,6 +108,12 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
+	# The world may have changed since the game was closed.
+	var place := player.position
+	for feature in _features:
+		place = feature.wakes_at(place)
+	if place != player.position:
+		place_player(place)
 
 
 func try_interact() -> bool:
