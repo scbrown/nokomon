@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"under_the_ice"
+display_name = "Under the Ice"
+description = "Comes up where nobody looked, with a gush of black water."
+affinity = &"Water"
+power = 8

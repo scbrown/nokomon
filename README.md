@@ -260,6 +260,18 @@ godot --headless --path . --script tests/test_workbench.gd
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_workbench.gd -- <folder>
 ```
 
+## The icehouse
+
+A mound with a thick door at the south edge of Brassleaf, below the clinic. Frazel, the first
+creature of Ice, lives in it. [How to meet it, and why it is so](docs/design/icehouse.md)
+gives the answer away; [pictures](design/verification/icehouse/README.md).
+
+```sh
+godot --headless --path . --script tests/test_icehouse.gd
+godot --headless --path . --script tests/test_icehouse_changes.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_icehouse.gd -- <folder> outside meeting light night battle journal
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a Water-affinity woodland newt. Its fern-shaped tail and
