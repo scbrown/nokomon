@@ -47,7 +47,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Relationships with communities and conservation-minded groups. | None yet. |
 | Dragon creatures. | None yet. The table of affinities is complete. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
-| Desktop builds, a part of the prototype. | All three are built, and those for Linux and the browser are played by a program. Nobody has run the one for Windows yet. |
+| Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
 
 ## `VISION.md`
 
@@ -91,7 +91,7 @@ The game does not do these. None is a part of the first playable prototype in
 | No item heals; food heals nobody | `data/items/`: there is no such effect | `battle_engine` |
 | Satchel: pockets left, list in the middle, details right with picture, words and action | `ui/inventory/inventory_screen.gd` | `satchel_art`, `item_use` (**closed**) |
 | Content is data with stable IDs | `data/content_catalog.gd` | `content`, `content_export` |
-| Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export` |
+| Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export`; the builds with `smoke_build.py` |
 | One settlement and clinic, one biome, at least six creatures, one rival, one guardian, one decision that changes town and pool | `world/features/` | `clinic`, `encounters`, `water_decision` |
 | More to find that is no part of the story: the icehouse in the town | `world/features/icehouse.gd` | `icehouse`, `icehouse_changes` |
 | A second region to explore, no part of the story: the farms | `world/features/farms.gd`, `world/scenery/farms_layout.gd` | `farms`, `farm_creatures` |
