@@ -71,5 +71,5 @@ Each name was looked for in `src`, `tests` and `scripts`. The old `town_house`,
 old small `lamp_dark` and `lamp_lit`. The game shows the ones from `world/scenery.pxl`.
 
 Nothing in the game shows these either, but they are parts for later and stay: the
-portraits of the messenger, the doctor and the mill keeper, the garden bed with squash,
+portrait of the messenger, the garden bed with squash,
 and the ochre house with dark windows.
