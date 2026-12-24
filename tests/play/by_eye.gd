@@ -61,8 +61,7 @@ func _do(words: PackedStringArray, is_new: bool) -> void:
 	var what := words[1] if words.size() > 1 else ""
 	match words[0]:
 		"look", "peek":
-			if is_new:
-				await _look(what)
+			await _look(what, is_new)
 			if words[0] == "look":
 				_view = root.canvas_transform
 		"tap":
@@ -153,11 +152,13 @@ func _talk(reads: bool, most: int) -> void:
 		await hands.press(KEY_F)
 
 
-## A picture, and the words on it.
-func _look(name: String) -> void:
-	RenderingServer.render_loop_enabled = true
+## A picture. It takes as long when nobody needs it, or the rest would be another game.
+func _look(name: String, is_new: bool) -> void:
+	RenderingServer.render_loop_enabled = is_new
 	for index in 3:
 		await hands.frame()
+	if not is_new:
+		return
 	await RenderingServer.frame_post_draw
 	var png := root.get_texture().get_image().save_png_to_buffer()
 	RenderingServer.render_loop_enabled = false
