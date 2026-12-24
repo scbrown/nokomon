@@ -21,7 +21,8 @@ func _test_shares() -> void:
 			shares[move.id] = "%.3f" % Tending.share_of(move)
 	_expect(shares == {
 		&"clear_water": "0.375", &"deep_rest": "0.500", &"dew_rest": "0.300",
-		&"moss_poultice": "0.250", &"old_growth": "0.375", &"spring_sip": "0.350",
+		&"moss_poultice": "0.250", &"night_growth": "0.300", &"old_growth": "0.375",
+		&"quiet_grazing": "0.200", &"spring_sip": "0.350",
 	}, "each healing move and its share: %s" % shares)
 	for id: StringName in shares:
 		var healer := _friend(&"mossling", id)
