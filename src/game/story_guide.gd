@@ -35,6 +35,7 @@ const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
 const GATE := &"gate"
 const LANDMARKS := &"landmarks"
+const LISTEN := &"listen"
 const FREE_PLAY := &"free_play"
 
 ## So many friends are company enough; then practice does more. A sixth would also
@@ -65,6 +66,7 @@ const LINES: Dictionary[StringName, String] = {
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
 	GATE: "Go to the tied gate at the farms, south of the railway bank.",
 	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
+	LISTEN: "Stand still beside Antlermoth in the Hollow, and take turns.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
 ## Where the next friend can be found, by species.
@@ -178,7 +180,10 @@ static func _farms(world_state: WorldState) -> StringName:
 			return FARM_FOLK
 		return GATE if PathDecision.is_understood(world_state) else OLD_PATH
 	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
-	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
+	if not FarmsLayout.LANDMARKS.all(is_found):
+		return LANDMARKS
+	# What the very old ones show is about both decisions, so this comes last.
+	return FREE_PLAY if world_state.get_fact(Familiar.LISTEN_FACT) else LISTEN
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

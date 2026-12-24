@@ -3408,6 +3408,11 @@ out = "assets/gen/old_points.png"
 
 [[images]]
 scale = 1
+sprite = "old_tab"
+out = "assets/gen/journal_old_ones.png"
+
+[[images]]
+scale = 1
 sprite = "old_stone_people"
 out = "assets/gen/old_stone_people.png"
 

@@ -80,6 +80,13 @@ other bank belongs to a much older route, and looks different in the evening and
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
 
+**Three who are older than every fence.** They have no sentences. Once your familiar has learned
+to leave them time, they show it pictures, and you put together what they mean: where the water
+went, whose path that was before, and when somebody has to go ahead. One of them asks you
+something, and keeps your answer.
+
+<img src="design/verification/listening/5-asks.png" width="560" alt="PICTURE">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
@@ -147,7 +154,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking and swimming. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming and listening. The vision names gliding and moving obstacles, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

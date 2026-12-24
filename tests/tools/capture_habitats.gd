@@ -76,7 +76,7 @@ func _shoot(shot: String, path: String) -> void:
 	main.world.player.face("up")
 	if wish.size() > 4:
 		main.journal.open()
-		main.journal.turn_to(main.journal.page_count() - 2)
+		main.journal.turn_to(main.journal.page_count() - 3)
 	await create_timer(1.6).timeout
 	root.get_texture().get_image().save_png(_folder.path_join(shot + ".png"))
 	main.free()
