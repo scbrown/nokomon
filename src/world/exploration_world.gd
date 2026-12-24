@@ -270,7 +270,7 @@ func _add_shadow(position_value: Vector2, size_value: Vector2) -> void:
 	])
 	shadow.position = position_value
 	shadow.color = Color(0.03, 0.08, 0.05, 0.45)
-	shadow.z_index = 0
+	shadow.z_index = -1
 	add_child(shadow)
 
 

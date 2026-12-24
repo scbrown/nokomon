@@ -31,6 +31,8 @@ func _run() -> void:
 	for child in world.get_children():
 		if child is Sprite2D:
 			_expect(child.z_index == 0, "scenery at %s takes part in that order" % child.position)
+		if child is Polygon2D:
+			_expect(child.z_index < 0, "shadows lie under the scenery")
 	world.free()
 	if failures == 0:
 		print("World pixel size tests passed.")
