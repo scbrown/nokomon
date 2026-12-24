@@ -1302,7 +1302,7 @@ var dialogue: DialogueBox
 func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
-func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where something stands now
+func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where this stands now; the world itself then leads out of anything solid
 ```
 
 `interact` answers at once, so a feature that talks does it in a second function.

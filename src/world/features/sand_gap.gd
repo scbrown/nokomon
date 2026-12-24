@@ -64,6 +64,13 @@ func setup() -> void:
 	_show_birds()
 
 
+## There was grass and an apple tree in a game from before the pit. Whoever closed it where its walls are now
+## goes on below the shelf, because the nearest open place could be up there.
+func wakes_at(place: Vector2) -> Vector2:
+	var is_in_a_wall := FarmsLayout.is_in(place, FarmsLayout.SAND_PIT) and world._is_blocked(place)
+	return _below_the_ledge(place) if is_in_a_wall else super(place)
+
+
 func mark_over(player_position: Vector2) -> Vector2:
 	if _is_at_tin(player_position):
 		return WorldArt.over_height(FarmsLayout.at(TIN), 10)
