@@ -1,6 +1,7 @@
 extends WorldFeature
 ## The clinic in Brassleaf: the way in, out and through to the sanctuary, and the
-## doctor, who heals the whole party for free. ClinicInside knows the rooms.
+## doctor, who heals the whole party for free. In the sanctuary the party can rest by
+## itself, on the straw among the friends who live there. ClinicInside knows the rooms.
 
 const DOOR := ExplorationWorld.CLINIC_DOOR
 const REACH := 62.0
@@ -10,6 +11,9 @@ const FADE_SECONDS := 0.18
 ## The view moves down so far while creatures are healed, or the lines would
 ## cover the nests.
 const NESTS_VIEW := Vector2(0, 150)
+## How dark the sanctuary gets while the party sleeps.
+const DUSK := 0.55
+const REST_QUESTION := "The straw is dry and warm. Rest here for a while?"
 ## Without a treat nobody else could be won over, so the doctor always has one left.
 const TREAT := &"honeyed_seed"
 const TREAT_LINE := "Not one treat left in that satchel? Take this honeyed seed. My patients never finish theirs."
@@ -45,8 +49,9 @@ func setup() -> void:
 	add_child(inside)
 	session.friends_changed.connect(_show_guests)
 	_show_guests()
-	# It covers the world, but not the interface, which comes later in the tree.
+	# It covers the world, but not the interface, which has the next layer.
 	var layer := CanvasLayer.new()
+	layer.layer = 0
 	add_child(layer)
 	_shade = ColorRect.new()
 	_shade.color = Color(ClinicInside.NIGHT, 0.0)
@@ -90,6 +95,9 @@ func interact(player_position: Vector2) -> bool:
 			var guest := inside.guest_near(player_position)
 			if guest != null:
 				_greet(guest)
+				return true
+			if ClinicInside.STRAW_REACH.any(func(straw: Rect2) -> bool: return ClinicInside.is_in(player_position, straw)):
+				_rest_on_straw()
 				return true
 			if ClinicInside.is_in(player_position, ClinicInside.SHELTER_REACH):
 				world.sanctuary_requested.emit()
@@ -191,6 +199,7 @@ func _see_doctor() -> void:
 		var lines: PackedStringArray = ["Bright eyes, all of them. Nothing for me to do here."]
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
+			lines.append("And if yours would rather sleep under the sky, there is clean straw beside them.")
 		lines.append_array(_give_treat())
 		dialogue.say("Doctor", lines)
 		return
@@ -208,6 +217,36 @@ func _see_doctor() -> void:
 	session.save()
 	await dialogue.say("Doctor", words)
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+## As good as the doctor, and free, too.
+func _rest_on_straw() -> void:
+	if session.patients().is_empty():
+		dialogue.say("", ["The straw is dry and warm. Nobody in your party is tired or hurt."])
+		return
+	# The first option changes nothing.
+	if await dialogue.choose(REST_QUESTION, ["Not now", "Rest among the others" if not session.sanctuary.is_empty() else "Rest"]) == 0:
+		return
+	var lines: PackedStringArray = ["%s turns around three times and lies down." % session.party[0].nickname]
+	if not session.sanctuary.is_empty():
+		var names := session.sanctuary.slice(0, 2).map(func(friend: CreatureInstance) -> String: return friend.nickname)
+		lines[0] += " %s %s closer." % [" and ".join(names), "come" if names.size() > 1 else "comes"]
+		for guest in inside.guests:
+			guest.greet(world.player.position)
+	lines.append("%s curls up between your boots. For a while there is only breathing." % session.familiar.called())
+	_change_in_the_dark(inside.lay_on_straw.bind(session.party, world.player.position), DUSK)
+	await dialogue.say("", lines)
+	session.heal_party()
+	session.save()
+	_change_in_the_dark(inside.lay_on_straw.bind([] as Array[CreatureInstance], Vector2.ZERO), 0.0)
+	dialogue.say("", ["The light has moved across the grass. Everyone is rested and well again."])
+
+
+## Something that nobody should see happen. Afterwards the shade is `alpha` dark.
+func _change_in_the_dark(change: Callable, alpha: float) -> void:
+	_fade_to(1.0, FADE_SECONDS)
+	_fade.tween_callback(change)
+	_fade.tween_property(_shade, "color:a", alpha, 2 * FADE_SECONDS)
 
 
 ## One treat for a player who has none, and the words that go with it.

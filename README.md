@@ -49,6 +49,9 @@ host that compresses sends 11.7 MB. Sound is 0.9 MB of both. The first frame cam
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
+`tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
+browser that forbids storage or has no room.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.
@@ -238,7 +241,10 @@ animation of a creature or the familiar, and each accessory's origin and point. 
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
 through its animation without a combined sprite for every pairing. Only round
 creatures have their own cuts of what is worn at the neck, in
-`art/pxl/accessories/neckwear_cuts.pxl`:
+`art/pxl/accessories/neckwear_cuts.pxl`. Ampust and Srmimilghel, which the owner drew
+on a finer grid, have their points in `assets/creatures/<id>/points.json`, in the
+pixels of their pictures, and their cuts in `hand_drawn_cuts.pxl`. Their pictures are
+never changed:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
@@ -258,10 +264,13 @@ Use a cosmetic from the satchel, or OUTFIT in the party screen, to dress a frien
 or the familiar, which has its own card there. Each point holds one cosmetic, and
 cosmetics do not change stats. They are drawn in the party screen, in battle, in the
 sanctuary and on the familiar at the player's side. A wild creature wears nothing,
-whatever a friend of its species wears. Ampust has no attachment points, so it wears
-nothing either.
+whatever a friend of its species wears.
 
 ![A dressed Mossling and a bare wild one in battle](design/verification/cosmetics/friend-and-wild-battle-1280.png)
+
+Ampust and Srmimilghel in every cosmetic, cut out of the running game:
+
+![Ampust and Srmimilghel in six cosmetics in battle](design/verification/four-promises/battle-1280.png)
 
 [The familiar](design/verification/cosmetics/familiar-dark.png) with each cosmetic,
 standing, walking and resting in each direction, and

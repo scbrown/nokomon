@@ -172,6 +172,8 @@ func line_at(place: Vector2) -> String:
 		return "{name} peers into the dark, then back towards the moth in the grove. One of them has light to spare."
 	if Rect2(1545, 230, 240, 300).has_point(place):
 		if glows():
+			if world.get_node("MothWatch").can_be_watched():
+				return ContentCatalog.creature(&"gloamoth").observation.hint
 			return "{name}'s light swells and fades in time with the moth's wings."
 		return "{name} cannot look away from the moth's wings. Perhaps if you both stood still among the ferns..."
 	if Rect2(1518, 537, 288, 288).has_point(place):

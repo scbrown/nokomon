@@ -409,10 +409,11 @@ func _step_category(direction: int) -> void:
 
 
 func _sort_current_category() -> void:
+	# First, because the change is saved at once and a failure is told in the same place.
+	_set_status("Sorted %s alphabetically." % InventoryItemDefinition.category_name(_current_category).to_lower())
 	_model.sort_category(_current_category)
 	_selected_index = 0
 	_refresh_item_list()
-	_set_status("Sorted %s alphabetically." % InventoryItemDefinition.category_name(_current_category).to_lower())
 	call_deferred("_focus_first_item")
 
 

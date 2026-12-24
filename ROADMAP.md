@@ -76,7 +76,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of town, with an old migration route running through it. | [vision](VISION.md#choices-carry-visible-consequences) |
+| Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. | [first pictures](design/verification/farmland/README.md) |
 | Creatures | New ones to meet, Electric and Fungus first. Nobody in the game has these affinities yet. | [affinities](VISION.md#creatures-and-affinities) |
 | Weather | Day, night and rain. Creatures behave to match. | [vision](VISION.md#exploration) |
 | Journal | A field journal that you can open and read. Today it is only an item in the satchel. | [item](src/data/items/field_journal.tres) |

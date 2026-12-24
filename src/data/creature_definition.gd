@@ -32,6 +32,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export_enum("curious", "wary", "aggressive") var behavior := "curious"
 ## Null for a creature that is not befriended in the wild.
 @export var recruitment: RecruitmentCondition
+## Another way to befriend it, by watching it in the world, or null. A world feature
+## runs it.
+@export var observation: RecruitmentCondition
 ## The AdaptationDefinition the familiar can learn from it, or empty.
 @export var adaptation_id: StringName
 

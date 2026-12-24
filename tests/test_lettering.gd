@@ -207,6 +207,10 @@ func _test_satchel() -> void:
 		satchel.show_status(text)
 		await _settle()
 		_check_fit(satchel, text)
+	for text: String in [SaveStore.NOT_SAVED, SaveStore.OUTDATED]:
+		satchel.show_status(text)
+		await _settle()
+		_check_fit(satchel, text)
 	_main._close_inventory()
 
 
@@ -217,6 +221,20 @@ func _test_party() -> void:
 	screen.open_party()
 	await _settle()
 	await _check_prompts(screen, "party")
+	# A friend who can tend has one more action and words on its card.
+	for has_tended: bool in [false, true]:
+		_main.session.party[1].has_tended = has_tended
+		screen.open_party()
+		screen._cards[1].grab_focus()
+		await _settle()
+		_expect(screen._rows.size() == 5, "five actions")
+		_check_fit(screen, "tending")
+		_check_looks(screen)
+	_main.session.party[1].has_tended = false
+	for line in ["Mothwickling has tended and needs rest first.", "Whom does Mothwickling tend with Moss Poultice?", "Mothwickling tends Mothwickling: 99 HP restored.", "Mothwickling has fainted. Only rest helps now."]:
+		screen._status.text = line
+		await _check_prompts(screen, "tending")
+	screen._select(0)
 	screen._show_mode(PartyScreen.Mode.MOVES)
 	var list := screen._rows[0].get_parent()
 	for move in ContentCatalog.moves():
@@ -258,7 +276,46 @@ func _test_menus() -> void:
 	await _settle()
 	_check_fit(menu, "sound in the start menu")
 	_check_looks(menu)
+	await _test_save_notices(menu)
 	menu.free()
+
+
+## What the store says when a save does not load, as the start menu and then the game
+## show it. The first goes on from an older copy; after the others there is no save, and
+## no button to continue.
+func _test_save_notices(menu: StartMenu) -> void:
+	var store := menu.store
+	var save := SaveData.new()
+	save.party = [CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5, LONGEST_NAME)]
+	save.region = ExplorationWorld.REGION_ID
+	store.write(save)
+	store.load_save()
+	var file := FileAccess.open(store.path, FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
+	menu._save = store.load_save()
+	var notices: Array[String] = [store.notice]
+	menu._show_first_page()
+	await _settle()
+	_check_fit(menu, "a damaged save")
+	menu._save = null
+	var others: Array[String] = _texts(["res://src/save/save_store.gd"]).filter(
+		func(text: String) -> bool: return not text.contains(LONGEST_NAME)
+	)
+	for reason: String in ["could not be read", "is from a newer version", "has content this version does not know"]:
+		others.append("Your save %s. It is kept as save.aside-10.json." % reason)
+		others.append("Your save %s, so saving is off to protect it." % reason)
+	for text in others:
+		notices.append(text)
+		store.notice = text
+		menu._show_first_page()
+		await _settle()
+		_check_fit(menu, text)
+	for text in notices:
+		_main.notice.text = text
+		_main.notice._fit()
+		await _settle()
+		_expect(_main.notice.get_line_count() <= 3 and _main.notice.get_global_rect().end.x <= 1280 - 24, "at most three rows: %s" % text)
 
 
 ## The boxes of the battle. What stands on its buttons is measured by

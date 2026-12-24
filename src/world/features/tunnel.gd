@@ -72,8 +72,9 @@ func setup() -> void:
 	_signs.z_index = 2
 	_signs.draw.connect(_draw_signs)
 	add_child(_signs)
-	# It covers the world, but not the interface, which comes later in the tree.
+	# It covers the world, but not the interface, which has the next layer.
 	var layer := CanvasLayer.new()
+	layer.layer = 0
 	add_child(layer)
 	_shade = ColorRect.new()
 	_shade.color = Color(DenInside.NIGHT, 0.0)
@@ -212,6 +213,9 @@ func _arrange() -> void:
 
 
 func _offer_rest() -> void:
+	if session.patients().is_empty():
+		_tell("", ["The ash is warm and the moss is deep. Nobody in your party is tired or hurt."])
+		return
 	var picked := await dialogue.choose("The ash is warm and the moss is deep. Will you rest here for a while?", ["Not now", "Rest"])
 	if picked == 0:
 		return
