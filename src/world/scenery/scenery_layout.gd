@@ -36,9 +36,11 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(150, 411, 222, 141),  # locomotive
 	Rect2(1500, 420, 312, 129),  # ferns to watch from
 	Rect2(1815, 657, 105, 84),  # tracks at the pool
-	Rect2(1212, 975, 84, 90),  # a lost collar
+	Rect2(1176, 876, 138, 212),  # moss that keeps every step, and a lost collar
+	Rect2(1458, 900, 144, 90),  # a way through the south thicket
 	Rect2(846, 636, 216, 135),  # the burrow
 	Rect2(1242, 249, 186, 54),  # the old stump
+	Rect2(540, 846, 300, 204),  # the icehouse
 	# Where something lies buried.
 	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
 ]
@@ -56,10 +58,10 @@ const TOWN: Array[Array] = [
 	["flowers_gold", 372, 366], ["grass", 153, 372],
 	["crate", 903, 573],
 	["signpost", 1029, 444], ["fence", 948, 447],
-	["bench", 303, 930], ["bench", 633, 939],
+	["bench", 303, 930], ["bench", 537, 939],
 	["fence", 96, 1002], ["fence", 192, 1002], ["fence", 288, 1002], ["fence", 384, 1002], ["fence", 480, 1002],
 	["barrel", 132, 840],
-	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 735, 1026], ["shrub_fern", 591, 1056],
+	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 861, 1074], ["shrub_fern", 444, 1062],
 	["shrub_berry", 27, 1068], ["shrub_fern", 141, 1080],
 ]
 const FOREST: Array[Array] = [
@@ -73,8 +75,8 @@ const FOREST: Array[Array] = [
 	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
 	["tree_birch", 867, 1173], ["tree_fir", 969, 1191], ["tree_oak", 1068, 1170],
 	# South of the path.
-	["tree_fir", 1149, 1200], ["tree_birch", 1317, 1080],
-	["tree_oak", 1440, 1173], ["shrub_berry", 1530, 987], ["tree_fir", 1563, 1188], ["tree_birch", 1638, 1161],
+	["tree_fir", 1149, 1200], ["tree_birch", 1395, 1083],
+	["tree_oak", 1440, 1173], ["tree_fir", 1623, 1188], ["tree_birch", 1698, 1185],
 	["shrub_fern", 1692, 1047], ["tree_oak", 1758, 1164], ["tree_fir", 1872, 1116], ["shrub_berry", 1839, 990],
 	# Between the way south and the Hollow.
 	["shrub_fern", 1887, 819], ["shrub_berry", 1896, 384], ["shrub_fern", 1488, 147], ["shrub_berry", 1851, 168],

@@ -5,7 +5,7 @@ const POINTS := [&"head", &"neck"]
 ## in the attachment points too, and is checked here once that data exists.
 const PLAYABLE := [
 	"ampust", "brackenewt", "cindervole", "gloamoth", "mossling", "srmimilghel",
-	"sparchin", "levinback", "lambcap", "ringram", "galewit",
+	"sparchin", "levinback", "lambcap", "ringram", "galewit", "frazel",
 ]
 ## The owner of the game drew these by hand. What they wear is drawn over them; not one
 ## pixel of the pictures themselves may change.
@@ -110,7 +110,7 @@ func _test_hand_drawn(definition: CreatureDefinition) -> void:
 				_expect(absf(place.position.y - 148.0) <= grain, label + ": %s" % place)
 
 
-## Every frame of the familiar, in all four looks and all four directions.
+## Every frame of the familiar, in all eight looks and all four directions.
 func _test_familiar() -> void:
 	var checked := 0
 	for look: String in Familiar.FRAMES:
@@ -140,7 +140,7 @@ func _test_familiar() -> void:
 					var is_back: bool = String(placed[0][0]).ends_with("_back")
 					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
 					checked += 1
-	_expect(checked == 4 * 33 * 6, "four looks, 33 frames, six cosmetics: %d" % checked)
+	_expect(checked == 8 * 41 * 6, "eight looks, 41 frames, six cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

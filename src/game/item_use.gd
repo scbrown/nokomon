@@ -26,7 +26,8 @@ static func answer(item: InventoryItemDefinition, world_state: WorldState, playe
 		COMPASS:
 			return _point_to_spring(player_position)
 		WHISTLE:
-			return "You blow the whistle. %s pricks up both ears." % WaterDecision.familiar_name(world_state)
+			var does := "puts its nose to the ground" if world_state.get_fact(Familiar.TRACK_FACT) else "pricks up both ears"
+			return "You blow the whistle. %s %s." % [WaterDecision.familiar_name(world_state), does]
 	return ""
 
 
@@ -65,6 +66,10 @@ static func _point_to_spring(place: Vector2) -> String:
 		place = ExplorationWorld.CLINIC_DOOR
 	elif DenInside.has_place(place):
 		place = DenInside.STUMP
+	elif GladeInside.has_place(place):
+		place = GladeInside.DOOR
+	elif IcehouseInside.has_place(place):
+		place = IcehouseInside.DOOR
 	if ExplorationWorld.is_at_farms(place) and FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):
 		return "The needle swings north and south. An old path runs right here."
 	if place.distance_to(SPRING) < AT_SPRING:

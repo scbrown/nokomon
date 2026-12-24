@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TraitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/trait_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rime_coat"
+display_name = "Rime Coat"
+description = "Water freezes on its needles, so it takes less damage from Water techniques."
+hook = 1
+amount = 0.5
+affinity = &"Water"

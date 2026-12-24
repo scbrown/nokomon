@@ -52,6 +52,8 @@ func setup() -> void:
 	world.player._sprite.frame_changed.connect(_on_player_frame)
 	session.world_state.changed.connect(_on_fact_changed)
 	session.rested.connect(Sound.play.bind(&"world/clinic"))
+	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
+	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
@@ -114,9 +116,11 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 			return &"clinic"
 		ClinicInside.Area.SANCTUARY:
 			return &"fernwood"
-	# As dark and as far from everybody as the Hollow.
-	if DenInside.has_place(ear):
+	# As far from everybody as the Hollow.
+	if DenInside.has_place(ear) or IcehouseInside.has_place(ear):
 		return &"hollow"
+	if GladeInside.has_place(ear):
+		return &"fernwood"
 	if ExplorationWorld.is_at_farms(ear):
 		return &"farmland"
 	var goes_to := WaterDecision.made(world_state)
@@ -171,11 +175,11 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/landmark")
 		_ when key in FarmsLayout.LANDMARKS:
 			Sound.play(&"world/landmark")
-		Pool.JOINED, &"befriended_galewit":
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT:
 			Sound.play(&"battle/friend")
 		&"burrow_stones_cleared", &"tunnel_open":
 			Sound.play(&"world/snag")
