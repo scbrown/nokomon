@@ -49,6 +49,10 @@ host that compresses sends 10.5 MB. The first frame came after about 3.3 s from 
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
+`scripts/steam_depots.py` checks the Windows and Linux builds for Steam without
+uploading anything; [docs/steam.md](docs/steam.md) explains the dry run and the
+later upload by hand.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.

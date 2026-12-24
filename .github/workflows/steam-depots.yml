@@ -1,0 +1,46 @@
+name: Steam depots
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  steam-dry-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build for Windows and Linux
+        run: scripts/build_game.sh windows linux
+      - name: Dry run of the Steam upload
+        run: python3 scripts/steam_depots.py
+      - name: The dry run fails on a planted key file
+        shell: bash
+        run: |
+          echo planted > build/linux/steam_upload.key
+          if python3 scripts/steam_depots.py 2>"$RUNNER_TEMP/key.log"; then
+            echo "::error::The dry run passed with a key file in the Linux depot"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/key.log"
+          grep -q 'linux: steam_upload.key looks like a key' "$RUNNER_TEMP/key.log"
+          rm build/linux/steam_upload.key
+      - name: The dry run fails on a missing depot file
+        shell: bash
+        run: |
+          mv build/windows/nokomon.pck "$RUNNER_TEMP/nokomon.pck"
+          if python3 scripts/steam_depots.py 2>"$RUNNER_TEMP/missing.log"; then
+            echo "::error::The dry run passed without the Windows game pack"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/missing.log"
+          grep -q 'windows: nokomon.pck is missing' "$RUNNER_TEMP/missing.log"
+          mv "$RUNNER_TEMP/nokomon.pck" build/windows/nokomon.pck
+      - name: The restored builds pass again
+        run: python3 scripts/steam_depots.py

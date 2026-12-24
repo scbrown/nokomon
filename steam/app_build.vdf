@@ -1,0 +1,20 @@
+// SteamPipe build of Nokomon: one Windows and one Linux depot.
+// The app and depot numbers are placeholders until the Steamworks app exists.
+// Check the builds with scripts/steam_depots.py; upload only by hand, as
+// docs/steam.md describes. Paths are relative to this file.
+"AppBuild"
+{
+	"AppID" "1000000"
+	"Desc" "Nokomon 0.1.0"
+	"ContentRoot" "../build/"
+	"BuildOutput" "../build/steam-output/"
+	// Never the default (public) branch; a private branch is chosen at upload.
+	"SetLive" ""
+	// 1 lists what would be uploaded and uploads nothing.
+	"Preview" "1"
+	"Depots"
+	{
+		"1000001" "depot_windows.vdf"
+		"1000002" "depot_linux.vdf"
+	}
+}

@@ -1,0 +1,12 @@
+// The Linux depot: everything in build/linux/, which
+// scripts/build_game.sh linux writes. The number is a placeholder.
+"DepotBuild"
+{
+	"DepotID" "1000002"
+	"FileMapping"
+	{
+		"LocalPath" "linux/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

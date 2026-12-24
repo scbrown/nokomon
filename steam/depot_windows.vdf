@@ -1,0 +1,12 @@
+// The Windows depot: everything in build/windows/, which
+// scripts/build_game.sh windows writes. The number is a placeholder.
+"DepotBuild"
+{
+	"DepotID" "1000001"
+	"FileMapping"
+	{
+		"LocalPath" "windows/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}
