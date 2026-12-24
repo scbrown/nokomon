@@ -9,6 +9,7 @@ const Tunnel := preload("res://src/world/features/tunnel.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const Pond := preload("res://src/world/features/pond.gd")
+const Fen := preload("res://src/world/features/fen.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const OldPath := preload("res://src/world/features/old_path.gd")
@@ -34,14 +35,23 @@ const HELP := {
 	StoryGuide.SWIM: ["Stand still", "jetty at the ice pond, south of the town"],
 	StoryGuide.CROSSING: ["swim", "over the ice pond"],
 	StoryGuide.FERRY: ["In the evening, look out", "ice pond south of town"],
+	StoryGuide.BOULDER: ["Lean on the boulder", "north of the path"],
+	StoryGuide.DEAD_TREE: ["Push the leaning tree", "south in the Hollow"],
+	StoryGuide.GRAVES: ["Stand still", "in north Fernwood"],
+	StoryGuide.SEVENTH: ["Look for", "graves in north Fernwood"],
+	StoryGuide.AT_THE_MILL: ["After dusk, stand still", "mill wheel in Brassleaf"],
+	StoryGuide.AT_THE_POOL: ["After dusk, stand still", "pool in east Fernwood"],
+	StoryGuide.FEN: ["wait", "fen behind the graves"],
 	StoryGuide.FARMS: ["Walk west", "to the farms"],
 	StoryGuide.FARM_FOLK: ["Ask", "at the farms", "farmyard and orchard"],
 	StoryGuide.OLD_PATH: ["Wait for dusk", "in the hay at the farms", "Watch the old path"],
 	StoryGuide.GATE: ["Go to the tied gate", "at the farms, south of the railway bank"],
 	StoryGuide.LANDMARKS: ["Look closely", "at the farms, west of town"],
+	StoryGuide.DITCH: ["Push the stone out of the ditch", "at the farms, by the barley"],
 	StoryGuide.GLIDE: ["By day, watch the birds", "railway bank at the farms"],
 	StoryGuide.SAND_PIT: ["take a line over", "sand pit at the farms"],
 	StoryGuide.CLEFT: ["In the evening, cross", "north of the Hollow"],
+	StoryGuide.LISTEN: ["Stand still", "beside Antlermoth in the Hollow"],
 	StoryGuide.FREE_PLAY: ["Look around", "Brassleaf and Fernwood"],
 }
 ## The same for the next friend, by species.
@@ -84,7 +94,13 @@ func _init() -> void:
 	var swims := followed.merged({&"adaptation_swim": true})
 	var across := swims.merged({&"pond_line_across": true, &"pond_stone_read": true})
 	var ferried := across.merged({&"pond_ferry_seen": true})
-	var been_there := ferried.merged({&"farms_found": true})
+	var moves := ferried.merged({&"adaptation_move": true})
+	var lit := moves.merged({&"hollow_tree_fell": 4})
+	var shows := lit.merged({&"adaptation_reveal": true})
+	var laid := shows.merged({&"graves_stone_laid": true})
+	var remembered := laid.merged({&"spirit_seen_wader": true})
+	var over_fen := remembered.merged({&"fen_crossed": true})
+	var been_there := over_fen.merged({&"farms_found": true})
 	var one_heard := been_there.merged({PathDecision.FARMER_HEARD: true})
 	var heard := one_heard.merged({PathDecision.KEEPER_HEARD: true})
 	var watched := heard.merged({PathDecision.HERD_SEEN: true})
@@ -92,7 +108,8 @@ func _init() -> void:
 	var all_found := path_decided.duplicate()
 	for fact in FarmsLayout.LANDMARKS:
 		all_found[fact] = true
-	var glides := all_found.merged({&"adaptation_glide": true})
+	var ditch_runs := all_found.merged({&"farms_ditch_open": true})
+	var glides := ditch_runs.merged({&"adaptation_glide": true})
 	var over_the_pit := glides.merged({&"glided_sand": true})
 	var over_the_cleft := over_the_pit.merged({&"glided_cleft": true})
 	for goes_to: String in ["town", "pool"]:
@@ -104,16 +121,24 @@ func _init() -> void:
 		_expect_step("and one was followed to its end", two, _with(decided, followed), guide.SWIM)
 		_expect_step("and the familiar swims", two, _with(decided, swims), guide.CROSSING)
 		_expect_step("and the stone across the pond is read", two, _with(decided, across), guide.FERRY)
-		_expect_step("and somebody was taken over", two, _with(decided, ferried), guide.FARMS)
+		_expect_step("and somebody was taken over", two, _with(decided, ferried), guide.BOULDER)
+		_expect_step("and the familiar moves things", two, _with(decided, moves), guide.DEAD_TREE)
+		_expect_step("and there is light in the Hollow", two, _with(decided, lit), guide.GRAVES)
+		_expect_step("and the familiar shows who was here", two, _with(decided, shows), guide.SEVENTH)
+		_expect_step("and the seventh stone is laid", two, _with(decided, laid), guide.AT_THE_POOL if goes_to == "pool" else guide.AT_THE_MILL)
+		_expect_step("and the wader was seen", two, _with(decided, remembered), guide.FEN)
+		_expect_step("and the fen is crossed", two, _with(decided, over_fen), guide.FARMS)
 		_expect_step("and the farms are found", two, _with(decided, been_there), guide.FARM_FOLK)
 		_expect_step("and only one side is heard", two, _with(decided, one_heard), guide.FARM_FOLK)
 		_expect_step("and both are", two, _with(decided, heard), guide.OLD_PATH)
 		_expect_step("and the herd was seen", two, _with(decided, watched), guide.GATE)
 		_expect_step("and the old path is decided", two, _with(decided, path_decided), guide.LANDMARKS)
-		_expect_step("and all that is there", two, _with(decided, all_found), guide.GLIDE)
+		_expect_step("and all that is there", two, _with(decided, all_found), guide.DITCH)
+		_expect_step("and the ditch runs", two, _with(decided, ditch_runs), guide.GLIDE)
 		_expect_step("and the familiar glides", two, _with(decided, glides), guide.SAND_PIT)
 		_expect_step("and was over the pit", two, _with(decided, over_the_pit), guide.CLEFT)
-		_expect_step("and over the cleft", two, _with(decided, over_the_cleft), guide.FREE_PLAY)
+		_expect_step("and over the cleft", two, _with(decided, over_the_cleft), guide.LISTEN)
+		_expect_step("and the familiar listens", two, _with(decided, over_the_cleft.merged({&"adaptation_listen": true})), guide.FREE_PLAY)
 
 	# The burrow is no part of the story: it comes up early only for who began there.
 	var begun := {&"burrow_stones_cleared": 1}
@@ -200,6 +225,9 @@ func _test_places() -> void:
 	_expect(moss.position.x > town and moss.end.x < hollow and moss.position.y > ExplorationWorld.CLINIC_DOOR.y, "the moss is in the south of Fernwood")
 	_expect(Shelter.ROUTE[0].x < hollow and Shelter.ROUTE[0].x > hollow - 100, "the prints begin before the Hollow")
 	_expect(PondInside.DOOR.y > ExplorationWorld.CLINIC_DOOR.y and PondInside.DOOR.x < town and Pond.DOORWAY.end.y >= ExplorationWorld.WORLD_SIZE.y, "the way to the pond leaves the town in the south")
+	_expect(FenInside.DOOR.x > town and FenInside.DOOR.x < hollow and Fen.DOORWAY.position.y == 0.0, "the way to the graves leaves Fernwood in the north")
+	_expect(FenInside.GRAVES.all(func(grave: Array) -> bool: return grave[2] > FenInside.WATER.end.y), "the fen lies behind them")
+	_expect(SpiritSights.AT_MILL.x < town and pool.grow(60).has_point(SpiritSights.AT_POOL), "somebody is seen at the mill in town, or at the pool")
 	_expect(FarmsLayout.AREA.end.x < 0 and Farms.TOWN_SIGNPOST.x < town / 2.0, "the farms lie west of the town, and a signpost on the way")
 	_expect(OldPath.GATE.y > 448 and FarmsLayout.GROUND[14].contains("PP"), "the gate is south of the bank, and a crossing leads there")
 	_expect(PeopleDay.PEOPLE[&"farmer"].way[0].y < FarmsLayout.at(Vector2(0, 346)).y and PeopleDay.PEOPLE[&"orchardist"].way[0].x < FarmsLayout.at(Vector2(288, 0)).x, "one side is heard in the yard, the other in the orchard")

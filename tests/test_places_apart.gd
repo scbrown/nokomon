@@ -90,7 +90,7 @@ func _test_found(places: Dictionary[String, Rect2]) -> void:
 		var script: GDScript = load(path)
 		if _is_asked(script):
 			_expect(places.has(path.get_file().get_basename()), "%s has an ORIGIN and a SIZE to measure" % path)
-	for id: String in ["clinic_inside", "den_inside", "icehouse_inside", "glade_inside", "pond_inside", "farms_layout"]:
+	for id: String in ["clinic_inside", "den_inside", "icehouse_inside", "glade_inside", "pond_inside", "fen_inside", "farms_layout"]:
 		_expect(places.has(id), "%s is found" % id)
 	_expect(places.has("glade_inside") and places["glade_inside"].encloses(
 		Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * GladeInside.PIXEL)

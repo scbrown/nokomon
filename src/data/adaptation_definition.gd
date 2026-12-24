@@ -10,3 +10,8 @@ extends Resource
 
 func fact() -> StringName:
 	return StringName("adaptation_" + id)
+
+
+## A small sign in the color of the mark that it leaves on the familiar.
+func sign_picture() -> Texture2D:
+	return load("res://assets/gen/skill_%s.png" % id)

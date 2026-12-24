@@ -2,7 +2,7 @@
 """Play the whole story in the web, the Linux or the Windows build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [windows] [--no-build] [--report FOLDER]
-                                [--way all|hints|badly|farms|tracks|paths|water] [--until STEP] [--break STEP]
+                                [--way all|hints|badly|farms|tracks|paths|water|spirits] [--until STEP] [--break STEP]
                                 [--gamepad | --touch] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays the web and the Linux build at the
@@ -27,8 +27,10 @@ never healing unless the hint speaks of the clinic. "farms" leaves the story alo
 a new game it walks west, meets everybody who lives there, finds the landmarks, comes
 back and saves. "tracks" does the same for the familiar's nose: the moss, the tracks of
 the night to their end, and whoever sleeps there. "water" goes to the ice pond, learns to
-swim there, crosses it, waits for the evening on the far bank and comes back. "paths" begins with a save after the
-story and plays only the three answers to the old path at the farms, which "all" plays, too.
+swim there, crosses it, waits for the evening on the far bank and comes back. "spirits"
+goes to the old graves, lays the seventh stone, waits for dusk, goes over the fen and back,
+and looks who stands at the mill. "paths" begins with a save after the story and plays only
+the three answers to the old path at the farms, which "all" plays, too.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
@@ -119,6 +121,7 @@ TITLES = {
     "farms": "A walk to the farms and back from a new game",
     "tracks": "From a new game to the end of a track",
     "water": "From a new game over the ice pond and back",
+    "spirits": "From a new game to the old graves, over the fen and back",
 }
 
 # The answers to the old path, each with where the water went before it.

@@ -106,7 +106,7 @@ func _test_familiar() -> void:
 					var is_back: bool = String(placed[0][0]).ends_with("_back")
 					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
 					checked += 1
-	_expect(checked == 2 * 57 * 10, "two looks, 57 frames, ten cosmetics: %d" % checked)
+	_expect(checked == 2 * 65 * 10, "two looks, 65 frames, ten cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

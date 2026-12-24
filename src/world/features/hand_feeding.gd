@@ -76,7 +76,9 @@ func _ask(creature: VisibleCreature, wild: CreatureInstance) -> void:
 	var picked := options[await dialogue.choose(question, options, true)]
 	match picked:
 		LEAVE:
-			pass
+			var rules := creature.behavior_rules as CuriousBehavior
+			if rules != null:
+				rules.is_left_be = true
 		BATTLE:
 			creature.start_encounter()
 		_:

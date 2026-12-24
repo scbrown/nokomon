@@ -1746,6 +1746,41 @@ out = "assets/gen/drove_bed.png"
 
 [[images]]
 scale = 1
+sprite = "tarrier_idle_0"
+out = "assets/gen/tarrier_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_idle_1"
+out = "assets/gen/tarrier_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_sits"
+out = "assets/gen/tarrier_sits.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_asleep"
+out = "assets/gen/tarrier_asleep.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_coat"
+out = "assets/gen/tarry_coat.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_bowl"
+out = "assets/gen/tarry_bowl.png"
+
+[[images]]
+scale = 1
+sprite = "tarry_folded"
+out = "assets/gen/tarry_folded.png"
+
+[[images]]
+scale = 1
 sprite = "hodmadross_idle_0"
 out = "assets/gen/hodmadross_idle_0.png"
 
@@ -2437,6 +2472,105 @@ sprite = "pond_hollow_tiny"
 palette = { pond_hollow = "pond_hollow_wet" }
 out = "assets/gen/pond_hollow_tiny_wet.png"
 
+# === set: spirits and the fen ===
+[[images]]
+scale = 1
+composition = "spirit_lead_sheet"
+palette = { herd = "spirit" }
+out = "assets/gen/spirits/lead_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_young_sheet"
+palette = { herd = "spirit" }
+out = "assets/gen/spirits/young_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wader_sheet"
+out = "assets/gen/spirits/wader_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wader_sheet"
+palette = { spirit_own = "spirit_floury" }
+out = "assets/gen/spirits/wader_floury_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_puller_sheet"
+out = "assets/gen/spirits/puller_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wether_sheet"
+out = "assets/gen/spirits/wether_sheet.png"
+
+[[images]]
+scale = 1
+sprite = "mill_bowl"
+out = "assets/gen/spirits/mill_bowl.png"
+
+[[images]]
+scale = 1
+sprite = "fen_step"
+out = "assets/gen/spirits/fen_step.png"
+
+[[images]]
+scale = 1
+sprite = "fen_cushion"
+out = "assets/gen/spirits/fen_cushion.png"
+
+[[images]]
+scale = 1
+sprite = "fen_cotton"
+out = "assets/gen/spirits/fen_cotton.png"
+
+[[images]]
+scale = 1
+sprite = "fen_birch"
+out = "assets/gen/spirits/fen_birch.png"
+
+[[images]]
+scale = 1
+sprite = "fen_stone"
+out = "assets/gen/spirits/fen_stone.png"
+
+[[images]]
+scale = 1
+sprite = "grave_hoof"
+out = "assets/gen/spirits/grave_hoof.png"
+
+[[images]]
+scale = 1
+sprite = "grave_paw"
+out = "assets/gen/spirits/grave_paw.png"
+
+[[images]]
+scale = 1
+sprite = "grave_boot"
+out = "assets/gen/spirits/grave_boot.png"
+
+[[images]]
+scale = 1
+sprite = "grave_wing"
+out = "assets/gen/spirits/grave_wing.png"
+
+[[images]]
+scale = 1
+sprite = "grave_fish"
+out = "assets/gen/spirits/grave_fish.png"
+
+[[images]]
+scale = 1
+sprite = "grave_tail"
+out = "assets/gen/spirits/grave_tail.png"
+
+[[images]]
+scale = 1
+sprite = "grave_seventh"
+out = "assets/gen/spirits/grave_seventh.png"
+
 # === set: battle poses ===
 # One key frame for each pose, named <creature>_<pose>, then four strips of four frames.
 [[images]]
@@ -2791,6 +2925,31 @@ out = "assets/gen/poses/drovewyrm_spent.png"
 
 [[images]]
 scale = 1
+sprite = "tarrier_windup"
+out = "assets/gen/poses/tarrier_windup.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_strike"
+out = "assets/gen/poses/tarrier_strike.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_hit"
+out = "assets/gen/poses/tarrier_hit.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_instinct"
+out = "assets/gen/poses/tarrier_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "tarrier_spent"
+out = "assets/gen/poses/tarrier_spent.png"
+
+[[images]]
+scale = 1
 sprite = "hodmadross_windup"
 out = "assets/gen/poses/hodmadross_windup.png"
 
@@ -3114,6 +3273,112 @@ scale = 1
 sprite = "railway_spectacles_srmimilghel"
 out = "assets/gen/railway_spectacles_srmimilghel.png"
 
+# === set: what lies in the way ===
+[[images]]
+scale = 1
+sprite = "boulder_0"
+out = "assets/gen/boulder_0.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_1"
+out = "assets/gen/boulder_1.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_2"
+out = "assets/gen/boulder_2.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_3"
+out = "assets/gen/boulder_3.png"
+
+[[images]]
+scale = 1
+sprite = "boulder_4"
+out = "assets/gen/boulder_4.png"
+
+[[images]]
+scale = 1
+sprite = "nest_tree"
+out = "assets/gen/nest_tree.png"
+
+[[images]]
+scale = 1
+sprite = "bird_sits"
+out = "assets/gen/bird_sits.png"
+
+[[images]]
+scale = 1
+sprite = "bird_sleeps"
+out = "assets/gen/bird_sleeps.png"
+
+[[images]]
+scale = 1
+sprite = "bird_flies_0"
+out = "assets/gen/bird_flies_0.png"
+
+[[images]]
+scale = 1
+sprite = "bird_flies_1"
+out = "assets/gen/bird_flies_1.png"
+
+[[images]]
+scale = 1
+sprite = "dead_tree_leans"
+out = "assets/gen/dead_tree_leans.png"
+
+[[images]]
+scale = 1
+sprite = "dead_tree_lies"
+out = "assets/gen/dead_tree_lies.png"
+
+[[images]]
+scale = 1
+sprite = "seedling_0"
+out = "assets/gen/seedling_0.png"
+
+[[images]]
+scale = 1
+sprite = "seedling_1"
+out = "assets/gen/seedling_1.png"
+
+[[images]]
+scale = 1
+sprite = "ditch_stone"
+out = "assets/gen/ditch_stone.png"
+
+[[images]]
+scale = 1
+sprite = "ditch_dry"
+out = "assets/gen/ditch_dry.png"
+
+[[images]]
+scale = 1
+sprite = "frog_0"
+out = "assets/gen/frog_0.png"
+
+[[images]]
+scale = 1
+sprite = "frog_1"
+out = "assets/gen/frog_1.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log"
+out = "assets/gen/nurse_log.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log_grown"
+out = "assets/gen/nurse_log_grown.png"
+
+[[images]]
+scale = 1
+sprite = "nurse_log_broken"
+out = "assets/gen/nurse_log_broken.png"
+
 # === set: gliding ===
 [[images]]
 scale = 1
@@ -3340,3 +3605,210 @@ out = "assets/gen/habitat_goods_butter.png"
 scale = 1
 sprite = "journal_places"
 out = "assets/gen/journal_places.png"
+
+# === set: what the familiar has learned ===
+[[images]]
+scale = 1
+sprite = "skill_glow"
+out = "assets/gen/skill_glow.png"
+
+[[images]]
+scale = 1
+sprite = "skill_burrow"
+out = "assets/gen/skill_burrow.png"
+
+[[images]]
+scale = 1
+sprite = "skill_move"
+out = "assets/gen/skill_move.png"
+
+[[images]]
+scale = 1
+sprite = "skill_swim"
+out = "assets/gen/skill_swim.png"
+
+[[images]]
+scale = 1
+sprite = "skill_track"
+out = "assets/gen/skill_track.png"
+
+[[images]]
+scale = 1
+sprite = "skill_glide"
+out = "assets/gen/skill_glide.png"
+
+[[images]]
+scale = 1
+sprite = "skill_reveal"
+out = "assets/gen/skill_reveal.png"
+
+[[images]]
+scale = 1
+sprite = "skill_listen"
+out = "assets/gen/skill_listen.png"
+
+# === set: the old ones ===
+[[images]]
+scale = 1
+sprite = "old_water_town"
+out = "assets/gen/old_water_town.png"
+
+[[images]]
+scale = 1
+sprite = "old_water_pool"
+out = "assets/gen/old_water_pool.png"
+
+[[images]]
+scale = 1
+sprite = "old_water_both"
+out = "assets/gen/old_water_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_crown"
+out = "assets/gen/old_crown.png"
+
+[[images]]
+scale = 1
+sprite = "old_snow"
+out = "assets/gen/old_snow.png"
+
+[[images]]
+scale = 1
+sprite = "old_empty"
+out = "assets/gen/old_empty.png"
+
+[[images]]
+scale = 1
+sprite = "old_silence"
+out = "assets/gen/old_silence.png"
+
+[[images]]
+scale = 1
+sprite = "old_person"
+out = "assets/gen/old_person.png"
+
+[[images]]
+scale = 1
+sprite = "old_paw"
+out = "assets/gen/old_paw.png"
+
+[[images]]
+scale = 1
+sprite = "old_both"
+out = "assets/gen/old_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_nobody"
+out = "assets/gen/old_nobody.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_lake"
+out = "assets/gen/old_line_lake.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_hooves"
+out = "assets/gen/old_line_hooves.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_walls"
+out = "assets/gen/old_line_walls.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_barley"
+out = "assets/gen/old_line_barley.png"
+
+[[images]]
+scale = 1
+sprite = "old_line_open"
+out = "assets/gen/old_line_open.png"
+
+[[images]]
+scale = 1
+sprite = "old_leaf"
+out = "assets/gen/old_leaf.png"
+
+[[images]]
+scale = 1
+sprite = "old_sun_low"
+out = "assets/gen/old_sun_low.png"
+
+[[images]]
+scale = 1
+sprite = "old_stones"
+out = "assets/gen/old_stones.png"
+
+[[images]]
+scale = 1
+sprite = "old_ahead"
+out = "assets/gen/old_ahead.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_many"
+out = "assets/gen/old_row_many.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_few"
+out = "assets/gen/old_row_few.png"
+
+[[images]]
+scale = 1
+sprite = "old_row_none"
+out = "assets/gen/old_row_none.png"
+
+[[images]]
+scale = 1
+sprite = "old_wave"
+out = "assets/gen/old_wave.png"
+
+[[images]]
+scale = 1
+sprite = "old_points"
+out = "assets/gen/old_points.png"
+
+[[images]]
+scale = 1
+sprite = "old_tab"
+out = "assets/gen/journal_old_ones.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_people"
+out = "assets/gen/old_stone_people.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_creatures"
+out = "assets/gen/old_stone_creatures.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_both"
+out = "assets/gen/old_stone_both.png"
+
+[[images]]
+scale = 1
+sprite = "old_stone_nobody"
+out = "assets/gen/old_stone_nobody.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_around"
+out = "assets/gen/old_ground_around.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_through"
+out = "assets/gen/old_ground_through.png"
+
+[[images]]
+scale = 1
+sprite = "old_ground_lane"
+out = "assets/gen/old_ground_lane.png"

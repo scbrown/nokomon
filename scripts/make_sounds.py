@@ -461,6 +461,13 @@ def drovewyrm(sheet):
         sheet.note(at, 0.09, pitch, 0.4, "wood", 0.003, None, 0.06)
 
 
+def tarrier(sheet):
+    """A whine that asks, and one short bark that has made up its mind."""
+    sheet.note(0, 0.21, 587, 0.45, "flute", 0.04, None, 0.06, bend_from=-2, bend=2, sway=0.25, sway_rate=8)
+    sheet.note(0.25, 0.14, 294, 1.0, "brass", 0.008, 0.06, 0.05, bend_from=5, bend=-5)
+    sheet.noise(0.25, 0.12, 900, 0.5, 1.1, 0.004, 0.05, 0.05, to=500)
+
+
 def hodmadross(sheet):
     """A long wet pull, a swallow, and a ring of glass."""
     sheet.note(0, 0.22, 175, 0.8, "reed", 0.05, None, 0.04, bend_from=-5, bend=3, flutter=0.5, flutter_rate=30)
@@ -989,6 +996,7 @@ SOUNDS = {
     "calls/mossling": (mossling, 0.5, -21),
     "calls/ringram": (evolved(lambcap), 0.8, -19),
     "calls/sparchin": (sparchin, 0.55, -21),
+    "calls/tarrier": (tarrier, 0.4, -20),
     "calls/srmimilghel": (srmimilghel, 0.8, -19),
     "strikes/air": (strike_air, 0.4, -20),
     "strikes/claw": (strike_claw, 0.3, -19),

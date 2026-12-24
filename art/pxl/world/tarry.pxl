@@ -1,0 +1,37 @@
+// Where the Tarrier waits: a railway guard's coat laid out on the ground, the bowl beside it
+// that somebody always fills, and the coat again, folded, once nobody waits on it.
+{type:'palette',name:'tarry',colors:{
+  _:'transparent', uniform:'#285f52', uniform_ink:'#172422', fold:'#173f39', seam:'#3b725f', lining:'#8d4b31', brass:'#e0b96c', hair:'#e7d59e', enamel:'#f3e6bd', enamel_ink:'#172422', scrap:'#9b5a36', enamel_dark:'#cbbd98', rim:'#5f9fb0'}}
+
+// Green cloth, brass buttons, and in the middle the hollow that one dog makes in four winters.
+{type:'sprite',name:'tarry_coat',size:[40,16],palette:'tarry',
+regions:{
+  uniform:{union:[{polygon:[[2,8],[5,3],[12,1],[28,1],[35,3],[38,8],[35,11],[30,10],[29,14],[10,14],[9,10],[4,11]]}],z:2},
+  uniform_ink:{union:[{from:'uniform',transform:'translate(1,0)'},{from:'uniform',transform:'translate(-1,0)'},{from:'uniform',transform:'translate(0,1)'},{from:'uniform',transform:'translate(0,-1)'}],z:1},
+  fold:{union:[{polygon:[[10,6],[15,4],[25,4],[30,6],[29,10],[24,12],[15,12],[10,10]]},{line:[[5,9],[9,7]]},{line:[[35,9],[31,7]]}],z:4},
+  seam:{union:[{line:[[12,2],[27,2]]},{line:[[10,13],[28,13]]},{line:[[5,4],[3,8]]}],z:6},
+  lining:{union:[{polygon:[[15,1],[18,3],[22,3],[25,1]]}],z:8},
+  brass:{union:[{points:[[12,12],[16,13],[20,13],[24,13],[28,12]]}],z:10},
+  hair:{union:[{points:[[14,7],[17,9],[22,6],[25,9],[20,10],[27,7]]}],z:12},
+}}
+
+// Enamel, chipped, and not empty.
+{type:'sprite',name:'tarry_bowl',size:[12,8],palette:'tarry',
+regions:{
+  enamel:{union:[{polygon:[[1,2],[10,2],[9,6],[2,6]]}],z:2},
+  enamel_ink:{union:[{from:'enamel',transform:'translate(1,0)'},{from:'enamel',transform:'translate(-1,0)'},{from:'enamel',transform:'translate(0,1)'},{from:'enamel',transform:'translate(0,-1)'}],z:1},
+  scrap:{union:[{polygon:[[2,2],[4,1],[6,2],[8,1],[9,2],[9,3],[2,3]]}],z:4},
+  enamel_dark:{union:[{line:[[3,6],[9,6],[9,4]]}],z:6},
+  rim:{union:[{points:[[1,2],[10,2],[1,3],[10,3]]}],z:8},
+}}
+
+// Brushed and folded, buttons up.
+{type:'sprite',name:'tarry_folded',size:[20,12],palette:'tarry',
+regions:{
+  uniform:{union:[{polygon:[[2,4],[4,2],[15,2],[17,4],[17,9],[2,9]]}],z:2},
+  uniform_ink:{union:[{from:'uniform',transform:'translate(1,0)'},{from:'uniform',transform:'translate(-1,0)'},{from:'uniform',transform:'translate(0,1)'},{from:'uniform',transform:'translate(0,-1)'}],z:1},
+  fold:{union:[{line:[[2,6],[17,6]]},{line:[[2,9],[17,9]]}],z:4},
+  seam:{union:[{line:[[4,2],[15,2]]}],z:6},
+  lining:{union:[{polygon:[[8,2],[9,4],[11,4],[12,2]]}],z:8},
+  brass:{union:[{points:[[6,4],[6,8],[14,4],[14,8]]}],z:10},
+}}

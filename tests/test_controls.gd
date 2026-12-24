@@ -27,8 +27,8 @@ const WAYS := {
 }
 
 var failures := 0
-## The line after the name and the entrance of the first friend; what the doctor says at first.
-const AFTER_NAME := 4
+## The line after the name; what the doctor says at first.
+const AFTER_NAME := 1
 const FIRST_TALK := 3
 
 var main: Main

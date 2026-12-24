@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_portraits()
 	await _test_talks()
 	await _test_naming()
+	await _test_listening()
 	await _test_notices()
 	await _test_satchel()
 	await _test_party()
@@ -161,6 +162,29 @@ func _test_naming() -> void:
 	await _check_prompts(naming, "naming")
 	_check_looks(naming)
 	naming.free()
+
+
+## What the very old ones show, with every word there is.
+func _test_listening() -> void:
+	var box: ListeningBox = _main.world.get_node("Listening")._box
+	var longest: Array[StringName] = OldTalk.YEARS + ([&"line_open"] as Array[StringName])
+	for word: String in ["Wait.", "After?", "Kept.", "Often.", "Again.", "Ahead.", "Last."]:
+		box.show_pictures(Familiar.portrait_of("_glow_listen"), longest, word)
+		box._word.modulate.a = 1.0
+		await _settle()
+		_check_fit(box, word)
+		box._close()
+	box.show_pictures(Familiar.portrait_of(""), longest, "Again.")
+	await _settle()
+	await _check_prompts(box, "listening")
+	_check_looks(box)
+	box._close()
+	box.choose(Familiar.portrait_of(""), OldTalk.REPLIES, "After?")
+	await _settle()
+	await _check_prompts(box, "showing a picture")
+	_check_looks(box)
+	box._answered.emit(0)
+	await _settle()
 
 
 func _test_notices() -> void:

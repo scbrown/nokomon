@@ -55,9 +55,9 @@ func _test_places() -> void:
 	for creature in wild.creatures:
 		var home := creature.spawn.home
 		if not creature.spawn.roams:
-			# The icehouse and the slag heap give their creatures rules of their own.
-			var has_own := creature.behavior_rules is ColdBehavior or creature.behavior_rules is SlowDrinkerBehavior
-			_expect(creature.behavior_rules == null or has_own, "%s is left to its feature" % creature.name)
+			# The icehouse, the slag heap and the rails give their creatures rules of their own.
+			var rules := creature.behavior_rules
+			_expect(rules == null or rules is ColdBehavior or rules is SlowDrinkerBehavior or rules is TarryBehavior, "%s is left to its feature" % creature.name)
 			continue
 		_expect(home.has_point(creature.feet()), "%s starts at home" % creature.name)
 		for x in range(int(home.position.x), int(home.end.x) + 1, 10):
