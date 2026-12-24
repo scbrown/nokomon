@@ -87,6 +87,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   player chooses; the choice can be changed any time outside battle.
 - Evolution is offered after the battle and can be declined. It is offered again
   at the next level.
+- At the pool the snags come loose in one order, because each lies on the next:
+  brush, log, stump. The count alone then says what is left. Each takes two
+  seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
   where the party can be changed (**Proposal**).
 
@@ -217,8 +220,8 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
-`rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`),
-`mill_treat_ready` (a treat waits at the mill).
+`brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
+or `pool`), `mill_treat_ready` (a treat waits at the mill).
 
 **The water decision.** `WaterDecision` (`src/game/water_decision.gd`) reads
 `water_goes_to` and holds what the rival and the familiar say about each result,
@@ -231,11 +234,10 @@ for their own features to use, too. Three features draw it, always from the fact
   three townspeople: elder, child and porter. With the water in town, each rest
   (`GameSession.rested`) makes one moss biscuit ready at the mill. They do not
   add up (**Proposal**).
-- `pool_water.gd`: the tracks beside the pool, and from the decision on also its
-  water and reeds. Before it, `pool.gd` draws the pool. After it, `pool.gd` draws
-  only what is left to clear while the water goes to the pool, and nothing at all
-  while it goes to the town, where the wild Brackenewts are gone and can no
-  longer be befriended. A full pool brings a wild Mirewarden (**Proposal**).
+- `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
+  at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
+  water. If snags are left when the water comes back, they can still be cleared.
+  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -257,7 +259,9 @@ blocked place, and may always walk out of one they already stand in.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
-which returns the index of the option. The player stands still while it is open.
+which returns the index of the option. `await dialogue.ask(question, suggestion)`
+returns a name the player types, at most 12 letters. The player stands still while
+the box is open.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -280,7 +284,7 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
-| Tracks at the pool | 1815 to 1911, 612 to 684 | water decision, wild side |
+| Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |

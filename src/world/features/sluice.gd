@@ -26,7 +26,7 @@ const SPEAKER := "Old sluice"
 const EXPLANATION: PackedStringArray = [
 	"One spring, two dry channels. One sign shows a house, the other a reed leaf. The lever still moves.",
 	"To the town: the mill turns and the garden lives. The pool dries out, and its wild Brackenewts are gone.",
-	"To the pool: it fills, and what lives there can stay. The mill stands still, and the mill keeper has to leave.",
+	"To the pool: it has water again, and what lives there can stay. The mill stands still, and the mill keeper has to leave.",
 	"There is not enough water for both. Once a gate is open, the lever will not move again.",
 ]
 const QUESTION := "Where should the water go?"

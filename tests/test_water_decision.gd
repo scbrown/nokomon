@@ -3,8 +3,10 @@ extends SceneTree
 ## each answer, with a restart after it.
 
 const MILL := Vector2(735, 336)
-const TRACKS := Vector2(1863, 648)
+const TRACKS := Vector2(1872, 696)
 const SLUICE := Vector2(2721, 570)
+const REEDS := Vector2(1578, 557)
+const SNAG := Vector2(1708, 819)
 const TREAT := &"moss_biscuit"
 const PEOPLE := {"Elder": Vector2(309, 420), "Child": Vector2(576, 420), "Porter": Vector2(840, 555)}
 
@@ -39,8 +41,7 @@ func _play(goes_to: String) -> void:
 
 	# Before: both needs can be learned, and the spring is closed.
 	_expect_places(main, ["mill_standing", "garden_beans_brown", "lamp_dark", "mill_keeper", "sluice_shut"], ["window_shuttered", "lamp_lit"])
-	if main.world.get_node_or_null(^"Pool") == null:
-		_expect_places(main, ["pool_low"], ["pool_dry", "pool_full"])
+	_expect_pool(main, "pool_low")
 	var before := await _hear_everyone(main)
 	var need: String = " ".join(await _talk(main, MILL))
 	_expect(need.contains("wheel") and need.contains("sluice"), "the mill keeper tells the town's need: " + need)
@@ -83,18 +84,21 @@ func _check_result(main: Main, goes_to: String, before: Array[String]) -> void:
 	if goes_to == "town":
 		_expect_places(
 			main, ["mill_turning", "garden_beans_green", "garden_cabbage_green", "lamp_lit", "mill_keeper", "pool_dry", "reeds_dry", "sluice_town"],
-			["window_shuttered", "lamp_dark", "pool_full", "pool_low", "mill_standing", "mirewarden_idle_0"]
+			["window_shuttered", "lamp_dark", "mill_standing", "mirewarden_idle_0", "reeds_choked", "reeds_green", "snag_log"]
 		)
-		_expect(newt == null or not newt.visible, "the wild Brackenewts are gone")
-		main.world.place_player(Vector2(1650, 660))
-		await _physics(4)
-		_expect(newt == null or not newt.interact(), "and cannot be met")
+		_expect(not newt.visible, "the wild Brackenewts are gone")
+		for place: Vector2 in [REEDS, SNAG]:
+			_expect((await _talk(main, place)).is_empty(), "nothing is left to do at the dry pool")
+			await _physics(40)
+		_expect(not newt.visible and main.session.world_state.get_fact(&"pool_snags_cleared", 0) == 0, "and no snag to clear")
 	else:
 		_expect_places(
-			main, ["mill_standing", "garden_beans_brown", "garden_cabbage_brown", "lamp_dark", "window_shuttered", "pool_full", "reeds_green", "mirewarden_idle_0", "sluice_pool"],
-			["mill_keeper", "lamp_lit", "pool_dry", "pool_low", "mill_turning"]
+			main, ["mill_standing", "garden_beans_brown", "garden_cabbage_brown", "lamp_dark", "window_shuttered", "reeds_green", "mirewarden_idle_0", "sluice_pool", "snag_log"],
+			["mill_keeper", "lamp_lit", "pool_dry", "reeds_choked", "mill_turning"]
 		)
 		_expect(" ".join(await _talk(main, MILL)).contains("Closed"), "a note at the mill")
+		_expect_pool(main, "pool_full")
+		_expect(newt.visible and (await _talk(main, REEDS)).size() > 0, "the wild Brackenewt is still there")
 		await _check_newcomer(main)
 	var tracks := " ".join(await _talk(main, TRACKS))
 	_expect(tracks.contains("Puddle"), "the befriended Brackenewt reacts: " + tracks)
@@ -206,10 +210,19 @@ func _expect_places(main: Main, present: Array[String], absent: Array[String]) -
 		_expect(not pictures.has(picture), "%s is not shown" % picture)
 
 
+## The pool feature paints its water itself.
+func _expect_pool(main: Main, picture: String) -> void:
+	var pool := main.world.get_node("Pool")
+	var shown: Image = pool._surface.get_image()
+	var expected: Image = (load("res://assets/gen/%s.png" % picture) as Texture2D).get_image()
+	var middle := expected.get_size() / 2
+	_expect(pool.visible and shown.get_pixelv(middle) == expected.get_pixelv(middle), "%s is shown" % picture)
+
+
 ## The names of all pictures that the water features show now.
 func _pictures(main: Main) -> Dictionary:
 	var names := {}
-	for feature_name: String in ["TownWater", "PoolWater", "Sluice"]:
+	for feature_name: String in ["TownWater", "PoolWater", "Pool", "Sluice"]:
 		var feature := main.world.get_node_or_null(feature_name)
 		_expect(feature != null, "%s is in the world" % feature_name)
 		if feature == null:

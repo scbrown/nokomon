@@ -7,7 +7,7 @@ extends SceneTree
 
 const VIEWS := {
 	"town": [Rect2i(190, 60, 700, 520), Vector2(680, 510)],
-	"pool": [Rect2i(1380, 500, 540, 420), Vector2(1876, 690)],
+	"pool": [Rect2i(1380, 500, 540, 420), Vector2(1857, 636)],
 	"sluice": [Rect2i(2380, 240, 490, 500), Vector2(2721, 582)],
 }
 const GAP := 12
@@ -49,8 +49,8 @@ func _run() -> void:
 ## The way through the questions, as the player sees it.
 func _talk() -> void:
 	var main := _start()
-	await _visit(main, Vector2(702, 384), "talk-1-mill")
-	await _visit(main, Vector2(1866, 654), "talk-2-tracks")
+	await _visit(main, Vector2(702, 366), "talk-1-mill")
+	await _visit(main, Vector2(1860, 660), "talk-2-tracks")
 	await _visit(main, Vector2(2490, 520), "talk-3-roots")
 	main.session.world_state.set_fact(&"guardian_calmed", true)
 	main.world.place_player(Vector2(2721, 582))

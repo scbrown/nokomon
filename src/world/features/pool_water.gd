@@ -1,19 +1,18 @@
 extends WorldFeature
-## The pool before and after the water decision: its water, its reeds, what
-## lives there, and the tracks that tell what it needs.
+## What the water decision does to the pool: it dries out, or something new
+## comes to live there. Until then the tracks beside it tell what it needs.
+## While there is water, pool.gd draws it.
 
-const PLACE := Rect2(1518, 537, 288, 288)
-## The player can wade along the shore of the full pool, but not through here.
-const DEEP := Rect2(1587, 609, 153, 144)
-const REEDS: Array[Vector2] = [Vector2(1578, 636), Vector2(1743, 639), Vector2(1740, 783)]
-const TRACKS := Vector2(1815, 612)
+const Pool := preload("res://src/world/features/pool.gd")
+const TRACKS := Vector2(1824, 663)
 const TRACKS_MIDDLE := TRACKS + Vector2(48, 36)
 const REACH := 62.0
-const NEWCOMER_PLACE := Vector2(1587, 831)
+const NEWCOMER_PLACE := Vector2(1512, 852)
 const NEWCOMER_REACH := 84.0
 
+const TRACKS_CHOKED := "Small webbed prints go round and round the last of the water. Some lead away, stop in the dry grass and turn back."
+const TRACKS_CLEARED := "Small webbed prints go round and round the pool. The water is clear now, but it stands a little lower every day."
 const TRACKS_NEED: PackedStringArray = [
-	"Small webbed prints go round and round the last of the water. Some lead away, stop in the dry grass and turn back.",
 	"No other water is near enough. When this pool is gone, the ones who made these prints are gone, too.",
 	"The bed of a stream comes down from the Hollow. Nothing has run in it for a long time.",
 ]
@@ -32,7 +31,6 @@ var _newcomer: VisibleCreature
 
 func setup() -> void:
 	y_sort_enabled = true
-	_clear_place()
 	WorldArt.lay(self, WorldArt.generated("newt_tracks"), TRACKS).z_index = -1
 	session.world_state.changed.connect(_on_fact_changed)
 	_show_state()
@@ -47,14 +45,11 @@ func interact(player_position: Vector2) -> bool:
 	return true
 
 
-func blocks(position_value: Vector2) -> bool:
-	return WaterDecision.made(session.world_state) == WaterDecision.POOL and DEEP.has_point(position_value)
-
-
 func _tracks_lines() -> PackedStringArray:
 	var goes_to := WaterDecision.made(session.world_state)
 	if goes_to == WaterDecision.UNDECIDED:
-		return TRACKS_NEED
+		var cleared: bool = session.world_state.get_fact(Pool.SNAGS_CLEARED, 0) >= Pool.SNAGS.size()
+		return PackedStringArray([TRACKS_CLEARED if cleared else TRACKS_CHOKED]) + TRACKS_NEED
 	var lines: PackedStringArray = [TRACKS_LATER[goes_to]]
 	for friend in session.party:
 		if friend.definition.id in [&"brackenewt", &"mirewarden"]:
@@ -77,35 +72,20 @@ func _show_state() -> void:
 	add_child(_shown)
 	match WaterDecision.made(session.world_state):
 		WaterDecision.TOWN:
-			_draw_pool("pool_dry", "reeds_dry")
-			_send_newts_away()
+			_draw_dry_pool()
 		WaterDecision.POOL:
-			_draw_pool("pool_full", "reeds_green")
 			_add_newcomer()
-		_:
-			# Until then the pool belongs to the feature that clears it, if there is one.
-			if world.get_node_or_null(^"Pool") == null:
-				_draw_pool("pool_low", "reeds_choked")
 
 
-func _draw_pool(basin: String, reeds: String) -> void:
+func _draw_dry_pool() -> void:
 	# At the top of the world, so that it lies behind all that stands.
 	var ground := Node2D.new()
 	_shown.add_child(ground)
-	WorldArt.lay(ground, WorldArt.generated(basin), PLACE.position)
-	for feet in REEDS:
-		WorldArt.stand(_shown, WorldArt.generated(reeds), feet)
-
-
-func _send_newts_away() -> void:
-	var newt := world.creature_named("Brackenewt")
-	if newt != null:
-		newt.hide()
-		newt.monitoring = false
-		newt.process_mode = Node.PROCESS_MODE_DISABLED
-	var clearing := world.get_node_or_null(^"Pool") as WorldFeature
-	if clearing != null:
-		clearing.hide()
+	WorldArt.lay(ground, WorldArt.generated("pool_dry"), Pool.ORIGIN)
+	for place in Pool.REED_PLACES:
+		var reeds := WorldArt.generated("reeds_dry")
+		var to_feet := Vector2(reeds.get_width() / 2.0, reeds.get_height()) * ExplorationWorld.PIXEL
+		WorldArt.stand(_shown, reeds, Pool.ORIGIN + place + to_feet)
 
 
 ## The grown form of the newts has not been seen here until the water is back.
@@ -124,14 +104,3 @@ func _add_newcomer() -> void:
 	shape.shape = circle
 	_newcomer.add_child(shape)
 	_shown.add_child(_newcomer)
-
-
-## Shrubs that grew where the pool is.
-func _clear_place() -> void:
-	var shrubs := world.get_node_or_null(^"FernwoodShrubs") as TileMapLayer
-	if shrubs == null:
-		return
-	for cell in shrubs.get_used_cells():
-		var corner := Vector2(cell * ExplorationWorld.GRID_SIZE)
-		if PLACE.intersects(Rect2(corner, Vector2.ONE * ExplorationWorld.GRID_SIZE)):
-			shrubs.erase_cell(cell)

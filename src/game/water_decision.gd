@@ -16,7 +16,7 @@ const _RIVAL := {
 	],
 	POOL: [
 		"So that is your answer. My family lives down there, you know.",
-		"I heard the pool filling on the way here. I had never heard it before. I still have to go home and tell them.",
+		"I heard the water run into the pool on my way here. I had never heard that before. I still have to go home and tell them.",
 	],
 }
 const _FAMILIAR := {

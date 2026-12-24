@@ -21,6 +21,30 @@ scripts/run_godot_tests.sh path/to/godot
 The script imports the project first, so it works on a fresh checkout. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
+## Build the game
+
+```sh
+scripts/build_game.sh web linux windows   # or only one of them
+tests/tools/smoke_build.py                # start and play the web and Linux builds
+```
+
+The builds go to `build/web/`, `build/linux/` and `build/windows/`, which stay out
+of git. The script downloads Godot 4.7.1 and its export templates once (1.3 GB,
+330 MB kept in `build/tools/`), checks them against pinned checksums and ignores
+any installed Godot. The same source gives the same game files each time, except
+for the scene node IDs and the order of two index files, which Godot does not fix.
+
+The smoke run loads every resource, and lists every resource folder, from inside
+the exported games. Then it plays them with key presses: walk, open the satchel,
+save, restart, and compare the state. It uses headless Chrome, and a virtual
+display for Linux. **The Windows build is only built; nobody has run it yet.** It
+holds the same game files as the Linux build.
+
+The web build is 40.3 MB, of which the engine is 39.5 MB and the game 0.5 MB; a
+host that compresses sends 10.5 MB. The first frame came after about 3.3 s from the
+same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
+Pictures from the smoke run are in `design/verification/builds/`.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.
