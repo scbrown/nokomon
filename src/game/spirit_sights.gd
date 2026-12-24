@@ -111,12 +111,12 @@ const WADER_WORDS: Dictionary[String, Array] = {
 	WaterDecision.UNDECIDED: [
 		"An old wader stands in the dry race, under the wheel. There is mud on its legs, black mud, as only the pool in Fernwood has it.",
 		"So the spring ran to the pool once, before there was a mill. When somebody turned the water, this one came down with it.",
-		"It looks up to where the water should come from, and then back toward the trees. A clay bowl stands beside the wheel, and nobody in town says what for.",
+		"It looks up the dry race, and then back toward the trees. A clay bowl stands by the wheel, and nobody says what for.",
 	],
 	WaterDecision.TOWN: [
 		"An old wader stands in the new stream, under the wheel. There is mud on its legs, black mud, as only the pool in Fernwood has it.",
 		"So the water was brought here once before you did it, and somebody lost a pool by it, and came along.",
-		"A clay bowl stands beside the wheel, worn thin at the rim. Somebody in Brassleaf was sorry, and filled it, for years. The wader bends down and drinks.",
+		"A worn clay bowl stands by the wheel. Somebody here was sorry, and filled it, for years. The wader bends down and drinks.",
 	],
 	WaterDecision.POOL: [
 		"An old wader walks out into the pool, up to its knees, and stands there as one stands in one's own doorway.",
@@ -132,7 +132,7 @@ const WADER_AGAIN: Dictionary[String, String] = {
 const PULLER_WORDS: PackedStringArray = [
 	"Somebody as heavy as a cart stands between the rails, before the cold engine, in a collar as wide as a barrel.",
 	"It leans forward, and the bell at its neck makes no sound. So the first engine did not come to Brassleaf by steam. It was pulled.",
-	"There are old prints under the sleepers, hoof, paw and boot. It had walked here long before, in a row with others, and took the way that it knew.",
+	"There are old prints under the sleepers, hoof, paw and boot. It had walked here before, and took the way that it knew.",
 	"They laid the rails behind its steps. That is why the line and the old path meet at the farms: they were one way.",
 ]
 const WETHER_WORDS: PackedStringArray = [
