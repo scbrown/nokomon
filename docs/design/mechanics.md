@@ -249,12 +249,12 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
-| Mill and garden | 700 to 850, 100 to 330 | water decision, town side |
+| Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
-| Pool | 1560 to 1760, 600 to 760 | Brackenewt, water decision, wild side |
+| Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
 | Sluice | 2720, 512 | the decision |

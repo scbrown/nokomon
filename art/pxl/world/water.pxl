@@ -17,11 +17,11 @@
   // wood in the pool
   outline:'#172422', outline_top:'#172422', bark:'#5a4534', bark_light:'#926741', bark_top:'#bd8b57', cut:'#d8b27b', cut_ring:'#926741', moss:'#6f9d55',
   // buildings
-  shadow:'#38271f', post:'#3d281f', wall:'#9b5a36', wall_seam:'#926741', eave:'#bd8b57',
+  shadow:'#38271f', post:'#3d281f', wall:'#9b5a36', wall_seam:'#926741', wall_dark:'#4d3025', sign_edge:'#38271f', wheat:'#8d4b31', eave:'#bd8b57',
   roof:'#8d4b31', roof_dark:'#4d3025', step:'#cbbd98', footing:'#5a4534', sill:'#d8b27b',
   door:'#4d3025', door_edge:'#38271f', door_shine:'#9b5a36', brass:'#b88b4d', brass_light:'#e0b96c',
   lamp:'#edbd60', lamp_top:'#bd8b57', pane_dark:'#302c27', pane_dull:'#5a4534',
-  pit:'#241b18', wheel:'#bd8b57', wheel_dark:'#5a4534', spoke:'#9a7448', paddle:'#d8b27b', hub:'#302c27', hub_light:'#e0b96c',
+  pit:'#241b18', wheel:'#bd8b57', wheel_light:'#d8b27b', paddle_edge:'#3d281f', wheel_dark:'#5a4534', spoke:'#9a7448', paddle:'#d8b27b', hub:'#302c27', hub_light:'#e0b96c',
   stone:'#cbbd98', stone_light:'#e2d3ad', stone_seam:'#9a7448', stone_dark:'#5a4534',
   iron:'#302c27', plank:'#9b5a36', plank_light:'#bd8b57', plank_seam:'#4d3025',
   shutter:'#396858', shutter_dark:'#173f39', shutter_light:'#6f9d55'}}
@@ -29,8 +29,7 @@
 // ---------------------------------------------------------------- the pool
 // Each state is a 3 x 3 sheet of 32 x 32 tiles: corners, edges and a middle.
 // Edges and middle repeat, so the pool can be any size of 3 x 3 tiles or more.
-// The basin has the same outline in every state. Drawn at one screen pixel per
-// source pixel, like the forest floor.
+// The basin has the same outline in every state.
 
 {type:'sprite',name:'pool_full',size:[96,96],palette:'water_mill',regions:{
   rim:{polygon:[[31,4],[38,4],[44,3],[52,3],[57,4],[64,4],[72,5],[79,7],[85,11],[89,17],[91,24],[92,31],[92,40],[93,46],[93,52],[92,58],[92,64],[91,73],[88,81],[82,87],[74,91],[64,92],[56,92],[50,93],[42,93],[37,92],[31,92],[22,91],[13,87],[7,80],[4,72],[3,64],[3,57],[2,50],[2,44],[3,38],[3,31],[4,22],[8,13],[15,7],[23,5]]},
@@ -38,7 +37,7 @@
   bank:{polygon:[[31,7],[38,7],[44,6],[52,6],[57,7],[64,7],[72,8],[78,10],[83,14],[87,20],[89,26],[90,31],[90,40],[91,46],[91,52],[90,58],[90,64],[89,72],[86,79],[80,85],[73,89],[64,90],[56,90],[50,91],[42,91],[37,90],[31,90],[22,89],[15,85],[9,79],[6,72],[5,64],[5,57],[4,50],[4,44],[5,38],[5,31],[6,23],[10,16],[16,10],[23,8]]},
   water_shade:{polygon:[[31,10],[38,10],[44,9],[52,9],[57,10],[64,10],[71,11],[77,13],[82,17],[85,22],[87,27],[88,31],[88,40],[89,46],[89,52],[88,58],[88,64],[87,71],[84,78],[78,84],[72,87],[64,88],[56,88],[50,89],[42,89],[37,88],[31,88],[23,87],[16,83],[11,78],[8,71],[7,64],[7,57],[6,50],[6,44],[7,38],[7,31],[8,25],[12,18],[17,13],[24,11]]},
   water:{polygon:[[31,13],[38,13],[44,12],[52,12],[57,13],[64,13],[71,14],[76,16],[81,20],[84,24],[86,29],[87,32],[87,40],[88,46],[88,52],[87,58],[87,64],[86,71],[83,77],[78,83],[72,86],[64,87],[56,87],[50,88],[42,88],[37,87],[31,87],[23,86],[17,82],[12,77],[9,71],[8,64],[8,57],[7,50],[7,44],[8,38],[8,32],[9,28],[13,21],[18,16],[24,14]]},
-  water_deep:{polygon:[[31,26],[36,26],[40,24],[46,24],[50,26],[64,26],[69,28],[72,32],[74,38],[74,44],[72,48],[72,56],[73,60],[73,64],[70,69],[64,72],[56,72],[52,74],[45,74],[40,72],[31,72],[26,69],[23,64],[23,60],[21,56],[21,50],[23,46],[23,32],[26,28]]},
+  water_deep:{polygon:[[31,26],[36,26],[40,24],[46,24],[50,26],[64,26],[70,28],[73,31],[74,38],[74,44],[72,48],[72,56],[73,60],[73,64],[70,69],[64,72],[56,72],[52,74],[45,74],[40,72],[31,72],[26,69],[23,64],[23,60],[21,56],[21,50],[23,46],[23,31],[26,28]]},
   water_light:{union:[
     {rect:[26,17,8,1]},{rect:[29,18,3,1]},{rect:[44,16,7,1]},{rect:[66,18,6,1]},{rect:[69,19,5,1]},
     {rect:[12,36,5,1]},{rect:[14,37,5,1]},{rect:[11,58,6,1]},{rect:[78,44,5,1]},{rect:[80,60,4,1]},
@@ -55,9 +54,9 @@
   bank_light:{polygon:[[31,5],[38,5],[44,4],[52,4],[57,5],[64,5],[72,6],[78,8],[84,12],[88,18],[90,25],[91,31],[91,40],[92,46],[92,52],[91,58],[91,64],[90,72],[87,80],[81,86],[74,90],[64,91],[56,91],[50,92],[42,92],[37,91],[31,91],[22,90],[14,86],[8,80],[5,72],[4,64],[4,57],[3,50],[3,44],[4,38],[4,31],[5,22],[9,14],[15,8],[23,6]]},
   bank_dark:{polygon:[[31,7],[38,7],[44,6],[52,6],[57,7],[64,7],[72,8],[78,10],[83,14],[87,20],[89,26],[90,31],[90,40],[91,46],[91,52],[90,58],[90,64],[89,72],[86,79],[80,85],[73,89],[64,90],[56,90],[50,91],[42,91],[37,90],[31,90],[22,89],[15,85],[9,79],[6,72],[5,64],[5,57],[4,50],[4,44],[5,38],[5,31],[6,23],[10,16],[16,10],[23,8]]},
   mud:{polygon:[[31,13],[38,13],[44,12],[52,12],[57,13],[64,13],[71,14],[77,16],[82,20],[85,24],[87,28],[88,32],[88,40],[89,46],[89,52],[88,58],[88,64],[87,71],[84,78],[78,84],[72,88],[64,89],[56,89],[50,90],[42,90],[37,89],[31,89],[23,88],[16,84],[11,78],[8,71],[7,64],[7,57],[6,50],[6,44],[7,38],[7,31],[8,26],[12,20],[17,16],[24,14]]},
-  mud_wet:{polygon:[[31,21],[37,21],[41,19],[47,19],[51,21],[64,21],[70,22],[75,25],[78,29],[79,34],[79,40],[81,44],[81,50],[79,54],[79,64],[77,71],[72,77],[64,79],[56,79],[52,81],[45,81],[41,79],[31,79],[24,77],[19,72],[17,64],[17,56],[15,52],[15,46],[17,42],[17,33],[19,28],[24,23]]},
-  murk_dark:{polygon:[[31,25],[37,25],[41,23],[47,23],[51,25],[64,25],[69,26],[73,29],[75,33],[75,40],[77,44],[77,50],[75,54],[75,64],[73,70],[69,74],[64,75],[56,75],[52,77],[45,77],[41,75],[31,75],[26,74],[22,70],[21,64],[21,56],[19,52],[19,46],[21,42],[21,33],[23,29],[26,26]]},
-  murk:{polygon:[[31,28],[37,28],[41,26],[47,26],[51,28],[64,28],[69,29],[72,33],[73,41],[75,45],[75,50],[73,54],[73,64],[71,69],[68,72],[64,74],[56,74],[52,76],[45,76],[41,74],[31,74],[26,72],[23,69],[22,64],[22,56],[20,52],[20,46],[22,42],[22,33],[25,29]]},
+  mud_wet:{polygon:[[31,21],[37,21],[41,19],[47,19],[51,21],[64,21],[70,22],[75,25],[78,28],[79,31],[79,40],[81,44],[81,50],[79,54],[79,64],[77,71],[72,77],[64,79],[56,79],[52,81],[45,81],[41,79],[31,79],[24,77],[19,72],[17,64],[17,56],[15,52],[15,46],[17,42],[17,31],[19,27],[24,23]]},
+  murk_dark:{polygon:[[31,25],[37,25],[41,23],[47,23],[51,25],[64,25],[69,26],[73,28],[75,31],[75,40],[77,44],[77,50],[75,54],[75,64],[73,70],[69,74],[64,75],[56,75],[52,77],[45,77],[41,75],[31,75],[26,74],[22,70],[21,64],[21,56],[19,52],[19,46],[21,42],[21,31],[23,28],[26,26]]},
+  murk:{polygon:[[31,28],[37,28],[41,26],[47,26],[51,28],[64,28],[70,29],[73,31],[73,41],[75,45],[75,50],[73,54],[73,64],[71,69],[68,72],[64,74],[56,74],[52,76],[45,76],[41,74],[31,74],[26,72],[23,69],[22,64],[22,56],[20,52],[20,46],[22,42],[22,31],[25,29]]},
   // only specks here, since the middle repeats; pool_scum carries the big patches
   scum:{union:[{rect:[38,53,4,2]},{rect:[53,37,3,1]},{rect:[27,57,3,2]},{rect:[67,40,3,2]},{rect:[42,69,4,1]}]},
   scum_light:{union:[{rect:[38,53,2,1]},{rect:[27,57,2,1]},{rect:[67,40,2,1]}]},
@@ -71,14 +70,14 @@
   bank_light:{polygon:[[31,5],[38,5],[44,4],[52,4],[57,5],[64,5],[72,6],[78,8],[84,12],[88,18],[90,25],[91,31],[91,40],[92,46],[92,52],[91,58],[91,64],[90,72],[87,80],[81,86],[74,90],[64,91],[56,91],[50,92],[42,92],[37,91],[31,91],[22,90],[14,86],[8,80],[5,72],[4,64],[4,57],[3,50],[3,44],[4,38],[4,31],[5,22],[9,14],[15,8],[23,6]]},
   bank_dark:{polygon:[[31,7],[38,7],[44,6],[52,6],[57,7],[64,7],[72,8],[78,10],[83,14],[87,20],[89,26],[90,31],[90,40],[91,46],[91,52],[90,58],[90,64],[89,72],[86,79],[80,85],[73,89],[64,90],[56,90],[50,91],[42,91],[37,90],[31,90],[22,89],[15,85],[9,79],[6,72],[5,64],[5,57],[4,50],[4,44],[5,38],[5,31],[6,23],[10,16],[16,10],[23,8]]},
   mud:{polygon:[[31,14],[38,14],[44,13],[52,13],[57,14],[64,14],[71,15],[77,17],[82,21],[85,25],[87,29],[88,32],[88,40],[89,46],[89,52],[88,58],[88,64],[87,71],[84,78],[78,84],[72,88],[64,89],[56,89],[50,90],[42,90],[37,89],[31,89],[23,88],[16,84],[11,78],[8,71],[7,64],[7,57],[6,50],[6,44],[7,38],[7,31],[8,27],[12,21],[17,17],[24,15]]},
-  mud_dry:{polygon:[[31,21],[37,21],[41,19],[47,19],[51,21],[64,21],[70,22],[75,25],[78,29],[79,34],[79,40],[81,44],[81,50],[79,54],[79,64],[77,71],[72,77],[64,79],[56,79],[52,81],[45,81],[41,79],[31,79],[24,77],[19,72],[17,64],[17,56],[15,52],[15,46],[17,42],[17,33],[19,28],[24,23]]},
+  mud_dry:{polygon:[[31,21],[37,21],[41,19],[47,19],[51,21],[64,21],[70,22],[75,25],[78,28],[79,31],[79,40],[81,44],[81,50],[79,54],[79,64],[77,71],[72,77],[64,79],[56,79],[52,81],[45,81],[41,79],[31,79],[24,77],[19,72],[17,64],[17,56],[15,52],[15,46],[17,42],[17,31],[19,27],[24,23]]},
   // lit edges sit one pixel below and right of the cracks
   plate:{union:[
     {line:[[11,31],[17,25],[25,27],[31,25]]},{line:[[32,25],[39,28],[46,22],[54,27],[63,25]]},{line:[[64,25],[70,27],[77,23],[84,30]]},
     {line:[[8,45],[14,51],[24,44],[31,49]]},{line:[[32,49],[39,43],[48,47],[55,42],[63,49]]},{line:[[64,49],[72,44],[80,50],[87,46]]},
     {line:[[11,75],[19,69],[26,75],[31,72]]},{line:[[32,72],[41,76],[49,70],[57,74],[63,72]]},{line:[[64,72],[71,69],[79,75],[85,71]]},
-    {line:[[26,28],[22,33],[25,43]]},{line:[[40,29],[43,34],[40,42]]},{line:[[55,43],[50,34],[55,28]]},{line:[[71,28],[74,34],[73,43]]},
-    {line:[[15,52],[20,64],[20,68]]},{line:[[49,48],[47,55],[52,64],[50,69]]},{line:[[81,51],[76,64],[72,68]]}]},
+    {line:[[25,28],[22,31],[22,33],[25,43]]},{line:[[53,28],[48,31],[48,33],[51,38]]},{line:[[70,28],[74,31],[74,33],[72,42]]},
+    {line:[[15,52],[22,62],[22,65],[19,69]]},{line:[[48,48],[46,55],[48,62],[48,65],[49,69]]},{line:[[80,51],[74,62],[74,65],[71,68]]}]},
   crack:{union:[
     // across: level where tiles meet, at rows 24, 48 and 71
     {line:[[10,30],[16,24],[24,26],[31,24],[38,27],[45,21],[53,26],[63,24],[69,26],[76,22],[85,30]]},
@@ -86,11 +85,12 @@
     {line:[[10,75],[18,68],[25,74],[31,71],[40,75],[48,69],[56,73],[63,71],[70,68],[78,74],[86,70]]},
     // down: from one crossing to the next, never straight through
     {line:[[16,24],[18,17]]},{line:[[45,21],[43,13]]},{line:[[53,26],[58,19],[57,14]]},{line:[[76,22],[73,15]]},
-    {line:[[24,26],[21,33],[24,43]]},{line:[[38,27],[42,34],[38,42]]},{line:[[53,26],[49,34],[54,41]]},{line:[[69,26],[73,34],[71,43]]},
-    {line:[[13,50],[19,64],[18,68]]},{line:[[31,48],[29,56],[32,60]]},{line:[[47,46],[46,55],[51,64],[48,69]]},{line:[[79,49],[74,64],[70,68]]},
+    {line:[[24,26],[21,30],[21,33],[24,43]]},{line:[[53,26],[47,30],[47,33],[50,38],[54,41]]},{line:[[69,26],[73,30],[73,33],[71,43]]},
+    {line:[[13,50],[21,61],[21,66],[18,68]]},{line:[[47,46],[45,55],[47,61],[47,66],[48,69]]},{line:[[79,49],[73,61],[73,66],[70,68]]},
+    {line:[[38,27],[40,30]]},{line:[[38,42],[37,37]]},{line:[[28,46],[28,55],[26,59]]},{line:[[61,46],[59,54]]},
     {line:[[25,74],[22,82],[24,87]]},{line:[[40,75],[37,83],[39,89]]},{line:[[56,73],[60,81],[58,88]]},{line:[[78,74],[75,83]]},
-    {line:[[84,29],[80,36],[82,41]]},{line:[[11,31],[14,38]]}]},
-  plate_light:{union:[{rect:[26,30,4,1]},{rect:[28,31,2,1]},{rect:[44,31,3,1]},{rect:[57,30,4,1]},{rect:[17,53,4,1]},{rect:[36,50,5,1]},{rect:[37,51,2,1]},{rect:[56,49,4,1]},{rect:[82,52,3,1]},{rect:[63,54,4,1]},{rect:[27,77,3,1]},{rect:[46,76,4,1]},{rect:[66,74,4,1]},{rect:[32,33,2,1]}]}
+    {line:[[79,44],[82,38]]},{line:[[11,44],[13,38]]}]},
+  plate_light:{union:[{rect:[27,35,4,1]},{rect:[29,36,2,1]},{rect:[42,34,3,1]},{rect:[56,35,4,1]},{rect:[17,53,4,1]},{rect:[36,50,5,1]},{rect:[37,51,2,1]},{rect:[56,49,4,1]},{rect:[82,52,3,1]},{rect:[63,54,4,1]},{rect:[27,77,3,1]},{rect:[46,76,4,1]},{rect:[66,74,4,1]},{rect:[77,34,2,1]}]}
 }}
 
 // Clumps to set on the pool, one per state.
@@ -133,46 +133,44 @@
 
 // ---------------------------------------------------------------- the snags
 // Three different tangles, so clearing one reads at a glance.
-{type:'sprite',name:'snag_log',size:[48,32],palette:'water_mill',regions:{
-  bark:{union:[{polygon:[[8,13],[40,7],[44,10],[44,17],[41,20],[10,26],[5,24],[4,17]]},{polygon:[[24,11],[20,3],[23,2],[29,10]]},{polygon:[[33,18],[38,26],[36,28],[30,20]]}],z:2},
+{type:'sprite',name:'snag_log',size:[32,24],palette:'water_mill',regions:{
+  bark:{union:[{polygon:[[5,10],[26,5],[29,7],[29,12],[27,14],[7,19],[3,18],[2,13]]},{polygon:[[16,8],[13,2],[15,2],[19,7]]},{polygon:[[21,14],[25,20],[23,21],[19,15]]}],z:2},
   outline:{'auto-outline':'bark',thickness:1,z:1},
-  bark_light:{union:[{polygon:[[11,14],[40,8],[42,10],[42,12],[12,18]]},{line:[[21,3],[26,11]]}],z:3},
-  bark_top:{union:[{line:[[13,14],[25,12]]},{line:[[29,11],[39,9]]},{rect:[16,16,5,1]},{rect:[21,3,1,2]}],z:4},
-  cut:{ellipse:[8,19,3,5],z:5},
-  cut_ring:{points:[[8,17],[9,18],[9,19],[9,20],[8,21],[7,20],[7,19],[7,18]],z:6},
-  moss:{union:[{rect:[30,9,6,2]},{rect:[31,11,3,1]},{rect:[17,22,5,1]}],z:6},
-  crack:{union:[{line:[[14,21],[24,19]]},{line:[[28,18],[38,16]]},{line:[[17,24],[23,23]]}],z:5}
+  bark_light:{union:[{polygon:[[7,11],[26,6],[28,7],[28,9],[8,14]]},{line:[[14,2],[17,8]]}],z:3},
+  bark_top:{union:[{line:[[9,11],[16,9]]},{line:[[20,8],[26,6]]},{rect:[11,12,4,1]},{points:[[14,2],[14,3]]}],z:4},
+  cut:{ellipse:[5,14,2,4],z:5},
+  cut_ring:{points:[[5,12],[6,13],[6,14],[6,15],[5,16],[4,15],[4,14],[4,13]],z:6},
+  moss:{union:[{rect:[21,6,4,2]},{rect:[22,8,2,1]},{rect:[11,16,4,1]}],z:6},
+  crack:{union:[{line:[[10,15],[17,14]]},{line:[[20,12],[26,11]]},{line:[[13,17],[17,16]]}],z:5}
 }}
-{type:'sprite',name:'snag_stump',size:[48,32],palette:'water_mill',regions:{
+{type:'sprite',name:'snag_stump',size:[32,24],palette:'water_mill',regions:{
   // a drowned stump: sawn top, roots gripping the mud below it
-  bark:{union:[{polygon:[[15,8],[33,8],[33,18],[36,22],[32,27],[25,26],[20,28],[14,25],[12,22],[15,18]]},
-    {line:[[15,20],[9,22],[4,27]],thickness:3},{line:[[17,25],[13,29]],thickness:3},{line:[[33,20],[39,21],[43,25]],thickness:3},{line:[[30,25],[35,29]],thickness:3},{line:[[33,12],[37,10],[39,5]],thickness:2}],z:2},
+  bark:{union:[{polygon:[[9,5],[22,5],[22,13],[24,16],[21,20],[17,18],[13,20],[9,18],[8,15],[9,13]]},
+    {line:[[9,15],[5,17],[2,20]],thickness:2},{line:[[11,18],[9,21]],thickness:2},{line:[[22,14],[27,16],[29,19]],thickness:2},{line:[[20,18],[23,21]],thickness:2},{line:[[22,9],[25,7],[26,4]],thickness:2}],z:2},
   outline:{'auto-outline':'bark',thickness:1,z:1},
-  bark_light:{union:[{rect:[15,10,6,10]},{polygon:[[14,20],[20,20],[19,25],[15,24]]},{line:[[14,19],[9,21],[4,26]]},{line:[[33,19],[39,20]]},{line:[[34,11],[37,9],[38,5]]}],z:3},
-  bark_top:{union:[{rect:[15,12,2,8]},{line:[[12,20],[8,21]]},{rect:[19,14,1,5]},{points:[[38,5],[38,6]]}],z:4},
-  crack:{union:[{line:[[24,14],[23,20],[25,25]]},{line:[[29,13],[30,21]]},{line:[[19,20],[18,25]]}],z:4},
-  cut:{ellipse:[24,8,9,4],z:5},
-  cut_ring:{base:{ellipse:[24,8,6,2]},subtract:[{ellipse:[24,8,4,1]}],z:6},
-  outline_top:{base:{ellipse:[24,8,10,5]},subtract:[{ellipse:[24,8,9,4]},{rect:[10,9,30,8]}],z:5},
-  moss:{union:[{rect:[27,11,5,2]},{rect:[29,13,3,2]},{rect:[8,21,3,1]},{rect:[37,20,3,1]}],z:7}
+  bark_light:{union:[{rect:[9,7,5,8]},{polygon:[[9,14],[13,14],[12,18],[10,17]]},{line:[[8,14],[5,16],[2,19]]},{line:[[23,14],[26,15]]},{line:[[23,8],[25,6],[26,4]]}],z:3},
+  bark_top:{union:[{rect:[9,8,1,6]},{line:[[7,15],[5,16]]},{rect:[12,10,1,4]},{points:[[25,4]]}],z:4},
+  crack:{union:[{line:[[16,10],[15,14],[16,17]]},{line:[[19,9],[20,15]]},{line:[[12,14],[12,17]]}],z:4},
+  outline_top:{base:{ellipse:[15,5,8,4]},subtract:[{ellipse:[15,5,7,3]},{rect:[6,6,20,5]}],z:5},
+  cut:{ellipse:[15,5,7,3],z:5},
+  cut_ring:{base:{ellipse:[15,5,5,2]},subtract:[{ellipse:[15,5,3,1]}],z:6},
+  moss:{union:[{rect:[18,7,3,2]},{rect:[19,9,2,2]},{rect:[4,16,2,1]},{rect:[25,15,2,1]}],z:7}
 }}
-{type:'sprite',name:'snag_brush',size:[48,32],palette:'water_mill',regions:{
+{type:'sprite',name:'snag_brush',size:[32,24],palette:'water_mill',regions:{
   // washed-up branches lying across each other, still in leaf at one end
-  bark:{union:[{line:[[3,25],[24,22],[44,25]],thickness:3},{line:[[5,17],[22,19],[43,14]],thickness:3},{line:[[8,28],[25,16],[34,7]],thickness:2},{line:[[13,10],[26,18],[39,28]],thickness:2},{line:[[34,8],[40,6]],thickness:2}],z:2},
+  bark:{union:[{line:[[2,18],[16,16],[29,18]],thickness:2},{line:[[3,12],[15,14],[29,10]],thickness:2},{line:[[5,21],[17,12],[23,5]],thickness:2},{line:[[8,7],[18,14],[26,21]],thickness:2}],z:2},
+  shadow:{polygon:[[11,14],[20,13],[24,17],[16,19],[9,18]],z:1},
   outline:{'auto-outline':'bark',thickness:1,z:1},
-  shadow:{polygon:[[16,20],[30,19],[35,24],[24,26],[14,25]],z:1},
-  bark_light:{union:[{line:[[3,24],[24,21],[43,24]]},{line:[[5,16],[22,18],[42,13]]},{line:[[8,28],[25,16],[34,7]]},{line:[[13,10],[21,15]]}],z:3},
-  bark_top:{union:[{rect:[6,23,5,1]},{rect:[8,16,5,1]},{rect:[32,15,4,1]},{rect:[33,22,4,1]},{points:[[29,12],[30,11],[14,10]]}],z:4},
-  cut:{union:[{rect:[2,24,2,2]},{rect:[4,16,2,2]},{rect:[43,13,2,2]}],z:5},
-  outline_top:{union:[{ellipse:[34,7,7,4]},{ellipse:[41,9,5,4]},{ellipse:[13,10,6,4]},{ellipse:[38,27,5,3]}],z:4},
-  leaf_dark:{union:[{ellipse:[34,7,6,3]},{ellipse:[41,9,4,3]},{ellipse:[13,10,5,3]},{ellipse:[38,27,4,2]}],z:5},
-  leaf:{union:[{ellipse:[34,6,4,2]},{ellipse:[41,8,2,1]},{ellipse:[12,9,3,1]},{rect:[37,26,4,1]}],z:6},
-  leaf_mid:{union:[{rect:[31,5,4,1]},{rect:[40,7,2,1]},{rect:[10,9,3,1]}],z:7}
+  bark_light:{union:[{line:[[2,18],[16,16],[28,18]]},{line:[[3,12],[15,14],[28,10]]},{line:[[5,21],[17,12],[23,5]]},{line:[[8,7],[14,11]]}],z:3},
+  bark_top:{union:[{rect:[5,17,3,1]},{rect:[5,12,3,1]},{rect:[22,11,3,1]},{points:[[20,8],[9,8],[23,17],[24,17]]}],z:4},
+  cut:{union:[{rect:[1,17,2,2]},{rect:[2,11,2,2]},{rect:[28,9,2,2]}],z:5},
+  leaf_dark:{union:[{polygon:[[17,9],[16,6],[19,5],[19,2],[22,3],[25,1],[26,4],[30,4],[28,7],[30,10],[26,10],[24,12],[21,9]]},{points:[[12,17],[13,18],[7,10],[8,10]]}],z:5},
+  outline_top:{'auto-outline':'leaf_dark',thickness:1,z:3},
+  leaf:{union:[{polygon:[[18,7],[20,5],[24,3],[26,5],[25,7],[21,8]]},{rect:[27,5,2,1]},{rect:[25,9,2,1]},{rect:[12,17,1,1]},{rect:[7,10,1,1]}],z:6},
+  leaf_mid:{union:[{rect:[20,4,2,1]},{rect:[23,3,2,1]},{rect:[18,6,2,1]},{rect:[22,6,3,1]}],z:7}
 }}
-
 // ---------------------------------------------------------------- the sluice
 // One gate, two ways out: the left arch feeds the town, the right one the pool.
-// Drawn at the scale of the town buildings, as is the mill.
 {type:'sprite',name:'sluice_town',size:[48,40],palette:'water_mill',regions:{
   shadow:{union:[{rect:[44,11,4,24]},{rect:[5,33,43,4]}]},
   stone:{rect:[2,11,42,22]},
@@ -237,92 +235,110 @@
 
 // ---------------------------------------------------------------- the mill
 // The house, the wheel and the water are separate sprites; the compositions
-// below stack them into the four pictures the game uses.
-{type:'sprite',name:'mill_house',size:[40,48],palette:'water_mill',regions:{
-  shadow:{union:[{rect:[27,20,3,26]},{rect:[6,45,33,3]}]},
+// below stack them into the four pictures the game uses. The door is 25 high.
+{type:'sprite',name:'mill_house',size:[56,72],palette:'water_mill',regions:{
+  shadow:{union:[{rect:[38,28,3,40]},{rect:[8,69,48,3]}]},
   // roof: same bands and nail dots as the cottages
-  roof_dark:{polygon:[[10,1],[20,1],[30,17],[0,17]]},
-  roof:{polygon:[[11,2],[19,2],[28,16],[2,16]]},
-  eave:{union:[{rect:[9,5,12,1]},{rect:[6,9,18,1]},{rect:[4,13,22,1]},{rect:[1,18,29,1]}]},
-  post:{union:[{rect:[0,19,31,1]},{rect:[3,20,2,24]},{rect:[25,20,2,24]},{points:[[8,7],[21,7],[6,11],[23,11],[4,15],[10,15],[20,15],[25,15]]}]},
-  wall:{rect:[5,20,20,24]},
-  wall_seam:{union:[{rect:[5,24,20,1]},{rect:[5,29,2,1]},{rect:[5,34,2,1]},{rect:[5,39,2,1]},{rect:[15,29,10,1]}]},
-  door_edge:{rect:[6,27,10,17]},
-  door:{rect:[7,28,8,16]},
-  door_shine:{rect:[8,30,1,12]},
-  brass:{rect:[13,36,1,2]},
-  sill:{rect:[4,44,22,1]},
-  footing:{rect:[3,45,24,1]},
-  step:{rect:[6,44,10,2]},
-  stone:{rect:[16,44,23,2]},
-  stone_dark:{union:[{rect:[21,45,1,1]},{rect:[27,45,1,1]},{rect:[33,45,1,1]}]}
+  roof_dark:{polygon:[[14,1],[28,1],[42,25],[0,25]]},
+  roof:{polygon:[[15,2],[27,2],[40,24],[2,24]]},
+  eave:{union:[{rect:[13,6,17,1]},{rect:[10,10,23,1]},{rect:[8,14,27,1]},{rect:[6,18,31,1]},{rect:[3,22,37,1]},{rect:[1,26,41,1]}]},
+  post:{union:[{rect:[0,27,43,1]},{rect:[4,28,2,40]},{rect:[36,28,2,40]},{points:[[14,4],[28,4],[13,8],[30,8],[11,12],[31,12],[9,16],[13,16],[29,16],[33,16],[6,20],[12,20],[18,20],[24,20],[30,20],[36,20],[5,24],[14,24],[23,24],[32,24]]}]},
+  wall:{rect:[6,28,30,40]},
+  wall_dark:{rect:[6,28,30,1]},
+  wall_seam:{union:[{rect:[6,32,3,1]},{rect:[19,32,17,1]},{rect:[6,38,3,1]},{rect:[19,38,17,1]},{rect:[20,44,16,1]},{rect:[20,50,16,1]},{rect:[20,56,16,1]},{rect:[20,62,16,1]}]},
+  // the miller's sign: an ear of wheat
+  sign_edge:{rect:[9,30,10,9]},
+  sill:{union:[{rect:[10,31,8,7]},{rect:[5,68,16,1]}]},
+  wheat:{union:[{rect:[14,31,1,7]},{rect:[13,32,1,1]},{rect:[15,32,1,1]},{rect:[12,33,1,1]},{rect:[16,33,1,1]},{rect:[13,34,1,1]},{rect:[15,34,1,1]}]},
+  door_edge:{rect:[7,41,13,27]},
+  door:{rect:[8,42,11,26]},
+  door_shine:{union:[{rect:[9,44,1,21]},{rect:[13,44,1,21]}]},
+  iron:{union:[{rect:[8,47,6,1]},{rect:[8,60,6,1]}]},
+  brass:{rect:[17,54,1,3]},
+  footing:{rect:[4,69,17,1]},
+  step:{rect:[7,68,13,2]},
+  stone:{rect:[20,69,36,1]},
+  stone_dark:{union:[{rect:[27,69,1,1]},{rect:[34,69,1,1]},{rect:[41,69,1,1]},{rect:[48,69,1,1]}]}
 }}
 // loft window, lit while the mill works
-{type:'sprite',name:'mill_window_lit',size:[10,10],palette:'water_mill',regions:{
-  post:{rect:[0,0,10,9]}, lamp_top:{rect:[1,1,8,2]}, lamp:{rect:[1,3,8,5]}, pane_dark:{rect:[4,1,2,7]}, sill:{rect:[0,9,10,1]}
+{type:'sprite',name:'mill_window_lit',size:[15,13],palette:'water_mill',regions:{
+  post:{rect:[1,0,13,11]}, lamp:{rect:[2,1,11,9]}, lamp_top:{rect:[2,1,11,2]}, sign_edge:{union:[{rect:[7,1,1,9]},{rect:[2,5,11,1]}]}, sill:{rect:[0,11,15,1]}, wall_seam:{rect:[1,12,13,1]}
 }}
-{type:'sprite',name:'mill_window_dark',size:[10,10],palette:'water_mill',regions:{
-  post:{rect:[0,0,10,9]}, pane_dull:{rect:[1,1,8,2]}, pane_dark:{rect:[1,3,8,5]}, door_edge:{rect:[4,1,2,7]}, sill:{rect:[0,9,10,1]}
+{type:'sprite',name:'mill_window_dark',size:[15,13],palette:'water_mill',regions:{
+  post:{rect:[1,0,13,11]}, pane_dark:{rect:[2,1,11,9]}, pane_dull:{rect:[2,1,11,2]}, sign_edge:{union:[{rect:[7,1,1,9]},{rect:[2,5,11,1]}]}, sill:{rect:[0,11,15,1]}, wall_seam:{rect:[1,12,13,1]}
 }}
-{type:'sprite',name:'mill_flume',size:[40,48],palette:'water_mill',regions:{
-  post:{union:[{rect:[27,18,13,4]},{rect:[37,22,2,22]}]}, wall:{rect:[28,19,12,2]}, eave:{rect:[28,19,12,1]}
+{type:'sprite',name:'mill_flume',size:[56,72],palette:'water_mill',regions:{
+  post:{union:[{rect:[41,30,15,5]},{rect:[53,35,2,29]}]}, wall:{rect:[42,32,14,2]}, eave:{rect:[42,32,14,1]}, pit:{rect:[42,31,14,1]}
 }}
-{type:'sprite',name:'wheel_0',size:[40,48],palette:'water_mill',regions:{
-  pit:{circle:[28,33,9]},
-  paddle:{union:[{line:[[37,33],[39,33]],thickness:2},{line:[[19,33],[17,33]],thickness:2},{line:[[28,24],[28,22]],thickness:2},{line:[[28,42],[28,44]],thickness:2},{line:[[34,39],[36,41]],thickness:2},{line:[[22,27],[20,25]],thickness:2},{line:[[34,27],[36,25]],thickness:2},{line:[[22,39],[20,41]],thickness:2}]},
-  spoke:{union:[{line:[[20,33],[36,33]]},{line:[[28,25],[28,41]]},{line:[[22,27],[34,39]]},{line:[[22,39],[34,27]]}]},
-  wheel_dark:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,7]}]},
-  wheel:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,8]}]},
-  hub:{circle:[28,33,2]}, hub_light:{rect:[27,32,2,1]}
+{type:'sprite',name:'wheel_0',size:[56,72],palette:'water_mill',regions:{
+  pit:{circle:[39,51,13]},
+  paddle_edge:{union:[{line:[[51,51],[54,51]],thickness:4},{line:[[27,51],[24,51]],thickness:4},{line:[[39,63],[39,66]],thickness:4},{line:[[39,39],[39,36]],thickness:4},{line:[[47,59],[50,62]],thickness:4},{line:[[31,59],[28,62]],thickness:4},{line:[[47,43],[50,40]],thickness:4},{line:[[31,43],[28,40]],thickness:4}]},
+  paddle:{union:[{line:[[51,51],[54,51]],thickness:2},{line:[[27,51],[24,51]],thickness:2},{line:[[39,63],[39,66]],thickness:2},{line:[[39,39],[39,36]],thickness:2},{line:[[47,59],[50,62]],thickness:2},{line:[[31,59],[28,62]],thickness:2},{line:[[47,43],[50,40]],thickness:2},{line:[[31,43],[28,40]],thickness:2}]},
+  spoke:{union:[{line:[[28,51],[50,51]],thickness:2},{line:[[39,40],[39,62]],thickness:2},{line:[[31,43],[47,59]],thickness:2},{line:[[31,59],[47,43]],thickness:2}]},
+  wheel_dark:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,10]}]},
+  wheel:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,11]}]},
+  wheel_light:{points:[[30,41],[31,40],[32,40],[33,39],[34,39],[29,42],[28,43],[28,44],[27,45]]},
+  hub:{circle:[39,51,3]}, hub_light:{rect:[37,49,3,2]}
 }}
-{type:'sprite',name:'wheel_1',size:[40,48],palette:'water_mill',regions:{
-  pit:{circle:[28,33,9]},
-  paddle:{union:[{line:[[37,35],[39,36]],thickness:2},{line:[[19,31],[17,30]],thickness:2},{line:[[26,42],[25,44]],thickness:2},{line:[[30,24],[31,22]],thickness:2},{line:[[33,41],[34,43]],thickness:2},{line:[[24,25],[23,23]],thickness:2},{line:[[36,28],[38,27]],thickness:2},{line:[[20,38],[18,39]],thickness:2}]},
-  spoke:{union:[{line:[[20,31],[36,35]]},{line:[[30,25],[26,41]]},{line:[[24,26],[32,40]]},{line:[[21,37],[35,29]]}]},
-  wheel_dark:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,7]}]},
-  wheel:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,8]}]},
-  hub:{circle:[28,33,2]}, hub_light:{rect:[27,32,2,1]}
+{type:'sprite',name:'wheel_1',size:[56,72],palette:'water_mill',regions:{
+  pit:{circle:[39,51,13]},
+  paddle_edge:{union:[{line:[[51,54],[53,55]],thickness:4},{line:[[36,63],[35,65]],thickness:4},{line:[[27,48],[25,47]],thickness:4},{line:[[42,39],[43,37]],thickness:4},{line:[[45,61],[47,64]],thickness:4},{line:[[29,57],[26,59]],thickness:4},{line:[[33,41],[31,38]],thickness:4},{line:[[49,45],[52,43]],thickness:4}]},
+  paddle:{union:[{line:[[51,54],[53,55]],thickness:2},{line:[[36,63],[35,65]],thickness:2},{line:[[27,48],[25,47]],thickness:2},{line:[[42,39],[43,37]],thickness:2},{line:[[45,61],[47,64]],thickness:2},{line:[[29,57],[26,59]],thickness:2},{line:[[33,41],[31,38]],thickness:2},{line:[[49,45],[52,43]],thickness:2}]},
+  spoke:{union:[{line:[[28,48],[50,54]],thickness:2},{line:[[42,40],[36,62]],thickness:2},{line:[[33,41],[45,61]],thickness:2},{line:[[29,57],[49,45]],thickness:2}]},
+  wheel_dark:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,10]}]},
+  wheel:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,11]}]},
+  wheel_light:{points:[[30,41],[31,40],[32,40],[33,39],[34,39],[29,42],[28,43],[28,44],[27,45]]},
+  hub:{circle:[39,51,3]}, hub_light:{rect:[37,49,3,2]}
 }}
-{type:'sprite',name:'wheel_2',size:[40,48],palette:'water_mill',regions:{
-  pit:{circle:[28,33,9]},
-  paddle:{union:[{line:[[36,37],[38,39]],thickness:2},{line:[[20,28],[18,27]],thickness:2},{line:[[24,41],[22,43]],thickness:2},{line:[[33,25],[34,23]],thickness:2},{line:[[30,42],[31,44]],thickness:2},{line:[[26,24],[25,22]],thickness:2},{line:[[37,31],[39,30]],thickness:2},{line:[[19,35],[17,36]],thickness:2}]},
-  spoke:{union:[{line:[[21,29],[35,37]]},{line:[[32,26],[24,40]]},{line:[[26,25],[30,41]]},{line:[[20,35],[36,31]]}]},
-  wheel_dark:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,7]}]},
-  wheel:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,8]}]},
-  hub:{circle:[28,33,2]}, hub_light:{rect:[27,32,2,1]}
+{type:'sprite',name:'wheel_2',size:[56,72],palette:'water_mill',regions:{
+  pit:{circle:[39,51,13]},
+  paddle_edge:{union:[{line:[[49,57],[52,59]],thickness:4},{line:[[33,61],[31,64]],thickness:4},{line:[[29,45],[26,43]],thickness:4},{line:[[45,41],[47,38]],thickness:4},{line:[[42,63],[43,65]],thickness:4},{line:[[27,54],[25,55]],thickness:4},{line:[[36,39],[35,37]],thickness:4},{line:[[51,48],[53,47]],thickness:4}]},
+  paddle:{union:[{line:[[49,57],[52,59]],thickness:2},{line:[[33,61],[31,64]],thickness:2},{line:[[29,45],[26,43]],thickness:2},{line:[[45,41],[47,38]],thickness:2},{line:[[42,63],[43,65]],thickness:2},{line:[[27,54],[25,55]],thickness:2},{line:[[36,39],[35,37]],thickness:2},{line:[[51,48],[53,47]],thickness:2}]},
+  spoke:{union:[{line:[[29,45],[49,57]],thickness:2},{line:[[45,41],[33,61]],thickness:2},{line:[[36,40],[42,62]],thickness:2},{line:[[28,54],[50,48]],thickness:2}]},
+  wheel_dark:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,10]}]},
+  wheel:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,11]}]},
+  wheel_light:{points:[[30,41],[31,40],[32,40],[33,39],[34,39],[29,42],[28,43],[28,44],[27,45]]},
+  hub:{circle:[39,51,3]}, hub_light:{rect:[37,49,3,2]}
 }}
-{type:'sprite',name:'wheel_still',size:[40,48],palette:'water_mill',regions:{
-  pit:{circle:[28,33,9]},
-  paddle:{union:[{line:[[19,31],[17,30]],thickness:2},{line:[[26,42],[25,44]],thickness:2},{line:[[30,24],[31,22]],thickness:2},{line:[[24,25],[23,23]],thickness:2},{line:[[36,28],[38,27]],thickness:2},{line:[[36,36],[36,39]],thickness:2}]},
-  spoke:{union:[{line:[[20,31],[36,35]]},{line:[[30,25],[28,33]]},{line:[[24,26],[32,40]]},{line:[[21,37],[35,29]]}]},
-  wheel_dark:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,7]}]},
-  wheel:{base:{circle:[28,33,9]},subtract:[{circle:[28,33,8]}]},
-  hub:{circle:[28,33,2]}, stone_dark:{rect:[27,32,2,1]}
+// at rest: two paddles gone, one hanging, half a spoke missing
+{type:'sprite',name:'wheel_still',size:[56,72],palette:'water_mill',regions:{
+  pit:{circle:[39,51,13]},
+  paddle_edge:{union:[{line:[[36,63],[35,65]],thickness:4},{line:[[27,48],[25,47]],thickness:4},{line:[[42,39],[43,37]],thickness:4},{line:[[29,57],[26,59]],thickness:4},{line:[[33,41],[31,38]],thickness:4},{line:[[49,45],[52,43]],thickness:4},{line:[[51,55],[50,59]],thickness:4}]},
+  paddle:{union:[{line:[[36,63],[35,65]],thickness:2},{line:[[27,48],[25,47]],thickness:2},{line:[[42,39],[43,37]],thickness:2},{line:[[29,57],[26,59]],thickness:2},{line:[[33,41],[31,38]],thickness:2},{line:[[49,45],[52,43]],thickness:2},{line:[[51,55],[50,59]],thickness:2}]},
+  spoke:{union:[{line:[[28,48],[50,54]],thickness:2},{line:[[42,40],[39,50]],thickness:2},{line:[[33,41],[45,61]],thickness:2},{line:[[29,57],[49,45]],thickness:2}]},
+  wheel_dark:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,10]}]},
+  wheel:{base:{circle:[39,51,13]},subtract:[{circle:[39,51,11]}]},
+  wheel_light:{points:[[30,41],[31,40],[32,40],[33,39],[34,39],[29,42],[28,43],[28,44],[27,45]]},
+  hub:{circle:[39,51,3]}, stone_dark:{rect:[37,49,3,2]}
 }}
 // water over the wheel and in the race, one per frame
-{type:'sprite',name:'mill_water_0',size:[40,48],palette:'water_mill',regions:{
-  water:{union:[{rect:[31,18,9,1]},{rect:[33,21,3,3]},{rect:[36,24,3,18]},{rect:[17,43,23,3]}]},
-  water_light:{union:[{rect:[33,18,5,1]},{rect:[36,25,1,16]},{rect:[38,28,1,10]},{rect:[19,44,5,1]},{rect:[28,45,5,1]}]},
-  glint:{union:[{rect:[34,21,1,2]},{rect:[37,26,1,4]},{rect:[37,35,1,3]},{rect:[34,42,6,1]},{rect:[21,43,3,1]}]}
+{type:'sprite',name:'mill_water_0',size:[56,72],palette:'water_mill',regions:{
+  water:{union:[{rect:[42,31,14,1]},{rect:[46,35,5,3]},{rect:[49,37,5,27]},{rect:[21,64,35,5]}]},
+  water_shade:{union:[{rect:[21,64,35,1]},{rect:[53,38,1,24]}]},
+  water_light:{union:[{rect:[47,35,1,3]},{rect:[50,38,1,24]},{rect:[47,31,5,1]},{rect:[24,67,6,1]},{rect:[36,64,6,1]},{rect:[46,67,6,1]}]},
+  glint:{union:[{rect:[48,35,2,1]},{rect:[51,40,1,5]},{rect:[51,52,1,4]},{rect:[49,62,7,1]},{rect:[27,65,4,1]},{rect:[40,66,3,1]}]}
 }}
-{type:'sprite',name:'mill_water_1',size:[40,48],palette:'water_mill',regions:{
-  water:{union:[{rect:[31,18,9,1]},{rect:[33,21,3,3]},{rect:[36,24,3,18]},{rect:[17,43,23,3]}]},
-  water_light:{union:[{rect:[31,18,5,1]},{rect:[36,25,1,16]},{rect:[38,30,1,10]},{rect:[21,44,5,1]},{rect:[30,45,5,1]}]},
-  glint:{union:[{rect:[34,22,1,2]},{rect:[37,29,1,4]},{rect:[37,38,1,3]},{rect:[33,42,5,1]},{rect:[25,43,3,1]}]}
+{type:'sprite',name:'mill_water_1',size:[56,72],palette:'water_mill',regions:{
+  water:{union:[{rect:[42,31,14,1]},{rect:[46,35,5,3]},{rect:[49,37,5,27]},{rect:[21,64,35,5]}]},
+  water_shade:{union:[{rect:[21,64,35,1]},{rect:[53,38,1,24]}]},
+  water_light:{union:[{rect:[47,35,1,3]},{rect:[50,38,1,24]},{rect:[43,31,5,1]},{rect:[28,67,6,1]},{rect:[40,64,6,1]},{rect:[50,67,6,1]}]},
+  glint:{union:[{rect:[48,35,2,1]},{rect:[51,44,1,5]},{rect:[51,56,1,4]},{rect:[48,62,6,1]},{rect:[31,65,4,1]},{rect:[44,66,3,1]}]}
 }}
-{type:'sprite',name:'mill_water_2',size:[40,48],palette:'water_mill',regions:{
-  water:{union:[{rect:[31,18,9,1]},{rect:[33,21,3,3]},{rect:[36,24,3,18]},{rect:[17,43,23,3]}]},
-  water_light:{union:[{rect:[35,18,5,1]},{rect:[36,25,1,16]},{rect:[38,26,1,10]},{rect:[17,44,5,1]},{rect:[26,45,5,1]}]},
-  glint:{union:[{rect:[34,21,1,1]},{rect:[37,24,1,2]},{rect:[37,32,1,4]},{rect:[35,42,5,1]},{rect:[18,43,3,1]}]}
+{type:'sprite',name:'mill_water_2',size:[56,72],palette:'water_mill',regions:{
+  water:{union:[{rect:[42,31,14,1]},{rect:[46,35,5,3]},{rect:[49,37,5,27]},{rect:[21,64,35,5]}]},
+  water_shade:{union:[{rect:[21,64,35,1]},{rect:[53,38,1,24]}]},
+  water_light:{union:[{rect:[47,35,1,3]},{rect:[50,38,1,24]},{rect:[51,31,5,1]},{rect:[32,67,6,1]},{rect:[44,64,6,1]},{rect:[22,67,4,1]}]},
+  glint:{union:[{rect:[48,35,2,1]},{rect:[51,48,1,5]},{rect:[51,38,1,3]},{rect:[50,62,6,1]},{rect:[23,65,4,1]},{rect:[36,66,3,1]}]}
 }}
-{type:'sprite',name:'mill_race_dry',size:[40,48],palette:'water_mill',regions:{
-  bank_dark:{rect:[17,42,23,4]}, mud_dry:{rect:[17,43,23,3]}, crack:{union:[{line:[[19,44],[23,45],[27,44],[31,45],[36,44]]},{points:[[27,43],[31,43]]}]},
-  straw:{union:[{line:[[36,43],[35,39]]},{line:[[37,43],[38,38]]},{line:[[19,43],[18,40]]},{line:[[37,43],[37,40]]}]}
+{type:'sprite',name:'mill_race_dry',size:[56,72],palette:'water_mill',regions:{
+  bank_dark:{rect:[21,63,35,6]}, mud_dry:{rect:[21,65,35,4]}, plate:{rect:[21,65,35,1]},
+  crack:{union:[{line:[[23,67],[28,66],[33,68],[39,66],[45,68],[51,66],[55,67]]},{points:[[28,67],[28,68],[39,67],[39,68],[51,67]]}]},
+  straw:{union:[{line:[[54,65],[52,60]]},{line:[[55,65],[55,59]]},{line:[[23,65],[21,61]]},{line:[[24,65],[25,62]]}]}
 }}
-{type:'composition',name:'mill_turning_0',size:[40,48],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:10,y:4},{sprite:'wheel_0',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_0',x:0,y:0}]}
-{type:'composition',name:'mill_turning_1',size:[40,48],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:10,y:4},{sprite:'wheel_1',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_1',x:0,y:0}]}
-{type:'composition',name:'mill_turning_2',size:[40,48],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:10,y:4},{sprite:'wheel_2',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_2',x:0,y:0}]}
-{type:'composition',name:'mill_standing',size:[40,48],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_dark',x:10,y:4},{sprite:'mill_race_dry',x:0,y:0},{sprite:'wheel_still',x:0,y:0},{sprite:'mill_flume',x:0,y:0}]}
+{type:'composition',name:'mill_turning_0',size:[56,72],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:14,y:7},{sprite:'wheel_0',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_0',x:0,y:0}]}
+{type:'composition',name:'mill_turning_1',size:[56,72],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:14,y:7},{sprite:'wheel_1',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_1',x:0,y:0}]}
+{type:'composition',name:'mill_turning_2',size:[56,72],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_lit',x:14,y:7},{sprite:'wheel_2',x:0,y:0},{sprite:'mill_flume',x:0,y:0},{sprite:'mill_water_2',x:0,y:0}]}
+{type:'composition',name:'mill_standing',size:[56,72],layers:[{sprite:'mill_house',x:0,y:0},{sprite:'mill_window_dark',x:14,y:7},{sprite:'mill_race_dry',x:0,y:0},{sprite:'wheel_still',x:0,y:0},{sprite:'mill_flume',x:0,y:0}]}
 
 // ---------------------------------------------------------------- the garden
 // Raised beds, one 32 x 32 tile each: cabbages, climbing beans, squash.
@@ -384,12 +400,14 @@
 }}
 
 // ---------------------------------------------------------------- the window
-// Covers a cottage window exactly: put it at (10, 29) or (47, 29) of town_house.
-{type:'sprite',name:'window_shuttered',size:[15,16],palette:'water_mill',regions:{
-  post:{rect:[1,0,13,14]},
-  shutter:{union:[{rect:[2,1,5,12]},{rect:[8,1,5,12]}]},
-  shutter_dark:{union:[{rect:[2,3,5,1]},{rect:[2,5,5,1]},{rect:[2,7,5,1]},{rect:[2,9,5,1]},{rect:[2,11,5,1]},{rect:[8,3,5,1]},{rect:[8,5,5,1]},{rect:[8,7,5,1]},{rect:[8,9,5,1]},{rect:[8,11,5,1]}]},
-  shutter_light:{union:[{rect:[2,1,5,1]},{rect:[8,1,5,1]}]},
-  brass:{rect:[6,6,3,2]},
-  sill:{rect:[0,14,15,2]}
+// A whole closed window with its sill. At 3 units per pixel it covers the
+// windows of the present cottages, frame and all.
+{type:'sprite',name:'window_shuttered',size:[20,22],palette:'water_mill',regions:{
+  post:{rect:[1,0,18,19]},
+  shutter:{union:[{rect:[2,1,7,17]},{rect:[11,1,7,17]}]},
+  shutter_dark:{union:[{rect:[3,4,5,1]},{rect:[3,6,5,1]},{rect:[3,8,5,1]},{rect:[3,11,5,1]},{rect:[3,13,5,1]},{rect:[3,15,5,1]},{rect:[12,4,5,1]},{rect:[12,6,5,1]},{rect:[12,8,5,1]},{rect:[12,11,5,1]},{rect:[12,13,5,1]},{rect:[12,15,5,1]},{rect:[8,2,1,16]},{rect:[17,2,1,16]}]},
+  shutter_light:{union:[{rect:[2,1,7,1]},{rect:[11,1,7,1]},{rect:[2,2,1,15]},{rect:[11,2,1,15]}]},
+  brass:{rect:[7,9,6,1]},
+  sill:{rect:[0,19,20,2]},
+  wall_seam:{rect:[1,21,18,1]}
 }}
