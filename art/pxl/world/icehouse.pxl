@@ -1,0 +1,196 @@
+// The icehouse at the south edge of Brassleaf: half in the earth, under turf, with a
+// front of stone and a door as thick as an arm is long. Inside it is one round room of
+// stone, seen like the clinic: wall behind, open in front, the way in at the lower edge.
+// The warm colors are colors of palettes/earthy.pxl. It has no blue, so the stone in the
+// cold, the ice and the frost have the blues of water.pxl.
+{type: 'palette', name: 'icehouse', colors: {
+  shadow: '#38271f', outline: '#172422',
+  turf: '#6f9d55', turf_light: '#9dbc73', turf_top: '#bdd28c', turf_dark: '#285f52', turf_deep: '#173f39',
+  stone: '#cbbd98', stone_light: '#e2d3ad', stone_seam: '#9a7448', stone_dark: '#5a4534',
+  door_edge: '#241b18', door: '#7f4b2d', door_light: '#9b5a36', door_seam: '#4d3025', strap: '#302c27', brass: '#e0b96c',
+  wood: '#9b5a36', wood_light: '#bd8b57', wood_dark: '#4d3025',
+  wall: '#1d4459', wall_deep: '#172422', wall_light: '#25566e', wall_pale: '#2f6880', wall_seam: '#172422', wall_foot: '#172422',
+  floor: '#926741', floor_dark: '#5a4534', floor_light: '#bd8b57',
+  sawdust: '#d0a466', sawdust_light: '#e7d59e', sawdust_dark: '#b77942',
+  ice: '#5f9fb0', ice_top: '#cfe6dc', ice_light: '#9cc9d6', ice_dark: '#2f6880', glint: '#ffffff',
+  frost: '#9cc9d6', frost_light: '#cfe6dc', wet: '#5a4534', wet_light: '#5f9fb0',
+  day_far: '#ffd16a30', day_near: '#ffd16a5a', breath: '#cfe6dcb0', breath_light: '#ffffffc0',
+}}
+
+// ---------------------------------------------------------------- outside
+{type: 'sprite', name: 'icehouse_outside', size: [80, 50], palette: 'icehouse', regions: {
+  shadow: {rect: [6, 47, 72, 2], z: 0},
+  // the mound
+  outline: {intersect: [{ellipse: [40, 46, 39, 38]}, {rect: [0, 0, 80, 48]}], z: 1},
+  turf_deep: {intersect: [{ellipse: [40, 46, 38, 37]}, {rect: [0, 0, 80, 47]}], z: 2},
+  turf_dark: {intersect: [{ellipse: [38, 45, 36, 35]}, {rect: [0, 0, 80, 47]}], z: 3},
+  turf: {intersect: [{ellipse: [35, 42, 31, 31]}, {rect: [0, 0, 80, 44]}], z: 4},
+  turf_light: {union: [{rect: [22, 14, 9, 2]}, {rect: [17, 18, 6, 2]}, {rect: [12, 24, 5, 2]}, {rect: [48, 14, 6, 1]}, {rect: [8, 32, 4, 2]}, {rect: [16, 29, 4, 1]}, {rect: [57, 22, 4, 1]}, {rect: [60, 30, 4, 1]}, {rect: [9, 40, 5, 1]}, {rect: [63, 38, 4, 1]}], z: 5},
+  turf_top: {union: [{rect: [24, 14, 4, 1]}, {rect: [18, 18, 3, 1]}, {rect: [12, 24, 2, 1]}, {points: [[33, 11], [35, 10], [46, 10], [48, 11], [6, 37], [70, 34]]}], z: 6},
+  // a wooden hood over the vent at the top
+  wood_dark: {union: [{rect: [36, 3, 9, 7]}, {rect: [34, 2, 13, 2]}], z: 7},
+  wood: {rect: [37, 4, 7, 5], z: 8},
+  wood_light: {union: [{rect: [35, 1, 11, 2]}, {rect: [37, 5, 7, 1]}, {rect: [37, 7, 7, 1]}], z: 9},
+  // the stone front, stepping down on both sides
+  stone_dark: {union: [{rect: [26, 14, 28, 34]}, {rect: [20, 24, 40, 24]}, {rect: [13, 34, 54, 14]}], z: 10},
+  stone: {union: [{rect: [27, 15, 26, 32]}, {rect: [21, 25, 38, 22]}, {rect: [14, 35, 52, 12]}], z: 11},
+  stone_light: {union: [{rect: [27, 15, 26, 1]}, {rect: [21, 25, 6, 1]}, {rect: [53, 25, 6, 1]}, {rect: [14, 35, 7, 1]}, {rect: [59, 35, 7, 1]}], z: 13},
+  stone_seam: {union: [
+    {rect: [27, 20, 26, 1]}, {rect: [21, 29, 38, 1]}, {rect: [21, 34, 38, 1]}, {rect: [14, 39, 52, 1]}, {rect: [14, 43, 52, 1]},
+    {rect: [34, 16, 1, 4]}, {rect: [45, 16, 1, 4]}, {rect: [24, 25, 1, 4]}, {rect: [56, 30, 1, 4]}, {rect: [26, 30, 1, 4]}, {rect: [54, 25, 1, 4]},
+    {rect: [18, 35, 1, 4]}, {rect: [24, 35, 1, 4]}, {rect: [58, 35, 1, 4]}, {rect: [63, 35, 1, 4]}, {rect: [21, 40, 1, 3]}, {rect: [55, 40, 1, 3]}, {rect: [61, 40, 1, 3]}, {rect: [17, 44, 1, 3]}, {rect: [25, 44, 1, 3]}, {rect: [58, 44, 1, 3]}], z: 12},
+  // the door
+  door_edge: {rect: [30, 20, 20, 28], z: 14},
+  door: {rect: [32, 22, 16, 25], z: 15},
+  door_light: {union: [{rect: [32, 22, 16, 1]}, {rect: [32, 22, 1, 25]}, {rect: [37, 23, 1, 24]}, {rect: [43, 23, 1, 24]}], z: 16},
+  door_seam: {union: [{rect: [36, 23, 1, 24]}, {rect: [42, 23, 1, 24]}], z: 17},
+  strap: {union: [{rect: [32, 26, 13, 2]}, {rect: [32, 40, 13, 2]}], z: 18},
+  brass: {union: [{rect: [45, 33, 2, 3]}, {points: [[33, 26], [33, 40]]}], z: 19},
+  // cold air has left rime on the lintel
+  frost_light: {union: [{rect: [30, 20, 20, 1]}, {rect: [32, 21, 1, 3]}, {rect: [35, 21, 2, 2]}, {rect: [40, 21, 1, 4]}, {rect: [44, 21, 1, 2]}, {rect: [47, 21, 1, 3]}], z: 20},
+  frost: {union: [{points: [[32, 24], [40, 25], [47, 24], [36, 23]]}], z: 21},
+}}
+
+// The sledge that the ice travels on.
+{type: 'sprite', name: 'icehouse_sledge', size: [36, 24], palette: 'icehouse', regions: {
+  outline: {union: [{rect: [1, 14, 33, 6]}, {rect: [3, 19, 31, 4]}, {rect: [0, 12, 4, 5]}], z: 0},
+  wood_dark: {union: [{rect: [6, 18, 3, 3]}, {rect: [26, 18, 3, 3]}], z: 2},
+  strap: {rect: [4, 20, 29, 2], z: 1},
+  wood: {rect: [2, 15, 31, 4], z: 3},
+  wood_light: {union: [{rect: [2, 15, 31, 1]}, {rect: [1, 13, 2, 3]}], z: 4},
+  door_seam: {union: [{rect: [12, 16, 1, 3]}, {rect: [23, 16, 1, 3]}], z: 5},
+}}
+{type: 'sprite', name: 'icehouse_load', size: [36, 24], palette: 'icehouse', regions: {
+  outline: {rect: [7, 1, 21, 15], z: 0},
+  ice: {rect: [8, 6, 19, 9], z: 1},
+  ice_top: {rect: [8, 2, 19, 4], z: 2},
+  ice_light: {union: [{rect: [10, 7, 1, 5]}, {rect: [12, 7, 1, 3]}], z: 3},
+  ice_dark: {union: [{rect: [18, 6, 1, 9]}, {rect: [25, 7, 2, 8]}], z: 3},
+  glint: {rect: [10, 3, 5, 1], z: 3},
+  sawdust: {union: [{rect: [6, 13, 5, 3]}, {rect: [22, 14, 7, 2]}, {rect: [14, 14, 4, 2]}], z: 4},
+}}
+{type: 'composition', name: 'icehouse_sledge_loaded', size: [36, 24], layers: [{sprite: 'icehouse_sledge', x: 0, y: 0}, {sprite: 'icehouse_load', x: 0, y: 0}]}
+
+// ---------------------------------------------------------------- the room
+{type: 'sprite', name: 'icehouse_room', size: [320, 208], palette: 'icehouse', regions: {
+  wall_deep: {union: [{ellipse: [160, 92, 134, 88]}, {ellipse: [160, 124, 140, 66]}], z: 1},
+  wall: {ellipse: [160, 94, 129, 82], z: 2},
+  wall_light: {intersect: [{ellipse: [160, 94, 129, 82]}, {union: [
+    {rect: [74, 36, 26, 9]}, {rect: [132, 26, 24, 9]}, {rect: [190, 36, 28, 9]}, {rect: [52, 58, 24, 11]}, {rect: [108, 47, 26, 10]}, {rect: [164, 47, 26, 10]}, {rect: [222, 58, 26, 11]},
+    {rect: [84, 58, 22, 11]}, {rect: [36, 82, 26, 11]}, {rect: [66, 70, 24, 11]}, {rect: [230, 70, 24, 11]}, {rect: [258, 82, 26, 11]}, {rect: [206, 82, 22, 11]}, {rect: [96, 82, 24, 11]}, {rect: [150, 70, 26, 11]}]}], z: 3},
+  wall_pale: {intersect: [{ellipse: [160, 94, 129, 82]}, {union: [
+    {rect: [74, 36, 24, 1]}, {rect: [132, 26, 22, 1]}, {rect: [190, 36, 26, 1]}, {rect: [52, 58, 22, 1]}, {rect: [108, 47, 24, 1]}, {rect: [164, 47, 24, 1]}, {rect: [222, 58, 24, 1]},
+    {rect: [84, 58, 20, 1]}, {rect: [36, 82, 24, 1]}, {rect: [66, 70, 22, 1]}, {rect: [230, 70, 22, 1]}, {rect: [258, 82, 24, 1]}, {rect: [206, 82, 20, 1]}]}], z: 4},
+  // courses of stone, one above the other
+  wall_seam: {intersect: [{ellipse: [160, 94, 129, 82]}, {union: [
+    {rect: [20, 25, 280, 1]}, {rect: [20, 35, 280, 1]}, {rect: [20, 46, 280, 1]}, {rect: [20, 57, 280, 1]}, {rect: [20, 69, 280, 1]}, {rect: [20, 81, 280, 1]}, {rect: [20, 93, 280, 1]},
+    {rect: [130, 14, 1, 11]}, {rect: [186, 14, 1, 11]},
+    {rect: [102, 26, 1, 9]}, {rect: [131, 26, 1, 9]}, {rect: [156, 26, 1, 9]}, {rect: [184, 26, 1, 9]}, {rect: [214, 26, 1, 9]},
+    {rect: [73, 36, 1, 10]}, {rect: [100, 36, 1, 10]}, {rect: [128, 36, 1, 10]}, {rect: [160, 36, 1, 10]}, {rect: [189, 36, 1, 10]}, {rect: [218, 36, 1, 10]}, {rect: [246, 36, 1, 10]},
+    {rect: [56, 47, 1, 10]}, {rect: [80, 47, 1, 10]}, {rect: [107, 47, 1, 10]}, {rect: [134, 47, 1, 10]}, {rect: [163, 47, 1, 10]}, {rect: [190, 47, 1, 10]}, {rect: [220, 47, 1, 10]}, {rect: [250, 47, 1, 10]},
+    {rect: [51, 58, 1, 11]}, {rect: [76, 58, 1, 11]}, {rect: [106, 58, 1, 11]}, {rect: [136, 58, 1, 11]}, {rect: [166, 58, 1, 11]}, {rect: [196, 58, 1, 11]}, {rect: [221, 58, 1, 11]}, {rect: [248, 58, 1, 11]}, {rect: [272, 58, 1, 11]},
+    {rect: [40, 70, 1, 11]}, {rect: [65, 70, 1, 11]}, {rect: [90, 70, 1, 11]}, {rect: [120, 70, 1, 11]}, {rect: [149, 70, 1, 11]}, {rect: [176, 70, 1, 11]}, {rect: [204, 70, 1, 11]}, {rect: [229, 70, 1, 11]}, {rect: [254, 70, 1, 11]}, {rect: [278, 70, 1, 11]},
+    {rect: [62, 82, 1, 11]}, {rect: [95, 82, 1, 11]}, {rect: [120, 82, 1, 11]}, {rect: [205, 82, 1, 11]}, {rect: [228, 82, 1, 11]}, {rect: [257, 82, 1, 11]}]}], z: 5},
+  // the way the ice came in, up under the turf, shut with boards
+  wood_dark: {union: [{rect: [146, 34, 28, 20]}], z: 6},
+  wood: {union: [{rect: [148, 36, 7, 16]}, {rect: [157, 36, 7, 16]}, {rect: [166, 36, 6, 16]}], z: 7},
+  wood_light: {union: [{rect: [148, 36, 7, 1]}, {rect: [157, 36, 7, 1]}, {rect: [166, 36, 6, 1]}, {rect: [147, 43, 26, 2]}], z: 8},
+  // tongs on a nail
+  strap: {union: [{rect: [252, 58, 1, 3]}, {path: 'M252,61 C246,66 250,72 246,78', thickness: 2}, {path: 'M252,61 C258,66 254,72 258,78', thickness: 2}, {rect: [247, 77, 3, 1]}, {rect: [255, 77, 3, 1]}], z: 9},
+  brass: {rect: [252, 57, 1, 1], z: 10},
+  wall_foot: {ellipse: [160, 129, 134, 53], z: 11},
+  // the floor: trodden earth with sawdust strewn over it
+  floor: {union: [{ellipse: [160, 133, 131, 51]}, {rect: [138, 176, 44, 26]}], z: 12},
+  floor_dark: {union: [{rect: [40, 124, 14, 1]}, {rect: [62, 156, 16, 1]}, {rect: [98, 170, 18, 1]}, {rect: [208, 168, 16, 1]}, {rect: [252, 142, 14, 1]}, {rect: [116, 122, 10, 1]}, {rect: [90, 134, 12, 1]}, {rect: [200, 150, 9, 1]}, {rect: [150, 130, 11, 1]}, {rect: [138, 200, 44, 2]}], z: 13},
+  floor_light: {union: [{rect: [72, 116, 9, 1]}, {rect: [104, 146, 12, 1]}, {rect: [136, 118, 10, 1]}, {rect: [64, 142, 8, 1]}, {rect: [124, 158, 8, 1]}, {rect: [186, 164, 10, 1]}, {rect: [240, 156, 9, 1]}, {rect: [148, 182, 9, 1]}, {rect: [166, 190, 10, 1]}], z: 13},
+  sawdust: {union: [{rect: [96, 124, 5, 1]}, {rect: [128, 138, 6, 1]}, {rect: [174, 128, 7, 1]}, {rect: [214, 136, 6, 1]}, {rect: [146, 150, 5, 1]}, {rect: [82, 150, 4, 1]}, {rect: [228, 150, 5, 1]}, {rect: [176, 144, 4, 1]}, {rect: [112, 162, 4, 1]}, {rect: [190, 176, 5, 1]}, {rect: [150, 170, 6, 1]}, {points: [[104, 128], [140, 142], [182, 134], [206, 144], [158, 158], [122, 150], [236, 142], [92, 160], [170, 166], [218, 160], [154, 188], [172, 184]]}], z: 14},
+}}
+
+// Day and warm air on the floor, as far as they reach through the open door.
+{type: 'sprite', name: 'icehouse_day', size: [240, 92], palette: 'icehouse', regions: {
+  day_far: {intersect: [{ellipse: [120, 86, 112, 74]}, {union: [{ellipse: [120, 23, 131, 51]}, {rect: [98, 66, 44, 26]}]}], z: 1},
+  day_near: {intersect: [{ellipse: [120, 86, 70, 46]}, {union: [{ellipse: [120, 23, 131, 51]}, {rect: [98, 66, 44, 26]}]}], z: 2},
+}}
+{type: 'sprite', name: 'icehouse_day_rain', size: [240, 92], palette: 'icehouse', regions: {
+  day_far: {intersect: [{ellipse: [120, 86, 56, 37]}, {union: [{ellipse: [120, 23, 131, 51]}, {rect: [98, 66, 44, 26]}]}], z: 1},
+}}
+
+// The door leaf from inside: swung into the room, and shut across the way in.
+{type: 'sprite', name: 'icehouse_door_open', size: [14, 40], palette: 'icehouse', regions: {
+  door_edge: {rect: [1, 0, 12, 40], z: 0},
+  door: {union: [{rect: [2, 1, 10, 9]}, {rect: [2, 11, 10, 28]}], z: 1},
+  door_light: {union: [{rect: [2, 1, 10, 2]}, {rect: [2, 11, 1, 28]}], z: 2},
+  door_seam: {union: [{rect: [2, 10, 10, 1]}, {rect: [7, 11, 1, 28]}], z: 3},
+  strap: {union: [{rect: [2, 16, 10, 2]}, {rect: [2, 31, 10, 2]}], z: 4},
+  brass: {rect: [9, 23, 2, 3], z: 5},
+}}
+{type: 'sprite', name: 'icehouse_door_shut', size: [48, 18], palette: 'icehouse', regions: {
+  door_edge: {rect: [0, 0, 48, 18], z: 0},
+  door: {union: [{rect: [1, 1, 46, 7]}, {rect: [1, 9, 46, 8]}], z: 1},
+  door_light: {union: [{rect: [1, 1, 46, 2]}, {rect: [1, 9, 46, 1]}], z: 2},
+  door_seam: {union: [{rect: [12, 3, 1, 14]}, {rect: [24, 3, 1, 14]}, {rect: [36, 3, 1, 14]}], z: 3},
+  strap: {union: [{rect: [5, 2, 3, 15]}, {rect: [40, 2, 3, 15]}], z: 4},
+  brass: {rect: [22, 11, 5, 2], z: 5},
+}}
+
+// Blocks from the pond, laid in sawdust, as long as the cold keeps them.
+{type: 'sprite', name: 'icehouse_block', size: [30, 20], palette: 'icehouse', regions: {
+  outline: {rect: [0, 0, 30, 20], z: 0},
+  ice: {rect: [1, 7, 28, 12], z: 1},
+  ice_top: {rect: [1, 1, 28, 6], z: 2},
+  ice_light: {union: [{rect: [4, 8, 1, 8]}, {rect: [6, 8, 1, 5]}, {rect: [17, 9, 1, 4]}], z: 3},
+  ice_dark: {union: [{rect: [26, 7, 3, 12]}, {rect: [10, 12, 1, 5]}, {rect: [11, 14, 6, 1]}, {rect: [1, 18, 28, 1]}], z: 3},
+  glint: {union: [{rect: [3, 2, 9, 1]}, {rect: [3, 3, 2, 1]}, {rect: [20, 4, 5, 1]}], z: 3},
+}}
+{type: 'sprite', name: 'icehouse_packing', size: [132, 14], palette: 'icehouse', regions: {
+  sawdust_dark: {union: [{ellipse: [66, 8, 65, 5]}], z: 0},
+  sawdust: {union: [{ellipse: [66, 6, 63, 4]}, {rect: [8, 5, 20, 4]}, {rect: [90, 3, 26, 5]}], z: 1},
+  sawdust_light: {union: [{rect: [12, 4, 10, 1]}, {rect: [40, 3, 12, 1]}, {rect: [70, 3, 9, 1]}, {rect: [94, 3, 14, 1]}, {points: [[4, 11], [30, 12], [62, 13], [104, 12], [128, 10]]}], z: 2},
+}}
+{type: 'sprite', name: 'icehouse_layer', size: [100, 5], palette: 'icehouse', regions: {
+  sawdust_dark: {rect: [0, 2, 100, 2], z: 0},
+  sawdust: {union: [{rect: [2, 0, 96, 3]}, {rect: [10, 3, 6, 2]}, {rect: [44, 3, 9, 1]}, {rect: [82, 3, 5, 2]}], z: 1},
+  sawdust_light: {union: [{rect: [6, 0, 16, 1]}, {rect: [40, 0, 20, 1]}, {rect: [74, 0, 12, 1]}], z: 2},
+}}
+{type: 'composition', name: 'icehouse_ice', size: [132, 66], layers: [
+  {sprite: 'icehouse_block', x: 36, y: 3}, {sprite: 'icehouse_block', x: 66, y: 3},
+  {sprite: 'icehouse_layer', x: 16, y: 20},
+  {sprite: 'icehouse_block', x: 20, y: 23}, {sprite: 'icehouse_block', x: 50, y: 23}, {sprite: 'icehouse_block', x: 80, y: 23},
+  {sprite: 'icehouse_layer', x: 16, y: 40},
+  {sprite: 'icehouse_block', x: 6, y: 43}, {sprite: 'icehouse_block', x: 36, y: 43}, {sprite: 'icehouse_block', x: 66, y: 43}, {sprite: 'icehouse_block', x: 96, y: 43},
+  {sprite: 'icehouse_packing', x: 0, y: 52}]}
+// Fewer of them once nobody keeps the cold in.
+{type: 'composition', name: 'icehouse_ice_low', size: [132, 66], layers: [
+  {sprite: 'icehouse_block', x: 50, y: 25},
+  {sprite: 'icehouse_layer', x: 16, y: 41},
+  {sprite: 'icehouse_block', x: 6, y: 43}, {sprite: 'icehouse_block', x: 36, y: 43}, {sprite: 'icehouse_block', x: 66, y: 43}, {sprite: 'icehouse_block', x: 96, y: 43},
+  {sprite: 'icehouse_packing', x: 0, y: 52}]}
+
+// Sawdust in a heap, deep enough for somebody small.
+{type: 'sprite', name: 'icehouse_heap', size: [48, 27], palette: 'icehouse', regions: {
+  outline: {union: [{ellipse: [24, 20, 23, 6]}, {polygon: [[4, 20], [13, 9], [20, 2], [28, 1], [36, 9], [45, 20]]}], z: 0},
+  sawdust_dark: {union: [{ellipse: [24, 20, 22, 5]}, {polygon: [[6, 20], [14, 10], [21, 3], [27, 2], [35, 10], [43, 20]]}], z: 1},
+  sawdust: {union: [{ellipse: [20, 19, 17, 4]}, {polygon: [[6, 19], [14, 10], [21, 3], [25, 3], [30, 11], [32, 20]]}], z: 2},
+  sawdust_light: {union: [{rect: [20, 4, 4, 1]}, {rect: [16, 9, 5, 1]}, {rect: [12, 14, 5, 1]}, {rect: [22, 13, 4, 1]}, {rect: [8, 19, 6, 1]}, {rect: [20, 18, 5, 1]}, {points: [[30, 9], [34, 14], [38, 18], [28, 22], [14, 23]]}], z: 3},
+}}
+
+// Rime where the stoat has lain, in needles like those in its coat.
+{type: 'sprite', name: 'icehouse_rime', size: [68, 30], palette: 'icehouse', regions: {
+  frost: {union: [{ellipse: [34, 15, 24, 8]}, {line: [[34, 15], [2, 11]]}, {line: [[34, 15], [66, 10]]}, {line: [[34, 15], [8, 25]]}, {line: [[34, 15], [60, 26]]}, {line: [[34, 15], [24, 1]]}, {line: [[34, 15], [46, 1]]}, {line: [[34, 15], [36, 29]]}], z: 1},
+  frost_light: {union: [{ellipse: [33, 14, 16, 4]}, {line: [[33, 14], [8, 11]]}, {line: [[33, 14], [60, 11]]}, {line: [[33, 14], [13, 23]]}, {line: [[33, 14], [54, 23]]}, {line: [[33, 14], [26, 4]]}, {line: [[33, 14], [44, 4]]}], z: 2},
+  glint: {union: [{rect: [26, 12, 6, 1]}, {points: [[20, 14], [44, 13], [38, 16]]}], z: 3},
+}}
+{type: 'sprite', name: 'icehouse_puddle', size: [52, 14], palette: 'icehouse', regions: {
+  wet: {union: [{ellipse: [26, 7, 25, 6]}], z: 1},
+  wall_pale: {ellipse: [25, 7, 20, 4], z: 2},
+  wet_light: {union: [{rect: [14, 5, 12, 1]}, {rect: [30, 8, 8, 1]}], z: 3},
+  frost_light: {rect: [16, 5, 5, 1], z: 4},
+}}
+
+// Breath in the cold.
+{type: 'sprite', name: 'icehouse_breath_0', size: [12, 8], palette: 'icehouse', regions: {
+  breath: {union: [{rect: [4, 4, 4, 2]}, {rect: [5, 3, 2, 1]}], z: 1}, breath_light: {rect: [4, 4, 2, 1], z: 2}}}
+{type: 'sprite', name: 'icehouse_breath_1', size: [12, 8], palette: 'icehouse', regions: {
+  breath: {union: [{rect: [2, 3, 7, 3]}, {rect: [4, 2, 4, 1]}, {rect: [4, 6, 3, 1]}], z: 1}, breath_light: {union: [{rect: [3, 3, 3, 1]}, {rect: [4, 2, 2, 1]}], z: 2}}}
+{type: 'sprite', name: 'icehouse_breath_2', size: [12, 8], palette: 'icehouse', regions: {
+  breath: {union: [{rect: [0, 3, 3, 2]}, {rect: [4, 1, 3, 2]}, {rect: [8, 3, 3, 2]}, {rect: [5, 5, 3, 1]}], z: 1}}}

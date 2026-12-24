@@ -110,8 +110,8 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 			return &"clinic"
 		ClinicInside.Area.SANCTUARY:
 			return &"fernwood"
-	# As dark and as far from everybody as the Hollow.
-	if DenInside.has_place(ear):
+	# As far from everybody as the Hollow.
+	if DenInside.has_place(ear) or IcehouseInside.has_place(ear):
 		return &"hollow"
 	if ExplorationWorld.is_in_lane(ear):
 		return &"farmland"
@@ -163,7 +163,7 @@ func _on_fact_changed(key: StringName) -> void:
 		Pool.SNAGS_CLEARED:
 			var is_last: bool = session.world_state.get_fact(key) >= Pool.SNAGS.size()
 			Sound.play(&"world/pool_free" if is_last else &"world/snag")
-		Pool.JOINED, &"befriended_galewit":
+		Pool.JOINED, &"befriended_galewit", &"befriended_frazel":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")

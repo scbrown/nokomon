@@ -65,6 +65,8 @@ static func _point_to_spring(place: Vector2) -> String:
 		place = ExplorationWorld.CLINIC_DOOR
 	elif DenInside.has_place(place):
 		place = DenInside.STUMP
+	elif IcehouseInside.has_place(place):
+		place = IcehouseInside.DOOR
 	if place.distance_to(SPRING) < AT_SPRING:
 		return "The needle spins. The old paths meet here, at the spring."
 	var eighth := posmod(roundi(place.angle_to_point(SPRING) / (TAU / 8)), 8)

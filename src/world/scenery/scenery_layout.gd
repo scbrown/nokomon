@@ -39,6 +39,7 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(1212, 975, 84, 90),  # a lost collar
 	Rect2(846, 636, 216, 135),  # the burrow
 	Rect2(1242, 249, 186, 54),  # the old stump
+	Rect2(540, 870, 300, 204),  # the icehouse
 	# Where something lies buried.
 	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
 ]
@@ -56,10 +57,10 @@ const TOWN: Array[Array] = [
 	["flowers_gold", 372, 366], ["grass", 153, 372],
 	["crate", 903, 573],
 	["signpost", 1029, 444], ["fence", 948, 447],
-	["bench", 303, 930], ["bench", 633, 939],
+	["bench", 303, 930], ["bench", 537, 939],
 	["fence", 96, 1002], ["fence", 192, 1002], ["fence", 288, 1002], ["fence", 384, 1002], ["fence", 480, 1002],
 	["barrel", 132, 840],
-	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 735, 1026], ["shrub_fern", 591, 1056],
+	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 861, 1074], ["shrub_fern", 444, 1062],
 	["shrub_berry", 27, 1068], ["shrub_fern", 141, 1080],
 ]
 const FOREST: Array[Array] = [

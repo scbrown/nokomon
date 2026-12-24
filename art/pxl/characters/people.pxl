@@ -501,6 +501,127 @@
   "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
 }}
 
+// The ice keeper: knitted cap with a bobble, a scarf up to the chin, a leather apron over a
+// thick coat, and mittens, in summer too.
+
+{"type": "palette", "name": "ice_keeper", "colors": {
+  "outline": "#172422",
+  "silhouette": "#172422",
+  "boots": "#302c27",
+  "trousers": "#302c27",
+  "coat": "#285f52",
+  "coat_shade": "#173f39",
+  "coat_light": "#3b725f",
+  "apron": "#9b5a36",
+  "apron_shade": "#7f4b2d",
+  "apron_light": "#bd8b57",
+  "skin": "#d7aa62",
+  "skin_shade": "#b77942",
+  "hair": "#cbbd98",
+  "scarf": "#75638f",
+  "scarf_shade": "#5a4534",
+  "mitten": "#e2d3ad",
+  "mitten_shade": "#cbbd98",
+  "eye": "#241b18",
+  "cap": "#75638f",
+  "cap_shade": "#5a4534",
+  "cap_band": "#e2d3ad"
+}}
+
+{"type": "sprite", "name": "ice_keeper_down", "size": [24, 24], "palette": "ice_keeper", "regions": {
+  "boots": {"union": [{"rect": [6, 20, 4, 1]}, {"rect": [12, 20, 4, 1]}, {"rect": [5, 21, 5, 1]}, {"rect": [12, 21, 5, 1]}]},
+  "trousers": {"rect": [6, 18, 10, 2]},
+  "coat": {"union": [{"rect": [5, 12, 12, 1]}, {"rect": [4, 13, 14, 2]}, {"rect": [5, 15, 12, 3]}, {"rect": [6, 18, 10, 1]}]},
+  "coat_shade": {"union": [{"rect": [15, 13, 2, 5]}, {"rect": [17, 13, 1, 2]}]},
+  "coat_light": {"union": [{"rect": [5, 12, 3, 1]}, {"rect": [4, 13, 2, 1]}]},
+  "skin": {"union": [{"rect": [7, 4, 8, 5]}, {"rect": [6, 7, 1, 2]}, {"rect": [15, 7, 1, 2]}]},
+  "skin_shade": {"union": [{"rect": [14, 7, 1, 2]}, {"points": [[15, 8]]}]},
+  "apron": {"union": [{"rect": [7, 13, 8, 7]}, {"points": [[8, 12], [13, 12]]}]},
+  "apron_shade": {"union": [{"rect": [14, 14, 1, 6]}, {"rect": [13, 18, 1, 2]}]},
+  "apron_light": {"rect": [7, 14, 1, 4]},
+  "scarf": {"union": [{"rect": [7, 9, 8, 2]}, {"rect": [6, 11, 10, 2]}, {"rect": [12, 13, 2, 3]}]},
+  "scarf_shade": {"union": [{"rect": [13, 10, 2, 1]}, {"rect": [8, 12, 6, 1]}, {"rect": [12, 15, 2, 1]}]},
+  "eye": {"union": [{"rect": [8, 7, 2, 1]}, {"rect": [12, 7, 2, 1]}]},
+  "cap": {"union": [{"rect": [9, 1, 4, 1]}, {"rect": [8, 2, 6, 1]}, {"rect": [7, 3, 8, 1]}]},
+  "cap_shade": {"union": [{"rect": [12, 2, 1, 1]}, {"rect": [13, 3, 2, 1]}]},
+  "hair": {"union": [{"rect": [7, 5, 1, 3]}, {"rect": [14, 5, 1, 3]}]},
+  "mitten": {"union": [{"rect": [3, 15, 3, 3]}, {"rect": [16, 15, 3, 3]}]},
+  "mitten_shade": {"union": [{"rect": [4, 17, 2, 1]}, {"rect": [17, 17, 2, 1]}, {"rect": [18, 15, 1, 3]}]},
+  "cap_band": {"rect": [6, 4, 10, 1]},
+  "silhouette": {"union": [{"from": "cap_band"}, {"from": "mitten_shade"}, {"from": "mitten"}, {"from": "hair"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "apron_light"}, {"from": "scarf"}, {"from": "scarf_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
+}}
+
+{"type": "sprite", "name": "ice_keeper_up", "size": [24, 24], "palette": "ice_keeper", "regions": {
+  "boots": {"union": [{"rect": [6, 20, 4, 1]}, {"rect": [12, 20, 4, 1]}, {"rect": [5, 21, 5, 1]}, {"rect": [12, 21, 5, 1]}]},
+  "trousers": {"rect": [6, 18, 10, 2]},
+  "coat": {"union": [{"rect": [5, 12, 12, 1]}, {"rect": [4, 13, 14, 2]}, {"rect": [5, 15, 12, 3]}, {"rect": [6, 18, 10, 1]}]},
+  "coat_shade": {"union": [{"rect": [15, 13, 2, 5]}, {"rect": [17, 13, 1, 2]}]},
+  "coat_light": {"union": [{"rect": [5, 12, 3, 1]}, {"rect": [4, 13, 2, 1]}]},
+  "skin": {"union": [{"rect": [6, 7, 1, 2]}, {"rect": [15, 7, 1, 2]}]},
+  "skin_shade": {"points": [[15, 8]]},
+  "apron": {"union": [{"rect": [10, 14, 2, 1]}, {"rect": [6, 16, 10, 1]}, {"rect": [10, 17, 1, 2]}, {"rect": [12, 17, 1, 2]}, {"points": [[8, 12], [13, 12], [9, 13], [12, 13]]}]},
+  "apron_shade": {"union": [{"rect": [13, 16, 3, 1]}, {"points": [[12, 18]]}]},
+  "scarf": {"union": [{"rect": [7, 9, 8, 2]}, {"rect": [6, 11, 10, 1]}, {"rect": [8, 12, 2, 4]}]},
+  "scarf_shade": {"union": [{"rect": [12, 10, 3, 1]}, {"rect": [8, 15, 2, 1]}]},
+  "cap": {"union": [{"rect": [9, 1, 4, 1]}, {"rect": [8, 2, 6, 1]}, {"rect": [7, 3, 8, 1]}]},
+  "cap_shade": {"union": [{"rect": [12, 2, 1, 1]}, {"rect": [13, 3, 2, 1]}]},
+  "hair": {"union": [{"rect": [7, 5, 8, 4]}]},
+  "mitten": {"union": [{"rect": [3, 15, 3, 3]}, {"rect": [16, 15, 3, 3]}]},
+  "mitten_shade": {"union": [{"rect": [4, 17, 2, 1]}, {"rect": [17, 17, 2, 1]}, {"rect": [18, 15, 1, 3]}]},
+  "cap_band": {"rect": [6, 4, 10, 1]},
+  "silhouette": {"union": [{"from": "cap_band"}, {"from": "mitten_shade"}, {"from": "mitten"}, {"from": "hair"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "scarf"}, {"from": "scarf_shade"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
+}}
+
+{"type": "sprite", "name": "ice_keeper_right", "size": [24, 24], "palette": "ice_keeper", "regions": {
+  "boots": {"union": [{"rect": [7, 20, 3, 1]}, {"rect": [12, 20, 3, 1]}, {"rect": [7, 21, 4, 1]}, {"rect": [12, 21, 4, 1]}]},
+  "trousers": {"rect": [7, 18, 8, 2]},
+  "coat": {"union": [{"rect": [7, 12, 7, 1]}, {"rect": [6, 13, 10, 5]}, {"rect": [7, 18, 8, 1]}]},
+  "coat_shade": {"union": [{"rect": [11, 13, 1, 5]}, {"rect": [6, 16, 2, 2]}]},
+  "coat_light": {"union": [{"rect": [7, 12, 3, 1]}, {"rect": [6, 13, 2, 1]}]},
+  "apron": {"union": [{"rect": [13, 13, 3, 5]}, {"rect": [12, 18, 3, 2]}, {"rect": [7, 17, 5, 1]}]},
+  "apron_shade": {"union": [{"rect": [15, 14, 1, 4]}, {"rect": [13, 19, 2, 1]}, {"rect": [7, 17, 3, 1]}]},
+  "apron_light": {"points": [[13, 14]]},
+  "skin": {"union": [{"rect": [9, 4, 6, 5]}, {"rect": [15, 7, 1, 2]}]},
+  "skin_shade": {"rect": [10, 7, 1, 2]},
+  "scarf": {"union": [{"rect": [8, 9, 8, 2]}, {"rect": [8, 11, 7, 2]}, {"rect": [8, 13, 2, 3]}]},
+  "scarf_shade": {"union": [{"rect": [9, 12, 5, 1]}, {"rect": [8, 15, 2, 1]}]},
+  "eye": {"rect": [12, 7, 2, 1]},
+  "cap": {"union": [{"rect": [9, 1, 4, 1]}, {"rect": [9, 2, 5, 1]}, {"rect": [8, 3, 7, 1]}]},
+  "cap_shade": {"union": [{"rect": [9, 2, 1, 1]}, {"rect": [8, 3, 2, 1]}]},
+  "hair": {"union": [{"rect": [8, 5, 2, 4]}]},
+  "mitten": {"rect": [9, 15, 3, 3]},
+  "mitten_shade": {"union": [{"rect": [9, 17, 3, 1]}]},
+  "cap_band": {"rect": [7, 4, 9, 1]},
+  "silhouette": {"union": [{"from": "cap_band"}, {"from": "mitten_shade"}, {"from": "mitten"}, {"from": "hair"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "apron_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "scarf_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
+}}
+
+{"type": "sprite", "name": "ice_keeper_left", "size": [24, 24], "palette": "ice_keeper", "regions": {
+  "boots": {"union": [{"rect": [12, 20, 3, 1]}, {"rect": [7, 20, 3, 1]}, {"rect": [11, 21, 4, 1]}, {"rect": [6, 21, 4, 1]}]},
+  "trousers": {"rect": [7, 18, 8, 2]},
+  "coat": {"union": [{"rect": [8, 12, 7, 1]}, {"rect": [6, 13, 10, 5]}, {"rect": [7, 18, 8, 1]}]},
+  "coat_shade": {"union": [{"rect": [14, 14, 2, 4]}, {"rect": [11, 13, 1, 3]}, {"rect": [13, 18, 2, 1]}]},
+  "coat_light": {"rect": [8, 12, 2, 1]},
+  "apron": {"union": [{"rect": [6, 13, 3, 5]}, {"rect": [7, 18, 3, 2]}, {"rect": [10, 17, 5, 1]}]},
+  "apron_shade": {"union": [{"rect": [7, 18, 1, 2]}, {"rect": [12, 17, 3, 1]}]},
+  "apron_light": {"rect": [7, 13, 1, 2]},
+  "skin": {"union": [{"rect": [7, 4, 6, 5]}, {"rect": [6, 7, 1, 2]}]},
+  "skin_shade": {"rect": [11, 7, 1, 2]},
+  "scarf": {"union": [{"rect": [6, 9, 8, 2]}, {"rect": [7, 11, 7, 2]}, {"rect": [12, 13, 2, 3]}]},
+  "scarf_shade": {"union": [{"rect": [8, 12, 5, 1]}, {"rect": [12, 15, 2, 1]}]},
+  "eye": {"rect": [8, 7, 2, 1]},
+  "cap": {"union": [{"rect": [9, 1, 4, 1]}, {"rect": [8, 2, 5, 1]}, {"rect": [7, 3, 7, 1]}]},
+  "cap_shade": {"union": [{"rect": [12, 2, 1, 1]}, {"rect": [12, 3, 2, 1]}]},
+  "hair": {"union": [{"rect": [12, 5, 2, 4]}]},
+  "mitten": {"rect": [10, 15, 3, 3]},
+  "mitten_shade": {"union": [{"rect": [10, 17, 3, 1]}]},
+  "cap_band": {"rect": [6, 4, 9, 1]},
+  "silhouette": {"union": [{"from": "cap_band"}, {"from": "mitten_shade"}, {"from": "mitten"}, {"from": "hair"}, {"from": "boots"}, {"from": "trousers"}, {"from": "coat"}, {"from": "coat_shade"}, {"from": "coat_light"}, {"from": "apron"}, {"from": "apron_shade"}, {"from": "apron_light"}, {"from": "skin"}, {"from": "skin_shade"}, {"from": "scarf"}, {"from": "scarf_shade"}, {"from": "eye"}, {"from": "cap"}, {"from": "cap_shade"}], "z": -1},
+  "outline": {"union": [{"from": "silhouette", "transform": "translate(0, -1)"}, {"from": "silhouette", "transform": "translate(-1, 0)"}, {"from": "silhouette", "transform": "translate(1, 0)"}, {"from": "silhouette", "transform": "translate(0, 1)"}], "z": -1}
+}}
+
 // An elder of the town: small and stooped, headscarf, shawl and cane.
 
 {"type": "palette", "name": "elder", "colors": {
@@ -946,6 +1067,8 @@
 {"type": "composition", "name": "doctor_sheet", "size": [96, 24], "layers": [{"sprite": "doctor_down", "x": 0, "y": 0}, {"sprite": "doctor_up", "x": 24, "y": 0}, {"sprite": "doctor_left", "x": 48, "y": 0}, {"sprite": "doctor_right", "x": 72, "y": 0}]}
 
 {"type": "composition", "name": "mill_keeper_sheet", "size": [96, 24], "layers": [{"sprite": "mill_keeper_down", "x": 0, "y": 0}, {"sprite": "mill_keeper_up", "x": 24, "y": 0}, {"sprite": "mill_keeper_left", "x": 48, "y": 0}, {"sprite": "mill_keeper_right", "x": 72, "y": 0}]}
+
+{"type": "composition", "name": "ice_keeper_sheet", "size": [96, 24], "layers": [{"sprite": "ice_keeper_down", "x": 0, "y": 0}, {"sprite": "ice_keeper_up", "x": 24, "y": 0}, {"sprite": "ice_keeper_left", "x": 48, "y": 0}, {"sprite": "ice_keeper_right", "x": 72, "y": 0}]}
 
 {"type": "composition", "name": "elder_sheet", "size": [96, 24], "layers": [{"sprite": "elder_down", "x": 0, "y": 0}, {"sprite": "elder_up", "x": 24, "y": 0}, {"sprite": "elder_left", "x": 48, "y": 0}, {"sprite": "elder_right", "x": 72, "y": 0}]}
 

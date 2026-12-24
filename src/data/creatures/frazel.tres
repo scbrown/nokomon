@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/frazel_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/frazel_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/keep_the_cold.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/frazel.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/frazel_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/frazel_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/frazel_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/frazel_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/frazel_spent.png" id="pose_spent"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"frazel"
+species_name = "Frazel"
+species_text = "A stoat that hunts fish under the ice. Needles of ice stay in its coat, and draw the warmth out of whatever it lies on. This one slept in a block when the pond was cut."
+habits = "Warmth makes it faint. By day it lies in the coldest corner. At night, when the air is cold, it goes about."
+diet = "It eats small fish, frozen ones too. Food does not win it over."
+face = Vector2i(9, 7)
+affinity = &"Ice"
+habitat = Array[StringName]([&"water"])
+rarity = 1
+base_max_hp = 29
+attack = 13
+defense = 8
+speed = 13
+trait_id = &"rime_coat"
+base_exp = 540
+learnset = Dictionary[StringName, int]({
+&"needle_coat": 1,
+&"hoar_bite": 1,
+&"under_the_ice": 1,
+&"black_ice": 1,
+&"ice_drift": 7
+})
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})
