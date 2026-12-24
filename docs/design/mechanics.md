@@ -98,11 +98,19 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - Defeating and befriending give the same EXP: `140 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
-  get none (**Proposal**).
+  get none (**Proposal**). A friend made in the battle gets none either.
+- HP gained by a level is added to the present HP. A fainted creature stays
+  fainted.
 - A learned move joins the known moves. When three techniques are equipped the
   player chooses; the choice can be changed any time outside battle.
 - Evolution is offered after the battle and can be declined. It is offered again
   at the next level.
+- Evolving keeps the given name, the share of HP, the EXP, the moves and every
+  cosmetic the new form can wear; the rest goes back to the satchel. The new
+  form also learns its own moves up to its level, so evolving late misses none
+  (**Proposal**).
+- In these choices the first option changes nothing, because the player may be
+  hurrying through (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
@@ -197,6 +205,19 @@ func heal_party() -> void                             # HP and status
 
 What goes into a save and back is decided in `_make_save` and `_read_save`.
 
+**Progress** (`src/progress/` for the rules, `src/ui/progress/` for the screen).
+`main.gd` makes one call at the end of a battle that was won or that made a
+friend, after the friend has joined:
+
+```gdscript
+await progress.after_battle(fighters, opponents, kind)
+```
+
+`fighters` are the creatures that were sent out, `opponents` those defeated or
+befriended, `kind` a `BattleState.Kind`. It gives the EXP, saves, and then shows
+the summary, the move choices and the evolutions. It returns when the player is
+done, so a test that wins a battle has to press the key.
+
 **World state** (`src/game/world_state.gd`), exactly:
 
 ```gdscript
@@ -242,7 +263,23 @@ static func decode(data: Dictionary) -> WorldState:
 
 Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
-or `pool`).
+or `pool`), `mill_treat_ready` (a treat waits at the mill).
+
+**The water decision.** `WaterDecision` (`src/game/water_decision.gd`) reads
+`water_goes_to` and holds what the rival and the familiar say about each result,
+for their own features to use, too. Three features draw it, always from the fact:
+
+- `sluice.gd`: a row of trees with one gap closes off the spring. Roots fill the
+  gap until `guardian_calmed` (**Proposal**). The choice names both costs, asks
+  once more and is then final. The rival comes up for a moment and speaks.
+- `town_water.gd`: mill, garden, lamps, the mill keeper and their house, and
+  three townspeople: elder, child and porter. With the water in town, each rest
+  (`GameSession.rested`) makes one moss biscuit ready at the mill. They do not
+  add up (**Proposal**).
+- `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
+  at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
+  water. If snags are left when the water comes back, they can still be cleared.
+  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -283,13 +320,16 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
+| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
+| Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
+| Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
 
 ## Art

@@ -111,11 +111,12 @@ func setup() -> void:
 	# It no longer notices the player by itself, so it never starts a battle.
 	_newt.monitoring = false
 	_newt.position = _newt_place()
+	session.world_state.changed.connect(_on_fact_changed)
 	_show_stage()
 
 
 func interact(player_position: Vector2) -> bool:
-	if _joined():
+	if _is_over():
 		return false
 	if _busy:
 		return true
@@ -146,7 +147,7 @@ func blocks(position_value: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if _newt == null or _joined():
+	if _newt == null or _is_over():
 		return
 	_watch_player(delta)
 	_work_on_snag(delta)
@@ -246,6 +247,25 @@ func _joined() -> bool:
 	return session.world_state.get_fact(JOINED)
 
 
+## Nothing is left to do here: the newt has joined, or the pool has dried out.
+func _is_over() -> bool:
+	return _joined() or _is_dry()
+
+
+func _is_dry() -> bool:
+	return WaterDecision.made(session.world_state) == WaterDecision.TOWN
+
+
+## The pool is full once it is cleared, or once the spring runs into it.
+func _is_full(stage: int) -> bool:
+	return stage == SNAGS.size() or WaterDecision.made(session.world_state) == WaterDecision.POOL
+
+
+func _on_fact_changed(key: StringName) -> void:
+	if key == WaterDecision.FACT:
+		_show_stage()
+
+
 ## The nearest snag that is still there and within reach, or -1.
 func _snag_near(place: Vector2) -> int:
 	var nearest := -1
@@ -268,17 +288,19 @@ func _show_stage() -> void:
 	for index in _snags.size():
 		_snags[index].visible = index >= stage
 	for reeds in _reeds:
-		reeds.texture = REEDS_GREEN if stage == SNAGS.size() else REEDS_CHOKED
-	_newt.visible = not _joined()
+		reeds.texture = REEDS_GREEN if _is_full(stage) else REEDS_CHOKED
+	_newt.visible = not _is_over()
+	# The dry pool is drawn by the water decision.
+	visible = not _is_dry()
 	_surface = ImageTexture.create_from_image(_paint_surface(stage))
 	queue_redraw()
 
 
-## Free water around every cleared snag, and everywhere after the last.
+## Free water around every cleared snag, and everywhere when the pool is full.
 func _paint_surface(stage: int) -> Image:
 	# Copies, because without a renderer a texture hands out its own image.
 	var free: Image = FREE.get_image().duplicate()
-	if stage == SNAGS.size():
+	if _is_full(stage):
 		return free
 	var image: Image = CHOKED.get_image().duplicate()
 	image.convert(Image.FORMAT_RGBA8)
@@ -295,9 +317,9 @@ func _paint_surface(stage: int) -> Image:
 func _draw() -> void:
 	draw_texture_rect(_surface, Rect2(0, 0, SIZE, SIZE), false)
 	var stage := _snags_cleared()
-	for index in range(stage, SCUM_PLACES.size()):
+	for index in range(SCUM_PLACES.size() if _is_full(stage) else stage, SCUM_PLACES.size()):
 		draw_texture_rect(SCUM, Rect2(SCUM_PLACES[index], SCUM.get_size() * ExplorationWorld.PIXEL), false)
-	if _newt != null and not _newt.visible and not _joined():
+	if _newt != null and not _newt.visible and not _is_over():
 		_draw_rings(NEWT_PLACES[stage])
 
 
