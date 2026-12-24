@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_1.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"mossbarrow"
+species_name = "Mossbarrow"
+species_text = "A walking mound with a garden on its back. Birds nest there, and it moves carefully because of them."
+affinity = &"Plant"
+habitat = Array[StringName]([&"forest", &"clearing"])
+rarity = 1
+base_max_hp = 38
+attack = 13
+defense = 14
+speed = 7
+trait_id = &"dew_drinker"
+base_exp = 600
+learnset = Dictionary[StringName, int]({
+&"leaf_flick": 1,
+&"burr_toss": 1,
+&"ivy_snare": 1,
+&"dew_rest": 1,
+&"barrow_slam": 8,
+&"old_growth": 11
+})
+behavior = "curious"
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")

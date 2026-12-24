@@ -10,3 +10,4 @@ description = "A fragrant seed treat favored by curious woodland creatures. It i
 category = 2
 icon_label = "S"
 can_use = true
+sort_order = 70

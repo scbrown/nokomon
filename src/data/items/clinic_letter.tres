@@ -10,3 +10,4 @@ description = "A sealed request from the settlement clinic. The wax bears a fern
 category = 1
 icon_label = "L"
 max_stack = 1
+sort_order = 50

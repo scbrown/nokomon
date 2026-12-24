@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/status_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soaked"
+display_name = "Soaked"
+description = "Heavy and slow with water, and easily hurt by Electric techniques. Puts out burns."
+color = Color(0.309804, 0.52549, 0.658824, 1)
+speed_factor = 0.5
+weak_to = &"Electric"
+weak_factor = 1.5
+ends = Array[StringName]([&"scorched"])

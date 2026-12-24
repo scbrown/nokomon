@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"clear_the_pool"
+kind = 3
+fact = &"pool_snags_cleared"
+fact_count = 3
+hint = "It circles a pool choked with snags. Food is not what it wants."
