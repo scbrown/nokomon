@@ -14,7 +14,6 @@ signal cancelled
 
 ## This option is done here: it changes the window and its own words.
 const FULL_SCREEN := &"full_screen"
-const TEXT_SIZE := 28
 const ROW_HEIGHT := 63
 const STICK_THRESHOLD := 0.5
 
@@ -38,10 +37,7 @@ func show_options(options: Dictionary[StringName, String]) -> void:
 		var button := Button.new()
 		button.text = options[id]
 		button.custom_minimum_size.y = ROW_HEIGHT
-		# For the words, see InventoryScreen.make_label().
-		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		InventoryScreen.style_button(button)
-		button.add_theme_font_size_override("font_size", TEXT_SIZE)
+		button.theme_type_variation = &"LargeButton"
 		button.pressed.connect(_pick.bind(id))
 		add_child(button)
 		_buttons[id] = button

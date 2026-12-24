@@ -35,6 +35,7 @@ func _ready() -> void:
 	party_screen.wearer_chosen.connect(_on_wearer_chosen)
 	journal.session = session
 	journal.close_requested.connect(_close_journal)
+	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle

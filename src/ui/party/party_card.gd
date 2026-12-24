@@ -4,8 +4,6 @@ extends Button
 
 const PORTRAIT_SIZE := 96
 const ICON_SIZE := 32
-const TEXT := InventoryScreen.PARCHMENT
-const TEXT_SIZE := 18
 ## Dark enough for the light numbers that are written across the bars.
 const HP_HIGH := Color("#396858")
 const HP_HALF := Color("#926741")
@@ -34,8 +32,7 @@ func _init(place_value: int, is_in_sanctuary := false) -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	custom_minimum_size.y = 154
-	add_theme_font_size_override("font_size", TEXT_SIZE)
-	style_card(self)
+	theme_type_variation = &"CardButton"
 	_build_content()
 
 
@@ -59,25 +56,8 @@ func show_creature(value: CreatureInstance, tag_text := "") -> void:
 	_set_bar(_experience, "EXP", creature.experience, creature.experience_to_next_level(), EXPERIENCE)
 
 
-## The look of a card, the familiar's too.
-static func style_card(card: Button) -> void:
-	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		card.add_theme_color_override(state, TEXT)
-	card.add_theme_color_override("font_disabled_color", InventoryScreen.DULL_BRASS)
-	for state: String in ["focus", "pressed"]:
-		card.add_theme_stylebox_override(state, _card_frame("tab_selected"))
-	card.add_theme_stylebox_override("hover", _card_frame("tab_hover"))
-	card.add_theme_stylebox_override("disabled", _card_frame("tab"))
-	mark(card, false)
-
-
-## The chosen card keeps its light frame while the focus is elsewhere.
-static func mark(card: Button, marked: bool) -> void:
-	card.add_theme_stylebox_override("normal", _card_frame("tab_selected" if marked else "tab"))
-
-
 func set_marked(marked: bool) -> void:
-	mark(self, marked)
+	InventoryScreen.mark(self, marked)
 
 
 static func affinity_icon(affinity_id: StringName) -> Texture2D:
@@ -107,9 +87,9 @@ func _build_content() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 1)
 	row.add_child(column)
-	_name = _add_label(column, 22, TEXT)
+	_name = _add_label(column, &"Label")
 	_name.clip_text = true
-	_species = _add_label(column, TEXT_SIZE, InventoryScreen.BRASS_LIGHT)
+	_species = _add_label(column, &"SmallBrassLabel")
 	_icons = HBoxContainer.new()
 	_icons.custom_minimum_size.y = ICON_SIZE
 	column.add_child(_icons)
@@ -143,7 +123,7 @@ func _fill_icons() -> void:
 	for affinity_id in creature.definition.affinities():
 		_add_icon(affinity_icon(affinity_id))
 	if creature.is_fainted():
-		_add_label(_icons, TEXT_SIZE, InventoryScreen.BRASS_LIGHT).text = "Fainted"
+		_add_label(_icons, &"SmallBrassLabel").text = "Fainted"
 	elif not creature.status.is_empty():
 		_add_icon(load("res://assets/gen/battle/status_%s.png" % creature.status))
 
@@ -157,8 +137,8 @@ func _add_icon(texture: Texture2D) -> void:
 	_icons.add_child(icon)
 
 
-func _add_label(parent: Control, font_size: int, color: Color) -> Label:
-	var label := InventoryScreen.make_label(font_size, color)
+func _add_label(parent: Control, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	parent.add_child(label)
 	return label
 
@@ -168,9 +148,8 @@ func _add_bar(parent: Control) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.custom_minimum_size.y = 22
-	bar.add_theme_stylebox_override("background", _flat(InventoryScreen.IRON))
 	parent.add_child(bar)
-	var numbers := _add_label(bar, 16, TEXT)
+	var numbers := _add_label(bar, &"SmallLabel")
 	numbers.name = "Numbers"
 	numbers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -189,10 +168,6 @@ func _flat(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	return style
-
-
-static func _card_frame(frame_name: String) -> StyleBoxTexture:
-	return InventoryScreen.make_frame(frame_name, Vector2i(5, 5))
 
 
 func _ignore_mouse(control: Control) -> void:
