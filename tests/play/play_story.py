@@ -57,6 +57,9 @@ SILENCE = 180
 # A picture smaller than this shows nothing.
 EMPTY_PICTURE = 6000
 
+# Chrome says this until a person touches the page, and the player here is a script.
+NO_SOUND_YET = "WARNING: The AudioContext was not allowed to start."
+
 # The lines of "First playable prototype" in VISION.md, by how they begin, and
 # the steps that show them.
 PROTOTYPE = {
@@ -184,7 +187,7 @@ class Run:
                         end = message
                     else:
                         self._take_in(message)
-                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC:
+                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET):
                     self.problems.append(line)
             now = time.monotonic()
             if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):
