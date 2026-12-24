@@ -360,18 +360,21 @@ func _meet() -> void:
 
 
 func _join_player() -> void:
-	var at := world.player.position
-	companion.position = at
-	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
-		# Not in water or in a wall.
-		if world.player.limit_step(at, at + beside) == at + beside:
-			companion.position = at + beside
-			break
+	companion.position = beside_player()
 	_trail.clear()
 	_walking = false
 	_sender = null
 	_come_down()
 	_following = true
+
+
+## Where it stands when it has come to the player: not in water or in a wall.
+func beside_player() -> Vector2:
+	var at := world.player.position
+	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
+		if world.player.limit_step(at, at + beside) == at + beside:
+			return at + beside
+	return at
 
 
 func _come_down() -> void:
@@ -510,10 +513,7 @@ func _watch(delta: float) -> void:
 			_learn()
 	if had_signs or _watched > 0.0:
 		_signs.queue_redraw()
-	_words.text = _said()
-	_words.visible = not _words.text.is_empty()
-	if _words.visible:
-		_words.stand_at(player.position + BELOW)
+	_words.keep(_said(), player.position + BELOW)
 
 
 func _said() -> String:

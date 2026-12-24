@@ -201,9 +201,5 @@ func _fade(delta: float) -> void:
 	_walk = null
 
 
-## The moss may have something to say there, too.
 func _say(line: String, seconds := LINE_SECONDS) -> void:
-	if world.get_node("Footprints")._words.visible:
-		_words.be_quiet()
-	else:
-		_words.say(line, world.player.position, seconds)
+	_words.say(line, world.player.position, seconds)

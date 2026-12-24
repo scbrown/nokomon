@@ -24,6 +24,8 @@ const HEAD_ROOM := 60.0
 const NOOK := Rect2(1842, 0, 78, 72)
 ## The player reaches what is near them, and then a little farther the way they look.
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
+## Whoever stands so near to the player may be talking to them.
+const TALKS := 80.0
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -111,6 +113,7 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
+	dialogue.opened.connect(func() -> void: get_tree().call_group(WorldWords.SAYING, &"let_talk"))
 	var place := waking_place(player.position)
 	if place != player.position:
 		place_player(place)
@@ -124,6 +127,18 @@ func waking_place(place: Vector2) -> Vector2:
 		place = feature.wakes_at(place)
 	# A house, a tree or a rock that no feature has answered for.
 	return _into_the_open(place)
+
+
+## The player and everybody who stands with them, as they are on the screen.
+func who_talks() -> Array[Rect2]:
+	var bodies: Array[Rect2] = [SeeThrough._body_of(player)]
+	for group: StringName in [MakingRoom.PEOPLE, SeeThrough.SEEN]:
+		for who: Node2D in get_tree().get_nodes_in_group(group):
+			if who != player and who.is_visible_in_tree() and who.global_position.distance_to(player.global_position) <= TALKS:
+				bodies.append(SeeThrough._body_of(who))
+	for index in bodies.size():
+		bodies[index] = get_canvas_transform() * bodies[index]
+	return bodies
 
 
 func try_interact() -> bool:

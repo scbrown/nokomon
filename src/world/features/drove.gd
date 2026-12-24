@@ -555,10 +555,6 @@ func _species() -> CreatureDefinition:
 
 
 func _say(text: String) -> void:
-	# The moss may have something to say there, too.
-	if world.get_node("Footprints")._words.visible:
-		_words.be_quiet()
-	else:
-		# Below somebody who stands north of the path the words would lie over the herd.
-		_words.stays_above = _herd().first() != null and world.player.position.y < DroveWalk.HOME.y
-		_words.say(text, world.player.position)
+	# Below somebody who stands north of the path the words would lie over the herd.
+	_words.stays_above = _herd().first() != null and world.player.position.y < DroveWalk.HOME.y
+	_words.say(text, world.player.position)

@@ -19,6 +19,8 @@ the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
 mouse or a finger. The player stands still while the box is open. `say` shows the
 portrait of the doctor, the mill keeper, the milliner, Corin Vale and the familiar beside their lines;
 `portrait_of(speaker)` knows whose there are.
+The box stands at the lower edge of the window, or at the upper one where less of those who
+talk is under it there: in the south, where the world ends and the view goes no further down.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
 cosmetic in the satchel, at the sanctuary, where a feature sends

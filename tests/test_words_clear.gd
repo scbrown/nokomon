@@ -68,11 +68,9 @@ func _test_words(words: WorldWords) -> void:
 		var player := _main.world.player.global_position
 		for line in LINES:
 			for below: float in [24.0, WorldWords.BELOW, 200.0, WorldWords.EDGE * -2.0]:
-				words.text = line
-				words.stand_at(player + Vector2(0, below))
-				words.show()
+				words.keep(line, player + Vector2(0, below))
 				await process_frame
-				words.stand_at(player + Vector2(0, below))
+				words.keep(line, player + Vector2(0, below))
 				var shown := _on_screen(words)
 				var plain := root.canvas_transform * words._plain(player + Vector2(0, below), WorldArt.view_of(words))
 				var what := "'%s', %d below %s" % [line, below, place]
@@ -84,7 +82,7 @@ func _test_words(words: WorldWords) -> void:
 				for cover in _covers():
 					_expect(not cover.intersects(shown), "%s at %s is clear of %s" % [what, shown, cover])
 				_expect(words.get_visible_line_count() == words.get_line_count(), "%s: all its lines: %d of %d in %s" % [what, words.get_visible_line_count(), words.get_line_count(), words.size])
-	words.hide()
+	words.be_quiet()
 
 
 ## The line from the play with fingers: at the stone, on an upright phone.

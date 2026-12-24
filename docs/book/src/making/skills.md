@@ -71,7 +71,8 @@
   too deep for a pole. Whoever stands still on their jetty for about 5 seconds sees a clump
   of reeds come closer, then eyes under it: an old Mirewarden. It lays its head beside the
   planks, the familiar steps over, and it carries the familiar out and sinks, so slowly that
-  the familiar has time to paddle. Then it swims back by itself, and has learned it. A step before
+  the familiar has time to paddle. Then it swims back by itself, and has learned it. It floats
+  beside the jetty while the words say so, and climbs out when they are over. A step before
   that sends the reeds back, and patience brings them again. Nothing can be lost, nobody
   battles, and this Mirewarden cannot be befriended (**Proposal**).
   *Why a Mirewarden:* the vision asks for creatures as teachers. It is what Brackenewt grows
@@ -161,7 +162,8 @@
   go but up. The young can fly already; what they learn is to wait. When the player stops on the
   grass below, the familiar climbs up beside them. Every 5 seconds a gust comes, and 0.8 seconds
   before it the grass bows. The key sends the familiar off: with the gust it is carried, a little farther each time,
-  and after three times it can glide. Without it, it rolls down through soft grass, and after two
+  and after three times it can glide. From the third flight it does not go back to the birds: it
+  lands beside the player's boots, and only then the words come. Without the gust it rolls down through soft grass, and after two
   such falls it waits for the grass by itself. So nobody needs quick fingers, whoever walks away
   takes the familiar along, and nothing can be lost (**Proposal**).
   *Why a Galewit:* the vision asks for creatures as teachers. It is the one creature

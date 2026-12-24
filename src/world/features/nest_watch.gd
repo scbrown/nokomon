@@ -38,7 +38,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var state := _bird.behavior_rules.state
 	if _bird.is_away or not world.player.input_enabled:
-		_words.hide()
+		_words.be_quiet()
 		return
 	if state != _shown:
 		if state == CreatureBehavior.State.FLEE and _shown in [CreatureBehavior.State.APPROACH, CreatureBehavior.State.SETTLED]:
@@ -48,17 +48,15 @@ func _physics_process(_delta: float) -> void:
 		elif state == CreatureBehavior.State.WANDER:
 			_words.text = ""
 		_shown = state
-	_words.visible = not _words.text.is_empty()
 	# Below the player, clear of the bird.
-	if _words.visible:
-		_words.stand_at(world.player.global_position + Vector2(0, WorldWords.BELOW))
+	_words.keep(_words.text, world.player.global_position + Vector2(0, WorldWords.BELOW))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 
 
 func _welcome() -> void:
 	_busy = true
-	_words.hide()
+	_words.be_quiet()
 	_shown = CreatureBehavior.State.WANDER
 	await dialogue.say("The bird", [
 		"The shells under it are empty. Its young have flown, and still it has led everybody away from here.",
