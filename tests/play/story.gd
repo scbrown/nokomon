@@ -63,6 +63,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("mossling", "Befriend Mossling with a treat", 180, ["familiar"], _befriend_mossling),
 		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
 		_step("dress", "Dress it", 90, ["mossling"], _dress),
+		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
 		_step("clinic_room", "See the clinic and the sanctuary behind it", 90, ["heal"], _see_clinic_room),
@@ -254,7 +255,7 @@ func _train_until(check: Callable) -> int:
 			return -1
 		var found: VisibleCreature
 		for creature: VisibleCreature in hands.world._creatures:
-			if creature.is_away or not creature.spawn.roams:
+			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_in_lane(creature.position):
 				continue
 			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
 				found = creature
@@ -390,6 +391,39 @@ func _dress() -> String:
 		await _close_menus()
 	remark = "wears %s" % ", ".join(friend.cosmetics.values())
 	return "" if friend.cosmetics.size() == 2 else "it wears %s" % friend.cosmetics
+
+
+func _read_journal() -> String:
+	var hands = player.hands
+	var satchel: Control = hands.main.inventory
+	var screen: Control = hands.main.journal
+	await hands.press(KEY_TAB)
+	if not await hands.until(func() -> bool: return hands.screen() == &"satchel", 1.0):
+		return "the satchel does not open"
+	for pocket in satchel.CATEGORIES.size():
+		if satchel._visible_entries.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == FieldJournal.ITEM):
+			break
+		await hands.press(KEY_E)
+	for index: int in satchel._visible_entries.size():
+		if satchel._visible_entries[index].definition.id == FieldJournal.ITEM:
+			await hands.focus_on(satchel._item_buttons[index])
+	await hands.push(satchel._action_button)
+	if not await hands.until(func() -> bool: return hands.screen() == &"journal", 1.0):
+		return "the journal does not open"
+	var species := FieldJournal.pages()
+	for page: int in screen.page_count():
+		if species[screen._page].id == &"mossling":
+			break
+		await hands.press(KEY_E)
+	await hands.wait(0.4)
+	await player.look_for_cut_text()
+	await player.take()
+	if screen._leaf.visible != hands.main.session.journal.is_full(&"mossling"):
+		return "the leaf does not belong there"
+	if not hands.main.session.journal.is_full(&"mossling"):
+		return "the page of Mossling is not full"
+	await _close_menus()
+	return ""
 
 
 func _have_two_fit() -> String:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TraitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/trait_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"oiled_fleece"
+display_name = "Oiled Fleece"
+description = "Rain runs off its fleece, so it is never Soaked."
+hook = 2
+status = &"soaked"

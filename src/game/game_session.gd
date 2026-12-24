@@ -27,6 +27,8 @@ var world_state := WorldState.new()
 var familiar := Familiar.new(world_state)
 ## The time of day and the weather. Kept in the world state, and replaced with it.
 var clock := WorldClock.new()
+## What the player knows about creatures. Replaced together with the world state.
+var journal := FieldJournal.new(world_state)
 var player_position := Vector2.ZERO
 ## Where the game is saved; null keeps nothing.
 var store: SaveStore
@@ -48,6 +50,7 @@ func continue_game() -> bool:
 func save() -> bool:
 	if store == null or in_battle:
 		return false
+	note_friends()
 	saving.emit()
 	if store.write(_make_save()):
 		return true
@@ -66,6 +69,16 @@ func add_friend(creature: CreatureInstance) -> bool:
 		sanctuary.append(creature)
 	friends_changed.emit()
 	return has_room
+
+
+## Everybody who travels along or stays at the sanctuary.
+func friends() -> Array[CreatureInstance]:
+	return party + sanctuary
+
+
+## Write new friends into the journal, and those who have grown up.
+func note_friends() -> void:
+	journal.note_friends(friends())
 
 
 ## Two party members change places. The first place leads.
@@ -129,7 +142,7 @@ func undress(who: Wearer, point_name: StringName) -> void:
 
 func _wearers() -> Array[Wearer]:
 	var result: Array[Wearer] = [familiar]
-	for creature in party + sanctuary:
+	for creature in friends():
 		result.append(creature)
 	return result
 
@@ -193,6 +206,7 @@ func _read_save(data: SaveData) -> void:
 	world_state = data.world
 	familiar = Familiar.new(world_state)
 	clock = WorldClock.from_facts(world_state)
+	journal = FieldJournal.new(world_state)
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position
 	_undress_doubles()

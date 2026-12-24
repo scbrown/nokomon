@@ -103,6 +103,8 @@ const LYING_GRID := Vector2(10, 9)
 ## Farther below the player the lines at the bottom of the screen would hide them.
 const LYING_BELOW := 36.0
 const GUEST_REACH := 84.0
+## Night lies around the rooms. Nothing else can be seen here.
+const DARK := Rect2(-400, -400, 1200, 1200)
 ## What the camera shows of each area. Lines at the bottom of the screen would
 ## cover the end of the sanctuary, so the view may go further down there.
 const VIEWS: Dictionary[Area, Rect2] = {
@@ -307,7 +309,7 @@ func _is_solid_for_guest(world_place: Vector2) -> bool:
 
 
 func _draw_ground(ground: Node2D) -> void:
-	ground.draw_rect(Rect2(at(Vector2(-400, -400)), Vector2(1200, 1200) * PIXEL), NIGHT)
+	ground.draw_rect(Rect2(at(DARK.position), DARK.size * PIXEL), NIGHT)
 	_draw_sanctuary(ground)
 	_draw_room(ground)
 

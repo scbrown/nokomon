@@ -15,7 +15,7 @@ import numpy
 from PIL import Image, ImageDraw
 
 SOUND = Path(__file__).resolve().parents[2] / "assets/sound"
-FIRST_FORMS = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling"}
+FIRST_FORMS = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling", "levinback": "sparchin", "ringram": "lambcap"}
 SHOWN_HZ = 3000
 SHOWN_SECONDS = 1.4
 CELL = (250, 240)
@@ -83,7 +83,7 @@ def picture(path):
 def draw_calls(target):
     paths = sorted((SOUND / "calls").glob("*.wav"))
     # A first form and what it becomes stand side by side.
-    order = [name for first in ("mossling", "cindervole", "brackenewt") for name in (first, *(k for k, v in FIRST_FORMS.items() if v == first))]
+    order = [name for first in ("mossling", "cindervole", "brackenewt", "sparchin", "lambcap") for name in (first, *(k for k, v in FIRST_FORMS.items() if v == first))]
     order += [path.stem for path in paths if path.stem not in order]
     columns = 5
     lines = -(-len(order) // columns)

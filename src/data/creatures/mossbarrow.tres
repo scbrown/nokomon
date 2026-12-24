@@ -23,6 +23,8 @@ script = ExtResource("1")
 id = &"mossbarrow"
 species_name = "Mossbarrow"
 species_text = "A walking mound with a garden on its back. Birds nest there, and it moves carefully because of them."
+habits = "Curious. It walks slowly, so that the birds on its back can sleep."
+diet = "It eats leaf mould and whatever its birds drop."
 affinity = &"Plant"
 habitat = Array[StringName]([&"forest", &"clearing"])
 rarity = 1
@@ -42,6 +44,7 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "curious"
 battle_texture = ExtResource("2")
+face = Vector2i(16, 30)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
 battle_poses = Dictionary[StringName, Texture2D]({

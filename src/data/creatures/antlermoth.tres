@@ -23,6 +23,8 @@ script = ExtResource("1")
 id = &"antlermoth"
 species_name = "Antlermoth"
 species_text = "It drank from the spring before anyone had named it. It feels boots on the roots the way others hear a knock."
+habits = "Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard."
+diet = "Nobody has seen it eat. It drinks from the spring."
 affinity = &"Mystic"
 secondary_affinity = &"Bug"
 habitat = Array[StringName]([&"hollow", &"spring"])
@@ -42,6 +44,7 @@ learnset = Dictionary[StringName, int]({
 })
 behavior = "wary"
 battle_texture = ExtResource("2")
+face = Vector2i(32, 33)
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
 battle_poses = Dictionary[StringName, Texture2D]({

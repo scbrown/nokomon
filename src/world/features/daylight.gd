@@ -1,7 +1,8 @@
 extends WorldFeature
-## Lets the time pass while the player walks, and colors Brassleaf and Fernwood by it.
+## Lets the time pass while the player walks, and colors Brassleaf, Fernwood and the
+## lane in the west by it.
 ##
-## One shade over both places multiplies everything below it by the light of the hour.
+## One shade over the town and the forest multiplies everything below it by the light of the hour.
 ## Around lamps and windows, and around a familiar that glows, it holds back. Where they
 ## shine is painted once into a small picture with one pixel for each source pixel.
 ## A computer without a graphics card works out every pixel of the shade. So the shade
@@ -79,7 +80,7 @@ var _plain_material := ShaderMaterial.new()
 var _near_lamps: Dictionary[Vector2i, bool] = {}
 ## The squares that the familiar's light reaches now.
 var _near_familiar := Rect2i()
-## The sanctuary behind the clinic, and the glass of its window.
+## The lane, the sanctuary behind the clinic, and the glass of its window. No lamp there.
 var _elsewhere: Array[ColorRect] = []
 var _shown_light := Color.BLACK
 var _shown_place := Vector2.INF
@@ -94,6 +95,7 @@ func setup() -> void:
 	_add_squares(_plain_material, PLAIN_CODE, false)
 	var multiply := CanvasItemMaterial.new()
 	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	_elsewhere.append(_add_shade(Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE), multiply))
 	for area in ClinicInside.OPEN_TO_THE_SKY:
 		_elsewhere.append(_add_shade(Rect2(ClinicInside.at(area.position), area.size * PIXEL), multiply))
 	session.clock.turned.connect(_paint_lamps)

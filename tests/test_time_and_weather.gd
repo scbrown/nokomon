@@ -6,6 +6,7 @@ extends SceneTree
 const Part := WorldClock.Part
 const State := CreatureBehavior.State
 const TownWater := preload("res://src/world/features/town_water.gd")
+const Lane := preload("res://src/world/features/west_lane.gd")
 const Weather := preload("res://src/world/features/weather.gd")
 ## Day and seconds.
 const PLAIN_DAY := Vector2(1, 100)
@@ -52,6 +53,7 @@ func _run() -> void:
 	await _test_time_stands_still()
 	await _test_lamps()
 	await _test_bed_and_save()
+	await _test_lane()
 	await _test_less_movement()
 	_folder = null
 	print("time and weather: %d failure(s)" % failures)
@@ -255,6 +257,19 @@ func _test_lamps() -> void:
 		_expect(daylight._shade.visible == (case[0].y > 400), "%s: the light of the hour" % [case])
 		_test_squares(daylight)
 		await _stop()
+
+
+## Whoever walks out of the town takes the hour and the rain along.
+func _test_lane() -> void:
+	await _start(NIGHT_RAIN)
+	var weather := main.world.get_node("Weather")
+	await main.world.get_node("WestLane")._go(Lane.CORNER + Vector2(760, 560), "left")
+	await _settle()
+	_expect(Lane.AREA.encloses(weather._wet_view()) and weather._wet_view().has_area(), "it rains in the lane")
+	var shade: ColorRect = main.world.get_node("Daylight")._elsewhere[0]
+	_expect(Rect2(shade.position, shade.size) == Lane.AREA and shade.visible, "and it is night there")
+	_expect(shade.color == main.world.get_node("Daylight")._shown_light, "as dark as in the town")
+	await _stop()
 
 
 ## Only a square that knows of a lamp shows its light, so none may be forgotten.

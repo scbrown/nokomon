@@ -211,6 +211,20 @@ godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
 The pictures and the times of the web build are in
 [`design/verification/time-and-weather/`](design/verification/time-and-weather/README.md).
 
+## Creatures of the farmland
+
+Sparchin (Electric, evolves into Levinback), Lambcap (Fungus, evolves into Ringram) and
+the bird Galewit live in a lane west of Brassleaf: walk out of the town along the path
+or the rails on its west edge. The lane is there until the farms are built.
+[Who they are](docs/design/farm-creatures.md) and
+[pictures](design/verification/farm-creatures).
+
+```sh
+godot --headless --path . --script tests/test_farm_creatures.gd
+godot --headless --path . --script tests/test_move_balance_farm.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_farm_creatures.gd -- <folder>
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a provisional Water-affinity woodland newt, bringing the
@@ -395,8 +409,8 @@ godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 
 ## Sound
 
-Every sound is made by `scripts/make_sounds.py`, which needs only Python: ten calls,
-eleven strikes, battles, steps, doors, menus, nine places and two melodies. The files
+Every sound is made by `scripts/make_sounds.py`, which needs only Python: 15 calls,
+eleven strikes, battles, steps, doors, menus, ten places and two melodies. The files
 are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
 in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.

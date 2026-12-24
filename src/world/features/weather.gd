@@ -1,6 +1,6 @@
 extends WorldFeature
-## Rain over Brassleaf, Fernwood and the sanctuary: falling drops, rings where they
-## land, and puddles that fill and dry again. WorldClock says when it rains. The leaves
+## Rain over Brassleaf, Fernwood, the lane in the west and the sanctuary: falling drops,
+## rings where they land, and puddles that fill and dry again. WorldClock says when it rains. The leaves
 ## over the Hollow keep it out.
 ##
 ## Everything moves in steps, as if drawn frame by frame, and a drop has its place in the
@@ -10,6 +10,7 @@ extends WorldFeature
 const Pool := preload("res://src/world/features/pool.gd")
 const PIXEL := ExplorationWorld.PIXEL
 const OUTSIDE := Rect2(0, 0, ExplorationWorld.HOLLOW_X, ExplorationWorld.WORLD_SIZE.y)
+const LANE := Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE)
 
 const STEPS_PER_SECOND := 15.0
 const CALM_STEPS_PER_SECOND := 2.0
@@ -103,8 +104,9 @@ func _show() -> void:
 func _wet_view() -> Rect2:
 	var viewport := get_viewport()
 	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
-	if view.intersects(OUTSIDE):
-		return view.intersection(OUTSIDE)
+	for place: Rect2 in [OUTSIDE, LANE]:
+		if view.intersects(place):
+			return view.intersection(place)
 	var sanctuary := ClinicInside.OPEN_TO_THE_SKY[0]
 	return view.intersection(Rect2(ClinicInside.at(sanctuary.position), sanctuary.size * PIXEL))
 

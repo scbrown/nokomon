@@ -18,6 +18,8 @@ const FADE_SPEED := 4.0
 const SHADOW := Color(0.02, 0.05, 0.04, 0.48)
 ## Between the sign and the top of the creature, in source pixels.
 const SIGN_GAP := 3
+## The wild ones, wherever they come from, are in this group.
+const WILD := &"wild_creatures"
 
 signal approached(creature_name: String, behavior: String)
 
