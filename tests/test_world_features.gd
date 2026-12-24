@@ -1,0 +1,97 @@
+extends SceneTree
+
+var failures := 0
+
+
+## Takes the interact key and blocks a square while `active`.
+class Probe extends WorldFeature:
+	const AREA := Rect2(1000, 500, 100, 100)
+	var active := true
+	var presses := 0
+
+	func interact(_player_position: Vector2) -> bool:
+		if active:
+			presses += 1
+		return active
+
+	func blocks(position_value: Vector2) -> bool:
+		return active and AREA.has_point(position_value)
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var world := ExplorationWorld.new()
+	root.add_child(world)
+	var session := GameSession.new()
+	var dialogue := DialogueBox.new()
+	root.add_child(dialogue)
+	world.add_features(session, dialogue)
+
+	var scripts := 0
+	for file_name in DirAccess.get_files_at(ExplorationWorld.FEATURES_FOLDER):
+		if file_name.ends_with(".gd"):
+			scripts += 1
+			var feature := world.get_node_or_null(file_name.get_basename().to_pascal_case()) as WorldFeature
+			_expect(feature != null, "%s is in the world" % file_name)
+			if feature != null:
+				_expect(feature.session == session and feature.world == world and feature.dialogue == dialogue, "%s has what it needs" % file_name)
+	_expect(scripts > 0 and world._features.size() == scripts, "one feature for each script")
+
+	# Features get the interact key before creatures.
+	var probe := Probe.new()
+	world._features.append(probe)
+	world.add_child(probe)
+	var encounters: Array[String] = []
+	world.encounter_requested.connect(func(creature_name: String, _behavior: String) -> void: encounters.append(creature_name))
+	world.place_player(world.creature_named("Mossling").position)
+	for frame in 4:
+		await physics_frame
+	_expect(world.try_interact() and probe.presses == 1 and encounters.is_empty(), "a feature takes the key first")
+	probe.active = false
+	_expect(world.try_interact() and encounters == ["Mossling"], "then a creature gets it")
+
+	# The edge of the world, now with the Hollow.
+	_expect(ExplorationWorld.WORLD_SIZE == Vector2i(2880, 1088), "world size")
+	_expect(world.limit_step(Vector2(2800, 500), Vector2(9000, 500)) == Vector2(2868, 500), "right edge")
+	_expect(world.limit_step(Vector2(50, 50), Vector2(-50, -50)) == Vector2(12, 12), "corner")
+	_expect(world._camera.limit_right == 2880, "the camera follows into the Hollow")
+	world.place_player(Vector2(1900, 500))
+	Input.action_press("move_right")
+	for frame in 30:
+		await physics_frame
+	_expect(world.player.position.x > 1950, "the player walks into the Hollow: %s" % world.player.position)
+
+	# A blocked place stops the player, who slides along its side.
+	probe.active = true
+	world.place_player(Vector2(980, 550))
+	for frame in 30:
+		await physics_frame
+	_expect(world.player.position.x > 980 and world.player.position.x < 1000, "stopped at the side: %s" % world.player.position)
+	Input.action_press("move_down")
+	for frame in 90:
+		await physics_frame
+	Input.action_release("move_down")
+	Input.action_release("move_right")
+	_expect(world.player.position.x > 1000 and world.player.position.y >= 600, "slid around the corner: %s" % world.player.position)
+
+	# If a place becomes blocked around the player, they can still walk out.
+	world.place_player(Vector2(1050, 550))
+	Input.action_press("move_left")
+	for frame in 40:
+		await physics_frame
+	Input.action_release("move_left")
+	_expect(world.player.position.x < 1000, "walked out: %s" % world.player.position)
+
+	world.free()
+	dialogue.free()
+	print("world features: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)
