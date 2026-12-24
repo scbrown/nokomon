@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AffinityDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/data/affinity_definition.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/sound/strikes/earth.wav" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ display_name = "Earth"
 color = Color(0.603922, 0.454902, 0.282353, 1)
 strong_against = Array[StringName]([&"Mystic", &"Poison", &"Electric"])
 resists = Array[StringName]([&"Mystic", &"Poison", &"Electric", &"Air"])
+strike = ExtResource("sound")
