@@ -141,7 +141,7 @@ func _test_lost_battle() -> void:
 	_expect(ClinicInside.area_at(player.position) == ClinicInside.Area.ROOM, "in the clinic")
 	_expect(player.indoor_limits == main.world.get_node("Clinic").inside.limit_step, "with the clinic's walls")
 	await _finish_talking()
-	main.world.place_player(ExplorationWorld.CLINIC_DOOR + Vector2(0, 60))
+	main.world.place_player(Vector2(700, 960))
 	await _physics(3)
 	_expect(not player.indoor_limits.is_valid() and main.world._camera.limit_right == ExplorationWorld.WORLD_SIZE.x, "and out of it into the town: %s, %s, %d" % [player.position, player.indoor_limits, main.world._camera.limit_right])
 	main.session.heal_party()
@@ -246,7 +246,13 @@ func _test_all_grow_dress_and_are_saved() -> void:
 		_expect(friend.cosmetics.size() == 2, "%s wears a hat and a scarf" % friend.definition.id)
 		var size := friend.definition.battle_texture.get_size()
 		_expect(AttachmentPoints.cosmetic_rects(Rect2(Vector2.ZERO, size), size, friend.definition.id, &"idle", 1, friend.cosmetics).size() == 2, "and both are drawn on it")
+		friend.cosmetics.clear()
 	_expect(worn.size() == 5, "all five are here: %s" % [worn.keys()])
+	# There is one of each, so the saved game has them on different friends.
+	var outfits: Array[StringName] = [&"bowler_hat", &"knitted_scarf", &"straw_boater", &"brass_bell_collar", &"copper_goggles"]
+	for friend in main.session.party + main.session.sanctuary:
+		if worn.has(friend.definition.id):
+			friend.wear(outfits.pop_back())
 	main.session.save()
 	var before := main.session.party.map(_describe) + main.session.sanctuary.map(_describe)
 	main.free()

@@ -207,7 +207,7 @@ func _test_soaked() -> void:
 
 	# An opponent that sees it chooses the Electric technique, though another has more power.
 	for status: StringName in [&"", &"soaked"]:
-		var target := _creature(&"gloamoth", 5)
+		var target := _creature(&"brackenewt", 5)
 		target.status = status
 		battle = BattleState.create([target], [_creature(&"sparchin", 5, [&"rail_spark", &"stump_bump", &"bristle"])], RIVAL)
 		_expect_equal(battle._opponent_move(), &"rail_spark" if status == &"soaked" else &"stump_bump", "the opponent against '%s'" % status)

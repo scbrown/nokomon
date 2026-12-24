@@ -113,13 +113,13 @@ func _battle(friend: StringName, foe: StringName, picture: String) -> void:
 func _dressed() -> void:
 	var party: Array[CreatureInstance] = []
 	for one: Array in [
-		[&"sparchin", &"copper_goggles", &"green_neckerchief"], [&"levinback", &"bowler_hat", &"brass_bell_collar"],
-		[&"lambcap", &"straw_boater", &"knitted_scarf"], [&"ringram", &"bowler_hat", &"brass_bell_collar"],
-		[&"galewit", &"copper_goggles", &"knitted_scarf"],
+		[&"sparchin", &"copper_goggles", &"green_neckerchief"], [&"levinback", &"bowler_hat"],
+		[&"lambcap", &"straw_boater"], [&"ringram", &"brass_bell_collar"],
+		[&"galewit", &"knitted_scarf"],
 	]:
 		var friend := CreatureInstance.new(ContentCatalog.creature(one[0]), 9)
-		friend.wear(one[1])
-		friend.wear(one[2])
+		for accessory: StringName in one.slice(1):
+			friend.wear(accessory)
 		party.append(friend)
 	_main.session.party.assign(party)
 	_main._open_party()
