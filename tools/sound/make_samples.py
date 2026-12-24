@@ -15,10 +15,12 @@ PLAN is a JSON file:
       {"name": "calls/mossling", "takes": 3, "prompt": "...", "seconds": 1,
        "influence": 0.5, "loop": false, "model": "eleven_text_to_sound_v3"},
       {"name": "speech/a", "voice": "ID", "text": "...", "model": "eleven_v4",
-       "settings": {"stability": 0.5}}
+       "settings": {"stability": 0.5}, "before": "...", "after": "..."}
     ]}
 
-`takes`, `influence`, `loop` and `settings` may be left out. The key of the service is
+`takes`, `influence`, `loop`, `settings`, `before` and `after` may be left out. The last
+two are what is said before and after the text. The service does not speak them, but
+reads the text as a part of the whole. The key of the service is
 read from the file that SOUND_KEY_FILE names, or from SOUND_KEY itself. It is no
 argument, because other programs can read those, and it is never printed.
 
@@ -47,6 +49,8 @@ FORMAT = "mp3_44100_128"
 # service may charge less and then says so.
 COST_OF_SECOND = 40
 COST_OF_LETTER = 1
+# What the plan calls the neighbours of a text, and what the service does.
+NEIGHBOURS = {"before": "previous_text", "after": "next_text"}
 SHOWN = ("file", "prompt", "model", "settings", "date")
 
 
@@ -122,6 +126,7 @@ def request_for(sound):
     """Where to ask, and what."""
     if "voice" in sound:
         body = {"text": sound["text"], "model_id": sound["model"], "voice_settings": sound.get("settings", {})}
+        body.update({theirs: sound[ours] for ours, theirs in NEIGHBOURS.items() if sound.get(ours)})
         return f"/v1/text-to-speech/{sound['voice']}", body
     return "/v1/sound-generation", {
         "text": sound["prompt"],
