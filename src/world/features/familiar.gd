@@ -9,7 +9,7 @@ const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
 const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const DEFAULT_NAME := "Wick"
-## Said in the opening scene about the first friend, who stands beside the player then.
+## What the first friend is introduced with, see first_friend.gd.
 const FIRST_FRIEND: PackedStringArray = [
 	"%s waits on your other side: a locust with a jackal's patience, and your first friend.",
 	"It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along.",
@@ -32,9 +32,6 @@ const ON_FOOTPLATE := Vector2(0, -24)
 const START_GAP := 88.0
 const REST_GAP := 54.0
 const BESIDE := Vector2(-51, 3)
-## Where the first friend stands in the opening scene, clear of the familiar.
-const OTHER_SIDE := Vector2(105, 3)
-const STEP_BACK_SECONDS := 0.6
 ## Farther than the player can walk in one step: they were put somewhere else.
 const JUMP := 60.0
 const REST_AFTER := 1.2
@@ -66,6 +63,8 @@ const FOUND: PackedStringArray = [
 	"The old locomotive at the end of the line has been cold for years.",
 	"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
 ]
+## Here it still thinks of the firebox. The player begins at its edge.
+const BY_THE_ENGINE := Rect2(120, 400, 320, 200)
 const COMES_DOWN := "It hops down, sniffs your hand and decides to stay."
 
 ## Sprite in the world, with its feet at its position.
@@ -270,7 +269,7 @@ func line_at(place: Vector2) -> String:
 		return "{name} will not leave those stones alone. Something scratches underneath, and it scratches back."
 	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
 		return "{name} hides behind your boots. The clinic smells of soap."
-	if Rect2(120, 400, 300, 200).has_point(place):
+	if BY_THE_ENGINE.has_point(place):
 		return "{name} looks at the cold firebox, then leans on your leg. This is the better place."
 	if place.x < 864:
 		return "{name} keeps close to your heels. There are too many people here."
@@ -309,11 +308,6 @@ func _meet() -> void:
 	WorldArt.play(companion, "rest_right")
 	# Up there it stands on iron, not on the ground.
 	_shadow.hide()
-	var first := session.party[0]
-	var friend := ClinicGuest.new(first)
-	friend.name = "FirstFriend"
-	friend.stand_at(world.player.position + OTHER_SIDE)
-	add_child(friend)
 	await dialogue.say("", FOUND)
 	WorldArt.play(companion, "walk_right")
 	_shadow.show()
@@ -321,6 +315,8 @@ func _meet() -> void:
 	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
 	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)
 	hop.tween_callback(WorldArt.play.bind(companion, &"idle_right"))
+	# So the key that it is about to teach means the familiar, whoever tries it at once.
+	hop.tween_callback(world.player.face.bind("left"))
 	await dialogue.say("", [COMES_DOWN])
 	world.set_player_input_enabled(false)
 	var naming := NamingBox.new()
@@ -334,12 +330,7 @@ func _meet() -> void:
 	_following = true
 	# This also lets the player walk again.
 	var line := "%s shakes off the soot. Turn to it and press %s when you want its company."
-	await dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
-	await dialogue.say(first.nickname, about_first_friend(first.nickname))
-	# Friends of the party are not seen in the world.
-	var step_back := create_tween()
-	step_back.tween_property(friend, "modulate:a", 0.0, STEP_BACK_SECONDS)
-	step_back.tween_callback(friend.queue_free)
+	dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
 
 
 func _join_player() -> void:

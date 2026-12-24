@@ -43,18 +43,24 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   locomotive firebox. Curious, loyal and wary of crowds. Default name: Wick.
   Nobody in town agrees on what it is, which keeps its origin open. It answers
   the interact key only when the player has turned to it and nothing else there
-  wants the key, because it is always near.
-- **First friend:** once the familiar has its name, Ampust is introduced in three
-  lines: it sat by the old graves, began to count the player's steps, and has not
-  finished, so it comes along. Its body and its patience are taken from its
+  wants the key, because it is always near. When the player may walk for the first time
+  they are turned to it, so that the key it has just been said to answer does find it.
+- **First friend:** the player may walk as soon as the familiar has its name and has said
+  one line. Ampust stands on their other side and tells who it is to whoever greets it, in
+  three lines: it sat by the old graves, began to count the player's steps, and has not
+  finished, so it comes along. Whoever goes 250 units on without a word has it with them
+  all the same, and can read about it in the party screen (**Proposal**).
+  Its body and its patience are taken from its
   `species_text`; the graves and the counting are for the owner to change, like all
   about how it lives.
 - **Glow lesson:** the player stands still for 4 seconds in the ferns south of
   the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
   Walking starts it over; the satchel or a battle only holds it.
 - **Digging lesson:** two stones have rolled off a ballast cart onto a burrow in the
-  meadow by the town. The familiar runs ahead to it whenever the player passes, which
-  is how the player sees the lesson coming. Whoever stands still for about 4 seconds
+  meadow by the town. The familiar runs ahead to it whenever the player comes into the
+  meadow, within 200 units, which
+  is how the player sees the lesson coming. The road through the town is farther off, so the
+  familiar is there when the first creature is befriended. Whoever stands still for about 4 seconds
   sees a Cindervole come and dig until a stone stops it, and lifts the stone away by
   standing still for 2 more. The first time the familiar looks on, the second time it
   tries, and after the second stone it digs along and has learned it. No reason to
@@ -194,7 +200,9 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   fourth, Plumb the Brackenewt at level 6, and says so: otherwise six
   friends who have only just joined would beat him at the first try. He waits on the
   path, can always be walked
-  around, and only talks until the player has two creatures fit to battle. After
+  around, and only talks until the player has two creatures fit to battle. The first thing
+  that he says is who he is, and to somebody with a single friend that four or five would be
+  wise. The story of his family comes once it matters: when the player could win, or says yes. After
   the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
@@ -400,7 +408,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 `CreatureDefinition.behavior` decides how a wild creature treats the player. The
 numbers are constants in `src/world/behavior/` (**Proposal**).
 
-- **Curious:** notices the player, comes over and waits within reach.
+- **Curious:** notices the player, comes over and waits within reach. If somebody
+  stands in its way, it waits on their other side.
 - **Wary:** watches, then runs when the player comes close, hides, and returns
   after a few seconds. Whoever stands still for a second while it watches or runs
   is trusted and may walk up to it.
@@ -420,7 +429,9 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 
 **Food from the hand.** A creature that has come over and waits, with a heart over its
 head, can be offered food right there (`src/world/features/hand_feeding.gd`,
-**Proposal**). The player presses the interact key and may offer a treat, battle it or
+**Proposal**). It is meant before a person who stands there, such as Corin, whose place
+on the road is beside the Mossling's clearing. Once the player has chosen to leave it be,
+the others are meant again, until it comes over anew. The player presses the interact key and may offer a treat, battle it or
 leave it be. The rules of friendship stay the same: `RecruitmentCondition.accepts_treat()`
 decides here and in a battle. Only creatures that take food at full HP can wait with a
 heart today, Mossling and Lambcap; any other is met in a battle as before. The treat is
@@ -1130,7 +1141,8 @@ know the game (**Proposal**). It is true whoever is there at the moment, names n
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
 either decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
-for six seconds of play; when it is empty, a changed hint takes its place. News that was
+for six seconds of play; when it is empty, a changed hint takes its place, and only then
+the lines of `notice.add()` that wait, one after the other. News that was
 seen for two seconds does not come back after a talk, a hint does (**Proposal**).
 
 **The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
@@ -1252,9 +1264,13 @@ a button:
   (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
   feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
   point over what answers, or `NOBODY`. A feature that answers only when nothing else
-  does, such as the familiar, says so in `answers_last()`. The mark asks in every frame,
-  so a feature that is found in one part of the world only may name that in `marks_in`,
-  with all of its reach.
+  does, such as the familiar, says so in `answers_last()`. Whoever `answers_first()`, such
+  as Corin, is not asked at all while a creature that has come over waits in reach. The mark
+  asks in every frame, so a feature that is found in one part of the world only may name that
+  in `marks_in`, with all of its reach.
+- The player stays 60 units below the upper edge of the world and of the farms, so that
+  their head stays in the picture. At the sides they may walk to the edge, where the ways
+  out are.
 - "There is nothing close enough" goes away as soon as anything opens.
 - A key that was already down when a menu, a battle, a talk or a box for a name opened
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the

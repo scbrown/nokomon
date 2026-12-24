@@ -80,6 +80,20 @@ A small part of the route also runs with the other tests, in
 is `tests/test_gamepad_story.gd`; it leaves out
 what only trains or looks around, unless it takes pictures.
 
+## By eye
+
+What the player above cannot see, somebody has to look at. `by_eye.py` plays a new game
+from a short list of keys and takes pictures, for whoever chooses the next key from the
+last picture:
+
+```sh
+tests/play/by_eye.py keys.txt pictures/      # needs xvfb-run, and the project imported
+```
+
+Its `log.txt` says at which second of play what was pressed and which words came up. The
+lists of [the first ten minutes](../../design/verification/first-ten-minutes/README.md)
+are examples. The same list gives the same game, so it can be played again after a change.
+
 ## On Windows
 
 The game needs the desktop for its window, so it is played by itself, and nobody may touch

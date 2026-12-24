@@ -1,0 +1,248 @@
+wait 2
+tap Enter
+read
+wait 1
+tap Enter
+read
+look 03
+wait 1
+hold A 2
+look 04
+hold AS 2
+look 05
+read
+look 06
+to 553 270            # Somebody with a fork.
+tap F
+wait 0.3
+look 07
+read
+hold A 2.5
+look 08
+hold A 2.5
+look 09
+read
+to 212 595            # A stone with a drawing on it.
+tap F
+wait 0.3
+look 10
+read
+hold A 2.5
+look 11
+tap F
+wait 0.3
+read
+hold W 2
+look 12
+to 920 400            # Another stone.
+tap F
+wait 0.3
+peek 13
+read
+hold A 3              # Sails, over there.
+peek 14
+tap F
+wait 0.3
+peek 15
+read
+hold W 1.5
+look 16
+to 289 510            # The door of the mill.
+tap F
+wait 0.3
+peek 17
+read
+hold S 1
+hold A 2.5
+peek 18
+hold S 2
+look 19
+tap F
+wait 0.3
+peek 20
+hold W 0.4            # The edge of the world. Back.
+hold D 3
+peek 21
+hold D 2
+peek 22
+hold W 2.5
+look 23
+hold W 1.5
+look 24
+to 920 60             # Up the broad green way.
+peek 25
+hold W 2.5
+look 26
+tap F
+wait 0.3
+peek 27
+read
+hold W 2
+look 28
+hold S 1              # Where am I? Down again.
+wait 0.3
+look 29
+to 813 160            # The stone with the spiral.
+tap F
+wait 0.3
+peek 30
+read
+to 1150 380           # The bird that the farmhand spoke of.
+wait 0.5
+look 31
+wait 3
+look 32
+to 610 230            # It wants me to follow, so I follow.
+peek 33
+wait 1
+look 34
+hold D 1.5
+look 35
+tap F
+wait 0.4
+peek 36
+read
+hold S 1.5
+look 37
+hold D 2
+look 38
+to 620 420            # The man with the straw hat.
+look 39
+hold SD 0.8
+peek 40
+tap F
+wait 0.4
+peek 41
+read
+look 42
+hold S 2              # The rails. Over there it goes on.
+peek 43
+hold D 3
+look 44
+tap F
+wait 0.4
+peek 45
+read
+hold S 2.5
+look 46
+to 870 480            # A sheep with a mushroom on its head!
+wait 1
+look 47
+tap F
+wait 0.5
+peek 48
+read
+wait 2
+tap F                 # Offer it the biscuit.
+wait 3
+peek 49
+read
+wait 1
+type Bun
+tap Enter
+wait 0.5
+read
+look 50
+to 900 640           # And who is that big one in the ring of mushrooms?
+wait 1
+look 51
+tap F
+wait 0.5
+peek 52
+read
+hold W 0.2            # The big one has a heart, too.
+tap F
+wait 0.6
+peek 53
+read
+tap F
+wait 3
+peek 54
+read
+wait 0.6
+peek 55
+tap Enter
+wait 0.5
+read
+look 56
+hold S 2.5
+look 57
+hold D 4
+look 58
+tap F
+wait 0.4
+peek 59
+read
+hold D 4
+look 60
+hold S 3
+look 61
+wait 5
+peek 62
+tap D 3               # It had a heart. I do not want to fight it: food.
+peek 63
+tap F
+wait 0.5
+peek 64
+tap F
+wait 6
+peek 65
+tap D 3
+tap F
+wait 0.5
+tap F
+wait 6
+peek 66
+read
+wait 1
+peek 67
+tap Enter
+wait 0.5
+read
+wait 1
+look 68
+hold S 2.5            # Away from here. Is there more in the south?
+look 69
+hold D 5
+look 70
+hold W 3
+hold D 5
+look 71
+hold D 4
+look 72
+wait 6
+peek 73
+tap D 4               # I do not want this. Away.
+peek 74
+tap F
+wait 5
+peek 75
+read
+wait 1.5
+look 76
+read
+wait 1
+look 77
+hold S 2.5
+look 78
+hold D 5
+look 79
+tap F
+wait 0.4
+peek 80
+read
+hold W 3
+look 81
+hold D 6
+look 82
+hold D 6
+look 83
+read
+wait 1
+hold S 3
+look 84
+tap F
+wait 0.4
+peek 85
+read
+look 86
