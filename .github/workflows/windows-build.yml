@@ -4,7 +4,7 @@ name: Windows build
 # only a change to one of these files starts it, on any branch, or somebody by hand.
 #
 # Whoever starts it by hand can choose the whole story: a program then plays it from a new
-# game to the end (tests/play/README.md). Nothing else starts that, because it takes long.
+# game to the end (tests/play/README.md), in about ten minutes. Nothing else starts that.
 #
 # It proves that the build starts, draws, takes keys, saves, and reads the save again
 # after a restart. The runner has no graphics card and no sound: Windows draws in
@@ -70,7 +70,7 @@ jobs:
   windows-story:
     if: github.event_name == 'workflow_dispatch' && inputs.play == 'the whole story'
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash

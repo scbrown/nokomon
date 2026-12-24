@@ -467,7 +467,7 @@ class WindowsGame:
         if self.game.returncode:
             raise Failure(f"the game closed with exit {self.game.returncode}")
         self.started = False
-        # The game gives its log only now.
+        # All of its log is here now.
         log = self.log[self.started_at:]
         drawn_by = [line for line in log if "Using Device" in line]
         frames = sorted(int(match[1]) for line in log if (match := re.search(r"Project FPS: (\d+)", line)))
@@ -476,7 +476,7 @@ class WindowsGame:
             print(f"  frames per second: {frames[len(frames) // 2]} ({frames[0]} to {frames[-1]})")
 
     def close(self):
-        """After a fault: end the game and show its log, which it gives only when it ends."""
+        """After a fault: end the game and show its log."""
         if not self.started:
             return
         if self.game.poll() is None and self.window:

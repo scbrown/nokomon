@@ -67,11 +67,9 @@ PLAYER = Path(__file__).parent
 SCRIPTS = sorted(path.name for path in PLAYER.glob("*.gd"))
 MARK = "play: "
 FAST = ["--fixed-fps", "60"]
-# Real seconds: for a whole part, and without a word from the game. GitHub's Windows
-# machine is slower, so it gets more.
-PATIENCE = 4 if sys.platform == "win32" else 1
-PART_TIMEOUT = 1500 * PATIENCE
-SILENCE = 180 * PATIENCE
+# Real seconds: for a whole part, and without a word from the game.
+PART_TIMEOUT = 1500
+SILENCE = 180
 # A picture smaller than this shows nothing.
 EMPTY_PICTURE = 6000
 
