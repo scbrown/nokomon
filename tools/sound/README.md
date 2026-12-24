@@ -2,7 +2,7 @@
 
 `make_samples.py` asks the ElevenLabs service for sample sounds, so that somebody can
 compare them with the present ones by ear. It is run by hand. The game, its tests and
-its builds never call the service, and every sound in the game still comes from
+its builds never call the service, and every sound in this repository comes from
 [`scripts/make_sounds.py`](../../scripts/make_sounds.py).
 
 ```sh
