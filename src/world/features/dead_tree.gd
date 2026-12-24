@@ -68,6 +68,7 @@ var _falling := -1.0
 
 func _init() -> void:
 	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
+	beside = Vector2(2145, 918)
 
 
 func setup() -> void:

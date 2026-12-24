@@ -16,6 +16,8 @@ const OFF_WIDE := 6.0
 
 ## Set it in _init(), because everybody is asked what they block before all are set up.
 var thing: HeavyThing
+## A free place beside it, for whoever closed the game where it lies now. Set it there, too.
+var beside: Vector2
 var _familiar: WorldFeature
 var _words := WorldWords.new()
 ## The familiar has been sent here.
@@ -30,6 +32,11 @@ var _busy := false
 func begin() -> void:
 	_familiar = world.get_node("Familiar")
 	add_child(_words)
+
+
+## It was not there in a game from before, so somebody may have stood in its place.
+func wakes_at(place: Vector2) -> Vector2:
+	return beside if blocks(place) else place
 
 
 ## True once it is out of the way for good.

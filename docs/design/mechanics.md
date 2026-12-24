@@ -193,7 +193,8 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   things needs one place where not using it is the better answer, and the player has to be
   able to see that before, not after.
 - **Nobody can be shut in:** nothing that is moved comes to lie in a way. The story needs none
-  of the four, and each is saved before the first word about it.
+  of the four, and each is saved before the first word about it. A game from before that was closed
+  where one of them lies now, or in the glade, goes on beside it.
 - **Gliding lesson:** by day an old Galewit and its two young stand on the railway bank at the
   farms, a few steps from the road to the mill, where the wind over the fields has nowhere to
   go but up. The young can fly already; what they learn is to wait. When the player stops on the
@@ -1254,7 +1255,7 @@ existed before are the same pixel for pixel.
 the rules without nodes: what it blocks, from which side it can be pushed, and how long two
 have leaned on it. `HeavyFeature` sends the familiar there, moves the thing a little while both
 lean, and calls `give_way()`. A new one is a feature that extends it: set `thing` in
-`_init()`, call `begin()` at the end of `setup()`, and answer `is_moved()`. `boulder.gd` runs the
+`_init()` and `beside`, a free place next to it for a game that was closed there (`wakes_at()`), call `begin()` at the end of `setup()`, and answer `is_moved()`. `boulder.gd` runs the
 lesson by itself; `dead_tree.gd`, `ditch_stone.gd` and `nurse_log.gd` are the others.
 
 **Gaps** (`src/world/gap_feature.gd`): a feature that extends `GapFeature` says in `_init()` where the

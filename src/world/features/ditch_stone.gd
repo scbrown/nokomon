@@ -51,6 +51,7 @@ var _rolling := -1.0
 
 func _init() -> void:
 	thing = HeavyThing.new(FarmsLayout.at(IN_DITCH), BASE_MIDDLE, BASE_RADII, Vector2.RIGHT)
+	beside = FarmsLayout.at(Vector2(690, 717))
 
 
 func setup() -> void:

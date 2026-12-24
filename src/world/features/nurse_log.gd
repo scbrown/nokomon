@@ -58,6 +58,7 @@ var _wants_to_push := false
 
 func _init() -> void:
 	thing = HeavyThing.new(PLACE, BASE_MIDDLE, BASE_RADII, Vector2.UP)
+	beside = Vector2(1185, 690)
 
 
 func setup() -> void:

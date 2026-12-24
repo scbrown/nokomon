@@ -30,6 +30,8 @@ const ROLL_SECONDS := 1.1
 ## Nobody gets in there, and nobody would be seen there, until the boulder is away.
 const GLADE := Rect2(975, 54, 210, 196)
 const NEST_TREE := Vector2(1023, 210)
+## In front of all that, on the side of the path.
+const OUTSIDE := Vector2(1125, 292)
 const NEST_TREE_BASE := Rect2(990, 177, 66, 36)
 ## In the picture of the tree, counted from the middle of its lower edge in source pixels.
 const NESTS: Array[Vector2] = [Vector2(-20, -49), Vector2(19, -53), Vector2(1, -68)]
@@ -182,6 +184,12 @@ func blocks(position_value: Vector2) -> bool:
 		thing.blocks(position_value) or NEST_TREE_BASE.has_point(position_value)
 		or (not is_open() and GLADE.has_point(position_value))
 	)
+
+
+## The glade was open in a game from before. Whoever closed it there goes on outside, because
+## there is no way out of it yet.
+func wakes_at(place: Vector2) -> Vector2:
+	return OUTSIDE if blocks(place) else place
 
 
 func mark_over(player_position: Vector2) -> Vector2:

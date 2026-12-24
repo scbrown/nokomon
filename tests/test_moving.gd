@@ -36,6 +36,7 @@ func _run() -> void:
 	_folder = DirAccess.create_temp("nokomon_moving_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _too_heavy()
+	await _wakes_up_beside()
 	await _lesson()
 	await _glade()
 	await _tree()
@@ -312,6 +313,24 @@ func _log_is_pushed() -> void:
 	await _press(KEY_F)
 	_expect(_text() == NurseLog.PIECES[0].replace("{name}", "Wick"), "there are only pieces: %s" % _text())
 	await _finish_talk()
+
+
+## A game from before may have been closed where something heavy lies now, or in the glade.
+func _wakes_up_beside() -> void:
+	var stone := FarmsLayout.at(DitchStone.IN_DITCH + Vector2(0, -9))
+	for inside: Vector2 in [Boulder.PLACE + Boulder.BASE_MIDDLE, Vector2(1100, 150), Boulder.NEST_TREE - Vector2(0, 15), DeadTree.PLACE + DeadTree.BASE_MIDDLE, stone, NurseLog.PLACE + NurseLog.BASE_MIDDLE]:
+		_expect(_main.world._is_blocked(inside), "%s is taken now" % inside)
+		_main.world.place_player(inside)
+		_main.session.save()
+		_expect(SaveStore.new(_path).load_save().player_position == inside, "it is saved there: %s" % inside)
+		await _start()
+		var place := _main.world.player.position
+		_expect(not _main.world._is_blocked(place) and place.distance_to(inside) < 200.0, "nobody wakes up in %s, but at %s" % [inside, place])
+		_expect(place.y > Boulder.GLADE.end.y, "nor behind the boulder")
+	_stand(BY_BOULDER)
+	_main.session.save()
+	await _start()
+	_expect(_main.world.player.position == BY_BOULDER, "everybody else goes on where they were")
 
 
 # --- Helpers ------------------------------------------------------------------
