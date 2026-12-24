@@ -964,7 +964,8 @@ only under your own mark, so that sets can be made at the same time.
 
 `scripts/make_sounds.py` makes every file in `assets/sound/` from a few notes and
 filtered noise, the same bytes on every run. Nothing is recorded or downloaded, and
-CI compares the files with the script (`tests/test_sounds.py`). The tone is 1900:
+CI compares the files with the script (`tests/test_sounds.py`), which also fails for any
+other audio file in the repository. The tone is 1900:
 wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 
 - **Nothing is told by sound alone.** Whatever is heard is also written or seen.
@@ -993,7 +994,7 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 - **Menus:** every button confirms, and moving between buttons is heard, without any
   code of the menu: `Sound` listens to the tree and to the focus.
 - **Volume:** *Sound* in the start and pause menus opens a page for sounds, places and
-  music, six steps each, and all off. It is kept in `user://sound.json`, apart from the
+  music, six steps each, and all off. With a voice in the game it has a fourth volume. It is kept in `user://sound.json`, apart from the
   save, so it holds for every game (**Proposal**).
 - **In a browser** nothing sounds before the first key, click or touch.
 
@@ -1002,10 +1003,53 @@ Sound.play(&"battle/heal")          # a file in assets/sound/, by its name
 Sound.play_stream(creature.voice)   # one that content names
 Sound.stay_in(&"fernwood")          # the place that is heard; &"" for none
 Sound.play_music(&"ending")         # &"" lets it fade
+Sound.speak(&"narration/guide/pool")  # a line of Narration; &"" ends the one before
 ```
 
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
+
+### A sound pack
+
+The game is complete with its own sounds. A pack may take their place, name by name, and
+is the only thing that can speak. It is never in this repository.
+
+- **What it is:** a folder with the names of `assets/sound/`, such as
+  `calls/mossling.ogg` or `places/fernwood.mp3`, and `narration/...` for spoken lines;
+  `.ogg`, `.mp3` or `.wav`. Or a `.pck` file that holds this folder as `res://sound_pack/`.
+- **What it lacks** is heard as before. So is what is damaged, and a damaged line is
+  silent. `list.json` in the pack has the length and fingerprint of every file, so that a
+  file which was cut off is noticed.
+- **Building with it:** `NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux`
+  puts the files into the game file as they are. A name that the game does not know, or a
+  file that is no sound, stops the build.
+- **Trying it:** the same variable, naming a folder or a `.pck`, works for the running
+  game too. A finished desktop game also looks for `sound_pack/` and `sound_pack.pck`
+  beside itself (**Proposal**).
+- **In the repository** is only `scripts/sound_pack.json`: names, lengths and fingerprints
+  of the pack that was chosen. It is empty, because none is chosen yet. The build says how
+  many files differ from it.
+
+```sh
+godot --headless --path . --script res://scripts/sound_pack.gd -- list /a/folder
+godot --headless --path . --script res://scripts/sound_pack.gd -- lines docs/design/narration.md
+```
+
+### The voice of the story
+
+One storyteller speaks lines that are on the screen anyway: the opening, the guide's
+hints, the first sight of the pool, the dark Hollow, the roots and the guardian, the
+sluice and the closing scene. `Narration` names them and takes the words from where the
+game shows them; [`narration.md`](narration.md) lists them for whoever records them.
+
+- **Silent** stay lines with the name that the player gave the familiar, and what people
+  say, such as Corin at the sluice (**Proposal**).
+- Moving on ends the voice. In the world, where the guide's hint is spoken while the
+  player walks, the interact key, button or hand does when nothing else wants it.
+- A new line ends the one before, recorded or not. So does whatever covers the hint, like
+  the pause menu, and the window losing the focus. No line is spoken twice in a row.
+- A hint stays on the screen for as long as it is spoken.
+- Places and music go down to a third meanwhile (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
 hand, and nothing that it made is in the game or in the repository.

@@ -6,9 +6,11 @@ extends Node
 ##     Sound.play_stream(creature.voice)     # one that content names
 ##     Sound.stay_in(&"fernwood")            # a file in assets/sound/places/, or none
 ##     Sound.play_music(&"ending")           # a file in assets/sound/music/, or none
+##     Sound.speak(&"narration/guide/pool")  # a line of Narration, or none
 ##
-## Every file is made by scripts/make_sounds.py. This node is an autoload. Nothing in
-## the game may be told by sound alone.
+## Every file is made by scripts/make_sounds.py. A SoundPack may have others for the
+## same names, and the only ones for the lines. This node is an autoload. Nothing in the
+## game may be told by sound alone.
 
 ## Something begins to sound: its file, such as "battle/heal".
 signal began(sound: String)
@@ -20,17 +22,22 @@ const VOICES := 6
 const ECHO_MSEC := 50
 const PLACE_FADE_SECONDS := 1.5
 const MUSIC_FADE_SECONDS := 1.0
+## Places and music go down to this while a line is spoken, within so many seconds.
+const BEHIND_VOICE := 0.35
+const BEHIND_VOICE_SECONDS := 0.4
 ## Long enough for the audio thread to let go of what it plays.
 const LAST_MIX_MSEC := 150
 
 static var _node: Sound
 
 var settings := SoundSettings.new()
+## Null plays the game's own sounds and says nothing.
+var _pack: SoundPack
 ## A browser lets nothing sound before the first key, click or touch, and would warn.
 var _may_sound := not OS.has_feature("web")
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
-var _last_played: Dictionary[AudioStream, int] = {}
+var _last_played: Dictionary[String, int] = {}
 ## Where the player is, and one player for every place that can be heard now. A place
 ## fades from as loud as it is, so walking to and fro at a border never clicks.
 var _place := &""
@@ -39,6 +46,11 @@ var _music := AudioStreamPlayer.new()
 ## What to play as soon as something may sound.
 var _music_name := &""
 var _music_fade: Tween
+var _voice := AudioStreamPlayer.new()
+## The line that was spoken last, to its end or not.
+var _last_line := &""
+## How loud places and music are now because of the voice.
+var _behind_voice := 1.0
 ## The control that had the focus last.
 var _focused: WeakRef
 
@@ -50,7 +62,12 @@ static func play(sound: StringName, pitch := 1.0) -> void:
 ## Null plays nothing.
 static func play_stream(stream: AudioStream, pitch := 1.0) -> void:
 	if _node != null and stream != null:
-		_node._play(stream, pitch)
+		_node._play(_node._in_pack(stream), name_of(stream), pitch)
+
+
+## The name of one of the game's own sounds, such as "battle/heal".
+static func name_of(stream: AudioStream) -> String:
+	return stream.resource_path.trim_prefix(FOLDER).get_basename()
 
 
 static func stay_in(place: StringName) -> void:
@@ -62,6 +79,36 @@ static func stay_in(place: StringName) -> void:
 static func play_music(music: StringName) -> void:
 	if _node != null:
 		_node._play_music(music)
+
+
+## Call this for every text that takes the place of another. The line before it ends,
+## and this one is spoken if the pack has it and it was not the last one spoken. &"" is
+## a text without a name.
+static func speak(line: StringName) -> void:
+	if _node != null:
+		_node._speak(line)
+
+
+## The player has moved on, or the words are not on the screen any more.
+static func stop_speaking() -> void:
+	if _node != null:
+		_node._voice.stop()
+
+
+## The line that is spoken now, or &"".
+static func spoken_line() -> StringName:
+	return _node._last_line if _node != null and _node._voice.playing else &""
+
+
+## Whether there is a voice in this game that the player could turn up or down.
+static func has_voice() -> bool:
+	return _node != null and _node._pack != null and _node._pack.has_narration()
+
+
+## Null for none. The running game finds its own; this is for tests and tools.
+static func use_pack(pack: SoundPack) -> void:
+	_node._pack = pack
+	_node._last_line = &""
 
 
 ## Call this right before the game quits. Godot reports whatever still sounds then as
@@ -103,10 +150,13 @@ func _ready() -> void:
 		add_child(voice)
 	_music.bus = SoundSettings.MUSIC
 	add_child(_music)
+	_voice.bus = SoundSettings.VOICE
+	add_child(_voice)
 	# A test or tool runs the engine with a script of its own.
 	if get_tree().get_script() == null:
 		settings.path = SoundSettings.PATH
 		settings.read()
+		_pack = SoundPack.find()
 	_set_volumes()
 	# This comes before every _input(), where a menu would keep the key to itself.
 	get_window().window_input.connect(_on_window_input)
@@ -117,6 +167,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		fall_silent()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_voice.stop()
 
 
 func _process(delta: float) -> void:
@@ -127,12 +179,18 @@ func _process(delta: float) -> void:
 		if player.volume_linear == 0.0 and wanted == 0.0:
 			_places.erase(place)
 			player.queue_free()
+	var behind := BEHIND_VOICE if _voice.playing else 1.0
+	if _behind_voice != behind:
+		_behind_voice = move_toward(_behind_voice, behind, (1.0 - BEHIND_VOICE) * delta / BEHIND_VOICE_SECONDS)
+		_set_volumes()
 
 
 func _set_volumes() -> void:
 	for kind in SoundSettings.KINDS:
 		var bus := AudioServer.get_bus_index(kind)
 		var volume := settings.volume(kind)
+		if kind == SoundSettings.PLACES or kind == SoundSettings.MUSIC:
+			volume *= _behind_voice
 		AudioServer.set_bus_mute(bus, volume == 0.0)
 		if volume > 0.0:
 			AudioServer.set_bus_volume_linear(bus, volume)
@@ -168,17 +226,39 @@ func _on_focus_changed(control: Control) -> void:
 		play(&"menu/choose")
 
 
-func _play(stream: AudioStream, pitch: float) -> void:
+## The pack's sound of the same name, or the game's own one.
+func _in_pack(own: AudioStream) -> AudioStream:
+	var other := _pack.sound(name_of(own)) if _pack != null else null
+	return other if other != null else own
+
+
+func _play(stream: AudioStream, sound: String, pitch: float) -> void:
 	var now := Time.get_ticks_msec()
-	if not _may_sound or now - _last_played.get(stream, -ECHO_MSEC) < ECHO_MSEC:
+	if not _may_sound or now - _last_played.get(sound, -ECHO_MSEC) < ECHO_MSEC:
 		return
-	_last_played[stream] = now
+	_last_played[sound] = now
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream
 	voice.pitch_scale = pitch
 	voice.play()
-	_tell(stream)
+	began.emit(sound)
+
+
+func _speak(line: StringName) -> void:
+	if line == _last_line and _voice.playing:
+		return
+	_voice.stop()
+	if line.is_empty() or line == _last_line or _pack == null or not _may_sound:
+		return
+	var stream := _pack.sound(line)
+	# Without a voice to hear, the other sounds stay as loud as they are.
+	if stream == null or settings.volume(SoundSettings.VOICE) == 0.0:
+		return
+	_last_line = line
+	_voice.stream = stream
+	_voice.play()
+	began.emit(String(line))
 
 
 func _stay_in(place: StringName) -> void:
@@ -193,12 +273,12 @@ func _begin_place() -> void:
 		return
 	var player := AudioStreamPlayer.new()
 	player.bus = SoundSettings.PLACES
-	player.stream = load("%splaces/%s.wav" % [FOLDER, _place])
+	player.stream = _in_pack(load("%splaces/%s.wav" % [FOLDER, _place]))
 	player.volume_linear = 0.0
 	add_child(player)
 	player.play()
 	_places[_place] = player
-	_tell(player.stream)
+	began.emit("places/%s" % _place)
 
 
 func _play_music(music: StringName) -> void:
@@ -212,11 +292,7 @@ func _play_music(music: StringName) -> void:
 		_music_fade.tween_property(_music, "volume_linear", 0.0, MUSIC_FADE_SECONDS)
 		_music_fade.tween_callback(_music.stop)
 		return
-	_music.stream = load("%smusic/%s.wav" % [FOLDER, music])
+	_music.stream = _in_pack(load("%smusic/%s.wav" % [FOLDER, music]))
 	_music.volume_linear = 1.0
 	_music.play()
-	_tell(_music.stream)
-
-
-func _tell(stream: AudioStream) -> void:
-	began.emit(stream.resource_path.trim_prefix(FOLDER).get_basename())
+	began.emit("music/%s" % music)

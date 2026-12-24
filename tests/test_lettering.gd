@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ## The texts are read from the source files, so a new line is measured as well.
 
+const Tones := preload("res://tests/fixtures/tone_pack.gd")
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const THEME := "res://src/ui/theme/game_theme.tres"
 const LETTER_FOLDER := "res://assets/fonts/"
@@ -273,27 +274,38 @@ func _test_menus() -> void:
 		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
 		await _settle()
 		_check_fit(_main.pause, "pause: " + step)
-	# One row more, under the longest hint.
+	# Two rows more with a voice in the game, under the longest hint.
+	var folder := DirAccess.create_temp("nokomon_test_lettering")
+	var pack := folder.get_current_dir().path_join("pack")
+	Tones.write(pack, {String(Narration.lines().keys()[0]): 0.1})
+	Sound.use_pack(SoundPack.open(pack))
 	_main.pause._list._open_sound()
+	_expect(_main.pause._list.has_option(SoundSettings.VOICE), "all four volumes")
 	for step in StoryGuide.LINES:
 		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
 		await _settle()
 		_check_fit(_main.pause, "sound in the pause menu: " + step)
 	_main.pause._list._close_sound()
 	_main.pause._resume()
-	var folder := DirAccess.create_temp("nokomon_test_lettering")
 	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
 	menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
 	root.add_child(menu)
 	menu._ask_to_start_over()
 	await _settle()
 	_check_fit(menu, "start menu")
+	menu._show_first_page()
+	menu._say("The Hollow\n%s, level 10 to 12" % LONGEST_NAME)
 	menu._list._open_sound()
 	await _settle()
 	_check_fit(menu, "sound in the start menu")
+	menu._list._close_sound()
+	_expect(menu._message.visible, "the message comes back")
+	menu._list._open_sound()
+	await _settle()
 	_check_looks(menu)
 	await _test_save_notices(menu)
 	menu.free()
+	Sound.use_pack(null)
 
 
 ## What the store says when a save does not load, as the start menu and then the game

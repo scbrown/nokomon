@@ -11,6 +11,8 @@ extends VBoxContainer
 signal picked(id: StringName)
 ## Escape, B or Start: back to where the player came from.
 signal cancelled
+## The sound settings take the place of the options, or give it back.
+signal sound_shown(is_shown: bool)
 
 ## These options are done here: each changes something and its own words.
 const FULL_SCREEN := &"full_screen"
@@ -87,17 +89,20 @@ func _open_sound() -> void:
 		before[id] = option_text(id)
 	var options: Dictionary[StringName, String] = {}
 	for kind in SoundSettings.KINDS:
-		options[kind] = ""
+		if kind != SoundSettings.VOICE or Sound.has_voice():
+			options[kind] = ""
 	options[SOUND_OFF] = ""
 	options[SOUND_BACK] = "Back"
 	show_options(options)
 	_before_sound = before
+	sound_shown.emit(true)
 
 
 func _close_sound() -> void:
 	show_options(_before_sound)
 	_before_sound = {}
 	_buttons[SOUND].grab_focus()
+	sound_shown.emit(false)
 
 
 func _turn_sound(id: StringName) -> void:
@@ -118,6 +123,8 @@ func _name_sound() -> void:
 		return
 	var settings := Sound.current_settings()
 	for kind in SoundSettings.KINDS:
+		if not has_option(kind):
+			continue
 		var step := settings.step(kind)
 		_buttons[kind].text = "%s   %d of %d" % [SoundSettings.KINDS[kind], step, SoundSettings.LOUDEST]
 	_buttons[SOUND_OFF].text = "All Sound   %s" % ("Off" if settings.is_off else "On")

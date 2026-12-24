@@ -437,6 +437,21 @@ are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one diff
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
 in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
 
+A sound pack, a folder with other files for the same names, can take the place of these
+sounds and add a voice that tells the story. No pack is in this repository, and the game
+is complete without one:
+
+```sh
+NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux
+tests/tools/tone_pack.py /a/folder        # a pack of plain tones, to try it; needs ffmpeg
+tests/tools/smoke_build.py --tones        # hear them in the web and Linux builds
+godot --headless --path . --script tests/test_sound_pack.gd
+godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
+```
+
+[What a voice may speak](docs/design/narration.md),
+[what was checked](design/verification/narration/README.md)
+
 Nobody has judged by ear yet how it sounds. What was measured, a list of what is heard
 during a walk and a battle, and a recording of it are in
 [`design/verification/sound/`](design/verification/sound).
