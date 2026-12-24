@@ -5,7 +5,7 @@ extends SceneTree
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Tones := preload("res://tests/fixtures/tone_pack.gd")
 const Tool := preload("res://scripts/sound_pack.gd")
-const LINES_PAGE := "res://docs/design/narration.md"
+const LINES_PAGE := "res://docs/book/src/making/narration.md"
 const GUIDE := &"narration/guide/first_friend"
 const CALL := "calls/mossling"
 const SLUICE := Vector2(2721, 570)

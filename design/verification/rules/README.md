@@ -1,7 +1,7 @@
 # Rules: promised and kept
 
 Every rule of [`VISION.md`](../../../VISION.md) and
-[`docs/design/mechanics.md`](../../../docs/design/mechanics.md), where the game does it
+[Making it](../../../docs/book/src/making/README.md), where the game does it
 and which test holds it. Tests are in `tests/` and named without `test_` and `.gd`;
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that

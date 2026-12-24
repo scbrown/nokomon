@@ -1,0 +1,26 @@
+# Build it with `mdbook build docs/book` (mdBook 0.5); it goes to build/book/, outside of git.
+[book]
+title = "Nokomon: the book of the game"
+description = "How to play Nokomon, what it does beyond its vision, and how it is made."
+authors = []
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../../build/book"
+create-missing = false
+
+# Links and pictures from outside of the book. It needs Python 3 and nothing else.
+[preprocessor.outside]
+command = "python3 ../../scripts/book_links.py"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-css = ["theme/nokomon.css"]
+git-repository-url = "https://github.com/scbrown/nokomon"
+edit-url-template = "https://github.com/scbrown/nokomon/edit/main/docs/book/{path}"
+
+[output.html.fold]
+enable = true
+level = 0

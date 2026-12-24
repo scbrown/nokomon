@@ -2,7 +2,7 @@
 
 From the running game at 1280 x 720, taken with `tests/tools/capture_weather.gd`. The
 rules and their reasons are in the
-[design](../../../docs/design/mechanics.md#time-and-weather).
+[design](../../../docs/book/src/making/time-and-weather.md).
 
 | | Brassleaf | Fernwood |
 | --- | --- | --- |

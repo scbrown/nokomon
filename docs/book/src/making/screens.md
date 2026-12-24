@@ -1,0 +1,111 @@
+# Screens, input and prompts
+
+**Start and pause** (`src/ui/start/`, `src/ui/pause/`): the game starts in
+`start_menu.tscn`, which gives `Main` its `save_store`. New Game over an existing
+save asks once more and first calls `SaveStore.keep_backup()`, which renames the
+save to `save.backup-1.json` and so on. The pause menu opens only while
+`world.player.input_enabled`, so a feature or screen that stops the player also
+keeps it shut. Leaving saves; if that fails, the menu says so and offers to leave
+without saving (**Proposal**). `Main` started directly has no menu, and without a
+`save_store` its pause menu has no way out to one.
+
+## Talking, naming and input
+
+Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
+`await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
+which returns the index of the option. `await dialogue.ask(question, suggestion)`
+returns a name of at most 12 letters, never an empty one. It is typed, or written on
+the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
+mouse or a finger. The player stands still while the box is open. `say` shows the
+portrait of the doctor, the mill keeper, the milliner, Corin Vale and the familiar beside their lines;
+`portrait_of(speaker)` knows whose there are.
+
+The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
+cosmetic in the satchel, at the sanctuary, where a feature sends
+`world.sanctuary_requested`, and when somebody in the world has something to wear and sends
+`world.outfit_requested(item_id)`. All menus accept with A and go back with B; `project.godot` adds
+these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
+What the familiar has learned stands there as small signs with names, and only the chosen one is
+explained. There is room for eight, and upright for nine. A sign is the picture `skill_<id>` in
+`art/pxl/ui/skills.pxl`, 12 x 12, in the color of the mark that the skill leaves on the familiar.
+
+`src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
+any creature: `await naming.ask(question, suggestion,
+portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
+dialogue box and keeps the player from walking meanwhile.
+
+**Input and prompts.** Everything works with keyboard and mouse, with a gamepad
+alone and by touch alone. Code reads the actions of the input map, never a key or
+a button:
+
+| Action | Keys | Gamepad | Touch |
+| --- | --- | --- | --- |
+| `move_up`, `_left`, `_down`, `_right` | W A S D | left stick, cross | ring |
+| `interact` | F | A | hand |
+| `open_inventory` | Tab, Backspace | Y | bag |
+| `open_party` | P | X | paw |
+| `pause` | Escape | Start | two bars |
+| `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
+| `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
+| `sort_items` | S | Start | a SORT button |
+
+- No text names a key itself. `Prompts.text(&"interact")` gives `F`, `A` or `HAND`
+  for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
+  a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
+  picks up another device. Both take other words for a gamepad and for touch:
+  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- The line at the bottom of the world (`KeyLine`) has a dark plate and names each key until
+  the player has used it once in this game; in the end it is gone. It never shows beside
+  a box or a screen. The pause menu names all of them (**Proposal**).
+- `interact` reaches what is under the player first, and then up to 48 units farther in
+  the direction they look. Whoever would answer has a small gold mark overhead
+  (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
+  feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
+  point over what answers, or `NOBODY`. A feature that answers only when nothing else
+  does, such as the familiar, says so in `answers_last()`. Whoever `answers_first()`, such
+  as Corin, is not asked at all while a creature that has come over waits in reach. The mark
+  asks in every frame, so a feature that is found in one part of the world only may name that
+  in `marks_in`, with all of its reach.
+- The player stays 60 units below the upper edge of the world and of the farms, so that
+  their head stays in the picture. At the sides they may walk to the edge, where the ways
+  out are.
+- "There is nothing close enough" goes away as soon as anything opens.
+- A key that was already down when a menu, a battle, a talk or a box for a name opened
+  does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
+  player gets this by itself, through `world.set_player_input_enabled(false)`; anything
+  else calls `HeldKeys.let_go_first()`.
+- One press too many chooses nothing: a box for a name and the question whether to give
+  food take no confirming key for 0.4 seconds, a menu in a battle none for 0.25 seconds
+  after the text.
+- A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
+  gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
+  handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of
+  the maker or by the name; any other gamepad has A, B, X, Y as in the table. The place
+  of a button decides what it does, never its letter (**Proposal**).
+- The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
+  a touch, until a key or button is pressed, and only while the player may walk.
+  A screen that covers the world therefore stops the player, and needs buttons of
+  its own for touch. The party screen has no way back by touch, so the controls add a
+  BACK button to it. A control under which the player stands lets them show through.
+- Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
+  usual)` says how many units that is now, and gives the usual height to everybody who
+  does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks
+  the same and takes a finger a little above and below as well (**Proposal**).
+- On a phone the player may not see what the words are about. A feature calls
+  `world._camera.show_too(part of the world)` in every step in which it has to be seen,
+  and by touch the view goes aside for it, out from under the controls (**Proposal**).
+- `InputGuard` lets go of what is held when the window or browser tab loses the
+  focus and when a gamepad is unplugged. Without the focus the whole game stands still
+  (`get_tree().paused`), also a talk or a battle, and a walking player comes back into
+  the pause menu. The start menu has one too, so that the
+  game begins with the prompts of the device used there.
+
+## Shaking and flashes
+
+**Shaking and Flashes** is an option of the pause menu (`src/game/settings.gd`). It is not
+in the start menu, which has no room for a sixth entry; nobody gets into a battle before
+the pause menu can be opened. Off means that the view never shakes, nobody brightens and the
+bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
+lost that a player has to know. Until the player chooses, it follows the system's wish
+for less motion, where the system tells. It is kept in `settings.cfg` beside the save and
+not in it, because it belongs to the device and not to the story (**Proposal**).

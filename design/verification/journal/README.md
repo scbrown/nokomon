@@ -17,5 +17,5 @@ Taken in the running game, without touching a save, with
 
     godot --path . --script res://tests/tools/capture_journal.gd -- <folder> 1280 720
 
-The rules and the reasons are in "The Field Journal" in `docs/design/mechanics.md`;
+The rules and the reasons are in "The Field Journal" in `docs/book/src/making/field-journal.md`;
 `tests/test_field_journal.gd` plays and reads it with keys, a gamepad, the mouse and touch.

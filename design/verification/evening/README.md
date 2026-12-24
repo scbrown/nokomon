@@ -1,8 +1,8 @@
 # The hours of the people, and the old path in Fernwood
 
 From the running game, 1280 x 720, with `tests/tools/capture_evening.gd`. How it is:
-[mechanics.md](../../../docs/design/mechanics.md#the-hours-of-the-people) and
-[The last in the row](../../../docs/design/mechanics.md#the-last-in-the-row).
+[Time and weather](../../../docs/book/src/making/time-and-weather.md#the-hours-of-the-people) and
+[The last in the row](../../../docs/book/src/making/drovewyrm.md).
 
 ## People go home
 

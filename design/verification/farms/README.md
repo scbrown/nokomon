@@ -1,7 +1,7 @@
 # The farms, walked to from the town
 
 From the running game, 1280 x 720. What is there and why:
-[farms.md](../../../docs/design/farms.md).
+[The farms](../../../docs/book/src/making/farms.md).
 
 | Picture | What it shows |
 | --- | --- |

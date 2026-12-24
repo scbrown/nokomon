@@ -27,5 +27,5 @@ Taken with
 
     godot --path . --resolution 1280x720 --script res://tests/tools/capture_listening.gd -- <folder> [upright] [names]
 
-The rules and the reasons for them are in `docs/design/mechanics.md`, "What the very old ones show".
+The rules and the reasons for them are in `docs/book/src/making/old-ones.md`, "What the very old ones show".
 `tests/test_listening.gd` plays all of it with a temporary save.

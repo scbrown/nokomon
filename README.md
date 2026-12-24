@@ -14,6 +14,7 @@ Nokomon is made for adults, for players 18 and over.
 with keys, a gamepad or touch.
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
 **[Vision](VISION.md)**: the whole idea.
+**[The book](docs/book/src/README.md)**: how it is played, everything that is in it, and how it is made.
 
 It is built with Godot 4 and typed GDScript, for the desktop and the browser, and uses
 Godot's Compatibility renderer.
@@ -22,7 +23,7 @@ Godot's Compatibility renderer.
 
 Import `project.godot` in Godot 4.7.1, then run the project. The game is laid out for
 1280 x 720 and draws whole pixels at every usual window size;
-[the design](docs/design/mechanics.md#art) has the table.
+[the design](docs/book/src/making/art.md) has the table.
 
 ## Run the tests
 
@@ -276,7 +277,7 @@ The pictures in `design/verification/world/` were taken with the last command.
 `src/game/world_clock.gd` holds the rules of the hours and the rain, `daylight.gd` and
 `weather.gd` in `src/world/features/` show them, and each file in `src/data/spawns/` says
 who sleeps or comes when. The
-[design](docs/design/mechanics.md#time-and-weather) has the reasons.
+[design](docs/book/src/making/time-and-weather.md) has the reasons.
 
 ```sh
 godot --headless --path . --script tests/test_time_and_weather.gd
@@ -290,8 +291,8 @@ The pictures and the times of the web build are in
 
 Sparchin (Electric, evolves into Levinback), Lambcap (Fungus, evolves into Ringram) and
 the bird Galewit live at the farms west of Brassleaf: walk out of the town along the path
-or the rails on its west edge. [The place](docs/design/farms.md),
-[who they are](docs/design/farm-creatures.md) and pictures of
+or the rails on its west edge. [The place](docs/book/src/making/farms.md),
+[who they are](docs/book/src/making/farm-creatures.md) and pictures of
 [both](design/verification/farms) [of them](design/verification/farm-creatures).
 
 ```sh
@@ -307,7 +308,7 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd
 Shows any creature in every pose, with everything it can wear, its numbers beside those of
 the others, its moves and its call, says what is wrong or missing, and starts a battle at
 once. It also writes a new creature from a name, an affinity and a picture. It is not in
-the exported game. [How to add a creature](docs/design/new-creature.md);
+the exported game. [How to add a creature](docs/book/src/making/new-creature.md);
 [pictures](design/verification/workbench/README.md).
 
 ```sh
@@ -320,7 +321,7 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_workbenc
 ## The icehouse
 
 A mound with a thick door at the south edge of Brassleaf, below the clinic. Frazel, the first
-creature of Ice, lives in it. [How to meet it, and why it is so](docs/design/icehouse.md)
+creature of Ice, lives in it. [How to meet it, and why it is so](docs/book/src/making/icehouse.md)
 gives the answer away; [pictures](design/verification/icehouse/README.md).
 
 ```sh
@@ -332,7 +333,7 @@ godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/c
 ## Drovewyrm, the first Dragon
 
 It walks last in the row, and no hint leads to it. Who it is and how it is met stands in
-[the design](docs/design/mechanics.md#the-last-in-the-row); there are
+[the design](docs/book/src/making/drovewyrm.md); there are
 [pictures of the place, the meeting and a battle](design/verification/drovewyrm). The test
 finds it from a new game, with keys alone.
 
@@ -347,7 +348,7 @@ godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_
 
 A small dog waits by the cold locomotive every evening, and no hint speaks of it. Who it
 waits for, how it is won over and how it can end otherwise stands in
-[the design](docs/design/mechanics.md#the-dog-that-was-told-to-stay); there are
+[the design](docs/book/src/making/tarrier.md); there are
 [pictures of the place, both ends and a battle](design/verification/tarrier). The test
 befriends it from a new game, with keys alone, and then plays the other end.
 
@@ -361,7 +362,7 @@ godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_
 ## Hodmadross, the first of Poison
 
 It lives at the farms by the slag heap, and no hint leads to it. Who it is and what becomes
-of the water there stands in [the design](docs/design/mechanics.md#what-the-slag-leaves-behind);
+of the water there stands in [the design](docs/book/src/making/hodmadross.md);
 there are [pictures of the place, the meeting and a battle](design/verification/hodmadross).
 The test finds it from a new game, with keys alone.
 
@@ -461,7 +462,7 @@ godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 
 ### The milliner
 
 In front of the red house in Brassleaf somebody makes spectacles, a wreath, a ribbon and a
-badge from what the player finds. [Who, what and why](docs/design/milliner.md) gives the
+badge from what the player finds. [Who, what and why](docs/book/src/making/milliner.md) gives the
 places away; [pictures](design/verification/milliner/README.md) show every piece on
 everybody.
 
@@ -525,8 +526,8 @@ the party and the sanctuary with given names, level, HP, moves, status and
 cosmetics, the satchel, facts about the world, and the
 player's region and position. It saves by itself after an encounter ends, after
 a satchel change and when the clinic heals someone, never during a battle, and
-continues from the save at start. Walking alone does not save, but leaving
-through the pause menu does.
+continues from the save at start. A walk is saved where the player stops, every ten
+seconds, and when the window closes.
 
 - `src/save/save_data.gd` is the format: a schema version and stable content
   IDs, which are the names of the files in `src/data/`. Never rename one.
@@ -577,7 +578,7 @@ Every sound is made by `scripts/make_sounds.py`, which needs only Python: 15 cal
 eleven strikes, battles, steps, doors, menus, ten places and two melodies. The files
 are committed in `assets/sound/`, the long ones packed as the game holds them, and `tests/test_sounds.py` fails when one differs
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
-in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
+in the start and pause menus. See "Sound" in `docs/book/src/making/sound.md`.
 
 A sound pack, a folder with other files for the same names, can take the place of these
 sounds and add a voice that tells the story. No pack is in this repository, and the game
@@ -594,7 +595,7 @@ godot --headless --path . --script res://tests/tools/count_sounds.gd -- <file.md
 godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
 ```
 
-[What a voice may speak](docs/design/narration.md),
+[What a voice may speak](docs/book/src/making/narration.md),
 [what was checked](design/verification/narration/README.md)
 
 Nobody has judged by ear yet how it sounds. What was measured, a list of what is heard
