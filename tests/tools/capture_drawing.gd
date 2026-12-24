@@ -8,7 +8,13 @@ extends SceneTree
 ## game does. If two versions of the game, or both ways of drawing, give the same
 ## <folder>/pictures-640x360.txt, then no picture of them differs in any pixel.
 ## One picture of each scene is saved to look at, and one second of the start menu.
+##
+## With "count" it only prints how many of the frames of ten seconds are drawn while
+## the player stands still, which no other work of the computer can change.
 
+const REST := {"town": Vector2(430, 500), "fernwood": Vector2(1250, 620), "hollow": Vector2(2100, 520)}
+const SETTLE := 540
+const COUNTED := 600
 const STAND := 150
 const WALK := 100
 ## Scene, where the player stands first, and the keys that are held one by one.
@@ -41,7 +47,10 @@ func _run() -> void:
 	menu.store = store
 	root.add_child(menu)
 	_set_size()
-	await _watch("start", 60, true)
+	if words.has("count"):
+		await _count("start menu")
+	else:
+		await _watch("start", 60, true)
 	menu.free()
 
 	var main: Main = load("res://src/main/main.tscn").instantiate()
@@ -50,6 +59,12 @@ func _run() -> void:
 	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(main)
 	_set_size()
+	if words.has("count"):
+		await _count_all(main)
+		main.free()
+		temporary = null
+		quit()
+		return
 	for scene in SCENES:
 		if scene[0] == "hollow":
 			main.session.world_state.set_fact(&"adaptation_glow", true)
@@ -84,6 +99,34 @@ func _run() -> void:
 func _set_size() -> void:
 	root.min_size = Vector2i.ZERO
 	root.size = _size
+
+
+func _count_all(main: Main) -> void:
+	main.session.world_state.set_fact(&"adaptation_glow", true)
+	for place: String in REST:
+		main.world.place_player(REST[place])
+		main.world._wild._safe_seconds = 1000.0
+		await _frames(SETTLE)
+		await _count(place)
+	main.world.place_player(REST.town)
+	await _frames(SETTLE)
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_ESCAPE
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(30)
+	await _count("pause menu")
+
+
+func _count(scene: String) -> void:
+	var before := Engine.get_frames_drawn()
+	await _frames(COUNTED)
+	print("| %s | %d x %d | %d of %d |" % [scene, _size.x, _size.y, Engine.get_frames_drawn() - before, COUNTED])
+
+
+func _frames(count: int) -> void:
+	for frame in count:
+		await process_frame
 
 
 ## Open the menu and close it again, as Escape does.

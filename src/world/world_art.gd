@@ -53,7 +53,12 @@ static func play(sprite: AnimatedSprite2D, animation: StringName) -> void:
 ## Whether a place in the world is in the window, or not further than this from it.
 ## What nobody can see need not move, for that would draw the whole window anew.
 static func is_near_view(canvas: CanvasItem, place: Vector2, distance: float) -> bool:
-	return (canvas.get_canvas_transform().affine_inverse() * canvas.get_viewport_rect()).grow(distance).has_point(place)
+	return view_of(canvas).grow(distance).has_point(place)
+
+
+## The part of the world that is in the window.
+static func view_of(canvas: CanvasItem) -> Rect2:
+	return canvas.get_canvas_transform().affine_inverse() * canvas.get_viewport_rect()
 
 
 ## A small shadow behind somebody who is 24 pixels tall. `ground` is the lower edge

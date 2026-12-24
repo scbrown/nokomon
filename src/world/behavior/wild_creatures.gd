@@ -11,10 +11,10 @@ const SAFE_SECONDS := 8.0
 const HIDE_SECONDS := 6.0
 ## Creatures do not come back while the player is this near to their place.
 const RETURN_DISTANCE := 260.0
-## Whoever only wanders about this far out of the view, and this far from the
-## player, is out of sight.
-const OUT_OF_VIEW := 200.0
+## Whoever only wanders about this far from the player, and whose picture is this far
+## out of the view, is out of sight. The sign over its head has room in that.
 const FAR_AWAY := 500.0
+const OUT_OF_VIEW := 60.0
 
 var world: ExplorationWorld
 ## Null until the save is loaded. Without one nobody can be befriended.
@@ -104,7 +104,7 @@ func _is_far(creature: VisibleCreature) -> bool:
 		creature.behavior_rules != null
 		and creature.behavior_rules.state == CreatureBehavior.State.WANDER
 		and creature.feet().distance_to(world.player.position) > FAR_AWAY
-		and not WorldArt.is_near_view(self, creature.feet(), OUT_OF_VIEW)
+		and not WorldArt.view_of(self).grow(OUT_OF_VIEW).intersects(creature.picture_rect())
 	)
 
 

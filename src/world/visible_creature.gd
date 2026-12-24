@@ -211,6 +211,12 @@ func texture_rect() -> Rect2:
 	return Rect2(Vector2(-size.x * 0.5, GROUND - used.end.y * _pixel_scale()).round(), size)
 
 
+## Where its picture is in the world.
+func picture_rect() -> Rect2:
+	var rect := texture_rect()
+	return Rect2(feet() - Vector2(0, GROUND) + rect.position, rect.size)
+
+
 ## The player-authored sprites have a finer grain and are already large.
 func _pixel_scale() -> int:
 	return ExplorationWorld.PIXEL if creature_texture.get_height() <= LARGEST_PIXEL_ART else 1
