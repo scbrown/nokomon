@@ -91,6 +91,9 @@ def processor_seconds(root):
 
 
 class MeasuredGame(WebGame):
+    # Which sounds are heard is not measured here. A creature may call at the pitch of a tone.
+    has_tones = True
+
     def __init__(self, work, scene):
         super().__init__(work)
         self.place, self.act, hour = SCENES[scene]
