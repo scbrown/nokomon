@@ -1,14 +1,15 @@
 extends WorldFeature
 ## Who lives and works at the farms. What they say changes with the water, with who
-## travels along, and with what becomes of the old path.
+## travels along, and with what becomes of the old path. Where they are at this hour says
+## PeopleDay.
 
 const REACH := 62.0
 const WATER := "water"
-## By the picture of the person: the name over the words, the place in source pixels from
-## the corner of the farms, and the words. Those for a decision replace the last line.
+## By the picture of the person: the name over the words, and the words. Those for a
+## decision replace the last line.
 const PEOPLE: Dictionary[String, Dictionary] = {
 	"farmer": {
-		"name": "Farmer", "feet": Vector2(856, 238),
+		"name": "Farmer",
 		"lines": [
 			"You came by the road? Good. Whoever is tired may sleep in the hay. That was always so here.",
 			"There is an old path under my barley. I knew it when I sowed. We were three more at the table that year.",
@@ -21,14 +22,14 @@ const PEOPLE: Dictionary[String, Dictionary] = {
 		},
 	},
 	"farmhand": {
-		"name": "Farmhand", "feet": Vector2(1040, 262),
+		"name": "Farmhand",
 		"lines": [
 			"See the bird on the plough? It is not hurt. It only wants you to follow it. Stand still, and it forgets to pretend.",
 			"I count the sheep at dusk. There is always one too many, and nobody will say which.",
 		],
 	},
 	"orchardist": {
-		"name": "Orchard keeper", "feet": Vector2(236, 668),
+		"name": "Orchard keeper",
 		"lines": [
 			"We leave the last row of apples lying. My grandmother did, and hers. It was for the ones with antlers.",
 			"Since the line was built they come as far as the bank and turn round. I still leave the apples.",
@@ -83,6 +84,11 @@ const AFTER: Dictionary[String, Dictionary] = {
 		],
 	},
 }
+## What the farmer says first at the door: when it rains, and in the evening and at night.
+const AT_THE_DOOR: Array[String] = [
+	"The barley likes it. I like it better from in here.",
+	"It is open. It is always open here. Come as far as the lamp.",
+]
 ## Who has heard them out knows one side.
 const HEARD: Dictionary[String, StringName] = {
 	"farmer": PathDecision.FARMER_HEARD, "orchardist": PathDecision.KEEPER_HEARD,
@@ -102,10 +108,15 @@ const PROPS_ANSWERS: PackedStringArray = ["Let them stand", "Ask for the trees"]
 const PROPS_GIVEN: PackedStringArray = ["Then I will tie a cloth around each. They stand until you have made up your mind. Do not ask me twice."]
 
 
+var _folk: Folk
+var _is_lit := false
+var _scenery: FarmScenery
+
+
 func setup() -> void:
 	y_sort_enabled = true
-	for id in PEOPLE:
-		WorldArt.person(self, id, FarmsLayout.at(PEOPLE[id].feet)).name = id.to_pascal_case()
+	_folk = Folk.new(world, session.clock, PEOPLE.keys())
+	add_child(_folk)
 	session.world_state.changed.connect(func(key: StringName) -> void:
 		if key == PathDecision.FACT:
 			_show_who_is_left()
@@ -113,38 +124,53 @@ func setup() -> void:
 	_show_who_is_left()
 
 
+func _process(_delta: float) -> void:
+	var is_lit := PeopleDay.FARMHOUSE in PeopleDay.lit_homes(session.clock, session.world_state)
+	# After an answer the farms are drawn anew.
+	var scenery: FarmScenery = world.get_node("Farms").scenery
+	if is_lit != _is_lit or scenery != _scenery:
+		_is_lit = is_lit
+		_scenery = scenery
+		scenery.light_windows(is_lit)
+
+
 func is_here(id: String) -> bool:
 	var goes := PathDecision.made(session.world_state)
 	return goes == PathDecision.UNDECIDED or AFTER[id].has(goes)
 
 
+## Where one finds somebody now, be it in the open or behind a door.
+func place_of(id: StringName) -> Vector2:
+	return _folk.step_of(id).place
+
+
 func _show_who_is_left() -> void:
 	for id in PEOPLE:
-		(get_node(id.to_pascal_case()) as Node2D).visible = is_here(id)
+		_folk.set_here(id, is_here(id))
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	for id in PEOPLE:
-		var feet := FarmsLayout.at(PEOPLE[id].feet)
-		if is_here(id) and player_position.distance_to(feet) <= REACH:
-			return WorldArt.over_person(feet)
-	return NOBODY
+	return _folk.mark_over(player_position, REACH)
 
 
 func interact(player_position: Vector2) -> bool:
-	for id in PEOPLE:
-		var feet := FarmsLayout.at(PEOPLE[id].feet)
-		if is_here(id) and player_position.distance_to(feet) <= REACH:
-			(get_node(id.to_pascal_case()) as AnimatedSprite2D).play("idle_" + _towards(player_position - feet))
-			_talk(id)
-			return true
-	return false
+	var id := _folk.nearest(player_position, REACH)
+	if id.is_empty():
+		return false
+	_folk.look_at_place(id, player_position)
+	_talk(id)
+	return true
+
+
+## Only from behind a door.
+func greeting(id: StringName) -> PackedStringArray:
+	return [AT_THE_DOOR[0 if session.clock.is_raining() else 1]] if _folk.step_of(id).is_inside() else []
 
 
 func _talk(id: String) -> void:
 	var facts := session.world_state
 	var is_open := PathDecision.is_open(facts)
-	await dialogue.say(PEOPLE[id].name, lines_of(id))
+	await dialogue.say(PEOPLE[id].name, greeting(id) + lines_of(id))
 	if HEARD.has(id) and not facts.get_fact(HEARD[id]) and PathDecision.made(facts) == PathDecision.UNDECIDED:
 		facts.set_fact(HEARD[id], true)
 		session.save()
@@ -181,9 +207,3 @@ func lines_of(id: String) -> PackedStringArray:
 	if PEOPLE[id].has(WATER):
 		lines.append(PEOPLE[id][WATER][WaterDecision.made(session.world_state)])
 	return lines
-
-
-static func _towards(way: Vector2) -> String:
-	if absf(way.x) > absf(way.y):
-		return "right" if way.x > 0.0 else "left"
-	return "down" if way.y > 0.0 else "up"

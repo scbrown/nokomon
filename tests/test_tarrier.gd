@@ -5,6 +5,7 @@ extends SceneTree
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Tarry := preload("res://src/world/features/tarry.gd")
+const TownWater := preload("res://src/world/features/town_water.gd")
 const Hands := preload("res://tests/play/hands.gd")
 const State := CreatureBehavior.State
 ## On the street, beyond the end of the town.
@@ -163,8 +164,7 @@ func _test_from_a_new_game() -> void:
 	_expect(tarry._evenings() == 1, "a longer evening is still one evening")
 	_expect(main.session.journal.has_seen_hour(Tarry.SPAWN, "waits"), "the journal knows where it is in the evening")
 
-	_expect(await hands.use(Tarry.PORTER, Tarry.REACH), "the porter has something to say")
-	_expect(hands.visible_words().contains("by the rails with the dog"), "about the dog: " + hands.visible_words())
+	_expect(await _hear_porter("by the rails with the dog"), "the porter has something to say about the dog: " + hands.visible_words())
 	await hands.finish_talking()
 	_expect(tarry._count(Tarry.TOLD) == 1 and tarry._news() == 0, "and says it once")
 
@@ -203,7 +203,7 @@ func _test_from_a_new_game() -> void:
 	_expect(_fact(&"befriended_tarrier") and not tarry.is_friend_here(), "a lasting fact")
 	_expect(tarry._dog.is_away and tarry._coat.texture == WorldArt.generated("tarry_folded") and not tarry._bowl.visible, "nobody waits at the rails")
 	_expect(main.session.journal.how(Tarry.SPAWN) == FieldJournal.WAYS["came_back"], "the journal knows how: " + main.session.journal.how(Tarry.SPAWN))
-	_expect(await hands.use(Tarry.PORTER, Tarry.REACH) and hands.visible_words().contains("came back for it"), "the porter has heard")
+	_expect(await _hear_porter("came back for it"), "the porter has heard: " + hands.visible_words())
 	await hands.finish_talking()
 	player.free()
 	current_scene.free()
@@ -224,6 +224,19 @@ func _sit_with_it() -> void:
 	await hands.walk_to(Tarry.RAILS + Vector2(90, 60), 12.0)
 	await hands.until(func() -> bool: return tarry._is_done_today(), 30.0)
 	await hands.wait(0.2)
+
+
+## Wherever the porter is at this hour. Behind the door they say something else first.
+func _hear_porter(words: String) -> bool:
+	for attempt in 3:
+		if await hands.use(tarry.porter_place(), Tarry.REACH):
+			break
+	for line in 2:
+		if hands.visible_words().contains(words):
+			return true
+		await hands.press(KEY_F)
+		await hands.wait(0.3)
+	return hands.visible_words().contains(words)
 
 
 ## In the bed of the clinic.
@@ -284,13 +297,21 @@ func _test_staying() -> void:
 	_expect(main.session.party.size() == party and main.session.sanctuary.is_empty(), "and does not travel along")
 	if party > 0:
 		_expect(main.session.party[0].experience > before or main.session.party[0].level > 1, "it brings as much as any friend")
-	main.world.place_player(Tarry.PORTER + Vector2(0, 50))
+	# Late in the evening the porter has gone home, and the news is there as well.
+	var clock := main.session.clock
+	var hour := clock.seconds
+	clock.seconds = PeopleDay.PEOPLE[&"porter"].evening + 25.0
+	_expect(PeopleDay.step_of(&"porter", clock).is_inside(), "the porter is at home")
+	main.world.place_player(tarry.porter_place() + Vector2(0, 33))
 	await _physics(3)
-	_expect(main.world.mark_place() == WorldArt.over_person(Tarry.PORTER), "the porter has news")
+	_expect(main.world.mark_place() == WorldArt.over_person(tarry.porter_place()), "the porter has news")
+	await _press()
+	_expect(main.dialogue._message.text in TownWater.AT_THE_DOOR.porter, "a word at the door: " + main.dialogue._message.text)
 	await _press()
 	_expect(main.dialogue._message.text == Tarry.PORTER_STORY[0], "all of it: " + main.dialogue._message.text)
 	await _talk()
 	_expect(tarry._news() == 0, "once")
+	clock.seconds = hour
 
 	# It is at the player's heels, and there for them.
 	await _at_heel()

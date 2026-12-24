@@ -39,6 +39,7 @@ It names every cost before it asks, "Not yet" comes first, and the answer is for
 | Herd | five, two of them young; they rest and graze in the field | three, no young one; along the stakes and over the hill | four; they pass and never rest |
 | People at the farms | the farmhand and the other two hired for the harvest are gone | all there | all there, but three old trees of the orchard are felled |
 | Loaf in Brassleaf | fourpence, one left | twopence, plenty, and apples | threepence, smaller |
+| In Fernwood | the herd walks by at dusk, and Drovewyrm goes last | nobody passes, and moss grows over Drovewyrm | the herd hurries by, and Drovewyrm gets up too late |
 | After a rest | ghostcap spores in the field; no biscuit from the mill | the end of a loaf at the stall | as before |
 | Corin's new friend | Furlong, a Ringram | Fathom, a Levinback | Offset, a Galewit |
 
@@ -60,6 +61,16 @@ Animals of the size of a deer, with antlers that glow a little like amber in the
 no name, no page in the journal and no battle, because they are no friends to be won.
 `HerdWalk` works out from the clock alone where each of them is, so nothing about them has
 to be saved, and they stand still while somebody reads.
+
+**It goes on in Fernwood.** The lower path there is the same path, and Drovewyrm lies where
+the last herd left it. What each answer means for it is in [mechanics.md](mechanics.md#the-last-in-the-row).
+No answer takes Drovewyrm away from the player, so the gate need not warn of it.
+
+| Undecided | The path is open |
+| --- | --- |
+| ![](../../design/verification/evening/drove-undecided.png) | ![](../../design/verification/evening/drove-through-2.png) |
+| **The herd is led around** | **A lane between two fields** |
+| ![](../../design/verification/evening/drove-around-2.png) | ![](../../design/verification/evening/drove-lane-2.png) |
 
 ## Corin's later battle
 

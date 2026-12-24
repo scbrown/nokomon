@@ -8,7 +8,6 @@ extends WorldFeature
 ##
 ## Nobody is sent here. The porter speaks of the dog only to somebody who has kept it company.
 
-const Town := preload("res://src/world/features/town_water.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 
 const SPAWN := &"tarrier"
@@ -28,10 +27,9 @@ const ROMPED := &"tarrier_romped"
 ## In front of the engine's buffers, where the way to the farms goes past.
 const RAILS := Vector2(84, 477)
 const BOWL := Vector2(132, 501)
-## Beside the porter, once it lives there.
+## Beside the place where the porter stands by day, once it lives there.
 const HOME := Vector2(750, 540)
 const HOME_BOWL := Vector2(792, 561)
-const PORTER: Vector2 = Town.PEOPLE["porter"]
 const SIGNPOST: Vector2 = Farms.TOWN_SIGNPOST
 ## The barrels at the ochre house, the coat, and the engine's front wheels.
 const ROUND: Array[Vector2] = [Vector2(117, 393), RAILS, Vector2(129, 531), RAILS]
@@ -71,7 +69,7 @@ const WAITING: PackedStringArray = [
 ]
 const KNOWS_YOU: PackedStringArray = ["It smells at your hand, as one looks up a name in a book. Then it looks down the line again."]
 const ASLEEP: PackedStringArray = ["It sleeps on the coat, with its nose to the west."]
-const ASLEEP_AT_HOME: PackedStringArray = ["It sleeps on the coat, beside the porter's boots, and its paws are running. It is not waiting for anything."]
+const ASLEEP_AT_HOME: PackedStringArray = ["It sleeps on the coat, beside the porter's crate, and its paws are running. It is not waiting for anything."]
 const GOES_ALONG: PackedStringArray = ["It looks up at you, and then ahead. Wherever you are going, it is ready."]
 
 ## In the evenings, by what has gone before: at first, after a while, and at the end.
@@ -95,7 +93,7 @@ const ASK_WITHOUT := "It had a name once, and nobody has told you. What will you
 const GREETING: PackedStringArray = [
 	"It has seen you first, and comes running with everything behind its ears wagging.",
 	"In its mouth is a brass button from a guard's coat. It puts it down on your boot, looks at you, and takes it back again.",
-	"The coat lies beside the porter now. The dog has carried it there by itself, one sleeve at a time.",
+	"The coat lies beside the porter's crate now. The dog has carried it there by itself, one sleeve at a time.",
 	"It is not coming with you, and it is not waiting for a train. It lives here. But it will always know your step.",
 ]
 const LIVES_HERE := "The Tarrier stays in Brassleaf, and is your friend."
@@ -189,6 +187,11 @@ func _is_indoors() -> bool:
 	return not Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE).has_point(place) and not ExplorationWorld.is_at_farms(place)
 
 
+## In the evening and in the rain the porter answers at the door of the cab.
+func porter_place() -> Vector2:
+	return PeopleDay.step_of(&"porter", session.clock).place
+
+
 ## What the porter could tell now that he has not told, or 0.
 func _news() -> int:
 	var told := _count(TOLD)
@@ -206,7 +209,7 @@ func answers_first() -> bool:
 	if _dog == null:
 		return false
 	var place := world.player.position
-	if _news() > 0 and place.distance_to(PORTER) <= REACH + ExplorationWorld.REACHES[-1]:
+	if _news() > 0 and place.distance_to(porter_place()) <= REACH + ExplorationWorld.REACHES[-1]:
 		return true
 	return not _is_fetched() and not _rules.is_along and place.distance_to(_dog.feet()) < place.distance_to(SIGNPOST)
 
@@ -217,13 +220,13 @@ func answers_last() -> bool:
 
 
 func _has_news_for(place: Vector2) -> bool:
-	return _news() > 0 and place.distance_to(PORTER) <= REACH
+	return _news() > 0 and place.distance_to(porter_place()) <= REACH
 
 
 func mark_over(player_position: Vector2) -> Vector2:
 	match _thing_at(player_position):
 		&"porter":
-			return WorldArt.over_person(PORTER)
+			return WorldArt.over_person(porter_place())
 		&"dog", &"companion":
 			return _dog.mark_place()
 		&"coat":
@@ -258,9 +261,15 @@ func _thing_at(place: Vector2) -> StringName:
 		var way := _dog.feet() - place
 		var is_turned_to := way.length() <= COMPANION_REACH and way.normalized().dot(world.player.ahead()) > TURNED_TO
 		return &"companion" if is_turned_to else &""
-	if not _is_fetched() and place.distance_to(_dog.feet()) <= REACH:
+	if not _is_fetched() and _is_nearest(place, _dog.feet()):
 		return &"dog"
-	return &"coat" if place.distance_to(_rules.post) <= REACH else &""
+	return &"coat" if _is_nearest(place, _rules.post) else &""
+
+
+## Within reach, and nobody who could talk is nearer.
+func _is_nearest(place: Vector2, thing: Vector2) -> bool:
+	var away := place.distance_to(thing)
+	return away <= REACH and not world.get_node("TownWater").has_somebody_nearer(place, away)
 
 
 func _about_dog() -> PackedStringArray:
@@ -272,7 +281,7 @@ func _about_dog() -> PackedStringArray:
 
 
 func _hear_porter() -> void:
-	var lines: PackedStringArray = []
+	var lines: PackedStringArray = world.get_node("TownWater").greeting(&"porter")
 	if _count(TOLD) < 1:
 		lines.append_array(PORTER_STORY)
 	if _news() == 2:

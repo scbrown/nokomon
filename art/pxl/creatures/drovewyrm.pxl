@@ -169,4 +169,27 @@ regions:{
   hide:{union:[{line:[[24,42],[28,42]]},{line:[[38,41],[40,41]]}],z:38},
 }}
 
+// Where nobody comes by any more the moss grows over the row: first the smallest stone is
+// gone, and later only the head of the tallest looks out.
+{type:'palette',name:'drove_moss',colors:{moss:'#6f9d55', moss_ink:'#172422', moss_shade:'#396858', moss_light:'#bdd28c', stalk:'#285f52', bloom:'#f3e6bd', bloom_heart:'#ffd16a'}}
+{type:'sprite',name:'drove_moss_1',size:[64,48],palette:'drove_moss',regions:{
+  moss_ink:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:1},
+  moss:{union:[{polygon:[[4,44],[6,40],[11,36],[17,35],[30,34],[44,35],[54,37],[58,40],[60,44]]},{ellipse:[17,36,6,4]},{ellipse:[30,36,6,4]},{ellipse:[51,36,5,5]}],z:2},
+  moss_shade:{union:[{polygon:[[4,44],[7,42],[20,41],[33,42],[48,41],[58,42],[60,44]]},{line:[[23,36],[24,40]]},{line:[[36,37],[37,40]]},{line:[[46,36],[46,39]]}],z:3},
+  moss_light:{union:[{line:[[8,38],[12,35]]},{line:[[15,33],[17,34]]},{line:[[28,33],[30,34]]},{line:[[41,35],[43,34]]},{line:[[49,32],[51,31]]},{points:[[11,39],[19,38],[27,38],[33,38],[41,39],[53,37]]}],z:4},
+  stalk:{union:[{line:[[7,39],[6,34]]},{line:[[56,38],[58,33]]}],z:5},
+  bloom:{points:[[6,33],[58,32]],z:6},
+}}
+{type:'sprite',name:'drove_moss_2',size:[64,48],palette:'drove_moss',regions:{
+  moss_ink:{union:[{from:'moss',transform:'translate(1,0)'},{from:'moss',transform:'translate(-1,0)'},{from:'moss',transform:'translate(0,1)'},{from:'moss',transform:'translate(0,-1)'}],z:1},
+  moss:{union:[{polygon:[[3,44],[4,40],[8,36],[14,33],[50,34],[57,38],[61,44]]},{ellipse:[17,33,7,7]},{ellipse:[30,31,6,9]},{ellipse:[41,34,5,8]},{ellipse:[51,37,4,5]}],z:2},
+  moss_shade:{union:[{polygon:[[3,44],[6,42],[20,41],[33,42],[48,41],[59,42],[61,44]]},{line:[[23,33],[24,38]]},{line:[[36,31],[37,38]]},{line:[[46,34],[46,39]]},{line:[[34,26],[35,31]]},{line:[[44,30],[45,34]]}],z:3},
+  moss_light:{union:[{line:[[7,38],[10,35]]},{line:[[12,30],[14,28]]},{line:[[26,27],[29,24]]},{line:[[38,31],[40,28]]},{line:[[49,34],[51,33]]},{points:[[9,40],[16,34],[18,38],[28,30],[31,35],[27,39],[40,34],[41,38],[53,38],[56,41]]}],z:4},
+  stalk:{union:[{line:[[7,35],[5,28]]},{line:[[8,35],[10,31]]},{line:[[24,31],[23,26]]},{line:[[56,37],[58,31]]},{line:[[55,37],[53,32]]}],z:5},
+  bloom:{union:[{rect:[4,26,2,2]},{rect:[57,29,2,2]},{points:[[23,25],[32,38],[13,36]]}],z:6},
+  bloom_heart:{points:[[5,27],[58,30]],z:7},
+}}
+{type:'composition',name:'drovewyrm_mossy_1',size:[64,48],layers:[{sprite:'drovewyrm_asleep',x:0,y:0},{sprite:'drove_moss_1',x:0,y:0}]}
+{type:'composition',name:'drovewyrm_mossy_2',size:[64,48],layers:[{sprite:'drovewyrm_asleep',x:0,y:0},{sprite:'drove_moss_2',x:0,y:0}]}
+
 {type:'animation',name:'drovewyrm_idle',frames:['drovewyrm_idle_0','drovewyrm_idle_1'],duration:1000,loop:true}

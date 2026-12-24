@@ -83,6 +83,11 @@ out = "assets/gen/cold_locomotive.png"
 
 [[images]]
 scale = 1
+sprite = "cold_locomotive_cab_lit"
+out = "assets/gen/cold_locomotive_cab_lit.png"
+
+[[images]]
+scale = 1
 sprite = "copper_goggles_back"
 out = "assets/gen/copper_goggles_back.png"
 
@@ -186,6 +191,41 @@ out = "assets/gen/orchardist_sheet.png"
 scale = 1
 composition = "farmhand_sheet"
 out = "assets/gen/farmhand_sheet.png"
+
+[[images]]
+scale = 1
+composition = "mill_keeper_walk_sheet"
+out = "assets/gen/mill_keeper_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "elder_walk_sheet"
+out = "assets/gen/elder_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "porter_walk_sheet"
+out = "assets/gen/porter_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "child_walk_sheet"
+out = "assets/gen/child_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "farmer_walk_sheet"
+out = "assets/gen/farmer_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "orchardist_walk_sheet"
+out = "assets/gen/orchardist_walk_sheet.png"
+
+[[images]]
+scale = 1
+composition = "farmhand_walk_sheet"
+out = "assets/gen/farmhand_walk_sheet.png"
 
 [[images]]
 scale = 1
@@ -1681,6 +1721,16 @@ out = "assets/gen/drovewyrm_asleep.png"
 
 [[images]]
 scale = 1
+composition = "drovewyrm_mossy_1"
+out = "assets/gen/drovewyrm_mossy_1.png"
+
+[[images]]
+scale = 1
+composition = "drovewyrm_mossy_2"
+out = "assets/gen/drovewyrm_mossy_2.png"
+
+[[images]]
+scale = 1
 sprite = "drove_skin"
 out = "assets/gen/drove_skin.png"
 
@@ -1899,6 +1949,11 @@ out = "assets/gen/farm/scarecrow.png"
 scale = 1
 composition = "farm_house"
 out = "assets/gen/farm/house.png"
+
+[[images]]
+scale = 1
+composition = "farm_house_dark"
+out = "assets/gen/farm/house_dark.png"
 
 [[images]]
 scale = 1
