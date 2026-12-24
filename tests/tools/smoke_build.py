@@ -278,16 +278,29 @@ NOTE_START = """
 """
 
 # Runs before the page: counts what the game lets sound, and what of it came before
-# the browser allows any sound.
+# the browser allows any sound. Ten times a second it measures what leaves the page.
 NOTE_SOUND = """
 (() => {
-  window.smokeSound = {early: 0, begun: 0, state: () => 'none'};
+  window.smokeSound = {early: 0, begun: 0, loudest: 0, state: () => 'none'};
   const Context = window.AudioContext;
   window.AudioContext = class extends Context {
     constructor(...options) {
       super(...options);
       window.smokeSound.state = () => this.state;
     }
+  };
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (target, ...rest) {
+    if (target === this.context.destination) {
+      const meter = this.context.createAnalyser();
+      const values = new Float32Array(meter.fftSize);
+      connect.call(this, meter);
+      setInterval(() => {
+        meter.getFloatTimeDomainData(values);
+        window.smokeSound.loudest = values.reduce((top, value) => Math.max(top, Math.abs(value)), window.smokeSound.loudest);
+      }, 100);
+    }
+    return connect.call(this, target, ...rest);
   };
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...when) {
@@ -453,17 +466,17 @@ class WebGame:
         self._launch()
         self._open()
         time.sleep(1)
-        state, early, _begun = self._sound()
+        state, early, _begun, _loudest = self._sound()
         if early or state == "running":
             raise Failure(f"sound before the first key: {early} begun, the browser's sound is {state}")
 
     def _sound(self):
-        return self._evaluate("[smokeSound.state(), smokeSound.early, smokeSound.begun]")
+        return self._evaluate("[smokeSound.state(), smokeSound.early, smokeSound.begun, smokeSound.loudest]")
 
     def stop(self):
-        state, early, begun = self._sound()
-        print(f"  sound: {early} before the first key, {begun} after it, the browser's sound is {state}")
-        if early or not begun or state != "running":
+        state, early, begun, loudest = self._sound()
+        print(f"  sound: {early} before the first key, {begun} after it, the browser's sound is {state}, peak {loudest:.3f}")
+        if early or not begun or state != "running" or not 0.0 < loudest < 1.0:
             raise Failure("the game is not heard in the browser as it should be")
         self._quit_chrome()
 

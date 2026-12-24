@@ -356,6 +356,28 @@ godot --headless --path . --script tests/test_closing.gd
 godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 ```
 
+## Sound
+
+Every sound is made by `scripts/make_sounds.py`, which needs only Python: ten calls,
+eleven strikes, battles, steps, doors, menus, nine places and two melodies. The files
+are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
+from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
+in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
+
+Nobody has judged by ear yet how it sounds. What was measured, a list of what is heard
+during a walk and a battle, and a recording of it are in
+[`design/verification/sound/`](design/verification/sound).
+
+![The spectra of all calls](design/verification/sound/calls.png)
+
+```sh
+python3 scripts/make_sounds.py            # make them all again
+python3 tests/test_sounds.py
+godot --headless --path . --script tests/test_sound.gd
+tests/tools/measure_sounds.py <folder>    # needs numpy and Pillow
+godot --headless --path . --script res://tests/tools/record_sound.gd -- <folder>
+```
+
 ## Hand-drawn art sources
 
 Ampust's battle art is drawn in Aseprite: `assets/creatures/ampust/battle.png`
