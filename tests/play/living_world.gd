@@ -89,8 +89,13 @@ func fetch_from_milliner() -> String:
 		return "cannot choose who wears it"
 	if not await hands.until(hands.is_free, 2.0):
 		return "the way back to the world is closed"
+	if session.wearer_of(PIECE) != friend:
+		return "nobody wears it"
 	story.remark = "%s wears it" % friend.nickname
-	return "" if session.wearer_of(PIECE) == friend else "nobody wears it"
+	if not await story._choose_friend(friend) or not await story._push("OUTFIT"):
+		return "cannot look at it"
+	await player.take("worn")
+	return "" if await story._close_menus() else "the way back to the world is closed"
 
 
 ## Read until something else than a line is open.

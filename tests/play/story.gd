@@ -1170,11 +1170,21 @@ func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: Str
 			return "only %.1f%% of the picture has changed" % (changed * 100)
 	if not await hands.use(place, reach):
 		return "nobody tells about the %s" % id
-	await player.take("words")
-	var words: String = hands.visible_words()
-	await hands.finish_talking()
 	var later := {"town": {TOWN: "The wheel has not stopped", POOL: "Closed."}, "pool": {TOWN: "The mud has cracked", POOL: "Clear water"}}
-	if not goes_to.is_empty() and not later[id][goes_to] in words and not "biscuit" in words:
+	var fits := func(line: String) -> bool: return goes_to.is_empty() or later[id][goes_to] in line or "biscuit" in line
+	var words := ""
+	var is_told := false
+	# From behind a door they first speak of the weather or the hour.
+	while hands.screen() == &"line" and not hands.is_late():
+		var line: String = hands.visible_words()
+		words += line
+		if not is_told and fits.call(line):
+			is_told = true
+			await player.take("words")
+		await hands.answer()
+	await hands.finish_talking()
+	if not is_told:
+		await player.take("words")
 		return "the words do not fit: %s" % words
 	return ""
 
