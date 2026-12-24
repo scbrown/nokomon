@@ -777,6 +777,9 @@ Sound.play_music(&"ending")         # &"" lets it fade
 A new sound is a function and a line in `SOUNDS` in the script, then
 `python3 scripts/make_sounds.py`.
 
+`tools/sound/` asks a service for samples to compare with these sounds. It is run by
+hand, and nothing that it made is in the game or in the repository.
+
 ## Proof
 
 A rule needs a test in `tests/`. A mechanic also needs a picture or recording
