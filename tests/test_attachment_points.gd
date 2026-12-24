@@ -75,11 +75,12 @@ func _test_hand_drawn(definition: CreatureDefinition) -> void:
 				_expect(absf(place.position.y - 148.0) <= grain, label + ": %s" % place)
 
 
-## Every frame of the familiar, in every look and all four directions.
+## Every frame of the familiar in all four directions, plain and with every mark. No mark
+## changes its shape, see test_familiar_sprites.gd.
 func _test_familiar() -> void:
 	var checked := 0
-	for look: String in Familiar.FRAMES:
-		var frames := Familiar.FRAMES[look]
+	for look: String in [Familiar.looks().front(), Familiar.looks().back()]:
+		var frames := Familiar.frames_of(look)
 		for animation in frames.get_animation_names():
 			for frame in frames.get_frame_count(animation):
 				var label := "familiar%s %s %d" % [look, animation, frame]
@@ -105,7 +106,7 @@ func _test_familiar() -> void:
 					var is_back: bool = String(placed[0][0]).ends_with("_back")
 					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
 					checked += 1
-	_expect(checked == 16 * 49 * 10, "sixteen looks, 49 frames, ten cosmetics: %d" % checked)
+	_expect(checked == 2 * 49 * 10, "two looks, 49 frames, ten cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

@@ -1,11 +1,10 @@
-"""Export the familiar's sheets, SpriteFrames and portraits, one for each look, with Pixelsrc 0.14.1.
+"""Export the familiar's sheet, SpriteFrames and portrait, and its marks, with Pixelsrc 0.14.1.
 
-All looks come from the same drawings: what it has learned only swaps the palette. The
-source has one full palette and, for each thing learned, a palette with only the colors
-that its mark changes. The marks change different colors, so every combination of them is
-put together here and none is written down by hand. A new mark is one more name in MARKS.
-The SpriteFrames share their animation names, so showing something learned is one
-assignment to `sprite_frames`.
+What it has learned only swaps colors: the source has one full palette and, for each thing
+learned, a palette with only the colors that its mark changes. A mark is drawn as a sheet
+of its own, on which only what it changes is not transparent. The game lays the marks of
+the present look over the plain sheet (src/game/familiar.gd), so one more mark is one more
+name in MARKS and two small pictures, and not twice as many looks.
 """
 from itertools import combinations
 import json
@@ -20,27 +19,24 @@ from export_player import ROOT, objects
 SOURCE = ROOT / "art/pxl/characters/familiar.pxl"
 OUT = ROOT / "assets/gen/familiar"
 SIZE = 24
-# What it can learn, in the order in which a look names them: familiar_glow_track.
-MARKS = ("glow", "burrow", "track", "swim")
+# What it can learn, as in Familiar.MARKS.
+MARKS = ("glow", "burrow", "track", "swim", "listen")
 
 
-def looks(content):
-    """The palette of every look, by its name."""
+def marks(content):
+    """For each mark the palette that shows nothing but what it changes."""
     palettes = {o["name"]: o["colors"] for o in content if o["type"] == "palette"}
-    marks = {mark: palettes[f"familiar_{mark}"] for mark in MARKS}
+    changes = {mark: palettes[f"familiar_{mark}"] for mark in MARKS}
     for one, other in combinations(MARKS, 2):
-        shared = marks[one].keys() & marks[other].keys()
+        shared = changes[one].keys() & changes[other].keys()
         if shared:
             sys.exit(f"{one} and {other} both change {sorted(shared)}, so one would hide the other")
-    return {
-        "_".join(["familiar", *learned]): palettes["familiar"] | {k: v for mark in learned for k, v in marks[mark].items()}
-        for count in range(len(MARKS) + 1) for learned in combinations(MARKS, count)
-    }
+    return {mark: dict.fromkeys(palettes["familiar"], "transparent") | changes[mark] for mark in MARKS}
 
 
-def sprite_frames(texture, names, animations):
+def sprite_frames(names, animations):
     lines = [f'[gd_resource type="SpriteFrames" load_steps={len(names) + 2} format=3]', '',
-             f'[ext_resource type="Texture2D" path="res://assets/gen/familiar/{texture}.png" id="1"]', '']
+             '[ext_resource type="Texture2D" path="res://assets/gen/familiar/familiar.png" id="1"]', '']
     for index in range(len(names)):
         lines += [f'[sub_resource type="AtlasTexture" id="{index + 1}"]', 'atlas = ExtResource("1")',
                   f'region = Rect2({index * SIZE}, 0, {SIZE}, {SIZE})', '']
@@ -63,16 +59,21 @@ def export(pxl="pxl"):
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run([pxl, "validate", "--strict", str(SOURCE)], check=True)
-        for look, colors in looks(content).items():
-            # The same drawings behind the palette of this look.
-            drawing = [o for o in content if o["type"] != "palette"]
-            source = Path(directory) / f"{look}.pxl"
+        plain = next(o["colors"] for o in content if o["type"] == "palette" and o["name"] == "familiar")
+        drawing = [o for o in content if o["type"] != "palette"]
+
+        def render(name, colors, sheet_out, portrait_out):
+            # The same drawings behind the palette of this picture.
+            source = Path(directory) / f"{name}.pxl"
             source.write_text("\n".join(map(json.dumps, [{"type": "palette", "name": "familiar", "colors": colors}, *drawing, sheet])))
-            render = [pxl, "render", "--strict", "--no-project", str(source)]
-            subprocess.run([*render, "--composition", "familiar_sheet", "-o", str(OUT / f"{look}.png")], check=True)
-            portrait = look.replace("familiar", "familiar_portrait", 1)
-            subprocess.run([*render, "--sprite", "familiar_portrait", "-o", str(OUT.parent / f"{portrait}.png")], check=True)
-            (OUT / f"{look}_frames.tres").write_text(sprite_frames(look, names, animations))
+            command = [pxl, "render", "--strict", "--no-project", str(source)]
+            subprocess.run([*command, "--composition", "familiar_sheet", "-o", str(sheet_out)], check=True)
+            subprocess.run([*command, "--sprite", "familiar_portrait", "-o", str(portrait_out)], check=True)
+
+        render("familiar", plain, OUT / "familiar.png", OUT.parent / "familiar_portrait.png")
+        for mark, colors in marks(content).items():
+            render(mark, colors, OUT / f"mark_{mark}.png", OUT / f"portrait_mark_{mark}.png")
+    (OUT / "familiar_frames.tres").write_text(sprite_frames(names, animations))
 
 
 if __name__ == "__main__":

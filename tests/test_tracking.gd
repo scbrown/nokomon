@@ -181,7 +181,7 @@ func _lesson() -> void:
 	_expect(poses.has("sniff"), "after reading along: %s" % [poses.keys()])
 	_expect(_saved(Familiar.TRACK_FACT) == true, "and it is saved")
 	_expect(_main.dialogue.visible, "the game explains it")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_track"], "and it shows")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_track"), "and it shows")
 	_expect(_main.session.journal.has_watched(&"mossling"), "the journal knows how a Mossling lives")
 	_expect(_main.session.party.size() == 1 and not _main.battle.visible, "nobody joined, and nobody battled")
 	await _finish_talk()
@@ -305,15 +305,15 @@ func _restart() -> void:
 	_main.session.save()
 	await _start()
 	_expect(_main.session.familiar.follows_tracks(), "still learned after a restart")
-	_expect(_familiar.companion.sprite_frames == Familiar.FRAMES["_track"], "it still shows")
+	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_track"), "it still shows")
 	_expect(_shelter._gap.visible, "the way is still open")
 	_expect(_main.session.journal.has_sheltered(Shelter.SPECIES), "and written down")
 	_main.session.clock.sleep_until(WorldClock.Part.MORNING)
 	await _stand_at_tracks(6, 5)
 	_expect(_tracking.is_following(), "there are tracks after a night that was slept through")
-	for look: String in Familiar.FRAMES:
+	for look in Familiar.looks():
 		for direction: String in ["down", "up", "left", "right"]:
-			_expect(Familiar.FRAMES[look].get_frame_count("sniff_" + direction) == 2, "nose down to the %s, look '%s'" % [direction, look])
+			_expect(Familiar.frames_of(look).get_frame_count("sniff_" + direction) == 2, "nose down to the %s, look '%s'" % [direction, look])
 	# Clear of the den, the icehouse and the farms.
 	var around := Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * GladeInside.PIXEL)
 	for other: Rect2 in [

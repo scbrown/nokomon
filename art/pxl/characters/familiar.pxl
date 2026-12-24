@@ -102,6 +102,15 @@
 }
 
 {
+  "type": "palette",
+  "name": "familiar_listen",
+  "colors": {
+    "head": "#b9b0a4",
+    "face_shade": "#8d898e"
+  }
+}
+
+{
   "type": "sprite",
   "name": "familiar_down_stand",
   "size": [24, 24],
