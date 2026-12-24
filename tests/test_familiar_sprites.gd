@@ -1,10 +1,13 @@
 extends SceneTree
-## The familiar's two looks share poses and animation names, and only the glow is warm.
+## The familiar's four looks share poses and animation names. Only the glow is lit,
+## and only digging leaves earth on its paws; neither hides the other.
 
 const PLAIN := "res://assets/gen/familiar/familiar_frames.tres"
 const GLOW := "res://assets/gen/familiar/familiar_glow_frames.tres"
 const DIRECTIONS := ["down", "up", "left", "right"]
-const BEATS := {"idle": 1, "walk": 4, "rest": 1}
+const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2}
+## The color of earth on its paws.
+const EARTH := Color("#926741")
 
 var failures := 0
 
@@ -37,9 +40,52 @@ func _initialize() -> void:
 		(load("res://assets/gen/familiar_portrait.png") as Texture2D).get_image(),
 		(load("res://assets/gen/familiar_portrait_glow.png") as Texture2D).get_image(),
 		Vector2i(48, 48), 60, "portrait")
+	_check_digging(plain, glow)
 	if failures == 0:
 		print("Familiar sprite tests passed.")
 	quit(failures)
+
+
+func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
+	_expect(plain.has_animation(&"peek_down"), "it looks out of a hole")
+	for look: Array in [[plain, "_burrow"], [glow, "_glow_burrow"]]:
+		var before: SpriteFrames = look[0]
+		var after: SpriteFrames = load("res://assets/gen/familiar/familiar%s_frames.tres" % look[1])
+		_expect(before.get_animation_names() == after.get_animation_names(), "%s has every animation" % look[1])
+		for name in before.get_animation_names():
+			for index in before.get_frame_count(name):
+				var clean := _pose(before, name, index)
+				var earthy := _pose(after, name, index)
+				var label := "%s %s %d" % [look[1], name, index]
+				# Curled up with its back to the player, it hides its paws.
+				var has_paws := name != &"rest_up"
+				_expect(_count(clean, EARTH) == 0 and (_count(earthy, EARTH) > 0) == has_paws, label + " has earth on its paws")
+				_expect(_lit(clean) == _lit(earthy), label + " keeps its light")
+				_expect(_same_shape(clean, earthy), label + " keeps its shape")
+	for direction: String in DIRECTIONS:
+		var name := StringName("dig_" + direction)
+		_expect(_pose(plain, name, 0).get_data() != _pose(plain, name, 1).get_data(), "its paws move, digging " + direction)
+	for glows: String in ["", "_glow"]:
+		var clean: Image = load("res://assets/gen/familiar_portrait%s.png" % glows).get_image()
+		var earthy: Image = load("res://assets/gen/familiar_portrait%s_burrow.png" % glows).get_image()
+		_expect(clean.get_data() != earthy.get_data() and _same_shape(clean, earthy), "earth on the nose of the portrait" + glows)
+		_expect(_lit(clean) == _lit(earthy), "and the same light" + glows)
+
+
+func _same_shape(one: Image, other: Image) -> bool:
+	for y in one.get_height():
+		for x in one.get_width():
+			if (one.get_pixel(x, y).a > 0.0) != (other.get_pixel(x, y).a > 0.0):
+				return false
+	return true
+
+
+func _count(image: Image, color: Color) -> int:
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			count += int(image.get_pixel(x, y).is_equal_approx(color))
+	return count
 
 
 func _pose(frames: SpriteFrames, animation: StringName, index: int) -> Image:

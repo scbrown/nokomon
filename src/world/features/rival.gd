@@ -60,6 +60,10 @@ func setup() -> void:
 	_take_place()
 
 
+func answers_first() -> bool:
+	return true
+
+
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(_corin.position) > REACH:
 		return false

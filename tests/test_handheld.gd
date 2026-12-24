@@ -3,6 +3,7 @@ extends SceneTree
 ## tall enough to read, nothing is cut off, the game stands still without the focus, and
 ## what the player has set is there after a restart.
 
+const FamiliarFeature := preload("res://src/world/features/familiar.gd")
 const SIZE := Vector2i(1280, 800)
 ## Screen pixels. The small letters count, not only the capitals.
 const LOWEST_LETTER := 9
@@ -59,7 +60,7 @@ func _test_letters() -> void:
 	_main.dialogue._answered.emit(-1)
 	var naming := NamingBox.new()
 	_main.dialogue.get_parent().add_child(naming)
-	naming.ask("What will you call it?", "Wick", DialogueBox.FAMILIAR)
+	naming.ask("What will you call it?", "Wick", FamiliarFeature.PORTRAIT)
 	_main.world.set_player_input_enabled(false)
 	await _settle()
 	_expect(not _main.prompt.is_visible_in_tree(), "beside a box the buttons of the world are not named")
