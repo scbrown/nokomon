@@ -49,15 +49,16 @@ func _process(delta: float) -> void:
 	if walking and _was_covered and text == _shown and text != _hint and _left < SECONDS - SEEN_SECONDS:
 		text = ""
 	_was_covered = not walking
-	if text.is_empty() and walking and not _waiting.is_empty():
-		text = _waiting[0]
-		_waiting.remove_at(0)
-	elif text.is_empty() and walking:
-		# Asked anew each time: the party does not tell when someone faints.
+	if text.is_empty() and walking:
+		# Asked anew each time: the party does not tell when someone faints. A new hint
+		# goes before the lines that wait, or many of them keep it back for a minute.
 		var hint := StoryGuide.line(session.party, session.world_state)
 		if hint != _hint:
 			_hint = hint
 			text = hint
+		elif not _waiting.is_empty():
+			text = _waiting[0]
+			_waiting.remove_at(0)
 	var is_spoken := not _line.is_empty() and Sound.spoken_line() == _line
 	if is_spoken and not walking:
 		Sound.stop_speaking()

@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"swim"
 display_name = "Swim"
-description = "it takes a line over deep water, and you follow."
+description = "it takes a line over deep water."

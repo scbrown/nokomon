@@ -8,6 +8,7 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Feature := preload("res://src/world/features/milliner.gd")
 const Town := preload("res://src/world/features/town_water.gd")
 const Buried := preload("res://src/world/features/buried.gd")
+const Tarry := preload("res://src/world/features/tarry.gd")
 ## Where the player stands to talk, below the milliner.
 const BEFORE := Feature.FEET + Vector2(0, 36)
 const OLD_SAVE := "res://tests/fixtures/save_v2_first.json"
@@ -59,6 +60,11 @@ func _test_data() -> void:
 	for material in Feature.FINDS:
 		var place: Vector2 = Feature.FINDS[material].place
 		for spawn in ContentCatalog.spawns():
+			# The dog may walk through all of the town, but it stays only at these places.
+			if spawn.id == Tarry.SPAWN:
+				for stop: Vector2 in Tarry.ROUND + Tarry.HOME_ROUND:
+					_expect(stop.distance_to(place) > 2 * Feature.FIND_REACH, "%s does not lie where the dog stays" % material)
+				continue
 			# The cocoons hang at the edge of the grove where the moths live.
 			var is_near: bool = spawn.home.grow(-30 if material == &"empty_cocoon" and spawn.creature == &"gloamoth" else 40).has_point(place)
 			_expect(not is_near, "%s does not lie where the %s lives" % [material, spawn.id])

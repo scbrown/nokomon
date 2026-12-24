@@ -66,7 +66,12 @@ func _run() -> void:
 	# The edge of the world, now with the Hollow.
 	_expect(ExplorationWorld.WORLD_SIZE == Vector2i(2880, 1088), "world size")
 	_expect(world.limit_step(Vector2(2800, 500), Vector2(9000, 500)) == Vector2(2868, 500), "right edge")
-	_expect(world.limit_step(Vector2(50, 50), Vector2(-50, -50)) == Vector2(12, 12), "corner")
+	_expect(world.limit_step(Vector2(50, 50), Vector2(-50, -50)) == Vector2(12, 60), "corner")
+	# Whoever saved nearer to the upper edge, in the open, over a tree or in the nook.
+	for saved: Vector2 in [Vector2(1200, 20), Vector2(1840, 14), Vector2(1900, 48), Vector2(1860, 20)]:
+		var woken := world._below_the_edge(saved)
+		_expect(woken.y >= 60 and not world._is_blocked(woken) and woken.distance_to(saved) < 260, "saved at %s, wakes at %s" % [saved, woken])
+	_expect(world._below_the_edge(Vector2(430, 500)) == Vector2(430, 500), "and nobody else is moved")
 	_expect(world._camera.limit_right == 2880, "the camera follows into the Hollow")
 	world.place_player(Vector2(1900, 500))
 	Input.action_press("move_right")

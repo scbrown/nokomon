@@ -46,7 +46,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
 | Relationships with communities and conservation-minded groups. | People speak for the town, the fields or the herd, and say what they think of a decision. There are no groups, and nobody becomes closer or colder to the player. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
-| Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
+| Desktop builds, a part of the prototype. | A program plays the whole story in all of them, in the one for Windows without a graphics card and without sound ([how that went](../play-through/windows.md)). No person has played that one yet. |
 
 ## `VISION.md`
 
@@ -68,6 +68,7 @@ The game does not do these. None is a part of the first playable prototype in
 | A creature that has come over and takes food at full health eats from the hand, without a battle | `world/features/hand_feeding.gd` | `hand_feeding` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
 | Befriending by reading signs: Drovewyrm goes behind whoever walks ahead of it | `world/features/drove.gd`, `world/behavior/last_in_line_behavior.gd` | `drovewyrm` |
+| Befriending by coming back, and a friend who stays where it lives: the Tarrier | `world/features/tarry.gd`, `world/behavior/tarry_behavior.gd` | `tarrier` |
 | Befriending by helping: Hodmadross drinks a pond clear once there is a gap in the lime; if it goes along, the water turns again | `game/slag_water.gd`, `world/features/slag.gd`, `world/behavior/slow_drinker_behavior.gd` | `hodmadross` |
 | Befriending by watching: Frazel joins whoever stands still in a cold room | `world/features/icehouse.gd`, `world/behavior/cold_behavior.gd` | `icehouse`, `icehouse_changes` |
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |

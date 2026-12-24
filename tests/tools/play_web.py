@@ -406,8 +406,7 @@ def play(game, pictures):
     named = wait_for("the save with the familiar's name", game.save, 15)[1]
     if named["world"].get("familiar_name") != "Wick":
         raise Failure(f"the familiar's name is not saved: {named['world']}")
-    for _line in range(4):  # One about its name, three about the first friend.
-        game.talk_on()
+    game.talk_on()  # One line about its name.
     walk_along(game, TO_CLINIC)
     picture("clinic")
     see_doctor(game, picture)

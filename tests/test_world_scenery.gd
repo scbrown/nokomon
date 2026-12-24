@@ -95,8 +95,9 @@ func _check_floor_picture() -> void:
 	_expect(sprite.texture.resource_path == FLOOR_FILE and sprite.is_visible_in_tree(), "and it is in the world")
 	_expect(sprite.scale == Vector2.ONE and sprite.modulate == Color.WHITE, "as it was drawn")
 	_expect(sprite.region_rect == Rect2(sprite.texture.get_image().get_used_rect()), "all of it")
-	# Plants on every stretch of its border that the pool does not cover.
 	var area := Rect2(sprite.position, sprite.region_rect.size)
+	_expect(area.has_point(ContentCatalog.spawn(&"srmimilghel").position), "Srmimilghel lives on it")
+	# Plants on every stretch of its border that the pool does not cover.
 	var bare := 0
 	for along in range(0, int(2 * (area.size.x + area.size.y)), 6):
 		var point := WorldScenery._point_on_edge(area, along)

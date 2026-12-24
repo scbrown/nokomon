@@ -47,8 +47,10 @@ const WAYS: Dictionary[String, String] = {
 	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"ferried": "It rose beside you and took your familiar out onto the water.",
+	"leaned": "You leaned on the same boulder, until it rolled away.",
 	"taught": "It let your familiar jump along with its young.",
 	"followed": "You walked ahead, and it came along behind you.",
+	"came_back": "You came back, evening after evening.",
 	"herd": "You went with the herd, both of you, to the end of the old path.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
@@ -65,6 +67,7 @@ const HOURS: Dictionary[String, String] = {
 	"rain": "A wild one is about in the rain only.",
 	"ferries": "In the evening it takes small ones across the pond.",
 	"glides": "It is faster on wet ground.",
+	"waits": "In the evening it sits by the rails, in the rain as well.",
 	"soars": "By day it rides the wind where a slope sends it up.",
 	"roused": "Rain wakes it, even by day.",
 }
@@ -231,6 +234,16 @@ func decisions() -> Array[DecisionDefinition]:
 	)
 
 
+## Whether this one who once was has been seen, see SpiritSights.
+func has_seen_spirit(id: StringName) -> bool:
+	return _facts.get_fact(ContentCatalog.spirit(id).fact()) == true
+
+
+## Those who were seen, and nobody else: the journal does not say that there are more.
+func spirits() -> Array[SpiritDefinition]:
+	return ContentCatalog.spirits().filter(func(spirit: SpiritDefinition) -> bool: return has_seen_spirit(spirit.id))
+
+
 # --- Writing ------------------------------------------------------------------
 
 
@@ -338,6 +351,11 @@ func _note_friend(species: StringName, way: String, place := "") -> void:
 	_tell_if_full(species)
 
 
+## For a friend who does not come along, but stays where it lives.
+func note_friend_who_stays(species: StringName, way: String) -> void:
+	_note_friend(species, way)
+
+
 ## For a friend whom nobody has written about before.
 static func _way_of_friend(definition: CreatureDefinition) -> String:
 	if form_before(definition.id) != null:
@@ -399,3 +417,9 @@ static func _first_level(species: StringName) -> int:
 				if opponent.species == species:
 					levels.append(opponent.level)
 	return levels.min() if not levels.is_empty() else 0
+
+
+func note_spirit(id: StringName) -> void:
+	if not has_seen_spirit(id):
+		_facts.set_fact(ContentCatalog.spirit(id).fact(), true)
+		noted.emit("New in your Field Journal: %s." % ContentCatalog.spirit(id).title)

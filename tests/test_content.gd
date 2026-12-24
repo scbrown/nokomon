@@ -18,6 +18,7 @@ var folders: Dictionary[String, Script] = {
 	"moves": MoveDefinition,
 	"recruitment": RecruitmentCondition,
 	"spawns": SpawnDefinition,
+	"spirits": SpiritDefinition,
 	"statuses": StatusDefinition,
 	"traits": TraitDefinition,
 }
@@ -154,14 +155,23 @@ func _test_creatures() -> void:
 			_expect(false, "%s: %s" % [creature.id, problem])
 	for id in FIRST_SIX:
 		_expect(ContentCatalog.creature(id) != null, "%s is still there" % id)
+	# The owner of the game made these two and said what they are.
+	_expect(ContentCatalog.creature(&"ampust").affinities() == [&"Ghost", &"Bug"], "Ampust is Ghost and Bug")
+	_expect(ContentCatalog.creature(&"srmimilghel").affinities() == [&"Earth"], "Srmimilghel is Earth")
 	_expect(ContentCatalog.creature(&"gloamoth").adaptation_id == &"glow", "Gloamoth teaches the glow")
 	_expect(ContentCatalog.adaptation(&"glow").fact() == &"adaptation_glow", "the fact of the glow")
 	_expect(ContentCatalog.creature(&"cindervole").adaptation_id == &"burrow", "Cindervole teaches digging")
 	_expect(ContentCatalog.adaptation(&"burrow").fact() == Familiar.BURROW_FACT, "the fact of digging")
 	_expect(ContentCatalog.creature(&"mirewarden").adaptation_id == &"swim", "Mirewarden teaches swimming")
 	_expect(ContentCatalog.adaptation(&"swim").fact() == Familiar.SWIM_FACT, "the fact of swimming")
+	_expect(ContentCatalog.creature(&"mossbarrow").adaptation_id == &"move", "Mossbarrow teaches moving things")
+	_expect(ContentCatalog.adaptation(&"move").fact() == Familiar.MOVE_FACT, "the fact of moving things")
+	_expect(ContentCatalog.creature(&"ampust").adaptation_id == &"reveal", "Ampust teaches to show who was here")
+	_expect(ContentCatalog.adaptation(&"reveal").fact() == Familiar.REVEAL_FACT, "the fact of showing")
 	_expect(ContentCatalog.creature(&"galewit").adaptation_id == &"glide", "Galewit teaches gliding")
 	_expect(ContentCatalog.adaptation(&"glide").fact() == Familiar.GLIDE_FACT, "the fact of gliding")
+	_expect(ContentCatalog.creature(&"antlermoth").adaptation_id == &"listen", "Antlermoth teaches listening")
+	_expect(ContentCatalog.adaptation(&"listen").fact() == Familiar.LISTEN_FACT, "the fact of listening")
 	_expect(ContentCatalog.creature(&"brackenewt").recruitment.kind == RecruitmentCondition.Kind.HELP, "Brackenewt wants help")
 	_expect(ContentCatalog.creature(&"brackenewt").recruitment.fact == &"pool_snags_cleared", "with its pool")
 

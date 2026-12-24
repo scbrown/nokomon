@@ -83,7 +83,9 @@ func _test_rival() -> void:
 	var corin: Node2D = _feature("Rival")._corin
 	# One creature: he only talks.
 	await _meet(PATH)
-	_expect(_heard.contains("two that are fit") and not _battled, "he turns one creature away: " + _heard)
+	_expect(_heard.begins_with("Corin Vale, surveyor") and _heard.contains("Four or five") and not _battled, "he says who he is, and turns one creature away: " + _heard)
+	await _meet(PATH)
+	_expect(not _heard.contains("surveyor") and _heard.contains("Four or five"), "he says his name once: " + _heard)
 	_expect((await _walk_right(PATH)) < corin.position.x, "he cannot be walked through")
 	_expect((await _walk_right(PATH + Vector2(0, 60))) > corin.position.x + 40, "but around")
 	# Two, one of them fainted.
@@ -91,12 +93,12 @@ func _test_rival() -> void:
 	_main.session.add_friend(friend)
 	friend.current_hp = 0
 	await _meet(PATH)
-	_expect(_heard.contains("two that are fit") and not _battled, "a fainted one does not count")
+	_expect(_heard.contains("The doctor in town") and not _battled, "a fainted one does not count: " + _heard)
 
-	# Fit: he says why, and "Not yet" is an answer.
+	# Fit but weak: he is honest at once, and "Not yet" is an answer.
 	friend.current_hp = friend.max_hp()
 	await _meet(PATH, false)
-	_expect(_heard.contains("mother carries water") and _heard.contains("Take your time"), "his reason: " + _heard)
+	_expect(not _heard.contains("mother") and _heard.contains("Take your time"), "his story can wait until it matters: " + _heard)
 	_expect(_heard.contains("In your place I would wait") and _heard.contains("your choice"), "he would wait, but asks: " + _heard)
 	_expect(_heard.contains("as strong as these") or _heard.contains("grow stronger"), "how many or how strong: " + _heard)
 	_expect(not _battled, "no battle unless the player wants it")
@@ -107,10 +109,11 @@ func _test_rival() -> void:
 	# Lost: the clinic, nothing decided, and he can be challenged again.
 	_make_weak()
 	await _meet(PATH)
-	_expect(_battled and not _heard.contains("mother"), "he does not tell his story twice")
+	_expect(_battled and _heard.contains("mother carries water"), "before the battle he says why: " + _heard)
 	_expect_lost(&"rival_beaten")
 	await _meet(PATH, false)
 	_expect(_heard.contains("back on their feet"), "after a lost battle he asks how everyone is: " + _heard)
+	_expect(not _heard.contains("mother"), "he does not tell his story twice")
 	_main.free()
 	await _start()
 	_expect_lost(&"rival_beaten")

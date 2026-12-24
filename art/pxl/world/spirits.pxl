@@ -1,0 +1,223 @@
+// Who once lived or walked here, seen by the light in the familiar's eyes, and the place where
+// most of them lie: low stones at the edge of a fen, and the way over it.
+//
+// A spirit has the shape that it had and one hand of pale colors, with a little amber where it
+// was warm. It has no ink, because nothing of it is in anybody's way. The game draws it a
+// little see-through, over the shade of the night. The herd's own drawings in old_path.pxl
+// serve for the ones who walked with it, with this palette in the place of theirs.
+{type:'palette',name:'spirit',colors:{
+  outline:'#2f6880', leg:'#7fb0ba', leg_far:'#4d8a9b', hoof:'#4d8a9b',
+  hide:'#8fbfc4', hide_light:'#cfe6dc', hide_shade:'#6ba0ae', mane:'#5f9fb0', mane_light:'#8fbfc4', belly:'#cfe6dc',
+  moss:'#a9cfc4', moss_light:'#e2f2e6', moss_shade:'#7fb0ba',
+  face:'#8fbfc4', face_light:'#cfe6dc', muzzle:'#cfe6dc', nose:'#2f6880', eye:'#1d4459', glint:'#f3e6bd', ear:'#6ba0ae', ear_in:'#cfe6dc',
+  antler:'#cfe6dc', antler_light:'#f3f7e4', antler_far:'#7fb0ba', amber:'#edbd60', amber_light:'#ffd16a',
+  tail:'#e2f2e6', tail_light:'#f3f7e4', spot:'#f3f7e4',
+}}
+// The same hand for those who have a drawing of their own.
+{type:'palette',name:'spirit_own',colors:{
+  outline:'#2f6880', dark:'#4d8a9b', shade:'#6ba0ae', base:'#8fbfc4', light:'#cfe6dc', pale:'#f3f7e4',
+  eye:'#1d4459', amber:'#edbd60', amber_light:'#ffd16a', leather:'#9a7448', leather_light:'#d8b27b', stain:'#5a4534',
+  // Whole shapes, for the outline around them. The colors above lie over them.
+  body:'#8fbfc4', neck:'#8fbfc4', head:'#8fbfc4', tail:'#8fbfc4', hide:'#8fbfc4', horn:'#8fbfc4', far_horn:'#8fbfc4', far:'#8fbfc4', near:'#8fbfc4', wool:'#8fbfc4', leg:'#8fbfc4',
+}}
+// Flour on its legs instead of the mud of the pool.
+{type:'palette',name:'spirit_floury',colors:{
+  outline:'#2f6880', dark:'#4d8a9b', shade:'#6ba0ae', base:'#8fbfc4', light:'#cfe6dc', pale:'#f3f7e4',
+  eye:'#1d4459', amber:'#edbd60', amber_light:'#ffd16a', leather:'#9a7448', leather_light:'#d8b27b', stain:'#f3e6bd',
+  // Whole shapes, for the outline around them. The colors above lie over them.
+  body:'#8fbfc4', neck:'#8fbfc4', head:'#8fbfc4', tail:'#8fbfc4', hide:'#8fbfc4', horn:'#8fbfc4', far_horn:'#8fbfc4', far:'#8fbfc4', near:'#8fbfc4', wool:'#8fbfc4', leg:'#8fbfc4',
+}}
+
+// ---------------------------------------------------------------- the first in the row
+// One of the herd, with more on her head than any of them has now: a tine more on each side,
+// and moss that hangs from them.
+{type:'sprite',name:'spirit_crown_front',size:[48,48],palette:'spirit',regions:{
+  antler:{union:[{line:[[20,11],[21,4]],thickness:2},{line:[[13,7],[4,9]],thickness:1},{line:[[11,4],[4,3]],thickness:2}],symmetric:'x',z:2}, outline:{'auto-outline':'antler',thickness:1,z:1},
+  amber:{union:[{rect:[21,3,2,2]},{rect:[3,2,2,2]}],symmetric:'x',z:4}, amber_light:{points:[[21,3],[25,3],[3,2],[43,2]],z:5},
+  moss:{union:[{line:[[11,8],[11,13]]},{line:[[14,8],[14,11]]},{line:[[6,10],[6,13]]}],symmetric:'x',z:6}, moss_light:{union:[{rect:[11,8,1,2]},{rect:[36,8,1,2]}],z:7},
+}}
+{type:'sprite',name:'spirit_crown_side',size:[48,48],palette:'spirit',regions:{
+  antler:{union:[{line:[[41,4],[42,0]],thickness:2},{line:[[29,5],[22,7]],thickness:2}],z:2}, outline:{'auto-outline':'antler',thickness:1,z:1},
+  amber:{rect:[21,6,2,2],z:4}, amber_light:{points:[[21,6]],z:5},
+  moss:{union:[{line:[[27,6],[27,11]]},{line:[[30,6],[30,9]]},{line:[[42,5],[42,8]]}],z:6}, moss_light:{union:[{rect:[27,6,1,2]},{rect:[42,5,1,1]}],z:7},
+}}
+// Lying down, with one foreleg under her.
+{type:'sprite',name:'spirit_lead_folded',size:[48,48],palette:'spirit',regions:{
+  leg:{union:[{polygon:[[30,41],[38,41],[41,44],[40,46],[30,46]]},{polygon:[[9,42],[20,43],[21,46],[9,46]]}],z:2}, outline:{'auto-outline':'leg',thickness:1,z:1}, hoof:{union:[{rect:[39,44,2,2]},{rect:[19,45,2,1]}],z:3},
+}}
+{type:'sprite',name:'spirit_young_folded',size:[32,32],palette:'spirit',regions:{
+  leg:{union:[{rect:[18,28,8,2]},{rect:[7,28,6,2]}],z:2}, outline:{'auto-outline':'leg',thickness:1,z:1}, hoof:{rect:[25,28,1,2],z:3},
+}}
+// Rows as in the herd's sheets: down, up, right. The fourth picture of the last row lies.
+{type:'composition',name:'spirit_lead_sheet',size:[192,144],layers:[
+  {sprite:'herd_front_legs_0',x:0,y:0},{sprite:'herd_down_body',x:0,y:0},{sprite:'spirit_crown_front',x:0,y:0},{sprite:'herd_front_legs_1',x:48,y:0},{sprite:'herd_down_body',x:48,y:1},{sprite:'spirit_crown_front',x:48,y:1},{sprite:'herd_front_legs_2',x:96,y:0},{sprite:'herd_down_body',x:96,y:1},{sprite:'spirit_crown_front',x:96,y:1},
+  {sprite:'herd_front_legs_0',x:0,y:48},{sprite:'spirit_crown_front',x:0,y:49},{sprite:'herd_up_body',x:0,y:48},{sprite:'herd_front_legs_1',x:48,y:48},{sprite:'spirit_crown_front',x:48,y:50},{sprite:'herd_up_body',x:48,y:49},{sprite:'herd_front_legs_2',x:96,y:48},{sprite:'spirit_crown_front',x:96,y:50},{sprite:'herd_up_body',x:96,y:49},
+  {sprite:'herd_side_legs_0',x:0,y:96},{sprite:'spirit_crown_side',x:0,y:96},{sprite:'herd_side_body',x:0,y:96},{sprite:'herd_side_legs_1',x:48,y:96},{sprite:'spirit_crown_side',x:48,y:97},{sprite:'herd_side_body',x:48,y:97},{sprite:'herd_side_legs_2',x:96,y:96},{sprite:'spirit_crown_side',x:96,y:97},{sprite:'herd_side_body',x:96,y:97},
+  {sprite:'spirit_crown_side',x:144,y:107},{sprite:'herd_side_body',x:144,y:107},{sprite:'spirit_lead_folded',x:144,y:96},
+]}
+{type:'composition',name:'spirit_young_sheet',size:[128,96],layers:[
+  {sprite:'fawn_front_legs_0',x:0,y:0},{sprite:'fawn_down_body',x:0,y:0},{sprite:'fawn_front_legs_1',x:32,y:0},{sprite:'fawn_down_body',x:32,y:1},{sprite:'fawn_front_legs_2',x:64,y:0},{sprite:'fawn_down_body',x:64,y:1},
+  {sprite:'fawn_front_legs_0',x:0,y:32},{sprite:'fawn_up_body',x:0,y:32},{sprite:'fawn_front_legs_1',x:32,y:32},{sprite:'fawn_up_body',x:32,y:33},{sprite:'fawn_front_legs_2',x:64,y:32},{sprite:'fawn_up_body',x:64,y:33},
+  {sprite:'fawn_side_legs_0',x:0,y:64},{sprite:'fawn_side_body',x:0,y:64},{sprite:'fawn_side_legs_1',x:32,y:64},{sprite:'fawn_side_body',x:32,y:64},{sprite:'fawn_side_legs_2',x:64,y:64},{sprite:'fawn_side_body',x:64,y:64},
+  {sprite:'fawn_side_body',x:96,y:71},{sprite:'spirit_young_folded',x:96,y:64},
+]}
+
+// ---------------------------------------------------------------- the wader at the mill
+// Tall, grey and very old, with a crest that has lost most of its feathers.
+{type:'sprite',name:'spirit_wader_body',size:[36,44],palette:'spirit_own',regions:{
+  tail:{polygon:[[10,20],[4,25],[3,29],[8,28],[13,26]],z:2},
+  body:{polygon:[[8,20],[13,16],[20,16],[24,19],[24,24],[20,28],[13,28],[9,25]],z:3},
+  neck:{line:[[21,20],[24,16],[21,11],[23,6]],thickness:3,z:4},
+  head:{polygon:[[21,3],[25,2],[28,4],[28,7],[24,8],[21,7]],z:5},
+  outline:{union:[{'auto-outline':'tail',thickness:1},{'auto-outline':'body',thickness:1},{'auto-outline':'neck',thickness:1},{'auto-outline':'head',thickness:1}],z:1},
+  dark:{union:[{line:[[21,3],[16,2],[12,4]]},{line:[[21,4],[17,5]]},{line:[[5,28],[10,24]]},{line:[[28,5],[35,8]]},{line:[[28,6],[34,8]]}],z:6},
+  base:{union:[{polygon:[[8,20],[13,16],[20,16],[24,19],[24,24],[20,28],[13,28],[9,25]]},{line:[[21,20],[24,16],[21,11],[23,6]],thickness:3},{polygon:[[21,3],[25,2],[28,4],[28,7],[24,8],[21,7]]},{polygon:[[10,20],[4,25],[3,29],[8,28],[13,26]]}],z:5},
+  shade:{union:[{polygon:[[10,24],[20,25],[23,23],[20,28],[13,28]]},{line:[[8,22],[4,28]]},{line:[[22,17],[20,12]]}],z:6},
+  light:{union:[{polygon:[[12,18],[18,17],[21,19],[14,21]]},{line:[[24,14],[23,10]]},{rect:[23,3,3,1]}],z:7},
+  pale:{union:[{line:[[22,20],[21,26]]},{line:[[24,19],[23,25]]},{line:[[20,22],[19,27]]}],z:8},
+  eye:{rect:[25,4,1,2],z:9}, amber:{rect:[33,7,2,1],z:9},
+}}
+{type:'sprite',name:'spirit_wader_legs_0',size:[36,44],palette:'spirit_own',regions:{
+  dark:{line:[[13,27],[13,42]],z:2}, shade:{line:[[18,27],[18,42]],z:3}, stain:{union:[{rect:[13,34,1,9]},{rect:[18,33,1,10]},{rect:[18,42,4,1]},{rect:[13,42,4,1]},{rect:[17,35,1,3]},{rect:[12,37,1,3]}],z:4},
+}}
+{type:'sprite',name:'spirit_wader_legs_1',size:[36,44],palette:'spirit_own',regions:{
+  dark:{line:[[13,27],[10,34],[8,42]],z:2}, shade:{union:[{line:[[18,27],[23,33],[21,38]]}],z:3}, stain:{union:[{line:[[10,34],[8,42]]},{rect:[8,42,4,1]},{line:[[22,35],[21,38]]},{rect:[21,38,3,1]}],z:4},
+}}
+{type:'composition',name:'spirit_wader_sheet',size:[72,44],layers:[
+  {sprite:'spirit_wader_legs_0',x:0,y:0},{sprite:'spirit_wader_body',x:0,y:0},{sprite:'spirit_wader_legs_1',x:36,y:0},{sprite:'spirit_wader_body',x:36,y:1},
+]}
+
+// ---------------------------------------------------------------- before the engine
+// As heavy as a cart, in a collar as wide as a barrel. The traces go back over its flank.
+{type:'sprite',name:'spirit_puller_body',size:[60,48],palette:'spirit_own',regions:{
+  hide:{polygon:[[7,17],[12,13],[22,14],[31,10],[38,12],[41,20],[39,28],[31,32],[16,32],[8,29],[5,22]],z:3},
+  neck:{polygon:[[33,10],[42,11],[48,16],[46,25],[38,27],[34,20]],z:4},
+  head:{polygon:[[43,13],[49,13],[53,18],[57,24],[56,28],[51,28],[46,23],[42,18]],z:6},
+  far_horn:{line:[[48,12],[50,8],[48,4]],thickness:2,z:2}, horn:{line:[[44,13],[40,10],[40,5]],thickness:2,z:7},
+  outline:{union:[{'auto-outline':'hide',thickness:1},{'auto-outline':'neck',thickness:1},{'auto-outline':'head',thickness:1},{'auto-outline':'far_horn',thickness:1},{'auto-outline':'horn',thickness:1},{line:[[5,18],[2,24],[2,31]],thickness:3}],z:1},
+  dark:{union:[{line:[[5,18],[2,24],[2,31]]},{line:[[48,12],[50,8],[48,4]],thickness:2},{polygon:[[34,10],[40,10],[37,16],[36,23],[33,20]]}],z:5},
+  base:{union:[{polygon:[[7,17],[12,13],[22,14],[31,10],[38,12],[41,20],[39,28],[31,32],[16,32],[8,29],[5,22]]},{polygon:[[33,10],[42,11],[48,16],[46,25],[38,27],[34,20]]},{polygon:[[43,13],[49,13],[53,18],[57,24],[56,28],[51,28],[46,23],[42,18]]}],z:4},
+  shade:{union:[{polygon:[[8,28],[16,29],[31,29],[38,26],[31,32],[16,32]]},{polygon:[[44,18],[50,24],[53,28],[50,28],[46,23]]},{polygon:[[39,21],[45,23],[45,26],[39,27]]}],z:6},
+  light:{union:[{polygon:[[9,17],[13,14],[22,15],[30,12],[24,18],[12,19]]},{line:[[45,14],[49,14],[54,21]]},{line:[[44,13],[40,10],[40,5]],thickness:2}],z:8},
+  leather:{union:[{line:[[36,10],[40,15],[41,21],[38,29]],thickness:4},{line:[[38,23],[22,23],[5,21]],thickness:1},{line:[[21,13],[21,31]]}],z:9},
+  leather_light:{union:[{line:[[35,10],[39,16],[40,22]]},{line:[[36,22],[24,22]]}],z:10},
+  amber:{union:[{rect:[39,29,4,4]},{rect:[40,28,2,1]}],z:11}, amber_light:{rect:[39,29,2,2],z:12},
+  pale:{union:[{rect:[54,24,3,4]},{rect:[40,4,1,2]}],z:9}, eye:{union:[{rect:[48,17,2,2]},{rect:[56,24,1,1]}],z:10},
+}}
+{type:'sprite',name:'spirit_puller_legs_0',size:[60,48],palette:'spirit_own',regions:{
+  far:{union:[{rect:[14,29,4,15]},{rect:[29,29,4,15]}],z:2}, near:{union:[{polygon:[[8,26],[14,28],[13,36],[14,45],[8,45],[9,36]]},{polygon:[[34,27],[40,27],[39,36],[40,45],[34,45],[35,36]]}],z:4},
+  outline:{union:[{'auto-outline':'far',thickness:1},{'auto-outline':'near',thickness:1}],z:1},
+  dark:{union:[{rect:[14,29,4,15]},{rect:[29,29,4,15]}],z:3}, base:{union:[{polygon:[[8,26],[14,28],[13,36],[14,45],[8,45],[9,36]]},{polygon:[[34,27],[40,27],[39,36],[40,45],[34,45],[35,36]]}],z:5},
+  pale:{union:[{polygon:[[9,39],[13,39],[15,44],[8,44]]},{polygon:[[35,39],[39,39],[41,44],[34,44]]}],z:6}, shade:{union:[{rect:[8,45,7,1]},{rect:[34,45,7,1]},{rect:[12,30,1,9]},{rect:[38,29,1,10]}],z:7},
+}}
+// It leans into the collar, and nothing behind it moves.
+{type:'sprite',name:'spirit_puller_legs_1',size:[60,48],palette:'spirit_own',regions:{
+  far:{union:[{polygon:[[13,29],[17,29],[13,37],[12,44],[8,44],[9,36]]},{polygon:[[30,29],[34,29],[36,36],[40,44],[36,44],[32,37]]}],z:2}, near:{union:[{polygon:[[9,26],[15,28],[10,37],[7,45],[2,45],[5,36]]},{polygon:[[34,27],[40,27],[37,36],[35,45],[29,45],[32,36]]}],z:4},
+  outline:{union:[{'auto-outline':'far',thickness:1},{'auto-outline':'near',thickness:1}],z:1},
+  dark:{union:[{polygon:[[13,29],[17,29],[13,37],[12,44],[8,44],[9,36]]},{polygon:[[30,29],[34,29],[36,36],[40,44],[36,44],[32,37]]}],z:3}, base:{union:[{polygon:[[9,26],[15,28],[10,37],[7,45],[2,45],[5,36]]},{polygon:[[34,27],[40,27],[37,36],[35,45],[29,45],[32,36]]}],z:5},
+  pale:{union:[{polygon:[[5,39],[9,39],[8,44],[2,44]]},{polygon:[[32,39],[36,39],[36,44],[29,44]]}],z:6}, shade:{union:[{rect:[2,45,6,1]},{rect:[29,45,7,1]}],z:7},
+}}
+{type:'composition',name:'spirit_puller_sheet',size:[120,48],layers:[
+  {sprite:'spirit_puller_legs_0',x:0,y:0},{sprite:'spirit_puller_body',x:0,y:0},{sprite:'spirit_puller_legs_1',x:60,y:0},{sprite:'spirit_puller_body',x:61,y:1},
+]}
+
+// ---------------------------------------------------------------- one too many
+// An old wether with a bell. One foreleg will not fold, and lies in front of it.
+{type:'sprite',name:'spirit_wether_body',size:[40,28],palette:'spirit_own',regions:{
+  wool:{union:[{ellipse:[9,16,6,6]},{ellipse:[15,12,7,6]},{ellipse:[22,13,6,6]},{ellipse:[17,19,11,5]},{ellipse:[25,18,4,5]}],z:3}, leg:{line:[[24,23],[37,24]],thickness:2,z:4},
+  outline:{union:[{'auto-outline':'wool',thickness:1},{'auto-outline':'leg',thickness:1}],z:1},
+  base:{union:[{ellipse:[9,16,6,6]},{ellipse:[15,12,7,6]},{ellipse:[22,13,6,6]},{ellipse:[17,19,11,5]},{ellipse:[25,18,4,5]}],z:5},
+  light:{union:[{ellipse:[14,10,5,3]},{ellipse:[8,14,3,3]},{ellipse:[22,10,3,2]}],z:6}, pale:{union:[{rect:[11,8,4,1]},{rect:[6,12,3,1]},{rect:[20,9,3,1]}],z:7},
+  shade:{union:[{polygon:[[6,20],[14,22],[26,21],[27,23],[8,23]]},{line:[[11,15],[14,16]]},{line:[[18,13],[21,14]]},{line:[[17,18],[20,18]]}],z:7},
+  dark:{union:[{line:[[24,23],[37,24]],thickness:2},{rect:[36,24,2,2]}],z:8},
+}}
+{type:'sprite',name:'spirit_wether_head',size:[40,28],palette:'spirit_own',regions:{
+  head:{polygon:[[26,4],[31,4],[35,8],[37,12],[34,14],[29,12],[26,9]],z:3}, outline:{'auto-outline':'head',thickness:1,z:1},
+  dark:{polygon:[[26,4],[31,4],[35,8],[37,12],[34,14],[29,12],[26,9]],z:4}, shade:{line:[[29,4],[35,10]],z:5},
+  horn:{base:{ellipse:[25,7,5,5]},subtract:[{ellipse:[25,8,2,2]}],z:6}, light:{base:{ellipse:[25,7,4,4]},subtract:[{ellipse:[25,8,2,2]}],z:7}, base:{union:[{line:[[22,6],[25,4]]},{line:[[28,9],[26,11]]}],z:8},
+  eye:{rect:[31,7,1,2],z:8}, pale:{rect:[35,11,2,2],z:8},
+  leather:{line:[[25,13],[30,15]],thickness:2,z:8}, amber:{rect:[28,16,4,4],z:9}, amber_light:{rect:[28,16,2,2],z:10},
+}}
+{type:'composition',name:'spirit_wether_sheet',size:[80,28],layers:[
+  {sprite:'spirit_wether_body',x:0,y:0},{sprite:'spirit_wether_head',x:0,y:0},{sprite:'spirit_wether_body',x:40,y:0},{sprite:'spirit_wether_head',x:40,y:2},
+]}
+
+// ---------------------------------------------------------------- what is really there
+{type:'palette',name:'fen',colors:{
+  edge:'#3d281f', clay_dark:'#7f4b2d', clay:'#b77942', clay_light:'#d8b27b', water:'#2f6880', glint:'#cfe6dc',
+  ink:'#172422', moss_deep:'#285f52', moss:'#6f9d55', moss_mid:'#9dbc73', moss_light:'#bdd28c', wet:'#183438', stem:'#9dbc73', tuft:'#f3e6bd', tuft_shade:'#cbbd98',
+  trunk:'#cbbd98', bark:'#cbbd98', bark_light:'#f3e6bd', bark_dark:'#5a4534',
+}}
+// Beside the wheel of the mill. Nobody says what it is for.
+{type:'sprite',name:'mill_bowl',size:[14,9],palette:'fen',regions:{
+  edge:{union:[{ellipse:[7,4,6,3]},{rect:[3,6,8,2]}],z:1}, clay:{union:[{ellipse:[7,4,5,2]},{rect:[4,6,6,1]}],z:2}, clay_light:{line:[[3,3],[9,2]],z:3}, clay_dark:{rect:[4,7,6,1],z:3}, water:{ellipse:[7,4,4,1],z:4}, glint:{rect:[5,4,2,1],z:5},
+}}
+// Moss that bears a foot, for as long as somebody walks there who knows it.
+{type:'sprite',name:'fen_step',size:[26,15],palette:'fen',regions:{
+  wet:{ellipse:[13,9,12,5],z:0}, moss_deep:{ellipse:[13,8,11,5],z:1}, moss:{ellipse:[13,7,10,4],z:2}, moss_mid:{ellipse:[12,6,7,3],z:3}, moss_light:{union:[{rect:[7,4,5,1]},{rect:[13,5,3,1]},{rect:[8,7,3,1]}],z:4},
+}}
+{type:'sprite',name:'fen_cushion',size:[34,16],palette:'fen',regions:{
+  wet:{ellipse:[17,10,16,5],z:0}, moss_deep:{union:[{ellipse:[12,9,10,5]},{ellipse:[23,10,9,4]}],z:1}, moss:{union:[{ellipse:[12,8,8,4]},{ellipse:[23,9,7,3]}],z:2}, moss_mid:{union:[{ellipse:[10,7,4,2]},{ellipse:[21,8,4,1]}],z:3}, moss_light:{union:[{rect:[8,5,3,1]},{rect:[20,7,3,1]}],z:4},
+}}
+{type:'sprite',name:'fen_cotton',size:[18,20],palette:'fen',regions:{
+  stem:{union:[{line:[[4,19],[3,7]]},{line:[[7,19],[8,4]]},{line:[[11,19],[13,8]]},{line:[[9,19],[11,12]]}],z:1}, moss_deep:{union:[{line:[[5,19],[2,13]]},{line:[[12,19],[16,14]]},{rect:[4,18,10,2]}],z:0},
+  tuft:{union:[{ellipse:[3,6,2,2]},{ellipse:[8,3,2,2]},{ellipse:[13,7,2,2]},{ellipse:[11,12,1,1]}],z:2}, tuft_shade:{union:[{rect:[3,8,2,1]},{rect:[8,5,2,1]},{rect:[13,9,2,1]}],z:3},
+}}
+// A birch that the water has taken. Its bark is still white.
+{type:'sprite',name:'fen_birch',size:[28,58],palette:'fen',regions:{
+  trunk:{union:[{polygon:[[12,56],[11,34],[12,12],[14,3],[16,12],[16,34],[17,56]]},{line:[[13,24],[6,15],[4,9]],thickness:2},{line:[[15,30],[22,22],[24,14]],thickness:2},{line:[[14,14],[19,8]],thickness:1}],z:2}, ink:{'auto-outline':'trunk',thickness:1,z:1},
+  bark:{union:[{polygon:[[12,56],[11,34],[12,12],[14,3],[16,12],[16,34],[17,56]]},{line:[[13,24],[6,15],[4,9]],thickness:2},{line:[[15,30],[22,22],[24,14]],thickness:2},{line:[[14,14],[19,8]],thickness:1}],z:3},
+  bark_light:{union:[{line:[[12,54],[12,34],[13,12]]},{line:[[11,22],[5,14]]}],z:4}, bark_dark:{union:[{rect:[13,18,3,1]},{rect:[12,26,2,1]},{rect:[14,33,3,1]},{rect:[12,41,3,1]},{rect:[15,46,2,1]},{rect:[12,50,2,1]},{rect:[20,23,1,1]},{rect:[7,17,1,1]}],z:5},
+  wet:{ellipse:[14,56,8,1],z:6},
+}}
+
+// ---------------------------------------------------------------- six stones, and a seventh
+// From the tallest to the smallest. Each has a sign of who lies there, and the last one,
+// which the player lays, has none.
+{type:'sprite',name:'grave_hoof',size:[24,30],palette:'farm_stone',regions:{
+  shadow:{ellipse:[13,27,10,2],z:0}, edge:{polygon:[[4,6],[8,2],[15,1],[20,5],[21,14],[21,27],[3,27],[3,13]],z:1}, stone_dark:{polygon:[[5,6],[9,3],[15,2],[19,6],[20,14],[20,26],[4,26],[4,13]],z:2}, stone:{polygon:[[5,6],[9,3],[14,2],[17,6],[17,24],[5,25],[4,13]],z:3}, stone_light:{union:[{line:[[7,4],[13,3]]},{line:[[5,8],[5,17]]}],z:4},
+  mark_light:{union:[{rect:[8,10,2,6]},{rect:[13,10,2,6]}],z:5}, mark:{union:[{polygon:[[7,14],[8,9],[10,8],[10,15]]},{polygon:[[12,15],[12,8],[14,9],[15,14]]}],z:6},
+  moss:{union:[{rect:[4,23,6,3]},{rect:[17,20,3,6]}],z:7}, moss_light:{union:[{rect:[4,23,3,1]},{rect:[17,20,2,1]}],z:8},
+}}
+{type:'sprite',name:'grave_paw',size:[22,25],palette:'farm_stone',regions:{
+  shadow:{ellipse:[12,22,9,2],z:0}, edge:{polygon:[[3,8],[6,3],[12,1],[17,4],[19,11],[19,22],[2,22]],z:1}, stone_dark:{polygon:[[4,8],[7,4],[12,2],[16,5],[18,11],[18,21],[3,21]],z:2}, stone:{polygon:[[4,8],[7,4],[12,2],[14,5],[15,19],[3,20]],z:3}, stone_light:{line:[[5,7],[8,4],[11,3]],z:4},
+  mark_light:{union:[{ellipse:[10,14,2,2]},{points:[[7,10],[10,8],[13,10]]}],z:5}, mark:{union:[{ellipse:[9,13,2,2]},{rect:[5,9,2,2]},{rect:[8,7,2,2]},{rect:[12,9,2,2]}],z:6},
+  moss:{union:[{rect:[3,18,4,3]},{rect:[13,19,5,2]}],z:7}, moss_light:{rect:[3,18,2,1],z:8},
+}}
+{type:'sprite',name:'grave_boot',size:[20,22],palette:'farm_stone',regions:{
+  shadow:{ellipse:[10,19,8,2],z:0}, edge:{polygon:[[2,5],[5,2],[13,1],[17,5],[17,19],[2,19]],z:1}, stone_dark:{polygon:[[3,5],[6,3],[13,2],[16,5],[16,18],[3,18]],z:2}, stone:{polygon:[[3,5],[6,3],[12,2],[13,5],[13,17],[3,17]],z:3}, stone_light:{line:[[4,5],[6,3],[11,3]],z:4},
+  mark_light:{polygon:[[7,7],[10,7],[10,12],[13,13],[13,15],[7,15]],z:5}, mark:{polygon:[[6,6],[9,6],[9,11],[12,12],[12,14],[6,14]],z:6},
+  moss:{union:[{rect:[13,14,3,4]},{rect:[3,16,4,2]}],z:7}, moss_light:{rect:[13,14,2,1],z:8},
+}}
+{type:'sprite',name:'grave_wing',size:[18,19],palette:'farm_stone',regions:{
+  shadow:{ellipse:[9,16,8,2],z:0}, edge:{polygon:[[1,8],[4,3],[9,1],[14,3],[16,8],[16,16],[1,16]],z:1}, stone_dark:{polygon:[[2,8],[5,4],[9,2],[13,4],[15,8],[15,15],[2,15]],z:2}, stone:{polygon:[[2,8],[5,4],[9,2],[12,5],[12,14],[2,14]],z:3}, stone_light:{line:[[3,7],[6,4],[8,3]],z:4},
+  mark_light:{union:[{line:[[5,12],[12,7]]},{line:[[6,13],[11,11]]}],z:5}, mark:{union:[{line:[[4,11],[11,6]]},{line:[[5,12],[10,10]]},{line:[[4,11],[6,7]]}],z:6},
+  moss:{union:[{rect:[11,12,4,3]}],z:7}, moss_light:{rect:[11,12,2,1],z:8},
+}}
+{type:'sprite',name:'grave_fish',size:[16,15],palette:'farm_stone',regions:{
+  shadow:{ellipse:[8,12,7,2],z:0}, edge:{polygon:[[1,6],[4,2],[10,1],[14,4],[14,12],[1,12]],z:1}, stone_dark:{polygon:[[2,6],[5,3],[10,2],[13,5],[13,11],[2,11]],z:2}, stone:{polygon:[[2,6],[5,3],[9,2],[11,5],[11,10],[2,10]],z:3}, stone_light:{line:[[3,5],[5,3],[8,3]],z:4},
+  mark_light:{union:[{rect:[5,8,5,1]}],z:5}, mark:{union:[{rect:[4,7,5,1]},{rect:[5,6,3,1]},{rect:[9,6,1,1]},{rect:[10,5,1,1]},{rect:[10,8,1,1]}],z:6},
+  moss:{rect:[2,9,4,2],z:7}, moss_light:{rect:[2,9,2,1],z:8},
+}}
+{type:'sprite',name:'grave_tail',size:[14,13],palette:'farm_stone',regions:{
+  shadow:{ellipse:[7,10,6,2],z:0}, edge:{polygon:[[1,6],[3,2],[8,1],[12,4],[12,10],[1,10]],z:1}, stone_dark:{polygon:[[2,6],[4,3],[8,2],[11,5],[11,9],[2,9]],z:2}, stone:{polygon:[[2,6],[4,3],[7,2],[9,5],[9,8],[2,8]],z:3}, stone_light:{line:[[3,4],[7,3]],z:4},
+  mark:{union:[{rect:[4,7,3,1]},{rect:[7,6,1,1]},{rect:[8,5,1,1]},{rect:[7,4,1,1]}],z:6}, moss:{rect:[9,8,2,2],z:7},
+}}
+{type:'sprite',name:'grave_seventh',size:[12,10],palette:'farm_stone',regions:{
+  shadow:{ellipse:[6,7,5,2],z:0}, edge:{polygon:[[1,5],[3,2],[8,1],[10,4],[10,8],[1,8]],z:1}, stone_dark:{polygon:[[2,5],[4,3],[8,2],[9,4],[9,7],[2,7]],z:2}, stone_warm:{polygon:[[2,5],[4,3],[7,2],[8,6],[2,6]],z:3}, stone_light:{line:[[3,4],[7,2]],z:4},
+}}
+
+// ---------------------------------------------------------------- across the fen
+// Antlers, worn almost flat, and under them four rows of notches, ten in each. A long bar is
+// cut across the stone below them, and under the bar there is nothing.
+{type:'sprite',name:'fen_stone',size:[46,48],palette:'farm_stone',regions:{
+  shadow:{ellipse:[24,44,21,3],z:0}, edge:{polygon:[[4,10],[10,3],[22,1],[35,3],[41,11],[43,28],[42,44],[3,44],[2,26]],z:1}, stone_dark:{polygon:[[5,10],[11,4],[22,2],[34,4],[40,11],[42,28],[41,43],[4,43],[3,26]],z:2}, stone:{polygon:[[5,10],[11,4],[22,2],[33,4],[37,11],[38,28],[37,39],[5,41],[4,26]],z:3},
+  stone_light:{union:[{line:[[9,6],[13,4],[22,3],[31,4]]},{line:[[6,12],[5,24]]}],z:4},
+  mark_light:{union:[{line:[[22,18],[22,14]]},{line:[[22,14],[15,11],[12,6]]},{line:[[22,14],[29,11],[32,6]]},{line:[[17,12],[18,6]]},{line:[[27,12],[26,6]]},{line:[[14,10],[9,10]]},{line:[[30,10],[35,10]]},{rect:[8,34,28,1]}],z:5},
+  mark:{union:[{line:[[21,17],[21,13]]},{line:[[21,13],[14,10],[11,5]]},{line:[[21,13],[28,10],[31,5]]},{line:[[16,11],[17,5]]},{line:[[26,11],[25,5]]},{line:[[13,9],[8,9]]},{line:[[29,9],[34,9]]},{rect:[7,32,28,2]},
+    {rect:[8,20,1,2]},{rect:[11,20,1,2]},{rect:[14,20,1,2]},{rect:[17,20,1,2]},{rect:[20,20,1,2]},{rect:[23,20,1,2]},{rect:[26,20,1,2]},{rect:[29,20,1,2]},{rect:[32,20,1,2]},{rect:[35,20,1,2]},
+    {rect:[8,23,1,2]},{rect:[11,23,1,2]},{rect:[14,23,1,2]},{rect:[17,23,1,2]},{rect:[20,23,1,2]},{rect:[23,23,1,2]},{rect:[26,23,1,2]},{rect:[29,23,1,2]},{rect:[32,23,1,2]},{rect:[35,23,1,2]},
+    {rect:[8,26,1,2]},{rect:[11,26,1,2]},{rect:[14,26,1,2]},{rect:[17,26,1,2]},{rect:[20,26,1,2]},{rect:[23,26,1,2]},{rect:[26,26,1,2]},{rect:[29,26,1,2]},{rect:[32,26,1,2]},{rect:[35,26,1,2]},
+    {rect:[8,29,1,2]},{rect:[11,29,1,2]},{rect:[14,29,1,2]},{rect:[17,29,1,2]},{rect:[20,29,1,2]},{rect:[23,29,1,2]},{rect:[26,29,1,2]},{rect:[29,29,1,2]},{rect:[32,29,1,2]},{rect:[35,29,1,2]}],z:6},
+  moss:{union:[{rect:[4,38,8,5]},{rect:[12,41,9,2]},{rect:[38,24,4,19]},{rect:[33,40,5,3]},{rect:[30,3,5,2]}],z:7}, moss_light:{union:[{rect:[4,38,5,1]},{rect:[12,41,4,1]},{rect:[38,24,2,1]},{rect:[30,3,3,1]}],z:8},
+}}

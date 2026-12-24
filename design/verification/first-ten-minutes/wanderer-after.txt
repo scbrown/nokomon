@@ -1,0 +1,84 @@
+wait 2
+tap Enter
+read
+wait 1
+tap Enter
+read
+look 03
+wait 1
+hold A 2
+look 04
+hold AS 2
+look 05
+read
+look 06
+to 553 270            # Somebody with a fork.
+tap F
+wait 0.3
+look 07
+read
+hold A 2.5
+look 08
+hold A 2.5
+look 09
+read
+to 212 595            # A stone with a drawing on it.
+tap F
+wait 0.3
+look 10
+read
+hold A 2.5
+look 11
+tap F
+wait 0.3
+read
+hold W 2
+look 12
+to 920 400            # Another stone.
+tap F
+wait 0.3
+peek 13
+read
+hold A 3              # Sails, over there.
+peek 14
+tap F
+wait 0.3
+peek 15
+read
+hold W 1.5
+look 16
+to 289 510            # The door of the mill.
+tap F
+wait 0.3
+peek 17
+read
+hold S 1
+hold A 2.5
+peek 18
+hold S 2
+look 19
+tap F
+wait 0.3
+peek 20
+hold W 0.4            # The edge of the world. Back.
+hold D 3
+peek 21
+hold D 2
+peek 22
+hold W 2.5
+look 23
+hold W 1.5
+look 24
+to 920 60             # Up the broad green way.
+peek 25
+hold W 2.5
+look 26
+tap F
+wait 0.3
+peek 27
+read
+hold W 2
+look 28
+hold S 1              # Where am I? Down again.
+wait 0.3
+look 29

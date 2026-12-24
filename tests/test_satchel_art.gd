@@ -92,6 +92,12 @@ func _test_screen() -> void:
 	root.add_child(screen)
 	await process_frame
 	await process_frame
+	# The pockets at the left, the list in the middle, the chosen item at the right.
+	var pockets := screen._category_panel.get_global_rect()
+	var list := screen._items_panel.get_global_rect()
+	var details := screen._detail_panel.get_global_rect()
+	_expect(pockets.end.x <= list.position.x and list.end.x <= details.position.x, "three parts beside each other: %s, %s, %s" % [pockets, list, details])
+	_expect(pockets.size.x < minf(list.size.x, details.size.x), "the pockets are the slim one: %s" % pockets)
 	for category in InventoryScreen.CATEGORIES:
 		screen._on_category_pressed(category)
 		await process_frame

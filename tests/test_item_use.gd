@@ -98,6 +98,8 @@ func _test_satchel() -> void:
 	main._open_inventory()
 	var satchel := main.inventory
 	var button := satchel._action_button
+	var hurt := main.session.party[0]
+	hurt.current_hp = 1
 	for category in InventoryScreen.CATEGORIES:
 		satchel._on_category_pressed(category)
 		for index in satchel._visible_entries.size():
@@ -118,6 +120,7 @@ func _test_satchel() -> void:
 			var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 			_expect(width <= label.size.x, "%s: %d fits into %d" % [item.id, width, label.size.x])
 			_expect(main.session.inventory.find_entry(item.id).quantity == before, "%s is not used up" % item.id)
+			_expect(hurt.current_hp == 1, "%s heals nobody" % item.id)
 	main.session.inventory.remove_item(&"moss_biscuit", 99)
 	main.session.inventory.remove_item(&"honeyed_seed", 99)
 	satchel._on_category_pressed(TREATS)
