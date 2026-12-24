@@ -16,15 +16,15 @@
 // ---- Command buttons --------------------------------------------------------
 // The fern in the lower right corner lies inside the margins and never stretches.
 {type:'palette',name:'battle_techniques',colors:{
-  outline:'#202c27',rim:'#a4d6ad',lip:'#1d5948',face:'#26866a',shine:'#a4d6ad',fern:'#1d5948',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
+  outline:'#172422',rim:'#a4d6ad',lip:'#1d5948',face:'#26866a',shine:'#a4d6ad',fern:'#1d5948',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
 {type:'palette',name:'battle_instinct',colors:{
-  outline:'#202c27',rim:'#d2a44f',lip:'#202c27',face:'#4a2c23',shine:'#d2a44f',fern:'#202c27',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
+  outline:'#172422',rim:'#d2a44f',lip:'#172422',face:'#4a2c23',shine:'#d2a44f',fern:'#172422',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
 {type:'palette',name:'battle_switch',colors:{
-  outline:'#202c27',rim:'#26866a',lip:'#102a25',face:'#123f38',shine:'#376c55',fern:'#376c55',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
+  outline:'#172422',rim:'#26866a',lip:'#102a25',face:'#123f38',shine:'#376c55',fern:'#376c55',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
 {type:'palette',name:'battle_withdraw',colors:{
-  outline:'#202c27',rim:'#376c55',lip:'#080b0a',face:'#102a25',shine:'#1d5948',fern:'#1d5948',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
+  outline:'#172422',rim:'#376c55',lip:'#080b0a',face:'#102a25',shine:'#1d5948',fern:'#1d5948',focus_rim:'#f0e2bd',focus_line:'#d2a44f'}}
 {type:'palette',name:'battle_disabled',colors:{
-  outline:'#102a25',rim:'#376c55',face:'#202c27',fern:'#102a25'}}
+  outline:'#102a25',rim:'#376c55',face:'#172422',fern:'#102a25'}}
 
 {type:'sprite',name:'battle_button_techniques',size:[48,48],palette:'battle_techniques',nine_slice:{left:10,right:26,top:10,bottom:28},regions:{
   outline:{rect:[0,0,48,48],round:5},
@@ -95,7 +95,7 @@
 {type:'sprite',name:'battle_button_instinct_disabled',source:'battle_button_techniques_disabled',palette:'battle_disabled'}
 
 // Hangs on the lower edge of the focused button.
-{type:'sprite',name:'battle_focus_gem',size:[17,11],palette:{outline:'#202c27',gem:'#d2a44f',gem_lit:'#f0e2bd',gem_shade:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_focus_gem',size:[17,11],palette:{outline:'#172422',gem:'#d2a44f',gem_lit:'#f0e2bd',gem_shade:'#4a2c23'},regions:{
   outline:{polygon:[[8,0],[16,5],[8,10],[0,5]]},
   gem_shade:{polygon:[[8,1],[14,5],[8,9],[2,5]]},
   gem:{union:[{polygon:[[8,1],[14,5],[8,5],[2,5]]},{polygon:[[2,5],[8,5],[8,9]]}]},
@@ -103,7 +103,7 @@
 }}
 
 // ---- Combatant cards --------------------------------------------------------
-{type:'sprite',name:'battle_card_opponent',size:[48,44],palette:{outline:'#202c27',rim:'#d2a44f',face:'#123f38',shade:'#102a25',shine:'#376c55',fern:'#26866a'},nine_slice:{left:10,right:26,top:10,bottom:28},regions:{
+{type:'sprite',name:'battle_card_opponent',size:[48,44],palette:{outline:'#172422',rim:'#d2a44f',face:'#123f38',shade:'#102a25',shine:'#376c55',fern:'#26866a'},nine_slice:{left:10,right:26,top:10,bottom:28},regions:{
   outline:{rect:[0,0,48,44],round:4},
   rim:{rect:[1,1,46,42],round:3},
   shade:{rect:[2,2,44,40],round:2},
@@ -130,7 +130,7 @@
 {type:'sprite',name:'battle_button_withdraw',source:'battle_button_techniques',palette:'battle_withdraw'}
 {type:'sprite',name:'battle_button_withdraw_focus',source:'battle_button_techniques_focus',palette:'battle_withdraw'}
 {type:'sprite',name:'battle_button_withdraw_disabled',source:'battle_button_techniques_disabled',palette:'battle_disabled'}
-{type:'sprite',name:'battle_card_player',size:[56,52],palette:{outline:'#202c27',rim:'#1d5948',paper:'#f0e2bd',footer:'#1d5948',footer_line:'#d2a44f',leaf_edge:'#202c27',leaf:'#26866a',leaf_lit:'#a4d6ad',leaf_vein:'#1d5948'},nine_slice:{left:10,right:30,top:10,bottom:36},regions:{
+{type:'sprite',name:'battle_card_player',size:[56,52],palette:{outline:'#172422',rim:'#1d5948',paper:'#f0e2bd',footer:'#1d5948',footer_line:'#d2a44f',leaf_edge:'#172422',leaf:'#26866a',leaf_lit:'#a4d6ad',leaf_vein:'#1d5948'},nine_slice:{left:10,right:30,top:10,bottom:36},regions:{
   outline:{rect:[0,0,56,52],round:4},
   rim:{rect:[1,1,54,50],round:3},
   paper:{rect:[2,2,52,33],round:2},
@@ -143,14 +143,14 @@
 }}
 // Round sockets for an affinity icon, hung over the left edge of a card. The
 // icon goes at (6, 6).
-{type:'sprite',name:'battle_medallion_opponent',size:[28,28],palette:{outline:'#202c27',ring:'#d2a44f',ring_lit:'#f0e2bd',field:'#102a25',field_lit:'#123f38'},regions:{
+{type:'sprite',name:'battle_medallion_opponent',size:[28,28],palette:{outline:'#172422',ring:'#d2a44f',ring_lit:'#f0e2bd',field:'#102a25',field_lit:'#123f38'},regions:{
   outline:{rect:[0,0,28,28],round:13},
   ring:{rect:[1,1,26,26],round:12},
   ring_lit:{base:{rect:[1,1,26,26],round:12},subtract:[{rect:[2,2,26,26],round:12}]},
   field_lit:{rect:[3,3,22,22],round:10},
   field:{rect:[4,4,21,21],round:10},
 }}
-{type:'sprite',name:'battle_medallion_player',size:[28,28],palette:{outline:'#202c27',ring:'#a4d6ad',ring_lit:'#f0e2bd',field:'#1d5948',field_lit:'#26866a'},regions:{
+{type:'sprite',name:'battle_medallion_player',size:[28,28],palette:{outline:'#172422',ring:'#a4d6ad',ring_lit:'#f0e2bd',field:'#1d5948',field_lit:'#26866a'},regions:{
   outline:{rect:[0,0,28,28],round:13},
   ring:{rect:[1,1,26,26],round:12},
   ring_lit:{base:{rect:[1,1,26,26],round:12},subtract:[{rect:[2,2,26,26],round:12}]},
@@ -158,14 +158,14 @@
   field:{rect:[4,4,21,21],round:10},
 }}
 // Behind a status icon and its name. Margins 6 on every side.
-{type:'sprite',name:'battle_status_tag',size:[20,20],palette:{outline:'#202c27',rim:'#a4d6ad',face:'#123f38',shade:'#102a25'},nine_slice:{left:6,right:6,top:6,bottom:6},regions:{
+{type:'sprite',name:'battle_status_tag',size:[20,20],palette:{outline:'#172422',rim:'#a4d6ad',face:'#123f38',shade:'#102a25'},nine_slice:{left:6,right:6,top:6,bottom:6},regions:{
   outline:{rect:[0,0,20,20],round:3},
   rim:{rect:[1,1,18,18],round:2},
   shade:{rect:[2,2,16,16]},
   face:{rect:[2,2,16,14]},
 }}
 // Thought bubble for an intent icon at (6, 5); the tail points to the opponent.
-{type:'sprite',name:'battle_intent_bubble',size:[28,32],palette:{outline:'#202c27',rim:'#d2a44f',paper:'#f0e2bd',paper_shade:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_intent_bubble',size:[28,32],palette:{outline:'#172422',rim:'#d2a44f',paper:'#f0e2bd',paper_shade:'#a4d6ad'},regions:{
   outline:{union:[{rect:[0,0,28,26],round:6},{polygon:[[10,25],[17,25],[14,31],[13,31]]}]},
   rim:{union:[{rect:[1,1,26,24],round:5},{polygon:[[11,24],[16,24],[14,29],[13,29]]}]},
   paper_shade:{rect:[2,2,24,22],round:5},
@@ -182,7 +182,7 @@
 // The trough is a nine-patch, margins 4. The fill goes 2 pixels inside it and
 // is 6 high: margins left 2, right 2, tile the middle. Each stage has its own
 // pattern as well as its own color: smooth, half-toned, notched.
-{type:'sprite',name:'battle_hp_trough',size:[16,10],palette:{outline:'#202c27',rim:'#f0e2bd',trough:'#080b0a',trough_lit:'#102a25'},nine_slice:{left:4,right:4,top:4,bottom:4},regions:{
+{type:'sprite',name:'battle_hp_trough',size:[16,10],palette:{outline:'#172422',rim:'#f0e2bd',trough:'#080b0a',trough_lit:'#102a25'},nine_slice:{left:4,right:4,top:4,bottom:4},regions:{
   outline:{rect:[0,0,16,10],round:3},
   rim:{rect:[1,1,14,8],round:2},
   trough:{rect:[2,2,12,6]},
@@ -204,7 +204,7 @@
 }}
 
 // ---- Command emblems, 24 x 24 -------------------------------------------------
-{type:'sprite',name:'battle_command_techniques',size:[24,24],palette:{outline:'#202c27',ring:'#f0e2bd',field:'#1d5948',leaf_lit:'#f0e2bd',leaf:'#a4d6ad',stem:'#d2a44f'},regions:{
+{type:'sprite',name:'battle_command_techniques',size:[24,24],palette:{outline:'#172422',ring:'#f0e2bd',field:'#1d5948',leaf_lit:'#f0e2bd',leaf:'#a4d6ad',stem:'#d2a44f'},regions:{
   outline:{rect:[0,0,24,24],round:11},
   ring:{rect:[1,1,22,22],round:10},
   field:{rect:[2,2,20,20],round:9},
@@ -212,21 +212,21 @@
   leaf:{union:[{rect:[13,6,2,2]},{rect:[14,8,2,2]},{rect:[12,9,1,2]},{rect:[14,10,1,1]},{rect:[17,10,2,3]},{rect:[12,11,2,1]},{rect:[10,12,1,1]},{rect:[11,13,1,1]},{rect:[16,13,2,1]},{rect:[15,14,2,1]},{rect:[13,15,2,1]}]},
   stem:{union:[{rect:[13,8,1,3]},{rect:[12,12,1,2]},{rect:[16,12,1,1]},{rect:[9,13,1,1]},{rect:[15,13,1,1]},{rect:[10,14,5,1]},{rect:[12,15,1,1]},{rect:[11,16,2,2]},{rect:[10,18,2,1]}]},
 }}
-{type:'sprite',name:'battle_command_instinct',size:[24,24],palette:{outline:'#202c27',ring:'#d2a44f',field:'#4a2c23',pads:'#f0e2bd',pad_shade:'#d2a44f'},regions:{
+{type:'sprite',name:'battle_command_instinct',size:[24,24],palette:{outline:'#172422',ring:'#d2a44f',field:'#4a2c23',pads:'#f0e2bd',pad_shade:'#d2a44f'},regions:{
   outline:{polygon:[[11,0],[12,0],[23,11],[23,12],[12,23],[11,23],[0,12],[0,11]]},
   ring:{polygon:[[11,1],[12,1],[22,11],[22,12],[12,22],[11,22],[1,12],[1,11]]},
   field:{polygon:[[11,3],[12,3],[20,11],[20,12],[12,20],[11,20],[3,12],[3,11]]},
   pads:{union:[{rect:[9,5,2,1]},{rect:[13,5,2,1]},{rect:[8,6,3,2]},{rect:[13,6,3,2]},{rect:[5,8,2,1]},{rect:[8,8,2,1]},{rect:[13,8,2,1]},{rect:[17,8,2,1]},{rect:[5,9,4,1]},{rect:[16,9,3,1]},{rect:[5,10,3,1]},{rect:[11,10,2,1]},{rect:[16,10,2,1]},{rect:[6,11,1,1]},{rect:[10,11,4,1]},{rect:[9,12,6,1]},{rect:[8,13,8,1]},{rect:[7,14,9,1]},{rect:[7,15,7,1]},{rect:[7,16,3,1]},{rect:[13,16,1,1]},{rect:[8,17,1,1]}]},
   pad_shade:{union:[{rect:[11,7,1,1]},{rect:[16,7,1,1]},{rect:[10,8,1,1]},{rect:[15,8,1,1]},{rect:[9,9,1,1]},{rect:[14,9,1,1]},{rect:[8,10,1,1]},{rect:[18,10,1,1]},{rect:[7,11,1,1]},{rect:[17,11,1,1]},{rect:[16,14,1,1]},{rect:[14,15,3,2]},{rect:[10,16,3,1]},{rect:[9,17,1,1]},{rect:[14,17,2,1]}]},
 }}
-{type:'sprite',name:'battle_command_switch',size:[24,24],palette:{outline:'#202c27',ring:'#a4d6ad',field:'#123f38',arrow_out:'#f0e2bd',arrow_back:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_command_switch',size:[24,24],palette:{outline:'#172422',ring:'#a4d6ad',field:'#123f38',arrow_out:'#f0e2bd',arrow_back:'#a4d6ad'},regions:{
   outline:{rect:[0,0,24,24],round:11},
   ring:{rect:[1,1,22,22],round:10},
   field:{rect:[2,2,20,20],round:9},
   arrow_out:{union:[{rect:[10,5,5,1]},{rect:[16,5,1,1]},{rect:[8,6,9,1]},{rect:[7,7,3,1]},{rect:[13,7,4,2]},{rect:[6,8,2,2]},{rect:[12,9,5,1]},{rect:[5,10,2,2]},{rect:[6,12,2,1]}]},
   arrow_back:{union:[{rect:[16,11,2,1]},{rect:[17,12,2,2]},{rect:[7,14,5,1]},{rect:[16,14,2,2]},{rect:[7,15,4,2]},{rect:[14,16,3,1]},{rect:[7,17,9,1]},{rect:[7,18,1,1]},{rect:[9,18,5,1]}]},
 }}
-{type:'sprite',name:'battle_command_withdraw',size:[24,24],palette:{outline:'#202c27',ring:'#a4d6ad',field:'#102a25',runner:'#f0e2bd',runner_shade:'#a4d6ad',eye:'#202c27',wind:'#d2a44f'},regions:{
+{type:'sprite',name:'battle_command_withdraw',size:[24,24],palette:{outline:'#172422',ring:'#a4d6ad',field:'#102a25',runner:'#f0e2bd',runner_shade:'#a4d6ad',eye:'#172422',wind:'#d2a44f'},regions:{
   outline:{rect:[0,0,24,24],round:11},
   ring:{rect:[1,1,22,22],round:10},
   field:{rect:[2,2,20,20],round:9},
@@ -237,60 +237,60 @@
 }}
 
 // ---- Icons, 16 x 16: 14 affinities, 6 statuses, 4 enemy intents ----------------
-{type:'sprite',name:'battle_affinity_fire',size:[16,16],palette:{outline:'#202c27',flame:'#d2a44f',core:'#f0e2bd',ember:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_affinity_fire',size:[16,16],palette:{outline:'#172422',flame:'#d2a44f',core:'#f0e2bd',ember:'#4a2c23'},regions:{
   outline:{union:[{rect:[7,0,1,1]},{rect:[6,1,1,2]},{rect:[8,1,1,1]},{rect:[9,2,1,2]},{rect:[5,3,1,2]},{rect:[12,3,1,1]},{rect:[2,4,1,1]},{rect:[10,4,2,2]},{rect:[13,4,1,1]},{rect:[1,5,1,7]},{rect:[3,5,2,1]},{rect:[14,5,1,7]},{rect:[4,6,1,1]},{rect:[2,12,1,1]},{rect:[13,12,1,1]},{rect:[3,13,1,1]},{rect:[12,13,1,1]},{rect:[4,14,1,1]},{rect:[11,14,1,1]},{rect:[5,15,6,1]}]},
   flame:{union:[{rect:[7,1,1,1]},{rect:[7,2,2,1]},{rect:[6,3,3,1]},{rect:[6,4,4,1]},{rect:[12,4,1,1]},{rect:[2,5,1,1]},{rect:[5,5,5,1]},{rect:[12,5,2,1]},{rect:[2,6,2,1]},{rect:[5,6,9,1]},{rect:[2,7,11,1]},{rect:[2,8,5,1]},{rect:[8,8,5,1]},{rect:[2,9,4,1]},{rect:[9,9,4,1]},{rect:[2,10,3,2]},{rect:[10,10,2,1]},{rect:[11,11,1,1]},{rect:[3,12,2,1]},{rect:[10,12,1,1]},{rect:[4,13,2,1]},{rect:[9,13,1,1]}]},
   core:{union:[{rect:[7,8,1,1]},{rect:[6,9,3,1]},{rect:[5,10,5,1]},{rect:[5,11,6,1]},{rect:[5,12,5,1]},{rect:[6,13,3,1]}]},
   ember:{union:[{rect:[13,7,1,3]},{rect:[12,10,2,2]},{rect:[11,12,2,1]},{rect:[10,13,2,1]},{rect:[5,14,6,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_water',size:[16,16],palette:{outline:'#202c27',drop:'#a4d6ad',glint:'#f0e2bd',shade:'#26866a'},regions:{
+{type:'sprite',name:'battle_affinity_water',size:[16,16],palette:{outline:'#172422',drop:'#a4d6ad',glint:'#f0e2bd',shade:'#26866a'},regions:{
   outline:{union:[{rect:[7,0,1,1]},{rect:[6,1,1,2]},{rect:[8,1,1,1]},{rect:[9,2,1,1]},{rect:[5,3,1,2]},{rect:[10,3,1,2]},{rect:[4,5,1,1]},{rect:[11,5,1,1]},{rect:[3,6,1,2]},{rect:[12,6,1,2]},{rect:[2,8,1,5]},{rect:[13,8,1,5]},{rect:[3,13,1,1]},{rect:[12,13,1,1]},{rect:[4,14,1,1]},{rect:[11,14,1,1]},{rect:[5,15,6,1]}]},
   drop:{union:[{rect:[7,1,1,1]},{rect:[7,2,2,1]},{rect:[6,3,4,2]},{rect:[5,5,6,1]},{rect:[4,6,8,1]},{rect:[4,7,1,1]},{rect:[6,7,5,2]},{rect:[3,8,1,3]},{rect:[5,9,6,2]},{rect:[3,11,7,1]},{rect:[3,12,6,1]},{rect:[4,13,3,1]}]},
   glint:{union:[{rect:[5,7,1,1]},{rect:[4,8,2,1]},{rect:[4,9,1,2]}]},
   shade:{union:[{rect:[11,7,1,1]},{rect:[11,8,2,3]},{rect:[10,11,3,1]},{rect:[9,12,4,1]},{rect:[7,13,5,1]},{rect:[5,14,6,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_earth',size:[16,16],palette:{outline:'#202c27',rock:'#d2a44f',lit_edge:'#f0e2bd',cliff:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_affinity_earth',size:[16,16],palette:{outline:'#172422',rock:'#d2a44f',lit_edge:'#f0e2bd',cliff:'#4a2c23'},regions:{
   outline:{union:[{rect:[6,1,2,1]},{rect:[5,2,1,1]},{rect:[8,2,1,1]},{rect:[4,3,1,2]},{rect:[9,3,1,2]},{rect:[3,5,1,2]},{rect:[10,5,2,1]},{rect:[10,6,1,1]},{rect:[12,6,1,1]},{rect:[2,7,1,2]},{rect:[13,7,1,1]},{rect:[14,8,1,2]},{rect:[1,9,1,2]},{rect:[15,10,1,4]},{rect:[0,11,1,3]},{rect:[1,14,14,1]}]},
   rock:{union:[{rect:[6,4,1,1]},{rect:[5,5,2,1]},{rect:[5,6,3,1]},{rect:[4,7,4,1]},{rect:[4,8,3,1]},{rect:[11,8,1,1]},{rect:[3,9,4,2]},{rect:[10,9,2,3]},{rect:[2,11,4,2]},{rect:[9,12,3,1]},{rect:[1,13,5,1]},{rect:[8,13,4,1]}]},
   lit_edge:{union:[{rect:[6,2,2,1]},{rect:[5,3,2,1]},{rect:[5,4,1,1]},{rect:[4,5,1,2]},{rect:[11,6,1,1]},{rect:[3,7,1,2]},{rect:[10,7,2,1]},{rect:[10,8,1,1]},{rect:[2,9,1,2]},{rect:[9,9,1,3]},{rect:[1,11,1,2]},{rect:[8,12,1,1]}]},
   cliff:{union:[{rect:[7,3,2,2]},{rect:[7,5,3,1]},{rect:[8,6,2,2]},{rect:[12,7,1,1]},{rect:[7,8,3,1]},{rect:[12,8,2,2]},{rect:[7,9,2,2]},{rect:[12,10,3,4]},{rect:[6,11,3,1]},{rect:[6,12,2,2]}]},
 }}
-{type:'sprite',name:'battle_affinity_air',size:[16,16],palette:{outline:'#202c27',gust:'#f0e2bd',underside:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_affinity_air',size:[16,16],palette:{outline:'#172422',gust:'#f0e2bd',underside:'#a4d6ad'},regions:{
   outline:{union:[{rect:[4,0,3,1]},{rect:[3,1,1,1]},{rect:[7,1,1,1]},{rect:[2,2,1,2]},{rect:[8,2,1,1]},{rect:[10,2,3,1]},{rect:[4,3,2,1]},{rect:[8,3,2,1]},{rect:[13,3,1,1]},{rect:[1,4,4,1]},{rect:[8,4,1,1]},{rect:[14,4,1,4]},{rect:[0,5,1,2]},{rect:[7,5,2,1]},{rect:[10,5,2,1]},{rect:[6,6,1,1]},{rect:[9,6,1,1]},{rect:[11,6,1,1]},{rect:[1,7,10,1]},{rect:[0,8,1,2]},{rect:[13,8,1,1]},{rect:[12,9,1,1]},{rect:[1,10,11,1]},{rect:[2,11,1,2]},{rect:[11,11,2,1]},{rect:[13,12,1,1]},{rect:[3,13,4,1]},{rect:[8,13,2,1]},{rect:[12,13,1,1]},{rect:[6,14,1,1]},{rect:[11,14,1,1]},{rect:[7,15,4,1]}]},
   gust:{union:[{rect:[4,1,3,1]},{rect:[3,2,2,1]},{rect:[6,2,2,2]},{rect:[10,3,3,1]},{rect:[5,4,3,1]},{rect:[9,4,2,1]},{rect:[12,4,2,3]},{rect:[1,5,6,1]},{rect:[11,7,3,1]},{rect:[1,8,12,1]},{rect:[3,11,8,1]},{rect:[10,12,3,1]},{rect:[10,13,2,1]},{rect:[7,14,4,1]}]},
   underside:{union:[{rect:[5,2,1,1]},{rect:[3,3,1,1]},{rect:[11,4,1,1]},{rect:[9,5,1,1]},{rect:[1,6,5,1]},{rect:[1,9,11,1]},{rect:[3,12,7,1]},{rect:[7,13,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_plant',size:[16,16],palette:{outline:'#202c27',leaf_lit:'#a4d6ad',leaf:'#26866a',stem:'#f0e2bd'},regions:{
+{type:'sprite',name:'battle_affinity_plant',size:[16,16],palette:{outline:'#172422',leaf_lit:'#a4d6ad',leaf:'#26866a',stem:'#f0e2bd'},regions:{
   outline:{union:[{rect:[11,0,2,1]},{rect:[9,1,2,1]},{rect:[13,1,1,6]},{rect:[8,2,1,1]},{rect:[1,3,3,1]},{rect:[7,3,1,1]},{rect:[0,4,1,4]},{rect:[4,4,3,1]},{rect:[6,5,1,1]},{rect:[7,6,1,1]},{rect:[12,7,1,1]},{rect:[1,8,1,1]},{rect:[11,8,1,1]},{rect:[2,9,1,1]},{rect:[9,9,2,1]},{rect:[3,10,2,1]},{rect:[8,10,1,4]},{rect:[5,11,2,1]},{rect:[6,12,1,1]},{rect:[5,13,1,2]},{rect:[7,14,1,1]},{rect:[6,15,1,1]}]},
   leaf_lit:{union:[{rect:[11,1,2,1]},{rect:[9,2,3,1]},{rect:[8,3,3,1]},{rect:[1,4,3,1]},{rect:[7,4,3,1]},{rect:[1,5,5,1]},{rect:[7,5,2,1]},{rect:[1,6,2,2]},{rect:[5,6,2,1]},{rect:[8,6,1,1]},{rect:[6,7,2,1]},{rect:[2,8,1,1]},{rect:[7,8,1,1]}]},
   leaf:{union:[{rect:[12,2,1,1]},{rect:[11,3,2,3]},{rect:[4,6,1,1]},{rect:[10,6,3,1]},{rect:[5,7,1,1]},{rect:[9,7,3,1]},{rect:[3,8,2,1]},{rect:[6,8,1,1]},{rect:[9,8,2,1]},{rect:[3,9,3,1]},{rect:[8,9,1,1]},{rect:[5,10,2,1]}]},
   stem:{union:[{rect:[10,4,1,1]},{rect:[9,5,2,1]},{rect:[3,6,1,1]},{rect:[9,6,1,1]},{rect:[3,7,2,1]},{rect:[8,7,1,2]},{rect:[5,8,1,1]},{rect:[6,9,2,1]},{rect:[7,10,1,3]},{rect:[6,13,2,1]},{rect:[6,14,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_ice',size:[16,16],palette:{outline:'#202c27',crystal:'#f0e2bd',facet:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_affinity_ice',size:[16,16],palette:{outline:'#172422',crystal:'#f0e2bd',facet:'#a4d6ad'},regions:{
   outline:{union:[{rect:[7,0,1,1]},{rect:[5,1,2,1]},{rect:[8,1,2,1]},{rect:[3,2,2,1]},{rect:[6,2,1,1]},{rect:[8,2,1,1]},{rect:[10,2,2,1]},{rect:[2,3,1,1]},{rect:[4,3,2,1]},{rect:[9,3,2,1]},{rect:[12,3,1,1]},{rect:[2,4,2,1]},{rect:[5,4,2,1]},{rect:[8,4,2,1]},{rect:[11,4,2,1]},{rect:[1,5,1,1]},{rect:[3,5,2,1]},{rect:[6,5,1,1]},{rect:[8,5,1,1]},{rect:[10,5,2,1]},{rect:[13,5,1,1]},{rect:[1,6,2,1]},{rect:[4,6,2,1]},{rect:[9,6,2,1]},{rect:[12,6,2,1]},{rect:[0,7,1,1]},{rect:[14,7,1,1]},{rect:[1,8,2,1]},{rect:[4,8,2,1]},{rect:[9,8,2,1]},{rect:[12,8,2,1]},{rect:[1,9,1,1]},{rect:[3,9,2,1]},{rect:[6,9,1,1]},{rect:[8,9,1,1]},{rect:[10,9,2,1]},{rect:[13,9,1,1]},{rect:[2,10,2,1]},{rect:[5,10,2,1]},{rect:[8,10,2,1]},{rect:[11,10,2,1]},{rect:[2,11,1,1]},{rect:[4,11,2,1]},{rect:[9,11,2,1]},{rect:[12,11,1,1]},{rect:[3,12,2,1]},{rect:[6,12,1,1]},{rect:[8,12,1,1]},{rect:[10,12,2,1]},{rect:[5,13,2,1]},{rect:[8,13,2,1]},{rect:[7,14,1,1]}]},
   crystal:{union:[{rect:[7,1,1,2]},{rect:[5,2,1,1]},{rect:[9,2,1,1]},{rect:[3,3,1,1]},{rect:[6,3,3,1]},{rect:[11,3,1,1]},{rect:[4,4,1,1]},{rect:[7,4,1,2]},{rect:[10,4,1,1]},{rect:[2,5,1,1]},{rect:[5,5,1,1]},{rect:[9,5,1,1]},{rect:[3,6,1,1]},{rect:[6,6,3,1]},{rect:[1,7,8,1]},{rect:[3,8,1,1]},{rect:[6,8,1,1]},{rect:[2,9,1,1]},{rect:[5,9,1,1]},{rect:[4,10,1,1]},{rect:[3,11,1,1]}]},
   facet:{union:[{rect:[12,5,1,1]},{rect:[11,6,1,1]},{rect:[9,7,5,1]},{rect:[7,8,2,1]},{rect:[11,8,1,1]},{rect:[7,9,1,2]},{rect:[9,9,1,1]},{rect:[12,9,1,1]},{rect:[10,10,1,1]},{rect:[6,11,3,1]},{rect:[11,11,1,1]},{rect:[5,12,1,1]},{rect:[7,12,1,2]},{rect:[9,12,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_ghost',size:[16,16],palette:{outline:'#202c27',veil:'#f0e2bd',fold:'#a4d6ad',eyes:'#202c27'},regions:{
+{type:'sprite',name:'battle_affinity_ghost',size:[16,16],palette:{outline:'#172422',veil:'#f0e2bd',fold:'#a4d6ad',eyes:'#172422'},regions:{
   outline:{union:[{rect:[6,0,4,1]},{rect:[4,1,2,1]},{rect:[10,1,2,1]},{rect:[3,2,1,1]},{rect:[12,2,1,1]},{rect:[2,3,1,2]},{rect:[13,3,1,2]},{rect:[1,5,1,10]},{rect:[14,5,1,9]},{rect:[4,13,1,1]},{rect:[9,13,1,1]},{rect:[3,14,1,1]},{rect:[5,14,1,1]},{rect:[8,14,1,1]},{rect:[10,14,1,1]},{rect:[13,14,1,1]},{rect:[2,15,1,1]},{rect:[6,15,2,1]},{rect:[11,15,2,1]}]},
   veil:{union:[{rect:[6,1,4,1]},{rect:[4,2,6,1]},{rect:[3,3,8,1]},{rect:[3,4,9,1]},{rect:[2,5,2,2]},{rect:[6,5,3,2]},{rect:[11,5,2,2]},{rect:[2,7,11,1]},{rect:[2,8,4,2]},{rect:[8,8,4,1]},{rect:[8,9,5,1]},{rect:[2,10,10,1]},{rect:[2,11,9,1]},{rect:[2,12,10,1]},{rect:[2,13,2,1]},{rect:[5,13,4,1]},{rect:[10,13,2,1]},{rect:[2,14,1,1]},{rect:[6,14,2,1]}]},
   fold:{union:[{rect:[10,2,2,1]},{rect:[11,3,2,1]},{rect:[12,4,1,1]},{rect:[13,5,1,3]},{rect:[12,8,2,1]},{rect:[13,9,1,1]},{rect:[12,10,2,1]},{rect:[11,11,3,1]},{rect:[12,12,2,2]},{rect:[11,14,2,1]}]},
   eyes:{union:[{rect:[4,5,2,2]},{rect:[9,5,2,2]},{rect:[6,8,2,2]}]},
 }}
-{type:'sprite',name:'battle_affinity_mystic',size:[16,16],palette:{outline:'#202c27',moon:'#d2a44f',moon_lit:'#f0e2bd',star:'#f0e2bd'},regions:{
+{type:'sprite',name:'battle_affinity_mystic',size:[16,16],palette:{outline:'#172422',moon:'#d2a44f',moon_lit:'#f0e2bd',star:'#f0e2bd'},regions:{
   outline:{union:[{rect:[5,0,2,1]},{rect:[3,1,2,1]},{rect:[7,1,1,1]},{rect:[11,1,1,1]},{rect:[2,2,1,1]},{rect:[6,2,1,1]},{rect:[10,2,1,2]},{rect:[12,2,1,2]},{rect:[1,3,1,1]},{rect:[5,3,1,2]},{rect:[0,4,1,6]},{rect:[8,4,2,1]},{rect:[13,4,2,1]},{rect:[4,5,1,2]},{rect:[7,5,1,1]},{rect:[15,5,1,1]},{rect:[8,6,2,1]},{rect:[13,6,2,1]},{rect:[5,7,1,2]},{rect:[10,7,1,2]},{rect:[12,7,1,1]},{rect:[12,8,2,1]},{rect:[6,9,1,1]},{rect:[11,9,2,1]},{rect:[14,9,1,2]},{rect:[1,10,1,2]},{rect:[7,10,4,1]},{rect:[13,11,1,1]},{rect:[2,12,1,1]},{rect:[12,12,1,1]},{rect:[3,13,1,1]},{rect:[11,13,1,1]},{rect:[4,14,2,1]},{rect:[9,14,2,1]},{rect:[6,15,3,1]}]},
   moon:{union:[{rect:[5,1,2,1]},{rect:[3,2,3,1]},{rect:[3,3,2,1]},{rect:[2,4,3,1]},{rect:[2,5,2,2]},{rect:[2,7,3,2]},{rect:[2,9,4,1]},{rect:[13,9,1,1]},{rect:[2,10,5,1]},{rect:[11,10,3,1]},{rect:[2,11,11,1]},{rect:[3,12,9,1]},{rect:[4,13,7,1]},{rect:[6,14,3,1]}]},
   moon_lit:{union:[{rect:[2,3,1,1]},{rect:[1,4,1,6]}]},
   star:{union:[{rect:[11,2,1,2]},{rect:[10,4,3,1]},{rect:[8,5,7,1]},{rect:[10,6,3,1]},{rect:[11,7,1,2]}]},
 }}
-{type:'sprite',name:'battle_affinity_poison',size:[16,16],palette:{outline:'#202c27',skull:'#a4d6ad',skull_lit:'#f0e2bd',sockets:'#202c27',skull_shade:'#26866a'},regions:{
+{type:'sprite',name:'battle_affinity_poison',size:[16,16],palette:{outline:'#172422',skull:'#a4d6ad',skull_lit:'#f0e2bd',sockets:'#172422',skull_shade:'#26866a'},regions:{
   outline:{union:[{rect:[5,0,6,1]},{rect:[3,1,2,1]},{rect:[11,1,2,1]},{rect:[2,2,1,1]},{rect:[13,2,1,1]},{rect:[1,3,1,6]},{rect:[14,3,1,6]},{rect:[2,9,1,1]},{rect:[13,9,1,1]},{rect:[3,10,1,3]},{rect:[12,10,1,3]},{rect:[4,13,1,1]},{rect:[11,13,1,1]},{rect:[5,14,6,1]}]},
   skull:{union:[{rect:[5,1,6,1]},{rect:[5,2,7,1]},{rect:[4,3,8,1]},{rect:[3,4,9,1]},{rect:[3,5,1,2]},{rect:[7,5,2,3]},{rect:[12,5,1,3]},{rect:[2,7,2,1]},{rect:[2,8,5,1]},{rect:[9,8,3,1]},{rect:[3,9,4,1]},{rect:[9,9,2,1]},{rect:[4,10,7,1]},{rect:[4,11,1,2]},{rect:[6,11,2,2]},{rect:[9,11,2,2]},{rect:[5,13,5,1]}]},
   skull_lit:{union:[{rect:[3,2,2,1]},{rect:[2,3,2,1]},{rect:[2,4,1,3]}]},
   sockets:{union:[{rect:[4,5,3,3]},{rect:[9,5,3,3]},{rect:[7,8,2,2]},{rect:[5,11,1,2]},{rect:[8,11,1,2]}]},
   skull_shade:{union:[{rect:[12,2,1,1]},{rect:[12,3,2,2]},{rect:[13,5,1,3]},{rect:[12,8,2,1]},{rect:[11,9,2,1]},{rect:[11,10,1,3]},{rect:[10,13,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_bug',size:[16,16],palette:{outline:'#202c27',legs:'#d2a44f',head:'#d2a44f',shell:'#d2a44f',shell_lit:'#f0e2bd',shell_shade:'#4a2c23',seam:'#202c27'},regions:{
+{type:'sprite',name:'battle_affinity_bug',size:[16,16],palette:{outline:'#172422',legs:'#d2a44f',head:'#d2a44f',shell:'#d2a44f',shell_lit:'#f0e2bd',shell_shade:'#4a2c23',seam:'#172422'},regions:{
   outline:{union:[{rect:[4,0,1,1]},{rect:[10,0,1,1]},{rect:[3,1,1,2]},{rect:[5,1,5,1]},{rect:[11,1,1,2]},{rect:[5,2,1,1]},{rect:[9,2,1,1]},{rect:[1,3,1,1]},{rect:[4,3,1,1]},{rect:[10,3,1,1]},{rect:[13,3,1,1]},{rect:[0,4,1,2]},{rect:[2,4,3,1]},{rect:[10,4,3,1]},{rect:[14,4,1,2]},{rect:[1,6,2,2]},{rect:[12,6,2,2]},{rect:[0,8,1,1]},{rect:[14,8,1,1]},{rect:[1,9,2,2]},{rect:[12,9,2,2]},{rect:[0,11,1,2]},{rect:[14,11,1,2]},{rect:[2,12,2,1]},{rect:[11,12,2,1]},{rect:[1,13,1,1]},{rect:[4,13,1,1]},{rect:[10,13,1,1]},{rect:[13,13,1,1]},{rect:[5,14,5,1]}]},
   legs:{union:[{rect:[4,1,1,2]},{rect:[10,1,1,2]},{rect:[1,4,1,1]},{rect:[13,4,1,1]},{rect:[1,5,3,1]},{rect:[11,5,3,1]},{rect:[1,8,2,1]},{rect:[12,8,2,1]},{rect:[1,11,3,1]},{rect:[11,11,3,1]},{rect:[1,12,1,1]},{rect:[13,12,1,1]}]},
   head:{union:[{rect:[6,2,3,1]},{rect:[5,3,5,2]}]},
@@ -299,20 +299,20 @@
   shell_shade:{union:[{rect:[11,6,1,3]},{rect:[10,9,2,2]},{rect:[10,11,1,1]},{rect:[9,12,2,1]},{rect:[9,13,1,1]}]},
   seam:{union:[{rect:[7,5,1,9]}]},
 }}
-{type:'sprite',name:'battle_affinity_beast',size:[16,16],palette:{outline:'#202c27',fur:'#d2a44f',muzzle:'#f0e2bd',eyes:'#202c27',fur_shade:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_affinity_beast',size:[16,16],palette:{outline:'#172422',fur:'#d2a44f',muzzle:'#f0e2bd',eyes:'#172422',fur_shade:'#4a2c23'},regions:{
   outline:{union:[{rect:[2,0,1,1]},{rect:[12,0,1,1]},{rect:[1,1,1,6]},{rect:[3,1,1,1]},{rect:[11,1,1,1]},{rect:[13,1,1,3]},{rect:[4,2,1,1]},{rect:[10,2,1,1]},{rect:[5,3,5,1]},{rect:[14,4,1,3]},{rect:[0,7,1,3]},{rect:[15,7,1,2]},{rect:[14,9,1,1]},{rect:[1,10,1,1]},{rect:[13,10,1,1]},{rect:[2,11,1,1]},{rect:[12,11,1,1]},{rect:[3,12,1,1]},{rect:[11,12,1,2]},{rect:[4,13,1,1]},{rect:[5,14,1,1]},{rect:[10,14,1,1]},{rect:[6,15,4,1]}]},
   fur:{union:[{rect:[2,1,1,1]},{rect:[12,1,1,1]},{rect:[2,2,2,1]},{rect:[11,2,1,1]},{rect:[2,3,1,2]},{rect:[4,3,1,1]},{rect:[10,3,1,1]},{rect:[5,4,5,1]},{rect:[12,4,1,1]},{rect:[2,5,10,2]},{rect:[1,7,2,1]},{rect:[5,7,4,1]},{rect:[11,7,2,2]},{rect:[1,8,3,1]},{rect:[5,8,5,1]},{rect:[1,9,5,1]},{rect:[10,9,2,1]},{rect:[2,10,3,1]},{rect:[3,11,2,1]},{rect:[4,12,1,1]}]},
   muzzle:{union:[{rect:[3,3,1,1]},{rect:[11,3,1,1]},{rect:[3,4,2,1]},{rect:[10,4,2,1]},{rect:[6,9,4,1]},{rect:[5,10,6,1]},{rect:[5,11,2,1]},{rect:[9,11,2,1]},{rect:[5,12,1,1]},{rect:[5,13,6,1]},{rect:[6,14,4,1]}]},
   eyes:{union:[{rect:[3,7,2,1]},{rect:[9,7,2,1]},{rect:[4,8,1,1]},{rect:[10,8,1,1]},{rect:[7,11,2,1]},{rect:[6,12,4,1]}]},
   fur_shade:{union:[{rect:[12,2,1,2]},{rect:[13,4,1,1]},{rect:[12,5,2,2]},{rect:[13,7,2,2]},{rect:[12,9,2,1]},{rect:[11,10,2,1]},{rect:[11,11,1,1]},{rect:[10,12,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_electric',size:[16,16],palette:{outline:'#202c27',bolt:'#d2a44f',bolt_lit:'#f0e2bd',bolt_shade:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_affinity_electric',size:[16,16],palette:{outline:'#172422',bolt:'#d2a44f',bolt_lit:'#f0e2bd',bolt_shade:'#4a2c23'},regions:{
   outline:{union:[{rect:[8,0,5,1]},{rect:[7,1,1,1]},{rect:[13,1,1,1]},{rect:[6,2,1,1]},{rect:[12,2,1,1]},{rect:[5,3,1,1]},{rect:[11,3,1,1]},{rect:[4,4,1,1]},{rect:[10,4,3,1]},{rect:[3,5,1,1]},{rect:[13,5,1,1]},{rect:[2,6,1,2]},{rect:[12,6,1,1]},{rect:[11,7,1,1]},{rect:[3,8,3,1]},{rect:[10,8,1,1]},{rect:[4,9,1,2]},{rect:[9,9,1,1]},{rect:[8,10,1,1]},{rect:[3,11,1,2]},{rect:[7,11,1,1]},{rect:[6,12,1,1]},{rect:[2,13,1,1]},{rect:[5,13,1,1]},{rect:[3,14,2,1]}]},
   bolt:{union:[{rect:[9,1,4,1]},{rect:[8,2,4,1]},{rect:[7,3,4,1]},{rect:[6,4,4,1]},{rect:[5,5,8,1]},{rect:[4,6,7,1]},{rect:[7,7,3,1]},{rect:[7,8,2,1]},{rect:[6,9,2,1]},{rect:[6,10,1,1]},{rect:[5,11,1,1]}]},
   bolt_lit:{union:[{rect:[8,1,1,1]},{rect:[7,2,1,1]},{rect:[6,3,1,1]},{rect:[5,4,1,1]},{rect:[4,5,1,1]},{rect:[3,6,1,1]},{rect:[6,8,1,1]},{rect:[5,9,1,2]},{rect:[4,11,1,2]},{rect:[3,13,1,1]}]},
   bolt_shade:{union:[{rect:[11,6,1,1]},{rect:[3,7,4,1]},{rect:[10,7,1,1]},{rect:[9,8,1,1]},{rect:[8,9,1,1]},{rect:[7,10,1,1]},{rect:[6,11,1,1]},{rect:[5,12,1,1]},{rect:[4,13,1,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_fungus',size:[16,16],palette:{outline:'#202c27',cap:'#d2a44f',spots:'#f0e2bd',gills:'#4a2c23',stalk:'#f0e2bd',stalk_shade:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_affinity_fungus',size:[16,16],palette:{outline:'#172422',cap:'#d2a44f',spots:'#f0e2bd',gills:'#4a2c23',stalk:'#f0e2bd',stalk_shade:'#a4d6ad'},regions:{
   outline:{union:[{rect:[6,0,4,1]},{rect:[4,1,2,1]},{rect:[10,1,2,1]},{rect:[3,2,1,1]},{rect:[12,2,1,1]},{rect:[2,3,1,1]},{rect:[13,3,1,1]},{rect:[1,4,1,2]},{rect:[14,4,1,2]},{rect:[0,6,1,3]},{rect:[15,6,1,3]},{rect:[1,9,2,1]},{rect:[13,9,2,1]},{rect:[3,10,3,1]},{rect:[10,10,3,1]},{rect:[5,11,1,2]},{rect:[10,11,1,2]},{rect:[4,13,1,2]},{rect:[11,13,1,2]},{rect:[5,15,6,1]}]},
   cap:{union:[{rect:[6,1,4,1]},{rect:[4,2,8,1]},{rect:[3,3,1,1]},{rect:[6,3,6,1]},{rect:[2,4,2,1]},{rect:[6,4,3,1]},{rect:[11,4,2,2]},{rect:[2,5,7,1]},{rect:[1,6,1,1]},{rect:[3,6,11,1]},{rect:[1,7,5,1]},{rect:[8,7,5,1]},{rect:[3,8,8,1]}]},
   spots:{union:[{rect:[4,3,2,2]},{rect:[9,4,2,2]},{rect:[2,6,1,1]},{rect:[6,7,2,1]}]},
@@ -320,7 +320,7 @@
   stalk:{union:[{rect:[6,10,2,3]},{rect:[5,13,3,1]},{rect:[5,14,4,1]}]},
   stalk_shade:{union:[{rect:[8,10,2,3]},{rect:[8,13,3,1]},{rect:[9,14,2,1]}]},
 }}
-{type:'sprite',name:'battle_affinity_dragon',size:[16,16],palette:{outline:'#202c27',scales:'#26866a',scales_lit:'#a4d6ad',horns:'#d2a44f',eye:'#202c27',teeth:'#f0e2bd',neck_shade:'#1d5948'},regions:{
+{type:'sprite',name:'battle_affinity_dragon',size:[16,16],palette:{outline:'#172422',scales:'#26866a',scales_lit:'#a4d6ad',horns:'#d2a44f',eye:'#172422',teeth:'#f0e2bd',neck_shade:'#1d5948'},regions:{
   outline:{union:[{rect:[10,0,2,1]},{rect:[9,1,1,1]},{rect:[12,1,2,1]},{rect:[7,2,2,1]},{rect:[10,2,1,1]},{rect:[14,2,1,1]},{rect:[6,3,1,1]},{rect:[9,3,3,1]},{rect:[15,3,1,2]},{rect:[5,4,3,1]},{rect:[11,4,1,1]},{rect:[3,5,2,1]},{rect:[14,5,1,2]},{rect:[1,6,2,1]},{rect:[0,7,1,4]},{rect:[15,7,1,3]},{rect:[2,10,1,1]},{rect:[4,10,4,1]},{rect:[14,10,1,5]},{rect:[1,11,6,1]},{rect:[1,12,1,1]},{rect:[2,13,1,1]},{rect:[8,13,1,1]},{rect:[3,14,6,1]},{rect:[9,15,5,1]}]},
   scales:{union:[{rect:[11,6,3,1]},{rect:[11,7,4,1]},{rect:[11,8,3,1]},{rect:[10,9,4,1]},{rect:[10,10,3,3]},{rect:[3,13,5,1]},{rect:[9,13,4,1]},{rect:[9,14,3,1]}]},
   scales_lit:{union:[{rect:[5,5,5,1]},{rect:[3,6,8,1]},{rect:[1,7,5,1]},{rect:[7,7,4,2]},{rect:[1,8,1,1]},{rect:[3,8,3,1]},{rect:[1,9,9,1]},{rect:[8,10,2,1]},{rect:[7,11,3,1]},{rect:[2,12,8,1]}]},
@@ -329,60 +329,60 @@
   teeth:{union:[{rect:[1,10,1,1]},{rect:[3,10,1,1]}]},
   neck_shade:{union:[{rect:[14,8,1,2]},{rect:[13,10,1,4]},{rect:[12,14,2,1]}]},
 }}
-{type:'sprite',name:'battle_status_scorched',size:[16,16],palette:{outline:'#202c27',flames:'#d2a44f',cores:'#f0e2bd',char:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_status_scorched',size:[16,16],palette:{outline:'#172422',flames:'#d2a44f',cores:'#f0e2bd',char:'#4a2c23'},regions:{
   outline:{union:[{rect:[7,0,1,1]},{rect:[6,1,1,3]},{rect:[8,1,1,1]},{rect:[3,2,1,1]},{rect:[9,2,1,3]},{rect:[12,2,1,1]},{rect:[2,3,1,2]},{rect:[4,3,1,1]},{rect:[11,3,1,2]},{rect:[13,3,1,2]},{rect:[4,4,2,2]},{rect:[1,5,1,4]},{rect:[10,5,2,1]},{rect:[14,5,1,4]},{rect:[5,6,1,2]},{rect:[10,6,1,2]},{rect:[2,9,1,2]},{rect:[13,9,1,1]},{rect:[12,10,1,1]},{rect:[1,11,14,1]},{rect:[0,12,1,1]},{rect:[15,12,1,1]},{rect:[1,13,1,1]},{rect:[14,13,1,1]},{rect:[2,14,12,1]}]},
   flames:{union:[{rect:[7,1,1,1]},{rect:[7,2,2,2]},{rect:[3,3,1,2]},{rect:[12,3,1,2]},{rect:[6,4,3,1]},{rect:[2,5,2,1]},{rect:[6,5,4,1]},{rect:[12,5,2,1]},{rect:[2,6,3,1]},{rect:[6,6,1,2]},{rect:[8,6,2,1]},{rect:[11,6,3,1]},{rect:[2,7,1,2]},{rect:[4,7,1,1]},{rect:[9,7,1,1]},{rect:[11,7,1,1]},{rect:[13,7,1,2]},{rect:[5,8,2,1]},{rect:[9,8,2,1]},{rect:[3,9,1,1]},{rect:[5,9,1,1]},{rect:[9,9,1,1]},{rect:[12,9,1,1]},{rect:[3,10,9,1]}]},
   cores:{union:[{rect:[7,6,1,1]},{rect:[3,7,1,1]},{rect:[7,7,2,2]},{rect:[12,7,1,1]},{rect:[3,8,2,1]},{rect:[11,8,2,1]},{rect:[4,9,1,1]},{rect:[6,9,3,1]},{rect:[10,9,2,1]},{rect:[4,12,1,1]},{rect:[10,12,1,1]},{rect:[7,13,1,1]}]},
   char:{union:[{rect:[1,12,3,1]},{rect:[5,12,5,1]},{rect:[11,12,4,1]},{rect:[2,13,5,1]},{rect:[8,13,6,1]}]},
 }}
-{type:'sprite',name:'battle_status_poisoned',size:[16,16],palette:{outline:'#202c27',bubble_rims:'#a4d6ad',glints:'#f0e2bd',bubbles:'#26866a'},regions:{
+{type:'sprite',name:'battle_status_poisoned',size:[16,16],palette:{outline:'#172422',bubble_rims:'#a4d6ad',glints:'#f0e2bd',bubbles:'#26866a'},regions:{
   outline:{union:[{rect:[10,0,2,1]},{rect:[9,1,1,1]},{rect:[12,1,1,1]},{rect:[8,2,1,2]},{rect:[13,2,1,2]},{rect:[3,3,4,1]},{rect:[2,4,1,1]},{rect:[7,4,1,1]},{rect:[9,4,1,1]},{rect:[12,4,1,1]},{rect:[1,5,1,1]},{rect:[8,5,1,1]},{rect:[10,5,2,1]},{rect:[0,6,1,4]},{rect:[9,6,1,1]},{rect:[11,6,3,1]},{rect:[9,7,2,1]},{rect:[14,7,1,1]},{rect:[9,8,1,2]},{rect:[15,8,1,3]},{rect:[1,10,1,1]},{rect:[8,10,2,1]},{rect:[2,11,1,1]},{rect:[7,11,1,1]},{rect:[10,11,1,1]},{rect:[14,11,1,1]},{rect:[3,12,3,1]},{rect:[8,12,1,1]},{rect:[11,12,3,1]},{rect:[4,13,1,1]},{rect:[9,13,1,1]},{rect:[5,14,1,1]},{rect:[8,14,1,1]},{rect:[6,15,2,1]}]},
   bubble_rims:{union:[{rect:[10,1,2,1]},{rect:[9,2,1,2]},{rect:[12,2,1,2]},{rect:[3,4,4,1]},{rect:[10,4,2,1]},{rect:[2,5,1,1]},{rect:[7,5,1,1]},{rect:[1,6,1,4]},{rect:[8,6,1,4]},{rect:[11,7,3,1]},{rect:[10,8,1,3]},{rect:[14,8,1,3]},{rect:[2,10,1,1]},{rect:[7,10,1,1]},{rect:[3,11,4,1]},{rect:[11,11,3,1]},{rect:[6,12,2,1]},{rect:[5,13,1,1]},{rect:[8,13,1,1]},{rect:[6,14,2,1]}]},
   glints:{union:[{rect:[10,2,1,1]},{rect:[3,6,2,1]},{rect:[3,7,1,1]},{rect:[11,8,1,1]},{rect:[6,13,1,1]}]},
   bubbles:{union:[{rect:[11,2,1,1]},{rect:[10,3,2,1]},{rect:[3,5,4,1]},{rect:[2,6,1,2]},{rect:[5,6,3,1]},{rect:[4,7,4,1]},{rect:[2,8,6,2]},{rect:[12,8,2,1]},{rect:[11,9,3,2]},{rect:[3,10,4,1]},{rect:[7,13,1,1]}]},
 }}
-{type:'sprite',name:'battle_status_soaked',size:[16,16],palette:{outline:'#202c27',drops:'#a4d6ad',glints:'#f0e2bd',drop_shade:'#26866a',puddle:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_status_soaked',size:[16,16],palette:{outline:'#172422',drops:'#a4d6ad',glints:'#f0e2bd',drop_shade:'#26866a',puddle:'#a4d6ad'},regions:{
   outline:{union:[{rect:[4,0,1,1]},{rect:[3,1,1,2]},{rect:[5,1,1,2]},{rect:[10,2,1,1]},{rect:[2,3,1,1]},{rect:[6,3,1,1]},{rect:[9,3,1,2]},{rect:[11,3,1,2]},{rect:[1,4,1,3]},{rect:[7,4,1,1]},{rect:[7,5,2,1]},{rect:[12,5,1,1]},{rect:[7,6,1,1]},{rect:[13,6,1,3]},{rect:[2,7,1,1]},{rect:[6,7,2,1]},{rect:[3,8,3,1]},{rect:[7,8,1,1]},{rect:[8,9,1,1]},{rect:[12,9,1,1]},{rect:[2,10,3,1]},{rect:[8,10,4,1]},{rect:[1,11,1,1]},{rect:[5,11,1,1]},{rect:[7,11,1,1]},{rect:[11,11,1,1]},{rect:[13,11,2,1]},{rect:[0,12,1,1]},{rect:[3,12,1,1]},{rect:[6,12,1,1]},{rect:[9,12,1,1]},{rect:[12,12,1,1]},{rect:[15,12,1,1]},{rect:[1,13,2,1]},{rect:[4,13,1,1]},{rect:[8,13,1,1]},{rect:[10,13,1,1]},{rect:[14,13,1,1]},{rect:[5,14,3,1]},{rect:[11,14,3,1]}]},
   drops:{union:[{rect:[4,1,1,2]},{rect:[3,3,3,1]},{rect:[10,3,1,2]},{rect:[2,4,1,2]},{rect:[4,4,3,1]},{rect:[4,5,2,1]},{rect:[9,5,3,1]},{rect:[2,6,4,1]},{rect:[8,6,1,2]},{rect:[10,6,3,1]},{rect:[3,7,1,1]},{rect:[10,7,2,1]},{rect:[8,8,4,1]},{rect:[9,9,1,1]}]},
   glints:{union:[{rect:[3,4,1,2]},{rect:[9,6,1,2]}]},
   drop_shade:{union:[{rect:[6,5,1,2]},{rect:[4,7,2,1]},{rect:[12,7,1,2]},{rect:[10,9,2,1]}]},
   puddle:{union:[{rect:[2,11,3,1]},{rect:[8,11,3,1]},{rect:[1,12,2,1]},{rect:[4,12,2,1]},{rect:[7,12,2,1]},{rect:[10,12,2,1]},{rect:[13,12,2,1]},{rect:[5,13,3,1]},{rect:[11,13,3,1]}]},
 }}
-{type:'sprite',name:'battle_status_rooted',size:[16,16],palette:{outline:'#202c27',root_lit:'#f0e2bd',roots:'#d2a44f',root_shade:'#4a2c23',ground:'#26866a'},regions:{
+{type:'sprite',name:'battle_status_rooted',size:[16,16],palette:{outline:'#172422',root_lit:'#f0e2bd',roots:'#d2a44f',root_shade:'#4a2c23',ground:'#26866a'},regions:{
   outline:{union:[{rect:[6,0,3,1]},{rect:[5,1,1,3]},{rect:[9,1,1,3]},{rect:[1,4,5,1]},{rect:[9,4,6,1]},{rect:[0,5,1,1]},{rect:[15,5,1,1]},{rect:[1,6,4,1]},{rect:[10,6,5,1]},{rect:[3,7,1,1]},{rect:[11,7,1,1]},{rect:[2,8,1,1]},{rect:[5,8,1,1]},{rect:[9,8,1,1]},{rect:[12,8,1,1]},{rect:[1,9,1,1]},{rect:[4,9,2,1]},{rect:[8,9,1,1]},{rect:[10,9,1,1]},{rect:[13,9,1,1]},{rect:[0,10,1,3]},{rect:[3,10,1,1]},{rect:[5,10,1,1]},{rect:[8,10,3,1]},{rect:[14,10,1,1]},{rect:[2,11,1,2]},{rect:[4,11,1,2]},{rect:[7,11,2,1]},{rect:[11,11,2,1]},{rect:[15,11,1,3]},{rect:[6,12,1,2]},{rect:[8,12,1,1]},{rect:[11,12,1,3]},{rect:[13,12,1,2]},{rect:[1,13,1,1]},{rect:[3,13,1,2]},{rect:[9,13,1,2]},{rect:[5,14,1,1]},{rect:[14,14,1,1]},{rect:[4,15,1,1]},{rect:[10,15,1,1]}]},
   root_lit:{union:[{rect:[6,1,1,5]},{rect:[5,6,1,1]},{rect:[4,7,1,1]},{rect:[3,8,1,1]},{rect:[6,8,1,3]},{rect:[2,9,1,1]},{rect:[1,10,1,1]},{rect:[5,11,1,1]},{rect:[9,12,1,1]},{rect:[4,13,1,1]}]},
   roots:{union:[{rect:[7,1,1,5]},{rect:[6,6,3,1]},{rect:[5,7,3,1]},{rect:[9,7,1,1]},{rect:[4,8,1,1]},{rect:[7,8,1,3]},{rect:[10,8,1,1]},{rect:[3,9,1,1]},{rect:[11,9,1,1]},{rect:[2,10,1,1]},{rect:[11,10,2,1]},{rect:[1,11,1,2]},{rect:[6,11,1,1]},{rect:[9,11,1,1]},{rect:[13,11,1,1]},{rect:[5,12,1,2]},{rect:[10,12,1,3]},{rect:[14,12,1,2]},{rect:[4,14,1,1]}]},
   root_shade:{union:[{rect:[8,1,1,5]},{rect:[9,6,1,1]},{rect:[8,7,1,2]},{rect:[10,7,1,1]},{rect:[11,8,1,1]},{rect:[12,9,1,1]},{rect:[13,10,1,1]},{rect:[10,11,1,1]},{rect:[14,11,1,1]}]},
   ground:{union:[{rect:[1,5,5,1]},{rect:[9,5,6,1]}]},
 }}
-{type:'sprite',name:'battle_status_dazed',size:[16,16],palette:{outline:'#202c27',spiral:'#f0e2bd',spiral_shade:'#d2a44f'},regions:{
+{type:'sprite',name:'battle_status_dazed',size:[16,16],palette:{outline:'#172422',spiral:'#f0e2bd',spiral_shade:'#d2a44f'},regions:{
   outline:{union:[{rect:[4,0,6,1]},{rect:[2,1,2,1]},{rect:[10,1,2,1]},{rect:[1,2,1,2]},{rect:[12,2,1,1]},{rect:[4,3,6,1]},{rect:[13,3,1,1]},{rect:[0,4,1,8]},{rect:[3,4,1,1]},{rect:[5,4,4,1]},{rect:[10,4,1,1]},{rect:[14,4,1,6]},{rect:[3,5,2,1]},{rect:[9,5,1,1]},{rect:[11,5,1,1]},{rect:[3,6,1,4]},{rect:[10,6,2,3]},{rect:[6,7,2,1]},{rect:[6,8,1,1]},{rect:[7,9,4,1]},{rect:[3,10,2,1]},{rect:[13,10,1,1]},{rect:[4,11,2,1]},{rect:[12,11,1,1]},{rect:[1,12,1,1]},{rect:[5,12,7,1]},{rect:[2,13,1,1]},{rect:[12,13,1,1]},{rect:[3,14,2,1]},{rect:[11,14,1,1]},{rect:[5,15,6,1]}]},
   spiral:{union:[{rect:[4,1,6,1]},{rect:[2,2,8,1]},{rect:[2,3,2,1]},{rect:[1,4,2,7]},{rect:[5,5,4,1]},{rect:[4,6,4,1]},{rect:[4,7,2,2]},{rect:[4,9,3,1]},{rect:[5,10,3,1]},{rect:[1,11,3,1]},{rect:[6,11,1,1]},{rect:[2,12,3,1]},{rect:[3,13,5,1]},{rect:[5,14,3,1]}]},
   spiral_shade:{union:[{rect:[10,2,2,1]},{rect:[10,3,3,1]},{rect:[11,4,3,1]},{rect:[12,5,2,4]},{rect:[8,6,2,2]},{rect:[7,8,3,1]},{rect:[11,9,3,1]},{rect:[8,10,5,1]},{rect:[7,11,5,1]},{rect:[8,13,4,1]},{rect:[8,14,3,1]}]},
 }}
-{type:'sprite',name:'battle_status_drowsy',size:[16,16],palette:{outline:'#202c27',sleep_marks:'#f0e2bd',mark_shade:'#a4d6ad'},regions:{
+{type:'sprite',name:'battle_status_drowsy',size:[16,16],palette:{outline:'#172422',sleep_marks:'#f0e2bd',mark_shade:'#a4d6ad'},regions:{
   outline:{union:[{rect:[8,0,6,1]},{rect:[7,1,1,2]},{rect:[14,1,1,2]},{rect:[8,3,2,1]},{rect:[13,3,1,1]},{rect:[8,4,1,1]},{rect:[12,4,1,1]},{rect:[7,5,1,2]},{rect:[11,5,3,1]},{rect:[14,6,1,2]},{rect:[2,7,6,1]},{rect:[1,8,1,2]},{rect:[7,8,7,1]},{rect:[4,9,1,1]},{rect:[7,9,1,1]},{rect:[2,10,2,1]},{rect:[6,10,1,1]},{rect:[2,11,1,1]},{rect:[5,11,2,1]},{rect:[10,11,3,1]},{rect:[1,12,1,2]},{rect:[7,12,1,2]},{rect:[9,12,1,1]},{rect:[13,12,1,1]},{rect:[10,13,1,1]},{rect:[12,13,1,1]},{rect:[2,14,5,1]},{rect:[9,14,1,1]},{rect:[13,14,1,1]},{rect:[10,15,3,1]}]},
   sleep_marks:{union:[{rect:[8,1,6,1]},{rect:[11,2,3,1]},{rect:[10,3,2,1]},{rect:[9,4,2,1]},{rect:[8,5,2,1]},{rect:[8,6,6,1]},{rect:[2,8,5,1]},{rect:[5,9,2,1]},{rect:[4,10,2,1]},{rect:[3,11,2,1]},{rect:[2,12,5,1]},{rect:[10,12,3,1]},{rect:[11,13,1,1]},{rect:[10,14,3,1]}]},
   mark_shade:{union:[{rect:[8,2,3,1]},{rect:[12,3,1,1]},{rect:[11,4,1,1]},{rect:[10,5,1,1]},{rect:[8,7,6,1]},{rect:[2,9,2,1]},{rect:[2,13,5,1]}]},
 }}
-{type:'sprite',name:'battle_intent_strike',size:[16,16],palette:{outline:'#202c27',claw_marks:'#f0e2bd',mark_edge:'#d2a44f'},regions:{
+{type:'sprite',name:'battle_intent_strike',size:[16,16],palette:{outline:'#172422',claw_marks:'#f0e2bd',mark_edge:'#d2a44f'},regions:{
   outline:{union:[{rect:[6,0,1,1]},{rect:[10,0,1,1]},{rect:[14,0,1,1]},{rect:[5,1,1,1]},{rect:[7,1,1,1]},{rect:[9,1,1,1]},{rect:[11,1,1,1]},{rect:[13,1,1,1]},{rect:[15,1,1,5]},{rect:[4,2,1,2]},{rect:[7,2,2,2]},{rect:[11,2,2,2]},{rect:[3,4,1,2]},{rect:[7,4,1,2]},{rect:[11,4,1,2]},{rect:[2,6,1,2]},{rect:[6,6,1,2]},{rect:[10,6,1,2]},{rect:[14,6,1,2]},{rect:[1,8,1,3]},{rect:[5,8,1,3]},{rect:[9,8,1,3]},{rect:[13,8,1,3]},{rect:[0,11,1,4]},{rect:[4,11,1,1]},{rect:[8,11,1,1]},{rect:[12,11,1,1]},{rect:[3,12,2,2]},{rect:[7,12,2,2]},{rect:[11,12,1,2]},{rect:[2,14,1,1]},{rect:[4,14,1,1]},{rect:[6,14,1,1]},{rect:[8,14,1,1]},{rect:[10,14,1,1]},{rect:[1,15,1,1]},{rect:[5,15,1,1]},{rect:[9,15,1,1]}]},
   claw_marks:{union:[{rect:[6,1,1,1]},{rect:[10,1,1,1]},{rect:[14,1,1,1]},{rect:[5,2,1,2]},{rect:[9,2,1,2]},{rect:[13,2,1,2]},{rect:[4,4,2,2]},{rect:[8,4,2,2]},{rect:[12,4,2,2]},{rect:[3,6,2,2]},{rect:[7,6,2,2]},{rect:[11,6,2,2]},{rect:[2,8,2,3]},{rect:[6,8,2,3]},{rect:[10,8,2,3]},{rect:[1,11,2,1]},{rect:[5,11,2,1]},{rect:[9,11,2,1]},{rect:[1,12,1,3]},{rect:[5,12,1,3]},{rect:[9,12,1,3]}]},
   mark_edge:{union:[{rect:[6,2,1,4]},{rect:[10,2,1,4]},{rect:[14,2,1,4]},{rect:[5,6,1,2]},{rect:[9,6,1,2]},{rect:[13,6,1,2]},{rect:[4,8,1,3]},{rect:[8,8,1,3]},{rect:[12,8,1,3]},{rect:[3,11,1,1]},{rect:[7,11,1,1]},{rect:[11,11,1,1]},{rect:[2,12,1,2]},{rect:[6,12,1,2]},{rect:[10,12,1,2]}]},
 }}
-{type:'sprite',name:'battle_intent_guard',size:[16,16],palette:{outline:'#202c27',rim:'#f0e2bd',field_lit:'#a4d6ad',field:'#26866a'},regions:{
+{type:'sprite',name:'battle_intent_guard',size:[16,16],palette:{outline:'#172422',rim:'#f0e2bd',field_lit:'#a4d6ad',field:'#26866a'},regions:{
   outline:{union:[{rect:[2,0,12,1]},{rect:[1,1,1,7]},{rect:[14,1,1,7]},{rect:[2,8,1,2]},{rect:[13,8,1,2]},{rect:[3,10,1,2]},{rect:[12,10,1,2]},{rect:[4,12,1,1]},{rect:[11,12,1,1]},{rect:[5,13,1,1]},{rect:[10,13,1,1]},{rect:[6,14,1,1]},{rect:[9,14,1,1]},{rect:[7,15,2,1]}]},
   rim:{union:[{rect:[2,1,12,1]},{rect:[2,2,1,6]},{rect:[13,2,1,6]},{rect:[3,8,1,2]},{rect:[12,8,1,2]},{rect:[4,10,1,1]},{rect:[11,10,1,1]},{rect:[4,11,2,1]},{rect:[10,11,2,1]},{rect:[5,12,2,1]},{rect:[9,12,2,1]},{rect:[6,13,4,1]},{rect:[7,14,2,1]}]},
   field_lit:{union:[{rect:[3,2,5,6]},{rect:[4,8,4,2]},{rect:[5,10,3,1]},{rect:[6,11,2,1]},{rect:[7,12,1,1]}]},
   field:{union:[{rect:[8,2,5,6]},{rect:[8,8,4,2]},{rect:[8,10,3,1]},{rect:[8,11,2,1]},{rect:[8,12,1,1]}]},
 }}
-{type:'sprite',name:'battle_intent_hinder',size:[16,16],palette:{outline:'#202c27',arrow_lit:'#f0e2bd',arrow:'#d2a44f',arrow_shade:'#4a2c23'},regions:{
+{type:'sprite',name:'battle_intent_hinder',size:[16,16],palette:{outline:'#172422',arrow_lit:'#f0e2bd',arrow:'#d2a44f',arrow_shade:'#4a2c23'},regions:{
   outline:{union:[{rect:[5,0,5,1]},{rect:[4,1,1,3]},{rect:[10,1,1,3]},{rect:[5,4,5,1]},{rect:[4,5,1,1]},{rect:[10,5,1,1]},{rect:[1,6,4,1]},{rect:[10,6,5,1]},{rect:[0,7,1,1]},{rect:[15,7,1,1]},{rect:[1,8,1,1]},{rect:[14,8,1,1]},{rect:[2,9,1,1]},{rect:[13,9,1,1]},{rect:[3,10,1,1]},{rect:[12,10,1,1]},{rect:[4,11,1,1]},{rect:[11,11,1,1]},{rect:[5,12,1,1]},{rect:[10,12,1,1]},{rect:[6,13,1,1]},{rect:[9,13,1,1]},{rect:[7,14,2,1]}]},
   arrow_lit:{union:[{rect:[5,1,1,3]},{rect:[5,5,1,2]},{rect:[1,7,1,1]},{rect:[2,8,1,1]},{rect:[3,9,1,1]},{rect:[4,10,1,1]},{rect:[5,11,1,1]},{rect:[6,12,1,1]}]},
   arrow:{union:[{rect:[6,1,3,3]},{rect:[6,5,3,2]},{rect:[2,7,12,1]},{rect:[3,8,10,1]},{rect:[4,9,8,1]},{rect:[5,10,6,1]},{rect:[6,11,4,1]},{rect:[7,12,2,1]},{rect:[7,13,1,1]}]},
   arrow_shade:{union:[{rect:[9,1,1,3]},{rect:[9,5,1,2]},{rect:[14,7,1,1]},{rect:[13,8,1,1]},{rect:[12,9,1,1]},{rect:[11,10,1,1]},{rect:[10,11,1,1]},{rect:[9,12,1,1]},{rect:[8,13,1,1]}]},
 }}
-{type:'sprite',name:'battle_intent_recover',size:[16,16],palette:{outline:'#202c27',heart:'#26866a',heart_lit:'#a4d6ad',plus:'#f0e2bd',heart_shade:'#1d5948'},regions:{
+{type:'sprite',name:'battle_intent_recover',size:[16,16],palette:{outline:'#172422',heart:'#26866a',heart_lit:'#a4d6ad',plus:'#f0e2bd',heart_shade:'#1d5948'},regions:{
   outline:{union:[{rect:[3,1,3,1]},{rect:[10,1,3,1]},{rect:[2,2,1,1]},{rect:[6,2,1,1]},{rect:[9,2,1,1]},{rect:[13,2,1,1]},{rect:[1,3,1,1]},{rect:[7,3,2,1]},{rect:[14,3,1,1]},{rect:[0,4,1,5]},{rect:[15,4,1,5]},{rect:[1,9,1,1]},{rect:[14,9,1,1]},{rect:[2,10,1,1]},{rect:[13,10,1,1]},{rect:[3,11,1,1]},{rect:[12,11,1,1]},{rect:[4,12,1,1]},{rect:[11,12,1,1]},{rect:[5,13,1,1]},{rect:[10,13,1,1]},{rect:[6,14,1,1]},{rect:[9,14,1,1]},{rect:[7,15,2,1]}]},
   heart:{union:[{rect:[3,2,3,1]},{rect:[10,2,3,1]},{rect:[2,3,1,1]},{rect:[5,3,2,1]},{rect:[9,3,5,1]},{rect:[1,4,1,2]},{rect:[4,4,10,1]},{rect:[3,5,4,1]},{rect:[9,5,5,2]},{rect:[1,6,6,1]},{rect:[1,7,4,2]},{rect:[11,7,2,2]},{rect:[2,9,5,1]},{rect:[9,9,3,1]},{rect:[3,10,4,1]},{rect:[9,10,2,1]},{rect:[4,11,6,1]},{rect:[5,12,4,1]},{rect:[6,13,2,1]},{rect:[7,14,1,1]}]},
   heart_lit:{union:[{rect:[3,3,2,1]},{rect:[2,4,2,1]},{rect:[2,5,1,1]}]},
@@ -507,7 +507,7 @@
     {polygon:[[486,32],[494,72],[478,72]]}, {polygon:[[486,55],[498,98],[474,98]]}, {polygon:[[486,79],[502,124],[470,124]]}, {polygon:[[486,102],[507,150],[465,150]]},
     {rect:[0,128,640,42]}]},
 }}
-{type:'palette',name:'wood_bark',colors:{outline:'#202c27',bark:'#4a2c23',bark_lit:'#d2a44f',bark_shade:'#202c27',moss:'#376c55',moss_lit:'#26866a'}}
+{type:'palette',name:'wood_bark',colors:{outline:'#172422',bark:'#4a2c23',bark_lit:'#d2a44f',bark_shade:'#172422',moss:'#376c55',moss_lit:'#26866a'}}
 {type:'sprite',name:'wood_trunk',size:[64,190],palette:'wood_bark',regions:{
   outline:{polygon:[[20,0],[45,0],[45,60],[46,120],[49,152],[56,170],[63,179],[63,185],[48,183],[42,189],[34,184],[24,189],[18,183],[2,185],[0,181],[10,171],[16,152],[19,120],[20,60]]},
   bark:{polygon:[[21,0],[44,0],[44,60],[45,120],[48,152],[55,171],[61,180],[61,183],[48,181],[42,187],[34,182],[24,187],[18,181],[3,183],[2,182],[11,172],[17,152],[20,120],[21,60]]},
@@ -523,7 +523,7 @@
 }}
 {type:'palette',name:'wood_bark_mid',colors:{outline:'#123f38',bark:'#1d5948',bark_lit:'#376c55',bark_shade:'#123f38',moss:'#376c55',moss_lit:'#26866a'}}
 {type:'sprite',name:'wood_trunk_mid',source:'wood_trunk',palette:'wood_bark_mid'}
-{type:'palette',name:'wood_stone',colors:{outline:'#202c27',stone:'#376c55',stone_lit:'#a4d6ad',stone_shade:'#1d5948',carving:'#123f38',moss:'#26866a',moss_lit:'#a4d6ad'}}
+{type:'palette',name:'wood_stone',colors:{outline:'#172422',stone:'#376c55',stone_lit:'#a4d6ad',stone_shade:'#1d5948',carving:'#123f38',moss:'#26866a',moss_lit:'#a4d6ad'}}
 {type:'sprite',name:'wood_standing_stone',size:[50,104],palette:'wood_stone',regions:{
   outline:{polygon:[[29,0],[33,0],[41,10],[45,48],[48,92],[47,103],[3,103],[1,94],[6,52],[14,18]]},
   stone:{polygon:[[29,1],[32,1],[40,10],[44,48],[47,92],[46,102],[4,102],[2,94],[7,52],[15,18]]},

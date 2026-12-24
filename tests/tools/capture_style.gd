@@ -155,6 +155,7 @@ func _picture(picture_name: String) -> Node2D:
 		person.sprite_frames = _frames(parts[0])
 		person.animation = parts[1]
 		person.offset = Vector2(0, -12)
+		WorldArt.cast_shadow(person, -1)
 		return _scaled(person, PIXEL)
 	var sprite := Sprite2D.new()
 	var authored := picture_name.begins_with("=")

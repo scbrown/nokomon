@@ -33,6 +33,12 @@ const STANCES: Dictionary[StringName, Dictionary] = {
 var portrait := CreaturePortrait.new()
 ## How far the creature reaches up from its feet and to the sides.
 var reach := Vector2.ZERO
+## Screen pixels for one pixel of the view, see PixelView.battle_pixel().
+var view_pixel := VIEW_SCALE:
+	set(value):
+		if value != view_pixel:
+			view_pixel = value
+			_measure()
 ## The stance of a creature in STANCES, otherwise empty.
 var stance := ""
 
@@ -43,6 +49,8 @@ var _effect: TextureRect
 var _effect_tween: Tween
 var _shine_tween: Tween
 var _species: StringName
+## The picture that decides how large the creature is.
+var _drawn: Texture2D
 var _rest := Vector2.ZERO
 ## Towards the other side.
 var _forward: Vector2
@@ -71,19 +79,9 @@ func _init(side: int, feet: Vector2) -> void:
 
 
 func stand(creature: CreatureInstance) -> void:
-	var texture := creature.definition.battle_texture
-	var used := texture.get_image().get_used_rect()
-	var zoom := pixel_scale(texture, used) / VIEW_SCALE
+	_drawn = creature.definition.battle_texture
 	portrait.display(creature.definition, creature.cosmetics)
-	portrait.size = texture.get_size() * zoom
-	_rest = -Vector2(used.position.x + floorf(used.size.x / 2.0), used.end.y) * zoom
-	if _is_mirrored:
-		portrait.scale.x = -1.0
-		_rest.x = -_rest.x
-	reach = Vector2(used.size.x / 2.0, used.size.y) * zoom
-	_shift(Vector2.ZERO)
-	# Over the middle of the creature.
-	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
+	_measure()
 	_effect.hide()
 	for tween: Tween in [_effect_tween, _shine_tween]:
 		if tween != null:
@@ -94,6 +92,22 @@ func stand(creature: CreatureInstance) -> void:
 	take_stance("ready")
 	_shadow.show()
 	show()
+
+
+func _measure() -> void:
+	if _drawn == null:
+		return
+	var used := _drawn.get_image().get_used_rect()
+	var zoom := pixel_scale(_drawn, used, view_pixel)
+	portrait.size = _drawn.get_size() * zoom
+	_rest = -Vector2(used.position.x + floorf(used.size.x / 2.0), used.end.y) * zoom
+	if _is_mirrored:
+		portrait.scale.x = -1.0
+		_rest.x = -_rest.x
+	reach = Vector2(used.size.x / 2.0, used.size.y) * zoom
+	_shift(Vector2.ZERO)
+	# Over the middle of the creature.
+	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
 
 
 ## "ready" or "waiting"; only creatures in STANCES look different.
@@ -111,11 +125,15 @@ func take_stance(next: String) -> void:
 
 
 ## The player-authored sprites have a finer grain. They take the whole number
-## that brings them closest to the height of a common creature.
-static func pixel_scale(texture: Texture2D, used: Rect2i) -> int:
+## of screen pixels that brings them closest to the height of a common creature.
+## Where even one is too many, every second pixel of the sprite is shown.
+## The result is in pixels of the view, each `screen_pixels` large.
+static func pixel_scale(texture: Texture2D, used: Rect2i, screen_pixels: float) -> float:
+	var common := PIXEL / VIEW_SCALE
 	if texture.get_height() <= VisibleCreature.LARGEST_PIXEL_ART:
-		return PIXEL
-	return maxi(1, roundi(32.0 * PIXEL / used.size.y))
+		return common
+	var whole := roundf(32.0 * common * screen_pixels / used.size.y)
+	return (whole if whole > 0.0 else 0.5) / screen_pixels
 
 
 func enter(tween: Tween) -> void:

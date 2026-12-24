@@ -13,7 +13,7 @@
 // can be told apart without its color. The motifs follow the icons in ui/battle.pxl.
 //   pxl validate art/pxl/palettes/battle_ui.pxl art/pxl/effects/effects.pxl --palette-lock battle_ui
 {type:'palette',name:'battle_effects',colors:{
-  outline:'#202c27',
+  outline:'#172422',
   // warm things: fire, stone, horn, sparks
   flame:'#d2a44f', core:'#f0e2bd', ember:'#4a2c23', rock:'#d2a44f', lit_edge:'#f0e2bd', cliff:'#4a2c23', crack:'#4a2c23',
   bolt:'#d2a44f', bolt_core:'#f0e2bd', spark:'#f0e2bd', horn:'#d2a44f', horn_lit:'#f0e2bd', horn_shade:'#4a2c23',
@@ -22,10 +22,10 @@
   // cool things: water, leaves, ice, spirits
   drop:'#a4d6ad', glint:'#f0e2bd', drop_shade:'#26866a', gust:'#f0e2bd', underside:'#a4d6ad',
   leaf:'#a4d6ad', leaf_lit:'#f0e2bd', leaf_shade:'#26866a', vine:'#26866a', stem:'#f0e2bd', stem_shade:'#a4d6ad',
-  crystal:'#f0e2bd', facet:'#a4d6ad', facet_dark:'#26866a', veil:'#f0e2bd', fold:'#a4d6ad', hollow:'#202c27',
+  crystal:'#f0e2bd', facet:'#a4d6ad', facet_dark:'#26866a', veil:'#f0e2bd', fold:'#a4d6ad', hollow:'#172422',
   fume:'#26866a', fume_lit:'#a4d6ad', bone:'#f0e2bd', bone_shade:'#a4d6ad', bubble:'#26866a', bubble_lit:'#a4d6ad',
   scale:'#a4d6ad', scale_shade:'#26866a', tooth:'#f0e2bd', breath:'#a4d6ad', breath_core:'#f0e2bd', breath_edge:'#26866a',
-  cross:'#a4d6ad', cross_lit:'#f0e2bd', rim:'#f0e2bd', field:'#a4d6ad', field_shade:'#26866a', rise:'#a4d6ad', rise_lit:'#f0e2bd', letter:'#f0e2bd', letter_shade:'#a4d6ad', smoke:'#a4d6ad', smoke_shade:'#26866a', hollow_eye:'#202c27',
+  cross:'#a4d6ad', cross_lit:'#f0e2bd', rim:'#f0e2bd', field:'#a4d6ad', field_shade:'#26866a', rise:'#a4d6ad', rise_lit:'#f0e2bd', letter:'#f0e2bd', letter_shade:'#a4d6ad', smoke:'#a4d6ad', smoke_shade:'#26866a', hollow_eye:'#172422',
   // the end of a battle: dust and friendship
   dust:'#f0e2bd', dust_shade:'#a4d6ad', dust_low:'#26866a', heart:'#d2a44f', heart_lit:'#f0e2bd', heart_shade:'#4a2c23'}}
 

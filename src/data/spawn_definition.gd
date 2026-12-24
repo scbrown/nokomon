@@ -6,6 +6,9 @@ extends Resource
 ## A CreatureDefinition ID. Its `behavior` decides how it treats the player.
 @export var creature: StringName
 @export var position: Vector2
+## Where that is, in a few words that go on from the name of the creature: "just
+## east of town". Needed for whoever is won over with a treat.
+@export var whereabouts: String
 ## The first one here has the lowest level. Whenever one is defeated, the next is
 ## one level higher, up to the highest.
 @export_range(1, 20) var lowest_level := 1

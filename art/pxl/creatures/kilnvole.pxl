@@ -6,10 +6,10 @@
   _:'transparent',
   clay_outline:'#172422', clay:'#9a7448', clay_light:'#d8b27b', clay_shadow:'#5a4534',
   crack:'#c94e32', crack_glow:'#ffd16a',
-  body_outline:'#172422', fur:'#b86537', fur_light:'#d99b58', fur_shadow:'#754831',
-  ear_outline:'#172422', ear:'#e8cf9b', belly:'#e8cf9b',
-  foot_outline:'#172422', foot:'#c94e32', foot_shadow:'#754831',
-  brow:'#172422', eye:'#172422', eye_glint:'#e8cf9b', nose:'#172422'}}
+  body_outline:'#172422', fur:'#b86537', fur_light:'#d7aa62', fur_shadow:'#7f4b2d',
+  ear_outline:'#172422', ear:'#e7d59e', belly:'#e7d59e',
+  foot_outline:'#172422', foot:'#c94e32', foot_shadow:'#7f4b2d',
+  brow:'#172422', eye:'#172422', eye_glint:'#e7d59e', nose:'#172422'}}
 
 {type:'sprite',name:'kilnvole_idle_0',size:[48,48],palette:'kilnvole',
 metadata:{points:{head:[16,14],neck:[17,32]}},regions:{
