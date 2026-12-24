@@ -494,6 +494,35 @@ any creature: `await naming.ask(question, suggestion,
 portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
 dialogue box and keeps the player from walking meanwhile.
 
+**Input and prompts.** Everything works with keyboard and mouse, with a gamepad
+alone and by touch alone. Code reads the actions of the input map, never a key or
+a button:
+
+| Action | Keys | Gamepad | Touch |
+| --- | --- | --- | --- |
+| `move_up`, `_left`, `_down`, `_right` | W A S D | left stick, cross | ring |
+| `interact` | F | A | hand |
+| `open_inventory` | Tab, Backspace | Y | bag |
+| `open_party` | P | X | paw |
+| `pause` | Escape | Start | two bars |
+| `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
+| `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
+| `sort_items` | S | Start | a SORT button |
+
+- No text names a key itself. `Prompts.text(&"interact")` gives `F`, `A` or `HAND`
+  for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
+  a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
+  picks up another device. Both take other words for a gamepad and for touch:
+  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+- The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
+  a touch, until a key or button is pressed, and only while the player may walk.
+  A screen that covers the world therefore stops the player, and needs buttons of
+  its own for touch, at least 48 units high. The party screen has no way back by
+  touch, so the controls add a BACK button to it.
+- `InputGuard` lets go of what is held when the window or browser tab loses the
+  focus and when a gamepad is unplugged. The start menu has one too, so that the
+  game begins with the prompts of the device used there.
+
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
 `BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or

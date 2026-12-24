@@ -83,7 +83,7 @@ func _test_naming_a_new_friend() -> void:
 	await _write("Button")
 	_expect(_session.party[1].nickname == "Button", "its name: %s" % _session.party[1].nickname)
 	_expect(_saved().party[1].nickname == "Button", "the name is saved")
-	for words: String in ["P / X", "OUTFIT"]:
+	for words: String in ["Press X to look" if _gamepad else "Press P to look", "OUTFIT"]:
 		_expect(_main.dialogue.visible and _main.dialogue._message.text.contains(words), "the first friend: %s" % words)
 		await _press("choose")
 	_expect(_main.world.player.input_enabled, "then the player may walk")
@@ -430,7 +430,7 @@ func _test_everything_fits() -> void:
 		await _settle()
 		var footer := _main.inventory._status_label.get_parent() as Control
 		_expect(_window().encloses(footer.get_parent_control().get_global_rect()), "the satchel's footer is on the screen")
-		for label: Label in footer.get_children():
+		for label: Control in footer.get_children():
 			_expect(_window().encloses(label.get_global_rect()), "'%s' is on the screen" % label.text)
 			_expect(label.get_theme_font_size("font_size") >= 20, "and can be read at 640 x 360")
 
