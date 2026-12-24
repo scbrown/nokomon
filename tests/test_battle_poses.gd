@@ -4,8 +4,6 @@ extends SceneTree
 
 const POSES: Array[StringName] = [&"windup", &"strike", &"hit", &"instinct", &"spent"]
 const AUTHORED: Array[StringName] = [&"ampust", &"srmimilghel"]
-## Their key frames are not drawn yet, so their pictures are moved as well.
-const WAITING: Array[StringName] = [&"sparchin", &"levinback", &"lambcap", &"ringram", &"galewit"]
 const INK := Color("#172422")
 ## Of the pixels at the edge of a key frame, how many are outline.
 const MIN_OUTLINE := 0.88
@@ -21,7 +19,7 @@ func _init() -> void:
 
 func _run() -> void:
 	for creature in ContentCatalog.creatures():
-		if AUTHORED.has(creature.id) or WAITING.has(creature.id):
+		if AUTHORED.has(creature.id):
 			_test_moved(creature)
 		else:
 			_test_key_frames(creature)

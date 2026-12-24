@@ -1,9 +1,14 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/ringram_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/ringram_idle_1.png" id="3"]
 [ext_resource type="AudioStream" path="res://assets/sound/calls/ringram.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/ringram_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/ringram_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/ringram_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/ringram_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/ringram_spent.png" id="pose_spent"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -42,3 +47,10 @@ behavior = "curious"
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")
 voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})
