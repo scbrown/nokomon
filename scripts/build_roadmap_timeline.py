@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/assets/roadmap"
 GEN = "assets/gen/"
+ELSEWHERE = {"fields": OUT / "fields.png"}
 
 PIXEL = 2                      # picture units for each pixel of a sprite
 WIDTH, SCENE = 400, 264        # one part, and the scene at its top
@@ -32,45 +33,41 @@ COLORS = json.JSONDecoder().raw_decode((ROOT / "art/pxl/palettes/earthy.pxl").re
 ALT = (
     "Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. "
     "The player and the familiar walk along a path from month to month. "
-    "Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, "
-    "one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, "
-    "and friends made by observing. "
-    "Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a "
-    "Gloamoth: farmland with an old migration route. "
-    "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and "
-    "the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions."
+    "Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple "
+    "tree: the farms west of the town, and the choice between the fields and the old path. "
+    "Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third "
+    "skill for the familiar. "
+    "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, "
+    "more for the familiar to learn, people who take sides, and creatures of Ice and Dragon."
 )
 
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
 PARTS = [
-    ("NOW", "December 2026", ["DEC"], [
-        ("battle/command_techniques", None, "Prompts for touch and gamepad"),
-        ("item_clinic_letter", None, "One lettering everywhere"),
-        ("item_signal_whistle", None, "Sound"),
-        ("item_bowler_hat", None, "Outfits for Ampust and Srmimilghel"),
-        ("battle/command_instinct", None, "Healing between battles"),
-        ("item_copper_goggles", None, "Friends made by observing"),
+    ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
+        ("farm/sheaves", None, "The farms west of the town"),
+        ("farm/waystone_spiral", None, "The fields or the old path?"),
     ]),
-    ("NEXT", "January and February 2027", ["JAN", "FEB"], [
-        ("item_honeyed_seed", None, "Farms and an old migration route"),
+    ("NEXT", "February 2027", ["FEB"], [
+        ("item_wayfinder_compass", None, "The familiar learns to track"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
-        ("scenery_signpost", None, "The farms or the migration route?"),
-        ("battle/command_switch", None, "What that choice changes"),
-        ("familiar/familiar_glow_burrow", 16, "More for the familiar to learn"),
         ("item_railway_pass", None, "More settlements and regions"),
+        ("familiar/familiar_glow_burrow", 16, "More for the familiar to learn"),
+        ("scenery_signpost", None, "People who take sides"),
+        ("battle/affinity_ice", None, "Creatures of Ice and Dragon"),
     ]),
 ]
 
 # What stands in each scene: sprite, left edge and lower edge in sprite pixels, in drawing order.
 # A pair of names is one creature with two frames, three names are a turning wheel.
 SCENES = [
-    [("scenery_grass", 108, 30), ("scenery_stones", 178, 26), ("scenery_clinic", 6, 90),
-     ("scenery_lamp_post", 108, 88), ("srmimilghel", 134, 90), ("scenery_grass", 28, 131), ("scenery_grass", 158, 131)],
-    [("scenery_flowers_gold", 66, 20), ("scenery_grass", 108, 22), ("scenery_tree_fir", 148, 84),
-     (("mill_turning_0", "mill_turning_1", "mill_turning_2"), 4, 82), ("garden_cabbage_green", 64, 58),
-     ("garden_beans_green", 97, 58), ("scenery_fence", 64, 86), ("scenery_fence", 96, 86),
-     ("newt_tracks", 60, 112), ("newt_tracks", 100, 108),
+    [("farm/prints", 116, 34), ("farm/prints_b", 116, 72), ("farm/waystone_spiral", 88, 44),
+     ("farm/poppies", 8, 80), ("farm/tall_grass", 34, 70), ("farm/cornflowers", 98, 82),
+     ("farm/tree_apple", 142, 66), (("lambcap_idle_0", "lambcap_idle_1"), 62, 78), ("farm/basket", 156, 86),
+     ("farm/tall_grass", 4, 131), ("farm/poppies", 176, 131)],
+    [("scenery_flowers_gold", 66, 20), ("scenery_grass", 108, 22), ("scenery_tree_oak", 2, 70),
+     ("scenery_tree_fir", 82, 60), ("scenery_shrub_berry", 60, 82),
+     ("newt_tracks", 24, 88), ("newt_tracks", 62, 108), ("newt_tracks", 98, 98), ("newt_tracks", 126, 88),
      ("scenery_ferns", 8, 131), ("scenery_ferns", 176, 131)],
     [("scenery_tree_birch", 78, 78), ("scenery_tree_oak", 32, 84), ("scenery_house_ochre_lit", 134, 90),
      ("scenery_signpost", 6, 88), (("mossbarrow_idle_0", "mossbarrow_idle_1"), 84, 90),
@@ -78,12 +75,14 @@ SCENES = [
 ]
 
 # In front of the dark in February.
-BY_LAMPLIGHT = [("lamp_light", 122, 106), ("scenery_lamp_post", 138, 92), (("gloamoth_idle_0", "gloamoth_idle_1"), 146, 50)]
+IN_THE_DARK = [(("kilnvole_idle_0", "kilnvole_idle_1"), 146, 78), ("scenery_shrub_fern", 138, 84)]
 
 # Tiles of scenery_ground.png: the plain ones, the path's upper edge and its lower edge.
-TOWN = [(0, 0), (1, 0)], (2, 4), (0, 4)
 FOREST = [(2, 0), (3, 0)], (0, 3), (2, 3)
-GROUNDS = [TOWN, FOREST, FOREST]
+# The farms by the corners of their tiles, as in FarmGround: B barley, M meadow, P path.
+FARM = ["BBBMPMMM", "BBBMPMMM", "MMMMPMMM", "MMMMPMMM", "PPPPPPPP", "MMMMMMMM"]
+FIELD_ROWS = {"M": 0, "B": 1}  # in fields.png, see tests/tools/roadmap_pictures.py
+GROUNDS = [FARM, FOREST, FOREST]
 
 
 class Pictures:
@@ -95,7 +94,7 @@ class Pictures:
 
     def size(self, name):
         if name not in self.sizes:
-            path = ROOT / ("assets/creatures/srmimilghel/battle.png" if name == "srmimilghel" else f"{GEN}{name}.png")
+            path = ELSEWHERE.get(name, ROOT / f"{GEN}{name}.png")
             content = path.read_bytes()
             self.sizes[name] = struct.unpack(">II", content[16:24])
             w, h = self.sizes[name]
@@ -123,10 +122,29 @@ def text(x, y, size, color, content, more=""):
     return f'<text x="{x:g}" y="{y:g}" font-size="{size}" fill="{COLORS[color]}"{more}>{escape(content)}</text>'
 
 
+def farm_ground(pictures):
+    """Path everywhere, and the meadow and then the barley over it."""
+    result = [f'<path d="M0 0h{WIDTH}v{SCENE}h-{WIDTH}z" fill="{COLORS["soil_light"]}"/>']
+    for row in range(5):
+        for column in range(7):
+            place = column * 32 * PIXEL, (row * 32 - 28) * PIXEL
+            corners = FARM[row][column:column + 2] + FARM[row + 1][column:column + 2]
+            if "P" in corners:
+                result.append(pictures.crop("scenery_ground", (128 + 32 * (column % 2), 0, 32, 32), *place))
+            for letter, line in FIELD_ROWS.items():
+                # Barley grows out of meadow, so the meadow goes on below it.
+                mask = sum(1 << n for n, corner in enumerate(corners) if corner == letter or corner + letter == "BM")
+                if mask:
+                    result.append(pictures.crop("fields", (mask * 32, line * 32, 32, 32), *place))
+    return result
+
+
 def ground(pictures, kind):
+    if kind is FARM:
+        return farm_ground(pictures)
     plain, upper, lower = kind
     # Plain colors below, so that no light shows between two tiles at an odd size.
-    result = [f'<path d="M0 0h{WIDTH}v{SCENE}h-{WIDTH}z" fill="{COLORS["soil" if kind is TOWN else "clinic_green"]}"/>',
+    result = [f'<path d="M0 0h{WIDTH}v{SCENE}h-{WIDTH}z" fill="{COLORS["clinic_green"]}"/>',
               f'<path d="M0 {84 * PIXEL}h{WIDTH}v{32 * PIXEL}h-{WIDTH}z" fill="{COLORS["soil_light"]}"/>']
     for row in range(5):
         for column in range(7):
@@ -140,10 +158,6 @@ def things(pictures, scene):
     result = []
     for name, left, feet in scene:
         frames = (name,) if isinstance(name, str) else name
-        if name == "srmimilghel":  # the owner's own picture has a finer grain
-            _, height = pictures.size(name)
-            result.append(pictures.draw(name, left * PIXEL, feet * PIXEL - height + 35, 1))
-            continue
         for index, frame in enumerate(frames):
             _, height = pictures.size(frame)
             css = f' class="f{len(frames)}{index}"' if len(frames) > 1 else ""
@@ -160,7 +174,7 @@ def rainy_night(pictures):
                     for n in range(26) for lap in (0, 1))
     result.append(f'<svg width="{WIDTH}" height="{SCENE}"><path class="rain" d="{drops}" '
                   f'stroke="{COLORS["eye_light"]}" stroke-width="2" opacity=".45"/></svg>')
-    return result + things(pictures, BY_LAMPLIGHT)
+    return result + things(pictures, IN_THE_DARK)
 
 
 def month_places(part):

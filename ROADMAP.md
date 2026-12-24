@@ -10,12 +10,12 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December, in front of the clinic in Brassleaf beside Srmimilghel: prompts for touch and gamepad, one lettering everywhere, sound, cosmetics for Ampust and Srmimilghel, healing between battles, and friends made by observing. Next, January and February, past a mill, garden beds and old tracks into a rainy night with a lamp and a Gloamoth: farmland with an old migration route. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: the choice between the farms and the migration route, what that choice changes, more for the familiar to learn, and more settlements and regions.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree: the farms west of the town, and the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
   </picture>
 </p>
 
-The order inside a part is open. The pictures along the path show art that is already in
-the game, not what the new places will look like.
+The order inside a part is open. The pictures along the path show art that is already
+drawn. The farms are not in the game yet, and other new places may look different.
 
 ## Already here
 
@@ -23,93 +23,97 @@ The first story can be played from beginning to end, on the desktop and in the b
 There is no download yet; [build it yourself](README.md#build-the-game). Nobody has run
 the Windows build so far. All of these pictures come from the running game.
 
-**A town and a forest.** Walk through Brassleaf and Fernwood, talk to people, and have
-your party healed at the clinic for free.
-
-<img src="design/verification/play-through/web/town_before.png" width="560" alt="Brassleaf from above: three houses with lit windows, a mill, a cold locomotive on its rails, the clinic, and townspeople on the path beside a forest.">
-
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers
 leave puddles. Some creatures sleep at night, others come only then or in the rain.
 
-<img src="design/verification/time-and-weather/fernwood-night-rain.png" width="560" alt="Fernwood on a rainy night, in blue light: puddles on the path, rain falling, and creatures asleep.">
+<img src="docs/assets/roadmap/hours.png" width="560" alt="The same corner of Brassleaf four times: by day, in the orange light of the evening, at night with a lamp and lit windows, and on a rainy night with puddles.">
 
 **Friends without a battle.** Brackenewt trusts you once you have cleared its pool. A
-curious Mossling eats out of your hand. Others come closer, run away or stalk you, each
-in its own way.
+curious Mossling eats out of your hand. A Gloamoth and the bird Galewit come to those who
+keep still. Others come closer, run away or stalk you, each in its own way.
 
-<img src="design/verification/play-through/web/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
-
-**Creatures of the fields.** Sparchin, Lambcap and Galewit live in a lane west of the
-town, the first Electric and Fungus creatures and the first bird. Two of them evolve, and
-one cares nothing for food. The lane is there until the farms are built.
-
-<img src="design/verification/farm-creatures/2-lane-by-the-plough.png" width="560" alt="The lane west of Brassleaf: a sheep-like creature with a mushroom cap on the pasture, and a bird beside its nest on the plough">
-
-**Battles you can read.** You take turns, and you see what kind of move the opponent is
-about to make. Every creature winds up, strikes and is hit in its own way, and you see
-how well a hit works. Healing comes from your creatures, never from a potion.
-
-<img src="design/verification/play-through/web/mossling-battle-mossling.png" width="560" alt="A battle at the edge of town: Ampust against a wild Mossling. A sign over Mossling shows that it is about to strike. Below are the commands Techniques, Instinct, Switch, Offer Food and Withdraw.">
-
-**A party of your own.** Up to six friends with names, levels, moves and outfits. Some
-of them evolve.
-
-<img src="design/verification/play-through/web/full_party.png" width="560" alt="The party screen with six friends, among them Tuffet the Mossbarrow, Ampust and Srmimilghel, each with level, health and experience.">
-
-**A familiar that learns.** Watch a Gloamoth quietly, and your familiar begins to glow.
-Only then can you enter the dark Hollow.
-
-<img src="design/verification/play-through/web/hollow.png" width="560" alt="The glowing familiar lights a circle of forest floor in the dark Hollow. Antlermoth, the guardian, waits at its edge.">
-
-**And learns again.** Help a Cindervole back into its burrow, and your familiar learns to
-dig. From then on it finds what lies buried near your path, and it knows of a way under
-an old stump.
-
-<img src="design/verification/burrow/5-digging-along.png" width="560" alt="The familiar and a Cindervole dig side by side at a burrow in the meadow. Earth flies, and the two stones that had shut the burrow lie beside it.">
+<img src="design/verification/handheld/story/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
 
 **A field journal.** It fills with whom you saw, watched, battled and befriended, and
 with what you decided. Creatures that you have not met are only an outline.
 
-<img src="design/verification/journal/half-1-full-page.png" width="560" alt="The open field journal at the page of Mossling: its picture with a pressed leaf, where it was met and its name on the left, and how it lives, what hurts it and what it grows into on the right.">
+<img src="design/verification/handheld/story/journal.png" width="560" alt="The open field journal at the page of Mossling: its picture with a pressed leaf and where it was met on the left, and how it lives, what hurts it and what it grows into on the right. Most of the fifteen tabs above are still dark outlines.">
+
+**A familiar that learns, and a hidden den.** Watch a Gloamoth quietly, and your familiar
+begins to glow; only then can you enter the dark Hollow. Help a Cindervole back into its
+burrow, and it learns to dig. Then it finds what lies buried, and a den under an old stump.
+
+<img src="design/verification/burrow/11-den.png" width="560" alt="The den under the stump: a round room of earth with roots, mushrooms and a store of food. A creature sleeps in a nest of leaves, and old drawings of walking creatures cover the wall.">
+
+**Battles you can read.** You take turns, and you see what kind of move the opponent is
+about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
+see how well a hit works. Healing comes from your creatures, never from a potion.
+
+<img src="docs/assets/roadmap/poses.png" width="560" alt="Ampust, Levinback and Galewit in battle. On the left each of them strikes a Cindervole, on the right it is hit by its fire.">
+
+**Hints that wait for you, and an honest rival.** The hints lead to friends, practice or
+the clinic until your party is ready. Corin Vale tells you when he would wait in your
+place, and how many friends it would take. The choice stays yours.
+
+<img src="design/verification/play-through/after/words/5-corin-would-wait.png" width="560" alt="Corin Vale on the path out of town says: May I be honest? In your place I would wait. One good blow from Lantern, and Mossling is down. The hint above says that the clinic is open.">
+
+**Keys, touch or a gamepad alone.** The game names only the keys or buttons that you are
+using, as they are printed on your gamepad. The whole story has been played with a gamepad
+alone at 1280 x 800, by a program; nobody has tried it on a real handheld yet.
+
+<img src="design/verification/handheld/gamepads/world-letters.png" width="560" alt="Brassleaf in a window of 1280 by 800. The line at the bottom names the left stick and the buttons A, Y, X and Start.">
 
 **A choice with a price.** The spring can fill the mill stream or the pool, not both.
 Here the town got the water, and the pool is dry.
 
-<img src="design/verification/play-through/web/pool_after.png" width="560" alt="The same pool after the water went to the town: cracked, dry ground without Brackenewt.">
+<img src="design/verification/handheld/story/pool_after.png" width="560" alt="The same pool after the water went to the town: cracked, dry ground without Brackenewt.">
 
-More pictures, step by step, are in [the play-through](design/verification/play-through/report.md).
+Also here:
 
-## Now: December 2026
+- **A town and a forest.** Walk through Brassleaf and Fernwood, talk to people, and have
+  your party healed at the clinic for free. It can rest in the sanctuary and in the den, too.
+- **A party of your own.** Up to six friends with names, levels, moves and outfits. Every
+  one of them can wear cosmetics, and so can your familiar. Some of them evolve, and those
+  who know a healing move can tend the others between battles.
+- **Creatures of the fields.** Sparchin, Lambcap and Galewit live in a [lane west of the
+  town](design/verification/farm-creatures/README.md) until the farms are built.
+- **Sound.** Calls, blows, steps, places and two melodies, each made by a script. The game
+  can also play [recordings and a voice that tells the story](design/verification/narration/README.md);
+  none has been recorded yet.
+- **One lettering** on every screen, and one kind of frame.
+
+More pictures, step by step, are in [the play-through](design/verification/handheld/README.md).
+
+## Now: December 2026 to January 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Prompts | Hints for the gamepad or the touch screen you are using. Today they list keys and gamepad buttons side by side, and nothing for touch. | [screens](src/ui) |
-| Lettering | The same letters everywhere. Today battles have their own. | [code](src/battle/battle_art.gd) |
-| Sound | The first sounds. Today the game is silent. | [gaps](design/verification/rules/README.md#missing) |
-| Outfits | Ampust and Srmimilghel can wear cosmetics, too. Their own pictures stay as they are. | [vision](VISION.md#customization) |
-| Healing | Friends who can heal are of use between battles as well. | [vision](VISION.md#recovery-and-endurance) |
-| Friends | Some creatures become friends because you watched them well. | [vision](VISION.md#exploration) |
+| Farmland | A new place west of the town, on an old path of the creatures. It is drawn, but you cannot go there yet. The creatures of the lane move there. | [pictures](design/verification/farmland/README.md) |
+| Choice | The fields or the old path: barley and a railway bank lie across it, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
 
-## Next: January and February 2027
+## Next: February 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of town, with an old migration route running through it. Its fields, farm, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
+| Familiar | A third skill after glowing and digging: tracking creatures by their scent or other signs. Who teaches it is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Choice | A second big choice, between the farms and the migration route. | [vision](VISION.md#choices-carry-visible-consequences) |
-| Results | You see the result in the places, the paths and the creatures. | [vision](VISION.md#narrative-foundation) |
-| Familiar | More to learn after glowing and digging. The vision names swimming, gliding, tracking and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
+| Familiar | More to learn after tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| People | Communities that answer the same trouble in different ways, and remember what you decided. | [vision](VISION.md#narrative-foundation) |
+| Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Open questions
 
 - **Does the first story feel right to somebody who plays it by hand?** So far a program
-  has played it from beginning to end, and the times and the difficulty are
+  has played it many times, and [a first play by eye](design/verification/first-play/README.md)
+  went through it once. The times and the difficulty are
   [worked out by simulation](design/verification/pace/README.md). If you play it, please
   [tell us how it went](https://github.com/scbrown/nokomon/issues).
+- **Does it sound right?** The sounds were [measured](design/verification/sound/README.md),
+  but nobody has judged them by ear.
 - The vision keeps [a list of its own](VISION.md#open-design-questions), for example
   where the familiar comes from.
