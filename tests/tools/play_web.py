@@ -31,6 +31,8 @@ import smoke_build
 from smoke_build import Failure, WebGame, expect_clean_log, saved_since, wait_for
 
 SPEED = 220
+# This far from the middle of the ring the player goes at a quarter of it.
+GENTLE_PUSH = 34
 # Between the houses and along the street to the clinic, and from its door by the
 # lower path to the clearing of the Mossling.
 TO_CLINIC = [(470, 500), (470, 820), (634, 820)]
@@ -95,10 +97,11 @@ class TouchGame(WebGame):
     def accept_friend_name(self):
         self.tap(FRIEND_DONE)
 
-    def hold(self, way):
+    def hold(self, way, gently=False):
         x, y = WAYS[way]
+        push = GENTLE_PUSH if gently else 90
         self._touch("touchStart", RING)
-        self._touch("touchMove", (RING[0] + 90 * x, RING[1] + 90 * y))
+        self._touch("touchMove", (RING[0] + push * x, RING[1] + push * y))
 
     def let_go(self, _way):
         self._touch("touchEnd")
@@ -224,7 +227,7 @@ class KeyGame(WebGame):
 
     new_game = accept_friend_name = accept_name
 
-    def hold(self, way):
+    def hold(self, way, gently=False):  # A key knows only one speed.
         self._keys({"type": "keyDown", "value": self.WALK[way]})
 
     def let_go(self, way):
@@ -321,8 +324,8 @@ def see_doctor(game, picture):
     raise Failure("did not find the way out of the clinic")
 
 
-def walk(game, way, seconds):
-    game.hold(way)
+def walk(game, way, seconds, gently=False):
+    game.hold(way, gently)
     time.sleep(seconds)
     game.let_go(way)
 
@@ -338,11 +341,12 @@ def walk_along(game, places, reach=16):
                 missing = place[axis] - at[axis]
                 if abs(missing) <= reach:
                     break
-                # A busy computer holds longer than told, so go shorter after going too far.
+                # A busy computer holds longer than told and draws few pictures, in each of
+                # which the player goes far. So go shorter and slower after going too far.
                 if missing * before < 0:
                     share /= 2
                 before = missing
-                walk(game, forth if missing > 0 else back, share * abs(missing) / SPEED)
+                walk(game, forth if missing > 0 else back, share * abs(missing) / SPEED, share < 1)
                 at = look_up(game)["player"]["position"]
             else:
                 raise Failure(f"did not reach {place}, still {missing:.0f} away")
