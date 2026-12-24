@@ -20,6 +20,13 @@ func _run() -> void:
 	root.size = Vector2i(int(args[1]), int(args[2]))
 	var species := FieldJournal.pages()
 	await _begin()
+	_main.world._camera.position_smoothing_enabled = false
+	_main.world.player.position = _main.world.creature_named("Mossling").feet() - Vector2(180, 0)
+	await create_timer(2.4).timeout
+	await _save("writing")
+	_main.free()
+
+	await _begin()
 	await _open()
 	await _save("empty-1-first-page")
 	await _page_of(&"cindervole", "empty-2-unseen")

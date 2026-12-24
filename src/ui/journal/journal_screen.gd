@@ -117,7 +117,7 @@ func _on_book_input(event: InputEvent) -> void:
 
 
 func _turn_by(step: int) -> void:
-	get_viewport().set_input_as_handled()
+	accept_event()
 	turn_to(_page + step)
 
 
