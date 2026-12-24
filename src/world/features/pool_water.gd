@@ -6,6 +6,7 @@ extends WorldFeature
 const Pool := preload("res://src/world/features/pool.gd")
 const TRACKS := Vector2(1824, 663)
 const TRACKS_MIDDLE := TRACKS + Vector2(48, 36)
+const TRACKS_MARK := Vector2(0, -30)
 const REACH := 62.0
 const NEWCOMER_PLACE := Vector2(1512, 852)
 const NEWCOMER_REACH := 84.0
@@ -50,8 +51,14 @@ func _physics_process(delta: float) -> void:
 		_newcomer.show()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	if _newcomer != null and _newcomer.can_answer(player_position):
+		return _newcomer.mark_place()
+	return TRACKS_MIDDLE + TRACKS_MARK if player_position.distance_to(TRACKS_MIDDLE) <= REACH else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
-	if _newcomer != null and _newcomer.interact():
+	if _newcomer != null and _newcomer.interact(player_position):
 		return true
 	if player_position.distance_to(TRACKS_MIDDLE) > REACH:
 		return false

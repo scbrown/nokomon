@@ -55,11 +55,17 @@ func setup() -> void:
 	_take_place()
 
 
-func interact(player_position: Vector2) -> bool:
+func mark_over(player_position: Vector2) -> Vector2:
 	if player_position.distance_to(_antlermoth.position) > REACH:
-		return false
+		return NOBODY
 	# The roots behind it have their own answer.
 	if not _is_calm() and player_position.x > _antlermoth.position.x + BODY.x:
+		return NOBODY
+	return WorldArt.over(_antlermoth)
+
+
+func interact(player_position: Vector2) -> bool:
+	if mark_over(player_position) == NOBODY:
 		return false
 	if not _busy:
 		_meet()

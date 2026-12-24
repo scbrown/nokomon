@@ -4,6 +4,9 @@ extends Node2D
 ## rival. Every script in src/world/features/ is one. ExplorationWorld finds it
 ## there, so adding a feature edits no other file.
 
+## No place at all: here nobody would answer.
+const NOBODY := Vector2.INF
+
 var session: GameSession
 var world: ExplorationWorld
 var dialogue: DialogueBox
@@ -16,13 +19,25 @@ func setup() -> void:
 
 
 ## The player pressed the interact key. Return true if this feature took it.
+## `_player_position` is where the player stands or, when nobody answers there, a place
+## a little ahead of them.
 ## This must answer at once, so do anything that awaits in another function.
 func interact(_player_position: Vector2) -> bool:
 	return false
 
 
+## Where the mark hangs over whoever would take the key from here, or NOBODY.
+func mark_over(_player_position: Vector2) -> Vector2:
+	return NOBODY
+
+
 ## True for somebody who may stand within reach of another feature, and is meant then.
 func answers_first() -> bool:
+	return false
+
+
+## True for somebody who is always near, and is meant only when nobody else is.
+func answers_last() -> bool:
 	return false
 
 

@@ -6,6 +6,8 @@ const GENERATED := "res://assets/gen/%s.png"
 const PEOPLE := "res://assets/people/%s_frames.tres"
 ## Everybody's shadow is in this group.
 const SHADOWS := &"ground_shadows"
+## Between a person or a thing and the mark over it.
+const MARK_GAP := 6
 ## Half the size of the shadow of a person or the familiar, in source pixels.
 const SHADOW_RADII := Vector2i(7, 3)
 const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
@@ -20,7 +22,18 @@ const CLODS := 14
 static func stand(parent: Node2D, texture: Texture2D, feet: Vector2) -> Sprite2D:
 	var sprite := lay(parent, texture, feet)
 	sprite.offset = Vector2(-texture.get_width() / 2.0, -texture.get_height())
+	if texture.get_height() >= SeeThrough.LOWEST:
+		sprite.add_to_group(SeeThrough.TALL)
 	return sprite
+
+
+## The place for a mark over something that stands, and over somebody whose feet are here.
+static func over(sprite: Sprite2D) -> Vector2:
+	return sprite.global_position + Vector2(0, sprite.offset.y * sprite.global_scale.y - MARK_GAP)
+
+
+static func over_person(feet: Vector2) -> Vector2:
+	return feet + Vector2(0, (PlayerController.FEET - 12) * ExplorationWorld.PIXEL - MARK_GAP)
 
 
 ## Something flat, by its upper left corner.

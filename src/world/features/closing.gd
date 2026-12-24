@@ -4,9 +4,19 @@ extends WorldFeature
 
 const NIGHT := Color("#172422")
 const FADE_SECONDS := 0.5
-## Where the camera stands, so that the talk below hides nothing that matters.
+## Where the camera stands, so that the talk below hides nothing that matters. A narrow
+## window shows only the mill, its garden and the mill keeper's house.
 const TOWN_VIEW := Vector2(640, 360)
-const POOL_VIEW := Vector2(1662, 728)
+const TOWN_VIEW_NARROW := Vector2(738, 360)
+const NARROW := 700.0
+const POOL_MIDDLE := 1662.0
+## Whoever sits on the bank has their feet here, and this far down the view.
+const BANK := 882.0
+const BANK_IN_VIEW := 0.6
+## For that the view goes over the lower edge of the world. The talk covers most of what
+## lies there, and the forest floor goes on beside it.
+const BELOW := 480
+const FLOOR := Color("#396858")
 ## Five screen pixels to one of a creature's 32.
 const PORTRAIT_SIZE := 160
 ## The size of a pixel of what a hand-drawn creature wears.
@@ -60,15 +70,18 @@ func _play(goes_to: String) -> void:
 	_hud.hide()
 	var players_camera := get_viewport().get_camera_2d()
 	var camera := WorldCamera.new()
+	camera.limit_bottom += BELOW
 	add_child(camera)
+	var ground := _lay_ground_below()
 
 	await _fade(1.0)
-	camera.position = TOWN_VIEW
+	var shown := camera.fit()
+	camera.position = TOWN_VIEW if shown.x > NARROW else TOWN_VIEW_NARROW
 	camera.make_current()
 	await _fade(0.0)
 	await _tell("Brassleaf", [TOWN_LINES[goes_to]])
 	await _fade(1.0)
-	camera.position = POOL_VIEW
+	camera.position = Vector2(POOL_MIDDLE, BANK + (0.5 - BANK_IN_VIEW) * camera.fit().y)
 	await _fade(0.0)
 	await _tell("The pool", [POOL_LINES[goes_to]])
 	await _fade(1.0)
@@ -77,10 +90,24 @@ func _play(goes_to: String) -> void:
 	_party.hide()
 	players_camera.make_current()
 	camera.queue_free()
+	ground.queue_free()
 	await _fade(0.0)
 	_cover.queue_free()
 	_hud.show()
 	world.set_player_input_enabled(true)
+
+
+func _lay_ground_below() -> Node2D:
+	var ground := ColorRect.new()
+	ground.color = FLOOR
+	ground.position = Vector2(0, ExplorationWorld.WORLD_SIZE.y)
+	ground.size = Vector2(ExplorationWorld.HOLLOW_X, BELOW)
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var layer := Node2D.new()
+	layer.z_index = WorldScenery.GROUND_Z - 1
+	layer.add_child(ground)
+	add_child(layer)
+	return layer
 
 
 static func thanks(game_session: GameSession) -> String:
@@ -126,9 +153,9 @@ func _show_party() -> void:
 	_party.offset_top = 24
 	_party.add_theme_constant_override("separation", 6)
 	_cover.add_child(_party)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 9)
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 9)
 	_party.add_child(row)
 	for creature in session.party:
 		var portrait := CreaturePortrait.new()

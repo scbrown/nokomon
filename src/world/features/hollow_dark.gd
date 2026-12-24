@@ -172,11 +172,11 @@ func _add_tree(foot: Vector2, middles: int) -> void:
 	for row in rows.size():
 		for side in 2:
 			cells[Vector2i(side - 1, -1 - row)] = rows[row][side]
-	_add_tiles(cells, foot)
+	_add_tiles(cells, foot).add_to_group(SeeThrough.TALL)
 
 
 ## Cell -> atlas tile, once dark and once lit over it.
-func _add_tiles(cells: Dictionary, origin: Vector2) -> void:
+func _add_tiles(cells: Dictionary, origin: Vector2) -> TileMapLayer:
 	var dark := TileMapLayer.new()
 	dark.tile_set = DARK
 	var lit := TileMapLayer.new()
@@ -190,6 +190,7 @@ func _add_tiles(cells: Dictionary, origin: Vector2) -> void:
 	dark.scale = Vector2.ONE * ExplorationWorld.PIXEL
 	dark.add_child(lit)
 	add_child(dark)
+	return dark
 
 
 func _build_shade() -> void:

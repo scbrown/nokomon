@@ -33,6 +33,10 @@ const BY_WAY_IN := Vector2(160, 184)
 const MURAL_REACH := Rect2(110, 84, 100, 26)
 const STORE_REACH := Rect2(62, 86, 68, 32)
 const NEST_REACH := Rect2(180, 98, 104, 60)
+## Where the mark hangs over each of them.
+const MURAL_MARK := Vector2(160, 40)
+const STORE_MARK := Vector2(96, 60)
+const NEST_MARK := Vector2(232, 84)
 ## What the camera shows.
 const VIEW := Rect2(-54, -16, 427, 240)
 ## Night lies around it.

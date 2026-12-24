@@ -13,6 +13,10 @@ const FADE_SPEED := 4.0
 const SHADOW := Color(0.02, 0.05, 0.04, 0.48)
 ## Between the sign and the top of the creature, in source pixels.
 const SIGN_GAP := 3
+## The room that a sign takes, in source pixels.
+const SIGN_HEIGHT := 9
+## Whoever is fainter than this cannot be met.
+const CLEAR := 0.4
 ## The wild ones, wherever they come from, are in this group.
 const WILD := &"wild_creatures"
 
@@ -51,15 +55,40 @@ func _ready() -> void:
 	_sign = CreatureSign.new()
 	_sign.z_index = 1
 	add_child(_sign)
+	add_to_group(SeeThrough.SEEN)
 
 
-func interact() -> bool:
-	if not _player_nearby or is_away:
-		return false
-	if behavior_rules != null and not behavior_rules.can_be_met():
+## `from` is where the player stands, or a place a little ahead of them.
+func interact(from := Vector2.INF) -> bool:
+	if not can_answer(from):
 		return false
 	start_encounter()
 	return true
+
+
+func can_answer(from := Vector2.INF) -> bool:
+	var is_near := _player_nearby or (monitoring and feet().distance_to(from) <= WildCreatures.TOUCH_RADIUS)
+	if not is_near or is_away or self_modulate.a < CLEAR or not is_visible_in_tree():
+		return false
+	return behavior_rules == null or behavior_rules.can_be_met()
+
+
+## The place for a mark: over its head, and over the sign that hangs there.
+func mark_place() -> Vector2:
+	var gap := SIGN_GAP + (SIGN_HEIGHT if _sign.is_shown() else 0)
+	return global_position + Vector2(0, _top() * scale.y - gap * ExplorationWorld.PIXEL)
+
+
+## Where its picture is in the world.
+func body() -> Rect2:
+	if creature_texture == null:
+		return Rect2(global_position - Vector2.ONE * GROUND, Vector2.ONE * GROUND * 2)
+	var used := Rect2(_used_rect())
+	return global_transform * Rect2(texture_rect().position + used.position * _pixel_scale(), used.size * _pixel_scale())
+
+
+func _top() -> float:
+	return texture_rect().position.y + _used_rect().position.y * _pixel_scale() if creature_texture != null else -GROUND
 
 
 func start_encounter() -> void:
@@ -90,8 +119,7 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 		shift.x = 1
 	_pose(faces_right, shift, 1 if is_walking else 0)
 	self_modulate.a = move_toward(self_modulate.a, behavior_rules.opacity(), FADE_SPEED * delta)
-	var top := texture_rect().position.y + _used_rect().position.y * _pixel_scale()
-	_sign.position.y = top - SIGN_GAP * ExplorationWorld.PIXEL
+	_sign.position.y = _top() - SIGN_GAP * ExplorationWorld.PIXEL
 	_sign.show_state(state, behavior_rules.seconds)
 
 

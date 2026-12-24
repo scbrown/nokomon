@@ -13,6 +13,7 @@ const TREES: Array[Vector2] = [
 	Vector2(2592, 900), Vector2(2607, 999), Vector2(2583, 1086),
 ]
 const ROOTS_REACH := 80.0
+const ROOTS_MARK := Vector2(2592, 460)
 const TREE_ROWS: Array[String] = ["top", "middle", "foot"]
 const TREE_PART := "res://assets/gen/godot/hollow_trunk_%s_%s.tres"
 const ROOT: Texture2D = preload("res://assets/gen/godot/hollow_roots.tres")
@@ -20,7 +21,19 @@ const ROOT_END: Texture2D = preload("res://assets/gen/godot/hollow_roots_end.tre
 ## Across the gap, from the middle of the wall.
 const ROOT_COLUMNS: Array[float] = [-39, -12, 15, 39]
 const TILE := 32 * ExplorationWorld.PIXEL
-const RIVAL_DISTANCE := 96.0
+## Corin comes in from the way up and stops beside the sluice, before the player, and no
+## lower than that, or the talk would hide him.
+const RIVAL_BESIDE := Vector2(-135, 30)
+const RIVAL_DISTANCE := 84.0
+const RIVAL_LOWER := 24.0
+const RIVAL_COMES := 260.0
+const RIVAL_SECONDS := 1.1
+## He is still there while the view gets dark.
+const RIVAL_STAYS := 0.6
+## Before the sluice the familiar runs from side to side, or stands at the new stream.
+const RUNS: Array[Vector2] = [Vector2(-66, 39), Vector2(120, 45), Vector2(-12, 66), Vector2(96, 21)]
+const DRINKS := Vector2(81, 21)
+const FAMILIAR_LOWER := 66.0
 
 const SPEAKER := "Old sluice"
 const EXPLANATION: PackedStringArray = [
@@ -46,6 +59,9 @@ const PICTURE := {
 
 var _gate: Sprite2D
 var _roots: Array[Sprite2D] = []
+var _familiar: WorldFeature
+## Where the familiar is on its way to, or -1 while it follows the player.
+var _run := -1
 
 
 func setup() -> void:
@@ -55,21 +71,26 @@ func setup() -> void:
 	for index in ROOT_COLUMNS.size():
 		_grow_root(ROOT_COLUMNS[index], index % 2 == 0)
 	_gate = WorldArt.stand(self, WorldArt.generated("sluice_shut"), FEET)
+	_familiar = world.get_node("Familiar")
 	session.world_state.changed.connect(func(_key: StringName) -> void: _show_state())
 	_show_state()
 
 
-func interact(player_position: Vector2) -> bool:
+func mark_over(player_position: Vector2) -> Vector2:
 	if not _is_open():
-		if not _is_at_roots(player_position):
-			return false
+		return ROOTS_MARK if _is_at_roots(player_position) else NOBODY
+	return WorldArt.over(_gate) if player_position.distance_to(FEET) <= REACH else NOBODY
+
+
+func interact(player_position: Vector2) -> bool:
+	if mark_over(player_position) == NOBODY:
+		return false
+	if not _is_open():
 		dialogue.say("Roots", [
 			"Roots have closed the way, too thick to climb. Water runs somewhere behind them.",
 			"They tighten when you touch them. Whoever keeps this place is not calm.",
 		])
 		return true
-	if player_position.distance_to(FEET) > REACH:
-		return false
 	var goes_to := WaterDecision.made(session.world_state)
 	if goes_to == WaterDecision.UNDECIDED:
 		_decide()
@@ -111,12 +132,39 @@ func _decide() -> void:
 
 func _react(goes_to: String) -> void:
 	var familiar := WaterDecision.familiar_name(session.world_state)
+	_run = 0
+	# The rival has followed the player up here. He comes in while the familiar is busy,
+	# says his piece and goes.
+	var player := world.player.position
+	var beside := FEET + RIVAL_BESIDE
+	beside = Vector2(minf(beside.x, player.x - RIVAL_DISTANCE), minf(beside.y, player.y + RIVAL_LOWER)).snappedf(ExplorationWorld.PIXEL)
+	var rival := WorldArt.person(self, "corin", beside - Vector2(RIVAL_COMES, 0), &"walk_right")
+	rival.add_to_group(SeeThrough.SEEN)
+	var coming := create_tween()
+	coming.tween_property(rival, "position", beside, RIVAL_SECONDS)
+	coming.tween_callback(rival.play.bind(&"idle_right"))
 	await dialogue.say(familiar, [WaterDecision.familiar_line(goes_to, familiar)])
-	# The rival has followed the player up here, says his piece and goes.
-	var beside := (world.player.position - Vector2(RIVAL_DISTANCE, 0)).snappedf(ExplorationWorld.PIXEL)
-	var rival := WorldArt.person(self, "corin", beside, &"idle_right")
 	await dialogue.say("Corin Vale", WaterDecision.rival_lines(goes_to))
-	rival.queue_free()
+	var leaving := create_tween()
+	leaving.tween_interval(RIVAL_STAYS)
+	leaving.tween_callback(rival.queue_free)
+	leaving.tween_callback(_call_familiar_back)
+
+
+## What the familiar does while they talk about it.
+func _physics_process(_delta: float) -> void:
+	if _run < 0:
+		return
+	var to_pool := WaterDecision.made(session.world_state) == WaterDecision.POOL
+	var place := FEET + (RUNS[_run] if to_pool else DRINKS)
+	place.y = minf(place.y, world.player.position.y + FAMILIAR_LOWER)
+	if _familiar.send_to(self, place, "idle_left") and _familiar.is_there(self) and to_pool:
+		_run = (_run + 1) % RUNS.size()
+
+
+func _call_familiar_back() -> void:
+	_run = -1
+	_familiar.call_back(self)
 
 
 func _show_state() -> void:

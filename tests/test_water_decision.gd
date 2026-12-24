@@ -69,9 +69,8 @@ func _play(goes_to: String) -> void:
 	told = " ".join(await _decide(main, option, 1))
 	_expect(WaterDecision.made(main.session.world_state) == goes_to, "decided: " + goes_to)
 	_expect(told.contains("Wick") and told.contains(WaterDecision.rival_lines(goes_to)[0]), "the familiar and the rival react: " + told)
-	await _settle()
-	_expect(not _pictures(main).has("corin"), "the rival has gone again")
 	await _watch_closing(main)
+	_expect(not _pictures(main).has("corin"), "the rival has gone again")
 	await _check_result(main, goes_to, before)
 	main.free()
 

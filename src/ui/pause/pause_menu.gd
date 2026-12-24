@@ -9,6 +9,7 @@ const LEAVE := &"leave"
 const LEAVE_UNSAVED := &"leave_unsaved"
 const SHADE := Color(0.04, 0.09, 0.08, 0.7)
 const WIDTH := 520
+const KEYS_IN_A_ROW := 2
 
 var session: GameSession
 var world: ExplorationWorld
@@ -103,3 +104,9 @@ func _build_interface() -> void:
 	_list.picked.connect(_on_picked)
 	_list.cancelled.connect(_resume)
 	column.add_child(_list)
+	var keys := PromptLabel.new()
+	keys.name = "Keys"
+	keys.theme_type_variation = &"BrassLabel"
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keys.show_prompt(KeyLine.template(0, false, KEYS_IN_A_ROW), "", KeyLine.template(0, true, KEYS_IN_A_ROW))
+	column.add_child(keys)

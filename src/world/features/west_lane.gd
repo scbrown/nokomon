@@ -56,6 +56,7 @@ const LANE_SIGN := ["West: the farms.", "Somebody has tied the gate shut with a 
 const FADE_SECONDS := 0.18
 
 var _solid: Array[Rect2] = []
+var _signposts: Array[Sprite2D] = []
 var _is_here := false
 var _is_fading := false
 var _shade: ColorRect
@@ -82,6 +83,13 @@ func setup() -> void:
 		if AREA.has_point(world.player.position):
 			session.player_position = BACK_IN_TOWN
 	)
+
+
+func mark_over(player_position: Vector2) -> Vector2:
+	for sign_post in _signposts:
+		if player_position.distance_to(sign_post.position) <= READ_REACH:
+			return WorldArt.over(sign_post)
+	return NOBODY
 
 
 func interact(player_position: Vector2) -> bool:
@@ -166,4 +174,6 @@ func _place(thing: String, feet: Vector2) -> void:
 	var sprite := WorldArt.stand(self, FarmScenery.picture(thing), feet)
 	if thing in WorldScenery.FLAT:
 		sprite.z_index = WorldScenery.FLAT_Z
+	if thing == "signpost":
+		_signposts.append(sprite)
 	_solid.append_array(FarmScenery.bases_of(thing, feet))

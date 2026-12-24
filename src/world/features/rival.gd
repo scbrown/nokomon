@@ -64,8 +64,12 @@ func answers_first() -> bool:
 	return true
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	return WorldArt.over_person(_corin.position) if player_position.distance_to(_corin.position) <= REACH else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
-	if player_position.distance_to(_corin.position) > REACH:
+	if mark_over(player_position) == NOBODY:
 		return false
 	if not _busy:
 		_meet(player_position)

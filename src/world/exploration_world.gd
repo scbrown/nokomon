@@ -13,6 +13,8 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
+## The player reaches what is near them, and then a little farther the way they look.
+const REACHES: Array[float] = [0.0, 24.0, 48.0]
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -68,6 +70,14 @@ func _ready() -> void:
 	_wild.name = "WildCreatures"
 	_wild.world = self
 	add_child(_wild)
+	var see_through := SeeThrough.new()
+	see_through.name = "SeeThrough"
+	see_through.world = self
+	add_child(see_through)
+	var mark := InteractMark.new()
+	mark.name = "InteractMark"
+	mark.world = self
+	add_child(mark)
 	queue_redraw()
 
 
@@ -92,11 +102,39 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 
 
 func try_interact() -> bool:
-	for first in [true, false]:
+	for reach in REACHES:
+		var place := player.position + player.ahead() * reach
+		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
+			return true
+	return _features.any(func(feature: WorldFeature) -> bool: return feature.answers_last() and feature.interact(player.position))
+
+
+## Where the mark hangs over whoever would answer the interact key now, or
+## WorldFeature.NOBODY. It asks in the order of try_interact().
+func mark_place() -> Vector2:
+	for reach in REACHES:
+		var place := player.position + player.ahead() * reach
+		for feature in _in_turn():
+			var mark := feature.mark_over(place)
+			if mark != WorldFeature.NOBODY:
+				return mark
+		var creature := _wild.who_answers(place)
+		if creature != null:
+			return creature.mark_place()
+	for feature in _features:
+		if feature.answers_last():
+			return feature.mark_over(player.position)
+	return WorldFeature.NOBODY
+
+
+## The features in the order in which they are asked, without the one who answers last.
+func _in_turn() -> Array[WorldFeature]:
+	var in_turn: Array[WorldFeature] = []
+	for first: bool in [true, false]:
 		for feature in _features:
-			if feature.answers_first() == first and feature.interact(player.position):
-				return true
-	return _wild.try_interact()
+			if feature.answers_first() == first and not feature.answers_last():
+				in_turn.append(feature)
+	return in_turn
 
 
 ## Battle these creatures and wait for the end. Returns won, lost, withdrawn or

@@ -7,6 +7,7 @@ extends WorldFeature
 ## folder, so it can give a present first and then leave the talking to it.
 const Town := preload("res://src/world/features/town_water.gd")
 const REACH := 60.0
+const MARK := Vector2(0, -30)
 
 ## A `person` gives it, or it lies at `place`, or hangs so many source pixels above
 ## it. `lines` go with it.
@@ -50,6 +51,15 @@ func setup() -> void:
 			_add_find(keepsake.item, keepsake.place, keepsake.get("height", 0))
 	session.inventory.changed.connect(_show_finds)
 	_show_finds()
+
+
+func mark_over(player_position: Vector2) -> Vector2:
+	for keepsake in KEEPSAKES:
+		if not _is_owned(keepsake.item) and _is_near(keepsake, player_position):
+			if keepsake.has("person"):
+				return WorldArt.over_person(Town.PEOPLE[keepsake.person])
+			return keepsake.place + MARK - Vector2(0, keepsake.get("height", 0)) * ExplorationWorld.PIXEL
+	return NOBODY
 
 
 func interact(player_position: Vector2) -> bool:

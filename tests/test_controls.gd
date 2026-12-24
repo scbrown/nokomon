@@ -279,6 +279,7 @@ func _test_letting_go() -> void:
 	Input.joy_connection_changed.emit(0, false)
 	await _settle()
 	_expect(_push() == Vector2.ZERO, "unplugged: nothing is held: %s" % _push())
+	await _name_all_keys()
 	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY    ESC  PAUSE")
 	_send_key(KEY_A, true)
 	_send_stick(JOY_AXIS_LEFT_Y, 1.0)
@@ -313,6 +314,12 @@ func _test_letting_go() -> void:
 	await _settle()
 
 
+## As in a new game, in which no key has been used.
+func _name_all_keys() -> void:
+	main.session.world_state.set_fact(KeyLine.USED, 0)
+	await _settle()
+
+
 func _test_controls_on_screen() -> void:
 	for size: Vector2i in [
 		Vector2i(640, 360), Vector2i(1280, 720), Vector2i(800, 360), Vector2i(1366, 768), Vector2i(1920, 1080),
@@ -325,9 +332,8 @@ func _test_controls_on_screen() -> void:
 		await _button(JOY_BUTTON_BACK)
 		_expect(not touch.visible, "a gamepad button hides them")
 		await _tap(Vector2(640, 100))
-		var words := main.prompt.get_global_rect().get_center()
-		var width := main.prompt.get_minimum_size().x
-		var places: Array[Rect2] = [Rect2(words.x - width / 2, words.y - 12, width, 24)]
+		await _name_all_keys()
+		var places: Array[Rect2] = [main.prompt.get_global_rect()]
 		places.append(Rect2(main.notice.global_position, main.notice.get_minimum_size()))
 		places.append(touch._ring.get_global_rect())
 		for button: TextureRect in touch._buttons.values():
@@ -344,7 +350,8 @@ func _test_controls_on_screen() -> void:
 	root.size = Vector2i(640, 360)
 	await _settle()
 
-	# Two thumbs: one walks, the other one presses.
+	# Two thumbs: one walks, the other one presses. Nobody is near who would answer.
+	main.world.place_player(Vector2(1100, 900))
 	var ring := _middle(touch._ring)
 	_send_touch(ring, true, 0)
 	await _settle()
