@@ -130,6 +130,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
 - Defeating and befriending give the same EXP: `170 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
+- For a friend made without a battle, as at the pool, the one who leads counts as
+  having fought (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
 - HP gained by a level is added to the present HP. A fainted creature stays
@@ -162,6 +164,13 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
 
+- USE in the satchel always answers in one row (`ItemUse`, `src/game/item_use.gd`): a
+  cosmetic asks who wears it, a treat tells whom to offer it to and where, the compass
+  points to the spring where the old paths meet, and the familiar hears the whistle.
+  Nothing is used up. An item without a use has no USE button (**Proposal**).
+- Every item, creature, move and trait can be reached, and every description says what
+  the engine does. `test_reach.gd` works both out from the data.
+
 ## The clinic and the sanctuary
 
 - The clinic door leads inside: one room, and behind its green back door the
@@ -169,6 +178,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   does the interact key (**Proposal**).
 - The doctor at the desk heals the whole party for free. Creatures that need care
   lie in the two nests meanwhile, two at a time (**Proposal**).
+- To a player without a single treat the doctor gives one honeyed seed, so that nobody
+  is out of reach for good (**Proposal**).
 - Friends in `session.sanctuary` walk about there in what they wear, and answer
   when spoken to. The shelter there is the one place in the clinic that opens the
   party screen.
@@ -227,7 +238,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
-| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
@@ -385,9 +396,11 @@ for their own features to use, too. Three features draw it, always from the fact
   (`GameSession.rested`) makes one moss biscuit ready at the mill. They do not
   add up (**Proposal**).
 - `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
-  at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
-  water. If snags are left when the water comes back, they can still be cleared.
-  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
+  at the full one, levels 8 to 10. It refuses food, battles, and comes back after a
+  while like any other wild creature (**Proposal**). `pool.gd` draws the pool as long
+  as there is water. If snags are left when the water comes back, they can still be
+  cleared. If it goes to the town first, Brackenewt is gone and can no longer be
+  befriended.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -467,17 +480,17 @@ Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
 returns a name of at most 12 letters, never an empty one. It is typed, or written on
 the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
-mouse or a finger. The player stands still while the box is open.
+mouse or a finger. The player stands still while the box is open. `say` shows the
+portrait of the doctor, the mill keeper, Corin Vale and the familiar beside their lines;
+`portrait_of(speaker)` knows whose there are.
 
 The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
 cosmetic in the satchel, and at the sanctuary, where a feature sends
-`world.sanctuary_requested`. Its frames and labels come from the static functions of
-`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+`world.sanctuary_requested`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
-With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
-also has letters to pick with a gamepad, the arrow keys, the mouse or touch, and
-fits the familiar and any creature: `await naming.ask(question, suggestion,
+`src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
+any creature: `await naming.ask(question, suggestion,
 portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
 dialogue box and keeps the player from walking meanwhile.
 
@@ -488,6 +501,9 @@ A feature starts a battle through the world and waits for the end:
 feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
+A feature that makes a friend without a battle calls
+`await world.reward_friendship(friend)` once the friend has joined. That gives the EXP,
+saves and shows the summary.
 
 **What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
 by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`
@@ -622,6 +638,33 @@ One hand drew it all, so these hold for every new picture in the world:
   the middle of a round body looks like an open mouth. A new round creature, or a new
   cosmetic for the neck, needs such cuts too.
 - No row of a creature is empty between its head and its feet, in any frame.
+
+**Letters and frames.** Every screen takes both from the project's theme,
+`src/ui/theme/game_theme.tres`. A script names a look and sets no font, size, color or
+frame of its own: `label.theme_type_variation = &"BrassLabel"`, or
+`InventoryScreen.make_label(&"BrassLabel")`. Words that stand on the world itself use
+`prompt_letters.tres` and `sign_letters.tres` beside it, which have an edge of ink.
+
+The font is Galmuri, a free pixel font (SIL OFL 1.1; `assets/fonts/README.md`). The
+battle had Open Sans without smoothing, which was never drawn for so few pixels: its
+stems vary and small letters close up. Galmuri is drawn pixel by pixel at several sizes, so
+small and large text are one hand, and it has the letters of all European languages for
+names. At 24 it is the bold cut: the regular one has strokes of one pixel there too, which
+looks thin in the long lines of the dialogue. Pixel Operator (CC0) lacks many of those, among them Ł, Ğ and Ş, and the other
+free fonts looked at have one size only or are harder to read in long lines.
+
+- A pixel of a letter is 2 x 2 units, so it is whole at 1280 x 720 and at 640 x 360;
+  titles have 4 x 4 or more. Allowed sizes are therefore 16 and 32 or 40 (`galmuri7`),
+  20 (`galmuri9`) and 24 (`galmuri11-bold`). The battle's view is shown at 2x and has 10 (`galmuri9`).
+  At 1920 x 1080 the interface is drawn at 4/3, so there the strokes of letters are 2 or
+  3 screen pixels wide. Letters of 3 units would be half as large again, and no
+  screen has the room.
+- The editor itself starts without the theme (`theme/custom.editor_hint`), because in a
+  fresh checkout it would look for fonts and frames that it has yet to import.
+- No capital is lower than those of the smooth letters that were there before.
+- The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
+- `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
+  where they are shown. A line of dialogue may fill four rows beside a portrait.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.

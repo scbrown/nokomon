@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"cindervole_late"
 creature = &"cindervole"
 position = Vector2(1360, 740)
+whereabouts = "in south Fernwood"
 lowest_level = 5
 highest_level = 7
 home = Rect2(1210, 650, 200, 240)

@@ -32,9 +32,11 @@ func _ready() -> void:
 	party_screen.dialogue = dialogue
 	party_screen.close_requested.connect(_close_party)
 	party_screen.wearer_chosen.connect(_on_wearer_chosen)
+	dialogue.session = session
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
 	world.battle_runner = _run_battle
+	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
 	prompt.text = "WASD / LEFT STICK  MOVE    F / A  INTERACT    TAB / Y  SATCHEL    P / X  PARTY    ESC / START  PAUSE"
 	# Only the running game uses the player's save. A test or tool that adds this
@@ -139,7 +141,7 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			var friend := opponents[0]
 			var joined := session.add_friend(friend)
 			notice.text = "%s %s." % [
-				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"
+				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary behind the clinic"
 			]
 		&"won":
 			notice.text = "You have won the battle."
@@ -155,6 +157,19 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 		session.save()
 	if result == &"befriended":
 		await _welcome_friend(opponents[0])
+
+
+## Befriending gives the same EXP as a battle won. Nobody fought for this friend, so
+## the one who leads gets what a fighter would.
+func _reward_friendship(friend: CreatureInstance) -> void:
+	var leading: Array[CreatureInstance] = []
+	var leader := session.next_fighter()
+	if leader != null:
+		leading.append(leader)
+	$Interface/Hud.hide()
+	await progress.after_battle(leading, [friend], BattleState.Kind.WILD, "A NEW FRIEND")
+	_update_player_input()
+	$Interface/Hud.show()
 
 
 ## A lost battle costs nothing but the walk.
@@ -207,14 +222,11 @@ func _on_item_action_requested(item_id: StringName) -> void:
 	var definition := inventory.item_definition(item_id)
 	if definition == null:
 		return
-	match definition.category:
-		InventoryItemDefinition.Category.COSMETICS:
-			inventory.hide()
-			party_screen.open_wearer(definition)
-		InventoryItemDefinition.Category.TREATS:
-			_report_item_result("%s: offer it to a wild creature in a battle." % definition.display_name)
-		_:
-			_report_item_result("%s: nothing to use it on here." % definition.display_name)
+	if definition.category != InventoryItemDefinition.Category.COSMETICS:
+		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))
+		return
+	inventory.hide()
+	party_screen.open_wearer(definition)
 
 
 ## Back to the satchel, where the player began.

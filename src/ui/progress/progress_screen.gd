@@ -11,15 +11,7 @@ extends Control
 ## The player moved on from a page.
 signal _continued
 
-const IRON := Color("#172422")
-const FOREST := Color("#1d5948")
 const NIGHT := Color(0.04, 0.09, 0.08, 0.94)
-const TEXT := Color(0.94, 0.86, 0.65)
-const BRASS := Color(0.94, 0.79, 0.43)
-const MINT := Color("#a4d6ad")
-const TITLE_SIZE := 32
-const TEXT_SIZE := 26
-const SMALL_SIZE := 22
 const MARGIN := 24
 ## How long the EXP bars take to fill. The first key press finishes them.
 const FILL_SECONDS := 1.2
@@ -79,13 +71,18 @@ func _ready() -> void:
 
 ## Call this once when a battle was won or a creature befriended, after a new
 ## friend has joined, and wait for it. `opponents` are the creatures defeated or
-## befriended.
-func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind) -> void:
+## befriended. `title` stands over the summary.
+func after_battle(
+	fighters: Array[CreatureInstance],
+	opponents: Array[CreatureInstance],
+	kind: BattleState.Kind,
+	title := "AFTER THE BATTLE"
+) -> void:
 	var gains := ProgressRules.share(session.party, fighters, opponents, kind)
 	session.save()
 	world.set_player_input_enabled(false)
 	show()
-	await _show_summary(gains)
+	await _show_summary(gains, title)
 	for gain in gains:
 		await _place_moves(gain.creature, gain.new_moves)
 		var form := ProgressRules.next_form(gain.creature)
@@ -96,8 +93,8 @@ func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIn
 	world.set_player_input_enabled(true)
 
 
-func _show_summary(gains: Array[ProgressGain]) -> void:
-	_new_page("AFTER THE BATTLE")
+func _show_summary(gains: Array[ProgressGain], title: String) -> void:
+	_new_page(title)
 	var grid := GridContainer.new()
 	grid.columns = 1 if gains.size() <= 3 else 2
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -146,7 +143,7 @@ func _offer_evolution(creature: CreatureInstance, form: CreatureDefinition) -> v
 	forms.add_theme_constant_override("separation", 40)
 	_page.add_child(forms)
 	_add_form(forms, species, creature.cosmetics, species.species_name)
-	var arrow := _add_label(forms, ">", BRASS, 64)
+	var arrow := _add_label(forms, ">", &"TitleBrassLabel")
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_add_form(forms, form, ProgressRules.worn_as(creature, form), form.species_name)
 	var picked: int = await _choose(
@@ -170,11 +167,11 @@ func _offer_evolution(creature: CreatureInstance, form: CreatureDefinition) -> v
 	result.add_theme_constant_override("separation", 10)
 	_page.add_child(result)
 	_add_form(result, form, creature.cosmetics, form.affinity_label())
-	_add_centered(result, "%d / %d HP" % [creature.current_hp, creature.max_hp()], TEXT)
+	_add_centered(result, "%d / %d HP" % [creature.current_hp, creature.max_hp()])
 	for move_id in evolution.new_moves:
-		_add_centered(result, "Learned " + ContentCatalog.move(move_id).display_name, MINT)
+		_add_centered(result, "Learned " + ContentCatalog.move(move_id).display_name, &"MintLabel")
 	for accessory_id in evolution.taken_off:
-		_add_centered(result, ContentCatalog.item(accessory_id).display_name + " no longer fits and is in the satchel", TEXT)
+		_add_centered(result, ContentCatalog.item(accessory_id).display_name + " no longer fits and is in the satchel")
 	_add_hint()
 	await _continued
 	await _place_moves(creature, evolution.new_moves)
@@ -240,11 +237,11 @@ func _new_page(title := "") -> void:
 	_page.add_theme_constant_override("separation", 12)
 	add_child(_page)
 	if not title.is_empty():
-		_add_centered(_page, title, BRASS, TITLE_SIZE)
+		_add_centered(_page, title, &"TitleBrassLabel")
 
 
 func _add_hint() -> void:
-	var hint := _add_label(_page, "F / A  CONTINUE", BRASS, SMALL_SIZE)
+	var hint := _add_label(_page, "F / A  CONTINUE", &"BrassLabel")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -252,7 +249,7 @@ func _add_row(parent: Control, gain: ProgressGain) -> void:
 	var creature := gain.creature
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 16)
-	_add_panel(parent, 10).add_child(line)
+	_add_panel(parent, &"CardFrame").add_child(line)
 	_add_portrait(line, creature.definition, creature.cosmetics, 2, Vector2(96, 96), 0.5)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -263,19 +260,18 @@ func _add_row(parent: Control, gain: ProgressGain) -> void:
 	row.gain = gain
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
-	_add_label(heading, creature.nickname, TEXT, TEXT_SIZE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.level = _add_label(heading, "", TEXT, TEXT_SIZE)
+	_add_label(heading, creature.nickname, &"LargeLabel").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.level = _add_label(heading, "", &"LargeLabel")
 	row.bar = ProgressBar.new()
 	row.bar.custom_minimum_size.y = 18
 	row.bar.show_percentage = false
-	row.bar.add_theme_stylebox_override("background", _style(Color("#080b0a"), TEXT, 2, 0))
-	row.bar.add_theme_stylebox_override("fill", _style(BRASS, Color("#080b0a"), 2, 0))
+	row.bar.theme_type_variation = &"ExperienceBar"
 	column.add_child(row.bar)
 	var facts := HBoxContainer.new()
 	facts.add_theme_constant_override("separation", 20)
 	column.add_child(facts)
-	_add_label(facts, "Fainted" if creature.is_fainted() else "+%d EXP" % gain.experience, TEXT, SMALL_SIZE)
-	row.news = _add_label(facts, _news(gain), MINT, SMALL_SIZE)
+	_add_label(facts, "Fainted" if creature.is_fainted() else "+%d EXP" % gain.experience, &"Label")
+	row.news = _add_label(facts, _news(gain), &"MintLabel")
 	row.news.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.news.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.news.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -294,12 +290,12 @@ func _news(gain: ProgressGain) -> String:
 func _add_move_card(parent: Control, move: MoveDefinition, is_new: bool) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
-	var panel := _add_panel(parent, 12, BRASS if is_new else FOREST)
+	var panel := _add_panel(parent, &"MarkedCardFrame" if is_new else &"CardFrame")
 	# Four equal cards fill the width.
 	panel.custom_minimum_size.x = 297
 	panel.add_child(column)
 	var kind := "Instinct" if move.is_instinct else "%s   Power %d" % [move.affinity, move.power]
-	_add_label(column, "NEW   " + kind if is_new else kind, BRASS if is_new else MINT, SMALL_SIZE)
+	_add_label(column, "NEW   " + kind if is_new else kind, &"BrassLabel" if is_new else &"MintLabel")
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
 	var icon := TextureRect.new()
@@ -310,8 +306,8 @@ func _add_move_card(parent: Control, move: MoveDefinition, is_new: bool) -> void
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	heading.add_child(icon)
-	_add_label(heading, move.display_name, TEXT, TEXT_SIZE)
-	var description := _add_label(column, move.description, TEXT, SMALL_SIZE)
+	_add_label(heading, move.display_name, &"LargeLabel")
+	var description := _add_label(column, move.description, &"Label")
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -320,7 +316,7 @@ func _add_form(parent: Control, form: CreatureDefinition, worn: Dictionary, capt
 	column.size_flags_vertical = Control.SIZE_SHRINK_END
 	parent.add_child(column)
 	_add_portrait(column, form, worn, 4, Vector2(192, 192), 1.0)
-	_add_centered(column, caption, TEXT)
+	_add_centered(column, caption)
 
 
 ## The picture without its empty margins, centered from side to side. `footing`
@@ -352,33 +348,21 @@ func _add_portrait(
 	portrait.display(form, worn)
 
 
-func _add_centered(parent: Control, text: String, color: Color, font_size := TEXT_SIZE) -> void:
-	_add_label(parent, text, color, font_size).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+func _add_centered(parent: Control, text: String, look := &"LargeLabel") -> void:
+	_add_label(parent, text, look).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _add_label(parent: Control, text: String, color: Color, font_size: int) -> Label:
-	var label := Label.new()
+func _add_label(parent: Control, text: String, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	label.text = text
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 	return label
 
 
-func _add_panel(parent: Control, margin: int, border := FOREST) -> PanelContainer:
+func _add_panel(parent: Control, look: StringName) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _style(IRON, border, 3, margin))
+	panel.theme_type_variation = look
 	parent.add_child(panel)
 	return panel
-
-
-func _style(color: Color, border: Color, width: int, margin: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(0 if margin == 0 else 10)
-	style.set_content_margin_all(margin)
-	return style

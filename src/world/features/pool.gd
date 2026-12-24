@@ -222,12 +222,11 @@ func _tell_joining(first_lines: PackedStringArray) -> void:
 	if picked == NAME_IDEAS.size() - 1:
 		given_name = await dialogue.ask("What will you call it?", definition.species_name)
 	var friend := CreatureInstance.new(definition, ContentCatalog.spawn(SPECIES).lowest_level, given_name)
-	# TODO: befriending gives the same EXP as a win. Once there is a rule for
-	# progress, call it here, before `friend` is in the party.
 	var in_party := session.add_friend(friend)
 	session.world_state.set_fact(JOINED, true)
-	session.save()
 	_newt.hide()
+	# This saves the EXP and the new friend together.
+	await world.reward_friendship(friend)
 	if in_party:
 		await dialogue.say(friend.nickname, ["%s joins your party." % friend.nickname])
 	else:
@@ -352,14 +351,11 @@ func _lift_snag(index: int, part: float) -> void:
 
 func _make_hint() -> Label:
 	var label := Label.new()
+	label.label_settings = preload("res://src/ui/theme/sign_letters.tres")
 	label.position = Vector2(-120, SIZE + 12)
 	label.size = Vector2(SIZE + 240, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 2
-	label.add_theme_font_size_override("font_size", 26)
-	label.add_theme_color_override("font_color", EYE)
-	label.add_theme_color_override("font_outline_color", PUPIL)
-	label.add_theme_constant_override("outline_size", 8)
 	label.hide()
 	add_child(label)
 	return label

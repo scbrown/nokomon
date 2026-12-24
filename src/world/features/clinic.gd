@@ -10,6 +10,9 @@ const FADE_SECONDS := 0.18
 ## The view moves down so far while creatures are healed, or the lines would
 ## cover the nests.
 const NESTS_VIEW := Vector2(0, 150)
+## Without a treat nobody else could be won over, so the doctor always has one left.
+const TREAT := &"honeyed_seed"
+const TREAT_LINE := "Not one treat left in that satchel? Take this honeyed seed. My patients never finish theirs."
 const GREETINGS := {
 	"curious": [
 		"%s bumps its head against your hand, then looks past you to see who else has come.",
@@ -187,6 +190,7 @@ func _see_doctor() -> void:
 		var lines: PackedStringArray = ["Bright eyes, all of them. Nothing for me to do here."]
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
+		lines.append_array(_give_treat())
 		dialogue.say("Doctor", lines)
 		return
 	create_tween().tween_property(_camera, "offset", NESTS_VIEW, FADE_SECONDS)
@@ -198,9 +202,20 @@ func _see_doctor() -> void:
 		await dialogue.say("Doctor", ["Into the nests with you, %s. Warm water, clean moss and a little quiet." % names])
 	inside.lay_in_nests([])
 	session.heal_party()
+	var words: PackedStringArray = ["There now. Everyone is rested and well again."]
+	words.append_array(_give_treat())
 	session.save()
-	await dialogue.say("Doctor", ["There now. Everyone is rested and well again."])
+	await dialogue.say("Doctor", words)
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+## One treat for a player who has none, and the words that go with it.
+func _give_treat() -> PackedStringArray:
+	if not session.inventory.entries_for_category(InventoryItemDefinition.Category.TREATS).is_empty():
+		return []
+	session.inventory.add_item(ContentCatalog.item(TREAT))
+	session.save()
+	return [TREAT_LINE]
 
 
 func _greet(guest: ClinicGuest) -> void:

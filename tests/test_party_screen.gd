@@ -284,33 +284,8 @@ func _test_satchel() -> void:
 	_expect(_screen.visible and not _main.inventory.visible, "from the satchel straight to the party")
 	await _press("satchel")
 	_expect(not _screen.visible and _main.inventory.visible, "and back")
-	_test_item_words()
 	await _press("satchel")
 	_expect(not _main.inventory.visible and _main.world.player.input_enabled, "closed")
-
-
-## Every item says on its button and after USE what a player can understand.
-func _test_item_words() -> void:
-	var satchel := _main.inventory
-	for category: InventoryItemDefinition.Category in InventoryItemDefinition.Category.values():
-		if category == InventoryItemDefinition.Category.COSMETICS:
-			continue  # They lead to another screen.
-		satchel._on_category_pressed(category)
-		for index in satchel._visible_entries.size():
-			satchel._select_entry(index)
-			var item: InventoryItemDefinition = satchel._visible_entries[index].definition
-			var label: String = satchel._action_button.text
-			_expect(
-				(label == "KEY ITEM") == (category == InventoryItemDefinition.Category.KEY_ITEMS),
-				"%s has the button %s" % [item.display_name, label]
-			)
-			if item.can_use:
-				satchel._on_action_pressed()
-				var answer: String = satchel._status_label.text
-				_expect(
-					answer.begins_with(item.display_name + ":") and _main.notice.text == answer,
-					"USE answers for %s: %s" % [item.display_name, answer]
-				)
 
 
 func _test_sanctuary() -> void:

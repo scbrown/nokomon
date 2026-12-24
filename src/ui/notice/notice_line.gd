@@ -7,7 +7,6 @@ extends Label
 const SECONDS := 6.0
 const FADE_SECONDS := 0.5
 const MAX_WIDTH := 800.0
-const PADDING := Vector2(18, 9)
 
 var session: GameSession
 var world: ExplorationWorld
@@ -23,14 +22,7 @@ func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> vo
 
 
 func _ready() -> void:
-	add_theme_font_size_override("font_size", 24)
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color("#172422", 0.85)
-	plate.content_margin_left = PADDING.x
-	plate.content_margin_right = PADDING.x
-	plate.content_margin_top = PADDING.y
-	plate.content_margin_bottom = PADDING.y
-	add_theme_stylebox_override("normal", plate)
+	theme_type_variation = &"NoticeLabel"
 	hide()
 
 
@@ -59,7 +51,7 @@ func _process(delta: float) -> void:
 ## As wide as the words, up to a limit, and then a second line.
 func _fit() -> void:
 	var words := get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size"))
-	var is_long := words.x + PADDING.x * 2 > MAX_WIDTH
+	var is_long := words.x + get_theme_stylebox("normal").get_minimum_size().x > MAX_WIDTH
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_long else TextServer.AUTOWRAP_OFF
 	custom_minimum_size.x = MAX_WIDTH if is_long else 0.0
 	reset_size()
