@@ -16,6 +16,7 @@ const MET := "journal_met_"
 const WATCHED := "journal_watched_"
 const BATTLED := "journal_battled_"
 const FRIEND := "journal_friend_"
+const SHELTERED := "journal_sheltered_"
 
 ## Where a species was first seen: the ID of a spawn that says where it lives, or
 ## one of these.
@@ -26,6 +27,7 @@ const PLACES: Dictionary[String, String] = {
 	"hollow": "In the Hollow",
 	"lane": "In the west lane",
 	"friends": "Among your friends",
+	"shelter": "In its hiding place in south Fernwood",
 }
 ## How it was met.
 const WAYS: Dictionary[String, String] = {
@@ -35,6 +37,7 @@ const WAYS: Dictionary[String, String] = {
 	"reached": "You walked up to it.",
 	"charged": "It hunted you and charged.",
 	"helped": "You helped it, and it stayed with you.",
+	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
@@ -77,6 +80,11 @@ func has_battled(species: StringName) -> bool:
 
 func has_befriended(species: StringName) -> bool:
 	return _fact(FRIEND, species, false) == true
+
+
+## Whether it was seen asleep in its hiding place.
+func has_sheltered(species: StringName) -> bool:
+	return _fact(SHELTERED, species, false) == true
 
 
 ## Nothing is left to learn. Nobody befriends a species that never joins anyone, so
@@ -180,6 +188,12 @@ func note_watched(species: StringName) -> void:
 		_facts.set_fact(WATCHED + species, true)
 		noted.emit("Field Journal: you have noted how %s lives." % _name(species))
 		_tell_if_full(species)
+
+
+func note_sheltered(species: StringName) -> void:
+	if not has_sheltered(species):
+		_facts.set_fact(SHELTERED + species, true)
+		noted.emit("Field Journal: you know now where %s sleeps." % _name(species))
 
 
 ## Everybody who stood on the field, on either side. `place` is where, as in
