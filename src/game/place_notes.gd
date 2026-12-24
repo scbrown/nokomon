@@ -30,7 +30,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 		"sown": "Barley to the bank, and the old path ends at a gate.",
 		"through": "A wide path crosses the field, left alone.",
 		"around": "Barley to the last corner, and cloth along the road.",
-		"lane": "Two strips of barley, and a lane that nobody ploughs.",
+		"lane": "Two strips of barley, and a lane between ropes.",
 	},
 	Habitats.POND: {
 		"pond": "Dark water from side to side, and very still reeds.",
