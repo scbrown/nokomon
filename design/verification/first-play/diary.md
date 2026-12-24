@@ -100,3 +100,12 @@ newer build, from the same save.
     a hit takes 5 instead of 11. It loses with the guardian at 20 %.
 25. **Second help.** Each round takes about eight seconds of reading. I look into the code
     of the battle screen and find that holding F makes it faster. Nothing says so.
+26. **Fourth try**, the Brackenewt first, to harden it. Wrong: before half health the guardian
+    never rests, and every hit takes 11 to 16. I wake in the clinic.
+27. **Fifth try.** Now I have understood it. Dusk goes first, because her Staring Wings
+    weaken the guardian for the whole battle. Ampust and Lid bring it to half health.
+    When it closes its eyes, nobody strikes. The Brackenewt ends it with 23 HP left. I
+    am proud of that. Coal and the Brackenewt go up two levels, and the Brackenewt may become a
+    Mirewarden.
+28. "It lifts its antlers and looks at you for a long time. You are still here, and you
+    have cut nothing." It steps aside, and the roots let go of the sluice.
