@@ -55,7 +55,7 @@ func _ready() -> void:
 ## A save from the end of the story, for whoever only wants to see the old path.
 func _begin_after_the_story() -> void:
 	var session := GameSession.new()
-	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"brackenewt_joined", &"rival_beaten", &"guardian_calmed"]:
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"adaptation_track", &"shelter_open", &"brackenewt_joined", &"rival_beaten", &"guardian_calmed"]:
 		session.world_state.set_fact(fact, true)
 	session.world_state.set_fact(&"familiar_name", Story.FAMILIAR_NAME)
 	session.world_state.set_fact(WaterDecision.FACT, order.water)

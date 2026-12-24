@@ -345,7 +345,7 @@ func _start() -> void:
 	# The story is over, without its last scene.
 	facts.set_fact(&"familiar_name", "Wick")
 	facts.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
-	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"guardian_calmed", &"rival_beaten", FarmsLayout.FOUND]:
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"adaptation_track", &"shelter_open", &"guardian_calmed", &"rival_beaten", FarmsLayout.FOUND]:
 		facts.set_fact(fact, true)
 	root.add_child(main)
 	await _settle()

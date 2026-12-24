@@ -482,6 +482,19 @@ def door(sheet):
     sheet.knock(0.29, 123, 1.0, 0.05)
 
 
+def leaves(sheet):
+    """Somebody goes through a bush."""
+    for at, pitch in ((0, 900), (0.13, 1500), (0.24, 1100), (0.4, 700)):
+        sheet.noise(at, 0.24, pitch, 0.6, 0.9, 0.05, None, 0.12, to=pitch * 0.7, flutter=0.5, flutter_rate=23)
+    sheet.knock(0.18, 262, 0.2, 0.02)
+
+
+def sniff(sheet):
+    """A small nose close to the ground: short, short, long."""
+    for at, seconds, loud in ((0, 0.08, 0.6), (0.14, 0.08, 0.7), (0.3, 0.2, 1.0)):
+        sheet.noise(at, seconds, 750, loud, 1.3, seconds * 0.6, None, seconds * 0.3, to=1450)
+
+
 def satchel(sheet):
     sheet.noise(0, 0.16, 650, 0.7, 0.9, 0.05, None, 0.06, to=1000)
     sheet.note(0.15, 0.09, 988, 0.3, "pure", 0.003, 0.02)
@@ -866,10 +879,12 @@ SOUNDS = {
     "world/glow": (glow, 1.6, -21),
     "world/herd": (herd, 1.6, -22),
     "world/landmark": (landmark, 1.25, -22),
+    "world/leaves": (leaves, 0.68, -24),
     "world/morning": (morning, 2.0, -25),
     "world/pool_free": (pool_free, 1.5, -21),
     "world/satchel": (satchel, 0.28, -25),
     "world/snag": (snag, 0.72, -21),
+    "world/sniff": (sniff, 0.52, -25),
     "world/step_earth": (step_earth, 0.1, -35),
     "world/step_wood": (step_wood, 0.12, -33),
     "world/water_pool": (water_pool, 2.15, -20),

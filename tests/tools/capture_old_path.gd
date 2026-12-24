@@ -150,7 +150,7 @@ func _start(goes: String) -> Main:
 	# No opening scene, and the story is over.
 	facts.set_fact(&"familiar_name", "Wick")
 	facts.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
-	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"guardian_calmed", &"rival_beaten", FarmsLayout.FOUND]:
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"adaptation_track", &"shelter_open", &"guardian_calmed", &"rival_beaten", FarmsLayout.FOUND]:
 		facts.set_fact(fact, true)
 	if not goes.is_empty():
 		PathDecision.make(facts, goes)

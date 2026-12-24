@@ -7,6 +7,7 @@ const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
 const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
 const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
 const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
+const Footprints := preload("res://src/world/features/footprints.gd")
 const DEFAULT_NAME := "Wick"
 ## Said in the opening scene about the first friend, who stands beside the player then.
 const FIRST_FRIEND: PackedStringArray = [
@@ -42,6 +43,8 @@ const SCRATCH_EVERY := 8.0
 const SCRATCH_SECONDS := 0.75
 ## How fast it runs ahead to something of its own.
 const ERRAND_SPEED := 300.0
+## With its nose on the ground it is slower than the player.
+const SNIFF_SPEED := 150.0
 const REACH := 100.0
 
 ## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
@@ -82,6 +85,8 @@ var _signs: Node2D
 var _sender: WorldFeature
 var _errand := Vector2.ZERO
 var _errand_pose := ""
+## How it goes there: "walk", or "sniff" with its nose on the ground.
+var _errand_gait := "walk"
 
 
 func setup() -> void:
@@ -139,12 +144,13 @@ func glows() -> bool:
 
 ## It runs ahead to this place, by itself, and stays there in this pose until it is
 ## called back. False while another feature has sent it somewhere.
-func send_to(sender: WorldFeature, place: Vector2, pose: String) -> bool:
+func send_to(sender: WorldFeature, place: Vector2, pose: String, gait := "walk") -> bool:
 	if not _following or (_sender != null and _sender != sender):
 		return false
 	_sender = sender
 	_errand = place
 	_errand_pose = pose
+	_errand_gait = gait
 	return true
 
 
@@ -181,6 +187,8 @@ func interact(player_position: Vector2) -> bool:
 func line_at(place: Vector2) -> String:
 	if DenInside.has_place(place):
 		return "{name} turns round three times on the warm earth, and once more to be sure."
+	if GladeInside.has_place(place):
+		return "{name} breathes without a sound. Only its nose moves."
 	if IcehouseInside.has_place(place):
 		return "{name} lifts one paw after the other off the cold floor, and blows a small cloud at you."
 	match ClinicInside.area_at(place):
@@ -192,7 +200,13 @@ func line_at(place: Vector2) -> String:
 		return _line_at_farms(place)
 	if place.x >= ExplorationWorld.HOLLOW_X:
 		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
+	if Footprints.MOSS.grow(45).has_point(place):
+		if session.familiar.follows_tracks():
+			return "{name} reads your steps in the moss, one after the other, up to your boots."
+		return "{name} looks back at your prints in the moss, as if somebody else were about to read them. Stand still there with it."
 	if Rect2(1780, 380, 140, 260).has_point(place):
+		if glows() and session.familiar.follows_tracks() and not session.world_state.get_fact(&"shelter_open"):
+			return "{name} runs its nose along the path. Somebody heavy goes home from here before the morning."
 		if glows():
 			return "{name}'s ears brighten. The dark between the trees draws back a little."
 		return "{name} peers into the dark, then back towards the ferns north of the pool. There is light to spare there, for two who stand still."
@@ -326,7 +340,8 @@ func _physics_process(delta: float) -> void:
 func _run_errand(delta: float) -> void:
 	_last_player = world.player.position
 	var way := _errand - companion.position
-	companion.position = companion.position.move_toward(_errand, ERRAND_SPEED * delta)
+	var speed := SNIFF_SPEED if _errand_gait == "sniff" else ERRAND_SPEED
+	companion.position = companion.position.move_toward(_errand, speed * delta)
 	if way == Vector2.ZERO:
 		_facing = _errand_pose.get_slice("_", 1)
 		WorldArt.play(companion, _errand_pose)
@@ -335,7 +350,7 @@ func _run_errand(delta: float) -> void:
 		_facing = "right" if way.x > 0.0 else "left"
 	else:
 		_facing = "down" if way.y > 0.0 else "up"
-	WorldArt.play(companion, "walk_" + _facing)
+	WorldArt.play(companion, _errand_gait + "_" + _facing)
 
 
 func _follow(delta: float) -> void:

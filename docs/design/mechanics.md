@@ -26,7 +26,9 @@ change it.
 
 Beside this route, at any time: helping a Cindervole whose burrow is pressed shut
 teaches the familiar to dig. This is the second permanent adaptation. It then turns up
-what lies buried nearby and opens the way to an old den.
+what lies buried nearby and opens the way to an old den. A Mossling that reads the
+player's footprints in the moss teaches it the third: it follows tracks, and one of them
+leads to a sleeper whom nobody finds without it.
 
 Words help on the way: the signpost where the path leaves the town names what lies
 west and east, the Doctor's Letter can be read in the satchel, the doctor speaks of it
@@ -72,6 +74,43 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   wall shows creatures walking where no road was yet. The vision allows a rest in
   sanctuaries. It is a place and not a shorter way, because Fernwood is one open screen
   wide and has no long way round to shorten (**Proposal**).
+- **Tracking lesson:** moss has grown over the old way south of the lower path, and it
+  keeps every step of the player. Whoever walks over it and then stands still for about
+  8 seconds sees a Mossling come out, go from print to print and tend each one, until it
+  stands before their boots. The familiar looks on first, then puts its nose down and reads
+  along, and has learned it. A step makes the Mossling duck away; new prints and patience
+  bring it back. It is one more than those in `src/data/spawns/`, never battles and cannot
+  be befriended, as at the burrow (**Proposal**).
+  *Why a Mossling:* the vision asks for creatures as teachers. Its own text says that it
+  follows walkers and tends whatever they trample, so it lives by reading footprints, and
+  by patience. It is also the first creature that a player meets, and has more to it than
+  they thought.
+- **Tracks:** Mossling, Cindervole, Srmimilghel, Kilnvole and Mossbarrow leave them where
+  they really walk: green shoots, sooty paws, pressed grass, ash, and deep marks in which
+  the rain stands, with a feather now and then from the birds on its back. Gloamoth flies
+  and leaves none. Everybody sees them, but on the hard path only a nose finds them, and
+  also when they are nearly worn away. They fade within 2 to 6 minutes, and rain washes
+  them away in 20 seconds. Mossbarrow's come with the rain and dry after it (**Proposal**).
+- **Tracking afterwards:** never equipped and never asked for. When the player stands
+  still for a second beside a track, the familiar puts its nose down, takes the freshest
+  one and goes ahead from print to print. Farther than 150 units ahead it stops and looks
+  back; when the player goes elsewhere it comes back. Nothing on the screen points the
+  way. It looks for nobody who is in sight anyway, nor among the ferns or while a snag comes out
+  of the pool, where standing still means something else. Its snout stays green with moss, beside the light on
+  its ears and the earth on its paws (**Proposal**).
+- **Kilnvole's day shelter:** before each morning Kilnvole walks home from the edge of the
+  Hollow, always the same way, to a gap in the south thicket. Whoever is up sees it go;
+  its tracks lie there for the first minutes of the morning, also after a night that was
+  slept through. They end before thick bushes. Only the familiar finds the way through, to
+  a clearing with an old charcoal pit, where Kilnvole sleeps until the night.
+  Each step there is loud and standing still makes it quiet again. With pauses the player
+  can watch it: the Field Journal notes where it sleeps, and whoever is patient sees a
+  Cindervole and a Mossling lean on it to sleep. After about a second of running the nest
+  is empty, for 90 seconds. Nobody battles there, and there is nothing to
+  win but to have seen it (**Proposal**).
+  *Why Kilnvole:* it comes out only at night, and its own text says that smaller creatures
+  sleep against its warm back. *Why a charcoal pit:* burners worked there until coal came
+  by rail. What people left behind is now somebody's bed.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
@@ -589,6 +628,8 @@ Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of wh
 it wears there, or empty), `party_explained`, `battle_pace_explained`, `keys_used` (one
 bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_burrow`, `burrow_stones_cleared` (0 to 2), `tunnel_open`, `den_found`,
+`adaptation_track`, `shelter_open` (the way to Kilnvole's day shelter is found),
+`shelter_watched` (the small ones have been seen there),
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
 `landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
 `old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
@@ -602,7 +643,7 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
-`journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
+`journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
 
 **The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
 and is replaced with the world state when a save is loaded. The world feature
@@ -650,6 +691,15 @@ called; if `GameSession.add_friend` was used meanwhile, the creature was befrien
 A feature that moves a creature itself sets `roams = false` in its spawn. `moth_watch.gd`
 only lends Gloamoth another `CreatureBehavior` for a while.
 
+**Tracks** (`src/game/track_log.gd`): `TrackLog` holds who walked where, as rules without
+nodes. How worn a track is follows from the time it was made, the time now and the rain
+between them, so nothing about it is saved. `footprints.gd` notes the steps of everybody
+whose `CreatureDefinition` names a `track` and draws what can be seen. `tracking.gd` sends
+the familiar after them. `shelter.gd` lays Kilnvole's way home for every night in advance,
+and lends the Kilnvole that is out then a `HomewardBehavior`, so that it walks where
+its tracks are. A new kind of track is an entry in `TrackLog.KINDS` and a picture
+`track_<kind>.png`.
+
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
 clinic, the pool, the rival. It does not edit `exploration_world.gd` or `main.gd`.
@@ -696,7 +746,9 @@ steps follow the play-through above:
 | The sluice | no `water_goes_to`; needs no fit party |
 | The burrow | the water is decided, or one stone is gone, and not `adaptation_burrow` |
 | The stump | as the burrow, with `adaptation_burrow` and not `den_found` |
-| The farms | the water is decided, the den is found, and not `farms_found` |
+| The moss | the water is decided, the den is found, and not `adaptation_track` |
+| The shelter | as the moss, with `adaptation_track` and not `shelter_open` |
+| The farms | the water is decided, `shelter_open`, and not `farms_found` |
 | Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
 | The old path | both are heard, and not `old_path_herd_seen` |
 | The gate | the herd was seen too, and no `old_path_goes` |
@@ -708,7 +760,7 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump and the farms are no part of the
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter and the farms are no part of the
 story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
@@ -739,12 +791,15 @@ the world's limits, so ask `world.player.limit_step(from, to)` where the player
 may be. `world.place_player` always leads back out into the world.
 `DenInside` and the feature `tunnel.gd` do the same for the den under the thicket, at
 y 7800 to 8424; `DenInside.has_place(place)` tells whether a place is there. A save made
-inside goes on at the stump.
+inside goes on at the stump. `GladeInside` with the feature `shelter.gd` is the same for
+Kilnvole's clearing in the thicket, at y 12000 to 12624, but under the sky, so it has the
+light of the hour. The trees keep the rain out.
 
 **Sending the familiar** (`src/world/features/familiar.gd`): a feature calls
 `send_to(self, place, pose)` in every step while it wants the familiar there, asks
 `is_there(self)`, and lets it go with `call_back(self)`. Only one feature can have it at
-a time; `send_to` returns false to the others. When the player is moved far away at
+a time; `send_to` returns false to the others. With `"sniff"` as a fourth argument it
+goes slowly and with its nose on the ground. When the player is moved far away at
 once, it is called back by itself. How it looks comes only from
 `session.familiar.frames()` and `.portrait()`, so a new adaptation is added in
 `src/game/familiar.gd` alone.
@@ -927,6 +982,9 @@ each of them.
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
 | The burrow | 954, 705 | burrow, digging lesson |
+| Moss that keeps every step | 1185 to 1305, 885 to 1053 | footprints, tracking lesson |
+| Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
+| Kilnvole's way home | from 1860, 500 south past the pool, and west along the lower path to 1530, 945 | shelter |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
@@ -1126,7 +1184,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
   (`farmland`: open wind, a lark) have their own. The first steps at the farms and each
   landmark there are heard as `world/landmark`, and the herd, when it is watched and when
-  its way is decided, as `world/herd`.
+  its way is decided, as `world/herd`. The nose that finds a track is `world/sniff`, and
+  whoever goes through the bushes to Kilnvole hears `world/leaves`.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

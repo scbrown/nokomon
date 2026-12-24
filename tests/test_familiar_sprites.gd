@@ -41,6 +41,7 @@ func _initialize() -> void:
 		(load("res://assets/gen/familiar_portrait_glow.png") as Texture2D).get_image(),
 		Vector2i(48, 48), 60, "portrait")
 	_check_digging(plain, glow)
+	_check_tracking()
 	if failures == 0:
 		print("Familiar sprite tests passed.")
 	quit(failures)
@@ -70,6 +71,30 @@ func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
 		var earthy: Image = load("res://assets/gen/familiar_portrait%s_burrow.png" % glows).get_image()
 		_expect(clean.get_data() != earthy.get_data() and _same_shape(clean, earthy), "earth on the nose of the portrait" + glows)
 		_expect(_lit(clean) == _lit(earthy), "and the same light" + glows)
+
+
+## A green snout beside everything it has learned before, and its nose on the ground.
+func _check_tracking() -> void:
+	for look: String in ["", "_glow", "_burrow", "_glow_burrow"]:
+		var before: SpriteFrames = load("res://assets/gen/familiar/familiar%s_frames.tres" % look)
+		var after: SpriteFrames = load("res://assets/gen/familiar/familiar%s_track_frames.tres" % look)
+		_expect(before.get_animation_names() == after.get_animation_names(), "%s_track has every animation" % look)
+		for name in before.get_animation_names():
+			for index in before.get_frame_count(name):
+				var clean := _pose(before, name, index)
+				var mossy := _pose(after, name, index)
+				var label := "%s_track %s %d" % [look, name, index]
+				_expect(_lit(clean) == _lit(mossy) and _count(clean, EARTH) == _count(mossy, EARTH), label + " keeps its light and its paws")
+				_expect(_same_shape(clean, mossy), label + " keeps its shape")
+		_expect(_pose(before, &"idle_down", 0).get_data() != _pose(after, &"idle_down", 0).get_data(), "the moss shows on " + look)
+		for direction: String in DIRECTIONS:
+			var name := StringName("sniff_" + direction)
+			var pose := _pose(after, name, 0)
+			_expect(pose.get_data() != _pose(after, name, 1).get_data(), "it moves, sniffing " + direction)
+			_expect(pose.get_used_rect().position.y > _pose(after, "idle_" + direction, 0).get_used_rect().position.y, "it is lower, sniffing " + direction)
+		var clean: Image = load("res://assets/gen/familiar_portrait%s.png" % look).get_image()
+		var mossy: Image = load("res://assets/gen/familiar_portrait%s_track.png" % look).get_image()
+		_expect(clean.get_data() != mossy.get_data() and _same_shape(clean, mossy), "moss on the snout of the portrait" + look)
 
 
 func _same_shape(one: Image, other: Image) -> bool:

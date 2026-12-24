@@ -9,6 +9,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 ## For the Field Journal: how it behaves, and what it eats and whether food wins it over.
 @export_multiline var habits: String
 @export_multiline var diet: String
+## The same, for whoever has found it asleep in its hiding place.
+@export_multiline var shelter: String
 ## The middle of its face in `battle_texture`, for the tab of its page. Without one
 ## the tab shows the top of the picture.
 @export var face: Vector2i
@@ -43,6 +45,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var observation: RecruitmentCondition
 ## The AdaptationDefinition the familiar can learn from it, or empty.
 @export var adaptation_id: StringName
+## What its feet leave behind: a key of TrackLog.KINDS, or empty.
+@export var track: StringName
 
 @export_group("Art")
 @export var battle_texture: Texture2D
