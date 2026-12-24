@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gloamoth"
+creature = &"gloamoth"
+position = Vector2(1670, 330)
+home = Rect2(1440, 100, 440, 410)
