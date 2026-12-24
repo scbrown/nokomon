@@ -47,18 +47,5 @@ Each of its five moves is worth a turn against somebody (`test_move_balance_tarr
 
 ## Sound
 
-Its call takes 0.54 seconds and 17 kB. With it, and with the call of the herd at the farms, all
-sounds together would have been 6 202 444 bytes, and 6.2 MB is the limit. So `rain_light` is
-a loop of 9 seconds now and not of 10, with as many drops in each second as before. All
-sounds are 6 178 444 bytes. Nobody has listened to it; this is measured:
-
-| Light rain | Before, 10 s | After, 9 s |
-| --- | --- | --- |
-| Loudest 50 ms | -35.0 dB | -35.0 dB |
-| Average | -37.6 dB | -37.8 dB |
-| Quietest to loudest half second | -39.5 to -35.8 dB | -40.0 to -36.0 dB |
-| Middle of the spectrum | 1615 Hz | 1635 Hz |
-| Below 500, 500 to 1000, 1000 to 2000, above 2000 Hz | 4.7, 23.3, 45.1, 26.9 % | 4.6, 22.4, 45.4, 27.7 % |
-| Step at the seam / 99 % of all steps | 0.0073 / 0.0301 | 0.0070 / 0.0294 |
-
-All levels are in [`../sound/measurements.md`](../sound/measurements.md).
+Its call takes 0.40 seconds and 13 kB, as little as a whine and a bark need. Nobody has
+listened to it yet. The levels are in [`../sound/measurements.md`](../sound/measurements.md).

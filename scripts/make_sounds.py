@@ -26,8 +26,6 @@ RATE = 16000
 # Quiet and dull enough for less, which keeps the long files small.
 PLACE_RATE = 12000
 PLACE_SECONDS = 10
-# Nothing in it returns that one could know again, so it may be shorter.
-LIGHT_RAIN_SECONDS = 9
 # No sound goes further, so that several at once still fit.
 HIGHEST_PEAK = 0.5
 # An evolved creature calls two pitches (whole tones) lower than its first form.
@@ -346,9 +344,9 @@ def drovewyrm(sheet):
 
 def tarrier(sheet):
     """A whine that asks, and one short bark that has made up its mind."""
-    sheet.note(0, 0.3, 587, 0.45, "flute", 0.05, None, 0.08, bend_from=-2, bend=2, sway=0.25, sway_rate=8)
-    sheet.note(0.36, 0.15, 294, 1.0, "brass", 0.008, 0.07, 0.05, bend_from=5, bend=-5)
-    sheet.noise(0.36, 0.13, 900, 0.5, 1.1, 0.004, 0.05, 0.05, to=500)
+    sheet.note(0, 0.21, 587, 0.45, "flute", 0.04, None, 0.06, bend_from=-2, bend=2, sway=0.25, sway_rate=8)
+    sheet.note(0.25, 0.14, 294, 1.0, "brass", 0.008, 0.06, 0.05, bend_from=5, bend=-5)
+    sheet.noise(0.25, 0.12, 900, 0.5, 1.1, 0.004, 0.05, 0.05, to=500)
 
 
 # Strikes, by what they are made of. The affinities name theirs in their own files.
@@ -728,11 +726,11 @@ def pool_dry(sheet):
 # them tells where the player is, apart from town and forest.
 
 
-def _patter(sheet, count, pitches, loud, seconds=PLACE_SECONDS):
+def _patter(sheet, count, pitches, loud):
     """Drops on leaves, wood and earth, all through the loop."""
     chance = sheet.random.random
     for _ in range(count):
-        at, pitch = chance() * seconds, pitches[0] + (pitches[1] - pitches[0]) * chance()
+        at, pitch = chance() * PLACE_SECONDS, pitches[0] + (pitches[1] - pitches[0]) * chance()
         sheet.noise(at, 0.03, pitch, loud * (0.3 + 0.7 * chance()), 1.6, 0.002, 0.007, 0.01)
 
 
@@ -745,8 +743,7 @@ def _crickets(sheet, times, pitch, loud):
 def rain_light(sheet):
     """Single drops on leaves, and a thin hush behind them."""
     sheet.bed(1050, 0.3, 0.6, 0.4, (2, 3), 0.1)
-    # As many drops in a second as a loop of ten seconds has with 150.
-    _patter(sheet, 135, (700, 1700), 0.3, LIGHT_RAIN_SECONDS)
+    _patter(sheet, 150, (700, 1700), 0.3)
     for index in range(7):
         sheet.drop(0.6 + index * 1.37, 420 + 70 * (index * 3 % 5), 0.1)
 
@@ -870,7 +867,7 @@ SOUNDS = {
     "calls/mossling": (mossling, 0.5, -21),
     "calls/ringram": (evolved(lambcap), 0.8, -19),
     "calls/sparchin": (sparchin, 0.55, -21),
-    "calls/tarrier": (tarrier, 0.54, -20),
+    "calls/tarrier": (tarrier, 0.4, -20),
     "calls/srmimilghel": (srmimilghel, 0.8, -19),
     "strikes/air": (strike_air, 0.4, -20),
     "strikes/claw": (strike_claw, 0.3, -19),
@@ -925,7 +922,7 @@ SOUNDS = {
     "places/pool_dry": (pool_dry, PLACE_SECONDS, -34),
     "places/pool_full": (pool_full, PLACE_SECONDS, -32),
     "places/pool_low": (pool_low, PLACE_SECONDS, -34),
-    "places/rain_light": (rain_light, LIGHT_RAIN_SECONDS, -35),
+    "places/rain_light": (rain_light, PLACE_SECONDS, -35),
     "places/rain_strong": (rain_strong, PLACE_SECONDS, -31),
     "places/town": (town, PLACE_SECONDS, -33),
     "places/town_still": (town_still, PLACE_SECONDS, -33),

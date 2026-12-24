@@ -1438,8 +1438,6 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   are dry; `night_town` and `night_fernwood` with crickets, and an owl in the forest. Birds
   and people are silent meanwhile, water and a loose shutter are not. In the clinic and
   in the Hollow the rain is a fifth as loud, and the night is not heard.
-  `rain_light` is a loop of nine seconds and the other places are loops of ten, so that all sounds
-  together stay below 6.2 MB.
 - **Evening and morning** come with a short sound each, `world/evening` and
   `world/morning`. Like the places, all of this goes down behind a voice, follows the
   volume of the places, and can be replaced by a sound pack.
