@@ -7,6 +7,7 @@ extends SceneTree
 
 const ITEMS: Array[StringName] = [
 	&"copper_goggles", &"bowler_hat", &"straw_boater", &"green_neckerchief", &"brass_bell_collar", &"knitted_scarf",
+	&"railway_spectacles", &"marigold_wreath", &"moth_silk_ribbon", &"antler_badge",
 ]
 const DIRECTIONS: Array[String] = ["down", "left", "right", "up"]
 ## Animation and frame of each picture in the sheets.

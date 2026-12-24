@@ -225,7 +225,7 @@ func _show_sighting(species: CreatureDefinition) -> void:
 	var journal := session.journal
 	var is_seen := journal.has_seen(species.id)
 	var affinities: Array[StringName] = []
-	if journal.has_battled(species.id):
+	if journal.knows_what_hurts(species.id):
 		affinities = species.affinities()
 	_add_name(species.species_name if is_seen else "?", affinities)
 	var mount := PanelContainer.new()
@@ -289,11 +289,11 @@ func _show_notes(species: CreatureDefinition) -> void:
 		_add(_right, &"PencilLabel", "Stand still near one and watch it for a while.")
 	_add_rule(_right)
 	_add_heading("journal_claws", "In battle")
-	if journal.has_battled(species.id):
+	if journal.knows_what_hurts(species.id):
 		_add(_right, &"InkLabel", "Hurt by: %s." % _names_of(FieldJournal.hurt_by(species)))
 		_add(_right, &"InkLabel", "Resists: %s." % _names_of(FieldJournal.resists(species)))
 	else:
-		_add(_right, &"PencilLabel", "Battle one, or beside one, to learn what hurts it.")
+		_add(_right, &"PencilLabel", "Battle one or beside one, or walk far with one.")
 	_add_rule(_right)
 	_add_heading("journal_heart", "As a friend")
 	if journal.has_befriended(species.id):

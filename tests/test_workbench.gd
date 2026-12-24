@@ -252,7 +252,7 @@ func _test_pages() -> void:
 	_bench.open_page("OUTFITS")
 	await _settle()
 	stands = _stands()
-	_expect(stands.size() == 1 + 6 + 6, "the points, six cosmetics, and a dressed one in each pose: %d" % stands.size())
+	_expect(stands.size() == 1 + AttachmentPoints.accessory_ids().size() + 6, "the points, each cosmetic, and a dressed one in each pose: %d" % stands.size())
 	_expect(stands.slice(1).all(func(stand: Stand) -> bool: return not stand.actor.portrait.cosmetic_layer.rects().is_empty()), "everybody wears something")
 	# The mark is where the point of the picture is on the screen: head [15, 9] of a 32 x 32 picture.
 	var feet := ContentCatalog.creature(&"mossling").battle_texture.get_image().get_used_rect()

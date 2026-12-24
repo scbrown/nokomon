@@ -5,7 +5,8 @@ Every rule of [`VISION.md`](../../../VISION.md) and
 and which test holds it. Tests are in `tests/` and named without `test_` and `.gd`;
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
-every file named here exists.
+every file named here exists, but not that a line is true: whoever changes a rule changes
+its line. Every line was last read against the game in December 2026, after the choice on the old path.
 
 ## Closed
 
@@ -25,6 +26,12 @@ every file named here exists.
 | Only friends who stay in the sanctuary rested there. | The party rests on the straw among them. [Picture](../four-promises/resting-2-asleep-1280.png) | `clinic_inside` |
 | The rules knew `OBSERVE`, but no creature used it. | Gloamoth comes to a player who stays still in the ferns, once the familiar glows. [Picture](../four-promises/observing-2-near-1280.png) | `moth_watch` |
 | The design page said that a gamepad can only accept a suggested name. | The page tells of the board of letters. | `dialogue_box` |
+| There was no time of day and no weather, so creatures behaved according to species and home only. | Days, nights and one shower a day. Some sleep, seek shelter, hunt nobody at night, or come only then or in the rain. [Pictures](../time-and-weather/README.md) | `time_and_weather`, `wild_creatures` |
+| There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
+| The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
+| A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Before](../web-speed/sanctuary-before.png), [after](../web-speed/sanctuary-after.png) | `time_and_weather` |
+| Choices changed no routes, and the rival did not battle again. | What is decided about the old path opens or leads around the way through the bank and the field, for the herd as well as for the player. Corin then offers one more battle, with somebody whom the answer has brought. [Pictures](../old-path/README.md) | `old_path` |
+| Only a battle told what hurts a creature. Eight kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
 ## Missing
 
@@ -33,12 +40,13 @@ The game does not do these. None is a part of the first playable prototype in
 
 | Promise in `VISION.md` | What the game does |
 | --- | --- |
-| Creatures behave according to species, environment, weather and time. | According to species and home only. There is no weather and no time of day. |
-| A creature definition refers to sounds, portraits and battle behavior. | It has none of these. There is no sound in the game, the battle picture is the portrait, and all opponents choose by the same rules. |
-| Rarity and habitat tags. | They are in the data and checked, but nothing in the game reads or shows them. |
-| Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. |
-| Adaptations other than light. | Only the glow, as the prototype asks. |
-| Relationships with communities and conservation-minded groups. | None yet. |
+| Creatures behave according to species, environment, weather and time. | Hours and rain change only some of those in Fernwood, Frazel in the icehouse and Drovewyrm. At the farms only the herd has its hour, which is dusk; whoever can be met there minds neither. |
+| A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
+| Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
+| Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
+| Relationships with communities and conservation-minded groups. | People speak for the town, the fields or the herd, and say what they think of a decision. There are no groups, and nobody becomes closer or colder to the player. |
+| Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
+| Desktop builds, a part of the prototype. | All builds are played by a program, the one for Windows only for a moment and without a graphics card. No person has played that one yet. |
 
 ## `VISION.md`
 
@@ -55,7 +63,9 @@ The game does not do these. None is a part of the first playable prototype in
 | Recruitment by observation | `world/features/moth_watch.gd`, `world/behavior/drawn_behavior.gd` | `moth_watch` (**closed**) |
 | Cosmetics change no statistic | `data/wearer.gd`; the engine never reads them | `cosmetics` |
 | Creatures are seen in the world; some run, some come, some stalk and attack; an attack starts an encounter | `world/behavior/` | `creature_behavior`, `wild_creatures` |
+| Some follow the hours and the rain; the story and the hints need nobody who is not always there | `game/world_clock.gd`, `data/spawns/` | `time_and_weather` (**closed**) |
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
+| A creature that has come over and takes food at full health eats from the hand, without a battle | `world/features/hand_feeding.gd` | `hand_feeding` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
 | Befriending by reading signs: Drovewyrm goes behind whoever walks ahead of it | `world/features/drove.gd`, `world/behavior/last_in_line_behavior.gd` | `drovewyrm` |
 | Befriending by coming back, and a friend who stays where it lives: the Tarrier | `world/features/tarry.gd`, `world/behavior/tarry_behavior.gd` | `tarrier` |
@@ -63,7 +73,11 @@ The game does not do these. None is a part of the first playable prototype in
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
 | The familiar goes along, takes no place, never battles | `game/familiar.gd`, `world/features/familiar.gd` | `game_session`, `familiar` |
-| Adaptations are learned for good and never equipped | `world/features/familiar.gd` | `familiar` |
+| Adaptations are learned for good and never equipped: the glow, digging and tracking | `world/features/familiar.gd`, `world/features/burrow.gd`, `world/features/tracking.gd` | `familiar`, `burrow`, `tracking` |
+| Creatures leave tracks where they really walk; age and rain wear them away | `game/track_log.gd`, `world/features/footprints.gd` | `tracking` |
+| Each species has a call; places, blows and menus are heard | `audio/sound.gd`, `data/creatures/` | `sound` (**closed**) |
+| Learning about creatures: a journal that fills by seeing, watching, battling, travelling together and befriending | `game/field_journal.gd`, `world/features/field_notes.gd` | `field_journal` |
+| The page of every friend who can be won without a battle can be filled without one | `game/field_journal.gd` | `field_journal` (**closed**) |
 | 14 affinities, the whole table, two affinities multiply | `data/affinities/`, `battle/battle_rules.gd` | `battle_rules` |
 | Ampust is Ghost and Bug, Srmimilghel is Earth and lives in the clearing | `data/creatures/`, `data/spawns/` | `content`, `world_walks` |
 | Up to six in the party, one active | `game/game_session.gd`, `battle/engine/battle_state.gd` | `game_session`, `battle_engine` |
@@ -78,8 +92,10 @@ The game does not do these. None is a part of the first playable prototype in
 | No item heals; food heals nobody | `data/items/`: there is no such effect | `battle_engine` |
 | Satchel: pockets left, list in the middle, details right with picture, words and action | `ui/inventory/inventory_screen.gd` | `satchel_art`, `item_use` (**closed**) |
 | Content is data with stable IDs | `data/content_catalog.gd` | `content`, `content_export` |
-| Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export` |
-| One settlement and clinic, one biome, six creatures, one rival, one guardian, one decision that changes town and pool | `world/features/` | `clinic`, `encounters`, `water_decision` |
+| Desktop and browser builds, no threads | `export_presets.cfg` | `export_presets`, `content_export`; the builds with `smoke_build.py` |
+| One settlement and clinic, one biome, at least six creatures, one rival, one guardian, one decision that changes town and pool | `world/features/` | `clinic`, `encounters`, `water_decision` |
+| More to find that is no part of the story: the icehouse in the town | `world/features/icehouse.gd` | `icehouse`, `icehouse_changes` |
+| A second region to explore, no part of the story: the farms | `world/features/farms.gd`, `world/scenery/farms_layout.gd` | `farms`, `farm_creatures` |
 
 ## The play-through and its proposals
 
@@ -91,14 +107,15 @@ The game does not do these. None is a part of the first playable prototype in
 | Corin: Gloamoth 6, Cindervole 5, Srmimilghel 6; against six also Brackenewt 6 | `data/encounters/corin_vale.tres` | `reach`, `encounters`, `route_balance` |
 | The hints lead to friends, practice or rest until the party can win, by what it can do and not by a level | `game/readiness.gd`, `game/story_guide.gd` | `story_guide`, `readiness`, `route_balance` |
 | Corin and the familiar say that they would wait, but hold up nobody with two fit creatures | `world/features/rival.gd`, `world/features/guardian.gd` | `encounters` |
-| He only talks until two are fit, can be walked around, and does not battle after the decision | `world/features/rival.gd` | `encounters` |
+| He only talks until two are fit, can be walked around, and does not ask for this battle after the water is decided | `world/features/rival.gd` | `encounters` |
+| Once the old path is decided he offers one more battle: Ringram, Levinback or Galewit first, by the answer, and two more, all at level 8 | `data/encounters/`, `world/features/rival.gd` | `old_path`, `encounter_balance` |
 | Antlermoth: level 13, Mystic and Bug, not befriended, stays in the Hollow | `data/encounters/hollow_guardian.tres`, `world/features/guardian.gd` | `reach`, `encounters` |
 | Strikes until half its HP; then Lowered Crown: half the damage, none dealt, three times as hard after a blow; the intent shows it, the journal warns | `battle/engine/opponent_choice.gd`, `world/features/guardian.gd` | `encounters`, `battle_look` |
 | It is never Poisoned | `data/traits/spring_fed.tres` | `reach` |
 | Three creatures win about two times in three, two one in three, one never | `data/encounters/` | `encounter_balance` |
 | The whole story can be played from start to end with keys | `tests/play/` | `story_player`; the builds with `play_story.py` |
 | 60 to 90 minutes, about 7 wild battles before Corin, most of them against somebody new | `data/spawns/` | `route_balance` |
-| Mossling 7, Cindervole 8, Brackenewt 8 evolve; the others do not | `data/creatures/` | `content` |
+| Mossling 7, Lambcap 7, Cindervole 8, Brackenewt 8, Sparchin 8 evolve; the others do not | `data/creatures/` | `content` |
 
 ## Battle rules
 
@@ -111,12 +128,12 @@ The game does not do these. None is a part of the first playable prototype in
 | A switch uses the turn, a replacement after a faint does not | `battle/engine/battle_state.gd` | `battle_engine` |
 | Withdrawing always works in the wild unless Rooted; never against rival or guardian | `battle/engine/battle_state.gd` | `battle_engine`, `encounters` |
 | Losing costs only the walk; the party wakes healed at the clinic | `main/main.gd` | `clinic` |
-| Food uses the turn, comes first, only in the wild | `battle/engine/battle_state.gd` | `battle_engine` |
+| Food in a battle uses the turn, comes first, only in the wild | `battle/engine/battle_state.gd` | `battle_engine` |
 | End of the turn: healing, then status, the player's side first; if both are down the player has lost | `battle/engine/battle_state.gd` | `battle_engine` |
 | One status at a time; its turns count only on the field | `battle/engine/battle_fighter.gd` | `battle_engine` |
 | The six statuses and their numbers, and which last after the battle | `data/statuses/` | `content`, `battle_engine`, `reach` |
 | The intent shows the kind of move and is kept | `battle/engine/opponent_choice.gd` | `battle_engine`, `battle_look` |
-| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, no recovery in the wild, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
+| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, no recovery in the wild, else the most power, counting affinity and Soaked; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
 | Every move is worth a turn against somebody, none is always the best | `data/moves/` | `move_balance` |
 
 ## Progress
@@ -149,7 +166,9 @@ The game does not do these. None is a part of the first playable prototype in
 | --- | --- | --- |
 | Doors work by walking and by key | `world/features/clinic.gd` | `clinic_inside` |
 | The doctor heals for free, two at a time in the nests | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
-| Resting on the straw in the sanctuary is as good as the doctor | `world/features/clinic.gd`, `world/interiors/clinic_inside.gd` | `clinic_inside` |
+| Resting on the straw in the sanctuary, in the hay at the farms and in the den is as good as the doctor | `world/features/clinic.gd`, `world/features/farms.gd`, `world/features/tunnel.gd` | `clinic_inside`, `farms`, `burrow` |
+| The bed leads to the next morning or evening | `world/features/clinic.gd` | `time_and_weather` |
+| The hour and the rain are seen in the sanctuary, and a familiar that glows lights it | `world/features/daylight.gd` | `time_and_weather` (**closed**) |
 | One treat for a player who has none | `world/features/clinic.gd` | `clinic` (**closed**) |
 | Friends walk about in what they wear, answer, and can be exchanged at the shelter | `world/interiors/clinic_inside.gd` | `clinic_inside`, `party_screen` |
 | Waking beside a bed; a save from inside goes on at the door | `world/features/clinic.gd` | `clinic`, `clinic_inside` |
@@ -179,22 +198,29 @@ The game does not do these. None is a part of the first playable prototype in
 | Nothing is saved during a battle | `game/game_session.gd` | `game_session`, `save_continue` |
 | World facts are bool, int or String | `game/world_state.gd` | `creature_instance` |
 | The sluice: closed by roots, names both costs, asks once more, is final | `world/features/sluice.gd` | `water_decision` |
-| Town: mill, garden, lamps, one biscuit after each rest, not added up | `world/features/town_water.gd` | `water_decision` |
+| Town: mill, garden, lamps, one biscuit after each rest, not added up, and none once the barley has gone | `world/features/town_water.gd` | `water_decision`, `old_path` |
+| The old path: both sides have to be heard and the herd seen, a third answer takes work, and each one changes the farms, the town, the people and the herd for good | `game/path_decision.gd`, `world/features/old_path.gd` | `old_path` |
 | Pool: dry without Brackenewt, or full with a Mirewarden | `world/features/pool_water.gd` | `water_decision` (**closed**) |
 | Features get the key first; nobody is shut in | `world/exploration_world.gd` | `world_features`, `world_walks` |
 | New Game asks and keeps a backup; the pause menu opens only while the player can walk | `ui/start/`, `ui/pause/` | `menus` |
-| The nine steps of the guide, at most 62 letters, nothing about the decision | `game/story_guide.gd` | `story_guide` |
+| Every step of the guide names an act and a place, in at most 62 letters; nothing that gives away either decision | `game/story_guide.gd` | `story_guide` |
 | The hint shows for a while when it changes | `ui/notice/notice_line.gd` | `closing` |
 | The closing scene is played once and thanks everybody by name | `world/features/closing.gd` | `closing` |
 | An old save gets the familiar's default name | `world/features/familiar.gd` | `familiar` |
 | Names of 1 to 12 letters by key, gamepad, mouse and touch | `ui/dialogue/dialogue_box.gd`, `ui/naming/` | `dialogue_box`, `naming_box` |
-| Backdrop by place; every event has its effect; gentle light | `battle/battle_art.gd` | `battle_look`, `battle_effects` |
+| Backdrop by place, hour and rain; every event has its effect; gentle light | `battle/battle_art.gd`, `battle/battle_backdrop.gd` | `battle_look`, `battle_effects`, `battle_hours` |
+| A battle goes on at the reader's pace | `battle/battle_screen.gd` | `reader_pace` |
+| The hour goes on only while the player may walk, and a save keeps it | `game/world_clock.gd` | `time_and_weather` |
 
 ## Map and art
 
 | Rule | Where | Test |
 | --- | --- | --- |
-| Every place of the map can be walked to | `world/scenery/scenery_layout.gd` | `world_walks` |
+| Whoever would answer the key has a mark overhead, and each key is named until it was used once | `world/interact_mark.gd`, `ui/prompts/key_line.gd` | `seeing` |
+| What stands in front of the player or a creature is see-through | `world/scenery/see_through.gd` | `seeing` |
+| Every screen has a layout for an upright window | `view/upright.gd`, `battle/battle_layout.gd` | `upright` |
+| Every place of the map can be walked to, the farms too | `world/scenery/scenery_layout.gd`, `world/scenery/farms_layout.gd` | `world_walks`, `farms` |
+| Night is blue and never black; lamps, windows and a familiar that glows hold it back | `world/features/daylight.gd` | `time_and_weather` |
 | The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |
 | Solid at the base; nothing solid in the home of a creature | `world/scenery/world_scenery.gd` | `world_scenery` |
 | Sizes of creatures, evolved creatures and the guardian | `assets/gen/` | `pixel_creatures`, `evolved_creatures`, `guardian_art` |

@@ -1,8 +1,8 @@
 class_name FieldJournal
 extends RefCounted
 ## What the player knows about each species, as rules without nodes. Seeing one
-## gives its picture, watching it how it lives, battling it what hurts it, and
-## befriending it the rest. All of it is kept as facts of the world state, so a
+## gives its picture, watching it how it lives, battling it or a long way together what
+## hurts it, and befriending it the rest. All of it is kept as facts of the world state, so a
 ## save from before the journal could be read loads as it is.
 
 ## Something new was written down, in words for the player.
@@ -16,6 +16,8 @@ const MET := "journal_met_"
 const WATCHED := "journal_watched_"
 const BATTLED := "journal_battled_"
 const FRIEND := "journal_friend_"
+## Seconds of walking together, at most TRAVEL_SECONDS.
+const TRAVELLED := "journal_travelled_"
 const SHELTERED := "journal_sheltered_"
 ## And one of HOURS between the two, such as journal_hours_asleep_mossling.
 const HOURS_SEEN := "journal_hours_%s_"
@@ -68,6 +70,9 @@ const PARTS: Dictionary[WorldClock.Part, String] = {
 	WorldClock.Part.MORNING: "by day", WorldClock.Part.EVENING: "in the evening", WorldClock.Part.NIGHT: "at night",
 }
 const NOT_MET := "Only from a distance so far."
+## After so much walking with a friend in the party the player knows what hurts it, too.
+## So a page can be filled without a battle by whoever wins friends without one.
+const TRAVEL_SECONDS := 180
 
 ## Friendships that a feature made without a battle, in saves from before the journal.
 const OLD_FRIENDS: Dictionary[StringName, StringName] = {&"brackenewt_joined": &"brackenewt"}
@@ -101,6 +106,15 @@ func has_battled(species: StringName) -> bool:
 	return _fact(BATTLED, species, false) == true
 
 
+func travelled(species: StringName) -> int:
+	return int(_fact(TRAVELLED, species, 0))
+
+
+## What hurts it, from a battle or from a long way together.
+func knows_what_hurts(species: StringName) -> bool:
+	return has_battled(species) or travelled(species) >= TRAVEL_SECONDS
+
+
 func has_befriended(species: StringName) -> bool:
 	return _fact(FRIEND, species, false) == true
 
@@ -113,7 +127,7 @@ func has_sheltered(species: StringName) -> bool:
 ## Nothing is left to learn. Nobody befriends a species that never joins anyone, so
 ## its page is full without that.
 func is_full(species: StringName) -> bool:
-	return has_watched(species) and has_battled(species) and (
+	return has_watched(species) and knows_what_hurts(species) and (
 		has_befriended(species) or not can_befriend(species)
 	)
 
@@ -258,7 +272,6 @@ func note_hour(species: StringName, habit: String) -> void:
 ## ExplorationWorld.battle_place().
 func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, place: String) -> void:
 	var ways := {BattleState.Kind.RIVAL: "rival", BattleState.Kind.GUARDIAN: "guardian"}
-	var names: PackedStringArray = []
 	var learned: Array[StringName] = []
 	for creature: CreatureInstance in opponents + fighters:
 		var species := creature.definition.id
@@ -267,9 +280,33 @@ func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIns
 				_facts.set_fact(SEEN + species, place)
 			note_met(species, ways.get(kind, "reached"))
 		if not has_battled(species):
+			var is_new := not knows_what_hurts(species)
 			_facts.set_fact(BATTLED + species, true)
-			names.append(_name(species))
+			if is_new:
+				learned.append(species)
+	_tell_what_hurts(learned)
+
+
+## `party` has walked together for so many seconds more. Returns whether that has taught
+## the player something.
+func note_travel(party: Array[CreatureInstance], seconds: int) -> bool:
+	# Two of a kind tell no more than one.
+	var together: Dictionary[StringName, bool] = {}
+	for friend in party:
+		together[friend.definition.id] = true
+	var learned: Array[StringName] = []
+	for species in together:
+		if knows_what_hurts(species):
+			continue
+		_facts.set_fact(TRAVELLED + species, mini(travelled(species) + seconds, TRAVEL_SECONDS))
+		if knows_what_hurts(species):
 			learned.append(species)
+	_tell_what_hurts(learned)
+	return not learned.is_empty()
+
+
+func _tell_what_hurts(learned: Array[StringName]) -> void:
+	var names: PackedStringArray = learned.map(_name)
 	if not names.is_empty():
 		var whom := " and ".join(names) if names.size() < 3 else "%d kinds of creatures" % names.size()
 		noted.emit("Field Journal: you have noted what hurts %s." % whom)

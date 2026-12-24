@@ -22,7 +22,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	_expect(AttachmentPoints.accessory_ids().size() == 6, "three head and three neck cosmetics")
+	_expect(AttachmentPoints.accessory_ids().size() == 10, "five head and five neck cosmetics")
 	for creature in ContentCatalog.creatures():
 		for problem in Checks.places(creature):
 			_expect(false, "%s: %s" % [creature.id, problem])
@@ -60,8 +60,8 @@ func _test_hand_drawn(definition: CreatureDefinition) -> void:
 			var place: Rect2 = placed[0][1]
 			var part: Rect2 = placed[0][2]
 			_expect(part == Rect2(Rect2i(part)) and place.size.is_equal_approx(part.size * grain), label + ": whole pixels")
-			# A hat stands on the head with its brim, all else lies on the creature.
-			var touching := Vector2(place.get_center().x, place.end.y - 1.0) if accessory in [&"bowler_hat", &"straw_boater"] else place.get_center()
+			# A hat or a wreath stands on the head with its lower edge, all else lies on the creature.
+			var touching := Vector2(place.get_center().x, place.end.y - 1.0) if accessory in [&"bowler_hat", &"straw_boater", &"marigold_wreath"] else place.get_center()
 			_expect(image.get_pixelv(Vector2i(touching)).a > 0.0, label + ": it touches")
 			if point_name != &"neck":
 				continue
@@ -105,7 +105,7 @@ func _test_familiar() -> void:
 					var is_back: bool = String(placed[0][0]).ends_with("_back")
 					_expect(is_back == (has_back and animation.ends_with("_up")), "%s: the right side of %s" % [label, accessory])
 					checked += 1
-	_expect(checked == 16 * 49 * 6, "sixteen looks, 49 frames, six cosmetics: %d" % checked)
+	_expect(checked == 16 * 49 * 10, "sixteen looks, 49 frames, ten cosmetics: %d" % checked)
 
 
 func _image(path: String) -> Image:

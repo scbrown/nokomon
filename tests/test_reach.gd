@@ -4,6 +4,7 @@ extends SceneTree
 
 const Checks := preload("res://workbench/creature_checks.gd")
 const Keepsakes := preload("res://src/world/features/keepsakes.gd")
+const Milliner := preload("res://src/world/features/milliner.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
 const Pond := preload("res://src/world/features/pond.gd")
@@ -79,6 +80,12 @@ func _test_moves_and_traits() -> void:
 
 func _test_items() -> void:
 	var found := Keepsakes.KEEPSAKES.map(func(keepsake: Dictionary) -> StringName: return keepsake.item)
+	found.append_array(Milliner.FINDS.keys())
+	# The milliner makes each piece from something that is found once.
+	for piece in Millinery.PIECES:
+		_expect(found.has(Millinery.PIECES[piece].material), "%s can be made" % piece)
+		_expect(InventoryScreen.STARTING_QUANTITIES.has(Millinery.PIECES[piece].get("also", &"copper_scrap")), "%s: the rest is there from the start" % piece)
+		found.append(piece)
 	for item in ContentCatalog.items():
 		_expect(InventoryScreen.STARTING_QUANTITIES.has(item.id) != found.has(item.id), "%s is there from the start or found once" % item.id)
 	# What lies somewhere was where its text says; a present names who gives it.
@@ -88,6 +95,12 @@ func _test_items() -> void:
 		var word: String = keepsake.get("person", words.get(keepsake.item, "?"))
 		_expect(description.contains(word), "%s and '%s': %s" % [keepsake.item, word, description])
 		_expect(keepsake.has("person") or keepsake.lines[0].contains(word), "%s is found there" % keepsake.item)
+	# So do a material and what is made of it.
+	var origins := {&"bottle_glass": "end of the rails", &"marsh_marigold": "shore of the pool", &"empty_cocoon": "moth grove", &"shed_antler": "from the Hollow"}
+	for piece in Millinery.PIECES:
+		var material: StringName = Millinery.PIECES[piece].material
+		for id: StringName in [piece, material]:
+			_expect(ContentCatalog.item(id).description.contains(origins[material]), "%s is from the %s" % [id, origins[material]])
 
 
 ## Each effect is named, and nothing is promised that no effect does.

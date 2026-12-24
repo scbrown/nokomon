@@ -1,0 +1,457 @@
+// What the milliner of Brassleaf makes: two things for the head, two for the neck. The
+// origin is the pixel that sits on the wearer's head or neck point. <id>_back is for the
+// familiar seen from behind, <id>_<creature> is cut for that creature. The bands of the
+// round and the hand-drawn creatures run as those of the bell collar do.
+// Every colour comes from the earthy palette.
+
+// A ring of marsh marigolds and their leaves, tied behind. The origin is the middle of its
+// lower edge.
+{
+  type: "sprite", name: "marigold_wreath", size: [13, 5],
+  palette: {edge: "#172422", petal: "#ffd16a", petal_shade: "#edbd60", heart: "#8d4b31", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  metadata: {origin: [6, 4]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [5, 0, 3, 1]}, {rect: [9, 0, 3, 1]}, {rect: [0, 1, 1, 3]}, {rect: [4, 1, 1, 1]}, {rect: [8, 1, 1, 1]}, {rect: [12, 1, 1, 3]}, {rect: [1, 4, 11, 1]}]},
+    petal: {union: [{rect: [2, 1, 1, 1]}, {rect: [6, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [5, 2, 1, 1]}, {rect: [9, 2, 1, 1]}]},
+    petal_shade: {union: [{rect: [3, 2, 1, 1]}, {rect: [7, 2, 1, 1]}, {rect: [11, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [6, 3, 1, 1]}, {rect: [10, 3, 1, 1]}]},
+    heart: {union: [{rect: [2, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [10, 2, 1, 1]}]},
+    leaf: {union: [{rect: [4, 2, 1, 2]}, {rect: [8, 2, 1, 2]}, {rect: [1, 3, 1, 1]}, {rect: [5, 3, 1, 1]}, {rect: [9, 3, 1, 1]}]},
+    leaf_dark: {union: [{rect: [1, 1, 1, 1]}, {rect: [3, 1, 1, 1]}, {rect: [5, 1, 1, 1]}, {rect: [7, 1, 1, 1]}, {rect: [9, 1, 1, 1]}, {rect: [11, 1, 1, 1]}, {rect: [3, 3, 1, 1]}, {rect: [7, 3, 1, 1]}, {rect: [11, 3, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "marigold_wreath_back", size: [13, 5],
+  palette: {edge: "#172422", silk_light: "#e2d3ad", petal: "#ffd16a", petal_shade: "#edbd60", leaf: "#6f9d55", leaf_dark: "#285f52"},
+  metadata: {origin: [6, 4]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [5, 0, 3, 1]}, {rect: [9, 0, 3, 1]}, {rect: [0, 1, 1, 3]}, {rect: [4, 1, 1, 1]}, {rect: [8, 1, 1, 1]}, {rect: [12, 1, 1, 3]}, {rect: [6, 3, 1, 2]}, {rect: [1, 4, 5, 1]}, {rect: [7, 4, 5, 1]}]},
+    silk_light: {union: [{rect: [6, 2, 1, 1]}, {rect: [5, 3, 1, 1]}, {rect: [7, 3, 1, 1]}]},
+    petal: {union: [{rect: [2, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [3, 2, 1, 1]}, {rect: [9, 2, 1, 1]}, {rect: [11, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [10, 3, 1, 1]}]},
+    petal_shade: {union: [{rect: [2, 2, 1, 1]}, {rect: [10, 2, 1, 1]}]},
+    leaf: {union: [{rect: [6, 1, 1, 1]}, {rect: [4, 2, 1, 2]}, {rect: [8, 2, 1, 2]}, {rect: [1, 3, 1, 1]}, {rect: [11, 3, 1, 1]}]},
+    leaf_dark: {union: [{rect: [1, 1, 1, 1]}, {rect: [3, 1, 1, 1]}, {rect: [5, 1, 1, 2]}, {rect: [7, 1, 1, 2]}, {rect: [9, 1, 1, 1]}, {rect: [11, 1, 1, 1]}, {rect: [3, 3, 1, 1]}, {rect: [9, 3, 1, 1]}]},
+  },
+}
+
+// Two lenses of green bottle glass in brass wire. The origin is on the bridge.
+// Everybody has eyes somewhere else, so there is a cut for every creature, made to its
+// first standing picture.
+{
+  type: "sprite", name: "railway_spectacles", size: [9, 4],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [4, 1]},
+  regions: {
+    rim: {union: [{rect: [2, 0, 1, 1]}, {rect: [7, 0, 1, 1]}, {rect: [3, 1, 2, 1]}, {rect: [8, 1, 1, 2]}, {rect: [0, 2, 1, 1]}, {rect: [3, 2, 1, 1]}, {rect: [5, 2, 1, 1]}, {rect: [1, 3, 2, 1]}, {rect: [6, 3, 2, 1]}]},
+    rim_light: {union: [{rect: [1, 0, 1, 1]}, {rect: [6, 0, 1, 1]}, {rect: [0, 1, 1, 1]}, {rect: [5, 1, 1, 1]}]},
+    glass: {union: [{rect: [2, 1, 1, 2]}, {rect: [7, 1, 1, 2]}, {rect: [1, 2, 1, 1]}, {rect: [6, 2, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [6, 1, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_back", size: [9, 2],
+  palette: {edge: "#172422", rim: "#b88b4d", rim_light: "#ffd16a"},
+  metadata: {origin: [4, 0]},
+  regions: {
+    edge: {rect: [0, 1, 9, 1]},
+    rim: {rect: [3, 0, 6, 1]},
+    rim_light: {rect: [0, 0, 3, 1]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_brackenewt", size: [10, 7],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 4, 3, 1]}, {rect: [9, 4, 1, 2]}, {rect: [3, 5, 1, 1]}, {rect: [1, 6, 2, 1]}, {rect: [7, 6, 2, 1]}]},
+    rim_light: {union: [{rect: [1, 3, 2, 1]}, {rect: [7, 3, 2, 1]}, {rect: [0, 4, 1, 2]}, {rect: [6, 4, 1, 2]}]},
+    glass: {union: [{rect: [2, 4, 1, 2]}, {rect: [8, 4, 1, 2]}, {rect: [1, 5, 1, 1]}, {rect: [7, 5, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 4, 1, 1]}, {rect: [7, 4, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_cindervole", size: [11, 10],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 5, 1, 1]}, {rect: [9, 5, 1, 1]}, {rect: [4, 6, 2, 1]}, {rect: [10, 6, 1, 3]}, {rect: [4, 7, 1, 2]}, {rect: [0, 8, 1, 1]}, {rect: [6, 8, 1, 1]}, {rect: [1, 9, 3, 1]}, {rect: [7, 9, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 5, 2, 1]}, {rect: [7, 5, 2, 1]}, {rect: [0, 6, 1, 2]}, {rect: [6, 6, 1, 2]}]},
+    glass: {union: [{rect: [3, 6, 1, 3]}, {rect: [9, 6, 1, 3]}, {rect: [2, 7, 1, 2]}, {rect: [8, 7, 1, 2]}, {rect: [1, 8, 1, 1]}, {rect: [7, 8, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 6, 2, 1]}, {rect: [7, 6, 2, 1]}, {rect: [1, 7, 1, 1]}, {rect: [7, 7, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_frazel", size: [8, 5],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [3, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 2, 5, 1]}, {rect: [3, 3, 1, 1]}, {rect: [1, 4, 2, 1]}]},
+    rim_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [0, 2, 1, 2]}]},
+    glass: {union: [{rect: [2, 2, 1, 2]}, {rect: [1, 3, 1, 1]}]},
+    glass_light: {rect: [1, 2, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_galewit", size: [7, 6],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [2, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 3, 4, 1]}, {rect: [3, 4, 1, 1]}, {rect: [1, 5, 2, 1]}]},
+    rim_light: {union: [{rect: [1, 2, 2, 1]}, {rect: [0, 3, 1, 2]}]},
+    glass: {union: [{rect: [2, 3, 1, 2]}, {rect: [1, 4, 1, 1]}]},
+    glass_light: {rect: [1, 3, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_gloamoth", size: [7, 4],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass_light: "#9dbc73"},
+  metadata: {origin: [3, 0]},
+  regions: {
+    rim: {union: [{rect: [2, 1, 1, 3]}, {rect: [6, 1, 1, 3]}, {rect: [3, 2, 1, 1]}, {rect: [0, 3, 2, 1]}, {rect: [4, 3, 2, 1]}]},
+    rim_light: {union: [{rect: [0, 1, 2, 1]}, {rect: [4, 1, 2, 1]}, {rect: [0, 2, 1, 1]}, {rect: [4, 2, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 2, 1, 1]}, {rect: [5, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_lambcap", size: [9, 15],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [4, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 10, 1, 1]}, {rect: [4, 11, 5, 1]}, {rect: [4, 12, 1, 2]}, {rect: [0, 13, 1, 1]}, {rect: [1, 14, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 10, 2, 1]}, {rect: [0, 11, 1, 2]}]},
+    glass: {union: [{rect: [3, 11, 1, 3]}, {rect: [2, 12, 1, 2]}, {rect: [1, 13, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 11, 2, 1]}, {rect: [1, 12, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_mossling", size: [12, 10],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 5, 1, 1]}, {rect: [10, 5, 1, 1]}, {rect: [4, 6, 3, 1]}, {rect: [11, 6, 1, 3]}, {rect: [4, 7, 1, 2]}, {rect: [0, 8, 1, 1]}, {rect: [7, 8, 1, 1]}, {rect: [1, 9, 3, 1]}, {rect: [8, 9, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 5, 2, 1]}, {rect: [8, 5, 2, 1]}, {rect: [0, 6, 1, 2]}, {rect: [7, 6, 1, 2]}]},
+    glass: {union: [{rect: [3, 6, 1, 3]}, {rect: [10, 6, 1, 3]}, {rect: [2, 7, 1, 2]}, {rect: [9, 7, 1, 2]}, {rect: [1, 8, 1, 1]}, {rect: [8, 8, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 6, 2, 1]}, {rect: [8, 6, 2, 1]}, {rect: [1, 7, 1, 1]}, {rect: [8, 7, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_sparchin", size: [9, 7],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [4, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 2, 1, 1]}, {rect: [4, 3, 5, 1]}, {rect: [4, 4, 1, 2]}, {rect: [0, 5, 1, 1]}, {rect: [1, 6, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 2, 2, 1]}, {rect: [0, 3, 1, 2]}]},
+    glass: {union: [{rect: [3, 3, 1, 3]}, {rect: [2, 4, 1, 2]}, {rect: [1, 5, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 3, 2, 1]}, {rect: [1, 4, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_kilnvole", size: [18, 14],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [8, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 8, 1, 1]}, {rect: [16, 8, 1, 1]}, {rect: [5, 9, 1, 4]}, {rect: [17, 9, 1, 4]}, {rect: [6, 10, 6, 1]}, {rect: [0, 12, 1, 1]}, {rect: [12, 12, 1, 1]}, {rect: [1, 13, 4, 1]}, {rect: [13, 13, 4, 1]}]},
+    rim_light: {union: [{rect: [1, 8, 3, 1]}, {rect: [13, 8, 3, 1]}, {rect: [0, 9, 1, 3]}, {rect: [12, 9, 1, 3]}]},
+    glass: {union: [{rect: [3, 9, 2, 4]}, {rect: [15, 9, 2, 4]}, {rect: [2, 10, 1, 3]}, {rect: [14, 10, 1, 3]}, {rect: [1, 11, 1, 2]}, {rect: [13, 11, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 9, 2, 1]}, {rect: [13, 9, 2, 1]}, {rect: [1, 10, 1, 1]}, {rect: [13, 10, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_levinback", size: [12, 9],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [5, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 3, 1, 1]}, {rect: [5, 4, 7, 1]}, {rect: [5, 5, 1, 3]}, {rect: [0, 7, 1, 1]}, {rect: [1, 8, 4, 1]}]},
+    rim_light: {union: [{rect: [1, 3, 3, 1]}, {rect: [0, 4, 1, 3]}]},
+    glass: {union: [{rect: [3, 4, 2, 4]}, {rect: [2, 5, 1, 3]}, {rect: [1, 6, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 4, 2, 1]}, {rect: [1, 5, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_mirewarden", size: [20, 9],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [9, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 3, 1, 1]}, {rect: [18, 3, 1, 1]}, {rect: [5, 4, 1, 4]}, {rect: [19, 4, 1, 4]}, {rect: [6, 5, 8, 1]}, {rect: [0, 7, 1, 1]}, {rect: [14, 7, 1, 1]}, {rect: [1, 8, 4, 1]}, {rect: [15, 8, 4, 1]}]},
+    rim_light: {union: [{rect: [1, 3, 3, 1]}, {rect: [15, 3, 3, 1]}, {rect: [0, 4, 1, 3]}, {rect: [14, 4, 1, 3]}]},
+    glass: {union: [{rect: [3, 4, 2, 4]}, {rect: [17, 4, 2, 4]}, {rect: [2, 5, 1, 3]}, {rect: [16, 5, 1, 3]}, {rect: [1, 6, 1, 2]}, {rect: [15, 6, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 4, 2, 1]}, {rect: [15, 4, 2, 1]}, {rect: [1, 5, 1, 1]}, {rect: [15, 5, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_mossbarrow", size: [19, 11],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [7, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 5, 1, 1]}, {rect: [17, 5, 1, 1]}, {rect: [5, 6, 1, 4]}, {rect: [18, 6, 1, 4]}, {rect: [6, 7, 7, 1]}, {rect: [0, 9, 1, 1]}, {rect: [13, 9, 1, 1]}, {rect: [1, 10, 4, 1]}, {rect: [14, 10, 4, 1]}]},
+    rim_light: {union: [{rect: [1, 5, 3, 1]}, {rect: [14, 5, 3, 1]}, {rect: [0, 6, 1, 3]}, {rect: [13, 6, 1, 3]}]},
+    glass: {union: [{rect: [3, 6, 2, 4]}, {rect: [16, 6, 2, 4]}, {rect: [2, 7, 1, 3]}, {rect: [15, 7, 1, 3]}, {rect: [1, 8, 1, 2]}, {rect: [14, 8, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 6, 2, 1]}, {rect: [14, 6, 2, 1]}, {rect: [1, 7, 1, 1]}, {rect: [14, 7, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_drovewyrm", size: [15, 6],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [4, 0, 2, 1]}, {rect: [6, 1, 1, 4]}, {rect: [7, 2, 8, 1]}, {rect: [0, 4, 1, 1]}, {rect: [1, 5, 5, 1]}]},
+    rim_light: {union: [{rect: [1, 0, 3, 1]}, {rect: [0, 1, 1, 3]}]},
+    glass: {union: [{rect: [3, 1, 3, 4]}, {rect: [2, 2, 1, 3]}, {rect: [1, 3, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [1, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_ringram", size: [7, 9],
+  palette: {rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    rim: {union: [{rect: [3, 3, 1, 1]}, {rect: [4, 4, 3, 1]}, {rect: [4, 5, 1, 3]}, {rect: [0, 7, 1, 1]}, {rect: [1, 8, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 3, 2, 1]}, {rect: [0, 4, 1, 3]}]},
+    glass: {union: [{rect: [3, 4, 1, 4]}, {rect: [2, 5, 1, 3]}, {rect: [1, 6, 1, 2]}]},
+    glass_light: {union: [{rect: [1, 4, 2, 1]}, {rect: [1, 5, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "railway_spectacles_srmimilghel", size: [13, 8],
+  palette: {edge: "#172422", rim: "#b88b4d", rim_light: "#ffd16a", glass: "#285f52", glass_light: "#9dbc73"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 1, 3, 1]}, {rect: [9, 1, 3, 1]}, {rect: [0, 2, 1, 1]}, {rect: [4, 2, 1, 1]}, {rect: [8, 2, 1, 1]}, {rect: [12, 2, 1, 1]}, {rect: [0, 6, 1, 1]}, {rect: [4, 6, 1, 1]}, {rect: [8, 6, 1, 1]}, {rect: [12, 6, 1, 1]}, {rect: [1, 7, 3, 1]}, {rect: [9, 7, 3, 1]}]},
+    rim: {union: [{rect: [2, 0, 1, 1]}, {rect: [4, 0, 1, 1]}, {rect: [8, 0, 1, 1]}, {rect: [10, 0, 1, 1]}, {rect: [3, 2, 1, 1]}, {rect: [11, 2, 1, 1]}, {rect: [4, 3, 1, 3]}, {rect: [6, 3, 1, 1]}, {rect: [12, 3, 1, 3]}, {rect: [0, 4, 1, 2]}, {rect: [5, 4, 1, 1]}, {rect: [7, 4, 2, 1]}, {rect: [8, 5, 1, 1]}, {rect: [1, 6, 3, 1]}, {rect: [9, 6, 3, 1]}]},
+    rim_light: {union: [{rect: [1, 2, 2, 1]}, {rect: [9, 2, 2, 1]}, {rect: [0, 3, 1, 1]}, {rect: [8, 3, 1, 1]}]},
+    glass: {union: [{rect: [3, 3, 1, 3]}, {rect: [11, 3, 1, 3]}, {rect: [2, 4, 1, 2]}, {rect: [10, 4, 1, 2]}, {rect: [1, 5, 1, 1]}, {rect: [9, 5, 1, 1]}]},
+    glass_light: {union: [{rect: [1, 3, 2, 1]}, {rect: [9, 3, 2, 1]}, {rect: [1, 4, 1, 1]}, {rect: [9, 4, 1, 1]}]},
+  },
+}
+
+// A bow of moth silk, dyed violet. The origin is above the knot.
+{
+  type: "sprite", name: "moth_silk_ribbon", size: [11, 7],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [7, 0, 3, 1]}, {rect: [0, 1, 1, 3]}, {rect: [4, 1, 3, 1]}, {rect: [10, 1, 1, 3]}, {rect: [4, 3, 3, 1]}, {rect: [1, 4, 2, 1]}, {rect: [5, 4, 1, 1]}, {rect: [8, 4, 2, 1]}, {rect: [2, 5, 1, 2]}, {rect: [4, 5, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [8, 5, 1, 2]}, {rect: [3, 6, 1, 1]}, {rect: [7, 6, 1, 1]}]},
+    silk: {union: [{rect: [3, 1, 1, 5]}, {rect: [7, 1, 3, 3]}, {rect: [2, 2, 1, 2]}, {rect: [1, 3, 1, 1]}, {rect: [4, 4, 1, 1]}, {rect: [6, 4, 2, 1]}, {rect: [7, 5, 1, 1]}]},
+    silk_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [1, 2, 1, 1]}, {rect: [5, 2, 1, 1]}]},
+    silk_shade: {union: [{rect: [4, 2, 1, 1]}, {rect: [6, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_back", size: [11, 3],
+  palette: {edge: "#172422", silk: "#75638f"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 11, 1]}, {rect: [0, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [1, 2, 9, 1]}]},
+    silk: {rect: [1, 1, 9, 1]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_cindervole", size: [20, 7],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [10, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [5, 0, 3, 1]}, {rect: [11, 0, 3, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 2, 1]}, {rect: [8, 1, 3, 1]}, {rect: [14, 1, 3, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [4, 2, 1, 2]}, {rect: [14, 2, 1, 2]}, {rect: [17, 2, 2, 1]}, {rect: [3, 3, 1, 1]}, {rect: [8, 3, 3, 1]}, {rect: [15, 3, 2, 1]}, {rect: [5, 4, 2, 1]}, {rect: [9, 4, 1, 1]}, {rect: [12, 4, 2, 1]}, {rect: [6, 5, 1, 2]}, {rect: [8, 5, 1, 1]}, {rect: [10, 5, 1, 1]}, {rect: [12, 5, 1, 2]}, {rect: [7, 6, 1, 1]}, {rect: [11, 6, 1, 1]}]},
+    silk: {union: [{rect: [1, 1, 2, 1]}, {rect: [7, 1, 1, 5]}, {rect: [11, 1, 3, 3]}, {rect: [17, 1, 2, 1]}, {rect: [3, 2, 1, 1]}, {rect: [6, 2, 1, 2]}, {rect: [15, 2, 2, 1]}, {rect: [5, 3, 1, 1]}, {rect: [8, 4, 1, 1]}, {rect: [10, 4, 2, 1]}, {rect: [11, 5, 1, 1]}]},
+    silk_light: {union: [{rect: [5, 1, 2, 1]}, {rect: [5, 2, 1, 1]}, {rect: [9, 2, 1, 1]}]},
+    silk_shade: {union: [{rect: [8, 2, 1, 1]}, {rect: [10, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_mossling", size: [18, 7],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [9, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [4, 0, 3, 1]}, {rect: [10, 0, 3, 1]}, {rect: [16, 0, 1, 1]}, {rect: [0, 1, 1, 1]}, {rect: [2, 1, 2, 1]}, {rect: [7, 1, 3, 1]}, {rect: [13, 1, 3, 1]}, {rect: [17, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [3, 2, 1, 2]}, {rect: [13, 2, 1, 2]}, {rect: [16, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [7, 3, 3, 1]}, {rect: [14, 3, 2, 1]}, {rect: [4, 4, 2, 1]}, {rect: [8, 4, 1, 1]}, {rect: [11, 4, 2, 1]}, {rect: [5, 5, 1, 2]}, {rect: [7, 5, 1, 1]}, {rect: [9, 5, 1, 1]}, {rect: [11, 5, 1, 2]}, {rect: [6, 6, 1, 1]}, {rect: [10, 6, 1, 1]}]},
+    silk: {union: [{rect: [1, 1, 1, 1]}, {rect: [6, 1, 1, 5]}, {rect: [10, 1, 3, 3]}, {rect: [16, 1, 1, 1]}, {rect: [2, 2, 1, 1]}, {rect: [5, 2, 1, 2]}, {rect: [14, 2, 2, 1]}, {rect: [4, 3, 1, 1]}, {rect: [7, 4, 1, 1]}, {rect: [9, 4, 2, 1]}, {rect: [10, 5, 1, 1]}]},
+    silk_light: {union: [{rect: [4, 1, 2, 1]}, {rect: [4, 2, 1, 1]}, {rect: [8, 2, 1, 1]}]},
+    silk_shade: {union: [{rect: [7, 2, 1, 1]}, {rect: [9, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_kilnvole", size: [35, 10],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [15, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [32, 0, 2, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 6, 1]}, {rect: [10, 1, 4, 1]}, {rect: [19, 1, 4, 1]}, {rect: [26, 1, 6, 1]}, {rect: [34, 1, 1, 2]}, {rect: [8, 2, 2, 1]}, {rect: [14, 2, 5, 1]}, {rect: [23, 2, 3, 1]}, {rect: [1, 3, 1, 1]}, {rect: [9, 3, 1, 3]}, {rect: [23, 3, 1, 3]}, {rect: [32, 3, 2, 1]}, {rect: [2, 4, 6, 1]}, {rect: [26, 4, 6, 1]}, {rect: [8, 5, 1, 1]}, {rect: [14, 5, 2, 1]}, {rect: [17, 5, 2, 1]}, {rect: [24, 5, 2, 1]}, {rect: [10, 6, 4, 1]}, {rect: [16, 6, 1, 1]}, {rect: [19, 6, 4, 1]}, {rect: [12, 7, 1, 1]}, {rect: [15, 7, 1, 1]}, {rect: [17, 7, 1, 1]}, {rect: [20, 7, 1, 1]}, {rect: [11, 8, 1, 2]}, {rect: [14, 8, 1, 1]}, {rect: [18, 8, 1, 1]}, {rect: [21, 8, 1, 2]}, {rect: [12, 9, 2, 1]}, {rect: [19, 9, 2, 1]}]},
+    silk: {union: [{rect: [1, 1, 1, 2]}, {rect: [32, 1, 2, 2]}, {rect: [2, 2, 6, 2]}, {rect: [13, 2, 1, 4]}, {rect: [19, 2, 4, 4]}, {rect: [26, 2, 6, 2]}, {rect: [8, 3, 1, 2]}, {rect: [11, 3, 2, 3]}, {rect: [14, 3, 1, 1]}, {rect: [18, 3, 1, 1]}, {rect: [24, 3, 2, 2]}, {rect: [10, 5, 1, 1]}, {rect: [14, 6, 2, 1]}, {rect: [17, 6, 2, 1]}, {rect: [13, 7, 2, 1]}, {rect: [18, 7, 2, 1]}, {rect: [12, 8, 2, 1]}, {rect: [19, 8, 2, 1]}]},
+    silk_light: {union: [{rect: [10, 2, 3, 1]}, {rect: [10, 3, 1, 2]}, {rect: [16, 3, 1, 2]}]},
+    silk_shade: {union: [{rect: [15, 3, 1, 2]}, {rect: [17, 3, 1, 2]}, {rect: [14, 4, 1, 1]}, {rect: [18, 4, 1, 1]}, {rect: [16, 5, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_mossbarrow", size: [36, 9],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [13, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 5, 1]}, {rect: [8, 0, 4, 1]}, {rect: [17, 0, 4, 1]}, {rect: [30, 0, 5, 1]}, {rect: [0, 1, 1, 1]}, {rect: [6, 1, 2, 1]}, {rect: [12, 1, 5, 1]}, {rect: [21, 1, 9, 1]}, {rect: [35, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [7, 2, 1, 3]}, {rect: [21, 2, 1, 3]}, {rect: [34, 2, 1, 1]}, {rect: [2, 3, 4, 1]}, {rect: [30, 3, 4, 1]}, {rect: [6, 4, 1, 1]}, {rect: [12, 4, 2, 1]}, {rect: [15, 4, 2, 1]}, {rect: [22, 4, 8, 1]}, {rect: [8, 5, 4, 1]}, {rect: [14, 5, 1, 1]}, {rect: [17, 5, 4, 1]}, {rect: [10, 6, 1, 1]}, {rect: [13, 6, 1, 1]}, {rect: [15, 6, 1, 1]}, {rect: [18, 6, 1, 1]}, {rect: [9, 7, 1, 2]}, {rect: [12, 7, 1, 1]}, {rect: [16, 7, 1, 1]}, {rect: [19, 7, 1, 2]}, {rect: [10, 8, 2, 1]}, {rect: [17, 8, 2, 1]}]},
+    silk: {union: [{rect: [1, 1, 5, 1]}, {rect: [11, 1, 1, 4]}, {rect: [17, 1, 4, 4]}, {rect: [30, 1, 5, 1]}, {rect: [2, 2, 5, 1]}, {rect: [9, 2, 2, 3]}, {rect: [12, 2, 1, 1]}, {rect: [16, 2, 1, 1]}, {rect: [22, 2, 12, 1]}, {rect: [6, 3, 1, 1]}, {rect: [22, 3, 8, 1]}, {rect: [8, 4, 1, 1]}, {rect: [12, 5, 2, 1]}, {rect: [15, 5, 2, 1]}, {rect: [11, 6, 2, 1]}, {rect: [16, 6, 2, 1]}, {rect: [10, 7, 2, 1]}, {rect: [17, 7, 2, 1]}]},
+    silk_light: {union: [{rect: [8, 1, 3, 1]}, {rect: [8, 2, 1, 2]}, {rect: [14, 2, 1, 2]}]},
+    silk_shade: {union: [{rect: [13, 2, 1, 2]}, {rect: [15, 2, 1, 2]}, {rect: [12, 3, 1, 1]}, {rect: [16, 3, 1, 1]}, {rect: [14, 4, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_mirewarden", size: [17, 7],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [6, 1]},
+  regions: {
+    edge: {union: [{rect: [3, 0, 3, 1]}, {rect: [9, 0, 3, 1]}, {rect: [1, 1, 2, 1]}, {rect: [6, 1, 3, 1]}, {rect: [12, 1, 4, 1]}, {rect: [0, 2, 1, 2]}, {rect: [2, 2, 1, 3]}, {rect: [12, 2, 1, 3]}, {rect: [16, 2, 1, 2]}, {rect: [6, 3, 3, 1]}, {rect: [1, 4, 1, 1]}, {rect: [3, 4, 2, 1]}, {rect: [7, 4, 1, 1]}, {rect: [10, 4, 2, 1]}, {rect: [13, 4, 3, 1]}, {rect: [4, 5, 1, 2]}, {rect: [6, 5, 1, 1]}, {rect: [8, 5, 1, 1]}, {rect: [10, 5, 1, 2]}, {rect: [5, 6, 1, 1]}, {rect: [9, 6, 1, 1]}]},
+    silk: {union: [{rect: [5, 1, 1, 5]}, {rect: [9, 1, 3, 3]}, {rect: [1, 2, 1, 2]}, {rect: [4, 2, 1, 2]}, {rect: [13, 2, 3, 2]}, {rect: [3, 3, 1, 1]}, {rect: [6, 4, 1, 1]}, {rect: [8, 4, 2, 1]}, {rect: [9, 5, 1, 1]}]},
+    silk_light: {union: [{rect: [3, 1, 2, 1]}, {rect: [3, 2, 1, 1]}, {rect: [7, 2, 1, 1]}]},
+    silk_shade: {union: [{rect: [6, 2, 1, 1]}, {rect: [8, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_srmimilghel", size: [50, 7],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [25, 1]},
+  regions: {
+    edge: {union: [{rect: [20, 0, 3, 1]}, {rect: [26, 0, 3, 1]}, {rect: [0, 1, 20, 1]}, {rect: [23, 1, 3, 1]}, {rect: [29, 1, 21, 1]}, {rect: [19, 2, 1, 3]}, {rect: [29, 2, 1, 3]}, {rect: [23, 3, 3, 1]}, {rect: [0, 4, 19, 1]}, {rect: [20, 4, 2, 1]}, {rect: [24, 4, 1, 1]}, {rect: [27, 4, 2, 1]}, {rect: [30, 4, 20, 1]}, {rect: [21, 5, 1, 2]}, {rect: [23, 5, 1, 1]}, {rect: [25, 5, 1, 1]}, {rect: [27, 5, 1, 2]}, {rect: [22, 6, 1, 1]}, {rect: [26, 6, 1, 1]}]},
+    silk: {union: [{rect: [22, 1, 1, 5]}, {rect: [26, 1, 3, 3]}, {rect: [0, 2, 19, 2]}, {rect: [21, 2, 1, 2]}, {rect: [30, 2, 20, 2]}, {rect: [20, 3, 1, 1]}, {rect: [23, 4, 1, 1]}, {rect: [25, 4, 2, 1]}, {rect: [26, 5, 1, 1]}]},
+    silk_light: {union: [{rect: [20, 1, 2, 1]}, {rect: [20, 2, 1, 1]}, {rect: [24, 2, 1, 1]}]},
+    silk_shade: {union: [{rect: [23, 2, 1, 1]}, {rect: [25, 2, 1, 1]}]},
+  },
+}
+{
+  type: "sprite", name: "moth_silk_ribbon_ampust", size: [11, 18],
+  palette: {edge: "#172422", silk: "#75638f", silk_light: "#e2d3ad", silk_shade: "#4a2c23"},
+  metadata: {origin: [3, 13]},
+  regions: {
+    edge: {union: [{rect: [7, 0, 1, 4]}, {rect: [10, 0, 1, 4]}, {rect: [6, 4, 1, 3]}, {rect: [9, 4, 1, 3]}, {rect: [5, 7, 1, 3]}, {rect: [8, 7, 1, 3]}, {rect: [4, 10, 1, 2]}, {rect: [7, 10, 1, 2]}, {rect: [3, 12, 1, 3]}, {rect: [6, 12, 1, 1]}, {rect: [1, 13, 2, 1]}, {rect: [4, 13, 2, 1]}, {rect: [0, 14, 1, 2]}, {rect: [6, 14, 1, 2]}, {rect: [1, 16, 1, 2]}, {rect: [3, 16, 1, 1]}, {rect: [5, 16, 1, 2]}, {rect: [2, 17, 1, 1]}, {rect: [4, 17, 1, 1]}]},
+    silk: {union: [{rect: [8, 0, 2, 4]}, {rect: [7, 4, 2, 3]}, {rect: [6, 7, 2, 3]}, {rect: [5, 10, 2, 2]}, {rect: [4, 12, 2, 1]}, {rect: [2, 14, 1, 1]}, {rect: [4, 14, 2, 1]}, {rect: [1, 15, 1, 1]}, {rect: [5, 15, 1, 1]}, {rect: [2, 16, 1, 1]}, {rect: [4, 16, 1, 1]}]},
+    silk_light: {union: [{rect: [1, 14, 1, 1]}, {rect: [3, 15, 1, 1]}]},
+    silk_shade: {union: [{rect: [2, 15, 1, 1]}, {rect: [4, 15, 1, 1]}]},
+  },
+}
+
+// A slice of antler in a copper rim, on a green cord. The origin is above the badge.
+{
+  type: "sprite", name: "antler_badge", size: [11, 8],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 11, 1]}, {rect: [0, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [1, 2, 3, 1]}, {rect: [7, 2, 3, 1]}, {rect: [2, 3, 1, 3]}, {rect: [8, 3, 1, 3]}, {rect: [3, 6, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [4, 7, 3, 1]}]},
+    cord: {rect: [3, 1, 7, 1]},
+    cord_light: {rect: [1, 1, 2, 1]},
+    copper: {union: [{rect: [6, 2, 1, 1]}, {rect: [7, 3, 1, 3]}, {rect: [3, 5, 1, 1]}, {rect: [4, 6, 3, 1]}]},
+    copper_light: {union: [{rect: [4, 2, 2, 1]}, {rect: [3, 3, 1, 2]}]},
+    antler: {union: [{rect: [6, 3, 1, 3]}, {rect: [4, 5, 2, 1]}]},
+    antler_light: {union: [{rect: [4, 3, 2, 1]}, {rect: [4, 4, 1, 1]}]},
+    ring: {rect: [5, 4, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_back", size: [11, 3],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 11, 1]}, {rect: [0, 1, 1, 1]}, {rect: [10, 1, 1, 1]}, {rect: [1, 2, 9, 1]}]},
+    cord: {rect: [3, 1, 7, 1]},
+    cord_light: {rect: [1, 1, 2, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_cindervole", size: [20, 8],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [10, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 14, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [7, 2, 1, 1]}, {rect: [11, 2, 1, 1]}, {rect: [17, 2, 2, 1]}, {rect: [3, 3, 4, 1]}, {rect: [12, 3, 5, 1]}, {rect: [6, 4, 1, 2]}, {rect: [12, 4, 1, 2]}, {rect: [7, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [8, 7, 3, 1]}]},
+    cord: {union: [{rect: [17, 1, 2, 1]}, {rect: [12, 2, 5, 1]}]},
+    cord_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [3, 2, 4, 1]}]},
+    copper: {union: [{rect: [10, 2, 1, 1]}, {rect: [11, 3, 1, 3]}, {rect: [7, 5, 1, 1]}, {rect: [8, 6, 3, 1]}]},
+    copper_light: {union: [{rect: [8, 2, 2, 1]}, {rect: [7, 3, 1, 2]}]},
+    antler: {union: [{rect: [10, 3, 1, 3]}, {rect: [8, 5, 2, 1]}]},
+    antler_light: {union: [{rect: [8, 3, 2, 1]}, {rect: [8, 4, 1, 1]}]},
+    ring: {rect: [9, 4, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_mossling", size: [18, 8],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [9, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [16, 0, 1, 1]}, {rect: [0, 1, 1, 1]}, {rect: [2, 1, 14, 1]}, {rect: [17, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [6, 2, 1, 1]}, {rect: [10, 2, 1, 1]}, {rect: [16, 2, 1, 1]}, {rect: [2, 3, 4, 1]}, {rect: [11, 3, 5, 1]}, {rect: [5, 4, 1, 2]}, {rect: [11, 4, 1, 2]}, {rect: [6, 6, 1, 1]}, {rect: [10, 6, 1, 1]}, {rect: [7, 7, 3, 1]}]},
+    cord: {union: [{rect: [16, 1, 1, 1]}, {rect: [11, 2, 5, 1]}]},
+    cord_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 4, 1]}]},
+    copper: {union: [{rect: [9, 2, 1, 1]}, {rect: [10, 3, 1, 3]}, {rect: [6, 5, 1, 1]}, {rect: [7, 6, 3, 1]}]},
+    copper_light: {union: [{rect: [7, 2, 2, 1]}, {rect: [6, 3, 1, 2]}]},
+    antler: {union: [{rect: [9, 3, 1, 3]}, {rect: [7, 5, 2, 1]}]},
+    antler_light: {union: [{rect: [7, 3, 2, 1]}, {rect: [7, 4, 1, 1]}]},
+    ring: {rect: [8, 4, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_kilnvole", size: [35, 11],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466", heart: "#8d4b31"},
+  metadata: {origin: [15, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [32, 0, 2, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 6, 1]}, {rect: [26, 1, 6, 1]}, {rect: [34, 1, 1, 2]}, {rect: [8, 2, 18, 1]}, {rect: [1, 3, 1, 1]}, {rect: [14, 3, 1, 1]}, {rect: [18, 3, 1, 1]}, {rect: [32, 3, 2, 1]}, {rect: [2, 4, 6, 1]}, {rect: [13, 4, 1, 1]}, {rect: [19, 4, 1, 1]}, {rect: [26, 4, 6, 1]}, {rect: [8, 5, 5, 1]}, {rect: [20, 5, 6, 1]}, {rect: [12, 6, 1, 2]}, {rect: [20, 6, 1, 2]}, {rect: [13, 8, 1, 1]}, {rect: [19, 8, 1, 1]}, {rect: [14, 9, 1, 1]}, {rect: [18, 9, 1, 1]}, {rect: [15, 10, 3, 1]}]},
+    cord: {union: [{rect: [32, 1, 2, 2]}, {rect: [1, 2, 1, 1]}, {rect: [26, 2, 6, 2]}, {rect: [2, 3, 6, 1]}, {rect: [19, 3, 7, 1]}, {rect: [8, 4, 5, 1]}, {rect: [20, 4, 6, 1]}]},
+    cord_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 6, 1]}, {rect: [8, 3, 6, 1]}]},
+    copper: {union: [{rect: [17, 3, 1, 1]}, {rect: [18, 4, 1, 1]}, {rect: [19, 5, 1, 3]}, {rect: [13, 7, 1, 1]}, {rect: [14, 8, 1, 1]}, {rect: [18, 8, 1, 1]}, {rect: [15, 9, 3, 1]}]},
+    copper_light: {union: [{rect: [15, 3, 2, 1]}, {rect: [14, 4, 1, 1]}, {rect: [13, 5, 1, 2]}]},
+    antler: {union: [{rect: [17, 4, 1, 1]}, {rect: [18, 5, 1, 3]}, {rect: [14, 7, 1, 1]}, {rect: [15, 8, 3, 1]}]},
+    antler_light: {union: [{rect: [15, 4, 2, 1]}, {rect: [14, 5, 2, 1]}, {rect: [14, 6, 1, 1]}]},
+    ring: {union: [{rect: [16, 5, 2, 1]}, {rect: [15, 6, 1, 2]}, {rect: [17, 6, 1, 2]}, {rect: [16, 7, 1, 1]}]},
+    heart: {rect: [16, 6, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_mossbarrow", size: [36, 10],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466", heart: "#8d4b31"},
+  metadata: {origin: [13, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 5, 1]}, {rect: [30, 0, 5, 1]}, {rect: [0, 1, 1, 1]}, {rect: [6, 1, 24, 1]}, {rect: [35, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [12, 2, 1, 1]}, {rect: [16, 2, 1, 1]}, {rect: [34, 2, 1, 1]}, {rect: [2, 3, 4, 1]}, {rect: [11, 3, 1, 1]}, {rect: [17, 3, 1, 1]}, {rect: [30, 3, 4, 1]}, {rect: [6, 4, 5, 1]}, {rect: [18, 4, 12, 1]}, {rect: [10, 5, 1, 2]}, {rect: [18, 5, 1, 2]}, {rect: [11, 7, 1, 1]}, {rect: [17, 7, 1, 1]}, {rect: [12, 8, 1, 1]}, {rect: [16, 8, 1, 1]}, {rect: [13, 9, 3, 1]}]},
+    cord: {union: [{rect: [30, 1, 5, 1]}, {rect: [2, 2, 4, 1]}, {rect: [17, 2, 17, 1]}, {rect: [6, 3, 5, 1]}, {rect: [18, 3, 12, 1]}]},
+    cord_light: {union: [{rect: [1, 1, 5, 1]}, {rect: [6, 2, 6, 1]}]},
+    copper: {union: [{rect: [15, 2, 1, 1]}, {rect: [16, 3, 1, 1]}, {rect: [17, 4, 1, 3]}, {rect: [11, 6, 1, 1]}, {rect: [12, 7, 1, 1]}, {rect: [16, 7, 1, 1]}, {rect: [13, 8, 3, 1]}]},
+    copper_light: {union: [{rect: [13, 2, 2, 1]}, {rect: [12, 3, 1, 1]}, {rect: [11, 4, 1, 2]}]},
+    antler: {union: [{rect: [15, 3, 1, 1]}, {rect: [16, 4, 1, 3]}, {rect: [12, 6, 1, 1]}, {rect: [13, 7, 3, 1]}]},
+    antler_light: {union: [{rect: [13, 3, 2, 1]}, {rect: [12, 4, 2, 1]}, {rect: [12, 5, 1, 1]}]},
+    ring: {union: [{rect: [14, 4, 2, 1]}, {rect: [13, 5, 1, 2]}, {rect: [15, 5, 1, 2]}, {rect: [14, 6, 1, 1]}]},
+    heart: {rect: [14, 5, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_mirewarden", size: [17, 7],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 15, 1]}, {rect: [0, 1, 1, 2]}, {rect: [5, 1, 1, 1]}, {rect: [9, 1, 1, 1]}, {rect: [16, 1, 1, 2]}, {rect: [4, 2, 1, 3]}, {rect: [10, 2, 1, 3]}, {rect: [1, 3, 3, 1]}, {rect: [11, 3, 5, 1]}, {rect: [5, 5, 1, 1]}, {rect: [9, 5, 1, 1]}, {rect: [6, 6, 3, 1]}]},
+    cord: {union: [{rect: [10, 1, 6, 1]}, {rect: [1, 2, 3, 1]}, {rect: [11, 2, 5, 1]}]},
+    cord_light: {rect: [1, 1, 4, 1]},
+    copper: {union: [{rect: [8, 1, 1, 1]}, {rect: [9, 2, 1, 3]}, {rect: [5, 4, 1, 1]}, {rect: [6, 5, 3, 1]}]},
+    copper_light: {union: [{rect: [6, 1, 2, 1]}, {rect: [5, 2, 1, 2]}]},
+    antler: {union: [{rect: [8, 2, 1, 3]}, {rect: [6, 4, 2, 1]}]},
+    antler_light: {union: [{rect: [6, 2, 2, 1]}, {rect: [6, 3, 1, 1]}]},
+    ring: {rect: [7, 3, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_srmimilghel", size: [50, 7],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [25, 0]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 50, 1]}, {rect: [22, 1, 1, 1]}, {rect: [26, 1, 1, 1]}, {rect: [21, 2, 1, 3]}, {rect: [27, 2, 1, 3]}, {rect: [0, 3, 21, 1]}, {rect: [28, 3, 22, 1]}, {rect: [22, 5, 1, 1]}, {rect: [26, 5, 1, 1]}, {rect: [23, 6, 3, 1]}]},
+    cord: {union: [{rect: [27, 1, 23, 1]}, {rect: [0, 2, 21, 1]}, {rect: [28, 2, 22, 1]}]},
+    cord_light: {rect: [0, 1, 22, 1]},
+    copper: {union: [{rect: [25, 1, 1, 1]}, {rect: [26, 2, 1, 3]}, {rect: [22, 4, 1, 1]}, {rect: [23, 5, 3, 1]}]},
+    copper_light: {union: [{rect: [23, 1, 2, 1]}, {rect: [22, 2, 1, 2]}]},
+    antler: {union: [{rect: [25, 2, 1, 3]}, {rect: [23, 4, 2, 1]}]},
+    antler_light: {union: [{rect: [23, 2, 2, 1]}, {rect: [23, 3, 1, 1]}]},
+    ring: {rect: [24, 3, 1, 1]},
+  },
+}
+{
+  type: "sprite", name: "antler_badge_ampust", size: [10, 18],
+  palette: {edge: "#172422", cord: "#285f52", cord_light: "#6f9d55", copper: "#b86537", copper_light: "#d7aa62", antler: "#e2d3ad", antler_light: "#f3e6bd", ring: "#d0a466"},
+  metadata: {origin: [2, 13]},
+  regions: {
+    edge: {union: [{rect: [6, 0, 1, 4]}, {rect: [9, 0, 1, 4]}, {rect: [5, 4, 1, 3]}, {rect: [8, 4, 1, 3]}, {rect: [4, 7, 1, 3]}, {rect: [7, 7, 1, 3]}, {rect: [3, 10, 1, 2]}, {rect: [6, 10, 1, 2]}, {rect: [2, 12, 1, 2]}, {rect: [5, 12, 1, 1]}, {rect: [1, 13, 1, 1]}, {rect: [3, 13, 2, 1]}, {rect: [0, 14, 1, 3]}, {rect: [4, 14, 1, 3]}, {rect: [1, 17, 3, 1]}]},
+    cord: {union: [{rect: [8, 0, 1, 4]}, {rect: [7, 4, 1, 3]}, {rect: [6, 7, 1, 3]}, {rect: [5, 10, 1, 2]}, {rect: [4, 12, 1, 1]}]},
+    cord_light: {union: [{rect: [7, 0, 1, 4]}, {rect: [6, 4, 1, 3]}, {rect: [5, 7, 1, 3]}, {rect: [4, 10, 1, 2]}, {rect: [3, 12, 1, 1]}]},
+    copper: {union: [{rect: [3, 14, 1, 1]}, {rect: [1, 16, 1, 1]}, {rect: [3, 16, 1, 1]}]},
+    copper_light: {rect: [1, 14, 1, 1]},
+    antler: {union: [{rect: [3, 15, 1, 1]}, {rect: [2, 16, 1, 1]}]},
+    antler_light: {union: [{rect: [2, 14, 1, 1]}, {rect: [1, 15, 1, 1]}]},
+    ring: {rect: [2, 15, 1, 1]},
+  },
+}

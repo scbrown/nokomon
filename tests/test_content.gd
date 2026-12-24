@@ -193,7 +193,9 @@ func _test_items() -> void:
 	_expect(order == [
 		&"field_journal", &"wayfinder_compass", &"signal_whistle", &"railway_pass", &"clinic_letter",
 		&"moss_biscuit", &"honeyed_seed", &"copper_goggles", &"green_neckerchief", &"straw_boater",
-		&"bowler_hat", &"brass_bell_collar", &"knitted_scarf", &"copper_scrap", &"ghostcap_spores",
+		&"bowler_hat", &"brass_bell_collar", &"knitted_scarf",
+		&"railway_spectacles", &"marigold_wreath", &"moth_silk_ribbon", &"antler_badge",
+		&"copper_scrap", &"ghostcap_spores", &"bottle_glass", &"marsh_marigold", &"empty_cocoon", &"shed_antler",
 	], "the satchel keeps its order: %s" % [order])
 
 

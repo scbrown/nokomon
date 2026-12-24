@@ -34,6 +34,7 @@ func _run() -> void:
 		return
 	_test_creatures_stand_out()
 	_test_text_has_its_own_ground()
+	_test_drawn_once()
 	Engine.time_scale = 20.0
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
@@ -154,6 +155,20 @@ func _test_text_has_its_own_ground() -> void:
 		var contrast := _contrast(_brightness(case[1]), _brightness(ground))
 		_expect(contrast >= TEXT_CONTRAST, "letters on %s: %.1f" % [case[0], contrast])
 		print("letters on %s: %.1f to 1 at every hour" % [case[0], contrast])
+
+
+## The light of the hour is worked out for each pixel at every step of the rain. So the
+## picture and what goes on beside it fill the view that shakes, and nothing lies twice.
+func _test_drawn_once() -> void:
+	var picture := Rect2(Vector2.ZERO, BattleBackdrop.VIEW)
+	var together := picture
+	var area := picture.get_area()
+	for side in BattleBackdrop.edges():
+		_expect(not side.intersects(picture), "%s is beside the picture" % side)
+		together = together.merge(side)
+		area += side.get_area()
+	_expect(together == BattleBackdrop._whole_area(), "the view is filled: %s" % together)
+	_expect(area == together.get_area(), "and everything in it is drawn once")
 
 
 func _test_hours() -> void:

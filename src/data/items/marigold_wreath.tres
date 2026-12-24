@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marigold_wreath"
+display_name = "Marigold Wreath"
+description = "Waxed marsh marigolds from the old shore of the pool. They remember where the water stood."
+category = 3
+icon_label = "M"
+can_use = true
+sort_order = 96

@@ -7,7 +7,7 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## The outline color of everything that lives or grows.
 const INK := Color("#172422")
 const GEN := "res://assets/gen/%s.png"
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "milliner"]
 const CREATURES: Array[String] = [
 	"mossling_idle", "cindervole_idle", "gloamoth_idle", "brackenewt_idle",
 	"mossbarrow_idle", "kilnvole_idle", "mirewarden_idle", "antlermoth_guardian_idle",

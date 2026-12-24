@@ -36,6 +36,8 @@ var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
+## Whoever is asked who wears something was in the world before, and not in the satchel.
+var _asked_in_world := false
 ## Seconds in which the player could walk since the last save.
 var _walked := 0.0
 ## False once a save has failed: the player knows, and need not hear it every few seconds.
@@ -58,6 +60,7 @@ func _ready() -> void:
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
+	world.outfit_requested.connect(_ask_for_wearer)
 	pause.visibility_changed.connect(func() -> void:
 		if pause.visible:
 			prompt.note_used(&"pause")
@@ -167,6 +170,12 @@ func _update_player_input() -> void:
 
 func _open_sanctuary() -> void:
 	party_screen.open_sanctuary()
+	_update_player_input()
+
+
+func _ask_for_wearer(item_id: StringName) -> void:
+	_asked_in_world = true
+	party_screen.open_wearer(ContentCatalog.item(item_id))
 	_update_player_input()
 
 
@@ -327,11 +336,16 @@ func _on_item_action_requested(item_id: StringName) -> void:
 		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))
 		return
 	inventory.hide()
+	_asked_in_world = false
 	party_screen.open_wearer(definition)
 
 
-## Back to the satchel, where the player began.
+## Back to where the player began: the world or the satchel.
 func _on_wearer_chosen(message: String) -> void:
+	if _asked_in_world:
+		_close_party()
+		notice.text = message if not message.is_empty() else "It waits in your satchel."
+		return
 	party_screen.hide()
 	_open_inventory()
 	if not message.is_empty():

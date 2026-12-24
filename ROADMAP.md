@@ -123,6 +123,9 @@ Also here:
 - **A party of your own.** Up to six friends with names, levels, moves and outfits. Every
   one of them can wear cosmetics, and so can your familiar. Some of them evolve, and those
   who know a healing move can tend the others between battles.
+- **Something to wear, made for you.** A milliner in Brassleaf makes
+  [four pieces](design/verification/milliner/README.md) from what others have let go. Finding
+  it is up to you, and so is who wears it.
 - **Creatures of the fields.** Sparchin, Lambcap and Galewit live [at the
   farms](design/verification/farm-creatures/README.md), and so do Levinback and Ringram,
   which two of them grow into.
