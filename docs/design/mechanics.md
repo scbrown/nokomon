@@ -294,7 +294,7 @@ heart today, Mossling and Lambcap; any other is met in a battle as before. The t
 used up when the friend joins, in the same save, so closing the game in between costs
 nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
 the first option leaves the creature alone. The journal learns the affinities only once
-the new friend has battled beside the player.
+the new friend has battled beside the player or has come a long way with them.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of
@@ -340,7 +340,8 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
   The town saves its oil while the mill stands still. When the water goes to the town
   all five burn, by day as well, as before. The windows shine at night, but not those of
   the mill keeper's house once the family has left. A familiar that glows lights the
-  same circle as in the Hollow, in the west lane as well.
+  same circle as in the Hollow, at the farms and in the sanctuary behind the clinic as
+  well. From inside the clinic it does not shine out through the wall.
 - **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
   that fill in twenty seconds and dry in fifty, and rings on both and on the pool, if it
   has water. The leaves keep the rain out of the Hollow. A shower begins and ends light
@@ -385,9 +386,14 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, the rival sent it out |
 | Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
 | See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
-| Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
+| Battle one, or beside one, or walk for three minutes with one in the party | Its affinities, and which ones hurt it or hardly do |
 | Win its friendship | Its story, its trait and what it grows into |
 
+- **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth
+  and Galewit can be won without a battle, and so a long way together tells what a battle
+  would. The others take food only once they are tired, or grow out of a friend who has
+  battled, so whoever has one of them has been in a battle. Only walking counts, and only
+  for those who walk along.
 - **Three ways, not one.** Watching, battling and befriending each fill a part that
   the others leave open, so no page is full after one battle. Watching asks for the
   same thing that wins a wary creature: to stand still. Walking on interrupts it and
@@ -588,7 +594,8 @@ it wears there, or empty), `party_explained`, `battle_pace_explained`, `adaptati
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
-`journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
+`journal_watched_`, `journal_battled_`, `journal_travelled_` (seconds of walking together,
+at most 180) and `journal_friend_`, each with the species ID.
 
 **The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
 and is replaced with the world state when a save is loaded. The world feature

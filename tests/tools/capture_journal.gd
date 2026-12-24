@@ -50,6 +50,16 @@ func _run() -> void:
 	await _page_of(&"", "half-6-decisions")
 	_main.free()
 
+	# Nobody here has been in a battle.
+	await _begin()
+	_see(&"mossling")
+	_befriend(&"mossling", ["Moss"])
+	_main.session.journal.note_watched(&"mossling")
+	_main.session.journal.note_travel(_main.session.party, FieldJournal.TRAVEL_SECONDS)
+	await _open()
+	await _page_of(&"mossling", "travelled")
+	_main.free()
+
 	await _begin()
 	_see(&"cindervole")
 	_main.session.journal.note_hour(&"cindervole", "asleep")
