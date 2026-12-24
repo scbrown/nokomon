@@ -160,6 +160,8 @@ func _physics_process(delta: float) -> void:
 		Stage.READY:
 			if world.player.input_enabled:
 				_words.pass_time(delta)
+				if _side_at(world.player.position) < 0:
+					_words.end_soon()
 				_look_for_a_jump()
 		Stage.GOING:
 			_go_to_the_rod(delta)

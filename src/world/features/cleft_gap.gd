@@ -17,6 +17,9 @@ const FACE := Rect2(2298, 126, 246, 75)
 const STONE := Vector2(2463, 78)
 const STONE_REACH := 63.0
 const MOTES := 26
+## So many more come out at the narrow end and drift south, where they are seen from the path.
+const DRIFTING := 16
+const NARROW_END := Vector2(2229, 198)
 const LEAVES := 7
 const STEPS_PER_SECOND := 12.0
 ## The mouth of the cleft, where the air goes in or out.
@@ -45,7 +48,8 @@ func _init() -> void:
 	stands = [Vector2(2133, 156), Vector2(2370, 99)]
 	edges = [Vector2(2175, 147), Vector2(2328, 90)]
 	waits = [Vector2(2106, 141), Vector2(2394, 84)]
-	height = 30.0
+	# The ledge is close to the end of the view.
+	height = 12.0
 	ledge = Rect2(2322, 0, 222, 126)
 	drop_to = 210.0
 	rod_lines = [
@@ -120,6 +124,12 @@ func _draw_air() -> void:
 			var place := MOUTH.position + Vector2(fposmod(index * 0.382, 1.0), fposmod(index * 0.237, 1.0)) * MOUTH.size
 			place += Vector2(sin(life * 6.0 + index) * 12.0, -150.0 * life)
 			var size := 2 if index % 5 == 0 and life < 0.6 else 1
+			_air.draw_rect(Rect2(place.snappedf(pixel), Vector2.ONE * pixel * size), Color(GLOW[index % GLOW.size()], minf(1.0, 3.0 * (1.0 - life))))
+		for index in DRIFTING:
+			var life := fposmod(seconds * (0.07 + 0.02 * (index % 3)) + index * 0.618, 1.0)
+			var goal := NARROW_END + Vector2(fposmod(index * 0.382, 1.0) * 260.0 - 170.0, 70.0 + fposmod(index * 0.471, 1.0) * 130.0)
+			var place := NARROW_END.lerp(goal, life) + Vector2(sin(life * 7.0 + index) * 15.0, -24.0 * sin(PI * life))
+			var size := 2 if index % 3 == 0 and life < 0.7 else 1
 			_air.draw_rect(Rect2(place.snappedf(pixel), Vector2.ONE * pixel * size), Color(GLOW[index % GLOW.size()], minf(1.0, 3.0 * (1.0 - life))))
 		return
 	# A leaf comes from the side, circles once and is gone.

@@ -232,6 +232,10 @@ func _closed_in_the_middle() -> void:
 	await _physics(60)
 	_expect(_player().lift > 0.0 and _player()._sprite.animation.begins_with("walk"), "the player walks on the line")
 	_expect(_player().z_index > gap._strands[0].z_index, "before one strand")
+	var bank := get_nodes_in_group(SeeThrough.TALL).filter(func(thing: Node2D) -> bool:
+		return thing.is_visible_in_tree() and thing.global_position.distance_to(_player().position) < 400.0
+	)
+	_expect(not bank.is_empty() and bank.all(func(thing: Node2D) -> bool: return thing.modulate.a == 1.0), "nothing becomes see-through under somebody who walks over it")
 	_expect(not _player().input_enabled, "nothing else can be done meanwhile")
 	_main.session.save()
 	var near := gap.stands[0]
@@ -299,6 +303,9 @@ func _the_cleft_by_day() -> void:
 	_expect(not _fact(gap.fact) and _main.session.party[0].current_hp == fact_count, "nothing has happened to anybody")
 	await _physics(2)
 	_expect(gap._words.visible and gap._words.text.contains("goes down"), "and the game says why: %s" % gap._words.text)
+	_put(HOLLOW_PATH, "left")
+	await _physics(70)
+	_expect(not gap._words.visible, "but not to somebody who has gone on")
 
 
 func _the_cleft_in_the_evening() -> void:

@@ -90,7 +90,7 @@ const ALWAYS: Array[Array] = [
 	["signpost", 1226, 262], ["fence", 1150, 238], ["fence", 1182, 238],
 	["hedge", 760, 40], ["hedge", 792, 40], ["hedge", 824, 40], ["hedge", 856, 40], ["hedge", 888, 40], ["hedge", 920, 40],
 	["hedge", 952, 40], ["hedge", 984, 40], ["hedge", 1016, 40], ["hedge", 1048, 40], ["hedge_bush", 1072, 41],
-	["sand_pit", 1202, 140], ["tree_apple", 1080, 92], ["tree_plum", 1204, 204], ["birch", 1250, 182], ["shrub_berry", 1112, 142],
+	["sand_pit", 1202, 140], ["tree_apple", 1060, 98], ["tree_plum", 1204, 204], ["birch", 1250, 182], ["shrub_berry", 1112, 142],
 	# The windmill at the west end of the road.
 	["windmill", 110, 268], ["hedge", 16, 262], ["hedge_bush", 42, 263], ["barrel", 158, 262],
 	# The ploughed field, open to the yard.

@@ -169,9 +169,10 @@ func _cleft() -> void:
 	await _until(func() -> bool: return gap.is_ready())
 	await _wait(0.3)
 	await _save("21-cleft-where-it-stood")
+	# The path into the Hollow, where nobody looks for a cleft.
 	_at_time(EVENING)
-	_stand_at(Vector2(2130, 480), "right")
-	await _wait(2.0)
+	_stand_at(Vector2(2160, 510), "right")
+	await _wait(7.0)
 	await _save("22-cleft-in-the-evening-from-the-path")
 	_stand_at(gap.stands[0], "right")
 	await _wait(1.0)
