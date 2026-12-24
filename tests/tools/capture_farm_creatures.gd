@@ -66,6 +66,8 @@ func _same_scale() -> void:
 	_main.world.get_node("Familiar").hide()
 	_main.get_node("Interface/Hud").hide()
 	_main.world.get_node("NestWatch").hide()
+	# The bird has settled by now and would speak up between the battles below.
+	_main.world.get_node("NestWatch").set_physics_process(false)
 	var stage := Node2D.new()
 	stage.z_index = 5
 	_main.world.add_child(stage)
