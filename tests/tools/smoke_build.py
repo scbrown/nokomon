@@ -66,6 +66,8 @@ NO_VSYNC = (
 NO_OPENGL = (
     "WARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE."
 )
+# Asked for the brightness of a screen that has no such thing, like that of a virtual machine.
+NO_BRIGHTNESS = re.compile(r"WARNING: Failed to get SDR white level for adapterId: .*")
 # Chrome's note to itself, now and then, that reading a picture back is slow. Nothing is wrong.
 SLOW_READ = re.compile(r"GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels")
 PROBLEM = re.compile(r"\b(ERROR|WARNING)\b|Parse Error|Assertion failed")
@@ -121,7 +123,11 @@ def checker_override(script_path):
 
 
 def expect_clean_log(log):
-    problems = [line for line in log if PROBLEM.search(line) and line not in (NO_VSYNC, NO_OPENGL) and not SLOW_READ.search(line)]
+    problems = [
+        line for line in log
+        if PROBLEM.search(line) and line not in (NO_VSYNC, NO_OPENGL)
+        and not NO_BRIGHTNESS.fullmatch(line) and not SLOW_READ.search(line)
+    ]
     if problems:
         raise Failure("errors in the log:\n" + "\n".join(problems))
 
@@ -282,8 +288,8 @@ class WindowsGame:
 
     # Where the keys are on a keyboard.
     SCAN_CODES = {"Return": 0x1C, "Tab": 0x0F, "BackSpace": 0x0E, "d": 0x20, "f": 0x21, "s": 0x1F}
-    # An empty window has one color, the splash a few. Each screen of the game has far more.
-    DRAWN_COLORS = 60
+    # An empty window has one color. The satchel, in flat pixel art, still has 28.
+    DRAWN_COLORS = 8
     WM_CLOSE, WM_NULL = 0x10, 0
     KEY_UP, KEY_SCAN_CODE = 2, 8
     COPY_PIXELS = 0x00CC0020
@@ -295,6 +301,8 @@ class WindowsGame:
         self.data.mkdir()
         self.log = []
         self.last_save = None
+        self.started = False
+        self.window = None
         self.env = {**os.environ, "APPDATA": str(self.data), "LOCALAPPDATA": str(self.data)}
         self.user32 = ctypes.WinDLL("user32")
         self.gdi32 = ctypes.WinDLL("gdi32")
@@ -311,7 +319,8 @@ class WindowsGame:
         check_exported("windows", "nokomon.exe", self.env, work)
 
     def start(self):
-        before = len(self.log)
+        self.started, self.started_at = True, len(self.log)
+        self.window = None
         self.game = subprocess.Popen(
             [ROOT / "build/windows/nokomon.exe", "--audio-driver", "Dummy", "--max-fps", "60", "--print-fps"],
             env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -324,7 +333,6 @@ class WindowsGame:
 
         self.reader = threading.Thread(target=read_log, args=(self.game.stdout,), daemon=True)
         self.reader.start()
-        self.started_at = before
         self.window = ctypes.c_void_p(wait_for("the window", self._find_window))
         wait_for("the first picture", lambda: self._answers() and colors(self._pixels()[2]) > self.DRAWN_COLORS)
         time.sleep(3)  # The splash has many colors as well, on some screens.
@@ -335,7 +343,6 @@ class WindowsGame:
     def _find_window(self):
         """The window of the game. It may also show a message instead and wait."""
         if self.game.poll() is not None:
-            self.reader.join(5)
             raise Failure(f"the game ended by itself with exit {self.game.returncode}")
         found = []
 
@@ -453,6 +460,7 @@ class WindowsGame:
         self.reader.join(5)
         if self.game.returncode:
             raise Failure(f"the game closed with exit {self.game.returncode}")
+        self.started = False
         # The game gives its log only now.
         log = self.log[self.started_at:]
         drawn_by = [line for line in log if "Using Device" in line]
@@ -462,18 +470,18 @@ class WindowsGame:
             print(f"  frames per second: {frames[len(frames) // 2]} ({frames[0]} to {frames[-1]})")
 
     def close(self):
-        game = getattr(self, "game", None)
-        if game and game.poll() is None:
-            # Something went wrong. The log may say what, but comes only from a game that ends by itself.
-            if getattr(self, "window", None):
-                self.user32.PostMessageW(self.window, self.WM_CLOSE, None, None)
-            try:
-                game.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                game.kill()
-                game.wait()
-            self.reader.join(5)
-            print("\n".join("  | " + line for line in self.log[self.started_at:]))
+        """After a fault: end the game and show its log, which it gives only when it ends."""
+        if not self.started:
+            return
+        if self.game.poll() is None and self.window:
+            self.user32.PostMessageW(self.window, self.WM_CLOSE, None, None)
+        try:
+            self.game.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            self.game.kill()
+            self.game.wait()
+        self.reader.join(5)
+        print("\n".join("  | " + line for line in self.log[self.started_at:]))
 
 
 class BuildHandler(http.server.SimpleHTTPRequestHandler):

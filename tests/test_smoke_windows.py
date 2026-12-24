@@ -40,6 +40,7 @@ class Pictures(unittest.TestCase):
 class Log(unittest.TestCase):
     def test_drawing_without_opengl_is_no_fault(self):
         smoke_build.expect_clean_log([smoke_build.NO_OPENGL])
+        smoke_build.expect_clean_log(["WARNING: Failed to get SDR white level for adapterId: 0x0000, id: 0"])
         with self.assertRaises(smoke_build.Failure):
             smoke_build.expect_clean_log(["WARNING: Your video card drivers are too old."])
 
