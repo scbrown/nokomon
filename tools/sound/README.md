@@ -2,7 +2,7 @@
 
 `make_samples.py` asks the ElevenLabs service for sample sounds, so that somebody can
 compare them with the present ones by ear. It is run by hand. The game, its tests and
-its builds never call the service, and every sound in the game still comes from
+its builds never call the service, and every sound in this repository comes from
 [`scripts/make_sounds.py`](../../scripts/make_sounds.py).
 
 ```sh
@@ -12,7 +12,8 @@ tools/sound/make_samples.py plan.json /a/folder/outside --limit 1000
 tools/sound/make_samples.py --list /a/folder/outside /another tools/sound/samples.json
 ```
 
-The head of the script explains the plan and the options. `tests/test_sound_samples.py`
+The head of the script explains the plan and the options. Lines that follow each other
+are asked for with what comes `before` and `after` them, so that they sound like one story. `tests/test_sound_samples.py`
 checks it with a fake server.
 
 [`samples.json`](samples.json) lists the first samples: six calls, a strike and two
