@@ -11,7 +11,7 @@ still afterwards. Any error or warning in Chrome's log fails the run.
 
 Chrome shows a 640 x 360 phone with emulated touch, Firefox a 1280 x 720 page.
 Both are headless with a profile of their own. Needs google-chrome (or CHROME),
-firefox and geckodriver (or GECKODRIVER).
+firefox, geckodriver (or GECKODRIVER) and ffmpeg.
 """
 
 import argparse
@@ -43,6 +43,9 @@ SORT, BACK, COSMETICS, GOGGLES, USE = (962, 675), (1142, 675), (160, 464), (539,
 SECOND_FRIEND = (514, 210)
 OFFER_FOOD = (876, 657)
 BESIDE = (640, 60)
+# Two places in the box of a talk with one line, where the clinic has a wooden
+# floor, and the color of the box.
+IN_TALK, TALK_COLOR = [(700, 598), (900, 598)], (0x17, 0x24, 0x22)
 WAYS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 # Chrome says this on a phone about any page with sound that is opened by a link.
 # The first tap starts the sound.
@@ -270,6 +273,23 @@ def look_up(game):
     return save
 
 
+def is_talking(game):
+    """Whether the box of a talk is on the screen. Nothing else tells: a talk with
+    the doctor is not saved."""
+    with tempfile.TemporaryDirectory(prefix="nokomon-look-") as folder:
+        shot = Path(folder) / "shot.png"
+        game.picture(shot)
+        for x, y in IN_TALK:
+            color = subprocess.run(
+                ["ffmpeg", "-loglevel", "error", "-i", shot, "-vf", f"crop=1:1:iw*{x}/1280:ih*{y}/720:exact=1",
+                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                check=True, capture_output=True, stdin=subprocess.DEVNULL,
+            ).stdout
+            if any(abs(seen - wanted) > 8 for seen, wanted in zip(color, TALK_COLOR, strict=True)):
+                return False
+    return True
+
+
 def walk(game, way, seconds):
     game.hold(way)
     time.sleep(seconds)
@@ -347,12 +367,19 @@ def play(game, pictures):
     # In at the door, over to the desk, and out again.
     walk(game, "up", 0.8)
     time.sleep(1)
-    walk(game, "right", 0.8)
-    walk(game, "up", 0.3)
+    if is_talking(game):
+        raise Failure("a talk is seen where there is none")
+    # Up against the desk, however long a busy computer takes.
+    walk(game, "right", 1.1)
+    walk(game, "up", 0.6)
     game.interact()
     picture("doctor")
+    if not is_talking(game):
+        raise Failure("the doctor does not talk")
     game.talk_on()
-    walk(game, "left", 0.8)
+    if is_talking(game):
+        raise Failure("the talk with the doctor does not end")
+    walk(game, "left", 1.1)
     walk(game, "down", 0.8)
     time.sleep(1)
     print("  named the familiar and finished the talk with the doctor")
