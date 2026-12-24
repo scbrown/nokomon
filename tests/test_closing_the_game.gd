@@ -2,6 +2,8 @@ extends SceneTree
 ## Closes the game in the middle of things and starts it again with the same
 ## temporary save. What the player has done must still be there.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 var _path: String
 
@@ -11,6 +13,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_closing_game_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	await _test_after_the_last_blow(&"corin_vale", &"rival_beaten", "Rival")

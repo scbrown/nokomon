@@ -3,10 +3,11 @@ extends SceneTree
 ## nests, out to two friends in the sanctuary, back to the door, waking beside the
 ## bed, and a restart from inside.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const DOOR := ExplorationWorld.CLINIC_DOOR
 const Area := ClinicInside.Area
-## Seconds for a fade and the way through a door.
-const DOOR_SECONDS := 0.8
+## Far more seconds than a fade and the way through a door take.
+const DOOR_LIMIT := 10.0
 
 var failures := 0
 var _folder: DirAccess
@@ -21,10 +22,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Six times as fast, in the same steps of a sixtieth of a second.
-	Engine.time_scale = 6.0
-	Engine.physics_ticks_per_second = 360
-	Engine.max_physics_steps_per_frame = 12
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_clinic_inside_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _start()
@@ -74,7 +73,7 @@ func _go_in() -> void:
 	await _physics(4)
 	_expect(player.position == before, "nobody walks away in the fade")
 	Input.action_release("move_left")
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(_area() == Area.ROOM and _clinic._shade.color.a == 0.0, "the player is in the room")
 	_expect(player.input_enabled and not _main.dialogue.visible, "and may walk")
 	_expect(_familiar_gap() < 100.0, "the familiar comes along: %s" % _familiar_gap())
@@ -90,15 +89,14 @@ func _go_in() -> void:
 	# Out over the mat and in again, only by walking.
 	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
 	await _walk("move_down", 0.3)
-	await _seconds(DOOR_SECONDS)
-	# The fade may end while they still walk, so they are up to 0.3 seconds away.
-	_expect(player.position.distance_to(DOOR) < 70 and _area() == Area.OUTSIDE, "the mat leads to the door: %s" % player.position)
+	await _through_the_door()
+	_expect(player.position.distance_to(DOOR) < 40 and _area() == Area.OUTSIDE, "the mat leads to the door: %s" % player.position)
 	await _seconds(1.0)
 	_expect(_wild_places() != places, "creatures outside are awake again")
 	_main.world.place_player(DOOR + Vector2(0, 30))
 	await _physics(2)
 	await _walk("move_up", 0.4)
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(_area() == Area.ROOM, "the door opens to whoever walks up to it")
 
 
@@ -132,7 +130,10 @@ func _heal() -> void:
 	await _press(KEY_F)
 	_expect(not _main.dialogue.visible and player.input_enabled, "the player may go on")
 	_expect(session.inventory.entries().size() == satchel, "it is free")
-	await _seconds(0.5)
+	for tick in roundi(DOOR_LIMIT * 60.0):
+		if _clinic._camera.offset == Vector2.ZERO:
+			break
+		await _physics(1)
 	_expect(_clinic._camera.offset == Vector2.ZERO, "the view is back")
 	var saved := SaveStore.new(_path).load_save()
 	_expect(saved != null and saved.party[1].current_hp == saved.party[1].max_hp(), "and it is saved")
@@ -149,7 +150,7 @@ func _sanctuary() -> void:
 	session.friends_changed.emit()
 	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR + Vector2(0, 8))
 	await _walk("move_up", 0.4)
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(_area() == Area.SANCTUARY, "the green door leads to the sanctuary")
 	_expect(_familiar_gap() < 100.0, "with the familiar")
 	_expect(_inside.guests.map(func(guest: ClinicGuest) -> CreatureInstance: return guest.friend) == [tuft, big], "both friends are there")
@@ -224,7 +225,7 @@ func _rest_on_straw() -> void:
 	await _press(KEY_S)
 	await _press(KEY_F)
 	_expect(_main.dialogue.visible and _main.dialogue._message.text.contains(session.party[0].nickname), "they lie down: %s" % _main.dialogue._message.text)
-	await _seconds(DOOR_SECONDS)
+	await _fade_ends()
 	_expect(_inside._resting.map(func(friend: ClinicGuest) -> CreatureInstance: return friend.friend) == session.party, "all of them")
 	for friend in _inside._resting:
 		var place := (friend.feet() - ClinicInside.ORIGIN) / ClinicInside.PIXEL
@@ -238,7 +239,7 @@ func _rest_on_straw() -> void:
 	await _press(KEY_F)
 	await _press(KEY_F)
 	_expect(not session.needs_care() and not session.party[2].has_tended, "then all are well, and can tend again")
-	await _seconds(DOOR_SECONDS)
+	await _fade_ends()
 	_expect(_inside._resting.is_empty() and _clinic._shade.color.a == 0.0, "and up")
 	await _press(KEY_F)
 	_expect(not _main.dialogue.visible and player.input_enabled, "the player may go on")
@@ -251,12 +252,25 @@ func _go_out() -> void:
 	player.position = ClinicInside.at(ClinicInside.BY_BACK_STEP)
 	await _physics(2)
 	await _walk("move_down", 0.3)
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(_area() == Area.ROOM, "back through the wall into the room")
+	# Whoever has just come in can turn round and use the key.
+	player.position = ClinicInside.at(ClinicInside.BY_BACK_DOOR)
+	await _physics(2)
+	await _press(KEY_F)
+	await _through_the_door()
+	_expect(_area() == Area.SANCTUARY, "the back door answers the key where one comes in")
+	_expect(not _main.dialogue.visible, "and nobody else does")
+	# The same holds for every door.
+	for way: Array in [
+		[ClinicInside.BY_FRONT_DOOR, ClinicInside.FRONT_MAT], [ClinicInside.BY_BACK_DOOR, ClinicInside.BACK_DOORWAY],
+		[ClinicInside.BY_BACK_STEP, ClinicInside.BACK_STEP],
+	]:
+		_expect(way[1].has_point(way[0]), "the door at %s answers where one comes in" % way[0])
 	player.position = ClinicInside.at(ClinicInside.BY_FRONT_DOOR)
 	await _physics(2)
 	await _press(KEY_F)
-	await _seconds(DOOR_SECONDS)
+	await _through_the_door()
 	_expect(player.position == DOOR, "the key on the mat works, too")
 	_expect(_clinic._camera.limit_right == ExplorationWorld.WORLD_SIZE.x and _clinic._camera.limit_top == 0, "the camera is back in the world")
 	_expect(_familiar_gap() < 100.0, "and the familiar")
@@ -318,7 +332,7 @@ func _in_nests() -> Array:
 
 
 func _wild_places() -> Array:
-	return _main.world._creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.position)
+	return _main.world._creatures.map(func(creature: VisibleCreature) -> Vector2: return creature.feet())
 
 
 func _familiar_gap() -> float:
@@ -345,6 +359,24 @@ func _walk(action: String, seconds: float) -> void:
 	await _seconds(seconds)
 	Input.action_release(action)
 	await _physics(2)
+
+
+## Until the player has arrived and the view is clear again.
+func _through_the_door() -> void:
+	for tick in roundi(DOOR_LIMIT * 60.0):
+		if not _clinic._is_fading and _clinic._shade.color.a == 0.0:
+			return
+		await _physics(1)
+	_expect(false, "the fade ends")
+
+
+## It is as dark, or as light, as it will be.
+func _fade_ends() -> void:
+	for tick in roundi(DOOR_LIMIT * 60.0):
+		if not _clinic._fade.is_running():
+			return
+		await _physics(1)
+	_expect(false, "the fade ends")
 
 
 func _press(code: Key) -> void:

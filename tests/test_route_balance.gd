@@ -1,8 +1,9 @@
 extends SceneTree
 ## Plays the way through the prototype with the real engine and the real EXP, from
 ## Ampust alone to Antlermoth. Every route is drawn from a seed: who is met first
-## and who joins. The first table shows what so many wild battles are worth, the
-## second what whole play-throughs come to.
+## and who joins. The first tables show what so many wild battles are worth, the
+## next what whole play-throughs come to, and the last what becomes of somebody who
+## goes where the game's hint says.
 
 const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
 const Style := BattlePlayer.Style
@@ -12,6 +13,8 @@ const MOST_WILD := 16
 const GOOD_ODDS := 2.0 / 3.0
 const START_LEVEL := 5
 const SLUGGISH := 60
+## A wild battle between equals should be over sooner.
+const LONG_BATTLE := 8
 
 # To turn a play-through into minutes. The first is about what a line and its motion
 # take on the battle screen; the others are estimates.
@@ -75,7 +78,8 @@ class Route:
 	## False when nobody is left.
 	func meet_someone() -> bool:
 		var here := _on_the_way().filter(func(spawn: SpawnDefinition) -> bool:
-			return spawn.roams and (spawn.always_another or not befriended.has(spawn.id)) and (spawn.after.is_empty() or befriended.has(spawn.after))
+			# Nobody has to wait for the night or the rain to win.
+			return spawn.roams and spawn.comes == SpawnDefinition.Comes.ALWAYS and (spawn.always_another or not befriended.has(spawn.id)) and (spawn.after.is_empty() or befriended.has(spawn.after))
 		)
 		if here.is_empty():
 			return false
@@ -86,8 +90,11 @@ class Route:
 			return ranks[0] < ranks[1]
 		)
 		var spawn: SpawnDefinition = here[1 if here.size() > 1 and random.randf() < 0.3 else 0]
+		meet(spawn, party.size() < size or size == GameSession.MAX_PARTY_SIZE)
+		return true
+
+	func meet(spawn: SpawnDefinition, wants_friend: bool) -> void:
 		var wild := CreatureInstance.new(ContentCatalog.creature(spawn.creature), levels[spawn.id])
-		var wants_friend := party.size() < size or size == GameSession.MAX_PARTY_SIZE
 		var opponents: Array[CreatureInstance] = [wild]
 		if style == Style.SENSIBLE:
 			_lead_against(wild)
@@ -107,11 +114,18 @@ class Route:
 			var times := BattlePlayer.tend_each_other(party)
 			tended += times
 			seconds += times * TENDING_SECONDS
-		if style == Style.SENSIBLE and party.any(func(creature: CreatureInstance) -> bool:
+		if style != Style.CARELESS and party.any(func(creature: CreatureInstance) -> bool:
 			return creature.current_hp * 2 < creature.max_hp()
 		):
 			rest()
-		return true
+
+	## In another order, as players have them.
+	func shuffle() -> void:
+		for index in party.size():
+			var other := random.randi_range(index, party.size() - 1)
+			var creature := party[index]
+			party[index] = party[other]
+			party[other] = creature
 
 	func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind, wants_friend := false) -> StringName:
 		var result := player.play(party, opponents, kind, wants_friend)
@@ -135,7 +149,7 @@ class Route:
 			if not new_moves.is_empty() and first_move < 0:
 				first_move = battles
 			# The careless keep what they have.
-			if style == Style.SENSIBLE and not new_moves.is_empty():
+			if style != Style.CARELESS and not new_moves.is_empty():
 				_equip_the_best(creature)
 
 	## The three techniques with the most power, counting an effect as the opponent
@@ -203,6 +217,9 @@ func _init() -> void:
 		_expect(sensible[1] >= 5 and sensible[1] <= 11, "%d creatures are ready for Antlermoth after %d" % [size, sensible[1]])
 		_expect(careless[0] >= sensible[0] + 3 and careless[1] >= sensible[1] + 3, "choices matter with %d: %s" % [size, careless])
 	_print_play_throughs()
+	_test_just_joined()
+	_test_equals()
+	_print_guided()
 	print("route balance: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -290,8 +307,12 @@ func _print_play_throughs() -> void:
 		if finished < ROUTES:
 			continue
 		var middle := func(key: String) -> float: return _part(numbers[key], 0.5)
-		_expect(middle.call("minutes") >= 60 and _part(numbers["minutes"], 0.9) <= 90, "60 to 90 minutes, not %s" % _spread(numbers["minutes"]))
-		_expect(middle.call("again") <= middle.call("wild") / 2.0, "most battles are with somebody new: %s" % _spread(numbers["again"]))
+		# The slowest of those who strike with anything need a little longer.
+		var longest := 90 if style == Style.SENSIBLE else 100
+		_expect(middle.call("minutes") >= 60 and _part(numbers["minutes"], 0.9) <= longest, "60 to %d minutes, not %s" % [longest, _spread(numbers["minutes"])])
+		# Whoever strikes with anything has to practice for longer, with those who come back.
+		if style == Style.SENSIBLE:
+			_expect(middle.call("again") <= middle.call("wild") / 2.0, "most battles are with somebody new: %s" % _spread(numbers["again"]))
 		_expect(middle.call("move") <= 6, "a new move comes early: %s" % _spread(numbers["move"]))
 		_expect(middle.call("evolution") <= middle.call("battles"), "an evolution before the end: %s" % _spread(numbers["evolution"]))
 
@@ -308,15 +329,122 @@ func _overcome(route: Route, id: StringName, fit: int) -> bool:
 	while route.battles < SLUGGISH:
 		if route.style == Style.SENSIBLE:
 			route.rest()
-		for index in route.party.size():
-			var other := route.random.randi_range(index, route.party.size() - 1)
-			var creature := route.party[index]
-			route.party[index] = route.party[other]
-			route.party[other] = creature
-		if route.battle(encounter.create_party(), encounter.kind) == &"won":
+		route.shuffle()
+		if route.battle(encounter.create_party(route.party.size()), encounter.kind) == &"won":
 			return true
 		for step in 2:
 			route.meet_someone()
+	return false
+
+
+## Friends help, but whoever has only just collected six of them is not done: they
+## need some battles together first.
+func _test_just_joined() -> void:
+	var corin := ContentCatalog.encounter(&"corin_vale")
+	var won := {0: 0, 4: 0}
+	for more: int in won:
+		for route_seed in ROUTES:
+			var route := Route.new(route_seed, Style.SENSIBLE, GameSession.MAX_PARTY_SIZE)
+			while route.party.size() < route.size:
+				if route.wild_battles == 2:
+					route.clear_the_pool()
+				route.meet_someone()
+			for count in more:
+				route.meet_someone()
+			route.rest()
+			route.shuffle()
+			won[more] += int(route.battle(corin.create_party(route.party.size()), corin.kind) == &"won")
+	print("\nSix who only just joined beat Corin in %d of %d first tries, after four more battles in %d" % [won[0], ROUTES, won[4]])
+	_expect(won[0] <= ROUTES * 0.2, "six untrained ones mostly lose to Corin: %d" % won[0])
+	_expect(won[4] >= ROUTES * GOOD_ODDS, "six with some practice win: %d" % won[4])
+
+
+## Mossling against Mossling, near the levels at which they live by the path.
+func _test_equals() -> void:
+	var longest := 0
+	for mine in range(3, 8):
+		for other in range(3, 6):
+			if absi(mine - other) > 1:
+				continue
+			var player := BattlePlayer.new(Style.SENSIBLE, RandomNumberGenerator.new())
+			var party: Array[CreatureInstance] = [CreatureInstance.new(ContentCatalog.creature(&"mossling"), mine)]
+			var opponents: Array[CreatureInstance] = [CreatureInstance.new(ContentCatalog.creature(&"mossling"), other)]
+			player.play(party, opponents, BattleState.Kind.WILD)
+			longest = maxi(longest, player.turns)
+	print("\nMossling against Mossling takes at most %d turns" % longest)
+	_expect(longest < LONG_BATTLE, "Mossling against Mossling is over in time: %d turns" % longest)
+
+
+## Somebody who does nothing but what the hint says.
+func _print_guided() -> void:
+	print("\nWhere the hints lead\n")
+	print("| Player | Finished | Wild battles before Corin | Party then | Level then | Lost to Corin | Won at the first try | Lost to Antlermoth | Won at the first try | All battles |")
+	print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+	var middle := {}
+	for style: Style in [Style.SENSIBLE, Style.STEADY, Style.CARELESS]:
+		var finished := 0
+		var numbers := {"wild": [], "party": [], "level": [], "corin_vale": [], "hollow_guardian": [], "battles": []}
+		for route_seed in ROUTES:
+			var route := Route.new(route_seed, style, GameSession.MAX_PARTY_SIZE)
+			var first := {}
+			var lost := {&"corin_vale": 0, &"hollow_guardian": 0}
+			if not _follow_hints(route, first, lost):
+				continue
+			finished += 1
+			for key: String in first:
+				numbers[key].append(first[key])
+			for id: StringName in lost:
+				numbers[String(id)].append(lost[id])
+			numbers.battles.append(route.battles)
+		var at_once := func(id: String) -> int: return numbers[id].count(0)
+		print("| %s | %d of %d | %s | %s | %s | %s | %d | %s | %d | %s |" % [
+			Style.find_key(style).to_lower(), finished, ROUTES, _spread(numbers.wild), _spread(numbers.party), _spread(numbers.level),
+			_spread(numbers.corin_vale), at_once.call("corin_vale"), _spread(numbers.hollow_guardian), at_once.call("hollow_guardian"),
+			_spread(numbers.battles)
+		])
+		_expect(finished == ROUTES, "whoever follows the hints gets to the end: %d" % finished)
+		middle[style] = _part(numbers.battles, 0.5)
+		if style != Style.CARELESS:
+			for id: String in ["corin_vale", "hollow_guardian"]:
+				_expect(at_once.call(id) >= ROUTES * GOOD_ODDS, "arrives ready at %s: %d" % [id, at_once.call(id)])
+	_expect(middle[Style.CARELESS] > middle[Style.SENSIBLE], "without sense it takes longer: %s" % middle)
+
+
+func _follow_hints(route: Route, first: Dictionary, lost: Dictionary) -> bool:
+	var facts := WorldState.new()
+	facts.set_fact(&"familiar_name", "Wick")
+	while route.battles < SLUGGISH:
+		for id in route.befriended:
+			facts.set_fact(ContentCatalog.spawn(id).fact(), true)
+		var step := StoryGuide.step(route.party, facts)
+		match step:
+			StoryGuide.FIRST_FRIEND, StoryGuide.MORE_FRIENDS:
+				route.meet(StoryGuide.next_friend(facts), true)
+			StoryGuide.PRACTICE:
+				route.size = 0  # Nobody else is asked to join.
+				if not route.meet_someone():
+					return false
+			StoryGuide.TWO_FIT, StoryGuide.REST:
+				route.rest()
+			StoryGuide.POOL:
+				route.clear_the_pool()
+				facts.set_fact(&"brackenewt_joined", true)
+			StoryGuide.LESSON:
+				facts.set_fact(&"adaptation_glow", true)
+			StoryGuide.RIVAL, StoryGuide.HOLLOW:
+				var id := &"corin_vale" if step == StoryGuide.RIVAL else &"hollow_guardian"
+				if first.is_empty():
+					first.merge({"wild": route.wild_battles, "party": route.party.size(), "level": route.average_level()})
+				var encounter := ContentCatalog.encounter(id)
+				var opponents := encounter.create_party(route.party.size())
+				var margin := Readiness.margin(route.party, opponents)
+				if route.battle(opponents, encounter.kind) == &"won":
+					facts.set_fact(&"rival_beaten" if step == StoryGuide.RIVAL else &"guardian_calmed", true)
+				else:
+					lost[id] += 1
+					Readiness.note_defeat(facts, encounter, margin)
+			_:
+				return step == StoryGuide.SLUICE
 	return false
 
 

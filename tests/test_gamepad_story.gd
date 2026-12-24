@@ -7,10 +7,10 @@ extends SceneTree
 ##
 ## With a folder as argument, and a display, it also saves a picture of every step:
 ##
-##     godot --path . --fixed-fps 60 --script res://tests/test_gamepad_story.gd -- fast <folder>
+##     godot --path . --script res://tests/test_gamepad_story.gd -- <folder>
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIZE := Vector2i(1280, 800)
-const FAST := "fast"
 ## Steps of tests/play/story.gd that only train or look around, left out to save time.
 ## With a folder for pictures nothing is left out.
 const LEFT_OUT: Array[String] = ["town_before", "four_moves", "learn_move", "evolve", "six_species", "town_after", "pool_after"]
@@ -62,9 +62,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
-	if not FAST in args:
-		_start_again_fast()
+	if SteadyClock.start_again(self):
 		return
 	root.size = SIZE
 	root.window_input.connect(_note_event)
@@ -76,7 +74,8 @@ func _run() -> void:
 	await scene_changed
 
 	var player := PadPlayer.new()
-	player.folder = args[1] if args.size() > 1 else ""
+	var folders := Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word != SteadyClock.STEADY)
+	player.folder = "" if folders.is_empty() else folders[0]
 	player.save_path = path
 	player.order = {"part": "story", "gamepad": true, "leave_out": LEFT_OUT if player.folder.is_empty() else []}
 	root.add_child(player)
@@ -103,18 +102,6 @@ func _run() -> void:
 	temporary = null
 	print("Story with a gamepad: %d failure(s), %d events." % [failures, _gamepad_events])
 	quit(1 if failures else 0)
-
-
-## One game step for every frame, as fast as it goes. Only the command line can
-## ask for that.
-func _start_again_fast() -> void:
-	var output := []
-	var path: String = get_script().resource_path
-	var status := OS.execute(OS.get_executable_path(), [
-		"--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script", path, "--", FAST
-	], output, true)
-	print("".join(output))
-	quit(status)
 
 
 func _note_event(event: InputEvent) -> void:

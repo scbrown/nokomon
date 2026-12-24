@@ -26,7 +26,7 @@ func _init() -> void:
 		var options := section + ".options"
 		_expect(presets.get_value(section, "platform") == PLATFORMS[preset], "%s is for its platform" % preset)
 		_expect(presets.get_value(section, "export_path").begins_with("build/"), "%s stays out of git" % preset)
-		_expect(presets.get_value(section, "include_filter") == "assets/gen/*.json,assets/fonts/OFL.txt", "%s has the JSON and the licence of the font" % preset)
+		_expect(presets.get_value(section, "include_filter") == "assets/gen/*.json,assets/fonts/OFL.txt,sound_pack/list.json", "%s has the JSON, the licence of the font and the list of a sound pack" % preset)
 		for filter in FILTERS:
 			_expect(
 				presets.get_value(section, filter) == presets.get_value(sections["Web"], filter),

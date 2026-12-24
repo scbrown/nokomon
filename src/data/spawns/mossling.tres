@@ -11,3 +11,4 @@ whereabouts = "just east of town"
 lowest_level = 3
 highest_level = 4
 home = Rect2(1050, 300, 250, 330)
+sleeps = 4

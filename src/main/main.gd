@@ -111,8 +111,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _is_covered():
 		return
-	if not world.try_interact():
+	if world.try_interact():
+		return
+	# With nothing at hand, the key cuts the guide's hint short.
+	if Sound.spoken_line().is_empty():
 		notice.text = "There is nothing close enough to interact with."
+	else:
+		Sound.stop_speaking()
 
 
 func _is_covered() -> bool:

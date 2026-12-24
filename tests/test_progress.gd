@@ -1,6 +1,8 @@
 extends SceneTree
 ## Plays the main scene from a won battle to an evolution, then starts it again.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 var _folder: DirAccess
 var _path: String
@@ -12,6 +14,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_progress_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _test_win_to_evolution()

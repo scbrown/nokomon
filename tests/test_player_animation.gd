@@ -1,5 +1,7 @@
 extends SceneTree
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+
 var failures := 0
 
 
@@ -8,6 +10,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var player := PlayerController.new()
 	root.add_child(player)
 	player.set_physics_process(false)

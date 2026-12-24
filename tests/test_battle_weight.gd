@@ -4,6 +4,7 @@ extends SceneTree
 ## the player can turn off all shaking and flashes.
 
 ## How long an event of each kind took before: its motion and then its line.
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const MOTION_BEFORE: Dictionary[StringName, float] = {
 	&"entered": 0.3, &"left": 0.3, &"move": 0.32, &"damage": 0.45, &"heal": 0.45, &"fainted": 0.45,
 }
@@ -29,6 +30,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")

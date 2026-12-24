@@ -1,21 +1,24 @@
 class_name SoundSettings
 extends RefCounted
-## How loud the player wants the game: sounds, places and music, and all of it off.
+## How loud the player wants the game: sounds, places, music and the voice of the story,
+## and all of it off.
 ## Kept in a file of its own, so that it holds for every save and outlives a new game.
 
 const PATH := "user://sound.json"
 const SOUNDS := &"sounds"
 const PLACES := &"places"
 const MUSIC := &"music"
+## Only a game with a pack that speaks offers this one, see Sound.has_voice().
+const VOICE := &"voice"
 ## In the order of the menu, with the words there.
-const KINDS: Dictionary[StringName, String] = {SOUNDS: "Sounds", PLACES: "Places", MUSIC: "Music"}
+const KINDS: Dictionary[StringName, String] = {SOUNDS: "Sounds", PLACES: "Places", MUSIC: "Music", VOICE: "Voice"}
 ## Steps from silent to full.
 const LOUDEST := 5
 
 ## Empty keeps nothing: a test or tool never touches the player's file.
 var path := ""
 var is_off := false
-var _steps: Dictionary[StringName, int] = {SOUNDS: LOUDEST, PLACES: LOUDEST, MUSIC: LOUDEST}
+var _steps: Dictionary[StringName, int] = {SOUNDS: LOUDEST, PLACES: LOUDEST, MUSIC: LOUDEST, VOICE: LOUDEST}
 
 
 ## What does not make sense in the file stays at its default.

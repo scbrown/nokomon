@@ -4,6 +4,7 @@ extends SceneTree
 ## what the player has set is there after a restart.
 
 const FamiliarFeature := preload("res://src/world/features/familiar.gd")
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIZE := Vector2i(1280, 800)
 ## Screen pixels. The small letters count, not only the capitals.
 const LOWEST_LETTER := 9
@@ -24,6 +25,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_test_handheld")
 	root.size = SIZE
 	_test_screen_settings()
@@ -109,7 +112,6 @@ func _test_letters() -> void:
 	await _settle()
 	_measure("words in the world")
 
-	Engine.time_scale = 30.0
 	var foe := CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 1)
 	foe.status = &"scorched"
 	_main.world.battle([foe] as Array[CreatureInstance], BattleState.Kind.WILD)
@@ -130,7 +132,6 @@ func _test_letters() -> void:
 	_measure("after a battle")
 	while _main.progress.visible or _main.dialogue.visible:
 		await _pad(JOY_BUTTON_A)
-	Engine.time_scale = 1.0
 
 
 ## All words that show now: how tall their letters are, and that they are on the screen.
@@ -201,7 +202,6 @@ func _test_focus() -> void:
 	_main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 1)] as Array[CreatureInstance], BattleState.Kind.WILD)
 	await process_frame
 	root.propagate_notification(FOCUS_OUT[0])
-	Engine.time_scale = 30.0
 	var line := _main.battle._label_of(_main.battle._message).text
 	for frame in 60:
 		await process_frame
@@ -211,7 +211,6 @@ func _test_focus() -> void:
 	_main.battle._chosen.emit(BattleAction.withdraw())
 	while _main.battle.visible:
 		await process_frame
-	Engine.time_scale = 1.0
 	await _settle()
 
 	# Some systems do not say that the focus is back. A touch shows it.
