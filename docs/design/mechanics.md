@@ -103,6 +103,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   player chooses; the choice can be changed any time outside battle.
 - Evolution is offered after the battle and can be declined. It is offered again
   at the next level.
+- At the pool the snags come loose in one order, because each lies on the next:
+  brush, log, stump. The count alone then says what is left. Each takes two
+  seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
   where the party can be changed (**Proposal**).
 
@@ -238,7 +241,8 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
-`rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
+`brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
+or `pool`).
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -260,7 +264,9 @@ blocked place, and may always walk out of one they already stand in.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
-which returns the index of the option. The player stands still while it is open.
+which returns the index of the option. `await dialogue.ask(question, suggestion)`
+returns a name the player types, at most 12 letters. The player stands still while
+the box is open.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -276,12 +282,12 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
-| Mill and garden | 700 to 850, 100 to 330 | water decision, town side |
+| Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
-| Pool | 1560 to 1760, 600 to 760 | Brackenewt, water decision, wild side |
+| Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
 | Guardian | 2450, 512 | guardian |
 | Sluice | 2720, 512 | the decision |
@@ -303,7 +309,8 @@ is 96 x 88 source pixels and covers the same ground as before.
 Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
-in battle. The setting is about 1900: no robots, no modern electronics. The
+in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
+colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
