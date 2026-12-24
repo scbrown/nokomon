@@ -159,7 +159,12 @@ func _picture(picture_name: String) -> Node2D:
 		return _scaled(person, PIXEL)
 	var sprite := Sprite2D.new()
 	var authored := picture_name.begins_with("=")
-	sprite.texture = load("res://assets/creatures/%s/battle.png" % picture_name.substr(1)) if authored else WorldArt.generated(picture_name)
+	if picture_name.begins_with("familiar_portrait"):
+		sprite.texture = Familiar.portrait_of(picture_name.trim_prefix("familiar_portrait"))
+	elif authored:
+		sprite.texture = load("res://assets/creatures/%s/battle.png" % picture_name.substr(1))
+	else:
+		sprite.texture = WorldArt.generated(picture_name)
 	var size := sprite.texture.get_size()
 	if authored:
 		sprite.region_enabled = true
@@ -186,7 +191,9 @@ func _size(picture: Node2D) -> Vector2i:
 
 
 func _frames(person: String) -> SpriteFrames:
-	for path: String in ["res://assets/people/%s_frames.tres", "res://assets/gen/%s/%s_frames.tres", "res://assets/gen/familiar/%s_frames.tres"]:
+	if person.begins_with("familiar"):
+		return Familiar.frames_of(person.trim_prefix("familiar"))
+	for path: String in ["res://assets/people/%s_frames.tres", "res://assets/gen/%s/%s_frames.tres"]:
 		var full := path % ([person, person] if path.count("%s") == 2 else [person])
 		if ResourceLoader.exists(full):
 			return load(full)

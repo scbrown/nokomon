@@ -3,14 +3,7 @@ extends SceneTree
 ## The first picture is the game at real size, the second the set at 4x:
 ## godot --path . --script tests/tools/capture_familiar.gd -- /tmp/world.png /tmp/close.png
 
-const LOOKS := [
-	preload("res://assets/gen/familiar/familiar_frames.tres"),
-	preload("res://assets/gen/familiar/familiar_glow_frames.tres"),
-]
-const PORTRAITS := [
-	preload("res://assets/gen/familiar_portrait.png"),
-	preload("res://assets/gen/familiar_portrait_glow.png"),
-]
+const LOOKS: Array[String] = ["", "_glow"]
 ## Each pose shown: animation and frame.
 const POSES := [["idle", 0], ["walk", 1], ["walk", 3], ["rest", 0]]
 const PLAYER := Vector2(1100, 465)
@@ -31,11 +24,11 @@ func capture() -> void:
 	world.place_player(PLAYER)
 	for look in 2:
 		var origin := Vector2(CLOSE.position) + Vector2(16 + look * 160, 128)
-		_add_sprite(world, PORTRAITS[look], origin + Vector2(112, 14))
+		_add_sprite(world, Familiar.portrait_of(LOOKS[look]), origin + Vector2(112, 14))
 		for row in 4:
 			var direction: String = ["down", "up", "left", "right"][row]
 			for column in POSES.size():
-				var frames: SpriteFrames = LOOKS[look]
+				var frames := Familiar.frames_of(LOOKS[look])
 				var texture := frames.get_frame_texture(POSES[column][0] + "_" + direction, POSES[column][1])
 				_add_sprite(world, texture, origin + Vector2(column * 27, row * 28))
 	for _i in 4:

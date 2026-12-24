@@ -1,23 +1,23 @@
 extends SceneTree
 ## The familiar's looks share poses and animation names. Only the glow is lit,
 ## only digging leaves earth on its paws, only tracks turn its snout green and only deep water
-## its tail blue; none hides another.
+## its tail blue and only leaning on stones its back pale; none hides another.
 
-const PLAIN := "res://assets/gen/familiar/familiar_frames.tres"
-const GLOW := "res://assets/gen/familiar/familiar_glow_frames.tres"
 const DIRECTIONS := ["down", "up", "left", "right"]
-const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2}
+const BEATS := {"idle": 1, "walk": 4, "rest": 1, "dig": 2, "push": 2}
 ## The color of earth on its paws.
 const EARTH := Color("#926741")
 ## And of deep water on its tail.
 const DEEP := Color("#1d4459")
+## And of the dust of stones on its back.
+const DUST := Color("#cbbd98")
 
 var failures := 0
 
 
 func _initialize() -> void:
-	var plain := load(PLAIN) as SpriteFrames
-	var glow := load(GLOW) as SpriteFrames
+	var plain := Familiar.PLAIN
+	var glow := Familiar.frames_of("_glow")
 	_expect(plain != null and glow != null, "both SpriteFrames load")
 	if plain == null or glow == null:
 		quit(1)
@@ -40,12 +40,14 @@ func _initialize() -> void:
 		_expect(not stands.has(stand), "facing %s is its own drawing" % direction)
 		stands.append(stand)
 	_compare(
-		(load("res://assets/gen/familiar_portrait.png") as Texture2D).get_image(),
-		(load("res://assets/gen/familiar_portrait_glow.png") as Texture2D).get_image(),
+		Familiar.PLAIN_PORTRAIT.get_image(),
+		Familiar.portrait_of("_glow").get_image(),
 		Vector2i(48, 48), 60, "portrait")
 	_check_digging(plain, glow)
 	_check_tracking()
 	_check_swimming()
+	_check_marks()
+	_check_moving()
 	if failures == 0:
 		print("Familiar sprite tests passed.")
 	quit(failures)
@@ -55,7 +57,7 @@ func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
 	_expect(plain.has_animation(&"peek_down"), "it looks out of a hole")
 	for look: Array in [[plain, "_burrow"], [glow, "_glow_burrow"]]:
 		var before: SpriteFrames = look[0]
-		var after: SpriteFrames = load("res://assets/gen/familiar/familiar%s_frames.tres" % look[1])
+		var after: SpriteFrames = Familiar.frames_of(look[1])
 		_expect(before.get_animation_names() == after.get_animation_names(), "%s has every animation" % look[1])
 		for name in before.get_animation_names():
 			for index in before.get_frame_count(name):
@@ -71,8 +73,8 @@ func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
 		var name := StringName("dig_" + direction)
 		_expect(_pose(plain, name, 0).get_data() != _pose(plain, name, 1).get_data(), "its paws move, digging " + direction)
 	for glows: String in ["", "_glow"]:
-		var clean: Image = load("res://assets/gen/familiar_portrait%s.png" % glows).get_image()
-		var earthy: Image = load("res://assets/gen/familiar_portrait%s_burrow.png" % glows).get_image()
+		var clean: Image = Familiar.portrait_of(glows).get_image()
+		var earthy: Image = Familiar.portrait_of(glows + "_burrow").get_image()
 		_expect(clean.get_data() != earthy.get_data() and _same_shape(clean, earthy), "earth on the nose of the portrait" + glows)
 		_expect(_lit(clean) == _lit(earthy), "and the same light" + glows)
 
@@ -80,8 +82,8 @@ func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
 ## A green snout beside everything it has learned before, and its nose on the ground.
 func _check_tracking() -> void:
 	for look: String in ["", "_glow", "_burrow", "_glow_burrow"]:
-		var before: SpriteFrames = load("res://assets/gen/familiar/familiar%s_frames.tres" % look)
-		var after: SpriteFrames = load("res://assets/gen/familiar/familiar%s_track_frames.tres" % look)
+		var before: SpriteFrames = Familiar.frames_of(look)
+		var after: SpriteFrames = Familiar.frames_of(look + "_track")
 		_expect(before.get_animation_names() == after.get_animation_names(), "%s_track has every animation" % look)
 		for name in before.get_animation_names():
 			for index in before.get_frame_count(name):
@@ -96,19 +98,18 @@ func _check_tracking() -> void:
 			var pose := _pose(after, name, 0)
 			_expect(pose.get_data() != _pose(after, name, 1).get_data(), "it moves, sniffing " + direction)
 			_expect(pose.get_used_rect().position.y > _pose(after, "idle_" + direction, 0).get_used_rect().position.y, "it is lower, sniffing " + direction)
-		var clean: Image = load("res://assets/gen/familiar_portrait%s.png" % look).get_image()
-		var mossy: Image = load("res://assets/gen/familiar_portrait%s_track.png" % look).get_image()
+		var clean: Image = Familiar.portrait_of(look).get_image()
+		var mossy: Image = Familiar.portrait_of(look + "_track").get_image()
 		_expect(clean.get_data() != mossy.get_data() and _same_shape(clean, mossy), "moss on the snout of the portrait" + look)
 
 
 ## A blue tail beside everything it has learned before, and only its head above the water.
 func _check_swimming() -> void:
 	for look in Familiar.looks():
-		_expect(ResourceLoader.exists(Familiar.FRAMES_PATH % look) and ResourceLoader.exists(Familiar.PORTRAIT_PATH % look), "there is a picture for '%s'" % look)
-		if look.ends_with("_swim"):
+		if "_swim" in look or "_move" in look:
 			continue
-		var before := Familiar.FRAMES[look]
-		var after := Familiar.FRAMES[look + "_swim"]
+		var before := Familiar.frames_of(look)
+		var after := Familiar.frames_of(look + "_swim")
 		_expect(before.get_animation_names() == after.get_animation_names(), "%s_swim has every animation" % look)
 		for name in before.get_animation_names():
 			for index in before.get_frame_count(name):
@@ -123,9 +124,57 @@ func _check_swimming() -> void:
 			var swimming := _pose(before, "swim_" + direction, 0)
 			_expect(swimming.get_data() != _pose(before, "swim_" + direction, 1).get_data(), "it moves, swimming " + direction)
 			_expect(swimming.get_used_rect().size.y < stand.get_used_rect().size.y, "a part of it is under water, swimming " + direction)
-		var dry: Image = Familiar.PORTRAITS[look].get_image()
-		var wet: Image = Familiar.PORTRAITS[look + "_swim"].get_image()
+		var dry: Image = Familiar.portrait_of(look).get_image()
+		var wet: Image = Familiar.portrait_of(look + "_swim").get_image()
 		_expect(_count(wet, DEEP) > 0 and _count(dry, DEEP) == 0 and _same_shape(dry, wet), "a blue tail in the portrait" + look)
+
+
+## Each mark is laid over the plain pictures, and no two of them change the same pixel, so it
+## does not matter how many it has.
+func _check_marks() -> void:
+	for pictures: Array in [[Familiar.PLAIN_SHEET, Familiar.MARK_PATH], [Familiar.PLAIN_PORTRAIT, Familiar.PORTRAIT_MARK_PATH]]:
+		var plain: Image = pictures[0].get_image()
+		var changed_by: Dictionary[Vector2i, String] = {}
+		for mark in Familiar.MARKS:
+			var laid_over: Image = (load(pictures[1] % mark) as Texture2D).get_image()
+			_expect(laid_over.get_size() == plain.get_size(), "%s fits the plain picture" % mark)
+			var changes := 0
+			for y in plain.get_height():
+				for x in plain.get_width():
+					var alpha := laid_over.get_pixel(x, y).a
+					if alpha == 0.0:
+						continue
+					changes += 1
+					var at := Vector2i(x, y)
+					_expect(alpha == 1.0, "%s has whole pixels only" % mark)
+					_expect(not changed_by.has(at), "%s and %s do not both change %s" % [changed_by.get(at, ""), mark, at])
+					changed_by[at] = mark
+			_expect(changes > 0, "%s changes something" % mark)
+	_expect(Familiar.looks().size() == 32, "five marks make 32 looks")
+	_expect(Familiar.frames_of("_glow") == Familiar.frames_of("_glow"), "a look is put together once")
+	_expect(Familiar.frames_of("") == Familiar.PLAIN and Familiar.portrait_of("") == Familiar.PLAIN_PORTRAIT, "and the plain one not at all")
+
+
+## A pale back beside everything else, and its head low when it leans on something.
+func _check_moving() -> void:
+	for look: String in ["", "_glow_burrow_track_swim"]:
+		var before := Familiar.frames_of(look)
+		var after := Familiar.frames_of(look + "_move")
+		_expect(before.get_animation_names() == after.get_animation_names(), "%s_move has every animation" % look)
+		for name in before.get_animation_names():
+			_expect(is_equal_approx(before.get_animation_speed(name), after.get_animation_speed(name)), "%s is as quick" % name)
+			for index in before.get_frame_count(name):
+				var clean := _pose(before, name, index)
+				var dusty := _pose(after, name, index)
+				var label := "%s_move %s %d" % [look, name, index]
+				_expect(_lit(clean) == _lit(dusty) and _count(clean, EARTH) == _count(dusty, EARTH) and _count(clean, DEEP) == _count(dusty, DEEP), label + " keeps what it had")
+				_expect(_same_shape(clean, dusty), label + " keeps its shape")
+		for direction: String in DIRECTIONS:
+			_expect(_count(_pose(before, "idle_" + direction, 0), DUST) == 0 and _count(_pose(after, "idle_" + direction, 0), DUST) > 3, "the dust shows on '%s', facing %s" % [look, direction])
+		_expect(_count(Familiar.portrait_of(look + "_move").get_image(), DUST) > 60, "and in the portrait" + look)
+	for direction: String in DIRECTIONS:
+		var name := StringName("push_" + direction)
+		_expect(_pose(Familiar.PLAIN, name, 0).get_data() != _pose(Familiar.PLAIN, name, 1).get_data(), "it moves, pushing " + direction)
 
 
 func _same_shape(one: Image, other: Image) -> bool:
