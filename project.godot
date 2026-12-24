@@ -20,6 +20,10 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 
+[gui]
+
+theme/custom="res://src/ui/theme/game_theme.tres"
+
 [input]
 
 ui_accept={
@@ -65,6 +69,7 @@ open_party={
 
 [rendering]
 
+2d/snap/snap_2d_vertices_to_pixel=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false

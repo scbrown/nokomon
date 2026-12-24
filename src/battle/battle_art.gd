@@ -19,7 +19,8 @@ const CREAM := Color("#f0e2bd")
 const INK := Color("#202c27")
 const MINT := Color("#a4d6ad")
 const BRASS := Color("#d2a44f")
-const TEXT_SIZE := 10
+## Half of what it is elsewhere, because the view is shown at 2x.
+const TEXT_SIZE := 8
 ## What a frame keeps when it is stretched: left, top, right, bottom.
 const MARGINS: Dictionary[String, Array] = {
 	"button": [10, 10, 26, 28],
@@ -29,8 +30,6 @@ const MARGINS: Dictionary[String, Array] = {
 	"hp_trough": [4, 4, 4, 4],
 	"hp_fill": [2, 2, 2, 2],
 }
-
-static var _font: FontFile
 
 
 static func texture(id: String) -> Texture2D:
@@ -134,12 +133,6 @@ static func text_width(words: String) -> float:
 	return ceilf(font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
 
 
-## The built-in font without smoothing, so that its pixels match the art.
+## The small letters of src/ui/theme/game_theme.tres.
 static func font() -> Font:
-	if _font == null:
-		_font = ThemeDB.fallback_font.duplicate() as FontFile
-		_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-		_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-		_font.hinting = TextServer.HINTING_NORMAL
-		_font.oversampling = 1.0
-	return _font
+	return ThemeDB.get_project_theme().get_font("font", "SmallLabel")

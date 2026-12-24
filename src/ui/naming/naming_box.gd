@@ -14,16 +14,7 @@ signal _answered(given: String)
 const MAX_LENGTH := 12
 const COLUMNS := 9
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ'"
-const IRON := Color("#172422")
-const FOREST := Color("#1d5948")
-const TEXT := Color(0.94, 0.86, 0.65)
-const BRASS := Color(0.94, 0.79, 0.43)
-const WARNING := Color("#edbd60")
-## The canvas is 1280 x 720, so a 640 x 360 window shows these at half size.
-const TEXT_SIZE := 28
-const HINT_SIZE := 22
 const KEY_SIZE := Vector2(80, 60)
-const PORTRAIT_SCALE := 3
 const STICK_THRESHOLD := 0.5
 const HINT := "TYPE, OR PICK LETTERS WITH ARROWS / STICK AND ENTER / A"
 
@@ -32,6 +23,7 @@ var _name := ""
 var _untouched := false
 var _question: Label
 var _portrait: TextureRect
+var _portrait_frame: PanelContainer
 var _field: Label
 var _hint: Label
 var _letters: Array[Button] = []
@@ -50,10 +42,8 @@ func _ready() -> void:
 func ask(question: String, suggestion := "", portrait: Texture2D = null) -> String:
 	assert(not visible)
 	_question.text = question
-	_portrait.texture = portrait
-	_portrait.visible = portrait != null
-	if portrait != null:
-		_portrait.custom_minimum_size = portrait.get_size() * PORTRAIT_SCALE
+	InventoryScreen.set_picture(_portrait, portrait)
+	_portrait_frame.visible = portrait != null
 	_name = suggestion.left(MAX_LENGTH)
 	_untouched = not _name.is_empty()
 	_stick = _stick_direction()
@@ -94,9 +84,8 @@ func _finish() -> void:
 
 func _show_name(warning := "") -> void:
 	_field.text = _name if _untouched or _name.length() >= MAX_LENGTH else _name + "_"
-	_field.add_theme_color_override("font_color", BRASS if _untouched else TEXT)
 	_hint.text = HINT if warning.is_empty() else warning
-	_hint.add_theme_color_override("font_color", BRASS if warning.is_empty() else WARNING)
+	_hint.theme_type_variation = &"BrassLabel" if warning.is_empty() else &"Label"
 	# Capitals only where a word starts, as names are written.
 	var capital := _untouched or _name.is_empty() or _name[-1] in " -"
 	for index in _letters.size():
@@ -212,7 +201,7 @@ func _build_interface() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(IRON, BRASS, 3, 20))
+	panel.theme_type_variation = &"LeatherFrame"
 	center.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
@@ -221,18 +210,21 @@ func _build_interface() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 24)
 	column.add_child(top)
-	_portrait = TextureRect.new()
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_portrait.stretch_mode = TextureRect.STRETCH_SCALE
-	top.add_child(_portrait)
+	_portrait_frame = PanelContainer.new()
+	_portrait_frame.theme_type_variation = &"WindowFrame"
+	top.add_child(_portrait_frame)
+	_portrait = InventoryScreen.make_picture(null)
+	_portrait_frame.add_child(_portrait)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override("separation", 10)
 	top.add_child(words)
-	_question = _add_label(words, BRASS, HINT_SIZE)
-	_field = _add_label(words, TEXT, 40)
-	_field.add_theme_stylebox_override("normal", _style(FOREST, BRASS, 2, 8))
+	_question = _add_label(words, &"LargeBrassLabel")
+	var line := PanelContainer.new()
+	line.theme_type_variation = &"NoteFrame"
+	words.add_child(line)
+	_field = _add_label(line, &"TitleInkLabel")
 
 	var letters := GridContainer.new()
 	letters.columns = COLUMNS
@@ -253,14 +245,12 @@ func _build_interface() -> void:
 	_done.pressed.connect(_finish)
 	for button: Button in row.get_children():
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint = _add_label(column, BRASS, HINT_SIZE)
+	_hint = _add_label(column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _add_label(parent: Control, color: Color, font_size: int) -> Label:
-	var label := Label.new()
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", font_size)
+func _add_label(parent: Control, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	parent.add_child(label)
 	return label
 
@@ -269,21 +259,6 @@ func _add_button(parent: Control, text: String) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = KEY_SIZE
-	button.add_theme_font_size_override("font_size", TEXT_SIZE)
-	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_stylebox_override("normal", _style(IRON, FOREST, 2, 6))
-	button.add_theme_stylebox_override("hover", _style(FOREST, FOREST, 2, 6))
-	button.add_theme_stylebox_override("pressed", _style(FOREST, BRASS, 4, 6))
-	button.add_theme_stylebox_override("focus", _style(FOREST, BRASS, 4, 6))
+	button.theme_type_variation = &"ChoiceButton"
 	parent.add_child(button)
 	return button
-
-
-func _style(color: Color, border: Color, width: int, margin: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(margin)
-	return style
