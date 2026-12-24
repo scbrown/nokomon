@@ -1,0 +1,259 @@
+wait 1
+tap Enter
+wait 0.6
+tap F
+skip
+look 01
+wait 0.6
+tap Enter
+skip
+look 02
+hold D 2.5
+look 03
+tap F
+wait 0.3
+look 04
+skip
+hold D 2
+look 05
+tap F
+wait 0.3
+look 06
+skip
+look 07
+hold D 0.4            # The green one stands beside me.
+look 08
+tap F
+wait 0.3
+look 09
+skip
+wait 0.5
+look 10
+tap F
+wait 0.5
+look 11
+skip                  # The one with the cap talks again. I want the green one.
+to 740 370
+look 12
+tap F
+wait 0.3
+look 13
+skip                  # Him again! Away from here.
+hold D 0.7
+wait 1.5
+look 14
+tap F
+wait 0.4
+look 15
+tap S                 # Battle! That is what one does.
+tap F
+wait 2
+peek 16
+tap F
+wait 1
+peek 17
+tap F
+wait 2
+peek 18
+tap F
+wait 1
+tap F
+wait 3
+look 19
+tap F
+wait 0.3
+tap F
+wait 4
+peek 20
+tap F
+wait 1
+tap F
+wait 2
+peek 21
+skip
+wait 0.5
+look 22
+to 811 385            # The one like a letter.
+wait 0.3
+peek 23
+tap F
+wait 0.4
+peek 24
+wait 1
+tap F
+wait 3
+peek 25
+tap F
+wait 0.4
+tap F
+wait 4
+look 26
+tap F
+wait 0.4
+tap F
+wait 4
+tap F
+wait 0.4
+tap F
+wait 4
+peek 27
+tap F
+wait 0.4
+tap F
+wait 5
+peek 28
+tap F
+wait 0.4
+tap F
+wait 3
+look 29
+skip
+wait 1.5
+peek 30
+skip
+wait 0.5
+look 31
+hold S 2
+wait 0.5
+look 32
+hold S 1
+hold D 2
+look 33
+hold D 2
+look 34
+hold A 2.6            # That was the wrong way. There is a mat with an arrow.
+peek 35
+hold S 1.5
+wait 0.8
+look 36
+hold SD 1
+hold D 2.5
+look 37
+tap F
+wait 0.4
+peek 38
+skip
+hold D 2
+look 39
+tap F
+wait 0.4
+peek 40
+to 589 590            # The mat, then. Out.
+hold S 1
+wait 1
+look 41
+hold D 2
+look 42
+hold W 1.5
+look 43
+hold D 1.5
+look 44
+tap F
+wait 0.5
+peek 45
+to 960 200            # A big moth.
+look 46
+tap F
+wait 0.5
+peek 47
+hold D 1.5
+look 48
+hold D 2.5            # Into the dark! There is a face.
+look 49
+hold D 2.5
+look 50
+tap F
+wait 0.5
+peek 51
+skip
+hold S 2
+look 52
+hold A 3
+look 53
+hold A 2.5
+look 54
+tap F
+wait 0.5
+peek 55
+skip
+hold S 1              # Then the red one over there. Battle!
+look 56
+to 110 300
+look 57
+tap F
+wait 0.6
+peek 58
+tap S
+tap F
+wait 3
+peek 59
+tap F
+wait 0.4
+tap F
+wait 4
+peek 60
+tap F
+wait 0.4
+tap F
+wait 4
+peek 61
+tap F
+wait 0.4
+tap F
+wait 4
+peek 62
+skip
+wait 1
+look 63
+hold D 2
+tap F
+wait 0.5
+peek 64
+skip
+look 65
+hold W 1.5            # Nobody here. Back to the road.
+look 66
+tap F
+wait 0.5
+skip
+to 160 400
+look 67
+tap F
+wait 0.5
+peek 68
+skip
+hold D 1
+wait 2.5
+look 69
+tap F
+wait 0.6
+peek 70
+tap F
+wait 4
+peek 71
+skip
+wait 0.6
+tap Enter
+skip
+look 72
+hold A 3              # What else is there? The town.
+look 73
+tap F
+wait 0.4
+peek 74
+skip
+hold A 3
+look 75
+hold A 4
+look 76
+tap F
+skip
+hold A 4
+look 77
+hold S 2
+look 78
+tap F
+wait 0.5
+peek 79
+skip
+look 80
