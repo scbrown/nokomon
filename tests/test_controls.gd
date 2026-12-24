@@ -423,12 +423,21 @@ func _walk_to(place: Vector2, hold: Callable) -> void:
 	var way := Vector2(signf(gap.x), 0) if absf(gap.x) > absf(gap.y) else Vector2(0, signf(gap.y))
 	var area := ClinicInside.area_at(player.position)
 	hold.call(way, true)
+	_deliver()
 	for tick in 1200:
 		if (place - player.position).dot(way) <= 0 or ClinicInside.area_at(player.position) != area:
 			break
 		await physics_frame
 	hold.call(way, false)
+	_deliver()
 	await _settle()
+
+
+## At once, not with the next frame: on a slow computer the player goes on for
+## several steps until then. Twice, because the ring turns a touch into actions.
+func _deliver() -> void:
+	Input.flush_buffered_events()
+	Input.flush_buffered_events()
 
 
 ## In the strap of the party screen, beside its words.
