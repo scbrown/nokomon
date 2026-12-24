@@ -1,10 +1,13 @@
 """The sound files: made by their script, never clipped, loops without a click
 (standard library only)."""
 import array
+import hashlib
 import importlib.util
 import math
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 import wave
 
@@ -13,6 +16,21 @@ spec = importlib.util.spec_from_file_location("make_sounds", ROOT / "scripts/mak
 make_sounds = importlib.util.module_from_spec(spec)
 sys.dont_write_bytecode = True
 spec.loader.exec_module(make_sounds)
+
+# What an audio file is called, and how one begins whatever it is called. The last is a
+# Godot package, which could hold a sound pack.
+AUDIO_ENDINGS = {
+    ".aac", ".aif", ".aiff", ".flac", ".m4a", ".mid", ".mka", ".mod", ".mp3", ".oga", ".ogg", ".oggstr", ".opus",
+    ".sample", ".wav", ".wma", ".xm", ".pck",
+}
+AUDIO_STARTS = (b"OggS", b"ID3", b"fLaC", b"FORM", b"MThd", b"GDPC", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")
+FILM_ENDINGS = {".mkv", ".mov", ".mp4", ".webm"}
+# How a film says that it has sound.
+FILM_SOUND = (b"soun", b"A_OPUS", b"A_VORBIS")
+# The one recording: what the game's own sounds are like while it is played. It has to
+# stay this very file.
+RECORDING = "design/verification/sound/heard.ogg"
+RECORDING_SHA256 = "90c003c1049891aa761a1752e2511a6ac5cf2b0c01fd53f8802c4417287ad3c3"
 
 EVOLVED = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling"}
 
@@ -24,6 +42,16 @@ def read(name):
         if sys.byteorder == "big":
             samples.byteswap()
         return file.getframerate(), samples
+
+
+def is_audio(path):
+    ending = path.suffix.lower()
+    if ending in FILM_ENDINGS:
+        return any(sign in path.read_bytes() for sign in FILM_SOUND)
+    with path.open("rb") as file:
+        head = file.read(12)
+    is_wave = head[:4] == b"RIFF" and head[8:] == b"WAVE"
+    return ending in AUDIO_ENDINGS or head.startswith(AUDIO_STARTS) or is_wave or head[4:11] == b"ftypM4A"
 
 
 def average(samples):
@@ -43,6 +71,29 @@ def strength(name, pitch):
 class SoundTests(unittest.TestCase):
     def test_every_file_is_what_the_script_makes(self):
         self.assertEqual(make_sounds.problems(), [], "run scripts/make_sounds.py and commit assets/sound/")
+
+    def test_no_other_audio_is_in_the_repository(self):
+        """Whoever publishes a recording by mistake cannot take it back."""
+        listed = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True, stdout=subprocess.PIPE
+        ).stdout.decode().split("\0")
+        made = {(make_sounds.FOLDER / f"{name}.wav").relative_to(ROOT).as_posix() for name in make_sounds.SOUNDS}
+        found = {name for name in listed if name and (ROOT / name).is_file() and is_audio(ROOT / name)}
+        self.assertEqual(found - made, {RECORDING}, "only what scripts/make_sounds.py makes belongs here")
+        self.assertEqual(hashlib.sha256((ROOT / RECORDING).read_bytes()).hexdigest(), RECORDING_SHA256)
+
+    def test_the_search_finds_audio(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wav = (make_sounds.FOLDER / "menu/choose.wav").read_bytes()
+            for name, content, expected in (
+                ("voice.mp3", b"", True), ("voice.OGG", b"", True), ("voice.bin", b"OggS\0\2", True),
+                ("voice.dat", wav, True), ("voice.txt", b"ID3\4", True), ("film.mp4", b"\0" * 90 + b"hdlrsoun", True),
+                ("film2.mp4", b"\0" * 90 + b"hdlrvide", False), ("picture.png", b"\x89PNG\r\n", False), ("page.md", b"# Sound", False),
+            ):
+                with self.subTest(file=name):
+                    path = Path(folder) / name
+                    path.write_bytes(content)
+                    self.assertEqual(is_audio(path), expected)
 
     def test_nothing_clips_or_is_silent(self):
         for name in make_sounds.SOUNDS:

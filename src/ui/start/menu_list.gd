@@ -82,7 +82,8 @@ func _open_sound() -> void:
 		before[id] = option_text(id)
 	var options: Dictionary[StringName, String] = {}
 	for kind in SoundSettings.KINDS:
-		options[kind] = ""
+		if kind != SoundSettings.VOICE or Sound.has_voice():
+			options[kind] = ""
 	options[SOUND_OFF] = ""
 	options[SOUND_BACK] = "Back"
 	show_options(options)
@@ -113,6 +114,8 @@ func _name_sound() -> void:
 		return
 	var settings := Sound.current_settings()
 	for kind in SoundSettings.KINDS:
+		if not has_option(kind):
+			continue
 		var step := settings.step(kind)
 		_buttons[kind].text = "%s   %d of %d" % [SoundSettings.KINDS[kind], step, SoundSettings.LOUDEST]
 	_buttons[SOUND_OFF].text = "All Sound   %s" % ("Off" if settings.is_off else "On")

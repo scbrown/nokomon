@@ -22,6 +22,10 @@ const ROOT_COLUMNS: Array[float] = [-39, -12, 15, 39]
 const TILE := 32 * ExplorationWorld.PIXEL
 const RIVAL_DISTANCE := 96.0
 
+const CLOSED: PackedStringArray = [
+	"Roots have closed the way, too thick to climb. Water runs somewhere behind them.",
+	"They tighten when you touch them. Whoever keeps this place is not calm.",
+]
 const SPEAKER := "Old sluice"
 const EXPLANATION: PackedStringArray = [
 	"One spring, two dry channels. One sign shows a house, the other a reed leaf. The lever still moves.",
@@ -63,10 +67,7 @@ func interact(player_position: Vector2) -> bool:
 	if not _is_open():
 		if not _is_at_roots(player_position):
 			return false
-		dialogue.say("Roots", [
-			"Roots have closed the way, too thick to climb. Water runs somewhere behind them.",
-			"They tighten when you touch them. Whoever keeps this place is not calm.",
-		])
+		dialogue.say("Roots", CLOSED)
 		return true
 	if player_position.distance_to(FEET) > REACH:
 		return false

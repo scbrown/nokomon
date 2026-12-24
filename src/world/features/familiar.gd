@@ -38,6 +38,13 @@ const LIGHT := Color("#ffd16a")
 const LIGHT_PALE := Color("#f3e6bd")
 const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tres")
 
+## How a new game begins, beside the locomotive.
+const FOUND: PackedStringArray = [
+	"The old locomotive at the end of the line has been cold for years.",
+	"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
+]
+const COMES_DOWN := "It hops down, sniffs your hand and decides to stay."
+
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
 var _shadow: Node2D
@@ -162,17 +169,14 @@ func _meet() -> void:
 	companion.play("rest_right")
 	# Up there it stands on iron, not on the ground.
 	_shadow.hide()
-	await dialogue.say("", [
-		"The old locomotive at the end of the line has been cold for years.",
-		"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
-	])
+	await dialogue.say("", FOUND)
 	companion.play("walk_right")
 	_shadow.show()
 	var hop := create_tween()
 	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
 	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)
 	hop.tween_callback(companion.play.bind("idle_right"))
-	await dialogue.say("", ["It hops down, sniffs your hand and decides to stay."])
+	await dialogue.say("", [COMES_DOWN])
 	world.set_player_input_enabled(false)
 	var naming := NamingBox.new()
 	dialogue.get_parent().add_child(naming)
