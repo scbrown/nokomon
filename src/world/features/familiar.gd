@@ -105,9 +105,8 @@ func interact(player_position: Vector2) -> bool:
 	for feature in world._features.slice(world._features.find(self) + 1):
 		if feature.interact(player_position):
 			return true
-	for creature in world._creatures:
-		if creature.interact():
-			return true
+	if world._wild.try_interact():
+		return true
 	dialogue.say(given_name(), [line_at(player_position).replace("{name}", given_name())])
 	return true
 
