@@ -121,6 +121,7 @@ func stand(creature: CreatureInstance) -> void:
 	portrait.display(creature.definition, creature.cosmetics)
 	if CreaturePortrait.is_hand_drawn(creature.definition):
 		portrait.fit_hand_drawn(PIXEL / VIEW_SCALE)
+	portrait.stand_ready()
 	_measure()
 	_effect.hide()
 	_impact.hide()
@@ -179,10 +180,10 @@ static func pixel_scale(texture: Texture2D, used: Rect2i, screen_pixels: float) 
 	return (whole if whole > 0.0 else 0.5) / screen_pixels
 
 
-## Hold a pose, or stand as before with "".
-func hold(pose: StringName) -> void:
+## Hold a pose, or stand as before with "". A `still` pose is its key frame alone.
+func hold(pose: StringName, still := false) -> void:
 	if portrait.pose != pose:
-		portrait.hold(pose)
+		portrait.hold(pose, still)
 		_measure()
 
 
@@ -227,6 +228,8 @@ func strike(tween: Tween, seconds: float) -> void:
 ## Back to its place after a strike.
 func go_back(tween: Tween, delay: float) -> void:
 	tween.tween_method(_shift, _offset, Vector2.ZERO, RETURN_SECONDS).set_delay(delay)
+	if portrait.has_motion(&"back"):
+		tween.tween_callback(hold.bind(&"back")).set_delay(delay)
 	tween.tween_callback(hold.bind(&"")).set_delay(delay + RETURN_SECONDS)
 
 

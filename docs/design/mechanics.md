@@ -1592,12 +1592,19 @@ Corin is seen when he sends out his first creature and when the battle ends.
 `windup`, `strike`, `hit`, `instinct` and `spent`:
 
 - The .pxl creatures have one key frame each, `assets/gen/poses/<creature>_<pose>.png`,
-  listed in `CreatureDefinition.battle_poses`. One frame is enough, because the motion
-  between them comes from the screen.
+  listed in `CreatureDefinition.battle_poses`. The motion between them comes from the
+  screen.
+- Mossling, Cindervole, Levinback and Galewit have frames of their own in between, and in a
+  battle they **stand ready**: low, turned to the other one, in a loop of four to six frames
+  that is different for each (`CreatureDefinition.battle_motion`). In the world and in the
+  party they stand as quietly as before. The others follow; [the
+  guide](battle-animation.md) says how. The frames keep their own time and a battle never
+  waits for them. Whoever hurries leaves a pose sooner, so nothing flickers.
 - Ampust and Srmimilghel are never redrawn. `MovedPicture` makes their poses while the
   game runs: it leaves out, repeats and moves whole pixels of the picture, so that it
   squashes, stretches and leans over its feet. No pixel in a pose is new, and the files
-  stay as they are. Any creature without key frames gets its poses this way.
+  stay as they are. Any creature without key frames gets its poses this way. The stance of
+  the two is made the same way (`MovedPicture.STANCES`).
 - Cosmetics follow the poses, through the points of a key frame or through
   `MovedPicture.moved()`.
 
@@ -1635,7 +1642,8 @@ motions happen while the line is read, which is why more of them cost no time:
 in the start menu, which has no room for a sixth entry; nobody gets into a battle before
 the pause menu can be opened. Off means that the view never shakes, nobody brightens and the
 bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
-lost that a player has to know. Until the player chooses, it follows the system's wish
+lost that a player has to know. A creature that stands ready then only breathes, slowly and
+without sparks, and its Instinct is one still picture. Until the player chooses, it follows the system's wish
 for less motion, where the system tells. It is kept in `settings.cfg` beside the save and
 not in it, because it belongs to the device and not to the story (**Proposal**).
 

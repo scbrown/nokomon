@@ -25,7 +25,8 @@ func _init(
 	actor.view_pixel = zoom
 	add_child(actor)
 	actor.stand(creature)
-	actor.hold(pose)
+	# The key frame, which a pose passes through and is told by.
+	actor.hold(pose, true)
 	if marked:
 		_marks = Control.new()
 		_marks.mouse_filter = MOUSE_FILTER_IGNORE

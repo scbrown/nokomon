@@ -5,12 +5,17 @@ tracks of every animation of the creatures and the familiar, and the anchor of
 every accessory and of its other forms, read from Pixelsrc atlas renders of the
 sources. The creatures in assets/creatures/ are drawn by hand and have no such source,
 so their points are written down beside their pictures, in points.json.
+
+How creatures move in battle is written by export_battle.py, which this script runs too.
 """
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+sys.dont_write_bytecode = True  # keep the import below from leaving a cache folder
+import export_battle
 
 # The creature point each accessory attaches to.
 ACCESSORY_POINTS = {
@@ -58,7 +63,10 @@ def creature_points():
     rendered = atlas("creatures/*.pxl", "accessories/*.pxl")
     creatures = {}
     for name, points in animation_points(rendered):
-        creature, _, state = name.rpartition("_")
+        # "mossling_strike_motion" is the state "strike_motion" of the mossling.
+        motion = "_motion" if name.endswith("_motion") else ""
+        creature, _, state = name.removesuffix(motion).rpartition("_")
+        state += motion
         creatures.setdefault(creature, {})[state] = points
     # Neckwear of a hand-drawn creature is shown only within this part of its picture.
     neck_areas = {}
@@ -82,6 +90,7 @@ def creature_points():
 
 
 subprocess.run(["pxl", "build", *sys.argv[1:]], check=True)
+export_battle.export()
 write_json(Path("assets/gen/creature_points.json"), creature_points())
 for path in Path("assets/gen").glob("*.json"):
     write_json(path, json.loads(path.read_text()))

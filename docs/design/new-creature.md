@@ -81,6 +81,9 @@ picture: then the second frame, the poses and the call are put into the file for
 file is there already, write them in as `mossling.tres` has them (`battle_idle`,
 `battle_poses`), or choose them in the editor.
 
+How it stands ready in a battle, and the frames between its poses, can come later:
+[How a creature moves in battle](battle-animation.md).
+
 A creature drawn by hand needs one picture, `assets/creatures/<id>/battle.png`, and
 `points.json` beside it. Its poses are moved by the game. After a change in `points.json`,
 run `scripts/build_pixel_assets.py`; until then OUTFITS shows it bare.
