@@ -91,3 +91,5 @@ After the change alone, 20 runs each and no failure: `test_view`, `test_item_use
 `test_controls`, `test_lettering`, `test_closing`, `test_water_decision`,
 `test_world_features`, `test_party_screen`, `test_battle_look` and `test_battle_screen`.
 The other tests have the same clock and were not repeated 20 times.
+`test_clinic_inside` and `test_familiar` were repeated once more at the end, on top of the
+newest main: again 0 of 20 each.
