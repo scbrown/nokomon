@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TraitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/trait_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"staring_wings"
+display_name = "Staring Wings"
+description = "The eyes on its wings lower the attack of the creature it faces when it enters."
+hook = 3
+amount = -1.0
+stat = "attack"
+on_self = false

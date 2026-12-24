@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mire_heave"
+display_name = "Mire Heave"
+description = "Heaves up half the pool bed."
+affinity = &"Earth"
+power = 12

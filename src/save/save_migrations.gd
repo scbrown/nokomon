@@ -7,9 +7,8 @@ extends RefCounted
 ## does not need to set "version". The file may be damaged, so a step must cope
 ## with missing or wrong values. Never edit a step once it has shipped.
 
-## Schema version -> Callable(Dictionary) -> Dictionary. Empty until the first
-## schema change: version 1 is the first save format.
-static var steps: Dictionary[int, Callable] = {}
+## Schema version -> Callable(Dictionary) -> Dictionary.
+static var steps: Dictionary[int, Callable] = {1: _from_1}
 
 
 ## The dictionary at `target` version, or an empty one if a step is missing.
@@ -21,3 +20,26 @@ static func upgrade(data: Dictionary, from_version: int, target: int) -> Diction
 		result = steps[version].call(result)
 		result["version"] = version + 1
 	return result
+
+
+## Version 2 adds EXP, moves and status to creatures, the sanctuary and the world
+## facts. A creature gets the moves its species has learned by its level.
+static func _from_1(data: Dictionary) -> Dictionary:
+	data["sanctuary"] = []
+	data["world"] = {}
+	var party = data.get("party")
+	if not party is Array:
+		return data
+	for creature in party:
+		if not creature is Dictionary:
+			continue
+		creature["experience"] = 0
+		creature["status"] = ""
+		var level = creature.get("level")
+		var definition := ContentCatalog.creature(StringName(str(creature.get("species"))))
+		if definition == null or not (level is float or level is int):
+			continue
+		var fresh := CreatureInstance.new(definition, int(level))
+		creature["known_moves"] = fresh.known_moves.map(func(id: StringName) -> String: return String(id))
+		creature["equipped_moves"] = fresh.equipped_moves.map(func(id: StringName) -> String: return String(id))
+	return data

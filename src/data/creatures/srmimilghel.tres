@@ -1,15 +1,31 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/creatures/srmimilghel/battle.png" id="2"]
+[ext_resource type="Resource" path="res://src/data/recruitment/calm_wary.tres" id="9"]
 
 [resource]
 script = ExtResource("1")
 id = &"srmimilghel"
 species_name = "Srmimilghel"
+species_text = "It sits so long in one clearing that the forest floor grows over it. Surveyors have mistaken it for the ground."
 affinity = &"Earth"
+habitat = Array[StringName]([&"forest", &"clearing"])
+rarity = 2
 base_max_hp = 36
 attack = 11
 defense = 14
 speed = 7
+trait_id = &"packed_loam"
+base_exp = 680
+learnset = Dictionary[StringName, int]({
+&"loam_shove": 1,
+&"gravel_spit": 1,
+&"sinkhole_grip": 1,
+&"settle_in": 1,
+&"quarry_fall": 7,
+&"deep_rest": 9
+})
+behavior = "wary"
+recruitment = ExtResource("9")
 battle_texture = ExtResource("2")

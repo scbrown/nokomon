@@ -11,3 +11,4 @@ category = 0
 icon_label = "W"
 can_use = true
 max_stack = 9
+sort_order = 30
