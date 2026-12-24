@@ -28,6 +28,7 @@ var _speaker: Label
 var _message: Label
 var _options: VBoxContainer
 var _entry: LineEdit
+var _board: NamingBoard
 var _hint: Label
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
@@ -69,20 +70,22 @@ func choose(question: String, options: PackedStringArray) -> int:
 	return picked
 
 
-## Returns the name the player typed, or `suggestion` when they left it empty.
+## Returns the name the player wrote with the keyboard or the letters below, or `suggestion` when they left it empty.
 func ask(question: String, suggestion: String) -> String:
 	await _open()
 	_speaker.hide()
 	_message.text = question
-	_hint.text = "ENTER / A  DONE"
+	_hint.text = "TYPE, OR PICK LETTERS    ENTER / START  DONE"
 	_entry.text = suggestion
 	_entry.show()
+	_board.open()
 	_entry.grab_focus()
 	_entry.edit()
 	_entry.select_all()
 	await _answered
 	var answer := _entry.text.strip_edges()
 	_entry.hide()
+	_board.hide()
 	_close()
 	return answer if not answer.is_empty() else suggestion
 
@@ -132,13 +135,15 @@ func _input(event: InputEvent) -> void:
 		(_options.get_child(index) as Button).grab_focus()
 
 
-## Every key writes, apart from these. A gamepad accepts the name as it stands.
+## Every key writes, apart from these. A gamepad moves on the board of letters.
 func _input_while_typing(event: InputEvent) -> void:
-	var is_button := event is InputEventJoypadButton
-	var is_done := event.is_action_pressed("interact") if is_button else event.is_action_pressed("ui_text_submit")
+	if _board.handle(event):
+		get_viewport().set_input_as_handled()
+		return
+	var is_done := event.is_action_pressed("ui_text_submit")
 	if is_done:
 		_answered.emit(-1)
-	if is_done or is_button or event.is_action("ui_cancel") or event.is_action("ui_focus_next") or event.is_action("ui_focus_prev"):
+	if is_done or event.is_action("ui_cancel") or event.is_action("ui_focus_next") or event.is_action("ui_focus_prev"):
 		get_viewport().set_input_as_handled()
 
 
@@ -189,6 +194,8 @@ func _build_interface() -> void:
 	_entry = LineEdit.new()
 	_entry.max_length = NAME_LENGTH
 	_entry.context_menu_enabled = false
+	# On a touch screen the letters below are enough.
+	_entry.virtual_keyboard_enabled = false
 	_entry.custom_minimum_size.y = 56
 	_entry.add_theme_font_size_override("font_size", TEXT_SIZE)
 	_entry.add_theme_color_override("font_color", TEXT)
@@ -196,6 +203,11 @@ func _build_interface() -> void:
 	_entry.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_entry.hide()
 	column.add_child(_entry)
+	_board = NamingBoard.new(_style(IRON, FOREST, 2, 6), _style(FOREST, BRASS, 4, 6), TEXT)
+	_board.entry = _entry
+	_board.done.connect(_answered.emit.bind(-1))
+	_board.hide()
+	column.add_child(_board)
 	_hint = _add_label(column, BRASS, HINT_SIZE)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 

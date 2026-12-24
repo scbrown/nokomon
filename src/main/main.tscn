@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/world/exploration_world.tscn" id="2_world"]
 [ext_resource type="PackedScene" path="res://src/ui/inventory/inventory_screen.tscn" id="3_inventory"]
 [ext_resource type="PackedScene" path="res://src/battle/battle_screen.tscn" id="4_battle"]
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="5_dialogue"]
+[ext_resource type="Script" path="res://src/ui/party/party_screen.gd" id="6_party"]
 [ext_resource type="Script" path="res://src/ui/progress/progress_screen.gd" id="6_progress"]
 
 [node name="Main" type="Node"]
@@ -59,6 +60,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="PartyScreen" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_party")
 
 [node name="BattleScreen" parent="Interface" instance=ExtResource("4_battle")]
 anchors_preset = 15
