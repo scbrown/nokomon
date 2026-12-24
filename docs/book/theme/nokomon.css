@@ -78,7 +78,7 @@
     image-rendering: pixelated;
 }
 
-.content td img {
+.content td img[src*="pictures/"] {
     max-width: none;
 }
 
