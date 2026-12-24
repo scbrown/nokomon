@@ -50,6 +50,8 @@ const COMPANY := 170.0
 ## On the third evening it has seen the player from so far.
 const LOOKS_OUT := 420.0
 const LOOK_SECONDS := 2.2
+## The view does not look back at it any longer than this.
+const SEEN_BEHIND := 300.0
 ## In Brassleaf it comes to the player from so far, once it lives there.
 const GREETS := 330.0
 const TURNED_TO := 0.5
@@ -361,6 +363,7 @@ func _keep_company(delta: float) -> void:
 	var distance := world.player.position.distance_to(_dog.feet())
 	if _looks_out():
 		if distance <= LOOKS_OUT:
+			_show_dog()
 			_say(NOT_THE_LINE)
 			_looked_for += delta
 			if _looked_for >= LOOK_SECONDS:
@@ -401,8 +404,15 @@ func _go_along() -> void:
 		session.save()
 	elif _rules.is_left_behind():
 		_say(LOOKS_AFTER)
+		if _rules.distance <= SEEN_BEHIND:
+			_show_dog()
 	elif _rules.has_sat_down:
 		_say(SITS_DOWN)
+
+
+## The words are about it, so it is in sight on a phone as well.
+func _show_dog() -> void:
+	world._camera.show_too(Rect2(_dog.feet(), Vector2.ZERO).grow_individual(48, 66, 48, 6))
 
 
 ## With the player through the town, as far as it goes, and home again.

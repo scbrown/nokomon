@@ -226,6 +226,12 @@ func _meet(node_name: String) -> void:
 	main.world.place_player(creature.feet() + Vector2(0, 30))
 	await _physics(3)
 	await _press(KEY_F)
+	if main.dialogue.visible:
+		# It is much too strong, or has come over by itself. Then "Battle it" is the second answer.
+		# The question takes no answer in its first moment.
+		await create_timer(HeldKeys.SETTLE_SECONDS).timeout
+		await _press(KEY_S)
+		await _press(KEY_F)
 	_expect(main.battle.visible, "%s can be met" % node_name)
 	while main.battle.visible and main.battle.menu.get_child_count() == 0:
 		await process_frame

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # What Godot imports as a picture.
 PICTURES = {".bmp", ".dds", ".exr", ".gif", ".hdr", ".ico", ".jpeg", ".jpg", ".ktx", ".png", ".svg", ".tga", ".webp"}
 MADE_BY_SCRIPTS = {
+    "scripts/export_battle.py": "assets/gen/battle_motion/*.png",
     "scripts/export_fonts.py": "assets/fonts/galmuri*.png",
     "scripts/export_familiar.py": "assets/gen/familiar*.png",
     "scripts/export_player.py": "assets/gen/player/player.png",

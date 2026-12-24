@@ -48,6 +48,8 @@ const SAND_PIT := &"sand_pit"
 const CLEFT := &"cleft"
 const LISTEN := &"listen"
 const FREE_PLAY := &"free_play"
+## Instead of the clinic, for whoever is tired at the farms.
+const HAY := &"hay"
 
 ## So many friends are company enough; then practice does more. A sixth would also
 ## bring out one more of the rival's.
@@ -90,25 +92,59 @@ const LINES: Dictionary[StringName, String] = {
 	CLEFT: "In the evening, cross the cleft in the north of the Hollow.",
 	LISTEN: "Stand still beside Antlermoth in the Hollow, and take turns.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
+	HAY: "Let your tired friends rest in the hay by the farm barn.",
 }
+## These have to be done at the farms. While the player is there, the line at the top is
+## quiet about every other.
+const AT_THE_FARMS: Array[StringName] = [HAY, FARM_FOLK, OLD_PATH, GATE, LANDMARKS, DITCH, GLIDE, SAND_PIT]
 ## Where the next friend can be found, by species.
 const FRIEND_LINES: Dictionary[StringName, String] = {
 	&"mossling": "Offer a treat to the small green creature east of town.",
 	&"srmimilghel": "Tire the wide one in mid Fernwood, then offer it a treat.",
 	&"cindervole": "Tire the sooty one in south Fernwood, then offer it a treat.",
 	&"gloamoth": "Tire the pale moth north of the pool, then offer it a treat.",
+	&"lambcap": "Offer a treat to the woolly one on the farm pasture.",
 }
 
 
-static func line(party: Array[CreatureInstance], world_state: WorldState) -> String:
-	var present := step(party, world_state)
+## What to do next, for a player who stands at `place`.
+static func line(party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF) -> String:
+	var present := step(party, world_state, place)
 	var text := LINES[present]
-	if present == MORE_FRIENDS:
+	if _finds_farm_friend(present, world_state, place):
+		text = FRIEND_LINES[FarmsLayout.FRIEND]
+	elif present == MORE_FRIENDS:
 		text = FRIEND_LINES.get(next_friend(world_state).creature, text)
 	return text.replace("{name}", WaterDecision.familiar_name(world_state))
 
 
-static func step(party: Array[CreatureInstance], world_state: WorldState) -> StringName:
+## The same for the line at the top, which speaks without being asked. It is empty while the
+## player looks around at the farms and the next step is elsewhere. Whoever wants to know it
+## there opens the satchel.
+static func line_at(place: Vector2, party: Array[CreatureInstance], world_state: WorldState) -> String:
+	var present := step(party, world_state, place)
+	if ExplorationWorld.is_at_farms(place) and not present in AT_THE_FARMS and not _finds_farm_friend(present, world_state, place):
+		return ""
+	return line(party, world_state, place)
+
+
+static func _finds_farm_friend(present: StringName, world_state: WorldState, place: Vector2) -> bool:
+	return (
+		present in [FIRST_FRIEND, MORE_FRIENDS] and ExplorationWorld.is_at_farms(place)
+		and not world_state.get_fact(ContentCatalog.spawn(FarmsLayout.FRIEND).fact())
+	)
+
+
+static func step(party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF) -> StringName:
+	var present := _step(party, world_state)
+	# The hay is as good as the clinic, for those whom a rest would help.
+	if present in [REST, TWO_FIT] and ExplorationWorld.is_at_farms(place):
+		if party.any(func(creature: CreatureInstance) -> bool: return creature.current_hp < creature.max_hp()):
+			return HAY
+	return present
+
+
+static func _step(party: Array[CreatureInstance], world_state: WorldState) -> StringName:
 	if str(world_state.get_fact(&"familiar_name", "")).is_empty():
 		return MEET_FAMILIAR
 	if WaterDecision.made(world_state) != WaterDecision.UNDECIDED:

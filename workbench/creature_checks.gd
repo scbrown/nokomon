@@ -23,6 +23,21 @@ const INK := Color("#172422")
 const MIN_OUTLINE := 0.88
 ## Of the pixels of a picture, how many differ between two poses.
 const MIN_DIFFERENCE := 0.08
+## How it moves in battle, where it has frames for that: how few and how many different
+## ones. What each is for is in docs/design/battle-animation.md.
+const MOTIONS: Dictionary[StringName, Array] = {
+	&"stance": [4, 6], &"calm": [2, 2], &"back": [2, 4],
+	&"windup": [2, 4], &"strike": [2, 4], &"hit": [2, 4], &"instinct": [2, 4], &"spent": [2, 4],
+}
+## Of the two outlines together, how much only one has: standing ready is seen from the
+## black shape alone.
+const MIN_STANCE := 0.2
+## A motion that must be over by then, because the creature does something else, and one
+## that must have come to its last frame, in seconds.
+const OVER_AFTER: Dictionary[StringName, float] = {
+	&"back": BattleActor.RETURN_SECONDS, &"hit": BattleActor.RECOIL_SECONDS,
+}
+const THERE_AFTER: Dictionary[StringName, float] = {&"windup": 0.3, &"strike": BattleActor.DASH_SECONDS, &"spent": 0.3}
 
 
 ## Everything that is wrong or missing.
@@ -210,7 +225,72 @@ static func pictures(creature: CreatureDefinition) -> Array[String]:
 				result.append("the pose %s looks like %s" % [pose, seen_as[index]])
 		seen.append(image)
 		seen_as.append("the pose %s" % pose)
+	if creature.battle_motion != null:
+		result.append_array(_motion(creature, rest))
 	return result
+
+
+## The frames between the key frames, and how it stands while a battle goes on.
+static func _motion(creature: CreatureDefinition, rest: Image) -> Array[String]:
+	var result: Array[String] = []
+	var checked := {}
+	for name in MOTIONS:
+		if not creature.battle_motion.has_animation(name):
+			result.append("battle_motion has no '%s'" % name)
+			continue
+		var pictures_of_it := {}
+		var before: Image = null
+		var seconds := 0.0
+		var last := creature.battle_motion.get_frame_count(name) - 1
+		for frame in last + 1:
+			var called := "frame %d of '%s'" % [frame + 1, name]
+			var texture := creature.battle_motion.get_frame_texture(name, frame)
+			var image := image_of(texture)
+			if not pictures_of_it.has(texture) and before != null and before.get_data() == image.get_data():
+				result.append("%s is the same as the one before" % called)
+			before = image
+			pictures_of_it[texture] = true
+			if frame == last and THERE_AFTER.has(name) and seconds > THERE_AFTER[name] + 0.001:
+				result.append("'%s' comes to its last frame after %.2f seconds, and has %.2f" % [name, seconds, THERE_AFTER[name]])
+			seconds += creature.battle_motion.get_frame_duration(name, frame) / creature.battle_motion.get_animation_speed(name)
+			if name == &"stance" and outlines_differ(image, rest) < MIN_STANCE:
+				result.append("the outline of %s is too much like the one at rest" % called)
+			if not checked.has(texture):
+				checked[texture] = true
+				result.append_array(_drawn_well(image, rest, called))
+		if OVER_AFTER.has(name) and seconds > OVER_AFTER[name] + 0.001:
+			result.append("'%s' takes %.2f seconds, and has %.2f" % [name, seconds, OVER_AFTER[name]])
+		if pictures_of_it.size() < MOTIONS[name][0] or pictures_of_it.size() > MOTIONS[name][1]:
+			result.append("'%s' has %d frames, and needs %d to %d" % [name, pictures_of_it.size(), MOTIONS[name][0], MOTIONS[name][1]])
+	return result
+
+
+static func _drawn_well(image: Image, rest: Image, called: String) -> Array[String]:
+	var result: Array[String] = []
+	if image.get_size() != rest.get_size():
+		return ["%s is not as large as the resting picture" % called]
+	if image.is_invisible():
+		return ["%s is empty" % called]
+	if image.get_used_rect().end.y != rest.get_used_rect().end.y:
+		result.append("on %s its feet are not on the ground" % called)
+	if outline_of(image) < MIN_OUTLINE:
+		result.append("%s has an outline around %d of 100 pixels of its edge, and needs %d" % [called, outline_of(image) * 100, MIN_OUTLINE * 100])
+	if empty_row(image) >= 0:
+		result.append("%s has a gap in row %d" % [called, empty_row(image)])
+	return result
+
+
+## Of all pixels that at least one of the two covers, the share that the other leaves empty.
+static func outlines_differ(a: Image, b: Image) -> float:
+	var either := 0
+	var one := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var in_a := a.get_pixel(x, y).a > 0.0
+			var in_b := b.get_pixel(x, y).a > 0.0
+			either += int(in_a or in_b)
+			one += int(in_a != in_b)
+	return float(one) / maxi(either, 1)
 
 
 static func _idle(creature: CreatureDefinition, rest: Image) -> Array[String]:
@@ -311,6 +391,10 @@ static func _pictures_with_points(creature: CreatureDefinition) -> Array:
 	for pose in POSES:
 		if creature.battle_poses.get(pose) != null:
 			result.append([pose, 0, creature.battle_poses[pose], "the pose %s" % pose])
+	if creature.battle_motion != null:
+		for name in creature.battle_motion.get_animation_names():
+			for frame in creature.battle_motion.get_frame_count(name):
+				result.append([StringName(name + "_motion"), frame, creature.battle_motion.get_frame_texture(name, frame), "frame %d of '%s'" % [frame + 1, name]])
 	return result.filter(func(picture: Array) -> bool: return picture[2] != null)
 
 

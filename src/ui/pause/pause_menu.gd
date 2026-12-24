@@ -47,7 +47,7 @@ func _notification(what: int) -> void:
 
 func open() -> void:
 	world.set_player_input_enabled(false)
-	_hint.text = StoryGuide.line(session.party, session.world_state)
+	_hint.text = StoryGuide.line(session.party, session.world_state, world.player.position)
 	show()
 	_show_options(LEAVE, "Save and Go to the Start Menu")
 

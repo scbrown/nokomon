@@ -156,7 +156,8 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   not end here, for the big ones swam and one who lived here took the small ones over. Beside it are hollows
   in the bank where they waited, from as wide as a cart to as small as a hand. The low sun on
   the stone is a hint: whoever comes back in the evening, after reading it, sees the
-  Mirewarden take somebody small across. In the rain the hollows fill, and two more show that
+  Mirewarden take somebody small across. Whoever is under way goes first: the raft stays at its
+  bank until they are past, and they wait while it is on the water. In the rain the hollows fill, and two more show that
   the grass hides otherwise. There is nothing to win but to have seen it (**Proposal**).
 - **Swimming afterwards:** never equipped and never asked for beyond the key at the line. Its
   tail stays dark blue, beside the light on its ears, the earth on its paws and the
@@ -546,12 +547,29 @@ head, can be offered food right there (`src/world/features/hand_feeding.gd`,
 on the road is beside the Mossling's clearing. Once the player has chosen to leave it be,
 the others are meant again, until it comes over anew. The player presses the interact key and may offer a treat, battle it or
 leave it be. The rules of friendship stay the same: `RecruitmentCondition.accepts_treat()`
-decides here and in a battle. Only creatures that take food at full HP can wait with a
-heart today, Mossling and Lambcap; any other is met in a battle as before. The treat is
+decides here and in a battle. Mossling and Lambcap take food at full HP. The treat is
 used up when the friend joins, in the same save, so closing the game in between costs
 nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
 the first option leaves the creature alone. The journal learns the affinities only once
 the new friend has battled beside the player or has come a long way with them.
+
+**A heart is no battle.** Whoever has come over by itself is asked about before anything
+begins, also when it takes no food: Gloamoth at night, Ringram, Mossbarrow. The first answer
+leaves it be. Those whom nobody can win over, such as Ringram, come to see who is stronger.
+They show a lowered head with two horns instead of the heart (`VisibleCreature.wants_battle`).
+
+**Much too strong.** A wild creature that would keep two fifths of its HP or more against the
+party as it is now (`Readiness.is_hopeless()`) never begins a battle without a word, not even
+when it attacks. The player hears that it is much too strong, and may leave: then nobody hunts
+them for 8 seconds, as after a battle. `world.meet(creature)` asks all of this; a feature with
+a wild creature of its own calls it instead of starting the battle (**Proposal**).
+
+**A new friend stays a moment** (`src/world/features/new_friend.gd`, **Proposal**). Whoever has
+just joined comes to the player's side, stands there with a heart for two and a half seconds of
+walking about, and then goes along, or towards the clinic when the party is full. Whoever walks
+on is not held up: the friend comes along at once. Every way of making a friend goes through
+`GameSession.add_friend()`, which sends `friend_joined`, so a new one needs nothing more. A friend
+who was not to be seen in the world just before is not shown.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of
@@ -559,8 +577,12 @@ x = 864) or come within 400 of the clinic door, and nobody is attacked there.
 They rest whenever the player may not move, and nobody hunts the player for
 8 seconds after an encounter.
 
-After an encounter a befriended creature is gone for good. Any other returns to
-its place after `return_seconds`, once the player is not near it. A spawn with
+After an encounter a befriended creature is gone for good. Any other is seen at its place
+again after 6 seconds, once the player is not near it. There it rests, with the sign for that,
+and nobody can battle it until its `return_seconds` are over; whoever greets it hears that it is
+out of breath. After a lost battle nobody is missing: whoever was only out of sight is back
+before the player has left the clinic (**Proposal**). A creature that a feature moves
+stays away for all of its `return_seconds`. A spawn with
 `after` appears only when that other one was befriended: a second Mossling moves
 in south of the path. Only friendships are saved, so after a restart every other
 creature is back (**Proposal**).
@@ -1425,6 +1447,13 @@ half done (**Proposal**). A line names an act and a place, for somebody who does
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
 either decision. `test_story_guide.gd` knows act and place of every step.
+
+**From where one stands** (**Proposal**). At the farms the line at the top speaks only of what
+is there: of the steps in `StoryGuide.AT_THE_FARMS`, of Lambcap on the pasture for whoever
+looks for a friend, and of the hay instead of the clinic for the tired. About everything else it
+is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in the satchel or
+the pause menu, hears the whole goal everywhere.
+
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place, and only then
 the lines of `notice.add()` that wait, one after the other. News that was
@@ -1603,8 +1632,15 @@ a button:
 - The ring and the four buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
   A screen that covers the world therefore stops the player, and needs buttons of
-  its own for touch, at least 48 units high. The party screen has no way back by
-  touch, so the controls add a BACK button to it.
+  its own for touch. The party screen has no way back by touch, so the controls add a
+  BACK button to it. A control under which the player stands lets them show through.
+- Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
+  usual)` says how many units that is now, and gives the usual height to everybody who
+  does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks
+  the same and takes a finger a little above and below as well (**Proposal**).
+- On a phone the player may not see what the words are about. A feature calls
+  `world._camera.show_too(part of the world)` in every step in which it has to be seen,
+  and by touch the view goes aside for it, out from under the controls (**Proposal**).
 - `InputGuard` lets go of what is held when the window or browser tab loses the
   focus and when a gamepad is unplugged. Without the focus the whole game stands still
   (`get_tree().paused`), also a talk or a battle, and a walking player comes back into
@@ -1651,6 +1687,7 @@ Corin is seen when he sends out his first creature and when the battle ends.
   game runs: it leaves out, repeats and moves whole pixels of the picture, so that it
   squashes, stretches and leans over its feet. No pixel in a pose is new, and the files
   stay as they are. Any creature without key frames gets its poses this way.
+- Some stand ready in a loop and have frames between their poses, see [battle-animation.md](battle-animation.md).
 - Cosmetics follow the poses, through the points of a key frame or through
   `MovedPicture.moved()`.
 

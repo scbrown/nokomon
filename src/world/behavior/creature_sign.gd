@@ -29,12 +29,17 @@ const PICTURES: Dictionary[CreatureBehavior.State, Array] = {
 	CreatureBehavior.State.SLEEP: [CREAM, ".....####", ".......#.", "......#..", "###..####", "..#......", ".#.......", "###......"],
 	CreatureBehavior.State.SHELTER: [BLUE, "..#..", "..#..", ".###.", "#####", "#####", ".###."],
 }
+## Instead of the heart, of somebody who has come to measure itself: a lowered head with
+## two horns.
+const CHALLENGE := [GOLD, "##.....##", "#..###..#", "#.#####.#", ".#######.", "...###...", "...###...", "....#...."]
 
 var _state := CreatureBehavior.State.WANDER
 var _flashes := false
+var _wants_battle := false
 
 
-func show_state(state: CreatureBehavior.State, seconds: float) -> void:
+func show_state(state: CreatureBehavior.State, seconds: float, wants_battle := false) -> void:
+	_wants_battle = wants_battle
 	if state == _state and state != CreatureBehavior.State.WARN:
 		return
 	var flashes := state == CreatureBehavior.State.WARN and fmod(seconds, 2 * FLASH_SECONDS) >= FLASH_SECONDS
@@ -49,11 +54,15 @@ func is_shown() -> bool:
 	return PICTURES.has(_state)
 
 
+func picture() -> Array:
+	return CHALLENGE if _wants_battle and _state == CreatureBehavior.State.WAIT else PICTURES[_state]
+
+
 func _draw() -> void:
 	if not is_shown():
 		return
-	var color: Color = GOLD if _flashes else PICTURES[_state][0]
-	var rows := PICTURES[_state].slice(1)
+	var color: Color = GOLD if _flashes else picture()[0]
+	var rows := picture().slice(1)
 	# The lower edge of the picture is at this node's position.
 	var corner := Vector2(-floorf(rows[0].length() / 2.0), -rows.size())
 	for pass_index in 2:

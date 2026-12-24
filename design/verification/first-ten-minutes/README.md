@@ -134,7 +134,8 @@ says is in `test_encounters.gd`.
 
 ## What needs more than a repair
 
-Not in the code. Each with a proposal, the most important first:
+Each with a proposal, the most important first. The first four, and one stone of the fifth, are
+in the game since then, partly in another way: see [new company](../new-company/README.md).
 
 1. **A new friend is gone as soon as it has joined.** It eats out of the hand, gets a name,
    and is not seen again outside of battles, the sanctuary and the den. *Proposal:* the

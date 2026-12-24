@@ -58,7 +58,8 @@ func mark_over(player_position: Vector2) -> Vector2:
 
 
 func interact(player_position: Vector2) -> bool:
-	if _newcomer != null and _newcomer.interact(player_position):
+	if _newcomer != null and _newcomer.is_in_reach(player_position):
+		world.meet(_newcomer)
 		return true
 	if player_position.distance_to(TRACKS_MIDDLE) > REACH:
 		return false

@@ -20,6 +20,9 @@ const OPPONENT_WEIGHT := 1.5
 const AFTER_DEFEAT := 15
 ## ... but nobody is asked for more than this.
 const MOST_NEEDED := 75
+## A wild creature that would keep so much of its HP is much too strong. That is said before
+## a battle with it.
+const HOPELESS := -40
 
 ## The last margin for each question, because the guide asks in every frame.
 static var _known: Dictionary[String, Array] = {}
@@ -70,6 +73,11 @@ static func one_blow(party: Array[CreatureInstance], opponents: Array[CreatureIn
 			if hardest_blow(opponent, creature) >= creature.max_hp():
 				return [opponent, creature]
 	return []
+
+
+## Whether the party as it is now would hardly leave a mark on this one.
+static func is_hopeless(party: Array[CreatureInstance], opponent: CreatureInstance) -> bool:
+	return margin(party, [opponent]) <= HOPELESS
 
 
 static func lost_fact(encounter: EncounterDefinition) -> StringName:

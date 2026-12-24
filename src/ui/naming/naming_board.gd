@@ -44,6 +44,10 @@ func open() -> void:
 	_held = Vector2i.ZERO
 	_set_upper(true)
 	_show_cursor()
+	# As narrow as ten in a row have to be on a phone, but high enough for a finger.
+	for row in _rows:
+		for key: Button in row:
+			key.custom_minimum_size.y = FingerSize.least(self, KEY_HEIGHT)
 	show()
 
 

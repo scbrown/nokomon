@@ -39,6 +39,8 @@ var shelter := Vector2.INF
 ## How uneasy the player makes it: more than 1 where its neighbours were beaten again and
 ## again today, and less where a friend of the player comes to visit. See Habitats.
 var nerve := 1.0
+## Time left to rest after a battle. It lies where it lives, and cares for nobody.
+var tired_seconds := 0.0
 var _random := RandomNumberGenerator.new()
 var _goal: Vector2
 ## Time left to stand, and then to walk to `_goal`, while wandering.
@@ -64,12 +66,20 @@ func reset() -> void:
 func step(delta: float, place: Vector2, player: PlayerView) -> Vector2:
 	seconds += delta
 	event = Event.NONE
+	var was_tired := tired_seconds > 0.0
+	tired_seconds = maxf(0.0, tired_seconds - delta)
 	_mind_time_and_weather()
 	match state:
 		State.SLEEP:
 			return Vector2.ZERO
 		State.SHELTER:
 			return _toward(delta, place, shelter, SHELTER_SPEED)
+	if tired_seconds > 0.0:
+		if state != State.REST:
+			_enter(State.REST)
+		return Vector2.ZERO
+	if was_tired:
+		reset()
 	return _act(delta, place, player)
 
 

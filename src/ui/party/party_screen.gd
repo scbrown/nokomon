@@ -27,6 +27,7 @@ const COLUMNS := 2
 const SKILL_COLUMNS := 2
 const SKILL_COLUMNS_UPRIGHT := 3
 const SKILL_HEIGHT := 42
+const ACTION_HEIGHT := 51
 ## Where the name starts, after the sign.
 const SKILL_WORDS := 48
 const POINTS: Array[StringName] = [&"head", &"neck"]
@@ -293,7 +294,7 @@ func _add_skills(learned: Array) -> void:
 		button.theme_type_variation = &"CardButton"
 		button.text = adaptation.display_name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size.y = SKILL_HEIGHT
+		button.custom_minimum_size.y = FingerSize.least(self, SKILL_HEIGHT)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_entered.connect(_choose_skill.bind(button, adaptation))
 		button.pressed.connect(_choose_skill.bind(button, adaptation))
@@ -314,9 +315,11 @@ func _choose_skill(button: Button, adaptation: AdaptationDefinition) -> void:
 		InventoryScreen.move_text(other, SKILL_WORDS)
 
 
-## Upright the side is wider and has less height.
+## Upright the side is wider and has less height. On a phone that lies on its side it is wide
+## as well, and there the signs are twice as high for a finger.
 func _place_skills() -> void:
-	_skills.columns = SKILL_COLUMNS_UPRIGHT if Upright.is_upright(size) else SKILL_COLUMNS
+	var is_for_finger := FingerSize.least(self, SKILL_HEIGHT) > SKILL_HEIGHT * 1.5
+	_skills.columns = SKILL_COLUMNS_UPRIGHT if Upright.is_upright(size) else SKILL_COLUMNS * (2 if is_for_finger else 1)
 
 
 func _show_creature() -> void:
@@ -357,7 +360,7 @@ func _add_actions() -> void:
 	for action: Array in actions.slice(2) if _selected == FAMILIAR else actions:
 		var button := Button.new()
 		button.text = action[0]
-		button.custom_minimum_size.y = 51
+		button.custom_minimum_size.y = FingerSize.least(self, ACTION_HEIGHT)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(action[1])
 		line.add_child(button)

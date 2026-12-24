@@ -8,6 +8,7 @@ extends RefCounted
 ## state says so, never because the keys were pressed.
 
 const BattleMind := preload("battle_mind.gd")
+const LivingWorld := preload("living_world.gd")
 const Farms := preload("res://src/world/features/farms.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const Landmarks := preload("res://src/world/features/landmarks.gd")
@@ -56,6 +57,8 @@ var goal := BattleMind.Goal.WIN
 var results: Dictionary[String, String] = {}
 ## What the report says about a step that is done.
 var remark := ""
+## The steps for what lives beside the story.
+var life: LivingWorld
 
 var _before: Dictionary[String, Image] = {}
 var _wants_healing_picture := false
@@ -66,6 +69,7 @@ var _met: Dictionary[StringName, bool] = {}
 
 func _init(story_player: Node) -> void:
 	player = story_player
+	life = LivingWorld.new(self)
 	player.mind.on_first_turn = _on_first_turn
 	player.mind.on_healing = func() -> void:
 		if _wants_healing_picture:
@@ -82,7 +86,7 @@ func carry() -> Dictionary:
 	var before := {}
 	for id in _before:
 		before[id] = Marshalls.raw_to_base64(_before[id].save_png_to_buffer())
-	return {"results": results, "met": _met.keys(), "before": before}
+	return {"results": results, "met": _met.keys(), "before": before, "heard": life.heard.keys()}
 
 
 func take_up(carried: Dictionary) -> void:
@@ -90,6 +94,8 @@ func take_up(carried: Dictionary) -> void:
 		results[id] = carried.results[id]
 	for id: String in carried.get("met", []):
 		_met[StringName(id)] = true
+	for sound: String in carried.get("heard", []):
+		life.heard[sound] = true
 	for id: String in carried.get("before", {}):
 		var image := Image.new()
 		image.load_png_from_buffer(Marshalls.base64_to_raw(carried.before[id]))
@@ -134,6 +140,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
 		_step("keys", "Use every key once, and see their line go away", 60, ["satchel"], _use_every_key),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
+		_step("milliner", "Give the milliner what somebody has thrown away", 240, ["familiar"], life.give_to_milliner),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
 		_step("clinic_room", "See the clinic and the sanctuary behind it", 90, ["heal"], _see_clinic_room),
@@ -142,21 +149,50 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("four_moves", "Battle with own techniques, an Instinct and healing moves", 1200, ["mossling"], _use_four_moves),
 		_step("learn_move", "Learn a move", 2400, ["mossling"], _learn_move),
 		_step("evolve", "Evolve a creature", 3600, ["mossling"], _evolve),
+		_step("trampled", "See what so many battles leave behind", 240, ["evolve"], life.see_trampled_ground),
 		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
 		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
 		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
 		_step("walk_on", "Walk on, and close the game without a word to it", 120, ["familiar"], _walk_on),
 		_step("reopened", "Open it again: all of it is still there", 60, [], _see_nothing_is_lost),
+		_step("pond", "Walk south out of the town to the ice pond", 180, ["familiar"], _walk_to_pond),
+		_step("swim", "Stand still on the jetty until the familiar swims", 180, ["pond"], _learn_to_swim),
+		_step("across", "Send the line over and pull the raft across", 180, ["swim"], _cross_pond),
+		_step("stone", "Read the stone in the water and look at the hollows", 180, ["across"], _look_over_there),
+		_step("evening", "Wait for the evening and see who is taken over", 900, ["stone"], _watch_ferry),
+		_step("back", "Go back over the water into the town", 180, ["stone"], _come_back_over),
+		_step("homeward", "See the people of Brassleaf go in for the night", 1000, ["familiar"], life.watch_them_go_home),
 		_step("night", "Sleep until the evening and walk about at night", 600, ["heal"], _see_the_night),
+		_step("graves", "Sleep until the evening and walk to the old graves", 300, ["heal"], _walk_to_graves_at_dusk),
+		_step("seventh", "Stand still with the one who counts", 180, ["graves"], _learn_to_show),
+		_step("laid", "Lay a stone for the seventh", 90, ["seventh"], _lay_seventh_stone),
+		_step("over", "Go over the fen behind her", 400, ["laid"], _go_over_fen),
+		_step("far_stone", "Read the stone on the far bank", 90, ["over"], _read_far_stone),
+		_step("fen_back", "Come back behind her", 240, ["over"], _come_back_over_fen),
+		_step("wader", "See who stands under the mill wheel after dusk", 300, ["fen_back"], _see_wader_at_dusk),
+		_step("written", "Read about them in the Field Journal", 60, ["wader"], _read_about_spirits),
 		_step("rain", "Meet somebody in the rain", 1500, ["heal"], _meet_in_the_rain),
+		_step("fitting", "Fetch what the milliner has made, and say who wears it", 240, ["milliner"], life.fetch_from_milliner),
+		_step("pool_life", "See who has come back to the pool", 240, ["pool_before"], life.see_who_came_back),
+		_step("boulder", "Lean on the boulder with a Mossbarrow until the familiar can do it", 240, ["glow"], life.lean_on_the_boulder),
+		_step("log", "Look who lives in the log on the path, and walk around it", 90, ["boulder"], life.walk_around_the_log),
 		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
 		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
+		_step("tree", "Push the dead tree over and let some light in", 120, ["hollow", "boulder"], life.move_together.bind("DeadTree", Vector2(2145, 918), Vector2.RIGHT)),
 		_step("antlermoth", "Calm Antlermoth", 3000, ["hollow"], _calm_antlermoth, _no_feature.bind("Guardian", "the guardian")),
+		_step("turns", "Take turns with Antlermoth until the familiar listens", 240, ["antlermoth"], life.take_turns),
 		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN), _no_sluice),
 		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN), _no_sluice),
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
 		_step("farms", "Walk west to the farms", 180, ["familiar"], _walk_to_farms),
 		_step("farm_folk", "Hear what the people there have to say", 180, ["farms"], _hear_farm_folk),
+		_step("ditch", "Roll the stone out of the ditch", 120, ["farms", "boulder"], life.move_together.bind("DitchStone", FarmsLayout.at(Vector2(690, 717)), Vector2.RIGHT)),
+		_step("slag", "Read the board at the goose pond and scuff a gap into the lime", 180, ["farms"], life.read_the_board),
+		_step("snail", "Stand still while Hodmadross creeps over and drinks", 400, ["slag"], life.watch_it_drink),
+		_step("snail_joins", "Ask it to come along", 120, ["snail"], life.take_it_along),
+		_step("glide", "Let the birds on the railway bank teach the familiar to glide", 240, ["farms"], life.learn_to_glide),
+		_step("bank", "Go over the railway bank on a line, and back", 120, ["glide"], life.go_over_the_bank),
+		_step("sounds", "Hear every place, the night, the rain and the music", 60, ["decide"], life.listen),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]
 	if not player.order.get("closes", false):
@@ -269,6 +305,14 @@ func _path_steps(goes: String) -> Array[Dictionary]:
 		_step(id.call("after"), "Look at the bank, the field and the bread stall now", 600, [id.call("decide")], _look_along_the_path.bind(goes)),
 		_step(id.call("town"), "Hear what Brassleaf says to it", 300, [id.call("decide")], _hear_town_after.bind(goes)),
 		_step(id.call("corin"), "Battle Corin and his new friend", 900, [id.call("decide")], _battle_corin_again.bind(goes)),
+		_step(id.call("drove"), "Look for the herd on the lower path in Fernwood at dusk", 400, [id.call("decide")], life.see_the_herd_in_fernwood.bind(goes)),
+		_step(id.call("morning"), "Look at the pool, the stall and the field the next morning", 400, [id.call("decide")], life.see_the_next_morning.bind(goes)),
+	])
+	# Whoever began with the other water has not been at the slag.
+	if player.order.has("save") and JSON.parse_string(player.order.save).world.get(String(SlagWater.BEFRIENDED), false):
+		steps.append(_step(id.call("waters"), "See what became of the two waters", 180, [id.call("decide")], life.see_the_waters_turn))
+	steps.append_array([
+		_step(id.call("places"), "Read what the journal says of the places", 60, [id.call("decide")], life.read_of_the_places),
 		_step(id.call("save"), "Save in the pause menu and leave", 60, [id.call("road")], _save),
 	])
 	return steps
@@ -349,7 +393,7 @@ func _on_first_turn(foe: CreatureInstance) -> void:
 
 func _wild(species: StringName) -> VisibleCreature:
 	for creature: VisibleCreature in player.hands.world._creatures:
-		if creature.creature_id() == species and not creature.is_away and creature.spawn.roams:
+		if creature.creature_id() == species and creature.can_battle() and creature.spawn.roams:
 			return creature
 	return null
 
@@ -361,11 +405,13 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 	var count: int = player.battles.size()
 	var friends: int = _friend_count()
 	goal = wanted
-	# A creature with a heart asks first; a friend is won over by hand.
-	if wanted == BattleMind.Goal.WIN:
-		hands.answers.append("Battle it")
+	# Whoever has come over is asked about first, and whoever is much too strong; a friend is
+	# won over by hand.
+	if wanted == BattleMind.Goal.BEFRIEND:
+		hands.answers.append("Offer a ")
+	hands.answers.append("Battle it")
 	for attempt in 6:
-		if hands.is_late() or creature.is_away:
+		if hands.is_late() or not creature.can_battle():
 			break
 		if creature.behavior == "wary" and creature.behavior_rules.state != CreatureBehavior.State.SETTLED:
 			# Come into its sight, then stand still until it trusts.
@@ -378,7 +424,10 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
 			var is_marked: bool = hands.sees_mark()
 			await hands.press(KEY_F)
-			if await hands.until(func() -> bool: return not hands.is_free(), 0.5) and not is_marked:
+			var has_begun: bool = await hands.until(func() -> bool: return not hands.is_free(), 0.5)
+			# One that charges in this moment has not answered the key, and needs no mark.
+			var has_attacked := creature.behavior_rules != null and creature.behavior_rules.event == CreatureBehavior.Event.ATTACKED
+			if has_begun and not is_marked and not has_attacked:
 				await hands.on_unmarked.call()
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count or _friend_count() > friends:
@@ -386,6 +435,7 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 		# Somebody else stood nearer and answered. Lead it back to where it lives.
 		if creature.spawn.home.has_area():
 			await hands.walk_to(creature.spawn.home.get_center(), 60.0)
+	hands.answers.erase("Offer a ")
 	hands.answers.erase("Battle it")
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
@@ -463,7 +513,7 @@ func _train_until(check: Callable) -> int:
 			return -1
 		var found: VisibleCreature
 		for creature: VisibleCreature in hands.world._creatures:
-			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
+			if not creature.can_battle() or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 				continue
 			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
 				found = creature
@@ -943,7 +993,18 @@ func _see_the_night() -> String:
 func _meet_in_the_rain() -> String:
 	var hands = player.hands
 	var clock: WorldClock = hands.main.session.clock
-	if not await _rest() or not await hands.walk_to(Vector2(1180, 600), 24.0):
+	if not await _rest():
+		return "cannot rest"
+	# Nobody stands in the forest for a whole day until it rains: they sleep in between.
+	if clock.seconds > clock.shower().y - 60.0:
+		var slept := await life._sleep("In the morning")
+		if not slept.is_empty():
+			return slept
+	if clock.part() == WorldClock.Part.MORNING and clock.shower().x > WorldClock.start_of(WorldClock.Part.EVENING):
+		var slept := await life._sleep("In the evening")
+		if not slept.is_empty():
+			return slept
+	if not await hands.walk_to(Vector2(1180, 600), 24.0):
 		return "cannot get into the forest"
 	if not await hands.until(func() -> bool: return clock.downpour() > 0.9, 1100.0):
 		return "it does not rain"
@@ -1068,9 +1129,9 @@ func _seek(spawn_id: StringName) -> String:
 	for creature: VisibleCreature in player.hands.world._creatures:
 		if creature.spawn.id == spawn_id:
 			found = creature
-	if found.is_away:
+	if not found.can_battle():
 		await player.hands.walk_to(Vector2(820, 640))
-		if not await player.hands.until(func() -> bool: return not found.is_away, 120.0):
+		if not await player.hands.until(func() -> bool: return found.can_battle(), 120.0):
 			return "%s does not come" % spawn_id
 	var friends := _friend_count()
 	var battle := await _battle_with(found, BattleMind.Goal.BEFRIEND)
@@ -1082,7 +1143,7 @@ func _practice() -> bool:
 	var hands = player.hands
 	var nearest: VisibleCreature
 	for creature: VisibleCreature in hands.world._creatures:
-		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
+		if not creature.can_battle() or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 			continue
 		var here: Vector2 = hands.world.player.position
 		if nearest == null or creature.feet().distance_to(here) < nearest.feet().distance_to(here):
@@ -1161,11 +1222,21 @@ func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: Str
 			return "only %.1f%% of the picture has changed" % (changed * 100)
 	if not await hands.use(place, reach):
 		return "nobody tells about the %s" % id
-	await player.take("words")
-	var words: String = hands.visible_words()
-	await hands.finish_talking()
 	var later := {"town": {TOWN: "The wheel has not stopped", POOL: "Closed."}, "pool": {TOWN: "The mud has cracked", POOL: "Clear water"}}
-	if not goes_to.is_empty() and not later[id][goes_to] in words and not "biscuit" in words:
+	var fits := func(line: String) -> bool: return goes_to.is_empty() or later[id][goes_to] in line or "biscuit" in line
+	var words := ""
+	var is_told := false
+	# From behind a door they first speak of the weather or the hour.
+	while hands.screen() == &"line" and not hands.is_late():
+		var line: String = hands.visible_words()
+		words += line
+		if not is_told and fits.call(line):
+			is_told = true
+			await player.take("words")
+		await hands.answer()
+	await hands.finish_talking()
+	if not is_told:
+		await player.take("words")
 		return "the words do not fit: %s" % words
 	return ""
 
@@ -1238,11 +1309,11 @@ func _follow_tracks() -> String:
 			return "cannot get to the prints before the Hollow"
 		if not await hands.until(tracking.is_following, 4.0):
 			continue
-		await player.take("nose down")
+		await player.take("nose-down")
 		while tracking.is_following() and not hands.is_late():
 			await hands.walk_to(familiar.companion.position, 60.0)
 			await hands.frame()
-		await player.take("the end")
+		await player.take("the-end")
 		await hands.finish_talking()
 		if _fact(Shelter.OPEN) == true:
 			return ""
@@ -1286,7 +1357,7 @@ func _walk_to_pond() -> String:
 	var hands = player.hands
 	if not await hands.use(Pond.SIGN, 54.0):
 		return "the sign to the pond says nothing"
-	await player.take("the sign")
+	await player.take("the-sign")
 	await hands.finish_talking()
 	if not await hands.walk_to(PondInside.DOOR, 8.0):
 		return "cannot get to the track of the sledges"
@@ -1306,10 +1377,10 @@ func _learn_to_swim() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
 		return "cannot get to the end of the jetty"
 	await hands.press(KEY_F)
-	await player.take("no way over")
+	await player.take("no-way-over")
 	await hands.finish_talking()
 	await hands.wait(4.0)
-	await player.take("somebody comes")
+	await player.take("somebody-comes")
 	await hands.until(func() -> bool: return _fact(Familiar.SWIM_FACT), 40.0)
 	await player.take("learned")
 	await hands.finish_talking()
@@ -1322,12 +1393,12 @@ func _cross_pond() -> String:
 		return "cannot get to the end of the jetty"
 	await hands.press(KEY_F)
 	await hands.wait(2.0)
-	await player.take("the line")
+	await player.take("the-line")
 	if not await hands.until(func() -> bool: return _fact(Pond.LINE_ACROSS), 20.0):
 		return "the line does not get across"
 	hands._hold(Vector2.DOWN)
 	await hands.wait(4.0)
-	await player.take("on the raft")
+	await player.take("on-the-raft")
 	var is_over: bool = await hands.until(func() -> bool:
 		return PondInside.is_in(hands.world.player.position, PondInside.FAR_BANK.grow(-6)), 20.0)
 	hands.let_go()
@@ -1347,7 +1418,7 @@ func _look_over_there() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(318, 296)), 8.0):
 		return "cannot get to the stone"
 	await hands.press(KEY_F)
-	await player.take("the stone")
+	await player.take("the-stone")
 	await hands.finish_talking()
 	return "" if _fact(Pond.STONE_READ) == true else "the stone tells nothing"
 
@@ -1366,8 +1437,10 @@ func _come_back_over() -> String:
 	if not await hands.walk_to(PondInside.at(Vector2(224, 294)), 8.0):
 		return "cannot get back to the raft"
 	hands._hold(Vector2.UP)
-	await hands.wait(3.0)
-	await player.take("the familiar swims")
+	# In the evening somebody may be under way, and then the raft waits.
+	var pond: PondInside = hands.world.get_node("Pond")._pond
+	await hands.until(func() -> bool: return pond.raft < PondInside.WAY_ACROSS / 3.0, 15.0)
+	await player.take("the-familiar-swims")
 	await hands.until(func() -> bool: return not _is_at_pond(), 20.0)
 	hands.let_go()
 	await hands.wait(0.5)
@@ -1401,6 +1474,12 @@ func _walk_to_graves() -> String:
 	return "" if _fact(Fen.FOUND) == true else "nobody says where this is"
 
 
+## In the evening, because by day nobody goes over the fen and the player would only stand there.
+func _walk_to_graves_at_dusk() -> String:
+	var slept := await life._sleep("In the evening")
+	return slept if not slept.is_empty() else await _walk_to_graves()
+
+
 func _learn_to_show() -> String:
 	var hands = player.hands
 	if not await hands.walk_to(FenInside.at(Vector2(268, 418)), 8.0):
@@ -1427,7 +1506,9 @@ func _go_over_fen() -> String:
 	var hands = player.hands
 	if not await hands.walk_to(FenInside.at(Vector2(300, 366)), 8.0):
 		return "cannot get to the edge of the fen"
-	if not await hands.until(func() -> bool: return not hands.is_free(), 800.0):
+	# At dusk she is there already, and has said it on the way to the edge.
+	var walk: FenWalk = hands.world.get_node("Fen")._fen.walk
+	if not await hands.until(func() -> bool: return not hands.is_free() or walk.is_under_way, 800.0):
 		return "nobody comes"
 	await player.take("she comes")
 	await hands.finish_talking()
@@ -1481,6 +1562,14 @@ func _come_back_over_fen() -> String:
 	await hands.wait(0.5)
 	await player.take()
 	return "" if not _is_at_graves() else "there is no way back"
+
+
+func _see_wader_at_dusk() -> String:
+	if player.hands.main.session.clock.part() == WorldClock.Part.MORNING:
+		var slept := await life._sleep("In the evening")
+		if not slept.is_empty():
+			return slept
+	return await _see_wader()
 
 
 func _see_wader() -> String:
@@ -1710,6 +1799,15 @@ func _watch_herd() -> String:
 ## Stand still until they come and are told of.
 func _see_herd(goes: String, fact: StringName) -> String:
 	var hands = player.hands
+	if _fact(fact):
+		# They came by while the player had something else to do there, and that is told
+		# only once. Then it is enough to see them again.
+		var first: Node2D = hands.world.get_node("Herd")._animals[0]
+		if not await hands.until(func() -> bool: return first.visible and WorldArt.is_near_view(first, first.global_position, -100.0), 200.0):
+			return "the herd does not come again"
+		await player.take()
+		remark = "told of before, and seen again now"
+		return ""
 	if not await hands.until(func() -> bool: return not hands.is_free(), 200.0):
 		return "the herd does not come"
 	await player.take()

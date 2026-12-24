@@ -145,7 +145,7 @@ func _test_battle() -> void:
 		var texture := fighter.definition.battle_texture
 		for size in SIZES:
 			await _resize(size)
-			var drawn := _on_screen(actor.portrait).get_scale().abs() * actor.portrait.size / texture.get_size()
+			var drawn := _on_screen(actor.portrait).get_scale().abs() * actor.portrait.size / actor.portrait.texture.get_size()
 			# A small window shows every second pixel of the large sprites.
 			if texture.get_height() > VisibleCreature.LARGEST_PIXEL_ART and drawn.x < 0.9:
 				drawn *= 2.0
