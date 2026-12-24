@@ -161,7 +161,7 @@ func _test_shy() -> void:
 	main.world.player.position = herd._animals[0].position + Vector2(90, 0)
 	await _physics(2)
 	_expect(herd.has_run(), "but not from so near")
-	await _seconds(Herd.RUN_SECONDS + 0.2)
+	await _seconds(HerdAnimal.RUN_SECONDS + 0.2)
 	_expect(not herd._animals.any(func(animal: Node2D) -> bool: return animal.visible), "all of them run")
 	_expect(not main.dialogue.visible and not main.session.world_state.get_fact(PathDecision.HERD_SEEN), "nobody has watched them so")
 	main.session.clock.seconds = 360.0 + HerdWalk.ROUND + 12.0
