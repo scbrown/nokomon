@@ -179,6 +179,9 @@ func _test_likeness(party: PartyScreen) -> void:
 		if _size == SIZES[0]:
 			_expect(picture.size.y > 1.5 * PartyCard.PORTRAIT_SIZE, "%d: larger than on a card: %s" % [place, picture.size])
 			_expect(is_equal_approx(likeness.grain() * drawn, roundf(likeness.grain() * drawn)), "%d: in whole pixels" % place)
+	var strap := party._title.get_parent_control().get_parent_control().get_global_rect()
+	var back := _main.touch_controls._back.get_global_rect()
+	_expect(is_equal_approx(strap.get_center().y, back.get_center().y), "BACK is in the middle of the strap: %s in %s" % [back, strap])
 	# Whoever has the longest words about them fits, too.
 	var friend := _main.session.party[1]
 	for species: CreatureDefinition in ContentCatalog.creatures():

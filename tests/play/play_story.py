@@ -144,6 +144,7 @@ class LinuxPlay(LinuxGame):
         super().__init__(work)
         self.folder = work / "played"
         shutil.copytree(ROOT / "build/linux", self.folder)
+        self.manager = WindowManager(self.env["DISPLAY"])
 
     def begin(self, order):
         (self.folder / "override.cfg").write_text(override(PLAYER, order))
@@ -157,9 +158,13 @@ class LinuxPlay(LinuxGame):
 
     def just_close(self, _save):
         """What a click on the X of the window does."""
-        ask_to_close(self.env["DISPLAY"], int(self._xdotool("search", "--class", "Nokomon").split()[0]))
+        self.manager.ask_to_close(int(self._xdotool("search", "--class", "Nokomon").split()[0]))
         self.game.wait(timeout=20)
         self.reader.join(5)
+
+    def close(self):
+        self.manager.leave()
+        super().close()
 
 
 class _ClientMessage(ctypes.Structure):
@@ -168,23 +173,34 @@ class _ClientMessage(ctypes.Structure):
                 ("format", ctypes.c_int), ("data", ctypes.c_long * 5), ("room", ctypes.c_long * 12)]
 
 
-def ask_to_close(display_name, window):
-    """A window manager would send this. There is none on the display of the play."""
-    x11 = ctypes.CDLL("libX11.so.6")
-    x11.XOpenDisplay.restype = ctypes.c_void_p
-    x11.XInternAtom.restype = ctypes.c_ulong
-    x11.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-    x11.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
-    x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
-    display = x11.XOpenDisplay(display_name.encode())
-    if not display:
-        raise Failure("no display to close the window on")
-    client_message = 33
-    event = _ClientMessage(type=client_message, window=window, format=32,
-                           message_type=x11.XInternAtom(display, b"WM_PROTOCOLS", 0))
-    event.data[0] = x11.XInternAtom(display, b"WM_DELETE_WINDOW", 0)
-    x11.XSendEvent(display, window, 0, 0, ctypes.byref(event))
-    x11.XCloseDisplay(display)
+class WindowManager:
+    """As much of one as it takes to close a window. There is none on the display of the play."""
+
+    def __init__(self, display_name):
+        self.x11 = ctypes.CDLL("libX11.so.6")
+        self.x11.XOpenDisplay.restype = ctypes.c_void_p
+        self.x11.XInternAtom.restype = ctypes.c_ulong
+        self.x11.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        self.x11.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+        self.x11.XFlush.argtypes = [ctypes.c_void_p]
+        self.x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+        self.display = self.x11.XOpenDisplay(display_name.encode())
+        if not self.display:
+            raise Failure("no display to close the window on")
+        # The engine asks for this name when it starts, and does not add it itself.
+        self.protocols, self.delete = (
+            self.x11.XInternAtom(self.display, name, 0) for name in (b"WM_PROTOCOLS", b"WM_DELETE_WINDOW"))
+        self.x11.XFlush(self.display)
+
+    def ask_to_close(self, window):
+        client_message = 33
+        event = _ClientMessage(type=client_message, window=window, format=32, message_type=self.protocols)
+        event.data[0] = self.delete
+        self.x11.XSendEvent(self.display, window, 0, 0, ctypes.byref(event))
+        self.x11.XFlush(self.display)
+
+    def leave(self):
+        self.x11.XCloseDisplay(self.display)
 
 
 class WebPlay(WebGame):

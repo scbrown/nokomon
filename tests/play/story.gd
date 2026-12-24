@@ -779,7 +779,7 @@ func _meet_six_species() -> String:
 
 ## Nothing is saved by hand here. Whoever closes a window does not think of it either.
 func _walk_on() -> String:
-	if not await player.hands.walk_to(Vector2(700, 700), 24.0) or not await player.hands.walk_to(Vector2(1014, 590), 24.0):
+	if not await player.hands.walk_to(Vector2(700, 520), 24.0) or not await player.hands.walk_to(Vector2(1014, 590), 24.0):
 		return "cannot walk on"
 	await player.take()
 	return ""
