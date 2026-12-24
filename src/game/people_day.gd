@@ -77,6 +77,14 @@ class Step:
 		return where == Where.WALKS
 
 
+## What step_of() last found for each of them, and for which moment: it is asked for
+## several times in every frame.
+static var _now: Dictionary[StringName, Step] = {}
+static var _moments: Dictionary[StringName, Vector2] = {}
+## Every day with the same shower is the same, so each is thought through once.
+static var _days: Dictionary[StringName, Dictionary] = {}
+
+
 ## Some time in a day during which somebody is under a roof, with the way there and back.
 class Stay:
 	var from: float
@@ -85,11 +93,20 @@ class Stay:
 	var home: StringName
 
 
+## Not to be changed by who asks: others get the same one.
 static func step_of(id: StringName, clock: WorldClock) -> Step:
+	var moment := Vector2(clock.seconds, clock.shower().x)
+	if not _now.has(id) or _moments[id] != moment:
+		_now[id] = _find_step(id, clock)
+		_moments[id] = moment
+	return _now[id]
+
+
+static func _find_step(id: StringName, clock: WorldClock) -> Step:
 	var person := PEOPLE[id]
 	var step := Step.new()
 	step.place = person.way[0]
-	for stay in stays_of(id, clock.shower()):
+	for stay: Stay in _day_of(id, clock.shower()):
 		var needed := length_of(stay.way) / float(person.speed)
 		if clock.seconds < stay.from or clock.seconds >= stay.until + needed:
 			continue
@@ -122,6 +139,13 @@ static func lit_homes(clock: WorldClock, facts: WorldState) -> Array[StringName]
 ## The mill keeper goes away for good when the water goes to the pool.
 static func lives_here(id: StringName, facts: WorldState) -> bool:
 	return id != &"mill_keeper" or WaterDecision.made(facts) != WaterDecision.POOL
+
+
+static func _day_of(id: StringName, shower: Vector2) -> Array[Stay]:
+	var days: Dictionary = _days.get_or_add(id, {})
+	if not days.has(shower):
+		days[shower] = stays_of(id, shower)
+	return days[shower]
 
 
 ## All of a day with this shower, in order and apart from each other.
