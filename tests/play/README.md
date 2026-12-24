@@ -8,12 +8,14 @@ tests/play/play_story.py --way hints         # go only where the game's hint say
 tests/play/play_story.py --way badly         # the same, but strike with anything and never heal
 tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
+tests/play/play_story.py web --touch --size 390x800        # with fingers alone, on an upright phone
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
-decision, saves, starts again, compares, and plays on once more from the decision
-with the other answer. Both builds together take about a minute and a half for half
-an hour of play each. The report, `build/play/report.md`, has for every step the
+decision, and then to the farms. In the middle it closes the window or the tab without
+saving and opens the game again; at the end it saves in the pause menu. Both times it
+compares everything. Then it plays on once more from the decision with the other answer.
+Both builds together take about three minutes for half an hour of play each. The report, `build/play/report.md`, has for every step the
 result, the time, the battles, the levels, the game's own hint and pictures, and
 says for every line of "First playable prototype" in `VISION.md` whether it was
 seen. It exits with 1 if a step failed or the engine reported an error or a warning.
@@ -22,6 +24,9 @@ seen. It exits with 1 if a step failed or the engine reported an error or a warn
 - **skipped** is a step that the game does not have yet, or that builds on one that
   is not done. It never counts as passed.
 - **failed** is everything else, also a step that takes too long or hangs.
+
+Whoever answers must have the small mark overhead. If somebody answers without it, that
+is reported too, and so is text that is cut off.
 
 `--way hints` and `--way badly` leave out what the hints do not lead to, such as
 dressing a friend, and have steps of their own. They show whether somebody who
@@ -40,12 +45,14 @@ failed, which shows that the report can say so.
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
 | `pad_hands.gd` | the same with the buttons and the stick of a gamepad |
+| `touch_hands.gd` | the same with taps on the screen and the ring to walk with |
 | `way_finder.gd` | the way round everything solid, and round creatures |
 | `battle_mind.gd` | sensible choices in battle, or careless ones |
 
 The player reads the state of the game to decide, and acts only through
 `InputEventKey`, or with `--gamepad` only through `InputEventJoypadButton` and
-`InputEventJoypadMotion`. That the keys of a real keyboard reach the game is checked by
+`InputEventJoypadMotion`. With `--touch` it makes touch events on the canvas of the web
+page, and `InputEventScreenTouch` and `InputEventScreenDrag` elsewhere. That the keys of a real keyboard reach the game is checked by
 `tests/tools/smoke_build.py`, which sends them through the window system and the
 browser.
 
@@ -59,11 +66,11 @@ files in `build/` are compared before and after.
 Times in the report are times of play, with time to read every text.
 
 **What it cannot see:** whether something is fun, looks right or sounds right. Look
-at the pictures. It plays one route, with keys or a gamepad: no mouse or touch, and
-not the Windows build.
+at the pictures. It plays one route, with keys, a gamepad or touch: no mouse, and not the
+Windows build. A finger that slips, or two thumbs that are in the way, it does not have.
 
 A small part of the route also runs with the other tests, in
-`tests/test_story_player.gd`. The whole story with a gamepad alone, at 1280 x 800,
+`tests/test_story_player.gd`, and with fingers in `tests/test_finger_story.gd`. The whole story with a gamepad alone, at 1280 x 800,
 is `tests/test_gamepad_story.gd`; it leaves out
 what only trains or looks around, unless it takes pictures.
 
