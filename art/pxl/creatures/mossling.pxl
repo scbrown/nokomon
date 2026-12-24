@@ -4,7 +4,7 @@
   "colors": {
     "_": "transparent",
     "outline": "#172422",
-    "shadow": "#396858",
+    "shadow": "#285f52",
     "moss": "#6f9d55",
     "light": "#bdd28c",
     "cream": "#f3e6bd",
@@ -184,6 +184,8 @@
   "metadata": {"points": {"head": [15, 8], "neck": [14, 20]}},
   "regions": {
     "outline": {"union": [
+      {"rect": [20, 24, 1, 1]},
+      {"rect": [7, 24, 1, 1]},
       {"rect": [21, 2, 2, 1]},
       {"rect": [11, 3, 2, 1]},
       {"rect": [20, 3, 1, 1]},
@@ -256,6 +258,7 @@
       {"rect": [17, 27, 5, 1]}
     ]},
     "shadow": {"union": [
+      {"rect": [8, 24, 12, 1]},
       {"rect": [23, 19, 1, 1]},
       {"rect": [21, 20, 2, 1]},
       {"rect": [19, 21, 3, 1]},

@@ -3,12 +3,12 @@
 // The light comes from the top left. An outline is its shape moved one pixel each way.
 {type:'palette',name:'mirewarden',colors:{
   _:'transparent',
-  reed_outline:'#172422', reed_root:'#172422', reed:'#9dbc73', reed_shadow:'#396858', bulrush_outline:'#172422', bulrush:'#7f4b2d', bulrush_light:'#b77942',
-  tail_outline:'#172422', tail:'#396858', tail_light:'#9dbc73',
-  body_outline:'#172422', skin:'#396858', skin_light:'#9dbc73', belly:'#e2d3ad',
-  arm_outline:'#172422', arm:'#396858', arm_light:'#9dbc73',
-  foot_outline:'#172422', foot:'#9dbc73', foot_shadow:'#396858',
-  head_outline:'#172422', head:'#9dbc73', head_shadow:'#396858',
+  reed_outline:'#172422', reed_root:'#172422', reed:'#9dbc73', reed_shadow:'#6f9d55', bulrush_outline:'#172422', bulrush:'#7f4b2d', bulrush_light:'#b77942',
+  tail_outline:'#172422', tail:'#6f9d55', tail_light:'#9dbc73',
+  body_outline:'#172422', skin:'#6f9d55', skin_light:'#9dbc73', belly:'#e2d3ad',
+  arm_outline:'#172422', arm:'#6f9d55', arm_light:'#9dbc73',
+  foot_outline:'#172422', foot:'#9dbc73', foot_shadow:'#6f9d55',
+  head_outline:'#172422', head:'#9dbc73', head_shadow:'#6f9d55',
   eye:'#172422', eye_glint:'#e2d3ad', mouth:'#e2d3ad'}}
 
 {type:'sprite',name:'mirewarden_idle_0',size:[48,48],palette:'mirewarden',
