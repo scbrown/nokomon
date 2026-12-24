@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+on_self = true
+amount = 1.0
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("2")
+stat = "speed"
+amount = -1.0
+
+[resource]
+script = ExtResource("1")
+id = &"long_look"
+display_name = "Long Look"
+description = "Looks past the opponent, down a way that has no end. Raises its attack, and whoever looks there too is slower."
+affinity = &"Dragon"
+is_instinct = true
+effects = Array[ExtResource("2")]([SubResource("effect_1"), SubResource("effect_2")])

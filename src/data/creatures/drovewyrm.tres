@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/drovewyrm_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/drovewyrm_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/walk_ahead.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/drovewyrm.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/drovewyrm_windup.png" id="pose_windup"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/drovewyrm_strike.png" id="pose_strike"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/drovewyrm_hit.png" id="pose_hit"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/drovewyrm_instinct.png" id="pose_instinct"]
+[ext_resource type="Texture2D" path="res://assets/gen/poses/drovewyrm_spent.png" id="pose_spent"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"drovewyrm"
+species_name = "Drovewyrm"
+species_text = "It walks last, so that nobody is left behind. Its belly has pressed the old paths smooth. Where no herd comes any more, it waits."
+habits = "Patient. It goes behind whoever walks ahead."
+diet = "It licks dew from stones. Food does not win it over."
+face = Vector2i(11, 11)
+affinity = &"Dragon"
+habitat = Array[StringName]([&"path"])
+rarity = 2
+base_max_hp = 38
+attack = 12
+defense = 13
+speed = 5
+trait_id = &"keeps_walking"
+base_exp = 800
+learnset = Dictionary[StringName, int]({
+&"path_press": 1,
+&"gravel_spit": 1,
+&"herd_back": 1,
+&"long_look": 1,
+&"wear_smooth": 10,
+&"cast_skin": 12
+})
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")
+battle_poses = Dictionary[StringName, Texture2D]({
+&"windup": ExtResource("pose_windup"),
+&"strike": ExtResource("pose_strike"),
+&"hit": ExtResource("pose_hit"),
+&"instinct": ExtResource("pose_instinct"),
+&"spent": ExtResource("pose_spent")
+})

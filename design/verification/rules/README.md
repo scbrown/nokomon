@@ -39,7 +39,6 @@ The game does not do these. None is a part of the first playable prototype in
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. |
 | Adaptations other than light. | Only the glow, as the prototype asks. |
 | Relationships with communities and conservation-minded groups. | None yet. |
-| Dragon creatures. | None yet. The table of affinities is complete. |
 
 ## `VISION.md`
 
@@ -58,6 +57,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Creatures are seen in the world; some run, some come, some stalk and attack; an attack starts an encounter | `world/behavior/` | `creature_behavior`, `wild_creatures` |
 | Befriending by food, by tiring first, by helping | `battle/engine/battle_state.gd`, `world/features/pool.gd` | `battle_engine`, `pool` |
 | Befriending by watching: Galewit joins whoever stands still by its nest | `world/features/nest_watch.gd`, `world/behavior/decoy_behavior.gd` | `farm_creatures` |
+| Befriending by reading signs: Drovewyrm goes behind whoever walks ahead of it | `world/features/drove.gd`, `world/behavior/last_in_line_behavior.gd` | `drovewyrm` |
 | Befriending by watching: Frazel joins whoever stands still in a cold room | `world/features/icehouse.gd`, `world/behavior/cold_behavior.gd` | `icehouse`, `icehouse_changes` |
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
