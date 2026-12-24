@@ -401,7 +401,12 @@ func _refresh_detail() -> void:
 	_detail_description.text = entry.definition.description
 	_detail_quantity.text = "IN SATCHEL: %d" % entry.quantity
 	_action_button.disabled = not entry.definition.can_use
-	_action_button.text = "USE" if entry.definition.can_use else "KEY ITEM"
+	if entry.definition.can_use:
+		_action_button.text = "USE"
+	elif entry.definition.category == InventoryItemDefinition.Category.KEY_ITEMS:
+		_action_button.text = "KEY ITEM"
+	else:
+		_action_button.text = "NOTHING TO DO"
 
 
 func _select_entry(index: int, focus_button: bool = false) -> void:
@@ -440,8 +445,6 @@ func _on_action_pressed() -> void:
 	var entry := _visible_entries[_selected_index]
 	if not entry.definition.can_use:
 		return
-	# Placeholder first, so a handler of the signal can replace it with the result.
-	_set_status("Selected %s. The surrounding game decides its effect." % entry.definition.display_name)
 	item_action_requested.emit(entry.definition.id)
 
 

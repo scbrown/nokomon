@@ -205,11 +205,16 @@ func _show_satchel_contents() -> void:
 
 func _on_item_action_requested(item_id: StringName) -> void:
 	var definition := inventory.item_definition(item_id)
-	if definition == null or definition.category != InventoryItemDefinition.Category.COSMETICS:
-		notice.text = "Used inventory hook: %s" % item_id
+	if definition == null:
 		return
-	inventory.hide()
-	party_screen.open_wearer(definition)
+	match definition.category:
+		InventoryItemDefinition.Category.COSMETICS:
+			inventory.hide()
+			party_screen.open_wearer(definition)
+		InventoryItemDefinition.Category.TREATS:
+			_report_item_result("%s: offer it to a wild creature in a battle." % definition.display_name)
+		_:
+			_report_item_result("%s: nothing to use it on here." % definition.display_name)
 
 
 ## Back to the satchel, where the player began.
