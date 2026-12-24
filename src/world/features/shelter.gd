@@ -55,7 +55,7 @@ const WAY_FOUND: PackedStringArray = [
 	"There is a way through here, worn smooth by heavy feet. From the path nobody would see it.",
 ]
 const ASLEEP: PackedStringArray = [
-	"Behind the leaves the ground is black. Somebody breathes here, slowly and very deep.",
+	"Behind the leaves it smells of old smoke. Somebody breathes here, slowly and very deep.",
 	"{name} sets down one paw, and waits. Then the next. Every step is loud here, so stop in between.",
 ]
 const ALL_SEEN: PackedStringArray = [
@@ -109,6 +109,7 @@ func setup() -> void:
 	_sleeper.add_child(_sleeper_sign)
 	for index in SMALL.size():
 		_small.append(_add_creature(SMALL[index], GladeInside.SMALL_FROM[index]))
+	_words.stays_above = true
 	add_child(_words)
 	# It covers the world, but not the interface, which has the next layer.
 	var layer := CanvasLayer.new()

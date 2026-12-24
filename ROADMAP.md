@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, people who take sides, and creatures of Ice and Dragon.">
   </picture>
 </p>
 
@@ -51,6 +51,13 @@ begins to glow; only then can you enter the dark Hollow. Help a Cindervole back 
 burrow, and it learns to dig. Then it finds what lies buried, and a den under an old stump.
 
 <img src="design/verification/burrow/11-den.png" width="560" alt="The den under the stump: a round room of earth with roots, mushrooms and a store of food. A creature sleeps in a nest of leaves, and old drawings of walking creatures cover the wall.">
+
+**Tracks, and a familiar that follows them.** Creatures leave prints where they really
+walk, until they grow old or the rain comes. A Mossling that reads your own footprints
+teaches your familiar to use its nose. In the morning it can lead you to somebody whom you
+otherwise meet only at night. Whoever walks softly sees it asleep.
+
+<img src="design/verification/tracking/13-asleep.png" width="560" alt="A clearing in the forest: a big Kilnvole sleeps in an old charcoal pit, and a small Cindervole and a Mossling sleep against it. The player and the familiar stand still a few steps away.">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
@@ -102,14 +109,13 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | A third skill after glowing and digging: tracking creatures by their scent or other signs. Who teaches it is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging and tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 
 | Area | What you will notice | More |
 | --- | --- | --- |
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
-| Familiar | More to learn after tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 | People | Communities that answer the same trouble in different ways, and remember what you decided. | [vision](VISION.md#narrative-foundation) |
 | Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
 

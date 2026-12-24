@@ -10,7 +10,6 @@ signal started
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const FamiliarFeature := preload("res://src/world/features/familiar.gd")
-const Pool := preload("res://src/world/features/pool.gd")
 
 ## Seconds of standing still before it looks for something, and how far it smells.
 const CALM_SECONDS := 1.0
@@ -22,9 +21,6 @@ const GO_ON := 100.0
 const LOST := 330.0
 ## Whoever is this near needs no nose to be found.
 const IN_VIEW := 220.0
-## Where standing still means something else.
-const NOT_HERE: Array[Rect2] = [FamiliarFeature.FERNS, Rect2(Pool.ORIGIN, Vector2.ONE * Pool.SIZE)]
-const POOL_EDGE := 40.0
 
 var _familiar: WorldFeature
 var _log: TrackLog
@@ -40,6 +36,8 @@ var _has_walked := false
 func setup() -> void:
 	_familiar = world.get_node("Familiar")
 	_log = world.get_node("Footprints").track_log
+	# The familiar goes ahead below as well as above, and it is what shows the way.
+	_words.stays_above = true
 	add_child(_words)
 
 
@@ -63,10 +61,13 @@ func _physics_process(delta: float) -> void:
 		_begin()
 
 
+## Not among the ferns, nor while a snag is coming out of the pool: standing still means
+## something else there.
 func _may_look_here() -> bool:
 	var place := world.player.position
-	return Footprints.FOREST.has_point(place) and not NOT_HERE.any(
-		func(area: Rect2) -> bool: return area.grow(POOL_EDGE).has_point(place)
+	return (
+		Footprints.FOREST.has_point(place) and not FamiliarFeature.FERNS.has_point(place)
+		and not world.get_node("Pool")._working
 	)
 
 

@@ -11,7 +11,7 @@ extends WorldFeature
 const SPECIES := &"mossling"
 const PLAYER := &"player"
 const BOOT := &"boot"
-const MOSS := Rect2(1185, 912, 120, 168)
+const MOSS := Rect2(1185, 885, 120, 168)
 ## A track that is more worn than this is only a scent.
 const VISIBLE := 0.35
 const SHADES := 0.25
@@ -64,6 +64,8 @@ func setup() -> void:
 	_teacher.self_modulate.a = 0.0
 	_teacher.hide()
 	add_child(_teacher)
+	# Whoever reads the steps comes close, and is not to be covered.
+	_words.above = -204.0
 	add_child(_words)
 
 

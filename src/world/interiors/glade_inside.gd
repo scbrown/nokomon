@@ -23,7 +23,7 @@ const SMALL_FROM: Array[Vector2] = [Vector2(52, 142), Vector2(268, 118)]
 ## Where feet can be: the open ground, and the way in at its upper edge.
 const FLOOR_MIDDLE := Vector2(160, 118)
 const FLOOR_RADII := Vector2(116, 58)
-const WAY_IN := Rect2(146, 6, 28, 62)
+const WAY_IN := Rect2(138, 6, 44, 62)
 const SOLID: Array[Rect2] = [Rect2(140, 116, 88, 30)]
 
 ## Whoever walks up here goes out, and whoever comes in stands below it.

@@ -10,6 +10,7 @@ const Shelter := preload("res://src/world/features/shelter.gd")
 const DAY := WorldClock.DAY_SECONDS
 ## Beside the tracks before the Hollow.
 const AT_TRACKS := Vector2(1860, 760)
+const PATH_EDGE := Vector2(1812, 760)
 
 var failures := 0
 var _folder: DirAccess
@@ -221,6 +222,11 @@ func _follow() -> void:
 	_main.world.place_player(Vector2(1300, 500))
 	await _physics(5)
 	_expect(not _tracking.is_following(), "it gives up when the player leaves")
+	# The hint only says "by the prints", so the edge of the path beside the pool will do.
+	await _stand_at_tracks(5, 15, PATH_EDGE)
+	_expect(_tracking.is_following(), "it finds them from the edge of the path, too")
+	_main.world.place_player(Vector2(1300, 500))
+	await _physics(5)
 	# Now to the end.
 	await _stand_at_tracks(5, 20)
 	await _go_after()
@@ -330,9 +336,9 @@ func _goes_home() -> void:
 
 
 ## Walks a little and then stands still beside the tracks before the Hollow.
-func _stand_at_tracks(day: int, seconds: float) -> void:
+func _stand_at_tracks(day: int, seconds: float, place := AT_TRACKS) -> void:
 	_at_time(day, seconds)
-	_main.world.place_player(AT_TRACKS + Vector2(0, 40))
+	_main.world.place_player(place + Vector2(0, 40))
 	await _physics(5)
 	await _walk("move_up", 8)
 	await _physics(90)
