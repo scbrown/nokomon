@@ -996,7 +996,7 @@ draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
 `FarmsLayout`, all in the same folder. How they look is in [farmland.md](farmland.md), what
 is there in [farms.md](farms.md) (**Proposal**).
 
-Two paths leave the town. The upper one passes the rival and ends at the authored
+Two paths leave the town. The upper one passes the rival and ends at the forest
 floor of Fernwood. The lower one passes the clinic and goes around the pool to
 the Hollow entrance. A third joins them at x = 1150.
 
@@ -1012,9 +1012,11 @@ in size to the creatures around them, in battle a whole number of screen pixels.
 the player's are mirrored, with what they wear, to face the opponent. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
 
-The authored floor picture of Fernwood is also the owner's. It is drawn unchanged at
-its own size, one unit to a pixel, which makes its grain 3 to 4 units. Plants cover its
-border.
+The forest floor under Srmimilghel is one picture, `art/pxl/world/fernwood_floor.pxl`: moss,
+a clearing with a way to the south, and two smaller hollows. It took the place of an
+earlier picture and keeps the outline of its dark places, which creatures, walks and tracks
+go by; `tests/test_world_scenery.gd` knows it. Nothing light lies in the hollows, so that
+whoever stands there stands out. Plants cover its border.
 
 **Whole pixels in every window** (`src/view/pixel_view.gd`). Everything is laid out for
 1280 x 720, and at 1920 x 1080 a plain stretch would make a source pixel 4.5 screen
@@ -1059,8 +1061,8 @@ Godot's own `scale_mode = integer` was the other choice. It knows only whole mul
 again of the world on each side, and a smaller window would cut the interface off. A
 camera zoom alone would leave the interface and the battle uneven.
 
-Two things in the world stay uneven where its pixel is no multiple of 3: Srmimilghel
-and the floor picture of Fernwood, whose grain is finer.
+One thing in the world stays uneven where its pixel is no multiple of 3: Srmimilghel,
+whose grain is finer.
 
 A door is at least 24 source pixels high, so that people fit through it: a house
 is 96 x 88 source pixels and covers the same ground as before.
@@ -1069,7 +1071,8 @@ Tiles are 32 x 32,
 people and the familiar 24 x 24, creatures 32 x 32, evolved creatures 48 x 48,
 the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
 in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
-colors of its own, and `world/farm_ground.pxl` four greens for the meadow. The setting is
+colors of its own, `world/farm_ground.pxl` four greens for the meadow, and
+`world/fernwood_floor.pxl` four for moss and what lies in its shade. The setting is
 about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
