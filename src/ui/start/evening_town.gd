@@ -78,6 +78,7 @@ func _ready() -> void:
 	traveler.offset.y = PlayerController.FEET
 	traveler.position = Vector2(278, 170)
 	standing.add_child(traveler)
+	WorldArt.cast_shadow(traveler, PlayerController.GROUND)
 	traveler.play("idle_right")
 	_fit()
 

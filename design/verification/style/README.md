@@ -33,21 +33,35 @@ second is after.
 
 `tests/test_art_style.gd` holds most of this: the outline of every person and creature
 and of the locomotive, no gaps, no creature and no neckerchief in the color of the
-forest floor, and shadows of whole pixels. The rules are in the Art section of
+forest floor, shadows of whole pixels, and all that was corrected later. The rules are in the Art section of
 `docs/design/mechanics.md`.
 
-## Found and left alone, worst first
+## Corrected later
 
-| | What is wrong | What to do | Picture |
+These were found in the first round and left alone then.
+
+| | What was wrong | What was done | Picture |
 | --- | --- | --- | --- |
-| 1 | The line of help, the dialogue, the party and the satchel have smooth letters, and the dialogue has smooth round corners. The battle has pixel letters and pixel frames. | Pixel letters everywhere, and the frames of the party screen for the dialogue. | [battle](sheets/battle.png), [party](sheets/frames-party.png), [dialogue](../clinic-walk-in/1280x720/2-nests.png) |
-| 2 | Worn at the neck, scarf, collar and neckerchief look like an open mouth on Cindervole and Kilnvole, whose face reaches down to there. | Move the neck of these two lower, or draw the cloth wider than the face with its ends to the side. | [Kilnvole in the sanctuary](before-after/sanctuary.png) |
-| 3 | The paw is the sign for the treats in the satchel and for Instinct in battle. | Give one of them another sign. | [icons](sheets/icons.png), [battle icons](sheets/battle-icons.png) |
-| 4 | The party screen has the satchel as its sign. | A sign of its own. | [party](sheets/frames-party.png) |
-| 5 | Battle and its effects have a slightly lighter ink, `#202c27`. The creatures in it have `#172422`. | One ink for both; hardly visible at its real size. | [battle](sheets/battle.png) |
-| 6 | People and the familiar have no shadow on the ground, creatures do. | A small shadow under everybody. | [town](before-after/town.png) |
-| 7 | Cindervole, Kilnvole and Gloamoth have a few colors of their own that nearly equal colors of the palette. | Replace them when these sprites are next worked on. | [creatures](sheets/creatures.png) |
-| 8 | The aloe is lit a little from the right. | Mirror its light. | [clinic](sheets/clinic.png) |
+| 12 | Scarf, collar and neckerchief looked like an open mouth on the round creatures. | Each round creature has its own cut of each, which goes all the way around it. While it walks, its cloth stays on its lower half. | [every wearer, both frames](before-after/neckwear.png), [battle](before-after/neckwear-in-battle.png) |
+| 13 | The paw was the sign for treats and for Instinct. | Treats have a biscuit. | [signs](before-after/signs.png) |
+| 14 | The party screen had the satchel as its sign. | Two friends side by side. | [signs](before-after/signs.png) |
+| 15 | People, the player and the familiar had no shadow. | A small one in whole source pixels, and none where the Hollow is dark. | [town](before-after/shadows.png), [Hollow](before-after/shadows-in-the-hollow.png) |
+| 16 | Battle and its effects had a lighter ink, `#202c27`. | The ink of the world, `#172422`. | [battle](sheets/battle.png) |
+| 17 | Cindervole, Kilnvole and Gloamoth had four colors that nearly equal colors of the palette. | The colors of the palette. | [creatures](sheets/creatures.png) |
+| 18 | The aloe was lit from the right and had half an outline. | Lit from the left, with ink all around its leaves. | [aloe](before-after/aloe.png) |
+
+The pictures of the neckwear are taken with
+
+    godot --path . --resolution 1280x720 --script res://tests/tools/capture_neckwear.gd -- <folder>
+
+## Found and left alone
+
+- The line of help, the dialogue, the party and the satchel have smooth letters, and
+  the dialogue has smooth round corners. The battle has pixel letters and pixel frames.
+  Better are pixel letters everywhere, and the frames of the party screen for the
+  dialogue: [battle](sheets/battle.png), [party](sheets/frames-party.png),
+  [dialogue](../clinic-walk-in/1280x720/2-nests.png).
+- Antlermoth has no shadow in the light of the familiar, other creatures do.
 
 Not errors: Ampust and Srmimilghel have a finer grain and purer colors, and the floor
 picture of the forest its own greens. They are the owner's and stay as they are. Rails

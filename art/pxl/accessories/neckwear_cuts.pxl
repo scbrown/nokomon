@@ -1,0 +1,202 @@
+// Neckwear cut to measure. The small cloths of cosmetics.pxl and period_cosmetics.pxl
+// fit a thin neck. A round creature has none, and a small cloth in the middle of its
+// body looks like an open mouth. So each round creature has its own cut: it goes all
+// the way around the body and hangs down a little in front, as on a ball.
+//
+// A cut is named after the cosmetic and its wearer. Its origin sits on the neck point
+// of the wearer, like that of every other cosmetic. Every color is from the earthy palette.
+
+// Cindervole
+{
+  type: "sprite", name: "brass_bell_collar_cindervole", size: [20, 9],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [10, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 14, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [8, 2, 3, 1]}, {rect: [17, 2, 2, 1]}, {rect: [3, 3, 5, 1]}, {rect: [11, 3, 6, 1]}, {rect: [6, 4, 1, 3]}, {rect: [12, 4, 1, 3]}, {rect: [8, 6, 3, 1]}, {rect: [7, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [8, 8, 3, 1]}]},
+    leather: {union: [{rect: [17, 1, 2, 1]}, {rect: [6, 2, 2, 1]}, {rect: [11, 2, 6, 1]}]},
+    leather_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [3, 2, 3, 1]}]},
+    bell: {union: [{rect: [10, 3, 1, 3]}, {rect: [9, 4, 1, 2]}, {rect: [11, 4, 1, 3]}, {rect: [8, 5, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [8, 7, 3, 1]}]},
+    bell_light: {union: [{rect: [8, 3, 2, 1]}, {rect: [7, 4, 2, 1]}, {rect: [7, 5, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_cindervole", size: [22, 10],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [11, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [18, 0, 3, 1]}, {rect: [0, 1, 1, 1]}, {rect: [4, 1, 14, 1]}, {rect: [21, 1, 1, 1]}, {rect: [1, 2, 3, 1]}, {rect: [18, 2, 3, 1]}, {rect: [4, 3, 1, 1]}, {rect: [16, 3, 2, 1]}, {rect: [5, 4, 1, 1]}, {rect: [15, 4, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [14, 5, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [13, 6, 1, 1]}, {rect: [8, 7, 1, 1]}, {rect: [12, 7, 1, 1]}, {rect: [9, 8, 1, 1]}, {rect: [11, 8, 1, 1]}, {rect: [10, 9, 1, 1]}]},
+    cloth: {union: [{rect: [18, 1, 3, 1]}, {rect: [12, 2, 6, 1]}, {rect: [5, 3, 10, 1]}, {rect: [6, 4, 4, 1]}, {rect: [11, 4, 3, 1]}, {rect: [7, 5, 6, 1]}, {rect: [8, 6, 4, 1]}, {rect: [9, 7, 2, 1]}]},
+    cloth_light: {union: [{rect: [1, 1, 3, 1]}, {rect: [4, 2, 8, 1]}]},
+    cloth_shade: {union: [{rect: [15, 3, 1, 1]}, {rect: [14, 4, 1, 1]}, {rect: [13, 5, 1, 1]}, {rect: [12, 6, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [10, 8, 1, 1]}]},
+    dots: {union: [{rect: [10, 4, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_cindervole", size: [22, 9],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [11, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [18, 0, 3, 1]}, {rect: [0, 1, 1, 1]}, {rect: [4, 1, 14, 1]}, {rect: [21, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [12, 2, 1, 6]}, {rect: [16, 2, 1, 6]}, {rect: [19, 2, 2, 1]}, {rect: [2, 3, 2, 1]}, {rect: [18, 3, 1, 1]}, {rect: [4, 4, 8, 1]}, {rect: [17, 4, 1, 1]}, {rect: [13, 8, 1, 1]}, {rect: [15, 8, 1, 1]}]},
+    wool: {union: [{rect: [2, 1, 2, 1]}, {rect: [18, 1, 3, 1]}, {rect: [4, 2, 2, 1]}, {rect: [7, 2, 4, 1]}, {rect: [13, 2, 2, 2]}, {rect: [17, 2, 1, 1]}, {rect: [13, 6, 2, 1]}]},
+    wool_shade: {union: [{rect: [2, 2, 2, 1]}, {rect: [15, 2, 1, 3]}, {rect: [18, 2, 1, 1]}, {rect: [4, 3, 2, 1]}, {rect: [7, 3, 4, 1]}, {rect: [17, 3, 1, 1]}, {rect: [13, 4, 2, 1]}, {rect: [15, 6, 1, 1]}]},
+    stripes: {union: [{rect: [1, 1, 1, 1]}, {rect: [6, 2, 1, 2]}, {rect: [11, 2, 1, 2]}, {rect: [13, 5, 3, 1]}, {rect: [13, 7, 3, 1]}]},
+  },
+}
+
+// Mossling
+{
+  type: "sprite", name: "brass_bell_collar_mossling", size: [18, 9],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [9, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [16, 0, 1, 1]}, {rect: [0, 1, 1, 1]}, {rect: [2, 1, 14, 1]}, {rect: [17, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [7, 2, 3, 1]}, {rect: [16, 2, 1, 1]}, {rect: [2, 3, 5, 1]}, {rect: [10, 3, 6, 1]}, {rect: [5, 4, 1, 3]}, {rect: [11, 4, 1, 3]}, {rect: [7, 6, 3, 1]}, {rect: [6, 7, 1, 1]}, {rect: [10, 7, 1, 1]}, {rect: [7, 8, 3, 1]}]},
+    leather: {union: [{rect: [16, 1, 1, 1]}, {rect: [5, 2, 2, 1]}, {rect: [10, 2, 6, 1]}]},
+    leather_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 3, 1]}]},
+    bell: {union: [{rect: [9, 3, 1, 3]}, {rect: [8, 4, 1, 2]}, {rect: [10, 4, 1, 3]}, {rect: [7, 5, 1, 1]}, {rect: [6, 6, 1, 1]}, {rect: [7, 7, 3, 1]}]},
+    bell_light: {union: [{rect: [7, 3, 2, 1]}, {rect: [6, 4, 2, 1]}, {rect: [6, 5, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_mossling", size: [20, 8],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [10, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 14, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [17, 2, 2, 1]}, {rect: [3, 3, 2, 1]}, {rect: [14, 3, 3, 1]}, {rect: [5, 4, 1, 1]}, {rect: [13, 4, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [12, 5, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [8, 7, 3, 1]}]},
+    cloth: {union: [{rect: [17, 1, 2, 1]}, {rect: [11, 2, 6, 1]}, {rect: [5, 3, 8, 1]}, {rect: [6, 4, 3, 1]}, {rect: [10, 4, 2, 1]}, {rect: [7, 5, 4, 1]}, {rect: [8, 6, 2, 1]}]},
+    cloth_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [3, 2, 8, 1]}]},
+    cloth_shade: {union: [{rect: [13, 3, 1, 1]}, {rect: [12, 4, 1, 1]}, {rect: [11, 5, 1, 1]}, {rect: [10, 6, 1, 1]}]},
+    dots: {union: [{rect: [9, 4, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_mossling", size: [20, 8],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [10, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 14, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [12, 2, 1, 5]}, {rect: [16, 2, 1, 5]}, {rect: [18, 2, 1, 1]}, {rect: [2, 3, 1, 1]}, {rect: [17, 3, 1, 1]}, {rect: [3, 4, 9, 1]}, {rect: [13, 7, 1, 1]}, {rect: [15, 7, 1, 1]}]},
+    wool: {union: [{rect: [2, 1, 1, 1]}, {rect: [17, 1, 2, 1]}, {rect: [3, 2, 3, 1]}, {rect: [7, 2, 4, 1]}, {rect: [13, 2, 2, 2]}, {rect: [13, 6, 2, 1]}]},
+    wool_shade: {union: [{rect: [2, 2, 1, 1]}, {rect: [15, 2, 1, 3]}, {rect: [17, 2, 1, 1]}, {rect: [3, 3, 3, 1]}, {rect: [7, 3, 4, 1]}, {rect: [13, 4, 2, 1]}, {rect: [15, 6, 1, 1]}]},
+    stripes: {union: [{rect: [1, 1, 1, 1]}, {rect: [6, 2, 1, 2]}, {rect: [11, 2, 1, 2]}, {rect: [13, 5, 3, 1]}]},
+  },
+}
+
+// Kilnvole
+{
+  type: "sprite", name: "brass_bell_collar_kilnvole", size: [35, 13],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [15, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [32, 0, 2, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 6, 1]}, {rect: [26, 1, 6, 1]}, {rect: [34, 1, 1, 2]}, {rect: [8, 2, 18, 1]}, {rect: [1, 3, 1, 1]}, {rect: [32, 3, 2, 1]}, {rect: [2, 4, 6, 1]}, {rect: [15, 4, 3, 1]}, {rect: [26, 4, 6, 1]}, {rect: [8, 5, 7, 1]}, {rect: [18, 5, 8, 1]}, {rect: [13, 6, 1, 1]}, {rect: [19, 6, 1, 1]}, {rect: [12, 7, 1, 4]}, {rect: [20, 7, 1, 4]}, {rect: [14, 10, 5, 1]}, {rect: [13, 11, 1, 1]}, {rect: [16, 11, 1, 2]}, {rect: [19, 11, 1, 1]}, {rect: [14, 12, 2, 1]}, {rect: [17, 12, 2, 1]}]},
+    leather: {union: [{rect: [32, 1, 2, 2]}, {rect: [1, 2, 1, 1]}, {rect: [26, 2, 6, 2]}, {rect: [2, 3, 6, 1]}, {rect: [13, 3, 13, 1]}, {rect: [8, 4, 7, 1]}, {rect: [18, 4, 8, 1]}]},
+    leather_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 6, 1]}, {rect: [8, 3, 5, 1]}]},
+    bell: {union: [{rect: [17, 5, 1, 5]}, {rect: [16, 6, 1, 4]}, {rect: [18, 6, 1, 4]}, {rect: [15, 7, 1, 3]}, {rect: [19, 7, 1, 4]}, {rect: [14, 8, 1, 2]}, {rect: [13, 9, 1, 2]}, {rect: [14, 11, 2, 1]}, {rect: [17, 11, 2, 1]}]},
+    bell_light: {union: [{rect: [15, 5, 2, 1]}, {rect: [14, 6, 2, 1]}, {rect: [13, 7, 2, 1]}, {rect: [13, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_kilnvole", size: [37, 15],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [16, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [33, 0, 3, 1]}, {rect: [0, 1, 1, 2]}, {rect: [3, 1, 6, 1]}, {rect: [27, 1, 6, 1]}, {rect: [36, 1, 1, 1]}, {rect: [9, 2, 18, 1]}, {rect: [35, 2, 1, 1]}, {rect: [1, 3, 2, 1]}, {rect: [33, 3, 2, 1]}, {rect: [3, 4, 3, 1]}, {rect: [29, 4, 4, 1]}, {rect: [6, 5, 2, 1]}, {rect: [27, 5, 2, 1]}, {rect: [8, 6, 1, 1]}, {rect: [26, 6, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [25, 7, 1, 1]}, {rect: [10, 8, 1, 1]}, {rect: [24, 8, 1, 1]}, {rect: [11, 9, 2, 1]}, {rect: [22, 9, 2, 1]}, {rect: [13, 10, 1, 1]}, {rect: [21, 10, 1, 1]}, {rect: [14, 11, 1, 1]}, {rect: [20, 11, 1, 1]}, {rect: [15, 12, 1, 1]}, {rect: [19, 12, 1, 1]}, {rect: [16, 13, 1, 1]}, {rect: [18, 13, 1, 1]}, {rect: [17, 14, 1, 1]}]},
+    cloth: {union: [{rect: [33, 1, 3, 1]}, {rect: [1, 2, 2, 1]}, {rect: [27, 2, 8, 1]}, {rect: [3, 3, 6, 1]}, {rect: [19, 3, 14, 1]}, {rect: [6, 4, 21, 1]}, {rect: [8, 5, 1, 1]}, {rect: [10, 5, 7, 2]}, {rect: [18, 5, 7, 2]}, {rect: [9, 6, 1, 1]}, {rect: [17, 6, 1, 3]}, {rect: [10, 7, 3, 1]}, {rect: [14, 7, 3, 4]}, {rect: [18, 7, 3, 3]}, {rect: [22, 7, 2, 1]}, {rect: [11, 8, 3, 1]}, {rect: [21, 8, 1, 1]}, {rect: [13, 9, 1, 1]}, {rect: [17, 10, 3, 1]}, {rect: [15, 11, 4, 1]}, {rect: [16, 12, 2, 1]}]},
+    cloth_light: {union: [{rect: [1, 1, 2, 1]}, {rect: [3, 2, 6, 1]}, {rect: [9, 3, 10, 1]}]},
+    cloth_shade: {union: [{rect: [27, 4, 2, 1]}, {rect: [26, 5, 1, 1]}, {rect: [25, 6, 1, 1]}, {rect: [24, 7, 1, 1]}, {rect: [22, 8, 2, 1]}, {rect: [21, 9, 1, 1]}, {rect: [20, 10, 1, 1]}, {rect: [19, 11, 1, 1]}, {rect: [18, 12, 1, 1]}, {rect: [17, 13, 1, 1]}]},
+    dots: {union: [{rect: [9, 5, 1, 1]}, {rect: [17, 5, 1, 1]}, {rect: [25, 5, 1, 1]}, {rect: [13, 7, 1, 1]}, {rect: [21, 7, 1, 1]}, {rect: [17, 9, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_kilnvole", size: [37, 13],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [16, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [33, 0, 3, 1]}, {rect: [0, 1, 1, 3]}, {rect: [3, 1, 6, 1]}, {rect: [27, 1, 6, 1]}, {rect: [36, 1, 1, 2]}, {rect: [9, 2, 18, 1]}, {rect: [23, 3, 1, 9]}, {rect: [28, 3, 1, 9]}, {rect: [35, 3, 1, 1]}, {rect: [1, 4, 2, 1]}, {rect: [33, 4, 2, 1]}, {rect: [3, 5, 6, 1]}, {rect: [29, 5, 4, 1]}, {rect: [9, 6, 14, 1]}, {rect: [24, 12, 1, 1]}, {rect: [26, 12, 1, 1]}]},
+    wool: {union: [{rect: [1, 1, 1, 2]}, {rect: [34, 1, 2, 1]}, {rect: [4, 2, 3, 2]}, {rect: [29, 2, 3, 2]}, {rect: [34, 2, 1, 1]}, {rect: [9, 3, 3, 2]}, {rect: [14, 3, 3, 2]}, {rect: [19, 3, 3, 2]}, {rect: [24, 3, 3, 3]}, {rect: [24, 8, 3, 1]}, {rect: [24, 10, 3, 1]}]},
+    wool_shade: {union: [{rect: [35, 2, 1, 1]}, {rect: [1, 3, 1, 1]}, {rect: [27, 3, 1, 4]}, {rect: [34, 3, 1, 1]}, {rect: [4, 4, 3, 1]}, {rect: [29, 4, 3, 1]}, {rect: [9, 5, 3, 1]}, {rect: [14, 5, 3, 1]}, {rect: [19, 5, 3, 1]}, {rect: [24, 6, 3, 1]}, {rect: [27, 8, 1, 1]}, {rect: [27, 10, 1, 1]}]},
+    stripes: {union: [{rect: [2, 1, 1, 3]}, {rect: [33, 1, 1, 3]}, {rect: [3, 2, 1, 3]}, {rect: [7, 2, 2, 3]}, {rect: [27, 2, 2, 1]}, {rect: [32, 2, 1, 3]}, {rect: [12, 3, 2, 3]}, {rect: [17, 3, 2, 3]}, {rect: [22, 3, 1, 3]}, {rect: [24, 7, 4, 1]}, {rect: [24, 9, 4, 1]}, {rect: [24, 11, 4, 1]}]},
+  },
+}
+
+// Mossbarrow
+{
+  type: "sprite", name: "brass_bell_collar_mossbarrow", size: [36, 12],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [13, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 5, 1]}, {rect: [30, 0, 5, 1]}, {rect: [0, 1, 1, 1]}, {rect: [6, 1, 24, 1]}, {rect: [35, 1, 1, 1]}, {rect: [1, 2, 1, 1]}, {rect: [34, 2, 1, 1]}, {rect: [2, 3, 4, 1]}, {rect: [13, 3, 3, 1]}, {rect: [30, 3, 4, 1]}, {rect: [6, 4, 7, 1]}, {rect: [16, 4, 14, 1]}, {rect: [11, 5, 1, 1]}, {rect: [17, 5, 1, 1]}, {rect: [10, 6, 1, 4]}, {rect: [18, 6, 1, 4]}, {rect: [12, 9, 5, 1]}, {rect: [11, 10, 1, 1]}, {rect: [14, 10, 1, 2]}, {rect: [17, 10, 1, 1]}, {rect: [12, 11, 2, 1]}, {rect: [15, 11, 2, 1]}]},
+    leather: {union: [{rect: [30, 1, 5, 1]}, {rect: [2, 2, 4, 1]}, {rect: [11, 2, 23, 1]}, {rect: [6, 3, 7, 1]}, {rect: [16, 3, 14, 1]}]},
+    leather_light: {union: [{rect: [1, 1, 5, 1]}, {rect: [6, 2, 5, 1]}]},
+    bell: {union: [{rect: [15, 4, 1, 5]}, {rect: [14, 5, 1, 4]}, {rect: [16, 5, 1, 4]}, {rect: [13, 6, 1, 3]}, {rect: [17, 6, 1, 4]}, {rect: [12, 7, 1, 2]}, {rect: [11, 8, 1, 2]}, {rect: [12, 10, 2, 1]}, {rect: [15, 10, 2, 1]}]},
+    bell_light: {union: [{rect: [13, 4, 2, 1]}, {rect: [12, 5, 2, 1]}, {rect: [11, 6, 2, 1]}, {rect: [11, 7, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_mossbarrow", size: [38, 12],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [14, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [36, 0, 1, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 5, 1]}, {rect: [31, 1, 5, 1]}, {rect: [37, 1, 1, 2]}, {rect: [7, 2, 24, 1]}, {rect: [1, 3, 1, 1]}, {rect: [36, 3, 1, 1]}, {rect: [2, 4, 3, 1]}, {rect: [31, 4, 5, 1]}, {rect: [5, 5, 5, 1]}, {rect: [25, 5, 6, 1]}, {rect: [7, 6, 1, 1]}, {rect: [23, 6, 2, 1]}, {rect: [8, 7, 2, 1]}, {rect: [21, 7, 2, 1]}, {rect: [10, 8, 2, 1]}, {rect: [19, 8, 2, 1]}, {rect: [12, 9, 2, 1]}, {rect: [17, 9, 2, 1]}, {rect: [14, 10, 1, 1]}, {rect: [16, 10, 1, 1]}, {rect: [15, 11, 1, 1]}]},
+    cloth: {union: [{rect: [36, 1, 1, 2]}, {rect: [1, 2, 1, 1]}, {rect: [31, 2, 5, 2]}, {rect: [2, 3, 5, 1]}, {rect: [17, 3, 14, 2]}, {rect: [5, 4, 12, 1]}, {rect: [10, 5, 5, 3]}, {rect: [16, 5, 7, 1]}, {rect: [8, 6, 2, 1]}, {rect: [15, 6, 6, 1]}, {rect: [15, 7, 4, 1]}, {rect: [12, 8, 5, 1]}, {rect: [14, 9, 1, 1]}]},
+    cloth_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 5, 1]}, {rect: [7, 3, 10, 1]}]},
+    cloth_shade: {union: [{rect: [23, 5, 2, 1]}, {rect: [21, 6, 2, 1]}, {rect: [19, 7, 2, 1]}, {rect: [17, 8, 2, 1]}, {rect: [16, 9, 1, 1]}, {rect: [15, 10, 1, 1]}]},
+    dots: {union: [{rect: [15, 5, 1, 1]}, {rect: [15, 9, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_mossbarrow", size: [38, 11],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [14, 2]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [36, 0, 1, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 5, 1]}, {rect: [31, 1, 5, 1]}, {rect: [37, 1, 1, 2]}, {rect: [7, 2, 24, 1]}, {rect: [1, 3, 1, 1]}, {rect: [22, 3, 1, 7]}, {rect: [27, 3, 1, 7]}, {rect: [36, 3, 1, 1]}, {rect: [2, 4, 2, 1]}, {rect: [34, 4, 2, 1]}, {rect: [4, 5, 5, 1]}, {rect: [29, 5, 5, 1]}, {rect: [9, 6, 13, 1]}, {rect: [28, 6, 1, 1]}, {rect: [23, 10, 1, 1]}, {rect: [25, 10, 1, 1]}]},
+    wool: {union: [{rect: [3, 2, 3, 2]}, {rect: [33, 2, 3, 2]}, {rect: [8, 3, 3, 2]}, {rect: [13, 3, 3, 2]}, {rect: [18, 3, 3, 2]}, {rect: [23, 3, 3, 3]}, {rect: [28, 3, 3, 2]}, {rect: [23, 8, 3, 1]}]},
+    wool_shade: {union: [{rect: [26, 3, 1, 4]}, {rect: [4, 4, 2, 1]}, {rect: [33, 4, 1, 1]}, {rect: [9, 5, 2, 1]}, {rect: [13, 5, 3, 1]}, {rect: [18, 5, 3, 1]}, {rect: [28, 5, 1, 1]}, {rect: [23, 6, 3, 1]}, {rect: [26, 8, 1, 1]}]},
+    stripes: {union: [{rect: [1, 1, 1, 2]}, {rect: [36, 1, 1, 2]}, {rect: [2, 2, 1, 2]}, {rect: [6, 2, 1, 3]}, {rect: [31, 2, 2, 3]}, {rect: [7, 3, 1, 2]}, {rect: [11, 3, 2, 3]}, {rect: [16, 3, 2, 3]}, {rect: [21, 3, 1, 3]}, {rect: [23, 7, 4, 1]}, {rect: [23, 9, 4, 1]}]},
+  },
+}
+
+// Mirewarden
+{
+  type: "sprite", name: "brass_bell_collar_mirewarden", size: [17, 11],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [6, 0]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 15, 1]}, {rect: [0, 1, 1, 2]}, {rect: [16, 1, 1, 2]}, {rect: [6, 2, 3, 1]}, {rect: [1, 3, 5, 1]}, {rect: [9, 3, 7, 1]}, {rect: [4, 4, 1, 1]}, {rect: [10, 4, 1, 1]}, {rect: [3, 5, 1, 4]}, {rect: [11, 5, 1, 4]}, {rect: [5, 8, 5, 1]}, {rect: [4, 9, 1, 1]}, {rect: [7, 9, 1, 2]}, {rect: [10, 9, 1, 1]}, {rect: [5, 10, 2, 1]}, {rect: [8, 10, 2, 1]}]},
+    leather: {union: [{rect: [4, 1, 12, 1]}, {rect: [1, 2, 5, 1]}, {rect: [9, 2, 7, 1]}]},
+    leather_light: {union: [{rect: [1, 1, 3, 1]}]},
+    bell: {union: [{rect: [8, 3, 1, 5]}, {rect: [7, 4, 1, 4]}, {rect: [9, 4, 1, 4]}, {rect: [6, 5, 1, 3]}, {rect: [10, 5, 1, 4]}, {rect: [5, 6, 1, 2]}, {rect: [4, 7, 1, 2]}, {rect: [5, 9, 2, 1]}, {rect: [8, 9, 2, 1]}]},
+    bell_light: {union: [{rect: [6, 3, 2, 1]}, {rect: [5, 4, 2, 1]}, {rect: [4, 5, 2, 1]}, {rect: [4, 6, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_mirewarden", size: [19, 12],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [7, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [17, 0, 1, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 15, 1]}, {rect: [18, 1, 1, 2]}, {rect: [1, 3, 1, 1]}, {rect: [17, 3, 1, 1]}, {rect: [2, 4, 2, 1]}, {rect: [13, 4, 4, 1]}, {rect: [4, 5, 1, 2]}, {rect: [12, 5, 1, 2]}, {rect: [5, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [6, 8, 1, 1]}, {rect: [10, 8, 1, 1]}, {rect: [7, 9, 1, 2]}, {rect: [9, 9, 1, 2]}, {rect: [8, 11, 1, 1]}]},
+    cloth: {union: [{rect: [17, 1, 1, 2]}, {rect: [1, 2, 1, 1]}, {rect: [10, 2, 7, 2]}, {rect: [2, 3, 8, 1]}, {rect: [4, 4, 4, 1]}, {rect: [9, 4, 3, 1]}, {rect: [5, 5, 6, 2]}, {rect: [6, 7, 4, 1]}, {rect: [7, 8, 1, 1]}]},
+    cloth_light: {union: [{rect: [1, 1, 1, 1]}, {rect: [2, 2, 8, 1]}]},
+    cloth_shade: {union: [{rect: [12, 4, 1, 1]}, {rect: [11, 5, 1, 2]}, {rect: [10, 7, 1, 1]}, {rect: [9, 8, 1, 1]}, {rect: [8, 9, 1, 2]}]},
+    dots: {union: [{rect: [8, 4, 1, 1]}, {rect: [8, 8, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_mirewarden", size: [19, 11],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [7, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [17, 0, 1, 1]}, {rect: [0, 1, 1, 3]}, {rect: [2, 1, 15, 1]}, {rect: [18, 1, 1, 3]}, {rect: [10, 2, 1, 8]}, {rect: [15, 2, 1, 8]}, {rect: [1, 4, 1, 1]}, {rect: [17, 4, 1, 1]}, {rect: [2, 5, 8, 1]}, {rect: [16, 5, 1, 1]}, {rect: [11, 10, 1, 1]}, {rect: [13, 10, 1, 1]}]},
+    wool: {union: [{rect: [1, 1, 1, 2]}, {rect: [17, 1, 1, 2]}, {rect: [2, 2, 2, 2]}, {rect: [6, 2, 3, 2]}, {rect: [11, 2, 3, 3]}, {rect: [16, 2, 1, 2]}, {rect: [11, 7, 3, 1]}, {rect: [11, 9, 3, 1]}]},
+    wool_shade: {union: [{rect: [14, 2, 1, 4]}, {rect: [1, 3, 1, 1]}, {rect: [17, 3, 1, 1]}, {rect: [2, 4, 2, 1]}, {rect: [6, 4, 3, 1]}, {rect: [16, 4, 1, 1]}, {rect: [11, 5, 3, 1]}, {rect: [14, 7, 1, 1]}, {rect: [14, 9, 1, 1]}]},
+    stripes: {union: [{rect: [4, 2, 2, 3]}, {rect: [9, 2, 1, 3]}, {rect: [11, 6, 4, 1]}, {rect: [11, 8, 4, 1]}]},
+  },
+}

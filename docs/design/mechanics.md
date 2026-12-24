@@ -614,6 +614,13 @@ One hand drew it all, so these hold for every new picture in the world:
   if it had holes; green ones are shaded with `#6f9d55` or `#285f52`.
 - A shadow takes its color from the ground: `#173f39` on forest floor and grass,
   `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
+  Everybody who moves about has a small one, drawn by the game (`WorldArt.cast_shadow`
+  for people and the familiar), and nobody has one where no light is.
+- Battles have the same ink. A color that is nearly one of the palette is that color.
+- What is worn at the neck goes around its wearer. A round creature has its own cut of
+  each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
+  the middle of a round body looks like an open mouth. A new round creature, or a new
+  cosmetic for the neck, needs such cuts too.
 - No row of a creature is empty between its head and its feet, in any frame.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images

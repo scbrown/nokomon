@@ -373,6 +373,26 @@
   },
 }
 
+// Two friends side by side, for the header of the party: a Mossling and a Cindervole.
+{
+  type: "sprite", name: "party_badge", size: [18, 16],
+  palette: {
+    edge: "#172422", moss: "#6f9d55", moss_light: "#bdd28c", moss_shade: "#285f52", cheeks: "#ffd16a",
+    fur: "#b86537", fur_edge: "#7f4b2d", fur_shade: "#7f4b2d", cream: "#e2d3ad",
+  },
+  regions: {
+    edge: {union: [{rect: [8, 0, 2, 1]}, {rect: [14, 0, 2, 1]}, {rect: [7, 1, 1, 3]}, {rect: [10, 1, 1, 2]}, {rect: [13, 1, 1, 2]}, {rect: [16, 1, 1, 3]}, {rect: [1, 2, 2, 1]}, {rect: [4, 2, 2, 1]}, {rect: [11, 2, 2, 1]}, {rect: [0, 3, 1, 2]}, {rect: [3, 3, 1, 2]}, {rect: [6, 3, 1, 4]}, {rect: [17, 4, 1, 6]}, {rect: [1, 5, 1, 1]}, {rect: [4, 5, 1, 2]}, {rect: [2, 6, 2, 1]}, {rect: [5, 6, 1, 1]}, {rect: [9, 6, 1, 1]}, {rect: [13, 6, 1, 1]}, {rect: [1, 7, 1, 1]}, {rect: [7, 7, 2, 1]}, {rect: [10, 7, 1, 1]}, {rect: [14, 7, 1, 1]}, {rect: [0, 8, 1, 5]}, {rect: [9, 8, 1, 1]}, {rect: [12, 8, 1, 1]}, {rect: [2, 9, 1, 2]}, {rect: [6, 9, 1, 2]}, {rect: [10, 9, 1, 5]}, {rect: [16, 10, 1, 1]}, {rect: [4, 11, 1, 1]}, {rect: [15, 11, 1, 1]}, {rect: [14, 12, 1, 1]}, {rect: [1, 13, 1, 2]}, {rect: [9, 13, 1, 2]}, {rect: [11, 13, 3, 1]}, {rect: [4, 14, 3, 1]}, {rect: [2, 15, 2, 1]}, {rect: [7, 15, 2, 1]}]},
+    moss: {union: [{rect: [8, 8, 1, 5]}, {rect: [9, 9, 1, 3]}, {rect: [1, 12, 1, 1]}, {rect: [7, 12, 1, 1]}, {rect: [2, 13, 5, 1]}, {rect: [2, 14, 2, 1]}, {rect: [7, 14, 2, 1]}]},
+    moss_light: {union: [{rect: [1, 3, 2, 2]}, {rect: [4, 3, 2, 2]}, {rect: [2, 5, 2, 1]}, {rect: [5, 5, 1, 1]}, {rect: [2, 7, 5, 2]}, {rect: [1, 8, 1, 3]}, {rect: [7, 8, 1, 3]}, {rect: [3, 9, 3, 2]}, {rect: [2, 11, 2, 2]}, {rect: [5, 11, 2, 2]}, {rect: [4, 12, 1, 1]}]},
+    moss_shade: {union: [{rect: [9, 12, 1, 1]}, {rect: [7, 13, 2, 1]}]},
+    cheeks: {union: [{rect: [1, 11, 1, 1]}, {rect: [7, 11, 1, 1]}]},
+    fur: {union: [{rect: [8, 3, 8, 2]}, {rect: [8, 5, 7, 1]}, {rect: [7, 6, 2, 1]}, {rect: [10, 6, 3, 1]}, {rect: [14, 6, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [11, 7, 3, 1]}, {rect: [10, 8, 2, 1]}, {rect: [13, 8, 2, 1]}]},
+    fur_edge: {union: [{rect: [7, 4, 1, 2]}]},
+    fur_shade: {union: [{rect: [16, 4, 1, 6]}, {rect: [15, 5, 1, 6]}, {rect: [14, 10, 1, 2]}, {rect: [13, 11, 1, 2]}, {rect: [11, 12, 2, 1]}]},
+    cream: {union: [{rect: [8, 1, 2, 2]}, {rect: [14, 1, 2, 2]}, {rect: [11, 9, 4, 1]}, {rect: [11, 10, 3, 1]}, {rect: [11, 11, 2, 1]}]},
+  },
+}
+
 // Pocket: tools. A compass rose in a brass ring.
 {
   type: "sprite", name: "pocket_tools", size: [16, 16],
@@ -402,20 +422,16 @@
   },
 }
 
-// Pocket: treats. A paw print.
+// Pocket: treats. A biscuit with a bite taken out of it.
 {
-  type: "sprite", name: "pocket_treats", size: [16, 16],
-  palette: {edge: "#172422", pad: "#d0a466", pad_light: "#f0d390"},
+  type: "sprite", name: "pocket_treats", size: [16, 15],
+  palette: {edge: "#172422", biscuit: "#d0a466", biscuit_light: "#f0d390", biscuit_shade: "#926741", holes: "#7f4b2d"},
   regions: {
-    edge: {union: [
-      {rect: [0, 4, 4, 5]}, {rect: [3, 0, 5, 6]}, {rect: [8, 0, 5, 6]}, {rect: [12, 4, 4, 5]},
-      {rect: [4, 6, 8, 9]}, {rect: [2, 8, 12, 7]}, {rect: [3, 15, 10, 1]},
-    ]},
-    pad: {union: [
-      {rect: [1, 5, 2, 3]}, {rect: [4, 1, 3, 4]}, {rect: [9, 1, 3, 4]}, {rect: [13, 5, 2, 3]},
-      {rect: [5, 7, 6, 2]}, {rect: [4, 9, 8, 2]}, {rect: [3, 11, 10, 3]}, {rect: [4, 14, 3, 1]}, {rect: [9, 14, 3, 1]},
-    ]},
-    pad_light: {union: [{rect: [1, 5, 1, 2]}, {rect: [4, 1, 1, 3]}, {rect: [9, 1, 1, 3]}, {rect: [13, 5, 1, 1]}, {rect: [5, 7, 3, 1]}, {rect: [4, 9, 1, 2]}, {rect: [3, 11, 1, 2]}]},
+    edge: {union: [{rect: [4, 0, 5, 1]}, {rect: [2, 1, 2, 1]}, {rect: [8, 1, 1, 3]}, {rect: [1, 2, 1, 2]}, {rect: [11, 3, 2, 1]}, {rect: [0, 4, 1, 6]}, {rect: [9, 4, 2, 1]}, {rect: [13, 4, 1, 2]}, {rect: [14, 6, 1, 4]}, {rect: [1, 10, 1, 2]}, {rect: [13, 10, 1, 2]}, {rect: [2, 12, 1, 1]}, {rect: [12, 12, 1, 1]}, {rect: [3, 13, 2, 1]}, {rect: [10, 13, 2, 1]}, {rect: [5, 14, 5, 1]}]},
+    biscuit: {union: [{rect: [7, 1, 1, 12]}, {rect: [5, 2, 2, 4]}, {rect: [3, 4, 2, 3]}, {rect: [8, 4, 1, 8]}, {rect: [11, 4, 1, 2]}, {rect: [2, 5, 1, 6]}, {rect: [9, 5, 2, 4]}, {rect: [5, 6, 1, 4]}, {rect: [12, 6, 1, 3]}, {rect: [4, 7, 1, 5]}, {rect: [6, 7, 1, 6]}, {rect: [11, 7, 1, 4]}, {rect: [3, 8, 1, 4]}, {rect: [1, 9, 1, 1]}, {rect: [10, 9, 1, 3]}, {rect: [9, 10, 1, 3]}, {rect: [5, 11, 1, 2]}]},
+    biscuit_light: {union: [{rect: [4, 1, 3, 1]}, {rect: [2, 2, 3, 1]}, {rect: [2, 3, 2, 1]}, {rect: [1, 4, 2, 1]}, {rect: [1, 5, 1, 4]}]},
+    biscuit_shade: {union: [{rect: [12, 4, 1, 2]}, {rect: [13, 6, 1, 4]}, {rect: [12, 9, 1, 3]}, {rect: [2, 11, 1, 1]}, {rect: [11, 11, 1, 2]}, {rect: [3, 12, 2, 1]}, {rect: [10, 12, 1, 1]}, {rect: [5, 13, 5, 1]}]},
+    holes: {union: [{rect: [4, 3, 1, 1]}, {rect: [6, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [3, 7, 1, 1]}, {rect: [9, 9, 1, 1]}, {rect: [5, 10, 1, 1]}, {rect: [8, 12, 1, 1]}]},
   },
 }
 

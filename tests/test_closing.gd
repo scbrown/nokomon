@@ -1,11 +1,23 @@
 extends SceneTree
 ## The line at the top of the world, and the closing scene after each answer to
-## the water decision.
+## the water decision. A game that is left during the scene leaves no errors.
 
 const SLUICE := Vector2(2721, 570)
 
 var failures := 0
 var main: Main
+var errors := Errors.new()
+
+
+## Keeps what the engine prints as an error.
+class Errors extends Logger:
+	var lines: PackedStringArray = []
+
+	func _log_error(
+		_function: String, _file: String, _line: int, code: String, rationale: String,
+		_editor_notify: bool, _error_type: int, _backtraces: Array[ScriptBacktrace]
+	) -> void:
+		lines.append(code + rationale)
 
 
 func _init() -> void:
@@ -17,6 +29,8 @@ func _run() -> void:
 	await _test_line()
 	for goes_to: String in ["town", "pool"]:
 		await _test_closing(goes_to)
+	for talks in 4:
+		await _test_leaving(talks)
 	print("notice line and closing scene: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -39,6 +53,30 @@ func _test_line() -> void:
 	await _settle()
 	_expect(notice.visible and notice.text == StoryGuide.LINES[StoryGuide.POOL], "a new step shows its hint")
 	main.free()
+
+
+## Leave after so many talks of the closing scene: before the first one it still waits
+## for the sluice. Once in the talk and once in the fade after it.
+func _test_leaving(talks: int) -> void:
+	for in_fade: bool in [false, true]:
+		await _start()
+		main.world.place_player(SLUICE)
+		main.dialogue.say("Sluice", ["The lever still moves."])
+		main.session.world_state.set_fact(WaterDecision.FACT, "town")
+		await _settle()
+		_expect(not main.has_node("Interface/Closing"), "the scene waits for the sluice")
+		for talk in talks:
+			await _press(KEY_F)
+			await _next_talk()
+		if in_fade:
+			await _press(KEY_F)
+		OS.add_logger(errors)
+		main.free()
+		await _settle()
+		await create_timer(1.0).timeout
+		OS.remove_logger(errors)
+		_expect(errors.lines.is_empty(), "left after %d talks: %s" % [talks, errors.lines])
+		errors.lines.clear()
 
 
 func _test_closing(goes_to: String) -> void:
