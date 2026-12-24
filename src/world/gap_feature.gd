@@ -103,6 +103,18 @@ func why_not() -> String:
 	return ""
 
 
+## Whoever is up there and has never been over the line comes from a game in which there was
+## no ledge yet. They go on below it.
+func wakes_at(place: Vector2) -> Vector2:
+	# Its right end is where the farms end, and one can stand on that line.
+	var is_up_there := ledge.grow(1.0).has_point(place)
+	return _below_the_ledge(place) if is_up_there and not session.world_state.get_fact(fact) else place
+
+
+func _below_the_ledge(place: Vector2) -> Vector2:
+	return Vector2(clampf(place.x, ledge.position.x + 9.0, ledge.end.x - 9.0), drop_to)
+
+
 func is_ready() -> bool:
 	return _stage == Stage.READY
 

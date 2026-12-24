@@ -32,6 +32,10 @@ func _test_everybody_asks() -> void:
 		if not file_name.begins_with("test_") or not file_name.ends_with(".gd"):
 			continue
 		var code := FileAccess.get_file_as_string("res://tests/" + file_name)
+		# What a test takes over from another file, that one may ask.
+		var base := code.get_slice("\n", 0)
+		if base.begins_with("extends \"res://tests/"):
+			code += FileAccess.get_file_as_string(base.get_slice("\"", 1))
 		if not WAITS.any(func(wait: String) -> bool: return code.contains(wait)):
 			continue
 		asking += 1
