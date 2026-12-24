@@ -25,8 +25,10 @@ const _FAMILIAR := {
 }
 
 
+## Always one of the three. Anything else in a damaged save counts as undecided.
 static func made(world_state: WorldState) -> String:
-	return str(world_state.get_fact(FACT, UNDECIDED))
+	var goes_to := str(world_state.get_fact(FACT, UNDECIDED))
+	return goes_to if goes_to in [TOWN, POOL] else UNDECIDED
 
 
 static func rival_lines(goes_to: String) -> PackedStringArray:
