@@ -16,10 +16,11 @@ It plays the route of `docs/design/mechanics.md` from the start menu to the wate
 decision, and then to the farms. In the middle it closes the window or the tab without
 saving and opens the game again; at the end it saves in the pause menu. Both times it
 compares everything. Then it plays on once more from the decision with the other answer.
-Both builds together take about three minutes for half an hour of play each. The report, `build/play/report.md`, has for every step the
-result, the time, the battles, the levels, the game's own hint and pictures, and
-says for every line of "First playable prototype" in `VISION.md` whether it was
-seen. It exits with 1 if a step failed or the engine reported an error or a warning.
+That is a little over half an hour of play in each build. The report,
+`build/play/report.md`, has for every step the result, the time, the battles, the levels,
+the game's own hint and pictures, and says for every line of "First playable prototype"
+in `VISION.md` whether it was seen. It exits with 1 if a step failed or the engine
+reported an error or a warning.
 
 - **done** needs the game's own state to say so, and a picture.
 - **skipped** is a step that the game does not have yet, or that builds on one that
