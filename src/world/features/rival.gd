@@ -27,6 +27,7 @@ const EXPLANATION: PackedStringArray = [
 	"There is a spring in the Hollow and one old sluice. Before anyone decides where that water goes, I want to know whose hands it is in.",
 ]
 const AGAIN: PackedStringArray = ["Everyone back on their feet? So are mine, and they come in the same order."]
+const READY_NOW: PackedStringArray = ["Back already? Mine are ready when yours are."]
 ## When six come against him, somebody else wants to battle, too.
 const FULL_PARTY: PackedStringArray = [
 	"Six of you! Then Plumb comes along as well. She finds water where I only find maps.",
@@ -59,6 +60,8 @@ const CALMED_LINES: PackedStringArray = [
 var _corin: AnimatedSprite2D
 ## He has told his story since the game was started.
 var _explained := false
+## He has won against the player since the game was started.
+var _has_won := false
 ## While he talks, battles or walks, the key does nothing else here.
 var _busy := false
 
@@ -68,6 +71,10 @@ func setup() -> void:
 	_corin = WorldArt.person(self, "corin", ON_THE_PATH, &"idle_left")
 	session.world_state.changed.connect(func(_key: StringName) -> void: _take_place())
 	_take_place()
+
+
+func answers_first() -> bool:
+	return true
 
 
 func interact(player_position: Vector2) -> bool:
@@ -96,7 +103,8 @@ func _meet(player_position: Vector2) -> void:
 
 
 func _challenge() -> void:
-	await dialogue.say(SPEAKER, AGAIN if _explained else EXPLANATION)
+	var greeting := AGAIN if _has_won else READY_NOW
+	await dialogue.say(SPEAKER, greeting if _explained else EXPLANATION)
 	_explained = true
 	var encounter := ContentCatalog.encounter(ENCOUNTER)
 	var opponents := encounter.create_party(_fit_creatures())
@@ -112,6 +120,7 @@ func _challenge() -> void:
 		await dialogue.say(SPEAKER, LATER)
 		return
 	if not await wins_against(encounter, opponents):
+		_has_won = true
 		return
 	session.world_state.set_fact(BEATEN, true)
 	session.save()

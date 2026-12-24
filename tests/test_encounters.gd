@@ -102,11 +102,16 @@ func _test_rival() -> void:
 	_expect(_heard.contains("as strong as these") or _heard.contains("grow stronger"), "how many or how strong: " + _heard)
 	_expect(not _battled, "no battle unless the player wants it")
 
+	await _meet(PATH, false)
+	_expect(_heard.contains("Back already") and not _heard.contains("back on their feet"), "no word of a battle that never was: " + _heard)
+
 	# Lost: the clinic, nothing decided, and he can be challenged again.
 	_make_weak()
 	await _meet(PATH)
 	_expect(_battled and not _heard.contains("mother"), "he does not tell his story twice")
 	_expect_lost(&"rival_beaten")
+	await _meet(PATH, false)
+	_expect(_heard.contains("back on their feet"), "after a lost battle he asks how everyone is: " + _heard)
 	_main.free()
 	await _start()
 	_expect_lost(&"rival_beaten")

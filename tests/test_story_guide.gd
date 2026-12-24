@@ -26,8 +26,20 @@ func _init() -> void:
 	_expect_step("the familiar glows", strong, glowing, guide.RIVAL)
 	_expect_step("the rival is beaten", strong, past_rival, guide.HOLLOW)
 	_expect_step("the guardian is calm", two, calm, guide.SLUICE)
+	var digging := {&"adaptation_burrow": true}
+	var both := digging.merged({&"den_found": true})
 	for goes_to: String in ["town", "pool"]:
-		_expect_step("the water goes to the " + goes_to, two, _with(calm, {&"water_goes_to": goes_to}), guide.FREE_PLAY)
+		var decided := _with(calm, {&"water_goes_to": goes_to})
+		_expect_step("the water goes to the " + goes_to, two, decided, guide.BURROW)
+		_expect_step("and the familiar digs", two, _with(decided, digging), guide.TUNNEL)
+		_expect_step("and the den is found", two, _with(decided, both), guide.FREE_PLAY)
+
+	# The burrow is no part of the story: it comes up early only for who began there.
+	var begun := {&"burrow_stones_cleared": 1}
+	_expect_step("one stone is gone", two, _with(glowing, begun), guide.BURROW)
+	_expect_step("it learned to dig", two, _with(glowing, begun.merged({&"burrow_stones_cleared": 2, &"adaptation_burrow": true}, true)), guide.TUNNEL)
+	_expect_step("the den is found, and the story goes on", two, _with(glowing, begun.merged(both)), guide.RIVAL)
+	_expect_step("even before the pool", two, _with(named, begun), guide.BURROW)
 
 	# Other ways through.
 	_expect_step("the friends are at the sanctuary", alone, _with(named, {&"befriended_mossling": true}), guide.TWO_FIT)
@@ -43,7 +55,7 @@ func _init() -> void:
 		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
 		lines[text] = true
 		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
-	_expect(lines.size() == 12, "a line of its own for each step")
+	_expect(lines.size() == 14, "a line of its own for each step")
 	for species in guide.FRIEND_LINES:
 		_expect(ContentCatalog.creature(species) != null, "%s is a creature" % species)
 		_expect(guide.FRIEND_LINES[species].length() <= 62, "the line for %s fits into the satchel" % species)
