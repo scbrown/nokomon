@@ -81,13 +81,18 @@ func _ready() -> void:
 
 ## Call this once when a battle was won or a creature befriended, after a new
 ## friend has joined, and wait for it. `opponents` are the creatures defeated or
-## befriended.
-func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind) -> void:
+## befriended. `title` stands over the summary.
+func after_battle(
+	fighters: Array[CreatureInstance],
+	opponents: Array[CreatureInstance],
+	kind: BattleState.Kind,
+	title := "AFTER THE BATTLE"
+) -> void:
 	var gains := ProgressRules.share(session.party, fighters, opponents, kind)
 	session.save()
 	world.set_player_input_enabled(false)
 	show()
-	await _show_summary(gains)
+	await _show_summary(gains, title)
 	for gain in gains:
 		await _place_moves(gain.creature, gain.new_moves)
 		var form := ProgressRules.next_form(gain.creature)
@@ -98,8 +103,8 @@ func after_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIn
 	world.set_player_input_enabled(true)
 
 
-func _show_summary(gains: Array[ProgressGain]) -> void:
-	_new_page("AFTER THE BATTLE")
+func _show_summary(gains: Array[ProgressGain], title: String) -> void:
+	_new_page(title)
 	var grid := GridContainer.new()
 	grid.columns = 1 if gains.size() <= 3 else 2
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
