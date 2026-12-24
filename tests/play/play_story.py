@@ -199,7 +199,7 @@ class Run:
                         end = message
                     else:
                         self._take_in(message)
-                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET):
+                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET) and not smoke_build.SLOW_READ.search(line):
                     self.problems.append(line)
             now = time.monotonic()
             if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):

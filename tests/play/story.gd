@@ -1247,6 +1247,9 @@ func _hear_town_after(goes: String) -> String:
 		if not await player.hands.use(town.PEOPLE[id], town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
+		# Whoever has something for a friend gives it first, and talks the next time.
+		if not town.PATH_LINES[id][goes] in words and await player.hands.use(town.PEOPLE[id], town.REACH):
+			words = await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]
 	return ""
