@@ -77,7 +77,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 ## _left stays behind. Where something alive pays for it, the player is asked first.
 const FINDS: Dictionary[StringName, Dictionary] = {
 	&"bottle_glass": {
-		"place": Vector2(426, 570), "picture": "find_bottle_glass",
+		"place": Vector2(404, 622), "picture": "find_bottle_glass",
 		"lines": [
 			"Green bottles, where the rails end. One is broken. \"Doctor Wagstaff's Water of Life\", says the label.",
 			"You pick up every shard, before a paw finds one.",

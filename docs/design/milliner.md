@@ -22,7 +22,7 @@ had hats, neckwear, a bell and a pair of workshop goggles. These kinds were miss
 
 | Piece | For the | Made of | What it tells about the place |
 | --- | --- | --- | --- |
-| Railway Spectacles | head | Bottle Glass, where the rails end (426, 570) | before there was a clinic, medicine came by train, and most of it was water |
+| Railway Spectacles | head | Bottle Glass, where the rails end (404, 622) | before there was a clinic, medicine came by train, and most of it was water |
 | Marigold Wreath | head | Marsh Marigolds, on dry ground west of the pool (1467, 712) | they want wet feet, so the shore of the pool was once here |
 | Moth-Silk Ribbon | neck | an Empty Cocoon, east of the moth grove (1860, 264), and 2 ghostcap spores for the violet | who grew up there and has flown |
 | Antler Badge | neck | a Shed Antler in the Hollow (2100, 630) and 3 copper scrap for the rim | somebody there puts its crown down every year |
