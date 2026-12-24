@@ -5,8 +5,8 @@ extends WorldFeature
 
 const SPEAKER := "Milliner"
 const FEET := Vector2(369, 879)
-const TABLE := Vector2(420, 882)
-const TABLE_BASE := Rect2(387, 855, 66, 27)
+const TABLE := Vector2(423, 882)
+const TABLE_BASE := Rect2(390, 855, 66, 27)
 ## On the wooden head, in source pixels of the picture of the table.
 const ON_THE_HEAD := {&"head": Vector2(11, 4), &"neck": Vector2(11, 8)}
 const REACH := 62.0
@@ -84,7 +84,7 @@ const FINDS: Dictionary[StringName, Dictionary] = {
 		],
 	},
 	&"marsh_marigold": {
-		"place": Vector2(1452, 846), "picture": "find_marigolds", "left": "find_marigolds_left",
+		"place": Vector2(1497, 831), "picture": "find_marigolds", "left": "find_marigolds_left",
 		"lines": ["Marsh marigolds, on dry ground. Two bees go from one flower to the next. There are not many flowers left for them."],
 		"question": "Pick some of the marigolds?",
 		"options": ["Leave them to the bees", "Pick three and leave the roots"],

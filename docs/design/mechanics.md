@@ -905,7 +905,7 @@ each of them.
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
-| Milliner; their finds | 369, 879, the table at 420, 882; 426, 570; 1452, 846; 1860, 264; 2100, 630 | milliner |
+| Milliner; their finds | 369, 879, the table at 423, 882; 426, 570; 1497, 831; 1860, 264; 2100, 630 | milliner |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
