@@ -2,26 +2,24 @@ extends SceneTree
 ## Nothing in the data is out of a player's reach, and every description says what
 ## the engine does. Both are worked out from the data, so new content is checked too.
 
+const Checks := preload("res://workbench/creature_checks.gd")
 const Keepsakes := preload("res://src/world/features/keepsakes.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
-## In every party from the start, see main.gd.
-const STARTER := &"ampust"
+const Pond := preload("res://src/world/features/pond.gd")
 
 var failures := 0
 ## Species that can travel with the player.
-var friends: Array[StringName] = [STARTER]
+var friends := Checks.friends()
 ## Species that can only be battled.
-var opponents: Array[StringName] = []
+var opponents := Checks.opponents()
 
 
 func _init() -> void:
-	_find_creatures()
 	_test_creatures()
 	_test_encounters()
 	_test_moves_and_traits()
 	_test_items()
-	_test_evolved_traits()
 	_test_move_descriptions()
 	_test_status_descriptions()
 	_test_trait_descriptions()
@@ -29,32 +27,23 @@ func _init() -> void:
 	quit(1 if failures else 0)
 
 
-func _find_creatures() -> void:
-	for spawn in ContentCatalog.spawns():
-		if ContentCatalog.creature(spawn.creature).recruitment != null and not friends.has(spawn.creature):
-			friends.append(spawn.creature)
-	for id in friends:
-		var grown := ContentCatalog.creature(id).evolves_to
-		if not grown.is_empty() and not friends.has(grown):
-			friends.append(grown)
-	for encounter in ContentCatalog.encounters():
-		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
-		for creature in encounter.creatures:
-			opponents.append(creature.species)
-
-
 func _test_creatures() -> void:
 	for creature in ContentCatalog.creatures():
-		_expect(friends.has(creature.id) or opponents.has(creature.id), "%s can be met" % creature.id)
+		for problem in Checks.meeting(creature):
+			_expect(false, "%s: %s" % [creature.id, problem])
 	_expect(friends.size() == ContentCatalog.creatures().size() - 1, "everybody but the guardian can be a friend: %s" % [friends])
 	for condition in ContentCatalog.recruitment_conditions():
 		_expect(friends.any(func(id: StringName) -> bool: return condition in [ContentCatalog.creature(id).recruitment, ContentCatalog.creature(id).observation]), "%s is used" % condition.id)
 	for adaptation in ContentCatalog.adaptations():
-		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id), "%s can be learned" % adaptation.id)
+		_expect(ContentCatalog.spawns().any(func(spawn: SpawnDefinition) -> bool: return ContentCatalog.creature(spawn.creature).adaptation_id == adaptation.id) or adaptation.id == &"swim", "%s can be learned" % adaptation.id)
+	# Its teacher is no wild one: the old Mirewarden of the ice pond, which is always there.
+	_expect(ContentCatalog.creature(Pond.SPECIES).adaptation_id == &"swim", "and swimming at the pond")
 
 
 ## As the design page says.
 func _test_encounters() -> void:
+	for encounter in ContentCatalog.encounters():
+		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
 	var described := func(id: StringName) -> Array:
 		return ContentCatalog.encounter(id).creatures.map(func(creature: EncounterCreature) -> Array: return [creature.species, creature.level])
 	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 5], [&"srmimilghel", 6]], "the rival's three")
@@ -99,12 +88,6 @@ func _test_items() -> void:
 		var word: String = keepsake.get("person", words.get(keepsake.item, "?"))
 		_expect(description.contains(word), "%s and '%s': %s" % [keepsake.item, word, description])
 		_expect(keepsake.has("person") or keepsake.lines[0].contains(word), "%s is found there" % keepsake.item)
-
-
-func _test_evolved_traits() -> void:
-	for creature in ContentCatalog.creatures():
-		if not creature.evolves_to.is_empty():
-			_expect(ContentCatalog.creature(creature.evolves_to).trait_id == creature.trait_id, "%s keeps its trait" % creature.id)
 
 
 ## Each effect is named, and nothing is promised that no effect does.

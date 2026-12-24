@@ -18,6 +18,7 @@ const BreadStall := preload("res://src/world/features/bread_stall.gd")
 const NestWatch := preload("res://src/world/features/nest_watch.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
+const Pond := preload("res://src/world/features/pond.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -35,11 +36,16 @@ const BEFORE_SHELTER := Vector2(70, 24)
 const ALL := "all"
 const FARMS := "farms"
 const TRACKS := "tracks"
+const WATER := "water"
 const PATHS := "paths"
 const HINTS := "hints"
 const BADLY := "badly"
 ## So often may following the hint lead to nothing before it counts as stuck.
 const MOST_IN_VAIN := 8
+## In the clinic, beside the bed whose blanket is turned back.
+const BESIDE_BED := Vector2(120, 226)
+## How far a walk may go before the game saves it, with a little to spare.
+const WALK_SECONDS := Main.WALK_SECONDS + 1.0
 const TOWN := "town"
 const POOL := "pool"
 
@@ -51,6 +57,7 @@ var remark := ""
 
 var _before: Dictionary[String, Image] = {}
 var _wants_healing_picture := false
+var _wants_techniques_picture := false
 ## Species that have stood in a battle.
 var _met: Dictionary[StringName, bool] = {}
 
@@ -62,6 +69,29 @@ func _init(story_player: Node) -> void:
 		if _wants_healing_picture:
 			_wants_healing_picture = false
 			await player.take("healing")
+	player.mind.on_techniques = func() -> void:
+		if _wants_techniques_picture:
+			_wants_techniques_picture = false
+			await player.take("techniques")
+
+
+## What the steps after a restart have to know of those before it.
+func carry() -> Dictionary:
+	var before := {}
+	for id in _before:
+		before[id] = Marshalls.raw_to_base64(_before[id].save_png_to_buffer())
+	return {"results": results, "met": _met.keys(), "before": before}
+
+
+func take_up(carried: Dictionary) -> void:
+	for id: String in carried.get("results", {}):
+		results[id] = carried.results[id]
+	for id: String in carried.get("met", []):
+		_met[StringName(id)] = true
+	for id: String in carried.get("before", {}):
+		var image := Image.new()
+		image.load_png_from_buffer(Marshalls.base64_to_raw(carried.before[id]))
+		_before[id] = image
 
 
 func steps(part: String) -> Array[Dictionary]:
@@ -86,9 +116,11 @@ func steps(part: String) -> Array[Dictionary]:
 			return _farm_steps()
 		TRACKS:
 			return _track_steps()
+		WATER:
+			return _water_steps()
 		_:
 			return _guided_steps()
-	return [
+	var whole: Array[Dictionary] = [
 		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
 		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
 		_step("town_before", "Look at the dry town and hear what it needs", 120, ["familiar"], _look_at_town.bind("")),
@@ -96,6 +128,7 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("name_friend", "Give Mossling a name", 60, ["mossling"], _name_friend),
 		_step("dress", "Dress it", 90, ["mossling"], _dress),
 		_step("satchel", "Look through the satchel and use something", 90, ["familiar"], _look_through_satchel),
+		_step("keys", "Use every key once, and see their line go away", 60, ["satchel"], _use_every_key),
 		_step("journal", "Read about it in the Field Journal", 90, ["mossling"], _read_journal),
 		_step("two_fit", "Have two creatures fit to battle", 300, ["mossling"], _have_two_fit),
 		_step("heal", "Get hurt and heal at the clinic", 400, ["mossling"], _get_hurt_and_heal),
@@ -108,14 +141,23 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
 		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
 		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
+		_step("walk_on", "Walk on, and close the game without a word to it", 120, ["familiar"], _walk_on),
+		_step("reopened", "Open it again: all of it is still there", 60, [], _see_nothing_is_lost),
+		_step("night", "Sleep until the evening and walk about at night", 600, ["heal"], _see_the_night),
+		_step("rain", "Meet somebody in the rain", 1500, ["heal"], _meet_in_the_rain),
 		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
 		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
 		_step("antlermoth", "Calm Antlermoth", 3000, ["hollow"], _calm_antlermoth, _no_feature.bind("Guardian", "the guardian")),
 		_step("decide", "Decide for the town", 180, ["antlermoth"], _decide.bind(TOWN), _no_sluice),
 		_step("town_after", "Look at the town with the water", 180, ["decide"], _look_at_town.bind(TOWN), _no_sluice),
 		_step("pool_after", "Look at the pool without the water", 180, ["decide"], _look_at_pool.bind(TOWN), _no_sluice),
+		_step("farms", "Walk west to the farms", 180, ["familiar"], _walk_to_farms),
+		_step("farm_folk", "Hear what the people there have to say", 180, ["farms"], _hear_farm_folk),
 		_step("save", "Save in the pause menu and leave", 60, ["familiar"], _save),
 	]
+	if not player.order.get("closes", false):
+		whole = whole.filter(func(step: Dictionary) -> bool: return not step.id in ["walk_on", "reopened"])
+	return whole
 
 
 ## The story for somebody who only follows the hints.
@@ -167,6 +209,21 @@ func _track_steps() -> Array[Dictionary]:
 		_step("tracks", "Go after the familiar to the end of the tracks", 1200, ["nose"], _follow_tracks),
 		_step("shelter", "See Kilnvole asleep, and wake nobody", 180, ["tracks"], _visit_shelter),
 		_step("save", "Save in the pause menu and leave", 60, ["shelter"], _save),
+	]
+
+
+## The ice pond, from a new game: nobody needs the story for it.
+func _water_steps() -> Array[Dictionary]:
+	return [
+		_step("menu", "Begin a new game in the start menu", 60, [], _begin_in_menu),
+		_step("familiar", "Find the familiar and name it", 90, ["menu"], _name_familiar),
+		_step("pond", "Walk south out of the town to the ice pond", 180, ["familiar"], _walk_to_pond),
+		_step("swim", "Stand still on the jetty until the familiar swims", 180, ["pond"], _learn_to_swim),
+		_step("across", "Send the line over and pull the raft across", 180, ["swim"], _cross_pond),
+		_step("stone", "Read the stone in the water and look at the hollows", 180, ["across"], _look_over_there),
+		_step("evening", "Wait for the evening and see who is taken over", 900, ["stone"], _watch_ferry),
+		_step("back", "Go back over the water into the town", 180, ["stone"], _come_back_over),
+		_step("save", "Save in the pause menu and leave", 60, ["swim"], _save),
 	]
 
 
@@ -261,6 +318,8 @@ func _on_first_turn(foe: CreatureInstance) -> void:
 			_met[creature.definition.id] = true
 			if creature == foe:
 				await player.take("battle-" + creature.definition.id)
+	if player.mind._kind() != "wild":
+		await player.take("begins")
 	await player.look_for_cut_text()
 
 
@@ -296,8 +355,10 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			)
 		# Somebody else may stand nearer and answer instead. Then come closer.
 		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
+			var is_marked: bool = hands.sees_mark()
 			await hands.press(KEY_F)
-			await hands.until(func() -> bool: return not hands.is_free(), 0.5)
+			if await hands.until(func() -> bool: return not hands.is_free(), 0.5) and not is_marked:
+				await hands.on_unmarked.call()
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count or _friend_count() > friends:
 			break
@@ -547,6 +608,27 @@ func _look_through_satchel() -> String:
 	return "" if await hands.until(hands.is_free, 1.0) else "the satchel does not close"
 
 
+## Walking, the interact key and the satchel have been used by now.
+func _use_every_key() -> String:
+	var hands = player.hands
+	var line: KeyLine = hands.main.prompt
+	await hands.wait(0.2)
+	await player.take("some-left")
+	var before := line.text
+	if not await _open_party():
+		return "the party does not open"
+	await _close_menus()
+	await hands.press(KEY_ESCAPE)
+	if not await hands.until(func() -> bool: return hands.main.pause.visible, 1.0):
+		return "the pause menu does not open"
+	if not await hands.push(hands.button_with(hands.main.pause, "Resume")):
+		return "cannot press Resume"
+	await hands.wait(0.2)
+	await player.take("gone")
+	remark = "before: %s" % " ".join(before.split(" ", false)).replace("\n", " ")
+	return "" if not line.visible else "the line still says '%s'" % line.text
+
+
 func _read_journal() -> String:
 	var hands = player.hands
 	var satchel: Control = hands.main.inventory
@@ -638,7 +720,7 @@ func _free_pool() -> String:
 	var hands = player.hands
 	var pool: Node2D = hands.world.get_node("Pool")
 	await hands.walk_to(pool.global_position + Vector2(144, 330), 24.0)
-	_before[POOL] = await player.see()
+	_before[POOL] = _small(await player.see())
 	await player.take("choked")
 	for index: int in pool.SNAGS.size():
 		var snag: Dictionary = pool.SNAGS[index]
@@ -725,6 +807,7 @@ func _use_four_moves() -> String:
 	mind.instincts_used.clear()
 	mind.healed_by_moves = 0
 	_wants_healing_picture = true
+	_wants_techniques_picture = true
 	# Mossling's own Instinct heals.
 	if not await _let_lead(_friend([&"mossling", &"mossbarrow"])):
 		return "cannot change who leads"
@@ -732,6 +815,7 @@ func _use_four_moves() -> String:
 		return mind.techniques_used.size() >= 3 and not mind.instincts_used.is_empty() and mind.healed_by_moves > 0
 	await _train_until(has_all)
 	_wants_healing_picture = false
+	_wants_techniques_picture = false
 	remark = "used %s; Instincts %s; %d HP healed by moves" % [
 		", ".join(mind.techniques_used.keys()), ", ".join(mind.instincts_used.keys()), mind.healed_by_moves
 	]
@@ -761,6 +845,86 @@ func _meet_six_species() -> String:
 	await player.take()
 	remark = "%s; affinities %s" % [", ".join(names), ", ".join(affinities.keys())]
 	return "" if names.size() >= SPECIES_WANTED and affinities.size() >= AFFINITIES_WANTED else "only " + remark
+
+
+## Nothing is saved by hand here. Whoever closes a window does not think of it either.
+func _walk_on() -> String:
+	if not await player.hands.walk_to(Vector2(700, 520), 24.0) or not await player.hands.walk_to(Vector2(1014, 590), 24.0):
+		return "cannot walk on"
+	await player.take()
+	return ""
+
+
+## Only the last steps of a walk may be missing, and the time they took.
+func _see_nothing_is_lost() -> String:
+	var problem := await _start_game("Continue")
+	if not problem.is_empty():
+		return problem
+	var now: Dictionary = JSON.parse_string(player.state())
+	var then: Dictionary = JSON.parse_string(player.order.state)
+	var at := _place_in(now)
+	var was_at := _place_in(then)
+	var seconds: float = _seconds_in(then) - _seconds_in(now)
+	await player.hands.finish_talking()
+	await player.take()
+	remark = "%d units and %d s of the last walk are missing" % [at.distance_to(was_at), seconds]
+	if seconds > WALK_SECONDS or at.distance_to(was_at) > WALK_SECONDS * player.hands.world.player.movement_speed:
+		return remark
+	# The game went on for a moment before it was closed, so there may be new facts.
+	for fact: String in then.world:
+		if not fact in ["clock_day", "clock_seconds"] and now.world.get(fact) != then.world[fact]:
+			return "%s changed from %s to %s" % [fact, then.world[fact], now.world.get(fact)]
+	for key: String in then:
+		if key != "world" and key != "player" and now.get(key) != then[key]:
+			return "%s changed from %s to %s" % [key, then[key], now.get(key)]
+	return ""
+
+
+func _place_in(save: Dictionary) -> Vector2:
+	return Vector2(save.player.position[0], save.player.position[1])
+
+
+func _seconds_in(save: Dictionary) -> float:
+	return save.world.clock_day * WorldClock.DAY_SECONDS + save.world.clock_seconds
+
+
+func _see_the_night() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	if not await hands.walk_to(ClinicInside.at(BESIDE_BED), 6.0):
+		return "cannot get to the bed"
+	hands.answers = ["In the evening"]
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the bed does not answer"
+	await player.take("bed")
+	await hands.finish_talking()
+	if clock.part() != WorldClock.Part.EVENING:
+		return "it is not evening after sleeping"
+	if not await hands.walk_to(Vector2(560, 480), 24.0):
+		return "cannot get into the town"
+	await hands.wait(1.5)
+	await player.take("evening")
+	if not await hands.until(func() -> bool: return clock.is_night() and clock.seconds > 600.0, 400.0):
+		return "the night does not come"
+	await player.take()
+	return ""
+
+
+## Whoever is out there then, in the forest.
+func _meet_in_the_rain() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	if not await _rest() or not await hands.walk_to(Vector2(1180, 600), 24.0):
+		return "cannot get into the forest"
+	if not await hands.until(func() -> bool: return clock.downpour() > 0.9, 1100.0):
+		return "it does not rain"
+	await player.take()
+	var count: int = player.battles.size()
+	if not await _practice():
+		return "nobody is out in the rain"
+	remark = "%s, %s" % [player.battles[count].foes[0], player.battles[count].result]
+	return ""
 
 
 func _learn_glow() -> String:
@@ -962,9 +1126,9 @@ func _look(place: Vector2, reach: float, spot: Vector2, id: String, goes_to: Str
 	var now: Image = await player.see()
 	await player.take()
 	if goes_to.is_empty():
-		_before[id] = now
+		_before[id] = _small(now)
 	elif _before.has(id):
-		var changed := _difference(_before[id], now)
+		var changed := _difference(_before[id], _small(now))
 		if changed < 0.01:
 			return "only %.1f%% of the picture has changed" % (changed * 100)
 	if not await hands.use(place, reach):
@@ -989,12 +1153,20 @@ func _look_at_pool(goes_to: String) -> String:
 	return await _look(water.TRACKS_MIDDLE, water.REACH, spot, "pool", goes_to)
 
 
+## Enough to compare, and small enough to be carried over a restart.
+func _small(image: Image) -> Image:
+	var small: Image = image.duplicate()
+	small.resize(ceili(image.get_width() / 4.0), ceili(image.get_height() / 4.0), Image.INTERPOLATE_NEAREST)
+	small.convert(Image.FORMAT_RGB8)
+	return small
+
+
 ## The part of the pixels that differ clearly.
 func _difference(first: Image, second: Image) -> float:
 	var different := 0
 	var looked := 0
-	for y in range(0, first.get_height(), 4):
-		for x in range(0, first.get_width(), 4):
+	for y in first.get_height():
+		for x in first.get_width():
 			var left := first.get_pixel(x, y)
 			var right := second.get_pixel(x, y)
 			looked += 1
@@ -1069,6 +1241,106 @@ func _visit_shelter() -> String:
 	hands.let_go()
 	await hands.wait(0.5)
 	return "" if hands.main.session.journal.has_sheltered(Shelter.SPECIES) else "the journal does not have it"
+
+
+# --- The ice pond ---
+
+
+func _is_at_pond() -> bool:
+	return PondInside.has_place(player.hands.world.player.position)
+
+
+func _walk_to_pond() -> String:
+	var hands = player.hands
+	if not await hands.use(Pond.SIGN, 54.0):
+		return "the sign to the pond says nothing"
+	await player.take("the sign")
+	await hands.finish_talking()
+	if not await hands.walk_to(PondInside.DOOR, 8.0):
+		return "cannot get to the track of the sledges"
+	hands._hold(Vector2.DOWN)
+	await hands.until(_is_at_pond, 4.0)
+	hands.let_go()
+	if not _is_at_pond():
+		return "the track leads nowhere"
+	await hands.until(func() -> bool: return not hands.is_free(), 2.0)
+	await player.take()
+	await hands.finish_talking()
+	return "" if _fact(Pond.FOUND) == true else "nobody says where this is"
+
+
+func _learn_to_swim() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
+		return "cannot get to the end of the jetty"
+	await hands.press(KEY_F)
+	await player.take("no way over")
+	await hands.finish_talking()
+	await hands.wait(4.0)
+	await player.take("somebody comes")
+	await hands.until(func() -> bool: return _fact(Familiar.SWIM_FACT), 40.0)
+	await player.take("learned")
+	await hands.finish_talking()
+	return "" if _fact(Familiar.SWIM_FACT) == true else "nothing was learned"
+
+
+func _cross_pond() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 146)), 8.0):
+		return "cannot get to the end of the jetty"
+	await hands.press(KEY_F)
+	await hands.wait(2.0)
+	await player.take("the line")
+	if not await hands.until(func() -> bool: return _fact(Pond.LINE_ACROSS), 20.0):
+		return "the line does not get across"
+	hands._hold(Vector2.DOWN)
+	await hands.wait(4.0)
+	await player.take("on the raft")
+	var is_over: bool = await hands.until(func() -> bool:
+		return PondInside.is_in(hands.world.player.position, PondInside.FAR_BANK.grow(-6)), 20.0)
+	hands.let_go()
+	await player.take()
+	return "" if is_over else "the raft does not get across"
+
+
+func _look_over_there() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(160, 322)), 8.0):
+		return "cannot get to the hollows"
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the hollows tell nothing"
+	await player.take("hollows")
+	await hands.finish_talking()
+	if not await hands.walk_to(PondInside.at(Vector2(318, 296)), 8.0):
+		return "cannot get to the stone"
+	await hands.press(KEY_F)
+	await player.take("the stone")
+	await hands.finish_talking()
+	return "" if _fact(Pond.STONE_READ) == true else "the stone tells nothing"
+
+
+func _watch_ferry() -> String:
+	var hands = player.hands
+	if not await hands.until(func() -> bool: return _fact(Pond.FERRY_SEEN), 860.0):
+		return "nobody is taken over"
+	await player.take()
+	await hands.finish_talking()
+	return "" if hands.main.session.journal.has_seen_hour(Pond.SPECIES, "ferries") else "the journal does not have it"
+
+
+func _come_back_over() -> String:
+	var hands = player.hands
+	if not await hands.walk_to(PondInside.at(Vector2(224, 294)), 8.0):
+		return "cannot get back to the raft"
+	hands._hold(Vector2.UP)
+	await hands.wait(3.0)
+	await player.take("the familiar swims")
+	await hands.until(func() -> bool: return not _is_at_pond(), 20.0)
+	hands.let_go()
+	await hands.wait(0.5)
+	await player.take()
+	return "" if not _is_at_pond() else "there is no way back"
 
 
 # --- The farms ---

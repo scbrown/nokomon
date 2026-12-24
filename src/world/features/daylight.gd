@@ -118,11 +118,12 @@ func _process(_delta: float) -> void:
 	_show_light()
 
 
-## What lies under the shade: town and forest, the farms, the clearing in the thicket, and
-## the sanctuary.
+## What lies under the shade: town and forest, the farms, the clearing in the thicket, the
+## ice pond, and the sanctuary.
 static func shaded_places() -> Array[Rect2]:
 	var places: Array[Rect2] = [Rect2(Vector2.ZERO, lamp_picture_size() * PIXEL), FarmsLayout.AREA]
 	places.append(Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * PIXEL))
+	places.append(Rect2(PondInside.at(PondInside.AROUND.position), PondInside.AROUND.size * PIXEL))
 	for area in ClinicInside.OPEN_TO_THE_SKY:
 		places.append(_in_the_clinic(area))
 	return places

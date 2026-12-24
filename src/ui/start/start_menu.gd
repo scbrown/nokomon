@@ -65,7 +65,9 @@ func _say(message: String) -> void:
 ## Where the saved party is and how far it has come.
 static func describe(save: SaveData) -> String:
 	var place := "Fernwood"
-	if save.player_position.x < ExplorationWorld.SETTLEMENT_RIGHT:
+	if ExplorationWorld.is_at_farms(save.player_position):
+		place = "The Farms"
+	elif save.player_position.x < ExplorationWorld.SETTLEMENT_RIGHT:
 		place = "Brassleaf"
 	elif save.player_position.x >= ExplorationWorld.HOLLOW_X:
 		place = "The Hollow"
