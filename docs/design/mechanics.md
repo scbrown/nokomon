@@ -241,6 +241,12 @@ Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. The player stands still while it is open.
 
+A feature starts a battle through the world and waits for the end:
+`await world.battle(opponents, kind)` with an array of `CreatureInstance` and
+`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrew"` or
+`&"befriended"`. After a loss the player already stands at the clinic, so the
+feature only tidies up. Wild encounters go the same way.
+
 ## Map
 
 World size 2880 x 1088. Each feature stays inside its own area.

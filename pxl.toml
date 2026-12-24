@@ -320,6 +320,238 @@ out = "assets/gen/mill_standing.png"
 #
 #
 # === set: satchel and items ===
+# Nine-patch frames are drawn 1:1 by Godot, so they are built at the size of the
+# interface: three screen pixels to one source pixel.
+[[images]]
+scale = 3
+sprite = "satchel_frame_pockets"
+out = "assets/gen/satchel_frame_pockets.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_frame_items"
+out = "assets/gen/satchel_frame_items.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_frame_detail"
+out = "assets/gen/satchel_frame_detail.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_header"
+out = "assets/gen/satchel_header.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_footer"
+out = "assets/gen/satchel_footer.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab"
+out = "assets/gen/satchel_tab.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab_selected"
+out = "assets/gen/satchel_tab_selected.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tab_hover"
+out = "assets/gen/satchel_tab_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row"
+out = "assets/gen/satchel_row.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row_selected"
+out = "assets/gen/satchel_row_selected.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_row_hover"
+out = "assets/gen/satchel_row_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_window"
+out = "assets/gen/satchel_window.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_note"
+out = "assets/gen/satchel_note.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button"
+out = "assets/gen/satchel_button.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button_hover"
+out = "assets/gen/satchel_button_hover.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_button_disabled"
+out = "assets/gen/satchel_button_disabled.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_tag"
+out = "assets/gen/satchel_tag.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_scroll_track"
+out = "assets/gen/satchel_scroll_track.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_scroll_grip"
+out = "assets/gen/satchel_scroll_grip.png"
+
+[[images]]
+scale = 3
+sprite = "satchel_rule"
+out = "assets/gen/satchel_rule.png"
+
+# Icons and worn cosmetics are scaled in the game.
+[[images]]
+scale = 1
+sprite = "satchel_chart"
+out = "assets/gen/satchel_chart.png"
+
+[[images]]
+scale = 1
+sprite = "satchel_badge"
+out = "assets/gen/satchel_badge.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_tools"
+out = "assets/gen/pocket_tools.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_key_items"
+out = "assets/gen/pocket_key_items.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_treats"
+out = "assets/gen/pocket_treats.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_cosmetics"
+out = "assets/gen/pocket_cosmetics.png"
+
+[[images]]
+scale = 1
+sprite = "pocket_materials"
+out = "assets/gen/pocket_materials.png"
+
+[[images]]
+scale = 1
+sprite = "item_field_journal"
+out = "assets/gen/item_field_journal.png"
+
+[[images]]
+scale = 1
+sprite = "item_wayfinder_compass"
+out = "assets/gen/item_wayfinder_compass.png"
+
+[[images]]
+scale = 1
+sprite = "item_signal_whistle"
+out = "assets/gen/item_signal_whistle.png"
+
+[[images]]
+scale = 1
+sprite = "item_railway_pass"
+out = "assets/gen/item_railway_pass.png"
+
+[[images]]
+scale = 1
+sprite = "item_clinic_letter"
+out = "assets/gen/item_clinic_letter.png"
+
+[[images]]
+scale = 1
+sprite = "item_moss_biscuit"
+out = "assets/gen/item_moss_biscuit.png"
+
+[[images]]
+scale = 1
+sprite = "item_honeyed_seed"
+out = "assets/gen/item_honeyed_seed.png"
+
+[[images]]
+scale = 1
+sprite = "item_copper_goggles"
+out = "assets/gen/item_copper_goggles.png"
+
+[[images]]
+scale = 1
+sprite = "item_green_neckerchief"
+out = "assets/gen/item_green_neckerchief.png"
+
+[[images]]
+scale = 1
+sprite = "item_copper_scrap"
+out = "assets/gen/item_copper_scrap.png"
+
+[[images]]
+scale = 1
+sprite = "item_ghostcap_spores"
+out = "assets/gen/item_ghostcap_spores.png"
+
+[[images]]
+scale = 1
+sprite = "item_straw_boater"
+out = "assets/gen/item_straw_boater.png"
+
+[[images]]
+scale = 1
+sprite = "item_bowler_hat"
+out = "assets/gen/item_bowler_hat.png"
+
+[[images]]
+scale = 1
+sprite = "item_brass_bell_collar"
+out = "assets/gen/item_brass_bell_collar.png"
+
+[[images]]
+scale = 1
+sprite = "item_knitted_scarf"
+out = "assets/gen/item_knitted_scarf.png"
+
+[[images]]
+scale = 1
+sprite = "straw_boater"
+out = "assets/gen/straw_boater.png"
+
+[[images]]
+scale = 1
+sprite = "bowler_hat"
+out = "assets/gen/bowler_hat.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar"
+out = "assets/gen/brass_bell_collar.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf"
+out = "assets/gen/knitted_scarf.png"
 #
 #
 #

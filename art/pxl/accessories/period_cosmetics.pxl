@@ -1,0 +1,58 @@
+// Four worn cosmetics of about 1900, seen from the front. The origin is the
+// pixel that sits on the creature's head or neck point. Their satchel icons are
+// in items/items.pxl. Every colour comes from the earthy palette.
+
+// Low straw boater. The origin is the middle of the brim's lower edge.
+{
+  type: "sprite", name: "straw_boater", size: [13, 7],
+  palette: {edge: "#172422", straw: "#e0b96c", straw_light: "#f3e6bd", straw_shade: "#b88b4d", ribbon: "#8d4b31"},
+  metadata: {origin: [6, 6]},
+  regions: {
+    edge: {union: [{rect: [3, 0, 7, 1]}, {rect: [2, 1, 9, 4]}, {rect: [0, 4, 13, 2]}, {rect: [1, 6, 11, 1]}]},
+    straw: {union: [{rect: [3, 1, 7, 2]}, {rect: [1, 5, 11, 1]}]},
+    straw_light: {union: [{rect: [3, 1, 4, 1]}, {rect: [3, 2, 1, 1]}, {rect: [1, 5, 3, 1]}]},
+    straw_shade: {union: [{rect: [9, 1, 1, 2]}, {rect: [9, 5, 3, 1]}]},
+    ribbon: {rect: [3, 3, 7, 1]},
+  },
+}
+
+// Round felt bowler with a curled brim. The origin is the middle of the brim's lower edge.
+{
+  type: "sprite", name: "bowler_hat", size: [11, 7],
+  palette: {edge: "#172422", felt: "#4d3025", felt_light: "#9b5a36", band: "#b88b4d"},
+  metadata: {origin: [5, 6]},
+  regions: {
+    edge: {union: [{rect: [3, 0, 5, 1]}, {rect: [2, 1, 7, 1]}, {rect: [1, 2, 9, 3]}, {rect: [0, 4, 11, 2]}, {rect: [1, 6, 9, 1]}]},
+    felt: {union: [{rect: [3, 1, 5, 1]}, {rect: [2, 2, 7, 2]}, {rect: [1, 5, 9, 1]}]},
+    felt_light: {points: [[3, 1], [4, 1], [2, 2], [3, 2], [1, 5], [2, 5]]},
+    band: {rect: [2, 4, 7, 1]},
+  },
+}
+
+// Leather collar with a round brass bell. The origin is the middle of the strap.
+{
+  type: "sprite", name: "brass_bell_collar", size: [11, 8],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a", slot: "#172422"},
+  metadata: {origin: [5, 1]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 11, 2]}, {rect: [1, 2, 9, 1]}, {rect: [2, 3, 7, 3]}, {rect: [3, 6, 5, 1]}, {rect: [4, 7, 3, 1]}]},
+    leather: {rect: [1, 1, 9, 1]},
+    leather_light: {rect: [1, 1, 3, 1]},
+    bell: {union: [{rect: [4, 2, 3, 5]}, {rect: [3, 3, 5, 3]}]},
+    bell_light: {points: [[4, 2], [5, 2], [3, 3], [4, 3], [3, 4]]},
+    slot: {rect: [4, 5, 3, 1]},
+  },
+}
+
+// Striped knitted scarf with one hanging end. The origin is the middle of the wrap.
+{
+  type: "sprite", name: "knitted_scarf", size: [13, 8],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [6, 1]},
+  regions: {
+    edge: {union: [{rect: [1, 0, 11, 1]}, {rect: [0, 1, 13, 2]}, {rect: [1, 3, 11, 1]}, {rect: [7, 4, 5, 3]}, {points: [[7, 7], [9, 7], [11, 7]]}]},
+    wool: {union: [{rect: [1, 1, 11, 2]}, {rect: [8, 3, 3, 4]}]},
+    wool_shade: {union: [{rect: [2, 2, 10, 1]}, {rect: [10, 3, 1, 4]}]},
+    stripes: {union: [{rect: [3, 1, 1, 2]}, {rect: [6, 1, 1, 2]}, {rect: [8, 4, 3, 1]}, {rect: [8, 6, 3, 1]}]},
+  },
+}
