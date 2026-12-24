@@ -181,9 +181,12 @@ func _play_by_touch() -> void:
 	_expect(main.party_screen.visible, "touch: the paw opens the party")
 	var strap: Control = main.party_screen._title.get_parent().get_parent()
 	_expect(strap.get_global_rect().encloses(touch._back.get_global_rect()), "BACK lies in the strap")
-	for label: Label in [main.party_screen._title, main.party_screen._count]:
-		var words := Rect2(label.global_position, Vector2(label.get_minimum_size().x, label.size.y))
-		_expect(not words.intersects(touch._back.get_global_rect()), "BACK is beside '%s'" % label.text)
+	for title: String in ["PARTY", "SANCTUARY"]:
+		main.party_screen._title.text = title
+		await _settle()
+		for label: Label in [main.party_screen._title, main.party_screen._count]:
+			var words := Rect2(label.global_position, Vector2(label.get_minimum_size().x, label.size.y))
+			_expect(not words.intersects(touch._back.get_global_rect()), "BACK is beside '%s'" % label.text)
 	main.party_screen._cards[1].pressed.emit()
 	main.party_screen._rows[2].pressed.emit()
 	await _settle()

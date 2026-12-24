@@ -25,7 +25,7 @@ const GAP := 18.0
 ## How far the thumb pushes the knob before the player runs.
 const REACH := 72.0
 ## In the strap at the top of a screen, halfway between its title and its count.
-const BACK_AREA := Rect2(565, 33, 150, 54)
+const BACK_AREA := Rect2(342, 33, 150, 54)
 ## A thumb that comes down this far beside the ring still finds it.
 const SLACK := 36.0
 const NO_FINGER := -1
