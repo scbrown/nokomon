@@ -5,6 +5,7 @@ extends SceneTree
 ## back on foot from wherever one can come.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const Lesson := preload("res://src/world/features/air_lesson.gd")
 const BankGap := preload("res://src/world/features/bank_gap.gd")
 const SandGap := preload("res://src/world/features/sand_gap.gd")
@@ -21,6 +22,7 @@ const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vect
 const HOLLOW_PATH := Vector2(2160, 510)
 
 var failures := 0
+var _ears: Ears
 var _folder: DirAccess
 var _path: String
 var _main: Main
@@ -35,6 +37,7 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	_folder = DirAccess.create_temp("nokomon_gliding_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	_test_the_air()
@@ -148,6 +151,7 @@ func _wrong_moments() -> void:
 		await _until(func() -> bool: return _lesson._stage == Lesson.Stage.READY and fposmod(_lesson._seconds, RisingAir.EVERY) < 1.0)
 		await _press(KEY_F)
 		_expect(_lesson._stage == Lesson.Stage.FALLING, "before the gust it does not carry")
+		_expect(_ears.heard("world/glide_drops") and not _ears.heard("world/glide_carries"), "and one hears that: %s" % [_ears.sounds])
 		await _until(func() -> bool: return _lesson._stage == Lesson.Stage.READY)
 		_expect(_lesson._falls == fall + 1 and _lesson._good == 0, "that was no use")
 	_expect(_player().position == stood, "the player stands where they stood")
@@ -166,6 +170,7 @@ func _whoever_walks_away() -> void:
 
 ## After two falls it waits by itself, so any moment is right.
 func _right_moments() -> void:
+	_ears.forget()
 	var poses := {}
 	var highest := 0.0
 	for jump in Lesson.GOOD_JUMPS:
@@ -179,6 +184,7 @@ func _right_moments() -> void:
 			if _lesson._good > jump:
 				break
 		_expect(_lesson._good == jump + 1, "and is carried: %d" % _lesson._good)
+	_expect(_ears.heard("world/glide_carries") and not _ears.heard("world/glide_drops"), "one hears that the wind has it: %s" % [_ears.sounds])
 	_expect(poses.has("glide") and highest > 20.0, "it was in the air: %s, %d pixels" % [poses.keys(), highest])
 	_expect(_main.session.familiar.glides() and _saved(Familiar.GLIDE_FACT) == true, "it has learned to glide, and that is saved")
 	_expect(_familiar.companion.sprite_frames == Familiar.frames_of("_glow_glide"), "one can see it")
@@ -295,9 +301,11 @@ func _the_cleft_by_day() -> void:
 	await _physics(30)
 	var stood := _player().position
 	var fact_count: int = _main.session.party[0].current_hp
+	_ears.forget()
 	await _press(KEY_F)
 	await _until(func() -> bool: return gap._stage == GapFeature.Stage.TURNING_BACK)
 	_expect(gap._stage == GapFeature.Stage.TURNING_BACK, "the familiar jumps and turns round")
+	_expect(_ears.heard("world/glide_drops") and not _ears.heard("world/glide_carries"), "nothing carries, and one hears it: %s" % [_ears.sounds])
 	await _until(func() -> bool: return gap.is_ready())
 	_expect(_player().position.distance_to(stood) < 24.0 and _player().input_enabled, "the player is where they were")
 	_expect(_familiar.companion.position.distance_to(gap.edges[0]) < 30.0 and _familiar.companion.offset == _familiar.FEET, "and so is the familiar, on its feet")
@@ -392,6 +400,7 @@ func _with_a_gamepad_and_by_touch() -> void:
 ## Over the gap from this side. Returns how many frames it took.
 func _cross(gap: GapFeature, from: int) -> int:
 	var clock := _main.session.clock
+	_ears.forget()
 	await _press(KEY_F)
 	_expect(not gap.is_ready() and not _player().input_enabled, "the familiar sets out")
 	var before := clock.seconds
@@ -404,6 +413,7 @@ func _cross(gap: GapFeature, from: int) -> int:
 		stages[gap._stage] = true
 		highest = maxf(highest, _familiar.FEET.y - _familiar.companion.offset.y)
 	_expect(stages.has(GapFeature.Stage.FLYING) and stages.has(GapFeature.Stage.CROSSING) and highest > 10.0, "it flies over, and then the player walks: %s" % [stages.keys()])
+	_expect(_ears.heard("world/glide_carries") and _ears.heard("world/line_holds"), "one hears the wind and then the line: %s" % [_ears.sounds])
 	_expect(_player().position == gap.stands[1 - from], "the player is on the other side: %s" % _player().position)
 	_expect(_player().lift == 0.0 and _player().z_index == 0 and _player().led == Vector2.ZERO, "on their feet")
 	_expect(_familiar._sender == null and _familiar.companion.offset == _familiar.FEET and _familiar.companion.z_index == 0, "the familiar as well")
