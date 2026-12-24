@@ -93,3 +93,6 @@ After the change alone, 20 runs each and no failure: `test_view`, `test_item_use
 The other tests have the same clock and were not repeated 20 times.
 `test_clinic_inside` and `test_familiar` were repeated once more at the end, on top of the
 newest main: again 0 of 20 each.
+
+After the last merge of the main branch the pictures at 640 x 360 were compared once more
+with that main: again all 2720 in play are equal.
