@@ -1,0 +1,74 @@
+{
+	"inventory": [
+		{
+			"item": "field_journal",
+			"quantity": 1
+		},
+		{
+			"item": "wayfinder_compass",
+			"quantity": 1
+		},
+		{
+			"item": "signal_whistle",
+			"quantity": 3
+		},
+		{
+			"item": "railway_pass",
+			"quantity": 1
+		},
+		{
+			"item": "clinic_letter",
+			"quantity": 1
+		},
+		{
+			"item": "moss_biscuit",
+			"quantity": 7
+		},
+		{
+			"item": "honeyed_seed",
+			"quantity": 12
+		},
+		{
+			"item": "copper_goggles",
+			"quantity": 1
+		},
+		{
+			"item": "green_neckerchief",
+			"quantity": 1
+		},
+		{
+			"item": "copper_scrap",
+			"quantity": 18
+		},
+		{
+			"item": "ghostcap_spores",
+			"quantity": 6
+		}
+	],
+	"party": [
+		{
+			"cosmetics": {},
+			"given_name": "",
+			"hp": 33,
+			"level": 5,
+			"species": "ampust"
+		},
+		{
+			"cosmetics": {
+				"head": "copper_goggles"
+			},
+			"given_name": "Button",
+			"hp": 36,
+			"level": 4,
+			"species": "mossling"
+		}
+	],
+	"player": {
+		"position": [
+			1400.5,
+			610.25
+		],
+		"region": "brassleaf_fernwood"
+	},
+	"version": 1
+}

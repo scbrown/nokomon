@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stump_bump"
+display_name = "Stump Bump"
+description = "Runs into the opponent, mostly on purpose."
+affinity = &"Beast"
+power = 8

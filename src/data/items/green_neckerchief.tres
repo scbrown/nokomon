@@ -10,3 +10,4 @@ description = "A soft forest-green neck cosmetic with a small brass clasp."
 category = 3
 icon_label = "C"
 can_use = true
+sort_order = 90
