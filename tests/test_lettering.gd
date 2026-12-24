@@ -74,6 +74,9 @@ func _test_theme() -> void:
 	var theme := ThemeDB.get_project_theme()
 	_expect(theme != null and theme.resource_path == THEME, "the project uses the shared theme")
 	_expect(_is_whole(theme.default_font, theme.default_font_size, 2), "whole letters where nothing else is said")
+	# The editor imports the pictures and fonts of a fresh checkout, and would look for
+	# the theme's before they are there. scripts/build_game.sh stops at such errors.
+	_expect(ProjectSettings.get_setting("gui/theme/custom.editor_hint", "none") == "", "the editor starts without the theme")
 	for look: String in CAPITALS:
 		var font: FontFile = theme.default_font if look == "Label" else theme.get_font("font", look)
 		var size := theme.default_font_size if look == "Label" else theme.get_font_size("font_size", look)

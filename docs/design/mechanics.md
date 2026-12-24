@@ -640,6 +640,11 @@ free fonts looked at have one size only or are harder to read in long lines.
 - A pixel of a letter is 2 x 2 units, so it is whole at 1280 x 720 and at 640 x 360;
   titles have 4 x 4 or more. Allowed sizes are therefore 16 and 32 or 40 (`galmuri7`),
   20 (`galmuri9`) and 24 (`galmuri11`). The battle's view is shown at 2x and has 10 (`galmuri9`).
+  At 1920 x 1080 the interface is drawn at 4/3, so there the strokes of letters are 2 or
+  3 screen pixels wide. Letters of 3 units would be half as large again, and no
+  screen has the room.
+- The editor itself starts without the theme (`theme/custom.editor_hint`), because in a
+  fresh checkout it would look for fonts and frames that it has yet to import.
 - No capital is lower than those of the smooth letters that were there before.
 - The font has no letters outside Latin, Greek and Cyrillic; others show as a box.
 - `tests/test_lettering.gd` reads the texts from the scripts and data and measures them
