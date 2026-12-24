@@ -58,16 +58,26 @@ func try_interact(place := world.player.position) -> bool:
 	return true
 
 
-## The nearest creature in reach of this place, or null.
-func who_answers(place: Vector2) -> VisibleCreature:
+## The nearest creature in reach of this place, or null. `among` may leave out whoever is
+## not close enough for certain, see close_to().
+func who_answers(place: Vector2, among := creatures) -> VisibleCreature:
 	var nearest: VisibleCreature = null
 	var distance := INF
-	for creature in creatures:
+	for creature in among:
 		var away := creature.feet().distance_squared_to(place)
 		if away < distance and creature.is_in_reach(place):
 			nearest = creature
 			distance = away
 	return nearest
+
+
+## All creatures that could be in reach of some place that is not farther from here than this.
+func close_to(place: Vector2, distance: float) -> Array[VisibleCreature]:
+	var close: Array[VisibleCreature] = []
+	for creature in creatures:
+		if creature._player_nearby or creature.feet().distance_to(place) <= distance + TOUCH_RADIUS + 1.0:
+			close.append(creature)
+	return close
 
 
 ## Any encounter, with one of these creatures or with one of a world feature.
@@ -138,9 +148,11 @@ func _look_at_player(delta: float) -> void:
 func _move(creature: VisibleCreature, delta: float) -> void:
 	var rules := creature.behavior_rules
 	if session != null:
-		rules.is_sleepy = creature.spawn.is_asleep(session.clock)
-		rules.is_gentle = creature.spawn.is_gentle(session.clock)
-		rules.shelter = creature.spawn.rain_shelter if creature.spawn.takes_shelter(session.clock) else Vector2.INF
+		var spawn := creature.spawn
+		# Most of them have no such habits, and then there is no need to ask the clock.
+		rules.is_sleepy = spawn.sleeps != 0 and spawn.is_asleep(session.clock)
+		rules.is_gentle = spawn.gentle != 0 and spawn.is_gentle(session.clock)
+		rules.shelter = spawn.rain_shelter if spawn.takes_shelter(session.clock) else Vector2.INF
 	var from := creature.feet()
 	var wanted := rules.step(delta, from, _player)
 	var to := world.limit_creature_step(from, from + wanted * delta, rules.home)
@@ -166,7 +178,7 @@ func _may_return(spawn: SpawnDefinition) -> bool:
 
 ## Without a session there is no time of day yet.
 func _is_time_for(spawn: SpawnDefinition) -> bool:
-	return session == null or spawn.is_about(session.clock)
+	return session == null or spawn.comes == SpawnDefinition.Comes.ALWAYS or spawn.is_about(session.clock)
 
 
 ## Its place stays empty from now on.

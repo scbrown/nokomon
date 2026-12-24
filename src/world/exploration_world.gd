@@ -120,13 +120,14 @@ func try_interact() -> bool:
 ## WorldFeature.NOBODY. It asks in the order of try_interact().
 func mark_place() -> Vector2:
 	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
+	var creatures := _wild.close_to(player.position, REACHES[-1])
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
 				return mark
-		var creature := _wild.who_answers(place)
+		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
 			return creature.mark_place()
 	for feature in _features:

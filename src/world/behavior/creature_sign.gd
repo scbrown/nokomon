@@ -35,6 +35,8 @@ var _flashes := false
 
 
 func show_state(state: CreatureBehavior.State, seconds: float) -> void:
+	if state == _state and state != CreatureBehavior.State.WARN:
+		return
 	var flashes := state == CreatureBehavior.State.WARN and fmod(seconds, 2 * FLASH_SECONDS) >= FLASH_SECONDS
 	flashes = flashes and Settings.shaking_and_flashes
 	if state != _state or flashes != _flashes:
