@@ -1335,3 +1335,55 @@ out = "assets/gen/title.png"
 #
 #
 #
+
+# === set: farm creatures ===
+
+[[images]]
+scale = 1
+sprite = "sparchin_idle_0"
+out = "assets/gen/sparchin_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "sparchin_idle_1"
+out = "assets/gen/sparchin_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_idle_0"
+out = "assets/gen/levinback_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "levinback_idle_1"
+out = "assets/gen/levinback_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_idle_0"
+out = "assets/gen/lambcap_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "lambcap_idle_1"
+out = "assets/gen/lambcap_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_idle_0"
+out = "assets/gen/ringram_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "ringram_idle_1"
+out = "assets/gen/ringram_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_idle_0"
+out = "assets/gen/galewit_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "galewit_idle_1"
+out = "assets/gen/galewit_idle_1.png"

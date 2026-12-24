@@ -1,0 +1,76 @@
+// Galewit, a crested bird of the ploughed fields. It nests on the bare ground and leads
+// whoever comes too near away from it, one wing trailing. When it breathes in, the crest
+// lifts with the wind. The light comes from the top left.
+{type:'palette',name:'galewit',colors:{
+  _:'transparent',
+  back_outline:'#172422', back:'#285f52', back_light:'#3b725f', back_shadow:'#173f39', sheen:'#75638f', wing_edge:'#bdd28c',
+  belly_outline:'#172422', belly:'#f3e6bd', belly_shadow:'#cbbd98', bib:'#241b18',
+  head_outline:'#172422', face:'#f3e6bd', crown:'#241b18', crest:'#172422', eye:'#172422', eye_glint:'#ffd16a', bill:'#172422',
+  tail_outline:'#172422', tail:'#f3e6bd', tail_band:'#241b18', under:'#b86537',
+  under_outline:'#172422', leg:'#172422', foot:'#172422'}}
+
+{type:'sprite',name:'galewit_idle_0',size:[32,32],palette:'galewit',
+metadata:{points:{head:[10, 6],neck:[11, 14]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[15,24,1,5]},{rect:[20,24,1,5]}],z:2},
+  foot:{union:[{rect:[12,28,5,1]},{rect:[17,28,5,1]}],z:2},
+  // tail
+  tail:{polygon:[[23,16],[30,17],[30,20],[23,21]],z:4},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:3},
+  tail_band:{rect:[27,17,2,4],z:5},
+  under:{polygon:[[21,20],[27,21],[24,23],[20,24]],z:6},
+  under_outline:{union:[{from:'under',transform:'translate(1,0)'},{from:'under',transform:'translate(-1,0)'},{from:'under',transform:'translate(0,1)'},{from:'under',transform:'translate(0,-1)'}],z:3},
+  // body
+  belly:{ellipse:[16,19,7,6],z:8},
+  belly_outline:{union:[{from:'belly',transform:'translate(1,0)'},{from:'belly',transform:'translate(-1,0)'},{from:'belly',transform:'translate(0,1)'},{from:'belly',transform:'translate(0,-1)'}],z:7},
+  belly_shadow:{union:[{rect:[13,23,8,2]},{rect:[11,22,3,1]}],z:9},
+  bib:{polygon:[[7,13],[12,13],[14,16],[11,19],[9,17]],z:17},
+  back:{polygon:[[13,14],[18,12],[24,14],[28,18],[24,20],[18,21],[14,19]],z:12},
+  back_outline:{union:[{from:'back',transform:'translate(1,0)'},{from:'back',transform:'translate(-1,0)'},{from:'back',transform:'translate(0,1)'},{from:'back',transform:'translate(0,-1)'}],z:11},
+  back_light:{union:[{rect:[15,14,5,1]},{rect:[14,15,3,1]}],z:13},
+  back_shadow:{union:[{line:[[16,20],[22,19]]},{line:[[22,19],[27,18]]}],z:13},
+  sheen:{union:[{rect:[17,16,4,2]},{rect:[21,17,2,1]}],z:14},
+  wing_edge:{line:[[16,19],[20,18],[24,18]],z:14},
+  // head
+  face:{ellipse:[10,10,4,4],z:16},
+  head_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:15},
+  crown:{union:[{polygon:[[6,8],[8,6],[12,6],[14,9]]},{polygon:[[11,6],[14,9],[13,10],[12,9]]}],z:17},
+  eye:{rect:[9,9,2,2],z:18},
+  eye_glint:{points:[[9,9]],z:19},
+  bill:{union:[{rect:[3,11,4,1]},{rect:[4,10,2,1]}],z:18},
+  crest:{union:[{line:[[11,5],[15,4],[18,1]]},{line:[[12,6],[16,5],[19,3]]},{rect:[12,5,3,1]}],z:14},
+}}
+
+{type:'sprite',name:'galewit_idle_1',size:[32,32],palette:'galewit',
+metadata:{points:{head:[10, 5],neck:[11, 13]}},regions:{
+  // legs stay planted
+  leg:{union:[{rect:[15,24,1,5]},{rect:[20,24,1,5]}],z:2},
+  foot:{union:[{rect:[12,28,5,1]},{rect:[17,28,5,1]}],z:2},
+  // tail
+  tail:{polygon:[[23,16],[30,17],[30,20],[23,21]],z:4,translate:[0,-1]},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:3},
+  tail_band:{rect:[27,17,2,4],z:5,translate:[0,-1]},
+  under:{polygon:[[21,20],[27,21],[24,23],[20,24]],z:6,translate:[0,-1]},
+  under_outline:{union:[{from:'under',transform:'translate(1,0)'},{from:'under',transform:'translate(-1,0)'},{from:'under',transform:'translate(0,1)'},{from:'under',transform:'translate(0,-1)'}],z:3},
+  // body
+  belly:{ellipse:[16,19,7,6],z:8,translate:[0,-1]},
+  belly_outline:{union:[{from:'belly',transform:'translate(1,0)'},{from:'belly',transform:'translate(-1,0)'},{from:'belly',transform:'translate(0,1)'},{from:'belly',transform:'translate(0,-1)'}],z:7},
+  belly_shadow:{union:[{rect:[13,23,8,2]},{rect:[11,22,3,1]}],z:9,translate:[0,-1]},
+  bib:{polygon:[[7,13],[12,13],[14,16],[11,19],[9,17]],z:17,translate:[0,-1]},
+  back:{polygon:[[13,14],[18,12],[24,14],[28,18],[24,20],[18,21],[14,19]],z:12,translate:[0,-1]},
+  back_outline:{union:[{from:'back',transform:'translate(1,0)'},{from:'back',transform:'translate(-1,0)'},{from:'back',transform:'translate(0,1)'},{from:'back',transform:'translate(0,-1)'}],z:11},
+  back_light:{union:[{rect:[15,14,5,1]},{rect:[14,15,3,1]}],z:13,translate:[0,-1]},
+  back_shadow:{union:[{line:[[16,20],[22,19]]},{line:[[22,19],[27,18]]}],z:13,translate:[0,-1]},
+  sheen:{union:[{rect:[17,16,4,2]},{rect:[21,17,2,1]}],z:14,translate:[0,-1]},
+  wing_edge:{line:[[16,19],[20,18],[24,18]],z:14,translate:[0,-1]},
+  // head
+  face:{ellipse:[10,10,4,4],z:16,translate:[0,-1]},
+  head_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:15},
+  crown:{union:[{polygon:[[6,8],[8,6],[12,6],[14,9]]},{polygon:[[11,6],[14,9],[13,10],[12,9]]}],z:17,translate:[0,-1]},
+  eye:{rect:[9,9,2,2],z:18,translate:[0,-1]},
+  eye_glint:{points:[[9,9]],z:19,translate:[0,-1]},
+  bill:{union:[{rect:[3,11,4,1]},{rect:[4,10,2,1]}],z:18,translate:[0,-1]},
+  crest:{union:[{line:[[11,5],[14,3],[15,0]]},{line:[[12,6],[15,4],[17,1]]},{rect:[12,4,2,2]}],z:14},
+}}
+
+{type:'animation',name:'galewit_idle',frames:['galewit_idle_0','galewit_idle_1'],duration:1000,loop:true}
