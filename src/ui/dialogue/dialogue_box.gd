@@ -197,7 +197,7 @@ func _build_interface() -> void:
 	panel.offset_bottom = -24
 	panel.offset_top = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.theme_type_variation = &"LeatherFrame"
+	panel.theme_type_variation = &"MenuFrame"
 	add_child(panel)
 
 	var row := HBoxContainer.new()

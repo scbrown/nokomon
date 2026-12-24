@@ -201,7 +201,7 @@ func _build_interface() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"LeatherFrame"
+	panel.theme_type_variation = &"MenuFrame"
 	center.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
@@ -224,7 +224,7 @@ func _build_interface() -> void:
 	var line := PanelContainer.new()
 	line.theme_type_variation = &"NoteFrame"
 	words.add_child(line)
-	_field = _add_label(line, &"TitleInkLabel")
+	_field = _add_label(line, &"HugeInkLabel")
 
 	var letters := GridContainer.new()
 	letters.columns = COLUMNS

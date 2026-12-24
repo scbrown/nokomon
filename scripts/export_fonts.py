@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).resolve().parent.parent / "assets/fonts"
 # Size of the drawing in pixels, and the room above and below the base line. It
 # holds capitals with accents.
-FONTS = {"Galmuri7": (8, 10, 2), "Galmuri9": (10, 12, 3), "Galmuri11": (12, 15, 3)}
+FONTS = {"Galmuri7": (8, 10, 2), "Galmuri9": (10, 12, 2), "Galmuri11": (12, 15, 3)}
 # Latin, Greek and Cyrillic, punctuation, currencies and a few signs.
 BLOCKS = [
     (0x20, 0x7E), (0xA0, 0x17F), (0x218, 0x21B), (0x386, 0x3CE), (0x400, 0x45F), (0x490, 0x491),
@@ -24,7 +24,7 @@ BLOCKS = [
     (0x2190, 0x2193), (0x2212, 0x2212), (0x25CF, 0x25CF), (0x2605, 0x2606), (0x2665, 0x2665),
 ]
 WIDTH = 512
-# A few marks reach this far into the lines above and below.
+# A few marks reach this far into the lines above and below, as the tails of letters do.
 OVER = 2
 
 

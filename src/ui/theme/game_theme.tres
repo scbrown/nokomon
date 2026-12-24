@@ -101,10 +101,10 @@ texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[sub_resource type="StyleBoxTexture" id="tab_15_12_0"]
-content_margin_left = 15.0
+[sub_resource type="StyleBoxTexture" id="tab"]
+content_margin_left = 21.0
 content_margin_top = 12.0
-content_margin_right = 15.0
+content_margin_right = 21.0
 content_margin_bottom = 12.0
 texture = ExtResource("4_1vk6x")
 texture_margin_left = 15.0
@@ -113,6 +113,61 @@ texture_margin_right = 15.0
 texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="tab_selected_21_9_0"]
+content_margin_left = 21.0
+content_margin_top = 9.0
+content_margin_right = 21.0
+content_margin_bottom = 9.0
+texture = ExtResource("5_owjsu")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="tab_hover_21_9_0"]
+content_margin_left = 21.0
+content_margin_top = 9.0
+content_margin_right = 21.0
+content_margin_bottom = 9.0
+texture = ExtResource("6_v06e0")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="tab_21_9_0"]
+content_margin_left = 21.0
+content_margin_top = 9.0
+content_margin_right = 21.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_1vk6x")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxFlat" id="experience_background"]
+bg_color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.72156864, 0.54509807, 0.3019608, 1)
+
+[sub_resource type="StyleBoxFlat" id="experience_fill"]
+bg_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.72156864, 0.54509807, 0.3019608, 1)
 
 [sub_resource type="StyleBoxTexture" id="footer"]
 content_margin_left = 30.0
@@ -181,10 +236,10 @@ texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[sub_resource type="StyleBoxTexture" id="tab_selected_15_12_0"]
-content_margin_left = 15.0
+[sub_resource type="StyleBoxTexture" id="tab_selected_21_12_0"]
+content_margin_left = 21.0
 content_margin_top = 12.0
-content_margin_right = 15.0
+content_margin_right = 21.0
 content_margin_bottom = 12.0
 texture = ExtResource("5_owjsu")
 texture_margin_left = 15.0
@@ -207,19 +262,6 @@ texture_margin_bottom = 24.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[sub_resource type="StyleBoxTexture" id="tab"]
-content_margin_left = 21.0
-content_margin_top = 12.0
-content_margin_right = 21.0
-content_margin_bottom = 12.0
-texture = ExtResource("4_1vk6x")
-texture_margin_left = 15.0
-texture_margin_top = 15.0
-texture_margin_right = 15.0
-texture_margin_bottom = 15.0
-axis_stretch_horizontal = 1
-axis_stretch_vertical = 1
-
 [sub_resource type="StyleBoxTexture" id="frame_items"]
 content_margin_left = 24.0
 content_margin_top = 21.0
@@ -230,6 +272,19 @@ texture_margin_left = 24.0
 texture_margin_top = 24.0
 texture_margin_right = 24.0
 texture_margin_bottom = 24.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="note_12_12_0"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+texture = ExtResource("12_jj687")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
@@ -392,20 +447,31 @@ CardButton/styles/hover = SubResource("tab_hover")
 CardButton/styles/normal = SubResource("tab_12_9_0")
 CardButton/styles/pressed = SubResource("tab_selected")
 CardFrame/base_type = &"PanelContainer"
-CardFrame/styles/panel = SubResource("tab_15_12_0")
+CardFrame/styles/panel = SubResource("tab")
 ChoiceButton/base_type = &"CardButton"
 ChoiceButton/font_sizes/font_size = 24
 ChoiceButton/fonts/font = ExtResource("10_qnlvi")
+ChoiceButton/styles/focus = SubResource("tab_selected_21_9_0")
+ChoiceButton/styles/hover = SubResource("tab_hover_21_9_0")
+ChoiceButton/styles/normal = SubResource("tab_21_9_0")
+ChoiceButton/styles/pressed = SubResource("tab_selected_21_9_0")
+ExperienceBar/base_type = &"ProgressBar"
+ExperienceBar/styles/background = SubResource("experience_background")
+ExperienceBar/styles/fill = SubResource("experience_fill")
 FooterStrap/base_type = &"PanelContainer"
 FooterStrap/styles/panel = SubResource("footer")
 GreenFrame/base_type = &"PanelContainer"
 GreenFrame/styles/panel = SubResource("frame_detail")
 HeaderStrap/base_type = &"PanelContainer"
 HeaderStrap/styles/panel = SubResource("header")
+HugeInkLabel/base_type = &"Label"
+HugeInkLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
+HugeInkLabel/font_sizes/font_size = 40
+HugeInkLabel/fonts/font = ExtResource("22_rbqry")
 InkLabel/base_type = &"Label"
 InkLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 Label/colors/font_color = Color(0.91764706, 0.85882354, 0.70980394, 1)
-Label/constants/line_spacing = 2
+Label/constants/line_spacing = 0
 LargeBrassLabel/base_type = &"LargeLabel"
 LargeBrassLabel/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
 LargeButton/base_type = &"Button"
@@ -429,7 +495,7 @@ LineEdit/fonts/font = ExtResource("10_qnlvi")
 LineEdit/styles/focus = SubResource("StyleBoxEmpty_aluum")
 LineEdit/styles/normal = SubResource("note")
 MarkedCardFrame/base_type = &"PanelContainer"
-MarkedCardFrame/styles/panel = SubResource("tab_selected_15_12_0")
+MarkedCardFrame/styles/panel = SubResource("tab_selected_21_12_0")
 MenuFrame/base_type = &"PanelContainer"
 MenuFrame/styles/panel = SubResource("frame_pockets_33_33_0")
 MintLabel/base_type = &"Label"
@@ -440,6 +506,8 @@ NoticeLabel/base_type = &"Label"
 NoticeLabel/styles/normal = SubResource("tab")
 PaperFrame/base_type = &"PanelContainer"
 PaperFrame/styles/panel = SubResource("frame_items")
+PictureFrame/base_type = &"PanelContainer"
+PictureFrame/styles/panel = SubResource("note_12_12_0")
 PocketButton/base_type = &"CardButton"
 PocketButton/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
 PocketButton/font_sizes/font_size = 16
@@ -450,11 +518,6 @@ PocketButton/styles/normal = SubResource("tab_15_9_73")
 PocketButton/styles/pressed = SubResource("tab_selected_15_9_73")
 ProgressBar/styles/background = SubResource("bar_background")
 ProgressBar/styles/fill = SubResource("bar_fill")
-PromptLabel/base_type = &"Label"
-PromptLabel/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
-PromptLabel/colors/font_shadow_color = Color(0.09019608, 0.14117648, 0.13333334, 1)
-PromptLabel/constants/shadow_offset_x = 2
-PromptLabel/constants/shadow_offset_y = 2
 RowButton/base_type = &"Button"
 RowButton/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 RowButton/styles/focus = SubResource("row_selected")
@@ -471,8 +534,6 @@ TagLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 TagLabel/styles/normal = SubResource("tag")
 TitleBrassLabel/base_type = &"TitleLabel"
 TitleBrassLabel/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
-TitleInkLabel/base_type = &"TitleLabel"
-TitleInkLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 32
 TitleLabel/fonts/font = ExtResource("14_g3eje")

@@ -16,11 +16,6 @@ signal wearer_chosen(message: String)
 enum Mode { DETAILS, ORDER, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEARER, SANCTUARY }
 
 const BADGE: Texture2D = preload("res://assets/gen/satchel_badge.png")
-const TEXT := InventoryScreen.PARCHMENT
-const INK := InventoryScreen.INK
-const BRASS := InventoryScreen.BRASS_LIGHT
-const TEXT_SIZE := 20
-const TITLE_SIZE := 25
 const ROW_HEIGHT := 60
 const HINTS := "WASD / STICK  MOVE    F / A  CHOOSE    ESC / B  BACK"
 const POINTS: Array[StringName] = [&"head", &"neck"]
@@ -178,7 +173,7 @@ func _show_party() -> void:
 	_familiar_card.show_familiar(session.familiar)
 	_familiar_card.disabled = _mode in [Mode.ORDER, Mode.SANCTUARY]
 	_familiar_card.focus_mode = Control.FOCUS_NONE if in_list or _familiar_card.disabled else Control.FOCUS_ALL
-	PartyCard.mark(_familiar_card, _mode != Mode.SANCTUARY and _selected == FAMILIAR)
+	InventoryScreen.mark(_familiar_card, _mode != Mode.SANCTUARY and _selected == FAMILIAR)
 
 
 func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
@@ -222,12 +217,12 @@ func _show_details() -> void:
 
 
 func _show_familiar() -> void:
-	_add_text(session.familiar.called(), TITLE_SIZE, TEXT)
+	_add_text(session.familiar.called(), &"LargeLabel")
 	_add_note(ABOUT_FAMILIAR)
 	for adaptation in ContentCatalog.adaptations():
 		if session.world_state.get_fact(adaptation.fact()):
-			_add_text("Learned: " + adaptation.display_name, TEXT_SIZE, BRASS)
-			_add_text(adaptation.description, TEXT_SIZE, TEXT)
+			_add_text("Learned: " + adaptation.display_name, &"BrassLabel")
+			_add_text(adaptation.description, &"Label")
 	var space := Control.new()
 	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_side.add_child(space)
@@ -236,23 +231,23 @@ func _show_familiar() -> void:
 func _show_creature() -> void:
 	var creature := _creature()
 	var definition := creature.definition
-	_add_text(creature.nickname, TITLE_SIZE, TEXT)
+	_add_text(creature.nickname, &"LargeLabel")
 	var kinds := definition.affinities().map(
 		func(id: StringName) -> String: return ContentCatalog.affinity(id).display_name
 	)
 	var facts := "%s   Level %d   %s" % [definition.species_name, creature.level, " and ".join(kinds)]
 	if not creature.status.is_empty():
 		facts += "   " + ContentCatalog.status(creature.status).display_name
-	_add_text(facts, TEXT_SIZE, BRASS)
+	_add_text(facts, &"BrassLabel")
 	_add_note(definition.species_text).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var creature_trait := ContentCatalog.creature_trait(definition.trait_id)
 	if creature_trait != null:
-		_add_text("Trait: " + creature_trait.display_name, TEXT_SIZE, BRASS)
-		_add_text(creature_trait.description, TEXT_SIZE, TEXT)
+		_add_text("Trait: " + creature_trait.display_name, &"BrassLabel")
+		_add_text(creature_trait.description, &"Label")
 	for move_id in creature.equipped_moves:
 		var move := ContentCatalog.move(move_id)
-		var line := _add_text(move.display_name, TEXT_SIZE, TEXT)
-		var kind := InventoryScreen.make_label(TEXT_SIZE, BRASS)
+		var line := _add_text(move.display_name, &"Label")
+		var kind := InventoryScreen.make_label(&"BrassLabel")
 		kind.text = _move_facts(move)
 		kind.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -267,9 +262,8 @@ func _add_actions() -> void:
 	for action: Array in actions.slice(2) if _selected == FAMILIAR else actions:
 		var button := Button.new()
 		button.text = action[0]
-		button.custom_minimum_size.y = 54
+		button.custom_minimum_size.y = 51
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		InventoryScreen.style_button(button)
 		button.pressed.connect(action[1])
 		line.add_child(button)
 		_rows.append(button)
@@ -307,7 +301,7 @@ func _select(place: int) -> void:
 	_selected = place
 	for card in _cards:
 		card.set_marked(card == _picked or card.place == _selected)
-	PartyCard.mark(_familiar_card, _selected == FAMILIAR)
+	InventoryScreen.mark(_familiar_card, _selected == FAMILIAR)
 	_clear_side()
 	_show_details()
 
@@ -398,7 +392,7 @@ func _open_moves() -> void:
 
 ## Techniques first, then free places, then the Instinct.
 func _list_move_slots() -> void:
-	_add_text("%s's moves" % _creature().nickname, TITLE_SIZE, TEXT)
+	_add_text("%s's moves" % _creature().nickname, &"LargeLabel")
 	var list := _add_list()
 	for slot in CreatureInstance.MAX_TECHNIQUES + 1:
 		var move := _move_in_slot(slot)
@@ -436,7 +430,7 @@ func _choose_move(slot: int) -> void:
 
 func _list_known_moves() -> void:
 	var move := _move_in_slot(_slot)
-	_add_text("Instead of %s" % move.display_name if move != null else "One more technique", TITLE_SIZE, TEXT)
+	_add_text("Instead of %s" % move.display_name if move != null else "One more technique", &"LargeLabel")
 	var list := _add_list()
 	for id in _other_moves(_slot):
 		_add_move_row(list, ContentCatalog.move(id), _equip.bind(id))
@@ -472,7 +466,7 @@ func _open_outfit() -> void:
 
 
 func _list_points() -> void:
-	_add_text("%s's outfit" % _wearer().called(), TITLE_SIZE, TEXT)
+	_add_text("%s's outfit" % _wearer().called(), &"LargeLabel")
 	var list := _add_list()
 	for index in POINTS.size():
 		var item := _worn_item(POINTS[index])
@@ -506,7 +500,7 @@ func _owned_accessories() -> Array[InventoryItemDefinition]:
 
 
 func _list_accessories() -> void:
-	_add_text("For the %s" % POINTS[_slot], TITLE_SIZE, TEXT)
+	_add_text("For the %s" % POINTS[_slot], &"LargeLabel")
 	var list := _add_list()
 	for item in _owned_accessories():
 		var wearer := session.wearer_of(item.id)
@@ -544,7 +538,7 @@ func _change_accessory(who: Wearer, item: InventoryItemDefinition) -> String:
 
 
 func _show_sanctuary() -> void:
-	_add_text("Living here: %d" % session.sanctuary.size(), TITLE_SIZE, TEXT)
+	_add_text("Living here: %d" % session.sanctuary.size(), &"LargeLabel")
 	var list := _add_list()
 	for place in session.sanctuary.size() + 1:
 		var card := PartyCard.new(place, true)
@@ -625,12 +619,12 @@ func _build_interface() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	page.add_child(top)
-	var header := _add_strap(top, "header", 72, 12)
+	var header := _add_strap(top, &"HeaderStrap", 72)
 	header.get_parent_control().custom_minimum_size.x = 660
 	header.add_child(InventoryScreen.make_picture(BADGE))
-	_title = _add_strap_label(header, 30, TEXT)
+	_title = _add_strap_label(header, &"TitleLabel")
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_count = _add_strap_label(header, 20, BRASS)
+	_count = _add_strap_label(header, &"BrassLabel")
 	_familiar_card = FamiliarCard.new()
 	_familiar_card.focus_entered.connect(_select.bind(FAMILIAR))
 	_familiar_card.pressed.connect(_on_familiar_pressed)
@@ -642,7 +636,7 @@ func _build_interface() -> void:
 	page.add_child(body)
 	var party := PanelContainer.new()
 	party.custom_minimum_size.x = 660
-	party.add_theme_stylebox_override("panel", InventoryScreen.make_frame("frame_pockets", Vector2i(8, 8), Vector2i(21, 21)))
+	party.theme_type_variation = &"LeatherFrame"
 	body.add_child(party)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -661,23 +655,23 @@ func _build_interface() -> void:
 
 	var right := PanelContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_stylebox_override("panel", InventoryScreen.make_frame("frame_detail", Vector2i(8, 8), Vector2i(24, 21)))
+	right.theme_type_variation = &"GreenFrame"
 	body.add_child(right)
 	_side = VBoxContainer.new()
-	_side.add_theme_constant_override("separation", 6)
+	_side.add_theme_constant_override("separation", 4)
 	right.add_child(_side)
 
-	var footer := _add_strap(page, "footer", 54, 9)
-	_status = _add_strap_label(footer, InventoryScreen.FOOTER_TEXT, TEXT)
+	var footer := _add_strap(page, &"FooterStrap", 54)
+	_status = _add_strap_label(footer, &"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_add_strap_label(footer, InventoryScreen.FOOTER_TEXT, BRASS).text = HINTS
+	_add_strap_label(footer, &"BrassLabel").text = HINTS
 
 
-func _add_strap(parent: Control, frame_name: String, height: int, corner: int) -> HBoxContainer:
+func _add_strap(parent: Control, look: StringName, height: int) -> HBoxContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.y = height
-	panel.add_theme_stylebox_override("panel", InventoryScreen.make_frame(frame_name, Vector2i(8, corner), Vector2i(30, 0)))
+	panel.theme_type_variation = look
 	parent.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
@@ -685,15 +679,15 @@ func _add_strap(parent: Control, frame_name: String, height: int, corner: int) -
 	return row
 
 
-func _add_strap_label(parent: Control, font_size: int, color: Color) -> Label:
-	var label := InventoryScreen.make_label(font_size, color)
+func _add_strap_label(parent: Control, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 	return label
 
 
-func _add_text(text: String, font_size: int, color: Color) -> Label:
-	var label := InventoryScreen.make_label(font_size, color)
+func _add_text(text: String, look: StringName) -> Label:
+	var label := InventoryScreen.make_label(look)
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_side.add_child(label)
@@ -703,9 +697,9 @@ func _add_text(text: String, font_size: int, color: Color) -> Label:
 func _add_note(text: String) -> PanelContainer:
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size.y = 96
-	frame.add_theme_stylebox_override("panel", InventoryScreen.make_frame("note", Vector2i(5, 5), Vector2i(18, 9)))
+	frame.theme_type_variation = &"NoteFrame"
 	_side.add_child(frame)
-	_note = InventoryScreen.make_label(TEXT_SIZE, INK)
+	_note = InventoryScreen.make_label(&"InkLabel")
 	_note.text = text
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -722,7 +716,6 @@ func _add_list() -> VBoxContainer:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	InventoryScreen.style_scroll_bar(scroll.get_v_scroll_bar())
 	_side.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -747,18 +740,7 @@ func _add_row(list: Control, text: String, icon: Texture2D, tag_text: String, no
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
 	button.custom_minimum_size.y = ROW_HEIGHT if icon == null or icon.get_height() <= 16 else 84
-	button.add_theme_font_size_override("font_size", 20)
-	button.add_theme_color_override("font_color", INK)
-	for state: String in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
-		button.add_theme_color_override(state, TEXT)
-	var text_left := 18
-	if icon != null:
-		button.add_child(InventoryScreen.make_button_picture(icon, 9))
-		text_left += icon.get_width() * InventoryScreen.PIXEL
-	button.add_theme_stylebox_override("normal", InventoryScreen.make_row_frame("row", text_left))
-	button.add_theme_stylebox_override("hover", InventoryScreen.make_row_frame("row_hover", text_left))
-	for state: String in ["pressed", "focus"]:
-		button.add_theme_stylebox_override(state, InventoryScreen.make_row_frame("row_selected", text_left))
+	button.theme_type_variation = &"RowButton"
 	if not tag_text.is_empty():
 		var tag := InventoryScreen.make_tag()
 		tag.text = tag_text
@@ -766,4 +748,7 @@ func _add_row(list: Control, text: String, icon: Texture2D, tag_text: String, no
 	button.focus_entered.connect(func() -> void: _note.text = note)
 	button.pressed.connect(picked)
 	list.add_child(button)
+	if icon != null:
+		button.add_child(InventoryScreen.make_button_picture(icon, 9))
+		InventoryScreen.move_text(button, 18 + icon.get_width() * InventoryScreen.PIXEL)
 	_rows.append(button)

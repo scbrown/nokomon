@@ -247,7 +247,7 @@ func _build_detail_panel() -> Control:
 	_detail_icon = make_picture(null)
 	display_frame.add_child(_detail_icon)
 
-	_detail_mark = make_label(&"TitleInkLabel")
+	_detail_mark = make_label(&"HugeInkLabel")
 	_detail_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	display_frame.add_child(_detail_mark)
@@ -336,12 +336,12 @@ func _refresh_item_list() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.theme_type_variation = &"RowButton"
-		if icon != null:
-			move_text(button, 93)
 		button.pressed.connect(_select_entry.bind(index, false))
 		button.focus_entered.connect(_select_entry.bind(index, false))
 		_item_buttons.append(button)
 		_item_list.add_child(button)
+		if icon != null:
+			move_text(button, 93)
 
 	_refresh_detail()
 
@@ -508,6 +508,7 @@ static func make_label(look: StringName) -> Label:
 
 
 ## The chosen button keeps its light frame and letters while the focus is elsewhere.
+## It has to be in the tree, where it knows its look.
 static func mark(button: Button, marked: bool) -> void:
 	for state: String in ["normal", "hover"]:
 		button.remove_theme_stylebox_override(state)
@@ -518,7 +519,8 @@ static func mark(button: Button, marked: bool) -> void:
 		button.add_theme_color_override("font_color", button.get_theme_color("font_focus_color"))
 
 
-## Room at the left of a button for a picture; the words start after it.
+## Room at the left of a button for a picture; the words start after it. The
+## button has to be in the tree, where it knows its look.
 static func move_text(button: Button, left: int) -> void:
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		var style: StyleBox = button.get_theme_stylebox(state).duplicate()
