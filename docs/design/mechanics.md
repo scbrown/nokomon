@@ -98,11 +98,19 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - Defeating and befriending give the same EXP: `140 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
-  get none (**Proposal**).
+  get none (**Proposal**). A friend made in the battle gets none either.
+- HP gained by a level is added to the present HP. A fainted creature stays
+  fainted.
 - A learned move joins the known moves. When three techniques are equipped the
   player chooses; the choice can be changed any time outside battle.
 - Evolution is offered after the battle and can be declined. It is offered again
   at the next level.
+- Evolving keeps the given name, the share of HP, the EXP, the moves and every
+  cosmetic the new form can wear; the rest goes back to the satchel. The new
+  form also learns its own moves up to its level, so evolving late misses none
+  (**Proposal**).
+- In these choices the first option changes nothing, because the player may be
+  hurrying through (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
@@ -196,6 +204,19 @@ func heal_party() -> void                             # HP and status
 ```
 
 What goes into a save and back is decided in `_make_save` and `_read_save`.
+
+**Progress** (`src/progress/` for the rules, `src/ui/progress/` for the screen).
+`main.gd` makes one call at the end of a battle that was won or that made a
+friend, after the friend has joined:
+
+```gdscript
+await progress.after_battle(fighters, opponents, kind)
+```
+
+`fighters` are the creatures that were sent out, `opponents` those defeated or
+befriended, `kind` a `BattleState.Kind`. It gives the EXP, saves, and then shows
+the summary, the move choices and the evolutions. It returns when the player is
+done, so a test that wins a battle has to press the key.
 
 **World state** (`src/game/world_state.gd`), exactly:
 
