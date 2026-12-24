@@ -21,6 +21,8 @@ const GAP := 9.0
 const NARROWEST := 280.0
 ## Words that have to move go so much further rather than stand on somebody.
 const OVER_SOMEBODY := 300.0
+## The mark or the sign over somebody's head.
+const SIGNS := 45.0
 
 ## Always over the head, where what they look at lies below them.
 var stays_above := false
@@ -160,7 +162,7 @@ func _bodies(view: Rect2) -> Array[Rect2]:
 	var bodies: Array[Rect2] = []
 	for who: Node2D in get_tree().get_nodes_in_group(SeeThrough.SEEN):
 		if who.is_visible_in_tree():
-			var body := SeeThrough._body_of(who)
+			var body := SeeThrough._body_of(who).grow_side(SIDE_TOP, SIGNS)
 			if body.intersects(view):
 				bodies.append(body)
 	return bodies

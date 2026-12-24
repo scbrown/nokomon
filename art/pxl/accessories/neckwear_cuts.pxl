@@ -22,7 +22,7 @@
 
 {
   type: "sprite", name: "green_neckerchief_cindervole", size: [22, 10],
-  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  palette: {edge: "#172422", cloth: "#c2394f", cloth_light: "#e07a72", cloth_shade: "#7d2740", dots: "#e2d3ad"},
   metadata: {origin: [11, 0]},
   regions: {
     edge: {union: [{rect: [1, 0, 3, 1]}, {rect: [18, 0, 3, 1]}, {rect: [0, 1, 1, 1]}, {rect: [4, 1, 14, 1]}, {rect: [21, 1, 1, 1]}, {rect: [1, 2, 3, 1]}, {rect: [18, 2, 3, 1]}, {rect: [4, 3, 1, 1]}, {rect: [16, 3, 2, 1]}, {rect: [5, 4, 1, 1]}, {rect: [15, 4, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [14, 5, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [13, 6, 1, 1]}, {rect: [8, 7, 1, 1]}, {rect: [12, 7, 1, 1]}, {rect: [9, 8, 1, 1]}, {rect: [11, 8, 1, 1]}, {rect: [10, 9, 1, 1]}]},
@@ -61,7 +61,7 @@
 
 {
   type: "sprite", name: "green_neckerchief_mossling", size: [20, 8],
-  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  palette: {edge: "#172422", cloth: "#c2394f", cloth_light: "#e07a72", cloth_shade: "#7d2740", dots: "#e2d3ad"},
   metadata: {origin: [10, 0]},
   regions: {
     edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [17, 0, 2, 1]}, {rect: [0, 1, 1, 1]}, {rect: [3, 1, 14, 1]}, {rect: [19, 1, 1, 1]}, {rect: [1, 2, 2, 1]}, {rect: [17, 2, 2, 1]}, {rect: [3, 3, 2, 1]}, {rect: [14, 3, 3, 1]}, {rect: [5, 4, 1, 1]}, {rect: [13, 4, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [12, 5, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [11, 6, 1, 1]}, {rect: [8, 7, 3, 1]}]},
@@ -100,7 +100,7 @@
 
 {
   type: "sprite", name: "green_neckerchief_kilnvole", size: [37, 15],
-  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  palette: {edge: "#172422", cloth: "#c2394f", cloth_light: "#e07a72", cloth_shade: "#7d2740", dots: "#e2d3ad"},
   metadata: {origin: [16, 2]},
   regions: {
     edge: {union: [{rect: [1, 0, 2, 1]}, {rect: [33, 0, 3, 1]}, {rect: [0, 1, 1, 2]}, {rect: [3, 1, 6, 1]}, {rect: [27, 1, 6, 1]}, {rect: [36, 1, 1, 1]}, {rect: [9, 2, 18, 1]}, {rect: [35, 2, 1, 1]}, {rect: [1, 3, 2, 1]}, {rect: [33, 3, 2, 1]}, {rect: [3, 4, 3, 1]}, {rect: [29, 4, 4, 1]}, {rect: [6, 5, 2, 1]}, {rect: [27, 5, 2, 1]}, {rect: [8, 6, 1, 1]}, {rect: [26, 6, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [25, 7, 1, 1]}, {rect: [10, 8, 1, 1]}, {rect: [24, 8, 1, 1]}, {rect: [11, 9, 2, 1]}, {rect: [22, 9, 2, 1]}, {rect: [13, 10, 1, 1]}, {rect: [21, 10, 1, 1]}, {rect: [14, 11, 1, 1]}, {rect: [20, 11, 1, 1]}, {rect: [15, 12, 1, 1]}, {rect: [19, 12, 1, 1]}, {rect: [16, 13, 1, 1]}, {rect: [18, 13, 1, 1]}, {rect: [17, 14, 1, 1]}]},
@@ -139,7 +139,7 @@
 
 {
   type: "sprite", name: "green_neckerchief_mossbarrow", size: [38, 12],
-  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  palette: {edge: "#172422", cloth: "#c2394f", cloth_light: "#e07a72", cloth_shade: "#7d2740", dots: "#e2d3ad"},
   metadata: {origin: [14, 2]},
   regions: {
     edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [36, 0, 1, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 5, 1]}, {rect: [31, 1, 5, 1]}, {rect: [37, 1, 1, 2]}, {rect: [7, 2, 24, 1]}, {rect: [1, 3, 1, 1]}, {rect: [36, 3, 1, 1]}, {rect: [2, 4, 3, 1]}, {rect: [31, 4, 5, 1]}, {rect: [5, 5, 5, 1]}, {rect: [25, 5, 6, 1]}, {rect: [7, 6, 1, 1]}, {rect: [23, 6, 2, 1]}, {rect: [8, 7, 2, 1]}, {rect: [21, 7, 2, 1]}, {rect: [10, 8, 2, 1]}, {rect: [19, 8, 2, 1]}, {rect: [12, 9, 2, 1]}, {rect: [17, 9, 2, 1]}, {rect: [14, 10, 1, 1]}, {rect: [16, 10, 1, 1]}, {rect: [15, 11, 1, 1]}]},
@@ -178,7 +178,7 @@
 
 {
   type: "sprite", name: "green_neckerchief_mirewarden", size: [19, 12],
-  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  palette: {edge: "#172422", cloth: "#c2394f", cloth_light: "#e07a72", cloth_shade: "#7d2740", dots: "#e2d3ad"},
   metadata: {origin: [7, 1]},
   regions: {
     edge: {union: [{rect: [1, 0, 1, 1]}, {rect: [17, 0, 1, 1]}, {rect: [0, 1, 1, 2]}, {rect: [2, 1, 15, 1]}, {rect: [18, 1, 1, 2]}, {rect: [1, 3, 1, 1]}, {rect: [17, 3, 1, 1]}, {rect: [2, 4, 2, 1]}, {rect: [13, 4, 4, 1]}, {rect: [4, 5, 1, 2]}, {rect: [12, 5, 1, 2]}, {rect: [5, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [6, 8, 1, 1]}, {rect: [10, 8, 1, 1]}, {rect: [7, 9, 1, 2]}, {rect: [9, 9, 1, 2]}, {rect: [8, 11, 1, 1]}]},

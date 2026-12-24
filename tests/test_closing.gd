@@ -3,6 +3,7 @@ extends SceneTree
 ## the water decision. A game that is left during the scene leaves no errors.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Closing := preload("res://src/world/features/closing.gd")
 const SLUICE := Vector2(2721, 570)
 
 var failures := 0
@@ -67,6 +68,28 @@ func _test_line() -> void:
 	main.free()
 
 
+## Below the world the forest goes on, down to where the view ends: ground without a gap,
+## and everywhere something that grows on it.
+func _test_forest_below() -> void:
+	var forest := main.world.find_child("ForestBeyond", true, false)
+	_expect(forest != null, "the forest goes on below the world")
+	if forest == null:
+		return
+	var ground: TileMapLayer = forest.find_children("*", "TileMapLayer", false, false)[0]
+	var plants := forest.find_children("*", "Sprite2D", false, false).map(
+		func(plant: Sprite2D) -> Rect2: return plant.get_global_transform() * plant.get_rect()
+	)
+	var bare := 0
+	var places := 0
+	for x in range(24, ExplorationWorld.HOLLOW_X, 48):
+		for y in range(ExplorationWorld.WORLD_SIZE.y, ExplorationWorld.WORLD_SIZE.y + Closing.BELOW, 24):
+			var place := Vector2(x, y)
+			places += 1
+			bare += int(not plants.any(func(plant: Rect2) -> bool: return plant.has_point(place)))
+			_expect(ground.get_cell_source_id(ground.local_to_map(ground.to_local(place))) >= 0, "ground at %s" % place)
+	_expect(bare < places / 10, "no bare strip: %d of %d places" % [bare, places])
+
+
 ## Leave after so many talks of the closing scene: before the first one it still waits
 ## for the sluice. Once in the talk and once in the fade after it.
 func _test_leaving(talks: int) -> void:
@@ -126,6 +149,7 @@ func _test_closing(goes_to: String) -> void:
 	var pool := await _next_talk()
 	_expect(pool.begins_with("The pool: "), "then the pool: " + pool)
 	_expect(_in_view(Vector2(1662, 681)), "the pool is in view")
+	_test_forest_below()
 	_expect(not main.get_node("Interface/Hud").visible, "nothing else is on the screen")
 	await _press(KEY_F)
 	var words := await _next_talk()
@@ -137,6 +161,7 @@ func _test_closing(goes_to: String) -> void:
 	await _settle()
 	_expect(root.get_camera_2d() == players_camera and main.world.player.position == SLUICE, "back at the sluice")
 	_expect(main.get_node("Interface/Hud").visible and not main.has_node("Interface/Closing"), "the world is open again")
+	_expect(main.world.find_child("ForestBeyond", true, false) == null, "and ends where it did")
 	await _press(KEY_TAB)
 	_expect(main.inventory.visible, "and everything works")
 	main.free()

@@ -48,6 +48,12 @@ const IRON := Color("#172422")
 const POCKET := Vector2(222, 90)
 const POCKET_UPRIGHT := Vector2(196, 90)
 const POCKETS_IN_A_ROW := 3
+const ROW_HEIGHT := 84
+const ROW_GAP := 8
+## Upright the list is as high as its rows, but no less than two of them and no more than
+## these, so that half of one tells that it goes on. The item below gets the rest.
+const FEWEST_ROWS := 2.0
+const MOST_ROWS := 3.5
 
 var _model := InventoryModel.new()
 var _current_category: InventoryItemDefinition.Category = InventoryItemDefinition.Category.TOOLS
@@ -57,6 +63,7 @@ var _category_buttons: Array[Button] = []
 var _category_counts: Array[Label] = []
 var _item_buttons: Array[Button] = []
 
+var _page: Control
 var _body: BoxContainer
 var _category_list: GridContainer
 var _category_panel: Control
@@ -65,6 +72,10 @@ var _second_footer: Control
 var _badge: Control
 var _items_title: Label
 var _item_list: VBoxContainer
+var _items_panel: Control
+var _items_scroll: ScrollContainer
+var _display: PictureRoom
+var _detail_panel: Control
 var _detail_icon: TextureRect
 var _detail_mark: Label
 var _detail_name: Label
@@ -83,6 +94,9 @@ func _ready() -> void:
 	_model.changed.connect(contents_changed.emit)
 	_build_interface()
 	Upright.follow(self, _arrange)
+	resized.connect(_give_room_to_item)
+	# The words about an item get their height only once they have their width.
+	_page.minimum_size_changed.connect(_give_room_to_item)
 	_refresh_all()
 	call_deferred("_focus_first_item")
 	# A hidden button cannot keep the focus, and a gamepad needs one to start from.
@@ -121,6 +135,7 @@ func _build_interface() -> void:
 	margin.add_theme_constant_override("margin_right", 28)
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
+	_page = margin
 
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 14)
@@ -135,8 +150,10 @@ func _build_interface() -> void:
 	page.add_child(body)
 	_category_panel = _build_category_panel()
 	body.add_child(_category_panel)
-	body.add_child(_build_item_panel())
-	body.add_child(_build_detail_panel())
+	_items_panel = _build_item_panel()
+	body.add_child(_items_panel)
+	_detail_panel = _build_detail_panel()
+	body.add_child(_detail_panel)
 	page.add_child(_build_footer())
 	_second_footer = PanelContainer.new()
 	_second_footer.custom_minimum_size.y = 54
@@ -159,6 +176,18 @@ func _arrange(upright: bool) -> void:
 	_badge.visible = not upright
 	for button: Button in [_sort_button, _back_button]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if upright else Control.SIZE_FILL
+	_give_room_to_item()
+
+
+func _give_room_to_item() -> void:
+	var is_upright := _body.vertical
+	var rows := clampf(_visible_entries.size(), FEWEST_ROWS, MOST_ROWS)
+	_items_panel.size_flags_vertical = Control.SIZE_FILL if is_upright else Control.SIZE_EXPAND_FILL
+	_items_scroll.custom_minimum_size.y = 0.0
+	if is_upright:
+		# In the lowest window everything else comes first.
+		var spare := size.y - _page.get_combined_minimum_size().y
+		_items_scroll.custom_minimum_size.y = maxf(minf(rows * ROW_HEIGHT + (ceilf(rows) - 1.0) * ROW_GAP, spare), 0.0)
 
 
 func _build_header() -> Control:
@@ -236,13 +265,14 @@ func _build_item_panel() -> Control:
 	column.add_child(rule)
 
 	var scroll := ScrollContainer.new()
+	_items_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 
 	_item_list = VBoxContainer.new()
 	_item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_item_list.add_theme_constant_override("separation", 8)
+	_item_list.add_theme_constant_override("separation", ROW_GAP)
 	scroll.add_child(_item_list)
 	return panel
 
@@ -251,6 +281,7 @@ func _build_detail_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 400
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.theme_type_variation = &"GreenFrame"
 
 	var column := VBoxContainer.new()
@@ -272,10 +303,12 @@ func _build_detail_panel() -> Control:
 	display_frame.theme_type_variation = &"WindowFrame"
 	column.add_child(display_frame)
 
-	# The item lies on a chart, at the same pixel size as everything around it.
-	display_frame.add_child(make_picture(CHART))
+	# The item lies on a chart.
+	_display = PictureRoom.new()
+	display_frame.add_child(_display)
+	_display.add_child(make_picture(CHART))
 	_detail_icon = make_picture(null)
-	display_frame.add_child(_detail_icon)
+	_display.add_child(_detail_icon)
 
 	_detail_mark = make_label(&"HugeInkLabel")
 	_detail_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -376,7 +409,7 @@ func _refresh_item_list() -> void:
 	for index in _visible_entries.size():
 		var entry := _visible_entries[index]
 		var button := Button.new()
-		button.custom_minimum_size.y = 84
+		button.custom_minimum_size.y = ROW_HEIGHT
 		button.text = entry.definition.display_name
 		var icon := item_icon(entry.definition.id)
 		if icon != null:
@@ -397,6 +430,7 @@ func _refresh_item_list() -> void:
 			move_text(button, 93)
 
 	_refresh_detail()
+	_give_room_to_item()
 
 
 func _refresh_detail() -> void:
@@ -414,6 +448,7 @@ func _refresh_detail() -> void:
 	var icon := item_icon(entry.definition.id)
 	_detail_icon.visible = icon != null
 	set_picture(_detail_icon, icon)
+	_display.fit()
 	_detail_mark.text = "" if icon != null else entry.definition.icon_label
 	_detail_name.text = entry.definition.display_name.to_upper()
 	_detail_category.text = InventoryItemDefinition.category_name(entry.definition.category)

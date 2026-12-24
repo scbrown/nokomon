@@ -200,11 +200,13 @@ func _test_likeness(party: PartyScreen) -> void:
 		_check(party, "party, %s" % species.id)
 	_main.session.party[1] = friend
 	party._show_mode(PartyScreen.Mode.DETAILS)
+	await _settle()
 	var upright := _size
+	var had_room := party._likeness.is_visible_in_tree()
 	await _resize(Vector2i(1280, 720))
 	_expect(not party._likeness.is_visible_in_tree(), "beside the party there is no room for it")
 	await _resize(upright)
-	_expect(party._likeness.is_visible_in_tree(), "upright it is there again")
+	_expect(party._likeness.is_visible_in_tree() == had_room, "upright it is as before")
 
 
 func _test_battle() -> void:

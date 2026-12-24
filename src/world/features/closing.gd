@@ -13,10 +13,8 @@ const POOL_MIDDLE := 1662.0
 ## Whoever sits on the bank has their feet here, and this far down the view.
 const BANK := 882.0
 const BANK_IN_VIEW := 0.6
-## For that the view goes over the lower edge of the world. The talk covers most of what
-## lies there, and the forest floor goes on beside it.
+## For that the view goes over the lower edge of the world, where the forest goes on.
 const BELOW := 480
-const FLOOR := Color("#396858")
 ## Five screen pixels to one of a creature's 32.
 const PORTRAIT_SIZE := 160
 ## The size of a pixel of what a hand-drawn creature wears.
@@ -40,6 +38,8 @@ var _hud: Control
 
 
 func setup() -> void:
+	# The trees below stand among those of the world.
+	y_sort_enabled = true
 	set_process(false)
 	session.world_state.changed.connect(_on_fact_changed)
 
@@ -72,7 +72,7 @@ func _play(goes_to: String) -> void:
 	var camera := WorldCamera.new()
 	camera.limit_bottom += BELOW
 	add_child(camera)
-	var ground := _lay_ground_below()
+	var forest := _grow_forest_below()
 
 	await _fade(1.0)
 	var shown := camera.fit()
@@ -90,23 +90,25 @@ func _play(goes_to: String) -> void:
 	_party.hide()
 	players_camera.make_current()
 	camera.queue_free()
-	ground.queue_free()
+	forest.queue_free()
 	await _fade(0.0)
 	_cover.queue_free()
 	_hud.show()
 	world.set_player_input_enabled(true)
 
 
-func _lay_ground_below() -> Node2D:
-	var layer := Node2D.new()
-	layer.z_index = WorldScenery.GROUND_Z - 1
-	var world_size := Vector2(ExplorationWorld.WORLD_SIZE)
-	layer.draw.connect(func() -> void:
-		layer.draw_rect(Rect2(0, world_size.y, world_size.x, BELOW), NIGHT)
-		layer.draw_rect(Rect2(0, world_size.y, ExplorationWorld.HOLLOW_X, BELOW), FLOOR)
+## Beside the forest it is as dark as the Hollow.
+func _grow_forest_below() -> Node2D:
+	var forest := WorldScenery.forest_beyond(BELOW)
+	var hollow := Node2D.new()
+	hollow.z_index = WorldScenery.GROUND_Z - 1
+	var size := Vector2(ExplorationWorld.WORLD_SIZE)
+	hollow.draw.connect(func() -> void:
+		hollow.draw_rect(Rect2(ExplorationWorld.HOLLOW_X, size.y, size.x - ExplorationWorld.HOLLOW_X, BELOW), NIGHT)
 	)
-	add_child(layer)
-	return layer
+	forest.add_child(hollow)
+	add_child(forest)
+	return forest
 
 
 static func thanks(game_session: GameSession) -> String:

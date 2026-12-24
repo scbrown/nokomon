@@ -7,7 +7,7 @@ extends RefCounted
 const PEOPLE := &"people"
 ## So much of somebody's picture may be behind the player: the boots, but no more. Of
 ## somebody large it is counted as if they had the size of the player.
-const COVERED_AT_MOST := 0.25
+const COVERED_AT_MOST := 0.1
 ## The longest way back, and between two places that are looked at.
 const FARTHEST := 72.0
 const STEP := 3.0
@@ -40,11 +40,11 @@ static func place_for(player: PlayerController) -> Vector2:
 				open.erase(direction)
 				continue
 			var covered := most_covered(place, bodies)
+			if covered <= COVERED_AT_MOST:
+				return place
 			if covered < least:
 				least = covered
 				best = place
-		if least <= COVERED_AT_MOST:
-			break
 	return best
 
 
