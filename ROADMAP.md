@@ -90,7 +90,7 @@ to leave them time, they show it pictures, and you put together what they mean: 
 went, whose path that was before, and when somebody has to go ahead. One of them asks you
 something, and keeps your answer.
 
-<img src="design/verification/listening/5-asks.png" width="560" alt="PICTURE">
+<img src="design/verification/listening/5-asks.png" width="560" alt="In the dark Hollow, Antlermoth has lowered its crown, and the familiar sits before it beside the player. Below them are four pictures: reeds in full water, a crowned head, snow, and an empty outline over the spring. Under them stands one word: After?">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
