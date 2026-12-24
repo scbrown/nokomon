@@ -1,5 +1,5 @@
 class_name CreatureInstance
-extends RefCounted
+extends Wearer
 
 const MAX_TECHNIQUES := 3
 
@@ -16,8 +16,6 @@ var known_moves: Array[StringName] = []
 var equipped_moves: Array[StringName] = []
 ## A StatusDefinition ID, or empty.
 var status: StringName
-## Worn cosmetics: attachment point -> accessory item id. Stat-neutral.
-var cosmetics: Dictionary = {}
 
 
 func _init(creature_definition: CreatureDefinition, creature_level: int, given_name := "") -> void:
@@ -93,23 +91,9 @@ func _latest_moves() -> Array[StringName]:
 	return techniques.slice(-MAX_TECHNIQUES) + instincts.slice(-1)
 
 
-## Can this creature wear the accessory? It needs the accessory's point.
-func can_wear(accessory_id: StringName) -> bool:
-	var point_name := AttachmentPoints.accessory_point(accessory_id)
-	return (
-		not point_name.is_empty()
-		and AttachmentPoints.point(definition.id, &"idle", 0, point_name) != null
-	)
+func called() -> String:
+	return nickname
 
 
-## Wear the accessory, replacing any on the same point.
-func wear(accessory_id: StringName) -> bool:
-	if not can_wear(accessory_id):
-		return false
-	cosmetics[AttachmentPoints.accessory_point(accessory_id)] = accessory_id
-	return true
-
-
-## Take off what it wears on this attachment point.
-func take_off(point_name: StringName) -> bool:
-	return cosmetics.erase(point_name)
+func has_place(point_name: StringName) -> bool:
+	return AttachmentPoints.point(definition.id, &"idle", 0, point_name) != null

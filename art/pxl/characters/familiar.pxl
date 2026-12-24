@@ -91,6 +91,7 @@
   "name": "familiar_down_stand",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 10], "neck": [12, 16]}},
   "regions": {
     "tail": {"union": [{"rect": [19, 12, 1, 1]}, {"rect": [18, 13, 3, 3]}, {"rect": [17, 16, 3, 1]}, {"rect": [16, 17, 4, 1]}, {"rect": [16, 18, 3, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 16, 6, 1]}, {"rect": [8, 17, 8, 3]}], "z": 5},
@@ -127,6 +128,7 @@
   "name": "familiar_down_step_1",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 9], "neck": [12, 15]}},
   "regions": {
     "tail": {"union": [{"rect": [19, 11, 1, 1]}, {"rect": [18, 12, 3, 3]}, {"rect": [17, 15, 3, 1]}, {"rect": [16, 16, 4, 1]}, {"rect": [16, 17, 3, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 15, 6, 1]}, {"rect": [8, 16, 8, 3]}], "z": 5},
@@ -163,6 +165,7 @@
   "name": "familiar_down_step_2",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 9], "neck": [12, 15]}},
   "regions": {
     "tail": {"union": [{"rect": [19, 12, 1, 1]}, {"rect": [18, 13, 3, 3]}, {"rect": [17, 16, 3, 1]}, {"rect": [16, 17, 4, 1]}, {"rect": [16, 18, 3, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 15, 6, 1]}, {"rect": [8, 16, 8, 3]}], "z": 5},
@@ -199,6 +202,7 @@
   "name": "familiar_down_rest",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 12], "neck": [12, 17]}},
   "regions": {
     "body": {"union": [{"rect": [8, 10, 8, 1]}, {"rect": [6, 11, 12, 7]}, {"rect": [7, 18, 10, 1]}], "z": 5},
     "paws": {"union": [{"rect": [7, 19, 4, 1]}, {"rect": [13, 19, 4, 1]}], "z": 6},
@@ -229,6 +233,7 @@
   "name": "familiar_up_stand",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 10], "neck": [12, 16]}},
   "regions": {
     "tail": {"union": [{"rect": [11, 14, 2, 1]}, {"rect": [10, 15, 4, 3]}, {"rect": [11, 18, 3, 1]}, {"rect": [11, 19, 2, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 16, 6, 1]}, {"rect": [8, 17, 8, 3]}], "z": 5},
@@ -260,6 +265,7 @@
   "name": "familiar_up_step_1",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 9], "neck": [12, 15]}},
   "regions": {
     "tail": {"union": [{"rect": [10, 13, 2, 1]}, {"rect": [9, 14, 4, 3]}, {"rect": [10, 17, 3, 1]}, {"rect": [10, 18, 2, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 15, 6, 1]}, {"rect": [8, 16, 8, 3]}], "z": 5},
@@ -291,6 +297,7 @@
   "name": "familiar_up_step_2",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 9], "neck": [12, 15]}},
   "regions": {
     "tail": {"union": [{"rect": [12, 13, 2, 1]}, {"rect": [11, 14, 4, 3]}, {"rect": [12, 17, 3, 1]}, {"rect": [12, 18, 2, 1]}], "z": 4},
     "body": {"union": [{"rect": [9, 15, 6, 1]}, {"rect": [8, 16, 8, 3]}], "z": 5},
@@ -322,6 +329,7 @@
   "name": "familiar_up_rest",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [12, 8], "neck": [12, 12]}},
   "regions": {
     "tail": {"union": [{"rect": [9, 17, 8, 1]}, {"rect": [8, 18, 10, 1]}, {"rect": [7, 19, 10, 1]}, {"rect": [8, 20, 7, 1]}], "z": 4},
     "body": {"union": [{"rect": [8, 12, 8, 1]}, {"rect": [7, 13, 10, 1]}, {"rect": [6, 14, 12, 1]}, {"rect": [5, 15, 14, 4]}, {"rect": [6, 19, 12, 1]}, {"rect": [8, 20, 8, 1]}], "z": 5},
@@ -352,6 +360,7 @@
   "name": "familiar_right_stand",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [14, 9], "neck": [14, 16]}},
   "regions": {
     "far_ear": {"union": [{"rect": [16, 3, 2, 1]}, {"rect": [16, 4, 3, 3]}, {"rect": [15, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [8, 18, 2, 3]}, {"rect": [11, 18, 2, 3]}], "z": 3},
@@ -390,6 +399,7 @@
   "name": "familiar_right_step_1",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [14, 8], "neck": [14, 15]}},
   "regions": {
     "far_ear": {"union": [{"rect": [16, 3, 2, 1]}, {"rect": [16, 4, 3, 3]}, {"rect": [15, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [7, 17, 2, 1]}, {"rect": [11, 17, 2, 2]}, {"rect": [8, 18, 2, 1]}], "z": 3},
@@ -428,6 +438,7 @@
   "name": "familiar_right_step_2",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [14, 8], "neck": [14, 15]}},
   "regions": {
     "far_ear": {"union": [{"rect": [16, 3, 2, 1]}, {"rect": [16, 4, 3, 3]}, {"rect": [15, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [4, 17, 2, 2]}, {"rect": [15, 17, 1, 1]}, {"rect": [15, 18, 2, 1]}, {"rect": [3, 19, 2, 1]}, {"rect": [16, 19, 2, 1]}], "z": 3},
@@ -466,6 +477,7 @@
   "name": "familiar_right_rest",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [15, 11], "neck": [12, 16]}},
   "regions": {
     "far_ear": {"union": [{"rect": [7, 8, 3, 1]}, {"rect": [7, 9, 5, 1]}, {"rect": [9, 10, 5, 1]}], "z": 2},
     "tail": {"union": [{"rect": [3, 18, 5, 1]}, {"rect": [3, 19, 11, 1]}, {"rect": [4, 20, 10, 1]}], "z": 4},
@@ -502,6 +514,7 @@
   "name": "familiar_left_stand",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [9, 9], "neck": [9, 16]}},
   "regions": {
     "far_ear": {"union": [{"rect": [6, 3, 2, 1]}, {"rect": [5, 4, 3, 3]}, {"rect": [6, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [11, 18, 2, 3]}, {"rect": [14, 18, 2, 3]}], "z": 3},
@@ -540,6 +553,7 @@
   "name": "familiar_left_step_1",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [9, 8], "neck": [9, 15]}},
   "regions": {
     "far_ear": {"union": [{"rect": [6, 3, 2, 1]}, {"rect": [5, 4, 3, 3]}, {"rect": [6, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [11, 17, 2, 2]}, {"rect": [15, 17, 2, 1]}, {"rect": [14, 18, 2, 1]}], "z": 3},
@@ -578,6 +592,7 @@
   "name": "familiar_left_step_2",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [9, 8], "neck": [9, 15]}},
   "regions": {
     "far_ear": {"union": [{"rect": [6, 3, 2, 1]}, {"rect": [5, 4, 3, 3]}, {"rect": [6, 7, 3, 3]}], "z": 2},
     "far_paws": {"union": [{"rect": [8, 17, 1, 1]}, {"rect": [18, 17, 2, 2]}, {"rect": [7, 18, 2, 1]}, {"rect": [6, 19, 2, 1]}, {"rect": [19, 19, 2, 1]}], "z": 3},
@@ -616,6 +631,7 @@
   "name": "familiar_left_rest",
   "size": [24, 24],
   "palette": "familiar",
+  "metadata": {"points": {"head": [8, 11], "neck": [11, 16]}},
   "regions": {
     "far_ear": {"union": [{"rect": [14, 8, 3, 1]}, {"rect": [12, 9, 5, 1]}, {"rect": [10, 10, 5, 1]}], "z": 2},
     "tail": {"union": [{"rect": [16, 18, 5, 1]}, {"rect": [10, 19, 11, 1]}, {"rect": [10, 20, 10, 1]}], "z": 4},
