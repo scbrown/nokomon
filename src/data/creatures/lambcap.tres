@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/lambcap_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/lambcap_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/takes_treats.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/lambcap.wav" id="sound"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"lambcap"
+species_name = "Lambcap"
+species_text = "Rings of mushrooms come up where it has grazed. Shepherds who count their flock at dusk find one too many."
+habits = "Curious. It comes over to whoever walks by. Mushrooms come up behind it."
+diet = "It eats grass and clover, and is glad of any treat."
+face = Vector2i(9, 12)
+affinity = &"Fungus"
+habitat = Array[StringName]([&"pasture"])
+base_max_hp = 33
+attack = 11
+defense = 11
+speed = 6
+trait_id = &"oiled_fleece"
+base_exp = 440
+learnset = Dictionary[StringName, int]({
+&"puffball": 1,
+&"stump_bump": 1,
+&"bitter_cap": 1,
+&"quiet_grazing": 1,
+&"fairy_ring": 6
+})
+evolves_to = &"ringram"
+evolution_level = 7
+behavior = "curious"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")

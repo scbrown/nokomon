@@ -1,11 +1,13 @@
 extends SceneTree
-## The three grown forms: art size, idle frames, planted feet and attachment points.
+## The grown forms: art size, idle frames, planted feet and attachment points.
 
 ## Grown form -> the creature it evolves from.
 const GROWN := {
 	"mossbarrow": "mossling",
 	"kilnvole": "cindervole",
 	"mirewarden": "brackenewt",
+	"levinback": "sparchin",
+	"ringram": "lambcap",
 }
 const SIZE := Vector2i(48, 48)
 

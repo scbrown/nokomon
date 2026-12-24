@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/sparchin_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gen/sparchin_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/calm_wary.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/sparchin.wav" id="sound"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]
+
+[resource]
+script = ExtResource("1")
+id = &"sparchin"
+species_name = "Sparchin"
+species_text = "It brushes through dry barley until its quills crackle. At night it lies down on the cold rails, and the iron takes the sparks."
+habits = "Shy. Stand still, and it lets you walk up."
+diet = "It eats beetles. Once tired, it takes a treat."
+face = Vector2i(9, 20)
+affinity = &"Electric"
+habitat = Array[StringName]([&"hedge", &"railway"])
+base_max_hp = 28
+attack = 12
+defense = 9
+speed = 12
+trait_id = &"storm_coat"
+base_exp = 460
+learnset = Dictionary[StringName, int]({
+&"static_prick": 1,
+&"burr_toss": 1,
+&"rail_spark": 1,
+&"bristle": 1,
+&"near_thunder": 6
+})
+evolves_to = &"levinback"
+evolution_level = 8
+behavior = "wary"
+recruitment = ExtResource("9")
+battle_texture = ExtResource("2")
+battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")

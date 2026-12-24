@@ -1,0 +1,290 @@
+class_name FieldJournal
+extends RefCounted
+## What the player knows about each species, as rules without nodes. Seeing one
+## gives its picture, watching it how it lives, battling it what hurts it, and
+## befriending it the rest. All of it is kept as facts of the world state, so a
+## save from before the journal could be read loads as it is.
+
+## Something new was written down, in words for the player.
+signal noted(line: String)
+
+const ITEM := &"field_journal"
+
+## Every fact is one of these and the ID of the species.
+const SEEN := "journal_seen_"
+const MET := "journal_met_"
+const WATCHED := "journal_watched_"
+const BATTLED := "journal_battled_"
+const FRIEND := "journal_friend_"
+
+## Where a species was first seen: the ID of a spawn that says where it lives, or
+## one of these.
+const PLACES: Dictionary[String, String] = {
+	"town": "In Brassleaf",
+	"forest": "In Fernwood",
+	"pool": "At the pool in Fernwood",
+	"hollow": "In the Hollow",
+	"lane": "In the west lane",
+	"friends": "Among your friends",
+}
+## How it was met.
+const WAYS: Dictionary[String, String] = {
+	"company": "It has come with you from the beginning.",
+	"came": "It came up to you by itself.",
+	"trusted": "You stood still until it let you come near.",
+	"reached": "You walked up to it.",
+	"charged": "It hunted you and charged.",
+	"helped": "You helped it, and it stayed with you.",
+	"watched": "It came to you while you kept quite still.",
+	"grew": "One of your friends grew into it.",
+	"rival": "Corin Vale sent it out against you.",
+	"guardian": "It stood between you and the spring.",
+	"earlier": "You met it before you wrote things down.",
+}
+const NOT_MET := "Only from a distance so far."
+
+## Friendships that a feature made without a battle, in saves from before the journal.
+const OLD_FRIENDS: Dictionary[StringName, StringName] = {&"brackenewt_joined": &"brackenewt"}
+const OLD_BATTLES: Dictionary[StringName, StringName] = {
+	&"rival_beaten": &"corin_vale", &"guardian_calmed": &"hollow_guardian",
+}
+
+var _facts: WorldState
+
+
+func _init(world_state: WorldState) -> void:
+	_facts = world_state
+
+
+# --- Reading ------------------------------------------------------------------
+
+
+func has_seen(species: StringName) -> bool:
+	return not str(_fact(SEEN, species, "")).is_empty()
+
+
+func has_met(species: StringName) -> bool:
+	return not str(_fact(MET, species, "")).is_empty()
+
+
+func has_watched(species: StringName) -> bool:
+	return _fact(WATCHED, species, false) == true
+
+
+func has_battled(species: StringName) -> bool:
+	return _fact(BATTLED, species, false) == true
+
+
+func has_befriended(species: StringName) -> bool:
+	return _fact(FRIEND, species, false) == true
+
+
+## Nothing is left to learn. Nobody befriends a species that never joins anyone, so
+## its page is full without that.
+func is_full(species: StringName) -> bool:
+	return has_watched(species) and has_battled(species) and (
+		has_befriended(species) or not can_befriend(species)
+	)
+
+
+func where(species: StringName) -> String:
+	var place := str(_fact(SEEN, species, ""))
+	var spawn := ContentCatalog.spawn(StringName(place))
+	if spawn != null and not spawn.whereabouts.is_empty():
+		return spawn.whereabouts[0].to_upper() + spawn.whereabouts.substr(1)
+	return PLACES.get(place, PLACES["forest"])
+
+
+func how(species: StringName) -> String:
+	return WAYS.get(str(_fact(MET, species, "")), NOT_MET)
+
+
+func seen_count() -> int:
+	return pages().filter(func(species: CreatureDefinition) -> bool: return has_seen(species.id)).size()
+
+
+## All species in the order in which a player can meet them, each followed by what
+## it grows into.
+static func pages() -> Array[CreatureDefinition]:
+	var first := ContentCatalog.creatures().filter(
+		func(species: CreatureDefinition) -> bool: return form_before(species.id) == null
+	)
+	first.sort_custom(func(one: CreatureDefinition, other: CreatureDefinition) -> bool:
+		var levels := [_first_level(one.id), _first_level(other.id)]
+		return one.id < other.id if levels[0] == levels[1] else levels[0] < levels[1]
+	)
+	var result: Array[CreatureDefinition] = []
+	for species: CreatureDefinition in first:
+		while species != null and not result.has(species):
+			result.append(species)
+			species = ContentCatalog.creature(species.evolves_to)
+	return result
+
+
+## What grows into this species, or null.
+static func form_before(species: StringName) -> CreatureDefinition:
+	for other in ContentCatalog.creatures():
+		if other.evolves_to == species:
+			return other
+	return null
+
+
+## Whether one can become a friend: by food or help, by growing up, or because it
+## comes along from the beginning.
+static func can_befriend(species: StringName) -> bool:
+	if ContentCatalog.creature(species).recruitment != null or form_before(species) != null:
+		return true
+	return _first_level(species) == 0
+
+
+## The affinities whose techniques hurt it more than others.
+static func hurt_by(species: CreatureDefinition) -> Array[AffinityDefinition]:
+	return ContentCatalog.affinities().filter(func(affinity: AffinityDefinition) -> bool:
+		return BattleRules.effectiveness_against(affinity.id, species) > 1.0
+	)
+
+
+## The affinities whose techniques hurt it less than others.
+static func resists(species: CreatureDefinition) -> Array[AffinityDefinition]:
+	return ContentCatalog.affinities().filter(func(affinity: AffinityDefinition) -> bool:
+		return BattleRules.effectiveness_against(affinity.id, species) < 1.0
+	)
+
+
+## The decisions that were made, in the order of the story.
+func decisions() -> Array[DecisionDefinition]:
+	return ContentCatalog.decisions().filter(
+		func(decision: DecisionDefinition) -> bool: return decision.is_made(_facts)
+	)
+
+
+# --- Writing ------------------------------------------------------------------
+
+
+## `place` is a spawn ID or a key of PLACES. Only the first sight counts.
+func note_seen(species: StringName, place: String) -> void:
+	if not has_seen(species):
+		_facts.set_fact(SEEN + species, place)
+		noted.emit("New in your Field Journal: %s." % _name(species))
+
+
+## `way` is a key of WAYS. Only the first meeting counts.
+func note_met(species: StringName, way: String) -> void:
+	assert(WAYS.has(way))
+	if not has_met(species):
+		_facts.set_fact(MET + species, way)
+
+
+func note_watched(species: StringName) -> void:
+	if not has_watched(species):
+		_facts.set_fact(WATCHED + species, true)
+		noted.emit("Field Journal: you have noted how %s lives." % _name(species))
+		_tell_if_full(species)
+
+
+## Everybody who stood on the field, on either side. `place` is where, as in
+## ExplorationWorld.battle_place().
+func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, place: String) -> void:
+	var ways := {BattleState.Kind.RIVAL: "rival", BattleState.Kind.GUARDIAN: "guardian"}
+	var names: PackedStringArray = []
+	var learned: Array[StringName] = []
+	for creature: CreatureInstance in opponents + fighters:
+		var species := creature.definition.id
+		if opponents.has(creature):
+			if not has_seen(species):
+				_facts.set_fact(SEEN + species, place)
+			note_met(species, ways.get(kind, "reached"))
+		if not has_battled(species):
+			_facts.set_fact(BATTLED + species, true)
+			names.append(_name(species))
+			learned.append(species)
+	if not names.is_empty():
+		var whom := " and ".join(names) if names.size() < 3 else "%d kinds of creatures" % names.size()
+		noted.emit("Field Journal: you have noted what hurts %s." % whom)
+	for species in learned:
+		_tell_if_full(species)
+
+
+## Call this with everybody who belongs to the player, as often as you like. Who
+## lives with a creature also knows how it lives.
+func note_friends(friends: Array[CreatureInstance]) -> void:
+	if seen_count() == 0:
+		_catch_up()
+	for friend in friends:
+		_note_friend(friend.definition.id, _way_of_friend(friend.definition))
+
+
+func _note_friend(species: StringName, way: String, place := "") -> void:
+	if has_befriended(species):
+		return
+	if not has_seen(species):
+		if place.is_empty():
+			place = {"company": "town", "helped": "pool", "grew": "friends"}.get(way, "forest")
+		_facts.set_fact(SEEN + species, place)
+	note_met(species, way)
+	_facts.set_fact(WATCHED + species, true)
+	_facts.set_fact(FRIEND + species, true)
+	_tell_if_full(species)
+
+
+## For a friend whom nobody has written about before.
+static func _way_of_friend(definition: CreatureDefinition) -> String:
+	if form_before(definition.id) != null:
+		return "grew"
+	if definition.recruitment == null:
+		return "company"
+	if definition.observation != null or definition.recruitment.kind == RecruitmentCondition.Kind.OBSERVE:
+		return "watched"
+	return "helped" if definition.recruitment.kind == RecruitmentCondition.Kind.HELP else "earlier"
+
+
+## What an older save tells about friendships and battles. Only for a journal that
+## is still empty: in any other, a friendship may have come without a battle.
+func _catch_up() -> void:
+	for spawn in ContentCatalog.spawns():
+		if _facts.get_fact(spawn.fact()):
+			_note_friend(spawn.creature, "earlier", spawn.id)
+			_facts.set_fact(BATTLED + spawn.creature, true)
+	for fact in OLD_FRIENDS:
+		if _facts.get_fact(fact):
+			_note_friend(OLD_FRIENDS[fact], "helped")
+	for fact in OLD_BATTLES:
+		if not _facts.get_fact(fact):
+			continue
+		var encounter := ContentCatalog.encounter(OLD_BATTLES[fact])
+		var is_guardian := encounter.kind == BattleState.Kind.GUARDIAN
+		for opponent in encounter.creatures:
+			if not has_seen(opponent.species):
+				_facts.set_fact(SEEN + opponent.species, "hollow" if is_guardian else "town")
+			note_met(opponent.species, "guardian" if is_guardian else "rival")
+			_facts.set_fact(BATTLED + opponent.species, true)
+			if is_guardian:
+				_facts.set_fact(WATCHED + opponent.species, true)
+
+
+func _tell_if_full(species: StringName) -> void:
+	if is_full(species):
+		noted.emit("The page of %s is full. You press a leaf into it." % _name(species))
+
+
+func _fact(kind: String, species: StringName, default_value: Variant) -> Variant:
+	return _facts.get_fact(StringName(kind + species), default_value)
+
+
+static func _name(species: StringName) -> String:
+	return ContentCatalog.creature(species).species_name
+
+
+## The lowest level at which one is met in the world; 0 for whoever comes along from
+## the beginning.
+static func _first_level(species: StringName) -> int:
+	var levels: Array[int] = []
+	for spawn in ContentCatalog.spawns():
+		if spawn.creature == species:
+			levels.append(spawn.lowest_level)
+	for encounter in ContentCatalog.encounters():
+		if encounter.kind == BattleState.Kind.GUARDIAN:
+			for opponent in encounter.creatures:
+				if opponent.species == species:
+					levels.append(opponent.level)
+	return levels.min() if not levels.is_empty() else 0

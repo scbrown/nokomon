@@ -8,8 +8,8 @@ the running game.
 
 | File | What it shows |
 | --- | --- |
-| [`measurements.md`](measurements.md) | length, size, peak and loudness of all 56 files, and the step at each loop's seam |
-| [`calls.png`](calls.png) | the spectra of the ten calls; grown creatures beside their first form |
+| [`measurements.md`](measurements.md) | length, size, peak and loudness of all 62 files, and the step at each loop's seam |
+| [`calls.png`](calls.png) | the spectra of the fifteen calls; grown creatures beside their first form |
 | [`heard.md`](heard.md) | what was heard, and when, during a scripted walk, a battle and the ending |
 | [`heard.ogg`](heard.ogg), [`heard.png`](heard.png) | what came out of the game meanwhile, and its spectrum |
 | `start-menu.png`, `pause-menu.png` | the volumes in both menus |
@@ -18,7 +18,7 @@ the running game.
 
 ## Results
 
-- **Files:** 56 files, 4.3 MB in the repository. The highest peak is 7.4 dB below full
+- **Files:** 62 files, 4.7 MB in the repository. The highest peak is 7.4 dB below full
   scale. Every file that does not loop begins and ends at zero.
 - **Loops:** the step from the last sample to the first is smaller than the largest one
   percent of steps inside each loop, so the seam is no louder than the sound itself.

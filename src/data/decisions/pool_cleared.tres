@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/brackenewt_idle_0.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pool_cleared"
+sort_order = 10
+fact = &"pool_snags_cleared"
+value = "3"
+title = "The choked pool"
+made_for = "For Brackenewt"
+outcome = "You cleared its pool with your own hands instead of battling it."
+price = "an afternoon, and dry boots."
+picture = ExtResource("2")

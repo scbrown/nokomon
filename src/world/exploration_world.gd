@@ -3,6 +3,8 @@ extends Node2D
 
 ## The player wants to change who travels along.
 signal sanctuary_requested
+## An encounter with a wild creature begins.
+signal creature_met(creature: VisibleCreature)
 
 ## Stable ID of this map in save data; it is not shown to the player.
 const REGION_ID := &"brassleaf_fernwood"
@@ -24,6 +26,10 @@ const TOWN_EDGE := 1096
 const HOLLOW_X := 1920
 const HOLLOW_ENTRANCE_TOP := 400
 const HOLLOW_ENTRANCE_BOTTOM := 620
+## The lane west of Brassleaf lies far below the map and the night around the clinic's
+## rooms, see west_lane.gd.
+const LANE_CORNER := Vector2(576, 5376)
+const LANE_SIZE := Vector2(1344, 864)
 const HOLLOW_GROUND := Color("#172422")
 
 var player: PlayerController
@@ -108,6 +114,8 @@ func reward_friendship(friend: CreatureInstance) -> void:
 ## What lies around a battle that begins where the player stands: town, forest or
 ## hollow.
 func battle_place() -> StringName:
+	if is_in_lane(player.position):
+		return &"forest"
 	if player.position.x >= HOLLOW_X:
 		return &"hollow"
 	return &"town" if player.position.x < TOWN_EDGE else &"forest"
@@ -116,6 +124,7 @@ func battle_place() -> StringName:
 ## Battle a wild creature of the world. Whoever takes the place of a defeated one
 ## is a level higher.
 func start_encounter(found: VisibleCreature) -> StringName:
+	creature_met.emit(found)
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
 	var result := await battle([wild], BattleState.Kind.WILD)
 	if result == &"won":
@@ -152,7 +161,13 @@ func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
 
 ## The settlement and the surroundings of the clinic.
 func is_safe_ground(position_value: Vector2) -> bool:
+	if is_in_lane(position_value):
+		return false
 	return position_value.x < SETTLEMENT_RIGHT or position_value.distance_to(CLINIC_DOOR) < CLINIC_PEACE
+
+
+static func is_in_lane(position_value: Vector2) -> bool:
+	return Rect2(LANE_CORNER, LANE_SIZE).has_point(position_value)
 
 
 func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:

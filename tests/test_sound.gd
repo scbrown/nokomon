@@ -13,6 +13,7 @@ const MORE_EVENTS: Dictionary[StringName, String] = {&"left": "battle/switch", &
 const PLACES: Dictionary[Vector2, Array] = {
 	Vector2(430, 500): ["town", "town_water", "town_still"],
 	Vector2(1200, 500): ["fernwood", "fernwood", "fernwood"],
+	ExplorationWorld.LANE_CORNER + Vector2(500, 400): ["farmland", "farmland", "farmland"],
 	Vector2(1662, 860): ["pool_low", "pool_dry", "pool_full"],
 	Vector2(2400, 500): ["hollow", "hollow", "hollow"],
 }

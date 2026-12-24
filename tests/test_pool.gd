@@ -94,7 +94,9 @@ func _clear_two() -> void:
 	await _walk("move_right", 2)
 	await _physics(_ticks(Pool.WORK_SECONDS * 1.5))
 	_expect_stage(0)
-	_expect(not FileAccess.file_exists(_path), "nothing to save yet")
+	# The journal may have been saved meanwhile.
+	var early := SaveStore.new(_path).load_save()
+	_expect(early == null or early.world.get_fact(Pool.SNAGS_CLEARED, 0) == 0, "no snag to save yet")
 
 	# Patience.
 	var distance := _newt_distance()

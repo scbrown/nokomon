@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/world/exploration_world.tscn" id="2_world"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/ui/controls/touch_controls.gd" id="10_touch"]
 [ext_resource type="Script" path="res://src/ui/notice/notice_line.gd" id="7_notice"]
 [ext_resource type="Script" path="res://src/ui/pause/pause_menu.gd" id="8_pause"]
+[ext_resource type="Script" path="res://src/ui/journal/journal_screen.gd" id="9_journal"]
 [ext_resource type="LabelSettings" path="res://src/ui/theme/prompt_letters.tres" id="9_letters"]
 
 [node name="Main" type="Node"]
@@ -67,6 +68,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_party")
+
+[node name="JournalScreen" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_journal")
 
 [node name="BattleScreen" parent="Interface" instance=ExtResource("4_battle")]
 anchors_preset = 15

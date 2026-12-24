@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/sluice_town.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"water_to_town"
+sort_order = 30
+fact = &"water_goes_to"
+value = "town"
+title = "The water of the spring"
+made_for = "For Brassleaf"
+outcome = "The mill turns and the garden lives. Nobody carries water up the hill any more."
+price = "the pool dried out, and its wild Brackenewts are gone."
+picture = ExtResource("2")

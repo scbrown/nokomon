@@ -38,7 +38,7 @@ static func sentence(event: BattleEvent, who: String, opponent: String, treat: S
 		&"damage":
 			if ContentCatalog.status(data.cause) != null:
 				return "%s loses %d HP from being %s." % [who, data.amount, _status(data.cause)]
-			return "%s loses %d HP.%s" % [who, data.amount, _remark(data.effectiveness)]
+			return "%s loses %d HP.%s" % [who, data.amount, _remark(data.effectiveness) + _worse(data.get("weakness", &""))]
 		&"heal":
 			if data.amount == 0:
 				return "%s is in full health already." % who
@@ -90,6 +90,11 @@ static func _remark(effectiveness: float) -> String:
 	if effectiveness > 1.0:
 		return " It works very well!"
 	return " It does not do much." if effectiveness < 1.0 else ""
+
+
+## A status that made the blow heavier, such as Soaked against Electric.
+static func _worse(weakness: StringName) -> String:
+	return "" if weakness.is_empty() else " Being %s makes it worse." % _status(weakness)
 
 
 ## Names the trait behind an event. A move has just been named.

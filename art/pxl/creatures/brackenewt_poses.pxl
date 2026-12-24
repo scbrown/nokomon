@@ -1,0 +1,124 @@
+// Brackenewt in battle: one key frame each for winding up, striking, being hit, using its
+// Instinct and being spent. The creature is the one of brackenewt.pxl, with its colors and
+// size; its feet stay on the same line. It looks left, so forward is left.
+// An outline is its shape moved one pixel each way.
+{type:'palette',name:'brackenewt_poses',colors:{
+  _:'transparent',
+  tail_outline:'#172422', tail:'#6f9d55', tail_light:'#9dbc73', leg_outline:'#172422', leg:'#6f9d55', body_outline:'#172422', skin:'#6f9d55', skin_light:'#9dbc73', belly:'#e2d3ad', arm_outline:'#172422', arm:'#6f9d55', head_outline:'#172422', head:'#9dbc73', crown:'#6f9d55', glint:'#e2d3ad', eye:'#172422', mouth:'#e2d3ad', gape:'#172422'}}
+
+// Low on all fours, tail coiled up behind it like a spring.
+{type:'sprite',name:'brackenewt_windup',size:[32,32],palette:'brackenewt_poses',
+metadata:{points:{head:[11,14],neck:[14,20]}},regions:{
+  tail:{polygon:[[20,21],[24,18],[25,13],[23,9],[19,8],[18,10],[21,11],[22,14],[20,17],[17,19]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{line:[[21,18],[23,15],[23,11],[20,9]],z:3},
+  leg:{union:[{polygon:[[20,22],[25,22],[26,25],[20,25]]},{rect:[12,23,3,3]}],z:5},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:4},
+  skin:{ellipse:[18,20,7,4],z:7},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:6},
+  skin_light:{polygon:[[13,17],[20,17],[22,20],[15,20]],z:8},
+  belly:{rect:[13,22,6,2],round:1,z:9},
+  arm:{polygon:[[8,21],[11,21],[9,25],[5,25]],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  head:{ellipse:[10,17,6,4],z:13},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:12},
+  crown:{base:{ellipse:[10,17,6,4]},subtract:[{ellipse:[9,17,6,3]}],z:14},
+  glint:{points:[[7,17],[13,17]],z:15},
+  eye:{union:[{rect:[6,17,1,1]},{rect:[14,17,1,1]},{line:[[5,15],[7,16]]},{line:[[15,15],[13,16]]}],z:16},
+  mouth:{rect:[8,19,4,1],z:17},
+}}
+
+// Springs forward with an open mouth, tail straight out behind.
+{type:'sprite',name:'brackenewt_strike',size:[32,32],palette:'brackenewt_poses',
+metadata:{points:{head:[8,7],neck:[12,13]}},regions:{
+  tail:{polygon:[[18,15],[24,11],[28,7],[30,6],[30,8],[27,13],[23,17],[19,19]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{line:[[21,14],[26,10],[29,7]],z:3},
+  leg:{union:[{polygon:[[18,18],[23,19],[27,23],[26,25],[22,24],[17,21]]},{polygon:[[14,19],[17,20],[14,25],[11,25]]}],z:5},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:4},
+  skin:{polygon:[[8,12],[16,11],[23,15],[22,20],[15,21],[9,18]],z:7},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:6},
+  skin_light:{polygon:[[12,12],[18,13],[21,15],[17,16]],z:8},
+  belly:{polygon:[[9,17],[15,17],[19,19],[15,20],[11,19]],z:9},
+  arm:{union:[{polygon:[[8,16],[10,18],[5,21],[2,21],[3,19]]},{points:[[1,20]]}],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  head:{ellipse:[7,11,6,5],z:13},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:12},
+  crown:{base:{ellipse:[7,11,6,5]},subtract:[{ellipse:[6,11,6,4]}],z:14},
+  gape:{ellipse:[6,13,3,2],z:15},
+  glint:{points:[[3,9],[11,9]],z:16},
+  eye:{union:[{rect:[4,9,1,2]},{rect:[10,9,1,2]},{line:[[2,7],[4,8]]},{line:[[12,7],[10,8]]}],z:17},
+  mouth:{rect:[5,15,4,1],z:18},
+}}
+
+// Thrown back on one foot, arms and tail flying.
+{type:'sprite',name:'brackenewt_hit',size:[32,32],palette:'brackenewt_poses',
+metadata:{points:{head:[18,4],neck:[18,11]}},regions:{
+  tail:{polygon:[[20,18],[24,20],[28,19],[29,16],[30,17],[29,21],[25,24],[20,22]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{line:[[22,20],[27,21],[29,18]],z:3},
+  leg:{union:[{polygon:[[12,19],[15,21],[10,23],[6,21],[7,19]]},{polygon:[[18,20],[22,21],[21,25],[16,25],[17,23]]}],z:5},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:4},
+  skin:{polygon:[[15,10],[21,10],[23,15],[22,20],[17,22],[13,19],[13,14]],z:7},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:6},
+  skin_light:{polygon:[[18,11],[20,12],[21,17],[19,17]],z:8},
+  belly:{polygon:[[14,13],[18,13],[18,18],[15,19],[14,17]],z:9},
+  arm:{union:[{polygon:[[14,13],[8,13],[4,10],[3,12],[8,16],[14,16]]},{polygon:[[21,12],[25,11],[28,8],[29,10],[26,14],[22,15]]}],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  head:{ellipse:[18,7,7,4],z:13},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:12},
+  crown:{base:{ellipse:[18,7,7,4]},subtract:[{ellipse:[17,7,7,3]}],z:14},
+  gape:{rect:[16,9,3,2],z:15},
+  glint:{points:[[13,7]],z:16},
+  eye:{union:[{line:[[13,5],[15,6]]},{line:[[13,7],[15,6]]},{line:[[22,5],[20,6]]},{line:[[22,7],[20,6]]}],z:17},
+}}
+
+// Stands with its eyes closed and its arms folded, tail curled in.
+{type:'sprite',name:'brackenewt_instinct',size:[32,32],palette:'brackenewt_poses',
+metadata:{points:{head:[11,5],neck:[12,13]}},regions:{
+  tail:{polygon:[[18,21],[23,19],[26,15],[26,9],[23,6],[20,7],[20,10],[22,10],[23,9],[24,13],[22,16],[17,17]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{line:[[20,19],[24,16],[25,11],[23,7]],z:3},
+  leg:{union:[{polygon:[[8,21],[11,23],[9,25],[4,25],[5,23]]},{polygon:[[14,22],[18,22],[20,25],[13,25]]}],z:5},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:4},
+  skin:{union:[{ellipse:[13,18,6,5]},{rect:[9,13,8,5]}],z:7},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:6},
+  skin_light:{polygon:[[14,14],[17,15],[18,19],[16,22]],z:8},
+  belly:{ellipse:[11,18,3,4],z:9},
+  arm:{union:[{polygon:[[7,15],[10,17],[12,18],[11,20],[8,19],[6,17]]},{polygon:[[17,15],[15,17],[13,18],[14,20],[17,19],[19,17]]}],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  head:{ellipse:[11,9,8,4],z:13},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:12},
+  crown:{base:{ellipse:[11,9,8,4]},subtract:[{ellipse:[10,9,8,3]}],z:14},
+  glint:{points:[[7,10],[15,10]],z:15},
+  eye:{union:[{points:[[5,9],[6,10],[7,10],[8,9]]},{points:[[13,9],[14,10],[15,10],[16,9]]}],z:16},
+  mouth:{rect:[9,12,4,1],z:17},
+}}
+
+// Flat out on its belly.
+{type:'sprite',name:'brackenewt_spent',size:[32,32],palette:'brackenewt_poses',
+metadata:{points:{head:[8,17],neck:[14,22]}},regions:{
+  tail:{polygon:[[20,21],[25,20],[28,17],[30,18],[29,22],[25,25],[20,25]],z:2},
+  tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:1},
+  tail_light:{line:[[22,22],[26,21],[29,18]],z:3},
+  leg:{union:[{rect:[18,23,5,2]},{rect:[12,23,4,2]}],z:5},
+  leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:4},
+  skin:{ellipse:[16,21,8,4],z:7},
+  body_outline:{union:[{from:'skin',transform:'translate(1,0)'},{from:'skin',transform:'translate(-1,0)'},{from:'skin',transform:'translate(0,1)'},{from:'skin',transform:'translate(0,-1)'}],z:6},
+  skin_light:{polygon:[[14,18],[20,19],[22,21],[16,21]],z:8},
+  belly:{rect:[12,24,6,1],z:9},
+  arm:{polygon:[[8,22],[12,22],[11,25],[4,25],[5,23]],z:11},
+  arm_outline:{union:[{from:'arm',transform:'translate(1,0)'},{from:'arm',transform:'translate(-1,0)'},{from:'arm',transform:'translate(0,1)'},{from:'arm',transform:'translate(0,-1)'}],z:10},
+  head:{ellipse:[8,20,7,4],z:13},
+  head_outline:{union:[{from:'head',transform:'translate(1,0)'},{from:'head',transform:'translate(-1,0)'},{from:'head',transform:'translate(0,1)'},{from:'head',transform:'translate(0,-1)'}],z:12},
+  crown:{base:{ellipse:[8,20,7,4]},subtract:[{ellipse:[7,20,7,3]}],z:14},
+  glint:{points:[[4,21],[12,21]],z:15},
+  eye:{union:[{rect:[3,20,3,1]},{rect:[11,20,3,1]}],z:16},
+  mouth:{rect:[6,22,4,1],z:17},
+}}
+
+{type:'animation',name:'brackenewt_windup',frames:['brackenewt_windup'],duration:1000,loop:false}
+{type:'animation',name:'brackenewt_strike',frames:['brackenewt_strike'],duration:1000,loop:false}
+{type:'animation',name:'brackenewt_hit',frames:['brackenewt_hit'],duration:1000,loop:false}
+{type:'animation',name:'brackenewt_instinct',frames:['brackenewt_instinct'],duration:1000,loop:false}
+{type:'animation',name:'brackenewt_spent',frames:['brackenewt_spent'],duration:1000,loop:false}

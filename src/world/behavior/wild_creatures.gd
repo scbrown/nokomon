@@ -181,6 +181,7 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	creature.position = spawn.position
 	if spawn.roams:
 		creature.behavior_rules = _make_behavior(definition.behavior, spawn)
+	creature.add_to_group(VisibleCreature.WILD)
 	creature.approached.connect(_on_approached.bind(creature).unbind(2))
 	if not spawn.after.is_empty():
 		creature.leave(spawn.return_seconds)

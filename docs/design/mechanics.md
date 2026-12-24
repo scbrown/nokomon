@@ -58,8 +58,11 @@ change it.
   the two battles. `test_route_balance.gd` plays the whole way; its minutes are an
   estimate (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
-  level 8, Brackenewt to Mirewarden at level 8. Ampust, Srmimilghel and Gloamoth
-  have none yet; the first two are the owner's own designs.
+  level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
+  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth and Galewit have none
+  yet; the first two are the owner's own designs.
+- **Creatures of the farmland:** Electric, Fungus and Air, in a lane west of the town
+  until the farms are there. Who they are and why: [farm-creatures.md](farm-creatures.md).
 
 ## Battle rules
 
@@ -100,7 +103,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 | --- | --- |
 | Scorched | Loses 1/12 of maximum HP each turn; its techniques deal 3/4 of the damage |
 | Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
-| Soaked | Speed is halved; takes 1.5x from Electric. Ends Scorched |
+| Soaked | Speed is halved; takes 1.5x from Electric, and the battle says so. Ends Scorched |
 | Rooted | Cannot switch or withdraw for 3 turns |
 | Dazed | Cannot use an Instinct for 3 turns |
 | Drowsy | Misses its next turn, then recovers |
@@ -114,7 +117,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   (heals or guards from half HP down, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
   three times for each creature: without that limit a healer holds out for ever.
-  Otherwise it uses the technique with the most power, counting affinity, plus 4
+  Otherwise it uses the technique with the most power, counting affinity and a status
+  that makes it worse (Soaked against Electric), plus 4
   if its status or lowered stage would work. It knows only what a player could
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
@@ -217,6 +221,8 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 - **Wary:** watches, then runs when the player comes close, hides, and returns
   after a few seconds. Whoever stands still for a second while it watches or runs
   is trusted and may walk up to it.
+- **Leading away:** Galewit alone, see [farm-creatures.md](farm-creatures.md). Its spawn
+  is wary in the data, and `nest_watch.gd` gives it a `DecoyBehavior`.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
   back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
   the player starts the encounter. Stepping aside or leaving its home avoids it.
@@ -240,6 +246,36 @@ withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
 stronger one of their kind moves in. These have `always_another`: they come again even
 when they were befriended, so that whoever befriends everybody can still find a battle.
 Levels start again after a restart (**Proposal**).
+
+## The Field Journal
+
+USE on the Field Journal in the satchel opens it: two pages for each species and two
+for what the player has decided. Learning about creatures is worth something here,
+because what a page says helps the next time (all of this is a **Proposal**).
+
+| What the player does | What the journal then knows |
+| --- | --- |
+| See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
+| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, the rival sent it out |
+| Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
+| Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
+| Win its friendship | Its story, its trait and what it grows into |
+
+- **Three ways, not one.** Watching, battling and befriending each fill a part that
+  the others leave open, so no page is full after one battle. Watching asks for the
+  same thing that wins a wary creature: to stand still. Walking on interrupts it and
+  loses nothing. A small notebook over the player's head shows that it counts.
+- **No numbers.** The page says "Stand still for a moment", not how long, and names
+  affinities instead of factors.
+- **Hints in pencil.** An empty part says how to fill it, and never what will be there.
+- **A pressed leaf** goes into a page once nothing is missing. Antlermoth belongs to
+  nobody, so its page is full without friendship.
+- **What the player decided** is told with whom it was for, what came of it and what it
+  cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
+- **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
+  journal are only a first proposal for the owner, taken from their `species_text`.
+- **Older saves** know the friendships and the battles with Corin and Antlermoth from
+  the facts they already have. Those pages say that they were met earlier.
 
 ## Data and code: who may touch what
 
@@ -413,7 +449,20 @@ Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of wh
 it wears there, or empty), `party_explained`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
-the spawn ID, such as `befriended_mossling`.
+the spawn ID, such as `befriended_mossling`. The journal adds `journal_seen_` (a spawn
+ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
+`journal_watched_`, `journal_battled_` and `journal_friend_`, each with the species ID.
+
+**The Field Journal.** `session.journal` (`src/game/field_journal.gd`) holds the rules
+and is replaced with the world state when a save is loaded. The world feature
+`field_notes.gd` notes who is seen and watched: every `VisibleCreature` in the group
+`VisibleCreature.WILD`. `world.creature_met` tells it of encounters, and `main.gd` notes
+each battle. Friends are noted before every save. A new species gets its page
+by itself; give it `habits` and `diet` in its `CreatureDefinition`, and check that they
+say what the engine does. A new decision is a file in `src/data/decisions/`
+(`DecisionDefinition`): the fact, its value, and the words. The screen
+(`src/ui/journal/journal_screen.gd`) only shows what is there. `notice.add(line)` shows
+a line on the HUD once the present one is gone.
 
 **The water decision.** `WaterDecision` (`src/game/water_decision.gd`) reads
 `water_goes_to` and holds what the rival and the familiar say about each result,
@@ -506,6 +555,10 @@ out of reach of every feature. `ClinicInside.area_at(place)` tells whether a pla
 is there. While the player is, `PlayerController.indoor_limits` takes the place of
 the world's limits, so ask `world.player.limit_step(from, to)` where the player
 may be. `world.place_player` always leads back out into the world.
+The lane west of the town (`west_lane.gd`) works the same way, at y 5376 to 6240,
+below the night around the clinic's rooms;
+`ExplorationWorld.is_in_lane(place)` tells whether a place is there. Its creatures are
+ordinary spawns.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
@@ -577,6 +630,44 @@ most twice a second. Antlermoth stands roused and lowers its antlers as soon as 
 intent is a guard, so the player sees it before choosing (`BattleActor.STANCES`).
 Corin is seen when he sends out his first creature and when the battle ends.
 
+**Poses and weight** (all of this is **Proposal**). Every creature has five poses,
+`windup`, `strike`, `hit`, `instinct` and `spent`:
+
+- The .pxl creatures have one key frame each, `assets/gen/poses/<creature>_<pose>.png`,
+  listed in `CreatureDefinition.battle_poses`. One frame is enough, because the motion
+  between them comes from the screen.
+- Ampust and Srmimilghel are never redrawn. `MovedPicture` makes their poses while the
+  game runs: it leaves out, repeats and moves whole pixels of the picture, so that it
+  squashes, stretches and leans over its feet. No pixel in a pose is new, and the files
+  stay as they are. Any creature without key frames gets its poses this way.
+- Cosmetics follow the poses, through the points of a key frame or through
+  `MovedPicture.moved()`.
+
+`BattleScreen` plays each event with one tween whose steps run side by side. The
+motions happen while the line is read, which is why more of them cost no time:
+
+- A strike winds up while its line is read and arrives at the very end, so that the blow
+  falls exactly when the next event, the damage, begins. The attacker goes back meanwhile.
+- How well a hit works is seen by shape, not by color. At 2x: a wide ring of rays, a stop
+  of 0.1 seconds, a long recoil and a small shake of the view. At half: a small arc and
+  three falling chips, and hardly any recoil. The effect of the affinity stays in both.
+- A friend is called with **a brass tag on a ribbon**, thrown to the place where it is to
+  stand. The friend knows its tag and leaps to where it lands. Nobody is kept in
+  anything: that would not fit friends who come along because they want to. Wild creatures
+  leap out of the wild, and the guardian falls heavily.
+- No event may take longer than it did before the poses. `tests/test_battle_weight.gd`
+  holds that, and `tests/tools/measure_turns.gd` prints whole turns.
+- Each new press of confirm, cancel, the mouse button or a finger skips to the end of the
+  present event. Holding it still hurries.
+
+**Shaking and Flashes** is an option of the pause menu (`src/game/settings.gd`). It is not
+in the start menu, which has no room for a sixth entry; nobody gets into a battle before
+the pause menu can be opened. Off means that the view never shakes, nobody brightens and the
+bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
+lost that a player has to know. Until the player chooses, it follows the system's wish
+for less motion, where the system tells. It is kept in `settings.cfg` beside the save and
+not in it, because it belongs to the device and not to the story (**Proposal**).
+
 ## Map
 
 World size 2880 x 1088. Each feature stays inside its own area. The scenery keeps
@@ -585,6 +676,7 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
+| Way to the west lane | 0 to 15, 390 to 600 | west lane, nest watch; the lane lies below the world |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -765,7 +857,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 | Town | `town`: wind, somebody hammers | `town_water`: brook and mill wheel | `town_still`: more wind, a loose shutter |
 | Pool | `pool_low`: a slow drip; cleared, `pool_full` | `pool_dry`: dry reeds, cracking mud | `pool_full`: water, bubbles, croaks |
 
-  Fernwood and the sanctuary share one, and the Hollow and the clinic have their own.
+  Fernwood and the sanctuary share one, and the Hollow, the clinic and the west lane
+  (`farmland`: open wind, a lark) have their own.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Music:** one melody in the start menu and one in the closing scene, each played once
   (**Proposal**). The world and battles have none.

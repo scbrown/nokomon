@@ -22,6 +22,14 @@
 [ext_resource type="Texture2D" path="res://assets/gen/satchel_scroll_track.png" id="20_6giyp"]
 [ext_resource type="Texture2D" path="res://assets/gen/satchel_window.png" id="21_auw33"]
 [ext_resource type="FontFile" path="res://assets/fonts/galmuri9.fnt" id="22_rbqry"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_cover.png" id="journal_cover_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_page_left.png" id="journal_page_left_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_page_right.png" id="journal_page_right_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_page_turning.png" id="journal_page_turning_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_tab.png" id="journal_tab_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_tab_empty.png" id="journal_tab_empty_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_tab_open.png" id="journal_tab_open_png"]
+[ext_resource type="Texture2D" path="res://assets/gen/journal_mount.png" id="journal_mount_png"]
 
 [sub_resource type="StyleBoxTexture" id="button_disabled"]
 content_margin_left = 12.0
@@ -424,6 +432,110 @@ texture_margin_bottom = 12.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxTexture" id="journal_cover"]
+content_margin_left = 15.0
+content_margin_top = 15.0
+content_margin_right = 15.0
+content_margin_bottom = 15.0
+texture = ExtResource("journal_cover_png")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_page_left"]
+content_margin_left = 36.0
+content_margin_top = 24.0
+content_margin_right = 36.0
+content_margin_bottom = 24.0
+texture = ExtResource("journal_page_left_png")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_page_right"]
+content_margin_left = 36.0
+content_margin_top = 24.0
+content_margin_right = 36.0
+content_margin_bottom = 24.0
+texture = ExtResource("journal_page_right_png")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_page_turning"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("journal_page_turning_png")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_tab"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+texture = ExtResource("journal_tab_png")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_tab_empty"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+texture = ExtResource("journal_tab_empty_png")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_tab_open"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+texture = ExtResource("journal_tab_open_png")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="journal_mount"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+texture = ExtResource("journal_mount_png")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [resource]
 default_font = ExtResource("22_rbqry")
 default_font_size = 20
@@ -472,6 +584,34 @@ InkLabel/base_type = &"Label"
 InkLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 Label/colors/font_color = Color(0.91764706, 0.85882354, 0.70980394, 1)
 Label/constants/line_spacing = 0
+JournalCover/base_type = &"PanelContainer"
+JournalCover/styles/panel = SubResource("journal_cover")
+JournalMount/base_type = &"PanelContainer"
+JournalMount/styles/panel = SubResource("journal_mount")
+JournalPageLeft/base_type = &"PanelContainer"
+JournalPageLeft/styles/panel = SubResource("journal_page_left")
+JournalPageRight/base_type = &"PanelContainer"
+JournalPageRight/styles/panel = SubResource("journal_page_right")
+JournalPageTurning/base_type = &"PanelContainer"
+JournalPageTurning/styles/panel = SubResource("journal_page_turning")
+JournalTab/base_type = &"Button"
+JournalTab/styles/disabled = SubResource("journal_tab")
+JournalTab/styles/focus = SubResource("journal_tab_open")
+JournalTab/styles/hover = SubResource("journal_tab")
+JournalTab/styles/normal = SubResource("journal_tab")
+JournalTab/styles/pressed = SubResource("journal_tab")
+JournalTabEmpty/base_type = &"Button"
+JournalTabEmpty/styles/disabled = SubResource("journal_tab_empty")
+JournalTabEmpty/styles/focus = SubResource("journal_tab_open")
+JournalTabEmpty/styles/hover = SubResource("journal_tab")
+JournalTabEmpty/styles/normal = SubResource("journal_tab_empty")
+JournalTabEmpty/styles/pressed = SubResource("journal_tab_empty")
+JournalTabOpen/base_type = &"Button"
+JournalTabOpen/styles/disabled = SubResource("journal_tab_open")
+JournalTabOpen/styles/focus = SubResource("journal_tab_open")
+JournalTabOpen/styles/hover = SubResource("journal_tab")
+JournalTabOpen/styles/normal = SubResource("journal_tab_open")
+JournalTabOpen/styles/pressed = SubResource("journal_tab_open")
 LargeBrassLabel/base_type = &"LargeLabel"
 LargeBrassLabel/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
 LargeButton/base_type = &"Button"
@@ -506,6 +646,8 @@ NoticeLabel/base_type = &"Label"
 NoticeLabel/styles/normal = SubResource("tab")
 PaperFrame/base_type = &"PanelContainer"
 PaperFrame/styles/panel = SubResource("frame_items")
+PencilLabel/base_type = &"Label"
+PencilLabel/colors/font_color = Color(0.3529412, 0.27058825, 0.20392157, 1)
 PictureFrame/base_type = &"PanelContainer"
 PictureFrame/styles/panel = SubResource("note_12_12_0")
 PocketButton/base_type = &"CardButton"

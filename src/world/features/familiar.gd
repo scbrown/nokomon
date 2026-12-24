@@ -131,6 +131,8 @@ func line_at(place: Vector2) -> String:
 			return "{name} hides behind your boots. The clinic smells of soap."
 		ClinicInside.Area.SANCTUARY:
 			return "{name} sits down in the grass and watches the others over the tips of its ears."
+	if ExplorationWorld.is_in_lane(place):
+		return "{name} rolls in the grass until its ears are green. Somewhere in the hedge something crackles."
 	if place.x >= ExplorationWorld.HOLLOW_X:
 		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
 	if Rect2(1780, 380, 140, 260).has_point(place):
