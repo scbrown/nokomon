@@ -45,6 +45,24 @@ const LINES := {
 		WaterDecision.POOL: ["The mill keeper asked me for a ticket, one way. But the train is cold, so it was a long walk down the line."],
 	},
 }
+## What they add once the old path at the farms is decided.
+const PATH_LINES := {
+	"elder": {
+		PathDecision.THROUGH: "A loaf is fourpence now, and I cut mine thinner. My grandfather told me of antlers on the road at dusk. I thought that he made it up.",
+		PathDecision.AROUND: "Bread is twopence still, as in the good years. Nobody talks about the old stones out there any more.",
+		PathDecision.LANE: "Threepence for a loaf. It is enough, as long as nobody asks for seconds.",
+	},
+	"child": {
+		PathDecision.THROUGH: "We went out to the farms to see them! There are small ones, too. On Thursdays there is soup without bread now.",
+		PathDecision.AROUND: "I waited by the signpost until it was dark. Nobody with antlers came. They go another way now, Mother says.",
+		PathDecision.LANE: "They only come through when I am in bed. That is not fair.",
+	},
+	"porter": {
+		PathDecision.THROUGH: "Three from the farms came past with their bundles and walked down the line. Good harvest hands. There is no harvest for them here.",
+		PathDecision.AROUND: "Two baskets of apples from the orchard, for Brassleaf. That row never came to us before.",
+		PathDecision.LANE: "They carried apple trees to the bank, for props. The leaves were still on.",
+	},
+}
 const MILL_KEEPER := "Mill keeper"
 const MILL_NEED: PackedStringArray = [
 	"No water, no wheel. No wheel, no flour. It has been like this since spring.",
@@ -55,6 +73,8 @@ const MILL_TREAT: PackedStringArray = ["You look rested. Here, a biscuit from th
 const MILL_FULL: PackedStringArray = ["Your satchel is full of biscuits. I will keep this one for you."]
 const MILL_WAIT: PackedStringArray = ["The wheel has not stopped since the water came. Come by after your next rest, and I will have a biscuit for you."]
 const MILL_NOTE: PackedStringArray = ["\"Closed. Gone down the line to look for work. The key is at the station.\""]
+
+const MILL_LITTLE: PackedStringArray = ["The wheel turns, but there is little barley to put under the stone. No biscuits these days, I am sorry. Every crumb goes into the loaves."]
 
 ## Everything that changes with the decision, built anew each time.
 var _ground: Node2D
@@ -96,9 +116,17 @@ func interact(player_position: Vector2) -> bool:
 		return true
 	for id: String in PEOPLE:
 		if player_position.distance_to(PEOPLE[id]) <= REACH:
-			dialogue.say(id.capitalize(), LINES[id][WaterDecision.made(session.world_state)])
+			dialogue.say(id.capitalize(), lines_of(id))
 			return true
 	return false
+
+
+func lines_of(id: String) -> PackedStringArray:
+	var lines := PackedStringArray(LINES[id][WaterDecision.made(session.world_state)])
+	var goes := PathDecision.made(session.world_state)
+	if goes != PathDecision.UNDECIDED:
+		lines.append(PATH_LINES[id][goes])
+	return lines
 
 
 func blocks(position_value: Vector2) -> bool:
@@ -127,7 +155,7 @@ func _visit_mill() -> void:
 ## Hands over a waiting treat, if there is room for it, and returns the words.
 func _give_treat() -> PackedStringArray:
 	if not session.world_state.get_fact(TREAT_READY):
-		return MILL_WAIT
+		return MILL_LITTLE if PathDecision.made(session.world_state) == PathDecision.THROUGH else MILL_WAIT
 	if session.inventory.add_item(ContentCatalog.item(TREAT)) == 0:
 		return MILL_FULL
 	session.world_state.set_fact(TREAT_READY, false)
@@ -136,7 +164,9 @@ func _give_treat() -> PackedStringArray:
 
 
 func _on_rested() -> void:
-	if WaterDecision.made(session.world_state) == WaterDecision.TOWN:
+	# Without the field across the old path there is no barley left for biscuits.
+	var has_barley := PathDecision.made(session.world_state) != PathDecision.THROUGH
+	if WaterDecision.made(session.world_state) == WaterDecision.TOWN and has_barley:
 		session.world_state.set_fact(TREAT_READY, true)
 
 

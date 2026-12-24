@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/farm/cloth_stake.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"old_path_around"
+sort_order = 41
+fact = &"old_path_goes"
+value = "around"
+title = "The old path"
+made_for = "For the farms and Brassleaf"
+outcome = "The barley stands, and there is bread for every house."
+price = "the way over the hill is long, and the young ones do not all arrive."
+picture = ExtResource("2")

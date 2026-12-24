@@ -171,6 +171,10 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"world/landmark")
 		_ when key in FarmsLayout.LANDMARKS:
 			Sound.play(&"world/landmark")
+		PathDecision.HERD_SEEN, PathDecision.HERD_SEEN_AGAIN, PathDecision.FACT:
+			Sound.play(&"world/herd")
+		PathDecision.PROPS, PathDecision.STONE, PathDecision.STAKES:
+			Sound.play(&"world/snag")
 		Pool.JOINED, &"befriended_galewit":
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":

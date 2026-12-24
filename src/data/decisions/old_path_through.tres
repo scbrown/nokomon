@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/farm/waystone_antlers.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"old_path_through"
+sort_order = 40
+fact = &"old_path_goes"
+value = "through"
+title = "The old path"
+made_for = "For the herd"
+outcome = "There is an arch in the bank, and the herd sleeps in the stubble."
+price = "bread is dear, and three have left the farm for work."
+picture = ExtResource("2")

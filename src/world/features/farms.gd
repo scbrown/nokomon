@@ -19,14 +19,11 @@ const ARRIVED: PackedStringArray = [
 ## Where one can read or do something, from the corner of the farms in source pixels.
 const SIGNPOST := Vector2(1226, 262)
 const HAY := Vector2(1096, 246)
-const GATE := Vector2(488, 518)
 const REACH := 72.0
-const GATE_LINES: PackedStringArray = [
-	"A gate, tied shut with a wet rope. The knot is a year old.",
-	"The old path goes on behind it, straight into standing barley.",
-]
 const HAY_DRY := "The hay is dry and smells of July. Nobody in your party is tired or hurt."
 const HAY_QUESTION := "The hay is dry and smells of July. Will you sleep here for a while?"
+const HAY_WAIT := "Wait for dusk"
+const HAY_DUSK := "The light has gone red. Somewhere in the north a twig breaks, and then another."
 const HAY_SLEPT := "Something small has slept between you and left a barley ear. Everyone is rested and well again."
 const FADE_SECONDS := 0.18
 
@@ -48,7 +45,7 @@ func setup() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_shade)
 	session.world_state.changed.connect(func(key: StringName) -> void:
-		if key in [FarmsLayout.FIELD_LEFT, FarmsLayout.UNDERPASS_BUILT]:
+		if key in [FarmsLayout.FIELD_LEFT, FarmsLayout.UNDERPASS_BUILT, PathDecision.FACT]:
 			_show_state()
 	)
 	_show_state()
@@ -63,8 +60,6 @@ func interact(player_position: Vector2) -> bool:
 		dialogue.say("Signpost", FARM_SIGN)
 	elif _is_near(player_position, HAY):
 		_offer_rest()
-	elif _is_near(player_position, GATE) and not session.world_state.get_fact(FarmsLayout.FIELD_LEFT):
-		dialogue.say("The gate", GATE_LINES)
 	else:
 		return false
 	return true
@@ -129,21 +124,32 @@ func _show(view: Rect2) -> void:
 	camera.reset_smoothing()
 
 
-## As good as the straw behind the clinic, and as free.
+## As good as the straw behind the clinic, and as free. By day anybody may also wait here
+## for the evening.
 func _offer_rest() -> void:
-	if session.patients().is_empty():
+	var is_tired := not session.patients().is_empty()
+	# The first option changes nothing.
+	var options: PackedStringArray = ["Not now"]
+	if is_tired:
+		options.append("Sleep in the hay")
+	if session.clock.part() == WorldClock.Part.MORNING:
+		options.append(HAY_WAIT)
+	if options.size() == 1:
 		dialogue.say("", [HAY_DRY])
 		return
-	# The first option changes nothing.
-	if await dialogue.choose(HAY_QUESTION, ["Not now", "Sleep in the hay"]) == 0:
+	var picked := options[await dialogue.choose(HAY_QUESTION if is_tired else HAY_DRY, options)]
+	if picked == options[0]:
 		return
 	world.set_player_input_enabled(false)
 	await _fade_to(1.0, 3 * FADE_SECONDS).finished
-	session.heal_party()
-	session.clock.advance(Clinic.NAP_SECONDS)
+	if picked == HAY_WAIT:
+		session.sleep_until(WorldClock.Part.EVENING)
+	else:
+		session.heal_party()
+		session.clock.advance(Clinic.NAP_SECONDS)
 	session.save()
 	await _fade_to(0.0, 3 * FADE_SECONDS).finished
-	dialogue.say("", [HAY_SLEPT])
+	dialogue.say("", [HAY_DUSK if picked == HAY_WAIT else HAY_SLEPT])
 
 
 func _is_near(player_position: Vector2, inside: Vector2) -> bool:
@@ -155,7 +161,7 @@ func _show_state() -> void:
 		scenery.free()
 	var facts := session.world_state
 	scenery = FarmScenery.new(
-		FarmsLayout.place(), not facts.get_fact(FarmsLayout.FIELD_LEFT), facts.get_fact(FarmsLayout.UNDERPASS_BUILT)
+		FarmsLayout.place(PathDecision.made(facts)), not facts.get_fact(FarmsLayout.FIELD_LEFT), facts.get_fact(FarmsLayout.UNDERPASS_BUILT)
 	)
 	scenery.position = FarmsLayout.CORNER
 	add_child(scenery)

@@ -57,6 +57,20 @@ const CALMED_LINES: PackedStringArray = [
 	"You know what I would ask you for.",
 ]
 
+## Once the old path at the farms is decided he asks for one more battle, and the answer
+## has brought him somebody new.
+const BEATEN_AGAIN := &"rival_beaten_again"
+const ENCOUNTERS_AGAIN: Dictionary[String, StringName] = {
+	PathDecision.THROUGH: &"corin_through", PathDecision.AROUND: &"corin_around", PathDecision.LANE: &"corin_lane",
+}
+const NEW_FRIEND: Dictionary[String, String] = {
+	PathDecision.THROUGH: "Furlong came down the old path behind the herd, and stayed with my measuring chain. Would you like to meet?",
+	PathDecision.AROUND: "Nobody disturbs the bank any more, so somebody has moved in there. Fathom came along with me. Would you like to meet?",
+	PathDecision.LANE: "Offset nested between the ropes of your lane, and now walks ahead of me wherever I measure. Would you like to meet?",
+}
+const QUESTION_AGAIN := "Battle Corin's three creatures once more?"
+const WON_AGAIN: PackedStringArray = ["Well fought. I shall draw all of this on the map, with you in the middle."]
+
 var _corin: AnimatedSprite2D
 ## He has told his story since the game was started.
 var _explained := false
@@ -95,6 +109,7 @@ func _meet(player_position: Vector2) -> void:
 	WorldArt.play(_corin, "idle_" + _direction_to(player_position))
 	if _is_done():
 		await dialogue.say(SPEAKER, _later_lines())
+		await _offer_again()
 	elif _fit_creatures() < FIT_NEEDED:
 		await dialogue.say(SPEAKER, NOT_READY)
 	else:
@@ -130,6 +145,22 @@ func _challenge() -> void:
 	WorldArt.play(_corin, &"idle_left")
 
 
+## Only for whoever wants it. Nothing depends on it.
+func _offer_again() -> void:
+	var goes := PathDecision.made(session.world_state)
+	if goes == PathDecision.UNDECIDED or session.world_state.get_fact(BEATEN_AGAIN) or _fit_creatures() < FIT_NEEDED:
+		return
+	await dialogue.say(SPEAKER, [NEW_FRIEND[goes]])
+	if await dialogue.choose(QUESTION_AGAIN, ANSWERS) == 0:
+		return
+	var encounter := ContentCatalog.encounter(ENCOUNTERS_AGAIN[goes])
+	if not await wins_against(encounter, encounter.create_party(_fit_creatures())):
+		return
+	session.world_state.set_fact(BEATEN_AGAIN, true)
+	session.save()
+	await dialogue.say(SPEAKER, WON_AGAIN)
+
+
 ## How many friends it takes, or that they are not strong enough yet.
 func _honest_words(encounter: EncounterDefinition, opponents: Array[CreatureInstance]) -> PackedStringArray:
 	var words: PackedStringArray = [WOULD_WAIT]
@@ -153,6 +184,9 @@ func _is_done() -> bool:
 
 
 func _later_lines() -> PackedStringArray:
+	var goes := PathDecision.made(session.world_state)
+	if goes != PathDecision.UNDECIDED:
+		return PathDecision.rival_lines(goes)
 	var goes_to := WaterDecision.made(session.world_state)
 	if goes_to != WaterDecision.UNDECIDED:
 		return WaterDecision.rival_lines(goes_to)

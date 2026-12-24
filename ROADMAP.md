@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creatures of Ice and Dragon. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, and people who take sides.">
   </picture>
 </p>
 
@@ -75,6 +75,14 @@ Here the town got the water, and the pool is dry.
 
 <img src="design/verification/handheld/story/pool_after.png" width="560" alt="The same pool after the water went to the town: cracked, dry ground without Brackenewt.">
 
+**The fields or the old path.** At dusk a herd comes down to the railway bank at the farms
+and turns round, because the bank and a field of barley lie across its way. Hear both
+sides, watch the herd, then open the path or lead it around. Whoever asks and works for it
+finds a third answer. Each one costs somebody something, and bread, people, the herd and a
+later battle change with it.
+
+<img src="design/verification/old-path/herd-through-dusk.png" width="560" alt="Dusk at the farms: a herd with antlers has come through a new arch in the railway bank and rests in what used to be a barley field, while the player looks on.">
+
 Also here:
 
 - **A town and a forest.** Walk through Brassleaf and Fernwood, talk to people, and have
@@ -96,7 +104,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Choice | The fields or the old path: barley and a railway bank lie across it at the farms, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
+| Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Next: February 2027
 
@@ -111,7 +119,6 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
 | Familiar | More to learn after tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 | People | Communities that answer the same trouble in different ways, and remember what you decided. | [vision](VISION.md#narrative-foundation) |
-| Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Open questions
 

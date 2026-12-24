@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EncounterDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/encounter_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/encounter_creature.gd" id="2"]
+
+[sub_resource type="Resource" id="creature_1"]
+script = ExtResource("2")
+species = &"ringram"
+level = 9
+given_name = "Furlong"
+
+[sub_resource type="Resource" id="creature_2"]
+script = ExtResource("2")
+species = &"gloamoth"
+level = 9
+given_name = "Lantern"
+
+[sub_resource type="Resource" id="creature_3"]
+script = ExtResource("2")
+species = &"srmimilghel"
+level = 9
+given_name = "Datum"
+
+[resource]
+script = ExtResource("1")
+id = &"corin_through"
+kind = 1
+creatures = Array[ExtResource("2")]([SubResource("creature_1"), SubResource("creature_2"), SubResource("creature_3")])
+ready_margin = 30

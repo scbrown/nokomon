@@ -43,6 +43,20 @@ const PLACES: Array[Dictionary] = [
 		"again": "You count the mushrooms. Then you count them again and get one more.",
 	},
 ]
+## What is different at a place once the old path is decided: the words of the first look
+## from the second on, and what is said later.
+const AFTER: Dictionary[StringName, Dictionary] = {
+	&"landmark_mill": {
+		PathDecision.THROUGH: [["A pale strip runs through the grass from the north, as wide as a cart, and through an arch in the bank.", "It goes on through the stubble as if nothing had ever happened."], "The sails creak round. From up here one could think that the arch had always been there."],
+		PathDecision.AROUND: [["A pale strip runs through the grass from the north. It is going green.", "A row of cloth on stakes leads away from it, past this door and up to the hill road."], "The sails creak round. The cloth on the stakes below moves with them."],
+		PathDecision.LANE: [["A pale strip runs through the grass from the north, as wide as a cart, and through an arch in the bank.", "It goes on between two narrow fields, straight as a rope."], "The sails creak round. From up here the lane looks like a seam."],
+	},
+	&"landmark_old_path": {
+		PathDecision.THROUGH: [["Above the last pair there is a new one, cut with a careful hand. The moss has not begun on it yet."], "Antlers, one pair above the other. The topmost is new."],
+		PathDecision.AROUND: [["Grass comes up in the old prints. Nobody will need the room that is left on the stone."], "Antlers, one pair above the other. There is still room on the stone, and nobody to fill it."],
+		PathDecision.LANE: [["Above the last pair there is a new one, and beside it, much smaller, an apple."], "Antlers, one pair above the other. Beside the topmost somebody has cut an apple."],
+	},
+}
 const FULL := "Your satchel has no room for it now. It will not run away."
 ## The other stones of the old path only have something to read.
 const STONES: Dictionary[Vector2, String] = {
@@ -68,13 +82,22 @@ func interact(player_position: Vector2) -> bool:
 
 
 func _look_at(place: Dictionary) -> void:
+	var words := words_for(place, PathDecision.made(session.world_state))
 	if session.world_state.get_fact(place.fact):
-		dialogue.say(place.name, [place.again])
+		dialogue.say(place.name, [words[1]])
 		return
 	if place.has("item") and session.inventory.add_item(ContentCatalog.item(place.item), place.count) == 0:
-		dialogue.say(place.name, [place.lines[0], FULL])
+		dialogue.say(place.name, [words[0][0], FULL])
 		return
 	# Before the words, so that closing the game in the middle loses nothing.
 	session.world_state.set_fact(place.fact, true)
 	session.save()
-	dialogue.say(place.name, place.lines)
+	dialogue.say(place.name, words[0])
+
+
+## What is said the first time, and what later.
+static func words_for(place: Dictionary, goes: String) -> Array:
+	var after: Dictionary = AFTER.get(place.fact, {})
+	if not after.has(goes):
+		return [place.lines, place.again]
+	return [[place.lines[0]] + after[goes][0], after[goes][1]]

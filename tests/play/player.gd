@@ -7,12 +7,13 @@ extends Node
 ## because that works the same on a desktop and in a browser. The setting
 ## play/order says what to play:
 ##
-##     part       story, restart or other, see story.gd
+##     part       story, restart, other or path, see story.gd
 ##     way        all steps, or where the hints lead: hints or badly, see story.gd
 ##     broken     a step during which no key arrives, to see that it is noticed
 ##     until      the last step to play
 ##     state      for restart: the state the game must still be in
 ##     save       a save to start from
+##     answer     for path and restart: what is decided about the old path
 ##     leave_out  steps that are not played
 ##     gamepad    true to play with a gamepad alone instead of the keys
 
@@ -44,9 +45,24 @@ func _ready() -> void:
 	if not ProjectSettings.has_setting("play/order"):
 		return  # A test gives the orders itself.
 	order = JSON.parse_string(ProjectSettings.get_setting("play/order"))
-	if order.has("save"):
+	if order.get("way", "") == Story.PATHS and order.part == "path":
+		_begin_after_the_story()
+	elif order.has("save"):
 		FileAccess.open(save_path, FileAccess.WRITE).store_string(order.save)
 	_play.call_deferred()
+
+
+## A save from the end of the story, for whoever only wants to see the old path.
+func _begin_after_the_story() -> void:
+	var session := GameSession.new()
+	for fact: StringName in [&"adaptation_glow", &"adaptation_burrow", &"den_found", &"brackenewt_joined", &"rival_beaten", &"guardian_calmed"]:
+		session.world_state.set_fact(fact, true)
+	session.world_state.set_fact(&"familiar_name", Story.FAMILIAR_NAME)
+	session.world_state.set_fact(WaterDecision.FACT, order.water)
+	for species: StringName in [&"brackenewt", &"mossling", &"cindervole"]:
+		session.party.append(CreatureInstance.new(ContentCatalog.creature(species), 10))
+	session.player_position = Vector2(430, 500)
+	SaveStore.new(save_path).write(session._make_save())
 
 
 func _play() -> void:
