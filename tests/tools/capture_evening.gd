@@ -6,11 +6,14 @@ extends SceneTree
 ##
 ## Without names it takes all of SHOTS.
 
-## Answer at the farms, day, seconds, where the player stands, and how long that lasts.
+## Answer at the farms, day, seconds, where the player stands, how long that
+## lasts, and whether they press the key then.
 const SHOTS: Dictionary[String, Array] = {
 	"town-evening": ["", 2, 470.0, Vector2(400, 460)],
 	"town-night": ["", 2, 640.0, Vector2(400, 460)],
 	"town-rain": ["", 2, 180.0, Vector2(400, 460)],
+	"town-walks": ["", 2, 509.0, Vector2(560, 500), 3.0],
+	"town-knock": ["", 2, 640.0, Vector2(225, 384), 0.8, true],
 	"mill-night": ["", 2, 640.0, Vector2(700, 460)],
 	"clinic-night": ["", 2, 640.0, Vector2(380, 890)],
 	"farm-day": ["", 2, 320.0, Vector2(-2560, 350)],
@@ -59,6 +62,10 @@ func _shoot(shot: String) -> void:
 	main.world.get_node("Drove")._show_moss(true)
 	main.world.player.face("down")
 	await create_timer(SHOTS[shot][4] if SHOTS[shot].size() > 4 else 0.8).timeout
+	if SHOTS[shot].size() > 5:
+		main.world.player.face("up")
+		main.world.try_interact()
+		await create_timer(0.4).timeout
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(_folder.path_join(shot + ".png"))
 	main.free()

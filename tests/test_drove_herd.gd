@@ -328,6 +328,14 @@ func _read_to_the_end() -> void:
 			return
 		if main.dialogue.visible:
 			main.dialogue._answered.emit(0)
+		else:
+			# The summary of a new friend.
+			for pressed in [true, false]:
+				var event := InputEventKey.new()
+				event.physical_keycode = KEY_F
+				event.keycode = KEY_F
+				event.pressed = pressed
+				Input.parse_input_event(event)
 		await _seconds(0.3)
 	_expect(false, "the words come to an end: %s" % main.dialogue._message.text)
 

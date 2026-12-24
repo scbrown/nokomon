@@ -29,7 +29,7 @@ const PEOPLE: Dictionary[StringName, Dictionary] = {
 	},
 	&"child": {
 		"home": RED, "speed": 90.0, "evening": 478.0, "morning": 764.0,
-		"way": [Vector2(576, 408), Vector2(564, 468), Vector2(480, 501), Vector2(480, 876), Vector2(468, 912), Vector2(330, 912), Vector2(303, 885), Vector2(303, 855)],
+		"way": [Vector2(576, 408), Vector2(564, 468), Vector2(480, 501), Vector2(480, 876), Vector2(468, 912), Vector2(375, 909), Vector2(354, 894), Vector2(303, 888), Vector2(303, 855)],
 	},
 	&"porter": {
 		"home": CAB, "speed": 60.0, "evening": 508.0, "morning": 750.0,
