@@ -31,7 +31,7 @@ static func answer(item: InventoryItemDefinition, world_state: WorldState, playe
 
 
 ## Names somebody who takes food: first those who can join only once, then the ones
-## who always come again, then the ones on the way before those in the lane beside it, and
+## who always come again, then the ones on the way before those at the farms beside it, and
 ## the weakest and nearest to the town before the others.
 static func _whom_to_offer(world_state: WorldState) -> String:
 	var here := ContentCatalog.spawns().filter(func(spawn: SpawnDefinition) -> bool:
@@ -41,7 +41,7 @@ static func _whom_to_offer(world_state: WorldState) -> String:
 	)
 	here.sort_custom(func(one: SpawnDefinition, other: SpawnDefinition) -> bool:
 		var ranks := [one, other].map(func(spawn: SpawnDefinition) -> float:
-			var aside := 500000.0 * int(ExplorationWorld.is_in_lane(spawn.position))
+			var aside := 500000.0 * int(ExplorationWorld.is_at_farms(spawn.position))
 			return 1000000.0 * int(spawn.always_another) + aside + 10000.0 * spawn.lowest_level + spawn.position.x
 		)
 		return ranks[0] < ranks[1]
@@ -67,6 +67,8 @@ static func _point_to_spring(place: Vector2) -> String:
 		place = DenInside.STUMP
 	elif IcehouseInside.has_place(place):
 		place = IcehouseInside.DOOR
+	if ExplorationWorld.is_at_farms(place) and FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):
+		return "The needle swings north and south. An old path runs right here."
 	if place.distance_to(SPRING) < AT_SPRING:
 		return "The needle spins. The old paths meet here, at the spring."
 	var eighth := posmod(roundi(place.angle_to_point(SPRING) / (TAU / 8)), 8)

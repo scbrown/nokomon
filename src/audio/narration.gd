@@ -44,6 +44,8 @@ static func _collect() -> void:
 
 	# The first sight of an important place.
 	_add_all("pool/", load(_FEATURES % "pool").OBSERVATIONS[0])
+	# Only the first line, for the second one has the name of the familiar.
+	_add("farms/1", load(_FEATURES % "farms").ARRIVED[0])
 	_add_all("hollow/", load(_FEATURES % "hollow_dark").TOO_DARK)
 	var sluice: GDScript = load(_FEATURES % "sluice")
 	_add_all("roots/", sluice.CLOSED)

@@ -196,6 +196,21 @@ out = "assets/gen/child_sheet.png"
 
 [[images]]
 scale = 1
+composition = "farmer_sheet"
+out = "assets/gen/farmer_sheet.png"
+
+[[images]]
+scale = 1
+composition = "orchardist_sheet"
+out = "assets/gen/orchardist_sheet.png"
+
+[[images]]
+scale = 1
+composition = "farmhand_sheet"
+out = "assets/gen/farmhand_sheet.png"
+
+[[images]]
+scale = 1
 sprite = "corin_portrait"
 out = "assets/gen/corin_portrait.png"
 
@@ -487,6 +502,11 @@ out = "assets/gen/battle/backdrop_hollow.png"
 scale = 1
 composition = "battle_backdrop_town"
 out = "assets/gen/battle/backdrop_town.png"
+
+[[images]]
+scale = 1
+composition = "battle_backdrop_farms"
+out = "assets/gen/battle/backdrop_farms.png"
 #
 #
 # === set: water and mill ===
@@ -1602,11 +1622,6 @@ scale = 1
 sprite = "galewit_idle_1"
 out = "assets/gen/galewit_idle_1.png"
 
-[[images]]
-scale = 1
-sprite = "lane_nest"
-out = "assets/gen/lane_nest.png"
-
 # === set: farmland ===
 [[images]]
 scale = 1
@@ -1822,6 +1837,21 @@ out = "assets/gen/farm/cornflowers.png"
 scale = 1
 sprite = "farm_tall_grass"
 out = "assets/gen/farm/tall_grass.png"
+
+[[images]]
+scale = 1
+composition = "farm_split_oak"
+out = "assets/gen/farm/split_oak.png"
+
+[[images]]
+scale = 1
+composition = "farm_mushroom_ring"
+out = "assets/gen/farm/mushroom_ring.png"
+
+[[images]]
+scale = 1
+sprite = "farm_nest"
+out = "assets/gen/farm/nest.png"
 
 [[images]]
 scale = 1

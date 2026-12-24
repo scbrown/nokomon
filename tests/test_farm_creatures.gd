@@ -1,14 +1,14 @@
 extends SceneTree
-## The creatures of the farmland in the running game, with a temporary save: the
-## lane they live in, how each is befriended, and that they fight, grow, dress and
-## come back from a save.
+## The creatures of the farmland in the running game, with a temporary save: where they
+## live, how each is befriended, and that they fight, grow, dress and come back from a save.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const State := CreatureBehavior.State
-const Lane := preload("res://src/world/features/west_lane.gd")
 const Nest := preload("res://src/world/features/nest_watch.gd")
-const IN_TOWN := Vector2(60, 456)
-const HERE: Array[String] = ["Lambcap", "Sparchin", "Galewit"]
+const YARD := Vector2(1160, 300)
+const HERE: Array[String] = ["Lambcap", "Sparchin", "Galewit", "Levinback", "Ringram"]
+## Those who can become a friend at once; the others are their grown forms.
+const FRIENDS: Array[String] = ["Lambcap", "Sparchin", "Galewit"]
 
 var failures := 0
 var main: Main
@@ -28,10 +28,7 @@ func _run() -> void:
 	_path = _folder.get_current_dir().path_join("save.json")
 	_test_decoy_rules()
 	await _start()
-	await _test_way_in_and_out()
 	_test_places()
-	await _test_signposts()
-	await _test_save_in_the_lane()
 	await _test_lost_battle()
 	await _test_lambcap()
 	await _test_sparchin()
@@ -83,60 +80,22 @@ func _test_decoy_rules() -> void:
 	_expect(rules.state == State.WATCH and rules.calm == 0.0, "nobody who stands on the nest is trusted")
 
 
-# --- The lane ---
+# --- The farms ---
 
 
-func _test_way_in_and_out() -> void:
-	main.world.place_player(IN_TOWN)
-	await _walk_until("move_left", func() -> bool: return _is_here(), "the path out of town leads into the lane")
-	await _seconds(0.5)
-	_expect(main.world.battle_place() == &"forest", "battles are in the open here")
-	_expect(not main.world.is_safe_ground(main.world.player.position), "and it is no safe ground")
-	var camera := main.world._camera
-	_expect(Rect2(camera.limit_left, camera.limit_top, camera.limit_right - camera.limit_left, camera.limit_bottom - camera.limit_top) == Lane.AREA, "the view stays in the lane")
-	var familiar := main.world.get_node("Familiar")
-	_expect(Lane.AREA.has_point(familiar.companion.position), "the familiar comes too")
-	_expect(familiar.line_at(main.world.player.position).contains("hedge"), "and has something to say")
-	await _walk_until("move_right", func() -> bool: return not _is_here(), "the other end leads back")
-	await _seconds(0.5)
-	_expect(main.world.player.position.distance_to(Lane.BACK_IN_TOWN) < 120, "into the town: %s" % main.world.player.position)
-	_expect(camera.limit_left == 0 and camera.limit_right == ExplorationWorld.WORLD_SIZE.x and camera.limit_top == 0, "with the view of the town")
-	_expect(not main.world.player.indoor_limits.is_valid(), "and its limits")
-
-
-## Every home is on open ground, with room to walk to it.
+## Every home is at the farms, clear of the yard.
 func _test_places() -> void:
-	var night := Rect2(ClinicInside.at(ClinicInside.DARK.position), ClinicInside.DARK.size * ClinicInside.PIXEL)
-	_expect(not night.intersects(Lane.AREA), "the night around the clinic's rooms does not cover the lane")
 	for id in HERE:
 		var spawn := _creature(id).spawn
-		var walkable := Rect2(Lane.CORNER + Lane.WALKABLE.position, Lane.WALKABLE.size)
-		_expect(walkable.encloses(spawn.home), "%s lives where the player can go" % id)
-		_expect(ExplorationWorld.is_in_lane(spawn.position), "%s lives in the lane" % id)
+		_expect(FarmsLayout.AREA.grow(-ExplorationWorld.EDGE_MARGIN).encloses(spawn.home), "%s lives where the player can go" % id)
+		_expect(not spawn.home.intersects(FarmsLayout.area(FarmsLayout.YARD)), "%s does not come into the yard" % id)
 	_expect(_creature("Galewit").spawn.home.has_point(Nest.NEST), "the nest is in Galewit's home")
-	_expect(Rect2(Lane.CORNER + Lane.PLOUGH.position, Lane.PLOUGH.size).has_point(Nest.NEST), "and between the furrows")
-
-
-func _test_signposts() -> void:
-	main.world.place_player(Lane.SIGNPOST + Vector2(0, 40))
-	await _press(KEY_F)
-	_expect(main.dialogue.visible and main.dialogue._message.text == Lane.TOWN_SIGN[0], "the sign in the town")
-	await _finish_talking()
-	await _enter_lane(Vector2(120, 740))
-	await _press(KEY_F)
-	_expect(main.dialogue.visible and main.dialogue._message.text == Lane.LANE_SIGN[0], "the sign at the gate")
-	await _finish_talking()
-
-
-func _test_save_in_the_lane() -> void:
-	await _enter_lane(Vector2(700, 690))
-	main.session.save()
-	_expect(SaveStore.new(_path).load_save().player_position == Lane.BACK_IN_TOWN, "a saved game goes on in the town")
+	_expect(FarmsLayout.area(FarmsLayout.PLOUGH).has_point(Nest.NEST), "and between the furrows")
 
 
 ## Whoever loses here wakes up in the clinic and leaves it into the town.
 func _test_lost_battle() -> void:
-	await _enter_lane(Vector2(700, 690))
+	await _enter(FarmsLayout.at(YARD))
 	main._wake_at_clinic("Nobody in your party could go on.")
 	await _seconds(1.0)
 	var player := main.world.player
@@ -154,7 +113,7 @@ func _test_lost_battle() -> void:
 
 func _test_lambcap() -> void:
 	var lamb := _creature("Lambcap")
-	await _enter_lane(lamb.feet() - Lane.CORNER + Vector2(200, 100))
+	await _enter(lamb.feet() + Vector2(-150, -60))
 	await _until(func() -> bool: return lamb.behavior_rules.state == State.WAIT, 8.0, "Lambcap comes over")
 	# The second of the three choices, see tests/test_hand_feeding.gd.
 	await _press(KEY_F)
@@ -168,7 +127,7 @@ func _test_lambcap() -> void:
 
 func _test_sparchin() -> void:
 	var urchin := _creature("Sparchin")
-	await _enter_lane(urchin.feet() - Lane.CORNER + Vector2(0, 250))
+	await _enter(urchin.feet() + Vector2(0, 250))
 	_expect(urchin.behavior == "wary", "Sparchin is wary")
 	main.world.start_encounter(urchin)
 	await _choose("Offer Food")
@@ -186,7 +145,7 @@ func _test_galewit() -> void:
 	var feature := main.world.get_node("NestWatch")
 	_expect(bird.behavior_rules is DecoyBehavior, "Galewit has rules of its own")
 	# Food does not win it.
-	await _enter_lane(Vector2(700, 690))
+	await _enter(FarmsLayout.at(YARD))
 	main.world.start_encounter(bird)
 	await _choose("Offer Food")
 	await _menu()
@@ -197,7 +156,7 @@ func _test_galewit() -> void:
 	await _settle()
 	bird.come_back()
 
-	main.world.player.position = Nest.NEST + Vector2(300, 220)
+	main.world.player.position = Nest.NEST + Vector2(300, 150)
 	Input.action_press("move_left")
 	await _until(func() -> bool: return bird.behavior_rules.state == State.FLEE, 3.0, "it leads away")
 	await _physics(30)
@@ -265,8 +224,8 @@ func _test_all_grow_dress_and_are_saved() -> void:
 	await _start()
 	var after := main.session.party.map(_describe) + main.session.sanctuary.map(_describe)
 	_expect(after == before, "the same friends after a restart: %s, before %s" % [after, before])
-	for id in HERE:
-		_expect(_creature(id).is_away, "%s is not in the lane any more" % id)
+	for id in FRIENDS:
+		_expect(_creature(id).is_away, "%s is not at the farms any more" % id)
 
 
 func _describe(friend: CreatureInstance) -> Array:
@@ -286,28 +245,14 @@ func _start() -> void:
 	wild = main.world._wild
 
 
-func _is_here() -> bool:
-	return ExplorationWorld.is_in_lane(main.world.player.position)
-
-
-## Walk in from the town, then stand at this place of the lane.
-func _enter_lane(place: Vector2) -> void:
-	if not _is_here():
-		main.world.place_player(IN_TOWN)
-		await _walk_until("move_left", _is_here, "into the lane")
-		await _seconds(0.5)
-	main.world.player.position = Lane.CORNER + place
+## Stand at this place of the world.
+func _enter(place: Vector2) -> void:
+	main.world.player.position = place
 	await _physics(3)
 
 
 func _creature(node_name: String) -> VisibleCreature:
 	return wild.get_node(node_name)
-
-
-func _walk_until(action: String, done: Callable, label: String) -> void:
-	Input.action_press(action)
-	await _until(done, 4.0, label)
-	Input.action_release(action)
 
 
 func _until(done: Callable, seconds: float, label: String) -> void:

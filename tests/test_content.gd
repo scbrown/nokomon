@@ -232,9 +232,13 @@ func _test_spawns() -> void:
 		_expect(spawn.after != spawn.id, "%s does not wait for itself" % spawn.id)
 		var span := spawn.highest_level - spawn.lowest_level
 		_expect(spawn.lowest_level >= 1 and span >= 0 and span <= 2, "%s has a small range of levels" % spawn.id)
+		# The farms are open from the start and lie the other way, so nobody hunts there.
+		var at_farms := ExplorationWorld.is_at_farms(spawn.position)
+		_expect(not at_farms or ContentCatalog.creature(spawn.creature).behavior != "aggressive", "%s hunts nobody at the farms" % spawn.id)
 		# Whoever comes later is stronger, and so is whoever lives nearer to the Hollow.
 		for other in ContentCatalog.spawns():
 			var come_together := other.after.is_empty() == spawn.after.is_empty() and _comes_always(other) == _comes_always(spawn)
+			come_together = come_together and at_farms == ExplorationWorld.is_at_farms(other.position) and not at_farms
 			if come_together and other.position.x > spawn.position.x + 100:
 				_expect(other.lowest_level >= spawn.lowest_level, "%s is not weaker than %s" % [other.id, spawn.id])
 			if other.id == spawn.after:

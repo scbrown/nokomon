@@ -2,7 +2,7 @@
 """Play the whole story in the web and the Linux build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
-                                [--way all|hints|badly] [--until STEP] [--break STEP]
+                                [--way all|hints|badly|farms] [--until STEP] [--break STEP]
                                 [--gamepad] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
@@ -23,7 +23,9 @@ times in the report are times of play, with the time a person needs to read.
 --way says how to play. "all", the default, shows every step of the story, with
 sensible choices. In the other two the player goes nowhere but where the hint of
 the game says: "hints" with sensible choices, "badly" by striking with anything and
-never healing unless the hint speaks of the clinic.
+never healing unless the hint speaks of the clinic. "farms" leaves the story alone: from
+a new game it walks west, meets everybody who lives there, finds the landmarks, comes
+back and saves.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
@@ -86,6 +88,7 @@ TITLES = {
     "all": "A play-through of the whole story",
     "hints": "A play-through that only follows the hints",
     "badly": "A play-through that only follows the hints, and plays badly",
+    "farms": "A walk to the farms and back from a new game",
 }
 
 # A browser hands out frames at the pace of the display. This hands out the next
