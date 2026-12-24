@@ -1,0 +1,667 @@
+// Battle effects: one short effect for each of the 14 affinities, for healing,
+// for guarding, for a raised and a lowered stat, and for each of the 6 statuses.
+//
+// Every effect is a strip of four 32 x 32 frames, played once from left to right
+// over the middle of a creature, at the creature's own scale. About 90 ms for
+// each frame feels right. An effect that travels sideways (air, beast, dragon)
+// is drawn for a target on the right; flip it for a target on the left.
+//
+// Every color comes from palettes/battle_ui.pxl. Light comes from the top left.
+// To stay readable over light and dark creatures alike, each shape has a light
+// body inside a dark outline, and each effect has its own silhouette, so that it
+// can be told apart without its color. The motifs follow the icons in ui/battle.pxl.
+//   pxl validate art/pxl/palettes/battle_ui.pxl art/pxl/effects/effects.pxl --palette-lock battle_ui
+{type:'palette',name:'battle_effects',colors:{
+  outline:'#202c27',
+  // warm things: fire, stone, horn, sparks
+  flame:'#d2a44f', core:'#f0e2bd', ember:'#4a2c23', rock:'#d2a44f', lit_edge:'#f0e2bd', cliff:'#4a2c23', crack:'#4a2c23',
+  bolt:'#d2a44f', bolt_core:'#f0e2bd', spark:'#f0e2bd', horn:'#d2a44f', horn_lit:'#f0e2bd', horn_shade:'#4a2c23',
+  claw:'#f0e2bd', claw_edge:'#d2a44f', cap:'#d2a44f', cap_lit:'#f0e2bd', cap_shade:'#4a2c23', root:'#d2a44f', root_lit:'#f0e2bd', root_shade:'#4a2c23',
+  moon:'#d2a44f', moon_lit:'#f0e2bd', star:'#f0e2bd', swirl:'#d2a44f', swirl_lit:'#f0e2bd', weight:'#d2a44f', weight_lit:'#f0e2bd', weight_shade:'#4a2c23',
+  // cool things: water, leaves, ice, spirits
+  drop:'#a4d6ad', glint:'#f0e2bd', drop_shade:'#26866a', gust:'#f0e2bd', underside:'#a4d6ad',
+  leaf:'#a4d6ad', leaf_lit:'#f0e2bd', leaf_shade:'#26866a', vine:'#26866a', stem:'#f0e2bd', stem_shade:'#a4d6ad',
+  crystal:'#f0e2bd', facet:'#a4d6ad', facet_dark:'#26866a', veil:'#f0e2bd', fold:'#a4d6ad', hollow:'#202c27',
+  fume:'#26866a', fume_lit:'#a4d6ad', bone:'#f0e2bd', bone_shade:'#a4d6ad', bubble:'#26866a', bubble_lit:'#a4d6ad',
+  scale:'#a4d6ad', scale_shade:'#26866a', tooth:'#f0e2bd', breath:'#a4d6ad', breath_core:'#f0e2bd', breath_edge:'#26866a',
+  cross:'#a4d6ad', cross_lit:'#f0e2bd', rim:'#f0e2bd', field:'#a4d6ad', field_shade:'#26866a', rise:'#a4d6ad', rise_lit:'#f0e2bd', letter:'#f0e2bd', letter_shade:'#a4d6ad', smoke:'#a4d6ad', smoke_shade:'#26866a', hollow_eye:'#202c27'}}
+
+// ---- Fire: small flames catch, climb the sides and leave sparks ----------------
+{type:'sprite',name:'effect_fire_0',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{polygon:[[5,28],[4,25],[6,21],[7,18],[9,22],[10,25],[9,28]]},{polygon:[[13,29],[12,25],[14,21],[16,16],[18,21],[20,25],[19,29]]},{polygon:[[23,28],[22,25],[24,22],[26,19],[27,23],[28,25],[27,28]]}]},
+  core:{union:[{polygon:[[6,28],[6,26],[7,24],[8,26],[8,28]]},{polygon:[[14,29],[14,26],[16,22],[18,26],[17,29]]},{polygon:[[24,28],[24,26],[25,24],[26,26],[26,28]]}]},
+  ember:{union:[{rect:[9,26,1,2]},{rect:[19,26,1,3]},{rect:[27,26,1,2]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fire_1',size:[32,32],palette:'battle_effects',regions:{
+  flame:{polygon:[[8,30],[4,28],[2,25],[2,19],[5,14],[6,9],[9,14],[10,20],[13,17],[16,8],[19,14],[21,20],[23,17],[25,11],[28,16],[29,21],[29,25],[27,28],[23,30]]},
+  core:{union:[{polygon:[[6,28],[4,25],[5,20],[7,17],[8,22],[9,26],[8,29]]},{polygon:[[13,29],[12,25],[14,22],[16,16],[18,21],[20,25],[19,29]]},{polygon:[[24,29],[23,25],[25,21],[26,18],[27,22],[28,25],[26,28]]}]},
+  ember:{union:[{rect:[29,21,1,5]},{rect:[21,26,1,3]},{rect:[10,26,1,3]},{rect:[20,19,1,3]},{rect:[9,16,1,3]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fire_2',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{polygon:[[8,30],[4,29],[1,25],[1,17],[4,11],[4,4],[7,8],[9,13],[8,19],[11,22],[13,20],[16,23],[19,20],[21,22],[24,19],[23,12],[26,7],[27,2],[29,8],[30,15],[30,25],[27,29],[23,30]]},{polygon:[[15,8],[14,5],[16,1],[18,5],[17,8]]},{rect:[12,11,2,2]},{rect:[20,7,1,2]}]},
+  core:{union:[{polygon:[[5,27],[3,25],[3,18],[5,12],[6,15],[5,20],[8,25],[8,29]]},{polygon:[[12,29],[11,26],[13,23],[15,26],[16,26],[18,24],[20,26],[19,29]]},{polygon:[[24,29],[23,25],[26,20],[26,14],[27,9],[28,17],[28,25],[26,28]]}]},
+  ember:{union:[{rect:[30,16,1,9]},{rect:[29,25,1,3]},{rect:[24,17,1,3]},{rect:[8,14,1,4]},{rect:[9,26,1,3]},{rect:[21,27,1,2]},{rect:[17,6,1,2]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fire_3',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{polygon:[[6,12],[5,9],[7,4],[9,9],[8,12]]},{polygon:[[24,10],[23,7],[25,2],[27,7],[26,10]]},{rect:[15,7,2,2]},{rect:[11,15,2,2]},{rect:[20,16,2,2]},{rect:[4,19,2,2]},{rect:[27,18,2,2]},{rect:[14,24,1,1]},{rect:[8,26,1,1]},{rect:[24,26,1,1]}]},
+  core:{union:[{rect:[6,9,2,2]},{rect:[24,7,2,2]},{points:[[15,7],[11,15],[20,16],[4,19],[27,18]]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_fire',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_fire_0',x:0,y:0},{sprite:'effect_fire_1',x:32,y:0},{sprite:'effect_fire_2',x:64,y:0},{sprite:'effect_fire_3',x:96,y:0}]}
+
+// ---- Water: a drop falls, splashes up in a crown and rains back ----------------
+{type:'sprite',name:'effect_water_0',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[16,1],[19,6],[21,10],[20,14],[18,16],[14,16],[12,14],[11,10],[13,6]]},{polygon:[[6,3],[8,7],[7,9],[5,9],[4,7]]},{polygon:[[26,7],[28,11],[27,13],[25,13],[24,11]]}]},
+  drop_shade:{union:[{polygon:[[20,9],[20,13],[18,15],[14,15],[17,13]]},{rect:[6,8,2,1]},{rect:[26,12,2,1]}]},
+  glint:{union:[{rect:[13,8,2,3]},{rect:[14,7,1,1]},{points:[[5,7],[25,11]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_water_1',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[5,29],[2,25],[4,20],[7,24],[9,17],[13,23],[16,14],[19,23],[23,17],[25,24],[28,20],[30,25],[27,29]]},{rect:[8,12,2,3]},{rect:[22,11,2,3]}]},
+  drop_shade:{union:[{polygon:[[6,29],[4,27],[10,28],[16,26],[22,28],[28,26],[26,29]]},{rect:[29,23,1,3]},{line:[[24,19],[25,23]]},{line:[[17,17],[19,23]]}]},
+  glint:{union:[{line:[[4,22],[4,24]]},{line:[[9,20],[9,24]]},{line:[[15,18],[15,24]]},{line:[[22,20],[22,23]]},{points:[[8,12],[22,11]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'},{from:'drop_shade',transform:'translate(-1,0)'},{from:'drop_shade',transform:'translate(1,0)'},{from:'drop_shade',transform:'translate(0,-1)'},{from:'drop_shade',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_water_2',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[6,30],[1,26],[1,17],[2,11],[5,18],[6,23],[9,24],[9,17],[12,23],[16,25],[20,23],[23,17],[23,24],[26,22],[27,17],[30,10],[30,26],[26,30]]},{polygon:[[4,3],[6,6],[5,8],[3,8],[2,6]]},{polygon:[[27,2],[29,5],[28,7],[26,7],[25,5]]},{polygon:[[10,8],[12,11],[11,13],[9,13],[8,11]]},{polygon:[[21,7],[23,10],[22,12],[20,12],[19,10]]},{rect:[15,3,2,3]}]},
+  drop_shade:{union:[{polygon:[[7,30],[3,27],[9,28],[16,29],[23,28],[29,24],[29,26],[25,30]]},{line:[[30,14],[30,24]]},{rect:[4,7,2,1]},{rect:[27,6,2,1]},{rect:[10,12,2,1]},{rect:[21,11,2,1]}]},
+  glint:{union:[{line:[[2,14],[2,24]]},{line:[[9,20],[10,24]]},{line:[[22,20],[21,24]]},{line:[[28,16],[27,21]]},{points:[[3,6],[26,5],[9,11],[20,10],[15,3]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_water_3',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{base:{ellipse:[16,27,13,3]},subtract:[{ellipse:[16,27,10,1]}]},{polygon:[[6,14],[8,18],[7,20],[5,20],[4,18]]},{polygon:[[25,12],[27,16],[26,18],[24,18],[23,16]]},{rect:[15,18,2,3]},{rect:[11,9,1,2]},{rect:[20,7,1,2]}]},
+  drop_shade:{union:[{rect:[10,30,13,1]},{rect:[24,28,4,1]},{rect:[6,19,2,1]},{rect:[25,17,2,1]}]},
+  glint:{union:[{rect:[7,25,5,1]},{points:[[5,18],[24,16],[15,18],[4,27]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_water',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_water_0',x:0,y:0},{sprite:'effect_water_1',x:32,y:0},{sprite:'effect_water_2',x:64,y:0},{sprite:'effect_water_3',x:96,y:0}]}
+
+// ---- Earth: the ground cracks, stone rises, then falls to rubble ----------------
+{type:'sprite',name:'effect_earth_0',size:[32,32],palette:'battle_effects',regions:{
+  crack:{union:[{line:[[3,28],[8,27],[11,29],[16,27],[20,29],[24,27],[29,28]]},{line:[[11,28],[13,25]]},{line:[[21,28],[19,25]]}]},
+  rock:{union:[{rect:[7,21,3,3]},{rect:[22,19,3,3]},{rect:[15,17,2,2]},{rect:[12,22,1,1]},{rect:[27,24,2,2]},{rect:[3,24,2,2]}]},
+  lit_edge:{union:[{rect:[7,21,2,1]},{rect:[22,19,2,1]},{points:[[7,22],[22,20],[15,17],[27,24],[3,24]]}]},
+  cliff:{union:[{points:[[9,23],[24,21],[9,22],[24,20]]}]},
+  outline:{z:-1,union:[{from:'crack',transform:'translate(-1,0)'},{from:'crack',transform:'translate(1,0)'},{from:'crack',transform:'translate(0,-1)'},{from:'crack',transform:'translate(0,1)'},{from:'rock',transform:'translate(-1,0)'},{from:'rock',transform:'translate(1,0)'},{from:'rock',transform:'translate(0,-1)'},{from:'rock',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_earth_1',size:[32,32],palette:'battle_effects',regions:{
+  rock:{union:[{polygon:[[2,30],[5,22],[8,16],[11,21],[13,26],[16,19],[18,18],[21,23],[23,20],[26,17],[28,22],[30,30]]},{rect:[12,11,2,2]},{rect:[21,12,2,2]}]},
+  lit_edge:{union:[{line:[[3,29],[5,23],[8,17]]},{line:[[13,28],[16,20],[18,19]]},{line:[[23,25],[24,20],[26,18]]},{points:[[12,11],[21,12]]}]},
+  cliff:{union:[{polygon:[[8,17],[11,22],[13,27],[13,30],[9,30],[10,25]]},{polygon:[[18,19],[21,24],[22,30],[18,30],[19,25]]},{polygon:[[26,18],[28,23],[30,30],[27,30],[27,24]]}]},
+  outline:{z:-1,union:[{from:'rock',transform:'translate(-1,0)'},{from:'rock',transform:'translate(1,0)'},{from:'rock',transform:'translate(0,-1)'},{from:'rock',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_earth_2',size:[32,32],palette:'battle_effects',regions:{
+  rock:{union:[{polygon:[[1,30],[3,20],[6,8],[8,7],[10,14],[13,22],[16,18],[19,22],[22,12],[25,3],[27,5],[29,18],[30,30]]},{rect:[13,9,3,3]},{rect:[18,4,2,2]},{rect:[2,4,2,2]}]},
+  lit_edge:{union:[{line:[[2,29],[4,19],[6,9]]},{line:[[3,29],[5,19],[7,9]]},{line:[[13,28],[14,23],[16,19]]},{line:[[21,24],[23,12],[25,4]]},{line:[[21,27],[24,11],[25,6]]},{rect:[13,9,2,1]},{points:[[13,10],[18,4],[2,4]]}]},
+  cliff:{union:[{polygon:[[8,8],[10,15],[13,23],[12,30],[8,30],[9,20]]},{polygon:[[17,20],[19,23],[19,30],[16,30]]},{polygon:[[27,6],[29,19],[30,30],[26,30],[26,16]]},{points:[[15,11],[15,10]]}]},
+  outline:{z:-1,union:[{from:'rock',transform:'translate(-1,0)'},{from:'rock',transform:'translate(1,0)'},{from:'rock',transform:'translate(0,-1)'},{from:'rock',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_earth_3',size:[32,32],palette:'battle_effects',regions:{
+  rock:{union:[{polygon:[[4,29],[4,25],[7,23],[10,25],[10,29]]},{polygon:[[13,30],[13,27],[15,25],[18,26],[19,30]]},{polygon:[[22,29],[22,24],[25,22],[28,25],[28,29]]},{rect:[8,17,3,3]},{rect:[19,18,3,3]},{rect:[14,14,2,2]},{rect:[25,14,2,2]},{rect:[4,13,2,2]}]},
+  lit_edge:{union:[{line:[[4,26],[7,23]]},{line:[[13,28],[15,25]]},{line:[[22,25],[25,22]]},{rect:[8,17,2,1]},{rect:[19,18,2,1]},{points:[[14,14],[25,14],[4,13],[8,18],[19,19]]}]},
+  cliff:{union:[{polygon:[[10,26],[10,29],[6,29],[8,27]]},{polygon:[[18,27],[19,30],[15,30]]},{polygon:[[28,26],[28,29],[24,29],[26,26]]},{points:[[10,19],[21,20]]}]},
+  outline:{z:-1,union:[{from:'rock',transform:'translate(-1,0)'},{from:'rock',transform:'translate(1,0)'},{from:'rock',transform:'translate(0,-1)'},{from:'rock',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_earth',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_earth_0',x:0,y:0},{sprite:'effect_earth_1',x:32,y:0},{sprite:'effect_earth_2',x:64,y:0},{sprite:'effect_earth_3',x:96,y:0}]}
+
+// ---- Air: a gust curls in from the left and blows through -----------------------
+{type:'sprite',name:'effect_air_0',size:[32,32],palette:'battle_effects',regions:{
+  gust:{union:[{path:'M2,13 H10 Q14,13 14,9 Q14,6 11,6 Q9,6 9,8',thickness:2},{path:'M2,20 H8',thickness:2}]},
+  underside:{union:[{rect:[1,13,9,1]},{rect:[1,20,8,1]}]},
+  outline:{z:-1,union:[{from:'gust',transform:'translate(-1,0)'},{from:'gust',transform:'translate(1,0)'},{from:'gust',transform:'translate(0,-1)'},{from:'gust',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_air_1',size:[32,32],palette:'battle_effects',regions:{
+  gust:{union:[{path:'M2,11 H18 Q23,11 23,6 Q23,3 19,3 Q16,3 16,6',thickness:2},{path:'M2,17 H26',thickness:2},{path:'M3,23 H14 Q18,23 18,26 Q18,29 15,29 Q13,29 13,27',thickness:2}]},
+  underside:{union:[{rect:[1,11,17,1]},{rect:[1,17,26,1]},{rect:[3,23,11,1]}]},
+  outline:{z:-1,union:[{from:'gust',transform:'translate(-1,0)'},{from:'gust',transform:'translate(1,0)'},{from:'gust',transform:'translate(0,-1)'},{from:'gust',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_air_2',size:[32,32],palette:'battle_effects',regions:{
+  gust:{union:[{path:'M6,10 H24 Q29,10 29,6 Q29,2 25,2 Q22,2 22,5',thickness:2},{path:'M3,16 H11',thickness:2},{path:'M15,16 H29',thickness:2},{path:'M8,22 H22 Q27,22 27,26 Q27,29 24,29 Q21,29 21,27',thickness:2},{path:'M2,5 H12',thickness:1},{path:'M4,28 H13',thickness:1}]},
+  underside:{union:[{rect:[6,10,18,1]},{rect:[3,16,9,1]},{rect:[15,16,15,1]},{rect:[8,22,14,1]}]},
+  outline:{z:-1,union:[{from:'gust',transform:'translate(-1,0)'},{from:'gust',transform:'translate(1,0)'},{from:'gust',transform:'translate(0,-1)'},{from:'gust',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_air_3',size:[32,32],palette:'battle_effects',regions:{
+  gust:{union:[{path:'M18,9 H29',thickness:2},{path:'M23,16 H29',thickness:2},{path:'M15,23 H27',thickness:2},{rect:[10,9,4,1]},{rect:[14,16,5,1]},{rect:[7,24,4,1]}]},
+  underside:{union:[{rect:[18,9,12,1]},{rect:[23,16,7,1]},{rect:[15,23,13,1]}]},
+  outline:{z:-1,union:[{from:'gust',transform:'translate(-1,0)'},{from:'gust',transform:'translate(1,0)'},{from:'gust',transform:'translate(0,-1)'},{from:'gust',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_air',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_air_0',x:0,y:0},{sprite:'effect_air_1',x:32,y:0},{sprite:'effect_air_2',x:64,y:0},{sprite:'effect_air_3',x:96,y:0}]}
+
+// ---- Plant: sprouts, a pair of vines, a ring of leaves, falling leaves ----------
+{type:'sprite',name:'effect_plant_0',size:[32,32],palette:'battle_effects',regions:{
+  leaf:{union:[{polygon:[[10,25],[5,24],[3,20],[8,20]]},{polygon:[[11,25],[12,20],[16,18],[15,23]]},{polygon:[[22,26],[17,26],[16,23],[20,22]]},{polygon:[[23,26],[23,21],[27,18],[27,23]]}]},
+  stem:{union:[{line:[[10,25],[10,29]]},{line:[[22,26],[22,29]]}]},
+  leaf_shade:{union:[{line:[[10,24],[6,23]]},{line:[[14,23],[15,20]]},{line:[[21,25],[18,25]]},{line:[[25,24],[26,20]]}]},
+  leaf_lit:{union:[{rect:[4,20,3,1]},{line:[[12,21],[15,18]]},{rect:[17,23,3,1]},{line:[[23,22],[26,19]]}]},
+  outline:{z:-1,union:[{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(0,-1)'},{from:'leaf',transform:'translate(0,1)'},{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(0,-1)'},{from:'stem',transform:'translate(0,1)'},{from:'leaf_lit',transform:'translate(-1,0)'},{from:'leaf_lit',transform:'translate(1,0)'},{from:'leaf_lit',transform:'translate(0,-1)'},{from:'leaf_lit',transform:'translate(0,1)'},{from:'leaf_shade',transform:'translate(-1,0)'},{from:'leaf_shade',transform:'translate(1,0)'},{from:'leaf_shade',transform:'translate(0,-1)'},{from:'leaf_shade',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_plant_1',size:[32,32],palette:'battle_effects',regions:{
+  vine:{union:[{path:'M7,30 Q3,24 7,19 Q10,15 6,10',thickness:2},{path:'M25,30 Q29,24 25,19 Q22,15 26,10',thickness:2}]},
+  leaf:{union:[{polygon:[[6,10],[2,9],[2,4],[6,5]]},{polygon:[[8,10],[9,5],[13,4],[12,9]]},{polygon:[[5,21],[1,20],[1,15],[5,17]]},{polygon:[[9,19],[11,15],[15,15],[13,19]]},{polygon:[[24,10],[20,9],[19,4],[23,5]]},{polygon:[[26,10],[27,5],[30,4],[30,8]]},{polygon:[[23,20],[19,19],[18,15],[22,16]]},{polygon:[[27,21],[28,16],[30,15],[30,20]]}]},
+  leaf_shade:{union:[{line:[[6,9],[4,7]]},{line:[[8,9],[11,6]]},{line:[[5,20],[3,18]]},{line:[[9,18],[13,16]]},{line:[[24,9],[21,6]]},{line:[[27,8],[29,6]]},{line:[[23,19],[20,17]]},{line:[[28,19],[29,17]]}]},
+  leaf_lit:{union:[{line:[[2,4],[5,5]]},{line:[[9,5],[12,4]]},{line:[[1,15],[4,16]]},{line:[[11,15],[14,15]]},{line:[[19,4],[22,5]]},{line:[[18,15],[21,16]]}]},
+  outline:{z:-1,union:[{from:'vine',transform:'translate(-1,0)'},{from:'vine',transform:'translate(1,0)'},{from:'vine',transform:'translate(0,-1)'},{from:'vine',transform:'translate(0,1)'},{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(0,-1)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf_lit',transform:'translate(-1,0)'},{from:'leaf_lit',transform:'translate(1,0)'},{from:'leaf_lit',transform:'translate(0,-1)'},{from:'leaf_lit',transform:'translate(0,1)'},{from:'leaf_shade',transform:'translate(-1,0)'},{from:'leaf_shade',transform:'translate(1,0)'},{from:'leaf_shade',transform:'translate(0,-1)'},{from:'leaf_shade',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_plant_2',size:[32,32],palette:'battle_effects',regions:{
+  leaf:{union:[{path:'M8,8 Q9,2 18,1 Q17,7 8,8 Z'},{path:'M20,6 Q27,4 30,12 Q23,13 20,6 Z'},{path:'M25,15 Q31,20 27,28 Q22,22 25,15 Z'},{path:'M22,24 Q21,30 12,30 Q14,24 22,24 Z'},{path:'M10,26 Q3,27 1,19 Q8,19 10,26 Z'},{path:'M6,16 Q0,12 4,3 Q9,9 6,16 Z'}]},
+  leaf_shade:{union:[{line:[[9,8],[16,3]]},{line:[[21,7],[28,11]]},{line:[[26,17],[27,26]]},{line:[[20,25],[14,29]]},{line:[[8,25],[3,20]]},{line:[[5,14],[4,6]]}]},
+  leaf_lit:{union:[{line:[[9,5],[11,3],[15,1]]},{line:[[23,6],[26,7]]},{line:[[24,18],[24,22]]},{line:[[14,27],[17,25]]},{line:[[2,20],[2,22]]},{line:[[2,8],[2,11]]}]},
+  outline:{z:-1,union:[{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(0,-1)'},{from:'leaf',transform:'translate(0,1)'},{from:'leaf_lit',transform:'translate(-1,0)'},{from:'leaf_lit',transform:'translate(1,0)'},{from:'leaf_lit',transform:'translate(0,-1)'},{from:'leaf_lit',transform:'translate(0,1)'},{from:'leaf_shade',transform:'translate(-1,0)'},{from:'leaf_shade',transform:'translate(1,0)'},{from:'leaf_shade',transform:'translate(0,-1)'},{from:'leaf_shade',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_plant_3',size:[32,32],palette:'battle_effects',regions:{
+  leaf:{union:[{polygon:[[6,12],[4,8],[8,6],[10,10]]},{polygon:[[21,8],[24,5],[28,7],[25,10]]},{polygon:[[14,19],[13,15],[17,14],[18,17]]},{polygon:[[3,24],[6,21],[9,23],[7,26]]},{polygon:[[22,24],[22,20],[26,19],[27,23]]}]},
+  leaf_shade:{union:[{line:[[7,11],[9,8]]},{line:[[23,8],[26,7]]},{line:[[14,18],[16,15]]},{line:[[5,24],[8,23]]},{line:[[23,23],[25,20]]}]},
+  leaf_lit:{union:[{points:[[4,8],[5,8],[13,15],[22,20],[23,6],[22,7]]},{points:[[6,21],[5,22]]}]},
+  outline:{z:-1,union:[{from:'leaf',transform:'translate(-1,0)'},{from:'leaf',transform:'translate(1,0)'},{from:'leaf',transform:'translate(0,-1)'},{from:'leaf',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_plant',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_plant_0',x:0,y:0},{sprite:'effect_plant_1',x:32,y:0},{sprite:'effect_plant_2',x:64,y:0},{sprite:'effect_plant_3',x:96,y:0}]}
+
+// ---- Ice: frost glints, crystals close in, a snowflake, shards ------------------
+{type:'sprite',name:'effect_ice_0',size:[32,32],palette:'battle_effects',regions:{
+  crystal:{union:[{polygon:[[8,10],[11,14],[8,18],[5,14]]},{polygon:[[23,15],[26,19],[23,23],[20,19]]},{polygon:[[15,22],[17,25],[15,28],[13,25]]},{rect:[20,7,1,3]},{rect:[19,8,3,1]}]},
+  facet:{union:[{polygon:[[8,14],[11,14],[8,18]]},{polygon:[[23,19],[26,19],[23,23]]},{polygon:[[15,25],[17,25],[15,28]]}]},
+  facet_dark:{union:[{line:[[10,15],[8,17]]},{line:[[25,20],[23,22]]}]},
+  outline:{z:-1,union:[{from:'crystal',transform:'translate(-1,0)'},{from:'crystal',transform:'translate(1,0)'},{from:'crystal',transform:'translate(0,-1)'},{from:'crystal',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ice_1',size:[32,32],palette:'battle_effects',regions:{
+  crystal:{union:[{polygon:[[3,30],[1,22],[4,12],[8,20],[10,30]]},{polygon:[[8,30],[10,24],[13,20],[14,25],[13,30]]},{polygon:[[29,30],[30,22],[27,12],[23,20],[21,30]]},{polygon:[[23,30],[21,24],[18,20],[17,25],[18,30]]}]},
+  facet:{union:[{polygon:[[4,13],[8,20],[10,30],[6,30],[5,21]]},{polygon:[[13,21],[14,25],[13,30],[11,30]]},{polygon:[[27,13],[30,22],[29,30],[26,30],[26,21]]},{polygon:[[19,22],[21,24],[22,30],[20,30]]}]},
+  facet_dark:{union:[{line:[[8,21],[10,30]]},{line:[[30,22],[29,30]]},{line:[[14,25],[13,30]]}]},
+  outline:{z:-1,union:[{from:'crystal',transform:'translate(-1,0)'},{from:'crystal',transform:'translate(1,0)'},{from:'crystal',transform:'translate(0,-1)'},{from:'crystal',transform:'translate(0,1)'},{from:'facet',transform:'translate(-1,0)'},{from:'facet',transform:'translate(1,0)'},{from:'facet',transform:'translate(0,-1)'},{from:'facet',transform:'translate(0,1)'},{from:'facet_dark',transform:'translate(-1,0)'},{from:'facet_dark',transform:'translate(1,0)'},{from:'facet_dark',transform:'translate(0,-1)'},{from:'facet_dark',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ice_2',size:[32,32],palette:'battle_effects',regions:{
+  crystal:{union:[{polygon:[[3,30],[1,21],[2,12],[6,20],[9,26],[10,30]]},{polygon:[[29,30],[30,21],[29,12],[25,20],[22,26],[21,30]]},
+    {polygon:[[16,1],[19,9],[27,12],[19,15],[16,23],[13,15],[5,12],[13,9]]},{line:[[10,6],[22,18]],thickness:2},{line:[[22,6],[10,18]],thickness:2}]},
+  facet:{union:[{polygon:[[2,13],[6,20],[9,26],[10,30],[6,30],[4,21]]},{polygon:[[29,13],[30,21],[29,30],[26,30],[27,22]]},{polygon:[[16,12],[27,12],[19,15],[16,23]]},{polygon:[[16,1],[19,9],[16,12]]},{line:[[19,16],[22,19]]},{line:[[20,9],[23,6]]}]},
+  facet_dark:{union:[{line:[[6,21],[9,27],[10,30]]},{line:[[30,21],[29,30]]},{line:[[24,13],[19,15],[17,20]]}]},
+  outline:{z:-1,union:[{from:'crystal',transform:'translate(-1,0)'},{from:'crystal',transform:'translate(1,0)'},{from:'crystal',transform:'translate(0,-1)'},{from:'crystal',transform:'translate(0,1)'},{from:'facet',transform:'translate(-1,0)'},{from:'facet',transform:'translate(1,0)'},{from:'facet',transform:'translate(0,-1)'},{from:'facet',transform:'translate(0,1)'},{from:'facet_dark',transform:'translate(-1,0)'},{from:'facet_dark',transform:'translate(1,0)'},{from:'facet_dark',transform:'translate(0,-1)'},{from:'facet_dark',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ice_3',size:[32,32],palette:'battle_effects',regions:{
+  crystal:{union:[{polygon:[[5,5],[8,8],[7,12],[4,9]]},{polygon:[[26,4],[28,8],[25,11],[24,7]]},{polygon:[[3,20],[7,19],[8,23],[4,24]]},{polygon:[[25,18],[29,20],[27,24],[24,22]]},{polygon:[[13,25],[16,23],[18,26],[15,29]]},{rect:[15,9,1,3]},{rect:[14,10,3,1]},{rect:[11,16,1,1]},{rect:[20,15,1,1]}]},
+  facet:{union:[{polygon:[[7,8],[8,8],[7,12],[5,10]]},{polygon:[[27,7],[28,8],[25,11]]},{polygon:[[7,21],[8,23],[4,24]]},{polygon:[[28,21],[27,24],[25,22]]},{polygon:[[17,26],[18,26],[15,29]]}]},
+  outline:{z:-1,union:[{from:'crystal',transform:'translate(-1,0)'},{from:'crystal',transform:'translate(1,0)'},{from:'crystal',transform:'translate(0,-1)'},{from:'crystal',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_ice',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_ice_0',x:0,y:0},{sprite:'effect_ice_1',x:32,y:0},{sprite:'effect_ice_2',x:64,y:0},{sprite:'effect_ice_3',x:96,y:0}]}
+
+// ---- Ghost: wisps gather into a wailing spirit and thin out ---------------------
+{type:'sprite',name:'effect_ghost_0',size:[32,32],palette:'battle_effects',regions:{
+  veil:{union:[{path:'M5,29 Q3,24 7,21 Q9,19 7,15 Q12,18 12,23 Q12,28 8,29 Z'},{path:'M23,24 Q20,21 23,17 Q25,14 23,11 Q28,14 28,19 Q28,23 25,24 Z'},{rect:[16,17,1,2]}]},
+  fold:{union:[{line:[[11,20],[11,25],[8,28]]},{line:[[27,16],[27,21],[25,23]]}]},
+  hollow:{points:[[6,24],[9,24],[23,19],[26,19]]},
+  outline:{z:-1,union:[{from:'veil',transform:'translate(-1,0)'},{from:'veil',transform:'translate(1,0)'},{from:'veil',transform:'translate(0,-1)'},{from:'veil',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ghost_1',size:[32,32],palette:'battle_effects',regions:{
+  veil:{union:[{polygon:[[9,28],[9,14],[11,10],[14,8],[18,8],[21,10],[23,14],[23,28],[20,25],[18,29],[16,26],[14,29],[12,25]]},{polygon:[[5,8],[7,11],[6,14],[4,12]]},{polygon:[[27,17],[28,21],[26,23],[25,20]]}]},
+  fold:{union:[{polygon:[[19,9],[23,14],[23,28],[20,25],[21,15]]},{line:[[14,28],[14,25]]},{line:[[18,28],[18,25]]}]},
+  hollow:{union:[{rect:[12,14,2,3]},{rect:[18,14,2,3]},{rect:[15,19,2,2]}]},
+  outline:{z:-1,union:[{from:'veil',transform:'translate(-1,0)'},{from:'veil',transform:'translate(1,0)'},{from:'veil',transform:'translate(0,-1)'},{from:'veil',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ghost_2',size:[32,32],palette:'battle_effects',regions:{
+  veil:{union:[{polygon:[[7,30],[8,20],[3,21],[1,17],[2,14],[7,14],[8,8],[11,4],[14,2],[18,2],[21,4],[24,8],[25,14],[29,14],[30,17],[28,21],[24,20],[25,30],[21,26],[18,30],[16,27],[13,30],[11,26]]}]},
+  fold:{union:[{polygon:[[19,3],[24,8],[25,14],[29,14],[30,17],[28,21],[24,20],[25,30],[21,26],[22,14]]},{line:[[13,29],[13,26]]},{line:[[18,29],[18,26]]},{line:[[3,20],[7,19]]}]},
+  hollow:{union:[{polygon:[[10,8],[13,10],[13,13],[10,13]]},{polygon:[[21,8],[18,10],[18,13],[21,13]]},{ellipse:[15,19,2,4]},{ellipse:[16,19,2,4]}]},
+  outline:{z:-1,union:[{from:'veil',transform:'translate(-1,0)'},{from:'veil',transform:'translate(1,0)'},{from:'veil',transform:'translate(0,-1)'},{from:'veil',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_ghost_3',size:[32,32],palette:'battle_effects',regions:{
+  veil:{union:[{path:'M9,13 Q6,9 10,6 Q12,4 11,2 Q15,5 14,9 Q13,13 9,13 Z'},{path:'M21,18 Q18,14 21,11 Q23,9 22,6 Q26,9 26,13 Q25,17 21,18 Z'},{path:'M6,25 Q4,22 6,19 Q9,22 6,25 Z'},{rect:[16,20,1,2]},{rect:[25,23,1,2]},{rect:[15,27,1,1]}]},
+  fold:{union:[{line:[[13,7],[13,9],[10,12]]},{line:[[25,11],[25,14],[22,17]]}]},
+  outline:{z:-1,union:[{from:'veil',transform:'translate(-1,0)'},{from:'veil',transform:'translate(1,0)'},{from:'veil',transform:'translate(0,-1)'},{from:'veil',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_ghost',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_ghost_0',x:0,y:0},{sprite:'effect_ghost_1',x:32,y:0},{sprite:'effect_ghost_2',x:64,y:0},{sprite:'effect_ghost_3',x:96,y:0}]}
+
+// ---- Mystic: a star wakes, the moon swings round it, the sky glitters ------------
+{type:'sprite',name:'effect_mystic_0',size:[32,32],palette:'battle_effects',regions:{
+  star:{union:[{line:[[12,16],[20,16]]},{line:[[16,12],[16,20]]},{rect:[15,15,3,3]},{line:[[6,23],[8,23]]},{line:[[7,22],[7,24]]},{line:[[23,8],[25,8]]},{line:[[24,7],[24,9]]}]},
+  moon:{points:[[17,19],[19,17],[17,18],[18,17],[16,20],[20,16]]},
+  outline:{z:-1,union:[{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'},{from:'moon',transform:'translate(-1,0)'},{from:'moon',transform:'translate(1,0)'},{from:'moon',transform:'translate(0,-1)'},{from:'moon',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_mystic_1',size:[32,32],palette:'battle_effects',regions:{
+  moon:{base:{circle:[15,16,12]},subtract:[{circle:[20,13,11]}]},
+  star:{union:[{line:[[15,13],[25,13]]},{line:[[20,8],[20,18]]},{rect:[19,12,3,3]},{polygon:[[20,10],[23,13],[20,16],[17,13]]},{line:[[25,25],[27,25]]},{line:[[26,24],[26,26]]},{line:[[3,4],[5,4]]},{line:[[4,3],[4,5]]}]},
+  moon_lit:{base:{circle:[15,16,12]},subtract:[{circle:[16,16,12]},{circle:[20,13,11]}]},
+  outline:{z:-1,union:[{from:'moon',transform:'translate(-1,0)'},{from:'moon',transform:'translate(1,0)'},{from:'moon',transform:'translate(0,-1)'},{from:'moon',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_mystic_2',size:[32,32],palette:'battle_effects',regions:{
+  moon:{base:{circle:[16,16,14]},subtract:[{circle:[20,13,12]}]},
+  star:{union:[{line:[[13,12],[27,12]]},{line:[[20,5],[20,19]]},{rect:[19,11,3,3]},{polygon:[[20,8],[24,12],[20,16],[16,12]]},{line:[[28,27],[30,27]]},{line:[[29,26],[29,28]]},{line:[[6,8],[10,8]]},{line:[[8,6],[8,10]]},{line:[[26,3],[28,3]]},{line:[[27,2],[27,4]]}]},
+  moon_lit:{base:{circle:[16,16,14]},subtract:[{circle:[17,16,14]},{circle:[20,13,12]}]},
+  outline:{z:-1,union:[{from:'moon',transform:'translate(-1,0)'},{from:'moon',transform:'translate(1,0)'},{from:'moon',transform:'translate(0,-1)'},{from:'moon',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_mystic_3',size:[32,32],palette:'battle_effects',regions:{
+  star:{union:[{line:[[4,7],[8,7]]},{line:[[6,5],[6,9]]},{line:[[22,6],[28,6]]},{line:[[25,3],[25,9]]},{rect:[24,5,3,3]},{line:[[15,15],[17,15]]},{line:[[16,14],[16,16]]},{line:[[4,22],[6,22]]},{line:[[5,21],[5,23]]},{line:[[24,21],[28,21]]},{line:[[26,19],[26,23]]},{line:[[12,27],[16,27]]},{line:[[14,25],[14,29]]}]},
+  moon:{points:[[25,8],[25,9],[26,23],[14,29],[6,9]]},
+  outline:{z:-1,union:[{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_mystic',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_mystic_0',x:0,y:0},{sprite:'effect_mystic_1',x:32,y:0},{sprite:'effect_mystic_2',x:64,y:0},{sprite:'effect_mystic_3',x:96,y:0}]}
+
+// ---- Poison: a cloud swells up, shows a skull and drips away --------------------
+{type:'sprite',name:'effect_poison_0',size:[32,32],palette:'battle_effects',regions:{
+  fume_lit:{union:[{circle:[9,26,3]},{circle:[17,24,4]},{circle:[25,27,2]},{rect:[12,17,2,2]},{rect:[22,18,2,2]}]},
+  fume:{union:[{base:{circle:[9,26,3]},subtract:[{circle:[8,25,3]}]},{base:{circle:[17,24,4]},subtract:[{circle:[16,23,4]}]},{base:{circle:[25,27,2]},subtract:[{circle:[24,26,2]}]}]},
+  outline:{z:-1,union:[{from:'fume_lit',transform:'translate(-1,0)'},{from:'fume_lit',transform:'translate(1,0)'},{from:'fume_lit',transform:'translate(0,-1)'},{from:'fume_lit',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poison_1',size:[32,32],palette:'battle_effects',regions:{
+  fume:{union:[{circle:[8,23,6]},{circle:[23,23,6]},{circle:[16,17,7]},{circle:[16,25,5]},{rect:[6,10,2,2]},{rect:[25,9,2,2]}]},
+  fume_lit:{union:[{circle:[7,22,4]},{circle:[15,15,5]},{circle:[22,22,4]},{points:[[6,10],[25,9]]}]},
+  outline:{z:-1,union:[{from:'fume',transform:'translate(-1,0)'},{from:'fume',transform:'translate(1,0)'},{from:'fume',transform:'translate(0,-1)'},{from:'fume',transform:'translate(0,1)'},{from:'fume_lit',transform:'translate(-1,0)'},{from:'fume_lit',transform:'translate(1,0)'},{from:'fume_lit',transform:'translate(0,-1)'},{from:'fume_lit',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poison_2',size:[32,32],palette:'battle_effects',regions:{
+  fume:{union:[{circle:[7,22,6]},{circle:[24,22,6]},{circle:[7,11,4]},{circle:[25,11,4]},{circle:[16,8,7]},{circle:[16,23,7]}]},
+  bone:{union:[{rect:[9,6,14,11],round:4},{rect:[11,15,10,7],round:1}]},
+  fume_lit:{union:[{base:{circle:[7,22,6]},subtract:[{circle:[8,23,6]}]},{base:{circle:[24,22,6]},subtract:[{circle:[25,23,6]}]},{base:{circle:[7,11,4]},subtract:[{circle:[8,12,4]}]},{base:{circle:[25,11,4]},subtract:[{circle:[26,12,4]}]},{base:{circle:[16,8,7]},subtract:[{circle:[17,9,7]}]}],except:['bone']},
+  bone_shade:{union:[{polygon:[[22,9],[22,14],[20,16],[20,21],[18,21],[19,15],[21,13]]}]},
+  hollow:{union:[{rect:[11,10,4,4],round:1},{rect:[17,10,4,4],round:1},{rect:[15,15,2,2]},{rect:[13,19,1,3]},{rect:[16,19,1,3]},{rect:[18,19,1,3]}]},
+  outline:{z:-1,union:[{from:'fume',transform:'translate(-1,0)'},{from:'fume',transform:'translate(1,0)'},{from:'fume',transform:'translate(0,-1)'},{from:'fume',transform:'translate(0,1)'},{from:'bone',transform:'translate(-1,0)'},{from:'bone',transform:'translate(1,0)'},{from:'bone',transform:'translate(0,-1)'},{from:'bone',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poison_3',size:[32,32],palette:'battle_effects',regions:{
+  fume_lit:{union:[{circle:[7,8,3]},{circle:[25,10,2]},{circle:[15,4,2]},{polygon:[[9,16],[11,20],[10,22],[8,22],[7,20]]},{polygon:[[22,18],[24,22],[23,24],[21,24],[20,22]]},{rect:[15,14,2,2]},{rect:[15,25,2,3]}]},
+  fume:{union:[{base:{circle:[7,8,3]},subtract:[{circle:[6,7,3]}]},{base:{circle:[25,10,2]},subtract:[{circle:[24,9,2]}]},{base:{circle:[15,4,2]},subtract:[{circle:[14,3,2]}]},{rect:[9,21,2,1]},{rect:[22,23,2,1]}]},
+  outline:{z:-1,union:[{from:'fume_lit',transform:'translate(-1,0)'},{from:'fume_lit',transform:'translate(1,0)'},{from:'fume_lit',transform:'translate(0,-1)'},{from:'fume_lit',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_poison',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_poison_0',x:0,y:0},{sprite:'effect_poison_1',x:32,y:0},{sprite:'effect_poison_2',x:64,y:0},{sprite:'effect_poison_3',x:96,y:0}]}
+
+// ---- Bug: beetles gather, swarm all over and scatter ------------------------------
+{type:'sprite',name:'effect_bug_0',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{ellipse:[6,8,3,4]},{rect:[5,3,3,2]},{line:[[1,6],[11,6]]},{line:[[1,9],[11,9]]},{points:[[2,11],[10,11],[4,2],[8,2]]},{ellipse:[25,24,3,4]},{rect:[24,19,3,2]},{line:[[20,22],[30,22]]},{line:[[20,25],[30,25]]},{points:[[21,27],[29,27],[23,18],[27,18]]}]},
+  horn_lit:{union:[{line:[[4,7],[4,9]]},{points:[[5,6],[5,3]]},{line:[[23,23],[23,25]]},{points:[[24,22],[24,19]]}]},
+  horn_shade:{union:[{line:[[4,5],[8,5]]},{line:[[6,5],[6,12]]},{line:[[9,8],[9,9],[7,12]]},{line:[[23,21],[27,21]]},{line:[[25,21],[25,28]]},{line:[[28,24],[28,25],[26,28]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_bug_1',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{ellipse:[7,13,3,4]},{rect:[6,8,3,2]},{line:[[2,11],[12,11]]},{line:[[2,14],[12,14]]},{points:[[3,16],[11,16],[5,7],[9,7]]},{ellipse:[24,7,3,4]},{rect:[23,2,3,2]},{line:[[19,5],[29,5]]},{line:[[19,8],[29,8]]},{points:[[20,10],[28,10],[22,1],[26,1]]},{ellipse:[22,25,3,4]},{rect:[21,20,3,2]},{line:[[17,23],[27,23]]},{line:[[17,26],[27,26]]},{points:[[18,28],[26,28],[20,19],[24,19]]}]},
+  horn_lit:{union:[{line:[[5,12],[5,14]]},{points:[[6,11],[6,8]]},{line:[[22,6],[22,8]]},{points:[[23,5],[23,2]]},{line:[[20,24],[20,26]]},{points:[[21,23],[21,20]]}]},
+  horn_shade:{union:[{line:[[5,10],[9,10]]},{line:[[7,10],[7,17]]},{line:[[10,13],[10,14],[8,17]]},{line:[[22,4],[26,4]]},{line:[[24,4],[24,11]]},{line:[[27,7],[27,8],[25,11]]},{line:[[20,22],[24,22]]},{line:[[22,22],[22,29]]},{line:[[25,25],[25,26],[23,29]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_bug_2',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{ellipse:[7,7,3,4]},{rect:[6,2,3,2]},{line:[[2,5],[12,5]]},{line:[[2,8],[12,8]]},{points:[[3,10],[11,10],[5,1],[9,1]]},{ellipse:[24,9,3,4]},{rect:[23,4,3,2]},{line:[[19,7],[29,7]]},{line:[[19,10],[29,10]]},{points:[[20,12],[28,12],[22,3],[26,3]]},{ellipse:[9,25,3,4]},{rect:[8,20,3,2]},{line:[[4,23],[14,23]]},{line:[[4,26],[14,26]]},{points:[[5,28],[13,28],[7,19],[11,19]]},{ellipse:[25,25,3,4]},{rect:[24,20,3,2]},{line:[[20,23],[30,23]]},{line:[[20,26],[30,26]]},{points:[[21,28],[29,28],[23,19],[27,19]]},{ellipse:[16,16,3,4]},{rect:[15,11,3,2]},{line:[[11,14],[21,14]]},{line:[[11,17],[21,17]]},{points:[[12,19],[20,19],[14,10],[18,10]]}]},
+  horn_lit:{union:[{line:[[5,6],[5,8]]},{points:[[6,5],[6,2]]},{line:[[22,8],[22,10]]},{points:[[23,7],[23,4]]},{line:[[7,24],[7,26]]},{points:[[8,23],[8,20]]},{line:[[23,24],[23,26]]},{points:[[24,23],[24,20]]},{line:[[14,15],[14,17]]},{points:[[15,14],[15,11]]}]},
+  horn_shade:{union:[{line:[[5,4],[9,4]]},{line:[[7,4],[7,11]]},{line:[[10,7],[10,8],[8,11]]},{line:[[22,6],[26,6]]},{line:[[24,6],[24,13]]},{line:[[27,9],[27,10],[25,13]]},{line:[[7,22],[11,22]]},{line:[[9,22],[9,29]]},{line:[[12,25],[12,26],[10,29]]},{line:[[23,22],[27,22]]},{line:[[25,22],[25,29]]},{line:[[28,25],[28,26],[26,29]]},{line:[[14,13],[18,13]]},{line:[[16,13],[16,20]]},{line:[[19,16],[19,17],[17,20]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_bug_3',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{ellipse:[6,7,3,4]},{rect:[5,2,3,2]},{line:[[1,5],[11,5]]},{line:[[1,8],[11,8]]},{points:[[2,10],[10,10],[4,1],[8,1]]},{ellipse:[25,8,3,4]},{rect:[24,3,3,2]},{line:[[20,6],[30,6]]},{line:[[20,9],[30,9]]},{points:[[21,11],[29,11],[23,2],[27,2]]},{ellipse:[24,25,3,4]},{rect:[23,20,3,2]},{line:[[19,23],[29,23]]},{line:[[19,26],[29,26]]},{points:[[20,28],[28,28],[22,19],[26,19]]},{rect:[8,24,2,2]},{rect:[14,15,2,2]}]},
+  horn_lit:{union:[{line:[[4,6],[4,8]]},{points:[[5,5],[5,2]]},{line:[[23,7],[23,9]]},{points:[[24,6],[24,3]]},{line:[[22,24],[22,26]]},{points:[[23,23],[23,20]]},{points:[[8,24],[14,15]]}]},
+  horn_shade:{union:[{line:[[4,4],[8,4]]},{line:[[6,4],[6,11]]},{line:[[9,7],[9,8],[7,11]]},{line:[[23,5],[27,5]]},{line:[[25,5],[25,12]]},{line:[[28,8],[28,9],[26,12]]},{line:[[22,22],[26,22]]},{line:[[24,22],[24,29]]},{line:[[27,25],[27,26],[25,29]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_bug',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_bug_0',x:0,y:0},{sprite:'effect_bug_1',x:32,y:0},{sprite:'effect_bug_2',x:64,y:0},{sprite:'effect_bug_3',x:96,y:0}]}
+
+// ---- Beast: three claws rake from the top right to the bottom left ---------------
+{type:'sprite',name:'effect_beast_0',size:[32,32],palette:'battle_effects',regions:{
+  claw:{union:[{polygon:[[16,3],[18,2],[13,9]]},{polygon:[[23,4],[25,3],[18,13]]},{polygon:[[29,8],[30,9],[24,17]]}]},
+  claw_edge:{union:[{line:[[17,4],[14,9]]},{line:[[24,5],[19,12]]},{line:[[30,9],[25,16]]}]},
+  outline:{z:-1,union:[{from:'claw',transform:'translate(-1,0)'},{from:'claw',transform:'translate(1,0)'},{from:'claw',transform:'translate(0,-1)'},{from:'claw',transform:'translate(0,1)'},{from:'claw_edge',transform:'translate(-1,0)'},{from:'claw_edge',transform:'translate(1,0)'},{from:'claw_edge',transform:'translate(0,-1)'},{from:'claw_edge',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_beast_1',size:[32,32],palette:'battle_effects',regions:{
+  claw:{union:[{polygon:[[14,2],[16,3],[12,12],[5,19],[9,11]]},{polygon:[[22,3],[24,4],[19,15],[10,24],[16,13]]},{polygon:[[28,8],[30,9],[26,18],[18,26],[23,17]]}]},
+  claw_edge:{union:[{line:[[16,4],[12,12],[7,17]]},{line:[[24,5],[19,15],[12,22]]},{line:[[30,10],[26,18],[20,24]]}]},
+  outline:{z:-1,union:[{from:'claw',transform:'translate(-1,0)'},{from:'claw',transform:'translate(1,0)'},{from:'claw',transform:'translate(0,-1)'},{from:'claw',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_beast_2',size:[32,32],palette:'battle_effects',regions:{
+  claw:{union:[{polygon:[[13,1],[15,2],[11,13],[1,24],[6,12]]},{polygon:[[21,2],[24,3],[18,17],[7,29],[14,15]]},{polygon:[[28,7],[30,8],[26,20],[16,30],[22,18]]}]},
+  claw_edge:{union:[{line:[[15,3],[11,13],[3,22]]},{line:[[24,4],[18,17],[9,27]]},{line:[[23,6],[18,16]]},{line:[[30,9],[26,20],[18,28]]}]},
+  outline:{z:-1,union:[{from:'claw',transform:'translate(-1,0)'},{from:'claw',transform:'translate(1,0)'},{from:'claw',transform:'translate(0,-1)'},{from:'claw',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_beast_3',size:[32,32],palette:'battle_effects',regions:{
+  claw:{union:[{polygon:[[9,13],[7,17],[2,23],[5,17]]},{polygon:[[17,17],[14,22],[8,28],[12,21]]},{polygon:[[25,20],[22,25],[17,29],[21,24]]},{rect:[13,5,1,2]},{rect:[22,7,1,2]},{rect:[28,12,1,2]}]},
+  claw_edge:{union:[{line:[[9,14],[4,21]]},{line:[[17,18],[10,26]]},{line:[[25,21],[19,28]]}]},
+  outline:{z:-1,union:[{from:'claw',transform:'translate(-1,0)'},{from:'claw',transform:'translate(1,0)'},{from:'claw',transform:'translate(0,-1)'},{from:'claw',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_beast',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_beast_0',x:0,y:0},{sprite:'effect_beast_1',x:32,y:0},{sprite:'effect_beast_2',x:64,y:0},{sprite:'effect_beast_3',x:96,y:0}]}
+
+// ---- Electric: a bolt strikes down and bursts into sparks -------------------------
+{type:'sprite',name:'effect_electric_0',size:[32,32],palette:'battle_effects',regions:{
+  bolt:{union:[{polygon:[[18,1],[23,1],[19,6],[22,7],[13,14],[16,9],[13,8]]},{rect:[8,4,1,3]},{rect:[27,9,1,2]}]},
+  bolt_core:{union:[{line:[[20,2],[16,7]]},{line:[[18,8],[16,10]]},{line:[[19,2],[15,7]]}]},
+  outline:{z:-1,union:[{from:'bolt',transform:'translate(-1,0)'},{from:'bolt',transform:'translate(1,0)'},{from:'bolt',transform:'translate(0,-1)'},{from:'bolt',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_electric_1',size:[32,32],palette:'battle_effects',regions:{
+  bolt:{union:[{polygon:[[17,1],[24,1],[19,9],[24,10],[17,18],[21,19],[10,30],[13,21],[9,20],[13,12],[9,11]]},{line:[[4,14],[6,11],[7,14]]},{line:[[26,20],[28,17],[29,20]]}]},
+  bolt_core:{union:[{line:[[19,2],[13,10]]},{line:[[20,2],[14,10]]},{line:[[17,11],[13,18]]},{line:[[18,11],[14,18]]},{line:[[16,20],[13,26]]}]},
+  outline:{z:-1,union:[{from:'bolt',transform:'translate(-1,0)'},{from:'bolt',transform:'translate(1,0)'},{from:'bolt',transform:'translate(0,-1)'},{from:'bolt',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_electric_2',size:[32,32],palette:'battle_effects',regions:{
+  bolt:{union:[{polygon:[[18,1],[23,1],[18,8],[23,9],[17,16],[21,17],[16,25],[12,25],[13,18],[9,17],[13,10],[10,9]]},{polygon:[[1,27],[8,25],[4,20],[11,22],[12,18],[16,21],[20,18],[21,22],[28,20],[24,25],[30,27],[23,28],[24,30],[16,29],[8,30],[9,28]]},{line:[[4,15],[2,12],[5,11],[3,8]]},{line:[[27,14],[29,11],[26,10],[28,7]]}]},
+  bolt_core:{union:[{line:[[20,2],[14,9]]},{line:[[19,2],[13,9]]},{line:[[17,10],[13,16]]},{line:[[16,18],[14,22]]},{polygon:[[7,27],[11,25],[12,23],[16,24],[20,22],[21,25],[25,27],[16,28]]}]},
+  outline:{z:-1,union:[{from:'bolt',transform:'translate(-1,0)'},{from:'bolt',transform:'translate(1,0)'},{from:'bolt',transform:'translate(0,-1)'},{from:'bolt',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_electric_3',size:[32,32],palette:'battle_effects',regions:{
+  bolt:{union:[{line:[[4,10],[7,8],[7,11],[10,9]]},{line:[[22,6],[25,8],[25,5],[28,7]]},{line:[[5,24],[8,22],[8,25],[11,23]]},{line:[[21,23],[24,21],[24,24],[27,22]]},{line:[[14,15],[17,14],[16,17],[19,16]]}]},
+  bolt_core:{points:[[4,10],[7,8],[10,9],[22,6],[25,5],[28,7],[5,24],[8,22],[21,23],[24,21],[17,14],[14,15]]},
+  outline:{z:-1,union:[{from:'bolt',transform:'translate(-1,0)'},{from:'bolt',transform:'translate(1,0)'},{from:'bolt',transform:'translate(0,-1)'},{from:'bolt',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_electric',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_electric_0',x:0,y:0},{sprite:'effect_electric_1',x:32,y:0},{sprite:'effect_electric_2',x:64,y:0},{sprite:'effect_electric_3',x:96,y:0}]}
+
+// ---- Fungus: buds push up, open wide and puff out spores --------------------------
+{type:'sprite',name:'effect_fungus_0',size:[32,32],palette:'battle_effects',regions:{
+  stem:{union:[{rect:[7,26,2,4]},{rect:[15,25,3,5]},{rect:[24,27,2,3]}]},
+  cap:{union:[{rect:[5,23,6,4],round:2},{rect:[13,20,7,6],round:3},{rect:[22,24,6,4],round:2}]},
+  cap_lit:{union:[{rect:[6,24,2,1]},{rect:[14,21,3,1]},{rect:[14,22,1,2]},{rect:[23,25,2,1]}]},
+  cap_shade:{union:[{rect:[7,26,4,1]},{rect:[15,25,4,1]},{rect:[24,27,4,1]}]},
+  outline:{z:-1,union:[{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(0,-1)'},{from:'stem',transform:'translate(0,1)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(0,-1)'},{from:'cap',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fungus_1',size:[32,32],palette:'battle_effects',regions:{
+  stem:{union:[{rect:[6,20,3,10]},{rect:[15,15,4,15]},{rect:[25,22,2,8]}]},
+  cap:{union:[{rect:[2,15,11,7],round:3},{rect:[9,7,15,10],round:5},{rect:[21,18,9,6],round:3}]},
+  stem_shade:{union:[{rect:[8,22,1,8]},{rect:[18,17,1,13]},{rect:[26,24,1,6]}]},
+  cap_lit:{union:[{rect:[4,16,3,2]},{rect:[12,8,4,2]},{rect:[11,11,2,2]},{rect:[18,10,2,2]},{rect:[23,19,2,1]},{rect:[9,18,1,1]}]},
+  cap_shade:{union:[{rect:[4,21,8,1]},{rect:[13,16,8,1]},{rect:[22,14,1,2]},{rect:[21,15,1,1]},{rect:[23,23,6,1]},{rect:[11,19,2,2]}]},
+  outline:{z:-1,union:[{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(0,-1)'},{from:'stem',transform:'translate(0,1)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(0,-1)'},{from:'cap',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fungus_2',size:[32,32],palette:'battle_effects',regions:{
+  stem:{union:[{rect:[6,20,3,10]},{rect:[14,16,5,14]},{rect:[25,23,3,7]}]},
+  cap:{union:[{rect:[1,16,12,6],round:3},{rect:[7,8,19,9],round:5},{rect:[21,19,10,5],round:2}]},
+  spark:{union:[{circle:[4,8,2]},{circle:[28,9,2]},{circle:[16,3,1]},{rect:[9,3,2,2]},{rect:[22,2,2,2]},{rect:[1,2,1,1]},{rect:[29,3,1,1]},{rect:[2,12,1,1]},{rect:[28,14,1,1]}]},
+  stem_shade:{union:[{rect:[8,22,1,8]},{rect:[17,17,2,13]},{rect:[27,24,1,6]},{points:[[5,9],[29,10],[4,10],[28,11],[10,4],[23,3],[16,4]]}]},
+  cap_lit:{union:[{rect:[3,17,3,2]},{rect:[10,9,5,2]},{rect:[10,12,2,2]},{rect:[16,11,3,2]},{rect:[21,10,2,2]},{rect:[23,20,3,1]},{rect:[8,18,2,1]}]},
+  cap_shade:{union:[{rect:[3,21,9,1]},{rect:[11,16,12,1]},{rect:[24,14,2,1]},{rect:[23,15,2,1]},{rect:[22,23,8,1]}]},
+  outline:{z:-1,union:[{from:'stem',transform:'translate(-1,0)'},{from:'stem',transform:'translate(1,0)'},{from:'stem',transform:'translate(0,-1)'},{from:'stem',transform:'translate(0,1)'},{from:'cap',transform:'translate(-1,0)'},{from:'cap',transform:'translate(1,0)'},{from:'cap',transform:'translate(0,-1)'},{from:'cap',transform:'translate(0,1)'},{from:'spark',transform:'translate(-1,0)'},{from:'spark',transform:'translate(1,0)'},{from:'spark',transform:'translate(0,-1)'},{from:'spark',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_fungus_3',size:[32,32],palette:'battle_effects',regions:{
+  spark:{union:[{circle:[7,6,2]},{circle:[24,8,2]},{circle:[15,12,2]},{circle:[5,17,1]},{circle:[27,18,1]},{rect:[15,3,2,2]},{rect:[11,21,2,2]},{rect:[21,23,2,2]},{rect:[3,26,1,1]},{rect:[16,27,1,1]},{rect:[28,27,1,1]}]},
+  stem_shade:{points:[[8,7],[7,8],[25,9],[24,10],[16,13],[15,14],[5,18],[27,19],[16,4],[12,22],[22,24]]},
+  outline:{z:-1,union:[{from:'spark',transform:'translate(-1,0)'},{from:'spark',transform:'translate(1,0)'},{from:'spark',transform:'translate(0,-1)'},{from:'spark',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_fungus',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_fungus_0',x:0,y:0},{sprite:'effect_fungus_1',x:32,y:0},{sprite:'effect_fungus_2',x:64,y:0},{sprite:'effect_fungus_3',x:96,y:0}]}
+
+// ---- Dragon: a head lunges in, breathes, and the breath curls away ----------------
+{type:'sprite',name:'effect_dragon_0',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{polygon:[[5,13],[1,9],[1,5],[4,8],[8,12]]}]},
+  scale:{polygon:[[1,28],[1,14],[5,12],[9,12],[13,15],[17,16],[18,19],[16,21],[11,22],[8,24],[7,28]]},
+  scale_shade:{union:[{polygon:[[8,22],[12,21],[16,20],[11,22],[8,24],[7,28],[4,28],[6,24]]},{line:[[9,20],[16,20]]}]},
+  horn_lit:{union:[{line:[[1,6],[3,9]]},{line:[[4,13],[8,13]]}]},
+  hollow:{points:[[9,16],[10,16],[16,17]]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'},{from:'scale',transform:'translate(-1,0)'},{from:'scale',transform:'translate(1,0)'},{from:'scale',transform:'translate(0,-1)'},{from:'scale',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dragon_1',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{polygon:[[8,8],[2,6],[1,1],[5,4],[11,7]]},{polygon:[[4,12],[1,11],[1,8],[5,10]]}]},
+  hollow:{union:[{polygon:[[12,16],[21,16],[20,22],[13,22]]}]},
+  scale:{polygon:[[1,30],[1,14],[5,9],[11,7],[16,9],[21,10],[24,12],[24,15],[21,17],[14,16],[12,19],[13,23],[19,23],[22,22],[22,25],[18,28],[12,28],[9,30]]},
+  tooth:{union:[{polygon:[[15,17],[17,17],[16,19]]},{polygon:[[19,17],[22,17],[21,20]]},{polygon:[[16,22],[18,22],[17,21]]},{rect:[20,21,2,1]}]},
+  scale_shade:{union:[{polygon:[[12,26],[18,26],[21,24],[18,28],[12,28],[9,30],[5,30],[9,27]]},{line:[[14,15],[20,16],[23,15]]},{polygon:[[8,18],[11,17],[10,20],[12,23],[9,23]]}]},
+  horn_lit:{union:[{line:[[2,2],[4,5]]},{line:[[7,9],[11,8]]}]},
+  hollow_eye:{union:[{rect:[12,11,3,1]},{points:[[13,12],[22,12]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'},{from:'scale',transform:'translate(-1,0)'},{from:'scale',transform:'translate(1,0)'},{from:'scale',transform:'translate(0,-1)'},{from:'scale',transform:'translate(0,1)'},{from:'hollow',transform:'translate(-1,0)'},{from:'hollow',transform:'translate(1,0)'},{from:'hollow',transform:'translate(0,-1)'},{from:'hollow',transform:'translate(0,1)'},{from:'tooth',transform:'translate(-1,0)'},{from:'tooth',transform:'translate(1,0)'},{from:'tooth',transform:'translate(0,-1)'},{from:'tooth',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dragon_2',size:[32,32],palette:'battle_effects',regions:{
+  horn:{union:[{polygon:[[6,7],[2,5],[1,1],[5,3],[9,6]]}]},
+  breath:{union:[{polygon:[[11,18],[17,15],[20,9],[22,12],[25,5],[27,9],[30,4],[30,30],[27,26],[25,30],[22,25],[17,22]]}]},
+  scale:{polygon:[[1,30],[1,12],[4,8],[9,6],[14,8],[18,9],[19,12],[17,14],[11,14],[9,17],[11,21],[16,22],[17,25],[14,27],[9,27],[7,30]]},
+  scale_shade:{union:[{polygon:[[10,25],[15,24],[17,25],[14,27],[9,27],[7,30],[4,30],[6,27]]},{line:[[11,13],[18,13]]},{polygon:[[6,16],[8,15],[8,18],[10,21],[7,21]]}]},
+  horn_lit:{union:[{line:[[2,2],[4,4]]},{line:[[5,8],[9,7]]}]},
+  breath_core:{polygon:[[13,18],[18,17],[22,14],[25,15],[27,12],[30,13],[30,24],[27,22],[23,22],[18,20]]},
+  breath_edge:{union:[{line:[[22,25],[25,30]]},{line:[[27,26],[30,30]]},{line:[[17,22],[21,24]]},{line:[[20,10],[20,13]]},{line:[[25,6],[25,9]]}]},
+  hollow:{union:[{rect:[9,10,3,1]},{points:[[10,11],[17,10]]},{line:[[11,14],[9,17],[11,21]]}]},
+  outline:{z:-1,union:[{from:'horn',transform:'translate(-1,0)'},{from:'horn',transform:'translate(1,0)'},{from:'horn',transform:'translate(0,-1)'},{from:'horn',transform:'translate(0,1)'},{from:'scale',transform:'translate(-1,0)'},{from:'scale',transform:'translate(1,0)'},{from:'scale',transform:'translate(0,-1)'},{from:'scale',transform:'translate(0,1)'},{from:'breath',transform:'translate(-1,0)'},{from:'breath',transform:'translate(1,0)'},{from:'breath',transform:'translate(0,-1)'},{from:'breath',transform:'translate(0,1)'},{from:'breath_edge',transform:'translate(-1,0)'},{from:'breath_edge',transform:'translate(1,0)'},{from:'breath_edge',transform:'translate(0,-1)'},{from:'breath_edge',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dragon_3',size:[32,32],palette:'battle_effects',regions:{
+  breath:{union:[{polygon:[[10,20],[6,17],[7,12],[10,8],[11,12],[14,15],[13,19]]},{polygon:[[21,14],[18,11],[20,6],[23,2],[24,7],[26,10],[25,13]]},{polygon:[[24,28],[21,25],[23,21],[26,18],[27,22],[29,25],[27,28]]},{rect:[15,24,2,2]},{rect:[5,25,2,2]},{rect:[13,4,1,2]}]},
+  breath_core:{union:[{polygon:[[10,19],[8,16],[10,13],[12,16]]},{polygon:[[21,13],[20,10],[22,7],[24,11]]},{polygon:[[25,27],[23,25],[25,22],[27,25]]},{points:[[15,24],[5,25]]}]},
+  breath_edge:{union:[{line:[[13,19],[14,15]]},{line:[[25,13],[26,10]]},{line:[[28,27],[29,25]]}]},
+  outline:{z:-1,union:[{from:'breath',transform:'translate(-1,0)'},{from:'breath',transform:'translate(1,0)'},{from:'breath',transform:'translate(0,-1)'},{from:'breath',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_dragon',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_dragon_0',x:0,y:0},{sprite:'effect_dragon_1',x:32,y:0},{sprite:'effect_dragon_2',x:64,y:0},{sprite:'effect_dragon_3',x:96,y:0}]}
+
+// ---- Healing: light gathers at the feet and rises as small crosses ----------------
+{type:'sprite',name:'effect_heal_0',size:[32,32],palette:'battle_effects',regions:{
+  cross:{union:[{base:{ellipse:[16,27,12,3]},subtract:[{ellipse:[16,27,9,1]}]},{rect:[9,20,1,3]},{rect:[8,21,3,1]},{rect:[22,18,1,3]},{rect:[21,19,3,1]}]},
+  cross_lit:{union:[{rect:[8,25,6,1]},{points:[[9,21],[22,19],[9,20],[22,18],[8,21],[21,19]]}]},
+  outline:{z:-1,union:[{from:'cross',transform:'translate(-1,0)'},{from:'cross',transform:'translate(1,0)'},{from:'cross',transform:'translate(0,-1)'},{from:'cross',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_heal_1',size:[32,32],palette:'battle_effects',regions:{
+  cross:{union:[{base:{ellipse:[16,27,13,3]},subtract:[{ellipse:[16,27,10,1]}]},{rect:[14,10,4,12]},{rect:[10,14,12,4]},{rect:[6,15,1,5]},{rect:[4,17,5,1]},{rect:[26,12,1,5]},{rect:[24,14,5,1]},{rect:[10,8,1,2]},{rect:[22,7,1,2]}]},
+  cross_lit:{union:[{rect:[7,25,7,1]},{rect:[15,10,2,11]},{rect:[10,15,6,2]},{points:[[6,15],[6,16],[5,17],[26,12],[26,13],[25,14],[10,8],[22,7]]}]},
+  outline:{z:-1,union:[{from:'cross',transform:'translate(-1,0)'},{from:'cross',transform:'translate(1,0)'},{from:'cross',transform:'translate(0,-1)'},{from:'cross',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_heal_2',size:[32,32],palette:'battle_effects',regions:{
+  cross:{union:[{rect:[14,3,4,14]},{rect:[9,8,14,4]},{rect:[5,7,1,7]},{rect:[2,10,7,1]},{rect:[27,5,1,7]},{rect:[24,8,7,1]},{rect:[7,20,1,5]},{rect:[5,22,5,1]},{rect:[25,19,1,5]},{rect:[23,21,5,1]},{rect:[15,25,2,2]},{rect:[10,28,1,1]},{rect:[21,28,1,1]}]},
+  cross_lit:{union:[{rect:[15,3,2,12]},{rect:[9,9,7,2]},{rect:[5,8,1,3]},{rect:[3,10,2,1]},{rect:[27,6,1,3]},{rect:[25,8,2,1]},{points:[[7,20],[7,21],[6,22],[25,19],[25,20],[24,21],[15,25]]}]},
+  outline:{z:-1,union:[{from:'cross',transform:'translate(-1,0)'},{from:'cross',transform:'translate(1,0)'},{from:'cross',transform:'translate(0,-1)'},{from:'cross',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_heal_3',size:[32,32],palette:'battle_effects',regions:{
+  cross:{union:[{rect:[9,2,1,7]},{rect:[6,5,7,1]},{rect:[23,2,1,5]},{rect:[21,4,5,1]},{rect:[16,10,1,5]},{rect:[14,12,5,1]},{rect:[5,14,1,2]},{rect:[27,13,1,2]},{rect:[11,20,1,1]},{rect:[21,20,1,1]}]},
+  cross_lit:{union:[{rect:[9,3,1,3]},{rect:[7,5,2,1]},{points:[[23,2],[23,3],[22,4],[16,10],[16,11],[15,12],[5,14],[27,13]]}]},
+  outline:{z:-1,union:[{from:'cross',transform:'translate(-1,0)'},{from:'cross',transform:'translate(1,0)'},{from:'cross',transform:'translate(0,-1)'},{from:'cross',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_heal',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_heal_0',x:0,y:0},{sprite:'effect_heal_1',x:32,y:0},{sprite:'effect_heal_2',x:64,y:0},{sprite:'effect_heal_3',x:96,y:0}]}
+
+// ---- Guarding: a shield swings up, catches the light and fades to its rim ---------
+{type:'sprite',name:'effect_guard_0',size:[32,32],palette:'battle_effects',regions:{
+  rim:{polygon:[[9,12],[16,9],[23,12],[23,19],[20,24],[16,27],[12,24],[9,19]]},
+  field:{polygon:[[11,14],[15,12],[15,24],[13,22],[11,18]]},
+  field_shade:{polygon:[[16,12],[21,14],[21,18],[19,22],[16,24]]},
+  outline:{z:-1,union:[{from:'rim',transform:'translate(-1,0)'},{from:'rim',transform:'translate(1,0)'},{from:'rim',transform:'translate(0,-1)'},{from:'rim',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_guard_1',size:[32,32],palette:'battle_effects',regions:{
+  rim:{polygon:[[4,6],[10,5],[16,2],[22,5],[28,6],[28,17],[25,23],[16,30],[7,23],[4,17]]},
+  field:{polygon:[[6,8],[11,7],[15,5],[15,27],[9,22],[6,16]]},
+  field_shade:{polygon:[[16,5],[21,7],[26,8],[26,16],[23,22],[16,27]]},
+  outline:{z:-1,union:[{from:'rim',transform:'translate(-1,0)'},{from:'rim',transform:'translate(1,0)'},{from:'rim',transform:'translate(0,-1)'},{from:'rim',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_guard_2',size:[32,32],palette:'battle_effects',regions:{
+  rim:{union:[{polygon:[[4,6],[10,5],[16,2],[22,5],[28,6],[28,17],[25,23],[16,30],[7,23],[4,17]]},{line:[[1,2],[2,3]]},{line:[[30,2],[29,3]]},{line:[[1,25],[3,23]]},{line:[[30,25],[28,23]]}]},
+  field:{polygon:[[6,8],[11,7],[15,5],[15,27],[9,22],[6,16]]},
+  field_shade:{polygon:[[16,5],[21,7],[26,8],[26,16],[23,22],[16,27]]},
+  glint:{union:[{polygon:[[6,18],[6,14],[14,6],[18,6],[7,19]]},{line:[[9,21],[23,8]]},{line:[[9,22],[24,8]]}]},
+  outline:{z:-1,union:[{from:'rim',transform:'translate(-1,0)'},{from:'rim',transform:'translate(1,0)'},{from:'rim',transform:'translate(0,-1)'},{from:'rim',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_guard_3',size:[32,32],palette:'battle_effects',regions:{
+  rim:{base:{polygon:[[4,6],[10,5],[16,2],[22,5],[28,6],[28,17],[25,23],[16,30],[7,23],[4,17]]},subtract:[{polygon:[[6,8],[11,7],[16,4],[21,7],[26,8],[26,16],[23,22],[16,27],[9,22],[6,16]]},{rect:[12,1,2,6]},{rect:[3,12,4,2]},{rect:[25,11,4,2]},{rect:[19,24,4,4]},{rect:[8,22,3,4]}]},
+  outline:{z:-1,union:[{from:'rim',transform:'translate(-1,0)'},{from:'rim',transform:'translate(1,0)'},{from:'rim',transform:'translate(0,-1)'},{from:'rim',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_guard',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_guard_0',x:0,y:0},{sprite:'effect_guard_1',x:32,y:0},{sprite:'effect_guard_2',x:64,y:0},{sprite:'effect_guard_3',x:96,y:0}]}
+
+// ---- A stat goes up: arrows climb -------------------------------------------------
+{type:'sprite',name:'effect_stat_up_0',size:[32,32],palette:'battle_effects',regions:{
+  rise:{union:[{polygon:[[16,20],[21,25],[18,25],[18,29],[14,29],[14,25],[11,25]]}]},
+  rise_lit:{union:[{line:[[15,22],[13,24]]},{line:[[14,25],[14,28]]},{line:[[16,21],[13,24]]}]},
+  outline:{z:-1,union:[{from:'rise',transform:'translate(-1,0)'},{from:'rise',transform:'translate(1,0)'},{from:'rise',transform:'translate(0,-1)'},{from:'rise',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_up_1',size:[32,32],palette:'battle_effects',regions:{
+  rise:{union:[{polygon:[[16,9],[24,17],[19,17],[19,25],[13,25],[13,17],[8,17]]},{rect:[13,27,7,2]},{polygon:[[5,21],[8,24],[6,24],[6,28],[4,28],[4,24],[2,24]]},{polygon:[[27,20],[30,23],[28,23],[28,27],[26,27],[26,23],[24,23]]}]},
+  rise_lit:{union:[{line:[[16,10],[10,16]]},{line:[[16,11],[11,16]]},{rect:[13,17,2,8]},{rect:[13,27,3,1]},{line:[[5,22],[3,24]]},{line:[[27,21],[25,23]]}]},
+  outline:{z:-1,union:[{from:'rise',transform:'translate(-1,0)'},{from:'rise',transform:'translate(1,0)'},{from:'rise',transform:'translate(0,-1)'},{from:'rise',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_up_2',size:[32,32],palette:'battle_effects',regions:{
+  rise:{union:[{polygon:[[16,1],[26,11],[20,11],[20,19],[12,19],[12,11],[6,11]]},{rect:[12,21,9,2]},{rect:[13,25,7,1]},{polygon:[[4,12],[7,15],[5,15],[5,20],[3,20],[3,15],[1,15]]},{polygon:[[27,14],[30,17],[28,17],[28,22],[26,22],[26,17],[24,17]]}]},
+  rise_lit:{union:[{line:[[16,2],[8,10]]},{line:[[16,3],[9,10]]},{rect:[12,11,3,8]},{rect:[12,21,4,1]},{line:[[4,13],[2,15]]},{line:[[27,15],[25,17]]}]},
+  outline:{z:-1,union:[{from:'rise',transform:'translate(-1,0)'},{from:'rise',transform:'translate(1,0)'},{from:'rise',transform:'translate(0,-1)'},{from:'rise',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_up_3',size:[32,32],palette:'battle_effects',regions:{
+  rise:{union:[{polygon:[[16,2],[21,7],[11,7]]},{polygon:[[4,4],[7,7],[1,7]]},{polygon:[[27,6],[30,9],[24,9]]},{rect:[14,9,5,1]},{rect:[15,12,3,1]},{rect:[3,10,2,1]},{rect:[27,12,2,1]}]},
+  rise_lit:{union:[{line:[[16,3],[12,7]]},{line:[[4,5],[2,7]]},{line:[[27,7],[25,9]]}]},
+  outline:{z:-1,union:[{from:'rise',transform:'translate(-1,0)'},{from:'rise',transform:'translate(1,0)'},{from:'rise',transform:'translate(0,-1)'},{from:'rise',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_stat_up',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_stat_up_0',x:0,y:0},{sprite:'effect_stat_up_1',x:32,y:0},{sprite:'effect_stat_up_2',x:64,y:0},{sprite:'effect_stat_up_3',x:96,y:0}]}
+
+// ---- A stat goes down: one heavy arrow sinks and cracks ------------------------------
+{type:'sprite',name:'effect_stat_down_0',size:[32,32],palette:'battle_effects',regions:{
+  weight:{polygon:[[13,2],[19,2],[19,6],[23,6],[16,13],[9,6],[13,6]]},
+  weight_lit:{union:[{rect:[13,2,5,1]},{rect:[13,3,1,4]},{rect:[10,6,3,1]}]},
+  weight_shade:{union:[{line:[[22,7],[17,12]]},{rect:[18,3,1,4]}]},
+  outline:{z:-1,union:[{from:'weight',transform:'translate(-1,0)'},{from:'weight',transform:'translate(1,0)'},{from:'weight',transform:'translate(0,-1)'},{from:'weight',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_down_1',size:[32,32],palette:'battle_effects',regions:{
+  weight:{union:[{polygon:[[11,5],[21,5],[21,12],[27,12],[16,23],[5,12],[11,12]]},{rect:[11,2,11,1]}]},
+  weight_lit:{union:[{rect:[11,5,9,1]},{rect:[11,6,2,7]},{rect:[6,12,5,1]},{rect:[7,13,3,1]}]},
+  weight_shade:{union:[{line:[[26,13],[17,22]]},{line:[[25,13],[16,22]]},{rect:[20,6,1,7]}]},
+  outline:{z:-1,union:[{from:'weight',transform:'translate(-1,0)'},{from:'weight',transform:'translate(1,0)'},{from:'weight',transform:'translate(0,-1)'},{from:'weight',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_down_2',size:[32,32],palette:'battle_effects',regions:{
+  weight:{union:[{polygon:[[11,12],[21,12],[21,19],[27,19],[16,30],[5,19],[11,19]]},{rect:[11,9,11,1]},{rect:[13,6,7,1]},{rect:[2,24,2,2]},{rect:[28,24,2,2]},{rect:[5,28,1,1]},{rect:[27,28,1,1]}]},
+  weight_lit:{union:[{rect:[11,12,9,1]},{rect:[11,13,2,7]},{rect:[6,19,5,1]},{rect:[7,20,3,1]},{points:[[2,24],[28,24]]}]},
+  weight_shade:{union:[{line:[[26,20],[17,29]]},{line:[[25,20],[16,29]]},{rect:[20,13,1,7]},{line:[[17,13],[15,16],[18,19],[15,22],[17,25]]}]},
+  outline:{z:-1,union:[{from:'weight',transform:'translate(-1,0)'},{from:'weight',transform:'translate(1,0)'},{from:'weight',transform:'translate(0,-1)'},{from:'weight',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_stat_down_3',size:[32,32],palette:'battle_effects',regions:{
+  weight:{union:[{polygon:[[9,23],[14,23],[13,26],[15,29],[9,24]]},{polygon:[[18,22],[24,22],[18,28]]},{rect:[11,17,3,3]},{rect:[19,16,3,3]},{rect:[3,26,2,2]},{rect:[28,27,2,2]},{rect:[15,11,2,1]}]},
+  weight_lit:{union:[{rect:[9,23,4,1]},{rect:[18,22,4,1]},{rect:[11,17,2,1]},{rect:[19,16,2,1]},{points:[[3,26],[28,27]]}]},
+  weight_shade:{union:[{points:[[13,19],[21,18],[13,18],[21,17]]},{line:[[23,23],[19,27]]}]},
+  outline:{z:-1,union:[{from:'weight',transform:'translate(-1,0)'},{from:'weight',transform:'translate(1,0)'},{from:'weight',transform:'translate(0,-1)'},{from:'weight',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_stat_down',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_stat_down_0',x:0,y:0},{sprite:'effect_stat_down_1',x:32,y:0},{sprite:'effect_stat_down_2',x:64,y:0},{sprite:'effect_stat_down_3',x:96,y:0}]}
+
+// ---- Scorched: embers glow at the feet and smoke puffs up ------------------------------
+{type:'sprite',name:'effect_scorched_0',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{ellipse:[16,28,13,2]},{rect:[7,25,2,3]},{rect:[16,24,2,3]},{rect:[24,25,2,3]}]},
+  ember:{base:{ellipse:[16,28,13,2]},subtract:[{rect:[6,26,4,3]},{rect:[15,26,4,3]},{rect:[23,26,4,3]},{rect:[12,29,2,1]}]},
+  core:{union:[{rect:[7,27,2,1]},{rect:[16,26,2,2]},{rect:[24,27,2,1]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_scorched_1',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{ellipse:[16,28,13,2]},{polygon:[[5,27],[5,24],[7,20],[9,24],[9,27]]},{polygon:[[14,27],[13,24],[15,21],[17,24],[17,27]]},{polygon:[[22,27],[22,23],[24,19],[26,23],[26,27]]}]},
+  ember:{base:{ellipse:[16,28,13,2]},subtract:[{rect:[4,26,6,3]},{rect:[12,26,6,3]},{rect:[21,26,6,3]}]},
+  core:{union:[{rect:[6,24,2,4]},{rect:[14,25,2,3]},{rect:[23,23,2,5]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_scorched_2',size:[32,32],palette:'battle_effects',regions:{
+  flame:{union:[{ellipse:[16,28,13,2]},{polygon:[[4,27],[4,22],[7,16],[9,22],[10,27]]},{polygon:[[13,27],[13,24],[16,20],[18,24],[18,27]]},{polygon:[[22,27],[21,22],[25,15],[28,22],[27,27]]}]},
+  smoke:{union:[{circle:[7,10,2]},{circle:[25,9,2]},{rect:[9,5,2,2]},{rect:[22,4,2,2]}]},
+  ember:{base:{ellipse:[16,28,13,2]},subtract:[{rect:[4,26,7,3]},{rect:[12,26,7,3]},{rect:[21,26,7,3]}]},
+  core:{union:[{polygon:[[5,28],[5,24],[7,20],[8,24],[8,28]]},{rect:[15,24,2,4]},{polygon:[[23,28],[23,23],[25,19],[26,23],[26,28]]},{points:[[6,9],[7,9],[6,10],[24,8],[25,8],[24,9]]}]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'},{from:'smoke',transform:'translate(-1,0)'},{from:'smoke',transform:'translate(1,0)'},{from:'smoke',transform:'translate(0,-1)'},{from:'smoke',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_scorched_3',size:[32,32],palette:'battle_effects',regions:{
+  flame:{ellipse:[16,28,13,2]},
+  smoke:{union:[{circle:[7,17,3]},{circle:[25,16,3]},{circle:[16,21,2]},{circle:[9,8,2]},{circle:[23,7,2]},{rect:[12,2,2,2]},{rect:[20,1,2,2]}]},
+  smoke_shade:{union:[{base:{circle:[7,17,3]},subtract:[{circle:[6,16,3]}]},{base:{circle:[25,16,3]},subtract:[{circle:[24,15,3]}]},{base:{circle:[16,21,2]},subtract:[{circle:[15,20,2]}]},{base:{circle:[9,8,2]},subtract:[{circle:[8,7,2]}]},{base:{circle:[23,7,2]},subtract:[{circle:[22,6,2]}]}]},
+  ember:{base:{ellipse:[16,28,13,2]},subtract:[{rect:[8,28,3,1]},{rect:[15,27,2,1]},{rect:[22,28,3,1]}]},
+  core:{points:[[6,15],[5,16],[24,14],[23,15],[15,20],[8,7],[22,6]]},
+  outline:{z:-1,union:[{from:'flame',transform:'translate(-1,0)'},{from:'flame',transform:'translate(1,0)'},{from:'flame',transform:'translate(0,-1)'},{from:'flame',transform:'translate(0,1)'},{from:'smoke',transform:'translate(-1,0)'},{from:'smoke',transform:'translate(1,0)'},{from:'smoke',transform:'translate(0,-1)'},{from:'smoke',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_scorched',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_scorched_0',x:0,y:0},{sprite:'effect_scorched_1',x:32,y:0},{sprite:'effect_scorched_2',x:64,y:0},{sprite:'effect_scorched_3',x:96,y:0}]}
+
+// ---- Poisoned: bubbles rise and burst -------------------------------------------------
+{type:'sprite',name:'effect_poisoned_0',size:[32,32],palette:'battle_effects',regions:{
+  bubble:{union:[{circle:[8,26,3]},{circle:[23,27,2]},{rect:[15,28,2,2]}]},
+  bubble_lit:{union:[{base:{circle:[8,26,3]},subtract:[{circle:[8,26,2]}]},{base:{circle:[23,27,2]},subtract:[{circle:[23,27,1]}]}]},
+  glint:{points:[[7,25],[22,26],[15,28],[7,24],[6,25]]},
+  outline:{z:-1,union:[{from:'bubble',transform:'translate(-1,0)'},{from:'bubble',transform:'translate(1,0)'},{from:'bubble',transform:'translate(0,-1)'},{from:'bubble',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poisoned_1',size:[32,32],palette:'battle_effects',regions:{
+  bubble:{union:[{circle:[7,19,4]},{circle:[24,21,3]},{circle:[15,25,3]},{rect:[26,28,2,2]},{rect:[5,28,2,2]}]},
+  bubble_lit:{union:[{base:{circle:[7,19,4]},subtract:[{circle:[7,19,3]}]},{base:{circle:[24,21,3]},subtract:[{circle:[24,21,2]}]},{base:{circle:[15,25,3]},subtract:[{circle:[15,25,2]}]}]},
+  glint:{union:[{rect:[5,17,2,1]},{points:[[5,18],[23,20],[23,19],[14,24],[14,23],[26,28],[5,28]]}]},
+  outline:{z:-1,union:[{from:'bubble',transform:'translate(-1,0)'},{from:'bubble',transform:'translate(1,0)'},{from:'bubble',transform:'translate(0,-1)'},{from:'bubble',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poisoned_2',size:[32,32],palette:'battle_effects',regions:{
+  bubble:{union:[{circle:[6,10,4]},{circle:[25,12,4]},{circle:[15,17,3]},{circle:[7,25,2]},{circle:[23,26,3]}]},
+  bubble_lit:{union:[{base:{circle:[6,10,4]},subtract:[{circle:[6,10,3]}]},{base:{circle:[25,12,4]},subtract:[{circle:[25,12,3]}]},{base:{circle:[15,17,3]},subtract:[{circle:[15,17,2]}]},{base:{circle:[7,25,2]},subtract:[{circle:[7,25,1]}]},{base:{circle:[23,26,3]},subtract:[{circle:[23,26,2]}]}]},
+  glint:{union:[{rect:[4,8,2,1]},{rect:[23,10,2,1]},{points:[[4,9],[23,11],[14,16],[14,15],[6,24],[22,25],[22,24]]}]},
+  outline:{z:-1,union:[{from:'bubble',transform:'translate(-1,0)'},{from:'bubble',transform:'translate(1,0)'},{from:'bubble',transform:'translate(0,-1)'},{from:'bubble',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_poisoned_3',size:[32,32],palette:'battle_effects',regions:{
+  bubble_lit:{union:[{line:[[6,2],[6,3]]},{line:[[6,9],[6,10]]},{line:[[2,6],[3,6]]},{line:[[9,6],[10,6]]},{line:[[3,3],[4,4]]},{line:[[8,8],[9,9]]},{line:[[9,3],[8,4]]},{line:[[4,8],[3,9]]},{line:[[25,3],[25,4]]},{line:[[25,10],[25,11]]},{line:[[21,7],[22,7]]},{line:[[28,7],[29,7]]},{line:[[22,4],[23,5]]},{line:[[27,9],[28,10]]},{line:[[28,4],[27,5]]},{line:[[23,9],[22,10]]},{circle:[15,10,3]},{circle:[7,19,2]},{circle:[24,20,2]}]},
+  bubble:{union:[{circle:[15,10,2]},{circle:[7,19,1]},{circle:[24,20,1]}]},
+  glint:{points:[[14,9],[14,8],[7,18],[24,19],[6,2],[25,3]]},
+  outline:{z:-1,union:[{from:'bubble_lit',transform:'translate(-1,0)'},{from:'bubble_lit',transform:'translate(1,0)'},{from:'bubble_lit',transform:'translate(0,-1)'},{from:'bubble_lit',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_poisoned',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_poisoned_0',x:0,y:0},{sprite:'effect_poisoned_1',x:32,y:0},{sprite:'effect_poisoned_2',x:64,y:0},{sprite:'effect_poisoned_3',x:96,y:0}]}
+
+// ---- Soaked: water runs off and pools at the feet ------------------------------------
+{type:'sprite',name:'effect_soaked_0',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[8,3],[10,7],[9,9],[7,9],[6,7]]},{polygon:[[23,2],[25,6],[24,8],[22,8],[21,6]]},{polygon:[[16,7],[18,11],[17,13],[15,13],[14,11]]}]},
+  drop_shade:{union:[{points:[[8,9],[9,9],[10,7],[9,8]]},{points:[[23,8],[24,8],[25,6],[24,7]]},{points:[[16,13],[17,13],[18,11],[17,12]]}]},
+  glint:{union:[{points:[[7,6],[7,7]]},{points:[[22,5],[22,6]]},{points:[[15,10],[15,11]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_soaked_1',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[5,12],[7,16],[6,18],[4,18],[3,16]]},{polygon:[[26,11],[28,15],[27,17],[25,17],[24,15]]},{polygon:[[12,3],[14,7],[13,9],[11,9],[10,7]]},{polygon:[[20,17],[22,21],[21,23],[19,23],[18,21]]},{rect:[8,28,6,1]},{rect:[18,29,7,1]}]},
+  drop_shade:{union:[{points:[[5,18],[6,18],[7,16],[6,17]]},{points:[[26,17],[27,17],[28,15],[27,16]]},{points:[[12,9],[13,9],[14,7],[13,8]]},{points:[[20,23],[21,23],[22,21],[21,22]]}]},
+  glint:{union:[{points:[[4,15],[4,16]]},{points:[[25,14],[25,15]]},{points:[[11,6],[11,7]]},{points:[[19,20],[19,21]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_soaked_2',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{polygon:[[4,16],[6,20],[5,22],[3,22],[2,20]]},{polygon:[[27,15],[29,19],[28,21],[26,21],[25,19]]},{polygon:[[10,7],[12,11],[11,13],[9,13],[8,11]]},{polygon:[[21,6],[23,10],[22,12],[20,12],[19,10]]},{line:[[2,27],[5,25],[8,27],[11,25],[14,27],[17,25],[20,27],[23,25],[26,27],[29,25]],thickness:2}]},
+  drop_shade:{union:[{points:[[4,22],[5,22],[6,20],[5,21]]},{points:[[27,21],[28,21],[29,19],[28,20]]},{points:[[10,13],[11,13],[12,11],[11,12]]},{points:[[21,12],[22,12],[23,10],[22,11]]}]},
+  glint:{union:[{points:[[3,19],[3,20]]},{points:[[26,18],[26,19]]},{points:[[9,10],[9,11]]},{points:[[20,9],[20,10]]},{points:[[5,25],[11,25],[17,25],[23,25],[29,25]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_soaked_3',size:[32,32],palette:'battle_effects',regions:{
+  drop:{union:[{line:[[2,25],[5,27],[8,25],[11,27],[14,25],[17,27],[20,25],[23,27],[26,25],[29,27]],thickness:2},{polygon:[[9,15],[11,19],[10,21],[8,21],[7,19]]},{polygon:[[24,13],[26,17],[25,19],[23,19],[22,17]]},{rect:[16,11,1,2]}]},
+  drop_shade:{union:[{points:[[9,21],[10,21],[11,19],[10,20]]},{points:[[24,19],[25,19],[26,17],[25,18]]}]},
+  glint:{union:[{points:[[8,18],[8,19]]},{points:[[23,16],[23,17]]},{points:[[2,25],[8,25],[14,25],[20,25],[26,25]]}]},
+  outline:{z:-1,union:[{from:'drop',transform:'translate(-1,0)'},{from:'drop',transform:'translate(1,0)'},{from:'drop',transform:'translate(0,-1)'},{from:'drop',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_soaked',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_soaked_0',x:0,y:0},{sprite:'effect_soaked_1',x:32,y:0},{sprite:'effect_soaked_2',x:64,y:0},{sprite:'effect_soaked_3',x:96,y:0}]}
+
+// ---- Rooted: roots break the ground, climb and cross over --------------------------------
+{type:'sprite',name:'effect_rooted_0',size:[32,32],palette:'battle_effects',regions:{
+  root:{union:[{polygon:[[4,29],[5,24],[7,29]]},{polygon:[[12,29],[14,22],[16,29]]},{polygon:[[21,29],[22,24],[25,29]]},{line:[[2,29],[29,29]]}]},
+  root_lit:{union:[{line:[[5,25],[4,28]]},{line:[[14,23],[12,28]]},{line:[[22,25],[21,28]]}]},
+  root_shade:{union:[{rect:[9,29,3,1]},{rect:[17,29,3,1]},{rect:[26,29,3,1]}]},
+  outline:{z:-1,union:[{from:'root',transform:'translate(-1,0)'},{from:'root',transform:'translate(1,0)'},{from:'root',transform:'translate(0,-1)'},{from:'root',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_rooted_1',size:[32,32],palette:'battle_effects',regions:{
+  root:{union:[{path:'M5,30 Q1,23 5,17 Q7,14 5,10',thickness:2},{path:'M26,30 Q30,23 26,17 Q24,14 26,10',thickness:2},{path:'M14,30 Q12,26 15,22',thickness:2},{line:[[3,23],[1,20]]},{line:[[28,22],[30,19]]},{line:[[2,30],[29,30]]}]},
+  root_lit:{union:[{path:'M3,26 Q2,22 4,18'},{path:'M25,17 Q24,14 25,11'},{line:[[13,28],[13,25]]}]},
+  root_shade:{union:[{line:[[28,24],[27,28]]},{rect:[7,30,5,1]},{rect:[17,30,7,1]},{line:[[6,16],[6,13]]}]},
+  outline:{z:-1,union:[{from:'root',transform:'translate(-1,0)'},{from:'root',transform:'translate(1,0)'},{from:'root',transform:'translate(0,-1)'},{from:'root',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_rooted_2',size:[32,32],palette:'battle_effects',regions:{
+  root:{union:[{path:'M4,29 Q1,22 9,20 Q20,18 27,9',thickness:3},{path:'M27,29 Q30,24 23,21 Q10,17 4,8',thickness:3},{path:'M15,30 Q15,26 11,25',thickness:2},{line:[[25,12],[29,13]]},{line:[[6,12],[2,13]]},{line:[[2,30],[29,30]]}]},
+  root_lit:{union:[{path:'M3,26 Q3,21 9,19'},{path:'M13,18 Q21,15 26,9'},{path:'M5,8 Q8,13 11,15'}]},
+  root_shade:{union:[{path:'M28,27 Q28,24 24,23'},{path:'M13,21 Q17,21 21,18'},{rect:[7,30,6,1]},{rect:[18,30,7,1]}]},
+  outline:{z:-1,union:[{from:'root',transform:'translate(-1,0)'},{from:'root',transform:'translate(1,0)'},{from:'root',transform:'translate(0,-1)'},{from:'root',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_rooted_3',size:[32,32],palette:'battle_effects',regions:{
+  root:{union:[{path:'M4,29 Q2,24 9,22 Q19,20 28,15',thickness:3},{path:'M27,29 Q29,25 23,23 Q12,20 3,14',thickness:3},{line:[[16,30],[14,26]]},{line:[[2,30],[29,30]]},{line:[[25,16],[26,12]]},{line:[[6,15],[5,11]]}]},
+  root_lit:{union:[{path:'M4,27 Q4,23 9,21'},{path:'M14,20 Q21,18 27,15'},{path:'M4,14 Q7,16 10,17'}]},
+  root_shade:{union:[{path:'M28,28 Q28,26 24,25'},{path:'M12,23 Q17,23 22,20'},{rect:[7,30,7,1]},{rect:[19,30,6,1]}]},
+  outline:{z:-1,union:[{from:'root',transform:'translate(-1,0)'},{from:'root',transform:'translate(1,0)'},{from:'root',transform:'translate(0,-1)'},{from:'root',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_rooted',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_rooted_0',x:0,y:0},{sprite:'effect_rooted_1',x:32,y:0},{sprite:'effect_rooted_2',x:64,y:0},{sprite:'effect_rooted_3',x:96,y:0}]}
+
+// ---- Dazed: a spiral turns above the head and stars go round it ---------------------------
+{type:'sprite',name:'effect_dazed_0',size:[32,32],palette:'battle_effects',regions:{
+  swirl:{line:[[16,9],[18,9],[19,7],[17,5],[13,5],[11,8],[12,12],[16,14],[21,13],[22,9]],thickness:2},
+  star:{union:[{line:[[2,14],[6,14]]},{line:[[4,12],[4,16]]},{line:[[27,9],[29,9]]},{line:[[28,8],[28,10]]}]},
+  swirl_lit:{union:[{line:[[13,5],[17,5]]},{line:[[11,8],[11,10]]}]},
+  outline:{z:-1,union:[{from:'swirl',transform:'translate(-1,0)'},{from:'swirl',transform:'translate(1,0)'},{from:'swirl',transform:'translate(0,-1)'},{from:'swirl',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dazed_1',size:[32,32],palette:'battle_effects',regions:{
+  swirl:{line:[[16,9],[16,11],[18,12],[20,10],[20,6],[17,4],[13,5],[11,9],[12,14],[16,15]],thickness:2},
+  star:{union:[{line:[[6,20],[10,20]]},{line:[[8,18],[8,22]]},{line:[[26,4],[28,4]]},{line:[[27,3],[27,5]]}]},
+  swirl_lit:{union:[{line:[[20,6],[20,9]]},{line:[[16,4],[14,4]]}]},
+  outline:{z:-1,union:[{from:'swirl',transform:'translate(-1,0)'},{from:'swirl',transform:'translate(1,0)'},{from:'swirl',transform:'translate(0,-1)'},{from:'swirl',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dazed_2',size:[32,32],palette:'battle_effects',regions:{
+  swirl:{line:[[16,9],[14,9],[13,11],[15,13],[19,13],[21,10],[20,6],[16,4],[11,5],[10,9]],thickness:2},
+  star:{union:[{line:[[16,22],[22,22]]},{line:[[19,19],[19,25]]},{rect:[18,21,3,3]},{line:[[3,5],[5,5]]},{line:[[4,4],[4,6]]}]},
+  swirl_lit:{union:[{line:[[14,13],[16,13]]},{line:[[10,9],[10,7]]}]},
+  outline:{z:-1,union:[{from:'swirl',transform:'translate(-1,0)'},{from:'swirl',transform:'translate(1,0)'},{from:'swirl',transform:'translate(0,-1)'},{from:'swirl',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_dazed_3',size:[32,32],palette:'battle_effects',regions:{
+  swirl:{line:[[16,9],[16,7],[14,6],[12,8],[12,12],[15,14],[19,13],[21,9],[20,4],[16,3]],thickness:2},
+  star:{union:[{line:[[25,17],[29,17]]},{line:[[27,15],[27,19]]},{line:[[3,11],[5,11]]},{line:[[4,10],[4,12]]}]},
+  swirl_lit:{union:[{line:[[12,8],[12,11]]},{line:[[14,14],[16,14]]}]},
+  outline:{z:-1,union:[{from:'swirl',transform:'translate(-1,0)'},{from:'swirl',transform:'translate(1,0)'},{from:'swirl',transform:'translate(0,-1)'},{from:'swirl',transform:'translate(0,1)'},{from:'star',transform:'translate(-1,0)'},{from:'star',transform:'translate(1,0)'},{from:'star',transform:'translate(0,-1)'},{from:'star',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_dazed',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_dazed_0',x:0,y:0},{sprite:'effect_dazed_1',x:32,y:0},{sprite:'effect_dazed_2',x:64,y:0},{sprite:'effect_dazed_3',x:96,y:0}]}
+
+// ---- Drowsy: letters drift up, each larger than the last -----------------------------------
+{type:'sprite',name:'effect_drowsy_0',size:[32,32],palette:'battle_effects',regions:{
+  letter:{union:[{rect:[18,14,7,1]},{line:[[24,15],[18,20]]},{rect:[18,20,7,1]}]},
+  letter_shade:{rect:[19,20,6,1]},
+  outline:{z:-1,union:[{from:'letter',transform:'translate(-1,0)'},{from:'letter',transform:'translate(1,0)'},{from:'letter',transform:'translate(0,-1)'},{from:'letter',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_drowsy_1',size:[32,32],palette:'battle_effects',regions:{
+  letter:{union:[{rect:[19,9,6,1]},{line:[[24,10],[19,14]]},{rect:[19,14,6,1]},{rect:[13,19,4,1]},{line:[[16,20],[13,22]]},{rect:[13,22,4,1]}]},
+  letter_shade:{union:[{rect:[20,14,5,1]},{rect:[14,22,3,1]}]},
+  outline:{z:-1,union:[{from:'letter',transform:'translate(-1,0)'},{from:'letter',transform:'translate(1,0)'},{from:'letter',transform:'translate(0,-1)'},{from:'letter',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_drowsy_2',size:[32,32],palette:'battle_effects',regions:{
+  letter:{union:[{rect:[20,2,9,2]},{line:[[28,4],[21,10]],thickness:2},{rect:[20,9,9,2]},{rect:[13,12,6,1]},{line:[[18,13],[13,17]]},{rect:[13,17,6,1]},{rect:[8,21,4,1]},{line:[[11,22],[8,24]]},{rect:[8,24,4,1]}]},
+  letter_shade:{union:[{rect:[22,10,7,1]},{rect:[14,17,5,1]},{rect:[9,24,3,1]}]},
+  outline:{z:-1,union:[{from:'letter',transform:'translate(-1,0)'},{from:'letter',transform:'translate(1,0)'},{from:'letter',transform:'translate(0,-1)'},{from:'letter',transform:'translate(0,1)'}]},
+}}
+{type:'sprite',name:'effect_drowsy_3',size:[32,32],palette:'battle_effects',regions:{
+  letter:{union:[{rect:[21,1,9,2]},{line:[[29,3],[22,9]],thickness:2},{rect:[21,8,9,2]},{rect:[13,7,6,1]},{line:[[18,8],[13,12]]},{rect:[13,12,6,1]}]},
+  letter_shade:{union:[{rect:[23,9,7,1]},{rect:[14,12,5,1]}]},
+  outline:{z:-1,union:[{from:'letter',transform:'translate(-1,0)'},{from:'letter',transform:'translate(1,0)'},{from:'letter',transform:'translate(0,-1)'},{from:'letter',transform:'translate(0,1)'}]},
+}}
+{type:'composition',name:'effect_drowsy',size:[128,32],cell_size:[32,32],layers:[{sprite:'effect_drowsy_0',x:0,y:0},{sprite:'effect_drowsy_1',x:32,y:0},{sprite:'effect_drowsy_2',x:64,y:0},{sprite:'effect_drowsy_3',x:96,y:0}]}

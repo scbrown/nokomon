@@ -283,7 +283,7 @@ func _test_restart() -> void:
 	_main.free()
 	await _start()
 	_expect(_names(_session.party + _session.sanctuary) == names, "everyone is where they were")
-	_expect(_main.world.get_node("Sanctuary")._friends.size() == 5, "as many as there is room for can be seen")
+	_expect(_main.world.get_node("Sanctuary")._friends.size() == 4, "as many as there is room for can be seen")
 
 
 ## Every step works with the mouse too; touch is sent as a mouse click.

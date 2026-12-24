@@ -28,7 +28,9 @@ func _run() -> void:
 		var place: Vector2 = feature.Town.PEOPLE[keepsake.person] if is_gift else keepsake.place
 		for spawn in ContentCatalog.spawns():
 			_expect(is_gift or not spawn.home.grow(40).has_point(place), "%s does not lie where the %s lives" % [item_id, spawn.id])
-		main.world.place_player(place + Vector2(0, feature.REACH + 6))
+		var newcomer: Vector2 = main.world.get_node("PoolWater").NEWCOMER_PLACE
+		_expect(place.distance_to(newcomer) > 2 * feature.REACH, "nor where a new one moves in")
+		main.world.place_player(place - Vector2(feature.REACH + 6, 0))
 		await _press()
 		_expect(not main.dialogue.visible, "%s is out of reach" % item_id)
 

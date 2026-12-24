@@ -373,8 +373,8 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic |
-| Sanctuary, beside the clinic | 804 to 1044, 580 to 844; gate 948, 844 | sanctuary |
-| Fence by the path; trees south of the pool | 960, 447; 1560, 960 | keepsakes to find |
+| Sanctuary, beside the clinic | 776 to 1064, 560 to 848; gate 920, 848 | sanctuary |
+| Fence by the path; trees in the south | 960, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
