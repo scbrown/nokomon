@@ -495,14 +495,6 @@ def sniff(sheet):
         sheet.noise(at, seconds, 750, loud, 1.3, seconds * 0.6, None, seconds * 0.3, to=1450)
 
 
-def splash(sheet):
-    """Somebody small goes into deep water, and a few drops come after."""
-    sheet.noise(0, 0.34, 520, 0.9, 0.8, 0.012, 0.09, 0.14, to=900)
-    sheet.knock(0, 131, 0.5, 0.05)
-    for at, pitch in ((0.16, 392), (0.27, 523), (0.35, 440), (0.49, 587)):
-        sheet.drop(at, pitch, 0.4)
-
-
 def satchel(sheet):
     sheet.noise(0, 0.16, 650, 0.7, 0.9, 0.05, None, 0.06, to=1000)
     sheet.note(0.15, 0.09, 988, 0.3, "pure", 0.003, 0.02)
@@ -881,7 +873,6 @@ SOUNDS = {
     "world/satchel": (satchel, 0.28, -25),
     "world/snag": (snag, 0.72, -21),
     "world/sniff": (sniff, 0.52, -25),
-    "world/splash": (splash, 0.68, -22),
     "world/step_earth": (step_earth, 0.1, -35),
     "world/step_wood": (step_wood, 0.12, -33),
     "world/water_pool": (water_pool, 2.15, -20),

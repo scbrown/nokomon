@@ -72,7 +72,7 @@ func _run() -> void:
 
 func _lesson() -> void:
 	_at_time(1, 100)
-	_stand_at(Pond.SIGN + Vector2(39, 0), "left")
+	_stand_at(Pond.SIGN + Vector2(42, -36), "down")
 	await _wait(0.5)
 	await _save("0-the-track-out-of-town")
 	await _go_in()
@@ -157,7 +157,7 @@ func _evening() -> void:
 
 
 func _rain() -> void:
-	_at_time(1, 440)
+	_at_time(2, 110)
 	await _go_in()
 	await _walk("move_down", 1.0)
 	Input.action_press("move_down")

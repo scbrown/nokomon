@@ -132,6 +132,14 @@ func _test_screens() -> void:
 	party.open_party()
 	await _settle()
 	_check(party, "party")
+	for fact: StringName in Familiar.MARKS.values():
+		_main.session.world_state.set_fact(fact, true)
+	party.open_party()
+	party._familiar_card.grab_focus()
+	await _settle()
+	_check(party, "familiar with everything learned")
+	party._cards[0].grab_focus()
+	await _settle()
 	for open: Callable in [party._open_moves, party._open_outfit]:
 		party._show_actions()
 		open.call()

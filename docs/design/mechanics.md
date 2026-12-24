@@ -1229,7 +1229,7 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   landmark there are heard as `world/landmark`. The nose that finds a track is
   `world/sniff`, and whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
-  goes into the water makes `world/splash`.
+  goes into the water is heard as `world/snag`, a little higher.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

@@ -54,7 +54,7 @@ func setup() -> void:
 	session.rested.connect(Sound.play.bind(&"world/clinic"))
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
-	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/splash"))
+	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
