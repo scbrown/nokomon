@@ -56,6 +56,11 @@ func answers_last() -> bool:
 	return false
 
 
+## Where a saved game goes on that was closed at this place, if it cannot be there.
+func wakes_at(place: Vector2) -> Vector2:
+	return place
+
+
 ## True where the player may not walk now.
 func blocks(_position_value: Vector2) -> bool:
 	return false
