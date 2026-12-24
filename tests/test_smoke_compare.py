@@ -1,4 +1,4 @@
-"""The smoke run compares two saves: the clock may go on, everything else stays."""
+"""What the smoke run lets pass: the clock goes on between two saves, and one note of the browser."""
 import copy
 import sys
 import unittest
@@ -31,6 +31,13 @@ class CompareSaves(unittest.TestCase):
         moved["player"]["position"][0] += 1
         self.assertTrue(smoke_build.difference(FIRST, moved))
         self.assertEqual(FIRST["world"]["clock_seconds"], 4)
+
+    def test_only_the_note_about_a_slow_read_may_be_in_the_log(self):
+        note = "WARNING: [.WebGL-0x1]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): "
+        smoke_build.expect_clean_log(["Godot Engine", note + "GPU stall due to ReadPixels http://127.0.0.1/"])
+        for problem in [note + "something else", "WARNING: a leak", "ERROR: no texture"]:
+            with self.assertRaises(smoke_build.Failure):
+                smoke_build.expect_clean_log([problem])
 
 
 if __name__ == "__main__":

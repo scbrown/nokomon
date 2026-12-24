@@ -56,6 +56,8 @@ COLOR = re.compile(r"\x1b\[[0-9;]*m")
 NO_VSYNC = (
     "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
 )
+# Chrome's note to itself, now and then, that reading a picture back is slow. Nothing is wrong.
+SLOW_READ = re.compile(r"GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels")
 PROBLEM = re.compile(r"\b(ERROR|WARNING)\b|Parse Error|Assertion failed")
 # Godot key code -> the name xdotool uses, and the DevTools name, code and number.
 SPECIAL_KEYS = {
@@ -109,7 +111,7 @@ def checker_override(script_path):
 
 
 def expect_clean_log(log):
-    problems = [line for line in log if PROBLEM.search(line) and line != NO_VSYNC]
+    problems = [line for line in log if PROBLEM.search(line) and line != NO_VSYNC and not SLOW_READ.search(line)]
     if problems:
         raise Failure("errors in the log:\n" + "\n".join(problems))
 
