@@ -98,7 +98,10 @@ func _check_result(main: Main, goes_to: String, before: Array[String]) -> void:
 		)
 		_expect(not newt.visible, "the wild Brackenewts are gone")
 		for place: Vector2 in [REEDS, SNAG]:
-			_expect((await _talk(main, place)).is_empty(), "nothing is left to do at the dry pool")
+			# Toward the pool, and not to the stones by the path.
+			main.world.player.face("up")
+			var said := await _talk(main, place)
+			_expect(said.is_empty(), "nothing is left to do at the dry pool: %s: %s" % [place, said])
 			await _physics(40)
 		_expect(not newt.visible and main.session.world_state.get_fact(&"pool_snags_cleared", 0) == 0, "and no snag to clear")
 	else:

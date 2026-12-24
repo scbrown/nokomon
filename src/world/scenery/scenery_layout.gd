@@ -40,7 +40,9 @@ const KEEP_CLEAR: Array[Rect2] = [
 	Rect2(1458, 900, 144, 90),  # a way through the south thicket
 	Rect2(846, 636, 216, 135),  # the burrow
 	Rect2(1242, 249, 186, 54),  # the old stump
+	Rect2(762, 780, 186, 72),  # the bread stall
 	Rect2(540, 846, 300, 204),  # the icehouse
+	Rect2(945, 786, 96, 102), Rect2(1425, 825, 270, 93), Rect2(1662, 804, 186, 108),  # on the old path
 	# Where something lies buried.
 	Rect2(852, 603, 96, 45), Rect2(1776, 354, 96, 45), Rect2(1545, 174, 96, 45), Rect2(1080, 315, 96, 45), Rect2(2202, 744, 96, 45),
 ]

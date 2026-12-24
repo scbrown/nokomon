@@ -333,6 +333,15 @@ def frazel(sheet):
         sheet.note(at, 0.17, pitch, 0.35, "pure", 0.003, 0.05)
 
 
+def drovewyrm(sheet):
+    """A long breath out of a deep chest, and stones that settle."""
+    sheet.note(0, 0.75, 98, 0.9, "brass", 0.16, None, 0.3, bend_from=-3, bend=-1, sway=0.25, sway_rate=4)
+    sheet.note(0.08, 0.6, 196, 0.4, "reed", 0.2, None, 0.25, bend_from=-3, bend=-2)
+    sheet.noise(0, 0.7, 420, 0.3, 0.9, 0.2, None, 0.3, to=240)
+    for at, pitch in ((0.56, 330), (0.66, 262), (0.74, 392)):
+        sheet.note(at, 0.09, pitch, 0.4, "wood", 0.003, None, 0.06)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -547,6 +556,17 @@ def landmark(sheet):
     for index, name in enumerate(("G4", "D5", "B4")):
         sheet.note(0.12 + index * 0.24, 0.6, tone(name), 0.4, "flute", 0.09, 0.35, 0.25, sway=0.12)
     sheet.bell(0.6, tone("B4"), 0.14, 0.2)
+
+
+def herd(sheet):
+    """Many hooves on soft ground, one low call, and a glint of the amber."""
+    for index in range(9):
+        at = 0.02 + index * 0.17 + 0.03 * (index % 3)
+        sheet.knock(at, 82 + 9 * (index * 2 % 5), 0.42 + 0.12 * (index % 2), 0.045)
+        sheet.noise(at, 0.07, 300, 0.22, 0.8, 0.008, 0.02, 0.03)
+    sheet.note(0.35, 1.05, tone("D3"), 0.42, "reed", 0.2, None, 0.4, bend_from=-2, bend=3, sway=0.15, sway_rate=4)
+    sheet.note(0.4, 0.95, tone("A3"), 0.16, "flute", 0.25, None, 0.4, bend_from=-2, bend=3)
+    sheet.bell(1.0, tone("A4"), 0.12, 0.2)
 
 
 def glow(sheet):
@@ -829,6 +849,7 @@ SOUNDS = {
     "calls/brackenewt": (brackenewt, 0.52, -20),
     "calls/cindervole": (cindervole, 0.42, -21),
     "calls/frazel": (frazel, 0.44, -21),
+    "calls/drovewyrm": (drovewyrm, 0.9, -19),
     "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),
@@ -866,6 +887,7 @@ SOUNDS = {
     "world/door": (door, 0.55, -22),
     "world/evening": (evening, 2.0, -25),
     "world/glow": (glow, 1.6, -21),
+    "world/herd": (herd, 1.6, -22),
     "world/landmark": (landmark, 1.25, -22),
     "world/leaves": (leaves, 0.68, -24),
     "world/morning": (morning, 2.0, -25),

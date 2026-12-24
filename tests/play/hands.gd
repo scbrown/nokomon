@@ -384,7 +384,8 @@ func walk_to(place: Vector2, reach := 8.0, creature: Node2D = null) -> bool:
 					return false
 		while path.size() > 1 and at.distance_to(path[0]) < WayFinder.CELL / 2:
 			path.remove_at(0)
-		_hold(_direction(path[0] - at))
+		# Close beside its line something may still be in the way, so then keep to it exactly.
+		_hold(_direction(path[0] - at, 2.0 if stuck < 10 else 0.0))
 		await frame()
 	let_go()
 	return false
@@ -431,10 +432,10 @@ func _walk_out(by_the_end: Vector2, direction: Vector2) -> bool:
 
 
 ## Which keys lead there: none for a side that is closer than one step.
-func _direction(way: Vector2) -> Vector2:
+func _direction(way: Vector2, step := 2.0) -> Vector2:
 	return Vector2(
-		signf(way.x) if absf(way.x) > 2.0 else 0.0,
-		signf(way.y) if absf(way.y) > 2.0 else 0.0
+		signf(way.x) if absf(way.x) > step else 0.0,
+		signf(way.y) if absf(way.y) > step else 0.0
 	)
 
 

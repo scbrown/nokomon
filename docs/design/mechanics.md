@@ -149,8 +149,8 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   estimate (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
   level 8, Brackenewt to Mirewarden at level 8, Sparchin to Levinback at level 8,
-  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth, Galewit and Frazel have none
-  yet; the first two are the owner's own designs.
+  Lambcap to Ringram at level 7. Ampust, Srmimilghel, Gloamoth, Galewit, Frazel and
+  Drovewyrm have none yet; the first two are the owner's own designs.
 - **Creatures of the farmland:** Electric, Fungus and Air, at the farms west of the town.
   Who they are and why: [farm-creatures.md](farm-creatures.md).
 - **The farms:** a region of its own with people, landmarks and a place to rest, open from
@@ -328,6 +328,8 @@ numbers are constants in `src/world/behavior/` (**Proposal**).
 - **Keeping cool:** Frazel alone, see [icehouse.md](icehouse.md). `icehouse.gd` gives it a
   `ColdBehavior`: it lies flat in warm air, runs from warm places and quick steps, and comes
   to whoever stands still in the cold. It is never met in a battle there.
+- **Last in line:** Drovewyrm alone, see "The last in the row". It lies like a row of
+  stones until its feature, `drove.gd`, gives it a `LastInLineBehavior`.
 - **Aggressive:** follows whoever enters its home, half hidden and behind their
   back. Then it stops in plain view, warns for 1.2 seconds and charges. Reaching
   the player starts the encounter. Stepping aside or leaving its home avoids it.
@@ -362,6 +364,68 @@ withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
 stronger one of their kind moves in. These have `always_another`: they come again even
 when they were befriended, so that whoever befriends everybody can still find a battle.
 Levels start again after a restart (**Proposal**).
+
+## The last in the row
+
+Drovewyrm is the first creature of the Dragon affinity, and the only one there is.
+Everything here is a **Proposal**; the numbers are in `src/data/`, `drove.gd` and
+`LastInLineBehavior`.
+
+**Who it is.** When the creatures still moved with the seasons, one always walked last, so
+that nobody was left behind. It is long, low and heavy, and its belly has pressed the old
+paths smooth: the ways at the farms and through Fernwood are its work as much as that of
+the hooves before it. On its back stand four plates like way stones, the smallest last,
+with moss between them. No herd has come through since the railway cut the path, three
+summers ago, as the newest antlers on the stone at the farms say too. So it lies down where
+the last herd left it, and waits. People take its back for four stones.
+
+**Why Dragon.** Not for fire or wings, of which it has neither. Water, fire, earth and
+beasts all follow ways that something older has laid, and the Dragon affinity is strong
+against just these. Its horny skin does not burn and no sting goes through it, which is
+what the affinity resists. It has cold blood: frost makes it stiff, and Ice is what a
+Dragon is weak against. It is a living being, and nothing about it is a machine.
+
+**Three signs**, in any order, each a world fact. None is behind a battle:
+
+| Sign | Where | What it tells |
+| --- | --- | --- |
+| `drove_stone_read` | the stone at the west end of the lower path | all tracks go west, and behind the last runs one long wave |
+| `drove_wall_read` | the drawings in the den | the last in the row is long and low, has four stones on its back and looks at the others |
+| `drove_skin_read` | the skin on the lower path, from the end of each day's rain until the day is over | as long as a cart, with four plates, the smallest last |
+
+The fourth thing to see is the row of four stones itself. It lies at the path from the
+first day and can be looked at: the smallest last, and warm. Until all three signs are read
+it is a row of stones for the player, the journal and the satchel alike.
+
+**The meeting.** For somebody who has read all three, the stones get up as soon as they
+come into sight, about a third of the view away. That never happens at night or behind the
+player's back. From then on it decides:
+
+1. It looks past the player, down the path to the west. Whoever walks up to it finds
+   stones again. Nothing is lost: it gets up again once they have gone on.
+2. Whoever turns round and walks ahead has it behind them, slower than they are. It stops
+   when they stop. If they run away from it, it lies down where it is.
+3. At the west end, by the stone with the tracks, the player stands still until the last
+   one is there. It comes up to them, lays its chin on the ground, and stays.
+
+So the player does what the herd did, and no more: walk ahead, and wait for the last. The
+words under the player say what it does, and only at the end of the path what to do.
+
+**A battle** is possible. The key beside the stones, once they have been seen to get up,
+asks first, and the first answer leaves it in peace. It takes no food, a battle does not
+make it a friend, and afterwards it rests for four minutes.
+
+**In battle** it is the slowest of all and hard to move. *Path Press* is steady, and
+*Wear Smooth* puts its whole weight into one blow and leaves it open. *Herd Back* pushes
+whoever strays back into the row. Its Instincts are *Long Look* and, late, *Cast Skin*.
+*Keeps Walking* means that nothing holds it: it is never Rooted. No creature needs more EXP
+for a level. It joins at level 5 and does not evolve.
+
+**Seldom, and nobody's duty.** The guide, the townspeople and the satchel never mention it,
+and the ways through the story are measured without it. With it among three friends
+Corin is hardly easier and Antlermoth is harder than with others, because Mystic resists
+Dragon and is strong against it. The [pictures and
+numbers](../../design/verification/drovewyrm/README.md).
 
 ## Time and weather
 
@@ -409,6 +473,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
 | Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
 | Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
+| Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 
 Kilnvole and Mossbarrow take no food and are named in no hint, so that nobody has to wait for the
 night or the rain to go on, to fill the party or to win. The world has always somebody
@@ -430,7 +495,7 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | What the player does | What the journal then knows |
 | --- | --- |
 | See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
-| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, the rival sent it out |
+| Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, you walked ahead, the rival sent it out |
 | Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
 | See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
 | Battle one, or beside one | Its affinities, and which ones hurt it or hardly do |
@@ -636,7 +701,11 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `adaptation_track`, `shelter_open` (the way to Kilnvole's day shelter is found),
 `shelter_watched` (the small ones have been seen there),
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
-`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both for a later choice),
+`landmark_ring`, `farms_field_left` and `farms_underpass_built` (both set with
+`old_path_goes`: `through`, `around` or `lane`), `old_path_farmer_heard`,
+`old_path_keeper_heard`, `old_path_herd_seen`, `old_path_herd_seen_again`, `lane_idea`,
+`lane_props`, `lane_stone` and `lane_stakes` (what a lane needs), `stall_loaf_ready` and
+`herd_spores_ready` (each rest brings one), `rival_beaten_again`,
 `doctor_met` (the doctor has spoken of the letter),
 `dug_up_` with the name of a find in `buried.gd`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `corin_vale_lost_with` and
@@ -674,6 +743,16 @@ for their own features to use, too. Three features draw it, always from the fact
   as there is water. If snags are left when the water comes back, they can still be
   cleared. If it goes to the town first, Brackenewt is gone and can no longer be
   befriended.
+
+**The old path.** `PathDecision` (`src/game/path_decision.gd`) reads `old_path_goes` and
+says what is still missing before anybody can decide; `HerdWalk` (`src/game/herd_walk.gd`)
+says from the clock and the answer where the herd is. Why it is so: [old-path.md](old-path.md).
+
+- `old_path.gd`: the gate with the choice, and what is carried for a lane.
+- `herd.gd`: draws the herd, and notes when it was watched.
+- `farms.gd`, `farm_folk.gd`, `landmarks.gd`: the farms, their people and their places after it.
+- `bread_stall.gd`, `town_water.gd`: bread, and what three people in Brassleaf say.
+- `rival.gd`: Corin offers one more battle, with somebody whom the answer has brought.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -740,7 +819,10 @@ steps follow the play-through above:
 | The moss | the water is decided, the den is found, and not `adaptation_track` |
 | The shelter | as the moss, with `adaptation_track` and not `shelter_open` |
 | The farms | the water is decided, `shelter_open`, and not `farms_found` |
-| Landmarks | `farms_found`, and one of the four `landmark_` facts is missing |
+| Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
+| The old path | both are heard, and not `old_path_herd_seen` |
+| The gate | the herd was seen too, and no `old_path_goes` |
+| Landmarks | `old_path_goes` is set, and one of the four `landmark_` facts is missing |
 | Free play | all of that is done |
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
@@ -754,7 +836,7 @@ moved a stone, and then ahead of the pool and all that follows, because it is ne
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
-the decision. `test_story_guide.gd` knows act and place of every step.
+either decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place. News that was
 seen for two seconds does not come back after a talk, a hint does (**Proposal**).
@@ -962,7 +1044,8 @@ each of them.
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
 | Way to the farms | 0 to 15, 390 to 600; signpost at 162, 414 | farms |
-| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, nest watch, wild |
+| The farms | -5280 to -1440, -480 to 1920; places in [farms.md](farms.md) | farms, farm folk, landmarks, old path, herd, nest watch, wild |
+| Bread stall | 852, 846 | bread stall |
 | Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
 | Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
@@ -980,6 +1063,7 @@ each of them.
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
+| The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897 | drove |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
 | Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
@@ -1174,8 +1258,9 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
 
   Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
   (`farmland`: open wind, a lark) have their own. The first steps at the farms and each
-  landmark there are heard as `world/landmark`. The nose that finds a track is
-  `world/sniff`, and whoever goes through the bushes to Kilnvole hears `world/leaves`.
+  landmark there are heard as `world/landmark`, and the herd, when it is watched and when
+  its way is decided, as `world/herd`. The nose that finds a track is `world/sniff`, and
+  whoever goes through the bushes to Kilnvole hears `world/leaves`.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

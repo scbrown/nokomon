@@ -2,7 +2,7 @@
 """Play the whole story in the web and the Linux build and write a report.
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
-                                [--way all|hints|badly|farms|tracks] [--until STEP] [--break STEP]
+                                [--way all|hints|badly|farms|tracks|paths] [--until STEP] [--break STEP]
                                 [--gamepad | --touch] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
@@ -26,7 +26,8 @@ the game says: "hints" with sensible choices, "badly" by striking with anything 
 never healing unless the hint speaks of the clinic. "farms" leaves the story alone: from
 a new game it walks west, meets everybody who lives there, finds the landmarks, comes
 back and saves. "tracks" does the same for the familiar's nose: the moss, the tracks of
-the night to their end, and whoever sleeps there.
+the night to their end, and whoever sleeps there. "paths" begins with a save after the
+story and plays only the three answers to the old path at the farms, which "all" plays, too.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
@@ -111,9 +112,13 @@ TITLES = {
     "all": "A play-through of the whole story",
     "hints": "A play-through that only follows the hints",
     "badly": "A play-through that only follows the hints, and plays badly",
+    "paths": "The three answers to the old path at the farms",
     "farms": "A walk to the farms and back from a new game",
     "tracks": "From a new game to the end of a track",
 }
+
+# The answers to the old path, each with where the water went before it.
+ANSWERS = {"through": "town", "around": "town", "lane": "pool"}
 
 # A browser hands out frames at the pace of the display. This hands out the next
 # one as soon as the last is done.
@@ -278,7 +283,7 @@ class Run:
                         end = message
                     else:
                         self._take_in(message)
-                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET):
+                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC and not line.startswith(NO_SOUND_YET) and not smoke_build.SLOW_READ.search(line):
                     self.problems.append(line)
             now = time.monotonic()
             if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):
@@ -333,18 +338,29 @@ def play_build(run, options):
                 order["broken"] = options.broken
             if options.until:
                 order["until"] = [options.until]
+            end = None
             if options.way == "all":
                 order["closes"] = True
                 end = run.play(game, {**order, "until": [CLOSED_AFTER, *order.get("until", [])]}, just_close=True)
                 if run.result(CLOSED_AFTER) == "done" and options.until != CLOSED_AFTER:
                     end = run.play(game, {**order, "from": REOPENED, "state": end["state"], "carry": end["carry"]})
-            else:
+            elif options.way != "paths":
                 end = run.play(game, order)
-            if not options.until:
+            if not options.until and end:
                 run.play(game, {**order, "part": "restart", "state": end["state"],
                                 "is_saved": run.result("save") == "done"})
             if not options.until and options.way == "all":
-                run.play(game, {**order, "part": "other", "save": getattr(run, "before_decision", end["save"])})
+                other = run.play(game, {**order, "part": "other", "save": getattr(run, "before_decision", end["save"])})
+            if options.way == "paths" or options.way == "all" and not options.until:
+                saves = {} if options.way == "paths" else {"town": end["save"], "pool": other["save"]}
+                for answer, water in ANSWERS.items():
+                    path = {**order, "part": "path", "answer": answer, "water": water}
+                    if saves:
+                        path["save"] = saves[water]
+                    last = run.play(game, path)
+                    if not options.until:
+                        run.play(game, {**order, "part": "restart", "answer": answer, "state": last["state"],
+                                        "is_saved": run.result(answer + "_save") == "done"})
         except (Failure, OSError, subprocess.SubprocessError) as problem:
             run.problems.append(str(problem))
         finally:
