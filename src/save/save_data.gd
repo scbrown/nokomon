@@ -6,14 +6,17 @@ extends RefCounted
 
 enum Problem { NONE, UNREADABLE, NEWER_VERSION, UNKNOWN_ID }
 
-const VERSION := 1
+const VERSION := 2
 const MAX_PARTY_SIZE := 6
 ## JSON numbers are doubles; whole numbers are exact only up to here.
 const MAX_WHOLE_NUMBER := 9007199254740992.0
 
 ## The first creature is the one that battles.
 var party: Array[CreatureInstance] = []
+## Friends who stay beside the clinic.
+var sanctuary: Array[CreatureInstance] = []
 var inventory: Array[InventoryEntry] = []
+var world := WorldState.new()
 var region: StringName
 var player_position := Vector2.ZERO
 ## Why decode() failed. The other fields are meaningless unless this is NONE.
@@ -21,31 +24,38 @@ var problem := Problem.NONE
 
 
 func encode() -> Dictionary:
-	var creatures := []
-	for creature in party:
-		var cosmetics := {}
-		for point_name in creature.cosmetics:
-			cosmetics[String(point_name)] = String(creature.cosmetics[point_name])
-		var given_name := creature.nickname
-		creatures.append({
-			"species": String(creature.definition.id),
-			# Empty when unnamed, so a species can be renamed later.
-			"given_name": "" if given_name == creature.definition.species_name else given_name,
-			"level": creature.level,
-			"hp": creature.current_hp,
-			"cosmetics": cosmetics,
-		})
 	var items := []
 	for entry in inventory:
 		items.append({"item": String(entry.definition.id), "quantity": entry.quantity})
 	return {
 		"version": VERSION,
-		"party": creatures,
+		"party": party.map(_encode_creature),
+		"sanctuary": sanctuary.map(_encode_creature),
 		"inventory": items,
 		"player": {
 			"region": String(region),
 			"position": [player_position.x, player_position.y],
 		},
+		"world": world.encode(),
+	}
+
+
+static func _encode_creature(creature: CreatureInstance) -> Dictionary:
+	var cosmetics := {}
+	for point_name in creature.cosmetics:
+		cosmetics[String(point_name)] = String(creature.cosmetics[point_name])
+	var given_name := creature.nickname
+	return {
+		"species": String(creature.definition.id),
+		# Empty when unnamed, so a species can be renamed later.
+		"given_name": "" if given_name == creature.definition.species_name else given_name,
+		"level": creature.level,
+		"experience": creature.experience,
+		"hp": creature.current_hp,
+		"status": String(creature.status),
+		"known_moves": creature.known_moves.map(func(id: StringName) -> String: return String(id)),
+		"equipped_moves": creature.equipped_moves.map(func(id: StringName) -> String: return String(id)),
+		"cosmetics": cosmetics,
 	}
 
 
@@ -67,40 +77,58 @@ func _decode(raw: Variant) -> Problem:
 	var data := SaveMigrations.upgrade(raw, version, VERSION)
 
 	var creatures = data.get("party")
+	var friends = data.get("sanctuary")
 	var items = data.get("inventory")
 	var player = data.get("player")
-	if not creatures is Array or not items is Array or not player is Dictionary:
+	var facts = data.get("world")
+	if not creatures is Array or not friends is Array or not items is Array:
+		return Problem.UNREADABLE
+	if not player is Dictionary or not facts is Dictionary:
 		return Problem.UNREADABLE
 	if creatures.is_empty() or creatures.size() > MAX_PARTY_SIZE:
 		return Problem.UNREADABLE
 	for value in creatures:
-		var creature_problem := _decode_creature(value)
+		var creature_problem := _decode_creature(value, party)
 		if creature_problem != Problem.NONE:
 			return creature_problem
+	for value in friends:
+		var friend_problem := _decode_creature(value, sanctuary)
+		if friend_problem != Problem.NONE:
+			return friend_problem
 	for value in items:
 		var item_problem := _decode_item(value)
 		if item_problem != Problem.NONE:
 			return item_problem
+	world = WorldState.decode(facts)
 	return _decode_player(player)
 
 
-func _decode_creature(value: Variant) -> Problem:
+func _decode_creature(value: Variant, into: Array[CreatureInstance]) -> Problem:
 	if not value is Dictionary:
 		return Problem.UNREADABLE
 	var species = value.get("species")
 	var given_name = value.get("given_name")
 	var level = _whole_number(value.get("level"))
 	var hp = _whole_number(value.get("hp"))
+	var experience = _whole_number(value.get("experience"))
+	var status = value.get("status")
 	var cosmetics = value.get("cosmetics")
 	if not species is String or not given_name is String or not cosmetics is Dictionary:
 		return Problem.UNREADABLE
-	if level == null or level < 1 or hp == null:
+	if level == null or level < 1 or hp == null or experience == null or not status is String:
 		return Problem.UNREADABLE
 	var definition := ContentCatalog.creature(StringName(species))
 	if definition == null:
 		return Problem.UNKNOWN_ID
+	if not status.is_empty() and ContentCatalog.status(StringName(status)) == null:
+		return Problem.UNKNOWN_ID
 	var creature := CreatureInstance.new(definition, level, given_name)
 	creature.current_hp = clampi(hp, 0, creature.max_hp())
+	creature.experience = maxi(experience, 0)
+	creature.status = StringName(status)
+	var move_problem := _decode_moves(value, creature)
+	if move_problem != Problem.NONE:
+		return move_problem
 	for point_name in cosmetics:
 		var accessory = cosmetics[point_name]
 		if not accessory is String:
@@ -110,8 +138,28 @@ func _decode_creature(value: Variant) -> Problem:
 			return Problem.UNKNOWN_ID
 		if String(expected_point) != point_name or not creature.wear(StringName(accessory)):
 			return Problem.UNREADABLE
-	party.append(creature)
+	into.append(creature)
 	return Problem.NONE
+
+
+## What a creature knows is kept as saved, even if its species no longer
+## teaches it.
+func _decode_moves(value: Dictionary, creature: CreatureInstance) -> Problem:
+	var lists: Array[Array] = []
+	for key in ["known_moves", "equipped_moves"]:
+		var saved = value.get(key)
+		if not saved is Array:
+			return Problem.UNREADABLE
+		var ids: Array[StringName] = []
+		for id in saved:
+			if not id is String or ids.has(StringName(id)):
+				return Problem.UNREADABLE
+			if ContentCatalog.move(StringName(id)) == null:
+				return Problem.UNKNOWN_ID
+			ids.append(StringName(id))
+		lists.append(ids)
+	creature.known_moves = lists[0]
+	return Problem.NONE if creature.equip(lists[1]) else Problem.UNREADABLE
 
 
 func _decode_item(value: Variant) -> Problem:

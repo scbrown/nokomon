@@ -49,7 +49,7 @@ func _run() -> void:
 	_expect(FileAccess.file_exists(_path), "the resolved encounter is saved")
 
 	# Name it, dress it, sort a pocket, then start again.
-	main._known_companions[1].nickname = "Button"
+	main.session.party[1].nickname = "Button"
 	main.world.player.position = Vector2(1400.5, 610.25)
 	main._open_inventory()
 	main._on_item_action_requested(&"copper_goggles")
@@ -60,15 +60,15 @@ func _run() -> void:
 
 	main = await _start()
 	_expect(_state(main) == before, "the same state after a restart:\n%s\n%s" % [before, _state(main)])
-	_expect(main._known_companions.size() == 2, "two companions")
-	_expect(main._known_companions[1].nickname == "Button", "given name")
-	_expect(main._known_companions[0] == main.battle.player_creature, "the first companion battles")
+	_expect(main.session.party.size() == 2, "two companions")
+	_expect(main.session.party[1].nickname == "Button", "given name")
+	_expect(main.session.party[0] == main.battle.player_creature, "the first companion battles")
 	_expect(main.battle.player_creature.current_hp == main.battle.player_creature.max_hp() - 7, "HP is kept")
 	_expect(main.inventory.item_quantity(&"moss_biscuit") == 7, "satchel is kept")
 	_expect(main.world.player.position == Vector2(1400.5, 610.25), "position is kept")
 	_expect(
-		main.world._camera.get_screen_center_position().distance_to(Vector2(1280, 610.25)) < 2.0,
-		"the camera starts at the player, within the map: %s" % main.world._camera.get_screen_center_position()
+		main.world._camera.get_screen_center_position().distance_to(Vector2(1400.5, 610.25)) < 2.0,
+		"the camera starts at the player: %s" % main.world._camera.get_screen_center_position()
 	)
 	_expect(
 		main.world.creature_named("Mossling").cosmetics == {&"head": &"copper_goggles"},
@@ -82,7 +82,7 @@ func _run() -> void:
 	file.store_string("{")
 	file.close()
 	main = await _start()
-	_expect(main._known_companions.size() == 1, "a damaged save starts a new game")
+	_expect(main.session.party.size() == 1, "a damaged save starts a new game")
 	_expect(main.notice.text.contains("could not be read"), "the player is told")
 	_expect(not FileAccess.file_exists(_path) and FileAccess.file_exists(_path.get_basename() + ".aside-1.json"), "the file is kept aside")
 
@@ -110,7 +110,7 @@ func _start() -> Main:
 
 func _state(main: Main) -> Dictionary:
 	var save := SaveData.new()
-	save.party = main._known_companions
+	save.party = main.session.party
 	save.inventory = main.inventory.contents()
 	save.region = ExplorationWorld.REGION_ID
 	save.player_position = main.world.player.position
