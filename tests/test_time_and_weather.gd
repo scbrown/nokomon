@@ -204,7 +204,9 @@ func _test_creatures() -> void:
 		main.world.place_player(Vector2(430, 500))
 		_set_time(case[0])
 		await _physics(10)
-		moth.behavior_rules.reset()
+		# From its own place: it strolls at random, and beside the edge of its home the
+		# player would stand outside.
+		moth.come_back()
 		main.world.place_player(moth.feet() + Vector2(-150, 60))
 		main.world._wild._safe_seconds = 0.0
 		var hunted := false
