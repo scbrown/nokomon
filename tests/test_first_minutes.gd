@@ -2,8 +2,8 @@ extends SceneTree
 ## What somebody meets who begins a new game and knows nothing, see
 ## design/verification/first-ten-minutes/. Each of these went wrong for one of three
 ## players: the friend who waits is not answered for by Corin, the first friend holds
-## nobody up, the familiar stays while the first creature is befriended, and nobody walks
-## out of the picture.
+## nobody up, the familiar stays while the first creature is befriended, nobody walks out of
+## the picture, and the next goal is shown before the notes of the journal.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## Where somebody stands who walks along the road until Corin is in the way.
@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_who_waits_is_meant()
 	await _test_familiar_stays_on_the_road()
 	await _test_nobody_leaves_the_picture()
+	await _test_goal_before_notes()
 	_folder = null
 	print("first minutes: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -122,6 +123,24 @@ func _test_nobody_leaves_the_picture() -> void:
 		var top := player.position.y + PlayerController.BODY.position.y * ExplorationWorld.PIXEL
 		var edge := FarmsLayout.CORNER.y if ExplorationWorld.is_at_farms(player.position) else 0.0
 		_expect(top >= edge, "the head stays in the picture at %s: %d" % [player.position, top - edge])
+	_end()
+
+
+## Whoever has just made a friend wants to know what comes next. Notes can wait.
+func _test_goal_before_notes() -> void:
+	await _start()
+	var notice := _main.notice
+	await _until(func() -> bool: return not notice.text.is_empty())
+	var before: String = notice.text
+	for number in 3:
+		notice.add("Note %d" % number)
+	_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 3))
+	var goal := StoryGuide.line(_main.session.party, _main.session.world_state)
+	_expect(goal != before, "a friend changes the goal")
+	await _until(func() -> bool: return notice.text not in [before, ""])
+	_expect(notice.text == goal, "the goal comes first: %s" % notice.text)
+	await _until(func() -> bool: return notice.text not in [goal, ""])
+	_expect(notice.text == "Note 0", "then the notes: %s" % notice.text)
 	_end()
 
 

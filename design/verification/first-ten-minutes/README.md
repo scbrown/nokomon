@@ -129,7 +129,8 @@ off to the burrow while the first friend was won; now it does so only from the m
 the next goal at the top waited behind the notes of the journal, once for more than a
 minute; now it comes first.
 
-`tests/test_first_minutes.gd` plays each of these.
+`tests/test_first_minutes.gd` plays these. The first key is in `test_familiar.gd`, what Corin
+says is in `test_encounters.gd`.
 
 ## What needs more than a repair
 
