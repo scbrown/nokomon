@@ -98,6 +98,8 @@ func _test_on_a_walk() -> void:
 	main.session.save()
 	main.world.place_player(Vector2(700, 520))
 	main.session.clock.advance(5.0)
+	# Only time that was played counts as a walk.
+	await process_frame
 	main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	main = await _start_again(main)
 	_expect(main.world.player.position == Vector2(700, 520), "closing the window keeps the place: %s" % main.world.player.position)
