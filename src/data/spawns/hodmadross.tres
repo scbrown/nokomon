@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/spawn_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hodmadross"
+creature = &"hodmadross"
+position = Vector2(-3234, 1314)
+whereabouts = "by the slag heap at the farms"
+lowest_level = 4
+highest_level = 6
+home = Rect2(-3252, 1272, 288, 90)
+roams = false
+sleeps = 1

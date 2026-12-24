@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RecruitmentCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/recruitment_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"let_it_through"
+kind = 3
+fact = &"slag_pond_drunk"
+fact_count = 2
+hint = "It does not want food. Both of its horns point over the ditch, to the water on the other side."

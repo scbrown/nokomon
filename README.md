@@ -297,6 +297,20 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyr
 godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
 ```
 
+## Hodmadross, the first of Poison
+
+It lives at the farms by the slag heap, and no hint leads to it. Who it is and what becomes
+of the water there stands in [the design](docs/design/mechanics.md#what-the-slag-leaves-behind);
+there are [pictures of the place, the meeting and a battle](design/verification/hodmadross).
+The test finds it from a new game, with keys alone.
+
+```sh
+godot --headless --path . --script tests/test_hodmadross.gd
+godot --headless --path . --script tests/test_move_balance_hodmadross.gd
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_slag.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> hodmadross
+```
+
 ## Brackenewt prototype
 
 **Brackenewt** is a Water-affinity woodland newt. Its fern-shaped tail and
