@@ -58,10 +58,6 @@ func stand_ready() -> void:
 		return
 	_stance = &"stance" if Settings.shaking_and_flashes else &"calm"
 	_begin(_stance)
-	if _definition.battle_motion == null:
-		# Made while it comes in, and not one by one while it is watched.
-		for frame in _frames_playing():
-			MovedPicture.standing(_definition.battle_texture, _definition.id, _stance, frame)
 	set_process(true)
 	_show_frame()
 
@@ -88,7 +84,7 @@ func hold(new_pose: StringName, still := false) -> void:
 
 ## Whether it has frames for this pose, and not only a key frame.
 func has_motion(id: StringName) -> bool:
-	return _definition.battle_motion != null and _definition.battle_motion.has_animation(id)
+	return _definition != null and _definition.battle_motion != null and _definition.battle_motion.has_animation(id)
 
 
 func _process(delta: float) -> void:

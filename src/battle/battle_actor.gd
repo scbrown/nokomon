@@ -114,14 +114,16 @@ func _init(side: int, feet: Vector2) -> void:
 	hide()
 
 
-func stand(creature: CreatureInstance) -> void:
+## `is_ready` is how it stands in a battle, otherwise it rests as in the world.
+func stand(creature: CreatureInstance, is_ready := true) -> void:
 	_drawn = creature.definition.battle_texture
 	_used = _drawn.get_image().get_used_rect()
 	_offset = Vector2.ZERO
 	portrait.display(creature.definition, creature.cosmetics)
 	if CreaturePortrait.is_hand_drawn(creature.definition):
 		portrait.fit_hand_drawn(PIXEL / VIEW_SCALE)
-	portrait.stand_ready()
+	if is_ready:
+		portrait.stand_ready()
 	_measure()
 	_effect.hide()
 	_impact.hide()

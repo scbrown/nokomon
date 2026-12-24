@@ -111,7 +111,7 @@ func _test_moved(id: StringName) -> void:
 	for frame in MovedPicture.STANCES[id].size():
 		var moved := MovedPicture.standing(definition.battle_texture, id, &"stance", frame)
 		var image := moved.texture.get_image()
-		_expect(_colors(image).keys().all(colors.has), "%s, frame %d: no new color" % [id, frame])
+		_expect(_colors(image).keys().all(func(color: Color) -> bool: return colors.has(color)), "%s, frame %d: no new color" % [id, frame])
 		_expect(Rect2i(Vector2i.ZERO, image.get_size()).grow(-1).encloses(image.get_used_rect()), "%s, frame %d: nothing is cut off" % [id, frame])
 
 

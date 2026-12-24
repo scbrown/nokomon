@@ -7,7 +7,12 @@ Levinback and Galewit. Look at them first:
 
 In the world a creature stands quietly and breathes. In a battle it stands **ready**, and
 between the key frames of its poses there are frames that lead from one to the next. The
-colors, the size and the parts stay those of the creature. Nothing is drawn anew.
+colors, the size and the parts stay those of the creature. In the world and in the party
+it stands as quietly as before.
+
+The frames keep their own time. Whoever hurries through a battle leaves a pose sooner, so
+nothing flickers, and no event takes longer than it did. With Shaking and Flashes turned off
+a creature only breathes, slowly and without sparks, and its Instinct is one still picture.
 
 ## The frames
 
