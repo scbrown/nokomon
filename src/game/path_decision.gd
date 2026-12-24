@@ -43,9 +43,9 @@ const _RIVAL := {
 	],
 }
 const _FAMILIAR := {
-	THROUGH: "%s stands in the new arch and calls. The stones call back, and it calls again.",
-	AROUND: "%s pulls at the cloth on the nearest stake until you say no. Then it sits down beside it.",
-	LANE: "%s trots to the end of the lane and brings you an apple twig that still has a leaf on it.",
+	THROUGH: "%s stood in the new arch all day and called. The stones called back, and it called again.",
+	AROUND: "%s pulled at the cloth on every stake until you said no. Now it only looks at them.",
+	LANE: "%s has been to the end of the lane, and has brought you an apple twig that still has a leaf on it.",
 }
 
 

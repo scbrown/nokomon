@@ -27,7 +27,7 @@ const WAYS: Dictionary[String, Array] = {
 ## True for a young one, in the order in which they walk.
 const WHO: Dictionary[String, Array] = {
 	PathDecision.UNDECIDED: [false, true, false, false],
-	PathDecision.THROUGH: [false, true, false, true, false],
+	PathDecision.THROUGH: [true, false, false, true, false],
 	PathDecision.AROUND: [false, false, false],
 	PathDecision.LANE: [false, true, false, false],
 }

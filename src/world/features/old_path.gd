@@ -211,13 +211,15 @@ func _carry_out(goes: String) -> void:
 
 
 ## So many evenings on, and further until it is one without rain.
-func _go_on_to_a_dry_evening(least: int) -> void:
+func _go_on_to_a_dry_evening(evenings: int) -> void:
 	var clock := session.clock
-	for evening in least + WorldClock.SHOWERS.size():
-		clock.sleep_until(WorldClock.Part.EVENING)
-		var night := WorldClock.start_of(WorldClock.Part.NIGHT)
-		if evening + 1 >= least and (clock.shower().x >= night or clock.shower().y <= clock.seconds):
+	clock.sleep_until(WorldClock.Part.EVENING)
+	clock.day += evenings - 1
+	var night := WorldClock.start_of(WorldClock.Part.NIGHT)
+	for more in WorldClock.SHOWERS.size():
+		if clock.shower().x >= night or clock.shower().y <= clock.seconds:
 			return
+		clock.day += 1
 
 
 func _carry(part: StringName) -> void:
