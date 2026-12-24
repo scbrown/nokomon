@@ -158,11 +158,13 @@ func _test_evolution() -> void:
 	ProgressRules.evolve(creature, ContentCatalog.creature(&"mossbarrow"))
 	_same(creature.current_hp, 1, "1 of 52 is still 1 of 56")
 
-	# Ampust has no attachment points, so it stands in for a form that cannot
-	# wear anything.
+	# Every real creature can wear something, so an invented form without
+	# attachment points stands in for one that cannot.
+	var bare: CreatureDefinition = ContentCatalog.creature(&"mossbarrow").duplicate()
+	bare.id = &"bare"
 	creature = _creature("mossling", 8)
 	creature.wear(&"copper_goggles")
-	evolution = ProgressRules.evolve(creature, ContentCatalog.creature(&"ampust"))
+	evolution = ProgressRules.evolve(creature, bare)
 	_same(evolution.taken_off, [&"copper_goggles"] as Array[StringName], "taken off")
 	_expect(creature.cosmetics.is_empty(), "and no longer worn")
 

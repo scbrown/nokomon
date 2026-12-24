@@ -160,6 +160,9 @@ func _test_creatures() -> void:
 		_expect(creature.adaptation_id.is_empty() or ContentCatalog.adaptation(creature.adaptation_id) != null, "%s teaches an adaptation" % id)
 		if creature.recruitment != null:
 			_expect(ContentCatalog.recruitment_conditions().has(creature.recruitment), "%s has an authored condition" % id)
+		if creature.observation != null:
+			_expect(ContentCatalog.recruitment_conditions().has(creature.observation), "%s: so is the second one" % id)
+			_expect(creature.observation.kind == RecruitmentCondition.Kind.OBSERVE, "%s can be watched" % id)
 		for affinity in creature.affinities():
 			_expect(ContentCatalog.affinity(affinity) != null, "%s has the affinity %s" % [id, affinity])
 		for move_id in creature.learnset:

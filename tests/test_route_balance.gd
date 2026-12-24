@@ -20,6 +20,7 @@ const CHOICE_SECONDS := 6.0
 ## Finding a creature and reaching it, and the summary afterwards.
 const MEETING_SECONDS := 50.0
 const CLINIC_SECONDS := 60.0
+const TENDING_SECONDS := 8.0
 ## The opening, the townspeople, the pool, the glow, Corin's story and the sluice.
 const STORY_SECONDS := 20.0 * 60.0
 
@@ -40,6 +41,8 @@ class Route:
 	var last_met: StringName
 	var wild_battles := 0
 	var lost := 0
+	var rests := 0
+	var tended := 0
 	var seconds := 0.0
 	## After how many battles the first new move and the first evolution came; -1 before.
 	var first_move := -1
@@ -96,7 +99,11 @@ class Route:
 					party.append(wild)
 			&"won":
 				levels[spawn.id] = mini(levels[spawn.id] + 1, spawn.highest_level)
-		# A sensible player walks back to the clinic in time.
+		# A sensible player lets friends tend each other, and walks back to the clinic in time.
+		if style == Style.SENSIBLE:
+			var times := BattlePlayer.tend_each_other(party)
+			tended += times
+			seconds += times * TENDING_SECONDS
 		if style == Style.SENSIBLE and party.any(func(creature: CreatureInstance) -> bool:
 			return creature.current_hp * 2 < creature.max_hp()
 		):
@@ -146,6 +153,7 @@ class Route:
 		creature.equip(techniques.slice(0, CreatureInstance.MAX_TECHNIQUES) + instincts.slice(-1))
 
 	func rest() -> void:
+		rests += 1
 		seconds += CLINIC_SECONDS
 		for creature in party:
 			creature.heal()
@@ -243,8 +251,8 @@ func _odds(routes: Array[Route], id: StringName) -> float:
 
 func _print_play_throughs() -> void:
 	print("\nWhole play-throughs; everybody may join\n")
-	print("| Player | Finished | Wild battles | All battles | Wild ones before Corin | with one met before | Lost | First new move | First evolution | Level at the end | Minutes, estimated |")
-	print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+	print("| Player | Finished | Wild battles | All battles | Wild ones before Corin | with one met before | Lost | Rests | Tended | First new move | First evolution | Level at the end | Minutes, estimated |")
+	print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 	for style: Style in [Style.SENSIBLE, Style.CARELESS]:
 		var finished := 0
 		var numbers: Dictionary[String, Array] = {}
@@ -264,6 +272,8 @@ func _print_play_throughs() -> void:
 			note.call("wild", route.wild_battles)
 			note.call("again", route.wild_battles - route.meetings.values().filter(func(count: int) -> bool: return count > 0).size())
 			note.call("lost", route.lost)
+			note.call("rests", route.rests)
+			note.call("tended", route.tended)
 			note.call("move", route.first_move)
 			# Whoever has seen none by the end counts as later than everybody.
 			note.call("evolution", route.first_evolution if route.first_evolution > 0 else 99)
@@ -271,7 +281,7 @@ func _print_play_throughs() -> void:
 			note.call("level", route.average_level())
 			note.call("minutes", route.seconds / 60.0)
 		print("| %s | %d of %d | %s |" % [Style.find_key(style).to_lower(), finished, ROUTES, " | ".join(
-			["wild", "battles", "before", "again", "lost", "move", "evolution", "level", "minutes"].map(func(key: String) -> String: return _spread(numbers.get(key, [])))
+			["wild", "battles", "before", "again", "lost", "rests", "tended", "move", "evolution", "level", "minutes"].map(func(key: String) -> String: return _spread(numbers.get(key, [])))
 		)])
 		_expect(finished == ROUTES, "everybody can finish: %d" % finished)
 		if finished < ROUTES:

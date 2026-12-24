@@ -53,6 +53,7 @@ static func _encode_creature(creature: CreatureInstance) -> Dictionary:
 		"experience": creature.experience,
 		"hp": creature.current_hp,
 		"status": String(creature.status),
+		"tended": creature.has_tended,
 		"known_moves": creature.known_moves.map(func(id: StringName) -> String: return String(id)),
 		"equipped_moves": creature.equipped_moves.map(func(id: StringName) -> String: return String(id)),
 		"cosmetics": cosmetics,
@@ -113,6 +114,10 @@ func _decode_creature(value: Variant, into: Array[CreatureInstance]) -> Problem:
 	var experience = _whole_number(value.get("experience"))
 	var status = value.get("status")
 	var cosmetics = value.get("cosmetics")
+	# Not in saves from before friends could tend each other.
+	var has_tended = value.get("tended", false)
+	if not has_tended is bool:
+		return Problem.UNREADABLE
 	if not species is String or not given_name is String or not cosmetics is Dictionary:
 		return Problem.UNREADABLE
 	if level == null or level < 1 or hp == null or experience == null or not status is String:
@@ -126,6 +131,7 @@ func _decode_creature(value: Variant, into: Array[CreatureInstance]) -> Problem:
 	creature.current_hp = clampi(hp, 0, creature.max_hp())
 	creature.experience = maxi(experience, 0)
 	creature.status = StringName(status)
+	creature.has_tended = has_tended
 	var move_problem := _decode_moves(value, creature)
 	if move_problem != Problem.NONE:
 		return move_problem

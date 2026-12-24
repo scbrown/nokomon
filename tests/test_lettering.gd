@@ -217,6 +217,20 @@ func _test_party() -> void:
 	screen.open_party()
 	await _settle()
 	await _check_prompts(screen, "party")
+	# A friend who can tend has one more action and words on its card.
+	for has_tended: bool in [false, true]:
+		_main.session.party[1].has_tended = has_tended
+		screen.open_party()
+		screen._cards[1].grab_focus()
+		await _settle()
+		_expect(screen._rows.size() == 5, "five actions")
+		_check_fit(screen, "tending")
+		_check_looks(screen)
+	_main.session.party[1].has_tended = false
+	for line in ["Mothwickling has tended and needs rest first.", "Whom does Mothwickling tend with Moss Poultice?", "Mothwickling tends Mothwickling: 99 HP restored.", "Mothwickling has fainted. Only rest helps now."]:
+		screen._status.text = line
+		await _check_prompts(screen, "tending")
+	screen._select(0)
 	screen._show_mode(PartyScreen.Mode.MOVES)
 	var list := screen._rows[0].get_parent()
 	for move in ContentCatalog.moves():
