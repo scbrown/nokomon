@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TraitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/trait_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spring_fed"
+display_name = "Spring-Fed"
+description = "It has drunk clean water all its life, so it is never Poisoned."
+hook = 2
+status = &"poisoned"

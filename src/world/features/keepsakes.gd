@@ -6,9 +6,10 @@ extends WorldFeature
 ## The townspeople stand and talk there. This feature comes before it in the
 ## folder, so it can give a present first and then leave the talking to it.
 const Town := preload("res://src/world/features/town_water.gd")
-const REACH := 84.0
+const REACH := 60.0
 
-## A `person` gives it, or it lies at `place`. `lines` go with it.
+## A `person` gives it, or it lies at `place`, or hangs so many source pixels above
+## it. `lines` go with it.
 const KEEPSAKES: Array[Dictionary] = [
 	{
 		"item": &"bowler_hat", "person": "porter",
@@ -25,7 +26,7 @@ const KEEPSAKES: Array[Dictionary] = [
 		],
 	},
 	{
-		"item": &"straw_boater", "place": Vector2(960, 447),
+		"item": &"straw_boater", "place": Vector2(912, 447), "height": 12,
 		"lines": ["A straw boater hangs on the fence. The wind from a passing train must have taken it."],
 	},
 	{
@@ -46,7 +47,7 @@ func setup() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for keepsake in KEEPSAKES:
 		if not keepsake.has("person"):
-			_add_find(keepsake.item, keepsake.place)
+			_add_find(keepsake.item, keepsake.place, keepsake.get("height", 0))
 	session.inventory.changed.connect(_show_finds)
 	_show_finds()
 
@@ -85,10 +86,11 @@ func _show_finds() -> void:
 		_finds[item_id].visible = not _is_owned(item_id)
 
 
-func _add_find(item_id: StringName, place: Vector2) -> void:
+func _add_find(item_id: StringName, place: Vector2, height: int) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = AttachmentPoints.accessory_texture(item_id)
 	sprite.position = place
+	sprite.offset.y = -height
 	sprite.scale = Vector2.ONE * ExplorationWorld.PIXEL
 	add_child(sprite)
 	_finds[item_id] = sprite

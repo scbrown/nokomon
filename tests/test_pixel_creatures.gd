@@ -14,19 +14,23 @@ func _run() -> void:
 	await process_frame
 	var battle = main.get_node("Interface/BattleScreen")
 	for species: String in ["Cindervole", "Gloamoth"]:
-		battle.start_battle(species, "wary" if species == "Cindervole" else "aggressive")
-		var definition = battle.enemy_creature.definition
+		var opponents: Array[CreatureInstance] = [CreatureInstance.new(ContentCatalog.creature(StringName(species.to_lower())), 4)]
+		main.world.battle(opponents, BattleState.Kind.WILD)
+		while battle.menu.get_child_count() == 0:
+			await process_frame
+		var definition = battle.state.active(1).definition
 		_expect(definition.id == StringName(species.to_lower()), "authored stable ID")
 		_expect(definition.affinity == (&"Fire" if species == "Cindervole" else &"Ghost"), "authored affinity")
 		var idle = definition.battle_idle
 		_expect(idle != null and idle.get_frame_count(&"idle") == 2, "two authored frames")
 		_expect(idle.get_animation_loop(&"idle"), "idle loops")
-		var portrait = battle.enemy_texture
+		var portrait = battle.actors[1].portrait
+		battle.actors[1].stand(opponents[0])
 		portrait.set_process(false)
 		var first = portrait.texture
 		_expect(first == definition.battle_texture, "overworld and battle share resting pose")
 		_expect(first.get_size() == Vector2(32, 32), "consistent native pixel density")
-		_expect(portrait.size == Vector2(220, 145), "fits existing enemy arena")
+		_expect(portrait.size == Vector2(64, 64), "4x, half of it from the view")
 		portrait._process(0.5)
 		_expect(portrait.texture != first, "idle advances")
 		_expect(portrait.texture.get_image().get_data() != first.get_image().get_data(), "poses visibly differ")
@@ -35,7 +39,8 @@ func _run() -> void:
 		battle.hide()
 		portrait._process(0.5)
 		_expect(portrait.texture == first, "hidden encounter pauses")
-		battle.start_battle(species, "wary")
+		battle.show()
+		battle.actors[1].stand(opponents[0])
 		portrait.set_process(false)
 		_expect(portrait.texture == first, "encounter resets pose")
 		if "--screenshots" in OS.get_cmdline_user_args():

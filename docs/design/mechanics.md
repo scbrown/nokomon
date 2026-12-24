@@ -35,8 +35,21 @@ change it.
   Walking starts it over; the satchel or a battle only holds it.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
+  His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
+  Srmimilghel, at levels 6, 5 and 6. He waits on the path, can always be walked
+  around, and only talks until the player has two creatures fit to battle. After
+  the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
+- **Antlermoth in battle:** Mystic and Bug, level 10. It only strikes until half
+  its HP is gone. From then on it also uses Lowered Crown: for one turn it takes
+  half the damage and deals none, and if a technique lands, its next one hits
+  three times as hard. The intent shows this turn as a guard, and the world tells
+  of it before the battle. It is never Poisoned, because that status would take a
+  quarter of its large HP each turn (**Proposal**).
+- **How hard:** at levels 6 to 8, three creatures and sensible choices win about
+  nine times in ten against either, two less than half the time, one never. The
+  test `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
 - **Evolutions:** Mossling to Mossbarrow at level 8, Cindervole to Kilnvole at
   level 9, Brackenewt to Mirewarden at level 9. Ampust, Srmimilghel and Gloamoth
   have none yet; the first two are the owner's own designs.
@@ -49,11 +62,13 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
   attacker's list names the defender, and half if the *defender's* list names the
   attacker. Both can apply. With two affinities the factors multiply.
-- **Damage:** `max(1, round(max(1, power + attack - defense) * affinity * other))`,
-  where attack and defense include level and stage. Speed includes them too.
+- **Damage:** `max(1, round(max(1, power + attack - defense) / defense stage * affinity * other))`,
+  where attack includes level and stage, and defense its level. Speed includes
+  level and stage.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
-  `(2 + n) / 2` upward and `2 / (2 + n)` downward. They end with the battle or
-  when the creature leaves the field.
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for defense divides
+  the damage, so one stage up takes off a third (**Proposal**). They end with the
+  battle or when the creature leaves the field.
 - **Turn order:** withdraw, then switch, then moves by priority, then by speed.
   On an exact tie the player's side goes first (**Proposal**).
 - **Moves:** three techniques and one Instinct, which never deals damage. There
@@ -119,9 +134,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
-- With six in the party, a new friend goes to the sanctuary beside the clinic,
+- With six in the party, a new friend goes to the sanctuary behind the clinic,
   where the party can be changed (**Proposal**). Whoever stays there rests and is
-  well again at once; the clinic next door is free too (**Proposal**). Someone who
+  well again at once; the clinic in front is free too (**Proposal**). Someone who
   can battle always stays in the party.
 - The first in the party leads. Two members change places; nobody is pushed along.
 - A cosmetic is worn by one friend at a time and comes off whoever wore it. The
@@ -130,6 +145,21 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
+
+## The clinic and the sanctuary
+
+- The clinic door leads inside: one room, and behind its green back door the
+  fenced sanctuary. Walking against a door or onto the mat goes through, and so
+  does the interact key (**Proposal**).
+- The doctor at the desk heals the whole party for free. Creatures that need care
+  lie in the two nests meanwhile, two at a time (**Proposal**).
+- Friends in `session.sanctuary` walk about there in what they wear, and answer
+  when spoken to. The shelter there is the one place in the clinic that opens the
+  party screen.
+- After a lost battle the player wakes inside, beside a bed.
+- A game saved inside continues in front of the clinic door, so that no save
+  depends on where the furniture stands (**Proposal**).
+- Wild creatures rest while the player is inside. The familiar comes along.
 
 ## Creatures in the world
 
@@ -170,6 +200,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
 | `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
+| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 | `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `roams`, `return_seconds`, `after` |
@@ -357,6 +388,14 @@ scene and sets `familiar_name`. A save without that fact gets the default name.
 A test or tool that starts `Main` without a save and wants no opening scene sets
 the fact on `main.session.world_state` before adding `Main` to the tree.
 
+**Indoors** (`src/world/interiors/`): `ClinicInside` draws the room and the
+sanctuary and knows their walls and furniture; the feature `clinic.gd` runs the
+doors, the doctor and the camera. They lie far below the world, at y 2100 to 3500,
+out of reach of every feature. `ClinicInside.area_at(place)` tells whether a place
+is there. While the player is, `PlayerController.indoor_limits` takes the place of
+the world's limits, so ask `world.player.limit_step(from, to)` where the player
+may be. `world.place_player` always leads back out into the world.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
@@ -404,24 +443,27 @@ a button:
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
-`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrew"` or
-`&"befriended"`. After a loss the player already stands at the clinic, so the
-feature only tidies up. Wild encounters go the same way.
+`BattleState.Kind`. It returns `&"won"`, `&"lost"`, `&"withdrawn"` or
+`&"befriended"`. After a loss the player already stands in the clinic, so the
+feature only tidies up. Wild encounters go the same way, through
+`world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
+behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
 
 ## Map
 
-World size 2880 x 1088. Each feature stays inside its own area.
+World size 2880 x 1088. Each feature stays inside its own area. The scenery keeps
+these places free and the ways to them open; `tests/test_world_walks.gd` walks to
+each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Clinic door | 634, 800 | clinic |
-| Sanctuary, beside the clinic | 776 to 1064, 560 to 848; gate 920, 848 | sanctuary |
-| Fence by the path; trees in the south | 960, 447; 1250, 1010 | keepsakes to find |
+| Clinic door | 634, 800 | clinic; the room and the sanctuary lie below the world |
+| Fence by the path; trees in the south | 912, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
-| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
-| Path out of town | 1090, 500 | rival |
+| Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
+| Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Cindervole clearing | 1360, 740 | wild |
@@ -431,9 +473,22 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |
-| Guardian | 2450, 512 | guardian |
+| Guardian | 2450, 512; calmed at 2436, 351 | guardian |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
+
+**Ground and scenery** (`src/world/scenery/`): `SceneryLayout` holds only data, the
+ground by the corners of its tiles and one line for each thing; `WorldScenery` draws
+it. Houses, trees, fences, benches, crates, barrels and signposts are solid at their
+base (`WorldScenery.BASES`), for creatures as well. A house is solid so far back that
+whoever stands behind it looks out over the roof (**Proposal**). Shrubs and small
+plants are soft. In two thickets, north and south, the trees stand too close to get
+through (**Proposal**). Nothing solid stands in the home of a creature. A feature that
+draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
+
+Two paths leave the town. The upper one passes the rival and ends at the authored
+floor of Fernwood. The lower one passes the clinic and goes around the pool to
+the Hollow entrance. A third joins them at x = 1150.
 
 ## Art
 
@@ -443,8 +498,13 @@ creatures and features alike: no other scale, and positions on whole multiples
 of 3 for things that stand still. The player is then 72 units tall and a creature
 96. In battle one whole-number scale fits both sides. The two player-authored
 sprites have a finer grain; they take the whole-number scale that comes closest
-in size to the creatures around them. (**Proposal**: 3 keeps the present map
+in size to the creatures around them. Creatures are drawn looking left; in battle
+the player's are mirrored, with what they wear, to face the opponent. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
+
+The authored floor picture of Fernwood is also the owner's. It is drawn unchanged at
+its own size, one unit to a pixel, which makes its grain 3 to 4 units. Plants cover its
+border.
 
 A door is at least 24 source pixels high, so that people fit through it: a house
 is 96 x 88 source pixels and covers the same ground as before.

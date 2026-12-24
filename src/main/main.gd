@@ -17,17 +17,12 @@ var save_store: SaveStore
 var session := GameSession.new()
 ## Keeps an item result on the HUD when the satchel closes.
 var _item_result_shown := false
-## Befriended in the battle that is still on; named when it is over.
-var _new_friend: CreatureInstance
 
 
 func _ready() -> void:
 	if not OS.has_feature("web"):
 		get_viewport().get_window().min_size = Vector2i(640, 360)
 	inventory.hide()
-	battle.battle_finished.connect(_on_battle_finished)
-	battle.treat_requested.connect(_on_treat_requested)
-	battle.creature_befriended.connect(_on_creature_befriended)
 	inventory.close_requested.connect(_close_inventory)
 	inventory.item_action_requested.connect(_on_item_action_requested)
 	party_screen.session = session
@@ -36,7 +31,7 @@ func _ready() -> void:
 	party_screen.wearer_chosen.connect(_on_wearer_chosen)
 	dialogue.opened.connect(_update_player_input)
 	dialogue.closed.connect(_update_player_input)
-	world.encounter_requested.connect(_on_encounter_requested)
+	world.battle_runner = _run_battle
 	world.sanctuary_requested.connect(_open_sanctuary)
 	prompt.show_prompt("{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY")
 	touch_controls.player = world.player
@@ -49,7 +44,7 @@ func _ready() -> void:
 	session.store = save_store
 	session.saving.connect(func() -> void: session.player_position = world.player.position)
 	session.save_failed.connect(_on_save_failed)
-	session.party.append(battle.player_creature)
+	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
 	session.inventory.replace_entries(inventory.contents())
 	_continue_from_save()
 	session.inventory.changed.connect(_show_satchel_contents)
@@ -121,64 +116,61 @@ func _close_inventory() -> void:
 	_item_result_shown = false
 
 
-func _on_encounter_requested(creature_name: String, behavior: String) -> void:
-	var fighter := session.next_fighter()
-	if fighter == null:
+## Every battle in the game goes through here, see ExplorationWorld.battle().
+func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
+	if session.next_fighter() == null:
 		_wake_at_clinic("Nobody in your party can battle.")
-		return
+		return &"lost"
 	session.in_battle = true
-	battle.set_player_creature(fighter)
 	world.set_player_input_enabled(false)
 	$Interface/Hud.hide()
-	var companion := _companion_named(creature_name)
-	battle.start_battle(creature_name, behavior, companion.cosmetics if companion != null else {})
-
-
-func _on_battle_finished(player_won: bool) -> void:
+	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory)
 	session.in_battle = false
-	if player_won:
-		await progress.after_battle([battle.player_creature], [battle.enemy_creature], BattleState.Kind.WILD)
-	world.set_player_input_enabled(true)
+	await _settle_battle(result, kind, opponents)
+	return result
+
+
+## What a battle leaves behind, before the player may walk again.
+func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array[CreatureInstance]) -> void:
+	match result:
+		&"befriended":
+			var friend := opponents[0]
+			var joined := session.add_friend(friend)
+			notice.text = "%s %s." % [
+				friend.nickname, "joins your party" if joined else "goes ahead to the sanctuary beside the clinic"
+			]
+		&"won":
+			notice.text = "You have won the battle."
+		&"withdrawn":
+			notice.text = "You withdrew safely."
+	if result == &"won" or result == &"befriended":
+		await progress.after_battle(battle.fought, opponents, kind)
+	_update_player_input()
 	$Interface/Hud.show()
-	if not player_won and battle.player_creature.is_fainted():
-		_wake_at_clinic("%s can no longer battle." % battle.player_creature.nickname)
-		return
-	if player_won:
-		notice.text = "Encounter resolved. Companions: %d." % session.party.size()
+	if result == &"lost":
+		_wake_at_clinic("Nobody in your party could go on.")
 	else:
-		notice.text = "You withdrew safely."
-	session.save()
-	if _new_friend != null:
-		_welcome_friend()
+		session.save()
+	if result == &"befriended":
+		await _welcome_friend(opponents[0])
 
 
 ## A lost battle costs nothing but the walk.
 func _wake_at_clinic(reason: String) -> void:
 	session.heal_party()
-	world.place_player(ExplorationWorld.CLINIC_DOOR)
+	world.get_node("Clinic").wake_up()
 	notice.text = "You wake at the clinic. Your party is healed."
 	session.save()
 	dialogue.say("Doctor", [reason + " You were carried back here to rest.", "Everyone is well again. Take care out there."])
 
 
-func _on_treat_requested() -> void:
-	battle.resolve_treat_offer(session.inventory.remove_item(&"moss_biscuit") > 0)
-
-
-func _on_creature_befriended(creature: CreatureInstance) -> void:
-	_new_friend = creature
-	session.add_friend(creature)
-
-
-func _welcome_friend() -> void:
-	var friend := _new_friend
-	_new_friend = null
+func _welcome_friend(friend: CreatureInstance) -> void:
 	var species := friend.definition.species_name
 	friend.nickname = await dialogue.ask("%s is your friend now. What will you call it?" % species, friend.nickname)
 	session.save()
 	if session.sanctuary.has(friend):
 		dialogue.say(friend.nickname, [
-			"Your party is full, so %s goes ahead to the sanctuary beside the clinic." % friend.nickname
+			"Your party is full, so %s goes ahead to the sanctuary behind the clinic." % friend.nickname
 		])
 
 
@@ -223,20 +215,10 @@ func _report_item_result(message: String) -> void:
 	_item_result_shown = true
 
 
-func _companion_named(species_name: String) -> CreatureInstance:
-	for index in range(session.party.size() - 1, -1, -1):
-		var companion := session.party[index]
-		if companion != battle.player_creature and companion.definition.species_name == species_name:
-			return companion
-	return null
-
-
 func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
-		var fighter := session.next_fighter()
-		battle.set_player_creature(fighter if fighter != null else session.party[0])
 		_dress_world()
 		notice.text = "Welcome back. Your journey continues."
 	elif save_store != null and not save_store.notice.is_empty():

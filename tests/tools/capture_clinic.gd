@@ -20,19 +20,29 @@ func _run() -> void:
 	var lead: CreatureInstance = main.session.party[0]
 
 	lead.current_hp = 1
-	main._on_encounter_requested("Gloamoth", "aggressive")
-	(main.battle.command_grid.get_child(3) as Button).pressed.emit()
-	await create_timer(1.2).timeout
+	main.world.start_encounter(main.world.creature_named("Gloamoth"))
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	while main.battle.actors[0].visible:
+		if main.battle.menu.get_child_count() > 0:
+			(main.battle.menu.get_node("Instinct") as Button).pressed.emit()
+		await process_frame
 	await _save("1-fainted")
-	await main.battle.battle_finished
+	await main.battle.hidden
+	await create_timer(1.0).timeout
 	await _save("2-wake-at-clinic")
 	await _press(KEY_F)
 	await _press(KEY_F)
 
 	lead.receive_damage(9)
+	main.world.get_node("Clinic")._put_player(ClinicInside.at(Vector2(218, 276)), "up")
+	await create_timer(0.3).timeout
 	await _press(KEY_F)
+	await create_timer(0.5).timeout
 	await _save("3-clinic-heals")
 	await _press(KEY_F)
+	await _press(KEY_F)
+	await create_timer(0.5).timeout
 	await _press(KEY_F)
 	await _save("4-clinic-healthy")
 	await _press(KEY_F)

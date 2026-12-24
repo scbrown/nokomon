@@ -113,6 +113,11 @@ func interact(player_position: Vector2) -> bool:
 
 ## What the familiar does when greeted here.
 func line_at(place: Vector2) -> String:
+	match ClinicInside.area_at(place):
+		ClinicInside.Area.ROOM:
+			return "{name} hides behind your boots. The clinic smells of soap."
+		ClinicInside.Area.SANCTUARY:
+			return "{name} sits down in the grass and watches the others over the tips of its ears."
 	if place.x >= ExplorationWorld.HOLLOW_X:
 		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
 	if Rect2(1780, 380, 140, 260).has_point(place):
@@ -170,7 +175,7 @@ func _join_player() -> void:
 	companion.position = at
 	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
 		# Not in water or in a wall.
-		if world.limit_step(at, at + beside) == at + beside:
+		if world.player.limit_step(at, at + beside) == at + beside:
 			companion.position = at + beside
 			break
 	_trail.clear()

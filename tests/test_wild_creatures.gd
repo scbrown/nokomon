@@ -45,10 +45,10 @@ func _run() -> void:
 
 ## Homes lie outside the settlement, its buildings, the Hollow and the pool.
 func _test_places() -> void:
-	for child in main.world.get_children():
-		if child is Sprite2D and child.texture in [ExplorationWorld.TOWN_HOUSE, ExplorationWorld.TOWN_CLINIC]:
-			var right: float = child.position.x + child.texture.get_width() * child.scale.x
-			_expect(right <= ExplorationWorld.SETTLEMENT_RIGHT, "the building at %s is on settlement ground" % child.position)
+	for thing in SceneryLayout.TOWN:
+		if thing[0].begins_with("house_") or thing[0] == "clinic":
+			var right := WorldScenery.base_of(thing[0], Vector2(thing[1], thing[2])).end.x
+			_expect(right <= ExplorationWorld.SETTLEMENT_RIGHT, "the %s is on settlement ground" % thing[0])
 	for creature in wild.creatures:
 		var home := creature.spawn.home
 		if not creature.spawn.roams:
@@ -105,7 +105,7 @@ func _test_stand_still() -> void:
 	await _physics(2)
 	_expect(vole.feet() == place, "and it does not run")
 	await _press(KEY_F)
-	_expect(main.battle.visible and main.battle.enemy_creature.definition.id == &"cindervole", "they meet")
+	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"cindervole", "they meet")
 	await _withdraw()
 	_expect(vole.is_away and vole.away_seconds > 30, "a creature that was left stays away for a while")
 	vole.away_seconds = 0.5
@@ -141,7 +141,7 @@ func _test_charge() -> void:
 	_expect(moth.behavior_rules.state == State.CHARGE, "it charges")
 	_expect(not main.battle.visible, "the player still has a chance")
 	await _until(func() -> bool: return main.battle.visible, 2.0, "reaching the player starts the encounter")
-	_expect(main.battle.enemy_creature.definition.id == &"gloamoth", "with Gloamoth")
+	_expect(main.battle.state.active(1).definition.id == &"gloamoth", "with Gloamoth")
 	await _withdraw()
 
 	# Back at once, it leaves the player in peace for a while.
@@ -153,7 +153,7 @@ func _test_charge() -> void:
 	_expect(moth.behavior_rules.state != State.WANDER, "but not forever")
 
 	# A creature of a world feature counts, too.
-	main.world.encounter_requested.emit("Mirewarden", "wary")
+	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mirewarden"), 4)], BattleState.Kind.WILD)
 	await _withdraw()
 	_expect(wild._safe_seconds > WildCreatures.SAFE_SECONDS - 1.0, "safe after any encounter")
 	_expect(not moth.is_away, "only the creature that was met leaves")
@@ -208,8 +208,8 @@ func _test_approach_and_befriend() -> void:
 	_expect(_distance(mossling) < 70, "within reach: %d" % _distance(mossling))
 	await _press(KEY_F)
 	_expect(main.battle.visible, "they meet")
-	main.battle._on_offer_treat()
-	await main.battle.battle_finished
+	await _choose("Offer Food")
+	await main.battle.hidden
 	await _settle()
 	_expect(main.session.party.size() == 2, "Mossling joins")
 	_expect(main.progress.visible, "the battle is summed up")
@@ -246,9 +246,16 @@ func _expect_rest(reason: String) -> void:
 	_expect(moth.behavior_rules.seconds - seconds < 0.1, "nor plans to while %s" % reason)
 
 
+## Press a command of the battle as soon as it is there.
+func _choose(command: String) -> void:
+	while main.battle.menu.get_child_count() == 0:
+		await process_frame
+	(main.battle.menu.get_node(command) as Button).pressed.emit()
+
+
 func _withdraw() -> void:
-	main.battle._on_withdraw()
-	await main.battle.battle_finished
+	await _choose("Withdraw")
+	await main.battle.hidden
 	await _settle()
 
 

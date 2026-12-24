@@ -18,7 +18,8 @@ Run every `tests/test_*.gd` script headlessly, the same way CI does:
 scripts/run_godot_tests.sh path/to/godot
 ```
 
-The script imports the project first, so it works on a fresh checkout. CI runs
+The script imports the project first, so it works on a fresh checkout. Last it runs
+`tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
 ## Build the game
@@ -72,8 +73,7 @@ Commit regenerated PNGs under `assets/gen/` with palette changes. The
 GitHub Actions check rebuilds with Pixelsrc 0.14.1 and rejects stale or untracked
 generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
-widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs. The Fernwood
-atlas also exports a native Godot TileSet.
+widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs.
 Godot and browser builds consume those committed assets without running Pixelsrc.
 The world sprites reuse these palette colors alongside the remaining terrain drawing.
 
@@ -84,8 +84,8 @@ existing curious Mossling encounter in Fernwood (near world position 1180, 430).
 Its two 32×32 idle frames keep the feet planted while the body breathes and the
 leaf crown sways. `pxl build` regenerates both PNGs in `assets/gen/`.
 The creature resource supplies a looping `SpriteFrames` idle at two frames per
-second; battle portraits fit it inside the existing 220×145 enemy area with
-nearest-neighbor filtering. Creatures without an idle retain their static art.
+second; the battle screen draws it at four screen pixels for each of its own,
+with nearest-neighbor filtering. Creatures without an idle retain their static art.
 The overworld uses the first frame. Ecology, recruitment details, and final
 species design remain open.
 
@@ -169,74 +169,34 @@ in Chromium with no JavaScript or console errors; walking to Cindervole and
 interacting displayed its animated battle portrait. The screenshots above were
 captured from the main scene with deterministic idle advancement.
 
-## Town sprite art
+## Town and forest scenery
 
-`art/pxl/world/town.pxl` authors the timber cottage, clinic, repeating rail section,
-and path fence with the shared earthy palette. `pxl build` regenerates their
-committed PNGs. The world places three cottages, one clinic, sixteen rail sections,
-and four fences as nearest-filtered `Sprite2D` nodes; buildings and railway no
-longer use procedural drawing. Ground tints, paths, and labels retain their
-existing drawing, and the remaining vendor scenery is still temporary.
+`src/world/scenery/scenery_layout.gd` says where the ground and every house, tree
+and bench of Brassleaf and Fernwood are. It holds only data: one letter for every
+place where four ground tiles meet, and one line for every thing. `WorldScenery`
+beside it draws them at `ExplorationWorld.PIXEL`, picks the ground tile that fits
+its four corners, grows small plants where nothing else is, and knows which things
+are solid at their base. The pictures come from `art/pxl/world/scenery.pxl`.
 
-Validate the sources together so Pixelsrc can resolve the shared palette:
-
-```sh
-cat art/pxl/palettes/earthy.pxl art/pxl/world/town.pxl > /tmp/town.pxl
-pxl validate --strict /tmp/town.pxl
-python3 scripts/build_pixel_assets.py
-godot --headless --path . --script tests/test_town_sprites.gd
-godot --headless --path . --export-release Web build/web/index.html
-```
-
-[Before](design/verification/town/before.png) and
-[after](design/verification/town/after.png) show the same town overview in Godot
-4.5.1 Compatibility rendering at 1280×1088. Reproduce the overview with
-`godot --path . --script tests/tools/capture_town.gd -- /tmp/town.png`.
-The capture disables movement and centers the camera to show all four buildings.
-The sprite test checks node counts, source margins, integer placement, and
-nearest filtering. The web release export includes the committed sprite textures.
-
-[Web smoke capture](design/verification/town/web.png) shows the release export
-running in Chromium at 1280×720 after moving right. The browser reported no
-JavaScript or console errors.
-
-## Fernwood terrain
-
-`art/pxl/world/fernwood.pxl` authors five 32×32 tiles using the shared earthy
-palette: grass, moss, settlement soil, worn path, and a layered shrub. Pixelsrc
-0.12.0 packs them into `assets/gen/fernwood.png` and exports the native Godot
-TileSet at `assets/gen/godot/fernwood_tileset.tres`. The build wrapper sorts JSON
-metadata keys because the exporter emits frame keys in varying order; it leaves
-pixel and Godot resource output untouched.
-
-The world fills its 60×34 grid through a `Terrain` TileMapLayer and replaces
-nine vendor atlas shrubs through `FernwoodShrubs`. Both use nearest filtering
-and native 32 px cells. The authored creature clearing remains above the ground;
-remaining vendor trees and town props are still temporary. Tile placement uses
-atlas coordinates from the generated metadata; update those coordinates if the
-atlas sprite names or packing change.
+To move or add something, change its line in the layout, then run
 
 ```sh
-python3 scripts/build_pixel_assets.py --force
-godot --headless --path . --editor --import --quit
-godot --headless --path . --script tests/test_fernwood_tiles.gd
-godot --headless --path . --export-release Web build/web/index.html
+godot --headless --path . --script tests/test_world_scenery.gd   # ground, pixel size, clearings
+godot --headless --path . --script tests/test_world_walks.gd     # walks to every place of the map
+godot --path . --script tests/tools/capture_world.gd -- FOLDER map
 ```
 
-[Before](design/verification/fernwood/before.png) and
-[after](design/verification/fernwood/after.png) show the same route east from the
-opening scene in Chromium at 1280×720. Verification used Godot 4.5.1 Compatibility
-web release exports without threads. Both browser runs loaded and moved east
-without JavaScript or console errors. All seven Godot suites and both Python
-palette checks passed. The tile test checks full world coverage, the town/path
-selection, shrub count, valid tile data, filtering, and layer order.
+The pictures in `design/verification/world/` were taken with the last command.
+[The whole world](design/verification/world/map.png), before it
+[here](design/verification/town/before.png) and
+[here](design/verification/fernwood/before.png).
 
 ## Brackenewt prototype
 
 **Brackenewt** is a provisional Water-affinity woodland newt, bringing the
 prototype roster to six species. Its fern-shaped tail and pale throat use only
 colors from the shared earthy palette. It waits warily in eastern Fernwood at
-world position (1650, 650); approaching and interacting opens its battle.
+world position (1650, 650), where it is befriended at its pool without a battle.
 The resting overworld pose and two-frame battle idle are authored in
 `art/pxl/creatures/brackenewt.pxl`. At two frames per second, the throat expands
 and the tail tip lifts while the feet stay planted. Detailed ecology and
@@ -250,7 +210,7 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --script tests/test_brackenewt.gd
 ```
 
-The focused test checks the world encounter signal, resource identity, Water
+The focused test checks the battle opened by the world, resource identity, Water
 affinity, shared resting art, frame dimensions, visible pose differences,
 looping, pause, and reset. With a display, append `-- --screenshots` to capture
 the [resting](design/screenshots/brackenewt-battle-0.png) and
@@ -302,16 +262,42 @@ godot --headless --path . --script tests/test_cosmetics.gd
 godot --path . --script tests/tools/capture_cosmetics.gd -- world.png battle.png
 ```
 
+## Battles
+
+`src/battle/engine/` decides everything that happens in a battle.
+`src/battle/battle_screen.gd` asks the player what to do and plays the engine's
+events back one by one; holding the confirm key, a mouse button or a finger
+hurries them. Arrows, WASD, stick, D-pad, mouse and touch all move the same
+focus. Every battle starts with `await world.battle(opponents, kind)`.
+
+![A whole wild battle, from refused food to a new friend](design/verification/battle-screen/battle.gif)
+
+[Pictures of each state](design/verification/battle-screen), also at 640×360.
+
+```sh
+godot --headless --path . --script tests/test_battle_screen.gd
+godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- wild <folder>
+godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- rival <folder>
+```
+
 ## The clinic
 
-Interact at the clinic door in Brassleaf and the doctor heals the whole party
-for free. After a lost battle the party wakes there, healed.
+Walk up to the clinic door in Brassleaf, or interact with it, to go inside. The
+doctor at the desk heals the whole party for free. The green back door leads to the
+sanctuary, where friends live for whom the party has no room; talk to them there.
+After a lost battle the party wakes beside a bed, healed. A game saved inside
+continues in front of the door.
+
+![The doctor heals two creatures in the nests](design/verification/clinic-walk-in/1280x720/2-nests.png)
+![Friends in the sanctuary](design/verification/clinic-walk-in/1280x720/4-sanctuary.png)
 
 ![Waking at the clinic after a lost battle](design/verification/clinic/2-wake-at-clinic.png)
 
 ```sh
 godot --headless --path . --script tests/test_clinic.gd
+godot --headless --path . --script tests/test_clinic_inside.gd
 godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd -- <folder>
+godot --path . --resolution 1280x720 --script res://tests/tools/capture_clinic_walk.gd -- <folder>
 ```
 
 ## Saving
