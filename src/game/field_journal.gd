@@ -34,6 +34,7 @@ const WAYS: Dictionary[String, String] = {
 	"reached": "You walked up to it.",
 	"charged": "It hunted you and charged.",
 	"helped": "You helped it, and it stayed with you.",
+	"watched": "It came to you while you kept quite still.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
 	"guardian": "It stood between you and the spring.",
@@ -206,7 +207,8 @@ func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIns
 ## Call this with everybody who belongs to the player, as often as you like. Who
 ## lives with a creature also knows how it lives.
 func note_friends(friends: Array[CreatureInstance]) -> void:
-	_catch_up()
+	if seen_count() == 0:
+		_catch_up()
 	for friend in friends:
 		_note_friend(friend.definition.id, _way_of_friend(friend.definition))
 
@@ -230,11 +232,13 @@ static func _way_of_friend(definition: CreatureDefinition) -> String:
 		return "grew"
 	if definition.recruitment == null:
 		return "company"
+	if definition.observation != null:
+		return "watched"
 	return "helped" if definition.recruitment.kind == RecruitmentCondition.Kind.HELP else "earlier"
 
 
-## What an older save tells about friendships and battles. Whoever has the journal
-## from the beginning has all of this in it already.
+## What an older save tells about friendships and battles. Only for a journal that
+## is still empty: in any other, a friendship may have come without a battle.
 func _catch_up() -> void:
 	for spawn in ContentCatalog.spawns():
 		if _facts.get_fact(spawn.fact()):

@@ -141,6 +141,8 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 	for event in events:
 		_tween = create_tween()
 		_show_event(event, _tween)
+		var creature: CreatureInstance = _parties[event.side][event.data.index] if event.kind == &"entered" else null
+		Sound.play_stream(BattleSound.of(event, creature))
 		var effect := BattleArt.effect_of(event)
 		if not effect.is_empty():
 			# The end of a battle has no side, and the friend was the opponent.

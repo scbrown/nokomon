@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_friends()
 	_test_decisions()
 	_test_old_save()
+	_test_friend_by_watching()
 	# More and equally long steps: the same game in an eighth of the time.
 	Engine.time_scale = 8.0
 	Engine.physics_ticks_per_second = 480
@@ -140,6 +141,23 @@ func _test_old_save() -> void:
 	var last := _new_session()
 	last.continue_game()
 	_expect(last.journal.has_watched(&"cindervole"), "a save keeps the notes")
+	DirAccess.remove_absolute(_path)
+
+
+## Nobody battled this Gloamoth, and the journal does not say so after any save.
+func _test_friend_by_watching() -> void:
+	var session := _new_session()
+	session.party.append(_creature(&"ampust"))
+	session.note_friends()
+	session.journal.note_seen(&"gloamoth", "gloamoth")
+	session.add_friend(_creature(&"gloamoth"))
+	session.world_state.set_fact(&"befriended_gloamoth", true)
+	session.save()
+	var later := _new_session()
+	later.continue_game()
+	later.note_friends()
+	_expect(later.journal.how(&"gloamoth") == FieldJournal.WAYS["watched"], "how: " + later.journal.how(&"gloamoth"))
+	_expect(later.journal.has_befriended(&"gloamoth") and not later.journal.has_battled(&"gloamoth"), "a friend without a battle")
 	DirAccess.remove_absolute(_path)
 
 

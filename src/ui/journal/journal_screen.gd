@@ -353,6 +353,8 @@ func _build_interface() -> void:
 	_leaf.position = Vector2(525, 201)
 	_leaf.size = _leaf.custom_minimum_size
 	add_child(_leaf)
+	_add_arrow(preload("res://assets/gen/journal_previous.png"), Vector2(60, 582))
+	_add_arrow(preload("res://assets/gen/journal_next.png"), Vector2(1176, 582))
 	_turning = PanelContainer.new()
 	_turning.theme_type_variation = &"JournalPageTurning"
 	_turning.position = BOOK.position + Vector2(0, 15)
@@ -361,6 +363,14 @@ func _build_interface() -> void:
 	_turning.hide()
 	add_child(_turning)
 	_build_footer()
+
+
+## A tap anywhere on a page turns it. This only shows it.
+func _add_arrow(texture: Texture2D, place: Vector2) -> void:
+	var arrow := InventoryScreen.make_picture(texture)
+	arrow.position = place
+	arrow.size = arrow.custom_minimum_size
+	add_child(arrow)
 
 
 func _build_tab(index: int) -> Button:

@@ -197,17 +197,6 @@
   },
 }
 
-// A ribbon that hangs out of the book.
-{
-  type: "sprite", name: "journal_ribbon", size: [7, 20],
-  palette: {edge: "#172422", ribbon: "#8d4b31", ribbon_light: "#b86537"},
-  regions: {
-    edge: {base: {rect: [0, 0, 7, 20]}, subtract: [{points: [[3, 19], [2, 19], [4, 19], [3, 18]]}]},
-    ribbon: {base: {rect: [1, 0, 5, 18]}, subtract: [{points: [[3, 17], [3, 16]]}]},
-    ribbon_light: {rect: [1, 0, 1, 18]},
-  },
-}
-
 // Pressed leaves. One goes into every page that is full, held by a strip of paper.
 {
   type: "sprite", name: "journal_leaf_fern", size: [26, 34],

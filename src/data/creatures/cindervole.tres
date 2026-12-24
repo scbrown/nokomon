@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/cindervole_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/cindervole_idle_1.png" id="3"]
 [ext_resource type="Resource" path="res://src/data/recruitment/calm_wary.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/cindervole.wav" id="sound"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -42,3 +43,4 @@ behavior = "wary"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")
+voice = ExtResource("sound")

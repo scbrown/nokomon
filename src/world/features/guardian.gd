@@ -88,6 +88,7 @@ func _meet() -> void:
 
 
 func _face() -> void:
+	Sound.play_stream(ContentCatalog.creature(&"antlermoth").voice)
 	session.journal.note_seen(SPECIES, "hollow")
 	session.journal.note_met(SPECIES, "guardian")
 	await dialogue.say(SPEAKER, MEETING)

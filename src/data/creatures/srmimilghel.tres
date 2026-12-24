@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/creatures/srmimilghel/battle.png" id="2"]
 [ext_resource type="Resource" path="res://src/data/recruitment/calm_wary.tres" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sound/calls/srmimilghel.wav" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -31,3 +32,4 @@ learnset = Dictionary[StringName, int]({
 behavior = "wary"
 recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
+voice = ExtResource("sound")

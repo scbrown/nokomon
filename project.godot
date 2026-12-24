@@ -15,6 +15,7 @@ run/main_scene="res://src/ui/start/start_menu.tscn"
 [autoload]
 
 PixelViewFit="*res://src/view/pixel_view.gd"
+SoundPlayer="*res://src/audio/sound.gd"
 
 [display]
 

@@ -167,7 +167,7 @@ func _draw_picture() -> void:
 		Rect2(rect.position + Vector2(0, height), Vector2(rect.size.x, rect.size.y - height)),
 		Rect2(0, waist, size.x, size.y - waist)
 	)
-	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics, ahead, waist)
+	AttachmentPoints.draw_cosmetics(self, rect, size, creature_id(), &"idle", 0, cosmetics, ahead, waist, cosmetic_pixel())
 
 
 ## The rows of an ellipse in whole source pixels, like all the art. `pixel` is the
@@ -196,6 +196,11 @@ func texture_rect() -> Rect2:
 ## The player-authored sprites have a finer grain and are already large.
 func _pixel_scale() -> int:
 	return ExplorationWorld.PIXEL if creature_texture.get_height() <= LARGEST_PIXEL_ART else 1
+
+
+## Cosmetics have the pixels of the world, on the finer sprites too. 0 is the creature's own.
+func cosmetic_pixel() -> float:
+	return 0.0 if _pixel_scale() == ExplorationWorld.PIXEL else ExplorationWorld.PIXEL / scale.x
 
 
 func _used_rect() -> Rect2i:
