@@ -60,7 +60,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | Area | What you will notice | More |
 | --- | --- | --- |
 | Prompts | Hints for the gamepad or the touch screen you are using. Today they list keys and gamepad buttons side by side, and nothing for touch. | [screens](src/ui) |
-| Lettering | The same letters in battles, menus and conversations. Today battles have their own. | [code](src/battle/battle_art.gd) |
+| Lettering | The same letters everywhere. Today battles have their own. | [code](src/battle/battle_art.gd) |
 | Sound | The first sounds. Today the game is silent. | [gaps](design/verification/rules/README.md#missing) |
 | Outfits | Ampust and Srmimilghel can wear cosmetics, too. Their own pictures stay as they are. | [vision](VISION.md#customization) |
 | Healing | Friends who can heal are of use between battles as well. | [vision](VISION.md#recovery-and-endurance) |
