@@ -1,11 +1,13 @@
 class_name TouchControls
 extends CanvasLayer
-## A ring to walk with and buttons for interact and the satchel, for playing by
-## touch. They send the normal input actions, so nothing else knows of them.
+## A ring to walk with and buttons for interact, the satchel and the party, for
+## playing by touch. They send the normal input actions, so nothing else knows of
+## them.
 ##
 ## They show after a touch, until a key or a button is pressed, and only while
 ## the player may walk. Whatever covers the world, such as a talk, the satchel or
-## a battle, stops the player, so the controls never lie over it.
+## a battle, stops the player, so the controls never lie over it. A BACK button
+## shows over a screen that has none of its own.
 
 const RING: Texture2D = preload("res://assets/gen/controls_ring.png")
 const KNOB: Texture2D = preload("res://assets/gen/controls_knob.png")
@@ -13,13 +15,16 @@ const BUTTON: Texture2D = preload("res://assets/gen/controls_button.png")
 const BUTTON_DOWN: Texture2D = preload("res://assets/gen/controls_button_down.png")
 const HAND: Texture2D = preload("res://assets/gen/controls_hand.png")
 const SATCHEL: Texture2D = preload("res://assets/gen/satchel_badge.png")
+const PAW: Texture2D = preload("res://assets/gen/pocket_treats.png")
 ## Screen pixels to one source pixel, as in the rest of the interface.
 const PIXEL := 3
-## From the edges, and between the two buttons.
+## From the edges, and between the buttons.
 const MARGIN := 30.0
 const GAP := 18.0
 ## How far the thumb pushes the knob before the player runs.
 const REACH := 72.0
+## In the strap at the top of a screen, halfway between its title and its count.
+const BACK_AREA := Rect2(565, 33, 150, 54)
 ## A thumb that comes down this far beside the ring still finds it.
 const SLACK := 36.0
 const NO_FINGER := -1
@@ -30,10 +35,13 @@ const DIRECTIONS: Dictionary[StringName, Vector2] = {
 
 ## Set this to whoever walks with the ring.
 var player: PlayerController
+## Returns whether a screen is open that cannot be left by touch.
+var needs_back := func() -> bool: return false
 var _ring: TextureRect
 var _knob: TextureRect
 ## The buttons, by the action each one sends.
 var _buttons: Dictionary[StringName, TextureRect] = {}
+var _back: Button
 var _walking_finger := NO_FINGER
 var _pressing_fingers: Dictionary[int, StringName] = {}
 ## How strongly each action is held down by these controls.
@@ -46,6 +54,8 @@ func _ready() -> void:
 	_knob = _add_picture(_ring, KNOB)
 	_add_button(&"interact", HAND, 1)
 	_add_button(&"open_inventory", SATCHEL, PIXEL)
+	_add_button(&"open_party", PAW, PIXEL)
+	_add_back()
 	get_viewport().size_changed.connect(_place)
 	_place()
 	hide()
@@ -53,12 +63,17 @@ func _ready() -> void:
 
 ## Only here do they appear, so the tap that ends a talk cannot also press them.
 func _process(_delta: float) -> void:
-	var usable := Prompts.device == Prompts.Device.TOUCH and player != null and player.input_enabled
-	if usable and not visible:
+	var by_touch := Prompts.device == Prompts.Device.TOUCH
+	var walking := by_touch and player != null and player.input_enabled
+	if walking and not _ring.visible:
 		_place()
-	elif visible and not usable:
+	elif _ring.visible and not walking:
 		_let_go()
-	visible = usable
+	_ring.visible = walking
+	for button: TextureRect in _buttons.values():
+		button.visible = walking
+	_back.visible = by_touch and needs_back.call()
+	visible = walking or _back.visible
 
 
 func _notification(what: int) -> void:
@@ -67,7 +82,7 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or not _ring.visible:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -142,6 +157,8 @@ func _place() -> void:
 	# Up and to the left, where the thumb swings.
 	var satchel := _buttons[&"open_inventory"]
 	satchel.position = interact.position - Vector2(satchel.size.x * 0.35, satchel.size.y + GAP)
+	var party := _buttons[&"open_party"]
+	party.position = Vector2(interact.position.x, satchel.position.y - party.size.y - GAP)
 	_walk(Vector2.ZERO)
 
 
@@ -165,6 +182,24 @@ func _add_button(action: StringName, icon: Texture2D, icon_scale: int) -> void:
 	picture.size *= icon_scale
 	picture.position = ((button.size - picture.size) / 2.0).snapped(Vector2.ONE * PIXEL)
 	_buttons[action] = button
+
+
+func _add_back() -> void:
+	_back = Button.new()
+	_back.text = "BACK"
+	_back.focus_mode = Control.FOCUS_NONE
+	_back.position = BACK_AREA.position
+	_back.size = BACK_AREA.size
+	_back.add_theme_font_size_override("font_size", 20)
+	_back.add_theme_color_override("font_color", InventoryScreen.PARCHMENT)
+	_back.add_theme_stylebox_override("normal", InventoryScreen.make_frame("button", Vector2i(5, 5)))
+	for state: String in ["hover", "pressed"]:
+		_back.add_theme_stylebox_override(state, InventoryScreen.make_frame("button_hover", Vector2i(5, 5)))
+	_back.pressed.connect(func() -> void:
+		_hold(&"ui_cancel", 1.0)
+		_hold(&"ui_cancel", 0.0)
+	)
+	add_child(_back)
 
 
 func _add_picture(parent: Node, texture: Texture2D) -> TextureRect:

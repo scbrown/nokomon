@@ -120,7 +120,16 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
-  where the party can be changed (**Proposal**).
+  where the party can be changed (**Proposal**). Whoever stays there rests and is
+  well again at once; the clinic next door is free too (**Proposal**). Someone who
+  can battle always stays in the party.
+- The first in the party leads. Two members change places; nobody is pushed along.
+- A cosmetic is worn by one friend at a time and comes off whoever wore it. The
+  familiar's sprites have no attachment points yet, so it wears nothing yet.
+- Four cosmetics are not in a new satchel (**Proposal**). The porter gives the
+  bowler hat and the elder the knitted scarf to a player who has made a friend. The
+  straw boater hangs on the fence by the path, and the brass bell collar lies under
+  the trees in Fernwood.
 
 ## Creatures in the world
 
@@ -228,7 +237,13 @@ var sanctuary: Array[CreatureInstance]
 var inventory: InventoryModel
 var world_state: WorldState
 func save() -> bool
+signal friends_changed                                # who is where, and what they wear
 func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func swap_places(first: int, second: int) -> void     # in the party
+func exchange(party_index: int, sanctuary_index: int) -> bool   # false if refused; the index after the last is a free place
+func wearer_of(accessory_id: StringName) -> CreatureInstance
+func dress(creature: CreatureInstance, accessory_id: StringName) -> bool
+func undress(creature: CreatureInstance, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
 func needs_care() -> bool
 func heal_party() -> void                             # HP and status
@@ -344,14 +359,20 @@ the fact on `main.session.world_state` before adding `Main` to the tree.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
-which returns the index of the option. The player stands still while the box is
-open.
+which returns the index of the option. `await dialogue.ask(question, suggestion)`
+returns a name of at most 12 letters, never an empty one. It is typed, or written on
+the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
+mouse or a finger. The player stands still while the box is open.
 
-`await dialogue.ask(question, suggestion)` returns a name of 1 to 12 letters. It
-shows `src/ui/naming/naming_box.gd`, where names are typed or picked from letters
-with a gamepad, the arrow keys, the mouse or touch. With a portrait beside the
-question, use a `NamingBox` directly: `await naming.ask(question, suggestion,
-portrait)`. The caller then adds the box beside the dialogue box and keeps the
+The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
+cosmetic in the satchel, and at the sanctuary, where a feature sends
+`world.sanctuary_requested`. Its frames and labels come from the static functions of
+`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
+
+`src/ui/naming/naming_box.gd` has letters to pick, too, and shows a portrait beside
+the question: `await naming.ask(question, suggestion, portrait)` returns a name of
+1 to 12 letters. The caller adds the box beside the dialogue box and keeps the
 player from walking meanwhile.
 
 **Input and prompts.** Everything works with keyboard and mouse, with a gamepad
@@ -363,20 +384,21 @@ a button:
 | `move_up`, `_left`, `_down`, `_right` | W A S D | left stick, cross | ring |
 | `interact` | F | A | hand |
 | `open_inventory` | Tab, Backspace | Y | bag |
+| `open_party` | P | X | paw |
 | `ui_accept`, `ui_cancel` | Enter, Escape | A, B | tap, a BACK button |
 | `page_previous`, `page_next` | Q, E | LB, RB | tap the page |
-| `sort_items` | S | X | a SORT button |
+| `sort_items` | S | Start | a SORT button |
 
 - No text names a key itself. `Prompts.text(&"interact")` gives `F`, `A` or `HAND`
   for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
   `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
-- The ring, the hand and the bag (`src/ui/controls/touch_controls.gd`) show after
+- The ring and the three buttons (`src/ui/controls/touch_controls.gd`) show after
   a touch, until a key or button is pressed, and only while the player may walk.
-  A screen that covers the world therefore calls
-  `world.set_player_input_enabled(false)`, as they all do, and needs buttons of
-  its own for touch, at least 48 units high.
+  A screen that covers the world therefore stops the player, and needs buttons of
+  its own for touch, at least 48 units high. The party screen has no way back by
+  touch, so the controls add a BACK button to it.
 - `InputGuard` lets go of what is held when the window or browser tab loses the
   focus and when a gamepad is unplugged.
 
@@ -392,7 +414,9 @@ World size 2880 x 1088. Each feature stays inside its own area.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Clinic door | 634, 800 | clinic, sanctuary |
+| Clinic door | 634, 800 | clinic |
+| Sanctuary, beside the clinic | 776 to 1064, 560 to 848; gate 920, 848 | sanctuary |
+| Fence by the path; trees in the south | 960, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
 | Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |

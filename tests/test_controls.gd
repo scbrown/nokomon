@@ -6,9 +6,9 @@ extends SceneTree
 
 const COSMETICS := 3
 const GAMEPAD_BUTTONS: Dictionary[StringName, JoyButton] = {
-	&"interact": JOY_BUTTON_A, &"open_inventory": JOY_BUTTON_Y,
+	&"interact": JOY_BUTTON_A, &"open_inventory": JOY_BUTTON_Y, &"open_party": JOY_BUTTON_X,
 	&"page_previous": JOY_BUTTON_LEFT_SHOULDER, &"page_next": JOY_BUTTON_RIGHT_SHOULDER,
-	&"sort_items": JOY_BUTTON_X, &"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
+	&"sort_items": JOY_BUTTON_START, &"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
 	&"move_up": JOY_BUTTON_DPAD_UP, &"move_down": JOY_BUTTON_DPAD_DOWN,
 	&"move_left": JOY_BUTTON_DPAD_LEFT, &"move_right": JOY_BUTTON_DPAD_RIGHT,
 	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
@@ -55,7 +55,7 @@ func _play_with_keys() -> void:
 	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
 	await _key(KEY_ENTER)
 	await _key(KEY_F)
-	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL")
+	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY")
 	await _walk_to_doctor(
 		func(way: Vector2) -> void: _send_key(KEY_D if way == Vector2.RIGHT else KEY_S, true),
 		func(way: Vector2) -> void: _send_key(KEY_D if way == Vector2.RIGHT else KEY_S, false),
@@ -72,6 +72,9 @@ func _play_with_keys() -> void:
 		await _key(KEY_E)
 	await _key(KEY_RIGHT)
 	await _key(KEY_ENTER)
+	_expect(main.party_screen.visible, "keys: the party is asked who wears it")
+	await _key(KEY_D)
+	await _key(KEY_F)
 	_expect_item_used("keys")
 	await _key(KEY_ESCAPE)
 	_expect(not main.inventory.visible, "keys: Escape closes the satchel")
@@ -90,7 +93,7 @@ func _play_with_gamepad() -> void:
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
 	await _button(JOY_BUTTON_START)
 	await _button(JOY_BUTTON_A)
-	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL")
+	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY")
 	# The stick to the right, then the cross down.
 	await _walk_to_doctor(
 		func(way: Vector2) -> void:
@@ -109,14 +112,15 @@ func _play_with_gamepad() -> void:
 	await _button(JOY_BUTTON_A)
 	_expect(not main.dialogue.visible, "gamepad: the talk is finished")
 	await _button(JOY_BUTTON_Y)
-	_expect_text(main.inventory._sort_button, "X  SORT")
+	_expect_text(main.inventory._sort_button, "START  SORT")
 	_expect_text(main.inventory._back_button, "B  BACK")
-	await _button(JOY_BUTTON_X)
-	_expect(main.inventory._status_label.text.begins_with("Sorted"), "gamepad: X sorts")
+	await _button(JOY_BUTTON_START)
+	_expect(main.inventory._status_label.text.begins_with("Sorted"), "gamepad: Start sorts")
 	for page in COSMETICS:
 		await _button(JOY_BUTTON_RIGHT_SHOULDER)
-	await _button(JOY_BUTTON_DPAD_RIGHT)
-	await _button(JOY_BUTTON_A)
+	for step in 2:
+		await _button(JOY_BUTTON_DPAD_RIGHT)
+		await _button(JOY_BUTTON_A)
 	_expect_item_used("gamepad")
 	await _button(JOY_BUTTON_B)
 	_expect(not main.inventory.visible, "gamepad: B closes the satchel")
@@ -141,7 +145,7 @@ func _play_by_touch() -> void:
 	# This tap ends the talk right over the hand, which must not press it, too.
 	await _tap(_middle(touch._buttons[&"interact"]))
 	_expect(not main.dialogue.visible and touch.visible, "touch: the controls show in the world")
-	_expect_text(main.prompt, "RING  MOVE    HAND  INTERACT    BAG  SATCHEL")
+	_expect_text(main.prompt, "RING  MOVE    HAND  INTERACT    BAG  SATCHEL    PAW  PARTY")
 	await _walk_to_doctor(
 		func(way: Vector2) -> void: _send_touch(_middle(touch._ring) + way * 100, true, 0),
 		func(way: Vector2) -> void: _send_touch(_middle(touch._ring) + way * 100, false, 0),
@@ -159,6 +163,12 @@ func _play_by_touch() -> void:
 	await _tap(_middle(main.inventory._category_buttons[COSMETICS]))
 	await _tap(_middle(main.inventory._item_buttons[1]))
 	await _tap(_middle(main.inventory._action_button))
+	_expect(main.party_screen.visible and touch._back.visible, "touch: the party screen gets a BACK button")
+	_expect(not touch._ring.visible, "touch: and nothing else")
+	await _tap(_middle(touch._back))
+	_expect(main.inventory.visible and not touch.visible, "touch: it leads back to the satchel")
+	await _tap(_middle(main.inventory._action_button))
+	await _tap(_middle(main.party_screen._cards[1]))
 	_expect_item_used("touch")
 	main.inventory.show_status("The longest name with twelve letters now wears something. ".repeat(3))
 	await _settle()
@@ -167,6 +177,22 @@ func _play_by_touch() -> void:
 	_expect(root.get_visible_rect().encloses(main.inventory._back_button.get_global_rect()), "BACK stays on the screen")
 	await _tap(_middle(main.inventory._back_button))
 	_expect(not main.inventory.visible and touch.visible, "touch: BACK closes the satchel")
+	await _tap(_middle(touch._buttons[&"open_party"]))
+	_expect(main.party_screen.visible, "touch: the paw opens the party")
+	var strap: Control = main.party_screen._title.get_parent().get_parent()
+	_expect(strap.get_global_rect().encloses(touch._back.get_global_rect()), "BACK lies in the strap")
+	for label: Label in [main.party_screen._title, main.party_screen._count]:
+		var words := Rect2(label.global_position, Vector2(label.get_minimum_size().x, label.size.y))
+		_expect(not words.intersects(touch._back.get_global_rect()), "BACK is beside '%s'" % label.text)
+	main.party_screen._cards[1].pressed.emit()
+	main.party_screen._rows[2].pressed.emit()
+	await _settle()
+	_expect(main.dialogue.visible and not touch.visible, "touch: no BACK button over the naming")
+	await _tap(_middle(main.dialogue._board._rows[3][3]))
+	_expect(not main.dialogue.visible and touch._back.visible, "touch: DONE ends it")
+	await _tap(_middle(touch._back))
+	await _tap(_middle(touch._back))
+	_expect(not main.party_screen.visible and touch._ring.visible, "touch: BACK closes the party")
 	main.free()
 
 
@@ -209,8 +235,10 @@ func _test_gamepad_actions() -> void:
 		_send_stick(JOY_AXIS_LEFT_X, 0.0, device)
 		_send_stick(JOY_AXIS_LEFT_Y, 0.0, device)
 		await _settle()
-	if main.inventory.visible:
-		await _key(KEY_ESCAPE)
+	main._close_party()
+	main.inventory.hide()
+	main._update_player_input()
+	await _settle()
 	# Every action of the game can be done with a gamepad.
 	for action in InputMap.get_actions():
 		if not String(action).begins_with("ui_") and not String(action).begins_with("spatial_editor"):
@@ -226,7 +254,7 @@ func _test_letting_go() -> void:
 	Input.joy_connection_changed.emit(0, false)
 	await _settle()
 	_expect(_push() == Vector2.ZERO, "unplugged: nothing is held: %s" % _push())
-	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL")
+	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY")
 	_send_key(KEY_A, true)
 	_send_stick(JOY_AXIS_LEFT_Y, 1.0)
 	await _settle()

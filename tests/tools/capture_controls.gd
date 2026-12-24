@@ -24,6 +24,7 @@ func capture() -> void:
 		var main: Main = load("res://src/main/main.tscn").instantiate()
 		main.session.world_state.set_fact(&"familiar_name", "Wick")
 		root.add_child(main)
+		main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4))
 		main.world.place_player(ExplorationWorld.CLINIC_DOOR + Vector2(0, 40))
 		await _save("keys-world")
 		_press(JOY_BUTTON_BACK)
@@ -48,9 +49,13 @@ func capture() -> void:
 		await process_frame
 		main.dialogue.ask("What will you call it?", "Brackenewt")
 		await _save("touch-naming")
-		main.dialogue._naming._finish()
+		main.dialogue._answered.emit(-1)
 		await process_frame
 		await _open_satchel(main, "touch")
+		main.party_screen.open_party()
+		main._update_player_input()
+		await _save("touch-party")
+		main._close_party()
 		main._on_encounter_requested("Mossling", "curious")
 		await _save("touch-battle")
 		main.free()
@@ -59,6 +64,7 @@ func capture() -> void:
 
 func _open_satchel(main: Main, device: String) -> void:
 	main._open_inventory()
+	main.inventory.show_status("No companion can wear Green Neckerchief yet. Befriend a Nokomon first.")
 	main.inventory._on_category_pressed(InventoryItemDefinition.Category.COSMETICS)
 	await _save(device + "-satchel")
 	main._close_inventory()

@@ -217,7 +217,8 @@ func _test_approach_and_befriend() -> void:
 	for press in 20:
 		if main.world.player.input_enabled:
 			break
-		await _press(KEY_F)
+		# F goes on, ENTER accepts the name of the new friend.
+		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
 	_expect(main.world.player.input_enabled, "the player may walk again")
 	_expect(mossling.is_away, "and Mossling has left its place")
 	main.world.place_player(Vector2(1500, 480))

@@ -9,10 +9,15 @@
 # each tests/test_*.gd with `--headless --path . --script`. A script fails if
 # it exits non-zero, times out (an error before quit() leaves the SceneTree
 # running), or prints a script/parse error or failed assertion.
+#
+# Several tests run at the same time, at most four; GODOT_TEST_JOBS=1 runs them
+# one by one. The output still comes in order.
 set -uo pipefail
 
 godot="${1:-${GODOT:-godot}}"
 timeout_seconds="${GODOT_TEST_TIMEOUT:-60}"
+cores="$(nproc 2>/dev/null || echo 1)"
+jobs="${GODOT_TEST_JOBS:-$((cores < 4 ? cores : 4))}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
@@ -43,13 +48,30 @@ error_pattern='SCRIPT ERROR|Parse Error|Assertion failed|Failed to load script|C
 log_dir="$(mktemp -d)"
 trap 'rm -rf "$log_dir"' EXIT
 
+run_test() {
+	timeout "$timeout_seconds" "$godot" --headless --path . --script "res://$1" >"$log_dir/$(basename "$1").log" 2>&1
+	echo $? >"$log_dir/$(basename "$1").status"
+}
+
+running=0
+for test in "${tests[@]}"; do
+	if [[ $running -ge $jobs ]]; then
+		wait -n
+		running=$((running - 1))
+	fi
+	run_test "$test" &
+	running=$((running + 1))
+done
+wait
+
 passed=0
 failed=()
 for test in "${tests[@]}"; do
 	log="$log_dir/$(basename "$test").log"
+	# No status means that the test never ran, which must not pass.
+	status="$(cat "$log_dir/$(basename "$test").status" 2>/dev/null || echo 125)"
 	echo "::group::$test"
-	timeout "$timeout_seconds" "$godot" --headless --path . --script "res://$test" 2>&1 | tee "$log"
-	status=${PIPESTATUS[0]}
+	cat "$log"
 	echo "::endgroup::"
 	reason=""
 	if [[ $status -eq 124 ]]; then

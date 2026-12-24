@@ -2,6 +2,8 @@ class_name ExplorationWorld
 extends Node2D
 
 signal encounter_requested(creature_name: String, behavior: String)
+## The player wants to change who travels along.
+signal sanctuary_requested
 
 ## Stable ID of this map in save data; it is not shown to the player.
 const REGION_ID := &"brassleaf_fernwood"

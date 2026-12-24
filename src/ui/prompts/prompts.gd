@@ -18,7 +18,7 @@ const MOVE := &"move"
 const MOVES: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 ## What the controls on the screen look like. Everything else is just tapped.
 const TOUCH_NAMES: Dictionary[StringName, String] = {
-	MOVE: "RING", &"interact": "HAND", &"open_inventory": "BAG",
+	MOVE: "RING", &"interact": "HAND", &"open_inventory": "BAG", &"open_party": "PAW",
 }
 const BUTTON_NAMES: Dictionary[JoyButton, String] = {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
