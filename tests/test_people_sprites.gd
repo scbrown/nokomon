@@ -5,8 +5,8 @@ extends SceneTree
 const DIRECTIONS: Array[String] = ["down", "up", "left", "right"]
 const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "elder", "porter", "child"]
 const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper"]
-## The row of the player's soles while standing, counted from the top.
-const GROUND_ROW := 21
+## The row of the outline under the player's soles while standing, counted from the top.
+const GROUND_ROW := 22
 
 var failures := 0
 var palette: Array[Color] = []
