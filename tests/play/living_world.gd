@@ -52,7 +52,7 @@ func give_to_milliner() -> String:
 	var find: Dictionary = Milliner.FINDS[&"bottle_glass"]
 	if not await hands.walk_to(find.place + Vector2(52, 28), 12.0):
 		return "cannot get to the end of the rails"
-	await player.take("the bottles")
+	await player.take("the-bottles")
 	if not await hands.use(find.place, Milliner.FIND_REACH):
 		return "the bottles do not answer"
 	await hands.finish_talking()
@@ -61,9 +61,9 @@ func give_to_milliner() -> String:
 	hands.answers = [Milliner.WORDS[PIECE].offer]
 	if not await hands.use(Milliner.FEET, Milliner.REACH):
 		return "the milliner does not answer"
-	await player.take("the milliner")
+	await player.take("the-milliner")
 	await _go_through_lines()
-	await player.take("what to give")
+	await player.take("what-to-give")
 	await hands.finish_talking()
 	return "" if Millinery.making(hands.main.session) == PIECE else "nothing is being made"
 
@@ -83,7 +83,7 @@ func fetch_from_milliner() -> String:
 	if hands.screen() != &"party":
 		return "nobody asks who wears it"
 	await player.look_for_cut_text()
-	await player.take("who wears it")
+	await player.take("who-wears-it")
 	var friend: CreatureInstance = story._party()[-1]
 	if not await hands.push(hands.main.party_screen._cards[story._party().find(friend)]):
 		return "cannot choose who wears it"
@@ -183,19 +183,19 @@ func watch_them_go_home() -> String:
 	if not await hands.until(is_on_the_way, 900.0):
 		return "the child does not go home"
 	await hands.wait(1.0)
-	await player.take("on the way")
+	await player.take("on-the-way")
 	if not await hands.until(func() -> bool: return town._folk.step_of(&"child").is_inside(), 60.0):
 		return "the child does not get home"
 	var door: Vector2 = town.place_of(&"child")
 	if not await hands.walk_to(door + Vector2(110, 75), 12.0):
 		return "cannot get to the red house"
 	await hands.wait(1.0)
-	await player.take("a light in the window")
+	await player.take("a-light-in-the-window")
 	if not PeopleDay.RED in PeopleDay.lit_homes(clock, hands.main.session.world_state):
 		return "no window is lit"
 	if not await story._use_person(town, &"child", Town.REACH):
 		return "nobody answers a knock"
-	await player.take("a knock")
+	await player.take("a-knock")
 	var words := await _words_to_the_end()
 	story.remark = "home at %d s of day %d%s" % [clock.seconds, clock.day, ", out of the rain" if clock.is_raining() else ""]
 	if not Town.AT_THE_DOOR.child.any(func(line: String) -> bool: return line in words):
@@ -208,7 +208,7 @@ func watch_them_go_home() -> String:
 	if not await hands.until(func() -> bool: return clock.seconds > PeopleDay.PEOPLE.mill_keeper.evening and town._folk.step_of(&"mill_keeper").is_walking(), 200.0):
 		return "the mill keeper does not go home"
 	await hands.wait(1.5)
-	await player.take("the last one")
+	await player.take("the-last-one")
 	return ""
 
 
@@ -219,20 +219,20 @@ func read_the_board() -> String:
 	var hands = player.hands
 	if not await hands.use(FarmsLayout.at(Slag.BOARD), Slag.BOARD_REACH):
 		return "the board says nothing"
-	await player.take("the board")
+	await player.take("the-board")
 	await hands.finish_talking()
 	if not await hands.use(FarmsLayout.at(Slag.POND) + Vector2(0, 40), 60.0):
 		return "the pond says nothing"
-	await player.take("the pond")
+	await player.take("the-pond")
 	await hands.finish_talking()
 	hands.answers = [Slag.LIME_ANSWERS[1]]
 	# The lime lies between two things that answer, so the key is pressed right beside it.
 	if not await hands.walk_to(FarmsLayout.at(Slag.GAP) + Vector2(0, 24), 8.0):
 		return "cannot get to the lime"
 	await hands.press(KEY_F)
-	await player.take("the lime")
+	await player.take("the-lime")
 	await hands.finish_talking()
-	await player.take("a gap")
+	await player.take("a-gap")
 	return "" if story._fact(SlagWater.LIME_OPEN) else "there is no gap in the lime"
 
 
@@ -251,13 +251,13 @@ func watch_it_drink() -> String:
 	if not await hands.until(func() -> bool: return rules.state == CreatureBehavior.State.APPROACH, 60.0):
 		return "it does not set out"
 	await hands.wait(1.0)
-	await player.take("it sets out")
+	await player.take("it-sets-out")
 	if not await hands.until(func() -> bool: return story._fact(SlagWater.DRUNK, 0) > 0, 120.0):
 		return "it does not drink"
-	await player.take("it drinks")
+	await player.take("it-drinks")
 	if not await hands.until(func() -> bool: return story._fact(SlagWater.DRUNK, 0) >= SlagWater.Kind.CLEAR, 60.0):
 		return "the pond does not get clear"
-	await player.take("the pond is clear")
+	await player.take("the-pond-is-clear")
 	return ""
 
 
@@ -269,7 +269,7 @@ func take_it_along() -> String:
 	hands.names = [SNAIL_NAME]
 	if not await hands.use(snail.feet(), Slag.SNAIL_REACH):
 		return "it does not answer"
-	await player.take("it looks up")
+	await player.take("it-looks-up")
 	await hands.finish_talking()
 	hands.answers = []
 	if player.battles.size() != count:
@@ -290,10 +290,10 @@ func see_the_waters_turn() -> String:
 	if not await hands.walk_to(FarmsLayout.at(BY_THE_BOARDS), 8.0):
 		return "cannot get to the boards"
 	await hands.wait(1.0)
-	await player.take("both waters")
+	await player.take("both-waters")
 	if not await hands.use(FarmsLayout.at(Slag.BOARD), Slag.BOARD_REACH):
 		return "the board says nothing"
-	await player.take("the board")
+	await player.take("the-board")
 	var words := await _words_to_the_end()
 	story.remark = "%d days later" % [hands.main.session.clock.day - facts.get_fact(SlagWater.LAST_DRINK, 0)]
 	return "" if Slag.BOARD_TURNS[1] in words else "the board does not fit: %s" % words
@@ -320,9 +320,9 @@ func see_the_herd_in_fernwood(goes: String) -> String:
 	var is_here := func() -> bool: return herd.first() != null and WorldArt.is_near_view(herd, herd.first().position, -200.0)
 	if not await hands.until(is_here, 170.0):
 		return "the herd does not come at %d s" % clock.seconds
-	await player.take("they come")
+	await player.take("they-come")
 	await hands.wait(4.0)
-	await player.take("they pass")
+	await player.take("they-pass")
 	story.remark = "they came by at %d s of day %d" % [clock.seconds, clock.day]
 	return "it ran away" if herd.has_run() else ""
 
@@ -338,7 +338,7 @@ func see_the_next_morning(goes: String) -> String:
 	if not await hands.walk_to(Vector2(1590, 850), 24.0):
 		return "cannot get to the pool"
 	await hands.wait(1.0)
-	await player.take("the pool")
+	await player.take("the-pool")
 	var wanted := "thistles" if is_dry else "kingcups"
 	if not wanted in PlaceNotes.notes(session, Habitats.POOL):
 		return "the journal does not have the %s" % wanted
@@ -348,7 +348,7 @@ func see_the_next_morning(goes: String) -> String:
 	if not await hands.walk_to(FarmsLayout.at(Vector2(566, 500)), 12.0):
 		return "cannot get to the field"
 	await hands.wait(1.0)
-	await player.take("the field")
+	await player.take("the-field")
 	if goes != PathDecision.AROUND and not "poppies" in PlaceNotes.notes(session, Habitats.FARMS):
 		return "the journal does not have the poppies"
 	return ""
