@@ -106,6 +106,12 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
+	# The world may have changed since the game was closed.
+	var place := player.position
+	for feature in _features:
+		place = feature.wakes_at(place)
+	if place != player.position:
+		place_player(place)
 
 
 func try_interact() -> bool:
@@ -196,13 +202,6 @@ func place_player(position_value: Vector2) -> void:
 		position_value = FarmsLayout.at(FarmsLayout.BY_ROAD_END)
 	player.position = _inside_world(position_value, position_value)
 	_camera.reset_smoothing()
-
-
-## The same for a game that goes on. The world may have changed since it was closed.
-func wake_player(place: Vector2) -> void:
-	for feature in _features:
-		place = feature.wakes_at(place)
-	place_player(place)
 
 
 ## Where a step really ends: inside the world, out of what is solid, and
