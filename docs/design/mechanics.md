@@ -1252,7 +1252,9 @@ a button:
   (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
   feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
   point over what answers, or `NOBODY`. A feature that answers only when nothing else
-  does, such as the familiar, says so in `answers_last()`.
+  does, such as the familiar, says so in `answers_last()`. The mark asks in every frame,
+  so a feature that is found in one part of the world only may name that in `marks_in`,
+  with all of its reach.
 - "There is nothing close enough" goes away as soon as anything opens.
 - A key that was already down when a menu, a battle, a talk or a box for a name opened
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
@@ -1507,7 +1509,9 @@ Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 **Nothing hides anybody.** What is tall and stands in front of the player or a creature is
 see-through for as long as it covers more than a little of them (`SeeThrough`).
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
-Whoever must be seen is in the group `SeeThrough.SEEN`.
+Whoever must be seen is in the group `SeeThrough.SEEN`. A node whose tall things stay where
+they are for good joins `SeeThrough.ROOTED`: then they are looked up by their place and cost
+nothing while nobody is near. All others are looked at in every frame.
 
 **In a talk the player hides nobody** (**Proposal**). When a talk begins and the player stands
 in front of somebody, they step back by themselves, to the nearest open place where no more
