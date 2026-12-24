@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"lambcap"
 creature = &"lambcap"
-position = Vector2(896, 5806)
-whereabouts = "in the west lane"
+position = Vector2(-2040, 1236)
+whereabouts = "on the farm pasture"
 lowest_level = 3
 highest_level = 5
-home = Rect2(636, 5706, 600, 210)
+home = Rect2(-2256, 1068, 648, 360)

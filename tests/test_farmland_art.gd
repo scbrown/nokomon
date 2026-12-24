@@ -21,7 +21,7 @@ const DOWN: Array[String] = ["hedge_down", "wall_down"]
 ## Door leaf: a place on it, clear of panels.
 const DOORS := {"house": Vector2i(59, 60), "windmill_0": Vector2i(55, 126)}
 ## Of the arch, from the left and the top of the picture.
-const ARCH := Rect2i(26, 46, 44, 42)
+const ARCH := Rect2i(18, 43, 60, 45)
 
 var failures := 0
 var _palette := {}
@@ -181,7 +181,7 @@ func _check_embankment() -> void:
 	var width := 0
 	for x in open.get_width():
 		width += int(open.get_pixel(x, 76).a == 0.0)
-	_expect(width >= 32 and 88 - ARCH.position.y >= 32, "a creature fits through: %d" % width)
+	_expect(width >= 48 and 88 - ARCH.position.y >= 44, "a grown creature fits through: %d" % width)
 	_expect(_image("farm/underpass_floor").get_size() >= ARCH.size, "ground lies below all of the arch")
 
 

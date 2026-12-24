@@ -1,6 +1,7 @@
 extends WorldFeature
 ## The player writes the Field Journal on the way: whoever comes into sight gets a
-## picture, and whoever stands still near a wild creature learns how it lives.
+## picture, whoever stands still near a wild creature learns how it lives, and what the
+## night and the rain change for one is written down as soon as it is seen.
 
 const Pool := preload("res://src/world/features/pool.gd")
 
@@ -42,6 +43,9 @@ func _physics_process(delta: float) -> void:
 		if not session.journal.has_seen(species):
 			# This goes into the next save. Walking about does not write one.
 			session.journal.note_seen(species, place_of(creature))
+		var habit := hour_of(creature)
+		if not habit.is_empty():
+			session.journal.note_hour(species, habit)
 		if not session.journal.has_watched(species) and (nearest == null or _distance(creature) < _distance(nearest)):
 			nearest = creature
 	if nearest != null and player.velocity.is_zero_approx():
@@ -83,10 +87,29 @@ func _on_creature_met(creature: VisibleCreature) -> void:
 static func place_of(creature: VisibleCreature) -> String:
 	if ContentCatalog.spawn(creature.spawn.id) != null and not creature.spawn.whereabouts.is_empty():
 		return creature.spawn.id
-	if ExplorationWorld.is_in_lane(creature.position):
-		return "lane"
+	if ExplorationWorld.is_at_farms(creature.position):
+		return "farms"
 	var pool := Rect2(Pool.ORIGIN, Vector2.ONE * float(Pool.SIZE))
 	return "pool" if pool.grow(SIGHT).has_point(creature.position) else "forest"
+
+
+## What the hour or the rain makes it do now: a key of FieldJournal.HOURS, or "".
+static func hour_of(creature: VisibleCreature) -> String:
+	match creature.spawn.comes:
+		SpawnDefinition.Comes.AT_NIGHT:
+			return "night"
+		SpawnDefinition.Comes.IN_THE_RAIN:
+			return "rain"
+	if creature.behavior_rules == null:
+		return ""
+	match creature.behavior_rules.state:
+		CreatureBehavior.State.SLEEP:
+			return "asleep"
+		CreatureBehavior.State.SHELTER:
+			return "shelters"
+		CreatureBehavior.State.APPROACH, CreatureBehavior.State.WAIT:
+			return "gentle" if creature.behavior_rules.is_gentle else ""
+	return ""
 
 
 static func way_of(creature: VisibleCreature) -> String:

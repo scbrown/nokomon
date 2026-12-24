@@ -10,12 +10,12 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree: the farms west of the town, and the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the choice between the fields and the old path. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, people who take sides, and creatures of Ice and Dragon.">
   </picture>
 </p>
 
 The order inside a part is open. The pictures along the path show art that is already
-drawn. The farms are not in the game yet, and other new places may look different.
+drawn. New places may look different.
 
 ## Already here
 
@@ -24,9 +24,16 @@ There is no download yet; [build it yourself](README.md#build-the-game). Nobody 
 the Windows build so far. All of these pictures come from the running game.
 
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers
-leave puddles. Some creatures sleep at night, others come only then or in the rain.
+leave puddles. Some creatures sleep at night, others come only then or in the rain. You
+hear the rain and the night, and see them behind a battle.
 
 <img src="docs/assets/roadmap/hours.png" width="560" alt="The same corner of Brassleaf four times: by day, in the orange light of the evening, at night with a lamp and lit windows, and on a rainy night with puddles.">
+
+**The farms.** Walk west out of Brassleaf, past barley, a windmill and an orchard. Hear what
+the people there say about the old path under their field, look into the corners nobody
+shows you, and sleep in the hay for free.
+
+<img src="design/verification/farms/1-arrival.png" width="560" alt="The road into the farms: a barn, a cart with hay and a haystack beside a wide road. A farmhand with a hay fork stands by the yard, and the player has just come in from the right.">
 
 **Friends without a battle.** Brackenewt trusts you once you have cleared its pool. A
 curious Mossling eats out of your hand. A Gloamoth and the bird Galewit come to those who
@@ -75,8 +82,9 @@ Also here:
 - **A party of your own.** Up to six friends with names, levels, moves and outfits. Every
   one of them can wear cosmetics, and so can your familiar. Some of them evolve, and those
   who know a healing move can tend the others between battles.
-- **Creatures of the fields.** Sparchin, Lambcap and Galewit live in a [lane west of the
-  town](design/verification/farm-creatures/README.md) until the farms are built.
+- **Creatures of the fields.** Sparchin, Lambcap and Galewit live [at the
+  farms](design/verification/farm-creatures/README.md), and so do Levinback and Ringram,
+  which two of them grow into.
 - **Sound.** Calls, blows, steps, places and two melodies, each made by a script. The game
   can also play [recordings and a voice that tells the story](design/verification/narration/README.md);
   none has been recorded yet.
@@ -88,8 +96,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of the town, on an old path of the creatures. It is drawn, but you cannot go there yet. The creatures of the lane move there. | [pictures](design/verification/farmland/README.md) |
-| Choice | The fields or the old path: barley and a railway bank lie across it, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
+| Choice | The fields or the old path: barley and a railway bank lie across it at the farms, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
 
 ## Next: February 2027
 

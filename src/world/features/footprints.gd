@@ -158,8 +158,8 @@ func _teach(delta: float) -> void:
 			return
 		_teacher.position = _steps[0].place - Vector2(0, VisibleCreature.GROUND)
 	_say("Keep still. Somebody reads your steps.")
-	_read_on(delta)
 	_familiar_reads()
+	_read_on(delta)
 
 
 ## The player's steps, oldest first, without those beside their boots.

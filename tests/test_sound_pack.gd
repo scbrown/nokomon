@@ -46,7 +46,7 @@ func _run() -> void:
 ## Every line has one name, and nobody could have recorded the player's own name.
 func _test_names() -> void:
 	var lines := Narration.lines()
-	_expect(lines.size() == 41, "all lines are named: %d" % lines.size())
+	_expect(lines.size() == 44, "all lines are named: %d" % lines.size())
 	var words := {}
 	for line in lines:
 		words[lines[line]] = true
@@ -75,7 +75,7 @@ func _test_no_pack() -> void:
 
 
 func _test_pack() -> void:
-	var folder := _pack({CALL: 0.3, "places/fernwood": 0.5, "music/ending": 0.4, "menu/talk": 0.2, String(GUIDE): 0.5}, true)
+	var folder := _pack({CALL: 0.3, "places/fernwood": 0.5, "places/rain_light": 0.4, "world/evening": 0.3, "music/ending": 0.4, "menu/talk": 0.2, String(GUIDE): 0.5}, true)
 	var pack := SoundPack.open(folder)
 	OS.set_environment(SoundPack.VARIABLE, folder)
 	var found := SoundPack.find()
@@ -96,6 +96,10 @@ func _test_pack() -> void:
 	var place: AudioStreamWAV = _sound._places[&"fernwood"].stream
 	_expect(place == pack.sound("places/fernwood") and place.loop_mode == AudioStreamWAV.LOOP_FORWARD, "a place goes on")
 	_expect(place.loop_begin == 0 and place.loop_end == roundi(0.5 * place.mix_rate), "from end to end")
+	Sound.stay_among({&"fernwood": 1.0, &"rain_light": 0.5})
+	Sound.play_far(&"world/evening")
+	_expect(_sound._places[&"rain_light"].stream == pack.sound("places/rain_light"), "so does its rain")
+	_expect(_sound._far.stream == pack.sound("world/evening"), "and its evening")
 	Sound.stay_in(&"")
 	Sound.play_music(&"ending")
 	_expect(_sound._music.stream == pack.sound("music/ending") and _sound._music.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "music is played once")

@@ -22,6 +22,13 @@ const DAY_SECONDS := 780.0
 const SHOWERS: Array[Vector2] = [Vector2(390, 530), Vector2(100, 250), Vector2(560, 710), Vector2(250, 400)]
 ## A shower begins and ends gently.
 const SHOWER_RISE := 6.0
+## After its beginning and before its end it only drips for so long, and then the rain
+## grows strong or light again within the other time.
+const LIGHT_RAIN_SECONDS := 22.0
+const STRONG_RISE := 14.0
+## When the sounds of the day go and those of the night come, and the other way round.
+const NIGHT_RISE := Vector2(500, 560)
+const NIGHT_FALL := Vector2(735, 775)
 ## Puddles take so long to fill and to dry.
 const FILL_SECONDS := 20.0
 const DRY_SECONDS := 50.0
@@ -118,6 +125,21 @@ func is_raining() -> bool:
 ## How hard it rains, from 0 to 1.
 func rain() -> float:
 	return clampf(minf(seconds - shower().x, shower().y - seconds) / SHOWER_RISE, 0.0, 1.0)
+
+
+## How much of it is strong rain, from 0 to 1. A shower begins and ends with light rain.
+func downpour() -> float:
+	var inside := minf(seconds - shower().x, shower().y - seconds)
+	return clampf((inside - LIGHT_RAIN_SECONDS) / STRONG_RISE, 0.0, 1.0)
+
+
+## How much of the night there is, from 0 to 1. It comes at the end of the evening and
+## goes before the morning, as the light does.
+func night() -> float:
+	return minf(
+		clampf(inverse_lerp(NIGHT_RISE.x, NIGHT_RISE.y, seconds), 0.0, 1.0),
+		clampf(inverse_lerp(NIGHT_FALL.y, NIGHT_FALL.x, seconds), 0.0, 1.0)
+	)
 
 
 ## How full the puddles are, from 0 to 1. They stay for a while after the rain.

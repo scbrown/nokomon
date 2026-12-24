@@ -58,8 +58,8 @@ func _physics_process(delta: float) -> void:
 		_still += delta
 	else:
 		_still = 0.0
-		_has_walked = true
-	if _has_walked and _still >= CALM_SECONDS and session.familiar.follows_tracks() and _may_look_here():
+		_has_walked = session.familiar.follows_tracks()
+	if _has_walked and _still >= CALM_SECONDS and _may_look_here():
 		_begin()
 
 
@@ -94,8 +94,14 @@ func _in_view() -> Array[StringName]:
 func _go_on() -> void:
 	var companion: Node2D = _familiar.companion
 	var away := companion.position.distance_to(world.player.position)
-	if away > LOST:
+	# Whoever is put somewhere else has the familiar with them at once.
+	if away > LOST or _familiar._sender != self:
 		_stop("%s comes back to you." % session.familiar.called())
+		return
+	var now := TrackLog.time_of(session.clock)
+	if TrackLog.freshness(_track, now) == 0.0:
+		var is_wet := TrackLog.rained(_track.made, now) > 0.0
+		_stop("The rain has washed the track away." if is_wet else "The scent is gone. The track was too old.")
 		return
 	if _waits and away > GO_ON:
 		return
@@ -107,11 +113,7 @@ func _go_on() -> void:
 	if not _familiar.send_to(self, _track.place, _sniffing(_track), "sniff"):
 		_stop("")
 		return
-	var now := TrackLog.time_of(session.clock)
-	if TrackLog.freshness(_track, now) == 0.0:
-		var is_wet := TrackLog.rained(_track.made, now) > 0.0
-		_stop("The rain has washed the track away." if is_wet else "The scent is gone. The track was too old.")
-	elif _familiar.is_there(self):
+	if _familiar.is_there(self):
 		var next := _log.after(_track, now)
 		if next != null:
 			_track = next

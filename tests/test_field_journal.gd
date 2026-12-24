@@ -23,11 +23,13 @@ func _run() -> void:
 	_path = folder.get_current_dir().path_join("save.json")
 	_test_pages()
 	_test_notes()
+	_test_hours()
 	_test_friends()
 	_test_decisions()
 	_test_old_save()
 	_test_friend_by_watching()
 	await _test_in_the_world()
+	await _test_hours_in_the_world()
 	await _test_reading()
 	await _test_room()
 	folder = null
@@ -84,6 +86,28 @@ func _test_notes() -> void:
 	journal.note_battle([], [_creature(&"antlermoth")], BattleState.Kind.GUARDIAN, "hollow")
 	journal.note_watched(&"antlermoth")
 	_expect(journal.is_full(&"antlermoth"), "the page of the guardian is full without friendship")
+
+
+## What the night and the rain change stands there only once it was seen.
+func _test_hours() -> void:
+	var journal := FieldJournal.new(WorldState.new())
+	var lines: PackedStringArray = []
+	journal.noted.connect(func(line: String) -> void: lines.append(line))
+	_expect(journal.hours(&"cindervole").is_empty(), "nothing before it was seen")
+	journal.note_hour(&"cindervole", "shelters")
+	journal.note_hour(&"cindervole", "shelters")
+	_expect(lines.size() == 1 and lines[0].contains("Cindervole") and lines[0].contains("rain"), "said once: %s" % [lines])
+	_expect(not journal.hours(&"cindervole").contains("sleeps"), "one habit does not tell the other")
+	journal.note_hour(&"cindervole", "asleep")
+	_expect(journal.hours(&"cindervole").begins_with("It sleeps at night. It sits out the rain"), "both: " + journal.hours(&"cindervole"))
+	_expect(journal.hours(&"mossling").is_empty(), "nor does one species tell of another")
+	_expect(not journal.has_watched(&"cindervole"), "and seeing it asleep is not watching it")
+	for spawn in ContentCatalog.spawns():
+		for habit: Array in [["asleep", spawn.sleeps != 0], ["shelters", spawn.rain_shelter != Vector2.ZERO], ["gentle", spawn.gentle != 0]]:
+			if habit[1]:
+				journal.note_hour(spawn.creature, habit[0])
+				_expect(not journal.hours(spawn.creature).contains("  ") and not journal.hours(spawn.creature).contains("{"), "%s: %s" % [spawn.creature, journal.hours(spawn.creature)])
+	_expect(journal.hours(&"gloamoth") == "It hunts nobody at night, and only comes to look.", "Gloamoth: " + journal.hours(&"gloamoth"))
 
 
 func _test_friends() -> void:
@@ -216,6 +240,42 @@ func _test_in_the_world() -> void:
 	DirAccess.remove_absolute(_path)
 
 
+## By day nothing of it is written, and at the right hour a look is enough.
+func _test_hours_in_the_world() -> void:
+	await _start(SaveStore.new(_path))
+	var journal := main.session.journal
+	var clock := main.session.clock
+	# Day, seconds, who, and what is then written.
+	for case: Array in [
+		[2, 90, "Mossling", ""], [2, 650, "Mossling", "sleeps at night"],
+		[2, 90, "Cindervole", ""], [2, 180, "Cindervole", "sits out the rain"],
+		[2, 650, "KilnvoleNight", "at night only"], [2, 180, "MossbarrowRain", "in the rain only"],
+		[2, 650, "Gloamoth", "hunts nobody at night"],
+	]:
+		var creature: VisibleCreature = main.world._wild.get_node(case[2])
+		main.world.place_player(Vector2(430, 500))
+		clock.day = case[0]
+		clock.seconds = case[1]
+		clock.turned.emit()
+		main.world._wild._safe_seconds = 100.0
+		await _steps(90)
+		main.world.place_player(creature.feet() + Vector2(-90, 60))
+		await _steps(60)
+		var written := journal.hours(creature.creature_id())
+		_expect(written.is_empty() if case[3].is_empty() else written.contains(case[3]), "%s: '%s'" % [case, written])
+	_expect(not journal.hours(&"cindervole").contains("sleeps"), "the player has not seen it asleep")
+	main.session.save()
+	main.free()
+	await _start(SaveStore.new(_path))
+	_expect(main.session.journal.hours(&"kilnvole").contains("at night only"), "a save keeps it")
+	main.journal.open()
+	main.journal.turn_to(FieldJournal.pages().find(ContentCatalog.creature(&"mossling")))
+	await _settle()
+	_expect(_says("It sleeps at night."), "and the page shows it")
+	main.free()
+	DirAccess.remove_absolute(_path)
+
+
 # --- Reading it ---
 
 
@@ -310,6 +370,14 @@ func _test_room() -> void:
 		journal.note_seen(definition.id, "pool")
 		journal.note_met(definition.id, "trusted")
 		journal.note_watched(definition.id)
+		for spawn in ContentCatalog.spawns():
+			if spawn.creature == definition.id:
+				for habit: Array in [
+					["asleep", spawn.sleeps != 0], ["shelters", spawn.rain_shelter != Vector2.ZERO], ["gentle", spawn.gentle != 0],
+					["night", spawn.comes == SpawnDefinition.Comes.AT_NIGHT], ["rain", spawn.comes == SpawnDefinition.Comes.IN_THE_RAIN],
+				]:
+					if habit[1]:
+						journal.note_hour(definition.id, habit[0])
 		journal.note_battle([], [_creature(definition.id)], BattleState.Kind.WILD, "pool")
 		if FieldJournal.can_befriend(definition.id):
 			for count in 5:

@@ -27,6 +27,8 @@ const BURROW := &"burrow"
 const TUNNEL := &"tunnel"
 const MOSS := &"moss"
 const SHELTER := &"shelter"
+const FARMS := &"farms"
+const LANDMARKS := &"landmarks"
 const FREE_PLAY := &"free_play"
 
 ## So many friends are company enough; then practice does more. A sixth would also
@@ -49,6 +51,8 @@ const LINES: Dictionary[StringName, String] = {
 	TUNNEL: "Let {name} dig at the old stump in north Fernwood.",
 	MOSS: "Keep still on the moss in south Fernwood, beside your prints.",
 	SHELTER: "In the morning, stand still by the prints before the Hollow.",
+	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
+	LANDMARKS: "Look closely at what stands out at the farms, west of town.",
 	FREE_PLAY: "Look around Brassleaf and Fernwood, and see what has changed.",
 }
 ## Where the next friend can be found, by species.
@@ -75,7 +79,7 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 		var left := _digging(world_state)
 		if left.is_empty():
 			left = _tracking(world_state)
-		return FREE_PLAY if left.is_empty() else left
+		return _farms(world_state) if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
 		return SLUICE
@@ -112,14 +116,14 @@ static func _step_before(
 
 ## The wild creature nearest to the town that has not become a friend, or null when
 ## all have. Those who come after a friend are left out: they are there to practice.
-## So is the lane west of the town, which is a detour, and whoever comes only at
+## So are the farms west of the town, which are a detour, and whoever comes only at
 ## night or in the rain and may not be there.
 static func next_friend(world_state: WorldState) -> SpawnDefinition:
 	var nearest: SpawnDefinition
 	for spawn in ContentCatalog.spawns():
 		if not spawn.roams or not spawn.after.is_empty() or world_state.get_fact(spawn.fact()):
 			continue
-		if ExplorationWorld.is_in_lane(spawn.position) or spawn.comes != SpawnDefinition.Comes.ALWAYS:
+		if ExplorationWorld.is_at_farms(spawn.position) or spawn.comes != SpawnDefinition.Comes.ALWAYS:
 			continue
 		if nearest == null or spawn.position.x < nearest.position.x:
 			nearest = spawn
@@ -139,6 +143,15 @@ static func _tracking(world_state: WorldState) -> StringName:
 	if not world_state.get_fact(Familiar.TRACK_FACT):
 		return MOSS
 	return &"" if world_state.get_fact(&"shelter_open") else SHELTER
+
+
+## The farms are no part of the story either, so they come last, and the places worth
+## finding only for who has been there.
+static func _farms(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(FarmsLayout.FOUND):
+		return FARMS
+	var is_found := func(fact: StringName) -> bool: return world_state.get_fact(fact)
+	return FREE_PLAY if FarmsLayout.LANDMARKS.all(is_found) else LANDMARKS
 
 
 ## Friends may all be at the sanctuary, so the party alone does not tell.

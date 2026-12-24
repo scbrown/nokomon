@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-41 lines, 2942 letters, about 4 minutes.
+44 lines, 3160 letters, about 4 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -21,12 +21,15 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/rest` | 47 | 4 | Let your tired friends rest at the town clinic. |
 | `narration/guide/rival` | 58 | 5 | Talk to Corin Vale where the path leaves town to the east. |
 | `narration/guide/sluice` | 60 | 5 | The roots have let go. Walk on to the far end of the Hollow. |
+| `narration/guide/farms` | 60 | 5 | Walk west out of Brassleaf, past the signpost, to the farms. |
+| `narration/guide/landmarks` | 59 | 5 | Look closely at what stands out at the farms, west of town. |
 | `narration/guide/free_play` | 61 | 5 | Look around Brassleaf and Fernwood, and see what has changed. |
 | `narration/guide/friend_srmimilghel` | 57 | 5 | Tire the wide one in mid Fernwood, then offer it a treat. |
 | `narration/guide/friend_cindervole` | 60 | 5 | Tire the sooty one in south Fernwood, then offer it a treat. |
 | `narration/guide/friend_gloamoth` | 60 | 5 | Tire the pale moth north of the pool, then offer it a treat. |
 | `narration/pool/1` | 75 | 6 | Two gold eyes watch from the reeds. They follow your boots, not your hands. |
 | `narration/pool/2` | 75 | 6 | It looks at the brush by the near shore, then at the still water behind it. |
+| `narration/farms/1` | 99 | 8 | The road leaves the last lamp behind. Barley, a long low roof, and sails that turn against the sky. |
 | `narration/hollow/1` | 90 | 7 | Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back. |
 | `narration/hollow/2` | 116 | 9 | You would need a light that walks beside you. There is one in the ferns north of the pool, for whoever stands still. |
 | `narration/roots/1` | 80 | 6 | Roots have closed the way, too thick to climb. Water runs somewhere behind them. |

@@ -61,8 +61,8 @@ func _test_treats() -> void:
 		"Tire the Cindervole in south Fernwood first, then offer it.",
 		"Tire the Srmimilghel in mid Fernwood first, then offer it.",
 		"Tire the Gloamoth north of the pool first, then offer it.",
-		"Hold it out to the Lambcap in the west lane.",
-		"Tire the Sparchin in the west lane first, then offer it.",
+		"Hold it out to the Lambcap on the farm pasture.",
+		"Tire the Sparchin at the farm hedge first, then offer it.",
 		"Hold it out to the Mossling south-east of town.",
 	], "whom and where: %s" % [answers])
 	_expect(answers[-1] == answers[6], "whoever has befriended everybody still finds one")

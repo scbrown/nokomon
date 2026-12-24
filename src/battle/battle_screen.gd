@@ -70,6 +70,8 @@ const WALK_KEYS: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
 }
 
+## The hour and the rain outside, for the picture behind the battle. Null is a dry day.
+var clock: WorldClock
 var state: BattleState
 ## The player's creatures that have stood on the field in this battle.
 var fought: Array[CreatureInstance] = []
@@ -88,7 +90,7 @@ var _parties: Array[Array] = [[], []]
 var _names: Array[String] = ["", ""]
 var _satchel: InventoryModel
 var _view: Control
-var _backdrop: TextureRect
+var _backdrop: BattleBackdrop
 var _rival: NinePatchRect
 var _message: NinePatchRect
 var _hint: NinePatchRect
@@ -155,7 +157,7 @@ func fight(
 	_close_menu()
 	_message.hide()
 	_rival.hide()
-	_backdrop.texture = BattleArt.texture("backdrop_" + place)
+	_backdrop.show_place(place, clock)
 	show()
 	_fit_view()
 	state = BattleState.create(party, opponents, kind)
@@ -730,9 +732,8 @@ func _build() -> void:
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_view)
-	_backdrop = BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
-	_backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
-	_backdrop.draw.connect(_draw_surroundings)
+	_backdrop = BattleBackdrop.new(FEET)
+	_view.add_child(_backdrop)
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, FEET[side]))
 		cards.append(BattleCard.new(side, CARDS[side]))
@@ -765,15 +766,6 @@ func _build() -> void:
 	menu = Control.new()
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	_view.add_child(menu)
-
-
-## Where the window has room around the view, the backdrop goes on in its mirror
-## image.
-func _draw_surroundings() -> void:
-	var area := Rect2(Vector2.ZERO, VIEW_SIZE).grow_individual(
-		VIEW_SIZE.x, VIEW_SIZE.y * 3, VIEW_SIZE.x, VIEW_SIZE.y * 3
-	)
-	_backdrop.draw_texture_rect_region(_backdrop.texture, area, area)
 
 
 func _add_text_box(rect: Rect2) -> NinePatchRect:

@@ -13,7 +13,7 @@ const MORE_EVENTS: Dictionary[StringName, String] = {&"left": "battle/switch", &
 const PLACES: Dictionary[Vector2, Array] = {
 	Vector2(430, 500): ["town", "town_water", "town_still"],
 	Vector2(1200, 500): ["fernwood", "fernwood", "fernwood"],
-	ExplorationWorld.LANE_CORNER + Vector2(500, 400): ["farmland", "farmland", "farmland"],
+	FarmsLayout.CORNER + Vector2(1500, 900): ["farmland", "farmland", "farmland"],
 	Vector2(1662, 860): ["pool_low", "pool_dry", "pool_full"],
 	Vector2(2400, 500): ["hollow", "hollow", "hollow"],
 }
@@ -41,6 +41,8 @@ func _run() -> void:
 	await _test_menu()
 	await _open_main()
 	_test_places()
+	_test_rain_and_night()
+	await _test_change_of_hour()
 	await _test_steps()
 	await _test_change_of_place()
 	await _test_moments()
@@ -198,6 +200,72 @@ func _test_places() -> void:
 	_expect(hearing.place_at(Vector2(1662, 860), cleared) == &"pool_full", "a cleared pool")
 	_expect(hearing.place_at(ClinicInside.at(ClinicInside.BY_FRONT_DOOR), cleared) == &"clinic", "the clinic")
 	_expect(hearing.place_at(DenInside.at(DenInside.BY_WAY_IN), cleared) == &"hollow", "the den is not in the town")
+
+
+func _heard_at(place: StringName, day: int, seconds: float) -> Dictionary[StringName, float]:
+	var clock := WorldClock.new()
+	clock.day = day
+	clock.seconds = seconds
+	return load("res://src/world/features/hearing.gd").heard_in(place, clock)
+
+
+## Day 1 has its shower in the evening, from 390 to 530, and day 3 at night, from 560 to 710.
+func _test_rain_and_night() -> void:
+	_expect(_heard_at(&"town", 1, 100) == {&"town": 1.0}, "a dry day has only its place")
+	_expect(_heard_at(&"fernwood", 1, 400) == {&"fernwood": 1.0, &"rain_light": 1.0}, "a shower begins with light rain")
+	_expect(_heard_at(&"town", 1, 460) == {&"town": 1.0, &"rain_light": 1.0, &"rain_strong": 1.0}, "and grows strong")
+	_expect(_heard_at(&"town", 2, 650) == {&"night_town": 1.0}, "at night nobody hammers in the town")
+	_expect(_heard_at(&"fernwood", 2, 650) == {&"night_fernwood": 1.0}, "and no bird of the day sings in the forest")
+	_expect(_heard_at(&"farmland", 2, 650) == {&"night_fernwood": 1.0}, "nor a lark over the lane")
+	_expect(_heard_at(&"town_water", 2, 650) == {&"town_water": 1.0, &"night_town": 1.0}, "the brook runs on")
+	_expect(_heard_at(&"pool_full", 2, 650) == {&"pool_full": 1.0, &"night_fernwood": 1.0}, "and so does the pool")
+	var after := _heard_at(&"fernwood", 2, 260)
+	_expect(after.has(&"drops") and not after.has(&"rain_light"), "the leaves drip after the rain: %s" % after)
+	_expect(not _heard_at(&"fernwood", 2, 310).has(&"drops"), "until the puddles are dry")
+	_expect(not _heard_at(&"town", 2, 260).has(&"drops"), "and not on the roofs")
+	for inside: StringName in [&"clinic", &"hollow"]:
+		_expect(_heard_at(inside, 3, 640) == {inside: 1.0, &"rain_light": 0.2}, "%s: hardly any rain, and no night" % inside)
+	var before := {}
+	for place: StringName in [&"town", &"fernwood", &"farmland", &"pool_low", &"clinic"]:
+		before = _heard_at(place, 1, 0)
+		for second in int(4 * WorldClock.DAY_SECONDS):
+			var now := _heard_at(place, 1 + second / int(WorldClock.DAY_SECONDS), second % int(WorldClock.DAY_SECONDS))
+			_expect(not now.is_empty(), "never silent in %s at %d" % [place, second])
+			for sound: StringName in now.merged(before):
+				_expect(absf(now.get(sound, 0.0) - before.get(sound, 0.0)) <= 0.21, "%s comes and goes softly in %s at %d" % [sound, place, second])
+				_expect(ResourceLoader.exists("%splaces/%s.wav" % [Sound.FOLDER, sound]), "%s has a file" % sound)
+			before = now
+
+
+## In the running game: the rain fades in over the town, the evening is heard once, and
+## all of it has the volume of places, which goes down behind a voice.
+func _test_change_of_hour() -> void:
+	var clock := _main.session.clock
+	_main.world.get_node("Clinic")._put_player(Vector2(430, 500), "down")
+	clock.seconds = WorldClock.start_of(WorldClock.Part.EVENING) - 0.2
+	await create_timer(Sound.PLACE_FADE_SECONDS + 0.5).timeout
+	_expect(_heard.count("world/evening") == 1, "the evening comes: %s" % [_heard])
+	_listen()
+	clock.seconds = 460.0
+	clock.turned.emit()
+	await create_timer(0.4).timeout
+	var rain := _sound._places[&"rain_strong"]
+	_expect(rain.volume_linear > 0.0 and rain.volume_linear < 1.0, "the rain fades in: %f" % rain.volume_linear)
+	await create_timer(Sound.PLACE_FADE_SECONDS).timeout
+	_expect(_sound._places.size() == 3 and rain.volume_linear == 1.0, "over the town: %s" % [_sound._places.keys()])
+	_expect(not _heard.has("world/evening"), "a shower is no new evening")
+	for player: AudioStreamPlayer in _sound._places.values() + [_sound._far]:
+		_expect(player.bus == SoundSettings.PLACES, "%s is as loud as places" % player.stream.resource_path)
+	_main.world.get_node("Clinic")._put_player(ClinicInside.at(ClinicInside.BY_FRONT_DOOR), "up")
+	await create_timer(Sound.PLACE_FADE_SECONDS + 0.5).timeout
+	_expect(_sound._places.keys().size() == 2 and is_equal_approx(_sound._places[&"rain_light"].volume_linear, 0.2), "quiet in the room: %s" % [_sound._places.keys()])
+	_listen()
+	clock.sleep_until(WorldClock.Part.MORNING)
+	await _settle()
+	_expect(_heard.has("world/morning") and is_equal_approx(_sound._far.volume_linear, 0.2), "the morning is heard in bed, from outside: %s" % [_heard])
+	clock.seconds = 60.0
+	_main.world.get_node("Clinic")._put_player(Vector2(430, 500), "down")
+	await create_timer(Sound.PLACE_FADE_SECONDS + 0.5).timeout
 
 
 func _test_steps() -> void:

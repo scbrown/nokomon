@@ -120,7 +120,7 @@ func _never_learned() -> void:
 	state.set_fact(&"familiar_name", "Wick")
 	var party: Array[CreatureInstance] = []
 	for index in 5:
-		party.append(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 12))
+		party.append(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 20))
 	_expect(StoryGuide.step(party, state) == StoryGuide.HOLLOW, "the way into the Hollow does not wait for it")
 	state.set_fact(&"guardian_calmed", true)
 	_expect(StoryGuide.step(party, state) == StoryGuide.SLUICE, "nor does the sluice")
@@ -300,11 +300,11 @@ func _restart() -> void:
 	for look: String in Familiar.FRAMES:
 		for direction: String in ["down", "up", "left", "right"]:
 			_expect(Familiar.FRAMES[look].get_frame_count("sniff_" + direction) == 2, "nose down to the %s, look '%s'" % [direction, look])
-	# Not under the ground and not in the lane.
+	# Clear of the den and of the farms.
 	var around := Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * GladeInside.PIXEL)
 	for other: Rect2 in [
 		Rect2(DenInside.at(DenInside.DARK.position), DenInside.DARK.size * DenInside.PIXEL),
-		Rect2(ExplorationWorld.LANE_CORNER, ExplorationWorld.LANE_SIZE),
+		FarmsLayout.AREA,
 	]:
 		_expect(not around.intersects(other), "the clearing keeps to its own ground")
 
