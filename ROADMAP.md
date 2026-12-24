@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creature of Poison. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first story, played by hand. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the familiar to learn. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, and people who take sides.">
   </picture>
 </p>
 
@@ -53,6 +53,12 @@ looks down the line. No hint speaks of it. What it needs is no trick, and it tak
 one evening. It can come with you or stay in Brassleaf, and it is your friend either way.
 
 <img src="design/verification/tarrier/3-second-evening.png" width="560" alt="Evening in Brassleaf. A small rough dog sits on a green coat in front of the cold locomotive and looks along the rails. The player and the familiar keep it company.">
+
+**The first of Poison.** At the farms two waters lie below the same slag heap. One is clear
+and one is foul, and people are sure that they know who spoils it. Look at both, and decide
+what you do about it.
+
+<img src="design/verification/hodmadross/1-by-day.png" width="560" alt="A dark heap of slag at the head of a ditch, with a violet trickle running down on each side. The pool on the left is blue and has green reeds, and a great snail with a glassy shell sleeps in front of it. The pool on the right has a skin of colors, brown reeds and a line of white lime around it.">
 
 **A field journal.** It fills with whom you saw, watched, battled and befriended, and
 with what you decided. Creatures that you have not met are only an outline.
@@ -140,7 +146,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Creatures | The first of Poison, where the mill has spoiled the water. This is the last affinity of the first set that nobody in the game has yet. | [vision](VISION.md#creatures-and-affinities) |
+| First story | Every affinity of the first set has a creature now. What is missing is somebody who plays the story by hand and listens to it. What feels wrong then is put right. | [open questions](#open-questions) |
 
 ## Next: February 2027
 

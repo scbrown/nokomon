@@ -30,6 +30,8 @@ const NEAR := 240.0
 const FAR := 300.0
 const REACH := 105.0
 const MARK := Vector2(0, -60)
+## Where the words begin.
+const BELOW := Vector2(0, 96)
 ## Seconds of quiet before the vole comes out.
 const CALM_SECONDS := 0.8
 ## Seconds it digs until a stone stops it.
@@ -65,6 +67,7 @@ var _stones: Array[Sprite2D] = []
 var _vole: VisibleCreature
 var _vole_sign: CreatureSign
 var _signs: Node2D
+var _told := WorldWords.new()
 ## What the signs were drawn from. They are drawn anew only when it changes.
 var _shown_signs := []
 var _familiar: WorldFeature
@@ -105,6 +108,7 @@ func setup() -> void:
 	_signs.z_index = 4
 	_signs.draw.connect(_draw_signs)
 	add_child(_signs)
+	add_child(_told)
 	_show_stage()
 
 
@@ -275,7 +279,11 @@ func _fade_vole(delta: float) -> void:
 
 
 func _show_signs() -> void:
-	var signs := [_words(), _vole_digs() and _vole.visible, _familiar.is_there(self), _cleared(), _watched + _dug]
+	_told.text = _words()
+	_told.visible = not _told.text.is_empty()
+	if _told.visible:
+		_told.stand_at(PLACE + BELOW)
+	var signs := [_vole_digs() and _vole.visible, _familiar.is_there(self), _cleared(), _watched + _dug]
 	if signs != _shown_signs:
 		_shown_signs = signs
 		_signs.queue_redraw()
@@ -286,9 +294,6 @@ func _draw_signs() -> void:
 		WorldArt.draw_clods(_signs, VOLE_DIGS + Vector2(15, -6), 1.0, _watched + _dug)
 		if _familiar.is_there(self) and _cleared() > 0:
 			WorldArt.draw_clods(_signs, FAMILIAR_PLACE + Vector2(6, -3), -1.0, _watched + _dug)
-	var words := _words()
-	if not words.is_empty():
-		WorldArt.draw_words(_signs, Vector2(0, 117), words)
 
 
 func _words() -> String:
