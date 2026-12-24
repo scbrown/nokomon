@@ -1592,6 +1592,15 @@ func _watch_herd() -> String:
 ## Stand still until they come and are told of.
 func _see_herd(goes: String, fact: StringName) -> String:
 	var hands = player.hands
+	if _fact(fact):
+		# They came by while the player had something else to do there, and that is told
+		# only once. Then it is enough to see them again.
+		var first: Node2D = hands.world.get_node("Herd")._animals[0]
+		if not await hands.until(func() -> bool: return first.visible and WorldArt.is_near_view(first, first.global_position, -100.0), 200.0):
+			return "the herd does not come again"
+		await player.take()
+		remark = "told of before, and seen again now"
+		return ""
 	if not await hands.until(func() -> bool: return not hands.is_free(), 200.0):
 		return "the herd does not come"
 	await player.take()
