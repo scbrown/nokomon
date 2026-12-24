@@ -27,6 +27,7 @@ const EXPLANATION: PackedStringArray = [
 	"There is a spring in the Hollow and one old sluice. Before anyone decides where that water goes, I want to know whose hands it is in.",
 ]
 const AGAIN: PackedStringArray = ["Everyone back on their feet? So are mine. The same three, in the same order."]
+const READY_NOW: PackedStringArray = ["Back already? My three are ready when yours are."]
 const QUESTION := "Battle Corin and his three creatures?"
 const ANSWERS: PackedStringArray = ["Not yet", "Yes, we are ready"]
 const LATER: PackedStringArray = ["Take your time. The spring has waited longer than I have."]
@@ -46,6 +47,8 @@ const CALMED_LINES: PackedStringArray = [
 var _corin: AnimatedSprite2D
 ## He has told his story since the game was started.
 var _explained := false
+## He has won against the player since the game was started.
+var _has_won := false
 ## While he talks, battles or walks, the key does nothing else here.
 var _busy := false
 
@@ -83,7 +86,8 @@ func _meet(player_position: Vector2) -> void:
 
 
 func _challenge() -> void:
-	await dialogue.say(SPEAKER, AGAIN if _explained else EXPLANATION)
+	var greeting := AGAIN if _has_won else READY_NOW
+	await dialogue.say(SPEAKER, greeting if _explained else EXPLANATION)
 	_explained = true
 	# The first answer changes nothing, because the player may be hurrying through.
 	if await dialogue.choose(QUESTION, ANSWERS) == 0:
@@ -91,6 +95,7 @@ func _challenge() -> void:
 		return
 	var encounter := ContentCatalog.encounter(ENCOUNTER)
 	if await world.battle(encounter.create_party(), encounter.kind) != &"won":
+		_has_won = true
 		return
 	session.world_state.set_fact(BEATEN, true)
 	session.save()
