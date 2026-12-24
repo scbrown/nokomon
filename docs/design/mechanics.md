@@ -87,6 +87,9 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   player chooses; the choice can be changed any time outside battle.
 - Evolution is offered after the battle and can be declined. It is offered again
   at the next level.
+- At the pool the snags come loose in one order, because each lies on the next:
+  brush, log, stump. The count alone then says what is left. Each takes two
+  seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
   where the party can be changed (**Proposal**).
 
@@ -217,7 +220,8 @@ static func decode(data: Dictionary) -> WorldState:
 ```
 
 Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
-`rival_beaten`, `guardian_calmed`, `water_goes_to` (`town` or `pool`).
+`brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
+or `pool`).
 
 **World features** (`src/world/features/<name>.gd`): each extends `WorldFeature`
 (`src/world/world_feature.gd`) and is found by listing the folder. A feature draws and runs one thing: the
@@ -239,7 +243,9 @@ blocked place, and may always walk out of one they already stand in.
 
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
-which returns the index of the option. The player stands still while it is open.
+which returns the index of the option. `await dialogue.ask(question, suggestion)`
+returns a name the player types, at most 12 letters. The player stands still while
+the box is open.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
