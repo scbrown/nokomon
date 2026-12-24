@@ -384,10 +384,12 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 			)
 		# Somebody else may stand nearer and answer instead. Then come closer.
 		if await hands.walk_to(creature.feet(), 60.0 - attempt % 3 * 15.0, creature):
-			# The mark is drawn anew with every picture, so it may come one after the creature.
-			var is_marked: bool = await hands.until(hands.sees_mark, 0.2)
+			var is_marked: bool = hands.sees_mark()
 			await hands.press(KEY_F)
-			if await hands.until(func() -> bool: return not hands.is_free(), 0.5) and not is_marked:
+			var has_begun: bool = await hands.until(func() -> bool: return not hands.is_free(), 0.5)
+			# One that charges in this moment has not answered the key, and needs no mark.
+			var has_attacked := creature.behavior_rules != null and creature.behavior_rules.event == CreatureBehavior.Event.ATTACKED
+			if has_begun and not is_marked and not has_attacked:
 				await hands.on_unmarked.call()
 		await hands.finish_talking(300.0)
 		if player.battles.size() > count or _friend_count() > friends:
