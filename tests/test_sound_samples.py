@@ -161,6 +161,18 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(len(self.sounds_asked()), 2)
         self.assertEqual(sum(entry["cost"] for entry in self.made()), 80)
 
+    def test_a_line_is_read_as_a_part_of_the_whole(self):
+        code, said = self.run_tool([{**SPEECH, "before": "The lever moves.", "after": "Reeds bend."}, {**SPEECH, "name": "speech/b"}])
+        self.assertEqual(code, 0, said)
+        between, alone = [body for _path, body in self.server.asked if body is not None]
+        self.assertEqual(between["text"], SPEECH["text"])
+        self.assertEqual((between["previous_text"], between["next_text"]), ("The lever moves.", "Reeds bend."))
+        self.assertFalse({"previous_text", "next_text"} & set(alone))
+        self.assertEqual(self.made()[0]["settings"]["next_text"], "Reeds bend.")
+        # Among other neighbours it is read in another way, so it is asked for again.
+        self.run_tool([{**SPEECH, "before": "The lever moves.", "after": "Frogs call."}])
+        self.assertEqual(len(self.sounds_asked()), 3)
+
     def test_a_cost_that_is_not_told_is_estimated(self):
         self.server.says_cost = False
         self.run_tool([CALL, SPEECH])

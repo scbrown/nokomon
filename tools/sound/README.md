@@ -12,7 +12,8 @@ tools/sound/make_samples.py plan.json /a/folder/outside --limit 1000
 tools/sound/make_samples.py --list /a/folder/outside tools/sound/samples.json
 ```
 
-The head of the script explains the plan and the options. `tests/test_sound_samples.py`
+The head of the script explains the plan and the options. Lines that follow each other
+are asked for with what comes `before` and `after` them, so that they sound like one story. `tests/test_sound_samples.py`
 checks it with a fake server.
 
 [`samples.json`](samples.json) lists the first samples: six calls, a strike and two
