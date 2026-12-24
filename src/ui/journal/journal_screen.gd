@@ -288,7 +288,7 @@ func _show_notes(species: CreatureDefinition) -> void:
 		_add(_right, &"InkLabel", "Hurt by: %s." % _names_of(FieldJournal.hurt_by(species)))
 		_add(_right, &"InkLabel", "Resists: %s." % _names_of(FieldJournal.resists(species)))
 	else:
-		_add(_right, &"PencilLabel", "Battle one or beside one, or walk a long way with one.")
+		_add(_right, &"PencilLabel", "Battle one or beside one, or walk far with one.")
 	_add_rule(_right)
 	_add_heading("journal_heart", "As a friend")
 	if journal.has_befriended(species.id):
