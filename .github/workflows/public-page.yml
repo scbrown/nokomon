@@ -1,0 +1,76 @@
+name: Public page
+
+# Builds the game from main and puts it up on the public page. Only a person starts this,
+# by hand, and only on main.
+#
+# scripts/public_page.py refuses a build with a sound that scripts/make_sounds.py has not
+# made. Then the page is played as a phone, from a server on the runner. If any of it
+# fails, the page that is up stays as it is.
+#
+# The first job runs our own code and may only read. The second runs none of it, and is the
+# only one that may put something up. The settings of the repository have to name
+# "GitHub Actions" as the source of its page.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: public-page
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Only main is put up
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start this on main."
+          exit 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check the sounds and the page's script
+        run: |
+          python3 scripts/make_sounds.py --check
+          python3 tests/test_public_page.py
+      - name: Build the game
+        run: scripts/build_game.sh web
+      - name: Make the page
+        run: scripts/public_page.py --commit "$GITHUB_SHA"
+      - name: Play the page as a phone
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/phone"
+          tests/tools/play_page.py --pictures "$RUNNER_TEMP/phone" 2>&1 | tee "$RUNNER_TEMP/phone/log.txt"
+      - name: Keep the pictures and the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: public-page-played
+          path: ${{ runner.temp }}/phone
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Hand the page over
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/page
+
+  put-up:
+    needs: make
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Put the page up
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
