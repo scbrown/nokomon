@@ -5,6 +5,8 @@ extends Node
 ## must be seen is in SEEN. Whoever is not as large as a person has a `body()`, the area
 ## of its picture in the world.
 ##
+## Whoever is drawn over the thing, in the air or on a line, is in front of it.
+##
 ## Several parts that stand on the same place, like a tree of the Hollow, are one thing.
 
 const TALL := &"tall_things"
@@ -62,11 +64,12 @@ func _physics_process(delta: float) -> void:
 	for who: Node2D in get_tree().get_nodes_in_group(SEEN):
 		if near.has_point(who.global_position) and who.is_visible_in_tree() and who.self_modulate.a > 0.0:
 			var feet := who.global_position.y
+			var layer := who.z_index
 			var body := _body_of(who)
-			_find_hiding(loose, feet, body, near, hiding)
+			_find_hiding(loose, feet, layer, body, near, hiding)
 			for square in _squares_of(body):
 				if _in_square.has(square):
-					_find_hiding(_in_square[square], feet, body, near, hiding)
+					_find_hiding(_in_square[square], feet, layer, body, near, hiding)
 	for place in hiding:
 		for one: Tall in _at_place.get(place, []) + loose:
 			if one.place == place:
@@ -111,11 +114,12 @@ static func _squares_of(area: Rect2) -> Array[Vector2i]:
 	return squares
 
 
-## Adds the places of all `near` things among these that hide this body, whose feet are at `feet`.
-func _find_hiding(things: Array, feet: float, body: Rect2, near: Rect2, hiding: Dictionary[Vector2, bool]) -> void:
+## Adds the places of all `near` things among these that hide this body, whose feet are at `feet`
+## and which is drawn in `layer`.
+func _find_hiding(things: Array, feet: float, layer: int, body: Rect2, near: Rect2, hiding: Dictionary[Vector2, bool]) -> void:
 	for one: Tall in things:
 		if feet < one.place.y and one.area.intersects(body) and near.has_point(one.place):
-			if not hiding.has(one.place) and hides(one.thing, body):
+			if not hiding.has(one.place) and layer <= one.thing.z_index and hides(one.thing, body):
 				hiding[one.place] = true
 
 

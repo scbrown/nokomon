@@ -154,6 +154,13 @@ func _test_whatever_changes() -> void:
 	tree.position = front
 	await _physics(1)
 	_expect(tree.modulate.a < 1.0, "nor one that comes")
+	await _physics(20)
+	world.player.z_index = 1
+	await _physics(1)
+	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY + SeeThrough.FADE_SPEED / 60.0), "whoever is drawn over it is in front of it: %f" % tree.modulate.a)
+	world.player.z_index = 0
+	await _physics(1)
+	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY), "until they are down again")
 	tree.hide()
 	await _physics(20)
 	_expect(tree.modulate.a == 1.0, "what is not there hides nobody")
@@ -220,7 +227,7 @@ func _plain_hiding() -> Dictionary:
 		if not near.has_point(who.global_position) or not who.is_visible_in_tree() or who.self_modulate.a == 0.0:
 			continue
 		for thing: Node2D in get_nodes_in_group(SeeThrough.TALL):
-			if near.has_point(thing.global_position) and who.global_position.y < thing.global_position.y:
+			if near.has_point(thing.global_position) and who.global_position.y < thing.global_position.y and who.z_index <= thing.z_index:
 				if see_through.hides(thing, SeeThrough._body_of(who)):
 					hiding[thing.global_position] = true
 	return hiding

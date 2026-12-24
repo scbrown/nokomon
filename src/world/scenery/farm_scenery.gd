@@ -14,7 +14,7 @@ const WINDMILL_FRAMES := 6
 ## A quarter of a turn, after which all sails look the same, takes this long.
 const QUARTER_SECONDS := 1.8
 ## These lie on the ground, so whoever stands on them is in front.
-const FLAT: Array[String] = ["prints", "prints_b", "trampled", "underpass_floor", "ditch_boards", "basket", "rail", "planks", "mushroom_ring", "slag_ground"]
+const FLAT: Array[String] = ["prints", "prints_b", "trampled", "underpass_floor", "ditch_boards", "basket", "rail", "planks", "mushroom_ring", "slag_ground", "sand_pit"]
 const WALL_END := Rect2(-10, -11, 20, 12)
 const STONE := Rect2(-12, -9, 24, 10)
 const BANK := Rect2(-16, -80, 32, 81)
@@ -30,6 +30,11 @@ const BASES: Dictionary[String, Array] = {
 	"haystack": [Rect2(-22, -16, 44, 17)], "cart": [Rect2(-29, -13, 54, 14)], "sheaves": [Rect2(-10, -8, 20, 9)], "scarecrow": [Rect2(-6, -5, 12, 6)],
 	"house": [Rect2(-60, -88, 120, 89)], "barn": [Rect2(-60, -96, 120, 97)], "windmill": [Rect2(-30, -92, 62, 93)],
 	"waystone_spiral": [STONE], "waystone_tracks": [STONE], "waystone_antlers": [STONE], "waystone_fallen": [Rect2(-19, -9, 38, 10)],
+	# Its walls in the west, the north and around the shelf, and the turf on both sides of the track.
+	"sand_pit": [
+		Rect2(-74, -140, 14, 128), Rect2(-74, -140, 79, 32), Rect2(-6, -140, 12, 68), Rect2(-6, -80, 84, 34),
+		Rect2(-74, -20, 24, 12), Rect2(-20, -20, 98, 12),
+	],
 	"slag_heap": [Rect2(-27, -20, 54, 21)], "slag_board": [Rect2(-15, -6, 30, 7)],
 	"embankment": [BANK], "embankment_stony": [BANK], "embankment_worn": [BANK],
 	# On both sides of the way through.

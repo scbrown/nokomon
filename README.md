@@ -60,7 +60,9 @@ The Windows build holds the same game files. A [check](.github/workflows/windows
 builds it on GitHub's Windows Server and lets the smoke run play it there, with real key
 presses in a real window: it starts, saves, closes, starts again and reads the save. That
 machine has no graphics card, so Microsoft's software renderer draws the game, through
-Direct3D. **No person has played the Windows build yet, and nobody has tried it on an
+Direct3D. Started by hand, the check can also let a program play the
+[whole story](tests/play/README.md#on-windows) there, from a new game to the end
+([how that went](design/verification/play-through/windows.md)). **No person has played the Windows build yet, and nobody has tried it on an
 ordinary PC, with a real graphics card or its OpenGL driver, with sound, with a gamepad, or
 against SmartScreen and virus scanners.** The check starts when the build script, the export
 presets, the project settings, the smoke run or the check itself change, and by hand.

@@ -20,8 +20,8 @@ drawn. New places may look different.
 ## Already here
 
 The first story can be played from beginning to end, on the desktop and in the browser.
-There is no download yet; [build it yourself](README.md#build-the-game). An automatic check
-plays the Windows build for a moment, but no person has played it so far. All of these
+There is no download yet; [build it yourself](README.md#build-the-game). A program
+has played the Windows build to the end, but no person has so far. All of these
 pictures come from the running game.
 
 **Days, nights and rain.** The light changes while you walk, lamps come on, and showers
@@ -79,6 +79,12 @@ familiar can swim a line across, and you pull yourself over by hand. What lies o
 other bank belongs to a much older route, and looks different in the evening and in the rain.
 
 <img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
+
+**Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
+for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
+take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
+
+<img src="design/verification/gliding/25-cleft-on-the-line.png" width="560" alt="A dark wood in the evening. The player walks on a line over a black cleft from which glowing spores rise, and holds on to a second one. The familiar waits on the ledge beyond it, beside a carved stone.">
 
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
@@ -147,7 +153,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking and swimming. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming and gliding. The vision names moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 
