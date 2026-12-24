@@ -28,8 +28,8 @@ the pack were `.wav`, the opening `.ogg` and the guide's hints `.mp3`.
 
 | Build | Voice heard | Call heard |
 | --- | --- | --- |
-| Web, pack in the game file | 1.1 s | 0.7 s |
-| Linux, pack in the game file | 4.3 s | 1.1 s |
+| Web, pack in the game file | 0.9 s | 0.4 s |
+| Linux, pack in the game file | 3.2 s | 1.3 s |
 | Linux, `sound_pack.pck` beside the game | 4.0 s | 0.9 s |
 | Linux, folder `sound_pack/` beside the game | 2.2 s | 0.4 s |
 | Web, no pack | none | none |
