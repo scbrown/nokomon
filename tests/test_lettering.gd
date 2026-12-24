@@ -221,6 +221,20 @@ func _test_party() -> void:
 	screen.open_party()
 	await _settle()
 	await _check_prompts(screen, "party")
+	# A friend who can tend has one more action and words on its card.
+	for has_tended: bool in [false, true]:
+		_main.session.party[1].has_tended = has_tended
+		screen.open_party()
+		screen._cards[1].grab_focus()
+		await _settle()
+		_expect(screen._rows.size() == 5, "five actions")
+		_check_fit(screen, "tending")
+		_check_looks(screen)
+	_main.session.party[1].has_tended = false
+	for line in ["Mothwickling has tended and needs rest first.", "Whom does Mothwickling tend with Moss Poultice?", "Mothwickling tends Mothwickling: 99 HP restored.", "Mothwickling has fainted. Only rest helps now."]:
+		screen._status.text = line
+		await _check_prompts(screen, "tending")
+	screen._select(0)
 	screen._show_mode(PartyScreen.Mode.MOVES)
 	var list := screen._rows[0].get_parent()
 	for move in ContentCatalog.moves():
@@ -243,6 +257,13 @@ func _test_menus() -> void:
 		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
 		await _settle()
 		_check_fit(_main.pause, "pause: " + step)
+	# One row more, under the longest hint.
+	_main.pause._list._open_sound()
+	for step in StoryGuide.LINES:
+		_main.pause._hint.text = StoryGuide.LINES[step].replace("{name}", LONGEST_NAME)
+		await _settle()
+		_check_fit(_main.pause, "sound in the pause menu: " + step)
+	_main.pause._list._close_sound()
 	_main.pause._resume()
 	var folder := DirAccess.create_temp("nokomon_test_lettering")
 	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
@@ -251,6 +272,9 @@ func _test_menus() -> void:
 	menu._ask_to_start_over()
 	await _settle()
 	_check_fit(menu, "start menu")
+	menu._list._open_sound()
+	await _settle()
+	_check_fit(menu, "sound in the start menu")
 	_check_looks(menu)
 	await _test_save_notices(menu)
 	menu.free()

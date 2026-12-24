@@ -1,0 +1,97 @@
+// Cuts for Ampust and Srmimilghel, which the owner of the game drew by hand. Their
+// pixels are finer than these, and how much finer depends on the place: the game draws
+// cosmetics at the pixel size of the creatures around them. So each band is as long as
+// it can ever be needed, and "neck_area" in the creature's points.json says where the
+// game cuts it off. Names, origins and colors are as in neckwear_cuts.pxl.
+
+// Srmimilghel is a box, so what it wears at the neck is a straight band below its mouth,
+// cut off at the outline of the body. The goggles hang from its upper edge.
+{
+  type: "sprite", name: "brass_bell_collar_srmimilghel", size: [50, 7],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [25, 0]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 50, 1]}, {rect: [22, 2, 1, 2]}, {rect: [26, 2, 1, 2]}, {rect: [0, 3, 22, 1]}, {rect: [27, 3, 23, 1]}, {rect: [21, 4, 1, 2]}, {rect: [27, 4, 1, 2]}, {rect: [23, 5, 3, 1]}, {rect: [22, 6, 2, 1]}, {rect: [25, 6, 2, 1]}]},
+    leather: {union: [{rect: [22, 1, 28, 1]}, {rect: [0, 2, 22, 1]}, {rect: [27, 2, 23, 1]}]},
+    leather_light: {union: [{rect: [0, 1, 22, 1]}]},
+    bell: {union: [{rect: [24, 2, 2, 3]}, {rect: [23, 4, 1, 1]}, {rect: [26, 4, 1, 2]}, {rect: [22, 5, 1, 1]}, {rect: [24, 6, 1, 1]}]},
+    bell_light: {union: [{rect: [23, 2, 1, 2]}, {rect: [22, 4, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "copper_goggles_srmimilghel", size: [15, 6],
+  palette: {edge: "#172422", brass: "#b88b4d", lens: "#f3e6bd", strap: "#8d4b31"},
+  metadata: {origin: [7, 0]},
+  regions: {
+    edge: {union: [{rect: [2, 0, 1, 2]}, {rect: [4, 0, 1, 2]}, {rect: [10, 0, 1, 2]}, {rect: [12, 0, 1, 2]}, {rect: [1, 1, 1, 1]}, {rect: [3, 1, 1, 1]}, {rect: [5, 1, 1, 1]}, {rect: [9, 1, 1, 1]}, {rect: [11, 1, 1, 1]}, {rect: [13, 1, 1, 1]}, {rect: [0, 2, 1, 3]}, {rect: [6, 2, 1, 3]}, {rect: [8, 2, 1, 3]}, {rect: [14, 2, 1, 3]}, {rect: [7, 3, 1, 1]}, {rect: [1, 5, 5, 1]}, {rect: [9, 5, 5, 1]}]},
+    brass: {union: [{rect: [1, 2, 1, 3]}, {rect: [4, 2, 2, 3]}, {rect: [9, 2, 1, 3]}, {rect: [12, 2, 2, 3]}, {rect: [3, 3, 1, 2]}, {rect: [11, 3, 1, 2]}, {rect: [2, 4, 1, 1]}, {rect: [10, 4, 1, 1]}]},
+    lens: {union: [{rect: [2, 2, 2, 1]}, {rect: [10, 2, 2, 1]}, {rect: [2, 3, 1, 1]}, {rect: [10, 3, 1, 1]}]},
+    strap: {union: [{rect: [3, 0, 1, 1]}, {rect: [11, 0, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_srmimilghel", size: [50, 7],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39", dots: "#e2d3ad"},
+  metadata: {origin: [25, 0]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 50, 1]}, {rect: [0, 3, 17, 1]}, {rect: [32, 3, 18, 1]}, {rect: [18, 4, 1, 1]}, {rect: [29, 4, 1, 1]}, {rect: [20, 5, 1, 1]}, {rect: [27, 5, 1, 1]}, {rect: [22, 6, 5, 1]}]},
+    cloth: {union: [{rect: [30, 1, 20, 2]}, {rect: [0, 2, 30, 1]}, {rect: [17, 3, 14, 1]}, {rect: [19, 4, 5, 1]}, {rect: [25, 4, 3, 1]}, {rect: [21, 5, 5, 1]}]},
+    cloth_light: {union: [{rect: [0, 1, 30, 1]}]},
+    cloth_shade: {union: [{rect: [31, 3, 1, 1]}, {rect: [28, 4, 1, 1]}, {rect: [26, 5, 1, 1]}]},
+    dots: {union: [{rect: [24, 4, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_srmimilghel", size: [50, 7],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [25, 0]},
+  regions: {
+    edge: {union: [{rect: [0, 0, 50, 1]}, {rect: [28, 1, 1, 5]}, {rect: [33, 1, 1, 5]}, {rect: [0, 4, 28, 1]}, {rect: [34, 4, 16, 1]}, {rect: [29, 6, 1, 1]}, {rect: [32, 6, 1, 1]}]},
+    wool: {union: [{rect: [0, 1, 3, 2]}, {rect: [5, 1, 3, 2]}, {rect: [10, 1, 3, 2]}, {rect: [15, 1, 3, 2]}, {rect: [20, 1, 3, 2]}, {rect: [25, 1, 3, 2]}, {rect: [29, 1, 3, 1]}, {rect: [35, 1, 3, 2]}, {rect: [40, 1, 3, 2]}, {rect: [45, 1, 3, 2]}, {rect: [29, 2, 2, 2]}, {rect: [31, 3, 1, 1]}, {rect: [29, 5, 3, 1]}]},
+    wool_shade: {union: [{rect: [32, 1, 1, 3]}, {rect: [31, 2, 1, 1]}, {rect: [0, 3, 3, 1]}, {rect: [5, 3, 3, 1]}, {rect: [10, 3, 3, 1]}, {rect: [15, 3, 3, 1]}, {rect: [20, 3, 3, 1]}, {rect: [25, 3, 3, 1]}, {rect: [35, 3, 3, 1]}, {rect: [40, 3, 3, 1]}, {rect: [45, 3, 3, 1]}, {rect: [32, 5, 1, 1]}]},
+    stripes: {union: [{rect: [3, 1, 2, 3]}, {rect: [8, 1, 2, 3]}, {rect: [13, 1, 2, 3]}, {rect: [18, 1, 2, 3]}, {rect: [23, 1, 2, 3]}, {rect: [34, 1, 1, 3]}, {rect: [38, 1, 2, 3]}, {rect: [43, 1, 2, 3]}, {rect: [48, 1, 2, 3]}, {rect: [29, 4, 4, 1]}]},
+  },
+}
+
+// Ampust stands sideways: a loop between its head and its shoulder, from the cape down to
+// the chest, where the knot or the bell is. It is cut off at the top like the bands above.
+{
+  type: "sprite", name: "brass_bell_collar_ampust", size: [11, 19],
+  palette: {edge: "#172422", leather: "#8d4b31", leather_light: "#b86537", bell: "#b88b4d", bell_light: "#ffd16a"},
+  metadata: {origin: [3, 13]},
+  regions: {
+    edge: {union: [{rect: [7, 0, 1, 4]}, {rect: [10, 0, 1, 4]}, {rect: [6, 4, 1, 3]}, {rect: [9, 4, 1, 3]}, {rect: [5, 7, 1, 3]}, {rect: [8, 7, 1, 3]}, {rect: [4, 10, 1, 2]}, {rect: [7, 10, 1, 2]}, {rect: [3, 12, 1, 2]}, {rect: [6, 12, 1, 1]}, {rect: [2, 13, 1, 1]}, {rect: [4, 13, 2, 1]}, {rect: [1, 14, 1, 2]}, {rect: [5, 14, 1, 2]}, {rect: [0, 16, 1, 2]}, {rect: [6, 16, 1, 2]}, {rect: [2, 17, 3, 1]}, {rect: [1, 18, 2, 1]}, {rect: [4, 18, 2, 1]}]},
+    leather: {union: [{rect: [9, 0, 1, 4]}, {rect: [8, 4, 1, 3]}, {rect: [7, 7, 1, 3]}, {rect: [6, 10, 1, 2]}, {rect: [5, 12, 1, 1]}]},
+    leather_light: {union: [{rect: [8, 0, 1, 4]}, {rect: [7, 4, 1, 3]}, {rect: [6, 7, 1, 3]}, {rect: [5, 10, 1, 2]}, {rect: [4, 12, 1, 1]}]},
+    bell: {union: [{rect: [4, 14, 1, 3]}, {rect: [3, 15, 1, 2]}, {rect: [2, 16, 1, 1]}, {rect: [5, 16, 1, 2]}, {rect: [1, 17, 1, 1]}, {rect: [3, 18, 1, 1]}]},
+    bell_light: {union: [{rect: [2, 14, 2, 1]}, {rect: [2, 15, 1, 1]}, {rect: [1, 16, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "green_neckerchief_ampust", size: [12, 20],
+  palette: {edge: "#172422", cloth: "#285f52", cloth_light: "#6f9d55", cloth_shade: "#173f39"},
+  metadata: {origin: [4, 13]},
+  regions: {
+    edge: {union: [{rect: [8, 0, 1, 4]}, {rect: [11, 0, 1, 4]}, {rect: [7, 4, 1, 3]}, {rect: [10, 4, 1, 3]}, {rect: [6, 7, 1, 3]}, {rect: [9, 7, 1, 3]}, {rect: [5, 10, 1, 3]}, {rect: [8, 10, 1, 2]}, {rect: [3, 12, 2, 1]}, {rect: [7, 12, 1, 1]}, {rect: [2, 13, 1, 2]}, {rect: [6, 13, 1, 2]}, {rect: [1, 15, 1, 2]}, {rect: [4, 15, 1, 1]}, {rect: [3, 16, 1, 2]}, {rect: [7, 16, 1, 3]}, {rect: [0, 17, 1, 2]}, {rect: [2, 18, 1, 1]}, {rect: [5, 18, 1, 1]}, {rect: [1, 19, 1, 1]}, {rect: [6, 19, 1, 1]}]},
+    cloth: {union: [{rect: [10, 0, 1, 4]}, {rect: [9, 4, 1, 3]}, {rect: [8, 7, 1, 3]}, {rect: [7, 10, 1, 2]}, {rect: [6, 12, 1, 1]}, {rect: [4, 13, 2, 1]}, {rect: [3, 14, 2, 1]}, {rect: [3, 15, 1, 1]}, {rect: [5, 15, 1, 3]}, {rect: [2, 16, 1, 2]}, {rect: [1, 17, 1, 1]}]},
+    cloth_light: {union: [{rect: [9, 0, 1, 4]}, {rect: [8, 4, 1, 3]}, {rect: [7, 7, 1, 3]}, {rect: [6, 10, 1, 2]}, {rect: [3, 13, 1, 1]}, {rect: [2, 15, 1, 1]}]},
+    cloth_shade: {union: [{rect: [5, 14, 1, 1]}, {rect: [6, 15, 1, 4]}, {rect: [4, 16, 1, 2]}, {rect: [1, 18, 1, 1]}]},
+  },
+}
+
+{
+  type: "sprite", name: "knitted_scarf_ampust", size: [11, 21],
+  palette: {edge: "#172422", wool: "#b86537", wool_shade: "#8d4b31", stripes: "#e2d3ad"},
+  metadata: {origin: [2, 13]},
+  regions: {
+    edge: {union: [{rect: [6, 0, 1, 2]}, {rect: [10, 0, 1, 2]}, {rect: [5, 2, 1, 3]}, {rect: [9, 2, 1, 4]}, {rect: [4, 5, 1, 3]}, {rect: [8, 6, 1, 3]}, {rect: [3, 8, 1, 3]}, {rect: [7, 9, 1, 2]}, {rect: [1, 11, 2, 1]}, {rect: [6, 11, 1, 2]}, {rect: [0, 12, 1, 8]}, {rect: [1, 13, 3, 1]}, {rect: [5, 13, 1, 1]}, {rect: [4, 14, 1, 6]}, {rect: [1, 20, 1, 1]}, {rect: [3, 20, 1, 1]}]},
+    wool: {union: [{rect: [7, 0, 1, 2]}, {rect: [6, 3, 2, 1]}, {rect: [6, 4, 1, 1]}, {rect: [5, 7, 1, 2]}, {rect: [4, 8, 1, 1]}, {rect: [4, 10, 1, 2]}, {rect: [3, 11, 1, 2]}, {rect: [1, 14, 2, 1]}, {rect: [1, 15, 1, 1]}, {rect: [1, 17, 2, 1]}, {rect: [1, 19, 2, 1]}]},
+    wool_shade: {union: [{rect: [8, 0, 2, 2]}, {rect: [8, 3, 1, 3]}, {rect: [7, 4, 1, 2]}, {rect: [6, 7, 2, 2]}, {rect: [6, 9, 1, 1]}, {rect: [5, 11, 1, 2]}, {rect: [4, 12, 1, 1]}, {rect: [3, 14, 1, 2]}, {rect: [2, 15, 1, 1]}, {rect: [3, 17, 1, 1]}, {rect: [3, 19, 1, 1]}]},
+    stripes: {union: [{rect: [6, 2, 3, 1]}, {rect: [5, 5, 2, 2]}, {rect: [7, 6, 1, 1]}, {rect: [4, 9, 2, 1]}, {rect: [5, 10, 2, 1]}, {rect: [1, 12, 2, 1]}, {rect: [4, 13, 1, 1]}, {rect: [1, 16, 3, 1]}, {rect: [1, 18, 3, 1]}]},
+  },
+}
+

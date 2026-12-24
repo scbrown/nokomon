@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_browser_without_storage()
 	_test_backup()
 	_test_save_that_cannot_be_moved()
+	_test_save_without_tending()
 	_test_migration()
 	_test_version_1_file()
 	_test_first_version_2_file()
@@ -46,6 +47,7 @@ func _test_round_trip() -> void:
 	_expect(save.party[1].experience == 321 and save.party[1].status == &"poisoned", "EXP and status")
 	_expect(save.party[1].known_moves == _sample().party[1].known_moves, "known moves, in order")
 	_expect(save.party[1].equipped_moves == [&"undertow", &"pond_slap", &"still_pool"], "equipped moves, in order")
+	_expect(save.party[1].has_tended and not save.party[0].has_tended, "who has tended somebody")
 	_expect(save.party[0].experience == 0 and save.party[0].status.is_empty(), "no EXP and no status")
 	_expect(save.sanctuary.size() == 1 and save.sanctuary[0].nickname == "Button", "the sanctuary")
 	_expect(save.sanctuary[0].definition.id == &"mossling" and save.sanctuary[0].experience == 5, "a friend there")
@@ -85,13 +87,15 @@ func _test_unusable_saves_are_kept_aside() -> void:
 	_expect_kept_aside("fractional HP", _changed(["party", 0, "hp"], 1.5), "could not be read")
 	_expect_kept_aside("wrong name type", _changed(["party", 0, "given_name"], null), "could not be read")
 	_expect_kept_aside("cosmetic on the wrong point", _changed(["party", 1, "cosmetics"], {"neck": "copper_goggles"}), "could not be read")
-	_expect_kept_aside("cosmetic that does not fit", _changed(["party", 0, "cosmetics"], {"head": "copper_goggles"}), "could not be read")
+	var guardian := _with(_sample().encode(), ["party", 0, "species"], "antlermoth")
+	_expect_kept_aside("cosmetic that does not fit", JSON.stringify(_with(guardian, ["party", 0, "cosmetics"], {"head": "copper_goggles"})), "could not be read")
 	_expect_kept_aside("repeated item", _changed(["inventory", 1, "item"], "moss_biscuit"), "could not be read")
 	_expect_kept_aside("unknown move", _changed(["party", 1, "known_moves", 0], "laser"), "does not know")
 	_expect_kept_aside("unknown status", _changed(["party", 1, "status"], "rusty"), "does not know")
 	_expect_kept_aside("unknown species in the sanctuary", _changed(["sanctuary", 0, "species"], "robot"), "does not know")
 	_expect_kept_aside("wrong EXP", _changed(["party", 1, "experience"], "many"), "could not be read")
 	_expect_kept_aside("wrong status type", _changed(["party", 1, "status"], 3), "could not be read")
+	_expect_kept_aside("wrong tending type", _changed(["party", 1, "tended"], 1), "could not be read")
 	_expect_kept_aside("wrong moves type", _changed(["party", 1, "known_moves"], null), "could not be read")
 	_expect_kept_aside("wrong move type", _changed(["party", 1, "known_moves", 0], 3), "could not be read")
 	_expect_kept_aside("repeated move", _changed(["party", 1, "known_moves", 0], "reed_lash"), "could not be read")
@@ -244,6 +248,16 @@ func _test_backup() -> void:
 	_expect(store.keep_backup() and store.load_save() == null, "a save that is only a finished temporary file is kept, too")
 
 
+## A save of this version from before friends could tend each other.
+func _test_save_without_tending() -> void:
+	var raw: Dictionary = _sample().encode()
+	for creature: Dictionary in raw["party"] + raw["sanctuary"]:
+		creature.erase("tended")
+	var save := SaveData.decode(raw)
+	_expect(save.problem == SaveData.Problem.NONE and save.party.size() == 2, "it still loads")
+	_expect(save.party.all(func(creature: CreatureInstance) -> bool: return not creature.has_tended), "nobody has tended")
+
+
 func _test_save_that_cannot_be_moved() -> void:
 	var store := _new_store()
 	_write_text(store.path, "damaged")
@@ -330,11 +344,12 @@ func _test_first_version_2_file() -> void:
 	var save := store.load_save()
 	_expect(save != null and store.notice.is_empty(), "the first version 2 save loads: " + store.notice)
 	if save != null:
-		# HP above what a species has today is the one thing that may change.
+		# Nobody could tend a friend then, and HP above what a species has today is lost.
 		var now: Dictionary = JSON.parse_string(JSON.stringify(save.encode()))
 		var then: Dictionary = JSON.parse_string(text)
 		for group: String in ["party", "sanctuary"]:
 			for index in then[group].size():
+				then[group][index]["tended"] = false
 				then[group][index]["hp"] = minf(then[group][index]["hp"], save.get(group)[index].max_hp())
 		for key: String in then:
 			_expect(now[key] == then[key], "its %s is the same: %s, was %s" % [key, now[key], then[key]])
@@ -374,6 +389,7 @@ func _sample() -> SaveData:
 	newt.equip([&"undertow", &"pond_slap", &"still_pool"])
 	newt.experience = 321
 	newt.status = &"poisoned"
+	newt.has_tended = true
 	save.party = [ampust, newt]
 	var mossling := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 6, "Button")
 	mossling.experience = 5

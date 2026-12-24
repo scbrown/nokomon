@@ -35,4 +35,5 @@ func _ready() -> void:
 	for failure in failures:
 		print("smoke: ", failure)
 	print("smoke: checked %d files in %d folders, %d failure(s)" % [files.size(), folders.size(), failures.size()])
+	Sound.fall_silent()
 	get_tree().quit()

@@ -4,6 +4,8 @@ extends Button
 
 const PORTRAIT_SIZE := 96
 const ICON_SIZE := 32
+## A cosmetic on a hand-drawn creature has the pixels of an evolved one on its card.
+const HAND_DRAWN_PIXEL := PORTRAIT_SIZE / 48.0
 ## Dark enough for the light numbers that are written across the bars.
 const HP_HIGH := Color("#396858")
 const HP_HALF := Color("#926741")
@@ -46,7 +48,8 @@ func show_creature(value: CreatureInstance, tag_text := "") -> void:
 	if creature == null:
 		return
 	_portrait.display(creature.definition, creature.cosmetics)
-	_trim_portrait()
+	if CreaturePortrait.is_hand_drawn(creature.definition):
+		_portrait.fit_hand_drawn(HAND_DRAWN_PIXEL, true)
 	_name.text = creature.nickname
 	_species.text = "%s  Lv %d" % [creature.definition.species_name, creature.level]
 	_fill_icons()
@@ -104,18 +107,6 @@ func _build_content() -> void:
 	_ignore_mouse(margin)
 
 
-## The large, hand-drawn sprites have wide empty edges, and nobody who has one
-## can wear anything yet: show only what is drawn.
-func _trim_portrait() -> void:
-	var texture := creature.definition.battle_texture
-	if texture.get_height() <= VisibleCreature.LARGEST_PIXEL_ART:
-		return
-	var trimmed := AtlasTexture.new()
-	trimmed.atlas = texture
-	trimmed.region = texture.get_image().get_used_rect()
-	_portrait.texture = trimmed
-
-
 func _fill_icons() -> void:
 	for child in _icons.get_children():
 		_icons.remove_child(child)
@@ -126,6 +117,10 @@ func _fill_icons() -> void:
 		_add_label(_icons, &"SmallBrassLabel").text = "Fainted"
 	elif not creature.status.is_empty():
 		_add_icon(load("res://assets/gen/battle/status_%s.png" % creature.status))
+	# Who can heal a friend between battles, and who has done so since the last rest.
+	if not creature.is_fainted() and Tending.move_of(creature) != null:
+		var look := &"SmallBrassLabel" if creature.has_tended else &"SmallLabel"
+		_add_label(_icons, look).text = "Has tended" if creature.has_tended else "Can tend"
 
 
 func _add_icon(texture: Texture2D) -> void:

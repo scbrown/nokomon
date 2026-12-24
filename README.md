@@ -44,8 +44,8 @@ save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
 
-The web build is 40.3 MB, of which the engine is 39.5 MB and the game 0.5 MB; a
-host that compresses sends 10.5 MB. The first frame came after about 3.3 s from the
+The web build is 41.7 MB, of which the engine is 39.5 MB and the game 1.9 MB; a
+host that compresses sends 11.7 MB. Sound is 0.9 MB of both. The first frame came after about 3.3 s from the
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
@@ -241,7 +241,10 @@ animation of a creature or the familiar, and each accessory's origin and point. 
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
 through its animation without a combined sprite for every pairing. Only round
 creatures have their own cuts of what is worn at the neck, in
-`art/pxl/accessories/neckwear_cuts.pxl`:
+`art/pxl/accessories/neckwear_cuts.pxl`. Ampust and Srmimilghel, which the owner drew
+on a finer grid, have their points in `assets/creatures/<id>/points.json`, in the
+pixels of their pictures, and their cuts in `hand_drawn_cuts.pxl`. Their pictures are
+never changed:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")
@@ -261,10 +264,13 @@ Use a cosmetic from the satchel, or OUTFIT in the party screen, to dress a frien
 or the familiar, which has its own card there. Each point holds one cosmetic, and
 cosmetics do not change stats. They are drawn in the party screen, in battle, in the
 sanctuary and on the familiar at the player's side. A wild creature wears nothing,
-whatever a friend of its species wears. Ampust has no attachment points, so it wears
-nothing either.
+whatever a friend of its species wears.
 
 ![A dressed Mossling and a bare wild one in battle](design/verification/cosmetics/friend-and-wild-battle-1280.png)
+
+Ampust and Srmimilghel in every cosmetic, cut out of the running game:
+
+![Ampust and Srmimilghel in six cosmetics in battle](design/verification/four-promises/battle-1280.png)
 
 [The familiar](design/verification/cosmetics/familiar-dark.png) with each cosmetic,
 standing, walking and resting in each direction, and
@@ -360,6 +366,28 @@ godot --headless --path . --script tests/test_menus.gd
 godot --headless --path . --script tests/test_story_guide.gd
 godot --headless --path . --script tests/test_closing.gd
 godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
+```
+
+## Sound
+
+Every sound is made by `scripts/make_sounds.py`, which needs only Python: ten calls,
+eleven strikes, battles, steps, doors, menus, nine places and two melodies. The files
+are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
+from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
+in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
+
+Nobody has judged by ear yet how it sounds. What was measured, a list of what is heard
+during a walk and a battle, and a recording of it are in
+[`design/verification/sound/`](design/verification/sound).
+
+![The spectra of all calls](design/verification/sound/calls.png)
+
+```sh
+python3 scripts/make_sounds.py            # make them all again
+python3 tests/test_sounds.py
+godot --headless --path . --script tests/test_sound.gd
+tests/tools/measure_sounds.py <folder>    # needs numpy and Pillow
+godot --headless --path . --script res://tests/tools/record_sound.gd -- <folder>
 ```
 
 ## Hand-drawn art sources

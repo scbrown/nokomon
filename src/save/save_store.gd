@@ -60,7 +60,8 @@ func _load_previous() -> SaveData:
 	var save := SaveData.decode(_read_json(_previous_path()))
 	if save.problem != SaveData.Problem.NONE or DirAccess.copy_absolute(_previous_path(), path) != OK:
 		return null
-	notice += " This is the game as you last opened it."
+	# Three rows are all the start menu has room for beside its buttons.
+	notice = "Your save could not be read. This is the game as you last opened it."
 	return save
 
 

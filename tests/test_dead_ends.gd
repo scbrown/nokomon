@@ -61,8 +61,8 @@ func _test_beating_the_newcomer() -> void:
 func _test_two_keys_in_a_menu() -> void:
 	var main := await _open_main({})
 	await _press([KEY_ESCAPE])
-	await _press([KEY_DOWN])
-	await _press([KEY_DOWN])
+	for step in main.pause._list._buttons.keys().find(PauseMenu.LEAVE):
+		await _press([KEY_DOWN])
 	_expect(main.pause._list._buttons.keys()[main.pause._list._selected()] == PauseMenu.LEAVE, "about to leave")
 	await _press([KEY_F, KEY_ENTER])
 	_expect(current_scene is StartMenu, "back at the start menu")
