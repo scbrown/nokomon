@@ -3637,6 +3637,16 @@ scale = 1
 sprite = "skill_glide"
 out = "assets/gen/skill_glide.png"
 
+[[images]]
+scale = 1
+sprite = "skill_reveal"
+out = "assets/gen/skill_reveal.png"
+
+[[images]]
+scale = 1
+sprite = "skill_listen"
+out = "assets/gen/skill_listen.png"
+
 # === set: the old ones ===
 [[images]]
 scale = 1

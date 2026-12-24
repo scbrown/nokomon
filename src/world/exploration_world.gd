@@ -20,6 +20,8 @@ const WORLD_SIZE := Vector2i(2880, 1088)
 const EDGE_MARGIN := 12.0
 ## The same at the upper edge, where the player's whole picture stands above that place.
 const HEAD_ROOM := 60.0
+## Between two trees and the rocks of the Hollow. The only way in was along the upper edge.
+const NOOK := Rect2(1842, 0, 78, 72)
 ## The player reaches what is near them, and then a little farther the way they look.
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 const FEATURES_FOLDER := "res://src/world/features/"
@@ -109,7 +111,7 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	for feature in _features:
 		feature.setup()
 	# The world may have changed since the game was closed.
-	var place := player.position
+	var place := _below_the_edge(player.position)
 	for feature in _features:
 		place = feature.wakes_at(place)
 	if place != player.position:
@@ -251,6 +253,20 @@ func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
 	return from
 
 
+## Somebody may have saved closer to the upper edge than one can go now, above a tree or the
+## rocks. They wake at the nearest open place below.
+func _below_the_edge(place: Vector2) -> Vector2:
+	if _inside_world(place, place) == place:
+		return place
+	for distance in range(0, 240, 12):
+		for side: float in [0.0, -1.0, 1.0]:
+			for down in range(0, distance + 1, 12):
+				var open := _inside_world(place, place) + Vector2(side * (distance - down), down)
+				if _inside_world(open, place) == open and not _is_blocked(open) and not NOOK.has_point(open):
+					return open
+	return place
+
+
 ## Inside the farms for whoever comes `from` there, else inside town and forest.
 func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
 	var area := FarmsLayout.AREA if is_at_farms(from) else Rect2(Vector2.ZERO, WORLD_SIZE)
@@ -259,7 +275,7 @@ func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
 
 
 func _is_blocked(position_value: Vector2) -> bool:
-	if _scenery.blocks(position_value):
+	if NOOK.has_point(position_value) or _scenery.blocks(position_value):
 		return true
 	for feature in _features:
 		if feature.blocks(position_value):

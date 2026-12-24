@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-80 lines, 6021 letters, about 8 minutes.
+81 lines, 6081 letters, about 8 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/ditch` | 60 | 5 | Push the stone out of the ditch at the farms, by the barley. |
 | `narration/guide/glide` | 57 | 5 | By day, watch the birds on the railway bank at the farms. |
 | `narration/guide/cleft` | 59 | 5 | In the evening, cross the cleft in the north of the Hollow. |
+| `narration/guide/listen` | 60 | 5 | Stand still beside Antlermoth in the Hollow, and take turns. |
 | `narration/guide/free_play` | 61 | 5 | Look around Brassleaf and Fernwood, and see what has changed. |
 | `narration/guide/friend_srmimilghel` | 57 | 5 | Tire the wide one in mid Fernwood, then offer it a treat. |
 | `narration/guide/friend_cindervole` | 60 | 5 | Tire the sooty one in south Fernwood, then offer it a treat. |

@@ -242,8 +242,9 @@ func _check_listening() -> void:
 				var label := "%s_listen %s %d" % [look, name, index]
 				_expect(_lit(young) == _lit(silver) and _count(young, EARTH) == _count(silver, EARTH) and _count(young, DEEP) == _count(silver, DEEP), label + " keeps what it had")
 				_expect(_same_shape(young, silver), label + " keeps its shape")
-				# With its nose on the ground and seen from behind, its head is behind its back.
-				if name != "sniff_up":
+				# With its nose on the ground or its shoulder to a stone, and seen from behind,
+				# its head is behind its back.
+				if name not in [&"sniff_up", &"push_up"]:
 					_expect(_count(silver, SILVER) >= _count(young, SILVER) + 6, label + " shows it")
 		_expect(_count(Familiar.portrait_of(look + "_listen").get_image(), SILVER) >= 100, "and in the portrait" + look)
 

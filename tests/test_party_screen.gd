@@ -485,17 +485,13 @@ func _test_everything_fits() -> void:
 	_expect(_texts(_screen._side).any(func(text: String) -> bool: return text.begins_with("Glow: ")), "what it has learned")
 	for fact: StringName in Familiar.MARKS.values():
 		_session.world_state.set_fact(fact, true)
-	# One more than there are now, with the longest name so far.
-	var catalog := ContentCatalog._folder("adaptations")
-	var next: AdaptationDefinition = ContentCatalog.adaptation(&"glide").duplicate()
-	next.display_name = "Hear Old Voices"
-	catalog[&"next"] = next
+	# The vision names these eight, and there is room for as many.
 	_screen.open_party()
 	_screen._familiar_card.grab_focus()
 	await _settle()
 	_check_frame("familiar with everything learned")
 	var skills := _screen._skills.get_children()
-	_expect(skills.size() == ContentCatalog.adaptations().size() and skills.size() >= 7, "a sign for each thing: %d" % skills.size())
+	_expect(skills.size() == ContentCatalog.adaptations().size() and skills.size() == 8, "a sign for each thing: %d" % skills.size())
 	var side := _screen._side.get_global_rect()
 	for index in skills.size():
 		var adaptation := ContentCatalog.adaptations()[index]
@@ -503,6 +499,7 @@ func _test_everything_fits() -> void:
 		button.grab_focus()
 		await _settle()
 		_expect(button.text == adaptation.display_name and (button.get_child(0) as TextureRect).texture == adaptation.sign_picture(), "%s has a sign and a name" % adaptation.id)
+		_expect(adaptation.sign_picture() != null, "%s has a picture for its sign" % adaptation.id)
 		_expect(side.encloses(button.get_global_rect()), "%s is on the page" % adaptation.id)
 		_expect(_screen._skill_words.text == "%s: %s" % [adaptation.display_name, adaptation.description], "and is explained: %s" % _screen._skill_words.text)
 		_expect(_texts(_screen._side).filter(func(text: String) -> bool: return ": " in text).size() == 1, "but no other one")
@@ -515,7 +512,6 @@ func _test_everything_fits() -> void:
 	(skills.back() as Button).grab_focus()
 	await _press("down")
 	_expect(root.gui_get_focus_owner() in _screen._rows, "below the last are the actions")
-	catalog.erase(&"next")
 	_screen.open_sanctuary()
 	await _settle()
 	_check_frame("sanctuary")
