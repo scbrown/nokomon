@@ -22,6 +22,58 @@
           3
         ]
       },
+      "cuts": {
+        "cindervole": {
+          "origin": [
+            10,
+            0
+          ],
+          "size": [
+            20,
+            9
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            15,
+            2
+          ],
+          "size": [
+            35,
+            13
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            6,
+            0
+          ],
+          "size": [
+            17,
+            11
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            13,
+            1
+          ],
+          "size": [
+            36,
+            12
+          ]
+        },
+        "mossling": {
+          "origin": [
+            9,
+            0
+          ],
+          "size": [
+            18,
+            9
+          ]
+        }
+      },
       "origin": [
         5,
         1
@@ -64,6 +116,58 @@
           5
         ]
       },
+      "cuts": {
+        "cindervole": {
+          "origin": [
+            11,
+            0
+          ],
+          "size": [
+            22,
+            10
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            16,
+            2
+          ],
+          "size": [
+            37,
+            15
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            7,
+            1
+          ],
+          "size": [
+            19,
+            12
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            14,
+            2
+          ],
+          "size": [
+            38,
+            12
+          ]
+        },
+        "mossling": {
+          "origin": [
+            10,
+            0
+          ],
+          "size": [
+            20,
+            8
+          ]
+        }
+      },
       "origin": [
         4,
         0
@@ -84,6 +188,58 @@
           13,
           4
         ]
+      },
+      "cuts": {
+        "cindervole": {
+          "origin": [
+            11,
+            0
+          ],
+          "size": [
+            22,
+            9
+          ]
+        },
+        "kilnvole": {
+          "origin": [
+            16,
+            2
+          ],
+          "size": [
+            37,
+            13
+          ]
+        },
+        "mirewarden": {
+          "origin": [
+            7,
+            1
+          ],
+          "size": [
+            19,
+            11
+          ]
+        },
+        "mossbarrow": {
+          "origin": [
+            14,
+            2
+          ],
+          "size": [
+            38,
+            11
+          ]
+        },
+        "mossling": {
+          "origin": [
+            10,
+            0
+          ],
+          "size": [
+            20,
+            8
+          ]
+        }
       },
       "origin": [
         6,

@@ -234,7 +234,9 @@ when it turns its back.
 writes `assets/gen/creature_points.json`: one per-frame track per point for each
 animation of a creature or the familiar, and each accessory's origin and point. `AttachmentPoints`
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
-through its animation without a combined sprite for every pairing:
+through its animation without a combined sprite for every pairing. Only round
+creatures have their own cuts of what is worn at the neck, in
+`art/pxl/accessories/neckwear_cuts.pxl`:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")

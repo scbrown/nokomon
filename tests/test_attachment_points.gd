@@ -42,7 +42,9 @@ func _run() -> void:
 				)
 				_expect(position != null, "%s places %s" % [id, accessory])
 				if position != null:
-					var art := _image(AttachmentPoints.accessory_texture_path(StringName(accessory)))
+					var art := _image(AttachmentPoints.accessory_texture_path(
+						AttachmentPoints.accessory_picture(accessory, id, &"idle")
+					))
 					_expect(_overlaps(image, art, position), "%s on %s frame %d" % [accessory, id, frame])
 	_test_familiar()
 	_expect(AttachmentPoints.point(&"brackenewt", &"idle", 9, &"head") == null, "no frame 9")
