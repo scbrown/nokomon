@@ -72,6 +72,9 @@ func _make_strong() -> void:
 func _battle(picture: String) -> void:
 	await _press(KEY_S)
 	await _press(KEY_F)
+	# Until both are in and it is the player's turn.
+	while _main.battle.menu.get_child_count() == 0:
+		await process_frame
 	await _save(picture)
 	while _main.battle.visible or _main.progress.visible or not _main.dialogue.visible:
 		await _press(KEY_ENTER)
