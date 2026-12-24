@@ -4,6 +4,7 @@
 tests/play/play_story.py                     # build the game, then play the web and the Linux build
 tests/play/play_story.py linux --no-build    # only one, with the build that is there
 tests/play/play_story.py --break heal --until pool_before
+tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 ```
 
 It plays the route of `docs/design/mechanics.md` from the start menu to the water
@@ -30,11 +31,13 @@ failed, which shows that the report can say so.
 | `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off |
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
+| `pad_hands.gd` | the same with the buttons and the stick of a gamepad |
 | `way_finder.gd` | the way round everything solid, and round creatures |
 | `battle_mind.gd` | sensible choices in battle |
 
 The player reads the state of the game to decide, and acts only through
-`InputEventKey`. That the keys of a real keyboard reach the game is checked by
+`InputEventKey`, or with `--gamepad` only through `InputEventJoypadButton` and
+`InputEventJoypadMotion`. That the keys of a real keyboard reach the game is checked by
 `tests/tools/smoke_build.py`, which sends them through the window system and the
 browser.
 
@@ -48,11 +51,13 @@ files in `build/` are compared before and after.
 Times in the report are times of play, with time to read every text.
 
 **What it cannot see:** whether something is fun, looks right or sounds right. Look
-at the pictures. It plays one route, with keys only: no gamepad, mouse or touch, and
+at the pictures. It plays one route, with keys or a gamepad: no mouse or touch, and
 not the Windows build.
 
 A small part of the route also runs with the other tests, in
-`tests/test_story_player.gd`.
+`tests/test_story_player.gd`. The whole story with a gamepad alone, at 1280 x 800,
+is `tests/test_gamepad_story.gd`; it leaves out
+what only trains or looks around, unless it takes pictures.
 
 ## Adding a step
 

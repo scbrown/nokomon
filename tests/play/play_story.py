@@ -3,6 +3,7 @@
 
 Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
                                 [--until STEP] [--break STEP]
+                                [--gamepad] [--size WIDTHxHEIGHT]
 
 Builds the game with scripts/build_game.sh, then plays both builds at the same
 time. The report, with a picture of every step, goes to build/play/ or FOLDER.
@@ -12,7 +13,7 @@ What the game does not have yet is listed as skipped and fails nothing.
 The player is tests/play/player.gd and the files beside it. The builds stay as
 they are: an override.cfg next to a copy of the Linux build, or on a page of its
 own for the web build, adds the player as an autoload. It reads the state of the
-game to decide, and acts only through key events.
+game to decide, and acts only through key or gamepad events.
 
 --fixed-fps 60 makes every frame one step of 1/60 s however long it took, so the
 game runs as fast as the machine can and still takes the very same steps. In the
@@ -21,6 +22,9 @@ times in the report are times of play, with the time a person needs to read.
 
 --break STEP drops every key during that step. The step has to be reported as
 failed; this shows that the report is not simply always content.
+
+--gamepad plays with the buttons and the stick of a gamepad alone, and --size gives
+the window another size than 1280x720, such as the 1280x800 of a handheld.
 
 Needs what tests/tools/smoke_build.py needs.
 """
@@ -103,7 +107,7 @@ class LinuxPlay(LinuxGame):
 
     def begin(self, order):
         (self.folder / "override.cfg").write_text(override(PLAYER, order))
-        self.launch(self.folder, *FAST)
+        self.launch(self.folder, *FAST, "--resolution", "%dx%d" % smoke_build.SIZE)
 
     def is_running(self):
         return self.game.poll() is None
@@ -222,7 +226,7 @@ def play_build(run, options):
         game = None
         try:
             game = {"web": WebPlay, "linux": LinuxPlay}[run.name](Path(folder))
-            order = {"part": "story"}
+            order = {"part": "story", "gamepad": options.gamepad}
             if options.broken:
                 order["broken"] = options.broken
             if options.until:
@@ -303,7 +307,11 @@ def main():
     parser.add_argument("--report", type=Path, default=ROOT / "build/play", help="the folder for the report")
     parser.add_argument("--until", metavar="STEP", help="stop after this step")
     parser.add_argument("--break", dest="broken", metavar="STEP", help="let no key arrive during this step")
+    parser.add_argument("--gamepad", action="store_true", help="play with a gamepad instead of the keys")
+    parser.add_argument("--size", metavar="WIDTHxHEIGHT", help="of the window, default 1280x720")
     options = parser.parse_args()
+    if options.size:
+        smoke_build.SIZE = tuple(int(side) for side in options.size.split("x"))
     builds = options.builds or ["linux", "web"]
     if set(builds) - {"web", "linux"}:
         parser.error("only the web and linux builds can be played")
