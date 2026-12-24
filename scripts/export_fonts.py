@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).resolve().parent.parent / "assets/fonts"
 # Size of the drawing in pixels, and the room above and below the base line. It
 # holds capitals with accents.
-FONTS = {"Galmuri7": (8, 10, 2), "Galmuri9": (10, 12, 2), "Galmuri11": (12, 15, 3)}
+FONTS = {"Galmuri7": (8, 10, 2), "Galmuri9": (10, 12, 2), "Galmuri11-Bold": (12, 15, 3)}
 # Latin, Greek and Cyrillic, punctuation, currencies and a few signs.
 BLOCKS = [
     (0x20, 0x7E), (0xA0, 0x17F), (0x218, 0x21B), (0x386, 0x3CE), (0x400, 0x45F), (0x490, 0x491),
@@ -63,7 +63,7 @@ def export(name: str, folder: Path) -> None:
     picture = name.lower() + ".png"
     Image.merge("RGBA", (white, white, white, sheet)).save(OUT / picture, optimize=True)
     head = [
-        f'info face="{name}" size={size} bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1'
+        f'info face="{name}" size={size} bold={int("Bold" in name)} italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1'
         " padding=0,0,0,0 spacing=1,1 outline=0",
         f"common lineHeight={height} base={above} scaleW={sheet.width} scaleH={sheet.height} pages=1 packed=0"
         " alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4",

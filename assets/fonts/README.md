@@ -7,7 +7,7 @@ Open Font License 1.1 ([OFL.txt](OFL.txt)). The licence is exported with the gam
 | --- | --- | --- |
 | `galmuri7.fnt` | 8 pixels | 16 for tags and small lines, 32 and 40 for titles |
 | `galmuri9.fnt` | 10 pixels | 20 for most text; 10 in the battle, whose view is shown at 2x |
-| `galmuri11.fnt` | 12 pixels | 24 for the dialogue, menus and headings |
+| `galmuri11-bold.fnt` | 12 pixels | 24 for the dialogue, menus and headings; the bold cut |
 
 The files here are changed from the original: only the Latin, Greek and Cyrillic letters,
 digits and signs are kept, as pictures of exactly the pixels that were drawn. Greek and

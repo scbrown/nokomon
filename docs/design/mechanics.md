@@ -649,12 +649,13 @@ The font is Galmuri, a free pixel font (SIL OFL 1.1; `assets/fonts/README.md`). 
 battle had Open Sans without smoothing, which was never drawn for so few pixels: its
 stems vary and small letters close up. Galmuri is drawn pixel by pixel at several sizes, so
 small and large text are one hand, and it has the letters of all European languages for
-names. Pixel Operator (CC0) lacks many of those, among them Ł, Ğ and Ş, and the other
+names. At 24 it is the bold cut: the regular one has strokes of one pixel there too, which
+looks thin in the long lines of the dialogue. Pixel Operator (CC0) lacks many of those, among them Ł, Ğ and Ş, and the other
 free fonts looked at have one size only or are harder to read in long lines.
 
 - A pixel of a letter is 2 x 2 units, so it is whole at 1280 x 720 and at 640 x 360;
   titles have 4 x 4 or more. Allowed sizes are therefore 16 and 32 or 40 (`galmuri7`),
-  20 (`galmuri9`) and 24 (`galmuri11`). The battle's view is shown at 2x and has 10 (`galmuri9`).
+  20 (`galmuri9`) and 24 (`galmuri11-bold`). The battle's view is shown at 2x and has 10 (`galmuri9`).
   At 1920 x 1080 the interface is drawn at 4/3, so there the strokes of letters are 2 or
   3 screen pixels wide. Letters of 3 units would be half as large again, and no
   screen has the room.
