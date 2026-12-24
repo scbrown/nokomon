@@ -62,6 +62,7 @@ var _houses: Dictionary[String, Sprite2D] = {}
 func _init() -> void:
 	name = "Scenery"
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	_lay_ground()
 	_lay_floor()
 	_lay_hollow_edge(self, 0, ExplorationWorld.WORLD_SIZE.y)
@@ -73,7 +74,10 @@ func _init() -> void:
 
 ## True inside the base of something solid, and in a thicket.
 func blocks(place: Vector2) -> bool:
-	return _solid.any(func(base: Rect2) -> bool: return base.has_point(place))
+	for base in _solid:
+		if base.has_point(place):
+			return true
+	return false
 
 
 ## Somebody is at home in this house, or nobody.

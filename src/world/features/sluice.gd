@@ -70,6 +70,7 @@ var _run := -1
 
 func setup() -> void:
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	for feet in TREES:
 		_plant_tree(feet)
 	for index in ROOT_COLUMNS.size():

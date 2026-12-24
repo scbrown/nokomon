@@ -145,6 +145,7 @@ static func is_wood(world_place: Vector2) -> bool:
 
 func _ready() -> void:
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	var ground := Node2D.new()
 	ground.z_index = WorldScenery.GROUND_Z
 	ground.draw.connect(func() -> void: ground.draw_rect(Rect2(at(AROUND.position), AROUND.size * PIXEL), SHADE))

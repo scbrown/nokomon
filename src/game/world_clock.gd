@@ -16,6 +16,9 @@ const SECONDS_FACT := &"clock_seconds"
 ## Seconds of walking about. The morning goes on until the evening.
 const LENGTHS: Dictionary[Part, float] = {Part.MORNING: 360.0, Part.EVENING: 180.0, Part.NIGHT: 240.0}
 const DAY_SECONDS := 780.0
+## The same as start_of(), for part(), which everybody asks in every frame.
+const EVENING_STARTS: float = LENGTHS[Part.MORNING]
+const NIGHT_STARTS: float = LENGTHS[Part.MORNING] + LENGTHS[Part.EVENING]
 ## One shower each day, from and until; after the last of these days it goes on with
 ## the first. So everybody who comes out in the rain comes out every day, and in four
 ## days it has rained in the morning, in the evening and at night.
@@ -100,9 +103,9 @@ static func start_of(wanted: Part) -> float:
 
 
 func part() -> Part:
-	if seconds >= start_of(Part.NIGHT):
+	if seconds >= NIGHT_STARTS:
 		return Part.NIGHT
-	return Part.EVENING if seconds >= start_of(Part.EVENING) else Part.MORNING
+	return Part.EVENING if seconds >= EVENING_STARTS else Part.MORNING
 
 
 func is_night() -> bool:

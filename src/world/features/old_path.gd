@@ -96,6 +96,7 @@ var _spores: Sprite2D
 
 func setup() -> void:
 	y_sort_enabled = true
+	marks_in = FarmsLayout.AREA
 	var layer := CanvasLayer.new()
 	layer.layer = 0
 	add_child(layer)

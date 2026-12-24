@@ -125,13 +125,15 @@ func try_interact() -> bool:
 ## Where the mark hangs over whoever would answer the interact key now, or
 ## WorldFeature.NOBODY. It asks in the order of try_interact().
 func mark_place() -> Vector2:
+	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
+	var creatures := _wild.close_to(player.position, REACHES[-1])
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
-		for feature in _in_turn():
+		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
 				return mark
-		var creature := _wild.who_answers(place)
+		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
 			return creature.mark_place()
 	for feature in _features:
@@ -140,13 +142,19 @@ func mark_place() -> Vector2:
 	return WorldFeature.NOBODY
 
 
-## The features in the order in which they are asked, without the one who answers last.
-func _in_turn() -> Array[WorldFeature]:
+## The features in the order in which they are asked, without the one who answers last, and
+## without those that have no mark for any place in this area.
+func _in_turn(area := WorldFeature.EVERYWHERE) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
-	for first: bool in [true, false]:
-		for feature in _features:
-			if feature.answers_first() == first and not feature.answers_last():
-				in_turn.append(feature)
+	var later: Array[WorldFeature] = []
+	for feature in _features:
+		if not feature.marks_in.intersects(area) or feature.answers_last():
+			continue
+		if feature.answers_first():
+			in_turn.append(feature)
+		else:
+			later.append(feature)
+	in_turn.append_array(later)
 	return in_turn
 
 
@@ -213,7 +221,9 @@ func limit_step(from: Vector2, to: Vector2) -> Vector2:
 
 ## The same for a wild creature, which stays in its home and off safe ground.
 func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
-	return _slide(from, to.clamp(home.position, home.end), _is_closed_to_creatures)
+	to = to.clamp(home.position, home.end)
+	# Whoever stands still may stay, wherever that is, and most of them do.
+	return to if to == from else _slide(from, to, _is_closed_to_creatures)
 
 
 ## The settlement, the surroundings of the clinic, and the farmyard.
@@ -244,7 +254,12 @@ func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
 
 
 func _is_blocked(position_value: Vector2) -> bool:
-	return _scenery.blocks(position_value) or _features.any(func(feature: WorldFeature) -> bool: return feature.blocks(position_value))
+	if _scenery.blocks(position_value):
+		return true
+	for feature in _features:
+		if feature.blocks(position_value):
+			return true
+	return false
 
 
 func _is_closed_to_creatures(position_value: Vector2) -> bool:

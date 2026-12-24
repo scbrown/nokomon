@@ -98,6 +98,18 @@ tests/tools/measure_web.py    # processor time of the web build for each minute 
 play, to show that a change costs no pixel. The figures and pictures are in
 [design/verification/drawing](design/verification/drawing/figures.md).
 
+### The scripts of one frame
+
+```sh
+godot --headless --path . --fixed-fps 60 --script res://tests/tools/measure_frame.gd
+```
+
+prints how long each part of the world takes in one frame, in town, in Fernwood and at the
+farms at three hours. `tests/tools/compare_walks.gd` walks through all of them and writes down
+every frame, to show that a change changes nothing that the player sees. The figures are in
+[design/verification/frame-time](design/verification/frame-time/README.md).
+`tests/test_same_moment.gd` holds that nothing answers a frame later.
+
 ## Palette assets
 
 [Pixelsrc](https://github.com/scbrown/pixelsrc) 0.14.1 authors the palettes in

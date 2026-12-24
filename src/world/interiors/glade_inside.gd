@@ -64,6 +64,7 @@ static func is_in(world_place: Vector2, area: Rect2) -> bool:
 
 func _ready() -> void:
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	var far := Node2D.new()
 	far.z_index = WorldScenery.GROUND_Z
 	far.draw.connect(func() -> void: far.draw_rect(Rect2(at(AROUND.position), AROUND.size * PIXEL), SHADE))
