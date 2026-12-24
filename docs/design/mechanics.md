@@ -292,7 +292,16 @@ refuse an invalid set. A new instance knows every move up to its level and equip
 the latest three techniques and the latest Instinct (**Proposal**).
 
 A save is version 2: party, sanctuary, satchel, world facts and position. `tended` may be
-missing for a creature, as in saves from before friends could tend each other.
+missing for a creature, as in saves from before friends could tend each other. A won battle
+against the rival or the guardian is a fact before the summary shows, so that it is in
+the same save as the EXP.
+
+`SaveStore` never writes over a save it cannot use. Each save that loads is copied to
+`save.previous.json`; when the save is damaged, the game goes on from that copy and says
+so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). A save
+from a newer version is only moved aside. In a browser each tab has its own copy of the
+files, so only the tab that saved or loaded last may save (`SaveTabs`); the other one
+says that the page must be loaded again (**Proposal**).
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -793,6 +802,10 @@ A new sound is a function and a line in `SOUNDS` in the script, then
 hand, and nothing that it made is in the game or in the repository.
 
 ## Proof
+
+`tests/test_random_walk.gd` plays with random inputs and looks for engine errors, a held
+player and saves that do not load again. For a longer look:
+`godot --headless --path . --fixed-fps 60 --script res://tests/tools/random_walker.gd -- SEED INPUTS`.
 
 A rule needs a test in `tests/`. A mechanic also needs a picture or recording
 from the running game in `design/verification/<name>/`. Tests never use a

@@ -207,6 +207,10 @@ func _test_satchel() -> void:
 		satchel.show_status(text)
 		await _settle()
 		_check_fit(satchel, text)
+	for text: String in [SaveStore.NOT_SAVED, SaveStore.OUTDATED]:
+		satchel.show_status(text)
+		await _settle()
+		_check_fit(satchel, text)
 	_main._close_inventory()
 
 
@@ -272,7 +276,46 @@ func _test_menus() -> void:
 	await _settle()
 	_check_fit(menu, "sound in the start menu")
 	_check_looks(menu)
+	await _test_save_notices(menu)
 	menu.free()
+
+
+## What the store says when a save does not load, as the start menu and then the game
+## show it. The first goes on from an older copy; after the others there is no save, and
+## no button to continue.
+func _test_save_notices(menu: StartMenu) -> void:
+	var store := menu.store
+	var save := SaveData.new()
+	save.party = [CreatureInstance.new(ContentCatalog.creature(&"mossling"), 5, LONGEST_NAME)]
+	save.region = ExplorationWorld.REGION_ID
+	store.write(save)
+	store.load_save()
+	var file := FileAccess.open(store.path, FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
+	menu._save = store.load_save()
+	var notices: Array[String] = [store.notice]
+	menu._show_first_page()
+	await _settle()
+	_check_fit(menu, "a damaged save")
+	menu._save = null
+	var others: Array[String] = _texts(["res://src/save/save_store.gd"]).filter(
+		func(text: String) -> bool: return not text.contains(LONGEST_NAME)
+	)
+	for reason: String in ["could not be read", "is from a newer version", "has content this version does not know"]:
+		others.append("Your save %s. It is kept as save.aside-10.json." % reason)
+		others.append("Your save %s, so saving is off to protect it." % reason)
+	for text in others:
+		notices.append(text)
+		store.notice = text
+		menu._show_first_page()
+		await _settle()
+		_check_fit(menu, text)
+	for text in notices:
+		_main.notice.text = text
+		_main.notice._fit()
+		await _settle()
+		_expect(_main.notice.get_line_count() <= 3 and _main.notice.get_global_rect().end.x <= 1280 - 24, "at most three rows: %s" % text)
 
 
 ## The boxes of the battle. What stands on its buttons is measured by
