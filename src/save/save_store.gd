@@ -60,7 +60,7 @@ func _load_previous() -> SaveData:
 	var save := SaveData.decode(_read_json(_previous_path()))
 	if save.problem != SaveData.Problem.NONE or DirAccess.copy_absolute(_previous_path(), path) != OK:
 		return null
-	notice += " You go on from when you last opened the game."
+	notice += " This is the game as you last opened it."
 	return save
 
 

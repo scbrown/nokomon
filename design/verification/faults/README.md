@@ -10,7 +10,7 @@ the start menu said nothing about forbidden storage.
 | Fault | Now | Test |
 | --- | --- | --- |
 | Closing the game on the summary after the rival or the guardian kept the EXP but not the victory, so the battle could be won again and again. | The victory is in the same save as the EXP. | `test_closing_the_game.gd` |
-| A damaged or cut save lost the whole game; it was only put aside. | The game goes on as it was when it was last opened, and says so. The damaged file is kept. | `test_save_store.gd`, `test_save_continue.gd` |
+| A damaged or cut save lost the whole game; it was only put aside. | The game goes on as it was when it was last opened, and says so. The damaged file is kept. [Picture](damaged-save.png) | `test_save_store.gd`, `test_save_continue.gd` |
 | Two browser tabs: the older one wrote over what the newer one had saved. | Only the tab that loaded or saved last may save. The other says that the page must be loaded again. [Picture](two-tabs-behind.png) | `test_save_store.gd`, `tests/tools/browser_saves.py` |
 | A browser that forbids storage: the game was gone with the page, without a word. | The start menu and the game say so. [Picture](storage-forbidden.png) | the same two |
 | A save that failed while the satchel was open: "Sorted tools alphabetically." hid the message. [Before](two-tabs-before.png) | The failure is what stays on the screen. | `test_save_continue.gd` |
@@ -28,7 +28,7 @@ the start menu said nothing about forbidden storage.
   exist. One wrong letter at 2000 random places never raises an error. (`test_save_store.gd`)
 - Two keys in the same frame in the pause and start menus, no treats left, nobody who can
   battle. (`test_dead_ends.gd`)
-- The exported web and Linux builds hold all 495 resources. (`tests/tools/smoke_build.py`)
+- The exported web and Linux builds hold all their resources. (`tests/tools/smoke_build.py`)
 
 ## Random inputs
 
@@ -37,9 +37,10 @@ the start menu said nothing about forbidden storage.
 again and must be able to walk. It fails on an engine error, on a player who is held, on a
 save that does not load the same again, on a friend who is in two places.
 
-**20,132 inputs in 248 games without a fault**: seeds 1 to 4 with 5,000 inputs each. Together they
+**20,132 inputs in 248 games without a fault**: seeds 1 to 4 with 5,000 inputs each, before the
+new lettering and the touch controls came in; seed 1 of the suite was played again with them. Together they
 saw 105 battles (43 won, 28 lost, 8 friends made), 467 talks and 6 closing scenes. The suite plays
-seed 1 with 1,300 inputs in about 8 seconds.
+seed 1 with 1,300 inputs in 8 to 10 seconds.
 
 It can find faults: with the line in `main.gd` removed that lets the player walk after a
 talk, it reports "the player is held and nothing takes a key" within 160 inputs. It also
@@ -57,4 +58,4 @@ looks, and it plays the project and not an exported build.
 3. **Two tests depend on the speed of the machine.** On a very busy one `test_familiar.gd`
    failed once ("around them") and passed alone, and `test_clinic_inside.gd` failed once
    ("nobody walks away in the fade"): it counts physics frames while the fade runs by the
-   clock, so the player may be inside already.
+   clock, so the player may be inside already. It passed alone, too.

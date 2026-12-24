@@ -44,8 +44,8 @@ func _show_first_page() -> void:
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"
 	_list.show_options(options)
-	var lines: PackedStringArray = [store.notice, describe(_save) if _save != null else ""]
-	_say("\n".join(lines).strip_edges())
+	# There is no room for both.
+	_say(store.notice if not store.notice.is_empty() or _save == null else describe(_save))
 
 
 ## The careful answer comes first, so that pressing on by habit changes nothing.
