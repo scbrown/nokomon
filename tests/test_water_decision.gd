@@ -149,8 +149,10 @@ func _check_newcomer(main: Main) -> void:
 	var said := {}
 	while main.battle.menu.get_child_count() == 0:
 		said[main.battle._label_of(main.battle._message).text] = true
+		if main.battle._sign.text.contains("GO ON"):
+			await _press(KEY_F)
 		await process_frame
-	_expect(said.has("The wild Mirewarden does not want your food."), "it refuses food in words: %s" % [said.keys()])
+	_expect(said.has("The wild Mirewarden does not want your food. It means to stay here."), "it refuses food in words: %s" % [said.keys()])
 	# Strong enough to strike first and to stand.
 	var leader := main.battle.state.active(0)
 	leader.level = 20

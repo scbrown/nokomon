@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	if _newcomer != null and _newcomer.can_answer(player_position):
+	if _newcomer != null and _newcomer.is_in_reach(player_position):
 		return _newcomer.mark_place()
 	return TRACKS_MIDDLE + TRACKS_MARK if player_position.distance_to(TRACKS_MIDDLE) <= REACH else NOBODY
 

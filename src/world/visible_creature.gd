@@ -80,17 +80,23 @@ func _ready() -> void:
 
 ## `from` is where the player stands, or a place a little ahead of them.
 func interact(from := Vector2.INF) -> bool:
-	if not can_answer(from):
+	if not is_in_reach(from):
 		return false
 	start_encounter()
 	return true
 
 
-func can_answer(from := Vector2.INF) -> bool:
+## Whether somebody who stands here can meet it by hand now.
+func is_in_reach(from := Vector2.INF) -> bool:
 	var is_near := _player_nearby or (monitoring and feet().distance_to(from) <= WildCreatures.TOUCH_RADIUS)
 	if not is_near or is_away or self_modulate.a < CLEAR or not is_visible_in_tree():
 		return false
 	return behavior_rules == null or behavior_rules.can_be_met()
+
+
+## It has come over by itself and waits, with a heart over its head.
+func waits_for_player() -> bool:
+	return behavior_rules != null and behavior_rules.state == CreatureBehavior.State.WAIT
 
 
 ## The place for a mark: over its head, and over the sign that hangs there.
@@ -149,6 +155,11 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	if _sign.position.y != over_it:
 		_sign.position.y = over_it
 	_sign.show_state(state, behavior_rules.seconds)
+
+
+## Lean over to something, and back again. For a creature that stands still.
+func nod(down: bool) -> void:
+	_pose(_faces_right, Vector2i(0, 1) if down else Vector2i.ZERO, 1 if down else 0)
 
 
 func _shivers(state: CreatureBehavior.State) -> bool:

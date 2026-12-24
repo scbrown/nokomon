@@ -91,6 +91,8 @@ func _use(item_id: StringName, picture: String) -> void:
 
 func _menu() -> void:
 	while _main.battle.menu.get_child_count() == 0:
+		# A refusal waits for a key.
+		_main.battle._skips = _main.battle._skips or _main.battle._sign.text.contains("GO ON")
 		await process_frame
 
 

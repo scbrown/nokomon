@@ -102,6 +102,7 @@ func _go_in() -> void:
 
 func _heal() -> void:
 	var session := _main.session
+	session.world_state.set_fact(_clinic.LETTER_CAME, true)
 	var player := _main.world.player
 	player.position = ClinicInside.at(Vector2(218, 276))
 	await _physics(4)
@@ -180,11 +181,16 @@ func _sanctuary() -> void:
 		await _press(KEY_F)
 		_expect(_main.dialogue.visible and _main.dialogue._speaker.text == guest.friend.nickname, "%s answers" % guest.friend.nickname)
 		_expect(_main.dialogue._message.text.contains(guest.friend.nickname), "with a line")
+		_expect(_main.dialogue._message.text.contains("shelter"), "that says where it can be asked to come along")
 		_expect(not _main.battle.visible, "and does not battle")
 		var stood := guest.feet()
 		await _physics(30)
 		_expect(guest.feet() == stood, "standing still meanwhile")
 		await _press(KEY_F)
+
+	for behavior: String in _clinic.GREETINGS:
+		for line: String in _clinic.GREETINGS[behavior]:
+			_expect(line.contains("shelter"), "%s: %s" % [behavior, line])
 
 	# Who leaves or changes clothes does so at once.
 	_expect(session.exchange(session.party.size(), 1), "one friend comes along")

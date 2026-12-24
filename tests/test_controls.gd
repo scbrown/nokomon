@@ -27,6 +27,10 @@ const WAYS := {
 }
 
 var failures := 0
+## The line after the name and the entrance of the first friend; what the doctor says at first.
+const AFTER_NAME := 4
+const FIRST_TALK := 3
+
 var main: Main
 var touch: TouchControls
 
@@ -62,13 +66,16 @@ func _play_with_keys() -> void:
 		await _key(KEY_F)
 	_expect(_naming() != null, "keys: the familiar is named")
 	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
+	await _settle_name()
 	await _key(KEY_ENTER)
-	await _key(KEY_F)
+	for line in AFTER_NAME:
+		await _key(KEY_F)
 	_expect_text(main.prompt, "WASD  MOVE    F  INTERACT    TAB  SATCHEL    P  PARTY    ESC  PAUSE")
 	await _walk_to_doctor(func(way: Vector2, held: bool) -> void: _send_key(WALK_KEYS[way], held))
 	await _key(KEY_F)
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "keys: the doctor talks")
-	await _key(KEY_F)
+	for line in FIRST_TALK:
+		await _key(KEY_F)
 	_expect(not main.dialogue.visible, "keys: the talk is finished")
 	await _key(KEY_TAB)
 	_expect(main.inventory.visible, "keys: the satchel opens")
@@ -97,8 +104,10 @@ func _play_with_gamepad() -> void:
 	await _button(JOY_BUTTON_A)
 	await _button(JOY_BUTTON_A)
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
+	await _settle_name()
 	await _button(JOY_BUTTON_START)
-	await _button(JOY_BUTTON_A)
+	for line in AFTER_NAME:
+		await _button(JOY_BUTTON_A)
 	_expect_text(main.prompt, "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    START  PAUSE")
 	# The stick to the sides, and the cross up and down.
 	await _walk_to_doctor(func(way: Vector2, held: bool) -> void:
@@ -109,7 +118,8 @@ func _play_with_gamepad() -> void:
 	)
 	await _button(JOY_BUTTON_A)
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "gamepad: the doctor talks")
-	await _button(JOY_BUTTON_A)
+	for line in FIRST_TALK:
+		await _button(JOY_BUTTON_A)
 	_expect(not main.dialogue.visible, "gamepad: the talk is finished")
 	await _button(JOY_BUTTON_Y)
 	_expect_text(main.inventory._sort_button, "START  SORT")
@@ -146,6 +156,8 @@ func _play_by_touch() -> void:
 	await _tap(_middle(_naming()._done))
 	_expect(main.session.world_state.get_fact(&"familiar_name") == "Ab", "touch: a name")
 	_expect(main.dialogue._message.text.contains("press HAND"), "touch: the hand is named")
+	for line in AFTER_NAME - 1:
+		await _tap(Vector2(640, 200))
 	# This tap ends the talk right over the hand, which must not press it, too.
 	await _tap(_middle(touch._buttons[&"interact"]))
 	_expect(not main.dialogue.visible and touch.visible, "touch: the controls show in the world")
@@ -154,7 +166,8 @@ func _play_by_touch() -> void:
 	await _tap(_middle(touch._buttons[&"interact"]))
 	_expect(main.dialogue._speaker.text == "Doctor" and main.dialogue.visible, "touch: the doctor talks")
 	_expect(not touch.visible, "touch: and the controls are gone")
-	await _tap(Vector2(640, 200))
+	for line in FIRST_TALK:
+		await _tap(Vector2(640, 200))
 	_expect(not main.dialogue.visible, "touch: the talk is finished")
 	await _tap(_middle(touch._buttons[&"open_inventory"]))
 	_expect(main.inventory.visible and not touch.visible, "touch: the satchel opens, without controls")
@@ -200,7 +213,7 @@ func _play_by_touch() -> void:
 func _test_battle_with_gamepad() -> void:
 	await _start()
 	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4)], BattleState.Kind.WILD)
-	while main.battle.menu.get_child_count() == 0:
+	while main.battle.menu.get_child_count() == 0 or main.battle._settling > 0.0:
 		await process_frame
 	await _button(JOY_BUTTON_A)
 	_expect(main.battle.menu.has_node("Back"), "gamepad: A opens the techniques")
@@ -537,6 +550,11 @@ func _push() -> Vector2:
 
 func _middle(control: Control) -> Vector2:
 	return control.get_global_rect().get_center()
+
+
+## A box for a name takes no confirming key at first.
+func _settle_name() -> void:
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 
 
 func _settle() -> void:

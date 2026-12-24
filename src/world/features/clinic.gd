@@ -19,6 +19,17 @@ const NAP_SECONDS := 45.0
 const REST_QUESTION := "The straw is dry and warm. Rest here for a while?"
 ## Without a treat nobody else could be won over, so the doctor always has one left.
 const TREAT := &"honeyed_seed"
+## The Doctor's Letter in the satchel, and what the doctor says about it once.
+const LETTER: PackedStringArray = [
+	"\"Come to Brassleaf, if you can. The well is dry, and in Fernwood the creatures have left their old paths.\"",
+	"\"I cannot leave my patients. Go east into Fernwood for me, slowly, and see how they live now.\"",
+	"\"My door is in the south of the town. Whoever travels with you is cared for here, and it costs nothing. The doctor.\"",
+]
+const LETTER_CAME := &"doctor_met"
+const LETTER_LINES: PackedStringArray = [
+	"So my letter found you, and you came. Thank you.",
+	"Fernwood begins where the path leaves the town to the east. See how its creatures live, and bring me anybody who is hurt.",
+]
 const TREAT_LINE := "Not one treat left in that satchel? Take this honeyed seed. My patients never finish theirs."
 const BED_QUESTION := "The blanket is turned back. Sleep here, and wake up when?"
 ## The first answer changes nothing, because the player may be hurrying through.
@@ -29,16 +40,16 @@ const WAKING := {
 }
 const GREETINGS := {
 	"curious": [
-		"%s bumps its head against your hand, then looks past you to see who else has come.",
-		"%s has found something under the straw and wants you to see it.",
+		"%s bumps its head against your hand, then looks towards the shelter. That is where you choose who comes along.",
+		"%s has found something under the straw and wants you to see it. Then it looks from you to the shelter, and back.",
 	],
 	"wary": [
-		"%s watches you for a moment and stays where it is. From this one, that is a great deal.",
-		"%s comes one step closer. Then it remembers that it is shy.",
+		"%s watches you for a moment, then the shelter, then you again. It would like to come along, and that is settled there.",
+		"%s comes one step closer. Then it remembers that it is shy, and looks towards the shelter instead of at you.",
 	],
 	"aggressive": [
-		"%s makes itself as large as it can, knows you, and leans against your leg.",
-		"%s has chosen the best place here and guards it. You may stand in it.",
+		"%s makes itself as large as it can, knows you, and leans against your leg. Its eyes are on the shelter. It is ready to go.",
+		"%s guards the best place here, and you may stand in it. But it keeps looking towards the shelter, where friends set out with you.",
 	],
 }
 
@@ -244,7 +255,8 @@ func _see_doctor() -> void:
 	inside.turn_doctor(world.player.position)
 	var patients := session.patients()
 	if patients.is_empty():
-		var lines: PackedStringArray = ["Bright eyes, all of them. If it is you who is tired, the open bed is free."]
+		var lines := _speak_of_letter()
+		lines.append("Bright eyes, all of them. If it is you who is tired, the open bed is free.")
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
 			lines.append("And if yours would rather sleep under the sky, there is clean straw beside them.")
@@ -261,10 +273,25 @@ func _see_doctor() -> void:
 	inside.lay_in_nests([])
 	session.heal_party()
 	var words: PackedStringArray = ["There now. Everyone is rested and well again."]
+	words.append_array(_speak_of_letter())
 	words.append_array(_give_treat())
 	session.save()
 	await dialogue.say("Doctor", words)
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+## Main calls this when the letter is used in the satchel.
+func read_letter() -> void:
+	await dialogue.say(ContentCatalog.item(ItemUse.LETTER).display_name, LETTER)
+
+
+## Once in a game, at the first talk.
+func _speak_of_letter() -> PackedStringArray:
+	if session.world_state.get_fact(LETTER_CAME):
+		return []
+	session.world_state.set_fact(LETTER_CAME, true)
+	session.save()
+	return LETTER_LINES.duplicate()
 
 
 ## Sleep as long as the player likes. So nobody has to wait for the evening or the day.

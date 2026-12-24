@@ -42,6 +42,18 @@ const SHAKE_SECONDS := 0.2
 const SHAKE_PAUSE := 0.5
 ## How much faster it goes while a confirm key, a mouse button or a finger is held.
 const HURRY := 6.0
+## A move whose results go on in its line stays alone for so long.
+const MOVE_SECONDS := 0.65
+## After a result the whole line has been there long enough to be read at this speed, in
+## letters for each second, by somebody who presses nothing.
+const READING_SPEED := 30.0
+## One press too many while the text plays chooses nothing: a menu that opens after it
+## takes no confirming press for so long.
+const SETTLE_SECONDS := 0.25
+## In the lower right corner of the lines: which key goes on.
+const SIGN_WIDTH := 48.0
+## The frame has a leaf in that corner.
+const LEAF := 24.0
 ## The stick and the arrows move the focus by themselves.
 const WALK_KEYS: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
@@ -57,6 +69,8 @@ var cards: Array[BattleCard] = []
 var actors: Array[BattleActor] = []
 ## The buttons the player can choose from now; empty while events are played.
 var menu: Control
+## Set this before the first battle of a game: it says once how the text goes on.
+var teaches_pace := false
 
 var _kind := BattleState.Kind.WILD
 var _parties: Array[Array] = [[], []]
@@ -70,6 +84,9 @@ var _backdrop: TextureRect
 var _rival: NinePatchRect
 var _message: NinePatchRect
 var _hint: NinePatchRect
+## The key that goes on, in the lines, and the words about it in the first battle.
+var _sign: PromptLabel
+var _lesson: NinePatchRect
 var _bubble: TextureRect
 var _bubble_icon: TextureRect
 ## The event that is being played.
@@ -81,6 +98,12 @@ var _shake := Vector2.ZERO
 var _shake_tween: Tween
 ## A key was pressed: show the end of the present event at once.
 var _skips := false
+## The move that is being told of, while its results may still follow.
+var _told_move: BattleEvent
+## How long its line has been shown.
+var _told_seconds := 0.0
+## Seconds until a menu takes the confirm key.
+var _settling := 0.0
 ## Reopens the commands from a list; empty when there is no way back.
 var _go_back := Callable()
 ## Opens the present choice again, when the window has got another shape.
@@ -117,6 +140,7 @@ func fight(
 	satchel: InventoryModel,
 	place := &"forest"
 ) -> StringName:
+	HeldKeys.let_go_first()
 	_kind = kind
 	_parties = [party.duplicate(), opponents.duplicate()]
 	_satchel = satchel
@@ -154,23 +178,27 @@ func fight(
 	return state.result()
 
 
-## The first food in the satchel, or null. Which one it is makes no difference.
+## The food that an offer takes out of the satchel, or null.
 func treat_to_offer() -> InventoryItemDefinition:
-	var treats := _satchel.entries_for_category(InventoryItemDefinition.Category.TREATS)
-	return treats[0].definition if not treats.is_empty() else null
+	return _satchel.first_treat()
 
 
 # --- Playing events back ---
 
 
 func _play(events: Array[BattleEvent], treat: String) -> void:
-	_message.show()
-	_skips = false
-	for event in events:
+	_begin_telling()
+	for index in events.size():
+		var event := events[index]
 		if event.kind == &"entered":
 			_names[event.side] = BattleText.name_of(_parties[event.side][event.data.index], event.side, _kind)
-		var line := BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat)
-		var seconds := _seconds_of(event, line)
+		var next: BattleEvent = events[index + 1] if index + 1 < events.size() else null
+		var line := _line_of(event, treat)
+		var seconds := _seconds_of(event, line, next)
+		var is_refusal: bool = event.kind == &"offered" and not event.data.accepted
+		if is_refusal:
+			# It waits for a key afterwards, and not for one that was pressed too often.
+			seconds = LINE_SECONDS
 		_tween = create_tween().set_parallel()
 		_end_poses(event)
 		_show_event(event, _tween, seconds)
@@ -181,15 +209,62 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 			# The end of a battle has no side, and the friend was the opponent.
 			actors[OPPONENT if event.kind == &"ended" else event.side].play_effect(effect)
 		await _tell(line, seconds)
+		if is_refusal:
+			await _until_pressed()
 	for actor in actors:
 		actor.hold(&"")
 	_message.hide()
+	_lesson.hide()
+	_told_move = null
+	_settling = SETTLE_SECONDS
 
 
-## Guarding is only standing still, so its line is enough.
-func _seconds_of(event: BattleEvent, line: String) -> float:
-	var stands_still: bool = event.kind == &"move" and event.data.kind == OpponentChoice.GUARD
-	return (0.0 if stands_still else MOTION_SECONDS.get(event.kind, 0.0)) + _reading_seconds(line)
+func _begin_telling() -> void:
+	_message.show()
+	_lesson.visible = teaches_pace
+	_skips = false
+	_told_move = null
+
+
+## The whole line for this event. What a move does goes on in the line of the move.
+func _line_of(event: BattleEvent, treat: String) -> String:
+	if BattleText.is_result(event, _told_move):
+		return _label_of(_message).text + " " + BattleText.result_of(event, _told_move, _names[event.side])
+	_told_move = event if event.kind == &"move" else null
+	_told_seconds = 0.0
+	return BattleText.sentence(event, _names[event.side], _names[OPPONENT], treat)
+
+
+## `next` is the event after this one, or null. Guarding is only standing still, so its
+## line is enough.
+func _seconds_of(event: BattleEvent, line: String, next: BattleEvent = null) -> float:
+	var is_result := event != _told_move and BattleText.is_result(event, _told_move)
+	var goes_on := BattleText.is_result(next, _told_move) if next != null else false
+	var motion: float = MOTION_SECONDS.get(event.kind, 0.0)
+	var seconds := motion + _reading_seconds(line)
+	if event == _told_move:
+		if event.data.kind == OpponentChoice.GUARD:
+			seconds -= motion
+		if goes_on:
+			seconds = minf(seconds, MOVE_SECONDS)
+	elif is_result:
+		# The bar still has to get to its end.
+		seconds = maxf(LINE_SECONDS, HP_SECONDS + _stop_of(event) if motion > 0.0 else 0.0)
+		if not goes_on:
+			seconds = maxf(seconds, line.length() / READING_SPEED - _told_seconds)
+	_told_seconds += seconds
+	return seconds
+
+
+## A refusal costs food, so its reason stays until the player has read it.
+func _until_pressed() -> void:
+	_skips = false
+	_sign.show_prompt("{interact}  GO ON", "", "TAP  GO ON")
+	_place_sign()
+	while not _skips:
+		await get_tree().process_frame
+	_skips = false
+	_show_sign()
 
 
 func _reading_seconds(line: String) -> float:
@@ -204,8 +279,7 @@ func _tell(line: String, seconds: float) -> void:
 
 
 func _introduce_rival() -> void:
-	_message.show()
-	_skips = false
+	_begin_telling()
 	_tween = create_tween().set_parallel()
 	_show_rival(_tween)
 	var line := "%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname]
@@ -360,9 +434,10 @@ func _shake_by(progress: float) -> void:
 	_shake = Vector2(roundf(-SHAKE * sin(3 * PI * progress) * (1.0 - progress)), 0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if visible:
 		_fit_view()
+	_settling = maxf(0.0, _settling - delta)
 	if _tween != null and _tween.is_valid():
 		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
 		if _skips:
@@ -372,19 +447,14 @@ func _process(_delta: float) -> void:
 
 
 func _is_hurried() -> bool:
-	return (
-		Input.is_action_pressed("interact")
-		or Input.is_action_pressed("ui_accept")
-		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	)
+	return HeldKeys.is_held(&"interact") or HeldKeys.is_held(&"ui_accept") or HeldKeys.is_mouse_held()
 
 
 # --- Choosing ---
 
 
-func _open_commands(focused := "Techniques") -> void:
-	_close_menu()
-	_open_again = _open_commands
+func _open_commands(focused := "") -> void:
+	_open_menu(_open_commands)
 	_show_intent()
 	var actions := state.available_actions(PLAYER)
 	var creature := state.active(PLAYER)
@@ -396,7 +466,7 @@ func _open_commands(focused := "Techniques") -> void:
 
 	var places := _layout.wild_commands if is_wild else _layout.commands
 	var techniques := _add_command("Techniques", "techniques", places[0])
-	techniques.hint = "Strike with one of %s's techniques." % creature.nickname
+	techniques.hint = "Choose one of %s's techniques." % creature.nickname
 	techniques.pressed.connect(_open_techniques)
 
 	var note := ""
@@ -428,12 +498,23 @@ func _open_commands(focused := "Techniques") -> void:
 	withdraw.pressed.connect(func() -> void: _chosen.emit(BattleAction.withdraw()))
 
 	_hint.show()
+	if focused.is_empty():
+		focused = _first_command()
 	(menu.get_node(focused) as BattleButton).grab_focus()
 
 
+## The one that is marked. A guardian that holds still waits for a blow, so then it is
+## not the one that strikes.
+func _first_command() -> String:
+	if _kind == BattleState.Kind.GUARDIAN and state.enemy_intent() == OpponentChoice.GUARD:
+		for id: String in ["Instinct", "Switch"]:
+			if not (menu.get_node(id) as BattleButton).disabled:
+				return id
+	return "Techniques"
+
+
 func _open_techniques() -> void:
-	_close_menu()
-	_open_again = _open_techniques
+	_open_menu(_open_techniques)
 	_show_intent()
 	var row := _layout.technique
 	for action in state.available_actions(PLAYER):
@@ -453,19 +534,21 @@ func _open_techniques() -> void:
 	(menu.get_child(0) as BattleButton).grab_focus()
 
 
+## Starts at the creature that is in, so that the same keys always lead to the same one.
 func _open_party() -> void:
-	_close_menu()
-	_open_again = _open_party
+	_open_menu(_open_party)
 	_show_intent()
 	var actions := state.available_actions(PLAYER)
 	_add_party(func(index: int) -> bool: return actions.any(BattleAction.switch_to(index).equals))
 	_add_back("Switch")
+	var present: BattleButton = menu.get_node("Party%d" % _parties[PLAYER].find(state.active(PLAYER)))
+	present.focus_mode = FOCUS_ALL
+	present.grab_focus()
 
 
 ## After a faint somebody has to come in, so there is no way back.
 func _open_replacements() -> void:
-	_close_menu()
-	_open_again = _open_replacements
+	_open_menu(_open_replacements)
 	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted())
 	var question := BattleArt.frame(menu, "card_opponent", _layout.back)
 	BattleArt.text(question, "Who comes in next?", Vector2(14, 15), BattleArt.CREAM)
@@ -552,6 +635,13 @@ func _instinct_of(creature: CreatureInstance) -> MoveDefinition:
 	return null
 
 
+## `again` opens the same choice once more, see _open_again.
+func _open_menu(again: Callable) -> void:
+	_close_menu()
+	_open_again = again
+	HeldKeys.let_go_first()
+
+
 func _close_menu() -> void:
 	_go_back = Callable()
 	_open_again = Callable()
@@ -587,13 +677,19 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if menu.get_child_count() == 0:
-		_skips = _skips or _is_skip(event)
+		if _is_skip(event):
+			_skips = true
+			# Whoever has gone on by themselves knows it now.
+			teaches_pace = false
+		return
+	if _settling > 0.0 and _is_skip(event):
+		get_viewport().set_input_as_handled()
 		return
 	var focused := get_viewport().gui_get_focus_owner() as BattleButton
 	if event.is_action_pressed("ui_cancel") and _go_back.is_valid():
 		_go_back.call()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		if focused != null:
+		if focused != null and not focused.disabled:
 			focused.pressed.emit()
 	elif event is InputEventKey and focused != null:
 		var next: Control
@@ -660,6 +756,13 @@ func _build() -> void:
 	_hint = _add_text_box(_layout.hint)
 	_message = _add_text_box(_layout.message)
 	_label_of(_message).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sign = BattleArt.prompt(_message, BattleArt.BRASS)
+	_show_sign()
+	_lesson = BattleArt.frame(_view, "card_opponent", _layout.lesson)
+	var lesson := BattleArt.prompt(_lesson, BattleArt.CREAM)
+	lesson.position = Vector2(12, 15)
+	lesson.show_prompt("Read on with {interact}, or hold it to hurry.", "", "Tap to read on, or hold to hurry.")
+	_lesson.hide()
 	menu = Control.new()
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	_view.add_child(menu)
@@ -674,6 +777,10 @@ func _arrange(upright: bool) -> void:
 	_rival.position = _layout.rival.position
 	_place_text_box(_hint, _layout.hint)
 	_place_text_box(_message, _layout.message)
+	_label_of(_message).size.x -= SIGN_WIDTH
+	_place_sign()
+	_lesson.position = _layout.lesson.position
+	_lesson.size = _layout.lesson.size
 	if _open_again.is_valid():
 		var focused := get_viewport().gui_get_focus_owner()
 		var id := String(focused.name) if focused is BattleButton else ""
@@ -709,6 +816,16 @@ func _add_text_box(rect: Rect2) -> NinePatchRect:
 	var box := BattleArt.frame(_view, "card_opponent", rect)
 	BattleArt.text(box, "", Vector2(12, 5), BattleArt.CREAM, rect.size - Vector2(24, 9))
 	return box
+
+
+func _show_sign() -> void:
+	_sign.show_prompt("{interact} →", "", "TAP →")
+	_place_sign()
+
+
+func _place_sign() -> void:
+	_sign.reset_size()
+	_sign.position = _message.size - _sign.size - Vector2(LEAF, 6)
 
 
 func _label_of(box: NinePatchRect) -> Label:

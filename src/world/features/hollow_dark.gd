@@ -18,7 +18,7 @@ const EDGE_DEPTH := 96
 const STEP_BACK := 60.0
 const TOO_DARK: PackedStringArray = [
 	"Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.",
-	"You would need a light that walks beside you. Something in the grove knows how to make one.",
+	"You would need a light that walks beside you. There is one in the ferns north of the pool, for whoever stands still.",
 ]
 
 const GROUND := Vector2i(0, 0)

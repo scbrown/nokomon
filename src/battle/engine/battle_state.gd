@@ -417,16 +417,9 @@ func _heal(side: int, part: float, cause: StringName) -> void:
 
 
 ## Any treat will do; what counts is whether the creature is ready for one.
-## Watching and helping happen in the world, so those creatures refuse here.
 func _offer_food() -> void:
 	var condition := active(OPPONENT).definition.recruitment
-	var accepted := false
-	if condition != null:
-		match condition.kind:
-			RecruitmentCondition.Kind.TREAT:
-				accepted = true
-			RecruitmentCondition.Kind.CALM_THEN_TREAT:
-				accepted = _fighter(OPPONENT).is_hp_at_most(condition.calm_hp)
+	var accepted := condition != null and condition.accepts_treat(active(OPPONENT))
 	var hint := condition.hint if condition != null and not accepted else ""
 	_add(&"offered", OPPONENT, {"accepted": accepted, "hint": hint})
 	if accepted:

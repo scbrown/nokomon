@@ -20,6 +20,8 @@ var tag_from: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
 var rival := Rect2(516, 14, 106, 104)
 ## The events while they are played.
 var message := Rect2(18, 305, 604, 47)
+## Said beside the events in the first battle.
+var lesson := Rect2(232, 247, 390, 52)
 ## What the opponent is about to do and what a command does. The lists cover it.
 var hint := Rect2(232, 247, 390, 52)
 ## Techniques, Instinct, Switch, Offer Food and Withdraw, for a wild creature and for
@@ -50,8 +52,9 @@ static func _make_upright() -> BattleLayout:
 	layout.cards = [Rect2(26, 324, 200, 52), Rect2(26, 10, 186, 40)]
 	layout.tag_from = [Vector2(-10, 296), Vector2(330, 140)]
 	layout.rival = Rect2(244, 10, 106, 104)
-	layout.message = Rect2(10, 386, 340, 66)
-	layout.hint = layout.message
+	layout.message = Rect2(10, 386, 340, 94)
+	layout.lesson = Rect2(10, 486, 340, 52)
+	layout.hint = Rect2(10, 386, 340, 66)
 	layout.wild_commands = _pairs(5)
 	layout.commands = _pairs(5)
 	layout.commands[4] = layout.commands[3]

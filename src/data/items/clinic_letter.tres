@@ -6,8 +6,9 @@
 script = ExtResource("1")
 id = &"clinic_letter"
 display_name = "Doctor's Letter"
-description = "A sealed request from the settlement clinic. The wax bears a fern emblem."
+description = "A request from the doctor in Brassleaf. The broken wax bears a fern emblem."
 category = 1
 icon_label = "L"
+can_use = true
 max_stack = 1
 sort_order = 50

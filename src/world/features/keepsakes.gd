@@ -28,7 +28,7 @@ const KEEPSAKES: Array[Dictionary] = [
 	},
 	{
 		"item": &"straw_boater", "place": Vector2(912, 447), "height": 12,
-		"lines": ["A straw boater hangs on the fence. The wind from a passing train must have taken it."],
+		"lines": ["A straw boater hangs on the fence, bleached by the sun. The wind of the last train must have taken it, years ago."],
 	},
 	{
 		"item": &"brass_bell_collar", "place": Vector2(1250, 1010),

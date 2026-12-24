@@ -146,6 +146,10 @@ func _test_screens() -> void:
 		_main.inventory._on_category_pressed(category)
 		await _settle()
 		_check(_main.inventory, "satchel")
+	for hint: String in StoryGuide.LINES.values():
+		_main.inventory._status_label.text = hint.replace("{name}", LONGEST_NAME)
+		await _settle()
+		_check(_main.inventory, "satchel, hint")
 	_main._close_inventory()
 	_main.journal.open()
 	for page in _main.journal.page_count():
@@ -175,6 +179,7 @@ func _test_battle() -> void:
 				await _settle()
 				_check(battle, "battle")
 				_check_battle(battle)
+		await _check_message(battle)
 		battle._chosen.emit(battle.state.available_actions(0)[0])
 		while battle.visible:
 			if battle.menu.get_child_count() > 0:
@@ -186,6 +191,24 @@ func _test_battle() -> void:
 			_main.progress._advance()
 			_main.dialogue._answered.emit(0)
 	Engine.time_scale = 1.0
+
+
+## A long line has room beside the key that goes on, and the words about that key too.
+func _check_message(battle: BattleScreen) -> void:
+	battle._close_menu()
+	battle._message.show()
+	battle._lesson.show()
+	var line := battle._label_of(battle._message)
+	line.text = "The opponent's %s uses Whispering Spores. " % LONGEST_NAME + "The opponent's %s is no longer Drowsy, and that works very well." % LONGEST_NAME
+	for size in SIZES:
+		await _resize(size)
+		_check(battle, "battle, played")
+		_expect(not line.get_global_rect().intersects(battle._sign.get_global_rect()), "the sign is beside the line")
+		_expect(not battle._message.get_global_rect().intersects(battle._lesson.get_global_rect()), "the lesson does not cover it")
+	battle._message.hide()
+	battle._lesson.hide()
+	battle._open_commands()
+	await _settle()
 
 
 ## Buttons, cards and creatures lie apart, and the backdrop is no wider than its picture.

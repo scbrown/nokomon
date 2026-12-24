@@ -110,11 +110,7 @@ static func button_style(id: String) -> StyleBoxTexture:
 ## One line of text or, with a `size`, as many as fit into it.
 static func text(parent: Control, words: String, at: Vector2, color: Color, size := Vector2.ZERO) -> Label:
 	var label := Label.new()
-	label.add_theme_font_override("font", font())
-	label.add_theme_font_size_override("font_size", TEXT_SIZE)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_constant_override("line_spacing", 0)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_letter(label, color)
 	label.text = words
 	label.position = at
 	if size != Vector2.ZERO:
@@ -125,6 +121,22 @@ static func text(parent: Control, words: String, at: Vector2, color: Color, size
 		# Before this the label has not measured its words with these letters.
 		label.size = size
 	return label
+
+
+## A line that names keys, see PromptLabel.
+static func prompt(parent: Control, color: Color) -> PromptLabel:
+	var label := PromptLabel.new()
+	_letter(label, color)
+	parent.add_child(label)
+	return label
+
+
+static func _letter(label: Label, color: Color) -> void:
+	label.add_theme_font_override("font", font())
+	label.add_theme_font_size_override("font_size", TEXT_SIZE)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("line_spacing", 0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 static func text_right(parent: Control, words: String, right: Vector2, color: Color) -> Label:

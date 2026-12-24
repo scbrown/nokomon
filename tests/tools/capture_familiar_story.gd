@@ -24,11 +24,15 @@ func _run() -> void:
 	await create_timer(0.8).timeout
 	await _press(KEY_F)
 	await _save("2-naming")
+	# A box for a name takes no confirming key at first.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	await _press(KEY_F, "F")
 	await _press(KEY_I, "i")
 	await _press(KEY_G, "g")
 	await _press(KEY_ENTER)
-	await _press(KEY_F)
+	# One line about its name, three about the first friend.
+	for line in 4:
+		await _press(KEY_F)
 
 	await _walk("move_right", 1.6, "3-following")
 	await create_timer(0.8).timeout

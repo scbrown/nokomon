@@ -161,6 +161,8 @@ func blocks(position_value: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _hint.visible:
+		_place_hint()
 	if _newt == null or _is_over():
 		return
 	_watch_player(delta)
@@ -375,9 +377,14 @@ func _make_hint() -> Label:
 	return label
 
 
+## Below the pool, as far as the view shows that.
+func _place_hint() -> void:
+	WorldArt.place_words(_hint, global_position + Vector2(SIZE / 2.0, SIZE + 12))
+
+
 func _show_hint(text: String, seconds: float) -> void:
 	_hint.text = text
-	WorldArt.place_words(_hint, global_position + Vector2(SIZE / 2.0, SIZE + 12))
+	_place_hint()
 	_hint.show()
 	if _hint_time != null:
 		_hint_time.kill()

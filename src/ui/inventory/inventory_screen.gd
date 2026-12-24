@@ -152,6 +152,7 @@ func _arrange(upright: bool) -> void:
 	for button in _category_buttons:
 		button.custom_minimum_size = POCKET_UPRIGHT if upright else POCKET
 	_status_label.reparent(_second_footer if upright else _footer, false)
+	_status_label.theme_type_variation = &"SmallLabel" if upright else &"Label"
 	_second_footer.visible = upright
 	if not upright:
 		_footer.move_child(_status_label, 0)

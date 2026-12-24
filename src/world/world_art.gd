@@ -127,6 +127,8 @@ static func place_words(label: Label, at: Vector2) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	if label.size != place.size:
 		label.size = place.size
+		# Only with the new width does it know how many lines there are.
+		label.size = place.size
 	if label.global_position != place.position:
 		label.global_position = place.position
 
