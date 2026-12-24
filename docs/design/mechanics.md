@@ -250,7 +250,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw, after a question whose first answer changes nothing. It lies down among the
   friends who live there until the light has moved on. Like the doctor's care it is
   free, heals everything, lets everybody tend again and is saved (**Proposal**).
-- After a lost battle the player wakes inside, beside a bed.
+- After a lost battle the player wakes inside, beside a bed. The same bed leads to the
+  next morning or evening, see [Time and weather](#time-and-weather).
 - A game saved inside continues in front of the clinic door, so that no save
   depends on where the furniture stands (**Proposal**).
 - Wild creatures rest while the player is inside. The familiar comes along.
@@ -289,6 +290,60 @@ withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
 stronger one of their kind moves in. These have `always_another`: they come again even
 when they were befriended, so that whoever befriends everybody can still find a battle.
 Levels start again after a restart (**Proposal**).
+
+## Time and weather
+
+`WorldClock` (`src/game/world_clock.gd`, `session.clock`) holds the rules, without
+nodes. Everything in this section is a **Proposal**; the reasons stand beside it.
+
+- **A day** takes 13 minutes of walking: 6 of morning and daylight, 3 of evening, 4 of
+  night. Time stands still in menus, talks and battles, so reading slowly costs
+  nothing. A game of the first story sees about two days, and with them every light.
+- **One shower each day**, for about two and a half minutes: in the evening, in the
+  morning, at night, around noon, and then again. The weather follows from the day
+  alone. So it is the same for everybody, needs no place in the save, and nobody can
+  have bad luck with it.
+- **The save** keeps two facts of the world, `clock_day` and `clock_seconds`. A save
+  from before begins on the first morning; its version stays the same.
+- **The story does not know the time.** Everybody who says or does something for it is
+  there at every hour. `tests/test_time_and_weather.gd` asks them by day, in the evening
+  rain and in the night rain, and gets the same words.
+- **Light:** `daylight.gd` multiplies Brassleaf, Fernwood and the west lane by one color. The night is
+  blue but never black: creatures and paths must be readable, and dark
+  is what the Hollow is for. Over the heads of creatures the signs keep their colors.
+- **Lamps:** two of the five lamps of Brassleaf burn from the evening until the morning.
+  The town saves its oil while the mill stands still. When the water goes to the town
+  all five burn, by day as well, as before. The windows shine at night, but not those of
+  the mill keeper's house once the family has left. A familiar that glows lights the
+  same circle as in the Hollow.
+- **Rain:** drops that move in steps like the rest of the pictures, puddles on the paths
+  that fill in twenty seconds and dry in fifty, and rings on both and on the pool, if it
+  has water. The leaves keep the rain out of the Hollow.
+- **The bed in the clinic** whose blanket is turned back asks: not now, until the
+  morning, or until the evening. The first answer changes nothing. Sleeping heals and
+  saves. So whoever wants to see the night need not wait for it. A lost battle takes no
+  time, because it is enough of a loss. A rest on the straw in the sanctuary takes 45
+  seconds of the day.
+
+| Creature | What the hour and the rain change |
+| --- | --- |
+| Mossling | sleeps at night. It can be woken, and meets the player as by day |
+| Cindervole | sleeps at night. In the rain it sits under the trees and shivers, and does not run: rain is a good time to meet it |
+| Gloamoth | hunts in its grove by day and in the evening. **At night it hunts nobody**: it comes over and stays with the player, for the night is its own time |
+| Srmimilghel | nothing; it is always awake |
+| Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
+| Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
+
+The last two take no food and are named in no hint, so that nobody has to wait for the
+night or the rain to go on, to fill the party or to win. The world has always somebody
+else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
+`comes`.
+
+**Shaking and Flashes** in the pause menu is also for players whom flicker and movement
+in the world tire. When it is off, no drops fall, the rings change twice a second, nobody
+shivers, a warning stands still instead of flashing, and the fireflies of the start menu
+rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
+their shape.
 
 ## The Field Journal
 

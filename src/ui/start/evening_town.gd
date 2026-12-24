@@ -15,6 +15,8 @@ const FIREFLIES := 26
 ## Somebody is at home in the cab.
 const EYES: Array[Vector2] = [Vector2(367, 178), Vector2(371, 178)]
 const LETTERS := "EFP"
+## A moment with many fireflies, for players who want less movement.
+const CALM_TIME := 1.0
 ## One letter for every place where four ground tiles meet: E earth, F forest
 ## floor, P path. The menu lies over the forest on the left.
 const CORNERS: Array[String] = [
@@ -92,7 +94,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var step := floorf(_time * STEPS)
-	_time += delta
+	# The fireflies rest, and the eyes stay open.
+	if Settings.shaking_and_flashes:
+		_time += delta
+	else:
+		_time = CALM_TIME
 	_fit()
 	if floorf(_time * STEPS) != step:
 		queue_redraw()

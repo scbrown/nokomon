@@ -13,3 +13,4 @@ highest_level = 8
 home = Rect2(1440, 100, 440, 320)
 after = &"gloamoth"
 always_another = true
+gentle = 4

@@ -1,0 +1,40 @@
+// Rain on the ground: puddles for the paths and the forest floor, and the rings
+// that drops make on them and on the pool. The water has the colors of the pool.
+// A puddle is shallow, so the wet ground around it is dark and its water is thin.
+{type:'palette',name:'weather',colors:{
+  wet:'#17242266', water_shade:'#1d4459', water:'#2f6880', water_light:'#5f9fb0', glint:'#cfe6dc'}}
+
+{type:'sprite',name:'puddle_wide',size:[36,14],palette:'weather',regions:{
+  wet:{union:[{ellipse:[14,7,14,6]},{ellipse:[25,8,10,5]}]},
+  water_shade:{union:[{ellipse:[14,7,12,4]},{ellipse:[25,8,8,3]}]},
+  water:{union:[{ellipse:[14,8,11,3]},{ellipse:[25,9,7,2]}]},
+  water_light:{union:[{rect:[7,6,6,1]},{rect:[9,7,3,1]},{rect:[21,8,5,1]},{rect:[13,10,5,1]}]},
+  glint:{union:[{rect:[8,6,2,1]},{rect:[22,8,2,1]}]}
+}}
+
+{type:'sprite',name:'puddle_round',size:[22,11],palette:'weather',regions:{
+  wet:{ellipse:[11,5,10,5]},
+  water_shade:{ellipse:[11,5,8,3]},
+  water:{ellipse:[11,6,7,2]},
+  water_light:{union:[{rect:[6,5,5,1]},{rect:[12,7,4,1]}]},
+  glint:{rect:[7,5,2,1]}
+}}
+
+{type:'sprite',name:'puddle_small',size:[13,7],palette:'weather',regions:{
+  wet:{ellipse:[6,3,6,3]},
+  water_shade:{ellipse:[6,3,4,2]},
+  water:{rect:[4,4,5,1]},
+  water_light:{rect:[4,3,3,1]}
+}}
+
+// A drop lands, and its ring spreads and thins out.
+{type:'sprite',name:'rain_ring_0',size:[11,5],palette:'weather',regions:{
+  water_light:{rect:[4,3,3,1]},
+  glint:{union:[{rect:[5,1,1,2]},{rect:[3,2,1,1]},{rect:[7,2,1,1]}]}
+}}
+{type:'sprite',name:'rain_ring_1',size:[11,5],palette:'weather',regions:{
+  water_light:{union:[{rect:[4,1,3,1]},{rect:[2,2,2,1]},{rect:[7,2,2,1]},{rect:[4,3,3,1]}]}
+}}
+{type:'sprite',name:'rain_ring_2',size:[11,5],palette:'weather',regions:{
+  water_light:{union:[{rect:[3,0,4,1]},{rect:[0,1,2,1]},{rect:[9,1,2,1]},{rect:[0,3,2,1]},{rect:[9,3,2,1]},{rect:[4,4,4,1]}]}
+}}

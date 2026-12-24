@@ -7,6 +7,7 @@ const CREAM := Color("#f3e6bd")
 const GOLD := Color("#ffd16a")
 const GREEN := Color("#bdd28c")
 const RED := Color("#d0532f")
+const BLUE := Color("#5f9fb0")
 const FLASH_SECONDS := 0.15
 
 ## One letter for each source pixel; # is drawn.
@@ -24,6 +25,9 @@ const PICTURES: Dictionary[CreatureBehavior.State, Array] = {
 	CreatureBehavior.State.WARN: [RED, "###", "###", "###", "###", ".#.", "...", "###", "###"],
 	CreatureBehavior.State.CHARGE: [RED, "##.##.##", "##.##.##", "##.##.##", "##.##.##", "........", "##.##.##"],
 	CreatureBehavior.State.REST: [CREAM, "#####", "...#.", "..#..", ".#...", "#####"],
+	# Asleep, and a drop of rain for whoever sits it out.
+	CreatureBehavior.State.SLEEP: [CREAM, ".....####", ".......#.", "......#..", "###..####", "..#......", ".#.......", "###......"],
+	CreatureBehavior.State.SHELTER: [BLUE, "..#..", "..#..", ".###.", "#####", "#####", ".###."],
 }
 
 var _state := CreatureBehavior.State.WANDER
@@ -32,6 +36,7 @@ var _flashes := false
 
 func show_state(state: CreatureBehavior.State, seconds: float) -> void:
 	var flashes := state == CreatureBehavior.State.WARN and fmod(seconds, 2 * FLASH_SECONDS) >= FLASH_SECONDS
+	flashes = flashes and Settings.shaking_and_flashes
 	if state != _state or flashes != _flashes:
 		_state = state
 		_flashes = flashes

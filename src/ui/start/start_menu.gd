@@ -28,6 +28,7 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
+	Settings.open(store.path)
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()

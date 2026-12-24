@@ -78,7 +78,8 @@ class Route:
 	## False when nobody is left.
 	func meet_someone() -> bool:
 		var here := _on_the_way().filter(func(spawn: SpawnDefinition) -> bool:
-			return spawn.roams and (spawn.always_another or not befriended.has(spawn.id)) and (spawn.after.is_empty() or befriended.has(spawn.after))
+			# Nobody has to wait for the night or the rain to win.
+			return spawn.roams and spawn.comes == SpawnDefinition.Comes.ALWAYS and (spawn.always_another or not befriended.has(spawn.id)) and (spawn.after.is_empty() or befriended.has(spawn.after))
 		)
 		if here.is_empty():
 			return false
