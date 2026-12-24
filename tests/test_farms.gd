@@ -147,7 +147,8 @@ func _test_people() -> void:
 		await _enter((folk.place_of(id) - FarmsLayout.CORNER) / 3 + Vector2(0, 16))
 		await _press(KEY_F)
 		_expect(_text() == folk.lines_of(id)[0], "%s speaks" % id)
-		_expect((folk.get_node(id.to_pascal_case()) as AnimatedSprite2D).animation == &"idle_down", "and looks at the player")
+		await _physics(1)
+		_expect(folk._folk._people[StringName(id)].animation == &"idle_down", "and looks at the player")
 		await _finish_talking()
 	var facts := main.session.world_state
 	var told := {}

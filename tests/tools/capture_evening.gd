@@ -15,7 +15,7 @@ const SHOTS: Dictionary[String, Array] = {
 	"town-walks": ["", 2, 509.0, Vector2(560, 500), 3.0],
 	"town-knock": ["", 2, 640.0, Vector2(225, 384), 0.8, true],
 	"mill-night": ["", 2, 640.0, Vector2(700, 460)],
-	"clinic-night": ["", 2, 640.0, Vector2(380, 890)],
+	"clinic-night": ["", 2, 640.0, Vector2(470, 910)],
 	"farm-day": ["", 2, 320.0, Vector2(-2560, 350)],
 	"farm-rain": ["", 2, 180.0, Vector2(-2560, 350)],
 	"farm-night": ["", 2, 640.0, Vector2(-2560, 350)],

@@ -277,7 +277,7 @@ func _test_changes(goes: String, before: Dictionary) -> void:
 	var trees := FarmsLayout.place(goes).things(goes != PathDecision.THROUGH, is_open).filter(func(thing: Array) -> bool: return thing[2] == 738 and thing[0].begins_with("tree_") and thing[0] != "tree_stump")
 	_expect(trees.size() == (0 if goes == PathDecision.LANE else 3), "'%s': the last row of the orchard: %d" % [goes, trees.size()])
 	_expect(_folk().is_here("farmhand") == (goes != PathDecision.THROUGH), "'%s': the farmhand" % goes)
-	_expect((_folk().get_node("Farmhand") as Node2D).visible == _folk().is_here("farmhand"), "who is seen only while there")
+	_expect(_folk()._folk._people[&"farmhand"].visible == _folk().is_here("farmhand"), "who is seen only while there")
 	for place in Landmarks.PLACES:
 		if Landmarks.AFTER.has(place.fact):
 			_expect(Landmarks.words_for(place, goes) != Landmarks.words_for(place, ""), "'%s': %s tells of it" % [goes, place.name])
