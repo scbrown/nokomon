@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TraitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/trait_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"keeps_walking"
+display_name = "Keeps Walking"
+description = "Whatever takes hold of it is simply dragged along, so it is never Rooted."
+hook = 2
+status = &"rooted"

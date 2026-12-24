@@ -333,6 +333,15 @@ def frazel(sheet):
         sheet.note(at, 0.17, pitch, 0.35, "pure", 0.003, 0.05)
 
 
+def drovewyrm(sheet):
+    """A long breath out of a deep chest, and stones that settle."""
+    sheet.note(0, 0.75, 98, 0.9, "brass", 0.16, None, 0.3, bend_from=-3, bend=-1, sway=0.25, sway_rate=4)
+    sheet.note(0.08, 0.6, 196, 0.4, "reed", 0.2, None, 0.25, bend_from=-3, bend=-2)
+    sheet.noise(0, 0.7, 420, 0.3, 0.9, 0.2, None, 0.3, to=240)
+    for at, pitch in ((0.56, 330), (0.66, 262), (0.74, 392)):
+        sheet.note(at, 0.09, pitch, 0.4, "wood", 0.003, None, 0.06)
+
+
 # Strikes, by what they are made of. The affinities name theirs in their own files.
 
 
@@ -829,6 +838,7 @@ SOUNDS = {
     "calls/brackenewt": (brackenewt, 0.52, -20),
     "calls/cindervole": (cindervole, 0.42, -21),
     "calls/frazel": (frazel, 0.44, -21),
+    "calls/drovewyrm": (drovewyrm, 0.9, -19),
     "calls/galewit": (galewit, 0.65, -21),
     "calls/gloamoth": (gloamoth, 0.8, -21),
     "calls/kilnvole": (evolved(cindervole), 0.56, -19),

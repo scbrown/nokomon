@@ -129,7 +129,7 @@ func _test_mark() -> void:
 	var places: Array[Vector2] = [
 		Vector2(1014, 560), Vector2(162, 470), Vector2(309, 450), Vector2(576, 450), Vector2(735, 380), Vector2(840, 590),
 		Vector2(912, 480), Vector2(1250, 1040), Vector2(954, 780), Vector2(634, 850), Vector2(1335, 360), Vector2(1560, 860),
-		Vector2(1180, 640), Vector2(700, 620), Vector2(2450, 510), Vector2(1100, 900),
+		Vector2(1180, 640), Vector2(700, 620), Vector2(2450, 510), Vector2(1100, 900), Vector2(993, 906), Vector2(1752, 940),
 	]
 	for inside: Vector2 in FARM_PLACES:
 		places.append(FarmsLayout.at(inside))

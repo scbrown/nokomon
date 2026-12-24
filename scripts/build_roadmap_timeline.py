@@ -38,7 +38,7 @@ ALT = (
     "Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: more for the "
     "familiar to learn. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, "
-    "people who take sides, and creatures of Dragon."
+    "and people who take sides."
 )
 
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
@@ -52,7 +52,6 @@ PARTS = [
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),
         ("scenery_signpost", None, "People who take sides"),
-        ("battle/affinity_dragon", None, "Creatures of Dragon"),
     ]),
 ]
 

@@ -20,7 +20,7 @@ func _test_shares() -> void:
 		if move.has_effect(MoveEffect.Kind.HEAL):
 			shares[move.id] = "%.3f" % Tending.share_of(move)
 	_expect(shares == {
-		&"clear_water": "0.375", &"deep_rest": "0.500", &"dew_rest": "0.300",
+		&"cast_skin": "0.300", &"clear_water": "0.375", &"deep_rest": "0.500", &"dew_rest": "0.300",
 		&"moss_poultice": "0.250", &"night_growth": "0.300", &"old_growth": "0.375",
 		&"quiet_grazing": "0.200", &"spring_sip": "0.350",
 	}, "each healing move and its share: %s" % shares)
