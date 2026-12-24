@@ -8,6 +8,8 @@ Your decisions change the towns and the wild, and none of them is free.
 
 <img src="design/verification/time-and-weather/brassleaf-night-with-water.png" width="640" alt="Brassleaf at night: lamps light the path beside a locomotive, the clinic's windows shine, the mill wheel turns, and a small green creature sleeps at the edge of the forest.">
 
+**[Play it in the browser](https://scbrown.github.io/nokomon/)**: an unfinished preview, about 13 MB,
+with keys, a gamepad or touch.
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
 **[Vision](VISION.md)**: the whole idea.
 
@@ -78,6 +80,36 @@ Pictures from the smoke run are in `design/verification/builds/`.
 
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
 browser that forbids storage or has no room.
+
+### The public page
+
+<https://scbrown.github.io/nokomon/> is a front page with the game behind it. It does not
+follow `main` by itself: somebody who may write to the repository renews it by hand, with
+[this workflow](.github/workflows/public-page.yml), on the Actions page or with
+
+```sh
+gh workflow run public-page.yml --ref main
+```
+
+It builds the game from `main`, makes the page, plays it as a phone and only then puts it
+up. The pictures of that play are kept for three days. Whoever has the old page open when it
+is replaced is told so, and saved games stay. For this the source of GitHub Pages in the
+settings of the repository has to be "GitHub Actions".
+
+The same on your own computer, after `scripts/build_game.sh web`:
+
+```sh
+scripts/public_page.py       # make the page in build/page/, with the licences of what others made
+tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow line, and with trouble
+tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
+```
+
+`scripts/public_page.py` refuses a game with any sound that `scripts/make_sounds.py` has not
+made, such as one with a sound pack: what is recorded belongs to somebody. Nothing on the page
+comes from another host, and every file but `index.html` has the version in its name, so a
+browser never mixes an old one with a new one. The front page is `scripts/public_page.html`,
+and `tests/tools/capture_front.gd` takes its picture.
+[How it looks](design/verification/public-page/README.md).
 
 ### Draw only what has changed
 
