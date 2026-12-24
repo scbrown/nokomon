@@ -9,13 +9,19 @@ same bytes on every machine: what the C library computes is rounded before it is
 used, and all chance comes from the sound's name. --check writes nothing and fails
 when a committed file differs, is missing, or has no source.
 
+Short sounds are .wav files, which Godot packs to a fifth when it imports them. The
+places and the music are long, so their files (.tres) hold them packed already, with
+the very bytes that Godot's import would make. The game plays the same either way.
+
 Tone: 1900, wood, brass, reeds, water, leaves. Soft and short, nothing shrill, so
 hardly anything lies above 2500 Hz.
 """
 
 import array
+import base64
 import math
 import random
+import re
 import struct
 import sys
 import zlib
@@ -26,6 +32,8 @@ RATE = 16000
 # Quiet and dull enough for less, which keeps the long files small.
 PLACE_RATE = 12000
 PLACE_SECONDS = 10
+# What is long and therefore packed in the repository. Sound.path_of() has the same list.
+PACKED = ("places/", "music/")
 # No sound goes further, so that several at once still fit.
 HIGHEST_PEAK = 0.5
 # An evolved creature calls two pitches (whole tones) lower than its first form.
@@ -220,20 +228,124 @@ class Sheet:
         )
         scale = 10 ** (level / 20) / math.sqrt(loudest / window)
         scale = exact(min(scale, HIGHEST_PEAK / max(map(abs, samples))))
-        whole = array.array("h", (round(value * scale * 32767) for value in samples))
-        if sys.byteorder == "big":
-            whole.byteswap()
-        return wav(whole.tobytes(), self.rate, count if self.loop else 0)
+        return array.array("h", (round(value * scale * 32767) for value in samples))
 
 
-def wav(data, rate, loop_frames):
-    """16 bits, one channel. A loop is marked in the file, where Godot's import reads it."""
+def wav(samples, rate):
+    """16 bits, one channel."""
+    whole = array.array("h", samples)
+    if sys.byteorder == "big":
+        whole.byteswap()
+    data = whole.tobytes()
     chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
     chunks += b"data" + struct.pack("<I", len(data)) + data
-    if loop_frames:
-        header = (0, 0, 10 ** 9 // rate, 60, 0, 0, 0, 1, 0)
-        chunks += b"smpl" + struct.pack("<I9I6I", 60, *header, 0, 0, 0, loop_frames, 0, 0)
     return b"RIFF" + struct.pack("<I", len(chunks) + 4) + b"WAVE" + chunks
+
+
+# --- The packed form: QOA, the "Quite OK Audio" format (qoaformat.org), which Godot's
+# import uses for every .wav. Twenty samples share eight bytes: how coarse the steps are,
+# and one of eight steps for each sample, off a guess made from the four samples before.
+# Whole numbers only, so it gives the same bytes on every machine. ---
+
+QOA_FRAME, QOA_SLICE = 5120, 20
+QOA_STEPS = (0.75, -0.75, 2.5, -2.5, 4.5, -4.5, 7, -7)
+QOA_FACTORS = (1, 7, 21, 45, 84, 138, 211, 304, 421, 562, 731, 928, 1157, 1419, 1715, 2048)
+# Which step is nearest to -8 ... 8 factors.
+QOA_NEAREST = (7, 7, 7, 5, 5, 3, 3, 1, 0, 0, 2, 2, 4, 4, 6, 6, 6)
+QOA_PARTS = [((1 << 16) + factor - 1) // factor for factor in QOA_FACTORS]
+QOA_BACK = [[int(math.copysign(int(abs(factor * step) + 0.5), step)) for step in QOA_STEPS] for factor in QOA_FACTORS]
+
+
+def qoa(samples, rate):
+    """The bytes that Godot 4.7 makes of these samples."""
+    # Its import goes through fractions of 32767 and cuts off what is behind the point.
+    samples = [value - (value > 0) + (value < 0) for value in samples]
+    result = [struct.pack(">4sI", b"qoaf", len(samples))]
+    weights, last = (0, 0, -(1 << 13), 1 << 14), (0, 0, 0, 0)
+    before = 0
+    for start in range(0, len(samples), QOA_FRAME):
+        frame = samples[start:start + QOA_FRAME]
+        size = 24 + 8 * -(-len(frame) // QOA_SLICE)
+        result.append(struct.pack(">IHH8h", 1 << 24 | rate, len(frame), size, *last, *weights))
+        for at in range(0, len(frame), QOA_SLICE):
+            part = frame[at:at + QOA_SLICE]
+            least = None
+            for turn in range(16):
+                # What fitted the slice before is tried first, and is often the best.
+                factor = (before + turn) % 16
+                found = _qoa_slice(part, QOA_PARTS[factor], QOA_BACK[factor], weights, last, least)
+                if found:
+                    least, code, *state = found
+                    best, best_code, best_state = factor, code, state
+            before = best
+            weights, last = best_state
+            result.append((best << 60 | best_code << 3 * (QOA_SLICE - len(part))).to_bytes(8, "big"))
+    return b"".join(result)
+
+
+def _qoa_slice(part, share, back, weights, last, least):
+    """How far off this factor is, its code, and what the next guess is made from. None
+    as soon as it is no better than `least`."""
+    w0, w1, w2, w3 = weights
+    s0, s1, s2, s3 = last
+    off = code = 0
+    for sample in part:
+        guess = (w0 * s0 + w1 * s1 + w2 * s2 + w3 * s3) >> 13
+        rest = sample - guess
+        steps = (rest * share + (1 << 15)) >> 16
+        steps += (rest > 0) - (rest < 0) - (steps > 0) + (steps < 0)
+        step = QOA_NEAREST[max(-8, min(8, steps)) + 8]
+        heard = max(-32768, min(32767, guess + back[step]))
+        too_heavy = max(0, ((w0 * w0 + w1 * w1 + w2 * w2 + w3 * w3) >> 18) - 0x8ff)
+        off += (sample - heard) ** 2 + too_heavy ** 2
+        if least is not None and off >= least:
+            return None
+        change = back[step] >> 4
+        w0 += -change if s0 < 0 else change
+        w1 += -change if s1 < 0 else change
+        w2 += -change if s2 < 0 else change
+        w3 += -change if s3 < 0 else change
+        s0, s1, s2, s3 = s1, s2, s3, heard
+        code = code << 3 | step
+    return off, code, (w0, w1, w2, w3), (s0, s1, s2, s3)
+
+
+def unpacked(data):
+    """The rate and the samples that are heard from these bytes of qoa()."""
+    count = struct.unpack_from(">4xI", data)[0]
+    samples, at = [], 8
+    while len(samples) < count:
+        head, length, size, *state = struct.unpack_from(">IHH8h", data, at)
+        last, weights = state[:4], state[4:]
+        end = len(samples) + length
+        for (bits,) in struct.iter_unpack(">Q", data[at + 24:at + size]):
+            back = QOA_BACK[bits >> 60]
+            for shift in range(57, -1, -3):
+                step = back[bits >> shift & 7]
+                guess = sum(weight * value for weight, value in zip(weights, last)) >> 13
+                heard = max(-32768, min(32767, guess + step))
+                weights = [weight + (-(step >> 4) if value < 0 else step >> 4) for weight, value in zip(weights, last)]
+                last = [*last[1:], heard]
+                samples.append(heard)
+        del samples[end:]
+        at += size
+    return head & 0xffffff, array.array("h", samples)
+
+
+def resource(samples, rate, loop):
+    """A sound as a Godot resource, written as Godot itself would."""
+    lines = [
+        '[gd_resource type="AudioStreamWAV" format=4]', "", "[resource]",
+        f'data = PackedByteArray("{base64.b64encode(qoa(samples, rate)).decode()}")', "format = 3",
+    ]
+    if loop:
+        lines += ["loop_mode = 1", f"loop_end = {len(samples)}"]
+    return "\n".join([*lines, f"mix_rate = {rate}", ""]).encode()
+
+
+def data_of(path):
+    """What qoa() made, out of a file of resource()."""
+    return base64.b64decode(re.search(rb'PackedByteArray\("([^"]*)"\)', path.read_bytes())[1])
 
 
 # --- The sounds. Each function fills a sheet; the table at the end names them. ---
@@ -922,28 +1034,38 @@ SOUNDS = {
 }
 
 
-def make(name):
-    """The bytes of one sound file."""
+def path_of(name, folder=FOLDER):
+    return folder / (name + (".tres" if name.startswith(PACKED) else ".wav"))
+
+
+def draw(name):
+    """The rate and the samples of one sound, before they are packed."""
     fill, seconds, level_db = SOUNDS[name]
     is_place = name.startswith("places/")
     sheet = Sheet(name, seconds, PLACE_RATE if is_place else RATE, is_place)
     fill(sheet)
-    return sheet.finish(level_db)
+    return sheet.rate, sheet.finish(level_db)
+
+
+def make(name):
+    """The bytes of one sound file."""
+    rate, samples = draw(name)
+    return resource(samples, rate, name.startswith("places/")) if name.startswith(PACKED) else wav(samples, rate)
 
 
 def problems(folder=FOLDER):
     """What is not as this script would write it."""
     result = []
     for name in SOUNDS:
-        path = folder / f"{name}.wav"
+        path = path_of(name, folder)
         if not path.exists():
             result.append(f"{name} is missing")
         elif path.read_bytes() != make(name):
             result.append(f"{name} differs from its source")
-    for path in sorted(folder.rglob("*.wav")):
-        name = path.relative_to(folder).with_suffix("").as_posix()
-        if name not in SOUNDS:
-            result.append(f"{name} has no source")
+    expected = {path_of(name, folder) for name in SOUNDS}
+    for path in sorted(folder.rglob("*")):
+        if path.suffix in (".wav", ".tres") and path not in expected:
+            result.append(f"{path.relative_to(folder).as_posix()} has no source")
     return result
 
 
@@ -955,7 +1077,7 @@ def main():
         print("\n".join(found) or f"{len(SOUNDS)} sounds are as their source says")
         return int(bool(found))
     for name in SOUNDS:
-        path = folder / f"{name}.wav"
+        path = path_of(name, folder)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(make(name))
     print(f"wrote {len(SOUNDS)} sounds")

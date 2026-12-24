@@ -14,7 +14,11 @@ from pathlib import Path
 import numpy
 from PIL import Image, ImageDraw
 
-SOUND = Path(__file__).resolve().parents[2] / "assets/sound"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import make_sounds
+
+SOUND = ROOT / "assets/sound"
 FIRST_FORMS = {"kilnvole": "cindervole", "mirewarden": "brackenewt", "mossbarrow": "mossling", "levinback": "sparchin", "ringram": "lambcap"}
 SHOWN_HZ = 3000
 SHOWN_SECONDS = 1.4
@@ -22,6 +26,9 @@ CELL = (250, 240)
 
 
 def read(path):
+    if path.suffix == ".tres":
+        rate, samples = make_sounds.unpacked(make_sounds.data_of(path))
+        return rate, numpy.array(samples) / 32768
     with wave.open(str(path)) as file:
         data = file.readframes(file.getnframes())
         return file.getframerate(), numpy.frombuffer(data, "<i2") / 32768
@@ -104,7 +111,7 @@ def draw_calls(target):
 def main():
     target = Path(sys.argv[1])
     target.mkdir(parents=True, exist_ok=True)
-    lines = [measure(path) for path in sorted(SOUND.rglob("*.wav"))]
+    lines = [measure(path) for path in sorted(make_sounds.path_of(name) for name in make_sounds.SOUNDS)]
     heading = [
         "Sound", "Seconds", "kB", "Peak dB", "Loudest 50 ms dB", "Average dB", "Middle of the spectrum Hz", "Above 2500 Hz",
         "Loops: step at the seam / 99 % of all steps. Others: first / last sample",

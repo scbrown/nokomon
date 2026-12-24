@@ -6,6 +6,8 @@ const Checks := preload("res://workbench/creature_checks.gd")
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Look := preload("res://tests/test_battle_look.gd")
 const Pool := preload("res://src/world/features/pool.gd")
+## The same number as in test_sounds.py, which compares what scripts/make_sounds.py packs.
+const PACKED_BY_GODOT := "c08ad6c71fb3404cc1032e38380287b062bece0c86a5de068ecf11b7468e6240"
 const ENGINE_SCRIPT := "res://src/battle/engine/battle_state.gd"
 ## Events that BattleArt shows without an effect, and their sound.
 const MORE_EVENTS: Dictionary[StringName, String] = {&"left": "battle/switch", &"counter_ready": "battle/guard"}
@@ -36,6 +38,8 @@ func _run() -> void:
 	_sound.began.connect(_heard.append)
 	_test_content()
 	_test_files()
+	_test_packing()
+	_test_loops()
 	_test_battle_events()
 	_test_settings()
 	await _test_first_key()
@@ -68,17 +72,61 @@ func _test_files() -> void:
 	var code := ""
 	for file in _files_in("res://src/", ".gd"):
 		code += FileAccess.get_file_as_string(file)
-	var files := _files_in(Sound.FOLDER, ".wav")
+	var files := _files_in(Sound.FOLDER, ".wav") + _files_in(Sound.FOLDER, ".tres")
 	_expect(files.size() > 50, "all files are found: %d" % files.size())
 	for file in files:
 		var stream: AudioStreamWAV = load(file)
 		var sound := _name_of(stream)
+		_expect(file == Sound.path_of(sound), "%s is found by its name" % sound)
+		_expect(stream.format == AudioStreamWAV.FORMAT_QOA, "%s is packed in the game, however it is kept" % sound)
 		var is_place := sound.begins_with("places/")
 		_expect(stream.loop_mode == (AudioStreamWAV.LOOP_FORWARD if is_place else AudioStreamWAV.LOOP_DISABLED), "%s loops only if it is a place" % sound)
 		if is_place:
 			_expect(stream.loop_begin == 0 and stream.loop_end == roundi(stream.get_length() * stream.mix_rate), "%s loops from end to end" % sound)
 		if not sound.begins_with("calls/") and not sound.begins_with("strikes/"):
 			_expect(code.contains('"%s"' % sound) or code.contains('"%s"' % sound.get_file()), "%s is used" % sound)
+
+
+## scripts/make_sounds.py packs the long sounds itself. If a new Godot does it in another
+## way, this fails, and they would differ from what an imported .wav sounds like.
+func _test_packing() -> void:
+	var samples := PackedByteArray()
+	samples.resize(12000)
+	for index in 6000:
+		samples.encode_s16(index * 2, index * index * 7 % 20011 - 10005)
+	var plain := AudioStreamWAV.new()
+	plain.format = AudioStreamWAV.FORMAT_16_BITS
+	plain.mix_rate = 12000
+	plain.data = samples
+	var folder := DirAccess.create_temp("nokomon_packing")
+	var path := folder.get_current_dir().path_join("signal.wav")
+	plain.save_to_wav(path)
+	var packed := AudioStreamWAV.load_from_file(path, {"compress/mode": 2})
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(packed.data)
+	_expect(packed.format == AudioStreamWAV.FORMAT_QOA and hash.finish().hex_encode() == PACKED_BY_GODOT, "Godot packs as make_sounds.py does")
+
+
+## What the engine plays over the end of a loop: no step there is larger than those around.
+func _test_loops() -> void:
+	var rate := AudioServer.get_mix_rate()
+	var around := int(rate / 4)
+	for file in _files_in(Sound.FOLDER + "places/", ".tres"):
+		var stream: AudioStreamWAV = load(file)
+		var playback := stream.instantiate_playback()
+		playback.start(stream.get_length() - 0.25)
+		var frames := playback.mix_audio(1.0, 2 * around)
+		var usual := 0.0
+		var at_seam := 0.0
+		for index in range(1, frames.size()):
+			var step := absf(frames[index].x - frames[index - 1].x)
+			if absi(index - around) < int(rate / 200):
+				at_seam = maxf(at_seam, step)
+			else:
+				usual = maxf(usual, step)
+		_expect(usual > 0.0 and at_seam > 0.0, "%s goes on after its end" % file)
+		_expect(at_seam <= usual * 1.25, "%s begins again without a click: %f, elsewhere %f" % [file, at_seam, usual])
 
 
 ## The kinds are read from the engine, so a new one without a sound fails here.
@@ -196,7 +244,7 @@ func _test_places() -> void:
 		for place in PLACES:
 			var found: StringName = hearing.place_at(place, state)
 			_expect(found == StringName(PLACES[place][goes_to]), "%s at %s after %d" % [found, place, goes_to])
-			_expect(ResourceLoader.exists("%splaces/%s.wav" % [Sound.FOLDER, found]), "%s has a file" % found)
+			_expect(ResourceLoader.exists(Sound.path_of("places/%s" % found)), "%s has a file" % found)
 	var cleared := WorldState.new()
 	cleared.set_fact(Pool.SNAGS_CLEARED, 3)
 	_expect(hearing.place_at(Vector2(1662, 860), cleared) == &"pool_full", "a cleared pool")
@@ -235,7 +283,7 @@ func _test_rain_and_night() -> void:
 			_expect(not now.is_empty(), "never silent in %s at %d" % [place, second])
 			for sound: StringName in now.merged(before):
 				_expect(absf(now.get(sound, 0.0) - before.get(sound, 0.0)) <= 0.21, "%s comes and goes softly in %s at %d" % [sound, place, second])
-				_expect(ResourceLoader.exists("%splaces/%s.wav" % [Sound.FOLDER, sound]), "%s has a file" % sound)
+				_expect(ResourceLoader.exists(Sound.path_of("places/%s" % sound)), "%s has a file" % sound)
 			before = now
 
 
