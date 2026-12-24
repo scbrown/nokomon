@@ -1,26 +1,43 @@
 class_name BattleRules
 extends RefCounted
+## The sums of a battle. Nothing here is random or knows about turns.
+
+const MAX_STAGE := 3
 
 
-static func technique_damage(power: int, attacker: CreatureInstance, defender: CreatureInstance, multiplier := 1.0) -> int:
-	var scaled_attack := attacker.definition.attack + attacker.level
-	var scaled_defense := defender.definition.defense + defender.level
-	var base := maxi(1, power + scaled_attack - scaled_defense)
-	return maxi(1, roundi(float(base) * multiplier))
+## `multiplier` is affinity and everything else that scales the result. The two
+## factors scale the statistics themselves: stages and statuses.
+static func technique_damage(
+	power: int,
+	attacker: CreatureInstance,
+	defender: CreatureInstance,
+	multiplier := 1.0,
+	attack_factor := 1.0,
+	defense_factor := 1.0
+) -> int:
+	var scaled_attack := (attacker.definition.attack + attacker.level) * attack_factor
+	var scaled_defense := (defender.definition.defense + defender.level) * defense_factor
+	var base := maxf(1.0, power + scaled_attack - scaled_defense)
+	return maxi(1, roundi(base * multiplier))
 
 
+## What a statistic is multiplied by at this stage, from -3 to +3.
+static func stage_factor(stage: int) -> float:
+	var steps := clampi(stage, -MAX_STAGE, MAX_STAGE)
+	return (2.0 + steps) / 2.0 if steps >= 0 else 2.0 / (2.0 - steps)
+
+
+## Double if the attacking affinity is strong against the defending one, half if
+## the defending one resists the attacking one. Both can apply.
 static func effectiveness(attack_affinity: StringName, defense_affinity: StringName) -> float:
-	if attack_affinity == &"Plant" and defense_affinity in [&"Water", &"Earth"]:
-		return 2.0
-	if attack_affinity == &"Plant" and defense_affinity in [&"Electric", &"Air"]:
-		return 0.5
-	if attack_affinity == &"Earth" and defense_affinity in [&"Electric", &"Poison", &"Mystic"]:
-		return 2.0
-	if attack_affinity == &"Ghost" and defense_affinity in [&"Plant", &"Beast", &"Dragon", &"Ghost"]:
-		return 2.0
-	if attack_affinity == &"Bug" and defense_affinity in [&"Plant", &"Mystic", &"Air"]:
-		return 2.0
-	return 1.0
+	var attacking := ContentCatalog.affinity(attack_affinity)
+	var defending := ContentCatalog.affinity(defense_affinity)
+	var result := 1.0
+	if attacking != null and attacking.strong_against.has(defense_affinity):
+		result *= 2.0
+	if defending != null and defending.resists.has(attack_affinity):
+		result *= 0.5
+	return result
 
 
 static func effectiveness_against(attack_affinity: StringName, defender: CreatureDefinition) -> float:
@@ -28,3 +45,11 @@ static func effectiveness_against(attack_affinity: StringName, defender: Creatur
 	for defense_affinity in defender.affinities():
 		result *= effectiveness(attack_affinity, defense_affinity)
 	return result
+
+
+## HP lost to a status at the end of a turn. `turn` is 1 on the first one.
+static func status_hp_loss(status: StatusDefinition, max_hp: int, turn: int) -> int:
+	if status.hp_loss <= 0:
+		return 0
+	var parts := mini(status.hp_loss + status.hp_loss_growth * (turn - 1), status.hp_loss_most)
+	return maxi(1, max_hp * parts / status.hp_loss_of)

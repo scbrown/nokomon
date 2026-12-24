@@ -102,13 +102,37 @@ Content is data. Files are found by listing their folder with
 | (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
 | `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
-| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `base_exp`, `learnset`, `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id` |
-| `src/data/recruitment/` | `RecruitmentCondition` | `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `trait_id`, `adaptation_id` |
+| `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 
-`MoveEffect.kind` is one of `STAGE`, `STATUS`, `HEAL`, `CLEANSE`, `GUARD`,
-`COUNTER` and `PUNISH_SWITCH`.
+Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
+`ContentCatalog.moves()` for all. Content names other content by ID, except
+`recruitment`, which is the condition itself. IDs are the file name; affinity IDs
+start with a capital (`Plant`).
+
+| `MoveEffect.kind` | Meaning |
+| --- | --- |
+| `STAGE` | moves `stat` by `amount` stages |
+| `STATUS` | gives `status`, for `turns` turns or, when 0, the status's own length |
+| `HEAL` | restores `amount` of maximum HP, at once or, with `turns`, at the end of each of the next `turns` turns |
+| `CLEANSE` | ends the status |
+| `GUARD` | multiplies damage taken for the rest of the turn by `amount` |
+| `COUNTER` | if a technique hits the user this turn, its next technique deals `amount` times the damage. An Instinct can therefore prepare a counter without dealing damage (**Proposal**) |
+| `PUNISH_SWITCH` | if the opponent is switching out, strikes it before it leaves, for `amount` times the damage |
+
+Effects follow the damage, in order. Each species has one trait; what a trait
+does is its `TraitDefinition.Hook`. Evolved creatures keep the trait of their
+first form (**Proposal**). The sums are in `BattleRules`: `technique_damage`,
+`stage_factor`, `effectiveness_against` and `status_hp_loss`.
+
+`CreatureInstance` holds `experience`, `known_moves`, `equipped_moves` (the
+Instinct last) and `status`. Change moves with `learn()` and `equip()`, which
+refuse an invalid set. A new instance knows every move up to its level and equips
+the latest three techniques and the latest Instinct (**Proposal**).
+
+A save is version 2: party, sanctuary, satchel, world facts and position.
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 

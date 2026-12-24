@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+kind = 5
+on_self = true
+amount = 2.0
+
+[resource]
+script = ExtResource("1")
+id = &"weighing_gaze"
+display_name = "Weighing Gaze"
+description = "Judges the next blow. If it is struck this turn, its next technique hits twice as hard."
+affinity = &"Ghost"
+is_instinct = true
+priority = 2
+effects = Array[ExtResource("2")]([SubResource("effect_1")])
