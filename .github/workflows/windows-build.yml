@@ -2,6 +2,11 @@ name: Windows build
 
 # Builds the game on Windows and plays it for a moment. Not for every pull request:
 # only a change to one of these files starts it, on any branch, or somebody by hand.
+#
+# It proves that the build starts, draws, takes keys, saves, and reads the save again
+# after a restart. The runner has no graphics card and no sound: Windows draws in
+# software, through Direct3D. It says nothing about a real graphics card or its driver,
+# sound, a gamepad, or the warnings of Windows about programs it does not know.
 on:
   push:
     paths:
