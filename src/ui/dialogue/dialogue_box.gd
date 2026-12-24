@@ -35,7 +35,7 @@ var _board: NamingBoard
 var _hint: PromptLabel
 ## Which way the stick was last pushed: -1, 0 or 1.
 var _stick := 0
-## Seconds until the entry takes a confirming key, see HeldKeys.
+## Seconds until it takes a confirming key, see HeldKeys.
 var _settling := 0.0
 
 
@@ -76,9 +76,11 @@ func _show_portrait(portrait: Texture2D) -> void:
 
 ## Returns the index of the option the player picked. There is no way to cancel,
 ## so offer one as an option where the player may change their mind.
-func choose(question: String, options: PackedStringArray) -> int:
+func choose(question: String, options: PackedStringArray, settles := false) -> int:
 	assert(not options.is_empty())
 	await _open()
+	if settles:
+		_settling = HeldKeys.SETTLE_SECONDS
 	_speaker.hide()
 	_message.text = question
 	Sound.speak(Narration.name_of(question))
@@ -128,6 +130,7 @@ func _open() -> void:
 		await closed
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	HeldKeys.let_go_first()
+	_settling = 0.0
 	show()
 	opened.emit()
 
@@ -146,6 +149,10 @@ func _process(delta: float) -> void:
 ## key works the same way for lines and for options.
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _settling > 0.0 and HeldKeys.is_confirming(event):
+		HeldKeys.let_go_first()
+		get_viewport().set_input_as_handled()
 		return
 	if _entry.visible:
 		_input_while_typing(event)
@@ -176,10 +183,6 @@ func _input(event: InputEvent) -> void:
 
 ## Every key writes, apart from these. A gamepad moves on the board of letters.
 func _input_while_typing(event: InputEvent) -> void:
-	if _settling > 0.0 and HeldKeys.is_confirming(event):
-		HeldKeys.let_go_first()
-		get_viewport().set_input_as_handled()
-		return
 	if _board.handle(event):
 		get_viewport().set_input_as_handled()
 		return

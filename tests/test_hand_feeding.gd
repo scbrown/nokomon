@@ -104,6 +104,7 @@ func _test_battle_and_leaving() -> void:
 	_expect(not _main.dialogue.visible and not _main.battle.visible and _main.world.player.input_enabled, "leaving it changes nothing")
 	_expect(not moss.is_away and moss.waits_for_player() and _treats() == treats, "it still waits")
 	await _key(KEY_F)
+	await create_timer(HeldKeys.SETTLE_SECONDS).timeout
 	await _key(KEY_S)
 	await _key(KEY_F)
 	_expect(_main.battle.visible and _main.battle.state.active(1).definition.id == &"mossling", "a battle, if the player wants one")
@@ -143,6 +144,10 @@ func _meet_mossling() -> VisibleCreature:
 	_main.world.place_player(CLEARING)
 	await _until(func() -> bool: return moss.waits_for_player() and moss.is_in_reach())
 	await _key(KEY_F)
+	# Pressed twice in a hurry.
+	await _key(KEY_F)
+	_expect(_main.dialogue.visible and not _options().is_empty(), "one press too many chooses nothing")
+	await create_timer(HeldKeys.SETTLE_SECONDS).timeout
 	return moss
 
 

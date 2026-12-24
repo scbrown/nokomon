@@ -71,7 +71,9 @@ func _ask(creature: VisibleCreature, wild: CreatureInstance) -> void:
 	if treat != null:
 		options = [OFFER % treat.display_name, BATTLE, LEAVE]
 	var hint := wild.definition.recruitment.hint if treat != null else NO_FOOD
-	var picked := options[await dialogue.choose("%s has come over to you. %s" % [wild.nickname, hint], options)]
+	# The first of them gives food away, so one press too many must not choose it.
+	var question := "%s has come over to you. %s" % [wild.nickname, hint]
+	var picked := options[await dialogue.choose(question, options, true)]
 	match picked:
 		LEAVE:
 			pass

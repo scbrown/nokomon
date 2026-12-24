@@ -212,6 +212,7 @@ func _test_approach_and_befriend() -> void:
 	await _press(KEY_F)
 	# It could be fed right here, see tests/test_hand_feeding.gd.
 	_expect(main.dialogue.visible and not main.battle.visible, "they meet")
+	await _seconds(HeldKeys.SETTLE_SECONDS)
 	await _press(KEY_S)
 	await _press(KEY_F)
 	_expect(main.battle.visible, "and battle, because the player wants it")

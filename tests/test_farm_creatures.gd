@@ -157,7 +157,9 @@ func _test_lambcap() -> void:
 	await _enter_lane(lamb.feet() - Lane.CORNER + Vector2(200, 100))
 	await _until(func() -> bool: return lamb.behavior_rules.state == State.WAIT, 8.0, "Lambcap comes over")
 	# The second of the three choices, see tests/test_hand_feeding.gd.
-	for key: Key in [KEY_F, KEY_S, KEY_F]:
+	await _press(KEY_F)
+	await _seconds(HeldKeys.SETTLE_SECONDS)
+	for key: Key in [KEY_S, KEY_F]:
 		await _press(key)
 	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"lambcap", "they meet")
 	await _choose("Offer Food")

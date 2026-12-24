@@ -741,9 +741,10 @@ a button:
 - A key that was already down when a menu, a battle, a talk or a box for a name opened
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
   player gets this by itself, through `world.set_player_input_enabled(false)`; anything
-  else calls `HeldKeys.let_go_first()`. A box for a name also takes no confirming key for
-  its first 0.4 seconds, and a menu in a battle none for 0.25 seconds after the text, so
-  that one press too many chooses nothing.
+  else calls `HeldKeys.let_go_first()`.
+- One press too many chooses nothing: a box for a name and the question whether to give
+  food take no confirming key for 0.4 seconds, a menu in a battle none for 0.25 seconds
+  after the text.
 - A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
   gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
   handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of
