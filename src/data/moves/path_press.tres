@@ -6,6 +6,6 @@
 script = ExtResource("1")
 id = &"path_press"
 display_name = "Path Press"
-description = "Slides over the opponent as it slides over a path, and leaves it flatter than before."
+description = "Slides over the opponent like over a path, and leaves it flatter."
 affinity = &"Dragon"
 power = 8
