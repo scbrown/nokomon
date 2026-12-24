@@ -6,7 +6,7 @@ extends RefCounted
 ## counts as much as a high level. The guide and the opponents hint with it; it
 ## never decides whether a battle may begin.
 
-## Good odds with sensible choices.
+## Good odds, also for a player who strikes with anything.
 const READY := &"ready"
 ## It would be ready after a rest.
 const TIRED := &"tired"

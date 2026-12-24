@@ -7,7 +7,7 @@ extends Resource
 @export var creatures: Array[EncounterCreature] = []
 ## They come last, and only against a full party that is fit to battle.
 @export var against_full_party: Array[EncounterCreature] = []
-## Readiness.margin() from which a player who chooses sensibly has good odds.
+## Readiness.margin() from which even a player who strikes with anything mostly wins.
 @export_range(-100, 100) var ready_margin := 0
 
 

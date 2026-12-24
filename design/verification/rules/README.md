@@ -108,7 +108,7 @@ The game does not do these. None is a part of the first playable prototype in
 | One status at a time; its turns count only on the field | `battle/engine/battle_fighter.gd` | `battle_engine` |
 | The six statuses and their numbers, and which last after the battle | `data/statuses/` | `content`, `battle_engine`, `reach` |
 | The intent shows the kind of move and is kept | `battle/engine/opponent_choice.gd` | `battle_engine`, `battle_look` |
-| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most and recovery once, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
+| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, in the wild one recovery, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
 | Every move is worth a turn against somebody, none is always the best | `data/moves/` | `move_balance` |
 
 ## Progress

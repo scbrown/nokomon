@@ -57,7 +57,8 @@ change it.
   `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
 - **Ready or not:** whoever follows the hints should arrive ready. `Readiness`
   works out how a plain exchange of the hardest blows would end, from what the party
-  can do now and never from a level. Until that looks good the guide leads to friends,
+  can do now and never from a level. Ready means that even somebody who strikes with
+  anything mostly wins. Until then the guide leads to friends,
   to practice or, when the party is only tired, to the clinic. Corin says kindly that
   he would wait, and at Antlermoth the familiar shows it. Neither turns anybody away
   who has two fit creatures, and a party that is strong enough hears nothing of it.
@@ -124,8 +125,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **The opponent's choice (Proposal):** it uses its Instinct when that helps now
   (heals or guards from half HP down, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
-  three times for each creature, and it recovers only once: without that limit a
-  healer holds out for ever.
+  three times for each creature: without that limit a healer holds out for ever.
+  In the wild it recovers only once, so that those battles stay short.
   Otherwise it uses the technique with the most power, counting affinity, plus 4
   if its status or lowered stage would work. It knows only what a player could
   see. It never switches by choice, because no intent would announce that; its

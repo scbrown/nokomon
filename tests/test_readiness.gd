@@ -1,7 +1,7 @@
 extends SceneTree
 ## Readiness against the real engine: parties as they come along the way battle the
-## rival and the guardian. Those it calls ready mostly win, the others mostly lose,
-## whatever their number and level.
+## rival and the guardian. Those it calls ready mostly win even when they strike with
+## anything, and the others mostly lose then, whatever their number and level.
 
 const RouteBalance := preload("res://tests/test_route_balance.gd")
 const Style := RouteBalance.Style
@@ -68,6 +68,7 @@ func _compare(encounter: EncounterDefinition) -> void:
 					now.grow(now.party, corin.create_party(), corin.kind)
 					now.rest()
 				now.shuffle()
+				now.player = RouteBalance.BattlePlayer.new(Style.CARELESS, now.random)
 				var is_ready := Readiness.of(now.party, WorldState.new(), encounter) == Readiness.READY
 				battles[is_ready] += 1
 				won[is_ready] += int(now.battle(encounter.create_party(now.party.size()), encounter.kind) == &"won")
