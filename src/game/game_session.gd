@@ -63,34 +63,25 @@ func next_fighter() -> CreatureInstance:
 
 func needs_care() -> bool:
 	return party.any(func(creature: CreatureInstance) -> bool:
-		return creature.current_hp < creature.max_hp() or _has_status(creature)
+		return creature.current_hp < creature.max_hp() or not creature.status.is_empty()
 	)
 
 
 func heal_party() -> void:
 	for creature in party:
 		creature.current_hp = creature.max_hp()
-		if _has_status(creature):
-			creature.set(&"status", _healthy_status(creature))
+		creature.status = &""
 
 
-## Creatures have no `status` yet. Once they do, any value other than the one a
-## new creature starts with needs a cure.
-func _has_status(creature: CreatureInstance) -> bool:
-	return &"status" in creature and creature.get(&"status") != _healthy_status(creature)
-
-
-func _healthy_status(creature: CreatureInstance) -> Variant:
-	return creature.get_script().new(creature.definition, creature.level).get(&"status")
-
-
-# What a save holds is decided in the next two functions and nowhere else. The
-# sanctuary and the world state join them when SaveData has fields for them.
+# What goes from the session into a save and back is decided in the next two
+# functions and nowhere else.
 
 
 func _make_save() -> SaveData:
 	var data := SaveData.new()
 	data.party = party
+	data.sanctuary = sanctuary
+	data.world = world_state
 	data.inventory = inventory.entries()
 	data.region = ExplorationWorld.REGION_ID
 	data.player_position = player_position
@@ -99,5 +90,7 @@ func _make_save() -> SaveData:
 
 func _read_save(data: SaveData) -> void:
 	party = data.party
+	sanctuary = data.sanctuary
+	world_state = data.world
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position

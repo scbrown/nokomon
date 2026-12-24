@@ -292,7 +292,8 @@ godot --path . --resolution 640x360 --script res://tests/tools/capture_clinic.gd
 ## Saving
 
 The game keeps one local save, `user://save.json` (browser storage on the web):
-the party with given names, level, HP and cosmetics, the satchel, and the
+the party and the sanctuary with given names, level, HP, moves, status and
+cosmetics, the satchel, facts about the world, and the
 player's region and position. It saves by itself after an encounter ends, after
 a satchel change and when the clinic heals someone, never during a battle, and
 continues from the save at start. Walking alone does not save.

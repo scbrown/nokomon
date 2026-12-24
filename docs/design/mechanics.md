@@ -171,7 +171,7 @@ func needs_care() -> bool
 func heal_party() -> void                             # HP and status
 ```
 
-What a save holds is decided in `_make_save` and `_read_save` and nowhere else.
+What goes into a save and back is decided in `_make_save` and `_read_save`.
 
 **World state** (`src/game/world_state.gd`), exactly:
 

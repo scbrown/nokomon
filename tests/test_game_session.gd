@@ -33,12 +33,10 @@ func _run() -> void:
 	for creature in session.party:
 		_expect(creature.current_hp == creature.max_hp(), "full HP")
 
-	var ill := _creature_with_status()
-	ill.set("status", &"poisoned")
-	session.party[5] = ill
+	session.party[5].status = &"poisoned"
 	_expect(session.needs_care(), "a status needs care at full HP")
 	session.heal_party()
-	_expect(ill.get("status") != &"poisoned" and not session.needs_care(), "the status is cured")
+	_expect(session.party[5].status.is_empty() and not session.needs_care(), "the status is cured")
 
 	_expect(not session.continue_game() and not session.save(), "without a store nothing is loaded or saved")
 	_test_saving(session)
@@ -57,11 +55,11 @@ func _run() -> void:
 func _test_saving(session: GameSession) -> void:
 	var folder := DirAccess.create_temp("nokomon_session_test")
 	var path := folder.get_current_dir().path_join("save.json")
-	session.party[5] = CreatureInstance.new(MOSSLING, 3)
 	session.store = SaveStore.new(path)
 	# Through a member: a session whose own signal holds it is never freed.
 	_session = session
 	session.saving.connect(func() -> void: _session.player_position = Vector2(70, 90))
+	session.world_state.set_fact(&"rival_beaten", true)
 	session.in_battle = true
 	_expect(not session.save() and not FileAccess.file_exists(path), "nothing is saved during a battle")
 	session.in_battle = false
@@ -72,21 +70,13 @@ func _test_saving(session: GameSession) -> void:
 	_expect(next.continue_game(), "continued")
 	_session = null
 	_expect(next.party.size() == 6 and next.player_position == Vector2(70, 90), "party and place are kept")
+	_expect(next.sanctuary.size() == 1 and next.sanctuary[0].definition == AMPUST, "the sanctuary is kept")
+	_expect(next.world_state.get_fact(&"rival_beaten") == true, "world facts are kept")
 
 	var messages: Array[String] = []
 	next.save_failed.connect(func(message: String) -> void: messages.append(message))
 	next.store = SaveStore.new(path.get_base_dir().path_join("missing/save.json"))
 	_expect(not next.save() and messages.size() == 1, "a failed save is reported")
-
-
-## A creature with a status field, whether or not every creature has one yet.
-func _creature_with_status() -> CreatureInstance:
-	if &"status" in CreatureInstance.new(MOSSLING, 3):
-		return CreatureInstance.new(MOSSLING, 3)
-	var script := GDScript.new()
-	script.source_code = "extends CreatureInstance\nvar status := &\"\"\n"
-	script.reload()
-	return script.new(MOSSLING, 3)
 
 
 func _expect(condition: bool, label: String) -> void:
