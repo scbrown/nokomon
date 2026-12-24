@@ -174,7 +174,7 @@ func _test_journal(is_full: bool) -> void:
 		var what := "page %d" % page
 		_check_inside(journal, what)
 		_expect(journal._book.get_combined_minimum_size().y <= journal._book.size.y, what + ": fits into the book")
-		if page == journal._species.size():
+		if page >= journal._species.size():
 			continue
 		var species := journal._species[page]
 		what = String(species.id)
