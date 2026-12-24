@@ -227,7 +227,13 @@ func _test_pages() -> void:
 		_expect(_bench._problems_title.text == "Nothing is wrong or missing.", "nothing is wrong with %s" % creature.id)
 	# A file that names a missing picture has no pages, only its problem.
 	var lost := _root + "/lost/src/data/creatures/lostling.tres"
-	_bench._broken[lost] = Checks.missing_files(lost)
+	# Nor has a copy that still has the ID of the other one.
+	var copied := lost.get_base_dir() + "/zcopy.tres"
+	DirAccess.copy_absolute(_root + "/one/src/data/creatures/testling.tres", lost.get_base_dir() + "/testling.tres")
+	DirAccess.copy_absolute(lost.get_base_dir() + "/testling.tres", copied)
+	_expect(_bench._load_folder(lost.get_base_dir() + "/").keys() == [&"testling"], "one of three can be shown")
+	_expect(_bench._broken.keys() == [lost, copied], "two files are broken: %s" % [_bench._broken])
+	_expect(_bench._broken[copied][0].contains("its ID is 'testling', like that of testling.tres"), "the ID that is there twice: %s" % [_bench._broken])
 	_bench._fill_list()
 	_bench._rows[lost].pressed.emit()
 	_bench._tabs["MOVES"].pressed.emit()

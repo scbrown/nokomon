@@ -62,17 +62,32 @@ func _ready() -> void:
 ## Reads all creatures anew, also those whose pictures the editor has not imported yet.
 func _load_creatures() -> void:
 	ContentCatalog._folders.erase("creatures")
-	_broken.clear()
 	# Whoever loads here stays in the cache until the catalog has taken it.
-	var loaded: Array[CreatureDefinition] = []
-	for file in ResourceLoader.list_directory(ContentCatalog.DATA_FOLDER + "creatures/"):
-		var path := ContentCatalog.DATA_FOLDER + "creatures/" + file
-		var definition := Maker.open(path)
-		if definition != null:
-			loaded.append(definition)
-		else:
-			_broken[path] = Checks.missing_files(path)
+	var loaded := _load_folder(ContentCatalog.DATA_FOLDER + "creatures/")
 	_fill_list()
+	loaded.clear()
+
+
+## ID -> creature. What the catalog cannot take goes to the broken files.
+func _load_folder(folder: String) -> Dictionary[StringName, CreatureDefinition]:
+	_broken.clear()
+	var loaded: Dictionary[StringName, CreatureDefinition] = {}
+	var files := ResourceLoader.list_directory(folder)
+	files.sort()
+	for file in files:
+		if file.get_extension() != "tres":
+			continue
+		var definition := Maker.open(folder + file)
+		if definition == null:
+			_broken[folder + file] = Checks.missing_files(folder + file)
+		elif loaded.has(definition.id):
+			# Easily forgotten in a copy.
+			_broken[folder + file] = ["its ID is '%s', like that of %s; an ID is the name of the file" % [
+				definition.id, loaded[definition.id].resource_path.get_file(),
+			]]
+		else:
+			loaded[definition.id] = definition
+	return loaded
 
 
 func _fill_list() -> void:
