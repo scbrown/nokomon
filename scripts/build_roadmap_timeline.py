@@ -47,7 +47,7 @@ PARTS = [
         ("farm/waystone_spiral", None, "The fields or the old path?"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
-        ("familiar/familiar_glow_burrow_track", 22, "More for the familiar to learn"),
+        ("familiar/familiar_glow_burrow_track_swim", 26, "More for the familiar to learn"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),
@@ -194,7 +194,7 @@ def walkers(pictures, part):
     result = [f'<svg width="{WIDTH}" height="{SCENE}"><g transform="translate({month_places(0)[0] - part * WIDTH:g} 0)"><g class="walk">']
     top = (FEET - 24) * PIXEL
     # The frames of walking to the right in each sheet, standing or resting last.
-    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (22, 23, 22, 24, 22))):
+    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (26, 27, 26, 28, 26))):
         result.append(f'<path d="M{x + 10} {top + 46}h28v4h-28z" fill="{COLORS["rail_tie"]}" opacity=".5"/>')
         for index, frame in enumerate(order):
             css = "idle" if index == 4 else f"s{index}"

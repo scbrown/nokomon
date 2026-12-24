@@ -59,6 +59,13 @@ otherwise meet only at night. Whoever walks softly sees it asleep.
 
 <img src="design/verification/tracking/13-asleep.png" width="560" alt="A clearing in the forest: a big Kilnvole sleeps in an old charcoal pit, and a small Cindervole and a Mossling sleep against it. The player and the familiar stand still a few steps away.">
 
+**Deep water, and a way over it.** South of the town the ice cutters had a pond. Stand
+quite still on their jetty, and see whose eyes those are among the reeds. Then your
+familiar can swim a line across, and you pull yourself over by hand. What lies on the
+other bank belongs to a much older route, and looks different in the evening and in the rain.
+
+<img src="design/verification/swimming/14-in-the-evening.png" width="560" alt="The far bank of a dark pond in the evening. A big creature with reeds on its head swims low in the water and carries a small one across, past a carved stone. The player and the familiar look on.">
+
 **Battles you can read.** You take turns, and you see what kind of move the opponent is
 about to make. Every creature winds up, strikes and is hit in a pose of its own, and you
 see how well a hit works. Healing comes from your creatures, never from a potion.
@@ -115,7 +122,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging and tracking. The vision names swimming, gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking and swimming. The vision names gliding, moving obstacles and talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 
