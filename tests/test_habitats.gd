@@ -342,11 +342,11 @@ func _test_battle_counts() -> void:
 	_main.world.place_player(Vector2(1300, 640))
 	for creature in _main.world._creatures:
 		creature.leave(1000.0)
-	_main._settle_battle(&"withdrawn", BattleState.Kind.WILD, [_creature(&"mossling")])
+	await _settle_battle(&"withdrawn", BattleState.Kind.WILD, [_creature(&"mossling")])
 	_expect(Habitats.beaten_in(_main.session, Habitats.FERNWOOD) == 0, "who withdraws has beaten nobody")
-	_main._settle_battle(&"won", BattleState.Kind.RIVAL, [_creature(&"gloamoth")])
+	await _settle_battle(&"won", BattleState.Kind.RIVAL, [_creature(&"gloamoth")])
 	_expect(Habitats.beaten_in(_main.session, Habitats.FERNWOOD) == 0, "Corin's friends do not live here")
-	_main._settle_battle(&"won", BattleState.Kind.WILD, [_creature(&"mossling")])
+	await _settle_battle(&"won", BattleState.Kind.WILD, [_creature(&"mossling")])
 	_expect(Habitats.beaten_in(_main.session, Habitats.FERNWOOD) == 1, "a wild one that was beaten counts")
 	await _wait(3)
 	_main.free()
@@ -498,6 +498,17 @@ func _stall() -> WorldFeature:
 
 func _wild(species_name: String) -> VisibleCreature:
 	return _main.world.creature_named(species_name)
+
+
+## As after a battle in the game, and on from the summary of the EXP.
+func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array[CreatureInstance]) -> void:
+	_main._settle_battle(result, kind, opponents)
+	for step in 20:
+		await _wait(1)
+		if not _main.progress.visible:
+			return
+		_main.progress._advance()
+	_expect(false, "the summary comes to an end")
 
 
 func _go_on() -> void:
