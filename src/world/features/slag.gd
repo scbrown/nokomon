@@ -326,6 +326,9 @@ func _tell() -> void:
 		_say(NOTICES)
 	elif state == CreatureBehavior.State.APPROACH and _last_state == CreatureBehavior.State.NOTICE:
 		_say(CREEPS)
+	elif state == CreatureBehavior.State.APPROACH:
+		# It creeps on, so the words about its fright are over.
+		_words.end_soon()
 	elif state == CreatureBehavior.State.FLEE and _rules.is_open and not _rules.has_arrived():
 		_say(DRAWS_IN)
 	_last_state = state
