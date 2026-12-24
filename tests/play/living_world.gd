@@ -14,8 +14,9 @@ const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
 ## Between the two waters, clear of the way of the snail.
 const BY_THE_BOARDS := Vector2(712, 650)
-## On the lower path in Fernwood, south of the way of the herd and farther than they are shy.
-const BY_THE_LOWER_PATH := Vector2(1330, 1040)
+## In the glade north of the lower path in Fernwood, farther from it than the herd is shy,
+## and not on the moss, where somebody else would come.
+const BY_THE_LOWER_PATH := Vector2(1338, 750)
 ## What everybody hears who plays the whole story.
 const ALWAYS_HEARD: Array[String] = [
 	"places/town", "places/fernwood", "places/pool_full", "places/clinic", "places/hollow",
@@ -352,7 +353,7 @@ func see_the_next_morning(goes: String) -> String:
 	problem = await _look_at_stall([] if is_dry else ["cress in bunches"])
 	if not problem.is_empty():
 		return problem
-	if not await hands.walk_to(FarmsLayout.at(Vector2(566, 500)), 12.0):
+	if not await hands.walk_to(FarmsLayout.at(Vector2(566, 490)), 12.0):
 		return "cannot get to the field"
 	await hands.wait(1.0)
 	await player.take("the-field")
