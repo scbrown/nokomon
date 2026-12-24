@@ -4,30 +4,34 @@
   iron: '#302c27', iron_light: '#5a4534', paint: '#285f52', paint_light: '#396858', paint_dark: '#173f39',
   rust: '#8d4b31', rust_dark: '#4d3025', brass: '#b88b4d', brass_light: '#e0b96c', dark: '#241b18', soot: '#38271f',
   cab_roof: '#4d3025', firebox: '#172422', hinge: '#5a4534', tyre: '#172422', wheel: '#4d3025', spoke: '#5a4534', rod: '#926741',
+  silhouette: '#172422', outline: '#172422',
 }}
 
 // Seen from the side, chimney to the left. The cab is open towards the player, and
 // the firebox door inside it stands ajar.
-{type: 'sprite', name: 'cold_locomotive', size: [72, 46], palette: 'cold_locomotive', regions: {
+{type: 'sprite', name: 'cold_locomotive', size: [74, 46], palette: 'cold_locomotive', regions: {
   // chimney, dome, boiler
-  iron: {union: [{rect: [8, 5, 7, 10]}, {rect: [6, 2, 11, 3]}, {rect: [3, 14, 12, 18]}, {rect: [2, 17, 1, 12]}], z: 2},
-  paint: {union: [{rect: [15, 15, 31, 16]}, {rect: [26, 11, 8, 4]}, {rect: [27, 10, 6, 1]}, {rect: [46, 7, 24, 25]}], z: 2},
-  paint_light: {union: [{rect: [15, 16, 31, 3]}, {rect: [27, 11, 3, 2]}, {rect: [47, 8, 1, 23]}, {rect: [68, 8, 1, 23]}, {rect: [47, 8, 22, 1]}], z: 3},
-  paint_dark: {union: [{rect: [15, 27, 31, 4]}, {rect: [32, 12, 2, 3]}], z: 3},
-  iron_light: {union: [{rect: [9, 5, 2, 9]}, {rect: [7, 2, 6, 1]}, {rect: [4, 16, 10, 2]}, {rect: [43, 4, 29, 1]}], z: 4},
-  brass: {union: [{rect: [21, 15, 2, 16]}, {rect: [36, 15, 2, 16]}, {rect: [26, 14, 8, 1]}, {rect: [6, 4, 11, 1]}], z: 5},
-  brass_light: {union: [{rect: [21, 16, 2, 3]}, {rect: [36, 16, 2, 3]}, {rect: [27, 14, 3, 1]}], z: 6},
-  rust: {union: [{rect: [16, 22, 3, 2]}, {rect: [18, 24, 2, 1]}, {rect: [28, 21, 5, 1]}, {rect: [30, 22, 4, 2]}, {rect: [41, 25, 3, 2]}, {rect: [5, 24, 4, 2]}, {rect: [7, 26, 3, 1]}, {rect: [66, 25, 2, 3]}, {rect: [2, 32, 69, 1]}], z: 7},
-  rust_dark: {union: [{rect: [2, 33, 69, 2]}, {rect: [0, 30, 3, 6]}], z: 7},
+  iron: {union: [{rect: [9, 5, 7, 10]}, {rect: [7, 2, 11, 3]}, {rect: [4, 14, 12, 18]}, {rect: [3, 17, 1, 12]}], z: 2},
+  paint: {union: [{rect: [16, 15, 31, 16]}, {rect: [27, 11, 8, 4]}, {rect: [28, 10, 6, 1]}, {rect: [47, 7, 24, 25]}], z: 2},
+  paint_light: {union: [{rect: [16, 16, 31, 3]}, {rect: [28, 11, 3, 2]}, {rect: [48, 8, 1, 23]}, {rect: [69, 8, 1, 23]}, {rect: [48, 8, 22, 1]}], z: 3},
+  paint_dark: {union: [{rect: [16, 27, 31, 4]}, {rect: [33, 12, 2, 3]}], z: 3},
+  iron_light: {union: [{rect: [10, 5, 2, 9]}, {rect: [8, 2, 6, 1]}, {rect: [5, 16, 10, 2]}, {rect: [44, 4, 29, 1]}], z: 4},
+  brass: {union: [{rect: [22, 15, 2, 16]}, {rect: [37, 15, 2, 16]}, {rect: [27, 14, 8, 1]}, {rect: [7, 4, 11, 1]}], z: 5},
+  brass_light: {union: [{rect: [22, 16, 2, 3]}, {rect: [37, 16, 2, 3]}, {rect: [28, 14, 3, 1]}], z: 6},
+  rust: {union: [{rect: [17, 22, 3, 2]}, {rect: [19, 24, 2, 1]}, {rect: [29, 21, 5, 1]}, {rect: [31, 22, 4, 2]}, {rect: [42, 25, 3, 2]}, {rect: [6, 24, 4, 2]}, {rect: [8, 26, 3, 1]}, {rect: [67, 25, 2, 3]}, {rect: [3, 32, 69, 1]}], z: 7},
+  rust_dark: {union: [{rect: [3, 33, 69, 2]}, {rect: [1, 30, 3, 6]}], z: 7},
   // the cab: roof, opening, firebox with its door swung to the right
-  cab_roof: {rect: [43, 4, 29, 3], z: 3},
-  dark: {rect: [50, 11, 17, 21], z: 8},
-  soot: {union: [{rect: [50, 17, 9, 15]}, {rect: [58, 20, 4, 10]}], z: 8},
-  firebox: {ellipse: [54, 25, 3, 4], z: 9},
-  hinge: {union: [{rect: [59, 21, 2, 8]}, {rect: [50, 17, 9, 1]}], z: 9},
+  cab_roof: {rect: [44, 4, 29, 3], z: 3},
+  dark: {rect: [51, 11, 17, 21], z: 8},
+  soot: {union: [{rect: [51, 17, 9, 15]}, {rect: [59, 20, 4, 10]}], z: 8},
+  firebox: {ellipse: [55, 25, 3, 4], z: 9},
+  hinge: {union: [{rect: [60, 21, 2, 8]}, {rect: [51, 17, 9, 1]}], z: 9},
   // wheels and rod
-  tyre: {union: [{ellipse: [11, 40, 5, 5]}, {ellipse: [27, 38, 7, 7]}, {ellipse: [44, 38, 7, 7]}, {ellipse: [61, 40, 5, 5]}], z: 8},
-  wheel: {union: [{ellipse: [11, 40, 3, 3]}, {ellipse: [27, 38, 5, 5]}, {ellipse: [44, 38, 5, 5]}, {ellipse: [61, 40, 3, 3]}], z: 9},
-  spoke: {union: [{rect: [27, 34, 1, 9]}, {rect: [23, 38, 9, 1]}, {rect: [44, 34, 1, 9]}, {rect: [40, 38, 9, 1]}, {rect: [11, 38, 1, 5]}, {rect: [9, 40, 5, 1]}, {rect: [61, 38, 1, 5]}, {rect: [59, 40, 5, 1]}], z: 10},
-  rod: {rect: [26, 39, 20, 2], z: 11},
+  tyre: {union: [{ellipse: [12, 40, 5, 5]}, {ellipse: [28, 38, 7, 7]}, {ellipse: [45, 38, 7, 7]}, {ellipse: [62, 40, 5, 5]}], z: 8},
+  wheel: {union: [{ellipse: [12, 40, 3, 3]}, {ellipse: [28, 38, 5, 5]}, {ellipse: [45, 38, 5, 5]}, {ellipse: [62, 40, 3, 3]}], z: 9},
+  spoke: {union: [{rect: [28, 34, 1, 9]}, {rect: [24, 38, 9, 1]}, {rect: [45, 34, 1, 9]}, {rect: [41, 38, 9, 1]}, {rect: [12, 38, 1, 5]}, {rect: [10, 40, 5, 1]}, {rect: [62, 38, 1, 5]}, {rect: [60, 40, 5, 1]}], z: 10},
+  rod: {rect: [27, 39, 20, 2], z: 11},
+  // the dark outline around everything but the tyres, which are as dark themselves
+  silhouette: {union: [{from: 'iron'}, {from: 'paint'}, {from: 'cab_roof'}, {from: 'rust'}, {from: 'rust_dark'}, {from: 'brass'}], z: 1},
+  outline: {union: [{from: 'silhouette', transform: 'translate(0,-1)'}, {from: 'silhouette', transform: 'translate(-1,0)'}, {from: 'silhouette', transform: 'translate(1,0)'}, {from: 'silhouette', transform: 'translate(0,1)'}],z: 0},
 }}
