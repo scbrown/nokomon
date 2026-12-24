@@ -1,6 +1,6 @@
 extends SceneTree
 ## EXP, levels, moves and evolution. Every number is worked out by hand from
-## docs/design/mechanics.md, "Progress".
+## docs/book/src/making/progress.md, "Progress".
 
 const WILD := BattleState.Kind.WILD
 const RIVAL := BattleState.Kind.RIVAL

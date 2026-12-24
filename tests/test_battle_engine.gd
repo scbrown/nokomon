@@ -1,5 +1,5 @@
 extends SceneTree
-## One test for each battle rule of docs/design/mechanics.md and for each status.
+## One test for each battle rule of docs/book/src/making/battle-rules.md and for each status.
 
 const WILD := BattleState.Kind.WILD
 const RIVAL := BattleState.Kind.RIVAL

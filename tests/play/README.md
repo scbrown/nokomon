@@ -16,7 +16,7 @@ tests/play/play_story.py web --touch --size 390x800        # with fingers alone,
 python tests/play/play_story.py windows --no-build         # on Windows, after scripts/build_game.sh windows
 ```
 
-It plays the route of `docs/design/mechanics.md` from the start menu to the water
+It plays the route of `docs/book/src/making/story.md` from the start menu to the water
 decision, and then to the farms. On the way it does what somebody would who looks around:
 it brings the milliner something, sees the ground after many battles, learns to swim at the
 ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on

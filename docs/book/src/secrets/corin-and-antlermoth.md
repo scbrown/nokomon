@@ -1,0 +1,36 @@
+# Corin and Antlermoth
+
+<!-- table: encounters -->
+
+| Battle | Who is sent out |
+| --- | --- |
+| **Corin Vale**, where the path leaves the town | Lantern, a Gloamoth (level 6), Clinker, a Cindervole (level 5), Datum, a Srmimilghel (level 6); against six also Plumb, a Brackenewt (level 6) |
+| **Antlermoth**, in the Hollow | Antlermoth (level 13) |
+| **Corin again**, when the old path is open | Furlong, a Ringram (level 8), Lantern, a Gloamoth (level 8), Datum, a Srmimilghel (level 8) |
+| **Corin again**, when the herd is led around | Fathom, a Levinback (level 8), Lantern, a Gloamoth (level 8), Datum, a Srmimilghel (level 8) |
+| **Corin again**, when there is a lane | Offset, a Galewit (level 8), Lantern, a Gloamoth (level 8), Datum, a Srmimilghel (level 8) |
+
+<!-- end of table -->
+
+## Corin Vale
+
+![Corin Vale](../pictures/portrait_corin.png)
+
+An apprentice of the railway's surveyors. Corin wants the spring for the town, because
+that is where the family lives. You can walk around the battle, and nobody is turned away from it who has two
+friends fit to battle. Four or five are wiser.
+
+What Corin wants is not wrong. After the decision about the water there is nothing left to battle about.
+After the one about the old path Corin offers one more battle, with a new friend whom your answer has brought.
+
+## Antlermoth
+
+![Antlermoth waits with its crown lowered](../../../../design/verification/battle-look/guardian-2-waiting-1280.png)
+
+It stands before the spring in the Hollow. Until half of its health is gone it only strikes. Then it also lowers its
+crown for a turn. The sign shows a guard. **Do not strike then:** use an Instinct, or switch. If
+a technique lands on it, the next blow is three times as hard.
+
+It cannot be befriended. Once it is calm it stays there, and has [something to show](old-ones.md).
+
+How strong a party should be, and how that was measured: [Rival, guardian and pace](../making/story.md#rival-guardian-and-pace).

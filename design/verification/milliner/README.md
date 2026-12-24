@@ -1,7 +1,7 @@
 # The milliner of Brassleaf
 
 From the running game, 1280 x 720. Who it is, what everything is made of and what it costs:
-[`docs/design/milliner.md`](../../../docs/design/milliner.md).
+[The milliner](../../../docs/book/src/making/milliner.md).
 
 | Picture | What it shows |
 | --- | --- |

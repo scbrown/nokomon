@@ -1,7 +1,7 @@
 # The Tarrier, a dog that was told to stay
 
 From the running game, 1280 x 720. Who it is, why it is a Beast and what it asks:
-[the design](../../../docs/design/mechanics.md#the-dog-that-was-told-to-stay).
+[the design](../../../docs/book/src/making/tarrier.md).
 
 | Picture | What it shows |
 | --- | --- |

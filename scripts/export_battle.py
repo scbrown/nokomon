@@ -4,7 +4,7 @@ the SpriteFrames that play them.
 The source is art/pxl/creatures/<creature>_poses.pxl. Every animation there whose name ends
 in "_motion" is taken over with the milliseconds of each frame, and is named in the game
 after what lies between: "mossling_strike_motion" is "strike". A creature without such an
-animation is left out. docs/design/battle-animation.md tells which there are.
+animation is left out. docs/book/src/making/battle-animation.md tells which there are.
 """
 import math
 from pathlib import Path
