@@ -219,6 +219,7 @@ The game does not do these. None is a part of the first playable prototype in
 | What stands in front of the player or a creature is see-through | `world/scenery/see_through.gd` | `seeing` |
 | Every screen has a layout for an upright window | `view/upright.gd`, `battle/battle_layout.gd` | `upright` |
 | Every place of the map can be walked to, the farms too | `world/scenery/scenery_layout.gd`, `world/scenery/farms_layout.gd` | `world_walks`, `farms` |
+| A place recovers in one night; normal play never makes it uneasy | `game/habitats.gd` | `habitats` |
 | Night is blue and never black; lamps, windows and a familiar that glows hold it back | `world/features/daylight.gd` | `time_and_weather` |
 | The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |
 | Solid at the base; nothing solid in the home of a creature | `world/scenery/world_scenery.gd` | `world_scenery` |

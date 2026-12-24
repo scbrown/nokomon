@@ -3121,6 +3121,6 @@ sprite = "habitat_goods_butter"
 out = "assets/gen/habitat_goods_butter.png"
 
 [[images]]
-scale = 3
+scale = 1
 sprite = "journal_places"
 out = "assets/gen/journal_places.png"

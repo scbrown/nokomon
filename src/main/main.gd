@@ -238,6 +238,8 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			# Now, so that it is in the same save as the EXP.
 			if VICTORIES.has(kind):
 				session.world_state.set_fact(VICTORIES[kind], true)
+			elif kind == BattleState.Kind.WILD:
+				Habitats.note_beaten(session, world.player.position, opponents[0].definition.id)
 		&"withdrawn":
 			notice.text = "You withdrew safely."
 	if result == &"won" or result == &"befriended":
