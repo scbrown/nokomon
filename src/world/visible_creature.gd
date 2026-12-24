@@ -104,7 +104,7 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 
 
 func _shivers(state: CreatureBehavior.State) -> bool:
-	if CalmView.is_on:
+	if not Settings.shaking_and_flashes:
 		return false
 	var is_cold := state == CreatureBehavior.State.SHELTER and fmod(behavior_rules.seconds, SHIVER_AGAIN) < SHIVERING
 	return state == CreatureBehavior.State.WARN or is_cold

@@ -87,10 +87,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# The fireflies rest, and the eyes stay open.
-	if CalmView.is_on:
-		_time = CALM_TIME
-	else:
+	if Settings.shaking_and_flashes:
 		_time += delta
+	else:
+		_time = CALM_TIME
 	_fit()
 	queue_redraw()
 

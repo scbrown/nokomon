@@ -301,17 +301,27 @@ godot --path . --script res://tests/tools/capture_cosmetics.gd -- <folder> 1280 
 `src/battle/engine/` decides everything that happens in a battle.
 `src/battle/battle_screen.gd` asks the player what to do and plays the engine's
 events back one by one; holding the confirm key, a mouse button or a finger
-hurries them. Arrows, WASD, stick, D-pad, mouse and touch all move the same
+hurries them, and each new press skips one. Arrows, WASD, stick, D-pad, mouse and touch all move the same
 focus. Every battle starts with `await world.battle(opponents, kind)`.
 
 ![A whole wild battle, from refused food to a new friend](design/verification/battle-screen/battle.gif)
 
 [Pictures of each state](design/verification/battle-screen), also at 640×360.
 
+Every creature winds up, strikes, is hit, uses its Instinct and is spent in a pose of
+its own. The two hand-drawn creatures get theirs by moving the picture that exists.
+[All poses, and the time of each turn before and after](design/verification/battle-poses/README.md).
+
+![Five creatures striking and being hit, from left to right](design/verification/battle-poses/strikes-and-is-hit-1.png)
+
 ```sh
 godot --headless --path . --script tests/test_battle_screen.gd
 godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- wild <folder>
 godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- rival <folder>
+godot --headless --path . --script tests/test_battle_poses.gd
+godot --headless --path . --script tests/test_battle_weight.gd
+godot --headless --fixed-fps 60 --path . --script tests/tools/measure_turns.gd
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 others_1 others_2 dressed weights arrivals
 ```
 
 ## The clinic
@@ -367,7 +377,7 @@ The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf i
 the evening made from the scenery art. It opens `Main` with the save. `Main` also
 runs on its own, as in most tests. Escape or Start opens the pause menu while the
 player can walk. Both menus are a `MenuList`, which takes keys, gamepad, mouse and
-touch.
+touch. The pause menu can turn off shaking and flashes.
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
 step. It shows for six seconds when it changes, and in the satchel and the pause

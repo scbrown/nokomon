@@ -290,12 +290,11 @@ night or the rain to go on, to fill the party or to win. The world has always so
 else to battle. In `SpawnDefinition` these are `sleeps`, `rain_shelter`, `gentle` and
 `comes`.
 
-**Less Movement** in the start menu and the pause menu is for players whom flicker and
-movement tire (`CalmView`, `src/view/calm_view.gd`). Then no drops fall, the rings change
-twice a second, nobody shivers, a warning stands still instead of flashing, and the
-fireflies of the start menu rest. All of it still tells the same: puddles and rings say
-that it rains, and signs keep their shape. It is kept in `view.json` beside the save, so
-it outlives a new game.
+**Shaking and Flashes** in the pause menu is also for players whom flicker and movement
+in the world tire. When it is off, no drops fall, the rings change twice a second, nobody
+shivers, a warning stands still instead of flashing, and the fireflies of the start menu
+rest. All of it still tells the same: puddles and rings say that it rains, and signs keep
+their shape.
 
 ## Data and code: who may touch what
 
@@ -632,6 +631,44 @@ nobody who holds the confirm key waits for them, and a creature brightens gently
 most twice a second. Antlermoth stands roused and lowers its antlers as soon as its
 intent is a guard, so the player sees it before choosing (`BattleActor.STANCES`).
 Corin is seen when he sends out his first creature and when the battle ends.
+
+**Poses and weight** (all of this is **Proposal**). Every creature has five poses,
+`windup`, `strike`, `hit`, `instinct` and `spent`:
+
+- The .pxl creatures have one key frame each, `assets/gen/poses/<creature>_<pose>.png`,
+  listed in `CreatureDefinition.battle_poses`. One frame is enough, because the motion
+  between them comes from the screen.
+- Ampust and Srmimilghel are never redrawn. `MovedPicture` makes their poses while the
+  game runs: it leaves out, repeats and moves whole pixels of the picture, so that it
+  squashes, stretches and leans over its feet. No pixel in a pose is new, and the files
+  stay as they are. Any creature without key frames gets its poses this way.
+- Cosmetics follow the poses, through the points of a key frame or through
+  `MovedPicture.moved()`.
+
+`BattleScreen` plays each event with one tween whose steps run side by side. The
+motions happen while the line is read, which is why more of them cost no time:
+
+- A strike winds up while its line is read and arrives at the very end, so that the blow
+  falls exactly when the next event, the damage, begins. The attacker goes back meanwhile.
+- How well a hit works is seen by shape, not by color. At 2x: a wide ring of rays, a stop
+  of 0.1 seconds, a long recoil and a small shake of the view. At half: a small arc and
+  three falling chips, and hardly any recoil. The effect of the affinity stays in both.
+- A friend is called with **a brass tag on a ribbon**, thrown to the place where it is to
+  stand. The friend knows its tag and leaps to where it lands. Nobody is kept in
+  anything: that would not fit friends who come along because they want to. Wild creatures
+  leap out of the wild, and the guardian falls heavily.
+- No event may take longer than it did before the poses. `tests/test_battle_weight.gd`
+  holds that, and `tests/tools/measure_turns.gd` prints whole turns.
+- Each new press of confirm, cancel, the mouse button or a finger skips to the end of the
+  present event. Holding it still hurries.
+
+**Shaking and Flashes** is an option of the pause menu (`src/game/settings.gd`). It is not
+in the start menu, which has no room for a sixth entry; nobody gets into a battle before
+the pause menu can be opened. Off means that the view never shakes, nobody brightens and the
+bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
+lost that a player has to know. Until the player chooses, it follows the system's wish
+for less motion, where the system tells. It is kept in `settings.cfg` beside the save and
+not in it, because it belongs to the device and not to the story (**Proposal**).
 
 ## Map
 

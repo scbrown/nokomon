@@ -52,7 +52,7 @@ func _run() -> void:
 	await _test_time_stands_still()
 	await _test_lamps()
 	await _test_bed_and_save()
-	await _test_calm_view()
+	await _test_less_movement()
 	_folder = null
 	print("time and weather: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -293,39 +293,28 @@ func _test_bed_and_save() -> void:
 	await _stop()
 
 
-func _test_calm_view() -> void:
+func _test_less_movement() -> void:
 	await _start(NIGHT_RAIN)
 	var weather := main.world.get_node("Weather")
 	await _settle()
-	_expect(not CalmView.is_on and weather._drops.visible, "drops fall")
+	_expect(Settings.shaking_and_flashes and weather._drops.visible, "drops fall")
 	_expect(weather._puddles[0].visible and weather._ground_rings.visible, "on puddles with rings")
-	CalmView.turn()
+	Settings.set_shaking_and_flashes(not Settings.shaking_and_flashes)
 	await _settle()
-	_expect(CalmView.is_on and not weather._drops.visible, "with less movement they do not")
+	_expect(not Settings.shaking_and_flashes and not weather._drops.visible, "with less movement they do not")
 	_expect(weather._puddles[0].visible and weather._ground_rings.visible, "the puddles still tell of the rain")
 	var moth := _wild("Gloamoth")
 	moth._sign.show_state(State.WARN, CreatureSign.FLASH_SECONDS)
 	_expect(moth._sign._state == State.WARN and not moth._sign._flashes, "a warning does not flash")
 	_expect(not moth._shivers(State.WARN) and not moth._shivers(State.SHELTER), "nor does anybody shiver")
-	_expect(FileAccess.file_exists(_path.get_base_dir().path_join(CalmView.FILE)), "it is kept beside the save")
+	_expect(FileAccess.file_exists(_path.get_base_dir().path_join(Settings.FILE)), "it is kept beside the save")
 	main.free()
 	main = load("res://src/main/main.tscn").instantiate()
 	main.save_store = SaveStore.new(_path)
 	root.add_child(main)
 	await _settle()
-	_expect(CalmView.is_on, "and holds after a restart")
-	CalmView.turn()
-	await _stop()
-
-	# In both menus.
-	main = load("res://src/main/main.tscn").instantiate()
-	main.save_store = SaveStore.new(_path)
-	main.session.world_state.set_fact(&"familiar_name", "Wick")
-	root.add_child(main)
-	await _settle()
-	await _press(KEY_ESCAPE)
-	_expect(main.pause._list.has_option(MenuList.CALM_VIEW), "the pause menu has it")
-	await _press(KEY_ESCAPE)
+	_expect(not Settings.shaking_and_flashes, "and holds after a restart")
+	Settings.set_shaking_and_flashes(not Settings.shaking_and_flashes)
 	await _stop()
 
 

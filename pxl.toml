@@ -1673,3 +1673,227 @@ out = "assets/gen/farm/ground.png"
 #
 #
 #
+# === set: battle poses ===
+# One key frame for each pose, named <creature>_<pose>, then four strips of four frames.
+[[images]]
+scale = 1
+sprite = "mossling_windup"
+out = "assets/gen/poses/mossling_windup.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_strike"
+out = "assets/gen/poses/mossling_strike.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_hit"
+out = "assets/gen/poses/mossling_hit.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_instinct"
+out = "assets/gen/poses/mossling_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "mossling_spent"
+out = "assets/gen/poses/mossling_spent.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_windup"
+out = "assets/gen/poses/cindervole_windup.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_strike"
+out = "assets/gen/poses/cindervole_strike.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_hit"
+out = "assets/gen/poses/cindervole_hit.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_instinct"
+out = "assets/gen/poses/cindervole_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "cindervole_spent"
+out = "assets/gen/poses/cindervole_spent.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_windup"
+out = "assets/gen/poses/gloamoth_windup.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_strike"
+out = "assets/gen/poses/gloamoth_strike.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_hit"
+out = "assets/gen/poses/gloamoth_hit.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_instinct"
+out = "assets/gen/poses/gloamoth_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "gloamoth_spent"
+out = "assets/gen/poses/gloamoth_spent.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_windup"
+out = "assets/gen/poses/brackenewt_windup.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_strike"
+out = "assets/gen/poses/brackenewt_strike.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_hit"
+out = "assets/gen/poses/brackenewt_hit.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_instinct"
+out = "assets/gen/poses/brackenewt_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "brackenewt_spent"
+out = "assets/gen/poses/brackenewt_spent.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_windup"
+out = "assets/gen/poses/mossbarrow_windup.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_strike"
+out = "assets/gen/poses/mossbarrow_strike.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_hit"
+out = "assets/gen/poses/mossbarrow_hit.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_instinct"
+out = "assets/gen/poses/mossbarrow_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "mossbarrow_spent"
+out = "assets/gen/poses/mossbarrow_spent.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_windup"
+out = "assets/gen/poses/kilnvole_windup.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_strike"
+out = "assets/gen/poses/kilnvole_strike.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_hit"
+out = "assets/gen/poses/kilnvole_hit.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_instinct"
+out = "assets/gen/poses/kilnvole_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "kilnvole_spent"
+out = "assets/gen/poses/kilnvole_spent.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_windup"
+out = "assets/gen/poses/mirewarden_windup.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_strike"
+out = "assets/gen/poses/mirewarden_strike.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_hit"
+out = "assets/gen/poses/mirewarden_hit.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_instinct"
+out = "assets/gen/poses/mirewarden_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "mirewarden_spent"
+out = "assets/gen/poses/mirewarden_spent.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_windup"
+out = "assets/gen/poses/antlermoth_windup.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_strike"
+out = "assets/gen/poses/antlermoth_strike.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_hit"
+out = "assets/gen/poses/antlermoth_hit.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_instinct"
+out = "assets/gen/poses/antlermoth_instinct.png"
+
+[[images]]
+scale = 1
+composition = "antlermoth_guardian_spent"
+out = "assets/gen/poses/antlermoth_spent.png"
+
+[[images]]
+scale = 1
+composition = "hit_strong"
+out = "assets/gen/effects/hit_strong.png"
+
+[[images]]
+scale = 1
+composition = "hit_weak"
+out = "assets/gen/effects/hit_weak.png"
+
+[[images]]
+scale = 1
+composition = "landing"
+out = "assets/gen/effects/landing.png"
+
+[[images]]
+scale = 1
+composition = "name_tag"
+out = "assets/gen/effects/name_tag.png"
+#
+#
+#

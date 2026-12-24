@@ -36,7 +36,7 @@ var _flashes := false
 
 func show_state(state: CreatureBehavior.State, seconds: float) -> void:
 	var flashes := state == CreatureBehavior.State.WARN and fmod(seconds, 2 * FLASH_SECONDS) >= FLASH_SECONDS
-	flashes = flashes and not CalmView.is_on
+	flashes = flashes and Settings.shaking_and_flashes
 	if state != _state or flashes != _flashes:
 		_state = state
 		_flashes = flashes

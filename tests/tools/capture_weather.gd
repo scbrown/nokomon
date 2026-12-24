@@ -40,7 +40,7 @@ func _run() -> void:
 		else:
 			main.world.place_player(shot[3])
 		if shot[0].ends_with("less-movement"):
-			CalmView.turn()
+			Settings.shaking_and_flashes = false
 		main.world._wild._safe_seconds = 100.0
 		for frame in 90:
 			await physics_frame

@@ -43,7 +43,7 @@ func open() -> void:
 
 func _show_options(leave: StringName, leave_text: String) -> void:
 	var options: Dictionary[StringName, String] = {
-		RESUME: "Resume", MenuList.SOUND: "", MenuList.CALM_VIEW: "", MenuList.FULL_SCREEN: "",
+		RESUME: "Resume", MenuList.SOUND: "", MenuList.FULL_SCREEN: "", MenuList.SHAKING: "",
 	}
 	# A game that a tool or test started without a save file has nowhere to go.
 	if session.store != null:

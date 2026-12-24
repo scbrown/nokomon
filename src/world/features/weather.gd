@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 	if session.clock.rain() == 0.0:
 		return
 	_seconds += delta
-	var length := 1.0 / (CALM_STEPS_PER_SECOND if CalmView.is_on else STEPS_PER_SECOND)
+	var length := 1.0 / (STEPS_PER_SECOND if Settings.shaking_and_flashes else CALM_STEPS_PER_SECOND)
 	if _seconds < length:
 		return
 	_seconds = fmod(_seconds, length)
@@ -89,7 +89,7 @@ func _show() -> void:
 	var is_falling := session.clock.rain() > 0.0
 	_ground_rings.visible = is_falling
 	_pool_rings.visible = is_falling
-	_drops.visible = is_falling and not CalmView.is_on
+	_drops.visible = is_falling and Settings.shaking_and_flashes
 	# In a few steps, not in every frame.
 	var wetness := snappedf(session.clock.wetness(), 0.1)
 	if wetness != _shown_wetness:

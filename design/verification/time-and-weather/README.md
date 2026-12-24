@@ -18,7 +18,7 @@ rules and their reasons are in the
 - With the water in the town [all five lamps burn](brassleaf-night-with-water.png).
 - [Rings on the pool](pool-rain.png), and [a glowing familiar](pool-night-glow.png) at night.
 - [The sanctuary in the evening](sanctuary-evening.png), and [the bed asks](bed.png).
-- [The same rain with Less Movement](fernwood-rain-less-movement.png): no falling drops.
+- [The same rain](fernwood-rain-less-movement.png) with Shaking and Flashes off: no falling drops.
 
 ## What the tests hold
 

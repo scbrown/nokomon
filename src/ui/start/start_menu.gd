@@ -28,7 +28,7 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
-	CalmView.use_beside(store)
+	Settings.open(store.path)
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()
@@ -44,7 +44,6 @@ func _show_first_page() -> void:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
 	options[MenuList.SOUND] = ""
-	options[MenuList.CALM_VIEW] = ""
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"

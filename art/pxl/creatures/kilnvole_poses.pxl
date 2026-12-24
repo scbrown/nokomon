@@ -1,0 +1,136 @@
+// Kilnvole in battle: one key frame each for winding up, striking, being hit, using its
+// Instinct and being spent. The creature is the one of kilnvole.pxl, with its colors and
+// size; its feet stay on the same line. The cracks in its shell are bright when it strikes
+// or draws breath and dark when it is hit or spent. It looks left, so forward is left.
+// An outline is its shape moved one pixel each way.
+{type:'palette',name:'kilnvole_poses',colors:{
+  _:'transparent',
+  clay_outline:'#172422', clay:'#9a7448', clay_light:'#d8b27b', clay_shadow:'#5a4534', crack:'#c94e32', crack_glow:'#ffd16a', body_outline:'#172422', fur:'#b86537', fur_light:'#d7aa62', fur_shadow:'#7f4b2d', ear_outline:'#172422', ear:'#e7d59e', belly:'#e7d59e', foot_outline:'#172422', foot:'#c94e32', foot_shadow:'#7f4b2d', brow:'#172422', eye:'#172422', eye_glint:'#e7d59e', nose:'#172422', gape:'#172422', tooth:'#e7d59e'}}
+
+// Drawn in under its shell, brow down, the cracks catching.
+{type:'sprite',name:'kilnvole_windup',size:[48,48],palette:'kilnvole_poses',
+metadata:{points:{head:[18,23],neck:[19,38]}},regions:{
+  clay:{base:{union:[{ellipse:[29,27,17,17]},{rect:[26,30,21,16],round:5}]},subtract:[{rect:[33,9,2,3]},{rect:[45,20,3,2]},{rect:[46,33,2,2]},{rect:[23,9,1,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[29,26,15,14]},subtract:[{ellipse:[31,29,15,14]}]},{line:[[36,20],[40,20],[43,22]]},{line:[[40,27],[42,28]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,27,17,17]},{rect:[26,30,21,16],round:5}]},subtract:[{rect:[33,9,2,3]},{rect:[45,20,3,2]},{rect:[46,33,2,2]},{rect:[23,9,1,2]}]},subtract:[{ellipse:[26,24,17,19]}],z:4},
+  crack:{union:[{line:[[33,11],[32,15],[35,18],[34,22],[38,26],[38,31],[41,35],[40,41]],thickness:2},{line:[[35,18],[40,18],[45,21]]},{line:[[38,28],[42,30],[46,33]]},{line:[[32,15],[27,16],[23,11]]},{line:[[41,35],[44,39]]}],z:5},
+  crack_glow:{union:[{line:[[32,15],[35,18],[34,22],[38,26],[38,31]]},{line:[[35,18],[38,18]]}],z:6},
+  foot:{union:[{polygon:[[6,42],[11,41],[17,43],[17,45],[9,45]]},{polygon:[[27,43],[33,41],[40,42],[38,45],[27,45]]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:7},
+  foot_shadow:{union:[{rect:[11,45,5,1]},{rect:[29,45,8,1]}],z:9},
+  ear:{union:[{rect:[9,20,4,4],round:1},{rect:[25,20,4,4],round:1}],z:11},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:10},
+  fur:{union:[{ellipse:[20,33,16,11]},{rect:[6,33,29,10],round:4}],z:13},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:12},
+  fur_light:{union:[{rect:[10,26,4,1]},{rect:[8,27,3,1]}],z:14},
+  fur_shadow:{base:{union:[{ellipse:[20,33,16,11]},{rect:[6,33,29,10],round:4}]},subtract:[{ellipse:[16,32,17,14]}],z:15},
+  belly:{ellipse:[18,40,9,3],z:16},
+  brow:{union:[{line:[[9,28],[14,31]],thickness:2},{line:[[28,28],[23,31]],thickness:2}],z:17},
+  eye:{union:[{rect:[12,31,3,3]},{rect:[23,31,3,3]}],z:18},
+  eye_glint:{union:[{rect:[13,32,1,2]},{rect:[23,32,1,2]}],z:19},
+  nose:{rect:[18,34,2,1],z:20},
+}}
+
+// Barrels forward, teeth bare, the shell blazing behind it.
+{type:'sprite',name:'kilnvole_strike',size:[48,48],palette:'kilnvole_poses',
+metadata:{points:{head:[15,14],neck:[17,35]}},regions:{
+  clay:{base:{union:[{ellipse:[29,21,17,17]},{rect:[26,24,21,16],round:5}]},subtract:[{rect:[33,3,2,3]},{rect:[45,14,3,2]},{rect:[46,27,2,2]},{rect:[23,3,1,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[29,20,15,14]},subtract:[{ellipse:[31,23,15,14]}]},{line:[[36,14],[40,14],[43,16]]},{line:[[40,21],[42,22]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,21,17,17]},{rect:[26,24,21,16],round:5}]},subtract:[{rect:[33,3,2,3]},{rect:[45,14,3,2]},{rect:[46,27,2,2]},{rect:[23,3,1,2]}]},subtract:[{ellipse:[26,18,17,19]}],z:4},
+  crack:{union:[{line:[[33,5],[32,9],[35,12],[34,16],[38,20],[38,25],[41,29],[40,35]],thickness:2},{line:[[35,12],[40,12],[45,15]]},{line:[[38,22],[42,24],[46,27]]},{line:[[32,9],[27,10],[23,5]]},{line:[[41,29],[44,33]]}],z:5},
+  crack_glow:{union:[{line:[[33,5],[32,9],[35,12],[34,16],[38,20],[38,25],[41,29],[40,35]]},{line:[[35,12],[40,12],[43,14]]},{line:[[38,22],[42,24],[44,26]]},{line:[[32,9],[27,10]]},{line:[[41,29],[43,32]]}],z:6},
+  foot:{union:[{polygon:[[2,41],[8,39],[14,42],[14,45],[4,45]]},{polygon:[[30,41],[37,37],[43,39],[42,42],[34,45],[30,45]]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:7},
+  foot_shadow:{union:[{rect:[6,45,7,1]},{rect:[32,45,1,1]}],z:9},
+  ear:{union:[{rect:[6,10,4,4],round:1},{rect:[22,10,4,4],round:1}],z:11},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:10},
+  fur:{union:[{ellipse:[15,26,13,13]},{ellipse:[18,32,16,10]}],z:13},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:12},
+  fur_light:{union:[{rect:[7,15,4,1]},{rect:[5,16,3,2]}],z:14},
+  fur_shadow:{base:{union:[{ellipse:[15,26,13,13]},{ellipse:[18,32,16,10]}]},subtract:[{ellipse:[12,26,16,16]}],z:15},
+  belly:{ellipse:[14,39,6,2],z:16},
+  brow:{union:[{line:[[4,18],[10,21]],thickness:2},{line:[[22,18],[16,21]],thickness:2}],z:17},
+  gape:{union:[{ellipse:[12,30,6,4]},{rect:[7,28,11,2]}],z:18},
+  tooth:{points:[[8,27],[9,27],[9,28],[15,27],[16,27],[15,28],[10,33],[14,33],[10,32],[14,32]],z:19},
+  eye:{union:[{rect:[7,21,3,3]},{rect:[17,21,3,3]}],z:20},
+  eye_glint:{union:[{rect:[8,22,1,2]},{rect:[17,22,1,2]}],z:21},
+  nose:{rect:[12,24,2,1],z:22},
+}}
+
+// Tipped back onto its shell, one foot in the air.
+{type:'sprite',name:'kilnvole_hit',size:[48,48],palette:'kilnvole_poses',
+metadata:{points:{head:[21,13],neck:[22,31]}},regions:{
+  clay:{base:{union:[{ellipse:[29,22,17,17]},{rect:[26,25,21,16],round:5}]},subtract:[{rect:[33,4,2,3]},{rect:[45,15,3,2]},{rect:[46,28,2,2]},{rect:[23,4,1,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[29,21,15,14]},subtract:[{ellipse:[31,24,15,14]}]},{line:[[36,15],[40,15],[43,17]]},{line:[[40,22],[42,23]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,22,17,17]},{rect:[26,25,21,16],round:5}]},subtract:[{rect:[33,4,2,3]},{rect:[45,15,3,2]},{rect:[46,28,2,2]},{rect:[23,4,1,2]}]},subtract:[{ellipse:[26,19,17,19]}],z:4},
+  crack:{union:[{line:[[33,6],[32,10],[35,13],[34,17],[38,21],[38,26],[41,30],[40,36]],thickness:2},{line:[[35,13],[40,13],[45,16]]},{line:[[38,23],[42,25],[46,28]]},{line:[[32,10],[27,11],[23,6]]},{line:[[41,30],[44,34]]}],z:5},
+  foot:{union:[{polygon:[[2,34],[7,34],[12,38],[9,41],[3,39]]},{polygon:[[27,43],[33,40],[41,42],[38,45],[27,45]]}],z:7},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:6},
+  foot_shadow:{rect:[29,45,8,1],z:8},
+  ear:{union:[{rect:[11,11,4,4],round:1},{rect:[28,11,4,4],round:1}],z:10},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:9},
+  fur:{union:[{ellipse:[22,27,14,14]},{ellipse:[21,32,15,10]}],z:12},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:11},
+  fur_light:{union:[{rect:[13,17,4,1]},{rect:[11,18,3,2]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[22,27,14,14]},{ellipse:[21,32,15,10]}]},subtract:[{ellipse:[18,26,17,16]}],z:14},
+  belly:{ellipse:[21,36,9,5],z:15},
+  brow:{union:[{line:[[11,20],[15,19]]},{line:[[30,20],[26,19]]}],z:16},
+  eye:{union:[{line:[[13,22],[16,24]]},{line:[[13,26],[16,24]]},{line:[[29,22],[26,24]]},{line:[[29,26],[26,24]]}],z:17},
+  nose:{rect:[20,28,3,3],z:18},
+}}
+
+// Breathes in, and the coals under the clay glow through every crack.
+{type:'sprite',name:'kilnvole_instinct',size:[48,48],palette:'kilnvole_poses',
+metadata:{points:{head:[16,11],neck:[17,31]}},regions:{
+  clay:{base:{union:[{ellipse:[27,21,17,17]},{rect:[24,24,21,16],round:5}]},subtract:[{rect:[31,3,2,3]},{rect:[43,14,3,2]},{rect:[44,27,2,2]},{rect:[21,3,1,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[27,20,15,14]},subtract:[{ellipse:[29,23,15,14]}]},{line:[[34,14],[38,14],[41,16]]},{line:[[38,21],[40,22]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[27,21,17,17]},{rect:[24,24,21,16],round:5}]},subtract:[{rect:[31,3,2,3]},{rect:[43,14,3,2]},{rect:[44,27,2,2]},{rect:[21,3,1,2]}]},subtract:[{ellipse:[24,18,17,19]}],z:4},
+  crack:{union:[{line:[[31,5],[30,9],[33,12],[32,16],[36,20],[36,25],[39,29],[38,35]],thickness:2},{line:[[33,12],[38,12],[43,15]]},{line:[[36,22],[40,24],[44,27]]},{line:[[30,9],[25,10],[21,5]]},{line:[[39,29],[42,33]]}],z:5},
+  crack_glow:{union:[{line:[[31,5],[30,9],[33,12],[32,16],[36,20],[36,25],[39,29],[38,35]]},{line:[[33,12],[38,12],[41,14]]},{line:[[36,22],[40,24],[42,26]]},{line:[[30,9],[25,10]]},{line:[[39,29],[41,32]]}],z:6},
+  foot:{union:[{polygon:[[4,42],[9,40],[15,43],[15,45],[7,45]]},{polygon:[[25,43],[31,40],[39,42],[36,45],[25,45]]}],z:8},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:7},
+  foot_shadow:{union:[{rect:[9,45,5,1]},{rect:[27,45,8,1]}],z:9},
+  ear:{union:[{rect:[6,8,4,5],round:1},{rect:[23,8,4,5],round:1}],z:11},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:10},
+  fur:{union:[{ellipse:[18,27,15,16]},{ellipse:[19,33,16,10]}],z:13},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:12},
+  fur_light:{union:[{rect:[8,16,4,1]},{rect:[6,17,3,2]}],z:14},
+  fur_shadow:{base:{union:[{ellipse:[18,27,15,16]},{ellipse:[19,33,16,10]}]},subtract:[{ellipse:[14,27,17,18]}],z:15},
+  belly:{ellipse:[17,36,10,6],z:16},
+  brow:{union:[{line:[[8,20],[12,20]]},{line:[[21,20],[25,20]]}],z:17},
+  eye:{union:[{line:[[8,23],[9,24]]},{rect:[9,24,3,1]},{points:[[12,23]]},{line:[[21,23],[22,24]]},{rect:[22,24,3,1]},{points:[[25,23]]}],z:18},
+  nose:{rect:[16,27,2,1],z:19},
+}}
+
+// Flat under a shell gone cold.
+{type:'sprite',name:'kilnvole_spent',size:[48,48],palette:'kilnvole_poses',
+metadata:{points:{head:[17,32],neck:[18,42]}},regions:{
+  clay:{base:{union:[{ellipse:[29,27,17,17]},{rect:[26,30,21,16],round:5}]},subtract:[{rect:[33,9,2,3]},{rect:[45,20,3,2]},{rect:[46,33,2,2]},{rect:[23,9,1,2]}],z:2},
+  clay_outline:{union:[{from:'clay',transform:'translate(1,0)'},{from:'clay',transform:'translate(-1,0)'},{from:'clay',transform:'translate(0,1)'},{from:'clay',transform:'translate(0,-1)'}],z:1},
+  clay_light:{union:[{base:{ellipse:[29,26,15,14]},subtract:[{ellipse:[31,29,15,14]}]},{line:[[36,20],[40,20],[43,22]]},{line:[[40,27],[42,28]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,27,17,17]},{rect:[26,30,21,16],round:5}]},subtract:[{rect:[33,9,2,3]},{rect:[45,20,3,2]},{rect:[46,33,2,2]},{rect:[23,9,1,2]}]},subtract:[{ellipse:[26,24,17,19]}],z:4},
+  crack:{union:[{line:[[33,11],[32,15],[35,18],[34,22],[38,26],[38,31],[41,35],[40,41]],thickness:2},{line:[[35,18],[40,18],[45,21]]},{line:[[38,28],[42,30],[46,33]]},{line:[[32,15],[27,16],[23,11]]},{line:[[41,35],[44,39]]}],z:5},
+  foot:{union:[{polygon:[[1,42],[6,41],[11,43],[11,45],[3,45]]},{polygon:[[30,43],[36,41],[42,43],[40,45],[30,45]]}],z:7},
+  foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:6},
+  foot_shadow:{union:[{rect:[5,45,5,1]},{rect:[32,45,7,1]}],z:8},
+  ear:{union:[{polygon:[[5,30],[9,29],[10,32],[6,34],[4,33]]},{polygon:[[25,29],[29,30],[31,33],[28,34],[25,32]]}],z:10},
+  ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:9},
+  fur:{union:[{ellipse:[19,38,18,7]},{rect:[3,38,33,7],round:3}],z:12},
+  body_outline:{union:[{from:'fur',transform:'translate(1,0)'},{from:'fur',transform:'translate(-1,0)'},{from:'fur',transform:'translate(0,1)'},{from:'fur',transform:'translate(0,-1)'}],z:11},
+  fur_light:{union:[{rect:[10,33,4,1]},{rect:[8,34,3,1]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[19,38,18,7]},{rect:[3,38,33,7],round:3}]},subtract:[{ellipse:[16,37,20,9]}],z:14},
+  belly:{rect:[12,43,13,2],round:1,z:15},
+  brow:{union:[{line:[[8,35],[12,36]]},{line:[[26,35],[22,36]]}],z:16},
+  eye:{union:[{rect:[8,38,5,1]},{rect:[21,38,5,1]},{points:[[12,37],[21,37]]}],z:17},
+  nose:{rect:[16,40,2,1],z:18},
+}}
+
+{type:'animation',name:'kilnvole_windup',frames:['kilnvole_windup'],duration:1000,loop:false}
+{type:'animation',name:'kilnvole_strike',frames:['kilnvole_strike'],duration:1000,loop:false}
+{type:'animation',name:'kilnvole_hit',frames:['kilnvole_hit'],duration:1000,loop:false}
+{type:'animation',name:'kilnvole_instinct',frames:['kilnvole_instinct'],duration:1000,loop:false}
+{type:'animation',name:'kilnvole_spent',frames:['kilnvole_spent'],duration:1000,loop:false}
