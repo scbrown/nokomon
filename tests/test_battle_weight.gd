@@ -48,6 +48,9 @@ func _run() -> void:
 	await _test_skip()
 	await _test_calm()
 	await _end()
+	await _begin(BattleState.Kind.WILD, &"mossling")
+	await _test_way_back()
+	await _end()
 	await _begin(BattleState.Kind.GUARDIAN)
 	_expect(_shaken, "the guardian lands heavily")
 	await _end()
@@ -84,6 +87,17 @@ func _test_blows() -> void:
 	_expect(not _screen.actors[1].visible, "and is gone")
 	await _play([BattleEvent.new(&"entered", 1, {"index": 0, "hp": 20, "status": &""})])
 	_expect(_screen.actors[1].visible and _screen.actors[1].portrait.modulate.a == 1.0, "until it comes in again")
+
+
+## A creature with frames of its own for it is seen going home, and that costs no time.
+func _test_way_back() -> void:
+	_forget()
+	var blow: Array[BattleEvent] = [_move(0, &"leaf_flick"), _damage(1, &"leaf_flick", 1.0, 9)]
+	var seconds := await _play(blow)
+	_expect(_poses[0] == [&"windup", &"strike", &"back", &""], "it winds up, strikes, goes back: %s" % [_poses[0]])
+	_screen.actors[0].stand(_creature(&"brackenewt"))
+	var without := await _play(blow)
+	_expect(absf(seconds - without) < 0.05, "%.2f seconds, and %.2f without" % [seconds, without])
 
 
 func _test_instinct() -> void:
@@ -222,9 +236,9 @@ func _line() -> String:
 	return _screen._label_of(_screen._message).text
 
 
-func _begin(kind: BattleState.Kind) -> void:
+func _begin(kind: BattleState.Kind, own := &"brackenewt") -> void:
 	_forget()
-	_main.session.party.assign([_creature(&"brackenewt")])
+	_main.session.party.assign([_creature(own)])
 	_main.world.battle([_creature(&"cindervole")] as Array[CreatureInstance], kind)
 	while _screen.menu.get_child_count() == 0:
 		await process_frame

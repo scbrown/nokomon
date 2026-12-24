@@ -10,7 +10,7 @@ func _init() -> void:
 func _run() -> void:
 	var actor := BattleActor.new(BattleState.OPPONENT, Vector2(400, 200))
 	root.add_child(actor)
-	var definition := ContentCatalog.creature(&"mossling")
+	var definition := ContentCatalog.creature(&"gloamoth")
 	actor.stand(CreatureInstance.new(definition, 4))
 	_expect(definition.battle_idle.get_frame_count(&"idle") == 2, "two idle frames")
 	var portrait := actor.portrait
@@ -25,6 +25,9 @@ func _run() -> void:
 	portrait._process(0.5)
 	_expect(portrait.texture == first, "hidden battles pause")
 	actor.stand(CreatureInstance.new(ContentCatalog.creature(&"srmimilghel"), 4))
+	_expect(portrait.is_processing(), "in a battle the hand-drawn ones move")
+	portrait.display(ContentCatalog.creature(&"srmimilghel"))
+	actor._measure()
 	_expect(not portrait.is_processing(), "static creature stops animation")
 	_expect(portrait.texture == ContentCatalog.creature(&"srmimilghel").battle_texture, "static art preserved")
 	_expect(portrait.size == Vector2(120, 120), "a finer grain at 2x: %s" % portrait.size)
