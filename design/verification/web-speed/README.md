@@ -7,8 +7,8 @@ figure is the median. So "before" and "after" in one row can be compared, and so
 rows of one scene. From scene to scene the numbers say less, because the computer was busy
 with other work: the battle in the rain took from 29 to 148 seconds in different rounds.
 
-"Before" is the game with the icehouse and without this change, "after" is the same with it. Processor time is in seconds
-for each minute of play.
+"Before" is the game with the icehouse and without this change, "after" is the same with it.
+Processor time is in seconds for each minute of play.
 
 | Scene | Hour | Processor, before | after | ms for each picture, before | after | Pictures per s, before | after | Draw calls, before | after |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
