@@ -270,7 +270,7 @@ func _looks() -> void:
 	for page in FieldJournal.pages().size():
 		if FieldJournal.pages()[page].id == Boulder.SPECIES:
 			await _show_page(page, "26-journal")
-	await _show_page(FieldJournal.pages().size(), "27-journal-decisions")
+	await _show_page(FieldJournal.pages().size() + 1, "27-journal-decisions")
 
 
 func _show_page(page: int, picture: String) -> void:

@@ -73,6 +73,8 @@ func _init() -> void:
 func setup() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# The view ends below, so the words go over the head, and there the mark hangs.
+	_words.above = -174.0
 	_dark = world.get_node("HollowDark")
 	_standing = WorldArt.stand(self, WorldArt.generated("dead_tree_leans"), thing.sorted_place())
 	_standing.offset.y += HeavyThing.SORTS_AT
