@@ -1458,8 +1458,8 @@ A new sound is a function and a line in `SOUNDS` in the script, then
 - **The game file** holds every sound packed, so there a short sound costs about 5 kB and a
   place 49 kB, whichever file it comes from.
 - **No lower rate for the places.** They have rustling up to their highest pitch. At 8000
-  instead of 12000 samples a second, parts of the spectrum above 4000 Hz change by up to
-  10 dB and more ([what was measured](../../design/verification/sound-room/README.md)).
+  instead of 12000 samples a second, what lies around 8000 Hz gets 26 dB weaker as the
+  engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
 - **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
   this way.
 

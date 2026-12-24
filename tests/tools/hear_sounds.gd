@@ -17,7 +17,9 @@ func _init() -> void:
 			var stream: AudioStreamWAV = load(FOLDER + kind + file)
 			var playback := stream.instantiate_playback()
 			playback.start()
-			var seconds := stream.get_length() * (1.25 if stream.loop_mode != AudioStreamWAV.LOOP_DISABLED else 1.0)
+			var seconds := stream.get_length()
+			if stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+				seconds = 1.25 * stream.loop_end / stream.mix_rate
 			var samples := PackedFloat32Array()
 			for frame in playback.mix_audio(1.0, int(seconds * AudioServer.get_mix_rate())):
 				samples.append(frame.x)

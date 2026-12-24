@@ -4,8 +4,9 @@
 Usage: tests/tools/compare_sounds.py BEFORE AFTER TARGET [NAME...]
 
 BEFORE and AFTER are folders that hear_sounds.gd wrote from two builds. Writes
-TARGET/differences.md, a table, and TARGET/spectra.png: the three sounds that differ
-most, or else those named, before and after. Fails when one differs by more than an ear
+TARGET/differences.md, a table, and two pictures of the three sounds that differ most, or
+else of those named, before and after: TARGET/spectra.png, and TARGET/waves.png with the
+hundredth of a second around the greatest step between them. Fails when one differs by more than an ear
 might notice. Needs numpy and Pillow.
 """
 
@@ -67,6 +68,25 @@ def picture(samples):
     return Image.merge("RGB", [image.point(lambda v, c=c: int(23 + (c - 23) * v / 255)) for c in (240, 209, 120)])
 
 
+def draw_waves(target, shown, old, new):
+    width, height = 2 * CELL[0] + 12, 150
+    sheet = Image.new("RGB", (width + 24, (height + 32) * len(shown) + 32), "#101816")
+    draw = ImageDraw.Draw(sheet)
+    draw.text((12, 8), "A hundredth of a second where they differ most. Red: before. Light: after, over it", "#f0e2bd")
+    for row, name in enumerate(shown):
+        y = 48 + row * (height + 32)
+        middle = int(numpy.abs(old[name] - new[name]).argmax())
+        start = min(max(0, middle - RATE // 200), len(old[name]) - RATE // 100)
+        pieces = [samples[start:start + RATE // 100] for samples in (old[name], new[name])]
+        top = max(numpy.abs(piece).max() for piece in pieces) or 1
+        draw.text((12, y - 16), "%s, from %.3f s" % (name, start / RATE), "#f0e2bd")
+        draw.line((12, y + height / 2, 12 + width, y + height / 2), "#3f5f58")
+        for piece, color, thick in zip(pieces, ("#e0523c", "#f0d178"), (4, 2)):
+            points = [(12 + index * width / len(piece), y + height / 2 * (1 - value / top)) for index, value in enumerate(piece)]
+            draw.line(points, color, thick)
+    sheet.save(target)
+
+
 def main():
     before, after, target = map(Path, sys.argv[1:4])
     target.mkdir(parents=True, exist_ok=True)
@@ -95,7 +115,8 @@ def main():
             for hertz in range(3000, SHOWN_HZ, 3000):
                 at = y + 16 + CELL[1] - hertz * CELL[1] // SHOWN_HZ
                 draw.line((x, at, x + CELL[0], at), "#3f5f58")
-    sheet.save(target / "spectra.png")
+    sheet.quantize(64).save(target / "spectra.png")
+    draw_waves(target / "waves.png", shown, old, new)
     only = sorted(old.keys() ^ new.keys())
     bad = [name for name in both if found[name][1] > MOST_LOUDNESS_DB or found[name][2] > MOST_BAND_DB]
     same = sum(value[0] == 0 for value in found.values())
