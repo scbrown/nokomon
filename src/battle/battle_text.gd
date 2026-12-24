@@ -69,10 +69,49 @@ static func sentence(event: BattleEvent, who: String, opponent: String, treat: S
 		&"offered":
 			if data.accepted:
 				return "%s takes the %s." % [who, treat]
-			return data.hint if not data.hint.is_empty() else "%s does not want your food." % who
+			# Those that nobody can win over have no hint.
+			return data.hint if not data.hint.is_empty() else "%s does not want your food. It means to stay here." % who
 		&"ended":
 			return _ending(data.result, opponent)
 	return ""
+
+
+## Whether this event is something that the move just told of has done. Its words then go
+## on in the same line, and name nobody a second time.
+static func is_result(event: BattleEvent, move: BattleEvent) -> bool:
+	if move == null:
+		return false
+	match event.kind:
+		&"damage", &"heal", &"stage":
+			return event.data.cause == move.data.move
+		&"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready", &"counter_charged":
+			return true
+		&"status_ended":
+			# At the end of the turn a status goes by itself.
+			return event.side == move.side and ContentCatalog.move(move.data.move).has_effect(MoveEffect.Kind.CLEANSE)
+	return false
+
+
+## What is_result() found, in as few words as possible. `who` is the one it happened to.
+static func result_of(event: BattleEvent, move: BattleEvent, who: String) -> String:
+	var data := event.data
+	if event.kind == &"damage":
+		var words := "It takes %d HP." % data.amount
+		if data.effectiveness > 1.0:
+			words = "It works very well and takes %d HP!" % data.amount
+		elif data.effectiveness < 1.0:
+			words = "It does not do much and takes %d HP." % data.amount
+		return words + _worse(data.get("weakness", &""))
+	if event.side != move.side:
+		return sentence(event, who, "", "")
+	match event.kind:
+		&"stage":
+			if data.change != 0:
+				return "Its %s %s." % [data.stat, "rises" if data.change > 0 else "falls"]
+			return "Its %s cannot change any further." % data.stat
+		&"guarded":
+			return "It takes less damage."
+	return sentence(event, "It", "", "")
 
 
 static func _ending(result: StringName, opponent: String) -> String:

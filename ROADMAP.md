@@ -29,8 +29,8 @@ leave puddles. Some creatures sleep at night, others come only then or in the ra
 <img src="docs/assets/roadmap/hours.png" width="560" alt="The same corner of Brassleaf four times: by day, in the orange light of the evening, at night with a lamp and lit windows, and on a rainy night with puddles.">
 
 **Friends without a battle.** Brackenewt trusts you once you have cleared its pool. A
-Gloamoth and the bird Galewit come to those who keep still. Others come closer, run away
-or stalk you, each in its own way.
+curious Mossling eats out of your hand. A Gloamoth and the bird Galewit come to those who
+keep still. Others come closer, run away or stalk you, each in its own way.
 
 <img src="design/verification/handheld/story/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
 
@@ -88,8 +88,8 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Farmland | A new place west of the town, with an old path of the creatures running through it. Its fields, farm, orchard, windmill and railway are drawn; you cannot go there yet. The creatures of the lane move there. | [first pictures](design/verification/farmland/README.md) |
-| Choice | The fields or the old path. A barley field and the railway bank lie across it, and people live from both. How much you can decide is still being worked out. Whatever you choose costs somebody something, and for the first time it changes a route. | [design](docs/design/farmland.md#the-two-states) |
+| Farmland | A new place west of the town, on an old path of the creatures. It is drawn, but you cannot go there yet. The creatures of the lane move there. | [pictures](design/verification/farmland/README.md) |
+| Choice | The fields or the old path: barley and a railway bank lie across it, and people live from both. No answer is free. What exactly you decide is still open. | [design](docs/design/farmland.md#the-two-states) |
 
 ## Next: February 2027
 

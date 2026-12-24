@@ -74,12 +74,20 @@ func _ready() -> void:
 
 
 func interact() -> bool:
-	if not _player_nearby or is_away:
-		return false
-	if behavior_rules != null and not behavior_rules.can_be_met():
+	if not is_in_reach():
 		return false
 	start_encounter()
 	return true
+
+
+## Whether the player can meet it by hand now.
+func is_in_reach() -> bool:
+	return _player_nearby and not is_away and (behavior_rules == null or behavior_rules.can_be_met())
+
+
+## It has come over by itself and waits, with a heart over its head.
+func waits_for_player() -> bool:
+	return behavior_rules != null and behavior_rules.state == CreatureBehavior.State.WAIT
 
 
 func start_encounter() -> void:
@@ -121,6 +129,11 @@ func move_feet(to: Vector2, player_place: Vector2, delta: float) -> void:
 	if _sign.position.y != over_it:
 		_sign.position.y = over_it
 	_sign.show_state(state, behavior_rules.seconds)
+
+
+## Lean over to something, and back again. For a creature that stands still.
+func nod(down: bool) -> void:
+	_pose(_faces_right, Vector2i(0, 1) if down else Vector2i.ZERO, 1 if down else 0)
 
 
 func _shivers(state: CreatureBehavior.State) -> bool:

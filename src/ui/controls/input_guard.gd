@@ -5,6 +5,8 @@ extends Node
 ## the focus, the browser shows another tab, or the gamepad was unplugged. Without
 ## the focus the game also stands still, wherever it is, until the player is back.
 ## The pause menu opens by itself as well, see PauseMenu.
+##
+## It stands last in the tree, so it is the first to get every event, see HeldKeys.
 
 ## A stick at rest is never quite still.
 const STICK_THRESHOLD := 0.5
@@ -27,6 +29,9 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventJoypadButton or event is InputEventJoypadMotion or not event.is_pressed():
 			return
 		get_tree().paused = false
+	if HeldKeys.note(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		Prompts.use_device(Prompts.Device.TOUCH, get_tree())
 	elif event.device == InputEvent.DEVICE_ID_EMULATION:

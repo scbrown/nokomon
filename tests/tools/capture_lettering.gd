@@ -34,6 +34,8 @@ func _run() -> void:
 	await create_timer(0.8).timeout
 	await _press(KEY_F)
 	await _save("03-naming")
+	# A box for a name takes no confirming key at first.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	await _press(KEY_ENTER)
 	await _press(KEY_F)
 	_fill_game()
