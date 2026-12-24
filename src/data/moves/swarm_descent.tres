@@ -14,5 +14,5 @@ id = &"swarm_descent"
 display_name = "Swarm Descent"
 description = "A cloud of wings. Hits twice as hard if the opponent is switching out."
 affinity = &"Bug"
-power = 9
+power = 11
 effects = Array[ExtResource("2")]([SubResource("effect_1")])

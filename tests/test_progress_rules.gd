@@ -35,10 +35,10 @@ func _test_needed() -> void:
 func _test_award() -> void:
 	var one: Array[CreatureInstance] = [_creature("mossling", 5)]
 	var two: Array[CreatureInstance] = [_creature("mossling", 5), _creature("gloamoth", 6)]
-	_same(ProgressRules.award(one, WILD), 700, "wild: 5 * 140")
-	_same(ProgressRules.award(one, RIVAL), 1050, "rival: 700 * 1.5")
-	_same(ProgressRules.award(one, GUARDIAN), 1400, "guardian: 700 * 2")
-	_same(ProgressRules.award(two, RIVAL), 2310, "two of the rival's: 11 * 140 * 1.5")
+	_same(ProgressRules.award(one, WILD), 850, "wild: 5 * 170")
+	_same(ProgressRules.award(one, RIVAL), 1275, "rival: 850 * 1.5")
+	_same(ProgressRules.award(one, GUARDIAN), 1700, "guardian: 850 * 2")
+	_same(ProgressRules.award(two, RIVAL), 2805, "two of the rival's: 11 * 170 * 1.5")
 
 
 func _test_share() -> void:
@@ -55,8 +55,8 @@ func _test_share() -> void:
 	var gains := ProgressRules.share(party, fighters, opponents, WILD)
 	_same(gains.size(), 4, "the new friend is left out")
 	_same(friend.experience, 0, "and gets nothing for itself")
-	_same(fighter.experience, 560, "a fighter gets all of 4 * 140")
-	_same(watcher.experience, 280, "the rest of the party half")
+	_same(fighter.experience, 680, "a fighter gets all of 4 * 170")
+	_same(watcher.experience, 340, "the rest of the party half")
 	_same(fainted.experience, 0, "a fainted one nothing")
 	_same(fainted_fighter.experience, 0, "even if it fought")
 
@@ -116,7 +116,7 @@ func _test_moves() -> void:
 
 
 func _test_evolution() -> void:
-	_expect(ProgressRules.next_form(_creature("mossling", 7)) == null, "not before level 8")
+	_expect(ProgressRules.next_form(_creature("mossling", 6)) == null, "not before level 7")
 	_expect(ProgressRules.next_form(_creature("ampust", 50)) == null, "Ampust has no other form")
 	var creature := _creature("mossling", 8, "Button")
 	creature.current_hp = 33
@@ -128,7 +128,8 @@ func _test_evolution() -> void:
 	var equipped := creature.equipped_moves.duplicate()
 	var known := creature.known_moves.duplicate()
 	var form := ProgressRules.next_form(creature)
-	_same(form.id, &"mossbarrow", "from level 8")
+	_same(form.id, &"mossbarrow", "from level 7")
+	_same(ProgressRules.next_form(_creature("mossling", 7)), form, "at once")
 	var evolution := ProgressRules.evolve(creature, form)
 	_same([creature.definition.id, creature.nickname, creature.level], [&"mossbarrow", "Button", 8], "species, name, level")
 	# 33 of 28 + 16 = 44 is 3/4; 3/4 of 38 + 16 = 54 is 40.5.

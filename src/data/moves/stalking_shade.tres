@@ -14,5 +14,5 @@ id = &"stalking_shade"
 display_name = "Stalking Shade"
 description = "Follows close. Hits twice as hard if the opponent is switching out."
 affinity = &"Ghost"
-power = 9
+power = 11
 effects = Array[ExtResource("2")]([SubResource("effect_1")])

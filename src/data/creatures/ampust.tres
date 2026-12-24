@@ -23,7 +23,7 @@ learnset = Dictionary[StringName, int]({
 &"locust_rasp": 1,
 &"tomb_dust": 1,
 &"shed_husk": 1,
-&"swarm_descent": 7,
+&"swarm_descent": 6,
 &"weighing_gaze": 10
 })
 behavior = "curious"
