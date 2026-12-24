@@ -53,4 +53,11 @@ func _content() -> String:
 	]:
 		for resource: Resource in list:
 			ids.append(String(resource.id))
+	# World features are found the same way.
+	for file_name in ResourceLoader.list_directory(ExplorationWorld.FEATURES_FOLDER):
+		if file_name.ends_with(".gd"):
+			var feature: WorldFeature = load(ExplorationWorld.FEATURES_FOLDER + file_name).new()
+			ids.append(file_name)
+			feature.free()
+	ids.sort()
 	return ",".join(ids)
