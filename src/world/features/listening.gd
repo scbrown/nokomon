@@ -120,6 +120,11 @@ func blocks(position_value: Vector2) -> bool:
 	return _stone != null and _stone.visible and STONE_BASE.has_point(position_value)
 
 
+## The stone comes up where somebody could have stood before.
+func wakes_at(place: Vector2) -> Vector2:
+	return Vector2(place.x, STONE_BASE.end.y + 6.0) if blocks(place) else place
+
+
 func mark_over(place: Vector2) -> Vector2:
 	if _busy:
 		return NOBODY
@@ -258,6 +263,7 @@ func _listen(who: StringName) -> void:
 		var reply := replies[picked]
 		if who == OldTalk.ANTLERMOTH:
 			OldTalk.keep_answer(facts, reply)
+			world.player.position = wakes_at(world.player.position)
 			session.save()
 			await dialogue.say(ContentCatalog.creature(who).species_name, _all_named(KEPT))
 			return
