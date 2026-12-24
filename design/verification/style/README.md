@@ -49,6 +49,7 @@ These were found in the first round and left alone then.
 | 16 | Battle and its effects had a lighter ink, `#202c27`. | The ink of the world, `#172422`. | [battle](sheets/battle.png) |
 | 17 | Cindervole, Kilnvole and Gloamoth had four colors that nearly equal colors of the palette. | The colors of the palette. | [creatures](sheets/creatures.png) |
 | 18 | The aloe was lit from the right and had half an outline. | Lit from the left, with ink all around its leaves. | [aloe](before-after/aloe.png) |
+| 19 | The line of help, the dialogue, the party and the satchel had smooth letters, and the dialogue had smooth round corners. The battle had pixel letters and pixel frames. | One pixel font and one theme for every screen. | [all screens](../lettering/README.md) |
 
 The pictures of the neckwear are taken with
 
@@ -56,11 +57,6 @@ The pictures of the neckwear are taken with
 
 ## Found and left alone
 
-- The line of help, the dialogue, the party and the satchel have smooth letters, and
-  the dialogue has smooth round corners. The battle has pixel letters and pixel frames.
-  Better are pixel letters everywhere, and the frames of the party screen for the
-  dialogue: [battle](sheets/battle.png), [party](sheets/frames-party.png),
-  [dialogue](../clinic-walk-in/1280x720/2-nests.png).
 - Antlermoth has no shadow in the light of the familiar, other creatures do.
 
 Not errors: Ampust and Srmimilghel have a finer grain and purer colors, and the floor
@@ -75,5 +71,5 @@ Each name was looked for in `src`, `tests` and `scripts`. The old `town_house`,
 old small `lamp_dark` and `lamp_lit`. The game shows the ones from `world/scenery.pxl`.
 
 Nothing in the game shows these either, but they are parts for later and stay: the
-portraits of the messenger, the doctor and the mill keeper, the garden bed with squash,
+portrait of the messenger, the garden bed with squash,
 and the ochre house with dark windows.

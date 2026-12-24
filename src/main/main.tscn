@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/world/exploration_world.tscn" id="2_world"]
@@ -7,8 +7,11 @@
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="5_dialogue"]
 [ext_resource type="Script" path="res://src/ui/party/party_screen.gd" id="6_party"]
 [ext_resource type="Script" path="res://src/ui/progress/progress_screen.gd" id="6_progress"]
+[ext_resource type="Script" path="res://src/ui/prompts/prompt_label.gd" id="9_prompt"]
+[ext_resource type="Script" path="res://src/ui/controls/touch_controls.gd" id="10_touch"]
 [ext_resource type="Script" path="res://src/ui/notice/notice_line.gd" id="7_notice"]
 [ext_resource type="Script" path="res://src/ui/pause/pause_menu.gd" id="8_pause"]
+[ext_resource type="LabelSettings" path="res://src/ui/theme/prompt_letters.tres" id="9_letters"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -32,10 +35,6 @@ offset_left = 24.0
 offset_top = 20.0
 offset_right = 720.0
 offset_bottom = 64.0
-theme_override_colors/font_color = Color(0.94, 0.86, 0.65, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.08, 0.07, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
 script = ExtResource("7_notice")
 
 [node name="Prompt" type="Label" parent="Interface/Hud"]
@@ -48,13 +47,10 @@ offset_top = -54.0
 offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.94, 0.79, 0.43, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.08, 0.07, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 17
+label_settings = ExtResource("9_letters")
 text = "CONTROLS"
 horizontal_alignment = 1
+script = ExtResource("9_prompt")
 
 [node name="InventoryScreen" parent="Interface" instance=ExtResource("3_inventory")]
 anchors_preset = 15
@@ -105,3 +101,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("8_pause")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("10_touch")

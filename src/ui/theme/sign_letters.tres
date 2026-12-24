@@ -1,0 +1,33 @@
+[gd_resource type="LabelSettings" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/galmuri11-bold.fnt" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 24
+font_color = Color(0.9529412, 0.9019608, 0.7411765, 1)
+stacked_shadow_count = 8
+stacked_shadow_0/offset = Vector2(-2, -2)
+stacked_shadow_0/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_0/outline_size = 0
+stacked_shadow_1/offset = Vector2(0, -2)
+stacked_shadow_1/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_1/outline_size = 0
+stacked_shadow_2/offset = Vector2(2, -2)
+stacked_shadow_2/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_2/outline_size = 0
+stacked_shadow_3/offset = Vector2(-2, 0)
+stacked_shadow_3/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_3/outline_size = 0
+stacked_shadow_4/offset = Vector2(2, 0)
+stacked_shadow_4/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_4/outline_size = 0
+stacked_shadow_5/offset = Vector2(-2, 2)
+stacked_shadow_5/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_5/outline_size = 0
+stacked_shadow_6/offset = Vector2(0, 2)
+stacked_shadow_6/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_6/outline_size = 0
+stacked_shadow_7/offset = Vector2(2, 2)
+stacked_shadow_7/color = Color(0.09019608, 0.14117648, 0.13333334, 1)
+stacked_shadow_7/outline_size = 0
