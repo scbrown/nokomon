@@ -1,16 +1,24 @@
 # Nokomon
 
-A top-down pixel-art creature-collecting RPG built with Godot 4 and typed
-GDScript. The project targets desktop and browser play through Godot's
-Compatibility renderer.
+A top-down pixel art game about collecting creatures, set around 1900.
+Railways, mills and farms spread over the old paths of the creatures.
+You make friends by understanding who lives there, and battle in turns.
+A familiar travels with you and learns as you go.
+Your decisions change the towns and the wild, and none of them is free.
+
+<img src="design/verification/time-and-weather/brassleaf-night-with-water.png" width="640" alt="Brassleaf at night: lamps light the path beside a locomotive, the clinic's windows shine, the mill wheel turns, and a small green creature sleeps at the edge of the forest.">
 
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
+**[Vision](VISION.md)**: the whole idea.
+
+It is built with Godot 4 and typed GDScript, for the desktop and the browser, and uses
+Godot's Compatibility renderer.
 
 ## Open the project
 
-Import `project.godot` in Godot 4, then run the main scene. The current project
-foundation opens at a 16:9 reference resolution and scales its 2D interface with
-the window.
+Import `project.godot` in Godot 4.7.1, then run the project. The game is laid out for
+1280 x 720 and draws whole pixels at every usual window size;
+[the design](docs/design/mechanics.md#art) has the table.
 
 ## Run the tests
 
@@ -49,9 +57,10 @@ save, restart, and compare the state. It uses headless Chrome, and a virtual
 display for Linux. **The Windows build is only built; nobody has run it yet.** It
 holds the same game files as the Linux build.
 
-The web build is 41.7 MB, of which the engine is 39.5 MB and the game 1.9 MB; a
-host that compresses sends 11.7 MB. Sound is 0.9 MB of both. The first frame came after about 3.3 s from the
-same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
+The web build is 42.2 MB, of which the engine is 39.5 MB and the game 2.4 MB; a
+host that compresses sends 12.0 MB. Sound is 1.0 MB of the game, 0.9 MB compressed. An earlier build, half a megabyte
+smaller, showed its first frame after about 3.3 s from the same machine and 7.7 s at
+20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
@@ -74,15 +83,9 @@ tests/tools/measure_web.py    # processor time of the web build for each minute 
 play, to show that a change costs no pixel. The figures and pictures are in
 [design/verification/drawing](design/verification/drawing/figures.md).
 
-Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
-and the difficult balance between human prosperity and the needs of the natural
-world.
-
-The current product vision is documented in [VISION.md](VISION.md).
-
 ## Palette assets
 
-[Pixelsrc](https://github.com/scbrown/pixelsrc) 0.12.0 authors the palettes in
+[Pixelsrc](https://github.com/scbrown/pixelsrc) 0.14.1 authors the palettes in
 `art/pxl/palettes/`. `earthy.pxl` preserves every hex color in `src/world/*.gd`;
 `battle_ui.pxl` preserves the battle screen colors and adds emerald and mint
 swatches from the visual direction in `VISION.md`. Each file includes a four-pixel
@@ -102,21 +105,19 @@ generated assets on pull requests and pushes to `main`. The accompanying
 Godot `AtlasTexture` resources expose the full swatch strips; update their region
 widths if colors are added or removed (four pixels per color). Named image targets preserve the existing individual sprite outputs.
 Godot and browser builds consume those committed assets without running Pixelsrc.
-The world sprites reuse these palette colors alongside the remaining terrain drawing.
+The world sprites and ground tiles reuse these palette colors.
 
 ## Mossling prototype art
 
-`art/pxl/creatures/mossling.pxl` authors a provisional Plant creature for the
-existing curious Mossling encounter in Fernwood (near world position 1180, 430).
+`art/pxl/creatures/mossling.pxl` authors Mossling, a Plant creature that is curious about
+whoever walks by, just east of the town (world position 1180, 430).
 Its two 32×32 idle frames keep the feet planted while the body breathes and the
 leaf crown sways. `pxl build` regenerates both PNGs in `assets/gen/`.
 The creature resource supplies a looping `SpriteFrames` idle at two frames per
-second; the battle screen draws it at four screen pixels for each of its own,
-with nearest-neighbor filtering. Creatures without an idle retain their static art.
-The overworld uses the first frame. Ecology, recruitment details, and final
-species design remain open.
-
-Verify with Godot 4.5.1 or newer:
+second; at 1280 x 720 the battle screen draws it at four screen pixels for each of its
+own, with nearest-neighbor filtering. Creatures without an idle retain their static art.
+The overworld uses the first frame. How it lives and what it eats is a proposal, in
+`src/data/creatures/mossling.tres`.
 
 ```sh
 pxl validate --strict art/pxl/creatures/mossling.pxl
@@ -139,11 +140,11 @@ python3 scripts/export_player.py /path/to/pxl
 
 The exporter loads colors from `earthy.pxl`, validates the combined source, uses
 Pixelsrc to render a composition with stable frame placement, and writes the
-Godot resource. Pixelsrc 0.12.0's CLI atlas export does not emit `SpriteFrames`,
+Godot resource. Pixelsrc's own atlas export did not emit `SpriteFrames` when this was made,
 so this small standard-library adapter supplies the resource. No runtime tool or
 plugin is required. Generated assets belong under `assets/gen/player/`.
 
-With Godot 4.5.1 and its matching export templates installed:
+With Godot 4.7.1 and its matching export templates installed:
 
 ```sh
 godot --headless --path . --editor --import --quit
@@ -165,10 +166,9 @@ sizes and input locking.
 
 ## Cindervole and Gloamoth prototype art
 
-The existing Fernwood encounters now use authored creature resources and pixel
-art: Fire-affinity **Cindervole**, a warm clay-brown burrower with ember-red paws,
-and Ghost-affinity **Gloamoth**, a dusk moth with pale wing eyespots. These are
-provisional visual designs; detailed ecology and recruitment remain open.
+Two more creatures of Fernwood have authored resources and pixel art: Fire-affinity
+**Cindervole**, a warm clay-brown burrower with ember-red paws, and Ghost-affinity **Gloamoth**, a dusk moth with pale wing eyespots. How
+they live and how they are befriended is a proposal, in `src/data/creatures/`.
 Their `.pxl` sources live beside Mossling in `art/pxl/creatures/`. Each has two
 32×32 frames at two frames per second: Cindervole breathes above planted paws,
 while Gloamoth raises its wings around a steady body. Resting frames also appear
@@ -190,11 +190,7 @@ poses in the actual battle layout at 1280×720:
 - [Gloamoth resting](design/screenshots/gloamoth-battle-0.png) and
   [wings raised](design/screenshots/gloamoth-battle-1.png)
 
-Verification used Godot 4.5.1 with Compatibility rendering. All five GDScript
-suites and both Python palette checks passed. The Web release exported and loaded
-in Chromium with no JavaScript or console errors; walking to Cindervole and
-interacting displayed its animated battle portrait. The screenshots above were
-captured from the main scene with deterministic idle advancement.
+The four screenshots are from the first version of the battle screen.
 
 ## Town and forest scenery
 
@@ -251,14 +247,13 @@ godot --path . --resolution 1280x720 --script res://tests/tools/capture_farms.gd
 
 ## Brackenewt prototype
 
-**Brackenewt** is a provisional Water-affinity woodland newt, bringing the
-prototype roster to six species. Its fern-shaped tail and pale throat use only
-colors from the shared earthy palette. It waits warily in eastern Fernwood at
+**Brackenewt** is a Water-affinity woodland newt. Its fern-shaped tail and
+pale throat use only colors from the shared earthy palette. It waits warily in eastern Fernwood at
 world position (1650, 650), where it is befriended at its pool without a battle.
 The resting overworld pose and two-frame battle idle are authored in
 `art/pxl/creatures/brackenewt.pxl`. At two frames per second, the throat expands
-and the tail tip lifts while the feet stay planted. Detailed ecology and
-recruitment conditions remain proposals for later design work.
+and the tail tip lifts while the feet stay planted. How it lives is
+a proposal, in `src/data/creatures/brackenewt.tres`.
 
 ```sh
 cat art/pxl/palettes/earthy.pxl art/pxl/creatures/brackenewt.pxl > /tmp/brackenewt.pxl
@@ -272,7 +267,8 @@ The focused test checks the battle opened by the world, resource identity, Water
 affinity, shared resting art, frame dimensions, visible pose differences,
 looping, pause, and reset. With a display, append `-- --screenshots` to capture
 the [resting](design/screenshots/brackenewt-battle-0.png) and
-[breathing](design/screenshots/brackenewt-battle-1.png) battle poses.
+[breathing](design/screenshots/brackenewt-battle-1.png) battle poses; these two are from
+the first version of the battle screen.
 The [before](design/screenshots/brackenewt-before.png) and
 [after](design/screenshots/brackenewt-after.png) route views use the same camera
 center (1570, 610), with smoothing disabled and player movement locked.
