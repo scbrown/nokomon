@@ -150,8 +150,11 @@ func _process(delta: float) -> void:
 	_stove.texture = WorldArt.generated("clinic_stove_%d" % (int(_stove_seconds / STOVE_SECONDS) % 2))
 
 
-## Where a step of the player ends. Someone in a wall or a chair may walk out.
+## Where a step of the player ends. Someone in a wall or a chair may walk out, and
+## someone who was just put out into the world stays there.
 func limit_step(from: Vector2, to: Vector2) -> Vector2:
+	if area_at(from) == Area.OUTSIDE:
+		return to
 	return _limit(from, to, _is_solid)
 
 

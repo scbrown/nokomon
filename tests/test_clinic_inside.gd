@@ -263,6 +263,7 @@ func _go_out() -> void:
 	_clinic.wake_up()
 	_main.world.place_player(Vector2(1130, 460))
 	await _physics(2)
+	_expect(player.position == Vector2(1130, 460), "put into the world, they stay there: %s" % player.position)
 	_expect(not player.indoor_limits.is_valid() and _main.world._wild.is_physics_processing(), "moved out of the clinic")
 
 
