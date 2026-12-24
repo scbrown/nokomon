@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpiritDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/spirit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/spirits/young_sheet.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="3"]
+atlas = ExtResource("2")
+region = Rect2(96, 64, 32, 32)
+
+[resource]
+script = ExtResource("1")
+id = &"young"
+sort_order = 10
+title = "The seventh"
+whereabouts = "The old graves in north Fernwood"
+story = "Too small for any stone that was there, and counted all the same."
+after = &"graves_stone_laid"
+after_words = Dictionary[String, String]({
+"true": "Now there is one."
+})
+picture = SubResource("3")

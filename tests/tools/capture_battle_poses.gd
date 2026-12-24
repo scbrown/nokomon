@@ -3,7 +3,7 @@ extends SceneTree
 ## existing folder. Each picture is a sheet: a row for each creature or case, and from
 ## left to right the moments of what happens. Only the field is shown, without the cards.
 ## Give one or more of: blows_1, blows_2, blows_3, others_1, others_2, others_3, dressed,
-## dressed_farmland, weights, arrivals, drovewyrm, hodmadross.
+## dressed_farmland, weights, arrivals, drovewyrm, hodmadross, tarrier.
 ##
 ##     godot --path . --resolution 640x360 --fixed-fps 60 \
 ##         --script tests/tools/capture_battle_poses.gd -- /tmp/pictures blows_1 weights
@@ -84,6 +84,10 @@ func _all_of(id: StringName) -> void:
 	await _blows("%s-strikes-and-is-hit" % id, alone)
 	await _others("%s-instinct-and-spent" % id, alone)
 	await _blows("%s-dressed-on-both-sides" % id, alone, [&"bowler_hat", &"knitted_scarf"], true)
+
+
+func _tarrier() -> void:
+	await _all_of(&"tarrier")
 
 
 func _blows(name: String, creatures: Array[StringName], worn: Array[StringName] = [], among_themselves := false) -> void:

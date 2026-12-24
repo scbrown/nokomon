@@ -118,6 +118,7 @@ func setup() -> void:
 	session.world_state.changed.connect(_on_fact_changed)
 	session.clock.turned.connect(_show_state)
 	_folk = Folk.new(world, session.clock, PEOPLE + [KEEPER])
+	marks_in = Folk.reached_in(PEOPLE + [KEEPER], REACH).merge(Rect2(MILL_DOOR, Vector2.ZERO).grow(REACH + 1.0))
 	add_child(_folk)
 	_cab = WorldArt.stand(self, CAB_LIT, Familiar.LOCOMOTIVE_PLACE + Vector2(0, 1))
 	_cab.offset = CAB_CORNER

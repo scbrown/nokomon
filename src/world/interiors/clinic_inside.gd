@@ -160,6 +160,7 @@ static func is_in(world_place: Vector2, area: Rect2) -> bool:
 
 func _ready() -> void:
 	y_sort_enabled = true
+	add_to_group(SeeThrough.ROOTED)
 	var ground := Node2D.new()
 	_ground = ground
 	ground.z_index = -1

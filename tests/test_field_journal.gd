@@ -167,7 +167,7 @@ func _test_every_page_without_battles() -> void:
 		journal.note_travel(party, FieldJournal.TRAVEL_SECONDS)
 		_expect(journal.is_full(species.id), "%s: full without a battle" % species.id)
 	peaceful.sort_custom(func(one: StringName, other: StringName) -> bool: return String(one) < String(other))
-	_expect(peaceful == ([&"ampust", &"brackenewt", &"drovewyrm", &"frazel", &"galewit", &"gloamoth", &"hodmadross", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
+	_expect(peaceful == ([&"ampust", &"brackenewt", &"drovewyrm", &"frazel", &"galewit", &"gloamoth", &"hodmadross", &"lambcap", &"mossling", &"tarrier"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
 
 
 func _test_decisions() -> void:
@@ -382,8 +382,12 @@ func _test_reading() -> void:
 	await _key(KEY_A)
 	await _key(KEY_Q)
 	await _key(KEY_Q)
-	_expect(screen._page == last and _title() == "What you decided", "back past the first is the last: %d" % screen._page)
+	_expect(screen._page == last and _title() == "Who was here before", "back past the first is the last: %d" % screen._page)
+	_expect(_says("Nobody yet"), "nobody was seen so far")
+	await _key(KEY_Q)
+	_expect(_title() == "What you decided", "before it are the decisions")
 	_expect(_says("Nothing yet"), "no decision so far")
+	await _key(KEY_E)
 	_expect(screen._tabs[last].has_focus(), "the tab has the focus")
 	await _key(KEY_ESCAPE)
 	_expect(not screen.visible and main.inventory.visible, "keys: Escape leads back to the satchel")
@@ -468,6 +472,10 @@ func _test_room() -> void:
 	main.session.note_friends()
 	for fact: Array in [[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [&"water_goes_to", "town"]]:
 		main.session.world_state.set_fact(fact[0], fact[1])
+	for spirit in ContentCatalog.spirits():
+		main.session.journal.note_spirit(spirit.id)
+		if not spirit.after.is_empty():
+			main.session.world_state.set_fact(spirit.after, main.session.world_state.get_fact(spirit.after, true))
 	var screen := main.journal
 	screen.open()
 	for page in screen.page_count():
@@ -475,20 +483,53 @@ func _test_room() -> void:
 		await _settle()
 		_expect_room(screen, _title())
 		_expect(screen._leaf.visible == (page < FieldJournal.pages().size()), "%s: a leaf in a full page" % _title())
+	for spirit in ContentCatalog.spirits():
+		_expect(_says(spirit.title), "%s is on the last page" % spirit.id)
+	screen.turn_to(screen._decisions_page())
+	await _settle()
 	_expect(_says("The price"), "the page of decisions tells the price")
 	for goes_to: String in [WaterDecision.TOWN, WaterDecision.POOL]:
 		for goes: String in PathDecision.ANSWERS:
+			main.session.world_state.set_fact(&"nurse_log", "broken" if goes_to == WaterDecision.TOWN else "left")
 			main.session.world_state.set_fact(WaterDecision.FACT, goes_to)
 			main.session.world_state.set_fact(PathDecision.FACT, goes)
 			screen._show_page()
 			await _settle()
-			_expect(_says("The old path"), "%s, %s: all four decisions" % [goes_to, goes])
+			_expect(_says("The old path") and _says("The log on the path"), "%s, %s: all five decisions" % [goes_to, goes])
 			_expect_room(screen, "decisions, %s, %s" % [goes_to, goes])
 			for column: VBoxContainer in [screen._left, screen._right]:
 				var end := column.global_position.y + column.get_combined_minimum_size().y
 				_expect(end <= screen._arrows[0].global_position.y, "decisions, %s, %s: clear of the arrows: %d of %d" % [goes_to, goes, end, screen._arrows[0].global_position.y])
 	await _test_full_places(screen)
+	await _test_old_ones(screen)
 	main.free()
+
+
+## Every state of the talks has room, and after the line in the shell the old path has more to say.
+func _test_old_ones(screen: JournalScreen) -> void:
+	var facts := main.session.world_state
+	var old_ones := FieldJournal.pages().size() + 1
+	screen.turn_to(old_ones)
+	await _settle()
+	_expect(_title() == "What the old ones showed" and _says("?"), "a page of its own for the very old ones: " + _title())
+	for goes: String in PathDecision.ANSWERS:
+		facts.set_fact(PathDecision.FACT, goes)
+		for is_done: bool in [false, true]:
+			facts.set_fact(OldTalk.ANSWER, "both" if is_done else "")
+			facts.set_fact(OldTalk.LINE_FOUND, goes if is_done else "")
+			facts.set_fact(RowWalk.WALKED, is_done)
+			for who in OldTalk.ALL:
+				OldTalk.note_heard(who, facts, OldTalk.pictures(who, main.session))
+			screen.turn_to(old_ones)
+			screen._show_page()
+			await _settle()
+			_expect_room(screen, "old ones, %s" % goes)
+			for who in OldTalk.ALL:
+				_expect(_says(OldTalk.line(who, facts)), "%s has its line" % who)
+			screen.turn_to(old_ones + 1)
+			await _settle()
+			_expect_room(screen, "decisions, %s" % goes)
+			_expect(_shows("old_" + OldTalk.LINE_OF[goes]) == is_done, "'%s': the page has the old line once it was found" % goes)
 
 
 ## The longest that can stand on the page of the places, clear of the arrows below it.
@@ -530,6 +571,12 @@ func _title() -> String:
 func _says(words: String) -> bool:
 	return main.journal.find_children("*", "Label", true, false).any(
 		func(label: Label) -> bool: return label.text.contains(words)
+	)
+
+
+func _shows(picture_name: String) -> bool:
+	return main.journal.find_children("*", "TextureRect", true, false).any(
+		func(picture: TextureRect) -> bool: return picture.texture == WorldArt.generated(picture_name)
 	)
 
 

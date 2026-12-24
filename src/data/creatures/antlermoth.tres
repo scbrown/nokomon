@@ -34,6 +34,7 @@ attack = 13
 defense = 8
 speed = 7
 trait_id = &"spring_fed"
+adaptation_id = &"listen"
 base_exp = 800
 learnset = Dictionary[StringName, int]({
 &"antler_sweep": 1,

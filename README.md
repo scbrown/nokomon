@@ -10,6 +10,8 @@ Nokomon is made for adults, for players 18 and over.
 
 <img src="design/verification/time-and-weather/brassleaf-night-with-water.png" width="640" alt="Brassleaf at night: lamps light the path beside a locomotive, the clinic's windows shine, the mill wheel turns, and a small green creature sleeps at the edge of the forest.">
 
+**[Play it in the browser](https://scbrown.github.io/nokomon/)**: an unfinished preview, about 13 MB,
+with keys, a gamepad or touch.
 **[Roadmap](ROADMAP.md)**: what is already here, and what comes next.
 **[Vision](VISION.md)**: the whole idea.
 
@@ -81,6 +83,30 @@ Pictures from the smoke run are in `design/verification/builds/`.
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
 browser that forbids storage or has no room.
 
+### The public page
+
+<https://scbrown.github.io/nokomon/> is a front page with the game behind it. It does not
+follow `main` by itself: somebody who may write to the repository renews it by hand.
+
+```sh
+scripts/build_game.sh web
+scripts/public_page.py       # make the page in build/page/, with the licences of what others made
+tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow line, and with trouble
+tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
+```
+
+Then the contents of `build/page/` replace the branch `gh-pages`, as one commit without the
+older ones, so that nothing of an old page stays in it. Saved games stay, and whoever has the
+old page open is told that there is a newer one.
+
+`scripts/public_page.py` refuses a game with any sound that `scripts/make_sounds.py` has not
+made: what is recorded belongs to somebody. Only whoever may publish a sound pack names its
+folder, with `--sound-pack`. A pack is never in the repository, so no workflow can make that
+page. Nothing on the page comes from another host, and every file but `index.html` has the
+version in its name, so a browser never mixes an old one with a new one. The front page is
+`scripts/public_page.html`, and `tests/tools/capture_front.gd` takes its picture.
+[How it looks](design/verification/public-page/README.md).
+
 ### Draw only what has changed
 
 An exported game draws a new picture only when something in it has changed
@@ -97,6 +123,18 @@ tests/tools/measure_web.py    # processor time of the web build for each minute 
 `tests/tools/capture_drawing.gd` notes a checksum of every picture of the same minute of
 play, to show that a change costs no pixel. The figures and pictures are in
 [design/verification/drawing](design/verification/drawing/figures.md).
+
+### The scripts of one frame
+
+```sh
+godot --headless --path . --fixed-fps 60 --script res://tests/tools/measure_frame.gd
+```
+
+prints how long each part of the world takes in one frame, in town, in Fernwood and at the
+farms at three hours. `tests/tools/compare_walks.gd` walks through all of them and writes down
+every frame, to show that a change changes nothing that the player sees. The figures are in
+[design/verification/frame-time](design/verification/frame-time/README.md).
+`tests/test_same_moment.gd` holds that nothing answers a frame later.
 
 ## Palette assets
 
@@ -299,6 +337,21 @@ godot --headless --path . --script tests/test_drovewyrm.gd
 godot --headless --path . --script tests/test_move_balance_drovewyrm.gd
 godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyrm.gd -- <folder>
 godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> drovewyrm
+```
+
+## The Tarrier, the first Beast
+
+A small dog waits by the cold locomotive every evening, and no hint speaks of it. Who it
+waits for, how it is won over and how it can end otherwise stands in
+[the design](docs/design/mechanics.md#the-dog-that-was-told-to-stay); there are
+[pictures of the place, both ends and a battle](design/verification/tarrier). The test
+befriends it from a new game, with keys alone, and then plays the other end.
+
+```sh
+godot --headless --path . --script tests/test_tarrier.gd
+godot --headless --path . --script tests/test_move_balance_tarrier.gd
+godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_tarrier.gd -- <folder>
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> tarrier
 ```
 
 ## Hodmadross, the first of Poison

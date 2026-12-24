@@ -69,6 +69,10 @@ const STONES: Dictionary[Vector2, String] = {
 }
 
 
+func setup() -> void:
+	marks_in = FarmsLayout.AREA
+
+
 func mark_over(player_position: Vector2) -> Vector2:
 	for place in PLACES:
 		if player_position.distance_to(FarmsLayout.at(place.place)) <= place.reach:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/nurse_log_broken.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"nurse_log_broken"
+sort_order = 51
+fact = &"nurse_log"
+value = "broken"
+title = "The log on the path"
+made_for = "For a straight path"
+outcome = "You pushed the old log, and it fell apart."
+price = "the small ones in its moss. They have not come back."
+picture = ExtResource("2")

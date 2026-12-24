@@ -18,6 +18,10 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
+## The same at the upper edge, where the player's whole picture stands above that place.
+const HEAD_ROOM := 60.0
+## Between two trees and the rocks of the Hollow. The only way in was along the upper edge.
+const NOOK := Rect2(1842, 0, 78, 72)
 ## The player reaches what is near them, and then a little farther the way they look.
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 const FEATURES_FOLDER := "res://src/world/features/"
@@ -107,7 +111,7 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	for feature in _features:
 		feature.setup()
 	# The world may have changed since the game was closed.
-	var place := player.position
+	var place := _below_the_edge(player.position)
 	for feature in _features:
 		place = feature.wakes_at(place)
 	if place != player.position:
@@ -125,28 +129,39 @@ func try_interact() -> bool:
 ## Where the mark hangs over whoever would answer the interact key now, or
 ## WorldFeature.NOBODY. It asks in the order of try_interact().
 func mark_place() -> Vector2:
+	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
+	var creatures := _wild.close_to(player.position, REACHES[-1])
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
-		for feature in _in_turn():
+		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
 				return mark
-		var creature := _wild.who_answers(place)
+		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
 			return creature.mark_place()
 	for feature in _features:
-		if feature.answers_last():
-			return feature.mark_over(player.position)
+		var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
+		if mark != WorldFeature.NOBODY:
+			return mark
 	return WorldFeature.NOBODY
 
 
-## The features in the order in which they are asked, without the one who answers last.
-func _in_turn() -> Array[WorldFeature]:
+## The features in the order in which they are asked, without those who answer last, and
+## without those that have no mark for any place in this area. Those who are meant before
+## others are not meant while a creature waits beside the player.
+func _in_turn(area := WorldFeature.EVERYWHERE) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
-	for first: bool in [true, false]:
-		for feature in _features:
-			if feature.answers_first() == first and not feature.answers_last():
-				in_turn.append(feature)
+	var later: Array[WorldFeature] = []
+	var somebody_waits := _wild.who_waits() != null
+	for feature in _features:
+		if not feature.marks_in.intersects(area) or feature.answers_last():
+			continue
+		if not feature.answers_first():
+			later.append(feature)
+		elif not somebody_waits:
+			in_turn.append(feature)
+	in_turn.append_array(later)
 	return in_turn
 
 
@@ -213,7 +228,9 @@ func limit_step(from: Vector2, to: Vector2) -> Vector2:
 
 ## The same for a wild creature, which stays in its home and off safe ground.
 func limit_creature_step(from: Vector2, to: Vector2, home: Rect2) -> Vector2:
-	return _slide(from, to.clamp(home.position, home.end), _is_closed_to_creatures)
+	to = to.clamp(home.position, home.end)
+	# Whoever stands still may stay, wherever that is, and most of them do.
+	return to if to == from else _slide(from, to, _is_closed_to_creatures)
 
 
 ## The settlement, the surroundings of the clinic, and the farmyard.
@@ -236,15 +253,34 @@ func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
 	return from
 
 
+## Somebody may have saved closer to the upper edge than one can go now, above a tree or the
+## rocks. They wake at the nearest open place below.
+func _below_the_edge(place: Vector2) -> Vector2:
+	if _inside_world(place, place) == place:
+		return place
+	for distance in range(0, 240, 12):
+		for side: float in [0.0, -1.0, 1.0]:
+			for down in range(0, distance + 1, 12):
+				var open := _inside_world(place, place) + Vector2(side * (distance - down), down)
+				if _inside_world(open, place) == open and not _is_blocked(open) and not NOOK.has_point(open):
+					return open
+	return place
+
+
 ## Inside the farms for whoever comes `from` there, else inside town and forest.
 func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
 	var area := FarmsLayout.AREA if is_at_farms(from) else Rect2(Vector2.ZERO, WORLD_SIZE)
-	area = area.grow(-EDGE_MARGIN)
+	area = area.grow(-EDGE_MARGIN).grow_side(SIDE_TOP, EDGE_MARGIN - HEAD_ROOM)
 	return position_value.clamp(area.position, area.end)
 
 
 func _is_blocked(position_value: Vector2) -> bool:
-	return _scenery.blocks(position_value) or _features.any(func(feature: WorldFeature) -> bool: return feature.blocks(position_value))
+	if NOOK.has_point(position_value) or _scenery.blocks(position_value):
+		return true
+	for feature in _features:
+		if feature.blocks(position_value):
+			return true
+	return false
 
 
 func _is_closed_to_creatures(position_value: Vector2) -> bool:

@@ -1,0 +1,27 @@
+wait 1
+tap Enter
+wait 0.6
+tap F
+skip
+wait 0.6
+tap Enter
+skip
+look 02
+hold D 2.5
+peek 03
+tap F
+wait 0.3
+look 04
+skip
+hold D 2
+look 05
+tap F
+wait 0.3
+look 06
+wait 1.5
+tap F
+wait 0.4
+peek 07
+skip
+wait 1
+look 08

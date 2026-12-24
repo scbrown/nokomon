@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"burrow"
 display_name = "Burrow"
-description = "it digs up what lies buried, and opens old ways."
+description = "it digs up what lies buried."

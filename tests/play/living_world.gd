@@ -1,7 +1,9 @@
 extends RefCounted
 ## Steps of the story for what lives beside it: the milliner, the ground after many battles,
 ## who comes back to the pool, the people at dusk, the birds on the railway bank and the
-## line over it, the snail at the slag, the herd in Fernwood, and what is heard of all of it. story.gd says when each of them is played.
+## line over it, the snail at the slag, the herd in Fernwood, what lies in the way until two lean on
+## it, the turns with Antlermoth, and what is heard of all of it. story.gd says when each of
+## them is played.
 
 const Milliner := preload("res://src/world/features/milliner.gd")
 const Slag := preload("res://src/world/features/slag.gd")
@@ -10,6 +12,9 @@ const Town := preload("res://src/world/features/town_water.gd")
 const BreadStall := preload("res://src/world/features/bread_stall.gd")
 const Life := preload("res://src/world/features/habitats.gd")
 const AirLesson := preload("res://src/world/features/air_lesson.gd")
+const Boulder := preload("res://src/world/features/boulder.gd")
+const NurseLog := preload("res://src/world/features/nurse_log.gd")
+const Guardian := preload("res://src/world/features/guardian.gd")
 
 const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
@@ -24,6 +29,9 @@ const BY_THE_BOARDS := Vector2(712, 650)
 const BY_THE_LOWER_PATH := Vector2(1338, 750)
 ## Whoever is so near along the path is well inside the picture.
 const IN_FULL_VIEW := 420.0
+const IN_THE_GLADE := Vector2(1080, 234)
+## Before Antlermoth, a little nearer than it takes to be heard.
+const BY_THE_GUARDIAN := Vector2(2436, 440)
 ## What everybody hears who plays the whole story.
 const ALWAYS_HEARD: Array[String] = [
 	"places/town", "places/fernwood", "places/pool_full", "places/clinic", "places/hollow",
@@ -502,6 +510,139 @@ func _wait_there(check: Callable, seconds: float) -> bool:
 			return check.call()
 		await hands.finish_talking()
 	return false
+
+
+# --- What is too heavy for one ---
+
+
+## Three times together with the Mossbarrow, and then a bird on the hat behind the boulder.
+func lean_on_the_boulder() -> String:
+	var hands = player.hands
+	var boulder: Node = hands.world.get_node("Boulder")
+	if not await hands.walk_to(Boulder.OUTSIDE, 6.0):
+		return "cannot get to the boulder"
+	if not await hands.until(func() -> bool: return boulder._beat == Boulder.Beat.LEAN, 20.0):
+		return "nobody leans on it"
+	await player.take("somebody-leans")
+	var stages: int = Boulder.GONE.size() - 1
+	for stage in stages:
+		while boulder.rolled() == stage and not hands.is_late():
+			if not hands.is_free():
+				hands.let_go()
+				if stage == 1:
+					await player.take("from-the-wrong-side")
+				await hands.finish_talking()
+			hands._hold(Vector2.LEFT if boulder._beat == Boulder.Beat.LEAN else Vector2.ZERO)
+			await hands.frame()
+		hands.let_go()
+		if boulder.rolled() == stage:
+			return "it does not roll for the %d. time" % (stage + 1)
+		await hands.until(func() -> bool: return not hands.is_free(), 5.0)
+		if stage == stages - 1:
+			await player.take("it-has-learned")
+		await hands.finish_talking()
+	if not hands.main.session.familiar.moves_things():
+		return "it has not learned to move things"
+	if not hands.main.session.clock.is_night():
+		if not await hands.walk_to(IN_THE_GLADE, 12.0):
+			return "cannot get into the glade"
+		if not await hands.until(func() -> bool: return not hands.is_free(), 40.0):
+			return "no bird sits down"
+		await player.take("behind-it")
+		await hands.finish_talking()
+	return ""
+
+
+## The one thing that is better left alone.
+func walk_around_the_log() -> String:
+	var hands = player.hands
+	var fallen: Node = hands.world.get_node("NurseLog")
+	if not await hands.walk_to(fallen.beside, 6.0):
+		return "cannot get to the log"
+	hands.answers = [NurseLog.ANSWERS[0]]
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the log says nothing"
+	while not hands.is_late() and hands.screen() == &"line":
+		await hands.answer()
+	await player.take("the-question")
+	await hands.finish_talking()
+	hands.answers = []
+	return "" if story._fact(NurseLog.FACT) == NurseLog.LEFT else "the log does not stay"
+
+
+## Lean on it from there, until it gives way.
+func move_together(what: String, from: Vector2, way: Vector2) -> String:
+	var hands = player.hands
+	var thing: HeavyFeature = hands.world.get_node(what)
+	if not await hands.walk_to(from, 4.0):
+		return "cannot get beside it"
+	await hands.wait(1.5)
+	await player.take("before")
+	hands._hold(way)
+	var has_moved: bool = await hands.until(thing.is_moved, 15.0)
+	hands.let_go()
+	if not has_moved:
+		return "it does not move"
+	await hands.until(func() -> bool: return not hands.is_free(), 6.0)
+	await player.take("it-is-told")
+	await hands.finish_talking()
+	await hands.wait(2.0)
+	await player.take()
+	return ""
+
+
+# --- Very old ones ---
+
+
+## Take turns with Antlermoth: still in its turn, and a step in one's own.
+func take_turns() -> String:
+	var hands = player.hands
+	var lesson: ListeningLesson = hands.world.get_node("Listening")._lesson
+	if not await hands.walk_to(BY_THE_GUARDIAN, 12.0):
+		return "cannot get to Antlermoth"
+	if not await hands.until(func() -> bool: return lesson.turn == ListeningLesson.Turn.ITS, 10.0):
+		return "it does not begin"
+	await hands.wait(1.0)
+	await player.take("its-turn")
+	var side := Vector2.LEFT
+	for count in ListeningLesson.ROUNDS:
+		if not await hands.until(func() -> bool: return lesson.turn == ListeningLesson.Turn.YOURS, 20.0):
+			return "it does not wait for the player in round %d" % (count + 1)
+		if count == 0:
+			await hands.wait(0.5)
+			await player.take("the-turn-of-the-player")
+		hands._hold(side)
+		await hands.wait(0.15)
+		hands.let_go()
+		side = -side
+		await hands.until(func() -> bool: return lesson.turn != ListeningLesson.Turn.YOURS or not hands.is_free(), 5.0)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 10.0):
+		return "nothing is learned"
+	await player.take("it-has-learned")
+	await hands.finish_talking()
+	return await _listen_to_antlermoth() if hands.main.session.familiar.listens() else "it has not learned to listen"
+
+
+## Its pictures, and the first answer, which says nothing.
+func _listen_to_antlermoth() -> String:
+	var hands = player.hands
+	var box: ListeningBox = hands.world.get_node("Listening")._box
+	hands.answers = ["Listen with it"]
+	if not await hands.use(Guardian.ASIDE, Guardian.REACH):
+		return "Antlermoth does not answer"
+	await hands.finish_talking(4.0)
+	hands.answers = []
+	if not await hands.until(func() -> bool: return box.visible, 2.0):
+		return "it shows no pictures"
+	while box.visible and not hands.is_late():
+		await hands.wait(0.8)
+		if box._is_choosing:
+			await player.take("what-it-asks")
+		await hands.press(KEY_F)
+		await hands.wait(0.2)
+	await hands.finish_talking()
+	return "" if hands.is_free() else "the pictures do not close"
 
 
 # --- What is heard ---

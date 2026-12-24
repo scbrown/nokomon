@@ -58,9 +58,13 @@ func _test_tall_things() -> void:
 	world.player.position = SIGNPOST - Vector2(0, 30)
 	await _physics(20)
 	_expect(sign_post.modulate.a < 0.5, "the signpost in the town does")
+	# The familiar comes after, and may be behind it for a moment.
+	var companion: Node2D = world.get_node("Familiar/Companion")
+	companion.hide()
 	world.player.position = SIGNPOST + Vector2(0, 30)
 	await _physics(20)
 	_expect(sign_post.modulate.a == 1.0, "and is whole again when the player stands before it")
+	companion.show()
 	world._wild.set_physics_process(true)
 
 

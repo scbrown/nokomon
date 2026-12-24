@@ -57,6 +57,14 @@ func _test_curious() -> void:
 	_run(rules, STEP)
 	_expect(rules.state == State.WANDER, "it lets a player go")
 
+	# Somebody stands between the two of them.
+	rules = CuriousBehavior.new(HOME, 1)
+	_start(MIDDLE + Vector2(250, 0))
+	for step in 300:
+		var next := place + rules.step(STEP, place, player) * STEP
+		place = next if next.x < MIDDLE.x + 170 else place
+	_expect(rules.state == State.WAIT, "it waits as near as it can come: %s" % place)
+
 
 func _test_wary() -> void:
 	# Coming closer without a stop.

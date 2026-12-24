@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MoveDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/move_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2")
+stat = "speed"
+amount = -1.0
+
+[resource]
+script = ExtResource("1")
+id = &"rat_shake"
+display_name = "Rat Shake"
+description = "Shakes it like a rat. Lowers speed."
+affinity = &"Beast"
+power = 8
+effects = Array[ExtResource("2")]([SubResource("effect_1")])

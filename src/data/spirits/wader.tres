@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpiritDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/spirit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/spirits/wader_sheet.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="3"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 36, 44)
+
+[resource]
+script = ExtResource("1")
+id = &"wader"
+sort_order = 30
+title = "The old wader"
+whereabouts = "After dusk, where the spring runs"
+story = "It lived in the pool before the mill."
+after = &"water_goes_to"
+after_words = Dictionary[String, String]({
+"town": "The water came to town once more.",
+"pool": "It has gone home with the water."
+})
+picture = SubResource("3")

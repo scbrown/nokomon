@@ -55,7 +55,7 @@ func setup() -> void:
 
 func mark_over(player_position: Vector2) -> Vector2:
 	for keepsake in KEEPSAKES:
-		if not _is_owned(keepsake.item) and _is_near(keepsake, player_position):
+		if _is_near(keepsake, player_position) and not _is_owned(keepsake.item):
 			if keepsake.has("person"):
 				return WorldArt.over_person(_place_of(keepsake.person))
 			return keepsake.place + MARK - Vector2(0, keepsake.get("height", 0)) * ExplorationWorld.PIXEL
@@ -64,7 +64,7 @@ func mark_over(player_position: Vector2) -> Vector2:
 
 func interact(player_position: Vector2) -> bool:
 	for keepsake in KEEPSAKES:
-		if not _is_owned(keepsake.item) and _is_near(keepsake, player_position):
+		if _is_near(keepsake, player_position) and not _is_owned(keepsake.item):
 			_hand_over(keepsake)
 			return true
 	return false

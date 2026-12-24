@@ -9,6 +9,7 @@ tests/play/play_story.py --way badly         # the same, but strike with anythin
 tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py --way tracks        # from a new game to the end of a track
 tests/play/play_story.py --way water         # from a new game over the ice pond and back
+tests/play/play_story.py --way spirits       # from a new game to the old graves, over the fen and back
 tests/play/play_story.py --way paths         # only the three answers to the old path at the farms
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 tests/play/play_story.py web --touch --size 390x800        # with fingers alone, on an upright phone
@@ -86,6 +87,20 @@ A small part of the route also runs with the other tests, in
 `tests/test_story_player.gd`, and with fingers in `tests/test_finger_story.gd`. The whole story with a gamepad alone, at 1280 x 800,
 is `tests/test_gamepad_story.gd`; it leaves out
 what only trains or looks around, unless it takes pictures.
+
+## By eye
+
+What the player above cannot see, somebody has to look at. `by_eye.py` plays a new game
+from a short list of keys and takes pictures, for whoever chooses the next key from the
+last picture:
+
+```sh
+tests/play/by_eye.py keys.txt pictures/      # needs xvfb-run, and the project imported
+```
+
+Its `log.txt` says at which second of play what was pressed and which words came up. The
+lists of [the first ten minutes](../../design/verification/first-ten-minutes/README.md)
+are examples. The same list gives the same game, so it can be played again after a change.
 
 ## On Windows
 
