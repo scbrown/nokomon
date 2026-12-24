@@ -112,7 +112,8 @@ static func world_pixel(window: Vector2, stretched: float, shown: Vector2) -> in
 
 
 ## Where a pixel of a letter gets less than one of the screen, sharp pixels would leave
-## out whole strokes.
+## out even more strokes. A letter that is one pixel wide can be lost all the same, so
+## SMALLEST_WINDOW is the smallest that is good to read.
 static func filter_at(letter_pixel: float) -> CanvasItem.TextureFilter:
 	return CanvasItem.TEXTURE_FILTER_LINEAR if letter_pixel < 1.0 - ALMOST else CanvasItem.TEXTURE_FILTER_NEAREST
 
