@@ -119,5 +119,6 @@ scrap.
 
 ## Not tested
 
-Sound, gamepad, touch, a real graphics card (this was software rendering), Windows and Linux builds, the page loaded again inside the clinic,
-and the water sent to the town.
+Sound, gamepad, touch, a real graphics card (this was software rendering), Windows and
+Linux builds, the page loaded again inside the clinic, and the water sent to the town.
+The new poses in battle (#57) and the journal that opens (#58) came after the last play.
