@@ -128,7 +128,7 @@ class PublicPage(unittest.TestCase):
         before, after = page.split("element('old').hidden = true;")
         for needed in ("window.DecompressionStream", "window.WebAssembly", "getContext('webgl2')"):
             self.assertIn(needed, before.rsplit("if (", 1)[1])
-        self.assertIn("element('play').hidden = false;", after)
+        self.assertIn("element('play').hidden = element('how').hidden = false;", after)
 
     def test_the_front_page_is_light(self):
         files, page = self.make()

@@ -45,7 +45,7 @@ a { color: #f0c86d; }
 /* Upright, the picture stands above the words. */
 @media (max-aspect-ratio: 1/1) {
   #front { display: flex; flex-direction: column; }
-  #picture { position: static; flex: 1 1 0; min-height: 30vh; object-position: 76% 50%; }
+  #picture { position: static; flex: 1 1 0; min-height: 30vh; object-position: 87% 50%; }
   #menu { width: min(100%, 720px); margin: 0 auto; padding: 14px; }
   html, body { font-size: 16px; }
 }
@@ -64,7 +64,7 @@ a { color: #f0c86d; }
 <p id="say" role="status" hidden></p>
 <progress id="bar" max="1" value="0" hidden></progress>
 <button id="again" type="button" hidden>Load Again</button>
-<p id="how"><span class="keys">Walk with WASD or the arrow keys, talk and choose with F. A gamepad works, too.</span><span class="touch">Walk with the ring on the left. The buttons on the right do the rest.</span> The game saves by itself, in this browser.</p>
+<p id="how" hidden><span class="keys">Walk with WASD or the arrow keys, talk and choose with F. A gamepad works, too.</span><span class="touch">Walk with the ring on the left. The buttons on the right do the rest.</span> The game saves by itself, in this browser.</p>
 <p id="small">A preview of an unfinished game, {{MEGABYTES}} MB to load.{{MADE_FROM}}<br><a href="{{LICENCES}}">Licences</a> · <a href="{{SOURCE}}">Source</a> · <a href="{{SOURCE}}/issues">Report a problem</a></p>
 </div>
 </div>
@@ -154,7 +154,7 @@ a { color: #f0c86d; }
 
   if (window.DecompressionStream && window.TransformStream && window.WebAssembly && document.createElement('canvas').getContext('webgl2')) {
     element('old').hidden = true;
-    element('play').hidden = false;
+    element('play').hidden = element('how').hidden = false;
   }
 }
 </script>
