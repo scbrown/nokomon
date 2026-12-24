@@ -98,10 +98,9 @@ func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> Strin
 	return await battle_runner.call(opponents, kind)
 
 
-## Battle a creature of the world. It wears what it wears there.
+## Battle a wild creature of the world.
 func start_encounter(found: VisibleCreature) -> StringName:
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), WILD_LEVEL)
-	wild.cosmetics = found.cosmetics.duplicate()
 	return await battle([wild], BattleState.Kind.WILD)
 
 
@@ -169,15 +168,6 @@ func _add_player_collision() -> void:
 ## The plain ground of the Hollow. Its own scenery comes from world features.
 func _draw() -> void:
 	draw_rect(Rect2(HOLLOW_X, 0, WORLD_SIZE.x - HOLLOW_X, WORLD_SIZE.y), HOLLOW_GROUND)
-
-
-## Show worn cosmetics on the overworld creature of that species.
-func dress_creature(creature_name: String, worn: Dictionary) -> bool:
-	for creature in _creatures:
-		if creature.creature_name == creature_name:
-			creature.set_cosmetics(worn)
-			return true
-	return false
 
 
 func creature_named(creature_name: String) -> VisibleCreature:

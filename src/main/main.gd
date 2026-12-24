@@ -10,6 +10,9 @@ extends Node
 @onready var prompt: Label = $Interface/Hud/Prompt
 @onready var notice: Label = $Interface/Hud/Notice
 
+## The fact that the player was told how to look at the party and dress a friend.
+const PARTY_EXPLAINED := &"party_explained"
+
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
 ## tree to use another file.
 var save_store: SaveStore
@@ -46,7 +49,6 @@ func _ready() -> void:
 	_continue_from_save()
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
-	session.friends_changed.connect(_dress_world)
 	progress.setup(session, dialogue, world)
 	world.add_features(session, dialogue)
 
@@ -166,9 +168,22 @@ func _welcome_friend(friend: CreatureInstance) -> void:
 	friend.nickname = await dialogue.ask("%s is your friend now. What will you call it?" % species, friend.nickname)
 	session.save()
 	if session.sanctuary.has(friend):
-		dialogue.say(friend.nickname, [
+		await dialogue.say(friend.nickname, [
 			"Your party is full, so %s goes ahead to the sanctuary behind the clinic." % friend.nickname
 		])
+	_explain_party()
+
+
+## Said once in a game, after the first battle that brought a friend.
+func _explain_party() -> void:
+	if session.world_state.get_fact(PARTY_EXPLAINED):
+		return
+	session.world_state.set_fact(PARTY_EXPLAINED, true)
+	session.save()
+	dialogue.say("", [
+		"Press P / X to look at your party. There you choose who leads and which moves each friend uses.",
+		"OUTFIT puts something from your satchel on a friend, or on %s. It is for looks only." % session.familiar.called(),
+	])
 
 
 ## The session owns the satchel and the screen shows a copy. When the player
@@ -189,9 +204,6 @@ func _on_item_action_requested(item_id: StringName) -> void:
 	var definition := inventory.item_definition(item_id)
 	if definition == null or definition.category != InventoryItemDefinition.Category.COSMETICS:
 		notice.text = "Used inventory hook: %s" % item_id
-		return
-	if not session.party.any(func(creature: CreatureInstance) -> bool: return creature.can_wear(item_id)):
-		_report_item_result("No companion can wear %s yet. Befriend a Nokomon first." % definition.display_name)
 		return
 	inventory.hide()
 	party_screen.open_wearer(definition)
@@ -216,20 +228,9 @@ func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
-		_dress_world()
 		notice.text = "Welcome back. Your journey continues."
 	elif save_store != null and not save_store.notice.is_empty():
 		notice.text = save_store.notice
-
-
-## A creature in the world wears what the latest companion of its species wears.
-func _dress_world() -> void:
-	for definition in ContentCatalog.creatures():
-		var worn := {}
-		for companion in session.party:
-			if companion.definition == definition:
-				worn = companion.cosmetics
-		world.dress_creature(definition.species_name, worn)
 
 
 func _on_save_failed(message: String) -> void:

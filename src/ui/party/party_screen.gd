@@ -4,7 +4,8 @@ extends Control
 ## leads, moves, names and cosmetics. At the sanctuary it shows the friends who
 ## live there instead of the details.
 ##
-## The party stands on the left. The right side shows the details of the chosen
+## The party stands on the left, and the familiar on its own card above the right
+## side: it has a name and an outfit, but no moves and no place. The right side shows the details of the chosen
 ## friend, or a list to pick from. Every change goes through the session and is
 ## saved at once.
 
@@ -26,13 +27,20 @@ const POINTS: Array[StringName] = [&"head", &"neck"]
 const WALK_SIDES: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
 }
+## In `_selected` when the familiar's card is chosen.
+const FAMILIAR := -1
+const ABOUT_FAMILIAR := (
+	"A small, long-eared spirit, grey with soot. It goes wherever you go,"
+	+ " takes no place in the party and never battles."
+)
 const CANNOT_LEAVE := "Someone who can battle must stay in your party."
 
 var session: GameSession
 var dialogue: DialogueBox
 
 var _mode := Mode.DETAILS
-## Place of the friend that the details, the lists and the actions are about.
+## Place of the friend that the details, the lists and the actions are about, or
+## FAMILIAR.
 var _selected := 0
 ## The move or attachment point being changed.
 var _slot := 0
@@ -45,6 +53,7 @@ var _title: Label
 var _count: Label
 var _status: Label
 var _cards: Array[PartyCard] = []
+var _familiar_card: FamiliarCard
 var _side: VBoxContainer
 ## What can be picked on the right side, from the top.
 var _rows: Array[Button] = []
@@ -119,16 +128,16 @@ func _go_back() -> void:
 			_show_mode(Mode.OUTFIT)
 			_rows[_slot].grab_focus()
 		Mode.MOVES, Mode.OUTFIT:
-			_show_actions(1 if _mode == Mode.MOVES else 3)
+			_show_actions("MOVES" if _mode == Mode.MOVES else "OUTFIT")
 		Mode.ORDER:
 			_selected = _picked.place
-			_show_actions(0)
+			_show_actions("ORDER")
 		Mode.WEARER:
 			wearer_chosen.emit("")
 		Mode.SANCTUARY when _picked != null:
 			_pick(null)
-		Mode.DETAILS when not _cards[_selected].has_focus():
-			_cards[_selected].grab_focus()
+		Mode.DETAILS when not _selected_card().has_focus():
+			_selected_card().grab_focus()
 		_:
 			close_requested.emit()
 
@@ -166,6 +175,10 @@ func _show_party() -> void:
 		card.disabled = creature == null and _mode != Mode.SANCTUARY
 		card.focus_mode = Control.FOCUS_NONE if in_list or card.disabled else Control.FOCUS_ALL
 		card.set_marked(card == _picked or (_mode != Mode.SANCTUARY and card.place == _selected))
+	_familiar_card.show_familiar(session.familiar)
+	_familiar_card.disabled = _mode in [Mode.ORDER, Mode.SANCTUARY]
+	_familiar_card.focus_mode = Control.FOCUS_NONE if in_list or _familiar_card.disabled else Control.FOCUS_ALL
+	PartyCard.mark(_familiar_card, _mode != Mode.SANCTUARY and _selected == FAMILIAR)
 
 
 func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
@@ -179,16 +192,49 @@ func _tag_for(card: PartyCard, creature: CreatureInstance) -> String:
 func _clear_side() -> void:
 	_rows.clear()
 	_note = null
+	_cards[1].focus_neighbor_right = NodePath()
+	_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(_cards[1])
 	for child in _side.get_children():
 		_side.remove_child(child)
 		child.queue_free()
 
 
+## Only for what the familiar does not have.
 func _creature() -> CreatureInstance:
 	return session.party[_selected]
 
 
+func _wearer() -> Wearer:
+	return session.familiar if _selected == FAMILIAR else session.party[_selected]
+
+
+func _selected_card() -> Button:
+	return _familiar_card if _selected == FAMILIAR else _cards[_selected]
+
+
 func _show_details() -> void:
+	if _selected == FAMILIAR:
+		_show_familiar()
+	else:
+		_show_creature()
+	if _mode == Mode.DETAILS:
+		_add_actions()
+
+
+func _show_familiar() -> void:
+	_add_text(session.familiar.called(), TITLE_SIZE, TEXT)
+	_add_text("Your familiar", TEXT_SIZE, BRASS)
+	_add_note(ABOUT_FAMILIAR)
+	for adaptation in ContentCatalog.adaptations():
+		if session.world_state.get_fact(adaptation.fact()):
+			_add_text("Learned: " + adaptation.display_name, TEXT_SIZE, BRASS)
+			_add_text(adaptation.description, TEXT_SIZE, TEXT)
+	var space := Control.new()
+	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side.add_child(space)
+
+
+func _show_creature() -> void:
 	var creature := _creature()
 	var definition := creature.definition
 	_add_text(creature.nickname, TITLE_SIZE, TEXT)
@@ -212,15 +258,14 @@ func _show_details() -> void:
 		kind.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(kind)
-	if _mode == Mode.DETAILS:
-		_add_actions()
 
 
 func _add_actions() -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 6)
 	_side.add_child(line)
-	for action: Array in [["ORDER", _start_order], ["MOVES", _open_moves], ["NAME", _rename], ["OUTFIT", _open_outfit]]:
+	var actions := [["ORDER", _start_order], ["MOVES", _open_moves], ["NAME", _rename], ["OUTFIT", _open_outfit]]
+	for action: Array in actions.slice(2) if _selected == FAMILIAR else actions:
 		var button := Button.new()
 		button.text = action[0]
 		button.custom_minimum_size.y = 54
@@ -231,25 +276,39 @@ func _add_actions() -> void:
 		_rows.append(button)
 	# Back to the friend the actions are about, not to the nearest card.
 	for button in _rows:
-		button.focus_neighbor_top = button.get_path_to(_cards[_selected])
-	_rows[0].focus_neighbor_left = _rows[0].get_path_to(_cards[_selected])
+		button.focus_neighbor_top = button.get_path_to(_selected_card())
+	_rows[0].focus_neighbor_left = _rows[0].get_path_to(_selected_card())
+	if _selected == FAMILIAR:
+		_familiar_card.focus_neighbor_bottom = _familiar_card.get_path_to(_rows[0])
+	else:
+		# Not to the familiar, which is nearer.
+		_cards[1].focus_neighbor_right = _cards[1].get_path_to(_rows[0])
 
 
-func _show_actions(index: int, message := "Choose what to change.") -> void:
+func _show_actions(focused := "", message := "Choose what to change.") -> void:
 	_show_mode(Mode.DETAILS)
 	_status.text = message
-	_rows[index].grab_focus()
+	_rows[0].grab_focus()
+	for button in _rows:
+		if button.text == focused:
+			button.grab_focus()
 
 
 # --- Cards --------------------------------------------------------------------
 
 
 func _on_card_focused(card: PartyCard) -> void:
-	if card.in_sanctuary or _mode == Mode.SANCTUARY or card.place == _selected:
+	if not card.in_sanctuary and _mode != Mode.SANCTUARY:
+		_select(card.place)
+
+
+func _select(place: int) -> void:
+	if place == _selected:
 		return
-	_selected = card.place
-	for other in _cards:
-		other.set_marked(other == _picked or other.place == _selected)
+	_selected = place
+	for card in _cards:
+		card.set_marked(card == _picked or card.place == _selected)
+	PartyCard.mark(_familiar_card, _selected == FAMILIAR)
 	_clear_side()
 	_show_details()
 
@@ -261,16 +320,36 @@ func _on_card_pressed(card: PartyCard) -> void:
 		Mode.ORDER:
 			_finish_order(card)
 		Mode.WEARER:
-			var message := _change_accessory(session.party[card.place], _item)
-			if not message.is_empty():
-				wearer_chosen.emit(message)
+			_give_item(session.party[card.place])
 		Mode.DETAILS:
-			_on_card_focused(card)
-			_show_actions(0)
+			_select(card.place)
+			_show_actions()
 		_:
-			_selected = card.place
-			_show_mode(Mode.DETAILS)
-			card.grab_focus()
+			_leave_list(card, card.place)
+
+
+func _on_familiar_pressed() -> void:
+	match _mode:
+		Mode.WEARER:
+			_give_item(session.familiar)
+		Mode.DETAILS:
+			_select(FAMILIAR)
+			_show_actions()
+		_:
+			_leave_list(_familiar_card, FAMILIAR)
+
+
+## A tap on a card while a list is open.
+func _leave_list(card: Button, place: int) -> void:
+	_selected = place
+	_show_mode(Mode.DETAILS)
+	card.grab_focus()
+
+
+func _give_item(who: Wearer) -> void:
+	var message := _change_accessory(who, _item)
+	if not message.is_empty():
+		wearer_chosen.emit(message)
 
 
 func _start_order() -> void:
@@ -297,12 +376,16 @@ func _finish_order(card: PartyCard) -> void:
 
 
 func _rename() -> void:
-	var creature := _creature()
-	creature.nickname = await dialogue.ask(
-		"What will you call your %s?" % creature.definition.species_name, creature.nickname
-	)
+	if _selected == FAMILIAR:
+		var familiar := session.familiar
+		familiar.rename(await dialogue.ask("What will you call your familiar?", familiar.called()))
+	else:
+		var creature := _creature()
+		creature.nickname = await dialogue.ask(
+			"What will you call your %s?" % creature.definition.species_name, creature.nickname
+		)
 	session.save()
-	_show_actions(2, "%s likes the name." % creature.nickname)
+	_show_actions("NAME", "%s likes the name." % _wearer().called())
 
 
 # --- Moves --------------------------------------------------------------------
@@ -381,25 +464,19 @@ func _equip(move_id: StringName) -> void:
 
 
 func _open_outfit() -> void:
-	var creature := _creature()
-	if not POINTS.any(func(point: StringName) -> bool: return _can_wear_on(creature, point)):
-		_status.text = "%s has no good place for a hat or a collar." % creature.nickname
+	if not POINTS.any(_wearer().has_place):
+		_status.text = "%s has no good place for a hat or a collar." % _wearer().called()
 		return
 	_status.text = "For looks only. It changes nothing in battle."
 	_show_mode(Mode.OUTFIT)
 	_rows[0].grab_focus()
 
 
-func _can_wear_on(creature: CreatureInstance, point: StringName) -> bool:
-	return AttachmentPoints.point(creature.definition.id, &"idle", 0, point) != null
-
-
 func _list_points() -> void:
-	var creature := _creature()
-	_add_text("%s's outfit" % creature.nickname, TITLE_SIZE, TEXT)
+	_add_text("%s's outfit" % _wearer().called(), TITLE_SIZE, TEXT)
 	var list := _add_list()
 	for index in POINTS.size():
-		var item := _worn_item(creature, POINTS[index])
+		var item := _worn_item(POINTS[index])
 		var part := String(POINTS[index]).capitalize()
 		if item == null:
 			_add_row(list, "Nothing", null, part, "Nothing is worn here.", _choose_accessory.bind(index))
@@ -408,8 +485,8 @@ func _list_points() -> void:
 	_add_list_note()
 
 
-func _worn_item(creature: CreatureInstance, point: StringName) -> InventoryItemDefinition:
-	return ContentCatalog.item(creature.cosmetics.get(point, &""))
+func _worn_item(point: StringName) -> InventoryItemDefinition:
+	return ContentCatalog.item(_wearer().cosmetics.get(point, &""))
 
 
 func _choose_accessory(point_index: int) -> void:
@@ -430,35 +507,34 @@ func _owned_accessories() -> Array[InventoryItemDefinition]:
 
 
 func _list_accessories() -> void:
-	var creature := _creature()
 	_add_text("For the %s" % POINTS[_slot], TITLE_SIZE, TEXT)
 	var list := _add_list()
 	for item in _owned_accessories():
 		var wearer := session.wearer_of(item.id)
-		var tag := "" if wearer == null else ("Take off" if wearer == creature else "On " + wearer.nickname)
+		var tag := "" if wearer == null else ("Take off" if wearer == _wearer() else "On " + wearer.called())
 		_add_row(list, item.display_name, InventoryScreen.item_icon(item.id), tag, item.description, _wear.bind(item))
 	_add_list_note()
 
 
 func _wear(item: InventoryItemDefinition) -> void:
-	_change_accessory(_creature(), item)
+	_change_accessory(_wearer(), item)
 	_go_back()
 
 
-## Put it on, or take it off if this friend already wears it. Returns what
-## happened, or nothing if the friend cannot wear it.
-func _change_accessory(creature: CreatureInstance, item: InventoryItemDefinition) -> String:
+## Put it on, or take it off if they already wear it. Returns what happened, or
+## nothing if they cannot wear it.
+func _change_accessory(who: Wearer, item: InventoryItemDefinition) -> String:
 	var wearer := session.wearer_of(item.id)
 	var message := ""
-	if wearer == creature:
-		session.undress(creature, AttachmentPoints.accessory_point(item.id))
-		message = "%s takes off the %s." % [creature.nickname, item.display_name]
-	elif session.dress(creature, item.id):
-		message = "%s now wears the %s." % [creature.nickname, item.display_name]
+	if wearer == who:
+		session.undress(who, AttachmentPoints.accessory_point(item.id))
+		message = "%s takes off the %s." % [who.called(), item.display_name]
+	elif session.dress(who, item.id):
+		message = "%s now wears the %s." % [who.called(), item.display_name]
 		if wearer != null:
-			message += " %s gave it up." % wearer.nickname
+			message += " %s gave it up." % wearer.called()
 	else:
-		_status.text = "%s has no good place for the %s." % [creature.nickname, item.display_name]
+		_status.text = "%s has no good place for the %s." % [who.called(), item.display_name]
 		return ""
 	session.save()
 	_status.text = message
@@ -547,11 +623,19 @@ func _build_interface() -> void:
 	page.add_theme_constant_override("separation", 14)
 	margin.add_child(page)
 
-	var header := _add_strap(page, "header", 72, 12)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	page.add_child(top)
+	var header := _add_strap(top, "header", 72, 12)
+	header.get_parent_control().custom_minimum_size.x = 660
 	header.add_child(InventoryScreen.make_picture(BADGE))
 	_title = _add_strap_label(header, 30, TEXT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_count = _add_strap_label(header, 20, BRASS)
+	_familiar_card = FamiliarCard.new()
+	_familiar_card.focus_entered.connect(_select.bind(FAMILIAR))
+	_familiar_card.pressed.connect(_on_familiar_pressed)
+	top.add_child(_familiar_card)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -572,6 +656,9 @@ func _build_interface() -> void:
 		card.pressed.connect(_on_card_pressed.bind(card))
 		_cards.append(card)
 		grid.add_child(card)
+	for card: PartyCard in _cards.slice(0, 2):
+		card.focus_neighbor_top = card.get_path_to(_familiar_card)
+	_familiar_card.focus_neighbor_left = _familiar_card.get_path_to(_cards[1])
 
 	var right := PanelContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

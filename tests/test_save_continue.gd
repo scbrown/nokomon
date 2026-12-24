@@ -59,11 +59,21 @@ func _run() -> void:
 	main.dialogue._entry.text = "Button"
 	main.dialogue._answered.emit(-1)
 	await process_frame
-	_expect(not main.dialogue.visible, "named")
+	_expect(main.session.party[1].nickname == "Button", "named")
+	# The first friend: how to look at the party and dress a friend.
+	_expect(main.dialogue.visible and main.dialogue._message.text.contains("P / X"), "how to look at the party")
+	main.dialogue._answered.emit(-1)
+	await process_frame
+	_expect(main.dialogue._message.text.contains("OUTFIT"), "how to dress a friend")
+	main.dialogue._answered.emit(-1)
+	await process_frame
+	_expect(not main.dialogue.visible, "that is all")
 	main.world.player.position = Vector2(1400.5, 610.25)
 	main._open_inventory()
 	main._on_item_action_requested(&"copper_goggles")
 	main.party_screen._cards[1].pressed.emit()
+	main._on_item_action_requested(&"green_neckerchief")
+	main.party_screen._familiar_card.pressed.emit()
 	main.inventory._on_category_pressed(InventoryItemDefinition.Category.MATERIALS)
 	main.inventory._sort_current_category()
 	var before := _state(main)
@@ -81,9 +91,16 @@ func _run() -> void:
 		"the camera starts at the player: %s" % main.world._camera.get_screen_center_position()
 	)
 	_expect(
-		main.world.creature_named("Mossling").cosmetics == {&"head": &"copper_goggles"},
-		"the companion is dressed in the world"
+		main.session.party[1].cosmetics == {&"head": &"copper_goggles"}, "the companion is still dressed"
 	)
+	_expect(main.world.creature_named("Mossling").cosmetics.is_empty(), "the wild one of its species is not")
+	_expect(main.session.familiar.cosmetics == {&"neck": &"green_neckerchief"}, "the familiar is still dressed")
+
+	# The next friend needs no explanation.
+	main._welcome_friend(CreatureInstance.new(ContentCatalog.creature(&"gloamoth"), 4))
+	main.dialogue._answered.emit(-1)
+	await process_frame
+	_expect(not main.dialogue.visible, "the party is explained once in a game")
 	_expect(main.notice.text.begins_with("Welcome back"), "the notice says the game continued")
 	main.free()
 
