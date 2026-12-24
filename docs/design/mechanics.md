@@ -45,7 +45,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   attacker's list names the defender, and half if the *defender's* list names the
   attacker. Both can apply. With two affinities the factors multiply.
 - **Damage:** `max(1, round(max(1, power + attack - defense) * affinity * other))`,
-  where attack and defense include level and stage.
+  where attack and defense include level and stage. Speed includes them too.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
   `(2 + n) / 2` upward and `2 / (2 + n)` downward. They end with the battle or
   when the creature leaves the field.
@@ -58,7 +58,14 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Withdrawing** always works in a wild encounter unless the creature is Rooted.
   It is not offered against the rival or the guardian. Losing costs nothing but
   the walk: the party wakes at the clinic, healed.
-- **Status:** one at a time. A new one does not replace the old.
+- **Offering food** uses the turn and is only possible in a wild encounter. It
+  comes before all moves. The creature's recruitment condition decides; if it
+  accepts, the battle is over.
+- **End of a turn:** the player's creature first, then the opponent's: healing,
+  then what the status takes. If both parties are then down, the player has lost.
+- **Status:** one at a time. A new one does not replace the old. Its turns, and
+  the growth of Poisoned, count only on the field. The turn in which it is given
+  counts only if it already cost a move (**Proposal**).
 
 | Status | Effect |
 | --- | --- |
@@ -72,7 +79,16 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   Scorched and Poisoned last after the battle until the clinic, a rest or a
   cleansing move. The others end with it (**Proposal**).
 - **Enemy intent (Proposal):** the game shows the kind of move the opponent is
-  about to make (strike, guard, hinder, recover), never which one.
+  about to make (strike, guard, hinder, recover), never which one. Every technique
+  is a strike; an Instinct that raises its own stages is a guard.
+- **The opponent's choice (Proposal):** it uses its Instinct when that helps now
+  (heals or guards from half HP down, ends its status, raises a stage once,
+  hinders a creature that it can hinder), but never twice in a row and at most
+  three times for each creature: without that limit a healer holds out for ever.
+  Otherwise it uses the technique with the most power, counting affinity, plus 4
+  if its status or lowered stage would work. It knows only what a player could
+  see. It never switches by choice, because no intent would announce that; its
+  next creature is the next in its party.
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
 
 ## Progress
@@ -143,9 +159,10 @@ A save is version 2: party, sanctuary, satchel, world facts and position.
 class_name BattleState extends RefCounted
 enum Kind { WILD, RIVAL, GUARDIAN }
 static func create(player_party: Array[CreatureInstance], enemy_party: Array[CreatureInstance], kind: Kind) -> BattleState
+func opening_events() -> Array[BattleEvent]         # who came in and what their traits did
 func active(side: int) -> CreatureInstance          # 0 is the player, 1 the opponent
 func available_actions(side: int) -> Array[BattleAction]
-func enemy_intent() -> StringName                   # strike, guard, hinder, recover
+func enemy_intent() -> StringName                   # strike, guard, hinder, recover; "" if it will miss its turn
 func submit(player_action: BattleAction) -> Array[BattleEvent]   # resolves the whole turn
 func needs_replacement() -> bool
 func replace_fainted(party_index: int) -> Array[BattleEvent]
@@ -154,8 +171,12 @@ func to_dict() -> Dictionary
 static func from_dict(data: Dictionary) -> BattleState
 ```
 
-`BattleEvent` has `kind: StringName`, `side: int` and `data: Dictionary`. The
-screen only plays events back; it never computes a result.
+`BattleEvent` has `kind: StringName`, `side: int` and `data: Dictionary`; its
+script lists every kind. The screen only plays events back; it never computes a
+result. Make a `BattleAction` with `use_move(id)`, `switch_to(index)`, `offer()`
+or `withdraw()`. The battle changes the creatures it is given, so HP and lasting
+statuses are theirs afterwards. It knows no items: whoever submits `offer()` takes
+the treat from the satchel.
 
 **Session** (`src/game/game_session.gd`): owns the party, the sanctuary, the
 inventory and `WorldState`, and does the saving. Screens and features change the
