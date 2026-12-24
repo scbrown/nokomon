@@ -732,6 +732,153 @@ def water_pool(sheet):
         sheet.drop(0.7 + index * 0.13, 620 - 34 * index + 60 * (index % 2), 0.4, 0.11)
 
 
+# What the newer pieces of the world tell somebody who does not look. Pairs belong
+# together: what comes rises, and what goes takes the same notes down again.
+
+
+def dog_bark(sheet):
+    """One short bark from the chest: here I am."""
+    sheet.note(0, 0.2, 220, 1.0, "brass", 0.008, 0.07, 0.06, bend_from=6, bend=-7)
+    sheet.noise(0, 0.16, 780, 0.5, 1.1, 0.004, 0.055, 0.06, to=380)
+
+
+def dog_sniff(sheet):
+    """A blunt nose under a board: four quick pulls, and it blows the dust out again."""
+    for at, loud in ((0, 0.6), (0.09, 0.75), (0.18, 0.7), (0.27, 0.9)):
+        sheet.noise(at, 0.06, 520, loud, 1.2, 0.03, None, 0.02, to=900)
+    sheet.noise(0.38, 0.17, 760, 0.8, 0.9, 0.02, 0.07, 0.08, to=330)
+
+
+def dog_sigh(sheet):
+    """It lets itself down on the coat, and all its breath goes out."""
+    sheet.noise(0, 0.12, 210, 0.7, 0.8, 0.01, 0.04, 0.05)
+    sheet.noise(0.14, 0.85, 780, 0.55, 0.9, 0.16, None, 0.55, to=300)
+    sheet.note(0.18, 0.6, 196, 0.3, "reed", 0.12, None, 0.35, bend=-5)
+
+
+def spirit_comes(sheet):
+    """A breath without a mouth, and two notes that open, one out of the other."""
+    sheet.noise(0, 1.2, 240, 0.35, 2.5, 0.55, None, 0.5, to=480)
+    sheet.note(0, 0.9, tone("A3"), 0.45, "pure", 0.35, None, 0.45, sway=0.2, sway_rate=4)
+    sheet.note(0.4, 0.85, tone("E4"), 0.45, "pure", 0.35, None, 0.45, sway=0.2, sway_rate=4)
+
+
+def spirit_goes(sheet):
+    """The same two notes the other way round, and the breath sinks."""
+    sheet.noise(0, 1.1, 480, 0.35, 2.5, 0.25, None, 0.65, to=200)
+    sheet.note(0, 0.6, tone("E4"), 0.45, "pure", 0.15, None, 0.4, sway=0.2, sway_rate=4)
+    sheet.note(0.32, 0.8, tone("A3"), 0.4, "pure", 0.2, None, 0.55, bend=-1, sway=0.2, sway_rate=4)
+
+
+def moss_bears(sheet):
+    """Three cushions come up out of the water, one after the other, and the last holds."""
+    for at, pitch in ((0, 147), (0.2, 220), (0.4, 370)):
+        sheet.noise(at, 0.22, pitch, 0.4, 1.4, 0.06, None, 0.1, to=pitch * 2)
+        sheet.drop(at + 0.08, pitch, 0.5, 0.11)
+    sheet.note(0.56, 0.32, 440, 0.5, "wood", 0.015, 0.12, 0.1)
+
+
+def moss_sinks(sheet):
+    """The moss lets go: a long wet pull downwards, and bubbles, each lower than the last."""
+    sheet.noise(0, 0.8, 400, 0.5, 1.6, 0.06, 0.4, 0.3, to=110)
+    for at, pitch in ((0.16, 330), (0.36, 262), (0.58, 196)):
+        sheet.note(at, 0.13, pitch, 0.5, "pure", 0.008, 0.06, 0.05, bend=-6)
+
+
+def push_moves(sheet):
+    """Something heavy rolls over on gravel, and settles."""
+    sheet.noise(0, 0.85, 140, 0.9, 0.8, 0.12, None, 0.25, to=95, flutter=0.55, flutter_rate=8)
+    sheet.noise(0.05, 0.75, 760, 0.18, 0.9, 0.1, None, 0.3, flutter=0.8, flutter_rate=17)
+    sheet.note(0.78, 0.25, 87, 0.9, "wood", 0.006, 0.07, 0.08, bend=-3)
+
+
+def push_holds(sheet):
+    """A shoulder against stone: one dull bump, a boot that slips, and nothing else."""
+    sheet.note(0, 0.14, 117, 1.0, "wood", 0.005, 0.03, 0.05)
+    sheet.noise(0.1, 0.17, 430, 0.35, 1.0, 0.04, None, 0.09, to=290)
+
+
+def tree_falls(sheet):
+    """Old wood creaks, gives way, and lies. Its last leaves come down after it."""
+    sheet.note(0, 0.66, 98, 0.5, "reed", 0.15, None, 0.08, bend=5, flutter=0.85, flutter_rate=19)
+    sheet.noise(0.4, 0.36, 330, 0.5, 0.9, 0.22, None, 0.06, to=800)
+    sheet.note(0.72, 0.4, 73, 1.0, "wood", 0.006, 0.12, 0.12, bend=-4)
+    sheet.noise(0.72, 0.4, 230, 0.8, 0.8, 0.004, 0.1, 0.12)
+    for at, pitch in ((0.9, 1300), (1.03, 1000), (1.2, 1200)):
+        sheet.noise(at, 0.22, pitch, 0.2, 1.0, 0.05, None, 0.12, to=pitch * 0.7)
+
+
+def log_breaks(sheet):
+    """No roll and no crack: something soft comes apart, and crumbs fall."""
+    sheet.noise(0, 0.38, 360, 0.8, 0.7, 0.04, 0.14, 0.15, to=200)
+    for at, pitch in ((0.03, 185), (0.14, 156)):
+        sheet.note(at, 0.13, pitch, 0.45, "wood", 0.01, 0.035, 0.05, bend=-3)
+    for index in range(7):
+        sheet.noise(0.22 + index * 0.055 + 0.015 * (index % 2), 0.035, 900 - 70 * index, 0.32 - 0.03 * index, 1.4, 0.003, 0.01, 0.012)
+
+
+def stone_laid(sheet):
+    """A small flat stone goes down into the grass, and one low note stays with it."""
+    sheet.noise(0, 0.2, 1100, 0.3, 0.9, 0.07, None, 0.1, to=700)
+    sheet.knock(0.18, 233, 0.7, 0.035)
+    sheet.note(0.24, 0.75, tone("E3"), 0.5, "flute", 0.08, 0.35, 0.35)
+
+
+def crown_down(sheet):
+    """A great crown of wood is lowered: one slow creak that sinks, and leaves that hang still."""
+    sheet.note(0, 0.6, 175, 0.55, "reed", 0.12, None, 0.25, bend=-6, flutter=0.6, flutter_rate=15)
+    sheet.noise(0, 0.7, 900, 0.3, 0.8, 0.1, None, 0.4, to=420)
+
+
+def crown_up(sheet):
+    """And lifted again: the creak climbs, and the leaves shake out."""
+    sheet.note(0, 0.5, 124, 0.55, "reed", 0.1, None, 0.18, bend=8, flutter=0.6, flutter_rate=15)
+    sheet.noise(0.08, 0.6, 480, 0.35, 0.8, 0.25, None, 0.25, to=1150)
+
+
+def old_asks(sheet):
+    """Somebody very old asks: two low notes, and the second one stays open."""
+    sheet.note(0, 0.6, tone("D3"), 0.7, "brass", 0.14, None, 0.25)
+    sheet.note(0.45, 0.8, tone("A3"), 0.6, "brass", 0.16, None, 0.4, bend=2)
+    sheet.noise(0, 1.2, 330, 0.18, 0.8, 0.4, None, 0.5)
+
+
+def old_answers(sheet):
+    """It has understood: the two notes come home, with one still lower under them."""
+    sheet.note(0, 0.5, tone("A3"), 0.55, "brass", 0.12, None, 0.25)
+    sheet.note(0.36, 0.95, tone("D3"), 0.7, "brass", 0.14, None, 0.5)
+    sheet.note(0.42, 0.9, tone("G2"), 0.35, "brass", 0.2, None, 0.5)
+    sheet.bell(0.4, tone("D4"), 0.12, 0.2)
+
+
+def row_comes(sheet):
+    """Behind you: feet of different sizes on soft ground, one after the other, in no hurry."""
+    for at, pitch, loud in ((0, 131, 0.45), (0.24, 165, 0.35), (0.46, 104, 0.6), (0.78, 82, 0.8), (1.16, 73, 1.0)):
+        sheet.note(at, 0.2, pitch, loud, "wood", 0.012, 0.05, 0.08, bend=-2)
+        sheet.noise(at, 0.13, pitch * 3, loud * 0.4, 0.8, 0.015, 0.04, 0.05)
+    sheet.noise(1.2, 0.35, 260, 0.35, 0.9, 0.12, None, 0.2, to=170)
+
+
+def glide_carries(sheet):
+    """Two ears open with a clap, and the wind takes them and does not let go."""
+    sheet.noise(0, 0.09, 420, 0.8, 0.9, 0.006, 0.03, 0.03)
+    sheet.noise(0.06, 0.62, 420, 0.7, 1.7, 0.2, None, 0.32, to=1050)
+    sheet.note(0.1, 0.5, tone("D4"), 0.16, "flute", 0.15, None, 0.3, bend=5)
+
+
+def glide_drops(sheet):
+    """The same clap, but the wind is gone: two quick beats, and down."""
+    for at, loud in ((0, 0.8), (0.11, 0.6), (0.21, 0.5)):
+        sheet.noise(at, 0.08, 420, loud, 0.9, 0.006, 0.03, 0.03)
+    sheet.noise(0.24, 0.32, 520, 0.6, 1.8, 0.05, None, 0.16, to=140)
+
+
+def line_holds(sheet):
+    """A line goes tight under a boot: it creaks, and hums one low note."""
+    sheet.note(0, 0.26, 247, 0.4, "reed", 0.04, None, 0.08, bend=3, flutter=0.85, flutter_rate=31)
+    sheet.note(0.2, 0.42, 110, 0.8, "wood", 0.006, 0.15, 0.14, sway=0.3, sway_rate=9)
+
+
 def choose(sheet):
     sheet.knock(0, 494, 1.0, 0.014)
 
@@ -1021,19 +1168,39 @@ SOUNDS = {
     "battle/status": (status, 0.38, -23),
     "battle/switch": (switch, 0.36, -23),
     "world/clinic": (clinic, 1.4, -21),
+    "world/crown_down": (crown_down, 0.75, -26),
+    "world/crown_up": (crown_up, 0.72, -26),
+    "world/dog_bark": (dog_bark, 0.24, -22),
+    "world/dog_sigh": (dog_sigh, 1.05, -27),
+    "world/dog_sniff": (dog_sniff, 0.58, -27),
     "world/door": (door, 0.55, -22),
     "world/evening": (evening, 2.0, -25),
+    "world/glide_carries": (glide_carries, 0.72, -23),
+    "world/glide_drops": (glide_drops, 0.58, -23),
     "world/glow": (glow, 1.6, -21),
     "world/herd": (herd, 1.6, -22),
     "world/landmark": (landmark, 1.25, -22),
     "world/leaves": (leaves, 0.68, -24),
+    "world/line_holds": (line_holds, 0.66, -23),
+    "world/log_breaks": (log_breaks, 0.65, -23),
     "world/morning": (morning, 2.0, -25),
+    "world/moss_bears": (moss_bears, 0.9, -24),
+    "world/moss_sinks": (moss_sinks, 0.85, -24),
+    "world/old_answers": (old_answers, 1.4, -22),
+    "world/old_asks": (old_asks, 1.3, -22),
     "world/pool_free": (pool_free, 1.5, -21),
+    "world/push_holds": (push_holds, 0.3, -24),
+    "world/push_moves": (push_moves, 1.05, -21),
+    "world/row_comes": (row_comes, 1.6, -23),
     "world/satchel": (satchel, 0.28, -25),
     "world/snag": (snag, 0.72, -21),
     "world/sniff": (sniff, 0.52, -25),
+    "world/spirit_comes": (spirit_comes, 1.25, -25),
+    "world/spirit_goes": (spirit_goes, 1.15, -26),
     "world/step_earth": (step_earth, 0.1, -35),
     "world/step_wood": (step_wood, 0.12, -33),
+    "world/stone_laid": (stone_laid, 1.05, -24),
+    "world/tree_falls": (tree_falls, 1.5, -20),
     "world/water_pool": (water_pool, 2.15, -20),
     "world/water_town": (water_town, 2.15, -20),
     "menu/choose": (choose, 0.08, -32),

@@ -4,6 +4,10 @@ extends Node2D
 ## the shade of the night, and with light around their feet instead of a shadow. They come
 ## and go slowly, and nobody can bump into them.
 
+## They begin to be seen, and they go away again.
+signal came
+signal went
+
 const PIXEL := ExplorationWorld.PIXEL
 ## Over the shade of the night, see daylight.gd.
 const LIGHT_Z := 2
@@ -13,7 +17,15 @@ const FADE_SPEED := 0.9
 const GLOW := Color("#dce7bd")
 const RIPPLE := Color("#a4d6ad")
 
-var is_wanted := false
+var is_wanted := false:
+	set(value):
+		if value == is_wanted:
+			return
+		is_wanted = value
+		if value:
+			came.emit()
+		elif clearness > 0.0:
+			went.emit()
 ## From nobody at all to as clear as they get.
 var clearness := 0.0
 var _sheet: Texture2D

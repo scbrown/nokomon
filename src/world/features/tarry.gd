@@ -8,6 +8,12 @@ extends WorldFeature
 ##
 ## Nobody is sent here. The porter speaks of the dog only to somebody who has kept it company.
 
+## It has made up its mind to come along, it has its nose in something beside the player, and
+## it lies down for the night.
+signal barked
+signal sniffed
+signal lay_down
+
 const Farms := preload("res://src/world/features/farms.gd")
 
 const SPAWN := &"tarrier"
@@ -49,6 +55,8 @@ const SEEN_BEHIND := 300.0
 ## In Brassleaf it comes to the player from so far, once it lives there.
 const GREETS := 330.0
 const TURNED_TO := 0.5
+## Its sigh is heard from so far.
+const SIGH_REACH := 330.0
 const COMPANION_REACH := 145.0
 const WORDS_SECONDS := 4.0
 const DOG_HEIGHT := 28
@@ -126,6 +134,9 @@ var _words := WorldWords.new()
 ## Seconds of company on this evening.
 var _company := 0.0
 var _looked_for := 0.0
+var _was_searching := false
+## As if it had slept before: whoever finds it asleep does not hear it lie down.
+var _was_asleep := true
 ## What was said last, so that each thing is said once.
 var _said := ""
 var _busy := false
@@ -246,7 +257,10 @@ func interact(player_position: Vector2) -> bool:
 			else:
 				dialogue.say(DOG, GOES_ALONG)
 		&"dog":
-			dialogue.say(DOG, _about_dog())
+			var lines := _about_dog()
+			if lines == KNOWS_YOU:
+				sniffed.emit()
+			dialogue.say(DOG, lines)
 		&"coat":
 			dialogue.say("The coat", COAT_LEFT if _is_fetched() else COAT)
 		_:
@@ -317,6 +331,7 @@ func _physics_process(delta: float) -> void:
 	_show_pose()
 	if not world.player.input_enabled:
 		return
+	_let_hear()
 	_words.pass_time(delta)
 	if is_friend_here():
 		_live_here()
@@ -329,6 +344,21 @@ func _physics_process(delta: float) -> void:
 		_looked_for = 0.0
 
 
+func _let_hear() -> void:
+	var is_asleep := _rules.state == CreatureBehavior.State.SLEEP
+	if is_asleep and not _was_asleep and _rules.distance <= SIGH_REACH:
+		lay_down.emit()
+	_was_asleep = is_asleep
+	if _rules.is_searching and not _was_searching and _rules.distance <= COMPANY:
+		sniffed.emit()
+	_was_searching = _rules.is_searching
+
+
+func _come_along() -> void:
+	_rules.is_along = true
+	barked.emit()
+
+
 func _keep_company(delta: float) -> void:
 	var distance := world.player.position.distance_to(_dog.feet())
 	if _looks_out():
@@ -337,7 +367,7 @@ func _keep_company(delta: float) -> void:
 			_say(NOT_THE_LINE)
 			_looked_for += delta
 			if _looked_for >= LOOK_SECONDS:
-				_rules.is_along = true
+				_come_along()
 		return
 	if distance > COMPANY:
 		return
@@ -397,7 +427,7 @@ func _live_here() -> void:
 		elif _count(STAYS) == 1 and distance <= TarryBehavior.START_GAP:
 			_greet()
 	elif distance <= GREETS and TOWN.has_point(world.player.position):
-		_rules.is_along = true
+		_come_along()
 
 
 func _on_rested() -> void:
@@ -456,6 +486,7 @@ func _show_pose() -> void:
 func _welcome() -> void:
 	_busy = true
 	_words.be_quiet()
+	barked.emit()
 	var species := _species()
 	await dialogue.say(DOG, FETCHED)
 	var is_told := _count(TOLD) > 0

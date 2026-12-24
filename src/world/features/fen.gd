@@ -8,6 +8,13 @@ extends WorldFeature
 ## one from dusk until the morning and goes over the fen, and the moss bears whoever walks
 ## behind her. By day there is no way. FenInside knows the place and FenWalk the way.
 
+## Somebody begins to be seen here, and goes away again.
+signal came
+signal went
+## The moss comes up for whoever is taken over, and goes under behind them.
+signal moss_rose
+signal moss_sank
+
 ## World facts: the player has been here, the seventh stone is laid, the fen was crossed, and
 ## the stone on the far bank has been read.
 const FOUND := &"graves_found"
@@ -143,6 +150,7 @@ var _still := 0.0
 var _steps: Node2D
 ## How far each cushion of moss is out of the water, from 0 to 1.
 var _firm: Array[float] = []
+var _is_bearing := false
 var _shade: ColorRect
 var _outside_view: Rect2i
 var _is_inside := false
@@ -194,6 +202,8 @@ func setup() -> void:
 func _add_spirit(called: String, sheet: Texture2D, side: int, glow: Vector2i) -> SpiritShape:
 	var spirit := SpiritShape.new(sheet, Vector2i(side, side), glow)
 	spirit.name = called
+	spirit.came.connect(came.emit)
+	spirit.went.connect(went.emit)
 	_fen.add_child(spirit)
 	_facing[spirit] = "left"
 	return spirit
@@ -557,6 +567,9 @@ func _move_steps(delta: float) -> void:
 		_firm[index] = now
 	if has_changed:
 		_steps.queue_redraw()
+	if _is_bearing != _fen.walk.is_under_way:
+		_is_bearing = _fen.walk.is_under_way
+		(moss_rose if _is_bearing else moss_sank).emit()
 
 
 ## Each comes up out of the water row by row, with two pale prints on it.
@@ -647,9 +660,11 @@ func _begin_anew() -> void:
 	_young_rests = false
 	_still = 0.0
 	for spirit: SpiritShape in [_lead, _young]:
-		spirit.is_wanted = false
+		# In this order nobody hears them go who has just left.
 		spirit.show_as_clear(0.0)
+		spirit.is_wanted = false
 	_firm.fill(0.0)
+	_is_bearing = false
 	_steps.queue_redraw()
 	_words.be_quiet()
 	_count_words.be_quiet()

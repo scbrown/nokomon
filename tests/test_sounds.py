@@ -81,7 +81,10 @@ def average(samples):
 
 def brightness(name):
     """The pitch in Hz of a plain tone that would change as fast as this sound does."""
-    rate, samples = read(name)
+    return pitch_of(*read(name))
+
+
+def pitch_of(rate, samples):
     steps = average([after - before for before, after in zip(samples, samples[1:])])
     return rate / math.pi * math.asin(min(1.0, steps / average(samples) / 2))
 
@@ -193,6 +196,24 @@ class SoundTests(unittest.TestCase):
                 window = rate // 10
                 before, after = average(samples[-window:]), average(samples[:window])
                 self.assertLess(max(before, after) / min(before, after), 2.0)
+
+    def test_what_comes_rises_and_what_goes_sinks(self):
+        """These tell two opposite things, so nobody may take one for the other."""
+        def rises(name):
+            rate, samples = read(f"world/{name}")
+            half = len(samples) // 2
+            return pitch_of(rate, samples[half:]) / pitch_of(rate, samples[:half])
+
+        for up, down in (("spirit_comes", "spirit_goes"), ("moss_bears", "moss_sinks"), ("crown_up", "crown_down"), ("glide_carries", "glide_drops")):
+            with self.subTest(up=up, down=down):
+                self.assertGreater(rises(up), 1.1)
+                self.assertLess(rises(down), 0.9)
+
+    def test_the_newer_pieces_are_quiet(self):
+        """None is louder than what was there: a door, a landmark, a strike."""
+        for name in ("dog_bark", "dog_sniff", "dog_sigh", "spirit_comes", "spirit_goes", "moss_bears", "moss_sinks", "push_holds", "stone_laid"):
+            with self.subTest(sound=name):
+                self.assertLessEqual(make_sounds.SOUNDS[f"world/{name}"][2], make_sounds.SOUNDS["world/landmark"][2])
 
     def test_evolved_creatures_call_two_pitches_lower_and_fuller(self):
         low, high = make_sounds.LOWER, 1.0

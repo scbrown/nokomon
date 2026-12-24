@@ -5,6 +5,7 @@ extends SceneTree
 ## path looks, and whoever goes ahead in the morning has a row behind them.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
 const Drove := preload("res://src/world/features/drove.gd")
 const Listening := preload("res://src/world/features/listening.gd")
@@ -14,6 +15,7 @@ const START := Vector2(430, 500)
 const BY_GUARDIAN := Vector2(2436, 440)
 
 var failures := 0
+var _ears: Ears
 var main: Main
 var listening: WorldFeature
 var row: WorldFeature
@@ -28,6 +30,7 @@ func _initialize() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	root.size = Vector2i(1280, 720)
 	_test_lesson_rules()
 	_test_pictures()
@@ -321,6 +324,8 @@ func _test_lesson() -> void:
 	main.world.place_player(BY_GUARDIAN)
 	await _seconds(ListeningLesson.BEGINS_AFTER + 0.3)
 	_expect(_words() == Listening.ITS_TURN, "it lowers its crown: %s" % _words())
+	_expect(_ears.heard("world/crown_down") and not _ears.heard("world/crown_up"), "and one hears that: %s" % [_ears.sounds])
+	_ears.forget()
 	main.session.world_state.set_fact(&"journal_watched_antlermoth", true)
 	await _seconds(0.1)
 	_expect(_antlermoth() == WorldArt.generated(Listening.LOWERED), "to be seen, whatever is noted meanwhile")
@@ -334,6 +339,8 @@ func _test_lesson() -> void:
 		await _until(func() -> bool: return listening._lesson.turn != ListeningLesson.Turn.YOURS or main.session.familiar.listens(), 3.0, "round %d is over" % turn)
 	await _until(func() -> bool: return main.dialogue.visible, 3.0, "after the third it is learned")
 	_expect(main.session.familiar.listens(), "the familiar listens")
+	_expect(_ears.sounds.count("world/crown_up") == 3 and _ears.sounds.count("world/crown_down") == 2, "every turn was heard: %s" % [_ears.sounds])
+	_expect(_ears.heard("battle/friend"), "it has learned something, as four times before")
 	await _read_to_the_end()
 	_expect(SaveStore.new(_path).load_save().world.get_fact(Familiar.LISTEN_FACT) == true, "it is saved")
 	_expect(main.session.familiar._look().ends_with("_listen"), "and its face shows it")
@@ -357,9 +364,11 @@ func _test_question() -> void:
 	await _listen(4)
 	_expect(OldTalk.heard(OldTalk.ANTLERMOTH, main.session.world_state) == _ids([&"water_town", &"crown", &"snow", &"empty"]), "the journal has the pictures")
 	_expect(_box()._is_choosing, "and it waits for one")
+	_expect(_ears.heard("world/old_asks") and not _ears.heard("world/old_answers"), "it is heard to ask: %s" % [_ears.sounds])
 	_expect(_antlermoth() == WorldArt.generated(Listening.LOWERED), "with its crown down")
 	_box()._answered.emit(0)
 	await _seconds(0.2)
+	_expect(not _ears.heard("world/old_answers"), "nothing is answered: %s" % [_ears.sounds])
 	_expect(OldTalk.answer(main.session.world_state).is_empty() and not listening._stone.visible, "saying nothing changes nothing")
 	_expect(main.world.player.input_enabled, "and the player walks on")
 	await _listen(4)
@@ -367,6 +376,7 @@ func _test_question() -> void:
 	await _seconds(0.1)
 	await _read_to_the_end()
 	_expect(OldTalk.answer(main.session.world_state) == "both", "it keeps the answer")
+	_expect(_ears.heard("world/old_answers"), "and is heard to: %s" % [_ears.sounds])
 	_expect(listening._stone.visible and listening._stone.texture == WorldArt.generated("old_stone_both"), "and so does a stone")
 	_expect(main.world.player.input_enabled and _antlermoth() == WorldArt.generated(Listening.LIFTED), "all is as before")
 	main.world.place_player(Listening.STONE + Vector2(0, 40))
@@ -398,12 +408,14 @@ func _test_line() -> void:
 		main.world.player.face("up")
 		await _seconds(0.2)
 		_expect(not listening._ground.visible, "'%s': nobody sees the old line" % goes)
+		_ears.forget()
 		await _listen(5)
 		var right := 1 + OldTalk.YEARS.find(OldTalk.LINE_OF[goes])
 		_box()._answered.emit(4)
 		await _seconds(0.1)
 		_expect(main.dialogue._message.text == Listening.NOT_THAT, "'%s': another year is none" % goes)
 		await _read_to_the_end()
+		_expect(_ears.sounds.count("world/old_asks") == 2 and not _ears.heard("world/old_answers"), "'%s': it asks again: %s" % [goes, _ears.sounds])
 		_expect(_box().visible and _box()._is_choosing and not main.world.player.input_enabled, "'%s': but the shell is still there" % goes)
 		_box()._answered.emit(right)
 		await _seconds(0.1)
@@ -413,6 +425,7 @@ func _test_line() -> void:
 			await _seconds(0.1)
 		await _read_to_the_end()
 		_expect(OldTalk.is_line_found(main.session.world_state) and main.world.player.input_enabled, "'%s': found" % goes)
+		_expect(_ears.heard("world/old_answers"), "'%s': it is heard to have understood: %s" % [goes, _ears.sounds])
 		_expect(listening._ground.visible and listening._ground.texture == WorldArt.generated("old_ground_" + goes), "'%s': and there it is in the ground" % goes)
 		main.world.place_player(listening._ground_middle() + Vector2(0, 30))
 		main.world.player.face("up")
@@ -475,10 +488,13 @@ func _test_row() -> void:
 		for wrong: float in [250.0, 545.0, 640.0]:
 			_set_time(wrong)
 			await _set_out()
+			_expect(not _ears.heard("world/row_comes"), "'%s': nor are they heard: %s" % [goes, _ears.sounds])
 			_expect(row._walk == null and row._words.visible and row._words.text == OldRow.NOT_NOW[main.session.clock.part()], "'%s': at %d nobody comes, and the light says why: %s" % [goes, wrong, row._words.text])
 		_set_time(10.0)
 		await _set_out()
 		_expect(row._walk != null, "'%s': with the low sun behind them they come" % goes)
+		_expect(_ears.heard("world/row_comes"), "'%s': one hears feet: %s" % [goes, _ears.sounds])
+		_ears.forget()
 		var alone := 0.0
 		Input.action_press("move_left")
 		for tick in 60 * 40:
@@ -492,6 +508,7 @@ func _test_row() -> void:
 			if row._walk == null or main.dialogue.visible:
 				break
 		Input.action_release("move_left")
+		_expect(_ears.heard("world/old_answers"), "'%s': the last one is content: %s" % [goes, _ears.sounds])
 		_expect(main.dialogue.visible and alone < 30.0, "'%s': and arrive: %.1f" % [goes, alone])
 		var said: PackedStringArray = []
 		while main.dialogue.visible:

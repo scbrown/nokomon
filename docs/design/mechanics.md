@@ -1907,12 +1907,25 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
   goes into the water is heard as `world/snag`, a little higher.
-  Whatever heavy rolls or falls is `world/snag`, a little lower. The familiar's fifth skill
-  has the sound of the other four, so it adds no file.
-  At the old graves it is the slow drip of the choked pool. What the familiar learns there,
-  the seventh stone and those who are seen have the sounds of the glow, of a landmark and of the
-  herd, each deeper, so none of them adds a file.
+  The familiar's skills share `battle/friend`, because each of them means the same; only the
+  glow has its own, and to see who was here before is that glow, a little lower. At the old
+  graves it is the slow drip of the choked pool.
   One place fades out while the next fades in, for 1.5 seconds.
+- **With closed eyes** (all of it **Proposal**): what the newer pieces of the world want the
+  player to know has a sound of its own in `world/`. What comes or bears rises, and what goes
+  or lets go sinks, so that the two are not taken for each other
+  ([all of them, and what was heard before](../../design/verification/new-sounds/README.md)):
+
+| What | Sounds |
+| --- | --- |
+| The dog | `dog_bark` when it gets up to come along; `dog_sniff` when it has its nose under something beside the player, or smells at their hand; `dog_sigh` when it lies down for the night. When it notices somebody it has its call |
+| Those who once were | `spirit_comes` and `spirit_goes`, each time |
+| The fen | `moss_bears` when the moss comes up, `moss_sinks` when it goes under; `stone_laid` for the seventh stone |
+| Heavy things | `push_moves` for the boulder and the stone in the ditch, `tree_falls`, `log_breaks`. `push_holds` once for each push that moves nothing, after half a second: nobody helps, or it is the wrong side or the wrong moment. While both lean in time nothing is heard until it gives |
+| The very old ones | in the lesson `crown_down` for "stand still" and `crown_up` for "your turn"; `old_asks` whenever one waits for a picture, `old_answers` when it has understood the answer, the year or the row. After any other picture it asks again |
+| The old row | `row_comes` when they set out behind the player. When the last one falls too far behind, Drovewyrm calls |
+| Gaps | `glide_carries` or `glide_drops` when the familiar jumps, in its lesson as well, and `line_holds` when the player steps on the line |
+
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while
   it pours; `drops` from the leaves of Fernwood, the pool and the lane until the puddles
@@ -1932,7 +1945,8 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   (**Proposal**). The choice of the full screen is kept the same way, in
   `user://screen.json`. Before the first choice the game has a window, but fills a
   screen that is hardly larger than one, such as a handheld's (**Proposal**). A browser
-  always begins with the page.
+  always begins with the page, and one that has no full screen to give, such as Safari on
+  an iPhone, gets no line for it in the menus.
 - **In a browser** nothing sounds before the first key, click or touch.
 
 ```gdscript
@@ -1969,6 +1983,10 @@ A new sound is a function and a line in `SOUNDS` in the script, then
   engine plays it ([what was measured](../../design/verification/sound-room/README.md)).
 - **With a new Godot,** `tests/test_sound.gd` asks the engine whether it still packs in
   this way.
+- **In the memory of a browser** a sound is not packed: 0.4 MB for each second, and Godot 4.7
+  keeps it until the page is closed. So `Sound` lets go of a line, a place and a piece of
+  music when it is over (`BrowserSound`), and keeps only the short sounds. Whoever adds
+  another player for something long has to end it with `_end()`.
 
 ### A sound pack
 
@@ -2013,7 +2031,9 @@ game shows them; [`narration.md`](narration.md) lists them for whoever records t
 - Places and music go down to a third meanwhile (**Proposal**).
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
-hand, and nothing that it made is in the repository. When a line gets other words, its
+hand, and nothing that it made is in the repository. `tools/sound/new_pieces.json` is a plan
+for it: the sounds of the newer pieces, each with its name, its length in the game and one
+sentence of what is heard. A pack replaces them by these names, like all others. When a line gets other words, its
 recording in a pack still says the old ones and has to be made again.
 
 ## Proof

@@ -10,6 +10,8 @@ const SECONDS := 2.4
 const SETTLES := 0.5
 ## Whoever is this near to its side leans on it when they walk against it.
 const TOUCH := 12.0
+## Whoever leans on it in vain for so long has felt that it does not move.
+const HOLDS_AFTER := 0.5
 ## Source pixels from its lower edge up to the line by which the world sorts it. Whoever
 ## leans on it from the side is in front of it, and does not make it see-through.
 const SORTS_AT := 12
@@ -22,6 +24,7 @@ var radii: Vector2
 ## The way in which it can be pushed: left, right, up or down.
 var way: Vector2
 var leaned := 0.0
+var _in_vain := 0.0
 
 
 func _init(at: Vector2, base_middle: Vector2, base_radii: Vector2, pushed: Vector2) -> void:
@@ -67,6 +70,14 @@ func lean(delta: float, together: bool) -> bool:
 		return false
 	leaned = 0.0
 	return true
+
+
+## The same step for whoever leans on it and moves nothing. True once each time, after a
+## moment, and again only after they have let go.
+func holds(delta: float, in_vain: bool) -> bool:
+	var before := _in_vain
+	_in_vain = _in_vain + delta if in_vain else 0.0
+	return before < HOLDS_AFTER and _in_vain >= HOLDS_AFTER
 
 
 ## The pose in which the familiar leans on it.
