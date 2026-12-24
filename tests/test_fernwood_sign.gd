@@ -48,7 +48,7 @@ func _run() -> void:
 
 	# The rails have been quiet for years: the porter's train is in the past.
 	var porter: String = TownWater.LINES.porter[WaterDecision.UNDECIDED][0]
-	_expect(await _speaker_at(TownWater.PEOPLE.porter + Vector2(0, 30)) == "Porter", "the porter answers")
+	_expect(await _speaker_at(PeopleDay.PEOPLE[&"porter"].way[0] + Vector2(0, 30)) == "Porter", "the porter answers")
 	_expect(porter.contains("used to bring") and porter.contains("cold for years"), "of the past: " + porter)
 	_main.free()
 	print("fernwood sign: %d failure(s)" % failures)

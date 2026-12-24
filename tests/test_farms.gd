@@ -106,7 +106,8 @@ func _test_everything_can_be_reached() -> void:
 		_expect(shut_in.is_empty(), label + "%d places have no way to the road: %s" % [shut_in.size(), shut_in.slice(0, 6).map(func(cell: Vector2i) -> Vector2: return Vector2(cell * GRID) / 3)])
 		var goals := {"hay": [Farms.HAY, Farms.REACH], "signpost": [Farms.SIGNPOST, Farms.REACH], "gate": [OldPath.GATE, OldPath.REACH]}
 		for id in Folk.PEOPLE:
-			goals[id] = [Folk.PEOPLE[id].feet, Folk.REACH]
+			for place: Vector2 in PeopleDay.PEOPLE[StringName(id)].way:
+				goals["%s at %s" % [id, place]] = [(place - FarmsLayout.CORNER) / 3, Folk.REACH]
 		for place in Landmarks.PLACES:
 			goals[place.name] = [place.place, place.reach]
 		for stone in Landmarks.STONES:
@@ -145,10 +146,11 @@ func _test_signposts_and_gate() -> void:
 func _test_people() -> void:
 	var folk := main.world.get_node("FarmFolk")
 	for id in Folk.PEOPLE:
-		await _enter(Folk.PEOPLE[id].feet + Vector2(0, 16))
+		await _enter((folk.place_of(id) - FarmsLayout.CORNER) / 3 + Vector2(0, 16))
 		await _press(KEY_F)
 		_expect(_text() == folk.lines_of(id)[0], "%s speaks" % id)
-		_expect((folk.get_node(id.to_pascal_case()) as AnimatedSprite2D).animation == &"idle_down", "and looks at the player")
+		await _physics(1)
+		_expect(folk._folk._people[StringName(id)].animation == &"idle_down", "and looks at the player")
 		await _finish_talking()
 	var facts := main.session.world_state
 	var told := {}

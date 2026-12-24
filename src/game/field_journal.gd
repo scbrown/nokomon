@@ -48,6 +48,7 @@ const WAYS: Dictionary[String, String] = {
 	"watched": "It came to you while you kept quite still.",
 	"ferried": "It rose beside you and took your familiar out onto the water.",
 	"followed": "You walked ahead, and it came along behind you.",
+	"herd": "You went with the herd, both of you, to the end of the old path.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
 	"guardian": "It stood between you and the spring.",

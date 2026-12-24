@@ -126,14 +126,14 @@ func setup() -> void:
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	if player_position.distance_to(FEET) <= REACH:
+	if _is_with_milliner(player_position):
 		return WorldArt.over_person(FEET)
 	var material := _find_near(player_position)
 	return FINDS[material].place + MARK if not material.is_empty() else NOBODY
 
 
 func interact(player_position: Vector2) -> bool:
-	if player_position.distance_to(FEET) <= REACH:
+	if _is_with_milliner(player_position):
 		_person.play("idle_" + _towards(player_position - FEET))
 		_talk()
 		return true
@@ -148,11 +148,22 @@ func blocks(position_value: Vector2) -> bool:
 	return TABLE_BASE.has_point(position_value)
 
 
+func _is_with_milliner(player_position: Vector2) -> bool:
+	return _is_near(FEET, REACH, player_position)
+
+
 func _find_near(player_position: Vector2) -> StringName:
 	for material in FINDS:
-		if player_position.distance_to(FINDS[material].place) <= FIND_REACH and not Millinery.is_gathered(session, material):
+		if _is_near(FINDS[material].place, FIND_REACH, player_position) and not Millinery.is_gathered(session, material):
 			return material
 	return &""
+
+
+## The door of the red house is beside the table, and the porter's cab beside the bottles.
+## Whoever is nearer gets the key.
+func _is_near(place: Vector2, reach: float, player_position: Vector2) -> bool:
+	var away := player_position.distance_to(place)
+	return away <= reach and not world.get_node("TownWater").has_somebody_nearer(player_position, away)
 
 
 func _look_at(material: StringName) -> void:
