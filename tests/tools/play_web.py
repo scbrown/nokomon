@@ -351,7 +351,7 @@ def walk_along(game, places, reach=16):
 def befriend_mossling(game, picture):
     """It is curious and comes over. The battle, the treat, the summary, its name."""
     joined = lambda: len(game.save()[1]["party"]) > 1
-    for _try in range(6):
+    for attempt in range(6):
         time.sleep(2)
         game.interact()
         time.sleep(4)  # Both come in first.
@@ -364,6 +364,8 @@ def befriend_mossling(game, picture):
             pass
         # Nobody was near yet. Whatever was opened instead is closed by going on.
         game.talk_on()
+        # It may wait just out of reach.
+        walk(game, "up" if attempt % 2 else "down", 0.15)
     else:
         raise Failure("the Mossling was not befriended")
     time.sleep(3)  # A press before the bars are full only fills them.

@@ -83,7 +83,7 @@ func _test_naming_a_new_friend() -> void:
 	await _write("Button")
 	_expect(_session.party[1].nickname == "Button", "its name: %s" % _session.party[1].nickname)
 	_expect(_saved().party[1].nickname == "Button", "the name is saved")
-	for words: String in ["P / X", "OUTFIT"]:
+	for words: String in ["Press X to look" if _gamepad else "Press P to look", "OUTFIT"]:
 		_expect(_main.dialogue.visible and _main.dialogue._message.text.contains(words), "the first friend: %s" % words)
 		await _press("choose")
 	_expect(_main.world.player.input_enabled, "then the player may walk")
