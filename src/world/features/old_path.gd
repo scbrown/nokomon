@@ -6,6 +6,8 @@ extends WorldFeature
 ## In source pixels from the corner of the farms.
 const GATE := Vector2(488, 518)
 const REACH := 72.0
+## The mark over the gate and over a load hangs so many source pixels above its foot.
+const MARK_HEIGHT := 30
 const SPEAKER := "The gate"
 const GATE_LINES: PackedStringArray = [
 	"A gate, tied shut with a wet rope. The knot is a year old.",
@@ -109,6 +111,26 @@ func setup() -> void:
 	_show_spores()
 
 
+## In the order of interact().
+func mark_over(player_position: Vector2) -> Vector2:
+	if _is_busy or not ExplorationWorld.is_at_farms(player_position):
+		return NOBODY
+	if _spores.visible and _is_near(player_position, SPORES_PLACE):
+		return WorldArt.over(_spores)
+	if _is_near(player_position, GATE):
+		return WorldArt.over_height(FarmsLayout.at(GATE), MARK_HEIGHT)
+	for part in LOADS:
+		if _is_near(player_position, LOADS[part].place) and _is_load_known(part):
+			return WorldArt.over_height(FarmsLayout.at(LOADS[part].place), MARK_HEIGHT)
+	return NOBODY
+
+
+## A load means something only to whoever has heard of the lane, and later only if it was carried.
+func _is_load_known(part: StringName) -> bool:
+	var facts := session.world_state
+	return facts.get_fact(PathDecision.LANE_IDEA) and (facts.get_fact(part) or PathDecision.made(facts) == PathDecision.UNDECIDED)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_busy:
 		return true
@@ -127,13 +149,11 @@ func interact(player_position: Vector2) -> bool:
 			dialogue.say(SPEAKER, GATE_LINES + PackedStringArray([what_is_missing(session.world_state)]))
 		return true
 	for part in LOADS:
-		if _is_near(player_position, LOADS[part].place) and session.world_state.get_fact(PathDecision.LANE_IDEA):
+		if _is_near(player_position, LOADS[part].place) and _is_load_known(part):
 			if session.world_state.get_fact(part):
 				dialogue.say(LOADS[part].name, [CARRIED[part]])
-			elif goes == PathDecision.UNDECIDED:
-				_carry(part)
 			else:
-				return false
+				_carry(part)
 			return true
 	return false
 

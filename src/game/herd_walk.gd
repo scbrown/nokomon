@@ -21,7 +21,7 @@ const WAYS: Dictionary[String, Array] = {
 	PathDecision.UNDECIDED: [[NORTH, 0], [Vector2(482, 356), 11], [NORTH, 0]],
 	PathDecision.THROUGH: [[NORTH, 0], [Vector2(480, 380), 1], [Vector2(480, 500), 0], [Vector2(486, 640), 14], [Vector2(488, 850), 0]],
 	# West along the stakes, past the mill and up to the hill road.
-	PathDecision.AROUND: [[NORTH, 0], [Vector2(480, 242), 5], [Vector2(214, 244), 0], [Vector2(160, 236), 0], [Vector2(158, 130), 0], [Vector2(-40, 104), 0]],
+	PathDecision.AROUND: [[NORTH, 0], [Vector2(488, 242), 5], [Vector2(214, 244), 0], [Vector2(160, 236), 0], [Vector2(158, 130), 0], [Vector2(-40, 104), 0]],
 	PathDecision.LANE: [[NORTH, 0], [Vector2(480, 380), 1], [Vector2(480, 500), 0], [Vector2(486, 850), 0]],
 }
 ## True for a young one, in the order in which they walk.
@@ -41,7 +41,7 @@ const IN_THE_FIELD: Array[Vector2] = [Vector2(-26, 24), Vector2(6, 44), Vector2(
 const SIGHT: Dictionary[String, Vector2] = {
 	PathDecision.UNDECIDED: Vector2(482, 356),
 	PathDecision.THROUGH: Vector2(460, 664),
-	PathDecision.AROUND: Vector2(480, 242),
+	PathDecision.AROUND: Vector2(488, 242),
 	PathDecision.LANE: Vector2(481, 560),
 }
 

@@ -8,10 +8,11 @@ const SIGNPOST := Vector2(1029, 444)
 const CORIN := Vector2(1014, 501)
 const CHILD := Vector2(576, 408)
 ## In source pixels: the sign, the farmer, the farmhand, the hay, the mill, two stones, the
-## oak, the ring, the orchard and the gate.
+## oak, the ring, the orchard, the gate, the fallen wall and the old cart.
 const FARM_PLACES: Array[Vector2] = [
 	Vector2(1226, 276), Vector2(856, 252), Vector2(1040, 276), Vector2(1096, 262), Vector2(116, 288), Vector2(534, 370),
 	Vector2(520, 74), Vector2(836, 654), Vector2(1100, 684), Vector2(236, 682), Vector2(488, 502),
+	Vector2(128, 534), Vector2(800, 764),
 ]
 const FACES := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 
@@ -129,7 +130,7 @@ func _test_mark() -> void:
 	var places: Array[Vector2] = [
 		Vector2(1014, 560), Vector2(162, 470), Vector2(309, 450), Vector2(576, 450), Vector2(735, 380), Vector2(840, 590),
 		Vector2(912, 480), Vector2(1250, 1040), Vector2(954, 780), Vector2(634, 850), Vector2(1335, 360), Vector2(1560, 860),
-		Vector2(1180, 640), Vector2(700, 620), Vector2(2450, 510), Vector2(1100, 900),
+		Vector2(1180, 640), Vector2(700, 620), Vector2(2450, 510), Vector2(1100, 900), Vector2(852, 880),
 	]
 	for inside: Vector2 in FARM_PLACES:
 		places.append(FarmsLayout.at(inside))

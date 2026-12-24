@@ -57,9 +57,7 @@ func mark_over(player_position: Vector2) -> Vector2:
 		return NOBODY
 	if player_position.distance_to(TOWN_SIGNPOST) <= REACH:
 		return WorldArt.over_height(TOWN_SIGNPOST, FarmScenery.picture("signpost").get_height())
-	var things: Dictionary[String, Vector2] = {"signpost": SIGNPOST, "haystack": HAY}
-	if not session.world_state.get_fact(FarmsLayout.FIELD_LEFT):
-		things["gate"] = GATE
+	const things: Dictionary[String, Vector2] = {"signpost": SIGNPOST, "haystack": HAY}
 	for thing in things:
 		if _is_near(player_position, things[thing]):
 			return WorldArt.over_height(FarmsLayout.at(things[thing]), FarmScenery.picture(thing).get_height())

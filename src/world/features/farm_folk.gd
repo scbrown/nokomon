@@ -126,7 +126,7 @@ func _show_who_is_left() -> void:
 func mark_over(player_position: Vector2) -> Vector2:
 	for id in PEOPLE:
 		var feet := FarmsLayout.at(PEOPLE[id].feet)
-		if player_position.distance_to(feet) <= REACH:
+		if is_here(id) and player_position.distance_to(feet) <= REACH:
 			return WorldArt.over_person(feet)
 	return NOBODY
 

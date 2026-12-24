@@ -28,6 +28,7 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	root.size = Vector2i(1280, 720)
 	_test_rules()
 	_test_walk()
 	_folder = DirAccess.create_temp("nokomon_old_path_test")
@@ -237,12 +238,6 @@ func _test_answer(goes: String) -> void:
 	await _finish_talking()
 	_expect(main.world.player.input_enabled, "and the player walks on")
 	_expect(_guide() == StoryGuide.LANDMARKS, "the guide goes on: %s" % _guide())
-	for x in 14:
-		var h := main.world.get_node("Herd")
-		print("DBG ", goes, " clock ", main.session.clock.seconds, " day ", main.session.clock.day, " vis ", h.visible, " ran ", h._ran, " a0 ", h._animals[0].visible, (h._animals[0].position - FarmsLayout.CORNER) / 3, " w ", h._watched, " p ", (main.world.player.position - FarmsLayout.CORNER) / 3, " in ", main.world.player.input_enabled, " view ", WorldArt.view_of(h))
-		if main.dialogue.visible:
-			break
-		await _seconds(1.0)
 	await _until(func() -> bool: return main.dialogue.visible, 16.0, "the herd comes the way that it goes now")
 	_expect(_text() == Herd.SEEN[goes][0], "and is told of: %s" % _text())
 	await _finish_talking()
@@ -376,7 +371,9 @@ func _use(inside: Vector2) -> void:
 		creature.leave(1000.0)
 	main.world.player.position = FarmsLayout.at(inside)
 	await _physics(3)
+	var has_mark := main.world.mark_place() != WorldFeature.NOBODY
 	await _press(KEY_F)
+	_expect(has_mark == main.dialogue.visible, "a mark says whether anybody answers at %s" % inside)
 
 
 func _options() -> PackedStringArray:

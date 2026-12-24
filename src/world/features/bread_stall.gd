@@ -52,6 +52,10 @@ func setup() -> void:
 	_show_state()
 
 
+func mark_over(player_position: Vector2) -> Vector2:
+	return WorldArt.over(_stall) if player_position.distance_to(FEET) <= REACH else NOBODY
+
+
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(FEET) > REACH:
 		return false
