@@ -7,6 +7,11 @@ extends WorldFeature
 ## Whoever answers the key here has its own feature. This one is asked first, and offers to
 ## listen beside whatever else there is to do.
 
+## In the lesson it is the turn of Antlermoth now, or the player's.
+signal turned(is_its: bool)
+## Somebody very old waits for a picture from the player.
+signal asked
+
 const Guardian := preload("res://src/world/features/guardian.gd")
 const Drove := preload("res://src/world/features/drove.gd")
 
@@ -257,6 +262,7 @@ func _listen(who: StringName) -> void:
 	session.save()
 	var replies := OldTalk.replies(who, facts)
 	while not replies.is_empty():
+		asked.emit()
 		var picked := await _box.choose(portrait, replies, word)
 		if picked == 0:
 			return
@@ -305,10 +311,13 @@ func _physics_process(delta: float) -> void:
 	var is_near := player.position.distance_to(Guardian.ASIDE) <= LESSON_REACH
 	if not is_near and _lesson.turn == ListeningLesson.Turn.NOBODYS:
 		return
+	var turn_before := _lesson.turn
 	var has_learned := _lesson.advance(delta, is_near, player.velocity != Vector2.ZERO)
 	if has_learned:
 		_learn()
 		return
+	if _lesson.turn != turn_before and _lesson.turn != ListeningLesson.Turn.NOBODYS:
+		turned.emit(_lesson.turn == ListeningLesson.Turn.ITS)
 	if _lesson.turn == ListeningLesson.Turn.ITS:
 		_is_lowered = true
 	else:

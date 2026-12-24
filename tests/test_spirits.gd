@@ -4,11 +4,13 @@ extends SceneTree
 ## what each answer about the water makes of the old wader, and that the journal keeps it.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Ears := preload("res://tests/fixtures/ears.gd")
 const EVENING := 370.0
 const EARLY := 5.0
 const KNOWS := {&"familiar_name": "Wick", Familiar.REVEAL_FACT: true}
 
 var failures := 0
+var _ears: Ears
 var _folder: DirAccess
 var _path: String
 var _main: Main
@@ -23,6 +25,7 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	_ears = Ears.new()
 	_rules()
 	_content()
 	_folder = DirAccess.create_temp("nokomon_spirits_test")
@@ -95,6 +98,7 @@ func _nobody_without_the_skill() -> void:
 	_at_time(EVENING)
 	_main.world.place_player(SpiritSights.AT_MILL + Vector2(-60, 90))
 	await _physics(400)
+	_expect(not _ears.heard("world/spirit_comes"), "nor is anybody heard: %s" % [_ears.sounds])
 	_expect(_shape() == null and _familiar._sender != _spirits, "a familiar that has not learned it shows nobody")
 	_expect(not _main.dialogue.visible, "and nothing is told")
 
@@ -114,6 +118,8 @@ func _wader_and_restart() -> void:
 	_expect(_spirits._words.text.contains("beside nobody"), "and the game says so: %s" % _spirits._words.text)
 	await _until(func() -> bool: return _main.dialogue.visible, 600)
 	_expect(_main.dialogue.visible and _shape().clearness == 1.0, "whoever stands still sees who is there")
+	_expect(_ears.heard("world/spirit_comes") and not _ears.heard("world/herd"), "it is heard to come, and not as a herd: %s" % [_ears.sounds])
+	_expect(not _ears.heard("world/spirit_goes"), "and has not gone")
 	_expect(_saved(&"spirit_seen_wader") == true, "and it is saved before a word is said")
 	_expect(_main.session.journal.spirits().map(func(spirit: SpiritDefinition) -> StringName: return spirit.id) == [SpiritSights.WADER], "the journal has this one and does not name others")
 	await _finish_talk()
@@ -123,12 +129,15 @@ func _wader_and_restart() -> void:
 	await _physics(120)
 	_expect(_shape() == null and _familiar._sender != _spirits, "whoever leaves it leaves it in peace")
 	_expect(_spirits._leaving.is_empty(), "and nothing stays behind")
+	_expect(_ears.sounds.count("world/spirit_goes") == 1, "but one hears it go: %s" % [_ears.sounds])
+	_ears.forget()
 	await _start()
 	_at_time(EVENING)
 	_main.world.place_player(SpiritSights.AT_MILL + Vector2(-60, 90))
 	await _until(func() -> bool: return _shape() != null and _spirits._is_told, 900)
 	_expect(_spirits._is_told and not _main.dialogue.visible, "after a restart it is known, and stands there without a talk")
 	_expect(_spirits._words.visible, "a line is enough")
+	_expect(_ears.heard("world/spirit_comes"), "it is heard each time: %s" % [_ears.sounds])
 	# Morning comes, and it is gone.
 	_at_time(200)
 	await _physics(120)
