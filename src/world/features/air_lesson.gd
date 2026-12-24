@@ -173,13 +173,16 @@ func _teach(delta: float) -> void:
 			_familiar.fly(self, FarmsLayout.at(PERCH), 0.0, "idle_left")
 			if _waits and RisingAir.carries(_seconds):
 				_jump()
-			elif not _words.visible:
+			elif not _words.is_saying():
 				_words.say(HOW % Prompts.text(&"interact") if _falls < FALLS else _named(WAITS), world.player.position)
 		Stage.FLYING:
 			_way = minf(1.0, _way + delta / FLIGHT_SECONDS)
 			var out := sin(PI * _way)
-			var place := PERCH + Vector2(-FAR[_good], -10) * out
-			_familiar.fly(self, FarmsLayout.at(place), HIGH[_good] * sin(PI * pow(_way, 0.7)), "glide_left" if _way < 0.5 else "glide_right")
+			var place := FarmsLayout.at(PERCH) + Vector2(-FAR[_good], -10) * out * ExplorationWorld.PIXEL
+			if _good == GOOD_JUMPS - 1:
+				# The last time it does not go back to the birds, but on to the player.
+				place += (_familiar.beside_player() - FarmsLayout.at(PERCH)) * smoothstep(0.5, 1.0, _way)
+			_familiar.fly(self, place, HIGH[_good] * sin(PI * pow(_way, 0.7)), "glide_left" if _way < 0.5 else "glide_right")
 			if _way == 1.0:
 				_land()
 		Stage.FALLING:

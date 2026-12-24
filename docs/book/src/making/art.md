@@ -47,6 +47,14 @@ of people and creatures. Whatever covers a part of the world is in the group `Wo
 words into the world by hand. The automatic player reports words that are covered
 (`tests/play/README.md`).
 
+**They never lie on each other either**, whichever features have something to say at once.
+Whoever began first keeps their place, and a later line takes the nearest free one. In a
+window without room for all of them the newest line stands, and the others wait: their time
+does not run, and they come back. While somebody talks all of them wait, and what was read
+almost to its end is over. So a feature never looks whether another one is speaking. It
+calls `say()` for a line that stands for some seconds, or `keep()` in every step for one that
+is true for now, and asks `is_saying()` instead of `visible`.
+
 One hand drew it all, so these hold for every new picture in the world:
 
 - Whoever lives, everything that grows as large as a bush, and the locomotive have an

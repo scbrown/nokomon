@@ -156,7 +156,7 @@ func show_all() -> void:
 func _is_far(creature: VisibleCreature, view: Rect2) -> bool:
 	return (
 		creature.behavior_rules != null
-		and creature.behavior_rules.state == CreatureBehavior.State.WANDER
+		and creature.behavior_rules.state in [CreatureBehavior.State.WANDER, CreatureBehavior.State.ON_ITS_WAY]
 		and creature.feet().distance_to(world.player.position) > FAR_AWAY
 		and not view.intersects(creature.picture_rect())
 	)
@@ -183,13 +183,29 @@ func _move(creature: VisibleCreature, delta: float) -> void:
 		rules.shelter = spawn.rain_shelter if spawn.takes_shelter(session.clock) else Vector2.INF
 	var from := creature.feet()
 	var wanted := rules.step(delta, from, _player)
-	var to := world.limit_creature_step(from, from + wanted * delta, rules.home)
+	var to := _climb(creature, from + wanted * delta)
+	if not creature.is_up:
+		to = world.limit_creature_step(from, from + wanted * delta, rules.bounds())
 	creature.move_feet(to, _player.place, delta)
 	match rules.event:
 		CreatureBehavior.Event.LEFT:
 			creature.leave(HIDE_SECONDS)
 		CreatureBehavior.Event.ATTACKED:
 			world.meet(creature, true)
+
+
+## On the way to a shelter that is on top of something solid, and down from it again, nothing
+## solid is in the way. Whoever is up there is drawn in front of it.
+func _climb(creature: VisibleCreature, to: Vector2) -> Vector2:
+	var shelter := creature.spawn.rain_shelter
+	var may_climb := (
+		creature.behavior_rules.state in [CreatureBehavior.State.SHELTER, CreatureBehavior.State.ON_ITS_WAY]
+		and shelter != Vector2.ZERO and world.is_solid(shelter)
+	)
+	var is_up := may_climb and world.is_solid(to)
+	if is_up != creature.is_up:
+		creature.is_up = is_up
+	return to
 
 
 func _wait_to_return(creature: VisibleCreature, delta: float) -> void:
@@ -252,6 +268,7 @@ func _add_creature(spawn: SpawnDefinition) -> void:
 	creature.position = spawn.position
 	if spawn.roams:
 		creature.behavior_rules = _make_behavior(definition.behavior, spawn)
+		creature.behavior_rules.way_to_bed = spawn.way_to_bed
 	creature.add_to_group(VisibleCreature.WILD)
 	creature.approached.connect(_on_approached.bind(creature).unbind(2))
 	if not spawn.after.is_empty():

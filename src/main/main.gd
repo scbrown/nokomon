@@ -55,6 +55,9 @@ func _ready() -> void:
 	journal.session = session
 	journal.close_requested.connect(_close_journal)
 	dialogue.session = session
+	dialogue.who_talks = func() -> Array[Rect2]:
+		var is_world_covered := battle.visible or progress.visible or party_screen.visible or inventory.visible or journal.visible
+		return [] as Array[Rect2] if is_world_covered else world.who_talks()
 	dialogue.opened.connect(_update_player_input)
 	dialogue.opened.connect(func() -> void: world.player.make_room())
 	dialogue.closed.connect(_update_player_input)

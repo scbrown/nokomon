@@ -46,6 +46,8 @@ const ERRAND_SPEED := 300.0
 const SWIM_SPEED := 126.0
 ## With its nose on the ground it is slower than the player.
 const SNIFF_SPEED := 150.0
+## Where nobody waits for it, it takes its time as well.
+const STROLL_SPEED := 120.0
 const REACH := 100.0
 
 ## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
@@ -94,6 +96,9 @@ var _errand := Vector2.ZERO
 var _errand_pose := ""
 ## How it goes there: "walk", or "sniff" with its nose on the ground.
 var _errand_gait := "walk"
+## It went there out of habit, and what it does there when it is greeted. Nobody needs it there.
+var _is_habit := false
+var _habit_line := ""
 ## Says of a place in the world whether it has to swim there. The pond sets it.
 var is_deep: Callable
 
@@ -155,14 +160,29 @@ func glows() -> bool:
 ## It runs ahead to this place, by itself, and stays there in this pose until it is
 ## called back. False while another feature has sent it somewhere.
 func send_to(sender: WorldFeature, place: Vector2, pose: String, gait := "walk") -> bool:
-	if not _following or (_sender != null and _sender != sender):
+	if not _following or (_sender != null and _sender != sender and not _is_habit):
 		return false
 	_come_down()
+	_is_habit = false
 	_sender = sender
 	_errand = place
 	_errand_pose = pose
 	_errand_gait = gait
 	return true
+
+
+## The same for a habit. Whoever else sends it somewhere has it at once.
+func stroll_to(sender: WorldFeature, place: Vector2, pose: String, line: String) -> bool:
+	if not is_free_for(sender) or not send_to(sender, place, pose):
+		return false
+	_is_habit = true
+	_habit_line = line
+	return true
+
+
+## Nobody but this one has sent it anywhere.
+func is_free_for(sender: WorldFeature) -> bool:
+	return _following and (_sender == null or _sender == sender)
 
 
 func is_there(sender: WorldFeature) -> bool:
@@ -205,6 +225,7 @@ func call_back(sender: WorldFeature) -> void:
 		return
 	_come_down()
 	_sender = null
+	_is_habit = false
 	_still_for = 0.0
 	_trail.assign([world.player.position])
 
@@ -222,7 +243,8 @@ func mark_over(player_position: Vector2) -> Vector2:
 func interact(player_position: Vector2) -> bool:
 	if mark_over(player_position) == NOBODY:
 		return false
-	dialogue.say(given_name(), [line_at(player_position).replace("{name}", given_name())])
+	var line := _habit_line if _is_habit else line_at(player_position)
+	dialogue.say(given_name(), [line.replace("{name}", given_name())])
 	return true
 
 
@@ -360,18 +382,22 @@ func _meet() -> void:
 
 
 func _join_player() -> void:
-	var at := world.player.position
-	companion.position = at
-	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
-		# Not in water or in a wall.
-		if world.player.limit_step(at, at + beside) == at + beside:
-			companion.position = at + beside
-			break
+	companion.position = beside_player()
 	_trail.clear()
 	_walking = false
 	_sender = null
+	_is_habit = false
 	_come_down()
 	_following = true
+
+
+## Where it stands when it has come to the player: not in water or in a wall.
+func beside_player() -> Vector2:
+	var at := world.player.position
+	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
+		if world.player.limit_step(at, at + beside) == at + beside:
+			return at + beside
+	return at
 
 
 func _come_down() -> void:
@@ -426,6 +452,8 @@ func _run_errand(delta: float) -> void:
 	_last_player = world.player.position
 	var way := _errand - companion.position
 	var speed := SNIFF_SPEED if _errand_gait == "sniff" else ERRAND_SPEED
+	if _is_habit:
+		speed = STROLL_SPEED
 	if _is_afloat():
 		speed = SWIM_SPEED
 	companion.position = companion.position.move_toward(_errand, speed * delta)
@@ -510,10 +538,7 @@ func _watch(delta: float) -> void:
 			_learn()
 	if had_signs or _watched > 0.0:
 		_signs.queue_redraw()
-	_words.text = _said()
-	_words.visible = not _words.text.is_empty()
-	if _words.visible:
-		_words.stand_at(player.position + BELOW)
+	_words.keep(_said(), player.position + BELOW)
 
 
 func _said() -> String:

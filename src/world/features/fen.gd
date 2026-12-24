@@ -380,7 +380,7 @@ func _teach(delta: float) -> void:
 		_still = 0.0
 	else:
 		_still += delta
-		if _still > 0.6 and not _words.visible:
+		if _still > 0.6 and not _words.is_saying():
 			_words.say("It has counted the grass. Keep still.", player.position, SEEN_AFTER)
 	_young.show_as_clear(clampf(_still / SEEN_AFTER, 0.0, 1.0) * 0.9)
 	if _still >= SEEN_AFTER:

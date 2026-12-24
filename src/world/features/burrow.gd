@@ -280,10 +280,7 @@ func _fade_vole(delta: float) -> void:
 
 
 func _show_signs() -> void:
-	_told.text = _words()
-	_told.visible = not _told.text.is_empty()
-	if _told.visible:
-		_told.stand_at(PLACE + BELOW)
+	_told.keep(_words(), PLACE + BELOW)
 	var signs := [_vole_digs() and _vole.visible, _familiar.is_there(self), _cleared(), _watched + _dug]
 	if signs != _shown_signs:
 		_shown_signs = signs
