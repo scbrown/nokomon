@@ -17,6 +17,8 @@ const BY_THE_BOARDS := Vector2(712, 650)
 ## In the glade north of the lower path in Fernwood, farther from it than the herd is shy,
 ## and not on the moss, where somebody else would come.
 const BY_THE_LOWER_PATH := Vector2(1338, 750)
+## Whoever is so near along the path is well inside the picture.
+const IN_FULL_VIEW := 420.0
 ## What everybody hears who plays the whole story.
 const ALWAYS_HEARD: Array[String] = [
 	"places/town", "places/fernwood", "places/pool_full", "places/clinic", "places/hollow",
@@ -325,7 +327,8 @@ func see_the_herd_in_fernwood(goes: String) -> String:
 		await player.take("nobody")
 		story.remark = "nobody comes, and nobody should"
 		return "" if herd.first() == null else "somebody comes, and nobody should"
-	var is_here := func() -> bool: return herd.first() != null and WorldArt.is_near_view(herd, herd.first().position, -200.0)
+	var is_here := func() -> bool:
+		return herd.first() != null and absf(herd.first().position.x - BY_THE_LOWER_PATH.x) < IN_FULL_VIEW
 	if not await _wait_there(is_here, 170.0):
 		return "the herd does not come at %d s" % clock.seconds
 	await player.take("they-come")
