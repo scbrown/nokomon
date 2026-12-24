@@ -36,8 +36,8 @@ SIZES = {"upright": (390, 844), "sideways": (844, 390)}
 # Where to touch, in the pixels of the page: the first line of the start menu without a
 # save and with one, the button that ends the naming, and the middle of the ring.
 PLACES = {
-    "upright": {"new": (195, 118), "continue": (195, 118), "named": (195, 600), "ring": (75, 760)},
-    "sideways": {"new": (150, 118), "continue": (150, 118), "named": (540, 290), "ring": (75, 310)},
+    "upright": {"new": (195, 110), "continue": (195, 157), "named": (303, 519), "ring": (75, 769)},
+    "sideways": {"new": (150, 110), "continue": (150, 157), "named": (554, 275), "ring": (75, 315)},
 }
 SLOW = 4_000_000  # Bits per second.
 # The front page alone has to be light: without the game, in bytes.
