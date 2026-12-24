@@ -59,14 +59,14 @@ this was finished is not in the list.
 
 ## Special cases
 
-- **Page loaded again in a battle, in a talk, after the closing scene.** Continue leads back
+- **Page loaded again in a battle and in a talk** (build of #54). Continue leads back
   to the last save. After the battle the party stood in the ferns, all healthy. Nothing was
   lost and nothing hung. A battle that goes badly can be left that way at no cost.
 - **Keys pressed quickly.** Satchel, party and pause one after the other, and up to 30
   times F: no hang, and never two menus at once. Only the name box takes an F too many
   (finding 7).
 - **Lost on purpose.** Healed in the clinic, with kind words. There are no EXP (finding 16).
-- **A full party.** The sixth friend fits, and the next one goes to the sanctuary, as it is told.
+- **A full party.** With six in the party the next friend goes to the sanctuary, and the game says so.
 - **Sizes.** 480x270, 640x360, 1000x700, 1280x720 and 1920x1080 are fine. In the build of
   #45 small letters lost rows at 640x360 ([then](small-window-text.png)); with the new
   letters they are whole. 390x800 is not fine (finding 10).
