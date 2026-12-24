@@ -36,6 +36,10 @@ static func _collect() -> void:
 		# Nobody sees the first step: it lasts as long as the opening scene.
 		if step != StoryGuide.MEET_FAMILIAR and not StoryGuide.LINES[step].contains("{name}"):
 			_add("guide/" + step, StoryGuide.LINES[step])
+	# The first of them says the same as the step before it.
+	for species in StoryGuide.FRIEND_LINES:
+		if not _names.has(StoryGuide.FRIEND_LINES[species]):
+			_add("guide/friend_" + species, StoryGuide.FRIEND_LINES[species])
 
 	# The first sight of an important place.
 	_add_all("pool/", load(_FEATURES % "pool").OBSERVATIONS[0])

@@ -2,6 +2,7 @@ extends SceneTree
 ## The line at the top of the world, and the closing scene after each answer to
 ## the water decision. A game that is left during the scene leaves no errors.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SLUICE := Vector2(2721, 570)
 
 var failures := 0
@@ -25,7 +26,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	Engine.time_scale = 4.0
+	if SteadyClock.start_again(self):
+		return
 	await _test_line()
 	for goes_to: String in ["town", "pool"]:
 		await _test_closing(goes_to)

@@ -2,6 +2,7 @@ extends SceneTree
 ## A sound pack takes the place of the game's own sounds, and its voice tells the story.
 ## The packs here are tones that this test makes itself.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Tones := preload("res://tests/fixtures/tone_pack.gd")
 const Tool := preload("res://scripts/sound_pack.gd")
 const LINES_PAGE := "res://docs/design/narration.md"
@@ -21,6 +22,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_sound = Sound._node
 	_sound.began.connect(_heard.append)
 	_temporary = DirAccess.create_temp("nokomon_sound_pack_test")
@@ -43,7 +46,7 @@ func _run() -> void:
 ## Every line has one name, and nobody could have recorded the player's own name.
 func _test_names() -> void:
 	var lines := Narration.lines()
-	_expect(lines.size() == 32, "all lines are named: %d" % lines.size())
+	_expect(lines.size() == 38, "all lines are named: %d" % lines.size())
 	var words := {}
 	for line in lines:
 		words[lines[line]] = true
@@ -53,6 +56,8 @@ func _test_names() -> void:
 	for step in StoryGuide.LINES:
 		var is_silent: bool = step == StoryGuide.MEET_FAMILIAR or StoryGuide.LINES[step].contains("{name}")
 		_expect(lines.has(StringName("narration/guide/" + step)) != is_silent, "the guide's %s" % step)
+	for species in StoryGuide.FRIEND_LINES:
+		_expect(not Narration.name_of(StoryGuide.FRIEND_LINES[species]).is_empty(), "the hint to %s has a name" % species)
 	_expect(Narration.name_of(StoryGuide.LINES[StoryGuide.LESSON].replace("{name}", "Wick")).is_empty(), "a line with the familiar's name is silent")
 	_expect(Narration.name_of(WaterDecision.familiar_line("town", "Wick")).is_empty(), "and so is this one")
 	_expect(FileAccess.get_file_as_string(LINES_PAGE) == Tool.lines_page(), "scripts/sound_pack.gd writes the list of lines as it is")
@@ -137,6 +142,13 @@ func _test_tool() -> void:
 	_expect(Tool.new_copy(folder, to).size() == 2, "and a bad pack is refused")
 
 
+## A recording takes its time by the clock on the wall, and the steps of a test do not.
+func _voice_ends() -> void:
+	var limit := Time.get_ticks_msec() + 20000
+	while not Sound.spoken_line().is_empty() and Time.get_ticks_msec() < limit:
+		await process_frame
+
+
 func _test_voice() -> void:
 	Sound.use_pack(SoundPack.open(_pack({String(GUIDE): 1.2, "narration/ending/farewell": 0.3}, false)))
 	Sound.stay_in(&"")
@@ -153,7 +165,8 @@ func _test_voice() -> void:
 	_expect(AudioServer.get_bus_volume_linear(sounds) == 1.0, "and other sounds do not")
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line() == &"narration/ending/farewell", "the next line stops the one before")
-	await create_timer(0.3 + Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
+	await _voice_ends()
+	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
 	_expect(Sound.spoken_line().is_empty() and is_equal_approx(AudioServer.get_bus_volume_linear(places), 1.0), "then all is as loud as before")
 
 	Sound.speak(&"narration/ending/farewell")

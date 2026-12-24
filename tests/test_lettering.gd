@@ -5,6 +5,7 @@ extends SceneTree
 ## The texts are read from the source files, so a new line is measured as well.
 
 const Tones := preload("res://tests/fixtures/tone_pack.gd")
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const THEME := "res://src/ui/theme/game_theme.tres"
 const LETTER_FOLDER := "res://assets/fonts/"
 const NAME_LETTERS := (
@@ -29,6 +30,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_test_letters()
 	_test_theme()
 	root.size = Vector2i(640, 360)

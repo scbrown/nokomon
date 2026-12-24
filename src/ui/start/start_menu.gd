@@ -29,6 +29,7 @@ func _ready() -> void:
 		store = SaveStore.new()
 	assert(store != null)
 	Sound.stop_speaking()
+	Settings.open(store.path)
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()

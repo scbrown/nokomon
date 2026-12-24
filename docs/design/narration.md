@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-32 lines, 2275 letters, about 3 minutes.
+38 lines, 2601 letters, about 4 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -13,9 +13,15 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/first_friend` | 60 | 5 | Something small and green east of town is curious about you. |
 | `narration/guide/two_fit` | 55 | 4 | Two fit friends are safer than one. The clinic is open. |
 | `narration/guide/pool` | 56 | 4 | Two gold eyes watch from a choked pool in east Fernwood. |
+| `narration/guide/more_friends` | 46 | 4 | There are more friends to be made in Fernwood. |
+| `narration/guide/practice` | 54 | 4 | Every meeting in Fernwood makes your friends stronger. |
+| `narration/guide/rest` | 56 | 4 | Your friends are tired. The clinic in Brassleaf is open. |
 | `narration/guide/rival` | 49 | 4 | Corin Vale waits where the path leaves Brassleaf. |
 | `narration/guide/sluice` | 50 | 4 | The Hollow is calm. Its far roots have drawn back. |
 | `narration/guide/free_play` | 57 | 5 | Brassleaf and Fernwood go on. There is still much to see. |
+| `narration/guide/friend_srmimilghel` | 60 | 5 | The ground moves in a clearing by the path through Fernwood. |
+| `narration/guide/friend_cindervole` | 57 | 5 | Small sooty prints lead into the ferns south of the path. |
+| `narration/guide/friend_gloamoth` | 53 | 4 | Something pale hunts in the grove north of the ferns. |
 | `narration/pool/1` | 75 | 6 | Two gold eyes watch from the reeds. They follow your boots, not your hands. |
 | `narration/pool/2` | 75 | 6 | It looks at the brush by the near shore, then at the still water behind it. |
 | `narration/hollow/1` | 90 | 7 | Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back. |

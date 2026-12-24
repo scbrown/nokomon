@@ -207,6 +207,9 @@ class LinuxGame:
         time.sleep(seconds)
         self._xdotool("keyup", name)
 
+    def pause(self, seconds):
+        time.sleep(seconds)
+
     def picture(self, path):
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-f", "x11grab", "-draw_mouse", "0", "-video_size", "%dx%d" % SIZE,
@@ -298,6 +301,15 @@ NOTE_START = """
 })();
 """
 
+# The browser calls the game once for each frame, and so it calls this.
+AFTER_FRAMES = """
+new Promise((resolve) => {
+  const next = (left) => left > 0 ? requestAnimationFrame(() => next(left - 1)) : resolve(true);
+  next(%d);
+})
+"""
+# A key that comes before the game has shown what the last one did is lost.
+FRAMES_FOR_A_KEY = 12
 # Runs before the page: counts what the game lets sound, and what of it came before
 # the browser allows any sound. Ten times a second it measures what leaves the page.
 NOTE_SOUND = """
@@ -525,6 +537,11 @@ class WebGame:
         time.sleep(seconds)
         self._send("Input.dispatchKeyEvent", type="keyUp", **event)
 
+    def pause(self, seconds):
+        """On a busy machine a frame can take longer than all of these seconds."""
+        time.sleep(seconds)
+        self._evaluate(AFTER_FRAMES % FRAMES_FOR_A_KEY)
+
     def picture(self, path):
         Path(path).write_bytes(base64.b64decode(self._send("Page.captureScreenshot")["data"]))
 
@@ -554,25 +571,25 @@ def saved_since(game, before):
 
 def leave_start_menu(game, picture):
     """New Game without a save, Continue with one: the first button either way."""
-    time.sleep(0.5)
+    game.pause(0.5)
     picture("start-menu")
     game.key("Return")
-    time.sleep(1)  # The world is built now.
+    game.pause(1)  # The world is built now.
 
 
 def meet_familiar(game, picture):
     """The opening scene: three lines, the suggested name, one more line."""
-    time.sleep(0.5)
+    game.pause(0.5)
     picture("opening")
     for _line in range(3):
         game.key("f")
-        time.sleep(0.5)
+        game.pause(0.5)
     picture("naming")
     game.key("Return")
     named_time, _save = wait_for("the save with the familiar's name", game.save, 15)
-    time.sleep(0.5)
+    game.pause(0.5)
     game.key("f")
-    time.sleep(0.5)
+    game.pause(0.5)
     return named_time
 
 
@@ -587,10 +604,10 @@ def play(game, name, pictures):
     leave_start_menu(game, picture)
     named_time = meet_familiar(game, picture)
     game.key("d", 1.5)
-    time.sleep(1)  # The camera glides after the player.
+    game.pause(1)  # The camera glides after the player.
     picture("walked")
     game.key(satchel_key())
-    time.sleep(0.5)
+    game.pause(0.5)
     picture("satchel")
     # S sorts, and so saves, only while the satchel is open.
     game.key("s")
@@ -606,7 +623,7 @@ def play(game, name, pictures):
     leave_start_menu(game, lambda _moment: None)
     picture("continued")
     game.key(satchel_key())
-    time.sleep(0.5)
+    game.pause(0.5)
     game.key("s")
     _, second = wait_for("the save after the restart", lambda: saved_since(game, first_time), 15)
     game.stop()

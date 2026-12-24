@@ -13,3 +13,4 @@ highest_level = 5
 home = Rect2(1050, 670, 170, 220)
 after = &"mossling"
 always_another = true
+sleeps = 4

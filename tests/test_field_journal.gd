@@ -3,6 +3,7 @@ extends SceneTree
 ## in the running game, and reading it with keys, a gamepad, the mouse and touch.
 ## Uses temporary saves only.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const FieldNotes := preload("res://src/world/features/field_notes.gd")
 const LONGEST_NAME := "Grandmothers"
 
@@ -16,6 +17,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_journal_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	_test_pages()
@@ -24,12 +27,7 @@ func _run() -> void:
 	_test_decisions()
 	_test_old_save()
 	_test_friend_by_watching()
-	# More and equally long steps: the same game in an eighth of the time.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
-	Engine.max_physics_steps_per_frame = 16
 	await _test_in_the_world()
-	Engine.time_scale = 1.0
 	await _test_reading()
 	await _test_room()
 	folder = null
