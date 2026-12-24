@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="creature_1"]
 script = ExtResource("2")
 species = &"antlermoth"
-level = 10
+level = 13
 
 [resource]
 script = ExtResource("1")

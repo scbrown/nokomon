@@ -42,17 +42,23 @@ change it.
   the water is given away there is nothing left to battle about (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
-- **Antlermoth in battle:** Mystic and Bug, level 10. It only strikes until half
+- **Antlermoth in battle:** Mystic and Bug, level 13. It only strikes until half
   its HP is gone. From then on it also uses Lowered Crown: for one turn it takes
   half the damage and deals none, and if a technique lands, its next one hits
   three times as hard. The intent shows this turn as a guard, and the world tells
   of it before the battle. It is never Poisoned, because that status would take a
   quarter of its large HP each turn (**Proposal**).
-- **How hard:** at levels 6 to 8, three creatures and sensible choices win about
-  nine times in ten against either, two less than half the time, one never. The
-  test `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
-- **Evolutions:** Mossling to Mossbarrow at level 8, Cindervole to Kilnvole at
-  level 9, Brackenewt to Mirewarden at level 9. Ampust, Srmimilghel and Gloamoth
+- **How hard:** at the levels players arrive with, 5 to 7 for Corin and 7 to 9 for
+  Antlermoth, three creatures and sensible choices win about two times in three or a
+  little more, two about one time in three, one never. The test
+  `test_encounter_balance.gd` plays this and prints the table (**Proposal**).
+- **How long:** 60 to 90 minutes to the sluice. Sensible players are ready for Corin
+  after about 7 wild battles and for Antlermoth soon after him, most of them against
+  somebody new. A new move comes with the first levels, the first evolution around
+  the two battles. `test_route_balance.gd` plays the whole way; its minutes are an
+  estimate (**Proposal**).
+- **Evolutions:** Mossling to Mossbarrow at level 7, Cindervole to Kilnvole at
+  level 8, Brackenewt to Mirewarden at level 8. Ampust, Srmimilghel and Gloamoth
   have none yet; the first two are the owner's own designs.
 
 ## Battle rules
@@ -63,13 +69,15 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 - **Affinities:** the full table of 14 in the vision. An attack deals 2x if the
   attacker's list names the defender, and half if the *defender's* list names the
   attacker. Both can apply. With two affinities the factors multiply.
-- **Damage:** `max(1, round(max(1, power + attack - defense) / defense stage * affinity * other))`,
-  where attack includes level and stage, and defense its level. Speed includes
-  level and stage.
+- **Damage:**
+  `max(1, round(max(1, power + attack - defense) * attack stage / defense stage * affinity * other))`,
+  where attack and defense include the level. Speed includes level and stage.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
-  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for defense divides
-  the damage, so one stage up takes off a third (**Proposal**). They end with the
-  battle or when the creature leaves the field.
+  `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for attack multiplies
+  the damage and the one for defense divides it. So one stage is worth the same
+  share of the damage whichever technique is used: attack up or defense down adds
+  half, attack down or defense up takes off a third (**Proposal**). They end with
+  the battle or when the creature leaves the field.
 - **Turn order:** withdraw, then switch, then moves by priority, then by speed.
   On an exact tie the player's side goes first (**Proposal**).
 - **Moves:** three techniques and one Instinct, which never deals damage. There
@@ -90,7 +98,7 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
 
 | Status | Effect |
 | --- | --- |
-| Scorched | Loses 1/12 of maximum HP each turn; attack is 3/4 |
+| Scorched | Loses 1/12 of maximum HP each turn; its techniques deal 3/4 of the damage |
 | Poisoned | Loses 1/16, then 2/16, then 3/16 each turn, at most 4/16 |
 | Soaked | Speed is halved; takes 1.5x from Electric. Ends Scorched |
 | Rooted | Cannot switch or withdraw for 3 turns |
@@ -111,12 +119,16 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
+- **Every move is worth a turn** against somebody, and none is always the best. A
+  technique that punishes a switch has the power to be used without one, because the
+  opponent never switches by choice. `test_move_balance.gd` searches for the best line
+  of play and holds this (**Proposal**).
 
 ## Progress
 
 - The first level takes a species value from 420 to 800 EXP, and each further
   level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
-- Defeating and befriending give the same EXP: `140 * level` of the opponent,
+- Defeating and befriending give the same EXP: `170 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
@@ -141,7 +153,10 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   can battle always stays in the party.
 - The first in the party leads. Two members change places; nobody is pushed along.
 - A cosmetic is worn by one friend at a time and comes off whoever wore it. The
-  familiar's sprites have no attachment points yet, so it wears nothing yet.
+  familiar wears them too, and is dressed and renamed on its own card in the party
+  screen. It takes no place in the party. Wild creatures wear nothing.
+- After the first battle that brings a friend, the game says once how to look at the
+  party and how to dress a friend (**Proposal**).
 - Four cosmetics are not in a new satchel (**Proposal**). The porter gives the
   bowler hat and the elder the knitted scarf to a player who has made a friend. The
   straw boater hangs on the fence by the path, and the brass bell collar lies under
@@ -187,6 +202,14 @@ its place after `return_seconds`, once the player is not near it. A spawn with
 in south of the path. Only friendships are saved, so after a restart every other
 creature is back (**Proposal**).
 
+Each spawn has a small range of levels, from `lowest_level` to `highest_level`: 3 to 4
+by the path out of town, up to 5 to 7 in the grove by the Hollow. The first one has the
+lowest. When it is defeated, the next is one level higher, up to the highest;
+withdrawing or losing changes nothing. After Mossling, Cindervole and Gloamoth a
+stronger one of their kind moves in. These have `always_another`: they come again even
+when they were befriended, so that whoever befriends everybody can still find a battle.
+Levels start again after a restart (**Proposal**).
+
 ## Data and code: who may touch what
 
 Content is data. Files are found by listing their folder with
@@ -204,7 +227,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
-| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `roams`, `return_seconds`, `after` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
@@ -269,19 +292,24 @@ var sanctuary: Array[CreatureInstance]
 var inventory: InventoryModel
 var world_state: WorldState
 func save() -> bool
-signal friends_changed                                # who is where, and what they wear
+var familiar: Familiar
+signal friends_changed                                # who is where, and what anybody wears
 func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
 func swap_places(first: int, second: int) -> void     # in the party
 func exchange(party_index: int, sanctuary_index: int) -> bool   # false if refused; the index after the last is a free place
-func wearer_of(accessory_id: StringName) -> CreatureInstance
-func dress(creature: CreatureInstance, accessory_id: StringName) -> bool
-func undress(creature: CreatureInstance, point_name: StringName) -> void
+func wearer_of(accessory_id: StringName) -> Wearer    # a creature or the familiar
+func dress(who: Wearer, accessory_id: StringName) -> bool
+func undress(who: Wearer, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
 func needs_care() -> bool
 func heal_party() -> void                             # HP and status
 ```
 
 What goes into a save and back is decided in `_make_save` and `_read_save`.
+
+`Wearer` (`src/data/wearer.gd`) is whoever has a given name and can wear cosmetics:
+`CreatureInstance` and `Familiar` (`src/game/familiar.gd`). The familiar's name and
+outfit are world facts, so an old save needs no new version.
 
 **Progress** (`src/progress/` for the rules, `src/ui/progress/` for the screen).
 `main.gd` makes one call at the end of a battle that was won or that made a
@@ -339,7 +367,8 @@ static func decode(data: Dictionary) -> WorldState:
 	return state
 ```
 
-Facts in use: `familiar_name`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
+Facts in use: `familiar_name`, `familiar_head` and `familiar_neck` (the ID of what
+it wears there, or empty), `party_explained`, `adaptation_glow`, `pool_snags_cleared` (0 to 3),
 `brackenewt_joined`, `rival_beaten`, `guardian_calmed`, `water_goes_to` (`town`
 or `pool`), `mill_treat_ready` (a treat waits at the mill), and `befriended_` with
 the spawn ID, such as `befriended_mossling`.
@@ -537,6 +566,20 @@ the guardian 64 x 64. Palettes are `earthy.pxl` in the world and `battle_ui.pxl`
 in battle. `earthy.pxl` has no blue, so `world/water.pxl` adds a few muted water
 colors of its own. The setting is about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
+
+One hand drew it all, so these hold for every new picture in the world:
+
+- Whoever lives, everything that grows as large as a bush, and the locomotive have an
+  outline of one pixel in ink, `#172422`: the silhouette moved one pixel up, down, left
+  and right, which leaves the corners open. Lights, feelers and glowing cracks may
+  touch the edge. Grass, flowers and reeds are too thin for an outline. Buildings,
+  furniture and what is made of wood have dark timber instead, `#3d281f` or `#38271f`.
+- Light comes from the top left.
+- The forest floor is `#396858`. No creature has that color, because it then looks as
+  if it had holes; green ones are shaded with `#6f9d55` or `#285f52`.
+- A shadow takes its color from the ground: `#173f39` on forest floor and grass,
+  `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
+- No row of a creature is empty between its head and its feet, in any frame.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.

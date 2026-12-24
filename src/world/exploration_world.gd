@@ -11,7 +11,6 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
-const WILD_LEVEL := 4
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -105,11 +104,14 @@ func battle_place() -> StringName:
 	return &"town" if player.position.x < TOWN_EDGE else &"forest"
 
 
-## Battle a creature of the world. It wears what it wears there.
+## Battle a wild creature of the world. Whoever takes the place of a defeated one
+## is a level higher.
 func start_encounter(found: VisibleCreature) -> StringName:
-	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), WILD_LEVEL)
-	wild.cosmetics = found.cosmetics.duplicate()
-	return await battle([wild], BattleState.Kind.WILD)
+	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
+	var result := await battle([wild], BattleState.Kind.WILD)
+	if result == &"won":
+		found.level = mini(found.level + 1, found.spawn.highest_level)
+	return result
 
 
 ## The world rests while the player may not move. An encounter is over when they
@@ -176,15 +178,6 @@ func _add_player_collision() -> void:
 ## The plain ground of the Hollow. Its own scenery comes from world features.
 func _draw() -> void:
 	draw_rect(Rect2(HOLLOW_X, 0, WORLD_SIZE.x - HOLLOW_X, WORLD_SIZE.y), HOLLOW_GROUND)
-
-
-## Show worn cosmetics on the overworld creature of that species.
-func dress_creature(creature_name: String, worn: Dictionary) -> bool:
-	for creature in _creatures:
-		if creature.creature_name == creature_name:
-			creature.set_cosmetics(worn)
-			return true
-	return false
 
 
 func creature_named(creature_name: String) -> VisibleCreature:

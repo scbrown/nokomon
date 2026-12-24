@@ -41,6 +41,7 @@ func _run() -> void:
 		await _test_moves()
 		await _test_name()
 		await _test_outfit()
+		await _test_familiar()
 		await _test_satchel()
 		await _test_sanctuary()
 		await _test_restart()
@@ -82,6 +83,9 @@ func _test_naming_a_new_friend() -> void:
 	await _write("Button")
 	_expect(_session.party[1].nickname == "Button", "its name: %s" % _session.party[1].nickname)
 	_expect(_saved().party[1].nickname == "Button", "the name is saved")
+	for words: String in ["P / X", "OUTFIT"]:
+		_expect(_main.dialogue.visible and _main.dialogue._message.text.contains(words), "the first friend: %s" % words)
+		await _press("choose")
 	_expect(_main.world.player.input_enabled, "then the player may walk")
 
 
@@ -185,7 +189,7 @@ func _test_outfit() -> void:
 	await _press("choose")
 	_expect(pip.cosmetics == {&"head": &"copper_goggles"} and kilnvole.cosmetics.is_empty(), "put on, and off the other")
 	_expect(_screen._cards[0]._portrait.cosmetic_layer.cosmetics == pip.cosmetics, "seen on the card")
-	_expect(_main.world.creature_named("Mossling").cosmetics == pip.cosmetics, "and in the world")
+	_expect(_main.world.creature_named("Mossling").cosmetics.is_empty(), "the wild one of its species wears nothing")
 	await _press("down")
 	await _press("choose")
 	await _press("choose")
@@ -209,6 +213,58 @@ func _test_outfit() -> void:
 	_expect(_screen.visible and _focused() == _screen._cards[1], "back to the card")
 	await _press("back")
 	_expect(not _screen.visible and _main.world.player.input_enabled, "and out")
+
+
+## The familiar has its own card above the party's, with a name and an outfit.
+func _test_familiar() -> void:
+	var familiar := _session.familiar
+	var pip := _session.party[0]
+	var party := _names(_session.party)
+	await _press("party")
+	await _press("right")
+	await _press("right")
+	_expect(_focused() == _screen._rows[0] and _screen._selected == 1, "from the second friend to its actions")
+	await _press("up")
+	await _press("up")
+	_expect(_focused() == _screen._familiar_card, "up to the familiar")
+	_expect(_screen._familiar_card._name.text == "Wick", "its name on the card")
+	var shown := _texts(_screen._side)
+	_expect(shown.has("Wick") and shown.has(PartyScreen.ABOUT_FAMILIAR), "the details show it: %s" % [shown])
+	_expect(_screen._rows.map(func(row: Button) -> String: return row.text) == ["NAME", "OUTFIT"], "no moves and no order")
+	await _press("left")
+	_expect(_focused() == _screen._cards[1] and _screen._rows.size() == 4, "back to the second friend")
+	await _press("up")
+	await _press("down")
+	_expect(_focused() == _screen._rows[0], "down to what can be changed")
+	await _press("choose")
+	await _write("Fig")
+	_expect(familiar.called() == "Fig" and _screen._familiar_card._name.text == "Fig", "renamed: '%s'" % familiar.called())
+	_expect(_saved().world.get_fact(&"familiar_name") == "Fig", "the name is saved")
+	await _press("right")
+	await _press("choose")
+	_expect(_screen._mode == PartyScreen.Mode.OUTFIT and _texts(_screen._side).has("Fig's outfit"), "its outfit")
+	await _press("choose")
+	await _press("choose")
+	_expect(familiar.cosmetics == {&"head": &"copper_goggles"}, "goggles on its head")
+	await _press("down")
+	await _press("choose")
+	_expect(_texts(_screen._rows[0]).has("On Pip"), "the neckerchief is on Pip")
+	await _press("choose")
+	_expect(familiar.cosmetics.size() == 2 and pip.cosmetics.is_empty(), "the familiar takes it")
+	_expect(_screen._familiar_card._outfit.cosmetics == familiar.cosmetics, "seen on its card")
+	_expect(Familiar.new(_saved().world).cosmetics == familiar.cosmetics, "the outfit is saved")
+	_expect(_names(_session.party) == party, "it takes no place in the party")
+	await _press("up")
+	await _press("choose")
+	await _press("choose")
+	_expect(familiar.cosmetics.size() == 1, "taken off")
+	await _press("back")
+	_expect(_focused().text == "OUTFIT", "back to OUTFIT")
+	await _press("back")
+	_expect(_focused() == _screen._familiar_card, "then to its card")
+	await _press("back")
+	_expect(not _screen.visible, "and out")
+	_session.dress(pip, &"green_neckerchief")
 
 
 ## USE in the satchel leads to the same screen and back.
@@ -291,6 +347,7 @@ func _test_restart() -> void:
 	_main.free()
 	await _start()
 	_expect(_names(_session.party + _session.sanctuary) == names, "everyone is where they were")
+	_expect(_session.familiar.called() == "Fig", "the familiar kept its name")
 	_expect(_main.world.get_node("Clinic").inside.guests.size() == _session.sanctuary.size(), "all of them can be seen")
 
 
@@ -315,6 +372,12 @@ func _test_mouse() -> void:
 	await _click(_screen._rows[0])
 	await _click(_screen._rows[0])
 	_expect(_session.party[1].cosmetics.size() == 1, "an outfit by mouse")
+	await _click(_screen._familiar_card)
+	_expect(_screen._mode == PartyScreen.Mode.DETAILS and _screen._selected == PartyScreen.FAMILIAR, "the familiar by mouse")
+	await _click(_screen._rows[1])
+	await _click(_screen._rows[1])
+	await _click(_screen._rows[0])
+	_expect(_session.familiar.cosmetics.size() == 1, "and its outfit")
 	await _press("back")
 	await _press("party")
 
@@ -346,6 +409,13 @@ func _test_everything_fits() -> void:
 					row.grab_focus()
 					await _settle()
 					_check_frame("%s %s" % [definition.id, row.text])
+	_session.familiar.rename("WWWWWWWWWWWW")
+	_session.world_state.set_fact(&"adaptation_glow", true)
+	_screen.open_party()
+	_screen._familiar_card.grab_focus()
+	await _settle()
+	_check_frame("familiar")
+	_expect(_texts(_screen._side).has("Learned: Glow"), "what it has learned")
 	_screen.open_sanctuary()
 	await _settle()
 	_check_frame("sanctuary")
@@ -356,7 +426,7 @@ func _test_everything_fits() -> void:
 	_screen.hide()
 	_main._open_inventory()
 	for item in ContentCatalog.items():
-		_main.inventory.show_status("No companion can wear %s yet. Befriend a Nokomon first." % item.display_name)
+		_main.inventory.show_status("Wwwwwwwwwwww now wears the %s. Mmmmmmmmmmmm gave it up." % item.display_name)
 		await _settle()
 		var footer := _main.inventory._status_label.get_parent() as Control
 		_expect(_window().encloses(footer.get_parent_control().get_global_rect()), "the satchel's footer is on the screen")
@@ -369,6 +439,8 @@ func _check_frame(what: String) -> void:
 	var footer := _screen._status.get_parent().get_parent() as Control
 	_expect(footer.get_global_rect().end.y <= 720.0 - 18.0, "%s: the footer stays in place" % what)
 	_expect(_screen._side.get_parent_control().get_global_rect().end.x <= 1280.0 - 28.0, "%s: the right side stays in place" % what)
+	_expect(_window().encloses(_screen._familiar_card.get_global_rect()), "%s: the familiar's card is on the screen" % what)
+	_expect(_screen._familiar_card._name.get_global_rect().end.x < _screen._familiar_card.get_global_rect().end.x, "%s: its name fits" % what)
 	for card in _screen._cards:
 		var needed := card._content.get_combined_minimum_size()
 		_expect(needed.x <= card.size.x and needed.y <= card.size.y, "%s: card %d holds %s in %s" % [what, card.place, needed, card.size])

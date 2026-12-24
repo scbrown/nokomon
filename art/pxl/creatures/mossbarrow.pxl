@@ -3,13 +3,13 @@
 // The light comes from the top left. An outline is its shape moved one pixel each way.
 {type:'palette',name:'mossbarrow',colors:{
   _:'transparent',
-  body_outline:'#172422', moss:'#6f9d55', moss_light:'#bdd28c', moss_shadow:'#396858',
-  foot_outline:'#172422', foot:'#6f9d55', foot_light:'#bdd28c', foot_shadow:'#396858',
+  body_outline:'#172422', moss:'#6f9d55', moss_light:'#bdd28c', moss_shadow:'#285f52',
+  foot_outline:'#172422', foot:'#6f9d55', foot_light:'#bdd28c', foot_shadow:'#285f52',
   crown_outline:'#172422', crown:'#6f9d55', crown_light:'#bdd28c',
   mound_outline:'#172422', mound:'#926741', mound_light:'#bd8b57', mound_shadow:'#5a4534', pebble:'#d8b27b',
   turf:'#6f9d55', turf_light:'#bdd28c',
   trunk_outline:'#172422', trunk:'#9b5a36', trunk_light:'#bd8b57',
-  leaves_outline:'#172422', leaves:'#6f9d55', leaves_light:'#bdd28c', leaves_shadow:'#396858',
+  leaves_outline:'#172422', leaves:'#6f9d55', leaves_light:'#bdd28c', leaves_shadow:'#285f52',
   eye:'#172422', eye_glint:'#f3e6bd', mouth:'#172422', cheek:'#ffd16a'}}
 
 {type:'sprite',name:'mossbarrow_idle_0',size:[48,48],palette:'mossbarrow',

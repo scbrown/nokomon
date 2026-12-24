@@ -57,7 +57,7 @@ func capture() -> void:
 	for id: StringName in _outfit(1).values():
 		vole.wear(id)
 	main.session.add_friend(vole)
-	main.world.dress_creature("Cindervole", vole.cosmetics)
+	main.session.swap_places(0, main.session.party.size() - 1)
 	main.world.start_encounter(main.world.creature_named("Cindervole"))
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame

@@ -1,14 +1,19 @@
 class_name AttachmentPoints
 extends RefCounted
-## Creature attachment points for cosmetics, generated from the Pixelsrc
-## sources by scripts/build_pixel_assets.py.
+## Attachment points for cosmetics, of the creatures and the familiar, generated
+## from the Pixelsrc sources by scripts/build_pixel_assets.py.
 ##
 ## A creature animation has one track per point (head, neck): one position per
 ## frame in battle texture pixels, or null where the frame hides the point. An
 ## accessory names the point it attaches to and its own origin, the pixel of
 ## the accessory that sits on the point.
+##
+## The familiar is no creature. It has animations for each direction, and some
+## accessories have a second picture for a wearer that turns its back.
 
 const DATA_PATH := "res://assets/gen/creature_points.json"
+## Stands in the place of a creature ID.
+const FAMILIAR := &"familiar"
 
 static var _data: Dictionary = {}
 
@@ -33,10 +38,11 @@ static func accessory_ids() -> Array:
 static func point(
 	creature_id: StringName, animation: StringName, frame: int, point_name: StringName
 ) -> Variant:
-	var tracks: Dictionary = data().get("creatures", {}).get(String(creature_id), {}).get(
-		String(animation), {}
+	var animations: Dictionary = (
+		data().get("familiar", {}) if creature_id == FAMILIAR
+		else data().get("creatures", {}).get(String(creature_id), {})
 	)
-	var track = tracks.get(String(point_name))
+	var track = animations.get(String(animation), {}).get(String(point_name))
 	if not track is Array or frame < 0 or frame >= track.size() or track[frame] == null:
 		return null
 	return Vector2i(int(track[frame][0]), int(track[frame][1]))
@@ -47,13 +53,25 @@ static func point(
 static func accessory_position(
 	creature_id: StringName, animation: StringName, frame: int, accessory_id: StringName
 ) -> Variant:
-	var accessory = data().get("accessories", {}).get(String(accessory_id))
-	if not accessory is Dictionary:
+	var point_name := accessory_point(accessory_id)
+	if point_name.is_empty():
 		return null
-	var at = point(creature_id, animation, frame, StringName(accessory["point"]))
+	var at = point(creature_id, animation, frame, point_name)
 	if at == null:
 		return null
-	return at - Vector2i(int(accessory["origin"][0]), int(accessory["origin"][1]))
+	var origin: Array = _anchor(accessory_id, animation)["origin"]
+	return at - Vector2i(int(origin[0]), int(origin[1]))
+
+
+## Is this known accessory seen from behind, and does it look different there?
+static func _shows_back(accessory_id: StringName, animation: StringName) -> bool:
+	return String(animation).ends_with("_up") and data()["accessories"][String(accessory_id)].has("back")
+
+
+## Origin and size of the picture of a known accessory in that animation.
+static func _anchor(accessory_id: StringName, animation: StringName) -> Dictionary:
+	var accessory: Dictionary = data()["accessories"][String(accessory_id)]
+	return accessory["back"] if _shows_back(accessory_id, animation) else accessory
 
 
 static func accessory_texture_path(accessory_id: StringName) -> String:
@@ -67,7 +85,8 @@ static func accessory_point(accessory_id: StringName) -> StringName:
 
 
 ## Where worn cosmetics are drawn when the creature texture fills `rect`:
-## [[accessory_id, Rect2], ...] in point order, skipping hidden points.
+## [[picture, Rect2], ...] in point order, skipping hidden points. The picture is
+## the accessory ID, with _back behind it when the accessory shows its back.
 static func cosmetic_rects(
 	rect: Rect2,
 	texture_size: Vector2,
@@ -88,11 +107,12 @@ static func cosmetic_rects(
 	for point_name in points:
 		var accessory := StringName(cosmetics.get(StringName(point_name), cosmetics.get(point_name, &"")))
 		var at = accessory_position(creature_id, animation, frame, accessory)
-		var size = data().get("accessories", {}).get(String(accessory), {}).get("size")
-		if at == null or not size is Array:
+		if at == null:
 			continue
+		var size: Array = _anchor(accessory, animation)["size"]
 		var accessory_size := Vector2(float(size[0]), float(size[1]))
-		result.append([accessory, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
+		var picture := StringName(accessory + "_back") if _shows_back(accessory, animation) else accessory
+		result.append([picture, Rect2(rect.position + Vector2(at) * scale, accessory_size * scale)])
 	return result
 
 

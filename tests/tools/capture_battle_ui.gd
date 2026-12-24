@@ -62,8 +62,8 @@ func _build_parts(view: Control) -> void:
 	for id: String in ["mossling", "cindervole", "gloamoth", "brackenewt"]:
 		_picture(view, load("res://assets/gen/%s_idle_0.png" % id), Vector2(x, 6))
 		x += 36
-	_picture(view, load("res://assets/gen/town_fence.png"), Vector2(x, 12))
-	_picture(view, load("res://assets/gen/town_clinic.png"), Vector2(x + 22, 2))
+	_picture(view, load("res://assets/gen/scenery_fence.png"), Vector2(x, 12))
+	_picture(view, load("res://assets/gen/scenery_clinic.png"), Vector2(x + 22, 2))
 	for i in 3:
 		var bar := Rect2(262, 8 + i * 14, 120, 10)
 		_hp_bar(view, bar, [1.0, 0.45, 0.18][i])

@@ -14,5 +14,5 @@ id = &"undertow"
 display_name = "Undertow"
 description = "Pulls hard. Hits twice as hard if the opponent is switching out."
 affinity = &"Water"
-power = 8
+power = 11
 effects = Array[ExtResource("2")]([SubResource("effect_1")])

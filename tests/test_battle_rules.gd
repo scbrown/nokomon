@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_dual_affinities()
 	_test_damage()
 	_test_stages()
+	_test_a_stage_is_worth_the_same_for_every_technique()
 	_test_status_hp_loss()
 	if failures == 0:
 		print("Battle rules tests passed.")
@@ -89,7 +90,8 @@ func _test_damage() -> void:
 	var attacker := CreatureInstance.new(_definition(&"Plant", 13, 10), 5)
 	var defender := CreatureInstance.new(_definition(&"Water", 10, 11), 4)
 	_expect(BattleRules.technique_damage(8, attacker, defender, 2.0) == 22, "(8 + 18 - 15) x 2")
-	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 1.5) == 20, "attack 18 x 1.5")
+	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 1.5) == 17, "one attack stage adds half to 11")
+	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 2.0 / 3.0) == 7, "one stage down takes a third off")
 	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 1.0, 1.5) == 7, "one defense stage takes a third off 11")
 	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 1.0, 2.0) == 6, "two take off half")
 	_expect(BattleRules.technique_damage(8, attacker, defender, 1.0, 1.0, 2.0 / 3.0) == 17, "one stage down adds half")
@@ -102,6 +104,25 @@ func _test_stages() -> void:
 	var expected := {-9: 0.4, -3: 0.4, -2: 0.5, -1: 2.0 / 3.0, 0: 1.0, 1: 1.5, 2: 2.0, 3: 2.5, 9: 2.5}
 	for stage: int in expected:
 		_expect(is_equal_approx(BattleRules.stage_factor(stage), expected[stage]), "stage %d" % stage)
+
+
+## Weak or strong, a technique keeps the same share of its damage, whether the
+## stage is the attacker's or the defender's. Only rounding differs.
+func _test_a_stage_is_worth_the_same_for_every_technique() -> void:
+	var attacker := CreatureInstance.new(_definition(&"Plant", 11, 10), 5)
+	var defender := CreatureInstance.new(_definition(&"Water", 10, 12), 5)
+	for power in range(2, 15):
+		var plain := BattleRules.technique_damage(power, attacker, defender, 2.0)
+		for stage in range(-BattleRules.MAX_STAGE, BattleRules.MAX_STAGE + 1):
+			var factor := BattleRules.stage_factor(stage)
+			var by_attack := BattleRules.technique_damage(power, attacker, defender, 2.0, factor)
+			var by_defense := BattleRules.technique_damage(power, attacker, defender, 2.0, 1.0, factor)
+			_expect(absf(by_attack - plain * factor) <= 0.5, "power %d at attack stage %d: %d of %d" % [power, stage, by_attack, plain])
+			_expect(absf(by_defense - plain / factor) <= 0.5, "power %d at defense stage %d: %d of %d" % [power, stage, by_defense, plain])
+	# The case that showed the fault: 16 damage became 2 at stage -3.
+	var weak := BattleRules.technique_damage(9, attacker, defender, 2.0)
+	_expect(weak == 16, "a weak technique: %d" % weak)
+	_expect(BattleRules.technique_damage(9, attacker, defender, 2.0, BattleRules.stage_factor(-3)) == 6, "keeps two fifths at stage -3")
 
 
 func _test_status_hp_loss() -> void:

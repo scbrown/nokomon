@@ -133,6 +133,21 @@ func _test_cosmetics() -> void:
 	var ampust := CreatureInstance.new(AMPUST, 5)
 	_expect(not session.dress(ampust, &"copper_goggles") and session.wearer_of(&"copper_goggles") == away, "refused without a place for it")
 
+	# The familiar shares the same things, and its outfit is saved.
+	_expect(session.dress(session.familiar, &"copper_goggles") and away.cosmetics.is_empty(), "the familiar takes the goggles")
+	_expect(session.wearer_of(&"copper_goggles") == session.familiar, "and is their wearer")
+	session.dress(session.familiar, &"knitted_scarf")
+	_expect(Familiar.new(session.world_state).cosmetics == {&"head": &"copper_goggles", &"neck": &"knitted_scarf"}, "kept in the world state")
+	_expect(session.party.size() == 6 and session.sanctuary.size() == 1, "without a place in the party")
+	session.undress(session.familiar, &"neck")
+	_expect(Familiar.new(session.world_state).cosmetics.size() == 1, "taken off")
+	session.dress(away, &"copper_goggles")
+	_expect(session.familiar.cosmetics.is_empty() and Familiar.new(session.world_state).cosmetics.is_empty(), "and given up")
+	var odd := WorldState.new()
+	odd.set_fact(&"familiar_head", "crown")
+	odd.set_fact(&"familiar_neck", "bowler_hat")
+	_expect(Familiar.new(odd).cosmetics.is_empty(), "nothing unknown, and nothing on the wrong point")
+
 	# An older save, where two friends wear the same goggles.
 	first.wear(&"copper_goggles")
 	var folder := DirAccess.create_temp("nokomon_doubles_test")

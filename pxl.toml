@@ -50,26 +50,6 @@ scale = 1
 sprite = "gloamoth_idle_1"
 out = "assets/gen/gloamoth_idle_1.png"
 
-[[images]]
-scale = 1
-sprite = "town_house"
-out = "assets/gen/town_house.png"
-
-[[images]]
-scale = 1
-sprite = "town_clinic"
-out = "assets/gen/town_clinic.png"
-
-[[images]]
-scale = 1
-sprite = "town_rail"
-out = "assets/gen/town_rail.png"
-
-[[images]]
-scale = 1
-sprite = "town_fence"
-out = "assets/gen/town_fence.png"
-
 
 [[images]]
 scale = 1
@@ -110,6 +90,26 @@ out = "assets/gen/familiar_portrait_glow.png"
 scale = 1
 sprite = "cold_locomotive"
 out = "assets/gen/cold_locomotive.png"
+
+[[images]]
+scale = 1
+sprite = "copper_goggles_back"
+out = "assets/gen/copper_goggles_back.png"
+
+[[images]]
+scale = 1
+sprite = "green_neckerchief_back"
+out = "assets/gen/green_neckerchief_back.png"
+
+[[images]]
+scale = 1
+sprite = "brass_bell_collar_back"
+out = "assets/gen/brass_bell_collar_back.png"
+
+[[images]]
+scale = 1
+sprite = "knitted_scarf_back"
+out = "assets/gen/knitted_scarf_back.png"
 #
 #
 #
@@ -546,16 +546,6 @@ out = "assets/gen/newt_tracks.png"
 
 [[images]]
 scale = 1
-sprite = "lamp_dark"
-out = "assets/gen/lamp_dark.png"
-
-[[images]]
-scale = 1
-sprite = "lamp_lit"
-out = "assets/gen/lamp_lit.png"
-
-[[images]]
-scale = 1
 sprite = "lamp_light"
 out = "assets/gen/lamp_light.png"
 
@@ -975,7 +965,7 @@ out = "assets/gen/sanctuary_straw.png"
 
 [[images]]
 scale = 1
-sprite = "sanctuary_tree"
+composition = "sanctuary_tree"
 out = "assets/gen/sanctuary_tree.png"
 #
 #

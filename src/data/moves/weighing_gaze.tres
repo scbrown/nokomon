@@ -7,13 +7,13 @@
 script = ExtResource("2")
 kind = 5
 on_self = true
-amount = 2.0
+amount = 3.0
 
 [resource]
 script = ExtResource("1")
 id = &"weighing_gaze"
 display_name = "Weighing Gaze"
-description = "Judges the next blow. If it is struck this turn, its next technique hits twice as hard."
+description = "Judges the next blow. If it is struck this turn, its next technique hits three times as hard."
 affinity = &"Ghost"
 is_instinct = true
 priority = 2
