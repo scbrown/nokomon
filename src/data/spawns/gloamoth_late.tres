@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"gloamoth_late"
 creature = &"gloamoth"
 position = Vector2(1670, 330)
+whereabouts = "north of the pool"
 lowest_level = 6
 highest_level = 8
 home = Rect2(1440, 100, 440, 320)

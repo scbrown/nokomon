@@ -56,10 +56,13 @@ class Route:
 			levels[spawn.id] = spawn.lowest_level
 			meetings[spawn.id] = 0
 
-	## Brackenewt joins at the pool without a battle, and without EXP for anyone.
+	## Brackenewt joins at the pool without a battle. The one who leads gets the EXP
+	## of a fighter.
 	func clear_the_pool() -> void:
 		if party.size() < size:
-			party.append(CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), levels[&"brackenewt"]))
+			var newt := CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), levels[&"brackenewt"])
+			grow([party[0]], [newt], BattleState.Kind.WILD)
+			party.append(newt)
 
 	## Meet whoever was met least, the nearest to the town first, but not always.
 	## False when nobody is left.

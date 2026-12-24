@@ -43,7 +43,11 @@ func _run() -> void:
 	await _press(KEY_F)
 	await _save("4-own-name")
 	await _press(KEY_ENTER)
-	await _save("5-joined")
+	await _wait(1.5)
+	await _save("5-experience")
+	while _main.progress.visible:
+		await _press(KEY_F)
+	await _save("6-joined")
 	quit()
 
 
