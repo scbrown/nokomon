@@ -302,6 +302,8 @@ func _test_sanctuary() -> void:
 	var middle := ClinicInside.at(Vector2(180, 40))
 	for area: Rect2 in ClinicInside.OPEN_TO_THE_SKY:
 		_expect(Rect2(ClinicInside.at(area.position), area.size * ExplorationWorld.PIXEL) in daylight.shaded_places(), "the hour falls on %s" % area)
+	var clearing := Rect2(GladeInside.at(GladeInside.AROUND.position), GladeInside.AROUND.size * ExplorationWorld.PIXEL)
+	_expect(clearing in daylight.shaded_places(), "and on the clearing in the thicket")
 	clinic._put_player(middle, "down")
 	await _physics(240)
 	_expect(daylight._shown_radius == 0.0 and not _is_lit(daylight, middle), "no light without a glow")

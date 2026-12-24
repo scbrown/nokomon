@@ -18,6 +18,7 @@ const BATTLED := "journal_battled_"
 const FRIEND := "journal_friend_"
 ## Seconds of walking together, at most TRAVEL_SECONDS.
 const TRAVELLED := "journal_travelled_"
+const SHELTERED := "journal_sheltered_"
 ## And one of HOURS between the two, such as journal_hours_asleep_mossling.
 const HOURS_SEEN := "journal_hours_%s_"
 
@@ -32,6 +33,7 @@ const PLACES: Dictionary[String, String] = {
 	# In saves from before the farms could be walked to.
 	"lane": "At the farms",
 	"friends": "Among your friends",
+	"shelter": "In its hiding place in south Fernwood",
 }
 ## How it was met.
 const WAYS: Dictionary[String, String] = {
@@ -41,6 +43,7 @@ const WAYS: Dictionary[String, String] = {
 	"reached": "You walked up to it.",
 	"charged": "It hunted you and charged.",
 	"helped": "You helped it, and it stayed with you.",
+	"asleep": "You found it asleep, and let it sleep.",
 	"watched": "It came to you while you kept quite still.",
 	"grew": "One of your friends grew into it.",
 	"rival": "Corin Vale sent it out against you.",
@@ -107,6 +110,11 @@ func knows_what_hurts(species: StringName) -> bool:
 
 func has_befriended(species: StringName) -> bool:
 	return _fact(FRIEND, species, false) == true
+
+
+## Whether it was seen asleep in its hiding place.
+func has_sheltered(species: StringName) -> bool:
+	return _fact(SHELTERED, species, false) == true
 
 
 ## Nothing is left to learn. Nobody befriends a species that never joins anyone, so
@@ -236,6 +244,12 @@ func note_watched(species: StringName) -> void:
 		_facts.set_fact(WATCHED + species, true)
 		noted.emit("Field Journal: you have noted how %s lives." % _name(species))
 		_tell_if_full(species)
+
+
+func note_sheltered(species: StringName) -> void:
+	if not has_sheltered(species):
+		_facts.set_fact(SHELTERED + species, true)
+		noted.emit("Field Journal: you know now where %s sleeps." % _name(species))
 
 
 ## `habit` is a key of HOURS. The page is as full without it, so nobody has to wait for

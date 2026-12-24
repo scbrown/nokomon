@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-44 lines, 3160 letters, about 4 minutes.
+46 lines, 3281 letters, about 4 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -21,6 +21,8 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/rest` | 47 | 4 | Let your tired friends rest at the town clinic. |
 | `narration/guide/rival` | 58 | 5 | Talk to Corin Vale where the path leaves town to the east. |
 | `narration/guide/sluice` | 60 | 5 | The roots have let go. Walk on to the far end of the Hollow. |
+| `narration/guide/moss` | 61 | 5 | Keep still on the moss in south Fernwood, beside your prints. |
+| `narration/guide/shelter` | 60 | 5 | In the morning, stand still by the prints before the Hollow. |
 | `narration/guide/farms` | 60 | 5 | Walk west out of Brassleaf, past the signpost, to the farms. |
 | `narration/guide/landmarks` | 59 | 5 | Look closely at what stands out at the farms, west of town. |
 | `narration/guide/free_play` | 61 | 5 | Look around Brassleaf and Fernwood, and see what has changed. |

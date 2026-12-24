@@ -6,7 +6,7 @@ and which test holds it. Tests are in `tests/` and named without `test_` and `.g
 code is in `src/`. **Closed** marks a gap that was found and closed with this table,
 **missing** a promise that the game does not keep yet. `test_rules_table.py` checks that
 every file named here exists, but not that a line is true: whoever changes a rule changes
-its line. Every line was last read against the game in December 2026, after the icehouse.
+its line. Every line was last read against the game in December 2026, after the tracks.
 
 ## Closed
 
@@ -28,7 +28,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | The design page said that a gamepad can only accept a suggested name. | The page tells of the board of letters. | `dialogue_box` |
 | There was no time of day and no weather, so creatures behaved according to species and home only. | Days, nights and one shower a day. Some sleep, seek shelter, hunt nobody at night, or come only then or in the rain. [Pictures](../time-and-weather/README.md) | `time_and_weather`, `wild_creatures` |
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
-| The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) | `burrow` |
+| The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
 | A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Picture](../time-and-weather/sanctuary-night-glow.png) | `time_and_weather` |
 | Only a battle told what hurts a creature. Seven kinds can be won without one, and their pages in the journal stayed open for a player who battles nobody. | A long walk with a friend in the party tells it, too. [Picture](../journal/travelled.png) | `field_journal` |
 
@@ -43,7 +43,7 @@ The game does not do these. None is a part of the first playable prototype in
 | A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
 | Choices change routes and later conflicts. | Town, pool, creatures and what people say change. The rival no longer battles. No route changes. At the farms both states of the old path are built, but nothing in the game chooses between them yet. |
-| Swimming, gliding, tracking, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow and to dig, and nothing else. |
+| Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
 | Relationships with communities and conservation-minded groups. | None yet. |
 | Dragon creatures. | None yet. The table of affinities is complete. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
@@ -72,7 +72,8 @@ The game does not do these. None is a part of the first playable prototype in
 | A soaked creature takes half as much again from Electric, and the battle says so | `battle/engine/battle_fighter.gd`, `battle/battle_text.gd` | `battle_engine` |
 | Treats are used up, never heal, and befriending is no defeat | `battle/battle_screen.gd`, `battle/engine/battle_state.gd` | `battle_engine`, `battle_screen`, `save_continue` |
 | The familiar goes along, takes no place, never battles | `game/familiar.gd`, `world/features/familiar.gd` | `game_session`, `familiar` |
-| Adaptations are learned for good and never equipped: the glow and digging | `world/features/familiar.gd`, `world/features/burrow.gd` | `familiar`, `burrow` |
+| Adaptations are learned for good and never equipped: the glow, digging and tracking | `world/features/familiar.gd`, `world/features/burrow.gd`, `world/features/tracking.gd` | `familiar`, `burrow`, `tracking` |
+| Creatures leave tracks where they really walk; age and rain wear them away | `game/track_log.gd`, `world/features/footprints.gd` | `tracking` |
 | Each species has a call; places, blows and menus are heard | `audio/sound.gd`, `data/creatures/` | `sound` (**closed**) |
 | Learning about creatures: a journal that fills by seeing, watching, battling, travelling together and befriending | `game/field_journal.gd`, `world/features/field_notes.gd` | `field_journal` |
 | The page of every friend who can be won without a battle can be filled without one | `game/field_journal.gd` | `field_journal` (**closed**) |

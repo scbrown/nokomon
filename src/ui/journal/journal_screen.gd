@@ -280,6 +280,11 @@ func _show_notes(species: CreatureDefinition) -> void:
 	if journal.has_watched(species.id):
 		_add(_right, &"InkLabel", species.habits)
 		_add(_right, &"InkLabel", species.diet)
+		if journal.has_sheltered(species.id):
+			_add(_right, &"InkLabel", species.shelter)
+		var taught := ContentCatalog.adaptation(species.adaptation_id)
+		if taught != null and session.world_state.get_fact(taught.fact()):
+			_add(_right, &"InkLabel", "It has taught %s: %s." % [session.familiar.called(), taught.display_name])
 	else:
 		_add(_right, &"PencilLabel", "Stand still near one and watch it for a while.")
 	_add_rule(_right)

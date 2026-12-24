@@ -43,6 +43,7 @@ learnset = Dictionary[StringName, int]({
 &"old_growth": 11
 })
 behavior = "curious"
+track = &"wet"
 battle_texture = ExtResource("2")
 face = Vector2i(16, 30)
 battle_idle = SubResource("SpriteFrames_idle")
