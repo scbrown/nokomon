@@ -23,9 +23,9 @@ given_name = "Datum"
 
 [sub_resource type="Resource" id="creature_4"]
 script = ExtResource("2")
-species = &"cindervole"
+species = &"brackenewt"
 level = 6
-given_name = "Ash"
+given_name = "Plumb"
 
 [resource]
 script = ExtResource("1")

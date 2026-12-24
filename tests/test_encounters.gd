@@ -116,7 +116,7 @@ func _test_rival() -> void:
 	for creature in _main.session.party:
 		creature.current_hp = 1
 	await _meet(PATH, false)
-	_expect(_heard.contains("Ash comes along") and _heard.contains("his four creatures"), "one more against six: " + _heard)
+	_expect(_heard.contains("Plumb comes along") and _heard.contains("his four creatures"), "one more against six: " + _heard)
 	_expect(_heard.contains("see the doctor") and not _heard.contains("I would wait"), "tired is not weak: " + _heard)
 	_main.session.party.resize(2)
 	_main.session.heal_party()

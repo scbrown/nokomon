@@ -29,7 +29,7 @@ const EXPLANATION: PackedStringArray = [
 const AGAIN: PackedStringArray = ["Everyone back on their feet? So are mine, and they come in the same order."]
 ## When six come against him, somebody else wants to battle, too.
 const FULL_PARTY: PackedStringArray = [
-	"Six of you! Then Ash comes along as well. She is Clinker's sister and will not be left out.",
+	"Six of you! Then Plumb comes along as well. She finds water where I only find maps.",
 ]
 ## What he would do. He turns nobody away for it.
 const WOULD_WAIT := {

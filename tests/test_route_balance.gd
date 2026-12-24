@@ -335,7 +335,7 @@ func _test_just_joined() -> void:
 			route.shuffle()
 			won[more] += int(route.battle(corin.create_party(route.party.size()), corin.kind) == &"won")
 	print("\nSix who only just joined beat Corin in %d of %d first tries, after four more battles in %d" % [won[0], ROUTES, won[4]])
-	_expect(won[0] <= ROUTES * 0.4, "six untrained ones mostly lose to Corin: %d" % won[0])
+	_expect(won[0] <= ROUTES * 0.2, "six untrained ones mostly lose to Corin: %d" % won[0])
 	_expect(won[4] >= ROUTES * GOOD_ODDS, "six with some practice win: %d" % won[4])
 
 

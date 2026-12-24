@@ -38,7 +38,7 @@ change it.
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
   Srmimilghel, at levels 6, 5 and 6. Against six that are fit to battle he brings a
-  fourth, Clinker's sister Ash, a Cindervole at level 6, and says so: otherwise six
+  fourth, Plumb the Brackenewt at level 6, and says so: otherwise six
   friends who have only just joined would beat him at the first try. He waits on the
   path, can always be walked
   around, and only talks until the player has two creatures fit to battle. After
