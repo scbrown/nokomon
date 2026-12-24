@@ -28,8 +28,8 @@ const LINES: Dictionary[StringName, String] = {
 	RIVAL: "Corin Vale waits where the path leaves Brassleaf.",
 	HOLLOW: "The Hollow in the east is dark, but {name} glows now.",
 	SLUICE: "The Hollow is calm. Its far roots have drawn back.",
-	BURROW: "{name} keeps looking at the stones on a burrow by the town.",
-	TUNNEL: "{name} sniffs at an old stump, north where the trees are thick.",
+	BURROW: "{name} keeps going back to a stony burrow near town.",
+	TUNNEL: "{name} sniffs at an old stump among the trees up north.",
 	FREE_PLAY: "Brassleaf and Fernwood go on. There is still much to see.",
 }
 

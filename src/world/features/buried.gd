@@ -17,7 +17,7 @@ const TELL_SECONDS := 3.0
 const TOO_DEEP := "Somebody turned the earth here, long ago. It is packed too hard for your hands."
 const FINDS: Array[Dictionary] = [
 	{
-		"id": "winter_seeds", "place": Vector2(1035, 798), "item": &"honeyed_seed", "count": 2,
+		"id": "winter_seeds", "place": Vector2(900, 627), "item": &"honeyed_seed", "count": 2,
 		"line": "Seeds in a scrap of cloth, still sweet. Somebody put them by for a winter and forgot where.",
 	},
 	{

@@ -58,6 +58,9 @@ static func place_at(ear: Vector2, world_state: WorldState) -> StringName:
 			return &"clinic"
 		ClinicInside.Area.SANCTUARY:
 			return &"fernwood"
+	# As dark and as far from everybody as the Hollow.
+	if DenInside.has_place(ear):
+		return &"hollow"
 	var goes_to := WaterDecision.made(world_state)
 	if ear.distance_to(POOL_MIDDLE) < POOL_REACH:
 		if goes_to == WaterDecision.TOWN:
@@ -110,6 +113,10 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
+		Familiar.BURROW_FACT:
+			Sound.play(&"battle/friend")
+		&"burrow_stones_cleared", &"tunnel_open":
+			Sound.play(&"world/snag")
 		WaterDecision.FACT:
 			var is_town := WaterDecision.made(session.world_state) == WaterDecision.TOWN
 			Sound.play(&"world/water_town" if is_town else &"world/water_pool")

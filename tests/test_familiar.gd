@@ -86,6 +86,8 @@ func _following() -> void:
 	_expect(drawn[0] > 0, "its outfit is drawn anew")
 	main.session.save()
 
+	# The burrow in the meadow would call it away; test_burrow.gd looks at that.
+	main.world.get_node("Burrow").set_physics_process(false)
 	# It sets off after the player, follows round a corner and rests.
 	var before: Vector2 = familiar.companion.position
 	main.world.place_player(before + Vector2(51, 0))

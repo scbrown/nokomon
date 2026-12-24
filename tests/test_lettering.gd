@@ -151,7 +151,7 @@ func _test_naming() -> void:
 	_answer()
 	var naming := NamingBox.new()
 	_main.dialogue.get_parent().add_child(naming)
-	naming.ask("What will you call it?", LONGEST_NAME, DialogueBox.FAMILIAR)
+	naming.ask("What will you call it?", LONGEST_NAME, Familiar.PORTRAITS[""])
 	await _settle()
 	await _check_prompts(naming, "naming")
 	_check_looks(naming)

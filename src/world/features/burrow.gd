@@ -22,6 +22,8 @@ const VOLE_DIGS := Vector2(6, -9)
 const VOLE_RESTS := Vector2(66, -24)
 ## Beside the burrow, where the familiar sits or digs.
 const FAMILIAR_PLACE := Vector2(-84, 12)
+## Nobody walks over the mound.
+const BASE := Rect2(-57, -24, 114, 45)
 
 ## The familiar runs ahead from here, and comes back when the player is farther off.
 const NEAR := 240.0
@@ -116,6 +118,10 @@ func interact(player_position: Vector2) -> bool:
 	else:
 		_tell("The burrow", LOOKED_AT[_cleared()])
 	return true
+
+
+func blocks(position_value: Vector2) -> bool:
+	return BASE.has_point(position_value - PLACE)
 
 
 func _physics_process(delta: float) -> void:

@@ -32,7 +32,7 @@ func _run() -> void:
 	var buried := _main.world.get_node("Buried")
 	var tunnel := _main.world.get_node("Tunnel")
 
-	_stand_at(Buried.FINDS[0].place + Vector2(-6, 27), "up")
+	_stand_at(Buried.FINDS[0].place + Vector2(6, 42), "up")
 	await _press(KEY_F)
 	await _save("0-turned-earth")
 	await _talk()
@@ -65,7 +65,9 @@ func _run() -> void:
 	await _wait(0.8)
 	await _save("8-found")
 
-	_stand_at(DenInside.STUMP + Vector2(24, 105), "up")
+	# Its neighbors would stand in the picture.
+	_main.world._wild.set_physics_process(false)
+	_stand_at(DenInside.STUMP + Vector2(-66, 54), "up")
 	await _until(func() -> bool: return tunnel._dug > 1.4)
 	await _save("9-opening-the-stump")
 	await _until(func() -> bool: return _main.dialogue.visible)

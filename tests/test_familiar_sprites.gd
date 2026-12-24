@@ -57,7 +57,9 @@ func _check_digging(plain: SpriteFrames, glow: SpriteFrames) -> void:
 				var clean := _pose(before, name, index)
 				var earthy := _pose(after, name, index)
 				var label := "%s %s %d" % [look[1], name, index]
-				_expect(_count(clean, EARTH) == 0 and _count(earthy, EARTH) > 0, label + " has earth on its paws")
+				# Curled up with its back to the player, it hides its paws.
+				var has_paws := name != &"rest_up"
+				_expect(_count(clean, EARTH) == 0 and (_count(earthy, EARTH) > 0) == has_paws, label + " has earth on its paws")
 				_expect(_lit(clean) == _lit(earthy), label + " keeps its light")
 				_expect(_same_shape(clean, earthy), label + " keeps its shape")
 	for direction: String in DIRECTIONS:

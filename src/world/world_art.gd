@@ -12,6 +12,7 @@ const SIGN_LETTERS: LabelSettings = preload("res://src/ui/theme/sign_letters.tre
 const EARTH: Array[Color] = [Color("#926741"), Color("#bd8b57"), Color("#5a4534")]
 ## A clod of earth is in the air for so long.
 const CLOD_SECONDS := 0.45
+const CLODS := 14
 
 
 ## Something that stands. `feet` is the middle of its lower edge, and the world
@@ -74,15 +75,15 @@ static func _draw_line(canvas: CanvasItem, at: Vector2, text: String, color: Col
 ## `side` is -1 or 1, the way it is thrown.
 static func draw_clods(canvas: CanvasItem, from: Vector2, side: float, seconds: float) -> void:
 	var pixel := float(ExplorationWorld.PIXEL)
-	for index in 9:
-		var since := seconds - index * CLOD_SECONDS / 9.0
+	for index in CLODS:
+		var since := seconds - index * CLOD_SECONDS / CLODS
 		if since < 0.0:
 			continue
 		var way := fmod(since, CLOD_SECONDS) / CLOD_SECONDS
 		var far := 30.0 + 13.0 * (index % 4)
 		var high := 42.0 + 15.0 * (index % 3)
 		var at := from + Vector2(side * far * way, -4.0 * high * way * (1.0 - way))
-		var size := Vector2.ONE * pixel * (2 if index % 3 == 0 else 1)
+		var size := Vector2.ONE * pixel * (1 if index % 3 == 0 else 2)
 		canvas.draw_rect(Rect2(at.snappedf(pixel), size), EARTH[index % EARTH.size()])
 
 

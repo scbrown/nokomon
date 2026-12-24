@@ -41,7 +41,8 @@ func _run() -> void:
 
 ## Without the lesson nothing gives way, and nothing is lost by trying.
 func _before() -> void:
-	var find: Dictionary = Buried.FINDS[0]
+	# One that is far from the burrow, where the familiar has reasons of its own.
+	var find: Dictionary = Buried.FINDS[1]
 	var had := _count(find.item)
 	_main.world.place_player(find.place + Vector2(0, 20))
 	await _physics(200)
@@ -64,6 +65,11 @@ func _before() -> void:
 func _stones() -> void:
 	var burrow := _main.world.get_node("Burrow")
 	var player := _main.world.player
+	_main.world.place_player(BESIDE)
+	Input.action_press("move_up")
+	await _physics(40)
+	Input.action_release("move_up")
+	_expect(player.position.y > Burrow.PLACE.y + 20, "nobody walks over the burrow: %s" % player.position)
 	_main.world.place_player(BESIDE)
 	await _physics(4)
 	await _press(KEY_F)

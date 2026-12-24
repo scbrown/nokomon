@@ -487,7 +487,8 @@ steps follow the play-through above:
 The first one that holds counts, but a calm guardian leads straight to the sluice.
 The pool may be left out (**Proposal**). The burrow and the stump are no part of the
 story. The guide names them once the story is over; before that, only to those who have
-moved a stone, and then ahead of the rival (**Proposal**). A line hints and gives no orders, has at
+moved a stone, and then ahead of the pool and all that follows, because it is nearer and
+half done (**Proposal**). A line hints and gives no orders, has at
 most 62 letters so that it fits into the satchel, and says nothing of the decision.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place.
@@ -607,7 +608,7 @@ each of them.
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543; lamps at 468, 942 and 777, 936 | water decision, town side |
 | The burrow | 954, 705 | burrow, digging lesson |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
-| Buried things | 1035, 798; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
+| Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
