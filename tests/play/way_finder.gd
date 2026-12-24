@@ -5,6 +5,8 @@ extends RefCounted
 ## change. It looks at the area that the camera may show, so it works in a room too.
 
 const CELL := 12.0
+## No real place: the farms lie west of zero, so any small number could be one.
+const NO_CELL := Vector2i.MAX
 ## How much longer a way may be to stay clear of a creature.
 const NEAR_CREATURE := 6.0
 const CREATURE_ROOM := 96.0
@@ -67,7 +69,7 @@ func is_solid(place: Vector2, ask_bodies := true) -> bool:
 func way(from: Vector2, to: Vector2, reach: float) -> PackedVector2Array:
 	var start := _free_cell(from, 60.0)
 	var end := _free_cell(to, reach)
-	if start.x < 0 or end.x < 0:
+	if start == NO_CELL or end == NO_CELL:
 		return []
 	var path := _grid.get_point_path(start, end)
 	if path.is_empty():
@@ -78,10 +80,10 @@ func way(from: Vector2, to: Vector2, reach: float) -> PackedVector2Array:
 	return path.slice(1) if path.size() > 1 else path
 
 
-## The free cell nearest to a place, or one at -1 if none is within `reach`.
+## The free cell nearest to a place, or NO_CELL if none is within `reach`.
 func _free_cell(place: Vector2, reach: float) -> Vector2i:
 	var middle := Vector2i((place / CELL).floor())
-	var best := Vector2i(-1, -1)
+	var best := NO_CELL
 	var best_distance := maxf(reach, CELL)
 	var rings := ceili(best_distance / CELL)
 	for y in range(middle.y - rings, middle.y + rings + 1):

@@ -124,6 +124,11 @@ func _moves() -> Array[MoveDefinition]:
 	return result
 
 
+## Not in a trainer's battle, and not for somebody who is Rooted.
+func _may_withdraw() -> bool:
+	return screen.state.available_actions(0).any(func(action: BattleAction) -> bool: return action.kind == BattleAction.Kind.WITHDRAW)
+
+
 func _benched() -> Array[int]:
 	var result: Array[int] = []
 	for action: BattleAction in screen.state.available_actions(0):
@@ -225,7 +230,7 @@ func _choose(goal: Goal, turn: int) -> Dictionary:
 			var friend := _best_member()
 			if friend >= 0 and session.party[friend].current_hp > hardest_hit(foe, session.party[friend]) * 2:
 				return {"kind": SWITCH, "index": friend}
-			if is_wild and heal <= danger:
+			if is_wild and heal <= danger and _may_withdraw():
 				return {"kind": WITHDRAW}
 		if heal > danger and me.current_hp <= me.max_hp() * 0.6 and not _has_just_healed:
 			return {"kind": MOVE, "move": instinct}

@@ -49,14 +49,13 @@ with and battled. While the player stands still it walks back, settles, and afte
 seconds of stillness joins. A step begins it again, and so does standing on the nest.
 There is no limit to the tries.
 
-## The lane, for the time being
+## Where they live
 
-The farms are not built yet. Until then the creatures live in a lane west of Brassleaf
-(`west_lane.gd`): walk out of the town along the path or the rails. Like the clinic's
-rooms it is drawn far below the world, at `ExplorationWorld.LANE_CORNER`. Battles there
-are in the open, a game saved there goes on at the edge of the town, and a gate that is
-tied shut stands where the way to the farms will be. When the farms come, move the three
-spawns and `NEST` there and delete the lane.
+At the farms, see [farms.md](farms.md). Whoever becomes a friend has one place there and
+leaves it empty. The grown forms live there too: **Levinback** (level 8 to 10) by the rails
+east of the crossing and **Ringram** (7 to 9) at the mushroom ring. They refuse food, so a
+player still has to raise one, but both can be met and written down from the first visit
+(**Proposal**). None of the five comes into the farmyard.
 
-The satchel names the creatures of the lane after those on the way through Fernwood, so
-that nobody who follows the story is sent off to the side.
+The satchel names the creatures of the farms after those on the way through Fernwood, so
+that nobody who follows the story is sent off to the side. The guide leaves them out.

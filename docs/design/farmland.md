@@ -2,7 +2,7 @@
 
 How the new place looks, and why. [`VISION.md`](../../VISION.md) asks for "restoring a
 migration route through farmland" as one of its dilemmas; this page only settles the
-pictures for it. The map, the story and the choice itself come later. **Everything here is
+pictures for it. The map is in [farms.md](farms.md); the choice itself comes later. **Everything here is
 a proposal** and the owner may change it.
 
 ![The sample, field sown and embankment closed](../../design/verification/farmland/map-closed.png)
