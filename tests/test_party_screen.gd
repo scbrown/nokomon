@@ -55,6 +55,7 @@ func _run() -> void:
 
 func _start() -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	_main.save_store = SaveStore.new(_path)
 	root.add_child(_main)
 	_screen = _main.party_screen

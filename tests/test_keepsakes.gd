@@ -77,6 +77,7 @@ func _run() -> void:
 
 func _start() -> Main:
 	var main: Main = load("res://src/main/main.tscn").instantiate()
+	main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	main.save_store = SaveStore.new(_path)
 	root.add_child(main)
 	await _settle()

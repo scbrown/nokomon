@@ -19,6 +19,7 @@ func _run() -> void:
 	_folder = args[0]
 	root.size = Vector2i(int(args[1]), int(args[2]))
 	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 	_fill_game()
