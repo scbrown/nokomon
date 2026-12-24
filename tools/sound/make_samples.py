@@ -27,7 +27,7 @@ date, hash and cost. What is already there and unchanged is not asked for again.
 request is made that could take the cost of this folder over --limit.
 
 --list writes what may be shown to anybody into FILE: the sound effects without their
-cost, and no speech.
+hash and cost, and no speech.
 """
 
 import argparse
@@ -43,10 +43,11 @@ from pathlib import Path
 
 ADDRESS = "https://api.elevenlabs.io"
 FORMAT = "mp3_44100_128"
-# What the service charges for a second of a sound effect, and for a letter of speech.
+# The documented price of a second of a sound effect and of a letter of speech. The
+# service may charge less and then says so.
 COST_OF_SECOND = 40
 COST_OF_LETTER = 1
-SHOWN = ("file", "prompt", "model", "settings", "date", "sha256")
+SHOWN = ("file", "prompt", "model", "settings", "date")
 
 
 class Problem(Exception):

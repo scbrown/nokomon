@@ -178,13 +178,22 @@ class SampleTests(unittest.TestCase):
             self.assertEqual(code, 1)
         self.assertEqual(self.sounds_asked(), [])
 
-    def test_what_is_shown_has_no_cost_and_no_speech(self):
+    def test_what_is_shown_has_no_hash_no_cost_and_no_speech(self):
         self.run_tool([CALL, SPEECH])
         target = self.home / "list.json"
         self.assertEqual(make_samples.main(["--list", str(self.folder), str(target)], {}, self.address), 0)
         entries = json.loads(target.read_text())
         self.assertEqual([entry["file"] for entry in entries], ["calls/newt_1.mp3", "calls/newt_2.mp3"])
         self.assertEqual(set(entries[0]), set(make_samples.SHOWN))
+
+    def test_the_list_in_the_repository_is_complete(self):
+        entries = json.loads((ROOT / "tools/sound/samples.json").read_text(encoding="utf-8"))
+        self.assertGreater(len(entries), 0)
+        self.assertEqual(len({entry["file"] for entry in entries}), len(entries))
+        for entry in entries:
+            with self.subTest(file=entry["file"]):
+                self.assertEqual(set(entry), set(make_samples.SHOWN))
+                self.assertTrue(entry["prompt"] and entry["model"])
 
 
 if __name__ == "__main__":
