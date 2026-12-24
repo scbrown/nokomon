@@ -107,6 +107,7 @@ func _test_pack() -> void:
 	Sound.play_music(&"ending")
 	_expect(_sound._music.stream == pack.sound("music/ending") and _sound._music.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "music is played once")
 	Sound.play_music(&"")
+	_expect(_sound._short.has(pack.sound(CALL)) and not _sound._short.has(place), "what is short is kept, what is long is not")
 	_expect(not SoundPack.open(_pack({CALL: 0.3}, false)).has_narration(), "a pack without lines has no voice")
 
 
@@ -177,6 +178,8 @@ func _test_voice() -> void:
 	_expect(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(SoundSettings.VOICE)) == 1.0, "and the voice does not")
 	Sound.speak(&"narration/ending/farewell")
 	_expect(Sound.spoken_line() == &"narration/ending/farewell", "the next line stops the one before")
+	await _breathe()
+	_expect(_sound._pack._known.keys() == ["narration/ending/farewell"], "and only the one that is spoken stays in memory: %s" % [_sound._pack._known.keys()])
 	await _voice_ends()
 	await create_timer(Sound.BEHIND_VOICE_SECONDS + 0.4).timeout
 	for kind: StringName in Sound.BEHIND_VOICE:

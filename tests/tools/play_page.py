@@ -55,11 +55,16 @@ LACKING = {
 
 
 class Host(http.server.ThreadingHTTPServer):
-    """Serves the page below a folder and sends every file as it is, as the public host."""
+    """Serves the page below a folder and sends every file as it is, as the public host. With
+    `speed`, in bits per second, for all requests together."""
 
-    def __init__(self):
+    _line = threading.Lock()
+
+    def __init__(self, speed=None, page=PAGE):
         super().__init__(("127.0.0.1", 0), Handler)
         self.was_replaced = False
+        self.speed = speed
+        self.page = page
         threading.Thread(target=self.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server_port}/nokomon/"
 
@@ -69,8 +74,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         folder, _, name = self.path.split("?")[0].lstrip("/").partition("/")
-        path = PAGE / (name or "index.html")
-        if folder != "nokomon" or path.parent != PAGE or not path.is_file() or name and self.server.was_replaced:
+        path = self.server.page / (name or "index.html")
+        if folder != "nokomon" or path.parent != self.server.page or not path.is_file() or name and self.server.was_replaced:
             self.send_error(404)
             return
         body = path.read_bytes()
@@ -79,7 +84,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=600")
         self.end_headers()
-        self.wfile.write(body)
+        if self.server.speed is None:
+            self.wfile.write(body)
+            return
+        for start in range(0, len(body), 1 << 15):
+            chunk = body[start:start + (1 << 15)]
+            with self.server._line:
+                time.sleep(len(chunk) * 8 / self.server.speed)
+            self.wfile.write(chunk)
 
     def log_message(self, *_args):
         pass

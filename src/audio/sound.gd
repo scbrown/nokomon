@@ -71,6 +71,9 @@ var _breath := 0.0
 var _last_line := &""
 ## How far the rest has gone down behind the voice, from 0 to 1.
 var _behind_voice := 0.0
+## The short sounds that were heard, so that each is unpacked only once. Lines, places and
+## music are long: whoever plays one lets go of it afterwards.
+var _short: Dictionary[AudioStream, bool] = {}
 ## The control that had the focus last.
 var _focused: WeakRef
 ## The web page, and what it calls when it is hidden or shown. Kept, or it would not call.
@@ -213,6 +216,7 @@ func _ready() -> void:
 		settings.read()
 		_pack = SoundPack.find()
 	_set_volumes()
+	BrowserSound.share_copies()
 	# This comes before every _input(), where a menu would keep the key to itself.
 	get_window().window_input.connect(_on_window_input)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -247,6 +251,7 @@ func _process(delta: float) -> void:
 		player.volume_linear = move_toward(player.volume_linear, wanted, delta / PLACE_FADE_SECONDS)
 		if player.volume_linear == 0.0 and wanted == 0.0:
 			_places.erase(place)
+			_end(player)
 			player.queue_free()
 	var behind := 0.0 if _line.is_empty() else 1.0
 	if _behind_voice != behind:
@@ -304,6 +309,7 @@ func _play(stream: AudioStream, sound: String, pitch: float) -> void:
 	if not _may_sound or now - _last_played.get(sound, -ECHO_MSEC) < ECHO_MSEC:
 		return
 	_last_played[sound] = now
+	_short[stream] = true
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream
@@ -327,10 +333,12 @@ func _speak(line: StringName) -> void:
 
 ## First the line before fades, then the present one begins, and then it comes to its end.
 func _go_on_speaking(delta: float) -> void:
+	if not _voice.playing:
+		_end(_voice)
 	var is_waiting := not _line.is_empty() and _breath > 0.0
 	if _voice.playing and (is_waiting or _line.is_empty()):
 		if _voice.volume_linear == 0.0:
-			_voice.stop()
+			_end(_voice)
 		_voice.volume_linear = move_toward(_voice.volume_linear, 0.0, delta / CUT_SECONDS)
 	if not is_waiting:
 		if not _voice.playing:
@@ -348,10 +356,22 @@ func _go_on_speaking(delta: float) -> void:
 	began.emit(String(_line))
 
 
+## Something long is over, and need not stay in memory.
+func _end(player: AudioStreamPlayer) -> void:
+	player.stop()
+	if player.stream == null:
+		return
+	BrowserSound.let_go(player.stream)
+	if _pack != null:
+		_pack.let_go(player.stream)
+	player.stream = null
+
+
 func _play_far(sound: StringName, loud: float) -> void:
 	if not _may_sound:
 		return
 	_far.stream = _in_pack(load(path_of(sound)))
+	_short[_far.stream] = true
 	_far.volume_linear = loud
 	_far.play()
 	began.emit(String(sound))
@@ -383,8 +403,9 @@ func _play_music(music: StringName) -> void:
 	if music.is_empty():
 		_music_fade = create_tween()
 		_music_fade.tween_property(_music, "volume_linear", 0.0, MUSIC_FADE_SECONDS)
-		_music_fade.tween_callback(_music.stop)
+		_music_fade.tween_callback(_end.bind(_music))
 		return
+	_end(_music)
 	_music.stream = _in_pack(load(path_of("music/%s" % music)))
 	_music.volume_linear = 1.0
 	_music.play()
