@@ -189,7 +189,7 @@ animations = [{
 	text += 'affinity = &"%s"\nhabitat = Array[StringName]([])\n' % affinity
 	for statistic: String in ["base_max_hp", "attack", "defense", "speed"]:
 		text += "%s = %d\n" % [statistic, _in_the_middle(statistic)]
-	text += 'trait_id = &"%s"\nbase_exp = %d\n' % [_trait(affinity), snappedi(_in_the_middle("base_exp"), 10)]
+	text += 'temper = &"careful"\ntrait_id = &"%s"\nbase_exp = %d\n' % [_trait(affinity), snappedi(_in_the_middle("base_exp"), 10)]
 	text += "learnset = Dictionary[StringName, int]({\n%s\n})\n" % ",\n".join(learnset)
 	text += 'behavior = "curious"\nrecruitment = ExtResource("9")\nbattle_texture = ExtResource("2")\n'
 	return text + more

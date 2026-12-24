@@ -10,7 +10,8 @@ Content is data. Files are found by listing their folder with
 | (inside moves) | `MoveEffect` | `kind`, `on_self`, `stat`, `amount`, `status`, `turns` |
 | `src/data/statuses/` | `StatusDefinition` | `id`, `display_name`, `description`, `color` and its numbers |
 | `src/data/traits/` | `TraitDefinition` | `id`, `display_name`, `description`, `hook`, numbers |
-| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `observation` (a second way, by watching it, or none), `trait_id`, `adaptation_id`, `voice` |
+| `src/data/tempers/` | `TemperDefinition` | `id`, `description` (a few words for the journal) and what it counts for how much, see [Tempers](battle-rules.md#tempers) |
+| `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `observation` (a second way, by watching it, or none), `trait_id`, `temper`, `adaptation_id`, `voice` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name`; `against_full_party`: who else comes against six; `ready_margin` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |

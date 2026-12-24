@@ -20,6 +20,7 @@ attack = 12
 defense = 10
 speed = 15
 trait_id = &"tomb_vigil"
+temper = &"careful"
 adaptation_id = &"reveal"
 base_exp = 620
 learnset = Dictionary[StringName, int]({

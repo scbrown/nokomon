@@ -36,6 +36,10 @@ static func creature_trait(id: StringName) -> TraitDefinition:
 	return _folder("traits").get(id)
 
 
+static func temper(id: StringName) -> TemperDefinition:
+	return _folder("tempers").get(id)
+
+
 static func creature(id: StringName) -> CreatureDefinition:
 	return _folder("creatures").get(id)
 
@@ -74,6 +78,10 @@ static func statuses() -> Array[StatusDefinition]:
 
 static func creature_traits() -> Array[TraitDefinition]:
 	return Array(_folder("traits").values(), TYPE_OBJECT, &"Resource", TraitDefinition)
+
+
+static func tempers() -> Array[TemperDefinition]:
+	return Array(_folder("tempers").values(), TYPE_OBJECT, &"Resource", TemperDefinition)
 
 
 static func creatures() -> Array[CreatureDefinition]:

@@ -95,11 +95,13 @@ it never changes, because saved games name it.
 | `species_text`, `habits`, `diet` | for the Field Journal, a sentence or two each |
 | `face` | the pixel between its eyes, for small pictures |
 | `affinity`, `second_affinity` | names of files in `src/data/affinities/` |
-| `habitat` | the kinds of place where it lives, the first one that has a leaf chooses the one on its page in the journal: `LEAVES` in `src/ui/journal/journal_screen.gd` |
+| `habitat` | the kinds of place where it lives, the first one that has a leaf chooses the one on its page in the journal: `LEAVES` in `src/ui/journal/journal_screen.gd`. Words for a new one go into `HABITATS` in `src/game/field_journal.gd` |
+| `rarity` | common, uncommon or rare; only the journal says it |
 | `base_max_hp`, `attack`, `defense`, `speed` | compare them on NUMBERS |
 | `trait_id` | a file in `src/data/traits/` |
 | `learnset` | moves and the level at which each comes. At level 1 it needs three techniques and an Instinct |
 | `behavior` | `curious` comes closer, `wary` runs away, `aggressive` chases |
+| `temper` | how it battles when it is the opponent, a file in `src/data/tempers/`: `careful`, `fierce`, `stubborn` or `playful`, see [Tempers](battle-rules.md#tempers) |
 | `recruitment` | how it becomes a friend, a file in `src/data/recruitment/` |
 | `evolves_to`, `evolution_level` | who it grows into |
 

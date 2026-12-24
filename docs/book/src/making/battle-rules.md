@@ -49,13 +49,14 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   about to make (strike, guard, hinder, recover), never which one. Every technique
   is a strike; an Instinct that raises its own stages is a guard.
 - **The opponent's choice (Proposal):** it uses its Instinct when that helps now
-  (heals or guards from half HP down, ends its status, raises a stage once,
+  (heals or guards when it is hurt, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
   three times for each creature: without that limit a healer holds out for ever.
   Wild creatures do not recover, so that those battles stay short (**Proposal**).
   Otherwise it uses the technique with the most power, counting affinity and a status
-  that makes it worse (Soaked against Electric), plus 4
-  if its status or lowered stage would work. It knows only what a player could
+  that makes it worse (Soaked against Electric), plus a few points
+  if its status or lowered stage would work. How hurt, and how many points, depends on
+  its [temper](#tempers). It knows only what a player could
   see. It never switches by choice, because no intent would announce that; its
   next creature is the next in its party.
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
@@ -64,3 +65,51 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   technique that punishes a switch has the power to be used without one, because the
   opponent never switches by choice. `test_move_balance.gd` searches for the best line
   of play and holds this (**Proposal**).
+
+## Tempers
+
+Each species has one of four tempers, so a snail does not battle like a stoat (all of this
+is a **Proposal**). It is data: `temper` in the creature's file names one in
+`src/data/tempers/`. A creature in the player's party does what the player says; it has its
+temper when Corin or the wild sends one like it.
+
+| Temper | A status or lowered stage is worth | Guards from | Heals from | Likes | Once it has half its HP |
+| --- | --- | --- | --- | --- | --- |
+| Careful | 4 power | 3/4 HP | 6/10 HP | no blow that costs it a stage (4 less for each) | hinders more: 8 |
+| Fierce | nothing | never | never | the hardest blow | uses no Instinct any more, only strikes |
+| Stubborn | 3 power | 1/2 HP | 1/2 HP | the blow it used last (4 more) | goes on as before, and guards or rests |
+| Playful | 8 power | 9/10 HP | 9/10 HP | a change (6 less for the last blow) | the game is over: no Instinct, no tricks |
+
+Wild creatures still never heal. The choice hangs only on what is on the field, so the same
+position gives the same move and the shown intent stays true. `tests/test_tempers.gd` puts
+every species into the same 5700 positions with each temper: any two tempers choose
+differently in 27 to 65 of 100. The odds against Corin and Antlermoth stay where they were
+(66 and 63 of 100 for three, before 67 and 65).
+
+| Species | Temper | Because |
+| --- | --- | --- |
+| Ampust | careful | It has a jackal's patience, and seems to be counting |
+| Antlermoth | stubborn | It drank from the spring before anyone had named it, and stays |
+| Brackenewt | stubborn | It keeps one pool all its life |
+| Cindervole | careful | It runs from every footstep |
+| Drovewyrm | stubborn | Where no herd comes any more, it waits |
+| Frazel | fierce | It hunts under the ice |
+| Galewit | playful | It leads others astray with a wing that is quite sound |
+| Gloamoth | fierce | It hunts the edges of lamplight |
+| Hodmadross | careful | It keeps what it drinks, shut in its shell |
+| Kilnvole | careful | Smaller creatures sleep against it |
+| Lambcap | playful | It slips in among the flock, and the shepherd counts one too many |
+| Levinback | fierce | It climbs up to meet the storm |
+| Mirewarden | stubborn | Streams bend to pass the place where it lies |
+| Mossbarrow | careful | It moves carefully because of the birds on its back |
+| Mossling | careful | It tends whatever others trample |
+| Ringram | stubborn | It adds one ring each autumn, and foxes walk around it |
+| Sparchin | playful | It brushes through dry barley until its quills crackle |
+| Srmimilghel | stubborn | It sits so long in one place that the ground grows over it |
+| Tarrier | stubborn | It was told to stay |
+
+**How the player learns it.** After three battles against or beside one, the Field Journal
+has a few words about it. Before that, the way it stands in a battle is a hint: the fierce
+breathe almost three times as fast as the stubborn, the others in between (`idle_pace`).
+Whoever has a [stance of its own](battle-animation.md) keeps the time of that one, because
+its sparks must not come faster; its stance can show the temper instead.

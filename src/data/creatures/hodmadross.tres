@@ -35,6 +35,7 @@ attack = 11
 defense = 14
 speed = 6
 trait_id = &"locked_away"
+temper = &"careful"
 base_exp = 600
 learnset = Dictionary[StringName, int]({
 &"slag_glass": 1,

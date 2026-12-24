@@ -44,13 +44,13 @@ func _run() -> void:
 		portrait.set_process(false)
 		var first = portrait.texture
 		_expect(first.get_size() == Vector2(32, 32), "32 px resting art")
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture.get_size() == Vector2(32, 32), "32 px breathing art")
 		_expect(portrait.texture.get_image().get_data() != first.get_image().get_data(), "poses differ")
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture == first, "loop returns to resting pose")
 		battle.hide()
-		portrait._process(0.5)
+		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture == first, "hidden battle pauses")
 		battle.show()
 		battle.actors[1].stand(newt)
@@ -59,7 +59,7 @@ func _run() -> void:
 		if "--screenshots" in OS.get_cmdline_user_args():
 			for frame in range(2):
 				if frame == 1:
-					portrait._process(0.5)
+					portrait._process(0.5 / portrait.pace)
 				await process_frame
 				await RenderingServer.frame_post_draw
 				_expect(root.get_texture().get_image().save_png("res://design/screenshots/brackenewt-battle-%d.png" % frame) == OK, "battle screenshot saved")

@@ -26,6 +26,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var speed := 10
 ## A TraitDefinition ID.
 @export var trait_id: StringName
+## A TemperDefinition ID: how it chooses its moves as an opponent.
+@export var temper := &"careful"
 
 @export_group("Progress")
 ## EXP to leave level 1. Each further level takes 250 more.

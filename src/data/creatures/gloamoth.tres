@@ -35,6 +35,7 @@ attack = 13
 defense = 9
 speed = 8
 trait_id = &"staring_wings"
+temper = &"fierce"
 base_exp = 560
 learnset = Dictionary[StringName, int]({
 &"dusk_wing": 1,

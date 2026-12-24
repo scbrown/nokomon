@@ -9,9 +9,10 @@ because what a page says helps the next time (all of this is a **Proposal**).
 | --- | --- |
 | See one | Picture, name and where it was. Until then the page has a dark outline and "?". |
 | Meet one | How the first meeting came about: it came, it trusted, it charged, you kept still, you walked ahead, you came back, the rival sent it out |
-| Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over |
+| Stand still near one for 4 seconds, or win its friendship | How it behaves, what it eats and whether food wins it over, how rare it is and where it lives |
 | See what the night or the rain changes for one | That it sleeps at night, sits out the rain, hunts nobody at night, or comes only then |
 | Battle one, or beside one, or walk for three minutes with one in the party | Its affinities, and which ones hurt it or hardly do |
+| Three battles against or beside one; the one with the guardian is enough | Its [temper](battle-rules.md#tempers), in a few words |
 | Win its friendship | Its story, its trait and what it grows into |
 
 - **Nobody has to battle for a page.** Ampust, Mossling, Lambcap, Brackenewt, Gloamoth,
@@ -27,6 +28,8 @@ because what a page says helps the next time (all of this is a **Proposal**).
   night and the rain do not wait. A page is full without them, and gives no hint that
   there is more, so nobody has to wait for them. The times in the words come from the
   spawns (`FieldJournal.HOURS`).
+- **The temper** is like the hours: a page is full without it, and gives no hint that it is
+  missing, so nobody has to battle for it.
 - **No numbers.** The page says "Stand still for a moment", not how long, and names
   affinities instead of factors.
 - **Hints in pencil.** An empty part says how to fill it, and never what will be there.

@@ -13,7 +13,7 @@ const PICTURE_ROOM := Vector2(300, 192)
 ## Upright the picture may get this large, and leaves the leaf its place.
 const UPRIGHT_PICTURE_ROOM := Vector2(384, 384)
 ## So that small and large ones have a frame of about one size.
-const SMALLEST_MOUNT := 192.0
+const SMALLEST_MOUNT := 168.0
 const TABS := Rect2(28, 15, 1232, 72)
 const TAB_GAP := 8.0
 const WIDEST_TAB := 104.0
@@ -306,6 +306,7 @@ func _share_height() -> void:
 	_above_arrows.custom_minimum_size.y = ABOVE_ARROWS if _pages.vertical else 0.0
 	if has_picture:
 		_picture_place.size_flags_vertical = Control.SIZE_EXPAND_FILL if _pages.vertical else Control.SIZE_FILL
+		_keep_room_for_picture()
 		_fit_picture()
 
 
@@ -332,6 +333,7 @@ func _put_words_beside() -> void:
 	var words := _left.get_children().slice(_picture_place.get_index() + 1)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(row)
 	_picture_place.reparent(row, false)
@@ -352,32 +354,42 @@ func _put_words_beside() -> void:
 		row.add_child(beside_leaf)
 
 
-## Beside the notes the picture has the pixels of everything around it. Upright it grows
-## into the free room.
-func _fit_picture() -> void:
+## The least that the page leaves for the picture. It hangs on the species and never on how
+## large the picture gets: beside the picture its width decides where the words break, their
+## lines decide how much height is free, and a picture that took its width from that height
+## would go on changing for ever.
+func _keep_room_for_picture() -> void:
 	var species := _species[_page]
-	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else Vector2.ONE * SMALLEST_MOUNT
-	_size_picture(species, LOW_PICTURE_ROOM / 2.0 if _is_beside else PICTURE_ROOM, false)
-	_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+	var least := Vector2.ONE * SMALLEST_MOUNT
+	_picture.get_parent_control().custom_minimum_size = Vector2.ZERO if _is_beside else least
+	var room := _picture_size(species, PICTURE_ROOM, false).max(least)
 	if _is_beside:
-		var room := Vector2(LOW_PICTURE_ROOM.x, _picture.custom_minimum_size.y + maxf(_spare_height(), 0.0))
-		_size_picture(species, room.min(LOW_PICTURE_ROOM), true)
-		_picture_place.custom_minimum_size = _mount.get_combined_minimum_size()
+		room = Vector2(_picture_size(species, LOW_PICTURE_ROOM, true).x, _picture_size(species, LOW_PICTURE_ROOM / 2.0, false).y)
+	_picture_place.custom_minimum_size = room + _mount.get_theme_stylebox("panel").get_minimum_size()
+
+
+## Beside the notes the picture has the pixels of everything around it. Upright it grows
+## into the room that it was given, and changes nothing around it.
+func _fit_picture() -> void:
+	var free := _picture_place.size - _mount.get_theme_stylebox("panel").get_minimum_size()
+	var room := PICTURE_ROOM
+	if _is_beside:
+		room = free.clamp(LOW_PICTURE_ROOM / 2.0, LOW_PICTURE_ROOM)
 	elif _pages.vertical:
-		var around := _mount.get_theme_stylebox("panel").get_minimum_size()
-		_size_picture(species, (_picture_place.size - around).clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM), true)
+		room = free.clamp(PICTURE_ROOM, UPRIGHT_PICTURE_ROOM)
+	_picture.custom_minimum_size = _picture_size(_species[_page], room, _pages.vertical)
 	_mount.size = _mount.get_combined_minimum_size()
 	_mount.position = ((_picture_place.size - _mount.size) / 2.0).floor()
 
 
-func _size_picture(species: CreatureDefinition, room: Vector2, may_grow: bool) -> void:
+func _picture_size(species: CreatureDefinition, room: Vector2, may_grow: bool) -> Vector2:
 	var drawn := _picture.texture.get_size()
 	var drawn_scale := float(PIXEL)
 	if _is_large(species):
 		drawn_scale = minf(room.x / drawn.x, room.y / drawn.y)
 	elif may_grow:
 		drawn_scale = PictureRoom.grain_in(room, drawn)
-	_picture.custom_minimum_size = (drawn * drawn_scale).round()
+	return (drawn * drawn_scale).round()
 
 
 ## Who has been seen looks out of the tab; of the others only the outline of the
@@ -421,6 +433,8 @@ func _show_sighting(species: CreatureDefinition) -> void:
 		_add(_left, &"PencilLabel", "Nobody has drawn this one yet. Who walks through the valley with open eyes may see it.")
 		return
 	_add(_left, &"InkLabel", ("%s. %s %s" % [journal.where(species.id), journal.how(species.id), journal.hours(species.id)]).strip_edges())
+	if journal.has_watched(species.id):
+		_add(_left, &"InkLabel", FieldJournal.home_of(species))
 	var friends := _friends_line(species.id)
 	_add(_left, &"PencilLabel" if friends.is_empty() else &"InkLabel", "None of them is your friend." if friends.is_empty() else friends)
 	if journal.is_full(species.id):
@@ -464,7 +478,8 @@ func _show_notes(species: CreatureDefinition) -> void:
 	else:
 		_add(_right, &"PencilLabel", "Stand still near one and watch it for a while.")
 	_add_rule(_right)
-	_add_heading("journal_claws", "In battle")
+	var knows_temper := journal.knows_temper(species.id)
+	_add_heading("journal_claws", "In battle", ContentCatalog.temper(species.temper).description if knows_temper else "")
 	if journal.knows_what_hurts(species.id):
 		_add(_right, &"InkLabel", "Hurt by: %s." % _names_of(FieldJournal.hurt_by(species)))
 		_add(_right, &"InkLabel", "Resists: %s." % _names_of(FieldJournal.resists(species)))
@@ -901,7 +916,8 @@ func _add(parent: Control, look: StringName, text: String) -> Label:
 	return label
 
 
-func _add_heading(sign_name: String, text: String) -> void:
+## `beside` is a short line at the right of it.
+func _add_heading(sign_name: String, text: String, beside := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -910,6 +926,13 @@ func _add_heading(sign_name: String, text: String) -> void:
 	var heading := InventoryScreen.make_label(&"LargeInkLabel")
 	heading.text = text
 	row.add_child(heading)
+	if not beside.is_empty():
+		var words := InventoryScreen.make_label(&"InkLabel")
+		words.text = beside
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(words)
 
 
 ## The name of the page, and pictures of affinities at its right.
