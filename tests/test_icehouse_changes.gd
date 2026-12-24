@@ -7,6 +7,8 @@ func _tests() -> void:
 	await _light()
 	await _night_and_rain()
 	await _ways_out()
+	await _marks()
+	await _upright()
 	await _battle()
 
 
@@ -73,6 +75,43 @@ func _ways_out() -> void:
 
 
 ## It strikes, is hit, uses its Instinct and is spent.
+## Whoever would answer the key has a mark, on the screen and near the player.
+func _marks() -> void:
+	root.size = Vector2i(1280, 720)
+	await _fresh()
+	var nobody := WorldFeature.NOBODY
+	_expect(icehouse.mark_over(Feature.KEEPER - Vector2(40, 0)) == WorldArt.over_person(Feature.KEEPER), "over the keeper")
+	_expect(icehouse.mark_over(Feature.DOOR) == Feature.FEET + Feature.DOOR_MARK, "over the way in")
+	_expect(icehouse.mark_over(Vector2(690, 1080)) == nobody, "and nowhere else")
+	for case: Array in [
+		[Vector2(160, 126), &"ice"], [Vector2(232, 146), &"heap"], [Vector2(160, 184), &"door"], [Vector2(100, 150), &""],
+	]:
+		await _stand(case[0])
+		var mark: Vector2 = icehouse.mark_over(main.world.player.position)
+		_expect((mark == nobody) == case[1].is_empty(), "a mark where something answers: %s" % [case])
+		if mark == nobody:
+			continue
+		_expect(mark == icehouse._room.mark_over(case[1]), "over the right thing: %s" % [case])
+		_expect(root.get_visible_rect().has_point(root.canvas_transform * mark), "on the screen: %s, %s" % [case, root.canvas_transform * mark])
+	await _stand(Vector2(160, 176))
+	main.world.player.face("down")
+	_expect(main.world.mark_place() == icehouse._room.mark_over(&"door") and main.world.try_interact() and icehouse._is_shut, "the door has the mark, and shuts")
+
+
+## In a window that is higher than wide all the words stay on the screen.
+func _upright() -> void:
+	root.size = Vector2i(720, 1280)
+	await _fresh()
+	for place: Vector2 in [Vector2(84, 140), Vector2(230, 146)]:
+		await _stand(place)
+		await _physics(100)
+		_expect(icehouse._words.visible, "there are words")
+		var shown := root.canvas_transform * icehouse._words.get_global_rect()
+		_expect(root.get_visible_rect().encloses(shown), "all of them can be read: %s" % shown)
+	root.size = Vector2i(1280, 720)
+	await _physics(4)
+
+
 func _battle() -> void:
 	await _fresh()
 	var species := ContentCatalog.creature(&"frazel")

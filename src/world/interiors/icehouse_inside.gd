@@ -54,6 +54,7 @@ const WARM_RADII_IN_RAIN := Vector2(56, 37)
 const WARM_CORNER := Vector2(40, 110)
 
 var _leaf: Sprite2D
+var _heap: Sprite2D
 var _shut: Sprite2D
 var _ice: Sprite2D
 var _rime: Sprite2D
@@ -94,7 +95,7 @@ func _ready() -> void:
 	_rime = WorldArt.lay(ground, WorldArt.generated("icehouse_rime"), at(RIME))
 	_puddle = WorldArt.lay(ground, WorldArt.generated("icehouse_puddle"), at(PUDDLE))
 	_ice = WorldArt.stand(self, WorldArt.generated("icehouse_ice"), at(ICE))
-	WorldArt.stand(self, WorldArt.generated("icehouse_heap"), at(HEAP))
+	_heap = WorldArt.stand(self, WorldArt.generated("icehouse_heap"), at(HEAP))
 	_leaf = WorldArt.stand(self, WorldArt.generated("icehouse_door_open"), at(DOOR_LEAF))
 	_shut = WorldArt.stand(self, WorldArt.generated("icehouse_door_shut"), at(DOOR_SHUT))
 	_dim = ColorRect.new()
@@ -104,6 +105,23 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dim.z_index = 1
 	add_child(_dim)
+
+
+## Which of its things somebody at this place can reach: door, heap, ice, or nothing.
+static func thing_at(world_place: Vector2) -> StringName:
+	for thing: Array in [[&"door", DOOR_REACH], [&"heap", HEAP_REACH], [&"ice", ICE_REACH]]:
+		if is_in(world_place, thing[1]):
+			return thing[0]
+	return &""
+
+
+func mark_over(thing: StringName) -> Vector2:
+	match thing:
+		&"door":
+			return WorldArt.over(_shut if _shut.visible else _leaf)
+		&"heap":
+			return WorldArt.over(_heap)
+	return WorldArt.over(_ice)
 
 
 func show_door(is_shut: bool) -> void:

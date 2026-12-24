@@ -26,5 +26,5 @@ godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/c
 ```
 
 `test_icehouse.gd` plays a new game with keys alone from its opening to the new friend.
-`test_icehouse_changes.gd` holds the light, the night, the rain, the ways out, and a battle
+`test_icehouse_changes.gd` holds the light, the night, the rain, the ways out, the marks, and a battle
 in which it shows every pose.

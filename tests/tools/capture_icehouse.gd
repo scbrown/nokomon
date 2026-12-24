@@ -127,6 +127,8 @@ func _start(is_befriended := false) -> void:
 	_main.save_store = SaveStore.new(_saves.get_current_dir().path_join("save.json"))
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	_main.session.world_state.set_fact(Feature.FOUND, true)
+	# Somebody who knows the keys, so that their line is gone.
+	_main.session.world_state.set_fact(KeyLine.USED, (1 << KeyLine.KEYS.size()) - 1)
 	_main.session.world_state.set_fact(&"befriended_frazel", is_befriended)
 	root.add_child(_main)
 	await _physics(4)

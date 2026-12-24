@@ -14,6 +14,7 @@ const BASE := Rect2(576, 915, 228, 81)
 ## Whoever walks up here goes in.
 const DOORWAY := Rect2(666, 996, 48, 24)
 const REACH := 62.0
+const DOOR_MARK := Vector2(0, -90)
 const KEEPER := Vector2(774, 1029)
 const SLEDGE := Vector2(600, 1035)
 const SLEDGE_BASE := Rect2(549, 1011, 102, 24)
@@ -52,7 +53,6 @@ const WORDS_COMES := "It comes toward you, and its paws make no sound."
 const WORDS_LIGHT := "It has come to the edge of %s's light, and goes no farther."
 const WORDS_DRAUGHT := "It stops where the warm air begins."
 const WORDS_SITS := "It has sat up beside you. The cold of its coat is on your hand."
-const WORDS_MARGIN := 24.0
 
 const BREATH_EVERY := 2.8
 const BREATH_FRAME := 0.28
@@ -95,7 +95,6 @@ func setup() -> void:
 	_breath.hide()
 	_words = Label.new()
 	_words.label_settings = WorldArt.SIGN_LETTERS
-	_words.size = Vector2(900, 36)
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_words.z_index = 4
 	_words.hide()
@@ -146,17 +145,45 @@ func is_kept_cold() -> bool:
 	return not session.world_state.get_fact(_stoat.spawn.fact())
 
 
+## Who or what would answer from here, or nothing.
+func _thing_at(place: Vector2) -> StringName:
+	if IcehouseInside.has_place(place):
+		return IcehouseInside.thing_at(place)
+	if place.distance_to(KEEPER) <= REACH:
+		return &"keeper"
+	return &"way in" if DOORWAY.grow(12).has_point(place) else &""
+
+
+func mark_over(player_position: Vector2) -> Vector2:
+	var thing := _thing_at(player_position)
+	if _is_fading or _is_busy or thing.is_empty():
+		return NOBODY
+	match thing:
+		&"keeper":
+			return WorldArt.over_person(KEEPER)
+		&"way in":
+			return FEET + DOOR_MARK
+	return _room.mark_over(thing)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading or _is_busy:
 		return true
-	if IcehouseInside.has_place(player_position):
-		return _look_around(player_position)
-	if player_position.distance_to(KEEPER) <= REACH:
-		_greet_keeper()
-	elif DOORWAY.grow(12).has_point(player_position):
-		_go(IcehouseInside.at(IcehouseInside.BY_WAY_IN), "up")
-	else:
-		return false
+	match _thing_at(player_position):
+		&"keeper":
+			_greet_keeper()
+		&"way in":
+			_go(IcehouseInside.at(IcehouseInside.BY_WAY_IN), "up")
+		&"door":
+			_is_shut = not _is_shut
+			Sound.play(&"world/door")
+			_show_door()
+		&"heap":
+			_use_heap()
+		&"ice":
+			dialogue.say("The ice", ICE_KEPT if is_kept_cold() else ICE_LEFT)
+		_:
+			return false
 	return true
 
 
@@ -167,20 +194,6 @@ func _greet_keeper() -> void:
 		dialogue.say(SPEAKER, KEEPER_HAS_SEEN)
 	else:
 		dialogue.say(SPEAKER, KEEPER_WORRIES)
-
-
-func _look_around(place: Vector2) -> bool:
-	if IcehouseInside.is_in(place, IcehouseInside.DOOR_REACH):
-		_is_shut = not _is_shut
-		Sound.play(&"world/door")
-		_show_door()
-	elif IcehouseInside.is_in(place, IcehouseInside.HEAP_REACH):
-		_use_heap()
-	elif IcehouseInside.is_in(place, IcehouseInside.ICE_REACH):
-		dialogue.say("The ice", ICE_KEPT if is_kept_cold() else ICE_LEFT)
-	else:
-		return false
-	return true
 
 
 ## The light on the familiar's ears is warm. Under the sawdust nobody feels it.
@@ -274,7 +287,8 @@ func _watch_stoat() -> void:
 			_words.text = said
 		_shown_state = state
 	_words.visible = not _words.text.is_empty()
-	_place_words()
+	if _words.visible:
+		WorldArt.place_words(_words, world.player.global_position + Vector2(0, 24))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 
@@ -301,14 +315,6 @@ func _words_for(state: CreatureBehavior.State) -> String:
 			if _shown_state == CreatureBehavior.State.APPROACH and _is_in_draught(_rules.ahead):
 				return WORDS_DRAUGHT
 	return ""
-
-
-## Below the player, and never over the edge of the view.
-func _place_words() -> void:
-	var view := world._camera.get_screen_center_position().x
-	var room := (get_viewport_rect().size.x / world._camera.zoom.x - _words.get_minimum_size().x) / 2 - WORDS_MARGIN
-	var middle := clampf(world.player.position.x, view - room, view + room)
-	_words.position = Vector2(middle - _words.size.x / 2, world.player.position.y + 24)
 
 
 func _show_faint(is_faint: bool) -> void:
