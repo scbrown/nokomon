@@ -55,6 +55,8 @@ func setup() -> void:
 	world.get_node("Tracking").started.connect(Sound.play.bind(&"world/sniff"))
 	world.get_node("Shelter").rustled.connect(Sound.play.bind(&"world/leaves"))
 	world.get_node("Pond").splashed.connect(Sound.play.bind(&"world/snag", 1.25))
+	for heavy: String in ["Boulder", "DeadTree", "DitchStone", "NurseLog"]:
+		world.get_node(heavy).moved.connect(Sound.play.bind(&"world/snag", 0.7))
 	_part = session.clock.part()
 	session.clock.turned.connect(_on_clock_turned)
 	Sound.play_music(&"")
@@ -188,7 +190,7 @@ func _on_fact_changed(key: StringName) -> void:
 			Sound.play(&"battle/friend")
 		&"adaptation_glow":
 			Sound.play(&"world/glow")
-		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT:
+		Familiar.BURROW_FACT, Familiar.TRACK_FACT, Familiar.SWIM_FACT, Familiar.MOVE_FACT:
 			Sound.play(&"battle/friend")
 		&"burrow_stones_cleared", &"tunnel_open":
 			Sound.play(&"world/snag")
