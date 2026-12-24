@@ -1,0 +1,45 @@
+// Where the familiar's story happens: the cold locomotive it is found in, and
+// the ferns the player watches Gloamoth from. Light comes from the left.
+// Every color is a color of palettes/earthy.pxl.
+{type: 'palette', name: 'familiar_places', colors: {
+  iron: '#302c27', iron_light: '#5a4534', paint: '#285f52', paint_light: '#396858', paint_dark: '#173f39',
+  rust: '#8d4b31', rust_dark: '#4d3025', brass: '#b88b4d', brass_light: '#e0b96c', dark: '#241b18', soot: '#38271f',
+  cab_roof: '#4d3025', firebox: '#172422', hinge: '#5a4534', tyre: '#172422', wheel: '#4d3025', spoke: '#5a4534', rod: '#926741',
+  frond: '#396858', frond_light: '#6f9d55', frond_dark: '#173f39',
+}}
+
+// Seen from the side, chimney to the left. The cab is open towards the player, and
+// the firebox door inside it stands ajar.
+{type: 'sprite', name: 'cold_locomotive', size: [72, 46], palette: 'familiar_places', regions: {
+  // chimney, dome, boiler
+  iron: {union: [{rect: [8, 5, 7, 10]}, {rect: [6, 2, 11, 3]}, {rect: [3, 14, 12, 18]}, {rect: [2, 17, 1, 12]}], z: 2},
+  paint: {union: [{rect: [15, 15, 31, 16]}, {rect: [26, 11, 8, 4]}, {rect: [27, 10, 6, 1]}, {rect: [46, 7, 24, 25]}], z: 2},
+  paint_light: {union: [{rect: [15, 16, 31, 3]}, {rect: [27, 11, 3, 2]}, {rect: [47, 8, 1, 23]}, {rect: [68, 8, 1, 23]}, {rect: [47, 8, 22, 1]}], z: 3},
+  paint_dark: {union: [{rect: [15, 27, 31, 4]}, {rect: [32, 12, 2, 3]}], z: 3},
+  iron_light: {union: [{rect: [9, 5, 2, 9]}, {rect: [7, 2, 6, 1]}, {rect: [4, 16, 10, 2]}, {rect: [43, 4, 29, 1]}], z: 4},
+  brass: {union: [{rect: [21, 15, 2, 16]}, {rect: [36, 15, 2, 16]}, {rect: [26, 14, 8, 1]}, {rect: [6, 4, 11, 1]}], z: 5},
+  brass_light: {union: [{rect: [21, 16, 2, 3]}, {rect: [36, 16, 2, 3]}, {rect: [27, 14, 3, 1]}], z: 6},
+  rust: {union: [{rect: [16, 22, 3, 2]}, {rect: [18, 24, 2, 1]}, {rect: [28, 21, 5, 1]}, {rect: [30, 22, 4, 2]}, {rect: [41, 25, 3, 2]}, {rect: [5, 24, 4, 2]}, {rect: [7, 26, 3, 1]}, {rect: [66, 25, 2, 3]}, {rect: [2, 32, 69, 1]}], z: 7},
+  rust_dark: {union: [{rect: [2, 33, 69, 2]}, {rect: [0, 30, 3, 6]}], z: 7},
+  // the cab: roof, opening, firebox with its door swung to the right
+  cab_roof: {rect: [43, 4, 29, 3], z: 3},
+  dark: {rect: [50, 11, 17, 21], z: 8},
+  soot: {union: [{rect: [50, 17, 9, 15]}, {rect: [58, 20, 4, 10]}], z: 8},
+  firebox: {ellipse: [54, 25, 3, 4], z: 9},
+  hinge: {union: [{rect: [59, 21, 2, 8]}, {rect: [50, 17, 9, 1]}], z: 9},
+  // wheels and rod
+  tyre: {union: [{ellipse: [11, 40, 5, 5]}, {ellipse: [27, 38, 7, 7]}, {ellipse: [44, 38, 7, 7]}, {ellipse: [61, 40, 5, 5]}], z: 8},
+  wheel: {union: [{ellipse: [11, 40, 3, 3]}, {ellipse: [27, 38, 5, 5]}, {ellipse: [44, 38, 5, 5]}, {ellipse: [61, 40, 3, 3]}], z: 9},
+  spoke: {union: [{rect: [27, 34, 1, 9]}, {rect: [23, 38, 9, 1]}, {rect: [44, 34, 1, 9]}, {rect: [40, 38, 9, 1]}, {rect: [11, 38, 1, 5]}, {rect: [9, 40, 5, 1]}, {rect: [61, 38, 1, 5]}, {rect: [59, 40, 5, 1]}], z: 10},
+  rod: {rect: [26, 39, 20, 2], z: 11},
+}}
+
+{type: 'sprite', name: 'watch_fern', size: [26, 18], palette: 'familiar_places', regions: {
+  frond_dark: {union: [
+    {line: [[13, 16], [9, 11], [3, 9], [1, 12]], thickness: 3}, {line: [[13, 16], [17, 11], [22, 9], [24, 12]], thickness: 3},
+    {line: [[13, 16], [10, 7], [7, 3]], thickness: 3}, {line: [[13, 16], [16, 7], [19, 3]], thickness: 3}, {line: [[13, 16], [13, 3]], thickness: 3}], z: 1},
+  frond: {union: [
+    {line: [[13, 16], [9, 10], [3, 8], [1, 11]]}, {line: [[13, 16], [17, 10], [22, 8], [24, 11]]},
+    {line: [[13, 16], [10, 7], [7, 3]]}, {line: [[13, 16], [16, 7], [19, 3]]}, {line: [[13, 16], [13, 2]]}], z: 2},
+  frond_light: {points: [[4, 8], [6, 9], [8, 10], [2, 9], [18, 10], [20, 9], [22, 8], [24, 10], [7, 3], [8, 5], [9, 7], [19, 3], [18, 5], [17, 7], [13, 2], [13, 4], [13, 6], [13, 9], [11, 12], [15, 12]], z: 3},
+}}

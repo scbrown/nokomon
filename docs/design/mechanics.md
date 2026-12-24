@@ -27,7 +27,12 @@ change it.
 
 - **Familiar:** a small soot-grey, long-eared spirit found sleeping in a cold
   locomotive firebox. Curious, loyal and wary of crowds. Default name: Wick.
-  Nobody in town agrees on what it is, which keeps its origin open.
+  Nobody in town agrees on what it is, which keeps its origin open. It answers
+  the interact key only when the player has turned to it and nothing else there
+  wants the key, because it is always near.
+- **Glow lesson:** the player stands still for 4 seconds in the ferns south of
+  the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
+  Walking starts it over; the satchel or a battle only holds it.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
@@ -237,9 +242,19 @@ func blocks(position_value: Vector2) -> bool      # true where the player may no
 Features get the interact key before creatures do. The player slides along a
 blocked place, and may always walk out of one they already stand in.
 
+A new game is one without a save: the familiar feature then plays the opening
+scene and sets `familiar_name`. A save without that fact gets the default name.
+A test or tool that starts `Main` without a save and wants no opening scene sets
+the fact on `main.session.world_state` before adding `Main` to the tree.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. The player stands still while it is open.
+
+Names are asked for by `src/ui/naming/naming_box.gd`, for the familiar and for
+creatures: `await naming.ask(question, suggestion, portrait)` returns a name of 1
+to 12 letters. The caller adds the box beside the dialogue box and keeps the
+player from walking meanwhile.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -255,13 +270,15 @@ World size 2880 x 1088. Each feature stays inside its own area.
 | --- | --- | --- |
 | Clinic door | 634, 800 | clinic, sanctuary |
 | Start, familiar | 430, 500 | familiar |
+| Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
 | Mossling clearing | 1180, 430 | wild |
 | Srmimilghel clearing | 1376, 512 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
+| Ferns to watch from | 1575 to 1731, 435 to 510 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
-| Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
+| Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |
 | Guardian | 2450, 512 | guardian |
 | Sluice | 2720, 512 | the decision |
 
