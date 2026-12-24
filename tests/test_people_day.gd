@@ -18,6 +18,8 @@ const STEP := 0.05
 const DAYS := 4
 ## Everybody is asked this often in each of them, at odd times, and on the way as well.
 const ASKED_EVERY := 97.0
+## Seen from whoever is asked: straight on, or a little from one side.
+const ASKED_FROM: Array[Vector2] = [Vector2(0, 33), Vector2(15, 43), Vector2(-15, 43)]
 
 var failures := 0
 var main: Main
@@ -124,7 +126,7 @@ func _test_everybody_at_every_hour() -> void:
 					lines = TownWater.MILL_WAIT
 				else:
 					lines = TownWater.MILL_NEED
-				var said := await _ask((farm if is_farm else town).place_of(id) + Vector2(0, 33), speaker)
+				var said := await _ask((farm if is_farm else town).place_of(id) + ASKED_FROM[turn % ASKED_FROM.size()], speaker)
 				_expect(_contains_all(said, lines), "%s: the %s says all of it: %s" % [hour, id, said])
 				asked += 1
 			if turn % 4 == 0:

@@ -163,6 +163,12 @@ func place_of(id: StringName) -> Vector2:
 	return _folk.step_of(id).place
 
 
+## Whether one of the people here is nearer than this. Then the key is for them, and not for
+## what stands beside their door.
+func has_somebody_nearer(place: Vector2, distance: float) -> bool:
+	return not _folk.nearest(place, minf(distance, REACH)).is_empty()
+
+
 ## Only from behind a door. Outside, all of them come to the point at once.
 func greeting(id: StringName) -> PackedStringArray:
 	if not _folk.step_of(id).is_inside():
