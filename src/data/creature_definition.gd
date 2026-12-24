@@ -1,14 +1,41 @@
 class_name CreatureDefinition
 extends Resource
 
+enum Rarity { COMMON, UNCOMMON, RARE }
+
 @export var id: StringName
 @export var species_name: String
+@export_multiline var species_text: String
 @export var affinity: StringName
 @export var secondary_affinity: StringName
+@export var habitat: Array[StringName] = []
+@export var rarity := Rarity.COMMON
+
+@export_group("Statistics")
 @export var base_max_hp := 40
 @export var attack := 12
 @export var defense := 10
 @export var speed := 10
+## A TraitDefinition ID.
+@export var trait_id: StringName
+
+@export_group("Progress")
+## EXP to leave level 1. Each further level takes 250 more.
+@export_range(420, 800) var base_exp := 420
+## MoveDefinition ID -> the level that teaches it, in learning order.
+@export var learnset: Dictionary[StringName, int] = {}
+## A CreatureDefinition ID, or empty.
+@export var evolves_to: StringName
+@export var evolution_level := 0
+
+@export_group("In the world")
+@export_enum("curious", "wary", "aggressive") var behavior := "curious"
+## Null for a creature that is not befriended in the wild.
+@export var recruitment: RecruitmentCondition
+## The AdaptationDefinition the familiar can learn from it, or empty.
+@export var adaptation_id: StringName
+
+@export_group("Art")
 @export var battle_texture: Texture2D
 @export var battle_idle: SpriteFrames
 
@@ -23,4 +50,22 @@ func affinities() -> Array[StringName]:
 	var result: Array[StringName] = [affinity]
 	if not secondary_affinity.is_empty():
 		result.append(secondary_affinity)
+	return result
+
+
+## Every move learned up to and including `level`, in learning order.
+func moves_by(level: int) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for move_id in learnset:
+		if learnset[move_id] <= level:
+			result.append(move_id)
+	return result
+
+
+## The moves learned on reaching exactly `level`.
+func moves_at(level: int) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for move_id in learnset:
+		if learnset[move_id] == level:
+			result.append(move_id)
 	return result

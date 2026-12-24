@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/gloamoth_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/gloamoth_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/calm_aggressive.tres" id="9"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -16,10 +17,26 @@ animations = [{
 script = ExtResource("1")
 id = &"gloamoth"
 species_name = "Gloamoth"
+species_text = "It hunts the edges of lamplight. The glow in its wings is brightest when it believes no one is there."
 affinity = &"Ghost"
+habitat = Array[StringName]([&"forest", &"dark_grove"])
+rarity = 1
 base_max_hp = 28
 attack = 13
 defense = 9
 speed = 8
+trait_id = &"staring_wings"
+base_exp = 560
+learnset = Dictionary[StringName, int]({
+&"dusk_wing": 1,
+&"scale_dust": 1,
+&"lamp_rush": 1,
+&"lullwing": 1,
+&"stalking_shade": 6,
+&"night_draught": 9
+})
+behavior = "aggressive"
+recruitment = ExtResource("9")
+adaptation_id = &"glow"
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")

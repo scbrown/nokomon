@@ -136,6 +136,50 @@ out = "assets/gen/mirewarden_idle_1.png"
 #
 #
 # === set: people ===
+[[images]]
+scale = 1
+composition = "corin_sheet"
+out = "assets/gen/corin_sheet.png"
+
+[[images]]
+scale = 1
+composition = "doctor_sheet"
+out = "assets/gen/doctor_sheet.png"
+
+[[images]]
+scale = 1
+composition = "mill_keeper_sheet"
+out = "assets/gen/mill_keeper_sheet.png"
+
+[[images]]
+scale = 1
+composition = "elder_sheet"
+out = "assets/gen/elder_sheet.png"
+
+[[images]]
+scale = 1
+composition = "porter_sheet"
+out = "assets/gen/porter_sheet.png"
+
+[[images]]
+scale = 1
+composition = "child_sheet"
+out = "assets/gen/child_sheet.png"
+
+[[images]]
+scale = 1
+sprite = "corin_portrait"
+out = "assets/gen/corin_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "doctor_portrait"
+out = "assets/gen/doctor_portrait.png"
+
+[[images]]
+scale = 1
+sprite = "mill_keeper_portrait"
+out = "assets/gen/mill_keeper_portrait.png"
 #
 #
 #

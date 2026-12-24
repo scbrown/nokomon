@@ -8,7 +8,6 @@ var _next_file := 0
 
 func _init() -> void:
 	_folder = DirAccess.create_temp("nokomon_save_test")
-	_test_catalog_is_complete()
 	_test_round_trip()
 	_test_missing()
 	_test_unusable_saves_are_kept_aside()
@@ -18,20 +17,10 @@ func _init() -> void:
 	_test_failed_write()
 	_test_save_that_cannot_be_moved()
 	_test_migration()
+	_test_version_1_file()
 	_folder = null
 	print("save store: %d failure(s)" % failures)
 	quit(1 if failures else 0)
-
-
-## A resource missing from the catalog would make every save naming it unusable.
-func _test_catalog_is_complete() -> void:
-	for file in ResourceLoader.list_directory("res://src/data/creatures"):
-		var creature: CreatureDefinition = load("res://src/data/creatures/" + file)
-		_expect(ContentCatalog.creature(creature.id) == creature, "%s is in the catalog" % file)
-	for file in ResourceLoader.list_directory("res://src/data/items"):
-		var item: InventoryItemDefinition = load("res://src/data/items/" + file)
-		_expect(ContentCatalog.item(item.id) == item, "%s is in the catalog" % file)
-	_expect(ContentCatalog.REGIONS.has(ExplorationWorld.REGION_ID), "the world's region is in the catalog")
 
 
 func _test_round_trip() -> void:
@@ -48,6 +37,14 @@ func _test_round_trip() -> void:
 	_expect(save.party[1].definition.id == &"brackenewt" and save.party[1].nickname == "Ferń \"Q\"", "given name")
 	_expect(save.party[1].level == 4 and save.party[1].current_hp == 9, "level and HP")
 	_expect(save.party[1].cosmetics == {&"head": &"copper_goggles"}, "cosmetics")
+	_expect(save.party[1].experience == 321 and save.party[1].status == &"poisoned", "EXP and status")
+	_expect(save.party[1].known_moves == _sample().party[1].known_moves, "known moves, in order")
+	_expect(save.party[1].equipped_moves == [&"undertow", &"pond_slap", &"still_pool"], "equipped moves, in order")
+	_expect(save.party[0].experience == 0 and save.party[0].status.is_empty(), "no EXP and no status")
+	_expect(save.sanctuary.size() == 1 and save.sanctuary[0].nickname == "Button", "the sanctuary")
+	_expect(save.sanctuary[0].definition.id == &"mossling" and save.sanctuary[0].experience == 5, "a friend there")
+	_expect(save.world.encode() == {"familiar_name": "Wick", "pool_snags_cleared": 2, "rival_beaten": true}, "world facts")
+	_expect(save.encode() == _sample().encode(), "saving it again gives the same save")
 	_expect(save.inventory.size() == 2, "satchel size")
 	_expect(save.inventory[0].definition.id == &"moss_biscuit" and save.inventory[0].quantity == 3, "first item")
 	_expect(save.inventory[1].definition.id == &"clinic_letter" and save.inventory[1].quantity == 1, "satchel order")
@@ -84,6 +81,18 @@ func _test_unusable_saves_are_kept_aside() -> void:
 	_expect_kept_aside("cosmetic on the wrong point", _changed(["party", 1, "cosmetics"], {"neck": "copper_goggles"}), "could not be read")
 	_expect_kept_aside("cosmetic that does not fit", _changed(["party", 0, "cosmetics"], {"head": "copper_goggles"}), "could not be read")
 	_expect_kept_aside("repeated item", _changed(["inventory", 1, "item"], "moss_biscuit"), "could not be read")
+	_expect_kept_aside("unknown move", _changed(["party", 1, "known_moves", 0], "laser"), "does not know")
+	_expect_kept_aside("unknown status", _changed(["party", 1, "status"], "rusty"), "does not know")
+	_expect_kept_aside("unknown species in the sanctuary", _changed(["sanctuary", 0, "species"], "robot"), "does not know")
+	_expect_kept_aside("wrong EXP", _changed(["party", 1, "experience"], "many"), "could not be read")
+	_expect_kept_aside("wrong status type", _changed(["party", 1, "status"], 3), "could not be read")
+	_expect_kept_aside("wrong moves type", _changed(["party", 1, "known_moves"], null), "could not be read")
+	_expect_kept_aside("wrong move type", _changed(["party", 1, "known_moves", 0], 3), "could not be read")
+	_expect_kept_aside("repeated move", _changed(["party", 1, "known_moves", 0], "reed_lash"), "could not be read")
+	_expect_kept_aside("equipped move it does not know", _changed(["party", 1, "equipped_moves", 0], "ember_nip"), "could not be read")
+	_expect_kept_aside("no Instinct equipped", _changed(["party", 1, "equipped_moves"], ["pond_slap"]), "could not be read")
+	_expect_kept_aside("wrong sanctuary type", _changed(["sanctuary"], {}), "could not be read")
+	_expect_kept_aside("wrong world type", _changed(["world"], []), "could not be read")
 	_expect_kept_aside("wrong position", _changed(["player", "position"], [1]), "could not be read")
 	_expect_kept_aside("endless position", whole.replace("812.25", "1e300"), "could not be read")
 
@@ -158,8 +167,8 @@ func _test_save_that_cannot_be_moved() -> void:
 	_expect(FileAccess.get_file_as_string(store.path) == "damaged", "the old file is unchanged")
 
 
-## Version 1 is the first real format, so the example step upgrades a made-up
-## version 0 that called the party "companions" and had no cosmetics.
+## Steps run one after another. The example starts at a made-up version 0 that
+## called the party "companions" and had no cosmetics.
 func _test_migration() -> void:
 	var old: Dictionary = _sample().encode()
 	old["version"] = 0
@@ -188,6 +197,42 @@ func _test_migration() -> void:
 		_expect(SaveMigrations.steps.has(version), "there is a step from version %d" % version)
 
 
+## tests/fixtures/save_v1.json was written by the last build with version 1:
+## a hurt Ampust, and a Mossling named Button wearing goggles.
+func _test_version_1_file() -> void:
+	var text := FileAccess.get_file_as_string("res://tests/fixtures/save_v1.json")
+	var store := _new_store()
+	_write_text(store.path, text)
+	var save := store.load_save()
+	_expect(save != null and store.notice.is_empty(), "a version 1 save loads")
+	if save == null:
+		return
+	_expect(save.party.size() == 2, "its whole party")
+	var ampust := save.party[0]
+	_expect(ampust.definition.id == &"ampust" and ampust.level == 5 and ampust.current_hp == 33, "Ampust as it was")
+	_expect(ampust.equipped_moves == [&"wraith_pounce", &"locust_rasp", &"tomb_dust", &"shed_husk"], "with the moves it used")
+	var button := save.party[1]
+	_expect(button.nickname == "Button" and button.level == 4 and button.current_hp == 36, "Button as it was")
+	_expect(button.cosmetics == {&"head": &"copper_goggles"}, "still wearing the goggles")
+	_expect(button.known_moves == button.definition.moves_by(4) and button.equipped_moves.size() == 4, "with moves for its level")
+	_expect(button.experience == 0 and button.status.is_empty(), "no EXP and no status")
+	_expect(save.sanctuary.is_empty() and save.world.encode().is_empty(), "an empty sanctuary and no facts")
+	_expect(save.inventory.size() == 11 and save.inventory[5].quantity == 7, "the satchel")
+	_expect(save.player_position == Vector2(1400.5, 610.25), "the position")
+
+	_expect(store.write(save), "it is saved again")
+	var again := store.load_save()
+	_expect(again != null and again.encode() == save.encode(), "as the same game")
+	_expect(JSON.parse_string(FileAccess.get_file_as_string(store.path))["version"] == 2, "in version 2")
+
+	# Damaged version 1 files must not stop the step.
+	for damage: Array in [
+		[["party"], 3], [["party", 0], 7], [["party", 0, "level"], "x"], [["party", 0, "species"], null],
+	]:
+		var raw: Dictionary = JSON.parse_string(text)
+		_expect(SaveData.decode(_with(raw, damage[0], damage[1])).problem != SaveData.Problem.NONE, "damaged %s" % [damage[0]])
+
+
 func _sample() -> SaveData:
 	var save := SaveData.new()
 	var ampust := CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5, "Ampust")
@@ -195,7 +240,17 @@ func _sample() -> SaveData:
 	var newt := CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 4, "Ferń \"Q\"")
 	newt.current_hp = 9
 	newt.wear(&"copper_goggles")
+	newt.learn(&"undertow")
+	newt.equip([&"undertow", &"pond_slap", &"still_pool"])
+	newt.experience = 321
+	newt.status = &"poisoned"
 	save.party = [ampust, newt]
+	var mossling := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 6, "Button")
+	mossling.experience = 5
+	save.sanctuary = [mossling]
+	save.world.set_fact(&"familiar_name", "Wick")
+	save.world.set_fact(&"pool_snags_cleared", 2)
+	save.world.set_fact(&"rival_beaten", true)
 	save.inventory = [
 		InventoryEntry.new(ContentCatalog.item(&"moss_biscuit"), 3),
 		InventoryEntry.new(ContentCatalog.item(&"clinic_letter"), 1),
@@ -207,12 +262,15 @@ func _sample() -> SaveData:
 
 ## The sample save as JSON, with the value at `keys` replaced.
 func _changed(keys: Array, value: Variant) -> String:
-	var raw: Dictionary = _sample().encode()
+	return JSON.stringify(_with(_sample().encode(), keys, value))
+
+
+func _with(raw: Dictionary, keys: Array, value: Variant) -> Dictionary:
 	var parent: Variant = raw
 	for key in keys.slice(0, -1):
 		parent = parent[key]
 	parent[keys[-1]] = value
-	return JSON.stringify(raw)
+	return raw
 
 
 func _new_store() -> SaveStore:

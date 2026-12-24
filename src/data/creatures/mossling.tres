@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/mossling_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/takes_treats.tres" id="9"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -16,10 +17,26 @@ animations = [{
 script = ExtResource("1")
 id = &"mossling"
 species_name = "Mossling"
+species_text = "It follows walkers to the edge of the trees and tends whatever they trample. Where Mosslings gather, the ground heals."
 affinity = &"Plant"
+habitat = Array[StringName]([&"forest", &"clearing"])
 base_max_hp = 28
 attack = 10
 defense = 9
 speed = 8
+trait_id = &"dew_drinker"
+base_exp = 420
+learnset = Dictionary[StringName, int]({
+&"leaf_flick": 1,
+&"burr_toss": 1,
+&"stump_bump": 1,
+&"dew_rest": 1,
+&"ivy_snare": 6,
+&"moss_poultice": 7
+})
+evolves_to = &"mossbarrow"
+evolution_level = 8
+behavior = "curious"
+recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/brackenewt_idle_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/gen/brackenewt_idle_1.png" id="3"]
+[ext_resource type="Resource" path="res://src/data/recruitment/clear_the_pool.tres" id="9"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -16,10 +17,27 @@ animations = [{
 script = ExtResource("1")
 id = &"brackenewt"
 species_name = "Brackenewt"
+species_text = "It keeps one pool all its life and knows every stone in it. When the pool chokes, so does the newt."
 affinity = &"Water"
+habitat = Array[StringName]([&"forest", &"pool"])
+rarity = 1
 base_max_hp = 34
 attack = 11
 defense = 12
 speed = 7
+trait_id = &"slick_hide"
+base_exp = 500
+learnset = Dictionary[StringName, int]({
+&"pond_slap": 1,
+&"reed_lash": 1,
+&"brook_spout": 1,
+&"still_pool": 1,
+&"undertow": 6,
+&"spring_sip": 8
+})
+evolves_to = &"mirewarden"
+evolution_level = 9
+behavior = "wary"
+recruitment = ExtResource("9")
 battle_texture = ExtResource("2")
 battle_idle = SubResource("SpriteFrames_idle")
