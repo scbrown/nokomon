@@ -891,7 +891,9 @@ had its say after `water_goes_to` is set: the town, the pool, then the party by
 name. It is played once and not saved; whoever quits during it goes on in the open
 world (**Proposal**). What the words speak of can be seen while they stand there: Corin
 walks in before he speaks at the sluice, the familiar runs along the wet stones (or
-drinks), and the view of the pool lies so low that the bank is clear of the text.
+drinks), and the view of the pool lies so low that the bank is clear of the text. That view
+goes over the lower edge of the world. There the forest goes on for as long as the scene
+lasts, with ground, trees and the edge of the Hollow (`WorldScenery.forest_beyond()`).
 
 A new game is one without a save: the familiar feature then plays the opening
 scene and sets `familiar_name`. A save without that fact gets the default name.
@@ -1205,8 +1207,19 @@ and nothing that was open closes. `BattleLayout` has every place of a battle twi
 view of 640 x 360 and one of 360 x 640. A new screen, command or box needs both.
 `tests/test_upright.gd` opens every screen upright, and finds what is cut off or covered.
 
-Upright, the paper in the party screen has more room than the words need. The chosen friend,
-or the familiar, stands there large and in what it wears (`LargePortrait`, **Proposal**).
+**Pictures use the free room** (**Proposal**), always in whole pixels:
+
+- Upright, the chosen friend, or the familiar, stands large on the paper of the party screen
+  and in what it wears (`LargePortrait`). The rows of the party where nobody is are folded
+  away for that; at the sanctuary all are there, because a free place can be chosen.
+- In the outfit lists the friend stands large in every window. While an accessory has the
+  focus, the picture tries it on; nothing is worn before it is chosen.
+- Upright, the picture on a page of the journal grows into what the words leave free. When a
+  page is too full for the lowest windows, the words stand beside the picture instead.
+- Upright, the list of the satchel is only as high as its rows, and the item below it gets
+  the rest (`PictureRoom`).
+
+`tests/test_large_pictures.gd` looks at all of them, with one friend to six and with full pages.
 
 Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
 1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
@@ -1230,8 +1243,20 @@ Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 **Nothing hides anybody.** What is tall and stands in front of the player or a creature is
 see-through for as long as it covers more than a little of them (`SeeThrough`).
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
-Whoever must be seen is in the group `SeeThrough.SEEN`. Words in the world go through
-`WorldArt.draw_words()` or `place_words()`, which keep them inside a narrow view.
+Whoever must be seen is in the group `SeeThrough.SEEN`.
+
+**In a talk the player hides nobody** (**Proposal**). When a talk begins and the player stands
+in front of somebody, they step back by themselves, to the nearest open place where no more
+than a tenth of anybody is hidden, still facing them (`MakingRoom`). It is at most 24 source
+pixels away, and where there is no such place they go to the best one. People are in the
+group `MakingRoom.PEOPLE`, which `WorldArt.person()` puts them in.
+
+**Words in the world lie under nothing.** They are a `WorldWords`, which is told in every step
+where it belongs. It stays inside the view and goes the shortest way up, down or aside until
+it is clear of the buttons, the line of keys and the notice line, and of whoever it would stand
+on. Whatever covers a part of the world is in the group `WorldWords.COVERS`. Never draw
+words into the world by hand. The automatic player reports words that are covered
+(`tests/play/README.md`).
 
 One hand drew it all, so these hold for every new picture in the world:
 
@@ -1252,6 +1277,9 @@ One hand drew it all, so these hold for every new picture in the world:
   each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
   the middle of a round body looks like an open mouth. A new round creature, or a new
   cosmetic for the neck, needs such cuts too.
+- A cosmetic has to be seen on whoever wears it. The first neckerchief had the green of
+  Mossling and is madder red now, a color that no creature has; its ID and its files are
+  still called `green_neckerchief`, because saves know it by that (**Proposal**).
 - Ampust and Srmimilghel were drawn by the owner on a finer grid, and nothing is painted
   into their pictures. Where a cosmetic sits on them is in `points.json` beside each
   picture, their cuts are in `accessories/hand_drawn_cuts.pxl`, and what lies outside

@@ -250,6 +250,8 @@ func _is_too_high() -> bool:
 		for line in side.get_children():
 			if line is Label:
 				line.size.x = width
+				# It does not tell by itself that it is lower now.
+				line.update_minimum_size()
 	return _book.get_combined_minimum_size().y > _desk.size.y - _desk_size.y + _book_place.size.y
 
 
