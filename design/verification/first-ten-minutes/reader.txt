@@ -1,0 +1,318 @@
+wait 3               # An evening street, an engine with eyes in it. "New Game" is marked.
+tap Enter
+wait 0.3
+look 01
+read 3
+look 02
+wait 1.5
+type Ash
+look 03
+tap Enter
+wait 0.5
+look 04
+read 1
+look 05
+read 1
+look 06
+read 1
+look 07
+read
+wait 0.3
+look 08
+wait 3
+look 09
+tap F                 # The little arrow hangs over Ash.
+look 10
+read
+to 300 290            # The old woman under the lamp.
+tap F
+wait 0.3
+look 11
+read
+to 574 290            # The child.
+tap F
+wait 0.3
+look 13
+read
+to 735 215            # The man in white.
+tap F
+wait 0.3
+look 14
+read
+to 162 275            # The signpost.
+tap F
+wait 0.3
+look 15
+read
+look 16
+to 690 320            # The old man in white, once more.
+look 17
+tap F
+wait 0.3
+read
+look 17b
+hold S 0.9
+look 18
+hold SD 0.7
+look 19
+tap F
+wait 0.3
+look 20
+read
+look 21
+to 675 325            # The man with the badge.
+tap F
+wait 0.3
+peek 22
+read
+to 806 250            # The young one in the road.
+tap F
+wait 0.3
+peek 23
+read
+peek 24
+to 1000 260           # And now the small green creature that the line at the top speaks of.
+wait 1
+peek 25
+tap F
+wait 0.3
+look 26
+wait 2
+tap F                 # A biscuit, of course.
+wait 0.6
+peek 27
+read
+wait 0.5
+peek 28
+tap Enter
+wait 0.5
+peek 29
+read
+wait 1
+look 30
+type Clover
+tap Enter
+wait 0.5
+peek 31
+read
+wait 0.5
+look 32
+wait 4
+look 33
+tap P                 # It told me to look at my party.
+wait 0.5
+look 34
+tap S
+wait 0.3
+look 35
+tap Enter
+wait 0.5
+look 36
+tap Escape
+wait 0.3
+peek 37
+tap Escape 2
+wait 0.5
+look 38
+to 535 365            # Two friends now, so back to the young man in the road.
+tap F
+wait 0.3
+peek 39
+read
+look 40
+wait 1.5
+tap F                 # Not yet, then.
+wait 0.3
+peek 41
+read
+wait 0.5
+look 42
+wait 5
+peek 43
+to 640 545            # The round red one in the grass. Perhaps it is hungry, too.
+peek 44
+tap F
+wait 0.4
+peek 45
+read
+wait 1
+look 46
+to 700 545
+tap F
+wait 0.4
+look 47
+read                  # I lifted a stone, and did not even know that I could.
+wait 1
+peek 48
+wait 5                # Keep still, it says.
+peek 49
+tap F
+wait 3
+peek 50
+read
+wait 4
+peek 51
+read
+look 52
+wait 6
+look 53
+to 640 700            # The road below the meadow, and the house with the green cross.
+peek 54
+hold SA 1.5
+look 55
+tap F
+wait 0.4
+peek 56
+read
+hold A 1.5
+look 57
+hold D 1.1            # Somebody sits in front of the red house, but there is a fence.
+hold W 0.9
+look 58
+hold A 1.6
+look 59
+tap F
+wait 0.4
+peek 60
+read
+wait 0.5
+look 61
+tap F
+wait 0.4
+peek 62
+read
+look 63
+hold W 1              # The house with the cross. It said the doctor asks for nothing.
+hold D 1
+look 64
+tap F
+wait 0.4
+peek 65
+read
+hold W 0.5
+wait 1
+look 66
+wait 9                # The door is shut, and it sits up. I stand still.
+look 67
+tap F
+wait 0.5
+peek 68
+read
+wait 6
+look 69
+hold A 1.2            # Slowly nearer.
+wait 3
+look 70
+tap F
+wait 0.5
+peek 71
+read
+wait 1
+look 72
+wait 0.6
+type Pear
+tap Enter
+wait 0.5
+read
+wait 1
+look 73
+to 565 600            # Out again, to the lady in front of the red house.
+hold S 1
+tap F
+wait 0.5
+hold S 1
+wait 0.5
+look 74
+to 340 520
+look 75
+tap F
+wait 0.4
+peek 76
+read
+wait 0.5
+look 77
+tap F
+wait 0.5
+peek 78
+read
+wait 3
+look 79
+to 1200 420           # The line at the top spoke of a stump in the north.
+look 80
+to 640 60
+look 81
+to 775 260
+wait 5
+look 82
+read
+wait 3
+look 83
+hold W 1
+wait 1
+look 84
+read
+wait 2
+look 85
+to 641 555            # Ah: the door is in the middle.
+tap F
+wait 0.6
+hold S 1
+wait 0.8
+look 86
+to 340 520            # The lady in front of the red house.
+look 87
+tap F
+wait 0.4
+peek 88
+read
+wait 0.6
+peek 89
+tap F
+read
+look 90
+to 1200 420           # The line at the top spoke of a stump in the north.
+look 91
+to 640 60
+look 92
+to 775 260
+wait 6
+look 93
+read
+wait 3
+look 94
+hold W 1
+wait 1
+look 95
+read
+look 96
+hold W 0.7
+tap F
+wait 0.4
+peek 97
+read
+hold D 1
+tap F
+wait 0.4
+peek 98
+read
+look 99
+hold S 3
+wait 1
+look 100
+to 905 650            # And the pool with the two gold eyes.
+look 101
+tap F
+wait 0.5
+peek 102
+read
+wait 4
+look 103
+read
+hold S 1
+hold D 1
+tap F
+wait 0.5
+peek 104
+read
+wait 5
+look 105

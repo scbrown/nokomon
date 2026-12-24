@@ -18,6 +18,8 @@ const PIXEL := 3
 const WORLD_SIZE := Vector2i(2880, 1088)
 ## The player's middle stays this far from the edge of the world.
 const EDGE_MARGIN := 12.0
+## The same at the upper edge, where the player's whole picture stands above that place.
+const HEAD_ROOM := 60.0
 ## The player reaches what is near them, and then a little farther the way they look.
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 const FEATURES_FOLDER := "res://src/world/features/"
@@ -144,17 +146,19 @@ func mark_place() -> Vector2:
 
 
 ## The features in the order in which they are asked, without those who answer last, and
-## without those that have no mark for any place in this area.
+## without those that have no mark for any place in this area. Those who are meant before
+## others are not meant while a creature waits beside the player.
 func _in_turn(area := WorldFeature.EVERYWHERE) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
 	var later: Array[WorldFeature] = []
+	var somebody_waits := _wild.who_waits() != null
 	for feature in _features:
 		if not feature.marks_in.intersects(area) or feature.answers_last():
 			continue
-		if feature.answers_first():
-			in_turn.append(feature)
-		else:
+		if not feature.answers_first():
 			later.append(feature)
+		elif not somebody_waits:
+			in_turn.append(feature)
 	in_turn.append_array(later)
 	return in_turn
 
@@ -250,7 +254,7 @@ func _slide(from: Vector2, to: Vector2, is_closed: Callable) -> Vector2:
 ## Inside the farms for whoever comes `from` there, else inside town and forest.
 func _inside_world(position_value: Vector2, from := Vector2.ZERO) -> Vector2:
 	var area := FarmsLayout.AREA if is_at_farms(from) else Rect2(Vector2.ZERO, WORLD_SIZE)
-	area = area.grow(-EDGE_MARGIN)
+	area = area.grow(-EDGE_MARGIN).grow_side(SIDE_TOP, EDGE_MARGIN - HEAD_ROOM)
 	return position_value.clamp(area.position, area.end)
 
 
