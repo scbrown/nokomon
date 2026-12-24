@@ -34,6 +34,9 @@ const BIRD_SLOPE := Rect2(312, 400, 92, 96)
 const FIELD_LEFT := &"farms_field_left"
 const UNDERPASS_BUILT := &"farms_underpass_built"
 
+## The spawn that comes over to whoever is on the pasture, and takes food from the hand.
+const FRIEND := &"lambcap"
+
 ## Set by the first steps on the farms.
 const FOUND := &"farms_found"
 ## One for each place worth finding, see landmarks.gd.

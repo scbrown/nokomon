@@ -46,9 +46,10 @@ var battle_runner: Callable
 ## Gives the party its EXP for reward_friendship(), with the same argument. Main
 ## sets it.
 var friendship_rewarder: Callable
-## Offers food to a creature that waits beside the player, and returns false when it wants
-## none. A world feature sets it.
-var hand_feeder: Callable
+## Asks the player before a battle that nobody expects, see meet(). It gets the creature and
+## whether that one attacks, and returns false when there is nothing to ask. A world feature
+## sets it.
+var greeter: Callable
 var _camera: Camera2D
 var _wild: WildCreatures
 var _creatures: Array[VisibleCreature]:
@@ -167,7 +168,10 @@ func _in_turn(close: Array[VisibleCreature], area := WorldFeature.EVERYWHERE) ->
 ## befriended. After a loss the player already stands at the clinic.
 func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> StringName:
 	_wild.begin_encounter()
-	return await battle_runner.call(opponents, kind)
+	var result: StringName = await battle_runner.call(opponents, kind)
+	if result == &"lost":
+		_wild.show_everybody()
+	return result
 
 
 ## The EXP for a friend who was made without a battle. Call it once the friend has
@@ -184,6 +188,13 @@ func battle_place() -> StringName:
 	if player.position.x >= HOLLOW_X:
 		return &"hollow"
 	return &"town" if player.position.x < TOWN_EDGE else &"forest"
+
+
+## The player goes up to a wild creature, or it `attacks` and has reached them. That begins
+## a battle, but not at once with whoever came over by itself or is much too strong.
+func meet(found: VisibleCreature, attacks := false) -> void:
+	if not greeter.is_valid() or not greeter.call(found, attacks):
+		found.start_encounter()
 
 
 ## Battle a wild creature of the world. Whoever takes the place of a defeated one

@@ -60,13 +60,18 @@ const AFTER: Dictionary[StringName, Dictionary] = {
 	},
 }
 const FULL := "Your satchel has no room for it now. It will not run away."
-## The other stones of the old path only have something to read.
+## The other stones of the old path have something to read. At one of them the familiar has
+## something to say as well.
 const STONES: Dictionary[Vector2, String] = {
 	Vector2(520, 60): "A spiral, cut deep and worn shallow again. Whoever goes around it comes out where they went in.",
 	Vector2(446, 226): "Three kinds of tracks climb the stone, one above the other: hoof, paw and a very small boot.",
 	Vector2(444, 748): "A spiral like the one in the north, but this one turns the other way.",
 	Vector2(560, 778): "Hoof, paw and boot. Somebody has laid a fresh apple on top.",
 }
+const PAW_STONE := Vector2(446, 226)
+const PAW_FITS := "{name} gets up on its hind legs and lays a paw on the paw in the stone. It fits, to the last claw."
+## The familiar stands so far beside that stone, on the side away from the player.
+const PAW_REACH := Vector2(39, 6)
 
 
 func setup() -> void:
@@ -95,9 +100,21 @@ func interact(player_position: Vector2) -> bool:
 			return true
 	for stone in STONES:
 		if player_position.distance_to(FarmsLayout.at(stone)) <= REACH:
-			dialogue.say("The stone", [STONES[stone]])
+			_read(stone)
 			return true
 	return false
+
+
+func _read(stone: Vector2) -> void:
+	var lines: PackedStringArray = [STONES[stone]]
+	var familiar := world.get_node("Familiar")
+	if stone == PAW_STONE:
+		var at := FarmsLayout.at(stone)
+		var side := -1.0 if world.player.position.x > at.x else 1.0
+		if familiar.send_to(self, at + PAW_REACH * Vector2(side, 1), "idle_left" if side > 0.0 else "idle_right"):
+			lines.append(PAW_FITS.replace("{name}", session.familiar.called()))
+	await dialogue.say("The stone", lines)
+	familiar.call_back(self)
 
 
 func _look_at(place: Dictionary) -> void:

@@ -328,7 +328,7 @@ func _on_first_turn(foe: CreatureInstance) -> void:
 
 func _wild(species: StringName) -> VisibleCreature:
 	for creature: VisibleCreature in player.hands.world._creatures:
-		if creature.creature_id() == species and not creature.is_away and creature.spawn.roams:
+		if creature.creature_id() == species and creature.can_battle() and creature.spawn.roams:
 			return creature
 	return null
 
@@ -340,11 +340,13 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 	var count: int = player.battles.size()
 	var friends: int = _friend_count()
 	goal = wanted
-	# A creature with a heart asks first; a friend is won over by hand.
-	if wanted == BattleMind.Goal.WIN:
-		hands.answers.append("Battle it")
+	# Whoever has come over is asked about first, and whoever is much too strong; a friend is
+	# won over by hand.
+	if wanted == BattleMind.Goal.BEFRIEND:
+		hands.answers.append("Offer a ")
+	hands.answers.append("Battle it")
 	for attempt in 6:
-		if hands.is_late() or creature.is_away:
+		if hands.is_late() or not creature.can_battle():
 			break
 		if creature.behavior == "wary" and creature.behavior_rules.state != CreatureBehavior.State.SETTLED:
 			# Come into its sight, then stand still until it trusts.
@@ -365,6 +367,7 @@ func _battle_with(creature: VisibleCreature, wanted: BattleMind.Goal) -> Diction
 		# Somebody else stood nearer and answered. Lead it back to where it lives.
 		if creature.spawn.home.has_area():
 			await hands.walk_to(creature.spawn.home.get_center(), 60.0)
+	hands.answers.erase("Offer a ")
 	hands.answers.erase("Battle it")
 	goal = BattleMind.Goal.WIN
 	return player.battles[-1] if player.battles.size() > count else {}
@@ -442,7 +445,7 @@ func _train_until(check: Callable) -> int:
 			return -1
 		var found: VisibleCreature
 		for creature: VisibleCreature in hands.world._creatures:
-			if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
+			if not creature.can_battle() or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 				continue
 			if found == null or (not _met.has(creature.creature_id()) and _met.has(found.creature_id())):
 				found = creature
@@ -1040,9 +1043,9 @@ func _seek(spawn_id: StringName) -> String:
 	for creature: VisibleCreature in player.hands.world._creatures:
 		if creature.spawn.id == spawn_id:
 			found = creature
-	if found.is_away:
+	if not found.can_battle():
 		await player.hands.walk_to(Vector2(820, 640))
-		if not await player.hands.until(func() -> bool: return not found.is_away, 120.0):
+		if not await player.hands.until(func() -> bool: return found.can_battle(), 120.0):
 			return "%s does not come" % spawn_id
 	var friends := _friend_count()
 	var battle := await _battle_with(found, BattleMind.Goal.BEFRIEND)
@@ -1054,7 +1057,7 @@ func _practice() -> bool:
 	var hands = player.hands
 	var nearest: VisibleCreature
 	for creature: VisibleCreature in hands.world._creatures:
-		if creature.is_away or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
+		if not creature.can_battle() or not creature.spawn.roams or ExplorationWorld.is_at_farms(creature.position):
 			continue
 		var here: Vector2 = hands.world.player.position
 		if nearest == null or creature.feet().distance_to(here) < nearest.feet().distance_to(here):

@@ -1,12 +1,23 @@
 extends WorldFeature
-## Food from the hand. A creature that has come over and waits with a heart can be offered
-## a treat right there, without a battle. Whether it takes one is up to its
-## RecruitmentCondition, as in a battle, and the player may still battle it.
+## What is asked before a battle, and food from the hand. A creature that has come over and
+## waits with a heart can be offered a treat right there, without a battle. Whether it takes
+## one is up to its RecruitmentCondition, as in a battle, and the player may still battle it.
+## Nobody who has come over answers with a battle that was not chosen, and nobody who is much
+## too strong begins one without a word.
 
 const OFFER := "Offer a %s"
 const BATTLE := "Battle it"
 const LEAVE := "Leave it be"
 const NO_FOOD := "Your satchel holds no food."
+const HAS_COME := "%s has come over to you."
+## Instead of what it would eat: of one that could be a friend, but not for food, and of one
+## that nobody can win over.
+const ONLY_LOOKS := "It is not hungry, and it does not look for a battle."
+const MEASURES := "It lowers its head and looks you up and down. It would like to know who is stronger."
+const FOUND := "%s stays where it is and looks at you."
+const ATTACKS := "%s has caught up with you."
+const TOO_STRONG := "It is much too strong for your party as it is now."
+const TIRED := "It is still out of breath. It opens one eye, looks at you, and shuts it again."
 
 ## From the feet, in world units: the hand of the player and the mouth of the creature.
 const HAND := Vector2(0, -21)
@@ -35,7 +46,7 @@ var _from_right := true
 
 
 func setup() -> void:
-	world.hand_feeder = _greet
+	world.greeter = _greet
 	_treat = Node2D.new()
 	_treat.name = "Treat"
 	_treat.z_index = 2
@@ -53,32 +64,49 @@ func interact(_player_position: Vector2) -> bool:
 	return _busy
 
 
-## False when this creature takes no food as it is now. Then it is met like any other.
-func _greet(creature: VisibleCreature) -> bool:
+## False when there is nothing to ask, and a battle begins at once.
+func _greet(creature: VisibleCreature, attacks: bool) -> bool:
 	var wild := CreatureInstance.new(ContentCatalog.creature(creature.creature_id()), creature.level)
-	var condition := wild.definition.recruitment
-	if condition == null or not condition.accepts_treat(wild):
+	if creature.is_tired():
+		dialogue.say(wild.nickname, [TIRED])
+		return true
+	var is_too_strong := session.next_fighter() != null and Readiness.is_hopeless(session.party, wild)
+	if not creature.waits_for_player() and not is_too_strong:
 		return false
-	_ask(creature, wild)
+	_ask(creature, wild, attacks, is_too_strong)
 	return true
 
 
-func _ask(creature: VisibleCreature, wild: CreatureInstance) -> void:
+func _ask(creature: VisibleCreature, wild: CreatureInstance, attacks: bool, is_too_strong: bool) -> void:
 	_busy = true
-	var treat := session.inventory.first_treat()
+	var condition := wild.definition.recruitment
+	var is_hungry := creature.waits_for_player() and condition != null and condition.accepts_treat(wild)
+	var treat := session.inventory.first_treat() if is_hungry else null
 	# Whoever goes on without reading battles nobody.
 	var options: PackedStringArray = [LEAVE, BATTLE]
 	if treat != null:
 		options = [OFFER % treat.display_name, BATTLE, LEAVE]
-	var hint := wild.definition.recruitment.hint if treat != null else NO_FOOD
+	var words: PackedStringArray = []
+	if creature.waits_for_player():
+		words.append(HAS_COME % wild.nickname)
+		if is_hungry:
+			words.append(condition.hint if treat != null else NO_FOOD)
+		else:
+			words.append(MEASURES if creature.wants_battle else ONLY_LOOKS)
+	else:
+		words.append((ATTACKS if attacks else FOUND) % wild.nickname)
+	if is_too_strong:
+		words.append(TOO_STRONG)
 	# The first of them gives food away, so one press too many must not choose it.
-	var question := "%s has come over to you. %s" % [wild.nickname, hint]
+	var question := " ".join(words)
 	var picked := options[await dialogue.choose(question, options, true)]
 	match picked:
 		LEAVE:
 			var rules := creature.behavior_rules as CuriousBehavior
 			if rules != null:
 				rules.is_left_be = true
+			if attacks:
+				world._wild.give_peace()
 		BATTLE:
 			creature.start_encounter()
 		_:

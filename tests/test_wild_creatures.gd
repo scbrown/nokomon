@@ -112,11 +112,23 @@ func _test_stand_still() -> void:
 	await _press(KEY_F)
 	_expect(main.battle.visible and main.battle.state.active(1).definition.id == &"cindervole", "they meet")
 	await _withdraw()
-	_expect(vole.is_away and vole.away_seconds > 30, "a creature that was left stays away for a while")
+	_expect(vole.is_away and vole.away_seconds <= WildCreatures.HIDE_SECONDS, "a creature that was left goes out of sight for a moment")
 	vole.away_seconds = 0.5
 	main.world.place_player(Vector2(1000, 500))
-	await _seconds(0.7)
-	_expect(not vole.is_away, "and comes back")
+	await _seconds(1.0)
+	_expect(not vole.is_away and vole.visible and vole.self_modulate.a == 1.0, "and is seen again")
+	_expect(vole.is_tired() and vole.behavior_rules.state == State.REST and vole._sign._state == State.REST, "but it rests")
+	_expect(vole.behavior_rules.tired_seconds > 30, "for a while: %d" % vole.behavior_rules.tired_seconds)
+	main.world.place_player(vole.feet() - Vector2(50, 0))
+	await _seconds(1.5)
+	_expect(vole.behavior_rules.state == State.REST, "also when somebody comes")
+	await _press(KEY_F)
+	_expect(main.dialogue.visible and not main.battle.visible, "nobody battles it now")
+	await _press(KEY_F)
+	vole.behavior_rules.tired_seconds = 0.1
+	await _seconds(0.3)
+	_expect(vole.can_battle() and vole.behavior_rules.state != State.REST, "then it is as before")
+	main.world.place_player(Vector2(1000, 500))
 
 
 func _test_charge() -> void:
@@ -151,6 +163,7 @@ func _test_charge() -> void:
 
 	# Back at once, it leaves the player in peace for a while.
 	_expect(moth.is_away, "it is gone")
+	moth._tired_seconds = 0.0
 	moth.come_back()
 	await _seconds(WildCreatures.SAFE_SECONDS - 1.0)
 	_expect(moth.behavior_rules.state == State.WANDER, "safe after an encounter")

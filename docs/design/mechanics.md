@@ -433,12 +433,29 @@ head, can be offered food right there (`src/world/features/hand_feeding.gd`,
 on the road is beside the Mossling's clearing. Once the player has chosen to leave it be,
 the others are meant again, until it comes over anew. The player presses the interact key and may offer a treat, battle it or
 leave it be. The rules of friendship stay the same: `RecruitmentCondition.accepts_treat()`
-decides here and in a battle. Only creatures that take food at full HP can wait with a
-heart today, Mossling and Lambcap; any other is met in a battle as before. The treat is
+decides here and in a battle. Mossling and Lambcap take food at full HP. The treat is
 used up when the friend joins, in the same save, so closing the game in between costs
 nothing. The leader gets the EXP, as at the pool. Without food the reason is given, and
 the first option leaves the creature alone. The journal learns the affinities only once
 the new friend has battled beside the player or has come a long way with them.
+
+**A heart is no battle.** Whoever has come over by itself is asked about before anything
+begins, also when it takes no food: Gloamoth at night, Ringram, Mossbarrow. The first answer
+leaves it be. Those whom nobody can win over, such as Ringram, come to see who is stronger.
+They show a lowered head with two horns instead of the heart (`VisibleCreature.wants_battle`).
+
+**Much too strong.** A wild creature that would keep two fifths of its HP or more against the
+party as it is now (`Readiness.is_hopeless()`) never begins a battle without a word, not even
+when it attacks. The player hears that it is much too strong, and may leave: then nobody hunts
+them for 8 seconds, as after a battle. `world.meet(creature)` asks all of this; a feature with
+a wild creature of its own calls it instead of starting the battle (**Proposal**).
+
+**A new friend stays a moment** (`src/world/features/new_friend.gd`, **Proposal**). Whoever has
+just joined comes to the player's side, stands there with a heart for two and a half seconds of
+walking about, and then goes along, or towards the clinic when the party is full. Whoever walks
+on is not held up: the friend comes along at once. Every way of making a friend goes through
+`GameSession.add_friend()`, which sends `friend_joined`, so a new one needs nothing more. A friend
+who was not to be seen in the world just before is not shown.
 
 Each state has its own sign over the creature's head; a wandering one has none.
 Creatures never leave the `home` of their spawn, enter the settlement (left of
@@ -446,8 +463,12 @@ x = 864) or come within 400 of the clinic door, and nobody is attacked there.
 They rest whenever the player may not move, and nobody hunts the player for
 8 seconds after an encounter.
 
-After an encounter a befriended creature is gone for good. Any other returns to
-its place after `return_seconds`, once the player is not near it. A spawn with
+After an encounter a befriended creature is gone for good. Any other is seen at its place
+again after 6 seconds, once the player is not near it. There it rests, with the sign for that,
+and nobody can battle it until its `return_seconds` are over; whoever greets it hears that it is
+out of breath. After a lost battle nobody is missing: whoever was only out of sight is back
+before the player has left the clinic (**Proposal**). A creature that a feature moves
+stays away for all of its `return_seconds`. A spawn with
 `after` appears only when that other one was befriended: a second Mossling moves
 in south of the path. Only friendships are saved, so after a restart every other
 creature is back (**Proposal**).
@@ -1140,6 +1161,13 @@ half done (**Proposal**). A line names an act and a place, for somebody who does
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
 either decision. `test_story_guide.gd` knows act and place of every step.
+
+**From where one stands** (**Proposal**). At the farms the line at the top speaks only of what
+is there: of the steps in `StoryGuide.AT_THE_FARMS`, of Lambcap on the pasture for whoever
+looks for a friend, and of the hay instead of the clinic for the tired. About everything else it
+is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in the satchel or
+the pause menu, hears the whole goal everywhere.
+
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place, and only then
 the lines of `notice.add()` that wait, one after the other. News that was
