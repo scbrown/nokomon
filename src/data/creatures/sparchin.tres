@@ -34,6 +34,7 @@ attack = 12
 defense = 9
 speed = 12
 trait_id = &"storm_coat"
+temper = &"playful"
 base_exp = 460
 learnset = Dictionary[StringName, int]({
 &"static_prick": 1,

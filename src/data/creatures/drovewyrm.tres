@@ -35,6 +35,7 @@ attack = 12
 defense = 13
 speed = 5
 trait_id = &"keeps_walking"
+temper = &"stubborn"
 base_exp = 800
 learnset = Dictionary[StringName, int]({
 &"path_press": 1,

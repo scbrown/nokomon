@@ -20,6 +20,7 @@ attack = 11
 defense = 14
 speed = 7
 trait_id = &"packed_loam"
+temper = &"stubborn"
 base_exp = 680
 learnset = Dictionary[StringName, int]({
 &"loam_shove": 1,

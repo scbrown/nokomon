@@ -16,6 +16,8 @@ const MET := "journal_met_"
 const WATCHED := "journal_watched_"
 const BATTLED := "journal_battled_"
 const FRIEND := "journal_friend_"
+## In how many battles one was on the field, on either side, at most BATTLES_TO_KNOW.
+const FOUGHT := "journal_fought_"
 ## Seconds of walking together, at most TRAVEL_SECONDS.
 const TRAVELLED := "journal_travelled_"
 const SHELTERED := "journal_sheltered_"
@@ -78,6 +80,33 @@ const NOT_MET := "Only from a distance so far."
 ## After so much walking with a friend in the party the player knows what hurts it, too.
 ## So a page can be filled without a battle by whoever wins friends without one.
 const TRAVEL_SECONDS := 180
+## After so many battles against or beside one the player can tell its temper.
+const BATTLES_TO_KNOW := 3
+
+const RARITIES: Dictionary[CreatureDefinition.Rarity, String] = {
+	CreatureDefinition.Rarity.COMMON: "Common",
+	CreatureDefinition.Rarity.UNCOMMON: "Not common",
+	CreatureDefinition.Rarity.RARE: "Rare",
+}
+## Every habitat that a CreatureDefinition may name.
+const HABITATS: Dictionary[StringName, String] = {
+	&"clearing": "in clearings",
+	&"dark_grove": "in dark groves",
+	&"dry_grass": "in dry grass",
+	&"farmland": "on farmland",
+	&"field": "on ploughed fields",
+	&"forest": "in the forest",
+	&"hedge": "in hedges",
+	&"hollow": "in the Hollow",
+	&"pasture": "on pastures",
+	&"path": "on old paths",
+	&"pool": "by still pools",
+	&"railway": "by the railway",
+	&"ruins": "in ruins",
+	&"spring": "at the spring",
+	&"town": "in the town",
+	&"water": "by cold water",
+}
 
 ## Friendships that a feature made without a battle, in saves from before the journal.
 const OLD_FRIENDS: Dictionary[StringName, StringName] = {&"brackenewt_joined": &"brackenewt"}
@@ -118,6 +147,17 @@ func travelled(species: StringName) -> int:
 ## What hurts it, from a battle or from a long way together.
 func knows_what_hurts(species: StringName) -> bool:
 	return has_battled(species) or travelled(species) >= TRAVEL_SECONDS
+
+
+## How it goes about a battle. The guardian is battled once and never again, so that is
+## enough for it.
+func knows_temper(species: StringName) -> bool:
+	return battles(species) >= BATTLES_TO_KNOW or (has_battled(species) and not can_befriend(species))
+
+
+## In a save from before they were counted there was at least one.
+func battles(species: StringName) -> int:
+	return maxi(int(_fact(FOUGHT, species, 0)), int(has_battled(species)))
 
 
 func has_befriended(species: StringName) -> bool:
@@ -213,6 +253,12 @@ static func can_befriend(species: StringName) -> bool:
 	return _first_level(species) == 0
 
 
+## How rare a species is and where it lives, in words.
+static func home_of(species: CreatureDefinition) -> String:
+	var places: PackedStringArray = species.habitat.map(func(id: StringName) -> String: return HABITATS[id])
+	return "%s, %s." % [RARITIES[species.rarity], " and ".join(places)]
+
+
 ## The affinities whose techniques hurt it more than others.
 static func hurt_by(species: CreatureDefinition) -> Array[AffinityDefinition]:
 	return ContentCatalog.affinities().filter(func(affinity: AffinityDefinition) -> bool:
@@ -288,8 +334,12 @@ func note_hour(species: StringName, habit: String) -> void:
 func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind, place: String) -> void:
 	var ways := {BattleState.Kind.RIVAL: "rival", BattleState.Kind.GUARDIAN: "guardian"}
 	var learned: Array[StringName] = []
+	# Before this battle. Two of a kind tell no more than one.
+	var before: Dictionary[StringName, int] = {}
 	for creature: CreatureInstance in opponents + fighters:
 		var species := creature.definition.id
+		if not before.has(species):
+			before[species] = BATTLES_TO_KNOW if knows_temper(species) else battles(species)
 		if opponents.has(creature):
 			if not has_seen(species):
 				_facts.set_fact(SEEN + species, place)
@@ -300,6 +350,15 @@ func note_battle(fighters: Array[CreatureInstance], opponents: Array[CreatureIns
 			if is_new:
 				learned.append(species)
 	_tell_what_hurts(learned)
+	var tempers: Array[StringName] = []
+	for species in before:
+		if before[species] >= BATTLES_TO_KNOW:
+			continue
+		_facts.set_fact(FOUGHT + species, before[species] + 1)
+		if knows_temper(species):
+			tempers.append(species)
+	if not tempers.is_empty():
+		noted.emit("Field Journal: you can tell the temper of %s." % " and ".join(tempers.map(_name)))
 
 
 ## `party` has walked together for so many seconds more. Returns whether that has taught

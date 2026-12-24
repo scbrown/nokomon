@@ -35,6 +35,7 @@ attack = 11
 defense = 10
 speed = 11
 trait_id = &"glad_to_be_called"
+temper = &"stubborn"
 base_exp = 470
 learnset = Dictionary[StringName, int]({
 &"rat_shake": 1,

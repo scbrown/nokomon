@@ -13,6 +13,9 @@ extends RefCounted
 ##    status that makes it worse, such as Soaked against Electric, and counting a
 ##    status or lowered stage that would work as a little more power.
 ## On a tie it takes the move that comes first.
+##
+## When an Instinct helps, and what a technique is worth beside its power, depends on the
+## temper of its species, a TemperDefinition.
 
 const STRIKE := &"strike"
 const GUARD := &"guard"
@@ -21,6 +24,7 @@ const RECOVER := &"recover"
 
 const MOST_INSTINCTS := 3
 const LOW_HP := 0.5
+## How the tests' players count a status or a lowered stage. Opponents have their temper.
 const EFFECT_WORTH := 4.0
 
 
@@ -37,49 +41,66 @@ static func kind_of(move: MoveDefinition) -> StringName:
 	return GUARD
 
 
+## What the species of this creature counts for how much.
+static func temper_of(creature: CreatureInstance) -> TemperDefinition:
+	return ContentCatalog.temper(creature.definition.temper)
+
+
 ## The move ID, or empty when there is none to choose from.
 static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[StringName], is_wild := false) -> StringName:
+	var temper := temper_of(me.creature)
 	var best: StringName
-	var best_worth := -1.0
+	var best_worth := -INF
 	for id in move_ids:
 		var move := ContentCatalog.move(id)
 		if move.is_instinct:
-			if _may_use_instinct(id, me, is_wild) and _instinct_helps(move, me, foe):
+			if _may_use_instinct(id, me, temper, is_wild) and _instinct_helps(move, me, foe, temper):
 				return id
 			continue
 		var worth := move.power * BattleRules.effectiveness_against(move.affinity, foe.creature.definition)
 		worth *= foe.status_factor_against(move.affinity)
 		if move.effects.any(func(effect: MoveEffect) -> bool: return _hinders(effect, foe)):
-			worth += EFFECT_WORTH
+			worth += temper.weak_hinder_worth if me.is_hp_at_most(LOW_HP) else temper.hinder_worth
+		worth -= temper.cost_worth * move.effects.filter(_costs).size()
+		if id == me.last_move:
+			worth += temper.repeat_worth
 		if worth > best_worth:
 			best = id
 			best_worth = worth
 	return best
 
 
-static func _may_use_instinct(id: StringName, me: BattleFighter, is_wild: bool) -> bool:
+static func _may_use_instinct(id: StringName, me: BattleFighter, temper: TemperDefinition, is_wild: bool) -> bool:
+	if me.is_hp_at_most(temper.instincts_above):
+		return false
 	if is_wild and kind_of(ContentCatalog.move(id)) == RECOVER:
 		return false
 	return id != me.last_move and me.instincts_used < MOST_INSTINCTS
 
 
-static func _instinct_helps(move: MoveDefinition, me: BattleFighter, foe: BattleFighter) -> bool:
-	var is_low := me.is_hp_at_most(LOW_HP)
+static func _instinct_helps(
+	move: MoveDefinition, me: BattleFighter, foe: BattleFighter, temper: TemperDefinition
+) -> bool:
 	match kind_of(move):
 		RECOVER:
 			var heals := move.has_effect(MoveEffect.Kind.HEAL) and me.heal_turns == 0
 			var cleanses := move.has_effect(MoveEffect.Kind.CLEANSE)
-			return (heals and is_low) or (cleanses and not me.creature.status.is_empty())
+			return (heals and me.is_hp_at_most(temper.heals_from)) or (cleanses and not me.creature.status.is_empty())
 		HINDER:
 			return move.effects.any(func(effect: MoveEffect) -> bool: return _hinders(effect, foe))
 	if move.has_effect(MoveEffect.Kind.GUARD):
-		return is_low
+		return me.is_hp_at_most(temper.guards_from)
 	if move.has_effect(MoveEffect.Kind.COUNTER):
-		return is_low and me.charge == 1.0
+		return me.is_hp_at_most(temper.guards_from) and me.charge == 1.0
 	# It only raises stages. Once is enough, and only while it is healthy.
-	return not is_low and move.effects.any(
+	return not me.is_hp_at_most(LOW_HP) and move.effects.any(
 		func(effect: MoveEffect) -> bool: return effect.kind == MoveEffect.Kind.STAGE and me.stage(effect.stat) == 0
 	)
+
+
+## Whether a technique with this effect leaves its user worse off.
+static func _costs(effect: MoveEffect) -> bool:
+	return effect.on_self and effect.kind == MoveEffect.Kind.STAGE and effect.amount < 0.0
 
 
 ## Whether this effect would do something bad to `foe` now.

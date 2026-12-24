@@ -34,6 +34,7 @@ defense = 15
 speed = 8
 adaptation_id = &"swim"
 trait_id = &"slick_hide"
+temper = &"stubborn"
 base_exp = 700
 learnset = Dictionary[StringName, int]({
 &"pond_slap": 1,

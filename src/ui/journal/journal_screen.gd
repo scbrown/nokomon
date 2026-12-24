@@ -13,7 +13,7 @@ const PICTURE_ROOM := Vector2(300, 192)
 ## Upright the picture may get this large, and leaves the leaf its place.
 const UPRIGHT_PICTURE_ROOM := Vector2(384, 384)
 ## So that small and large ones have a frame of about one size.
-const SMALLEST_MOUNT := 192.0
+const SMALLEST_MOUNT := 168.0
 const TABS := Rect2(28, 15, 1232, 72)
 const TAB_GAP := 8.0
 const WIDEST_TAB := 104.0
@@ -421,6 +421,8 @@ func _show_sighting(species: CreatureDefinition) -> void:
 		_add(_left, &"PencilLabel", "Nobody has drawn this one yet. Who walks through the valley with open eyes may see it.")
 		return
 	_add(_left, &"InkLabel", ("%s. %s %s" % [journal.where(species.id), journal.how(species.id), journal.hours(species.id)]).strip_edges())
+	if journal.has_watched(species.id):
+		_add(_left, &"InkLabel", FieldJournal.home_of(species))
 	var friends := _friends_line(species.id)
 	_add(_left, &"PencilLabel" if friends.is_empty() else &"InkLabel", "None of them is your friend." if friends.is_empty() else friends)
 	if journal.is_full(species.id):
@@ -464,7 +466,8 @@ func _show_notes(species: CreatureDefinition) -> void:
 	else:
 		_add(_right, &"PencilLabel", "Stand still near one and watch it for a while.")
 	_add_rule(_right)
-	_add_heading("journal_claws", "In battle")
+	var knows_temper := journal.knows_temper(species.id)
+	_add_heading("journal_claws", "In battle", ContentCatalog.temper(species.temper).description if knows_temper else "")
 	if journal.knows_what_hurts(species.id):
 		_add(_right, &"InkLabel", "Hurt by: %s." % _names_of(FieldJournal.hurt_by(species)))
 		_add(_right, &"InkLabel", "Resists: %s." % _names_of(FieldJournal.resists(species)))
@@ -901,7 +904,8 @@ func _add(parent: Control, look: StringName, text: String) -> Label:
 	return label
 
 
-func _add_heading(sign_name: String, text: String) -> void:
+## `beside` is a short line at the right of it.
+func _add_heading(sign_name: String, text: String, beside := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -910,6 +914,13 @@ func _add_heading(sign_name: String, text: String) -> void:
 	var heading := InventoryScreen.make_label(&"LargeInkLabel")
 	heading.text = text
 	row.add_child(heading)
+	if not beside.is_empty():
+		var words := InventoryScreen.make_label(&"InkLabel")
+		words.text = beside
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(words)
 
 
 ## The name of the page, and pictures of affinities at its right.

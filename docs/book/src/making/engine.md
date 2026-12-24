@@ -152,6 +152,7 @@ the player there), `tarrier_told` (how much the porter has told, 0 to 2) and
 `tarrier_romped` (the day of the last romp). The journal adds `journal_seen_` (a spawn
 ID or a key of `FieldJournal.PLACES`), `journal_met_` (a key of `FieldJournal.WAYS`),
 `journal_sheltered_` (seen asleep in its hiding place), `journal_watched_`, `journal_battled_`,
+`journal_fought_` (in how many battles one was on the field, at most 3),
 `journal_travelled_` (seconds of walking together, at most 180) and `journal_friend_`, each
 with the species ID.
 

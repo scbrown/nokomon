@@ -9,8 +9,9 @@ Every creature has two pages, and they fill in different ways:
 | What you do | What the journal then knows |
 | --- | --- |
 | See somebody | what it looks like, and where that was |
-| Stand still near it for a moment | how it lives and what it eats |
+| Stand still near it for a moment | how it lives and what it eats, how rare it is and where to look for it |
 | Battle it, or walk a long way with one in the party | what hurts it, and what it resists |
+| Battle against or beside it three times | its temper: how it battles when nobody tells it what to do |
 | Become its friend | its story, its trait, and what it grows into |
 
 - An empty part says in pencil how to fill it.

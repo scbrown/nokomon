@@ -34,6 +34,7 @@ attack = 11
 defense = 11
 speed = 6
 trait_id = &"oiled_fleece"
+temper = &"playful"
 base_exp = 440
 learnset = Dictionary[StringName, int]({
 &"puffball": 1,
