@@ -26,6 +26,16 @@ func display(definition: CreatureDefinition, worn: Dictionary = {}) -> void:
 		texture = _idle.get_frame_texture(&"idle", 0)
 
 
+## Another way to stand, with its own "idle" animation.
+func take_stance(frames: SpriteFrames) -> void:
+	_idle = frames
+	_elapsed = 0.0
+	_frame = 0
+	texture = _idle.get_frame_texture(&"idle", 0)
+	_show_frame()
+	set_process(true)
+
+
 func _process(delta: float) -> void:
 	if _idle == null or not _idle.has_animation(&"idle") or not is_visible_in_tree():
 		return

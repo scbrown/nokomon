@@ -14,6 +14,7 @@ const NAMES: Array[String] = [
 	"affinity_ghost", "affinity_mystic", "affinity_poison", "affinity_bug", "affinity_beast", "affinity_electric",
 	"affinity_fungus", "affinity_dragon", "heal", "guard", "stat_up", "stat_down",
 	"status_scorched", "status_poisoned", "status_soaked", "status_rooted", "status_dazed", "status_drowsy",
+	"faint", "befriended",
 ]
 ## Light and dark, warm and cool, one after the other.
 const CREATURES: Array[String] = ["mossling", "cindervole", "gloamoth", "brackenewt"]
