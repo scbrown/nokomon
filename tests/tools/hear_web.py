@@ -2,7 +2,7 @@
 """Record what the web build with a sound pack sends to the loudspeaker, and look for faults
 of the voice that only a browser has.
 
-Usage: tests/tools/tone_pack.py PACK
+Usage: tests/tools/tone_pack.py PACK 20
        NOKOMON_SOUND_PACK=PACK scripts/build_game.sh web
        tests/tools/hear_web.py [--build FOLDER] [--recording FILE.wav]
 
@@ -12,7 +12,8 @@ Plays the opening in headless Chrome with real keys, and there
 - taps on quickly: no line may be heard for a moment only;
 - cuts the first hint short in the world, where nothing else sounds at that time.
 
-It fails for each of these faults. That needs the plain tones of tone_pack.py: in real speech
+It fails for each of these faults. That needs the plain tones of tone_pack.py, long enough to
+be cut short on a slow computer as well: in real speech
 a click cannot be told from a consonant, so with --speech it only prints what it measured.
 FOLDER holds index.html; default is build/web. Needs google-chrome (or CHROME) and numpy.
 """
@@ -29,18 +30,19 @@ from pathlib import Path
 import numpy
 
 import smoke_build
-from smoke_build import Failure, WebGame, expect_clean_log, leave_start_menu, wait_for
+from smoke_build import WebGame, expect_clean_log, leave_start_menu, wait_for
 
 # As in tone_pack.py.
 VOICE_HERTZ = 3100
 HIDDEN_SECONDS = 3.0
-# A page that is hidden may need so long to know it.
-HIDING_SECONDS = 0.5
+# From the moment that the page knows it is hidden.
+HIDING_SECONDS = 0.3
 SILENT_DB = -70
 # What a tone that ends within one sample puts between 5 and 12 kHz is far above this.
 CLICK_DB = -58
 # Quieter than any voice, louder than the voice's fading end.
 VOICE_DB = -40
+SPEECH_DB = -30
 # A line that sounds for less than this was begun for nothing.
 SCRAP_SECONDS = 0.5
 
@@ -95,6 +97,7 @@ RECORD = """
 
 class HeardGame(WebGame):
     has_tones = True
+    is_speech = False
 
     def _launch(self):
         super()._launch()
@@ -109,18 +112,31 @@ class HeardGame(WebGame):
         samples = numpy.frombuffer(base64.b64decode(self._evaluate("window.heardSince(0)")), "<i2") / 32768
         return rate, samples
 
+    def is_spoken_to(self):
+        """Whether the voice is heard right now."""
+        rate = self._evaluate("window.heardRate()")
+        last = f"window.heardSince(Math.max(0, window.heardSamples - {rate // 5}))"
+        samples = numpy.frombuffer(base64.b64decode(self._evaluate(last)), "<i2") / 32768
+        if not self.is_speech:
+            samples = band(rate, samples, VOICE_HERTZ - 80, VOICE_HERTZ + 80)
+        return level(samples) > (SPEECH_DB if self.is_speech else VOICE_DB)
+
+    def wait_for_voice(self):
+        wait_for("the voice", self.is_spoken_to, 40)
+        time.sleep(0.4)
+
     def hide(self, seconds):
         """Another tab comes to the front for so long. Returns how much was heard before and after."""
         here = self.session
         target = self._send("Target.getTargetInfo")["targetInfo"]["targetId"]
-        before = self.now()
         self.session = None
         other = self._send("Target.createTarget", url="about:blank")["targetId"]
         self._send("Target.activateTarget", targetId=other)
-        time.sleep(seconds)
         self.session = here
-        if self._evaluate("document.visibilityState") != "hidden":
-            raise Failure("the page was not hidden")
+        # Read in the page after its own listeners have been called.
+        wait_for("the page to be hidden", lambda: self._evaluate("document.visibilityState") == "hidden", 10)
+        before = self.now()
+        time.sleep(seconds)
         after = self.now()
         self.session = None
         self._send("Target.activateTarget", targetId=target)
@@ -168,12 +184,12 @@ def play(game):
     """Returns the sample at which each thing was done."""
     game.start()
     leave_start_menu(game, lambda _moment: None)
-    began = wait_for("sound", game.now, 20)
-    wait_for("a while of the first line", lambda: game.now() > began + 44100 * 1.2, 30)
-    marks = {"hidden": game.hide(HIDDEN_SECONDS)}
+    marks = {}
+    game.wait_for_voice()
+    marks["hidden"] = game.hide(HIDDEN_SECONDS)
     game.pause(0.5)
     game.key("f")
-    game.pause(1.0)
+    game.wait_for_voice()
     marks["next line"] = game.now()
     game.key("f")
     game.pause(0.5)
@@ -186,8 +202,9 @@ def play(game):
     for _line in range(4):
         game.key("f", 0.05)
         time.sleep(0.12)
-    marks["quick to"] = game.now()
-    game.pause(1.0)
+    # The first hint.
+    time.sleep(1.0)
+    game.wait_for_voice()
     marks["hint cut"] = game.now()
     game.key("f")
     game.pause(1.0)
@@ -207,6 +224,7 @@ def main():
             smoke_build.ROOT = work
         smoke_build.BuildHandler.pages = {}
         game = HeardGame(work)
+        game.is_speech = options.speech
         try:
             marks = play(game)
             rate, samples = game.heard()
@@ -234,10 +252,7 @@ def main():
     if not options.speech:
         spoken = stretches(rate, samples)
         print("the voice, in seconds: " + ", ".join(f"{start:.2f} to {end:.2f}" for start, end in spoken))
-        first, last = marks["quick from"] / rate, marks["quick to"] / rate
-        scraps = [end - start for start, end in spoken if first < start < last and end - start < SCRAP_SECONDS]
-        if not any(start > last for start, _end in spoken):
-            faults.append("the hint after the opening was not heard")
+        scraps = [end - start for start, end in spoken if start > marks["quick from"] / rate and end - start < SCRAP_SECONDS]
         if scraps:
             faults.append("tapping on quickly lets %d lines begin for nothing" % len(scraps))
         expect_clean_log(log)
