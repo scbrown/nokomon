@@ -5,8 +5,17 @@ extends SceneTree
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const PIXEL := ExplorationWorld.PIXEL
 const PLAYER_HEIGHT := 24 * PIXEL
-const FLOOR_FILE := "res://assets/world/fernwood_floor.png"
-const FLOOR_SHA256 := "d72b5dc60b3bb701573a969c785ac55522578a0c73b541c530ae1765a54c9695"
+const FLOOR_FILE := "res://assets/gen/fernwood_floor.png"
+## Where the edges of the hollows are in some rows of the picture, in world units: in, out
+## and so on, as they were from the start. They may be off by less than EDGE.
+const HOLLOWS: Dictionary[int, Array] = {
+	48: [7, 86, 221, 332], 72: [4, 89, 207, 335], 120: [211, 314], 168: [86, 229],
+	216: [54, 239], 264: [75, 239], 312: [100, 229], 360: [143, 221],
+	408: [161, 204], 456: [150, 193], 480: [147, 189],
+}
+const EDGE := 9
+## The hollows and all that lies in them are darker, moss and grass are lighter.
+const HOLLOW_LIGHT := 0.33
 const HOUSES: Array[String] = ["house_red_lit", "house_ochre_lit", "clinic"]
 const SOLID: Array[String] = ["house_", "clinic", "tree_", "fence", "crate"]
 
@@ -90,13 +99,15 @@ func _path_reaches(from: Vector2i, to: Vector2i) -> bool:
 
 
 func _check_floor_picture() -> void:
-	_expect(FileAccess.get_sha256(FLOOR_FILE) == FLOOR_SHA256, "the authored floor picture is unchanged")
 	var sprite: Sprite2D = scenery.get_node("FernwoodFloor")
-	_expect(sprite.texture.resource_path == FLOOR_FILE and sprite.is_visible_in_tree(), "and it is in the world")
-	_expect(sprite.scale == Vector2.ONE and sprite.modulate == Color.WHITE, "as it was drawn")
-	_expect(sprite.region_rect == Rect2(sprite.texture.get_image().get_used_rect()), "all of it")
+	_expect(sprite.texture.resource_path == FLOOR_FILE and sprite.is_visible_in_tree(), "the forest floor is in the world")
+	_expect(sprite.modulate == Color.WHITE and not sprite.region_enabled, "as it was drawn, and all of it")
+	var picture := sprite.texture.get_image()
+	var room := Vector2(picture.get_size() * PIXEL) - WorldScenery.FLOOR_SIZE
+	_expect(picture.get_used_rect().size == picture.get_size() and room.x >= 0 and room.x < PIXEL and room.y == 0, "it fills its room")
+	_check_hollows(picture)
 	# Plants on every stretch of its border that the pool does not cover.
-	var area := Rect2(sprite.position, sprite.region_rect.size)
+	var area := Rect2(sprite.position, WorldScenery.FLOOR_SIZE)
 	var bare := 0
 	for along in range(0, int(2 * (area.size.x + area.size.y)), 6):
 		var point := WorldScenery._point_on_edge(area, along)
@@ -110,11 +121,29 @@ func _check_floor_picture() -> void:
 	_expect(bare == 0, "no bare border: %d of its points" % bare)
 
 
+## The dark places keep their outline, because creatures, walks and tracks go by it, and
+## nothing in them is so light that whoever stands there is lost.
+func _check_hollows(picture: Image) -> void:
+	for y: int in HOLLOWS:
+		var edges: Array = HOLLOWS[y]
+		for index in edges.size():
+			var inward := 1 if index % 2 == 0 else -1
+			var within := picture.get_pixel((edges[index] + inward * EDGE) / PIXEL, y / PIXEL)
+			var beside := picture.get_pixel((edges[index] - inward * EDGE) / PIXEL, y / PIXEL)
+			_expect(within.get_luminance() < HOLLOW_LIGHT, "%d, %d is in the hollow" % [edges[index] + inward * EDGE, y])
+			_expect(beside.get_luminance() > HOLLOW_LIGHT, "%d, %d is on the moss" % [edges[index] - inward * EDGE, y])
+	var spawn := ContentCatalog.spawn(&"srmimilghel")
+	var feet := Vector2i((spawn.position + Vector2(0, VisibleCreature.GROUND) - SceneryLayout.FLOOR) / PIXEL)
+	for x in range(-12, 13):
+		for y in range(-24, 3):
+			_expect(picture.get_pixel(feet.x + x, feet.y + y).get_luminance() < HOLLOW_LIGHT, "it is dark behind Srmimilghel at %d, %d" % [x, y])
+
+
 ## Every picture in the world has the world's pixel size, now and in every state
-## of the water. Only the authored floor keeps its own.
+## of the water.
 func _check_pixel_size(parent: Node) -> void:
 	for node in parent.find_children("*", "", true, false):
-		if node.is_queued_for_deletion() or node.name == "FernwoodFloor":
+		if node.is_queued_for_deletion():
 			continue
 		if node is Sprite2D or node is AnimatedSprite2D or node is TileMapLayer:
 			var item := node as Node2D

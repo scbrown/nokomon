@@ -10,9 +10,9 @@ const TILE := 32 * PIXEL
 const GROUND: TileSet = preload("res://assets/world/scenery_ground_tileset.tres")
 ## The grounds of the tile set, in its order.
 const LETTERS := "EFP"
-const FLOOR: Texture2D = preload("res://assets/world/fernwood_floor.png")
-## Without the empty margins of the picture.
-const FLOOR_REGION := Rect2(161, 61, 346, 495)
+const FLOOR := "fernwood_floor"
+## The room that the picture of the floor takes. It ends less than a pixel further right.
+const FLOOR_SIZE := Vector2(346, 495)
 const PICTURE := "scenery_%s"
 const HOLLOW_EDGE := "scenery_hollow_edge"
 
@@ -121,14 +121,9 @@ static func tiles_by_corners() -> Dictionary:
 	return result
 
 
-## The authored picture is drawn unchanged at its own size: like the two authored
-## creatures it has a grain of its own, here of three to four world units.
 func _lay_floor() -> void:
-	var sprite := WorldArt.lay(self, FLOOR, SceneryLayout.FLOOR)
+	var sprite := WorldArt.lay(self, WorldArt.generated(FLOOR), SceneryLayout.FLOOR)
 	sprite.name = "FernwoodFloor"
-	sprite.scale = Vector2.ONE
-	sprite.region_enabled = true
-	sprite.region_rect = FLOOR_REGION
 	sprite.z_index = FLOOR_Z
 
 
@@ -168,7 +163,7 @@ func _grow_plants() -> void:
 
 ## Where a small plant would grow through something, or stand in the water.
 func _taken_places() -> Array[Rect2]:
-	var taken: Array[Rect2] = [Rect2(SceneryLayout.FLOOR, FLOOR_REGION.size).grow(12)]
+	var taken: Array[Rect2] = [Rect2(SceneryLayout.FLOOR, FLOOR_SIZE).grow(12)]
 	taken.append_array(SceneryLayout.KEEP_CLEAR)
 	for thing in SceneryLayout.things():
 		var size := picture(thing[0]).get_size() * PIXEL
@@ -177,9 +172,9 @@ func _taken_places() -> Array[Rect2]:
 	return taken
 
 
-## Two uneven rows of low plants hide the straight edge of the floor picture.
+## Two uneven rows of low plants hide the edge of the floor picture.
 func _grow_border() -> void:
-	var area := Rect2(SceneryLayout.FLOOR, FLOOR_REGION.size)
+	var area := Rect2(SceneryLayout.FLOOR, FLOOR_SIZE)
 	var length := int(2 * (area.size.x + area.size.y))
 	for along in range(0, length, BORDER_STEP):
 		var on_edge := _point_on_edge(area, along)
