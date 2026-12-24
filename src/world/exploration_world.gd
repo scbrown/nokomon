@@ -113,7 +113,8 @@ func battle_place() -> StringName:
 func start_encounter(found: VisibleCreature) -> StringName:
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
 	var result := await battle([wild], BattleState.Kind.WILD)
-	if result == &"won":
+	# A creature that a feature put there may have no spawn.
+	if result == &"won" and found.spawn != null:
 		found.level = mini(found.level + 1, found.spawn.highest_level)
 	return result
 

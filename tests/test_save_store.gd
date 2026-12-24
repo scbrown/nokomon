@@ -15,6 +15,9 @@ func _init() -> void:
 	_test_clamping()
 	_test_interrupted_write()
 	_test_failed_write()
+	_test_damaged_after_playing()
+	_test_two_tabs()
+	_test_browser_without_storage()
 	_test_backup()
 	_test_save_that_cannot_be_moved()
 	_test_migration()
@@ -156,6 +159,71 @@ func _test_interrupted_write() -> void:
 func _test_failed_write() -> void:
 	var store := SaveStore.new(_folder.get_current_dir().path_join("no_such_folder/save.json"))
 	_expect(not store.write(_sample()) and not store.notice.is_empty(), "a failed write is reported")
+
+
+## A file can be cut or damaged after it was written. The game as it was when it
+## was last opened is still there.
+func _test_damaged_after_playing() -> void:
+	var store := _new_store()
+	store.write(_sample())
+	store.load_save()
+	var later := _sample()
+	later.party[1].level = 9
+	store.write(later)
+	var whole := FileAccess.get_file_as_string(store.path)
+	for text: String in ["", whole.left(whole.length() / 2), whole.replace("{", "[")]:
+		_write_text(store.path, text)
+		var save := store.load_save()
+		_expect(save != null and save.encode() == _sample().encode(), "the game as it was last opened")
+		_expect(store.notice.contains("could not be read") and store.notice.contains("last opened"), "and the player is told")
+		_expect(store.load_save() != null and store.notice.is_empty(), "it is the save from now on")
+	_expect(FileAccess.get_file_as_string(_aside(store, 2)) == whole.left(whole.length() / 2), "the damaged file is kept")
+
+	# A save from a newer version is not damaged, and nothing older takes its place.
+	_write_text(store.path, _changed(["version"], SaveData.VERSION + 1))
+	_expect(store.load_save() == null and store.notice.contains("newer version"), "no older game in place of a newer one")
+
+
+## What two tabs of a browser share, without a browser.
+class SharedMark:
+	extends SaveTabs
+	static var mark := ""
+
+	func _read() -> String:
+		return mark
+
+	func _store(new_mark: String) -> void:
+		mark = new_mark
+
+
+func _test_two_tabs() -> void:
+	var first := _new_store()
+	first.tabs = SharedMark.new()
+	first.write(_sample())
+	var second := SaveStore.new(first.path)
+	second.tabs = SharedMark.new()
+	second.load_save()
+	_expect(second.write(_sample()) and second.write(_sample()), "the tab that was opened last saves")
+	var before := FileAccess.get_file_as_string(first.path)
+	var other := _sample()
+	other.party[0].level = 1
+	_expect(not first.write(other) and first.notice.contains("Another tab"), "the other one does not, and says why")
+	_expect(not first.keep_backup() and FileAccess.get_file_as_string(first.path) == before, "nor does it begin a new game")
+	first.tabs = SharedMark.new()
+	_expect(first.load_save() != null and first.write(_sample()), "after a reload it saves again")
+	_expect(not second.write(_sample()), "and the second one is behind")
+
+
+class ForgetfulStore:
+	extends SaveStore
+
+	func _keeps_files() -> bool:
+		return false
+
+
+func _test_browser_without_storage() -> void:
+	var store := ForgetfulStore.new(_new_store().path)
+	_expect(store.load_save() == null and store.notice.contains("keeps no files"), "the player is told before playing")
 
 
 ## Before a new game the present save moves out of the way, each into its own file.

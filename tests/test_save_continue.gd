@@ -104,10 +104,17 @@ func _run() -> void:
 	_expect(main.notice.text.begins_with("Welcome back"), "the notice says the game continued")
 	main.free()
 
-	# A damaged save: a new game with a notice, and the file kept.
-	var file := FileAccess.open(_path, FileAccess.WRITE)
-	file.store_string("{")
-	file.close()
+	# A damaged save: the game as it was last opened, with a notice.
+	_damage_save()
+	main = await _start()
+	_expect(_state(main) == before, "a damaged save goes back to when the game was last opened")
+	_expect(main.notice.text.contains("could not be read"), "the player is told that")
+	main.free()
+
+	# Without that copy: a new game with a notice, and the file kept.
+	DirAccess.remove_absolute(_path.get_basename() + ".previous.json")
+	DirAccess.remove_absolute(_path.get_basename() + ".aside-1.json")
+	_damage_save()
 	main = await _start()
 	_expect(main.session.party.size() == 1, "a damaged save starts a new game")
 	_expect(main.notice.text.contains("could not be read"), "the player is told")
@@ -124,6 +131,12 @@ func _run() -> void:
 	_folder = null
 	print("save and continue: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+func _damage_save() -> void:
+	var file := FileAccess.open(_path, FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
 
 
 func _start() -> Main:

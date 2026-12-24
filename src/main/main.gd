@@ -13,6 +13,10 @@ extends Node
 
 ## The fact that the player was told how to look at the party and dress a friend.
 const PARTY_EXPLAINED := &"party_explained"
+## What winning these battles changes for good.
+const VICTORIES: Dictionary[BattleState.Kind, StringName] = {
+	BattleState.Kind.RIVAL: &"rival_beaten", BattleState.Kind.GUARDIAN: &"guardian_calmed",
+}
 
 ## Where the game is saved; null keeps nothing. Set it before adding Main to the
 ## tree to use another file.
@@ -143,6 +147,9 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 			]
 		&"won":
 			notice.text = "You have won the battle."
+			# Now, so that it is in the same save as the EXP.
+			if VICTORIES.has(kind):
+				session.world_state.set_fact(VICTORIES[kind], true)
 		&"withdrawn":
 			notice.text = "You withdrew safely."
 	if result == &"won" or result == &"befriended":
@@ -231,7 +238,7 @@ func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
-		notice.text = "Welcome back. Your journey continues."
+		notice.text = "Welcome back. Your journey continues." if save_store.notice.is_empty() else save_store.notice
 	elif save_store != null and not save_store.notice.is_empty():
 		notice.text = save_store.notice
 
