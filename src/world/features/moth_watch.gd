@@ -145,7 +145,7 @@ func _say(text: String) -> void:
 
 func _make_words() -> Label:
 	var label := Label.new()
-	label.label_settings = FamiliarFeature.SIGN_LETTERS
+	label.label_settings = WorldArt.SIGN_LETTERS
 	label.size = Vector2(900, 36)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 4
