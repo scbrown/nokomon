@@ -121,7 +121,7 @@ metadata:{points:{head:[8,7],neck:[11,23]}},regions:{
 
 // Legs folded under a flat fleece, the cap sunk over its eyes.
 {type:'sprite',name:'lambcap_spent',size:[32,32],palette:'lambcap_poses',
-metadata:{points:{head:[8,16],neck:[13,27]}},regions:{
+metadata:{points:{head:[8,16],neck:[13,25]}},regions:{
   leg:{union:[{rect:[14,27,5,2]},{rect:[23,27,4,2]}],z:12},
   leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:11},
   tail:{ellipse:[29,24,1,2],z:10},

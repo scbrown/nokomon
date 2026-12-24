@@ -320,7 +320,7 @@ godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- r
 godot --headless --path . --script tests/test_battle_poses.gd
 godot --headless --path . --script tests/test_battle_weight.gd
 godot --headless --fixed-fps 60 --path . --script tests/tools/measure_turns.gd
-godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 others_1 others_2 dressed weights arrivals
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 blows_3 others_1 others_2 others_3 dressed dressed_farmland weights arrivals
 ```
 
 ## The clinic

@@ -32,7 +32,7 @@ metadata:{points:{head:[10,17],neck:[12,25]}},regions:{
 
 // Rolls at the other one, a ball of spines with an eye in it.
 {type:'sprite',name:'sparchin_strike',size:[32,32],palette:'sparchin_poses',
-metadata:{points:{head:[13,7],neck:[10,24]}},regions:{
+metadata:{points:{head:[11,16],neck:[11,23]}},regions:{
   spines:{polygon:[[16,7],[21,5],[21,9],[27,10],[24,13],[28,17],[24,19],[25,24],[21,23],[19,28],[16,25],[11,27],[11,23],[5,22],[8,19],[4,15],[8,13],[7,8],[11,9],[13,4]],z:7},
   spines_outline:{union:[{from:'spines',transform:'translate(1,0)'},{from:'spines',transform:'translate(-1,0)'},{from:'spines',transform:'translate(0,1)'},{from:'spines',transform:'translate(0,-1)'}],z:6},
   spines_light:{union:[{line:[[19,6],[16,10]]},{line:[[8,10],[10,14]]},{line:[[13,6],[13,11]]}],z:8},
@@ -60,14 +60,14 @@ metadata:{points:{head:[13,10],neck:[14,22]}},regions:{
   spines_light:{union:[{line:[[15,9],[16,14]]},{line:[[22,6],[20,14]]},{line:[[19,14],[19,19]]}],z:8},
   spines_shadow:{union:[{polygon:[[28,27],[27,23],[28,21],[25,19],[21,24],[16,25],[15,27]]},{line:[[28,9],[23,15]]},{line:[[24,15],[22,20]]}],z:8},
   tips:{points:[[15,7],[15,8],[23,4],[23,5],[29,8],[28,9],[30,16],[29,16],[30,22],[29,22]],z:9},
-  face:{union:[{ellipse:[11,16,5,4]},{polygon:[[4,9],[6,9],[12,12],[12,20],[8,20],[5,15]]}],z:12},
+  face:{union:[{ellipse:[11,16,5,4]},{polygon:[[3,12],[6,11],[12,12],[12,20],[8,20],[4,16]]}],z:12},
   face_outline:{union:[{from:'face',transform:'translate(1,0)'},{from:'face',transform:'translate(-1,0)'},{from:'face',transform:'translate(0,1)'},{from:'face',transform:'translate(0,-1)'}],z:11},
-  face_shadow:{union:[{line:[[6,17],[9,20],[12,20]]},{rect:[13,18,2,2]}],z:13},
+  face_shadow:{union:[{line:[[7,18],[9,20],[12,20]]},{rect:[13,18,2,2]}],z:13},
   ear:{union:[{rect:[14,13,3,2]},{rect:[15,12,1,4]}],z:15},
   ear_outline:{union:[{from:'ear',transform:'translate(1,0)'},{from:'ear',transform:'translate(-1,0)'},{from:'ear',transform:'translate(0,1)'},{from:'ear',transform:'translate(0,-1)'}],z:14},
   eye:{union:[{line:[[9,13],[11,14]]},{line:[[9,15],[11,14]]}],z:16},
-  nose:{rect:[3,8,2,2],z:16},
-  mouth:{rect:[6,15,2,2],z:16},
+  nose:{rect:[2,11,2,2],z:16},
+  mouth:{rect:[5,16,2,2],z:16},
   cheek:{rect:[11,18,2,1],z:16},
 }}
 
@@ -96,7 +96,7 @@ metadata:{points:{head:[10,15],neck:[12,25]}},regions:{
 
 // Flat on its belly, the spines limp and without a spark.
 {type:'sprite',name:'sparchin_spent',size:[32,32],palette:'sparchin_poses',
-metadata:{points:{head:[9,21],neck:[12,26]}},regions:{
+metadata:{points:{head:[9,21],neck:[13,24]}},regions:{
   foot:{union:[{rect:[9,27,4,2]}],z:14},
   foot_outline:{union:[{from:'foot',transform:'translate(1,0)'},{from:'foot',transform:'translate(-1,0)'},{from:'foot',transform:'translate(0,1)'},{from:'foot',transform:'translate(0,-1)'}],z:13},
   foot_shadow:{rect:[11,28,2,1],z:15},

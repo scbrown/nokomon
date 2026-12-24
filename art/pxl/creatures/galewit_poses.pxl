@@ -128,7 +128,7 @@ metadata:{points:{head:[8,8],neck:[10,16]}},regions:{
 
 // Settled on the ground as on a nest, crest down.
 {type:'sprite',name:'galewit_spent',size:[32,32],palette:'galewit_poses',
-metadata:{points:{head:[8,18],neck:[10,25]}},regions:{
+metadata:{points:{head:[8,18],neck:[10,24]}},regions:{
   tail:{polygon:[[23,22],[30,24],[30,27],[23,27]],z:4},
   tail_outline:{union:[{from:'tail',transform:'translate(1,0)'},{from:'tail',transform:'translate(-1,0)'},{from:'tail',transform:'translate(0,1)'},{from:'tail',transform:'translate(0,-1)'}],z:3},
   tail_band:{rect:[27,23,2,5],z:5},

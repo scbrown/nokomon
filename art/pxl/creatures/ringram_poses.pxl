@@ -45,7 +45,7 @@ metadata:{points:{head:[17,14],neck:[19,31]}},regions:{
 
 // Charges with its horns lowered, the whole meadow behind them.
 {type:'sprite',name:'ringram_strike',size:[48,48],palette:'ringram_poses',
-metadata:{points:{head:[13,17],neck:[17,36]}},regions:{
+metadata:{points:{head:[10,16],neck:[18,35]}},regions:{
   leg:{union:[{polygon:[[16,35],[21,36],[17,41],[12,44],[8,44],[8,42],[12,40]]},{polygon:[[25,37],[28,37],[25,43],[22,43]]},{polygon:[[36,33],[41,32],[43,37],[46,42],[45,44],[40,44],[38,39]]}],z:4},
   leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
   leg_light:{union:[{line:[[16,36],[13,40]]},{line:[[37,35],[39,40]]}],z:5},
@@ -81,7 +81,7 @@ metadata:{points:{head:[13,17],neck:[17,36]}},regions:{
 
 // Thrown back on its haunches, head flung up, a hoof off the ground.
 {type:'sprite',name:'ringram_hit',size:[48,48],palette:'ringram_poses',
-metadata:{points:{head:[22,9],neck:[23,26]}},regions:{
+metadata:{points:{head:[16,12],neck:[22,26]}},regions:{
   leg:{union:[{polygon:[[8,32],[11,31],[20,33],[20,37],[12,36],[8,35]]},{rect:[28,38,3,7]},{rect:[38,36,5,9]}],z:4},
   leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:3},
   leg_light:{union:[{line:[[11,32],[18,34]]},{rect:[38,38,1,6]}],z:5},
@@ -151,7 +151,7 @@ metadata:{points:{head:[11,20],neck:[16,34]}},regions:{
 
 // Sunk down on folded legs, its heavy horns hanging.
 {type:'sprite',name:'ringram_spent',size:[48,48],palette:'ringram_poses',
-metadata:{points:{head:[11,25],neck:[18,41]}},regions:{
+metadata:{points:{head:[9,30],neck:[19,39]}},regions:{
   leg:{union:[{rect:[17,43,8,2]},{rect:[35,43,7,2]}],z:19},
   leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:18},
   leg_light:{union:[{rect:[17,43,3,1]},{rect:[35,43,3,1]}],z:20},

@@ -111,7 +111,7 @@ metadata:{points:{head:[15,21],neck:[18,34]}},regions:{
 
 // Down on its belly, quills limp and dark.
 {type:'sprite',name:'levinback_spent',size:[48,48],palette:'levinback_poses',
-metadata:{points:{head:[12,32],neck:[17,42]}},regions:{
+metadata:{points:{head:[12,32],neck:[18,40]}},regions:{
   leg:{union:[{rect:[13,42,8,3]}],z:18},
   leg_outline:{union:[{from:'leg',transform:'translate(1,0)'},{from:'leg',transform:'translate(-1,0)'},{from:'leg',transform:'translate(0,1)'},{from:'leg',transform:'translate(0,-1)'}],z:17},
   leg_shadow:{rect:[18,43,3,2],z:19},
