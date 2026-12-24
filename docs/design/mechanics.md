@@ -397,9 +397,10 @@ for their own features to use, too. Three features draw it, always from the fact
   add up (**Proposal**).
 - `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
   at the full one, levels 8 to 10. It refuses food, battles, and comes back after a
-  while like any other wild creature (**Proposal**). `pool.gd` draws the pool as long as there is
-  water. If snags are left when the water comes back, they can still be cleared.
-  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
+  while like any other wild creature (**Proposal**). `pool.gd` draws the pool as long
+  as there is water. If snags are left when the water comes back, they can still be
+  cleared. If it goes to the town first, Brackenewt is gone and can no longer be
+  befriended.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -499,8 +500,9 @@ A feature starts a battle through the world and waits for the end:
 feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
-A feature that makes a friend without a battle calls `await world.reward_friendship(friend)`
-once the friend has joined. That gives the EXP, saves and shows the summary.
+A feature that makes a friend without a battle calls
+`await world.reward_friendship(friend)` once the friend has joined. That gives the EXP,
+saves and shows the summary.
 
 **What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
 by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`

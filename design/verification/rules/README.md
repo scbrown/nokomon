@@ -86,6 +86,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Strikes until half its HP; then Lowered Crown: half the damage, none dealt, three times as hard after a blow; the intent shows it, the journal warns | `battle/engine/opponent_choice.gd`, `world/features/guardian.gd` | `encounters`, `battle_look` |
 | It is never Poisoned | `data/traits/spring_fed.tres` | `reach` |
 | Three creatures win about two times in three, two one in three, one never | `data/encounters/` | `encounter_balance` |
+| The whole story can be played from start to end with keys | `tests/play/` | `story_player`; the builds with `play_story.py` |
 | 60 to 90 minutes, about 7 wild battles before Corin, most of them against somebody new | `data/spawns/` | `route_balance` |
 | Mossling 7, Cindervole 8, Brackenewt 8 evolve; the others do not | `data/creatures/` | `content` |
 
@@ -183,7 +184,8 @@ The game does not do these. None is a part of the first playable prototype in
 | The Hollow is closed until the familiar glows | `world/features/hollow_dark.gd` | `familiar` |
 | Solid at the base; nothing solid in the home of a creature | `world/scenery/world_scenery.gd` | `world_scenery` |
 | Sizes of creatures, evolved creatures and the guardian | `assets/gen/` | `pixel_creatures`, `evolved_creatures`, `guardian_art` |
-| Outline, forest floor, shadows, no empty rows | `art/pxl/` | `art_style` |
+| Outline, forest floor, shadows, no empty rows, cuts of neckwear for round creatures | `art/pxl/` | `art_style`, `attachment_points` |
+| Whole pixels in every usual window: interface, world and battle view | `view/pixel_view.gd`, `world/world_camera.gd` | `view` |
 | The owner's two sprites are not redrawn | `scripts/check_art_sources.sh` | Ampust in CI; Srmimilghel by eye |
 
 The pictures are taken with
