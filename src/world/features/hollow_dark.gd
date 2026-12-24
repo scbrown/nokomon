@@ -132,9 +132,9 @@ func _build_ground() -> void:
 	for y in ceili(float(ExplorationWorld.WORLD_SIZE.y) / TILE):
 		for x in (ExplorationWorld.WORLD_SIZE.x - EDGE) / TILE:
 			floor_cells[Vector2i(x, y)] = LITTER if (x * 5 + y * 3) % 7 < 3 else GROUND
-	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(7, 3), Vector2i(8, 8), Vector2i(3, 9), Vector2i(6, 1)]:
+	for cell: Vector2i in [Vector2i(2, 3), Vector2i(4, 7), Vector2i(5, 1), Vector2i(8, 8), Vector2i(3, 9), Vector2i(5, 6)]:
 		overlay_cells[cell] = MUSHROOMS
-	for cell: Vector2i in [Vector2i(5, 9), Vector2i(6, 9), Vector2i(3, 2)]:
+	for cell: Vector2i in [Vector2i(4, 9), Vector2i(5, 9), Vector2i(3, 2)]:
 		overlay_cells[cell] = ROOTS
 	_add_tiles(floor_cells, Vector2(EDGE, 0))
 	_add_tiles(overlay_cells, Vector2(EDGE, 0))
@@ -156,9 +156,10 @@ func _build_trees() -> void:
 		Vector2(1968, 822), Vector2(1956, 918), Vector2(1974, 1014), Vector2(1962, 1110),
 	]:
 		_add_tree(foot, 0)
+	# Clear of the guardian's place and of the way to the sluice.
 	for foot: Vector2 in [
-		Vector2(2190, 279), Vector2(2370, 240), Vector2(2610, 264), Vector2(2790, 330),
-		Vector2(2250, 1041), Vector2(2520, 1074), Vector2(2760, 984),
+		Vector2(2190, 279), Vector2(2370, 240), Vector2(2766, 270),
+		Vector2(2250, 1041), Vector2(2442, 1074), Vector2(2760, 984),
 	]:
 		_add_tree(foot, 1)
 

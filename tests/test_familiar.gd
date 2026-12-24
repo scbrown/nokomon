@@ -125,6 +125,11 @@ func _following() -> void:
 	main.battle._on_withdraw()
 	await main.battle.battle_finished
 
+	# Beside water it waits on the bank.
+	main.world.place_player(Vector2(1803, 687))
+	await _physics(4)
+	_expect(familiar.companion.position.x > player.position.x + 30, "it does not wait in the pool: %s" % familiar.companion.position)
+
 	# Its lines fit the place.
 	var lines := {}
 	for place: Vector2 in [

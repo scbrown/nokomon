@@ -28,7 +28,7 @@ const REST_AFTER := 1.2
 const REACH := 100.0
 
 ## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
-const FERNS := Rect2(1575, 435, 156, 75)
+const FERNS := Rect2(1518, 426, 276, 117)
 const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT := Color("#ffd16a")
@@ -54,13 +54,13 @@ var _signs: Node2D
 func setup() -> void:
 	# The parts take their own place in the world's depth order.
 	y_sort_enabled = true
-	_add_picture(LOCOMOTIVE, LOCOMOTIVE_PLACE)
+	WorldArt.stand(self, LOCOMOTIVE, LOCOMOTIVE_PLACE)
 	for place: Vector2 in [
 		Vector2(1566, 444), Vector2(1620, 432), Vector2(1686, 429), Vector2(1740, 447),
 		Vector2(1536, 489), Vector2(1770, 492), Vector2(1554, 531), Vector2(1617, 540),
 		Vector2(1683, 543), Vector2(1749, 534),
 	]:
-		_add_picture(FERN, place)
+		WorldArt.stand(self, FERN, place)
 	companion = AnimatedSprite2D.new()
 	companion.name = "Companion"
 	companion.scale = Vector2.ONE * ExplorationWorld.PIXEL
@@ -165,7 +165,12 @@ func _meet() -> void:
 
 func _join_player() -> void:
 	var at := world.player.position
-	companion.position = world.limit_step(at, at + BESIDE)
+	companion.position = at
+	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
+		# Not in water or in a wall.
+		if world.limit_step(at, at + beside) == at + beside:
+			companion.position = at + beside
+			break
 	_trail.clear()
 	_walking = false
 	_following = true
@@ -289,16 +294,6 @@ func _draw_mote(at: Vector2, size: int) -> void:
 func _draw_words(text: String) -> void:
 	# Below the ferns, clear of the moth.
 	var at := world.player.position + Vector2(-300, 93)
-	for shift: Vector2 in [Vector2(2, 2), Vector2.ZERO]:
-		_signs.draw_string(ThemeDB.fallback_font, at + shift, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 22, Color("#172422") if shift != Vector2.ZERO else Color("#f1dfad"))
-
-
-## A picture that stands on the ground at `foot`.
-func _add_picture(texture: Texture2D, foot: Vector2) -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = texture
-	sprite.scale = Vector2.ONE * ExplorationWorld.PIXEL
-	sprite.offset = Vector2(0, -texture.get_height() * 0.5)
-	sprite.position = foot
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(sprite)
+	var font := ThemeDB.fallback_font
+	_signs.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 8, Color("#172422"))
+	_signs.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, LIGHT_PALE)

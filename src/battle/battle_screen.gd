@@ -319,6 +319,9 @@ func _enemy_definition(enemy_name: String, behavior: String) -> CreatureDefiniti
 			return definition
 	if enemy_name == SRMIMILGHEL.species_name:
 		return SRMIMILGHEL
+	var authored := ContentCatalog.creature(StringName(enemy_name.to_snake_case()))
+	if authored != null:
+		return authored
 	var definition := CreatureDefinition.new()
 	definition.id = StringName(enemy_name.to_snake_case())
 	definition.species_name = enemy_name
