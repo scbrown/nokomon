@@ -33,7 +33,7 @@ const THINGS: Array[Array] = [
 	["shrub_berry", 552, 285], ["shrub_fern", 648, 282], ["shrub_berry", 744, 288], ["shrub_fern", 834, 279],
 	["shrub_berry", 1056, 285], ["shrub_fern", 1152, 282], ["shrub_berry", 1248, 288],
 	["fence", 48, 600], ["fence", 144, 600], ["fence", 240, 600], ["fence", 528, 600], ["fence", 624, 600],
-	["signpost", 57, 762], ["crate", 1272, 285],
+	["crate", 1272, 285],
 	["tree_birch", 90, 888], ["shrub_fern", 210, 858], ["tree_oak", 360, 900], ["shrub_berry", 510, 861],
 	["tree_birch", 660, 891], ["shrub_fern", 780, 858], ["tree_fir", 900, 903], ["shrub_berry", 1020, 861],
 	["tree_oak", 1155, 897], ["shrub_fern", 1290, 858],
@@ -51,6 +51,7 @@ const LANE_END := Rect2(1323, 90, 30, 726)
 const AT_THE_END := Vector2(1305, 684)
 ## In the town, clear of barrels and rails.
 const SIGNPOST := Vector2(120, 408)
+const GATE_SIGNPOST := CORNER + Vector2(57, 762)
 const READ_REACH := 72.0
 const TOWN_SIGN := ["West: the lane to the fields.", "East: Fernwood."]
 const LANE_SIGN := ["West: the farms.", "Somebody has tied the gate shut with a wet rope. The knot is a year old."]
@@ -70,6 +71,7 @@ func setup() -> void:
 	for thing in THINGS:
 		_place(thing[0], CORNER + Vector2(thing[1], thing[2]))
 	_place("signpost", SIGNPOST)
+	_place("signpost", GATE_SIGNPOST)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_shade = ColorRect.new()
@@ -90,7 +92,7 @@ func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(SIGNPOST) <= READ_REACH:
 		dialogue.say("Signpost", TOWN_SIGN)
 		return true
-	if player_position.distance_to(CORNER + Vector2(THINGS[16][1], THINGS[16][2])) <= READ_REACH:
+	if player_position.distance_to(GATE_SIGNPOST) <= READ_REACH:
 		dialogue.say("Signpost", LANE_SIGN)
 		return true
 	return false
