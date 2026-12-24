@@ -387,6 +387,8 @@ func _haul(delta: float) -> void:
 		if player.velocity.y != 0.0 and _pond.is_on_raft(player.position):
 			_words.say(FERRY_FIRST, player.position)
 		return
+	if _words.text == FERRY_FIRST:
+		_words.end_soon()
 	var pulled := _pond.pull(player.position, player.velocity.y * delta)
 	if pulled == Vector2.ZERO:
 		return

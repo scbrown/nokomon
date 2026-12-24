@@ -264,9 +264,10 @@ func _raft_waits_for_them() -> void:
 	_expect(is_on_the_line.call() and _place.raft == raft, "the raft waits while somebody is taken across: %s" % _place.raft)
 	_expect(_pond._words.visible and _pond._words.text == Pond.FERRY_FIRST, "and the game says why")
 	await _until(func() -> bool: return not is_on_the_line.call(), 600)
-	await _physics(30)
+	await _physics(75)
 	Input.action_release(away)
 	_expect(_place.raft != raft, "then it sets out")
+	_expect(not (_pond._words.visible and _pond._words.text == Pond.FERRY_FIRST), "and nobody says any more that it can wait")
 	_place.raft = raft
 	player.position = stood
 	await _physics(5)
