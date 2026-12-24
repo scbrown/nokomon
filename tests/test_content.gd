@@ -154,6 +154,9 @@ func _test_creatures() -> void:
 			_expect(false, "%s: %s" % [creature.id, problem])
 	for id in FIRST_SIX:
 		_expect(ContentCatalog.creature(id) != null, "%s is still there" % id)
+	# The owner of the game made these two and said what they are.
+	_expect(ContentCatalog.creature(&"ampust").affinities() == [&"Ghost", &"Bug"], "Ampust is Ghost and Bug")
+	_expect(ContentCatalog.creature(&"srmimilghel").affinities() == [&"Earth"], "Srmimilghel is Earth")
 	_expect(ContentCatalog.creature(&"gloamoth").adaptation_id == &"glow", "Gloamoth teaches the glow")
 	_expect(ContentCatalog.adaptation(&"glow").fact() == &"adaptation_glow", "the fact of the glow")
 	_expect(ContentCatalog.creature(&"cindervole").adaptation_id == &"burrow", "Cindervole teaches digging")
