@@ -72,6 +72,10 @@ func _test_no_pack() -> void:
 func _test_pack() -> void:
 	var folder := _pack({CALL: 0.3, "places/fernwood": 0.5, "music/ending": 0.4, "menu/talk": 0.2, String(GUIDE): 0.5}, true)
 	var pack := SoundPack.open(folder)
+	OS.set_environment(SoundPack.VARIABLE, folder)
+	var found := SoundPack.find()
+	OS.unset_environment(SoundPack.VARIABLE)
+	_expect(found != null and found.folder == pack.folder and SoundPack.find() == null, "the variable names a pack")
 	Sound.use_pack(pack)
 	_expect(Sound.has_voice(), "it has a voice")
 	var own: AudioStream = load(Sound.FOLDER + CALL + ".wav")

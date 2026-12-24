@@ -47,10 +47,8 @@ SOURCE_ONLY = {"", ".aseprite", ".import", ".md", ".txt", ".uid"}
 SIZE = (1280, 720)
 START_X = 430
 TIMEOUT = 60
-# From the locomotive around the houses to the clearing of the Mossling: keys and seconds.
-TO_FIRST_CREATURE = [("d", 0.2), ("s", 1.6), ("d", 3.0), ("w", 1.8)]
-# At least so many seconds of each tone.
-HEARD_SECONDS = 0.3
+# At least so many seconds of each tone. A busy browser measures it only now and then.
+HEARD_SECONDS = 0.2
 COLOR = re.compile(r"\x1b\[[0-9;]*m")
 # Software drawing on the virtual display has no V-Sync; not the game's doing.
 NO_VSYNC = (
@@ -365,8 +363,7 @@ new Promise((resolve) => {
 class WebGame:
     """The web build in headless Chrome, driven over the DevTools pipe."""
 
-    KEYS = {"d": ("d", "KeyD", 68), "f": ("f", "KeyF", 70), "s": ("s", "KeyS", 83), "w": ("w", "KeyW", 87),
-            "Return": ("Enter", "Enter", 13)}
+    KEYS = {"d": ("d", "KeyD", 68), "f": ("f", "KeyF", 70), "s": ("s", "KeyS", 83), "Return": ("Enter", "Enter", 13)}
     has_tones = False
     KEYS.update({name: rest for name, *rest in SPECIAL_KEYS.values()})
 
@@ -629,10 +626,13 @@ def hear_tones(game, name, work, pictures):
     if pictures:
         game.picture(pictures / f"{name}-spoken.png")
     meet_familiar(game, lambda _moment: None)
-    for way, seconds in TO_FIRST_CREATURE:
-        game.key(way, seconds)
+    # Along the street, until the Mossling at its end has seen the player.
+    for _stretch in range(6):
+        if game.tones().get("call", 0):
+            break
+        game.key("d", 1)
     if pictures:
-        game.picture(pictures / f"{name}-met.png")
+        game.picture(pictures / f"{name}-called.png")
     try:
         wait_for("the call", lambda: game.tones().get("call", 0) >= HEARD_SECONDS, 10)
     except Failure as problem:

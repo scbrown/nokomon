@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RATE = 22050
-CALL_HERTZ, CALL_SECONDS = 2600, 0.6
+CALL_HERTZ, CALL_SECONDS = 2600, 2.0
 VOICE_HERTZ, VOICE_SECONDS = 3100, 1.5
 
 

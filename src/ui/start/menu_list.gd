@@ -11,6 +11,8 @@ extends VBoxContainer
 signal picked(id: StringName)
 ## Escape, B or Start: back to where the player came from.
 signal cancelled
+## The sound settings take the place of the options, or give it back.
+signal sound_shown(is_shown: bool)
 
 ## This option is done here: it changes the window and its own words.
 const FULL_SCREEN := &"full_screen"
@@ -88,12 +90,14 @@ func _open_sound() -> void:
 	options[SOUND_BACK] = "Back"
 	show_options(options)
 	_before_sound = before
+	sound_shown.emit(true)
 
 
 func _close_sound() -> void:
 	show_options(_before_sound)
 	_before_sound = {}
 	_buttons[SOUND].grab_focus()
+	sound_shown.emit(false)
 
 
 func _turn_sound(id: StringName) -> void:
