@@ -61,6 +61,12 @@ func entries_for_category(category: InventoryItemDefinition.Category) -> Array[I
 	return result
 
 
+## The first food, or null. Which one it is makes no difference to who takes it.
+func first_treat() -> InventoryItemDefinition:
+	var treats := entries_for_category(InventoryItemDefinition.Category.TREATS)
+	return treats[0].definition if not treats.is_empty() else null
+
+
 func sort_category(category: InventoryItemDefinition.Category) -> void:
 	var category_entries := entries_for_category(category)
 	category_entries.sort_custom(

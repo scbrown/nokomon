@@ -5,6 +5,8 @@ extends Node2D
 signal sanctuary_requested
 ## An encounter with a wild creature begins.
 signal creature_met(creature: VisibleCreature)
+## A creature has joined that was won over in the world, and everything about it is said.
+signal friend_welcomed
 
 ## Stable ID of this map in save data; it is not shown to the player.
 const REGION_ID := &"brassleaf_fernwood"
@@ -38,6 +40,9 @@ var battle_runner: Callable
 ## Gives the party its EXP for reward_friendship(), with the same argument. Main
 ## sets it.
 var friendship_rewarder: Callable
+## Offers food to a creature that waits beside the player, and returns false when it wants
+## none. A world feature sets it.
+var hand_feeder: Callable
 var _camera: Camera2D
 var _wild: WildCreatures
 var _creatures: Array[VisibleCreature]:
@@ -136,6 +141,9 @@ func start_encounter(found: VisibleCreature) -> StringName:
 ## The world rests while the player may not move. An encounter is over when they
 ## may again.
 func set_player_input_enabled(enabled: bool) -> void:
+	if player.input_enabled and not enabled:
+		# Whatever opens now is not walked through.
+		HeldKeys.let_go_first()
 	player.input_enabled = enabled
 	if enabled:
 		_wild.end_encounter()

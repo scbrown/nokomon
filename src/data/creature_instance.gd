@@ -37,6 +37,11 @@ func is_fainted() -> bool:
 	return current_hp <= 0
 
 
+func is_hp_at_most(part: float) -> bool:
+	# The margin is for products such as 0.7 * 70, which come out just too small.
+	return current_hp <= max_hp() * part + 0.001
+
+
 func receive_damage(amount: int) -> int:
 	var previous := current_hp
 	current_hp = maxi(0, current_hp - maxi(amount, 0))

@@ -51,6 +51,18 @@ func _run() -> void:
 	_main.free()
 
 	await _begin()
+	_see(&"cindervole")
+	_main.session.journal.note_hour(&"cindervole", "asleep")
+	_main.session.journal.note_hour(&"cindervole", "shelters")
+	_see(&"gloamoth")
+	_main.session.journal.note_watched(&"gloamoth")
+	_main.session.journal.note_hour(&"gloamoth", "gentle")
+	await _open()
+	await _page_of(&"cindervole", "hours-1-asleep-and-in-the-rain")
+	await _page_of(&"gloamoth", "hours-2-gentle-at-night")
+	_main.free()
+
+	await _begin()
 	for definition in species:
 		_see(definition.id)
 		_battle(definition.id)

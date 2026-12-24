@@ -8,6 +8,12 @@ const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
 const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
 const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
 const DEFAULT_NAME := "Wick"
+## Said in the opening scene about the first friend, who stands beside the player then.
+const FIRST_FRIEND: PackedStringArray = [
+	"%s waits on your other side: a locust with a jackal's patience, and your first friend.",
+	"It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along.",
+	"When a wild creature wants a battle, %s is the one who steps in front of you.",
+]
 ## HollowDark finds the familiar by this group.
 const GROUP := &"familiar"
 
@@ -24,6 +30,9 @@ const ON_FOOTPLATE := Vector2(0, -24)
 const START_GAP := 88.0
 const REST_GAP := 54.0
 const BESIDE := Vector2(-51, 3)
+## Where the first friend stands in the opening scene, clear of the familiar.
+const OTHER_SIDE := Vector2(105, 3)
+const STEP_BACK_SECONDS := 0.6
 ## Farther than the player can walk in one step: they were put somewhere else.
 const JUMP := 60.0
 const REST_AFTER := 1.2
@@ -39,6 +48,8 @@ const REACH := 100.0
 const FERNS := Rect2(1518, 426, 276, 117)
 const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
+const LIGHT_FROM_MOTH := "The moth folds its wings, and the light stays behind on %s's ears."
+const LIGHT_LEFT_BEHIND := "Pale dust from a moth's wings still drifts over the ferns. It settles on %s's ears, and the light stays."
 const LIGHT := Color("#ffd16a")
 const LIGHT_PALE := Color("#f3e6bd")
 
@@ -178,13 +189,13 @@ func line_at(place: Vector2) -> String:
 	if Rect2(1780, 380, 140, 260).has_point(place):
 		if glows():
 			return "{name}'s ears brighten. The dark between the trees draws back a little."
-		return "{name} peers into the dark, then back towards the moth in the grove. One of them has light to spare."
+		return "{name} peers into the dark, then back towards the ferns north of the pool. There is light to spare there, for two who stand still."
 	if Rect2(1545, 230, 240, 300).has_point(place):
 		if glows():
 			if world.get_node("MothWatch").can_be_watched():
 				return ContentCatalog.creature(&"gloamoth").observation.hint
 			return "{name}'s light swells and fades in time with the moth's wings."
-		return "{name} cannot look away from the moth's wings. Perhaps if you both stood still among the ferns..."
+		return "{name} cannot look away from the pale light over the ferns. It wants to stand still with you among them, just north of the pool."
 	if Rect2(1518, 537, 288, 288).has_point(place):
 		return "{name} sniffs at the reeds and sneezes."
 	if Rect2(864, 590, 180, 220).has_point(place):
@@ -202,12 +213,21 @@ func line_at(place: Vector2) -> String:
 	return "{name}'s ears turn at every rustle. More lives here than you can see."
 
 
+static func about_first_friend(friend_name: String) -> PackedStringArray:
+	return [FIRST_FRIEND[0] % friend_name, FIRST_FRIEND[1], FIRST_FRIEND[2] % friend_name]
+
+
 func _meet() -> void:
 	companion.position = CAB
 	companion.offset = ON_FOOTPLATE
 	WorldArt.play(companion, "rest_right")
 	# Up there it stands on iron, not on the ground.
 	_shadow.hide()
+	var first := session.party[0]
+	var friend := ClinicGuest.new(first)
+	friend.name = "FirstFriend"
+	friend.stand_at(world.player.position + OTHER_SIDE)
+	add_child(friend)
 	await dialogue.say("", FOUND)
 	WorldArt.play(companion, "walk_right")
 	_shadow.show()
@@ -228,7 +248,12 @@ func _meet() -> void:
 	_following = true
 	# This also lets the player walk again.
 	var line := "%s shakes off the soot. Turn to it and press %s when you want its company."
-	dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
+	await dialogue.say(given, [line % [given, Prompts.text(&"interact")]])
+	await dialogue.say(first.nickname, about_first_friend(first.nickname))
+	# Friends of the party are not seen in the world.
+	var step_back := create_tween()
+	step_back.tween_property(friend, "modulate:a", 0.0, STEP_BACK_SECONDS)
+	step_back.tween_callback(friend.queue_free)
 
 
 func _join_player() -> void:
@@ -364,9 +389,16 @@ func _learn() -> void:
 	session.world_state.set_fact(&"adaptation_glow", true)
 	session.save()
 	dialogue.say(given_name(), [
-		"The moth folds its wings, and the light stays behind on %s's ears." % given_name(),
+		(LIGHT_FROM_MOTH if _is_moth_there() else LIGHT_LEFT_BEHIND) % given_name(),
 		"%s has learned to glow, for good. Dark places are open to you now." % given_name(),
 	])
+
+
+## The moths may all be away or befriended. The lesson does not need them.
+func _is_moth_there() -> bool:
+	return world._creatures.any(
+		func(creature: VisibleCreature) -> bool: return creature.creature_id() == &"gloamoth" and not creature.is_away
+	)
 
 
 ## Light drifts from the moth to the familiar, more of it the longer they watch.

@@ -108,7 +108,7 @@ func _kind() -> String:
 
 
 func _may_choose() -> bool:
-	return screen.visible and screen.menu.get_child_count() > 0
+	return screen.visible and screen.menu.get_child_count() > 0 and screen._settling == 0.0
 
 
 func _needs_replacement() -> bool:
@@ -300,6 +300,9 @@ func _watch_turn(hp_before: int) -> bool:
 		if words != line:
 			line = words
 			await on_line.call()
+		if screen._sign.text.contains("GO ON"):
+			# A refusal waits until it has been read.
+			await hands.press(KEY_F)
 		if hp_before >= 0 and screen.cards[0].hp_bar.hp > hp_before + 1:
 			hp_before = -1
 			await on_healing.call()

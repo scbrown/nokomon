@@ -41,6 +41,8 @@ func _run() -> void:
 	await _save("4-naming")
 	await _press(KEY_W)
 	await _press(KEY_F)
+	# A box for a name takes no confirming key at first.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	await _save("4-own-name")
 	await _press(KEY_ENTER)
 	await _wait(1.5)

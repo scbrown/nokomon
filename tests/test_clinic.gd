@@ -54,11 +54,22 @@ func _run() -> void:
 	_expect(main.world.player.position == DOOR, "at the clinic door after a restart")
 	_expect(main.session.party.size() == 2 and not main.session.needs_care(), "still healed after a restart")
 
-	# A healthy party gets another line and changes nothing.
-	DirAccess.remove_absolute(_path)
-	main.world.get_node("Clinic")._put_player(ClinicInside.at(BY_DOCTOR), "up")
+	# The doctor has written a letter, and speaks of it once.
+	var clinic := main.world.get_node("Clinic")
+	clinic._put_player(ClinicInside.at(BY_DOCTOR), "up")
 	await _physics(4)
 	await _press(KEY_F)
+	_expect(main.dialogue._message.text == clinic.LETTER_LINES[0], "the letter: " + main.dialogue._message.text)
+	_expect(SaveStore.new(_path).load_save().world.get_fact(clinic.LETTER_CAME) == true, "that is saved")
+	for line in clinic.LETTER_LINES.size() + 1:
+		_expect(main.dialogue.visible, "and then how the party is")
+		await _press(KEY_F)
+	_expect(not main.dialogue.visible, "that is all")
+
+	# A healthy party gets another line and changes nothing.
+	DirAccess.remove_absolute(_path)
+	await _press(KEY_F)
+	_expect(not clinic.LETTER_LINES.has(main.dialogue._message.text), "not a second time")
 	var healthy_line: String = main.dialogue._message.text
 	_expect(main.dialogue.visible, "the doctor answers")
 	_expect(not FileAccess.file_exists(_path), "nothing to save")

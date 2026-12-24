@@ -32,6 +32,9 @@ func _test_answers() -> void:
 		if item.id == FieldJournal.ITEM:
 			_expect(item.can_use, "the journal can be opened")
 			continue
+		if item.id == ItemUse.LETTER:
+			_expect(item.can_use, "the letter can be read")
+			continue
 		if item.category == COSMETICS:
 			_expect(item.can_use, "%s can be put on" % item.id)
 			continue
@@ -54,13 +57,13 @@ func _test_treats() -> void:
 		answers.append(ItemUse.answer(treat, world, Vector2.ZERO))
 		_expect(answers[-1].length() <= LONGEST, "one row: '%s'" % answers[-1])
 	_expect(answers.slice(0, 7) == [
-		"Offer it in battle to the Mossling just east of town.",
+		"Hold it out to the Mossling just east of town.",
 		"Tire the Cindervole in south Fernwood first, then offer it.",
 		"Tire the Srmimilghel in mid Fernwood first, then offer it.",
 		"Tire the Gloamoth north of the pool first, then offer it.",
-		"Offer it in battle to the Lambcap in the west lane.",
+		"Hold it out to the Lambcap in the west lane.",
 		"Tire the Sparchin in the west lane first, then offer it.",
-		"Offer it in battle to the Mossling south-east of town.",
+		"Hold it out to the Mossling south-east of town.",
 	], "whom and where: %s" % [answers])
 	_expect(answers[-1] == answers[6], "whoever has befriended everybody still finds one")
 	for spawn in ContentCatalog.spawns():
@@ -102,6 +105,9 @@ func _test_satchel() -> void:
 			_expect(button.is_visible_in_tree() == item.can_use, "%s: a button only for a use" % item.id)
 			if not item.can_use or category == COSMETICS or item.id == FieldJournal.ITEM:
 				continue
+			if item.id == ItemUse.LETTER:
+				await _read_letter(main)
+				continue
 			var before := main.session.inventory.find_entry(item.id).quantity
 			button.pressed.emit()
 			var label := satchel._status_label
@@ -115,6 +121,21 @@ func _test_satchel() -> void:
 	satchel._on_category_pressed(TREATS)
 	_expect(satchel._visible_entries.is_empty() and not button.visible, "no button in an empty pocket")
 	main.free()
+
+
+## It opens over the world, and leads back to the letter in the satchel.
+func _read_letter(main: Main) -> void:
+	var letter: PackedStringArray = main.world.get_node("Clinic").LETTER
+	main.inventory._action_button.pressed.emit()
+	for line in letter:
+		_expect(main.dialogue.visible and not main.inventory.visible, "the letter is open")
+		_expect(main.dialogue._speaker.text == "Doctor's Letter" and main.dialogue._message.text == line, "it says: " + line)
+		main.dialogue._answered.emit(-1)
+		await process_frame
+		await process_frame
+	_expect(not main.dialogue.visible and main.inventory.visible, "then the satchel is back")
+	_expect(not main.world.player.input_enabled, "and the player stands still")
+	_expect(main.inventory._detail_name.text == "DOCTOR'S LETTER", "with the letter chosen: " + main.inventory._detail_name.text)
 
 
 func _expect(condition: bool, label: String) -> void:

@@ -33,8 +33,9 @@ leave puddles. Some creatures sleep at night, others come only then or in the ra
 
 <img src="design/verification/time-and-weather/fernwood-night-rain.png" width="560" alt="Fernwood on a rainy night, in blue light: puddles on the path, rain falling, and creatures asleep.">
 
-**Friends without a battle.** Brackenewt trusts you once you have cleared its pool.
-Others come closer, run away or stalk you, each in its own way.
+**Friends without a battle.** Brackenewt trusts you once you have cleared its pool. A
+curious Mossling eats out of your hand. Others come closer, run away or stalk you, each
+in its own way.
 
 <img src="design/verification/play-through/web/pool_before-choked.png" width="560" alt="The player and the familiar stand below a forest pool choked with logs and branches. Brackenewt hides in its reeds.">
 

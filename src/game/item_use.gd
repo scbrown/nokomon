@@ -1,11 +1,13 @@
 class_name ItemUse
 extends RefCounted
 ## What USE in the satchel answers, as rules without nodes. Cosmetics and the Field
-## Journal are not here: each opens a screen of its own. An answer fits into one row of the satchel,
-## like a line of the StoryGuide.
+## Journal are not here: each opens a screen of its own. Nor is the Doctor's Letter, which is
+## read in the dialogue box. An answer fits into one row of the satchel, like a line of the
+## StoryGuide.
 
 const COMPASS := &"wayfinder_compass"
 const WHISTLE := &"signal_whistle"
+const LETTER := &"clinic_letter"
 
 ## All old paths come together at the spring behind the Hollow.
 const SPRING := Vector2(2721, 513)
@@ -49,7 +51,7 @@ static func _whom_to_offer(world_state: WorldState) -> String:
 	var who := "the %s %s" % [creature.species_name, spawn.whereabouts]
 	if creature.recruitment.kind == RecruitmentCondition.Kind.CALM_THEN_TREAT:
 		return "Tire %s first, then offer it." % who
-	return "Offer it in battle to %s." % who
+	return "Hold it out to %s." % who
 
 
 static func takes_food(creature: CreatureDefinition) -> bool:

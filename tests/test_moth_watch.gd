@@ -127,6 +127,7 @@ func _test_it_joins() -> void:
 		if main.session.party.size() > 1:
 			break
 		await _press(KEY_ENTER)
+		await _seconds(0.1)
 	_expect(main.session.party.size() == 2, "it joins")
 	if main.session.party.size() < 2:
 		return

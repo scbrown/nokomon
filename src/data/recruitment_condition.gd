@@ -22,3 +22,14 @@ enum Kind {
 @export var fact_count := 0
 ## Tells the player what the creature needs, without naming numbers.
 @export_multiline var hint: String
+
+
+## Whether this creature takes a treat as it is now, in a battle or from the hand.
+## Watching and helping happen in the world, so those creatures refuse every treat.
+func accepts_treat(creature: CreatureInstance) -> bool:
+	match kind:
+		Kind.TREAT:
+			return true
+		Kind.CALM_THEN_TREAT:
+			return creature.is_hp_at_most(calm_hp)
+	return false

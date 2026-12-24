@@ -15,6 +15,8 @@ extends Node
 
 ## The fact that the player was told how to look at the party and dress a friend.
 const PARTY_EXPLAINED := &"party_explained"
+## The fact that a battle has said how its text goes on.
+const PACE_EXPLAINED := &"battle_pace_explained"
 ## What winning these battles changes for good.
 const VICTORIES: Dictionary[BattleState.Kind, StringName] = {
 	BattleState.Kind.RIVAL: &"rival_beaten", BattleState.Kind.GUARDIAN: &"guardian_calmed",
@@ -47,6 +49,7 @@ func _ready() -> void:
 	world.battle_runner = _run_battle
 	world.friendship_rewarder = _reward_friendship
 	world.sanctuary_requested.connect(_open_sanctuary)
+	world.friend_welcomed.connect(_explain_party)
 	var actions := "{move}  MOVE    {interact}  INTERACT    {open_inventory}  SATCHEL    {open_party}  PARTY"
 	# The two bars on the screen need no words.
 	prompt.show_prompt(actions + "    {pause}  PAUSE", "", actions)
@@ -170,6 +173,8 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	world.set_player_input_enabled(false)
 	$Interface/Hud.hide()
 	battle.clock = session.clock
+	battle.teaches_pace = not session.world_state.get_fact(PACE_EXPLAINED)
+	session.world_state.set_fact(PACE_EXPLAINED, true)
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory, world.battle_place())
 	session.in_battle = false
 	session.journal.note_battle(battle.fought, battle.faced, kind, world.battle_place())
@@ -198,7 +203,8 @@ func _settle_battle(result: StringName, kind: BattleState.Kind, opponents: Array
 	_update_player_input()
 	$Interface/Hud.show()
 	if result == &"lost":
-		_wake_at_clinic("Nobody in your party could go on.")
+		var beaten := opponents.filter(func(creature: CreatureInstance) -> bool: return creature.is_fainted())
+		_wake_at_clinic("Nobody in your party could go on.", beaten)
 	else:
 		session.save()
 	if result == &"befriended":
@@ -218,13 +224,19 @@ func _reward_friendship(friend: CreatureInstance) -> void:
 	$Interface/Hud.show()
 
 
-## A lost battle costs nothing but the walk.
-func _wake_at_clinic(reason: String) -> void:
+## A lost battle costs nothing but the walk. It brings no EXP either, because everybody
+## has fainted. Whoever has `beaten` somebody all the same hears why.
+func _wake_at_clinic(reason: String, beaten: Array[CreatureInstance] = []) -> void:
 	session.heal_party()
 	world.get_node("Clinic").wake_up()
 	notice.text = "You wake at the clinic. Your party is healed."
 	session.save()
-	dialogue.say("Doctor", [reason + " You were carried back here to rest.", "Everyone is well again. Take care out there."])
+	var lines: PackedStringArray = [reason + " You were carried back here to rest."]
+	if not beaten.is_empty():
+		var names := " and ".join(beaten.map(func(creature: CreatureInstance) -> String: return creature.nickname))
+		lines.append("So you did beat %s. But whoever faints remembers little of a battle, so there is no EXP for it." % names)
+	lines.append("Everyone is well again. Take care out there.")
+	dialogue.say("Doctor", lines)
 
 
 func _welcome_friend(friend: CreatureInstance) -> void:
@@ -238,7 +250,7 @@ func _welcome_friend(friend: CreatureInstance) -> void:
 	_explain_party()
 
 
-## Said once in a game, after the first battle that brought a friend.
+## Said once in a game, after the first friend that food has won over.
 func _explain_party() -> void:
 	if session.world_state.get_fact(PARTY_EXPLAINED):
 		return
@@ -272,6 +284,11 @@ func _on_item_action_requested(item_id: StringName) -> void:
 		inventory.hide()
 		Sound.play(&"world/satchel", 1.15)
 		journal.open()
+		return
+	if item_id == ItemUse.LETTER:
+		inventory.hide()
+		await world.get_node("Clinic").read_letter()
+		_open_inventory()
 		return
 	if definition.category != InventoryItemDefinition.Category.COSMETICS:
 		_report_item_result(ItemUse.answer(definition, session.world_state, world.player.position))

@@ -66,6 +66,7 @@ func _test_creatures_stand_out() -> void:
 		var shine := painted._paint_lights(place)
 		painted.free()
 		for species in ContentCatalog.creatures():
+			var least: Array[float] = [100.0, 100.0]
 			for side in 2:
 				var edge := _edge_of(species, side)
 				var by_day := 0.0
@@ -73,10 +74,13 @@ func _test_creatures_stand_out() -> void:
 					var contrast := _contrast_along(edge, picture, shine, light)
 					if light == Color.WHITE:
 						by_day = contrast
+						least[0] = minf(least[0], contrast)
 						continue
+					least[1] = minf(least[1], contrast)
 					lowest = minf(lowest, contrast)
 					smallest_share = minf(smallest_share, contrast / by_day)
 					_expect(contrast >= LEAST_CONTRAST and contrast >= LEAST_SHARE * by_day, "%s in the %s: %.2f in %s, %.2f by day" % [species.id, place, contrast, light, by_day])
+			print("| %s | %s | %.2f | %.2f |" % [species.id, place, least[0], least[1]])
 	print("creatures: contrast at least %.2f to 1, and %.0f %% of that by day" % [lowest, 100 * smallest_share])
 
 
