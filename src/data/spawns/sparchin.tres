@@ -10,4 +10,4 @@ position = Vector2(1096, 5566)
 whereabouts = "in the west lane"
 lowest_level = 4
 highest_level = 6
-home = Rect2(876, 5486, 640, 200)
+home = Rect2(876, 5486, 640, 120)

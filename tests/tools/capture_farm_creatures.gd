@@ -42,8 +42,8 @@ func _run() -> void:
 	await _save("3-pasture-and-hedge")
 	await _nest()
 	await _same_scale()
-	await _soaked()
 	await _battle(&"ringram", &"levinback", "7-grown-in-battle")
+	await _soaked()
 	await _dressed()
 	quit()
 
@@ -94,10 +94,21 @@ func _soaked() -> void:
 	await _press("Brook Spout")
 	await _press("Switch")
 	await _press("Party1")
-	await _press("Techniques")
-	await _press("Rail Spark")
-	while not _main.battle._label_of(_main.battle._message).text.contains("Being Soaked"):
+	# It may miss a turn, asleep for example.
+	var give_up := Time.get_ticks_msec() + 30000
+	var said := ""
+	while not said.contains("Being Soaked"):
+		if Time.get_ticks_msec() > give_up:
+			push_error("Nobody said that Soaked makes it worse")
+			break
+		if _main.battle.menu.has_node("Techniques"):
+			await _press("Techniques")
+			await _press("Rail Spark")
 		await process_frame
+		var line := _main.battle._label_of(_main.battle._message).text
+		if line != said:
+			said = line
+			print(said)
 	await _save("8-soaked-and-electric")
 	_main.battle.hide()
 	await _frames(2)
