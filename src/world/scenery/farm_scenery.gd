@@ -38,9 +38,12 @@ const DITCH_SIDES := {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN,
 
 const PLANT_STEP := 36
 ## In every eight places, so many are taken.
-const PLANTS_ON := {"M": 3, "T": 1, "F": 4, "E": 1}
+const PLANTS_ON := {"M": 2, "T": 1, "F": 4, "E": 1}
 const PLANTS := {
-	"M": ["tall_grass", "poppies", "tall_grass", "cornflowers", "tall_grass", "stone_mossy"],
+	"M": [
+		"tall_grass", "poppies", "tall_grass", "cornflowers", "tall_grass", "poppies", "tall_grass", "cornflowers",
+		"tall_grass", "tall_grass", "stone_mossy",
+	],
 	"T": ["poppies", "tall_grass"],
 	"F": ["grass", "ferns", "flowers_pale", "ferns", "stone_mossy"],
 	"E": ["grass", "stones"],

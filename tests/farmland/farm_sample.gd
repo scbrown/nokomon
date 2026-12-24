@@ -13,9 +13,9 @@ const PIXEL := ExplorationWorld.PIXEL
 const PLAYER_START := Vector2(1470, 1000)
 ## Who they are, and where their feet stand, in world units.
 const CREATURES := {
-	"Mossling": Vector2(1290, 960),
+	"Mossling": Vector2(1320, 990),
 	"Cindervole": Vector2(2250, 1500),
-	"Brackenewt": Vector2(1950, 1500),
+	"Brackenewt": Vector2(1230, 1434),
 }
 const GROUND: Array[String] = [
 	"MMMMMMMMMMMMMMMPMMMMMMMMMMMMMMMMMMMMEEEEE",

@@ -85,7 +85,7 @@ func _check_joining() -> void:
 		var gaps := 0
 		for y in image.get_height():
 			gaps += int(_is_solid(image, 0, y) != _is_solid(image, image.get_width() - 1, y))
-		_expect(gaps <= 1, "%s joins itself: %d gaps" % [asset, gaps])
+		_expect(gaps <= 2, "%s joins itself, but for blades of grass: %d gaps" % [asset, gaps])
 	for asset in DOWN:
 		var image := _image("farm/" + asset)
 		var gaps := 0

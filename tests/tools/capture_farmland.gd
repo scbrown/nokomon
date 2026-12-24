@@ -14,14 +14,14 @@ const SHOTS := {
 	"under-the-line": [Vector2(1440, 1330), false, true],
 	"field-sown": [Vector2(1452, 1580), true, false],
 	"field-left": [Vector2(1452, 1840), false, true],
-	"farmstead": [Vector2(2640, 780), true, false],
-	"windmill": [Vector2(620, 860), true, false],
-	"orchard": [Vector2(690, 1930), true, false],
+	"farmstead": [Vector2(2580, 702), true, false],
+	"windmill": [Vector2(450, 678), true, false],
+	"orchard": [Vector2(744, 1983), true, false],
 	"towards-brassleaf": [Vector2(3300, 900), true, false],
 	"towards-fernwood": [Vector2(3000, 1890), true, false],
 }
 ## The places beside it, as they are in the game.
-const NEIGHBORS := {"brassleaf": Vector2(900, 560), "fernwood": Vector2(2100, 620)}
+const NEIGHBORS := {"brassleaf": Vector2(540, 540), "fernwood": Vector2(1500, 480)}
 const MAPS := {"map-closed": [true, false], "map-open": [false, true]}
 
 
