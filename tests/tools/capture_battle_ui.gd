@@ -2,7 +2,7 @@ extends SceneTree
 ## Show the battle interface art in the running game, at the size it is drawn
 ## for: a 640 x 360 view at 2x.
 ##
-## godot --path . --script tests/tools/capture_battle_ui.gd -- /tmp/screen.png /tmp/parts.png
+## godot --path . --script tests/tools/capture_battle_ui.gd -- /tmp/screen.png /tmp/parts.png [creature scale]
 ##
 ## The first picture is a mock battle screen over a real encounter. The second
 ## lays every part out beside the existing sprites, with a copy in gray.
@@ -29,6 +29,8 @@ const MARGINS := {
 }
 
 var font: Font
+## Screen pixels for one creature pixel; the interface is always at 2.
+var creature_scale := 4
 
 
 func _initialize() -> void:
@@ -44,10 +46,12 @@ func capture() -> void:
 	main.world.set_player_input_enabled(false)
 	var vole := CreatureInstance.new(load("res://src/data/creatures/cindervole.tres"), 5, "Ember")
 	vole.receive_damage(9)
-	main.battle.set_player_creature(vole)
+	main.session.party.push_front(vole)
 	main._on_encounter_requested("Mossling", "curious")
 	await process_frame
 	var args := OS.get_cmdline_user_args()
+	if args.size() > 2:
+		creature_scale = int(args[2])
 	var view := _new_view(main.battle)
 	_build_screen(view, main.battle)
 	var result := await _save(args[0])
@@ -78,12 +82,10 @@ func _new_view(parent: Control) -> Control:
 
 func _build_screen(view: Control, battle: BattleScreen) -> void:
 	_sprite(view, "backdrop_forest", Vector2.ZERO)
-	_sprite(view, "creature_shadow", Vector2(447, 178))
-	_sprite(view, "creature_shadow", Vector2(155, 217))
-	_creature(view, battle.enemy_creature, Vector2(446, 154))
-	_creature(view, battle.player_creature, Vector2(154, 193))
-	_sprite(view, "intent_bubble", Vector2(472, 122))
-	_sprite(view, "intent_guard", Vector2(478, 127))
+	_creature(view, battle.enemy_creature, Vector2(462, 183))
+	_creature(view, battle.player_creature, Vector2(170, 222))
+	_sprite(view, "intent_bubble", Vector2(490, 100))
+	_sprite(view, "intent_guard", Vector2(496, 105))
 
 	var enemy := battle.enemy_creature
 	_frame(view, "card_opponent", Rect2(26, 16, 186, 40))
@@ -200,8 +202,15 @@ func _frame(view: Control, id: String, rect: Rect2, margins := "") -> void:
 	view.add_child(patch)
 
 
-func _creature(view: Control, creature: CreatureInstance, at: Vector2) -> void:
-	_picture(view, creature.definition.battle_texture, at)
+## Stands the creature on `feet`. Both sides share one whole-number scale.
+func _creature(view: Control, creature: CreatureInstance, feet: Vector2) -> void:
+	var zoom := creature_scale / 2.0
+	var shadow := _sprite(view, "creature_shadow", feet - Vector2(14, 5) * zoom)
+	shadow.scale = Vector2(zoom, zoom)
+	var texture := creature.definition.battle_texture
+	var ground := Vector2(texture.get_width() / 2.0, texture.get_image().get_used_rect().end.y)
+	var picture := _picture(view, texture, feet - ground * zoom)
+	picture.scale = Vector2(zoom, zoom)
 
 
 func _sprite(view: Control, id: String, at: Vector2) -> TextureRect:
