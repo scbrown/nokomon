@@ -124,7 +124,7 @@ func _test_move_descriptions() -> void:
 					_expect(text.contains("three turns") == (effect.turns == 3) and effect.turns in [0, 3], "%s heals over time" % move.id)
 					_expect(text.contains("half its health") == (effect.amount == 0.5), "%s heals so much" % move.id)
 				MoveEffect.Kind.COUNTER:
-					var factor: String = {1.5: "half as hard again", 3.0: "three times as hard"}[effect.amount]
+					var factor: String = {1.5: "half as hard again", 2.0: "twice as hard", 3.0: "three times as hard"}[effect.amount]
 					_expect(text.contains(factor), "%s: %s" % [move.id, factor])
 				MoveEffect.Kind.PUNISH_SWITCH:
 					_expect(effect.amount == 2.0 and text.contains("twice as hard if the opponent is switching"), "%s punishes" % move.id)

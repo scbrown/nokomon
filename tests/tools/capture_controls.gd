@@ -69,7 +69,7 @@ func capture() -> void:
 
 func _open_satchel(main: Main, device: String) -> void:
 	main._open_inventory()
-	main.inventory.show_status("No companion can wear Green Neckerchief yet. Befriend a Nokomon first.")
+	main.inventory.show_status("No companion can wear Madder Neckerchief yet. Befriend a Nokomon first.")
 	main.inventory._on_category_pressed(InventoryItemDefinition.Category.COSMETICS)
 	await _save(device + "-satchel")
 	main._close_inventory()

@@ -167,7 +167,7 @@ func _test_every_page_without_battles() -> void:
 		journal.note_travel(party, FieldJournal.TRAVEL_SECONDS)
 		_expect(journal.is_full(species.id), "%s: full without a battle" % species.id)
 	peaceful.sort_custom(func(one: StringName, other: StringName) -> bool: return String(one) < String(other))
-	_expect(peaceful == ([&"ampust", &"brackenewt", &"drovewyrm", &"frazel", &"galewit", &"gloamoth", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
+	_expect(peaceful == ([&"ampust", &"brackenewt", &"drovewyrm", &"frazel", &"galewit", &"gloamoth", &"hodmadross", &"lambcap", &"mossling"] as Array[StringName]), "friends without a battle: %s" % [peaceful])
 
 
 func _test_decisions() -> void:
@@ -482,17 +482,39 @@ func _test_room() -> void:
 		screen.turn_to(page)
 		await _settle()
 		_expect_room(screen, _title())
-		_expect(screen._leaf.visible == (page < screen._species.size()), "%s: a leaf in a full page" % _title())
+		_expect(screen._leaf.visible == (page < FieldJournal.pages().size()), "%s: a leaf in a full page" % _title())
 	for spirit in ContentCatalog.spirits():
 		_expect(_says(spirit.title), "%s is on the last page" % spirit.id)
-	screen.turn_to(screen._species.size())
+	screen.turn_to(screen._decisions_page())
 	await _settle()
 	_expect(_says("The price"), "the page of decisions tells the price")
 	main.session.world_state.set_fact(&"water_goes_to", "pool")
 	screen._show_page()
 	await _settle()
 	_expect_room(screen, "decisions")
+	await _test_full_places(screen)
 	main.free()
+
+
+## The longest that can stand on the page of the places, clear of the arrows below it.
+func _test_full_places(screen: JournalScreen) -> void:
+	var longest := func(words: Array) -> Array:
+		words.sort_custom(func(one: Array, other: Array) -> bool: return one[1].length() > other[1].length())
+		return words.map(func(entry: Array) -> String: return entry[0])
+	var as_pairs := func(words: Dictionary) -> Array: return words.keys().map(func(key: String) -> Array: return [key, words[key]])
+	var notes: Array = longest.call(as_pairs.call(PlaceNotes.WORDS))
+	for habitat in Habitats.ALL:
+		var look: String = longest.call(as_pairs.call(PlaceNotes.LOOKS[habitat]))[0]
+		main.session.world_state.set_fact(StringName(PlaceNotes.LOOK + habitat), look)
+		main.session.world_state.set_fact(StringName(PlaceNotes.NOTES + habitat), ",".join(notes.slice(0, PlaceNotes.SHOWN)))
+	screen.turn_to(FieldJournal.pages().size())
+	screen._show_page()
+	await _settle()
+	_expect(_title() == "Places" and _says("The icehouse"), "the page of the places: " + _title())
+	_expect_room(screen, "places")
+	for column: VBoxContainer in [screen._left, screen._right]:
+		var end := column.global_position.y + column.get_combined_minimum_size().y
+		_expect(end <= screen._arrows[0].global_position.y, "places: clear of the arrows: %d of %d" % [end, screen._arrows[0].global_position.y])
 
 
 func _expect_room(screen: JournalScreen, what: String) -> void:

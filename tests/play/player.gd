@@ -91,6 +91,7 @@ func play_steps() -> void:
 	hands.on_battle = _fight
 	hands.on_seen = _on_seen
 	hands.on_mark = _on_mark
+	hands.on_glance = look_for_covered_words
 	hands.on_unmarked = func() -> void: await find("nothing showed that something here would answer")
 	mind.on_line = func() -> void: await look_for_cut_text(hands.main.battle)
 	mind.is_careless = order.get("way", "") == Story.BADLY
@@ -284,6 +285,47 @@ func look_for_cut_text(under: Node = get_tree().root) -> void:
 		var problem := _cut(control)
 		if not problem.is_empty():
 			await find("text cut off (%s): \"%s\"" % [problem, control.text.replace("\n", " ")])
+
+
+## Words on the world with a button, the line with the keys or the notice over them.
+func look_for_covered_words() -> void:
+	var found := covered_words()
+	if not found.is_empty():
+		await find(found)
+
+
+## The first of them, and what lies over it, or nothing. It asks nothing of the game but
+## what is on the screen.
+func covered_words() -> String:
+	var main := hands.main
+	var over: Array[Control] = [main.notice, main.prompt, main.touch_controls._ring]
+	over.append_array(main.touch_controls._buttons.values())
+	for label: Label in main.world.find_children("*", "Label", true, false):
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		var area := _words_in(label)
+		for cover in over:
+			if cover.is_visible_in_tree() and cover.get_global_rect().intersects(area):
+				return "text covered by %s: \"%s\"" % [_name_of(cover), label.text]
+	return ""
+
+
+func _name_of(cover: Control) -> String:
+	var buttons := hands.main.touch_controls._buttons
+	for action in buttons:
+		if buttons[action] == cover:
+			return "the button for %s" % action
+	return "the ring" if cover == hands.main.touch_controls._ring else "the " + String(cover.name).to_lower()
+
+
+## Where the letters of a label in the middle of its lines are on the screen.
+func _words_in(label: Label) -> Rect2:
+	var font := label.get_theme_font("font") if label.label_settings == null else label.label_settings.font
+	var font_size := label.get_theme_font_size("font_size") if label.label_settings == null else label.label_settings.font_size
+	var width := label.size.x if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
+	var needed := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size)
+	var left := (label.size.x - needed.x) / 2.0 if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0
+	return label.get_global_transform_with_canvas() * Rect2(Vector2(left, 0), needed)
 
 
 func _cut(control: Control) -> String:

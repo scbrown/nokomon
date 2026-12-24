@@ -32,7 +32,8 @@ reported an error or a warning.
 - **failed** is everything else, also a step that takes too long or hangs.
 
 Whoever answers must have the small mark overhead. If somebody answers without it, that
-is reported too, and so is text that is cut off.
+is reported too, and so is text that is cut off, and words in the world that lie under a
+button, the line of keys or the notice line.
 
 `--way hints` and `--way badly` leave out what the hints do not lead to, such as
 dressing a friend, and have steps of their own. They show whether somebody who
@@ -47,7 +48,7 @@ failed, which shows that the report can say so.
 | File | What it does |
 | --- | --- |
 | `play_story.py` | starts the builds, collects what the player says, writes the report |
-| `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off |
+| `player.gd` | goes through the steps, takes the pictures, looks for text that is cut off or covered |
 | `story.gd` | the steps: what to do in each, and how to see that it worked |
 | `hands.gd` | the keys: walking, talking, menus. Reads what is on the screen |
 | `pad_hands.gd` | the same with the buttons and the stick of a gamepad |
