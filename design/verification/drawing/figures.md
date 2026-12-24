@@ -71,3 +71,23 @@ pause menu and a battle all 2720 pictures are equal in every pixel, at 640 x 360
 
 Only the start menu differs: its fireflies now take ten steps a second. In 50 of
 60 pictures at most 48 of 230,400 pixels differ (153 of 921,600 in the larger window).
+
+## Tests on a busy computer
+
+Real load failed too seldom to measure: on two or three cores with other work,
+`test_clinic_inside` failed in 1 of 4 runs and then in 0 of 20, `test_familiar` in 1 of 20.
+So one frame in twenty slept for 30 to 250 ms instead. The tests then failed with the
+same messages, only more often. "Before" is the state before the steady clock.
+
+| Test | failed before | failed after |
+| --- | --- | --- |
+| `test_clinic_inside` | 7 of 20 | 0 of 20 |
+| `test_familiar` | 4 of 20 | 0 of 20 |
+| `test_clinic` | 0 of 20 | 0 of 20 |
+| `test_pool` | 0 of 20 | 0 of 20 |
+
+After the change alone, 20 runs each and no failure: `test_view`, `test_item_use`,
+`test_drawing`, `test_wild_creatures`, and, with three sleeping frames in a hundred,
+`test_controls`, `test_lettering`, `test_closing`, `test_water_decision`,
+`test_world_features`, `test_party_screen`, `test_battle_look` and `test_battle_screen`.
+The other tests have the same clock and were not repeated 20 times.
