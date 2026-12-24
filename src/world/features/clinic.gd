@@ -56,6 +56,8 @@ func setup() -> void:
 	inside = ClinicInside.new()
 	inside.name = "Inside"
 	add_child(inside)
+	session.clock.turned.connect(_show_sun)
+	_show_sun()
 	session.friends_changed.connect(_show_guests)
 	_show_guests()
 	# It covers the world, but not the interface, which has the next layer.
@@ -78,6 +80,10 @@ func setup() -> void:
 		if ClinicInside.area_at(world.player.position) != ClinicInside.Area.OUTSIDE:
 			session.player_position = DOOR
 	)
+
+
+func _show_sun() -> void:
+	inside.has_sun = not session.clock.is_lamp_time() and not session.clock.is_raining()
 
 
 func _show_guests() -> void:

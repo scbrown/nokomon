@@ -60,7 +60,7 @@ void fragment() {
 
 var _shade: ColorRect
 var _shade_material := ShaderMaterial.new()
-## The sanctuary behind the clinic, and what comes through the window of its room.
+## The sanctuary behind the clinic, and the glass of its window.
 var _elsewhere: Array[ColorRect] = []
 var _shown_light := Color.BLACK
 var _shown_place := Vector2.INF
