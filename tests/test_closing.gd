@@ -1,0 +1,137 @@
+extends SceneTree
+## The line at the top of the world, and the closing scene after each answer to
+## the water decision.
+
+const SLUICE := Vector2(2721, 570)
+
+var failures := 0
+var main: Main
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	Engine.time_scale = 4.0
+	await _test_line()
+	for goes_to: String in ["town", "pool"]:
+		await _test_closing(goes_to)
+	print("notice line and closing scene: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _test_line() -> void:
+	await _start()
+	var notice := main.notice
+	var hint: String = StoryGuide.LINES[StoryGuide.FIRST_FRIEND]
+	_expect(notice.visible and notice.text == hint, "a new game shows the first hint: " + notice.text)
+	_expect(notice.size.y < 60.0, "one row: %s" % notice.size)
+	main._open_inventory()
+	await create_timer(NoticeLine.SECONDS + 1.0).timeout
+	_expect(notice.text == hint, "the time stands still while the world is covered")
+	main._close_inventory()
+	_expect(notice.text == "Satchel closed.", "something newer takes its place")
+	await create_timer(NoticeLine.SECONDS + 1.0).timeout
+	_expect(not notice.visible and notice.text.is_empty(), "it goes away: " + notice.text)
+
+	main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4, "Moss"))
+	await _settle()
+	_expect(notice.visible and notice.text == StoryGuide.LINES[StoryGuide.POOL], "a new step shows its hint")
+	main.free()
+
+
+func _test_closing(goes_to: String) -> void:
+	await _start()
+	main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4, "Moss"))
+	main.session.world_state.set_fact(&"guardian_calmed", true)
+	main.world.place_player(SLUICE)
+	await _settle()
+	var players_camera := root.get_camera_2d()
+	await _press(KEY_F)
+	while main.dialogue._options.get_child_count() == 0:
+		await _press(KEY_F)
+	if goes_to == "pool":
+		await _press(KEY_S)
+	await _press(KEY_F)
+	await _press(KEY_S)
+	await _press(KEY_F)
+	_expect(WaterDecision.made(main.session.world_state) == goes_to, "decided: " + goes_to)
+
+	# The familiar and the rival speak first.
+	for line in 3:
+		_expect(main.dialogue.visible and root.get_camera_2d() == players_camera, "still at the sluice")
+		await _press(KEY_F)
+	var town := await _next_talk()
+	_expect(town.begins_with("Brassleaf: "), "the town first: " + town)
+	_expect(_in_view(Vector2(777, 297)) and _in_view(Vector2(672, 345)), "mill and garden are in view")
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible and not main.world.player.input_enabled, "the player waits between two views")
+	for code: Key in [KEY_TAB, KEY_P, KEY_ESCAPE]:
+		await _press(code)
+		_expect(
+			not main.inventory.visible and not main.party_screen.visible and not main.pause.visible,
+			"and no other screen opens"
+		)
+	var pool := await _next_talk()
+	_expect(pool.begins_with("The pool: "), "then the pool: " + pool)
+	_expect(_in_view(Vector2(1662, 681)), "the pool is in view")
+	_expect(not main.get_node("Interface/Hud").visible, "nothing else is on the screen")
+	await _press(KEY_F)
+	var words := await _next_talk()
+	_expect(words.contains("Ampust, Moss and Soot") and words.contains("Thank you"), "thanks by name: " + words)
+	await _press(KEY_F)
+	await _press(KEY_F)
+	while not main.world.player.input_enabled:
+		await process_frame
+	await _settle()
+	_expect(root.get_camera_2d() == players_camera and main.world.player.position == SLUICE, "back at the sluice")
+	_expect(main.get_node("Interface/Hud").visible and not main.has_node("Interface/Closing"), "the world is open again")
+	await _press(KEY_TAB)
+	_expect(main.inventory.visible, "and everything works")
+	main.free()
+
+
+## Waits for the scene to fade to its next picture, and returns what is said.
+func _next_talk() -> String:
+	while not main.dialogue.visible:
+		await process_frame
+	await _settle()
+	return "%s: %s" % [main.dialogue._speaker.text, main.dialogue._message.text]
+
+
+## On the screen and not under the dialogue box.
+func _in_view(place: Vector2) -> bool:
+	var at := place - root.get_camera_2d().get_screen_center_position() + Vector2(640, 360)
+	return Rect2(0, 0, 1280, 480).has_point(at)
+
+
+func _start() -> void:
+	main = load("res://src/main/main.tscn").instantiate()
+	main.session.world_state.set_fact(&"familiar_name", "Soot")
+	main.session.world_state.set_fact(&"adaptation_glow", true)
+	root.add_child(main)
+	main.world._camera.position_smoothing_enabled = false
+	await _settle()
+
+
+func _press(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await _settle()
+
+
+func _settle() -> void:
+	Input.flush_buffered_events()
+	for frame in 3:
+		await process_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

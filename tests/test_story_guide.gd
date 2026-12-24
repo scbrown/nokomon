@@ -1,0 +1,80 @@
+extends SceneTree
+## Every step of the guide, from a party and facts alone: no scene, no nodes.
+
+var failures := 0
+
+
+func _init() -> void:
+	var guide := StoryGuide
+	var alone := _party(1)
+	var two := _party(2)
+	var tired := _party(2)
+	tired[0].current_hp = 0
+	var named := {&"familiar_name": "Soot"}
+	var pool_done := _with(named, {&"brackenewt_joined": true})
+	var glowing := _with(pool_done, {&"adaptation_glow": true})
+	var past_rival := _with(glowing, {&"rival_beaten": true})
+	var calm := _with(past_rival, {&"guardian_calmed": true})
+
+	# The route in its order.
+	_expect_step("a new game", alone, {}, guide.MEET_FAMILIAR)
+	_expect_step("the familiar has a name", alone, named, guide.FIRST_FRIEND)
+	_expect_step("a friend, but one is tired", tired, named, guide.TWO_FIT)
+	_expect_step("two are fit", two, named, guide.POOL)
+	_expect_step("the pool runs free", two, pool_done, guide.LESSON)
+	_expect_step("the familiar glows", two, glowing, guide.RIVAL)
+	_expect_step("the rival is beaten", two, past_rival, guide.HOLLOW)
+	_expect_step("the guardian is calm", two, calm, guide.SLUICE)
+	for goes_to: String in ["town", "pool"]:
+		_expect_step("the water goes to the " + goes_to, two, _with(calm, {&"water_goes_to": goes_to}), guide.FREE_PLAY)
+
+	# Other ways through.
+	_expect_step("the friends are at the sanctuary", alone, _with(named, {&"befriended_mossling": true}), guide.TWO_FIT)
+	_expect_step("half a pool", two, _with(named, {&"pool_snags_cleared": 2}), guide.POOL)
+	_expect_step("glowing before the pool", two, _with(named, {&"adaptation_glow": true}), guide.POOL)
+	_expect_step("past the rival without the pool", two, _with(named, {&"rival_beaten": true}), guide.LESSON)
+	_expect_step("tired in front of the Hollow", tired, past_rival, guide.TWO_FIT)
+	_expect_step("tired, but nothing left to battle", tired, calm, guide.SLUICE)
+
+	var lines := {}
+	for step in guide.LINES:
+		var text: String = guide.LINES[step].replace("{name}", "M".repeat(12))
+		lines[text] = true
+		_expect(text.length() <= 62, "%s fits into the satchel: %d letters" % [step, text.length()])
+	_expect(lines.size() == 9, "nine different lines")
+	_expect(guide.line(two, _state(pool_done)).begins_with("Soot watches"), "the familiar is called by its name")
+	for word: String in ["water", "sluice", "mill", "town", "pool", "choose", "decide"]:
+		for step: StringName in [guide.HOLLOW, guide.SLUICE]:
+			_expect(not guide.LINES[step].to_lower().contains(word), "%s does not tell of the %s" % [step, word])
+
+	print("story guide: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _party(size: int) -> Array[CreatureInstance]:
+	var party: Array[CreatureInstance] = []
+	for index in size:
+		party.append(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 4))
+	return party
+
+
+func _with(facts: Dictionary, more: Dictionary) -> Dictionary:
+	return facts.merged(more)
+
+
+func _state(facts: Dictionary) -> WorldState:
+	var state := WorldState.new()
+	for key: StringName in facts:
+		state.set_fact(key, facts[key])
+	return state
+
+
+func _expect_step(label: String, party: Array[CreatureInstance], facts: Dictionary, step: StringName) -> void:
+	var found := StoryGuide.step(party, _state(facts))
+	_expect(found == step, "%s: %s, not %s" % [label, step, found])
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + label)

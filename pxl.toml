@@ -1206,3 +1206,11 @@ out = "assets/gen/scenery/lamp_lit.png"
 #
 #
 #
+# === set: title ===
+[[images]]
+scale = 1
+composition = "title"
+out = "assets/gen/title.png"
+#
+#
+#
