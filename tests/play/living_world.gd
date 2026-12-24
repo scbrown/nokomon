@@ -519,6 +519,10 @@ func _wait_there(check: Callable, seconds: float) -> bool:
 func lean_on_the_boulder() -> String:
 	var hands = player.hands
 	var boulder: Node = hands.world.get_node("Boulder")
+	if hands.main.session.clock.is_night():
+		var slept := await _sleep("In the morning")
+		if not slept.is_empty():
+			return slept
 	if not await hands.walk_to(Boulder.OUTSIDE, 6.0):
 		return "cannot get to the boulder"
 	if not await hands.until(func() -> bool: return boulder._beat == Boulder.Beat.LEAN, 20.0):

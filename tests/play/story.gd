@@ -151,8 +151,6 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("evolve", "Evolve a creature", 3600, ["mossling"], _evolve),
 		_step("trampled", "See what so many battles leave behind", 240, ["evolve"], life.see_trampled_ground),
 		_step("glow", "Learn the glow in the ferns", 120, ["familiar"], _learn_glow),
-		_step("boulder", "Lean on the boulder with a Mossbarrow until the familiar can do it", 240, ["glow"], life.lean_on_the_boulder),
-		_step("log", "Look who lives in the log on the path, and walk around it", 90, ["boulder"], life.walk_around_the_log),
 		_step("full_party", "Fill the party with six friends", 1800, ["mossling", "brackenewt"], _fill_party),
 		_step("six_species", "Meet six kinds of creatures in battle or as friends", 1200, ["mossling"], _meet_six_species),
 		_step("walk_on", "Walk on, and close the game without a word to it", 120, ["familiar"], _walk_on),
@@ -176,6 +174,8 @@ func steps(part: String) -> Array[Dictionary]:
 		_step("rain", "Meet somebody in the rain", 1500, ["heal"], _meet_in_the_rain),
 		_step("fitting", "Fetch what the milliner has made, and say who wears it", 240, ["milliner"], life.fetch_from_milliner),
 		_step("pool_life", "See who has come back to the pool", 240, ["pool_before"], life.see_who_came_back),
+		_step("boulder", "Lean on the boulder with a Mossbarrow until the familiar can do it", 240, ["glow"], life.lean_on_the_boulder),
+		_step("log", "Look who lives in the log on the path, and walk around it", 90, ["boulder"], life.walk_around_the_log),
 		_step("corin", "Beat Corin", 3000, ["two_fit"], _beat_corin, _no_feature.bind("Rival", "the rival")),
 		_step("hollow", "Walk into the Hollow with the light", 120, ["glow"], _enter_hollow),
 		_step("tree", "Push the dead tree over and let some light in", 120, ["hollow", "boulder"], life.move_together.bind("DeadTree", Vector2(2145, 918), Vector2.RIGHT)),
@@ -1503,7 +1503,9 @@ func _go_over_fen() -> String:
 	var hands = player.hands
 	if not await hands.walk_to(FenInside.at(Vector2(300, 366)), 8.0):
 		return "cannot get to the edge of the fen"
-	if not await hands.until(func() -> bool: return not hands.is_free(), 800.0):
+	# At dusk she is there already, and has said it on the way to the edge.
+	var walk: FenWalk = hands.world.get_node("Fen")._fen.walk
+	if not await hands.until(func() -> bool: return not hands.is_free() or walk.is_under_way, 800.0):
 		return "nobody comes"
 	await player.take("she comes")
 	await hands.finish_talking()

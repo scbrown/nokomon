@@ -38,6 +38,7 @@ func _run() -> void:
 		await _test_screens()
 	await _test_battle()
 	await _test_turning()
+	await _test_five_decisions()
 	_main.free()
 	print("upright: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -200,18 +201,29 @@ func _test_screens() -> void:
 		_main.journal.turn_to(page)
 		await _settle()
 		_check(_main.journal, "journal")
-	for made: Array in [[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [&"water_goes_to", "town"], [&"nurse_log", "broken"], [PathDecision.FACT, "through"]]:
-		_main.session.world_state.set_fact(made[0], made[1])
-	_main.journal.turn_to(_main.journal._decisions_page())
-	_main.journal._show_page()
-	await _settle()
-	_check(_main.journal, "journal, five decisions")
 	_main.journal.hide()
 	_main._update_player_input()
 	_main.pause.open()
 	await _settle()
 	_check(_main.pause, "pause")
 	_main.pause._resume()
+
+
+## At the end, because whoever decides about the water sees the closing picture afterwards.
+func _test_five_decisions() -> void:
+	for made: Array in [
+		[&"pool_snags_cleared", 3], [&"guardian_calmed", true], [&"nurse_log", "broken"],
+		[WaterDecision.FACT, WaterDecision.TOWN], [PathDecision.FACT, PathDecision.THROUGH],
+	]:
+		_main.session.world_state.set_fact(made[0], made[1])
+	_main.journal.open()
+	for size in SIZES:
+		await _resize(size)
+		_main.journal.turn_to(_main.journal._decisions_page())
+		_main.journal._show_page()
+		await _settle()
+		_expect(_main.session.journal.decisions().size() == 5, "all five are made")
+		_check(_main.journal, "journal, five decisions")
 
 
 ## The paper shows who is chosen, large, above the words about them.

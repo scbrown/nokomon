@@ -44,10 +44,10 @@ const LOW_PICTURE_ROOM := Vector2(192, 192)
 const ABOVE_ARROWS := 42.0
 ## More of them do not fit onto the right page.
 const DECISIONS_RIGHT := 2
-## When there are more than this, the oldest ones are told in short, so that all have room.
+## When there are more than this, all of them are told in fewer words, and the oldest ones
+## only with their price, so that every one has room.
 const DECISIONS_IN_FULL := 4
-## So many of them make room for one more.
-const SHORT_ONES := 2
+const OLDEST := 2
 ## The first of Habitats.ALL are on the left page, below its name.
 const PLACES_LEFT := 2
 const SPIRITS_LEFT := 2
@@ -519,11 +519,16 @@ func _show_decisions() -> void:
 		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
 		return
 	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
+	var is_crowded := decisions.size() > DECISIONS_IN_FULL
 	for index in decisions.size():
 		if index > 0 and index != on_left:
 			_add_rule(_left if index < on_left else _right)
-		var is_short := decisions.size() > DECISIONS_IN_FULL and index < SHORT_ONES
-		_add_decision(_left if index < on_left else _right, decisions[index], is_short)
+		var side := _left if index < on_left else _right
+		if is_crowded and index < OLDEST:
+			_add(side, &"LargeInkLabel", decisions[index].title)
+			_add(side, &"InkLabel", "The price: " + decisions[index].price)
+		else:
+			_add_decision(side, decisions[index], is_crowded)
 	if on_left == 1:
 		_add_rule(_left)
 		_add_inkwell()
@@ -533,11 +538,7 @@ func _add_inkwell() -> void:
 	_left.add_child(InventoryScreen.make_picture(preload("res://assets/gen/journal_inkwell.png")))
 
 
-func _add_decision(side: Control, decision: DecisionDefinition, is_short: bool) -> void:
-	if is_short:
-		_add(side, &"LargeInkLabel", decision.title)
-		_add(side, &"InkLabel", "The price: " + decision.price)
-		return
+func _add_decision(side: Control, decision: DecisionDefinition, is_crowded: bool) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 15)
 	side.add_child(row)
@@ -557,7 +558,8 @@ func _add_decision(side: Control, decision: DecisionDefinition, is_short: bool) 
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
 	_add(words, &"LargeInkLabel", decision.title)
-	_add(words, &"PencilLabel", decision.made_for + ".")
+	if not is_crowded:
+		_add(words, &"PencilLabel", decision.made_for + ".")
 	_add(words, &"InkLabel", decision.outcome)
 	_add(words, &"InkLabel", "The price: " + decision.price)
 
