@@ -126,6 +126,7 @@ func _build_windmill(feet: Vector2) -> void:
 	mill.position = feet
 	mill.scale = Vector2.ONE * PIXEL
 	mill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mill.add_to_group(SeeThrough.TALL)
 	add_child(mill)
 	mill.play()
 	_taken.append(bases_of(WINDMILL, feet)[0].grow(12))

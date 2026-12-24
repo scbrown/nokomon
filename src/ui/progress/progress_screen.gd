@@ -13,6 +13,9 @@ signal _continued
 
 const NIGHT := Color(0.04, 0.09, 0.08, 0.94)
 const MARGIN := 24
+## Moves side by side, which fill the width.
+const MOVE_CARDS := 4
+const MOVE_CARDS_UPRIGHT := 2
 ## How long the EXP bars take to fill. The first key press finishes them.
 const FILL_SECONDS := 1.2
 ## A new form is heard once the sound of the change has died down.
@@ -26,6 +29,10 @@ var dialogue: DialogueBox
 var world: ExplorationWorld
 
 var _page: VBoxContainer
+## The summary or the moves on this page, or null, and their columns while the window is
+## wide and upright.
+var _grid: GridContainer
+var _columns := Vector2i.ONE
 var _rows: Array[SummaryRow] = []
 var _filled := 1.0
 
@@ -69,6 +76,7 @@ func _ready() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
+	Upright.follow(self, func(_upright: bool) -> void: _arrange())
 	hide()
 
 
@@ -98,12 +106,10 @@ func after_battle(
 
 func _show_summary(gains: Array[ProgressGain], title: String) -> void:
 	_new_page(title)
-	var grid := GridContainer.new()
-	grid.columns = 1 if gains.size() <= 3 else 2
+	var grid := _add_grid(Vector2i(1 if gains.size() <= 3 else 2, 1))
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 14)
-	_page.add_child(grid)
 	for gain in gains:
 		_add_row(grid, gain)
 	_add_hint()
@@ -122,9 +128,9 @@ func _place_moves(creature: CreatureInstance, new_moves: Array[StringName]) -> v
 		var move := ContentCatalog.move(move_id)
 		var present := ProgressRules.replaceable_moves(creature, move_id)
 		_new_page()
-		var cards := HBoxContainer.new()
-		cards.add_theme_constant_override("separation", 14)
-		_page.add_child(cards)
+		var cards := _add_grid(Vector2i(MOVE_CARDS, MOVE_CARDS_UPRIGHT))
+		cards.add_theme_constant_override("h_separation", 14)
+		cards.add_theme_constant_override("v_separation", 14)
 		_add_move_card(cards, move, true)
 		var options: PackedStringArray = ["Keep the moves it has"]
 		for present_id in present:
@@ -235,6 +241,7 @@ func _clear_page() -> void:
 	if _page != null:
 		_page.queue_free()
 		_page = null
+		_grid = null
 
 
 func _new_page(title := "") -> void:
@@ -246,6 +253,19 @@ func _new_page(title := "") -> void:
 	add_child(_page)
 	if not title.is_empty():
 		_add_centered(_page, title, &"TitleBrassLabel")
+
+
+func _add_grid(columns: Vector2i) -> GridContainer:
+	_grid = GridContainer.new()
+	_columns = columns
+	_page.add_child(_grid)
+	_arrange()
+	return _grid
+
+
+func _arrange() -> void:
+	if _grid != null:
+		_grid.columns = _columns.y if Upright.is_upright(size) else _columns.x
 
 
 func _add_hint() -> void:

@@ -135,6 +135,19 @@ texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxTexture" id="tab_selected_6_9_0"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
+content_margin_bottom = 9.0
+texture = ExtResource("5_owjsu")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [sub_resource type="StyleBoxTexture" id="tab_hover_21_9_0"]
 content_margin_left = 21.0
 content_margin_top = 9.0
@@ -148,10 +161,36 @@ texture_margin_bottom = 15.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxTexture" id="tab_hover_6_9_0"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
+content_margin_bottom = 9.0
+texture = ExtResource("6_v06e0")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [sub_resource type="StyleBoxTexture" id="tab_21_9_0"]
 content_margin_left = 21.0
 content_margin_top = 9.0
 content_margin_right = 21.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_1vk6x")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="tab_6_9_0"]
+content_margin_left = 6.0
+content_margin_top = 9.0
+content_margin_right = 6.0
 content_margin_bottom = 9.0
 texture = ExtResource("4_1vk6x")
 texture_margin_left = 15.0
@@ -617,6 +656,11 @@ LargeBrassLabel/colors/font_color = Color(0.9411765, 0.78431374, 0.42745098, 1)
 LargeButton/base_type = &"Button"
 LargeButton/font_sizes/font_size = 24
 LargeButton/fonts/font = ExtResource("10_qnlvi")
+KeyButton/base_type = &"ChoiceButton"
+KeyButton/styles/focus = SubResource("tab_selected_6_9_0")
+KeyButton/styles/hover = SubResource("tab_hover_6_9_0")
+KeyButton/styles/normal = SubResource("tab_6_9_0")
+KeyButton/styles/pressed = SubResource("tab_selected_6_9_0")
 LargeInkLabel/base_type = &"LargeLabel"
 LargeInkLabel/colors/font_color = Color(0.16862746, 0.12941177, 0.105882354, 1)
 LargeLabel/base_type = &"Label"

@@ -13,7 +13,6 @@ const WORDS: Dictionary[CreatureBehavior.State, String] = {
 	CreatureBehavior.State.APPROACH: "It turns back to its nest. Stay as you are.",
 	CreatureBehavior.State.SETTLED: "It has settled. Do not move.",
 }
-const WORDS_MARGIN := 24.0
 const TOO_SOON := "Too soon. It is off again, one wing trailing."
 
 var _bird: VisibleCreature
@@ -34,7 +33,6 @@ func setup() -> void:
 	)
 	_words = Label.new()
 	_words.label_settings = SIGN_LETTERS
-	_words.size = Vector2(900, 36)
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_words.z_index = 4
 	_words.hide()
@@ -57,11 +55,9 @@ func _physics_process(_delta: float) -> void:
 			_words.text = ""
 		_shown = state
 	_words.visible = not _words.text.is_empty()
-	# Below the player, clear of the bird, and never over the edge of the view.
-	var view := world._camera.get_screen_center_position().x
-	var room := (get_viewport_rect().size.x / world._camera.zoom.x - _words.get_minimum_size().x) / 2 - WORDS_MARGIN
-	var middle := clampf(world.player.position.x, view - room, view + room)
-	_words.position = Vector2(middle - _words.size.x / 2, world.player.position.y + 66)
+	# Below the player, clear of the bird.
+	if _words.visible:
+		WorldArt.place_words(_words, world.player.global_position + Vector2(0, 66))
 	if state == CreatureBehavior.State.WAIT:
 		_welcome()
 

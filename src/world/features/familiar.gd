@@ -101,6 +101,7 @@ func setup() -> void:
 	companion.offset = FEET
 	companion.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	companion.add_to_group(GROUP)
+	companion.add_to_group(SeeThrough.SEEN)
 	add_child(companion)
 	_shadow = WorldArt.cast_shadow(companion, GROUND)
 	_outfit = Node2D.new()
@@ -159,16 +160,19 @@ func call_back(sender: WorldFeature) -> void:
 	_trail.assign([world.player.position])
 
 
+func answers_last() -> bool:
+	return true
+
+
+func mark_over(player_position: Vector2) -> Vector2:
+	return WorldArt.over_person(companion.position) if _following and _player_faces_it(player_position) else NOBODY
+
+
 ## The familiar is always near, so it answers only when the player has turned to
 ## it, and everything else that wants the key goes first.
 func interact(player_position: Vector2) -> bool:
-	if not _following or not _player_faces_it(player_position):
+	if mark_over(player_position) == NOBODY:
 		return false
-	for feature in world._features.slice(world._features.find(self) + 1):
-		if feature.interact(player_position):
-			return true
-	if world._wild.try_interact():
-		return true
 	dialogue.say(given_name(), [line_at(player_position).replace("{name}", given_name())])
 	return true
 
@@ -305,10 +309,7 @@ func _player_faces_it(player_position: Vector2) -> bool:
 	var towards := companion.position - player_position
 	if towards.length() > REACH:
 		return false
-	var ahead: Vector2 = {
-		"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN,
-	}[world.player._facing]
-	return towards.normalized().dot(ahead) > 0.6
+	return towards.normalized().dot(world.player.ahead()) > 0.6
 
 
 func _physics_process(delta: float) -> void:

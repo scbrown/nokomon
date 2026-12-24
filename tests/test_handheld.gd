@@ -82,7 +82,7 @@ func _test_letters() -> void:
 		_main.journal.turn_to(page)
 		await _settle()
 		_measure("journal")
-	var footer: Control = _main.journal._back.get_parent().get_parent()
+	var footer: Control = _main.journal._footer
 	_expect(SIZE.y - footer.get_global_rect().end.y < 24, "the journal fills the screen: %s" % footer.get_global_rect())
 	_main.journal.hide()
 	_main._update_player_input()

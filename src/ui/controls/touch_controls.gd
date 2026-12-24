@@ -121,6 +121,17 @@ func _lift(finger: int) -> void:
 			_hold(action, 0.0)
 
 
+## The upper edge of the ring and the buttons at the bottom that reach between these two
+## sides, or of nothing.
+func top_between(left: float, right: float) -> float:
+	var top := INF
+	for control: Control in [_ring, _buttons[&"interact"], _buttons[&"open_inventory"], _buttons[&"open_party"]]:
+		var area := control.get_global_rect().grow(GAP)
+		if control.visible and area.position.x < right and area.end.x > left:
+			top = minf(top, control.global_position.y)
+	return top
+
+
 func _let_go() -> void:
 	_lift(_walking_finger)
 	for finger: int in _pressing_fingers.keys():
