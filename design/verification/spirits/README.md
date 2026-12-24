@@ -23,7 +23,7 @@ Taken with, for each of the parts `lesson`, `over`, `valley`, `town`, `pool`, `l
 
     godot --path . --fixed-fps 60 --script res://tests/tools/capture_spirits.gd -- <folder> <part>
 
-What there is and why is in `docs/design/spirits.md`. `tests/test_fen.gd` and
+What there is and why is in `docs/book/src/making/spirits.md`. `tests/test_fen.gd` and
 `tests/test_spirits.gd` play the same with a temporary save, with restarts between and after every
 answer about the water, and `tests/play/play_story.py --way spirits` plays it from a new game with
 keys alone.

@@ -23,6 +23,6 @@ Taken with, for each of the parts `before`, `lesson`, `bank`, `sand`, `cleft`, `
 
     godot --path . --fixed-fps 60 --script res://tests/tools/capture_gliding.gd -- <folder> <part> [frames folder]
 
-The rules and the reasons for them are in `docs/design/mechanics.md`.
+The rules and the reasons for them are in `docs/book/src/making/skills.md`.
 `tests/test_gliding.gd` plays the same with a temporary save, with keys, a gamepad and touch,
 and looks for a way back on foot from everywhere.

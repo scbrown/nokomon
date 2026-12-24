@@ -3,7 +3,7 @@
 Tiles and scenery of the farms, shown in a sample of 40 x 25 tiles that came before
 [the place itself](../farms/README.md), `tests/farmland/farm_sample.tscn`. The player,
 Mossling, Cindervole and Brackenewt stand in it at their real size. What is drawn and
-why: [farmland.md](../../../docs/design/farmland.md).
+why: [Ground and scenery of the farms](../../../docs/book/src/making/farmland.md).
 
 All pictures come from the running game:
 

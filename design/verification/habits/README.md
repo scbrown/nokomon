@@ -2,7 +2,8 @@
 
 What everybody at the farms does with the hour and the rain, what the familiar does by itself since
 each decision, and what three people think of it. The rules are in
-[mechanics.md](../../../docs/design/mechanics.md#time-and-weather).
+[Time and weather](../../../docs/book/src/making/time-and-weather.md)
+and [Features of the world](../../../docs/book/src/making/features.md#what-a-decision-leaves-with-the-familiar).
 
 The pictures come from the running game at 1280 x 720, into this folder:
 

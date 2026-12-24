@@ -3,7 +3,7 @@
 What became of findings 3, 4, 5, 6, 7, 13, 15, 16 and 18 of the
 [first play by eye](../first-play/README.md). All pictures are from the running game,
 taken with `tests/tools/capture_reader_pace.gd`. The rules are in
-[mechanics.md](../../../docs/design/mechanics.md).
+[What a battle looks like](../../../docs/book/src/making/battle-look.md).
 
 ## A friend that eats from the hand (finding 5)
 

@@ -1,7 +1,7 @@
 # Cosmetics for everybody, tending, rest and watching
 
 Pictures from the running game. The rules are in
-[`mechanics.md`](../../../docs/design/mechanics.md).
+[Progress](../../../docs/book/src/making/progress.md).
 
 ## Ampust and Srmimilghel in every cosmetic
 

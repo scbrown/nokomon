@@ -1,7 +1,7 @@
 class_name BattleState
 extends RefCounted
 ## A whole battle between two parties, one turn at a time. The rules are in
-## docs/design/mechanics.md. There is no chance in it: the same choices give the
+## docs/book/src/making/battle-rules.md. There is no chance in it: the same choices give the
 ## same events.
 ##
 ## It works on the creatures it is given, so HP and lasting statuses are already

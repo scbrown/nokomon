@@ -113,7 +113,7 @@ func _test_statuses() -> void:
 		_expect(status.weak_to.is_empty() or ContentCatalog.affinity(status.weak_to) != null, "%s names an affinity" % status.id)
 		for other in status.ends:
 			_expect(ContentCatalog.status(other) != null, "%s ends the status %s" % [status.id, other])
-	# The table in docs/design/mechanics.md.
+	# The table in docs/book/src/making/battle-rules.md.
 	var scorched := ContentCatalog.status(&"scorched")
 	_expect(scorched.attack_factor == 0.75 and scorched.lasts_after_battle, "Scorched")
 	_expect(ContentCatalog.status(&"poisoned").lasts_after_battle, "Poisoned")

@@ -3,7 +3,7 @@
 On the left as it was: two resting frames and one key frame for each pose. On the right as it
 is now. The pictures run at the speed of the game, in pixels of 2 x 2, and are put together
 from the drawn frames by `tests/tools/draw_battle_motion.py`. How it is made is in
-[battle-animation.md](../../../docs/design/battle-animation.md).
+[How a creature moves in battle](../../../docs/book/src/making/battle-animation.md).
 
 ## Standing ready, and a strike
 

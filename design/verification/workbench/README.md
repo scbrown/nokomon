@@ -1,7 +1,7 @@
 # The workbench for creatures
 
 From the running scene, 1280 x 720. How it is used:
-[`docs/design/new-creature.md`](../../../docs/design/new-creature.md).
+[A new creature](../../../docs/book/src/making/new-creature.md).
 
 | Picture | What it shows |
 | --- | --- |

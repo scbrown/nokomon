@@ -1,0 +1,101 @@
+/* The colors of the game: parchment and ink by day, the teal of the forest by night.
+   They come from art/pxl/palettes/ (earthy.pxl and battle_ui.pxl). */
+.light, html:not(.js) {
+    --bg: #faf4e4;
+    --fg: #172422;
+    --sidebar-bg: #efe3c6;
+    --sidebar-fg: #172422;
+    --sidebar-non-existant: #8a7a62;
+    --sidebar-active: #1d5948;
+    --sidebar-spacer: #dccba4;
+    --scrollbar: #a58d63;
+    --icons: #5a4534;
+    --icons-hover: #172422;
+    --links: #1d5948;
+    --inline-code-color: #4a2c23;
+    --theme-popup-bg: #efe3c6;
+    --theme-popup-border: #b88b4d;
+    --theme-hover: #e2d1a8;
+    --quote-bg: #f0e2bd;
+    --quote-border: #d2a44f;
+    --table-border-color: #dccba4;
+    --table-header-bg: #ead9b0;
+    --table-alternate-bg: #f4ead1;
+    --searchbar-border-color: #b88b4d;
+    --searchbar-bg: #fffaf0;
+    --searchbar-fg: #172422;
+    --searchbar-shadow-color: #dccba4;
+    --searchresults-header-fg: #5a4534;
+    --searchresults-border-color: #b88b4d;
+    --searchresults-li-bg: #ead9b0;
+    --search-mark-bg: #f0c86d;
+    --sidebar-header-border-color: #d2a44f;
+}
+
+.navy {
+    --bg: #102a25;
+    --fg: #e4dabd;
+    --sidebar-bg: #0c201c;
+    --sidebar-fg: #d3c9ac;
+    --sidebar-non-existant: #6d7f74;
+    --sidebar-active: #f0c86d;
+    --sidebar-spacer: #1d4239;
+    --scrollbar: #376c55;
+    --icons: #a4b9a4;
+    --icons-hover: #f0e2bd;
+    --links: #a4d6ad;
+    --inline-code-color: #f0c86d;
+    --theme-popup-bg: #0c201c;
+    --theme-popup-border: #376c55;
+    --theme-hover: #1d4239;
+    --quote-bg: #173832;
+    --quote-border: #d2a44f;
+    --table-border-color: #1f473e;
+    --table-header-bg: #1d4239;
+    --table-alternate-bg: #14322c;
+    --searchbar-border-color: #376c55;
+    --searchbar-bg: #173832;
+    --searchbar-fg: #f0e2bd;
+    --searchbar-shadow-color: #0c201c;
+    --searchresults-header-fg: #a4b9a4;
+    --searchresults-border-color: #376c55;
+    --searchresults-li-bg: #173832;
+    --search-mark-bg: #f0c86d;
+    --sidebar-header-border-color: #d2a44f;
+}
+
+/* One light and one dark look are enough. */
+#mdbook-theme-rust, #mdbook-theme-coal, #mdbook-theme-ayu {
+    display: none;
+}
+
+:root {
+    --content-max-width: 800px;
+}
+
+/* Sprites are drawn in whole multiples and stay sharp; pictures of the running game may shrink. */
+.content img[src*="pictures/"] {
+    image-rendering: pixelated;
+}
+
+.content td img[src*="pictures/"] {
+    max-width: none;
+}
+
+.content img {
+    border-radius: 3px;
+}
+
+/* Tables stand at the left, and a wide one moves sideways by itself on a phone. */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.content table {
+    margin: 1em 0;
+}
+
+.content td, .content th {
+    vertical-align: top;
+    text-align: left;
+}
