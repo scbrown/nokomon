@@ -26,6 +26,8 @@ func _ready() -> void:
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
+	Sound.stop_speaking()
+	Settings.open(store.path)
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()
@@ -102,6 +104,11 @@ func _on_cancelled() -> void:
 		_show_first_page()
 
 
+## The fourth volume needs the room of the message above the list.
+func _on_sound_shown(is_shown: bool) -> void:
+	_message.visible = not _message.text.is_empty() and not (is_shown and Sound.has_voice())
+
+
 ## Main reads the save itself; without one it begins a new game.
 func _play() -> void:
 	var main: Main = load(MAIN).instantiate()
@@ -134,4 +141,5 @@ func _build_interface() -> void:
 	_list = MenuList.new()
 	_list.picked.connect(_on_picked)
 	_list.cancelled.connect(_on_cancelled)
+	_list.sound_shown.connect(_on_sound_shown)
 	inside.add_child(_list)

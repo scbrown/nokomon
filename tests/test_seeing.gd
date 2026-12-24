@@ -3,6 +3,7 @@ extends SceneTree
 ## interact key has a mark, and answers a little farther the way the player looks. The
 ## line with the keys goes away when they are known.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIGNPOST := Vector2(1029, 444)
 const CORIN := Vector2(1014, 501)
 const CHILD := Vector2(576, 408)
@@ -18,6 +19,9 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
+	root.size = Vector2i(1280, 720)
 	await _start()
 	await _test_tall_things()
 	await _test_creature_behind()

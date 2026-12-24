@@ -59,6 +59,7 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	for line in lines:
 		_message.text = line
 		Sound.play(&"menu/talk")
+		Sound.speak(Narration.name_of(line))
 		await _answered
 	_show_portrait(null)
 	_close()
@@ -85,6 +86,7 @@ func choose(question: String, options: PackedStringArray) -> int:
 	await _open()
 	_speaker.hide()
 	_message.text = question
+	Sound.speak(Narration.name_of(question))
 	_hint.show_prompt(
 		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
 	)
@@ -105,9 +107,10 @@ func ask(question: String, suggestion: String) -> String:
 	await _open()
 	_speaker.hide()
 	_message.text = question
+	Sound.speak(&"")
 	_hint.show_prompt(
 		"TYPE, OR PICK LETTERS    {ui_accept}  DONE",
-		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    START  DONE",
+		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE",
 		"TAP THE LETTERS, THEN DONE"
 	)
 	_entry.text = suggestion
@@ -134,6 +137,7 @@ func _open() -> void:
 
 func _close() -> void:
 	hide()
+	Sound.stop_speaking()
 	closed.emit()
 
 

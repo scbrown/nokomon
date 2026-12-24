@@ -16,6 +16,10 @@ const RADIUS := 270.0
 const EDGE_DEPTH := 96
 ## The player must walk this far back before the dark turns them away again.
 const STEP_BACK := 60.0
+const TOO_DARK: PackedStringArray = [
+	"Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.",
+	"You would need a light that walks beside you. Something in the grove knows how to make one.",
+]
 
 const GROUND := Vector2i(0, 0)
 const LITTER := Vector2i(1, 0)
@@ -62,6 +66,9 @@ void fragment() {
 var _lit_material := ShaderMaterial.new()
 var _shade_material := ShaderMaterial.new()
 var _radius := 0.0
+## What the shaders have been told.
+var _shown_light := Vector2.INF
+var _shown_radius := -1.0
 var _turned_back := false
 
 
@@ -106,10 +113,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if absf(player.position.x - EDGE) < 6.0 and _in_entrance(player.position):
 		_turned_back = true
-		dialogue.say("", [
-			"Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.",
-			"You would need a light that walks beside you. Something in the grove knows how to make one.",
-		])
+		dialogue.say("", TOO_DARK)
 
 
 func _process(delta: float) -> void:
@@ -122,9 +126,13 @@ func _move_light() -> void:
 	var familiar := get_tree().get_first_node_in_group(&"familiar") as Node2D
 	if familiar != null:
 		center = (center + familiar.position) * 0.5
-	for material_value: ShaderMaterial in [_lit_material, _shade_material]:
-		material_value.set_shader_parameter("light", center)
-		material_value.set_shader_parameter("radius", _radius)
+	# Every value that is set draws the world anew, even if it is the same.
+	if center != _shown_light or _radius != _shown_radius:
+		_shown_light = center
+		_shown_radius = _radius
+		for material_value: ShaderMaterial in [_lit_material, _shade_material]:
+			material_value.set_shader_parameter("light", center)
+			material_value.set_shader_parameter("radius", _radius)
 	for shadow: Node2D in get_tree().get_nodes_in_group(WorldArt.SHADOWS):
 		var is_dark := shadow.global_position.x >= EDGE and shadow.global_position.distance_to(center) > _radius
 		shadow.self_modulate.a = 0.0 if is_dark else 1.0

@@ -4,8 +4,7 @@ extends SceneTree
 ## failed. The whole story is played by tests/play/play_story.py in the builds.
 
 const BattleMind := preload("res://tests/play/battle_mind.gd")
-
-const FAST := "fast"
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 
 
 ## Keeps what the player reports. Without a display there are no pictures.
@@ -36,13 +35,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if not FAST in OS.get_cmdline_user_args():
-		_start_again_fast()
+	if SteadyClock.start_again(self):
 		return
 	var player := await _play({"part": "story", "until": "clinic_room"})
 	_test_way_finder(player)
 	await _test_cut_text(player)
-	for step: String in ["menu", "familiar", "town_before", "mossling", "name_friend", "dress", "journal", "two_fit", "heal", "clinic_room"]:
+	for step: String in ["menu", "familiar", "town_before", "mossling", "name_friend", "dress", "satchel", "journal", "two_fit", "heal", "clinic_room"]:
 		_expect(player.result_of(step) == "done", "%s is done: %s" % [step, _last(player, step)])
 	var main: Main = player.hands.main
 	_expect(main.session.party.size() == 2, "Mossling has really joined")
@@ -59,18 +57,6 @@ func _run() -> void:
 	_test_battle_mind()
 	print("Story player tests finished with %d failure(s)." % failures)
 	quit(1 if failures > 0 else 0)
-
-
-## One game step for every frame, as fast as it goes. Only the command line can
-## ask for that.
-func _start_again_fast() -> void:
-	var output := []
-	var path: String = get_script().resource_path
-	var status := OS.execute(OS.get_executable_path(), [
-		"--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script", path, "--", FAST
-	], output, true)
-	print("".join(output))
-	quit(status)
 
 
 func _play(order: Dictionary) -> QuietPlayer:

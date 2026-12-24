@@ -6,6 +6,8 @@ extends Node
 ## This node, an autoload, fits the interface to the window. The camera of the
 ## world, the battle and the start menu's picture ask the functions below for
 ## their own size. All sizes here are in screen pixels.
+##
+## It also remembers whether the player wants the whole screen.
 
 ## Interface and world are laid out with three units for a source pixel.
 const PIXEL := ExplorationWorld.PIXEL
@@ -29,14 +31,29 @@ const SMALLEST_UPRIGHT := Vector2i(360, 640)
 ## Sizes that are a whole number but for a rounding error count as whole.
 const ALMOST := 0.001
 
+static var screen_settings := ScreenSettings.new()
+
 
 func _ready() -> void:
 	get_window().size_changed.connect(_fit_interface)
 	_fit_interface()
-	# A browser gives the window any size, and a test or tool chooses its own.
+	# A test or tool runs the engine with a script of its own. A browser gives the window
+	# any size, and the whole screen only to a player who has just asked for it.
 	if get_tree().get_script() == null and not OS.has_feature("web"):
-		get_window().size_changed.connect(_limit_window)
+		var window := get_window()
+		screen_settings.path = ScreenSettings.PATH
+		screen_settings.read(DisplayServer.screen_get_size(window.current_screen), window.size)
+		if screen_settings.full_screen:
+			window.mode = Window.MODE_FULLSCREEN
+		window.size_changed.connect(_limit_window)
 		_limit_window()
+
+
+## As the player chooses it in a menu; it is kept for the next start.
+static func show_full_screen(window: Window, full_screen: bool) -> void:
+	window.mode = Window.MODE_FULLSCREEN if full_screen else Window.MODE_WINDOWED
+	screen_settings.full_screen = full_screen
+	screen_settings.write()
 
 
 ## The project stretches the interface to the window. This takes that back to

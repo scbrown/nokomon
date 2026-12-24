@@ -18,6 +18,17 @@ func setup() -> void:
 	pass
 
 
+## Battle somebody who waits in the world. A defeat is remembered, so that the
+## guide does not send the same party there again.
+func wins_against(encounter: EncounterDefinition, opponents: Array[CreatureInstance]) -> bool:
+	var margin_before := Readiness.margin(session.party, opponents)
+	var result := await world.battle(opponents, encounter.kind)
+	if result == &"lost":
+		Readiness.note_defeat(session.world_state, encounter, margin_before)
+		session.save()
+	return result == &"won"
+
+
 ## The player pressed the interact key. Return true if this feature took it.
 ## `_player_position` is where the player stands or, when nobody answers there, a place
 ## a little ahead of them.

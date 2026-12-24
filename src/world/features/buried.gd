@@ -43,6 +43,8 @@ var _familiar: WorldFeature
 var _grounds: Array[Sprite2D] = []
 var _bundles: Array[Sprite2D] = []
 var _signs: Node2D
+## What the signs were drawn from. They are drawn anew only when it changes.
+var _shown_signs := []
 ## Turned up, but not yet picked up.
 var _uncovered: Dictionary[int, bool] = {}
 ## The one the familiar has run to, or -1.
@@ -102,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	_told = maxf(_told - delta, 0.0)
 	if session.familiar.digs() and world.player.input_enabled:
 		_seek(delta)
-	_signs.queue_redraw()
+	_show_signs()
 
 
 func _seek(delta: float) -> void:
@@ -168,6 +170,13 @@ func _show_finds() -> void:
 		var is_open := _is_taken(index) or _uncovered.has(index)
 		_grounds[index].texture = WorldArt.generated("buried_pit" if is_open else "buried_patch")
 		_bundles[index].visible = _uncovered.has(index)
+
+
+func _show_signs() -> void:
+	var signs := [_target, _dug, _familiar.is_there(self), _told > 0.0, _told_at]
+	if signs != _shown_signs:
+		_shown_signs = signs
+		_signs.queue_redraw()
 
 
 func _draw_signs() -> void:

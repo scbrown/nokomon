@@ -2,8 +2,8 @@ extends SceneTree
 ## Pictures of the poses and the weight of a battle in the running game, into an
 ## existing folder. Each picture is a sheet: a row for each creature or case, and from
 ## left to right the moments of what happens. Only the field is shown, without the cards.
-## Give one or more of: blows_1, blows_2, others_1, others_2, dressed,
-## weights, arrivals.
+## Give one or more of: blows_1, blows_2, blows_3, others_1, others_2, others_3, dressed,
+## dressed_farmland, weights, arrivals.
 ##
 ##     godot --path . --resolution 640x360 --fixed-fps 60 \
 ##         --script tests/tools/capture_battle_poses.gd -- /tmp/pictures blows_1 weights
@@ -12,6 +12,7 @@ extends SceneTree
 
 const FIRST_HALF: Array[StringName] = [&"mossling", &"cindervole", &"gloamoth", &"brackenewt", &"ampust"]
 const SECOND_HALF: Array[StringName] = [&"mossbarrow", &"kilnvole", &"mirewarden", &"antlermoth", &"srmimilghel"]
+const FARMLAND: Array[StringName] = [&"sparchin", &"levinback", &"lambcap", &"ringram", &"galewit"]
 ## Both creatures and the ground between them, in pixels of the view.
 const FIELD := Rect2i(96, 60, 464, 184)
 const GAP := 4
@@ -55,15 +56,28 @@ func _blows_2() -> void:
 	await _blows("strikes-and-is-hit-2", SECOND_HALF)
 
 
+func _blows_3() -> void:
+	await _blows("strikes-and-is-hit-3", FARMLAND)
+
+
 ## What a creature wears goes with it, on the two hand-drawn ones as well.
 func _dressed() -> void:
 	await _blows("dressed", [&"ampust", &"srmimilghel", &"brackenewt"], [&"bowler_hat", &"knitted_scarf"])
 
 
-func _blows(name: String, creatures: Array[StringName], worn: Array[StringName] = []) -> void:
+## Each creature against another one of its kind, so that both sides are seen dressed.
+func _dressed_farmland() -> void:
+	await _blows("dressed-on-both-sides", FARMLAND, [&"bowler_hat", &"knitted_scarf"], true)
+
+
+func _blows(name: String, creatures: Array[StringName], worn: Array[StringName] = [], among_themselves := false) -> void:
 	var rows: Array[Image] = []
 	for id in creatures:
-		await _begin(id, &"cindervole", BattleState.Kind.WILD, "forest", worn)
+		await _begin(id, id if among_themselves else &"cindervole", BattleState.Kind.WILD, "forest", worn)
+		if among_themselves:
+			for item in worn:
+				_screen.state.active(1).wear(item)
+			_screen.actors[1].stand(_screen.state.active(1))
 		var own := _screen.state.active(0).equipped_moves[0]
 		rows.append(await _row([
 			_move(0, own), _damage(1, own, 1.0, 12), _move(1, &"soot_kick"), _damage(0, &"soot_kick", 1.0, 9),
@@ -79,6 +93,10 @@ func _others_1() -> void:
 
 func _others_2() -> void:
 	await _others("instinct-and-spent-2", SECOND_HALF)
+
+
+func _others_3() -> void:
+	await _others("instinct-and-spent-3", FARMLAND)
 
 
 func _others(name: String, creatures: Array[StringName]) -> void:

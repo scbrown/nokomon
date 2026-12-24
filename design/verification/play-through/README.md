@@ -8,9 +8,12 @@ both water decisions with key events alone. How it works: `tests/play/README.md`
 - [broken-step/report.md](broken-step/report.md): the same with one step broken on
   purpose. It is reported as failed, and what builds on it as skipped.
 
-## What feels wrong
+- [after/](after/README.md): played again with new hints and balance, with a table of
+  before and after, and what became of each finding below.
 
-Nothing here is fixed; these are for a decision. Places are world coordinates.
+## What felt wrong
+
+This is how it was at the first play-through. Places are world coordinates.
 
 1. **The hint sends the player to Corin too early.** After the pool and the glow it
    says "Corin Vale waits where the path leaves Brassleaf". A player who follows it

@@ -32,7 +32,7 @@ func _ready() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 	WorldArt.cast_shadow(_sprite, GROUND)
-	_sprite.play("idle_down")
+	WorldArt.play(_sprite, &"idle_down")
 	add_to_group(SeeThrough.SEEN)
 
 
@@ -45,9 +45,10 @@ func _physics_process(_delta: float) -> void:
 	velocity = Vector2.ZERO
 	if input_enabled:
 		velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * movement_speed
-	var start := position
-	move_and_slide()
-	position = limit_step(start, position)
+	if velocity != Vector2.ZERO:
+		var start := position
+		move_and_slide()
+		position = limit_step(start, position)
 	_update_animation()
 
 
@@ -61,7 +62,7 @@ func limit_step(from: Vector2, to: Vector2) -> Vector2:
 ## Look that way: left, right, up or down.
 func face(direction: String) -> void:
 	_facing = direction
-	_sprite.play("idle_" + _facing)
+	WorldArt.play(_sprite, "idle_" + _facing)
 
 
 func _update_animation() -> void:
@@ -71,4 +72,4 @@ func _update_animation() -> void:
 			_facing = "right" if velocity.x > 0.0 else "left"
 		else:
 			_facing = "down" if velocity.y > 0.0 else "up"
-	_sprite.play(("walk_" if moving else "idle_") + _facing)
+	WorldArt.play(_sprite, ("walk_" if moving else "idle_") + _facing)

@@ -20,6 +20,8 @@ var session: GameSession
 var world: ExplorationWorld
 var controls: TouchControls
 var _shown := -1
+## What the place and the rows depend on, as they were when it was last fitted.
+var _cause := []
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld, touch_controls: TouchControls) -> void:
@@ -49,6 +51,7 @@ func note_used(action: StringName) -> void:
 func refresh_prompts() -> void:
 	if session != null:
 		_shown = _used()
+		_cause = []
 		_fit()
 
 
@@ -78,6 +81,10 @@ func _used() -> int:
 ## screen leave no room between them, it stands above them.
 func _fit() -> void:
 	var room := get_viewport_rect().size
+	var cause := [room, controls.visible, controls.top_between(0, room.x)]
+	if cause == _cause:
+		return
+	_cause = cause
 	for in_a_row in IN_A_ROW:
 		text = Prompts.fill(template(_shown, false, in_a_row), "", template(_shown, true, in_a_row))
 		if get_minimum_size().x <= room.x - 2 * MARGIN:
@@ -85,6 +92,6 @@ func _fit() -> void:
 	size = get_minimum_size()
 	var left := roundf((room.x - size.x) / 2)
 	var bottom := room.y - MARGIN
-	if controls != null and controls.visible:
+	if controls.visible:
 		bottom = minf(bottom, controls.top_between(left, left + size.x) - MARGIN)
 	position = Vector2(left, bottom - size.y)

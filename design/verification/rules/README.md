@@ -86,7 +86,9 @@ The game does not do these. None is a part of the first playable prototype in
 | Start in Brassleaf with Ampust, name the familiar, Wick is suggested | `main/main.gd`, `world/features/familiar.gd` | `familiar` |
 | It answers only when faced and when nothing else wants the key | `world/features/familiar.gd` | `familiar` |
 | Glow: 4 seconds still in the ferns; walking starts over, the satchel only holds it | `world/features/familiar.gd` | `familiar` |
-| Corin: Gloamoth 6, Cindervole 5, Srmimilghel 6 | `data/encounters/corin_vale.tres` | `reach` |
+| Corin: Gloamoth 6, Cindervole 5, Srmimilghel 6; against six also Brackenewt 6 | `data/encounters/corin_vale.tres` | `reach`, `encounters`, `route_balance` |
+| The hints lead to friends, practice or rest until the party can win, by what it can do and not by a level | `game/readiness.gd`, `game/story_guide.gd` | `story_guide`, `readiness`, `route_balance` |
+| Corin and the familiar say that they would wait, but hold up nobody with two fit creatures | `world/features/rival.gd`, `world/features/guardian.gd` | `encounters` |
 | He only talks until two are fit, can be walked around, and does not battle after the decision | `world/features/rival.gd` | `encounters` |
 | Antlermoth: level 13, Mystic and Bug, not befriended, stays in the Hollow | `data/encounters/hollow_guardian.tres`, `world/features/guardian.gd` | `reach`, `encounters` |
 | Strikes until half its HP; then Lowered Crown: half the damage, none dealt, three times as hard after a blow; the intent shows it, the journal warns | `battle/engine/opponent_choice.gd`, `world/features/guardian.gd` | `encounters`, `battle_look` |
@@ -112,7 +114,7 @@ The game does not do these. None is a part of the first playable prototype in
 | One status at a time; its turns count only on the field | `battle/engine/battle_fighter.gd` | `battle_engine` |
 | The six statuses and their numbers, and which last after the battle | `data/statuses/` | `content`, `battle_engine`, `reach` |
 | The intent shows the kind of move and is kept | `battle/engine/opponent_choice.gd` | `battle_engine`, `battle_look` |
-| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
+| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, no recovery in the wild, else the most power; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
 | Every move is worth a turn against somebody, none is always the best | `data/moves/` | `move_balance` |
 
 ## Progress

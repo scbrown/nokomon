@@ -11,3 +11,4 @@ whereabouts = "north of the pool"
 lowest_level = 5
 highest_level = 7
 home = Rect2(1440, 100, 440, 320)
+gentle = 4

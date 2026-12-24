@@ -44,6 +44,8 @@ var _item: InventoryItemDefinition
 ## The first of two cards that change places, or null.
 var _picked: PartyCard
 
+var _margin: MarginContainer
+var _page: VBoxContainer
 var _top: BoxContainer
 var _body: BoxContainer
 var _title: Label
@@ -72,7 +74,7 @@ func open_party() -> void:
 
 
 func open_sanctuary() -> void:
-	_open(Mode.SANCTUARY, "SANCTUARY", "Choose two who change places, or a friend and a free place.")
+	_open(Mode.SANCTUARY, "SANCTUARY", "Choose two to change places, or one and a free place.")
 
 
 ## Ask who wears an accessory from the satchel.
@@ -609,7 +611,7 @@ func _pick(card: PartyCard) -> void:
 		row.set_marked(row == _picked)
 	_show_party()
 	if _picked == null:
-		_status.text = "Choose two who change places, or a friend and a free place."
+		_status.text = "Choose two to change places, or one and a free place."
 	elif _picked.creature == null:
 		_status.text = "Who takes the free place?"
 	else:
@@ -649,17 +651,15 @@ func _build_interface() -> void:
 	background.color = InventoryScreen.IRON
 	add_child(background)
 	var margin := MarginContainer.new()
+	_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: Array in [["left", 28], ["top", 24], ["right", 28], ["bottom", 18]]:
-		margin.add_theme_constant_override("margin_" + side[0], side[1])
 	add_child(margin)
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 14)
+	_page = page
 	margin.add_child(page)
 
 	var top := BoxContainer.new()
 	_top = top
-	top.add_theme_constant_override("separation", 14)
 	page.add_child(top)
 	var header := _add_strap(top, &"HeaderStrap", 72)
 	header.get_parent_control().custom_minimum_size.x = 660
@@ -676,7 +676,6 @@ func _build_interface() -> void:
 	var body := BoxContainer.new()
 	_body = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
 	var party := PanelContainer.new()
 	party.custom_minimum_size.x = 660
@@ -720,6 +719,11 @@ func _build_interface() -> void:
 
 ## Upright, the keys need a line of their own.
 func _arrange(upright: bool) -> void:
+	# Six cards above the friend who is chosen: there is no height to spare.
+	for side: Array in [["left", 28, 28], ["top", 24, 12], ["right", 28, 28], ["bottom", 18, 8]]:
+		_margin.add_theme_constant_override("margin_" + side[0], side[2 if upright else 1])
+	for box: BoxContainer in [_page, _top, _body]:
+		box.add_theme_constant_override("separation", 8 if upright else 14)
 	_top.vertical = upright
 	_body.vertical = upright
 	_hints.reparent(_second_footer if upright else _footer, false)

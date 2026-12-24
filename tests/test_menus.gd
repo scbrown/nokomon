@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays through the start menu and the pause menu with a temporary save, with
 ## the keyboard, a gamepad, the mouse and touch.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const POSITION := Vector2(1400, 610)
 
 var failures := 0
@@ -13,6 +14,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_menus_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	await _test_first_game()

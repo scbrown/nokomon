@@ -43,6 +43,8 @@ var _stump: Sprite2D
 var _familiar: WorldFeature
 var _sleeper: VisibleCreature
 var _signs: Node2D
+## What the signs were drawn from. They are drawn anew only when it changes.
+var _shown_signs := []
 var _shade: ColorRect
 var _outside_view: Rect2i
 var _is_inside := false
@@ -142,7 +144,7 @@ func _look_around(place: Vector2) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_fit_to_place()
-	_signs.queue_redraw()
+	_show_signs()
 	var player := world.player
 	if _is_fading or not player.input_enabled:
 		return
@@ -256,6 +258,13 @@ func _tell(speaker: String, lines: PackedStringArray) -> void:
 
 func _is_open() -> bool:
 	return session.world_state.get_fact(OPEN)
+
+
+func _show_signs() -> void:
+	var signs := [_is_open(), _dug, _familiar.is_there(self)]
+	if signs != _shown_signs:
+		_shown_signs = signs
+		_signs.queue_redraw()
 
 
 func _draw_signs() -> void:

@@ -2,7 +2,8 @@ class_name NoticeLine
 extends Label
 ## The line at the top of the world: what just happened, and the guide's hint
 ## whenever that changes. Whatever is put into `text` shows for a few seconds of
-## play and then goes away.
+## play and then goes away. A hint that is spoken stays until the voice has ended, and
+## the voice ends when something covers the hint.
 
 const SECONDS := 6.0
 const FADE_SECONDS := 0.5
@@ -16,6 +17,8 @@ var world: ExplorationWorld
 var _shown := ""
 var _left := 0.0
 var _hint := ""
+## The name of what is shown, if it is a line of Narration.
+var _line := &""
 ## Lines that wait until the present one is gone.
 var _waiting: PackedStringArray = []
 
@@ -47,13 +50,20 @@ func _process(delta: float) -> void:
 		if hint != _hint:
 			_hint = hint
 			text = hint
+	var is_spoken := not _line.is_empty() and Sound.spoken_line() == _line
+	if is_spoken and not walking:
+		Sound.stop_speaking()
 	if text != _shown:
 		_shown = text
 		_left = SECONDS
 		_fit()
+		_line = Narration.name_of(text)
+		# What covers the world may be speaking already.
+		if walking:
+			Sound.speak(_line)
 	elif walking and not text.is_empty():
-		_left -= delta
-		if _left <= 0.0:
+		_left = maxf(_left - delta, FADE_SECONDS if is_spoken else 0.0)
+		if _left == 0.0:
 			text = ""
 			_shown = ""
 	visible = not text.is_empty()

@@ -24,6 +24,11 @@ The script imports the project first, so it works on a fresh checkout. Last it r
 `tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
+A test that lets the game run begins with `SteadyClock.start_again(self)`, from
+`tests/fixtures/steady_clock.gd`. The game then takes exactly one step of a sixtieth of
+a second for each frame, so a busy computer changes nothing, and nothing waits for the
+clock on the wall. `tests/test_steady_clock.gd` finds a test that forgets it.
+
 ## Build the game
 
 ```sh
@@ -51,6 +56,23 @@ Pictures from the smoke run are in `design/verification/builds/`.
 
 `tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
 browser that forbids storage or has no room.
+
+### Draw only what has changed
+
+An exported game draws a new picture only when something in it has changed
+(`application/run/low_processor_mode.template` in `project.godot`). Setting a value on
+a node or a shader counts as a change even if the value is the same, so code that runs
+in every step first looks whether anything is new: `WorldArt.play()` starts an animation
+that way, and `WorldCamera` rests once the view has arrived.
+`tests/test_drawing.gd` finds what is drawn anew for nothing while the player stands still.
+
+```sh
+tests/tools/measure_web.py    # processor time of the web build for each minute of play
+```
+
+`tests/tools/capture_drawing.gd` notes a checksum of every picture of the same minute of
+play, to show that a change costs no pixel. The figures and pictures are in
+[design/verification/drawing](design/verification/drawing/figures.md).
 
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
@@ -196,6 +218,21 @@ The pictures in `design/verification/world/` were taken with the last command.
 [here](design/verification/town/before.png) and
 [here](design/verification/fernwood/before.png).
 
+## Time and weather
+
+`src/game/world_clock.gd` holds the rules of the hours and the rain, `daylight.gd` and
+`weather.gd` in `src/world/features/` show them, and each file in `src/data/spawns/` says
+who sleeps or comes when. The
+[design](docs/design/mechanics.md#time-and-weather) has the reasons.
+
+```sh
+godot --headless --path . --script tests/test_time_and_weather.gd
+godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
+```
+
+The pictures and the times of the web build are in
+[`design/verification/time-and-weather/`](design/verification/time-and-weather/README.md).
+
 ## Creatures of the farmland
 
 Sparchin (Electric, evolves into Levinback), Lambcap (Fungus, evolves into Ringram) and
@@ -320,7 +357,7 @@ godot --path . --resolution 1280x720 --script tests/tools/capture_battle.gd -- r
 godot --headless --path . --script tests/test_battle_poses.gd
 godot --headless --path . --script tests/test_battle_weight.gd
 godot --headless --fixed-fps 60 --path . --script tests/tools/measure_turns.gd
-godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 others_1 others_2 dressed weights arrivals
+godot --path . --resolution 640x360 --fixed-fps 60 --script tests/tools/capture_battle_poses.gd -- <folder> blows_1 blows_2 blows_3 others_1 others_2 others_3 dressed dressed_farmland weights arrivals
 ```
 
 ## The clinic
@@ -375,8 +412,10 @@ godot --headless --path . --script tests/test_save_continue.gd
 The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf in
 the evening made from the scenery art. It opens `Main` with the save. `Main` also
 runs on its own, as in most tests. Escape or Start opens the pause menu while the
-player can walk. Both menus are a `MenuList`, which takes keys, gamepad, mouse and
-touch. The pause menu can turn off shaking and flashes.
+player can walk, and it opens by itself when the window loses the focus. Both menus
+are a `MenuList`, which takes keys, gamepad, mouse and touch. The pause menu can turn
+off shaking and flashes. Such choices, the volume and the full screen are kept beside
+the save, for every game.
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
 step. It shows for six seconds when it changes, and in the satchel and the pause
@@ -389,6 +428,8 @@ and thanks the party; then play goes on.
 godot --headless --path . --script tests/test_menus.gd
 godot --headless --path . --script tests/test_story_guide.gd
 godot --headless --path . --script tests/test_closing.gd
+godot --headless --path . --script tests/test_handheld.gd        # letters, focus and settings at 1280 x 800
+godot --headless --path . --script tests/test_gamepad_story.gd   # the whole story with a gamepad alone
 godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 ```
 
@@ -399,6 +440,21 @@ eleven strikes, battles, steps, doors, menus, ten places and two melodies. The f
 are committed in `assets/sound/`, and `tests/test_sounds.py` fails when one differs
 from what the script makes. `Sound` (`src/audio/sound.gd`) plays them; the volumes are
 in the start and pause menus. See "Sound" in `docs/design/mechanics.md`.
+
+A sound pack, a folder with other files for the same names, can take the place of these
+sounds and add a voice that tells the story. No pack is in this repository, and the game
+is complete without one:
+
+```sh
+NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux
+tests/tools/tone_pack.py /a/folder        # a pack of plain tones, to try it; needs ffmpeg
+tests/tools/smoke_build.py --tones        # hear them in the web and Linux builds
+godot --headless --path . --script tests/test_sound_pack.gd
+godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
+```
+
+[What a voice may speak](docs/design/narration.md),
+[what was checked](design/verification/narration/README.md)
 
 Nobody has judged by ear yet how it sounds. What was measured, a list of what is heard
 during a walk and a battle, and a recording of it are in

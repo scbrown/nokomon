@@ -81,7 +81,7 @@ func _play_many(
 				creature.current_hp = ceili(creature.max_hp() * WORN_HP)
 		if arrival == Arrival.TENDED:
 			BattlePlayer.tend_each_other(party)
-		var result := player.play(party, encounter.create_party(), encounter.kind)
+		var result := player.play(party, encounter.create_party(size), encounter.kind)
 		_expect(not result.is_empty(), "%s, battle %d ends" % [encounter.id, battle_seed])
 		won += int(result == &"won")
 		turns += player.turns

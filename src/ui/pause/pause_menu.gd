@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends Control
 ## The pause menu, on Escape or Start. It opens only while the player may walk,
-## so never over a battle, a talk or another screen.
+## so never over a battle, a talk or another screen. When the window loses the focus
+## it opens by itself, so that nobody comes back into the middle of a walk.
 
 const START_MENU := "res://src/ui/start/start_menu.tscn"
 const RESUME := &"resume"
@@ -9,13 +10,16 @@ const LEAVE := &"leave"
 const LEAVE_UNSAVED := &"leave_unsaved"
 const SHADE := Color(0.04, 0.09, 0.08, 0.7)
 const WIDTH := 520
-const KEYS_IN_A_ROW := 2
+## The keys stand below the menu, where the world has them, too. Upright they need rows.
+const KEYS_MARGIN := 16
+const KEYS_IN_A_ROW := 3
 
 var session: GameSession
 var world: ExplorationWorld
 
 var _list: MenuList
 var _hint: Label
+var _keys: PromptLabel
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> void:
@@ -33,6 +37,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible and event.is_action_pressed("pause") and world.player.input_enabled:
 		get_viewport().set_input_as_handled()
 		open()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if is_node_ready() and world.player.input_enabled:
+			open()
 
 
 func open() -> void:
@@ -104,9 +114,19 @@ func _build_interface() -> void:
 	_list.picked.connect(_on_picked)
 	_list.cancelled.connect(_resume)
 	column.add_child(_list)
-	var keys := PromptLabel.new()
-	keys.name = "Keys"
-	keys.theme_type_variation = &"BrassLabel"
-	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	keys.show_prompt(KeyLine.template(0, false, KEYS_IN_A_ROW), "", KeyLine.template(0, true, KEYS_IN_A_ROW))
-	column.add_child(keys)
+	_keys = PromptLabel.new()
+	_keys.name = "Keys"
+	_keys.theme_type_variation = &"NoticeLabel"
+	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_keys)
+	# The sound settings are higher and need that place.
+	_list.sound_shown.connect(func(is_shown: bool) -> void: _keys.visible = not is_shown)
+	Upright.follow(self, _show_keys)
+
+
+func _show_keys(upright: bool) -> void:
+	var in_a_row := KEYS_IN_A_ROW if upright else KeyLine.KEYS.size()
+	_keys.show_prompt(KeyLine.template(0, false, in_a_row), "", KeyLine.template(0, true, in_a_row))
+	_keys.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, KEYS_MARGIN)
+	_keys.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN

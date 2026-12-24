@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the water decision in the main scene with a temporary save, once for
 ## each answer, with a restart after it.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const MILL := Vector2(735, 336)
 const TRACKS := Vector2(1872, 696)
 const SLUICE := Vector2(2721, 570)
@@ -19,10 +20,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# More and equally long steps: the same walk in an eighth of the time.
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = 480
-	Engine.max_physics_steps_per_frame = 16
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_water_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	for goes_to: String in ["town", "pool"]:

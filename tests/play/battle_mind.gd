@@ -35,10 +35,18 @@ var instincts_used: Dictionary[StringName, bool] = {}
 ## HP that moves of the player's own creatures gave back.
 var healed_by_moves := 0
 var switches := 0
+## Strikes with any technique and thinks of nothing else: no Instinct, no change of
+## places, no retreat.
+var is_careless := false
+## Healing twice in a row only gives the opponent time.
+var _has_just_healed := false
+## The same choices in every run.
+var _dice := RandomNumberGenerator.new()
 
 
 func _init(story_hands: Hands) -> void:
 	hands = story_hands
+	_dice.seed = 1
 
 
 ## Fight to the end. Returns what happened, for the report.
@@ -187,6 +195,8 @@ func _choose(goal: Goal, turn: int) -> Dictionary:
 			instinct = move
 		else:
 			strikes.append(move)
+	if is_careless:
+		return {"kind": MOVE, "move": strikes[_dice.randi_range(0, strikes.size() - 1)]}
 	strikes.sort_custom(func(left: MoveDefinition, right: MoveDefinition) -> bool:
 		return damage(left, me, foe) > damage(right, me, foe)
 	)
@@ -217,7 +227,7 @@ func _choose(goal: Goal, turn: int) -> Dictionary:
 				return {"kind": SWITCH, "index": friend}
 			if is_wild and heal <= danger:
 				return {"kind": WITHDRAW}
-		if heal > danger and me.current_hp <= me.max_hp() * 0.6:
+		if heal > danger and me.current_hp <= me.max_hp() * 0.6 and not _has_just_healed:
 			return {"kind": MOVE, "move": instinct}
 		if heal > 0 and danger == 0 and me.current_hp <= me.max_hp() * 0.7:
 			return {"kind": MOVE, "move": instinct}
@@ -233,6 +243,8 @@ func _best_member() -> int:
 		able = range(session.party.size()).filter(
 			func(index: int) -> bool: return not session.party[index].is_fainted()
 		)
+	if is_careless:
+		return able[0] if not able.is_empty() else -1
 	var best := -1
 	var best_worth := -INF
 	for index: int in able:
@@ -269,6 +281,7 @@ func _take(choice: Dictionary) -> bool:
 	if not pressed:
 		return false
 	var is_healing: bool = choice.kind == MOVE and heal_part(choice.move) > 0.0
+	_has_just_healed = is_healing
 	var is_over := await _watch_turn(before if is_healing else -1)
 	if is_healing:
 		healed_by_moves += maxi(me.current_hp - before, 0)

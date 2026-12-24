@@ -35,6 +35,10 @@ const RUNS: Array[Vector2] = [Vector2(-66, 39), Vector2(120, 45), Vector2(-12, 6
 const DRINKS := Vector2(81, 21)
 const FAMILIAR_LOWER := 66.0
 
+const CLOSED: PackedStringArray = [
+	"Roots have closed the way, too thick to climb. Water runs somewhere behind them.",
+	"They tighten when you touch them. Whoever keeps this place is not calm.",
+]
 const SPEAKER := "Old sluice"
 const EXPLANATION: PackedStringArray = [
 	"One spring, two dry channels. One sign shows a house, the other a reed leaf. The lever still moves.",
@@ -86,10 +90,7 @@ func interact(player_position: Vector2) -> bool:
 	if mark_over(player_position) == NOBODY:
 		return false
 	if not _is_open():
-		dialogue.say("Roots", [
-			"Roots have closed the way, too thick to climb. Water runs somewhere behind them.",
-			"They tighten when you touch them. Whoever keeps this place is not calm.",
-		])
+		dialogue.say("Roots", CLOSED)
 		return true
 	var goes_to := WaterDecision.made(session.world_state)
 	if goes_to == WaterDecision.UNDECIDED:

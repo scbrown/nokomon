@@ -2,6 +2,10 @@ class_name SpawnDefinition
 extends Resource
 ## One wild creature and its place in the world.
 
+## When it is there at all. Whoever does not come always is optional: no hint and no
+## step of the story needs them.
+enum Comes { ALWAYS, AT_NIGHT, IN_THE_RAIN }
+
 @export var id: StringName
 ## A CreatureDefinition ID. Its `behavior` decides how it treats the player.
 @export var creature: StringName
@@ -25,6 +29,38 @@ extends Resource
 ## Another one moves in even when this one was befriended, so that there is always
 ## somebody to meet.
 @export var always_another := false
+
+
+@export_group("Time and weather")
+@export var comes := Comes.ALWAYS
+## The parts of the day in which it sleeps. It can be met then, too.
+@export_flags("Morning", "Evening", "Night") var sleeps := 0
+## The parts of the day in which an aggressive one hunts nobody, but comes and looks.
+@export_flags("Morning", "Evening", "Night") var gentle := 0
+## Its feet go here when it rains, and it sits there and runs from nobody. Zero for a
+## creature that does not mind the rain.
+@export var rain_shelter := Vector2.ZERO
+
+
+func is_about(clock: WorldClock) -> bool:
+	match comes:
+		Comes.AT_NIGHT:
+			return clock.is_night()
+		Comes.IN_THE_RAIN:
+			return clock.is_raining()
+	return true
+
+
+func is_asleep(clock: WorldClock) -> bool:
+	return sleeps & (1 << clock.part()) != 0
+
+
+func is_gentle(clock: WorldClock) -> bool:
+	return gentle & (1 << clock.part()) != 0
+
+
+func takes_shelter(clock: WorldClock) -> bool:
+	return rain_shelter != Vector2.ZERO and clock.is_raining()
 
 
 ## The WorldState key that is true once this one has joined the player.

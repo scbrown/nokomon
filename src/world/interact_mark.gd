@@ -25,7 +25,9 @@ func _process(delta: float) -> void:
 		return
 	_seconds += delta
 	var nod := ExplorationWorld.PIXEL if fmod(_seconds, NOD_SECONDS) > NOD_SECONDS / 2 else 0
-	position = place.snappedf(ExplorationWorld.PIXEL) + Vector2(0, nod)
+	place = place.snappedf(ExplorationWorld.PIXEL) + Vector2(0, nod)
+	if place != position:
+		position = place
 
 
 func _draw() -> void:

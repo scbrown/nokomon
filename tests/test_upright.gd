@@ -3,6 +3,7 @@ extends SceneTree
 ## nothing is cut off or covered, the letters are large enough, and the backdrop of a
 ## battle is there once. Turning the window in the middle of something loses nothing.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const SIZES: Array[Vector2i] = [Vector2i(390, 800), Vector2i(360, 640), Vector2i(1170, 2532), Vector2i(700, 1000)]
 ## A capital of the smallest letters, in screen pixels at 390 x 800. It was about five.
 const LOWEST_CAPITAL := 6.0
@@ -18,6 +19,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	root.min_size = Vector2i.ZERO
 	_test_shapes()
 	await _test_start_menu()
@@ -140,7 +143,7 @@ func _test_screens() -> void:
 
 func _test_battle() -> void:
 	var battle := _main.battle
-	Engine.time_scale = 30.0
+	Engine.time_scale = 10.0
 	for kind: BattleState.Kind in [BattleState.Kind.WILD, BattleState.Kind.RIVAL]:
 		await _resize(SIZES[0])
 		_main.session.heal_party()

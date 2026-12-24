@@ -53,8 +53,30 @@ static func person(parent: Node2D, id: String, feet: Vector2, animation := &"idl
 	sprite.offset = Vector2(0, PlayerController.FEET)
 	_add(parent, sprite)
 	cast_shadow(sprite, PlayerController.GROUND)
-	sprite.play(animation)
+	play(sprite, animation)
 	return sprite
+
+
+## Show this animation. Unlike AnimatedSprite2D.play() this may be called in every
+## step: nothing is drawn anew while the picture stays the same.
+static func play(sprite: AnimatedSprite2D, animation: StringName) -> void:
+	var moves := sprite.sprite_frames.get_frame_count(animation) > 1
+	if sprite.animation == animation and sprite.is_playing() == moves:
+		return
+	sprite.play(animation)
+	if not moves:
+		sprite.pause()
+
+
+## Whether a place in the world is in the window, or not further than this from it.
+## What nobody can see need not move, for that would draw the whole window anew.
+static func is_near_view(canvas: CanvasItem, place: Vector2, distance: float) -> bool:
+	return view_of(canvas).grow(distance).has_point(place)
+
+
+## The part of the world that is in the window.
+static func view_of(canvas: CanvasItem) -> Rect2:
+	return canvas.get_canvas_transform().affine_inverse() * canvas.get_viewport_rect()
 
 
 ## A small shadow behind somebody who is 24 pixels tall. `ground` is the lower edge

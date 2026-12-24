@@ -62,8 +62,7 @@ var _category_list: GridContainer
 var _category_panel: Control
 var _footer: BoxContainer
 var _second_footer: Control
-var _title_hints: PromptLabel
-var _header: BoxContainer
+var _badge: Control
 var _items_title: Label
 var _item_list: VBoxContainer
 var _detail_icon: TextureRect
@@ -154,14 +153,11 @@ func _arrange(upright: bool) -> void:
 		button.custom_minimum_size = POCKET_UPRIGHT if upright else POCKET
 	_status_label.reparent(_second_footer if upright else _footer, false)
 	_second_footer.visible = upright
-	if upright:
-		_title_hints.reparent(_footer, false)
-		_footer.move_child(_title_hints, 0)
-		_title_hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
+	if not upright:
 		_footer.move_child(_status_label, 0)
-		_title_hints.reparent(_header, false)
-		_title_hints.size_flags_horizontal = Control.SIZE_FILL
+	_badge.visible = not upright
+	for button: Button in [_sort_button, _back_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if upright else Control.SIZE_FILL
 
 
 func _build_header() -> Control:
@@ -171,11 +167,11 @@ func _build_header() -> Control:
 	panel.theme_type_variation = &"HeaderStrap"
 
 	var row := HBoxContainer.new()
-	_header = row
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)
 
-	row.add_child(make_picture(BADGE))
+	_badge = make_picture(BADGE)
+	row.add_child(_badge)
 
 	var title := make_label(&"TitleLabel")
 	title.text = "FIELD SATCHEL"
@@ -184,7 +180,6 @@ func _build_header() -> Control:
 	row.add_child(title)
 
 	var hints := PromptLabel.new()
-	_title_hints = hints
 	hints.theme_type_variation = &"BrassLabel"
 	hints.show_prompt("{page_previous} / {page_next}  POCKET    {ui_accept}  CHOOSE", "", "TAP  CHOOSE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

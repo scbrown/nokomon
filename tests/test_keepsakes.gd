@@ -2,6 +2,7 @@ extends SceneTree
 ## The four things to wear that are given or found on the way, in the running
 ## game with a temporary save.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const KEEPSAKES: Array[StringName] = [&"bowler_hat", &"knitted_scarf", &"straw_boater", &"brass_bell_collar"]
 
 var failures := 0
@@ -14,6 +15,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_keepsakes_test")
 	_path = _folder.get_current_dir().path_join("save.json")
 	var main := await _start()
