@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"move"
 display_name = "Move"
-description = "it leans on heavy things when you do, until they give."
+description = "it pushes heavy things with you."

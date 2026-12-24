@@ -57,7 +57,8 @@ const WRONG_SECONDS := 2.0
 ## Where the familiar looks on from, counted from the boulder, and where it leans.
 const LOOKS_ON := Vector2(33, 78)
 const WRONG_SIDE := Vector2(-90, -12)
-const RIGHT_SIDE := 23.0
+## So far from its middle, above or below the player, so that both can be seen.
+const RIGHT_SIDE := 18.0
 
 ## Standing still in the glade for so long brings a bird down, and it stays a while before
 ## anything is said.
@@ -119,6 +120,7 @@ var _beat_left := REST_SECONDS
 var _too_soon := 0.0
 ## The familiar has found out that there is a right side.
 var _knows_side := false
+var _side := -1.0
 var _wronged := 0.0
 ## 0 to 1 while the boulder rolls, or -1.
 var _rolling := -1.0
@@ -293,7 +295,9 @@ func _send_familiar(pushes: bool) -> bool:
 		place = thing.place + WRONG_SIDE
 		pose = "push_right" if leans else "idle_right"
 	elif rolled() > 0:
-		place = thing.beside(RIGHT_SIDE, 24.0)
+		if not pushes:
+			_side = -1.0 if world.player.position.y > PLACE.y + BASE_MIDDLE.y else 1.0
+		place = thing.beside(_side * RIGHT_SIDE, HeavyFeature.OFF_LONG)
 		pose = "push_left" if leans else "idle_left"
 	return _familiar.send_to(self, place, pose) and _familiar.companion.position.distance_to(place) < 3.0
 
