@@ -46,6 +46,9 @@ host that compresses sends 10.5 MB. The first frame came after about 3.3 s from 
 same machine and 7.7 s at 20 Mbit/s, on a busy machine with software rendering.
 Pictures from the smoke run are in `design/verification/builds/`.
 
+`tests/tools/browser_saves.py` plays the web build in two tabs with one save, and in a
+browser that forbids storage or has no room.
+
 Nokomon is a top-down, creature-collecting RPG about exploration, companionship,
 and the difficult balance between human prosperity and the needs of the natural
 world.
@@ -233,7 +236,9 @@ when it turns its back.
 writes `assets/gen/creature_points.json`: one per-frame track per point for each
 animation of a creature or the familiar, and each accessory's origin and point. `AttachmentPoints`
 (`src/data/attachment_points.gd`) reads it, so an accessory follows a creature
-through its animation without a combined sprite for every pairing:
+through its animation without a combined sprite for every pairing. Only round
+creatures have their own cuts of what is worn at the neck, in
+`art/pxl/accessories/neckwear_cuts.pxl`:
 
 ```gdscript
 var at = AttachmentPoints.accessory_position(&"brackenewt", &"idle", frame, &"copper_goggles")

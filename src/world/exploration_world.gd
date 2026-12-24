@@ -29,6 +29,9 @@ const HOLLOW_GROUND := Color("#172422")
 var player: PlayerController
 ## Runs a battle for battle(), with the same arguments and result. Main sets it.
 var battle_runner: Callable
+## Gives the party its EXP for reward_friendship(), with the same argument. Main
+## sets it.
+var friendship_rewarder: Callable
 var _camera: Camera2D
 var _wild: WildCreatures
 var _creatures: Array[VisibleCreature]:
@@ -50,13 +53,9 @@ func _ready() -> void:
 	add_child(player)
 	_add_player_collision()
 
-	_camera = Camera2D.new()
+	_camera = WorldCamera.new()
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = 7.0
-	_camera.limit_left = 0
-	_camera.limit_top = 0
-	_camera.limit_right = WORLD_SIZE.x
-	_camera.limit_bottom = WORLD_SIZE.y
 	player.add_child(_camera)
 
 	_wild = WildCreatures.new()
@@ -100,6 +99,12 @@ func battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> Strin
 	return await battle_runner.call(opponents, kind)
 
 
+## The EXP for a friend who was made without a battle. Call it once the friend has
+## joined, and wait for it: it also saves, and shows the summary.
+func reward_friendship(friend: CreatureInstance) -> void:
+	await friendship_rewarder.call(friend)
+
+
 ## What lies around a battle that begins where the player stands: town, forest or
 ## hollow.
 func battle_place() -> StringName:
@@ -113,8 +118,7 @@ func battle_place() -> StringName:
 func start_encounter(found: VisibleCreature) -> StringName:
 	var wild := CreatureInstance.new(ContentCatalog.creature(found.creature_id()), found.level)
 	var result := await battle([wild], BattleState.Kind.WILD)
-	# A creature that a feature put there may have no spawn.
-	if result == &"won" and found.spawn != null:
+	if result == &"won":
 		found.level = mini(found.level + 1, found.spawn.highest_level)
 	return result
 

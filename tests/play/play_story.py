@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""Play the whole story in the web and the Linux build and write a report.
+
+Usage: tests/play/play_story.py [web] [linux] [--no-build] [--report FOLDER]
+                                [--until STEP] [--break STEP]
+
+Builds the game with scripts/build_game.sh, then plays both builds at the same
+time. The report, with a picture of every step, goes to build/play/ or FOLDER.
+Exits with 1 if a step failed or the engine reported an error or a warning.
+What the game does not have yet is listed as skipped and fails nothing.
+
+The player is tests/play/player.gd and the files beside it. The builds stay as
+they are: an override.cfg next to a copy of the Linux build, or on a page of its
+own for the web build, adds the player as an autoload. It reads the state of the
+game to decide, and acts only through key events.
+
+--fixed-fps 60 makes every frame one step of 1/60 s however long it took, so the
+game runs as fast as the machine can and still takes the very same steps. In the
+browser the page is also given its frames without waiting for the display. The
+times in the report are times of play, with the time a person needs to read.
+
+--break STEP drops every key during that step. The step has to be reported as
+failed; this shows that the report is not simply always content.
+
+Needs what tests/tools/smoke_build.py needs.
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests/tools"))
+import smoke_build  # noqa: E402
+from smoke_build import BuildHandler, Failure, LinuxGame, WebGame, wait_for  # noqa: E402
+
+PLAYER = Path(__file__).parent
+SCRIPTS = sorted(path.name for path in PLAYER.glob("*.gd"))
+MARK = "play: "
+FAST = ["--fixed-fps", "60"]
+# Real seconds: for a whole part, and without a word from the game.
+PART_TIMEOUT = 1500
+SILENCE = 180
+# A picture smaller than this shows nothing.
+EMPTY_PICTURE = 6000
+
+# The lines of "First playable prototype" in VISION.md, by how they begin, and
+# the steps that show them.
+PROTOTYPE = {
+    "One settlement": ["familiar", "town_before", "heal"],
+    "One nearby biome": ["mossling", "pool_before", "glow"],
+    "Approximately six": ["six_species"],
+    "A representative subset": ["six_species"],
+    "A party of up to six": ["full_party"],
+    "Four-move battles": ["four_moves"],
+    "One meaningful non-battle": ["pool_before", "brackenewt"],
+    "The named familiar": ["familiar", "glow", "hollow"],
+    "Creature naming": ["name_friend", "dress"],
+    "One rival battle": ["corin", "antlermoth"],
+    "One decision": ["decide", "town_after", "pool_after", "decide_other", "town_other", "pool_other"],
+    "Desktop and browser": ["save", "kept"],
+}
+
+# A browser hands out frames at the pace of the display. This hands out the next
+# one as soon as the last is done.
+FRAMES_AT_ONCE = """
+(() => {
+  const channel = new MessageChannel();
+  let waiting = new Map(), last = 0;
+  channel.port1.onmessage = () => {
+    const calls = waiting;
+    waiting = new Map();
+    for (const call of calls.values()) call(performance.now());
+  };
+  window.requestAnimationFrame = (call) => {
+    if (waiting.size === 0) channel.port2.postMessage(0);
+    waiting.set(++last, call);
+    return last;
+  };
+  window.cancelAnimationFrame = (id) => waiting.delete(id);
+})();
+"""
+
+
+def override(folder, order):
+    """An override.cfg that adds the player to an exported game."""
+    return f'[autoload]\nStoryPlayer="*{folder}/player.gd"\n[play]\norder={json.dumps(json.dumps(order))}\n'
+
+
+class LinuxPlay(LinuxGame):
+    def __init__(self, work):
+        super().__init__(work)
+        self.folder = work / "played"
+        shutil.copytree(ROOT / "build/linux", self.folder)
+
+    def begin(self, order):
+        (self.folder / "override.cfg").write_text(override(PLAYER, order))
+        self.launch(self.folder, *FAST)
+
+    def is_running(self):
+        return self.game.poll() is None
+
+    def end(self, _save):
+        self.stop()
+
+
+class WebPlay(WebGame):
+    def __init__(self, work):
+        super().__init__(work)
+        BuildHandler.added.update({name: (PLAYER / name).read_bytes() for name in SCRIPTS})
+        BuildHandler.pages["play.html"] = (["override.cfg", *SCRIPTS], FAST)
+
+    def begin(self, order):
+        BuildHandler.added["override.cfg"] = override("", order).encode()
+        self._launch()
+        self._send("Page.addScriptToEvaluateOnNewDocument", source=FRAMES_AT_ONCE)
+        self._send("Page.navigate", url=self.url + "play.html")
+
+    def is_running(self):
+        return self.chrome.poll() is None
+
+    def end(self, save):
+        # The browser writes the file to its storage a moment later.
+        if save:
+            wait_for("the save in the browser's storage", lambda: (self.save() or [0, None])[1] == json.loads(save), 20)
+        self._quit_chrome()
+
+
+class Run:
+    """What happened in one build."""
+
+    def __init__(self, name, folder):
+        self.name = name
+        self.folder = folder / name
+        self.folder.mkdir(parents=True)
+        self.steps = []
+        self.battles = []
+        self.findings = []
+        self.problems = []
+        self.pictures = {}
+        self.seconds = 0.0
+        self.real_seconds = 0.0
+
+    def play(self, game, order):
+        """Play one part and return its last message."""
+        planned = {}
+        started = time.monotonic()
+        seen = len(game.log)
+        heard = started
+        end = {}
+        game.begin(order)
+        while not end:
+            lines = game.log[seen:]
+            seen += len(lines)
+            for line in lines:
+                if line.startswith(MARK):
+                    heard = time.monotonic()
+                    message = json.loads(line[len(MARK):])
+                    if "steps" in message:
+                        planned = dict(message["steps"])
+                    elif "before_decision" in message:
+                        self.before_decision = message["before_decision"]
+                    elif "end" in message:
+                        end = message
+                    else:
+                        self._take_in(message)
+                elif smoke_build.PROBLEM.search(line) and line != smoke_build.NO_VSYNC:
+                    self.problems.append(line)
+            now = time.monotonic()
+            if not end and (not game.is_running() or now - heard > SILENCE or now - started > PART_TIMEOUT):
+                done = {step["step"] for step in self.steps}
+                for step, title in (planned or {order["part"]: "Start the game"}).items():
+                    if step not in done:
+                        self.steps.append({"step": step, "title": title, "result": "failed", "seconds": 0,
+                                           "battles": 0, "party": [], "note": "the game stopped or hangs"})
+                raise Failure(f"no end of '{order['part']}'; last lines:\n" + "\n".join(line[:300] for line in game.log[-8:]))
+            time.sleep(0.05)
+        self.seconds += end["seconds"]
+        self.real_seconds += time.monotonic() - started
+        game.end(end["save"])
+        return end
+
+    def _take_in(self, message):
+        if "png" in message:
+            picture = base64.b64decode(message["png"])
+            (self.folder / (message["picture"] + ".png")).write_bytes(picture)
+            if len(picture) > EMPTY_PICTURE:
+                self.pictures.setdefault(message["step"], []).append(message["picture"])
+        elif "result" in message:
+            if message["result"] == "done" and not self.pictures.get(message["step"]):
+                message.update(result="failed", note="there is no picture of it")
+            self.steps.append(message)
+            print("  %-6s %-8s %-14s %6.0f s %3d battles  %s" % (
+                self.name, message["result"], message["step"], message["seconds"], message["battles"], message["note"]))
+        elif "battle" in message:
+            self.battles.append(message["battle"])
+        elif "finding" in message:
+            self.findings.append(message)
+
+    def result(self, step):
+        return next((entry["result"] for entry in self.steps if entry["step"] == step), "skipped")
+
+    def is_good(self):
+        return bool(self.steps) and not self.problems and all(step["result"] != "failed" for step in self.steps)
+
+
+def checksums(name):
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (ROOT / "build" / name).iterdir()}
+
+
+def play_build(run, options):
+    before = checksums(run.name)
+    with tempfile.TemporaryDirectory(prefix="nokomon_play_", ignore_cleanup_errors=True) as folder:
+        game = None
+        try:
+            game = {"web": WebPlay, "linux": LinuxPlay}[run.name](Path(folder))
+            order = {"part": "story"}
+            if options.broken:
+                order["broken"] = options.broken
+            if options.until:
+                order["until"] = options.until
+            end = run.play(game, order)
+            if not options.until:
+                run.play(game, {**order, "part": "restart", "state": end["state"],
+                                "is_saved": run.result("save") == "done"})
+                run.play(game, {**order, "part": "other", "save": getattr(run, "before_decision", end["save"])})
+        except (Failure, OSError, subprocess.SubprocessError) as problem:
+            run.problems.append(str(problem))
+        finally:
+            if game:
+                game.close()
+    if checksums(run.name) != before:
+        run.problems.append("the build was changed")
+
+
+def prototype_lines():
+    text = (ROOT / "VISION.md").read_text().split("## First playable prototype", 1)[1]
+    return [line[2:] for line in text.split("\n## ", 1)[0].splitlines() if line.startswith("- ")]
+
+
+def line_result(line, run):
+    """done, skipped or failed for a line of the vision, and why."""
+    steps = next((steps for start, steps in PROTOTYPE.items() if line.startswith(start)), None)
+    if steps is None:
+        return "failed", "no step shows this line"
+    by_result = {"failed": [], "skipped": [], "done": []}
+    for step in steps:
+        by_result[run.result(step)].append(step)
+    for result, found in by_result.items():
+        if found:
+            return result, ", ".join(found)
+    return "failed", ""
+
+
+def write_report(runs, folder):
+    names = [run.name for run in runs]
+    out = ["# A play-through of the whole story", ""]
+    for run in runs:
+        counts = [sum(step["result"] == result for step in run.steps) for result in ("done", "skipped", "failed")]
+        out.append("- **%s:** %d steps done, %d skipped, %d failed; %d battles; %.0f minutes of play in %.0f s; %d engine errors and warnings" % (
+            run.name, *counts, len(run.battles), run.seconds / 60, run.real_seconds, len(run.problems)))
+    out += ["", "## First playable prototype", "", "| Line of the vision | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
+    for line in prototype_lines():
+        cells = ["%s (%s)" % line_result(line, run) for run in runs]
+        out.append(f"| {line} | " + " | ".join(cells) + " |")
+    for run in runs:
+        out += ["", f"## Steps in the {run.name} build", "", "| Step | Result | Time | Battles | Party after it | The game's hint after it | Pictures |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for step in run.steps:
+            pictures = " ".join(f"[{name}]({run.name}/{name}.png)" for name in run.pictures.get(step["step"], []))
+            result = step["result"] + (": " + step["note"] if step["note"] else "")
+            out.append("| %s | %s | %.0f s | %d | %s | %s | %s |" % (
+                step["title"], result.replace("|", "/").replace("\n", " "), step["seconds"], step["battles"], ", ".join(step["party"]), step.get("hint", ""), pictures))
+        out += ["", "### Battles", "", "| Step | Against | First, with HP | Last, with HP | Turns | Time | Result |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for battle in run.battles:
+            out.append("| %s | %s | %s: %s | %s: %s | %d | %d s | %s |" % (
+                battle["step"], ", ".join(battle["foes"]), battle.get("leader", "?"), battle.get("hp", "?"),
+                battle.get("last", "?"), battle.get("hp_left", "?"),
+                battle["turns"], battle["seconds"], battle["result"]))
+        out += ["", "### Noticed by the player", ""]
+        out += [f"- {found['finding']} (step {found['step']}, at {found['at']}, [picture]({run.name}/{found['picture']}.png))"
+                if "picture" in found else f"- {found['finding']}" for found in run.findings] or ["Nothing."]
+        out += ["", "### Engine errors and warnings", ""]
+        out += ["```", *run.problems, "```"] if run.problems else ["None."]
+    (folder / "report.md").write_text("\n".join(out) + "\n")
+    (folder / "report.json").write_text(json.dumps([
+        {key: value for key, value in vars(run).items() if key not in ("folder", "before_decision")} for run in runs
+    ], indent=1))
+
+
+def main():
+    sys.stdout.reconfigure(line_buffering=True)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("builds", nargs="*", metavar="web|linux", help="default: both")
+    parser.add_argument("--no-build", action="store_true", help="play what is in build/ already")
+    parser.add_argument("--report", type=Path, default=ROOT / "build/play", help="the folder for the report")
+    parser.add_argument("--until", metavar="STEP", help="stop after this step")
+    parser.add_argument("--break", dest="broken", metavar="STEP", help="let no key arrive during this step")
+    options = parser.parse_args()
+    builds = options.builds or ["linux", "web"]
+    if set(builds) - {"web", "linux"}:
+        parser.error("only the web and linux builds can be played")
+    if not options.no_build:
+        subprocess.run([ROOT / "scripts/build_game.sh", *builds], check=True)
+    # Only what an earlier run has written there.
+    for name in ("web", "linux"):
+        shutil.rmtree(options.report / name, ignore_errors=True)
+    runs = [Run(name, options.report) for name in builds]
+    threads = [threading.Thread(target=play_build, args=(run, options)) for run in runs]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    write_report(runs, options.report)
+    for run in runs:
+        print(run.name, "PASS" if run.is_good() else "FAIL")
+        for problem in run.problems[:20]:
+            print("  " + problem[:500])
+    print("Report:", options.report / "report.md")
+    return int(not all(run.is_good() for run in runs))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

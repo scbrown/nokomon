@@ -1,0 +1,270 @@
+extends Node
+## Plays the story of Nokomon by itself. play_story.py adds this script to a
+## finished build as an autoload, from outside: nothing of it is in the game. The
+## build then starts as it does for everybody, and this waits for its main scene.
+##
+## What it does goes out as lines "play: {json}" in the log, pictures included,
+## because that works the same on a desktop and in a browser. The setting
+## play/order says what to play:
+##
+##     part    story, restart or other, see story.gd
+##     broken  a step during which no key arrives, to see that it is noticed
+##     until   the last step to play
+##     state   for restart: the state the game must still be in
+##     save    a save to start from
+
+const Hands := preload("hands.gd")
+const BattleMind := preload("battle_mind.gd")
+const Story := preload("story.gd")
+
+const SIZE := Vector2i(1280, 720)
+
+var order: Dictionary
+var save_path := "user://save.json"
+var hands: Hands
+var mind: BattleMind
+var story: Story
+var battles: Array[Dictionary] = []
+var _step := ""
+## Findings already reported, so that each comes once.
+var _known: Dictionary[String, bool] = {}
+var _pictures := 0
+## What has a picture of the closing scene.
+var _shown: Dictionary[String, bool] = {}
+## The game as it was when it was left for the start menu.
+var _left_as := ""
+var _party: PackedStringArray = []
+
+
+## The main scene comes after the autoloads, so a save laid down here is the one
+## it continues from.
+func _ready() -> void:
+	if not ProjectSettings.has_setting("play/order"):
+		return  # A test gives the orders itself.
+	order = JSON.parse_string(ProjectSettings.get_setting("play/order"))
+	if order.has("save"):
+		FileAccess.open(save_path, FileAccess.WRITE).store_string(order.save)
+	_play.call_deferred()
+
+
+func _play() -> void:
+	while get_tree().current_scene == null or not get_tree().current_scene.is_node_ready():
+		await get_tree().process_frame
+	# Drawing is what takes the time, and only the pictures need it. The game's
+	# steps are the same with and without.
+	RenderingServer.render_loop_enabled = false
+	if ResourceLoader.exists("res://tests/play/player.gd"):
+		report({"finding": "the build holds the test code", "step": "start"})
+	await play_steps()
+	report({"end": order.part, "seconds": hands.frames * Hands.FRAME, "state": state(), "save": FileAccess.get_file_as_string(save_path)})
+
+
+## Play the part that the order names, from the start menu that is open.
+func play_steps() -> void:
+	hands = Hands.new(get_tree())
+	mind = BattleMind.new(hands)
+	story = Story.new(self)
+	hands.on_battle = _fight
+	hands.on_seen = _on_seen
+	mind.on_line = func() -> void: await look_for_cut_text(hands.main.battle)
+	hands.on_move_choice = _choose_move
+	await hands.wait(0.5)
+	var steps := story.steps(order.part)
+	report({"steps": steps.map(func(step: Dictionary) -> Array: return [step.id, step.title])})
+	for step: Dictionary in steps:
+		await _run(step)
+		if step.id == order.get("until", ""):
+			break
+
+
+func _run(step: Dictionary) -> void:
+	_step = step.id
+	var started := hands.frames
+	var battles_before := battles.size()
+	var pictures_before := _pictures
+	var result := "skipped"
+	var note: String = step.missing.call()
+	if note.is_empty() and not hands.dead_end.is_empty():
+		note = "not tried, because the game is stuck"
+	if note.is_empty():
+		for id: String in step.needs:
+			if story.results.get(id) != "done":
+				note = "not tried, because '%s' is not done" % id
+	if note.is_empty():
+		hands.deadline = hands.frames + roundi(step.limit / Hands.FRAME)
+		hands.are_tied = _step == order.get("broken", "")
+		hands.answers = []
+		hands.names = []
+		story.remark = ""
+		note = await step.run.call()
+		hands.let_go()
+		result = "done" if note.is_empty() else "failed"
+		if result == "done" and _pictures == pictures_before:
+			await take()
+		if result == "failed":
+			if not hands.dead_end.is_empty():
+				note = hands.dead_end
+				await find("dead end: " + note)
+			elif hands.is_late():
+				note += " (after %d s)" % step.limit
+			await take("failed")
+		hands.are_tied = false
+		hands.answers = []
+		hands.deadline = hands.frames + roundi(60 / Hands.FRAME)
+		# A talk that has just begun belongs to the next step, unless this one failed.
+		if hands.main != null and (result == "failed" or hands.screen() in [&"party", &"satchel"]):
+			await hands.finish_talking()
+		if result == "done":
+			note = story.remark
+	story.results[_step] = result
+	var hint := ""
+	if hands.main != null:
+		var session := hands.main.session
+		_party = session.party.map(func(creature: CreatureInstance) -> String:
+			return "%s (%s) %d" % [creature.nickname, creature.definition.species_name, creature.level]
+		)
+		hint = StoryGuide.line(session.party, session.world_state)
+	report({
+		"step": _step, "title": step.title, "result": result, "note": note,
+		"seconds": (hands.frames - started) * Hands.FRAME, "battles": battles.size() - battles_before,
+		"party": _party, "hint": hint,
+	})
+	_step = ""
+
+
+func report(what: Dictionary) -> void:
+	print("play: ", JSON.stringify(what))
+
+
+## Something that is wrong or feels wrong, with the place and a picture.
+func find(what: String) -> void:
+	if _known.has(what):
+		return
+	_known[what] = true
+	var name := "finding-%02d" % _known.size()
+	var place := str(hands.world.player.position.round()) if hands.main != null else "the start menu"
+	report({"finding": what, "step": _step, "at": place, "picture": name})
+	await _take_as(name)
+
+
+## A picture of the running game as it is now.
+func take(moment := "") -> void:
+	_pictures += 1
+	await _take_as(_step + ("-" + moment if not moment.is_empty() else ""))
+
+
+func _take_as(name: String) -> void:
+	report({"picture": name, "step": _step, "png": Marshalls.raw_to_base64((await see()).save_png_to_buffer())})
+
+
+func see() -> Image:
+	RenderingServer.render_loop_enabled = true
+	for index in 3:
+		await hands.frame()
+	await RenderingServer.frame_post_draw
+	var image := get_tree().root.get_texture().get_image()
+	RenderingServer.render_loop_enabled = false
+	return image
+
+
+## Everything that a save should keep.
+func state() -> String:
+	if hands.main == null:
+		return _left_as
+	var session: GameSession = hands.main.session
+	session.player_position = hands.world.player.position
+	return JSON.stringify(session._make_save().encode(), "", true)
+
+
+## The player goes to the start menu, which ends the game that is running.
+func leave_game(was: String) -> void:
+	_left_as = was
+	hands.enter(null)
+
+
+func _fight() -> void:
+	var started := hands.frames
+	var battle := await mind.fight(story.goal)
+	battle.seconds = roundi((hands.frames - started) * Hands.FRAME)
+	battle.step = _step
+	battles.append(battle)
+	report({"battle": battle})
+
+
+## With every new text or screen outside battle.
+func _on_seen() -> void:
+	await look_for_cut_text()
+	if _step == "evolve" and hands.visible_words().contains(" became a "):
+		await take("became")
+	# The closing scene has one picture for the town, the pool and the party.
+	if _step.begins_with("decide") and hands.main.dialogue.has_node("../Closing"):
+		var what: String = hands.main.dialogue._speaker.text
+		if not _shown.has(_step + what):
+			_shown[_step + what] = true
+			await take("closing-" + ("party" if what.is_empty() else what.to_lower().replace(" ", "-")))
+
+
+## Take the new move if it hits harder than the weakest one, and keep an
+## Instinct that heals.
+func _choose_move(options: PackedStringArray) -> int:
+	var text: String = hands.main.dialogue._message.text
+	var learned: MoveDefinition
+	for move in ContentCatalog.moves():
+		if text.contains("learned %s," % move.display_name):
+			learned = move
+	if learned == null:
+		return 0
+	if _step == "learn_move":
+		await take("learned")
+	var weakest := 0
+	var weakest_power := learned.power
+	for index in range(1, options.size()):
+		for move in ContentCatalog.moves():
+			if options[index] != "Replace " + move.display_name:
+				continue
+			if learned.is_instinct:
+				return index if BattleMind.heal_part(learned) > BattleMind.heal_part(move) else 0
+			if move.power < weakest_power:
+				weakest = index
+				weakest_power = move.power
+	return weakest
+
+
+## Words that do not fit where they stand, on whatever is shown now.
+func look_for_cut_text(under: Node = get_tree().root) -> void:
+	for control: Control in under.find_children("*", "Control", true, false):
+		if not control.is_visible_in_tree() or not (control is Label or control is Button) or control.text.is_empty():
+			continue
+		var problem := _cut(control)
+		if not problem.is_empty():
+			await find("text cut off (%s): \"%s\"" % [problem, control.text.replace("\n", " ")])
+
+
+func _cut(control: Control) -> String:
+	var area := control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+	var scroll := control.get_parent()
+	while scroll != null and not scroll is ScrollContainer:
+		scroll = scroll.get_parent()
+	if scroll == null and not Rect2(Vector2.ZERO, SIZE).grow(1).encloses(area) and not _is_in_world(control):
+		return "outside the screen"
+	var font := control.get_theme_font("font")
+	var font_size := control.get_theme_font_size("font_size")
+	if control is Label and control.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		var lines: int = control.get_line_count()
+		var needed: float = lines * control.get_line_height() + (lines - 1) * control.get_theme_constant("line_spacing")
+		return "%d lines need %d, there are %d" % [lines, needed, control.size.y] if needed > control.size.y + 2 else ""
+	var is_trimmed: bool = control.clip_text or control.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
+	if not is_trimmed:
+		return ""
+	var room := control.size.x
+	if control is Button:
+		room -= control.get_theme_stylebox("normal").get_minimum_size().x
+	var width := 0.0
+	for line: String in control.text.split("\n"):
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return "needs %d, has %d" % [width, room] if width > room + 1 else ""
+
+
+## Signs in the world may well be partly out of sight.
+func _is_in_world(control: Control) -> bool:
+	return hands.world != null and hands.world.is_ancestor_of(control)

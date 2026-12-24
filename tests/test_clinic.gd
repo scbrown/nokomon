@@ -75,6 +75,20 @@ func _run() -> void:
 	_expect(saved != null and saved.party[1].current_hp == saved.party[1].max_hp(), "the clinic saves")
 	await _press(KEY_F)
 
+	# Whoever has no treat left gets one, so that nobody is out of reach for good.
+	main.session.inventory.remove_item(&"moss_biscuit", 99)
+	main.session.inventory.remove_item(&"honeyed_seed", 99)
+	for visit in 2:
+		main.session.party[1].receive_damage(1 - visit)
+		await _press(KEY_F)
+		var lines: PackedStringArray = []
+		while main.dialogue.visible:
+			lines.append(main.dialogue._message.text)
+			await _press(KEY_F)
+		_expect(" ".join(lines).contains("honeyed seed") == (visit == 0), "said on visit %d: %s" % [visit, lines])
+		_expect(main.inventory.item_quantity(&"honeyed_seed") == 1, "one treat, and only for an empty satchel")
+	_expect(SaveStore.new(_path).load_save().inventory.any(func(entry: InventoryEntry) -> bool: return entry.definition.id == &"honeyed_seed"), "and it is saved")
+
 	# Out of reach the key does nothing.
 	main.world.place_player(DOOR + Vector2(0, 80))
 	await _press(KEY_F)

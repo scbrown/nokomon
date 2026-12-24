@@ -130,6 +130,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   level takes 250 more: `base + 250 * (level - 1)` to leave `level`.
 - Defeating and befriending give the same EXP: `170 * level` of the opponent,
   1.5x for the rival's creatures and 2x for the guardian (**Proposal**).
+- For a friend made without a battle, as at the pool, the one who leads counts as
+  having fought (**Proposal**).
 - Creatures that fought get all of it, the rest of the party half. Fainted ones
   get none (**Proposal**). A friend made in the battle gets none either.
 - HP gained by a level is added to the present HP. A fainted creature stays
@@ -162,6 +164,13 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   straw boater hangs on the fence by the path, and the brass bell collar lies under
   the trees in Fernwood.
 
+- USE in the satchel always answers in one row (`ItemUse`, `src/game/item_use.gd`): a
+  cosmetic asks who wears it, a treat tells whom to offer it to and where, the compass
+  points to the spring where the old paths meet, and the familiar hears the whistle.
+  Nothing is used up. An item without a use has no USE button (**Proposal**).
+- Every item, creature, move and trait can be reached, and every description says what
+  the engine does. `test_reach.gd` works both out from the data.
+
 ## The clinic and the sanctuary
 
 - The clinic door leads inside: one room, and behind its green back door the
@@ -169,6 +178,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   does the interact key (**Proposal**).
 - The doctor at the desk heals the whole party for free. Creatures that need care
   lie in the two nests meanwhile, two at a time (**Proposal**).
+- To a player without a single treat the doctor gives one honeyed seed, so that nobody
+  is out of reach for good (**Proposal**).
 - Friends in `session.sanctuary` walk about there in what they wear, and answer
   when spoken to. The shelter there is the one place in the clinic that opens the
   party screen.
@@ -227,7 +238,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
-| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
+| `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
 Everything is read through `ContentCatalog`: `ContentCatalog.move(id)` for one,
 `ContentCatalog.moves()` for all. Content names other content by ID, except
@@ -254,7 +265,16 @@ Instinct last) and `status`. Change moves with `learn()` and `equip()`, which
 refuse an invalid set. A new instance knows every move up to its level and equips
 the latest three techniques and the latest Instinct (**Proposal**).
 
-A save is version 2: party, sanctuary, satchel, world facts and position.
+A save is version 2: party, sanctuary, satchel, world facts and position. A won battle
+against the rival or the guardian is a fact before the summary shows, so that it is in
+the same save as the EXP.
+
+`SaveStore` never writes over a save it cannot use. Each save that loads is copied to
+`save.previous.json`; when the save is damaged, the game goes on from that copy and says
+so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). A save
+from a newer version is only moved aside. In a browser each tab has its own copy of the
+files, so only the tab that saved or loaded last may save (`SaveTabs`); the other one
+says that the page must be loaded again (**Proposal**).
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -385,9 +405,11 @@ for their own features to use, too. Three features draw it, always from the fact
   (`GameSession.rested`) makes one moss biscuit ready at the mill. They do not
   add up (**Proposal**).
 - `pool_water.gd`: the tracks beside the pool, the dry pool, and a wild Mirewarden
-  at the full one (**Proposal**). `pool.gd` draws the pool as long as there is
-  water. If snags are left when the water comes back, they can still be cleared.
-  If it goes to the town first, Brackenewt is gone and can no longer be befriended.
+  at the full one, levels 8 to 10. It refuses food, battles, and comes back after a
+  while like any other wild creature (**Proposal**). `pool.gd` draws the pool as long
+  as there is water. If snags are left when the water comes back, they can still be
+  cleared. If it goes to the town first, Brackenewt is gone and can no longer be
+  befriended.
 
 **Wild creatures** (`src/world/behavior/`): `CreatureBehavior` and its three
 kinds are rules without nodes. `WildCreatures` moves the creatures and settles
@@ -475,9 +497,8 @@ cosmetic in the satchel, and at the sanctuary, where a feature sends
 `InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
 these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
 
-With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
-also has letters to pick with a gamepad, the arrow keys, the mouse or touch, and
-fits the familiar and any creature: `await naming.ask(question, suggestion,
+`src/ui/naming/naming_box.gd` is a larger box with a portrait, for the familiar and
+any creature: `await naming.ask(question, suggestion,
 portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
 dialogue box and keeps the player from walking meanwhile.
 
@@ -488,6 +509,9 @@ A feature starts a battle through the world and waits for the end:
 feature only tidies up. Wild encounters go the same way, through
 `world.start_encounter(creature)` with the `VisibleCreature`. What a battle leaves
 behind (a new friend, EXP, the clinic) is settled in `_settle_battle` in `main.gd`.
+A feature that makes a friend without a battle calls
+`await world.reward_friendship(friend)` once the friend has joined. That gives the EXP,
+saves and shows the summary.
 
 **What a battle looks like.** `ExplorationWorld.battle_place()` says where it begins,
 by the place of the player and never by the opponent: `town` up to x = 1096, `hollow`
@@ -549,13 +573,48 @@ creatures and features alike: no other scale, and positions on whole multiples
 of 3 for things that stand still. The player is then 72 units tall and a creature
 96. In battle one whole-number scale fits both sides. The two player-authored
 sprites have a finer grain; they take the whole-number scale that comes closest
-in size to the creatures around them. Creatures are drawn looking left; in battle
+in size to the creatures around them, in battle a whole number of screen pixels. Creatures are drawn looking left; in battle
 the player's are mirrored, with what they wear, to face the opponent. (**Proposal**: 3 keeps the present map
 and makes people readable at 1280 x 720.)
 
 The authored floor picture of Fernwood is also the owner's. It is drawn unchanged at
 its own size, one unit to a pixel, which makes its grain 3 to 4 units. Plants cover its
 border.
+
+**Whole pixels in every window** (`src/view/pixel_view.gd`). Everything is laid out for
+1280 x 720, and at 1920 x 1080 a plain stretch would make a source pixel 4.5 screen
+pixels: some drawn wider than others, and all of them shimmering when the view moves.
+So each part takes a whole number of screen pixels that fits the window, and shows a
+little more or less around it (`aspect = expand`, no black bars):
+
+| Window | world and interface | one pixel of the battle view |
+| --- | --- | --- |
+| 640 x 360 | 2 (interface 1.5) | 1 |
+| 1280 x 720, 1366 x 768 | 3 | 2 |
+| 1600 x 900 | 3 | 2 |
+| 1920 x 1080 | 4 | 3 |
+| 2560 x 1440 | 6 | 4 |
+| 2880 x 1800 | 6 | 4 |
+
+- The interface goes down to the next whole pixel. In a window smaller than its layout
+  it stays as large as fits instead, because words come before pixels there; its frames
+  are then uneven.
+- The world has the interface's pixel, so both have one grain. `WorldCamera` sets this
+  with its zoom, draws larger where its limits would leave the window unfilled (the
+  clinic's room at 1920 x 1080 has 5), and moves by whole screen pixels only. Use it for
+  every camera in the world.
+- The battle view is laid out in pixels of its own, two to a creature pixel, so it takes
+  its own whole number and stands in the middle. The backdrop goes on around it in its
+  mirror image. Below 2 it goes by halves, and only the creatures stay whole.
+- The start menu's picture fills the window at the next whole number.
+
+Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
+1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
+again of the world on each side, and a smaller window would cut the interface off. A
+camera zoom alone would leave the interface and the battle uneven.
+
+Two things in the world stay uneven where its pixel is no multiple of 3: Srmimilghel
+and the floor picture of Fernwood, whose grain is finer.
 
 A door is at least 24 source pixels high, so that people fit through it: a house
 is 96 x 88 source pixels and covers the same ground as before.
@@ -579,12 +638,23 @@ One hand drew it all, so these hold for every new picture in the world:
   if it had holes; green ones are shaded with `#6f9d55` or `#285f52`.
 - A shadow takes its color from the ground: `#173f39` on forest floor and grass,
   `#5a4534` in town, `#38271f` on boards. It has whole source pixels like all the rest.
+  Everybody who moves about has a small one, drawn by the game (`WorldArt.cast_shadow`
+  for people and the familiar), and nobody has one where no light is.
+- Battles have the same ink. A color that is nearly one of the palette is that color.
+- What is worn at the neck goes around its wearer. A round creature has its own cut of
+  each, `<cosmetic>_<creature>` in `accessories/neckwear_cuts.pxl`; the common one in
+  the middle of a round body looks like an open mouth. A new round creature, or a new
+  cosmetic for the neck, needs such cuts too.
 - No row of a creature is empty between its head and its feet, in any frame.
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.
 
 ## Proof
+
+`tests/test_random_walk.gd` plays with random inputs and looks for engine errors, a held
+player and saves that do not load again. For a longer look:
+`godot --headless --path . --fixed-fps 60 --script res://tests/tools/random_walker.gd -- SEED INPUTS`.
 
 A rule needs a test in `tests/`. A mechanic also needs a picture or recording
 from the running game in `design/verification/<name>/`. Tests never use a
