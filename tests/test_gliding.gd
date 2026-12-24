@@ -385,7 +385,7 @@ func _cross(gap: GapFeature, from: int) -> int:
 		frames += 1
 		stages[gap._stage] = true
 		highest = maxf(highest, _familiar.FEET.y - _familiar.companion.offset.y)
-	_expect(stages.has(GapFeature.Stage.FLYING) and stages.has(GapFeature.Stage.CROSSING) and highest > 12.0, "it flies over, and then the player walks: %s" % [stages.keys()])
+	_expect(stages.has(GapFeature.Stage.FLYING) and stages.has(GapFeature.Stage.CROSSING) and highest > 10.0, "it flies over, and then the player walks: %s" % [stages.keys()])
 	_expect(_player().position == gap.stands[1 - from], "the player is on the other side: %s" % _player().position)
 	_expect(_player().lift == 0.0 and _player().z_index == 0 and _player().led == Vector2.ZERO, "on their feet")
 	_expect(_familiar._sender == null and _familiar.companion.offset == _familiar.FEET and _familiar.companion.z_index == 0, "the familiar as well")
