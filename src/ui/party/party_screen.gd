@@ -223,7 +223,6 @@ func _show_details() -> void:
 
 func _show_familiar() -> void:
 	_add_text(session.familiar.called(), TITLE_SIZE, TEXT)
-	_add_text("Your familiar", TEXT_SIZE, BRASS)
 	_add_note(ABOUT_FAMILIAR)
 	for adaptation in ContentCatalog.adaptations():
 		if session.world_state.get_fact(adaptation.fact()):

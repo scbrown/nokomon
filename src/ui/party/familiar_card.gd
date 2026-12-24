@@ -19,6 +19,9 @@ func _init() -> void:
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 18
 	row.offset_right = -18
+	# Its feet and a scarf reach lower than its ears reach up.
+	row.offset_top = -3
+	row.offset_bottom = -3
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 15)
 	add_child(row)
