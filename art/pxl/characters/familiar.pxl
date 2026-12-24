@@ -112,6 +112,15 @@
 
 {
   "type": "palette",
+  "name": "familiar_reveal",
+  "colors": {
+    "eye": "#8fdcec",
+    "eye_glint": "#e2f7f4"
+  }
+}
+
+{
+  "type": "palette",
   "name": "familiar_glide",
   "colors": {
     "ears": "#7d6a9c",

@@ -9,6 +9,7 @@ tests/play/play_story.py --way badly         # the same, but strike with anythin
 tests/play/play_story.py --way farms         # from a new game to the farms and back
 tests/play/play_story.py --way tracks        # from a new game to the end of a track
 tests/play/play_story.py --way water         # from a new game over the ice pond and back
+tests/play/play_story.py --way spirits       # from a new game to the old graves, over the fen and back
 tests/play/play_story.py --way paths         # only the three answers to the old path at the farms
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 tests/play/play_story.py web --touch --size 390x800        # with fingers alone, on an upright phone

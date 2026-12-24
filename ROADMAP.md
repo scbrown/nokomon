@@ -88,6 +88,14 @@ is better left where it is.
 
 <img src="design/verification/moving/5-together.png" width="560" alt="A Mossbarrow with three small birds on its back and the player lean on a round boulder in a gap between the trees, side by side. The familiar looks on.">
 
+**Somebody who was here before.** Behind Fernwood six old stones stand in a row, and an
+Ampust counts them and comes to seven. Stand still with it, and your familiar learns to show
+who once lived or walked in the valley. They are no monsters and want nothing from you; each tells
+something that nobody living says. After dusk one of them goes over a fen where there is no way,
+and the moss holds for whoever walks behind her.
+
+<img src="design/verification/spirits/10-by-night.png" width="560" alt="A dark fen at night. A pale, see-through deer with wide antlers and a small one behind it walk between dead birches, and behind them lies a winding row of moss cushions that rise from the water only where they have walked. The player follows with the glowing familiar.">
+
 **Three gaps, and a line over each.** By day some birds on the railway bank at the farms wait
 for the wind. Send your familiar off when the grass bows, and it learns to glide. Then it can
 take a line over a gap, and you follow on foot. One gap can be crossed only in the evening.
@@ -161,7 +169,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things and gliding. The vision names talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
+| Familiar | More to learn after glowing, digging, tracking, swimming, moving heavy things, showing who was here before and gliding. The vision names talking with ancient creatures, among others. Which comes first is open. | [vision](VISION.md#the-familiar) |
 
 ## Later: March to May 2027
 

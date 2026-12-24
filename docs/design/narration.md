@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-75 lines, 5735 letters, about 7 minutes.
+80 lines, 6021 letters, about 8 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -26,6 +26,11 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/swim` | 60 | 5 | Stand still on the jetty at the ice pond, south of the town. |
 | `narration/guide/ferry` | 57 | 5 | In the evening, look out over the ice pond south of town. |
 | `narration/guide/boulder` | 59 | 5 | Lean on the boulder with the Mossbarrow, north of the path. |
+| `narration/guide/graves` | 55 | 4 | Stand still with the one who counts, in north Fernwood. |
+| `narration/guide/seventh` | 57 | 5 | Look for a seventh stone at the graves in north Fernwood. |
+| `narration/guide/at_the_mill` | 59 | 5 | After dusk, stand still before the mill wheel in Brassleaf. |
+| `narration/guide/at_the_pool` | 57 | 5 | After dusk, stand still beside the pool in east Fernwood. |
+| `narration/guide/fen` | 58 | 5 | After dusk, wait at the fen behind the graves, and follow. |
 | `narration/guide/farms` | 60 | 5 | Walk west out of Brassleaf, past the signpost, to the farms. |
 | `narration/guide/farm_folk` | 58 | 5 | Ask at the farms about the old path: farmyard and orchard. |
 | `narration/guide/old_path` | 58 | 5 | Wait for dusk in the hay at the farms. Watch the old path. |

@@ -2437,6 +2437,105 @@ sprite = "pond_hollow_tiny"
 palette = { pond_hollow = "pond_hollow_wet" }
 out = "assets/gen/pond_hollow_tiny_wet.png"
 
+# === set: spirits and the fen ===
+[[images]]
+scale = 1
+composition = "spirit_lead_sheet"
+palette = { herd = "spirit" }
+out = "assets/gen/spirits/lead_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_young_sheet"
+palette = { herd = "spirit" }
+out = "assets/gen/spirits/young_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wader_sheet"
+out = "assets/gen/spirits/wader_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wader_sheet"
+palette = { spirit_own = "spirit_floury" }
+out = "assets/gen/spirits/wader_floury_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_puller_sheet"
+out = "assets/gen/spirits/puller_sheet.png"
+
+[[images]]
+scale = 1
+composition = "spirit_wether_sheet"
+out = "assets/gen/spirits/wether_sheet.png"
+
+[[images]]
+scale = 1
+sprite = "mill_bowl"
+out = "assets/gen/spirits/mill_bowl.png"
+
+[[images]]
+scale = 1
+sprite = "fen_step"
+out = "assets/gen/spirits/fen_step.png"
+
+[[images]]
+scale = 1
+sprite = "fen_cushion"
+out = "assets/gen/spirits/fen_cushion.png"
+
+[[images]]
+scale = 1
+sprite = "fen_cotton"
+out = "assets/gen/spirits/fen_cotton.png"
+
+[[images]]
+scale = 1
+sprite = "fen_birch"
+out = "assets/gen/spirits/fen_birch.png"
+
+[[images]]
+scale = 1
+sprite = "fen_stone"
+out = "assets/gen/spirits/fen_stone.png"
+
+[[images]]
+scale = 1
+sprite = "grave_hoof"
+out = "assets/gen/spirits/grave_hoof.png"
+
+[[images]]
+scale = 1
+sprite = "grave_paw"
+out = "assets/gen/spirits/grave_paw.png"
+
+[[images]]
+scale = 1
+sprite = "grave_boot"
+out = "assets/gen/spirits/grave_boot.png"
+
+[[images]]
+scale = 1
+sprite = "grave_wing"
+out = "assets/gen/spirits/grave_wing.png"
+
+[[images]]
+scale = 1
+sprite = "grave_fish"
+out = "assets/gen/spirits/grave_fish.png"
+
+[[images]]
+scale = 1
+sprite = "grave_tail"
+out = "assets/gen/spirits/grave_tail.png"
+
+[[images]]
+scale = 1
+sprite = "grave_seventh"
+out = "assets/gen/spirits/grave_seventh.png"
+
 # === set: battle poses ===
 # One key frame for each pose, named <creature>_<pose>, then four strips of four frames.
 [[images]]

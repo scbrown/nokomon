@@ -32,7 +32,9 @@ leads to a sleeper whom nobody finds without it. An old Mirewarden at the ice po
 the town teaches it the fourth: it swims, and takes a line over deep water, on which the
 player follows. The fifth opens no new way: with a Mossbarrow it learns to move the boulder that
 everybody has walked past since the first minutes, and then other heavy things that have
-been in plain sight. At the farms an old Galewit teaches it the sixth: it glides, and takes a line over
+been in plain sight. The sixth is learned at the old graves behind Fernwood, where an
+Ampust counts one more than there are stones: from then on the familiar shows who was here
+before. At the farms an old Galewit teaches it to glide, and then it takes a line over
 three gaps, too.
 
 Words help on the way: the signpost where the path leaves the town names what lies
@@ -195,6 +197,15 @@ once, and friends in the sanctuary look towards the shelter where they are chose
 - **Nobody can be shut in:** nothing that is moved comes to lie in a way. The story needs none
   of the four, and each is saved before the first word about it. A game from before that was closed
   where one of them lies now, or in the glade, goes on beside it.
+- **Showing who was here:** the vision says that the world contains spiritual creatures, too.
+  They are somebody who has been, no monster and no fright: pale, busy with what they always
+  did, and gone when the player walks on. At certain places and hours the familiar sits down beside
+  nobody, and whoever stands still there sees them. Each tells one thing about the mill, the
+  railway, the farms or the old route that nobody living says, and the old wader at the
+  mill shows the answer about the water from another side, whichever it was. One of
+  them leads over a fen, on moss that bears only where she has just walked. Its eyes stay as pale
+  as they are. Who, where, when and why:
+  [spirits.md](spirits.md) (**Proposal**).
 - **Gliding lesson:** by day an old Galewit and its two young stand on the railway bank at the
   farms, a few steps from the road to the mill, where the wind over the fields has nowhere to
   go but up. The young can fly already; what they learn is to wait. When the player stops on the
@@ -685,6 +696,7 @@ nodes. Everything in this section is a **Proposal**; the reasons stand beside it
 | Kilnvole | a wild one comes only at night, by the entrance of the Hollow |
 | Mossbarrow | a wild one comes only in the rain, on the lower path south of the pool |
 | Mirewarden | the old one of the ice pond takes small ones across **in the evening**, once the player has read the stone there |
+| Those who were here before | the old wader from dusk until the morning, one before the cold engine in the first two minutes of the morning, one at the farms in the evening, and the first in the row on the fen from dusk until the morning, see [spirits.md](spirits.md) |
 | Frazel | by day the open door of the icehouse makes it faint, at night it does not; in the rain warm air comes in half as far |
 | Drovewyrm | sleeps at night, and does not get up for the first time then. On wet ground it is faster, and in the rain it casts its skin |
 | Hodmadross | shut by day, awake in the evening and at night. Rain wakes it, even by day, and it glides faster on wet ground |
@@ -773,7 +785,8 @@ there. The world shows it, by who is about and what grows. There is no meter and
 ## The Field Journal
 
 USE on the Field Journal in the satchel opens it: two pages for each species, two for the
-places and two for what the player has decided. Learning about creatures is worth something here,
+places, two for what the player has decided, and two for those who were here before.
+Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -808,6 +821,8 @@ because what a page says helps the next time (all of this is a **Proposal**).
   since then is not written before they have seen it (see [Habitats](#habitats)).
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
+- **Who was here before** has only those who were seen, with where and when, and what a later
+  decision has added. It never says how many there are or that somebody is missing.
 - **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the
   journal are only a first proposal for the owner, taken from their `species_text`.
 - **Older saves** know the friendships and the battles with Corin and Antlermoth from
@@ -829,6 +844,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
 | `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name`; `against_full_party`: who else comes against six; `ready_margin` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
+| `src/data/spirits/` | `SpiritDefinition` | `id`, `sort_order`, `title`, `whereabouts`, `story`, `after` (a fact) and `after_words` (what each of its values adds), `picture` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
 | `src/data/spawns/` | `SpawnDefinition` | `id`, `creature`, `position`, `whereabouts`, `home`, `lowest_level`, `highest_level`, `roams`, `return_seconds`, `after`, `always_another` |
 
@@ -1002,6 +1018,8 @@ bit for each entry of `KeyLine.KEYS`), `adaptation_glow`,
 `boulder_rolled` (0 to 3), `adaptation_move`, `glade_bird_sat` (a bird has sat on the player),
 `hollow_tree_fell` (the day on which the dead tree fell), `farms_ditch_open`,
 `nurse_log` (`left` or `broken`) and `nurse_log_day` (the day of that answer),
+`adaptation_reveal`, `graves_found`, `graves_stone_laid`, `fen_crossed`, `fen_stone_read`, and
+`spirit_seen_` with the ID of a file in `src/data/spirits/`,
 `adaptation_glide`, `glided_bank`, `glided_sand`, `glided_cleft` (the player has been over
 there), `surveyors_tin_found`, `birds_map_read`,
 `farms_found`, `landmark_mill`, `landmark_old_path`, `landmark_split_oak`,
@@ -1115,6 +1133,7 @@ var dialogue: DialogueBox
 func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
+func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where something stands now
 ```
 
 `interact` answers at once, so a feature that talks does it in a second function.
@@ -1156,7 +1175,11 @@ steps follow the play-through above:
 | The evening | as the crossing, with `pond_stone_read` and not `pond_ferry_seen` |
 | The boulder | as the evening, with `pond_ferry_seen` and not `adaptation_move` |
 | The dead tree | as the boulder, with `adaptation_move` and no `hollow_tree_fell` |
-| The farms | as the dead tree, with `hollow_tree_fell` and not `farms_found` |
+| The graves | as the dead tree, with `hollow_tree_fell` and not `adaptation_reveal` |
+| The seventh stone | as the graves, with `adaptation_reveal` and not `graves_stone_laid` |
+| The mill, or the pool | as the stone, with `graves_stone_laid` and not `spirit_seen_wader`; it names the place where the water is |
+| The fen | as that, with `spirit_seen_wader` and not `fen_crossed` |
+| The farms | the water is decided, `fen_crossed`, and not `farms_found` |
 | Both sides | `farms_found`, no `old_path_goes`, and the farmer or the orchard keeper is not heard |
 | The old path | both are heard, and not `old_path_herd_seen` |
 | The gate | the herd was seen too, and no `old_path_goes` |
@@ -1172,8 +1195,8 @@ the `ready_margin` of the encounter; `test_readiness.gd` compares it with real b
 The line for more friends tells where the nearest one is.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
-The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter, the pond, what can be moved and the farms are no part of the
-story. The guide names them once the story is over; before that, only to those who have
+The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter,
+the pond, what can be moved, the graves, the farms and the three gaps are no part of the story. The guide names them once the story is over; before that, only to those who have
 moved a stone, and then ahead of the pool and all that follows, because it is nearer and
 half done (**Proposal**). A line names an act and a place, for somebody who does not
 know the game (**Proposal**). It is true whoever is there at the moment, names no level
@@ -1216,6 +1239,10 @@ stands on its head. `limit_step` keeps the player on ground and planks, and `pul
 raft and the player along the line. A feature with water sets `is_deep` of the familiar's
 feature: where that is true the familiar swims, whoever sent it.
 
+`FenInside` with the feature `fen.gd` is the old graves and the fen, at y 17400 to 18840, with the
+light and the rain of the hour; a save made there goes on in front of it. `limit_step` asks
+`FenWalk` what bears just now.
+
 **Places stay apart.** The camera must never show two of them at once, so
 `tests/test_places_apart.gd` collects them all and fails with both names if two overlap. It
 finds them by a rule: a script below `src/world` that counts from its own `ORIGIN`, or has an
@@ -1248,8 +1275,12 @@ Measured with the fifth, with Godot 4.7.1 (texture memory after the start, with 
 | 32 looks exported | 3,625,804 bytes | 17,433 KB |
 | 32 looks from five marks | 3,099,220 bytes | 12,664 KB |
 
+The eyes and the wings of the ears were added in this way without a further look being exported.
 Putting one look together takes about 7 ms, once for each skill that is learned. The sixteen looks that
 existed before are the same pixel for pixel.
+
+While a feature has the familiar, `fly(self, place, height, pose)` puts it somewhere in the air, and
+it is drawn over whatever stands below; `call_back(self)` brings it down.
 
 **Heavy things** (`src/world/heavy_thing.gd`, `src/world/heavy_feature.gd`): `HeavyThing` holds
 the rules without nodes: what it blocks, from which side it can be pushed, and how long two
@@ -1457,6 +1488,8 @@ each of them.
 | Way through the south thicket | 1530, 936 | shelter; the clearing lies below the world |
 | Kilnvole's way home | from 1860, 500 south past the pool, and west along the lower path to 1530, 945 | shelter |
 | Way to the ice pond | 690 to 756, 1057 to 1088; sign at the end of the fence, 510, 1005 | pond; it lies below the world |
+| Way to the old graves | 1695 to 1755, 0 to 51; stone at 1776, 102 | fen; it lies below the world |
+| Those who were here before | 828, 303 at the mill, with a bowl at 867, 312, or 1605, 720 in the pool; 84, 555 on the rails; source pixels 1186, 206 of the farms | spirits |
 | Old stump | 1335, 288; the way in at 1335, 309 | tunnel; the den lies below the world |
 | Buried things | 900, 627; 1128, 339; 1593, 198; 1824, 378; 2250, 768 | buried |
 | Path out of town | 1014, 500; beside it at 1014, 603 | rival, west of where the Mossling lives; he stands beside the path once he is beaten |
@@ -1698,8 +1731,11 @@ wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.
   whoever goes through the bushes to Kilnvole hears `world/leaves`.
   At the ice pond the full pool is heard, planks sound like the clinic's floor, and whoever
   goes into the water is heard as `world/snag`, a little higher.
-  Whatever heavy rolls or falls is `world/snag`, a little lower. What the familiar learns
-  has one sound for all of it, so moving adds no file.
+  Whatever heavy rolls or falls is `world/snag`, a little lower. The familiar's fifth skill
+  has the sound of the other four, so it adds no file.
+  At the old graves it is the slow drip of the choked pool. What the familiar learns there,
+  the seventh stone and those who are seen have the sounds of the glow, of a landmark and of the
+  herd, each deeper, so none of them adds a file.
   One place fades out while the next fades in, for 1.5 seconds.
 - **Rain and night** lie over the place, each as loud as the clock says (`heard_in()` in
   `hearing.gd`, all of it **Proposal**): `rain_light`, and `rain_strong` on top of it while

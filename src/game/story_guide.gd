@@ -32,6 +32,11 @@ const CROSSING := &"crossing"
 const FERRY := &"ferry"
 const BOULDER := &"boulder"
 const DEAD_TREE := &"dead_tree"
+const GRAVES := &"graves"
+const SEVENTH := &"seventh"
+const AT_THE_MILL := &"at_the_mill"
+const AT_THE_POOL := &"at_the_pool"
+const FEN := &"fen"
 const FARMS := &"farms"
 const FARM_FOLK := &"farm_folk"
 const OLD_PATH := &"old_path"
@@ -68,6 +73,11 @@ const LINES: Dictionary[StringName, String] = {
 	FERRY: "In the evening, look out over the ice pond south of town.",
 	BOULDER: "Lean on the boulder with the Mossbarrow, north of the path.",
 	DEAD_TREE: "Push the leaning tree with {name}, south in the Hollow.",
+	GRAVES: "Stand still with the one who counts, in north Fernwood.",
+	SEVENTH: "Look for a seventh stone at the graves in north Fernwood.",
+	AT_THE_MILL: "After dusk, stand still before the mill wheel in Brassleaf.",
+	AT_THE_POOL: "After dusk, stand still beside the pool in east Fernwood.",
+	FEN: "After dusk, wait at the fen behind the graves, and follow.",
 	FARMS: "Walk west out of Brassleaf, past the signpost, to the farms.",
 	FARM_FOLK: "Ask at the farms about the old path: farmyard and orchard.",
 	OLD_PATH: "Wait for dusk in the hay at the farms. Watch the old path.",
@@ -107,6 +117,8 @@ static func step(party: Array[CreatureInstance], world_state: WorldState) -> Str
 			left = _swimming(world_state)
 		if left.is_empty():
 			left = _moving(world_state)
+		if left.is_empty():
+			left = _remembering(world_state)
 		return _farms(world_state) if left.is_empty() else left
 	# Nobody has to battle on the way to the sluice.
 	if world_state.get_fact(&"guardian_calmed"):
@@ -190,6 +202,18 @@ static func _moving(world_state: WorldState) -> StringName:
 	return &"" if world_state.get_fact(&"hollow_tree_fell", 0) > 0 else DEAD_TREE
 
 
+## What is left of learning to see who was here before, and of where that leads, or empty.
+## One of them is named, where the water is now; the others are for whoever looks around.
+static func _remembering(world_state: WorldState) -> StringName:
+	if not world_state.get_fact(Familiar.REVEAL_FACT):
+		return GRAVES
+	if not world_state.get_fact(&"graves_stone_laid"):
+		return SEVENTH
+	if not world_state.get_fact(&"spirit_seen_wader"):
+		return AT_THE_POOL if WaterDecision.made(world_state) == WaterDecision.POOL else AT_THE_MILL
+	return &"" if world_state.get_fact(&"fen_crossed") else FEN
+
+
 ## The farms are no part of the story either, so they come last. Whoever has been there
 ## hears both sides, watches the old path and decides, then finds the places worth finding,
 ## and last lets the water run.
@@ -204,6 +228,7 @@ static func _farms(world_state: WorldState) -> StringName:
 	if not FarmsLayout.LANDMARKS.all(is_found):
 		return LANDMARKS
 	return _gliding(world_state) if world_state.get_fact(&"farms_ditch_open") else DITCH
+
 
 
 ## What is left of learning to glide, and of what nobody reaches without it, or free play.
