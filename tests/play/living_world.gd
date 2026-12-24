@@ -536,7 +536,9 @@ func lean_on_the_boulder() -> String:
 				if stage == 1:
 					await player.take("from-the-wrong-side")
 				await hands.finish_talking()
-			hands._hold(Vector2.LEFT if boulder._beat == Boulder.Beat.LEAN else Vector2.ZERO)
+			# Whoever stands too low walks past under it instead of leaning on it.
+			var aside := Vector2.UP if hands.world.player.position.y > Boulder.OUTSIDE.y else Vector2.ZERO
+			hands._hold(aside + (Vector2.LEFT if boulder._beat == Boulder.Beat.LEAN else Vector2.ZERO))
 			await hands.frame()
 		hands.let_go()
 		if boulder.rolled() == stage:
