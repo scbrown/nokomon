@@ -24,6 +24,12 @@ a talk. **None of these files is
 in the repository or in the game.** The same prompt gives another sound each time, so
 `made.json`, which stays beside the files, also has the hash of each.
 
+[`new_pieces.json`](new_pieces.json) is a plan, and **nothing has been asked for with it yet**:
+the twenty sounds of the newer pieces of the world, such as the dog, those who once were and the
+moss on the fen. `length` is how long the game's own sound is, `heard` says in one sentence what
+is heard, and `prompt` is that sentence and how it should be recorded. `seconds` is what the
+service is asked for, at least half a second. `calls/tarrier` is in no list yet.
+
 Fifteen sounds of the game have no sample and keep their own:
 
 - **What is a melody today,** because the service makes no music for this game:

@@ -13,6 +13,8 @@ extends WorldFeature
 
 ## Something rolls or gives way.
 signal moved
+## Somebody leans on it, and it does not move.
+signal held
 
 const SPECIES := &"mossbarrow"
 ## World facts: how often the boulder has rolled on, 0 to 3, and that a bird has sat down
@@ -224,6 +226,8 @@ func _physics_process(delta: float) -> void:
 		_words.pass_time(delta)
 		if not is_open() and is_barrow_here() and _rolling < 0.0:
 			_lean_along(delta)
+		elif not is_open() and _rolling < 0.0:
+			_feel(delta, thing.is_pushed(world.player.position, world.player.velocity))
 		elif is_open() and _rolling < 0.0:
 			_walk_home(delta)
 			_wait_for_a_bird(delta)
@@ -262,12 +266,18 @@ func _lean_along(delta: float) -> void:
 	# The last time takes three.
 	if rolled() == GONE.size() - 2 and not is_beside:
 		together = false
+	_feel(delta, pushes and not together)
 	var gives := thing.lean(delta, together)
 	_boulder.offset.x = -_boulder.texture.get_width() / 2.0 - (int(thing.leaned / HeavyFeature.ROCK_SECONDS) % 2 if together else 0)
 	if gives:
 		_give_way()
 	else:
 		_say(pushes, together)
+
+
+func _feel(delta: float, in_vain: bool) -> void:
+	if thing.holds(delta, in_vain):
+		held.emit()
 
 
 ## It leans, rests and leans again, and stops when the birds are up.
