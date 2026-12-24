@@ -1,0 +1,271 @@
+extends SceneTree
+## In a window that is higher than wide every screen of the game has another arrangement:
+## nothing is cut off or covered, the letters are large enough, and the backdrop of a
+## battle is there once. Turning the window in the middle of something loses nothing.
+
+const SIZES: Array[Vector2i] = [Vector2i(390, 800), Vector2i(360, 640), Vector2i(1170, 2532), Vector2i(700, 1000)]
+## A capital of the smallest letters, in screen pixels at 390 x 800. It was about five.
+const LOWEST_CAPITAL := 6.0
+const LONGEST_NAME := "Mothwickling"
+
+var failures := 0
+var _main: Main
+var _size: Vector2i
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	root.min_size = Vector2i.ZERO
+	_test_shapes()
+	await _test_start_menu()
+	_main = load("res://src/main/main.tscn").instantiate()
+	_main.session.world_state.set_fact(&"familiar_name", LONGEST_NAME)
+	root.add_child(_main)
+	for index in GameSession.MAX_PARTY_SIZE - 1:
+		_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 6, LONGEST_NAME))
+	for size in SIZES:
+		await _resize(size)
+		_expect(root.get_visible_rect().size.x >= PixelView.UPRIGHT_LAYOUT.x and root.get_visible_rect().size.y >= PixelView.UPRIGHT_LAYOUT.y, "the interface has its room: %s" % root.get_visible_rect())
+		await _test_world()
+		await _test_talks()
+		await _test_screens()
+	await _test_battle()
+	await _test_turning()
+	_main.free()
+	print("upright: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _test_shapes() -> void:
+	_expect(PixelView.layout_for(Vector2(390, 800)) == PixelView.UPRIGHT_LAYOUT, "upright")
+	for wide: Vector2 in [Vector2(480, 270), Vector2(1000, 700), Vector2(700, 700)]:
+		_expect(PixelView.layout_for(wide) == PixelView.LAYOUT, "wide: %s" % wide)
+	# The smallest windows that are allowed still have whole letters.
+	for window: Vector2i in [PixelView.SMALLEST_WINDOW, PixelView.SMALLEST_UPRIGHT, Vector2i(390, 800)]:
+		_expect(PixelView.interface_scale(PixelView.fit(window, PixelView.layout_for(window))) == PixelView.HALF, "whole letters at %s" % window)
+		_expect(PixelView.battle_pixel(window, BattleLayout.for_window(window).view) == 1.0, "and in a battle at %s" % window)
+
+
+func _test_start_menu() -> void:
+	var folder := DirAccess.create_temp("nokomon_test_upright")
+	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
+	menu.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+	root.add_child(menu)
+	for size in SIZES:
+		await _resize(size)
+		_check(menu, "start menu")
+	menu.free()
+
+
+func _test_world() -> void:
+	for by_touch: bool in [false, true]:
+		Prompts.use_device(Prompts.Device.TOUCH if by_touch else Prompts.Device.KEYS, self)
+		for hint: String in StoryGuide.LINES.values():
+			_main.notice.text = hint.replace("{name}", LONGEST_NAME)
+			await _settle()
+			_check(_main.get_node("Interface/Hud"), "world")
+			var places: Array[Rect2] = [_main.notice.get_global_rect(), _main.prompt.get_global_rect()]
+			if by_touch:
+				_expect(_main.touch_controls.visible, "the controls show")
+				places.append(_main.touch_controls._ring.get_global_rect())
+				for button: TextureRect in _main.touch_controls._buttons.values():
+					places.append(button.get_global_rect())
+			for index in places.size():
+				_expect(root.get_visible_rect().encloses(places[index]), "%s is on the screen" % places[index])
+				for other in index:
+					_expect(not places[index].intersects(places[other]), "%d and %d are apart, by touch: %s" % [index, other, by_touch])
+	Prompts.use_device(Prompts.Device.KEYS, self)
+
+
+func _test_talks() -> void:
+	var box := _main.dialogue
+	box.say("Corin Vale", [WaterDecision.rival_lines(WaterDecision.POOL)[1]])
+	await _settle()
+	_check(box, "talk")
+	_expect(not _main.prompt.visible, "the line with the keys is not behind it")
+	_expect(box.get_child(0).get_global_rect().position.y > root.get_visible_rect().size.y / 2, "the talk leaves the upper half free")
+	box._answered.emit(-1)
+	box.choose("Send the water back to the pool? The mill will stand still for good.", ["Not yet", "Yes, back to the pool"])
+	await _settle()
+	_check(box, "choice")
+	box._answered.emit(0)
+	box.ask("%s is your friend now. What will you call it?" % LONGEST_NAME, LONGEST_NAME)
+	await _settle()
+	_check(box, "name")
+	box._answered.emit(-1)
+	await _settle()
+	var naming := NamingBox.new()
+	box.get_parent().add_child(naming)
+	naming.ask("What will you call it?", LONGEST_NAME, Familiar.PORTRAITS[""])
+	await _settle()
+	_check(naming, "naming the familiar")
+	naming.free()
+
+
+func _test_screens() -> void:
+	var party := _main.party_screen
+	party.open_party()
+	await _settle()
+	_check(party, "party")
+	for open: Callable in [party._open_moves, party._open_outfit]:
+		party._show_actions()
+		open.call()
+		await _settle()
+		_check(party, "moves and outfit")
+	party.open_sanctuary()
+	await _settle()
+	_check(party, "sanctuary")
+	_main._close_party()
+	_main._open_inventory()
+	for category in InventoryScreen.CATEGORIES:
+		_main.inventory._on_category_pressed(category)
+		await _settle()
+		_check(_main.inventory, "satchel")
+	_main._close_inventory()
+	_main.journal.open()
+	for page in _main.journal.page_count():
+		_main.journal.turn_to(page)
+		await _settle()
+		_check(_main.journal, "journal")
+	_main.journal.hide()
+	_main._update_player_input()
+	_main.pause.open()
+	await _settle()
+	_check(_main.pause, "pause")
+	_main.pause._resume()
+
+
+func _test_battle() -> void:
+	var battle := _main.battle
+	Engine.time_scale = 30.0
+	for kind: BattleState.Kind in [BattleState.Kind.WILD, BattleState.Kind.RIVAL]:
+		await _resize(SIZES[0])
+		_main.session.heal_party()
+		_main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 1)] as Array[CreatureInstance], kind)
+		await _until_choice()
+		for size in SIZES:
+			await _resize(size)
+			for open: Callable in [battle._open_party, battle._open_replacements, battle._open_techniques, battle._open_commands]:
+				open.call()
+				await _settle()
+				_check(battle, "battle")
+				_check_battle(battle)
+		battle._chosen.emit(battle.state.available_actions(0)[0])
+		while battle.visible:
+			if battle.menu.get_child_count() > 0:
+				battle._chosen.emit(battle.state.available_actions(0)[0])
+			await process_frame
+		while not _main.world.player.input_enabled:
+			await _settle()
+			_check(_main.progress, "after the battle")
+			_main.progress._advance()
+			_main.dialogue._answered.emit(0)
+	Engine.time_scale = 1.0
+
+
+## Buttons, cards and creatures lie apart, and the backdrop is no wider than its picture.
+func _check_battle(battle: BattleScreen) -> void:
+	var places: Array[Rect2] = [battle.cards[0].get_global_rect(), battle.cards[1].get_global_rect()]
+	for button: Control in battle.menu.get_children():
+		places.append(button.get_global_rect())
+	for index in places.size():
+		_expect(root.get_visible_rect().encloses(places[index]), "battle: %s is on the screen" % places[index])
+		for other in index:
+			_expect(not places[index].intersects(places[other]), "battle: %d and %d are apart" % [index, other])
+	var pixel: float = battle._view.get_global_transform().get_scale().x
+	var shown: Rect2 = battle._field.get_global_rect()
+	_expect(shown.size.y <= BattleLayout.BACKDROP.y * pixel + 1, "the backdrop is not repeated")
+	_expect(shown.size.x + 1 >= root.get_visible_rect().size.x or shown.size.x >= battle._layout.view.x * pixel, "and as wide as the view")
+	for side in 2:
+		var feet: Vector2 = battle.actors[side].global_position
+		_expect(shown.has_point(feet), "creature %d stands in the picture" % side)
+		_expect(not places.any(func(place: Rect2) -> bool: return place.has_point(feet)), "and not behind a button")
+
+
+## The same choice stays open, with the focus where it was.
+func _test_turning() -> void:
+	var battle := _main.battle
+	_main.session.heal_party()
+	_main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"cindervole"), 1)] as Array[CreatureInstance], BattleState.Kind.WILD)
+	await _until_choice()
+	(battle.menu.get_node("Switch") as Button).grab_focus()
+	await _resize(Vector2i(1280, 720))
+	_expect(battle._layout == BattleLayout.wide and root.gui_get_focus_owner().name == "Switch", "the commands, turned")
+	battle._open_party()
+	await _resize(Vector2i(390, 800))
+	_expect(battle._layout == BattleLayout.upright and battle.menu.has_node("Party5"), "the list, turned back")
+	battle._go_back.call()
+	battle._chosen.emit(BattleAction.withdraw())
+	while battle.visible:
+		await process_frame
+	await _settle()
+	_main.party_screen.open_party()
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(390, 800), Vector2i(640, 360)]:
+		await _resize(size)
+		_check(_main.party_screen, "party, turned")
+	_main._close_party()
+
+
+## Everything with words on this screen lies in the window, and none are cut.
+func _check(screen: Node, what: String) -> void:
+	var window := root.get_visible_rect().grow(0.5)
+	for control: Control in screen.find_children("*", "Control", true, false):
+		if not control.is_visible_in_tree() or not (control is Label or control is Button) or control.text.is_empty():
+			continue
+		var area := control.get_global_rect()
+		if _in_list(control):
+			_expect(area.position.x >= 0 and area.end.x <= window.end.x, "%s: '%s' at %s" % [what, control.text, area])
+		else:
+			_expect(window.encloses(area), "%s: '%s' at %s of %s" % [what, control.text, area, window.size])
+		var font: FontFile = control.get_theme_font("font")
+		var size: int = control.get_theme_font_size("font_size")
+		var drawn := (root.get_final_transform() * control.get_global_transform_with_canvas()).get_scale().y
+		var glyph := font.get_glyph_index(font.fixed_size, "H".unicode_at(0), 0)
+		var capital: float = font.get_glyph_size(0, Vector2i(font.fixed_size, 0), glyph).y * size / font.fixed_size * drawn
+		_expect(capital >= LOWEST_CAPITAL, "%s: '%s' has capitals of %.1f" % [what, control.text, capital])
+		if control is Label:
+			_expect(control.get_visible_line_count() == control.get_line_count(), "%s: all lines of '%s'" % [what, control.text])
+			if control.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				continue
+			var words := font.get_multiline_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			_expect(words <= control.size.x + 1, "%s: '%s' takes %d of %d" % [what, control.text, words, control.size.x])
+		else:
+			var style: StyleBox = control.get_theme_stylebox("normal")
+			var words := font.get_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			_expect(words <= control.size.x - style.content_margin_left - style.content_margin_right + 1, "%s: button '%s' takes %d of %d" % [what, control.text, words, control.size.x])
+	for panel: PanelContainer in screen.find_children("*", "PanelContainer", true, false):
+		if panel.is_visible_in_tree() and not _in_list(panel):
+			_expect(window.encloses(panel.get_global_rect()), "%s: a frame at %s of %s" % [what, panel.get_global_rect(), window.size])
+
+
+## A list can be scrolled.
+func _in_list(control: Control) -> bool:
+	var parent := control.get_parent()
+	while parent != null and not parent is ScrollContainer:
+		parent = parent.get_parent()
+	return parent != null
+
+
+func _until_choice() -> void:
+	while _main.battle.menu.get_child_count() == 0:
+		await process_frame
+
+
+func _resize(size: Vector2i) -> void:
+	_size = size
+	root.size = size
+	await _settle()
+
+
+func _settle() -> void:
+	for frame in 4:
+		await process_frame
+
+
+func _expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL at %d x %d: %s" % [_size.x, _size.y, label])

@@ -44,6 +44,10 @@ const RULE: Texture2D = preload("res://assets/gen/satchel_rule.png")
 const PIXEL := 3
 
 const IRON := Color("#172422")
+## The pockets stand in one column, or in rows above the items.
+const POCKET := Vector2(222, 90)
+const POCKET_UPRIGHT := Vector2(196, 90)
+const POCKETS_IN_A_ROW := 3
 
 var _model := InventoryModel.new()
 var _current_category: InventoryItemDefinition.Category = InventoryItemDefinition.Category.TOOLS
@@ -53,7 +57,13 @@ var _category_buttons: Array[Button] = []
 var _category_counts: Array[Label] = []
 var _item_buttons: Array[Button] = []
 
-var _category_list: VBoxContainer
+var _body: BoxContainer
+var _category_list: GridContainer
+var _category_panel: Control
+var _footer: BoxContainer
+var _second_footer: Control
+var _title_hints: PromptLabel
+var _header: BoxContainer
 var _items_title: Label
 var _item_list: VBoxContainer
 var _detail_icon: TextureRect
@@ -73,6 +83,7 @@ func _ready() -> void:
 		_model.add_item(definition, STARTING_QUANTITIES.get(definition.id, 0))
 	_model.changed.connect(contents_changed.emit)
 	_build_interface()
+	Upright.follow(self, _arrange)
 	_refresh_all()
 	call_deferred("_focus_first_item")
 	# A hidden button cannot keep the focus, and a gamepad needs one to start from.
@@ -118,14 +129,39 @@ func _build_interface() -> void:
 
 	page.add_child(_build_header())
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_body = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
-	body.add_child(_build_category_panel())
+	_category_panel = _build_category_panel()
+	body.add_child(_category_panel)
 	body.add_child(_build_item_panel())
 	body.add_child(_build_detail_panel())
 	page.add_child(_build_footer())
+	_second_footer = PanelContainer.new()
+	_second_footer.custom_minimum_size.y = 54
+	_second_footer.theme_type_variation = &"FooterStrap"
+	page.add_child(_second_footer)
+
+
+## Upright, what happened needs a line of its own, below the buttons.
+func _arrange(upright: bool) -> void:
+	_body.vertical = upright
+	_category_panel.custom_minimum_size.x = 0 if upright else 264
+	_category_list.columns = POCKETS_IN_A_ROW if upright else 1
+	for button in _category_buttons:
+		button.custom_minimum_size = POCKET_UPRIGHT if upright else POCKET
+	_status_label.reparent(_second_footer if upright else _footer, false)
+	_second_footer.visible = upright
+	if upright:
+		_title_hints.reparent(_footer, false)
+		_footer.move_child(_title_hints, 0)
+		_title_hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		_footer.move_child(_status_label, 0)
+		_title_hints.reparent(_header, false)
+		_title_hints.size_flags_horizontal = Control.SIZE_FILL
 
 
 func _build_header() -> Control:
@@ -135,6 +171,7 @@ func _build_header() -> Control:
 	panel.theme_type_variation = &"HeaderStrap"
 
 	var row := HBoxContainer.new()
+	_header = row
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)
 
@@ -147,6 +184,7 @@ func _build_header() -> Control:
 	row.add_child(title)
 
 	var hints := PromptLabel.new()
+	_title_hints = hints
 	hints.theme_type_variation = &"BrassLabel"
 	hints.show_prompt("{page_previous} / {page_next}  POCKET    {ui_accept}  CHOOSE", "", "TAP  CHOOSE")
 	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -156,18 +194,18 @@ func _build_header() -> Control:
 
 func _build_category_panel() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 264
 	panel.theme_type_variation = &"LeatherFrame"
 
-	_category_list = VBoxContainer.new()
-	_category_list.add_theme_constant_override("separation", 6)
+	_category_list = GridContainer.new()
+	_category_list.add_theme_constant_override("h_separation", 6)
+	_category_list.add_theme_constant_override("v_separation", 6)
 	panel.add_child(_category_list)
 
 	for index in CATEGORIES.size():
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(222, 90)
 		button.text = InventoryItemDefinition.category_name(CATEGORIES[index])
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.theme_type_variation = &"PocketButton"
 		button.add_child(make_button_picture(CATEGORY_ICONS[index], 15))
 		var count := make_tag()
@@ -183,6 +221,7 @@ func _build_item_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 430
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.theme_type_variation = &"PaperFrame"
 
 	var column := VBoxContainer.new()
@@ -280,6 +319,7 @@ func _build_footer() -> Control:
 	panel.theme_type_variation = &"FooterStrap"
 
 	var row := HBoxContainer.new()
+	_footer = row
 	row.add_theme_constant_override("separation", 20)
 	panel.add_child(row)
 

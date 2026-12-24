@@ -11,7 +11,7 @@ const TALL := &"tall_things"
 const SEEN := &"always_seen"
 ## Source pixels. Whatever is lower hides nobody.
 const LOWEST := 24
-const OPACITY := 0.4
+const OPACITY := 0.3
 ## Opacity that comes or goes in a second.
 const FADE_SPEED := 5.0
 ## Points of a body that are looked at, and how many of them may be covered.

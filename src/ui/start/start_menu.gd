@@ -23,8 +23,6 @@ var _message: Label
 
 
 func _ready() -> void:
-	if not OS.has_feature("web"):
-		get_window().min_size = Vector2i(640, 360)
 	if store == null and get_tree().current_scene == self:
 		store = SaveStore.new()
 	assert(store != null)
@@ -113,7 +111,12 @@ func _play() -> void:
 
 func _build_interface() -> void:
 	var column := VBoxContainer.new()
-	column.position = CORNER
+	# Upright, it stands in the middle.
+	Upright.follow(self, func(upright: bool) -> void:
+		column.position = CORNER
+		if upright:
+			column.position.x = roundf((size.x - WIDTH) / 2)
+	)
 	column.custom_minimum_size.x = WIDTH
 	column.add_theme_constant_override("separation", 24)
 	add_child(column)

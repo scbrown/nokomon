@@ -15,6 +15,7 @@ const MAX_LENGTH := 12
 const COLUMNS := 9
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ'"
 const KEY_SIZE := Vector2(80, 60)
+const KEY_SIZE_UPRIGHT := Vector2(64, 72)
 const STICK_THRESHOLD := 0.5
 const HINTS: Array[String] = [
 	"TYPE, OR PICK LETTERS WITH THE ARROWS AND {ui_accept}",
@@ -39,6 +40,7 @@ var _stick := Vector2i.ZERO
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
+	Upright.follow(self, _arrange)
 	hide()
 
 
@@ -254,6 +256,11 @@ func _build_interface() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint = _add_label(column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _arrange(upright: bool) -> void:
+	for button in _letters:
+		button.custom_minimum_size = KEY_SIZE_UPRIGHT if upright else KEY_SIZE
 
 
 func _add_label(parent: Control, look: StringName) -> PromptLabel:

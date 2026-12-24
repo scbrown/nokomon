@@ -37,7 +37,7 @@ func _run() -> void:
 ## A tall tree of the wood.
 func _tree() -> Vector2:
 	for thing: Node2D in get_nodes_in_group(SeeThrough.TALL):
-		if thing is Sprite2D and thing.texture.get_height() > 85 and Rect2(1100, 500, 400, 500).has_point(thing.global_position):
+		if thing is Sprite2D and thing.texture.get_height() > 80 and Rect2(1300, 1000, 100, 200).has_point(thing.global_position):
 			return thing.global_position
 	return Vector2.ZERO
 

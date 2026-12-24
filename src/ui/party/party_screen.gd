@@ -44,9 +44,14 @@ var _item: InventoryItemDefinition
 ## The first of two cards that change places, or null.
 var _picked: PartyCard
 
+var _top: BoxContainer
+var _body: BoxContainer
 var _title: Label
 var _count: Label
 var _status: Label
+var _hints: PromptLabel
+var _footer: BoxContainer
+var _second_footer: BoxContainer
 var _cards: Array[PartyCard] = []
 var _familiar_card: FamiliarCard
 var _side: VBoxContainer
@@ -58,6 +63,7 @@ var _note: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
+	Upright.follow(self, _arrange)
 	hide()
 
 
@@ -651,7 +657,8 @@ func _build_interface() -> void:
 	page.add_theme_constant_override("separation", 14)
 	margin.add_child(page)
 
-	var top := HBoxContainer.new()
+	var top := BoxContainer.new()
+	_top = top
 	top.add_theme_constant_override("separation", 14)
 	page.add_child(top)
 	var header := _add_strap(top, &"HeaderStrap", 72)
@@ -663,9 +670,11 @@ func _build_interface() -> void:
 	_familiar_card = FamiliarCard.new()
 	_familiar_card.focus_entered.connect(_select.bind(FAMILIAR))
 	_familiar_card.pressed.connect(_on_familiar_pressed)
+	_familiar_card.custom_minimum_size.y = 72
 	top.add_child(_familiar_card)
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_body = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
@@ -690,21 +699,31 @@ func _build_interface() -> void:
 
 	var right := PanelContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.theme_type_variation = &"GreenFrame"
 	body.add_child(right)
 	_side = VBoxContainer.new()
 	_side.add_theme_constant_override("separation", 4)
 	right.add_child(_side)
 
-	var footer := _add_strap(page, &"FooterStrap", 54)
-	_status = _add_strap_label(footer, &"Label")
+	_footer = _add_strap(page, &"FooterStrap", 54)
+	_status = _add_strap_label(_footer, &"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var hints := PromptLabel.new()
-	hints.theme_type_variation = &"BrassLabel"
-	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hints.show_prompt(HINTS, "", "TAP  CHOOSE")
-	footer.add_child(hints)
+	_hints = PromptLabel.new()
+	_hints.theme_type_variation = &"BrassLabel"
+	_hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hints.show_prompt(HINTS, "", "TAP  CHOOSE")
+	_footer.add_child(_hints)
+	_second_footer = _add_strap(page, &"FooterStrap", 54)
+
+
+## Upright, the keys need a line of their own.
+func _arrange(upright: bool) -> void:
+	_top.vertical = upright
+	_body.vertical = upright
+	_hints.reparent(_second_footer if upright else _footer, false)
+	_second_footer.get_parent_control().visible = upright
 
 
 func _add_strap(parent: Control, look: StringName, height: int) -> HBoxContainer:

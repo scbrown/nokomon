@@ -30,8 +30,6 @@ var _item_result_shown := false
 
 
 func _ready() -> void:
-	if not OS.has_feature("web"):
-		get_viewport().get_window().min_size = Vector2i(640, 360)
 	inventory.hide()
 	inventory.close_requested.connect(_close_inventory)
 	inventory.item_action_requested.connect(_on_item_action_requested)

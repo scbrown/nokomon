@@ -98,14 +98,13 @@ func _play(goes_to: String) -> void:
 
 
 func _lay_ground_below() -> Node2D:
-	var ground := ColorRect.new()
-	ground.color = FLOOR
-	ground.position = Vector2(0, ExplorationWorld.WORLD_SIZE.y)
-	ground.size = Vector2(ExplorationWorld.HOLLOW_X, BELOW)
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layer := Node2D.new()
 	layer.z_index = WorldScenery.GROUND_Z - 1
-	layer.add_child(ground)
+	var world_size := Vector2(ExplorationWorld.WORLD_SIZE)
+	layer.draw.connect(func() -> void:
+		layer.draw_rect(Rect2(0, world_size.y, world_size.x, BELOW), NIGHT)
+		layer.draw_rect(Rect2(0, world_size.y, ExplorationWorld.HOLLOW_X, BELOW), FLOOR)
+	)
 	add_child(layer)
 	return layer
 
@@ -146,15 +145,16 @@ func _build_cover() -> void:
 	dialogue.get_parent().move_child(_cover, dialogue.get_index())
 
 
-## The party side by side, and the familiar below them.
+## The party side by side, or in two rows, and the familiar below them.
 func _show_party() -> void:
 	_party = VBoxContainer.new()
 	_party.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_party.offset_top = 24
 	_party.add_theme_constant_override("separation", 6)
 	_cover.add_child(_party)
-	var row := HFlowContainer.new()
-	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	var row := GridContainer.new()
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.columns = 3 if Upright.is_upright(_cover.size) else GameSession.MAX_PARTY_SIZE
 	row.add_theme_constant_override("h_separation", 9)
 	_party.add_child(row)
 	for creature in session.party:

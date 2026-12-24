@@ -47,7 +47,7 @@ func _test_sizes() -> void:
 	]:
 		var window: Vector2 = expected[0]
 		_expect(PixelView.world_pixel(window, PixelView.fit(window, LAYOUT), world) == expected[1], "world at %s" % window)
-		_expect(PixelView.battle_pixel(window, BattleScreen.VIEW_SIZE) == expected[2], "battle at %s" % window)
+		_expect(PixelView.battle_pixel(window, BattleLayout.wide.view) == expected[2], "battle at %s" % window)
 
 
 func _test_start_menu() -> void:
@@ -70,11 +70,12 @@ func _test_start_menu() -> void:
 ## It has the room it was laid out for, never fewer screen pixels than the
 ## stretched layout in a small window or the plain layout in a larger one.
 func _test_interface() -> void:
-	var stretched := PixelView.fit(_size, LAYOUT)
+	var layout := Vector2(PixelView.layout_for(_size))
+	var stretched := PixelView.fit(_size, layout)
 	var drawn := PixelView.drawn_scale(root)
 	var room := root.get_visible_rect().size
-	_expect(room.x >= LAYOUT.x and room.y >= LAYOUT.y, "the interface fits: %s" % room)
-	_expect(drawn.x > minf(stretched, 1.0) - 0.002, "the words stay large enough: %s" % drawn)
+	_expect(room.x >= layout.x and room.y >= layout.y, "the interface fits: %s" % room)
+	_expect(drawn.x > (0.5 if stretched < 0.6 else minf(stretched, 1.0)) - 0.002, "the words stay large enough: %s" % drawn)
 	if stretched >= 1.0:
 		# Godot rounds the size of the layout, which moves an edge by a pixel at most.
 		var error := (drawn * InventoryScreen.PIXEL).round() - drawn * InventoryScreen.PIXEL
@@ -149,7 +150,7 @@ func _test_battle() -> void:
 			var view := _on_screen(_main.battle._view)
 			if minf(_size.x, _size.y) >= 360 and _size.x > _size.y:
 				_expect(view.get_scale().distance_to(view.get_scale().round()) < 0.002, "battle: the backdrop has whole pixels")
-			var shown := view * Rect2(Vector2.ZERO, BattleScreen.VIEW_SIZE)
+			var shown := view * Rect2(Vector2.ZERO, BattleLayout.for_window(_size).view)
 			_expect(Rect2(Vector2.ZERO, _size).grow(1.0).encloses(shown), "battle: nothing is cut off: %s" % shown)
 			_expect(shown.size.x > _size.x * 0.6 or shown.size.y > _size.y * 0.6, "battle: it is not lost in the window: %s" % shown)
 

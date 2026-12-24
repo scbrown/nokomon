@@ -5,24 +5,14 @@ extends Control
 
 signal _chosen(action: BattleAction)
 
-const VIEW_SIZE := Vector2(640, 360)
 const PLAYER := BattleState.PLAYER
 const OPPONENT := BattleState.OPPONENT
-const FEET: Array[Vector2] = [Vector2(170, 222), Vector2(462, 183)]
-const CARDS: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
-## The commands, or the events while they are played.
-const ROW := Rect2(18, 305, 604, 47)
-## Beside the player's card: what the opponent is about to do and what a command
-## does. The lists cover it.
-const HINT := Rect2(232, 247, 390, 52)
-const LIST := Rect2(232, 206, 390, 146)
-## Under the player's card while a list is open.
-const BACK := Rect2(18, 305, 206, 47)
+## Around the view, where the window has room for more.
+const NIGHT := Color("#172422")
 const BUBBLE := Vector2(28, 32)
 ## The one rival of the prototype. His picture shows who sends the creatures.
 const RIVAL_NAME := "Corin Vale"
 const RIVAL_PICTURE := "res://assets/gen/corin_portrait.png"
-const RIVAL_FRAME := Rect2(516, 14, 106, 104)
 const RIVAL_SECONDS := 0.25
 
 ## How long a line stays: this long, and longer for each letter.
@@ -37,10 +27,9 @@ const HP_SECONDS := 0.6
 const RESULTS_OF_INSTINCT: Array[StringName] = [
 	&"heal", &"stage", &"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready",
 ]
-## The brass tag that calls a friend: how long it flies, how high, and from where.
+## The brass tag that calls a friend: how long it flies, and how high.
 const TAG_SECONDS := 0.24
 const TAG_HEIGHT := 40.0
-const TAG_FROM: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
 const TAG_SIZE := 12
 ## Where a creature leaps from when it comes in: called by a tag, out of the wild, or
 ## as the guardian, whose landing shakes the ground.
@@ -73,7 +62,10 @@ var _kind := BattleState.Kind.WILD
 var _parties: Array[Array] = [[], []]
 var _names: Array[String] = ["", ""]
 var _satchel: InventoryModel
+## Where everything stands in this window.
+var _layout := BattleLayout.wide
 var _view: Control
+var _field: Control
 var _backdrop: TextureRect
 var _rival: NinePatchRect
 var _message: NinePatchRect
@@ -91,21 +83,26 @@ var _shake_tween: Tween
 var _skips := false
 ## Reopens the commands from a list; empty when there is no way back.
 var _go_back := Callable()
+## Opens the present choice again, when the window has got another shape.
+var _open_again := Callable()
 
 
 func _ready() -> void:
 	_build()
+	Upright.follow(self, _arrange)
 	hide()
 
 
 ## In the middle of the window, with whole screen pixels for its own.
 func _fit_view() -> void:
 	var window := PixelView.window_size(get_viewport())
-	var pixel := PixelView.battle_pixel(window, VIEW_SIZE)
+	var pixel := PixelView.battle_pixel(window, _layout.view)
 	var drawn := PixelView.drawn_scale(get_viewport())
 	_view.scale = Vector2.ONE * pixel / drawn
-	var corner := (window - VIEW_SIZE * pixel) / 2 + _shake * pixel
+	_view.texture_filter = PixelView.filter_at(pixel)
+	var corner := (window - _layout.view * pixel) / 2 + _shake * pixel
 	_view.position = PixelView.on_screen_pixels(corner / drawn, get_viewport())
+	_show_field((window.x / pixel - _layout.view.x) / 2)
 	for actor in actors:
 		actor.view_pixel = pixel
 
@@ -311,7 +308,7 @@ func _bring_in(side: int, tween: Tween) -> void:
 
 ## It turns twice on its way.
 func _throw_tag(progress: float, side: int) -> void:
-	var at := TAG_FROM[side].lerp(FEET[side] - Vector2(0, 8), progress) - Vector2(0, TAG_HEIGHT * sin(PI * progress))
+	var at := _layout.tag_from[side].lerp(_layout.feet[side] - Vector2(0, 8), progress) - Vector2(0, TAG_HEIGHT * sin(PI * progress))
 	_tag.position = (at - _tag.scale * TAG_SIZE / 2).round()
 	(_tag.texture as AtlasTexture).region = Rect2(TAG_SIZE * (int(progress * 8) % 4), 0, TAG_SIZE, TAG_SIZE)
 
@@ -387,6 +384,7 @@ func _is_hurried() -> bool:
 
 func _open_commands(focused := "Techniques") -> void:
 	_close_menu()
+	_open_again = _open_commands
 	_show_intent()
 	var actions := state.available_actions(PLAYER)
 	var creature := state.active(PLAYER)
@@ -396,14 +394,7 @@ func _open_commands(focused := "Techniques") -> void:
 	var instinct := _instinct_of(creature)
 	var instinct_action := _find(actions, BattleAction.Kind.MOVE, instinct.id if instinct != null else &"")
 
-	var widths := [122, 124, 98, 122, 118] if is_wild else [145, 145, 145, 0, 145]
-	var gap := 5 if is_wild else 8
-	var x := ROW.position.x
-	var places: Array[Rect2] = []
-	for width: int in widths:
-		places.append(Rect2(x, ROW.position.y, width, ROW.size.y))
-		x += width + gap if width > 0 else 0
-
+	var places := _layout.wild_commands if is_wild else _layout.commands
 	var techniques := _add_command("Techniques", "techniques", places[0])
 	techniques.hint = "Strike with one of %s's techniques." % creature.nickname
 	techniques.pressed.connect(_open_techniques)
@@ -442,8 +433,9 @@ func _open_commands(focused := "Techniques") -> void:
 
 func _open_techniques() -> void:
 	_close_menu()
+	_open_again = _open_techniques
 	_show_intent()
-	var row := Rect2(LIST.position, Vector2(LIST.size.x, 46))
+	var row := _layout.technique
 	for action in state.available_actions(PLAYER):
 		if action.kind != BattleAction.Kind.MOVE:
 			continue
@@ -454,15 +446,16 @@ func _open_techniques() -> void:
 		BattleArt.picture(button.content, BattleArt.affinity_texture(move.affinity), Vector2(12, 14))
 		BattleArt.text(button.content, move.display_name, Vector2(36, 6), BattleArt.CREAM)
 		BattleArt.text_right(button.content, "%s, power %d" % [move.affinity, move.power], Vector2(row.size.x - 14, 6), BattleArt.MINT)
-		BattleArt.text(button.content, move.description, Vector2(36, 22), BattleArt.MINT)
+		BattleArt.text(button.content, move.description, Vector2(36, 22), BattleArt.MINT, row.size - Vector2(48, 26))
 		button.pressed.connect(_chosen.emit.bind(action))
-		row.position.y += 50
+		row.position.y += _layout.technique_step
 	_add_back("Techniques")
 	(menu.get_child(0) as BattleButton).grab_focus()
 
 
 func _open_party() -> void:
 	_close_menu()
+	_open_again = _open_party
 	_show_intent()
 	var actions := state.available_actions(PLAYER)
 	_add_party(func(index: int) -> bool: return actions.any(BattleAction.switch_to(index).equals))
@@ -472,8 +465,9 @@ func _open_party() -> void:
 ## After a faint somebody has to come in, so there is no way back.
 func _open_replacements() -> void:
 	_close_menu()
+	_open_again = _open_replacements
 	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted())
-	var question := BattleArt.frame(menu, "card_opponent", BACK)
+	var question := BattleArt.frame(menu, "card_opponent", _layout.back)
 	BattleArt.text(question, "Who comes in next?", Vector2(14, 15), BattleArt.CREAM)
 
 
@@ -483,8 +477,9 @@ func _add_party(can_enter: Callable) -> void:
 	var first: BattleButton
 	for index in _parties[PLAYER].size():
 		var creature: CreatureInstance = _parties[PLAYER][index]
-		var at := LIST.position + Vector2(197 * (index % 2), 50 * (index / 2))
-		var button := _add_button("Party%d" % index, "switch", Rect2(at, Vector2(193, 46)), can_enter.call(index))
+		var place := _layout.friend
+		place.position += _layout.friend_step * Vector2(index % 2, index / 2)
+		var button := _add_button("Party%d" % index, "switch", place, can_enter.call(index))
 		_fill_party_button(button.content, creature)
 		button.pressed.connect(func() -> void: _chosen.emit(BattleAction.switch_to(index)))
 		if first == null and not button.disabled:
@@ -493,27 +488,28 @@ func _add_party(can_enter: Callable) -> void:
 
 
 func _fill_party_button(content: Control, creature: CreatureInstance) -> void:
+	var width := _layout.friend.size.x
 	var affinities := creature.definition.affinities()
 	for place in affinities.size():
 		var y := 15.0 if affinities.size() == 1 else 6.0 + 17 * place
 		BattleArt.picture(content, BattleArt.affinity_texture(affinities[place]), Vector2(10, y))
 	BattleArt.text(content, creature.nickname, Vector2(31, 6), BattleArt.CREAM)
-	BattleArt.text_right(content, "Lv. %d" % creature.level, Vector2(181, 6), BattleArt.CREAM)
+	BattleArt.text_right(content, "Lv. %d" % creature.level, Vector2(width - 12, 6), BattleArt.CREAM)
 	if creature.is_fainted():
 		BattleArt.text(content, "Fainted", Vector2(31, 22), BattleArt.BRASS)
 		return
-	var bar := BattleHpBar.new(Rect2(31, 25, 64, BattleHpBar.HEIGHT))
+	var bar := BattleHpBar.new(Rect2(31, 25, width - 129, BattleHpBar.HEIGHT))
 	bar.max_hp = creature.max_hp()
 	bar.hp = creature.current_hp
 	content.add_child(bar)
-	BattleArt.text(content, "%d / %d" % [creature.current_hp, creature.max_hp()], Vector2(100, 22), BattleArt.MINT)
+	BattleArt.text(content, "%d / %d" % [creature.current_hp, creature.max_hp()], Vector2(width - 93, 22), BattleArt.MINT)
 	if not creature.status.is_empty():
-		BattleArt.picture(content, BattleArt.texture("status_" + creature.status), Vector2(165, 22))
+		BattleArt.picture(content, BattleArt.texture("status_" + creature.status), Vector2(width - 28, 22))
 
 
 func _add_back(command: String) -> void:
 	_go_back = _open_commands.bind(command)
-	var button := _add_button("Back", "withdraw", BACK)
+	var button := _add_button("Back", "withdraw", _layout.back)
 	BattleArt.text(button.content, "BACK", Vector2(14, 15), BattleArt.CREAM)
 	button.pressed.connect(_go_back)
 
@@ -558,6 +554,7 @@ func _instinct_of(creature: CreatureInstance) -> MoveDefinition:
 
 func _close_menu() -> void:
 	_go_back = Callable()
+	_open_again = Callable()
 	_hint.hide()
 	_bubble.hide()
 	for child in menu.get_children():
@@ -578,7 +575,7 @@ func _show_intent() -> void:
 	var picture := "intent_" + intent if not intent.is_empty() else "status_" + state.active(OPPONENT).status
 	_bubble_icon.texture = BattleArt.texture(picture)
 	var at := actor.position + Vector2(minf(actor.reach.x, 90) - 4, -actor.reach.y - 18)
-	_bubble.position = at.clamp(Vector2.ZERO, VIEW_SIZE - BUBBLE).round()
+	_bubble.position = at.clamp(Vector2.ZERO, _layout.view - BUBBLE).round()
 	_bubble.show()
 	# Whoever knows the field journal sees it before choosing, not only after.
 	actor.take_stance("waiting" if intent == OpponentChoice.GUARD else "ready")
@@ -627,17 +624,24 @@ func _is_skip(event: InputEvent) -> bool:
 func _build() -> void:
 	# Nothing behind the battle can be clicked.
 	mouse_filter = MOUSE_FILTER_STOP
+	var night := ColorRect.new()
+	night.color = NIGHT
+	night.mouse_filter = MOUSE_FILTER_IGNORE
+	night.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(night)
 	_view = Control.new()
-	_view.size = VIEW_SIZE
-	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_view)
-	_backdrop = BattleArt.picture(_view, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
+	_field = Control.new()
+	_field.clip_contents = true
+	_field.mouse_filter = MOUSE_FILTER_IGNORE
+	_view.add_child(_field)
+	_backdrop = BattleArt.picture(_field, BattleArt.texture("backdrop_forest"), Vector2.ZERO)
 	_backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
-	_backdrop.draw.connect(_draw_surroundings)
+	_backdrop.draw.connect(_draw_edges)
 	for side in [PLAYER, OPPONENT]:
-		actors.append(BattleActor.new(side, FEET[side]))
-		cards.append(BattleCard.new(side, CARDS[side]))
+		actors.append(BattleActor.new(side, _layout.feet[side]))
+		cards.append(BattleCard.new(side, _layout.cards[side]))
 	for side in [OPPONENT, PLAYER]:
 		_view.add_child(actors[side])
 	_tag = BattleArt.picture(_view, AtlasTexture.new(), Vector2.ZERO)
@@ -648,26 +652,57 @@ func _build() -> void:
 	_tag.hide()
 	for card in cards:
 		_view.add_child(card)
-	_rival = BattleArt.frame(_view, "card_opponent", RIVAL_FRAME)
+	_rival = BattleArt.frame(_view, "card_opponent", _layout.rival)
 	var portrait := BattleArt.picture(_rival, load(RIVAL_PICTURE), Vector2(5, 5))
 	portrait.scale = Vector2.ONE * BattleActor.PIXEL / BattleActor.VIEW_SCALE
 	_bubble = BattleArt.picture(_view, BattleArt.texture("intent_bubble"), Vector2.ZERO)
 	_bubble_icon = BattleArt.picture(_bubble, null, Vector2(6, 5))
-	_hint = _add_text_box(HINT)
-	_message = _add_text_box(ROW)
+	_hint = _add_text_box(_layout.hint)
+	_message = _add_text_box(_layout.message)
 	_label_of(_message).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	menu = Control.new()
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	_view.add_child(menu)
 
 
-## Where the window has room around the view, the backdrop goes on in its mirror
-## image.
-func _draw_surroundings() -> void:
-	var area := Rect2(Vector2.ZERO, VIEW_SIZE).grow_individual(
-		VIEW_SIZE.x, VIEW_SIZE.y * 3, VIEW_SIZE.x, VIEW_SIZE.y * 3
-	)
+func _arrange(upright: bool) -> void:
+	_layout = BattleLayout.upright if upright else BattleLayout.wide
+	_view.size = _layout.view
+	for side in [PLAYER, OPPONENT]:
+		actors[side].position = _layout.feet[side]
+		cards[side].position = _layout.cards[side].position
+	_rival.position = _layout.rival.position
+	_place_text_box(_hint, _layout.hint)
+	_place_text_box(_message, _layout.message)
+	if _open_again.is_valid():
+		var focused := get_viewport().gui_get_focus_owner()
+		var id := String(focused.name) if focused is BattleButton else ""
+		_open_again.call()
+		var button := menu.get_node_or_null(id) as BattleButton if not id.is_empty() else null
+		if button != null and not button.disabled:
+			button.grab_focus()
+
+
+## `room` is what the window has beside the view. What was cut off fills it, and there is
+## always a little more than the view, for when it shakes.
+func _show_field(room: float) -> void:
+	var rest := minf(_layout.cut, BattleLayout.BACKDROP.x - _layout.cut - _layout.field.size.x)
+	var more := ceilf(clampf(room, SHAKE, maxf(SHAKE, rest)))
+	_field.position = _layout.field.position - Vector2(more, 0)
+	_field.size = _layout.field.size + Vector2(2 * more, 0)
+	_backdrop.position = Vector2(more - _layout.cut, 0)
+
+
+## The backdrop goes on in its mirror image for as far as the view can shake.
+func _draw_edges() -> void:
+	var area := Rect2(Vector2.ZERO, BattleLayout.BACKDROP).grow_individual(SHAKE, 0, SHAKE, 0)
 	_backdrop.draw_texture_rect_region(_backdrop.texture, area, area)
+
+
+func _place_text_box(box: NinePatchRect, rect: Rect2) -> void:
+	box.position = rect.position
+	box.size = rect.size
+	_label_of(box).size = rect.size - Vector2(24, 9)
 
 
 func _add_text_box(rect: Rect2) -> NinePatchRect:
