@@ -1217,6 +1217,8 @@ func _decide_path(goes: String) -> String:
 	await player.take("question")
 	await hands.finish_talking()
 	await player.take("decided")
+	# An arch and hedges have come and gone.
+	hands.finder.forget()
 	var decided := PathDecision.made(hands.main.session.world_state)
 	return "" if decided == goes else "it is '%s'" % decided
 
@@ -1227,16 +1229,14 @@ func _watch_herd_after(goes: String) -> String:
 
 func _hear_farms_after(goes: String) -> String:
 	for id: String in FarmFolk.PEOPLE:
-		var is_here: bool = await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH)
+		if not await player.hands.use(FarmsLayout.at(FarmFolk.PEOPLE[id].feet), FarmFolk.REACH):
+			return "nobody answers beside the %s" % id
+		# Where nobody stands any more the familiar answers.
+		var words := await _read_to_the_end(id)
+		var is_here := words.contains(FarmFolk.PEOPLE[id].name)
 		if is_here != FarmFolk.AFTER[id].has(goes):
 			return "the %s is %s" % [id, "still here" if is_here else "not here"]
-		if not is_here:
-			await player.take(id + "-gone")
-			continue
-		await player.take(id)
-		var words: String = player.hands.visible_words()
-		await player.hands.finish_talking()
-		if not FarmFolk.AFTER[id][goes][0] in words:
+		if is_here and not FarmFolk.AFTER[id][goes][0] in words:
 			return "the %s says nothing about it: %s" % [id, words]
 	return ""
 
@@ -1246,13 +1246,21 @@ func _hear_town_after(goes: String) -> String:
 	for id: String in town.PEOPLE:
 		if not await player.hands.use(town.PEOPLE[id], town.REACH):
 			return "the %s does not answer" % id
-		await player.hands.answer()
-		await player.take(id)
-		var words: String = player.hands.visible_words()
-		await player.hands.finish_talking()
+		var words := await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]
 	return ""
+
+
+## All that is said, with a picture of the last line.
+func _read_to_the_end(picture: String) -> String:
+	var hands = player.hands
+	var words := ""
+	while hands.screen() == &"line" and not hands.is_late():
+		words += hands.visible_words()
+		await player.take(picture)
+		await hands.answer()
+	return words
 
 
 ## Won or lost, the one whom the answer has brought is there.
@@ -1268,7 +1276,11 @@ func _battle_corin_again(goes: String) -> String:
 	await hands.finish_talking(900.0)
 	if player.battles.size() == count:
 		return "there was no battle"
-	var newcomer := ContentCatalog.encounter(Rival.ENCOUNTERS_AGAIN[goes]).creatures[0].given_name
+	# After a defeat this leads out of the clinic, where the game would save another place.
+	if not await hands.walk_to(Vector2(430, 500), 24.0):
+		return "cannot walk on after the battle"
+	var newcomer := ContentCatalog.encounter(Rival.ENCOUNTERS_AGAIN[goes]).creatures[0].species
+	newcomer = ContentCatalog.creature(newcomer).species_name
 	var battle: Dictionary = player.battles[-1]
 	remark = "%s, against %s" % [battle.result, ", ".join(battle.foes)]
 	return "" if ", ".join(battle.foes).contains(newcomer) else "without %s: %s" % [newcomer, remark]
