@@ -10,7 +10,7 @@ none of them is free. The whole idea is in [VISION.md](VISION.md).
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/roadmap/timeline-narrow.svg">
-    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creatures of Ice and Dragon. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, and people who take sides.">
+    <img src="docs/assets/roadmap/timeline.svg" width="1200" alt="Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. The player and the familiar walk along a path from month to month. Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple tree at the farms west of the town: the first creature of Dragon. Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third skill for the familiar. Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, more for the familiar to learn, and people who take sides.">
   </picture>
 </p>
 
@@ -83,6 +83,12 @@ later battle change with it.
 
 <img src="design/verification/old-path/herd-through-dusk.png" width="560" alt="Dusk at the farms: a herd with antlers has come through a new arch in the railway bank and rests in what used to be a barley field, while the player looks on.">
 
+**An icehouse, and somebody who came in with the ice.** Frazel is the first creature of Ice.
+It lives behind a thick door at the edge of Brassleaf, never wants a battle, and nobody tells
+you how to win it over. Watch what it does.
+
+<img src="design/verification/icehouse/4-comes-with-the-door-shut.png" width="560" alt="A round room of blue stone with blocks of ice stacked in sawdust. The door is shut. Frazel, a tall white stoat with needles of ice on its back, leaves its frosty bed and comes toward the player.">
+
 Also here:
 
 - **A town and a forest.** Walk through Brassleaf and Fernwood, talk to people, and have
@@ -104,7 +110,7 @@ More pictures, step by step, are in [the play-through](design/verification/handh
 
 | Area | What you will notice | More |
 | --- | --- | --- |
-| Creatures | The first of Ice and of Dragon. The rules know both, but nobody in the game is one yet. | [vision](VISION.md#creatures-and-affinities) |
+| Creatures | The first of Dragon. The rules know this affinity, but nobody in the game has it yet. | [vision](VISION.md#creatures-and-affinities) |
 
 ## Next: February 2027
 

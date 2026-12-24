@@ -65,6 +65,8 @@ static func _point_to_spring(place: Vector2) -> String:
 		place = ExplorationWorld.CLINIC_DOOR
 	elif DenInside.has_place(place):
 		place = DenInside.STUMP
+	elif IcehouseInside.has_place(place):
+		place = IcehouseInside.DOOR
 	if ExplorationWorld.is_at_farms(place) and FarmsLayout.is_in(place, FarmsLayout.OLD_PATH):
 		return "The needle swings north and south. An old path runs right here."
 	if place.distance_to(SPRING) < AT_SPRING:

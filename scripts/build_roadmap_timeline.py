@@ -34,7 +34,7 @@ ALT = (
     "Animated timeline, December 2026 to May 2027, drawn with the game's own pixel art. "
     "The player and the familiar walk along a path from month to month. "
     "Now, December and January, between a barley field, stones and prints on an older path, a Lambcap and an apple "
-    "tree at the farms west of the town: the first creatures of Ice and Dragon. "
+    "tree at the farms west of the town: the first creature of Dragon. "
     "Next, February, past tracks that lead through the forest into a rainy night, to a Kilnvole: tracking, a third "
     "skill for the familiar. "
     "Later, March to May, past a signpost, trees and a Mossbarrow to a house further on: more settlements and regions, "
@@ -44,7 +44,7 @@ ALT = (
 # Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
-        ("battle/affinity_ice", None, "Creatures of Ice and Dragon"),
+        ("battle/affinity_dragon", None, "The first of Dragon"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
         ("item_wayfinder_compass", None, "The familiar learns to track"),

@@ -176,6 +176,11 @@ out = "assets/gen/mill_keeper_sheet.png"
 
 [[images]]
 scale = 1
+composition = "ice_keeper_sheet"
+out = "assets/gen/ice_keeper_sheet.png"
+
+[[images]]
+scale = 1
 composition = "elder_sheet"
 out = "assets/gen/elder_sheet.png"
 
@@ -2023,6 +2028,127 @@ out = "assets/gen/journal_writing_1.png"
 scale = 1
 sprite = "journal_writing_2"
 out = "assets/gen/journal_writing_2.png"
+
+# === set: icehouse ===
+[[images]]
+scale = 1
+sprite = "frazel_idle_0"
+out = "assets/gen/frazel_idle_0.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_idle_1"
+out = "assets/gen/frazel_idle_1.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_warm"
+out = "assets/gen/frazel_warm.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_outside"
+out = "assets/gen/icehouse_outside.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_sledge"
+out = "assets/gen/icehouse_sledge.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_room"
+out = "assets/gen/icehouse_room.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_day"
+out = "assets/gen/icehouse_day.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_day_rain"
+out = "assets/gen/icehouse_day_rain.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_door_open"
+out = "assets/gen/icehouse_door_open.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_door_shut"
+out = "assets/gen/icehouse_door_shut.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_heap"
+out = "assets/gen/icehouse_heap.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_rime"
+out = "assets/gen/icehouse_rime.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_puddle"
+out = "assets/gen/icehouse_puddle.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_breath_0"
+out = "assets/gen/icehouse_breath_0.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_breath_1"
+out = "assets/gen/icehouse_breath_1.png"
+
+[[images]]
+scale = 1
+sprite = "icehouse_breath_2"
+out = "assets/gen/icehouse_breath_2.png"
+
+[[images]]
+scale = 1
+composition = "icehouse_sledge_loaded"
+out = "assets/gen/icehouse_sledge_loaded.png"
+
+[[images]]
+scale = 1
+composition = "icehouse_ice"
+out = "assets/gen/icehouse_ice.png"
+
+[[images]]
+scale = 1
+composition = "icehouse_ice_low"
+out = "assets/gen/icehouse_ice_low.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_windup"
+out = "assets/gen/poses/frazel_windup.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_strike"
+out = "assets/gen/poses/frazel_strike.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_hit"
+out = "assets/gen/poses/frazel_hit.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_instinct"
+out = "assets/gen/poses/frazel_instinct.png"
+
+[[images]]
+scale = 1
+sprite = "frazel_spent"
+out = "assets/gen/poses/frazel_spent.png"
 
 # === set: battle poses ===
 # One key frame for each pose, named <creature>_<pose>, then four strips of four frames.

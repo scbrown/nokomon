@@ -11,7 +11,7 @@ const LEVELS: Dictionary[StringName, Array] = {
 	&"corin_through": [8, 10], &"corin_around": [8, 10], &"corin_lane": [8, 10],
 }
 const STARTER := &"ampust"
-const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit"]
+const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit", &"frazel"]
 
 ## What everybody has left who comes from other battles without a rest.
 const WORN_HP := 0.4
