@@ -86,31 +86,25 @@ browser that forbids storage or has no room.
 ### The public page
 
 <https://scbrown.github.io/nokomon/> is a front page with the game behind it. It does not
-follow `main` by itself: somebody who may write to the repository renews it by hand, with
-[this workflow](.github/workflows/public-page.yml), on the Actions page or with
+follow `main` by itself: somebody who may write to the repository renews it by hand.
 
 ```sh
-gh workflow run public-page.yml --ref main
-```
-
-It builds the game from `main`, makes the page, plays it as a phone and only then puts it
-up. The pictures of that play are kept for three days. Whoever has the old page open when it
-is replaced is told so, and saved games stay. For this the source of GitHub Pages in the
-settings of the repository has to be "GitHub Actions".
-
-The same on your own computer, after `scripts/build_game.sh web`:
-
-```sh
+scripts/build_game.sh web
 scripts/public_page.py       # make the page in build/page/, with the licences of what others made
 tests/tools/play_page.py     # play it as a phone: upright, sideways, on a slow line, and with trouble
 tests/tools/play_page.py upright --url https://scbrown.github.io/nokomon/   # the page that is up
 ```
 
+Then the contents of `build/page/` replace the branch `gh-pages`, as one commit without the
+older ones, so that nothing of an old page stays in it. Saved games stay, and whoever has the
+old page open is told that there is a newer one.
+
 `scripts/public_page.py` refuses a game with any sound that `scripts/make_sounds.py` has not
-made, such as one with a sound pack: what is recorded belongs to somebody. Nothing on the page
-comes from another host, and every file but `index.html` has the version in its name, so a
-browser never mixes an old one with a new one. The front page is `scripts/public_page.html`,
-and `tests/tools/capture_front.gd` takes its picture.
+made: what is recorded belongs to somebody. Only whoever may publish a sound pack names its
+folder, with `--sound-pack`. A pack is never in the repository, so no workflow can make that
+page. Nothing on the page comes from another host, and every file but `index.html` has the
+version in its name, so a browser never mixes an old one with a new one. The front page is
+`scripts/public_page.html`, and `tests/tools/capture_front.gd` takes its picture.
 [How it looks](design/verification/public-page/README.md).
 
 ### Draw only what has changed

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the public page, a front page with the game behind it, from the web build.
 
-Usage: scripts/public_page.py [--commit COMMIT] [--licences FILE]
+Usage: scripts/public_page.py [--commit COMMIT] [--licences FILE] [--sound-pack FOLDER]
 
 Run scripts/build_game.sh web first. The page replaces build/page/, and
 tests/tools/play_page.py plays it. --commit names on the page what the build was made
@@ -14,7 +14,9 @@ from. The licences are written by the Godot of that build unless --licences give
 * The host sends the game as large as it is, so it is compressed here, and the page
   unpacks it.
 * The page is refused if a sound in the build is not one that scripts/make_sounds.py has
-  made: a recording has an owner, and what was public once cannot be taken back.
+  made: a recording has an owner, and what was public once cannot be taken back. Whoever
+  has the right to publish a sound pack names its folder with --sound-pack. Then the files
+  of exactly that pack may be in the build as well, and the page says who made them.
 
 Needs only Python, and Godot for the licences.
 """
@@ -63,6 +65,8 @@ SILENT = {
 }
 # What it makes of a .wav.
 SOUND_ENDING = ".sample"
+# Names, lengths and fingerprints of a pack, written by the build.
+PACK_LIST = "sound_pack/list.json"
 # A sound has fewer bytes than this around it, for its length, its rate and its loop.
 AROUND_SOUND = 1000
 SOUND_STARTS = (b"OggS", b"ID3", b"fLaC", b"FORM", b"MThd", b"GDPC", b"RIFF", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")
@@ -111,12 +115,15 @@ def own_sounds():
     return result
 
 
-def foreign_sounds(files):
-    """What is wrong with the sounds in a game: only our own ones may be there."""
+def foreign_sounds(files, pack=frozenset()):
+    """What is wrong with the sounds in a game: only our own ones and those of `pack`, a set of
+    contents, may be there."""
     own = own_sounds()
     problems = []
     for path, content in files.items():
         ending = Path(path).suffix
+        if pack and path.startswith("sound_pack/") and (content in pack or path == PACK_LIST):
+            continue
         if path.startswith("sound_pack/") or ending not in SILENT | {SOUND_ENDING}:
             problems.append(f"{path} may be a sound that is not our own")
         elif content.startswith(SOUND_STARTS):
@@ -144,7 +151,7 @@ def for_script(value):
     return json.dumps(value).replace("<", "\\u003c")
 
 
-def make_page(build, licences, commit=""):
+def make_page(build, licences, commit="", has_pack=False):
     """Name -> contents of every file of the page."""
     config = read_config(build)
     parts = {ending: (build / f"index{ending}").read_bytes() for ending in SCRIPTS}
@@ -183,6 +190,7 @@ def make_page(build, licences, commit=""):
         "LICENCES": names["licences.txt"],
         "MEGABYTES": str(round(total / 1e6)),
         "MADE_FROM": made_from,
+        "SOUNDS": " The storyteller and some of the sounds are made with ElevenLabs." if has_pack else "",
         "CONFIG": for_script(config),
         "PACKED": for_script({game + ending: names[ending] for ending in PACKED}),
         "TOTAL": str(total),
@@ -214,18 +222,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--commit", default="", help="the commit that the build was made from")
     parser.add_argument("--licences", type=Path, help="a file with the licences, instead of asking Godot")
+    parser.add_argument("--sound-pack", type=Path, help="the pack in the build, if you have the right to publish it")
     options = parser.parse_args()
     if options.commit and not re.fullmatch(r"[0-9a-f]{40}", options.commit):
         parser.error("--commit needs all 40 digits")
     if not (BUILD / "index.pck").is_file():
         parser.error("there is no web build; run scripts/build_game.sh web")
     try:
-        sounds = foreign_sounds(read_pack((BUILD / "index.pck").read_bytes()))
+        pack = frozenset()
+        if options.sound_pack:
+            pack = frozenset(file.read_bytes() for file in options.sound_pack.rglob("*") if file.suffix in (".ogg", ".mp3", ".wav"))
+        game = read_pack((BUILD / "index.pck").read_bytes())
+        sounds = foreign_sounds(game, pack)
+        if options.sound_pack and not any(path.startswith("sound_pack/") for path in game):
+            sounds.append("the build has no sound pack")
         if sounds:
             raise Refused("\n".join(sounds))
         tools = Path(os.environ.get("NOKOMON_BUILD_TOOLS") or ROOT / "build/tools").resolve()
         licences = options.licences.read_bytes() if options.licences else write_licences(tools)
-        files = make_page(BUILD, licences, options.commit)
+        files = make_page(BUILD, licences, options.commit, bool(pack))
     except Refused as reason:
         print(f"No page was made: {reason}", file=sys.stderr)
         return 1

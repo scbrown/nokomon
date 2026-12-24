@@ -30,4 +30,4 @@ one of the start menu instead of a part of it, so the front page is 25 kB heavie
 shows a place a little further to the right; and a browser that is too old no longer reads how
 to walk.
 
-**Not tried:** a phone in a hand, Safari, Firefox, and the workflow itself.
+**Not tried:** a phone in a hand, Safari and Firefox.

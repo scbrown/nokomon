@@ -1,5 +1,4 @@
-"""The public page as scripts/public_page.py makes it from a build, and the workflow that
-puts it up (standard library only). tests/tools/play_page.py plays the real one."""
+"""The public page as scripts/public_page.py makes it from a build (standard library only). tests/tools/play_page.py plays the real one."""
 import gzip
 from html.parser import HTMLParser
 import json
@@ -26,7 +25,6 @@ BUILD = {
     "index.audio.worklet.js": b"// one", "index.audio.position.worklet.js": b"// two", "index.png": b"\x89PNG",
 }
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-WORKFLOW = ROOT / ".github/workflows/public-page.yml"
 
 
 def pack(files):
@@ -69,6 +67,16 @@ class PublicPage(unittest.TestCase):
         self.assertIn("<h1>Nokomon</h1>", page)
         self.assertIn(COMMIT, page)
         self.assertNotIn("Made from", self.make()[1])
+
+    def test_it_says_who_it_is_for_and_who_made_the_voice(self):
+        _files, page = self.make()
+        self.assertIn(">For players 18 and over<", page)
+        self.assertNotIn("ElevenLabs", page)
+        with tempfile.TemporaryDirectory() as folder:
+            for name, content in BUILD.items():
+                (Path(folder) / name).write_bytes(content)
+            page = public_page.make_page(Path(folder), LICENCES, has_pack=True)["index.html"].decode()
+        self.assertIn("made with ElevenLabs", page)
 
     def test_nothing_comes_from_another_host(self):
         files, page = self.make()
@@ -159,35 +167,18 @@ class ForeignSounds(unittest.TestCase):
             with self.subTest(file=path):
                 self.assertEqual(len(public_page.foreign_sounds({path: content})), 1)
 
+    def test_a_named_pack_may_be_there_and_nothing_else(self):
+        named = frozenset({b"OggS mossling"})
+        good = {"sound_pack/calls/mossling.ogg": b"OggS mossling", public_page.PACK_LIST: b"{}"}
+        self.assertEqual(public_page.foreign_sounds(good, named), [])
+        self.assertEqual(len(public_page.foreign_sounds(good)), 2, "not without its name")
+        for path, content in {"sound_pack/calls/frazel.ogg": b"OggS frazel", "assets/voice.ogg": b"OggS mossling"}.items():
+            self.assertEqual(len(public_page.foreign_sounds({path: content}, named)), 1, path)
+
     def test_a_pack_that_cannot_be_read_is_refused(self):
         for data in (b"RIFF" + b"\0" * 200, struct.pack("<4s5I", b"GDPC", 4, 4, 7, 1, 3) + b"\0" * 200):
             with self.assertRaises(public_page.Refused):
                 public_page.read_pack(data)
-
-
-class Workflow(unittest.TestCase):
-    def setUp(self):
-        self.text = WORKFLOW.read_text(encoding="utf-8")
-
-    def test_only_a_person_starts_it(self):
-        started_by = re.search(r"^on:\n((?:  .*\n)+)", self.text, re.MULTILINE)[1]
-        self.assertEqual(started_by.split(), ["workflow_dispatch:"])
-        self.assertIn("refs/heads/main", self.text)
-
-    def test_it_may_do_little(self):
-        self.assertNotIn("secrets", self.text)
-        self.assertEqual(sorted(re.findall(r"^ +([\w-]+: (?:write|read))$", self.text, re.MULTILINE)),
-                         ["contents: read", "id-token: write", "pages: write"])
-        for action in re.findall(r"uses: (.*)", self.text):
-            self.assertRegex(action, r"^actions/[\w-]+@[0-9a-f]{40} # v\d")
-
-    def test_it_checks_before_it_puts_anything_up(self):
-        steps = self.text.split("jobs:")[1]
-        places = [steps.index(step) for step in (
-            "scripts/make_sounds.py --check", "tests/test_public_page.py", "scripts/build_game.sh web", "scripts/public_page.py",
-            "tests/tools/play_page.py", "actions/upload-pages-artifact@", "actions/deploy-pages@",
-        )]
-        self.assertEqual(places, sorted(places))
 
 
 if __name__ == "__main__":
