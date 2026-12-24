@@ -1,8 +1,8 @@
 class_name JournalScreen
 extends Control
-## The Field Journal, open: a spread for each species, and one for what the player
-## has decided. A row of tabs turns the pages. It only shows what
-## `session.journal` knows and changes nothing.
+## The Field Journal, open: a spread for each species, one for the places, and one for
+## what the player has decided. A row of tabs turns the pages. It only shows what
+## `session.journal` and PlaceNotes know and changes nothing.
 
 signal close_requested
 
@@ -35,6 +35,8 @@ const LEAF := Vector2(115, 123)
 const ARROW := Vector2(32, 60)
 const ARROW_NEXT := 76.0
 const DECISIONS_LEFT := 1
+## The first of Habitats.ALL are on the left page, below its name.
+const PLACES_LEFT := 2
 ## A finger never lies quite still.
 const TAP_SLACK := 12.0
 const MOST_NAMES := 3
@@ -58,7 +60,7 @@ var _species: Array[CreatureDefinition] = FieldJournal.pages()
 var _tab_size := Vector2(minf(WIDEST_TAB, floorf(TABS.size.x / page_count()) - TAB_GAP), TABS.size.y)
 ## The part of a picture that looks out of its tab, in its own pixels.
 var _tab_picture := Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
-## The species in their order, and then the decisions.
+## The species in their order, then the places, and then the decisions.
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
@@ -96,6 +98,14 @@ func open() -> void:
 
 
 func page_count() -> int:
+	return _species.size() + 2
+
+
+func _places_page() -> int:
+	return _species.size()
+
+
+func _decisions_page() -> int:
 	return _species.size() + 1
 
 
@@ -189,8 +199,10 @@ func _show_page() -> void:
 	_status.text = "%d of %d seen, %d %s full." % [
 		journal.seen_count(), _species.size(), full, "page" if full == 1 else "pages",
 	]
-	if _page == _species.size():
+	if _page == _decisions_page():
 		_show_decisions()
+	elif _page == _places_page():
+		_show_places()
 	else:
 		_show_sighting(_species[_page])
 		_show_notes(_species[_page])
@@ -198,8 +210,10 @@ func _show_page() -> void:
 
 func _show_tab(index: int) -> void:
 	var is_known: bool
-	if index == _species.size():
+	if index == _decisions_page():
 		is_known = not session.journal.decisions().is_empty()
+	elif index == _places_page():
+		is_known = PlaceNotes.has_been_anywhere(session)
 	else:
 		is_known = session.journal.has_seen(_species[index].id)
 		_show_face(index, is_known)
@@ -320,6 +334,22 @@ func _growth_of(species: CreatureDefinition) -> String:
 	var name_known := session.journal.has_seen(species.evolves_to)
 	var grown := ContentCatalog.creature(species.evolves_to).species_name if name_known else "something bigger"
 	return "From level %d it can grow into %s." % [species.evolution_level, grown]
+
+
+## How the player last saw each habitat, and the latest that they noticed there.
+func _show_places() -> void:
+	_add_name("Places", [])
+	for index in Habitats.ALL.size():
+		var habitat := Habitats.ALL[index]
+		var side := _left if index < PLACES_LEFT else _right
+		if index > 0 and index != PLACES_LEFT:
+			_add_rule(side)
+		var is_known := PlaceNotes.has_been(session, habitat)
+		_add(side, &"LargeInkLabel", PlaceNotes.TITLES[habitat] if is_known else "?")
+		if is_known:
+			_add(side, &"InkLabel", " ".join(PlaceNotes.lines(session, habitat)))
+		else:
+			_add(side, &"PencilLabel", "Nothing is written here yet.")
 
 
 func _show_decisions() -> void:
@@ -458,7 +488,9 @@ func _build_tab(index: int) -> Button:
 	tab.gui_input.connect(_on_tab_input)
 	tab.pressed.connect(turn_to.bind(index))
 	_desk.add_child(tab)
-	if index == _species.size():
+	if index == _places_page():
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_places.png")))
+	elif index == _decisions_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
 	return tab
 
