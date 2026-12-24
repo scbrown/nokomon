@@ -27,7 +27,7 @@ the running game.
 - **In the browser:** headless Chrome, which lets nothing sound before a key, began no
   sound before the first key and 15 or 16 in the smoke run after it, and measured a
   signal leaving the page. `tests/tools/smoke_build.py` checks this on every run.
-- **Size:** the web build grows by 0.94 MB, from 40.67 to 41.61 MB; the game's own file
+- **Size:** the web build grows by 0.94 MB, from 40.80 to 41.74 MB; the game's own file
   by 0.85 MB with gzip.
 
 In `heard.md`, the snags, the glow and the water decision were set by the script and not
