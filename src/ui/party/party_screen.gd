@@ -17,7 +17,7 @@ enum Mode { DETAILS, ORDER, MOVES, MOVE_CHOICE, OUTFIT, OUTFIT_CHOICE, WEARER, S
 
 const BADGE: Texture2D = preload("res://assets/gen/party_badge.png")
 const ROW_HEIGHT := 60
-const HINTS := "WASD / STICK  MOVE    F / A  CHOOSE    ESC / B  BACK"
+const HINTS := "{move}  MOVE    {interact}  CHOOSE    {ui_cancel}  BACK"
 const POINTS: Array[StringName] = [&"head", &"neck"]
 const WALK_SIDES: Dictionary[StringName, Side] = {
 	&"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT, &"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM,
@@ -665,7 +665,11 @@ func _build_interface() -> void:
 	_status = _add_strap_label(footer, &"Label")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_add_strap_label(footer, &"BrassLabel").text = HINTS
+	var hints := PromptLabel.new()
+	hints.theme_type_variation = &"BrassLabel"
+	hints.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hints.show_prompt(HINTS, "", "TAP  CHOOSE")
+	footer.add_child(hints)
 
 
 func _add_strap(parent: Control, look: StringName, height: int) -> HBoxContainer:
