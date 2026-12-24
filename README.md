@@ -193,6 +193,21 @@ The pictures in `design/verification/world/` were taken with the last command.
 [here](design/verification/town/before.png) and
 [here](design/verification/fernwood/before.png).
 
+## Time and weather
+
+`src/game/world_clock.gd` holds the rules of the hours and the rain, `daylight.gd` and
+`weather.gd` in `src/world/features/` show them, and each file in `src/data/spawns/` says
+who sleeps or comes when. The
+[design](docs/design/mechanics.md#time-and-weather) has the reasons.
+
+```sh
+godot --headless --path . --script tests/test_time_and_weather.gd
+godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
+```
+
+The pictures and the times of the web build are in
+[`design/verification/time-and-weather/`](design/verification/time-and-weather/README.md).
+
 ## Brackenewt prototype
 
 **Brackenewt** is a provisional Water-affinity woodland newt, bringing the

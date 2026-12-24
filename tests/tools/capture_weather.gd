@@ -1,0 +1,79 @@
+extends SceneTree
+## The hours and the rain in Brassleaf and Fernwood, as the player sees them, in the
+## main scene with a temporary save:
+##
+##     godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
+
+const TOWN := Vector2(560, 560)
+const FOREST := Vector2(1250, 590)
+const POOL := Vector2(1470, 860)
+## Name, day, seconds, where the player stands, and facts of the world.
+const SHOTS: Array[Array] = [
+	["brassleaf-morning", 2, 15, TOWN, {}], ["fernwood-morning", 2, 15, FOREST, {}],
+	["brassleaf-day", 2, 320, TOWN, {}], ["fernwood-day", 2, 320, FOREST, {}],
+	["brassleaf-evening", 2, 480, TOWN, {}], ["fernwood-evening", 2, 480, FOREST, {}],
+	["brassleaf-night", 2, 660, TOWN, {}], ["fernwood-night", 2, 660, FOREST, {}],
+	["brassleaf-rain", 2, 180, TOWN, {}], ["fernwood-rain", 2, 180, FOREST, {}],
+	["brassleaf-night-rain", 3, 640, TOWN, {}], ["fernwood-night-rain", 3, 640, FOREST, {}],
+	["brassleaf-night-with-water", 2, 660, TOWN, {WaterDecision.FACT: WaterDecision.TOWN}],
+	["pool-rain", 2, 180, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true}],
+	["pool-night-glow", 3, 640, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true, &"adaptation_glow": true}],
+	["sanctuary-evening", 2, 480, Vector2.ZERO, {}],
+	["fernwood-rain-less-movement", 2, 180, FOREST, {}],
+]
+
+var main: Main
+var _temporary: DirAccess
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var folder := OS.get_cmdline_user_args()[0]
+	root.size = Vector2i(1280, 720)
+	for shot in SHOTS:
+		await _start(shot[4], shot[1], shot[2])
+		if shot[3] == Vector2.ZERO:
+			main.world.player.position = ClinicInside.at(ClinicInside.BY_BACK_STEP)
+		else:
+			main.world.place_player(shot[3])
+		if shot[0].ends_with("less-movement"):
+			CalmView.turn()
+		main.world._wild._safe_seconds = 100.0
+		for frame in 90:
+			await physics_frame
+		await _save(folder.path_join(shot[0] + ".png"))
+		main.free()
+	# The bed asks, and then it is evening.
+	await _start({}, 1, 100)
+	main.world.player.position = ClinicInside.at(ClinicInside.BEDSIDE)
+	for frame in 30:
+		await physics_frame
+	main.world.try_interact()
+	await _save(folder.path_join("bed.png"))
+	main.free()
+	_temporary = null
+	quit()
+
+
+func _start(facts: Dictionary, day: int, seconds: float) -> void:
+	_temporary = DirAccess.create_temp("nokomon_weather_pictures")
+	main = load("res://src/main/main.tscn").instantiate()
+	main.save_store = SaveStore.new(_temporary.get_current_dir().path_join("save.json"))
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	for key: StringName in facts:
+		main.session.world_state.set_fact(key, facts[key])
+	main.session.clock.day = day
+	main.session.clock.seconds = seconds
+	root.add_child(main)
+	main.world._camera.position_smoothing_enabled = false
+	await process_frame
+
+
+func _save(path: String) -> void:
+	for frame in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
