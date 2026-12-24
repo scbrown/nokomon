@@ -43,6 +43,12 @@ func receive_damage(amount: int) -> int:
 	return previous - current_hp
 
 
+## A full rest: HP and status.
+func heal() -> void:
+	current_hp = max_hp()
+	status = &""
+
+
 ## EXP needed to leave the present level.
 func experience_to_next_level() -> int:
 	return definition.base_exp + 250 * (level - 1)
@@ -102,3 +108,8 @@ func wear(accessory_id: StringName) -> bool:
 		return false
 	cosmetics[AttachmentPoints.accessory_point(accessory_id)] = accessory_id
 	return true
+
+
+## Take off what it wears on this attachment point.
+func take_off(point_name: StringName) -> bool:
+	return cosmetics.erase(point_name)

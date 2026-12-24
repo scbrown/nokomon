@@ -13,11 +13,11 @@ const GROUND: Array[String] = [
 	"EEEEEEEEEEFFFFFFFEEFF",
 	"PPPPPPPEEFFFFFFFFFFFF",
 	"PPPPPPPPPPPPPPFFFFFPP",
-	"EEEEEEEEPPPPFFFFFFFPP",
-	"EEEEEEEEPEFPFFFFFFFPP",
-	"EEEEEEEEPEFPFFPFFFFPF",
-	"EPPPPPPPPEFPPPPPPPPPF",
-	"EEEEEEEEEEFFFPPFFPPFF",
+	"EEEEEPEEFFFFPFFFFFFPP",
+	"EEEEEPEEFFFFPFFFFFFPP",
+	"EEEEEPEEFFFFPFPFFFFPF",
+	"EPPPPPPPPPPPPPPPPPPPF",
+	"EEEEEEEEEFFFFPPFFPPFF",
 	"FEEEEEEEEFFFFFFFFFFFF",
 	"FFEEEEEEFFFFFFFFFFFFF",
 ]
@@ -28,11 +28,20 @@ const FLOOR := Vector2(1215, 291)
 ## Where a path runs into the picture, only grass grows on its border.
 const FLOOR_OPENINGS: Array[Rect2] = [Rect2(1197, 426, 36, 108), Rect2(1311, 768, 84, 36)]
 
-## Free of small plants: the garden, the pool and the tracks beside it.
-const KEEP_CLEAR: Array[Rect2] = [Rect2(666, 81, 204, 375), Rect2(1512, 549, 300, 306), Rect2(1815, 657, 105, 84)]
+## Free of small plants: what world features draw there needs the room.
+const POOL := Rect2(1512, 549, 300, 306)
+const KEEP_CLEAR: Array[Rect2] = [
+	POOL,
+	Rect2(666, 81, 204, 375),  # mill and garden
+	Rect2(150, 411, 222, 141),  # locomotive
+	Rect2(768, 555, 303, 300),  # sanctuary
+	Rect2(1500, 420, 312, 129),  # ferns to watch from
+	Rect2(1815, 657, 105, 84),  # tracks at the pool
+	Rect2(1212, 975, 84, 90),  # a lost collar
+]
 
 ## Trees stand so close here that nobody gets through, or would be seen there.
-const THICKETS: Array[Rect2] = [Rect2(888, 0, 522, 273), Rect2(1020, 960, 900, 128)]
+const THICKETS: Array[Rect2] = [Rect2(888, 0, 522, 273), Rect2(1020, 960, 141, 128), Rect2(1335, 960, 585, 128)]
 
 ## Picture, and where its lower middle stands.
 const TOWN: Array[Array] = [
@@ -42,11 +51,11 @@ const TOWN: Array[Array] = [
 	["planks", 633, 837],
 	["bench", 390, 387], ["barrel", 93, 369], ["barrel", 57, 381], ["crate", 60, 336],
 	["flowers_gold", 372, 366], ["grass", 153, 372],
-	["crate", 891, 591], ["barrel", 879, 687], ["barrel", 861, 702],
-	["signpost", 909, 435], ["fence", 1002, 426],
+	["crate", 903, 573],
+	["signpost", 1029, 444], ["fence", 948, 447],
 	["bench", 303, 930], ["bench", 633, 939],
 	["fence", 96, 1002], ["fence", 192, 1002], ["fence", 288, 1002], ["fence", 384, 1002], ["fence", 480, 1002],
-	["barrel", 132, 840], ["crate", 825, 681],
+	["barrel", 132, 840],
 	["tree_birch", 66, 804], ["tree_birch", 39, 126], ["shrub_fern", 402, 105], ["shrub_berry", 735, 1026], ["shrub_fern", 591, 1056],
 	["shrub_berry", 27, 1068], ["shrub_fern", 141, 1080],
 ]
@@ -56,12 +65,12 @@ const FOREST: Array[Array] = [
 	["tree_oak", 1308, 156], ["tree_birch", 1404, 225], ["tree_fir", 1035, 291], ["tree_birch", 948, 303],
 	["tree_oak", 1143, 282], ["tree_fir", 1290, 72], ["tree_birch", 1011, 60], ["tree_fir", 1416, 84],
 	["tree_oak", 1512, 78], ["tree_birch", 1608, 54], ["tree_fir", 1689, 90], ["tree_oak", 1788, 69], ["tree_fir", 1878, 96],
-	["shrub_berry", 942, 372], ["shrub_fern", 1020, 378],
-	# Between the town and the way south.
-	["tree_fir", 957, 762], ["tree_birch", 948, 891], ["shrub_fern", 966, 666], ["shrub_berry", 888, 978], ["shrub_fern", 987, 966],
-	["tree_birch", 888, 1086], ["tree_fir", 975, 1101], ["tree_oak", 1083, 1158],
+	["shrub_berry", 942, 372], ["shrub_fern", 1020, 375],
+	# Around the sanctuary.
+	["shrub_berry", 1059, 864], ["shrub_fern", 1077, 609], ["shrub_berry", 888, 984], ["shrub_fern", 1002, 981],
+	["tree_birch", 867, 1173], ["tree_fir", 969, 1191], ["tree_oak", 1068, 1170],
 	# South of the path.
-	["shrub_berry", 1182, 1008], ["tree_fir", 1200, 1185], ["tree_birch", 1281, 1158], ["shrub_fern", 1299, 1041],
+	["tree_fir", 1149, 1200], ["tree_birch", 1317, 1080],
 	["tree_oak", 1440, 1173], ["shrub_berry", 1530, 987], ["tree_fir", 1563, 1188], ["tree_birch", 1638, 1161],
 	["shrub_fern", 1692, 1047], ["tree_oak", 1758, 1164], ["tree_fir", 1872, 1116], ["shrub_berry", 1839, 990],
 	# Between the way south and the Hollow.

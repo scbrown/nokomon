@@ -40,6 +40,8 @@ func _run() -> void:
 
 	_expect(not session.continue_game() and not session.save(), "without a store nothing is loaded or saved")
 	_test_saving(session)
+	_test_places()
+	_test_cosmetics()
 
 	var state := WorldState.new()
 	state.set_fact(&"pool_snags_cleared", 2)
@@ -77,6 +79,73 @@ func _test_saving(session: GameSession) -> void:
 	next.save_failed.connect(func(message: String) -> void: messages.append(message))
 	next.store = SaveStore.new(path.get_base_dir().path_join("missing/save.json"))
 	_expect(not next.save() and messages.size() == 1, "a failed save is reported")
+
+
+func _test_places() -> void:
+	var session := GameSession.new()
+	var changes: Array[int] = [0]
+	session.friends_changed.connect(func() -> void: changes[0] += 1)
+	for level in range(1, 9):
+		session.add_friend(CreatureInstance.new(MOSSLING, level))
+	_expect(changes[0] == 8, "each new friend is announced")
+	_expect(_levels(session.party) == [1, 2, 3, 4, 5, 6] and _levels(session.sanctuary) == [7, 8], "two went ahead")
+
+	session.swap_places(0, 3)
+	_expect(_levels(session.party) == [4, 2, 3, 1, 5, 6] and session.next_fighter().level == 4, "the first one leads")
+
+	session.party[1].receive_damage(9)
+	session.party[1].status = &"poisoned"
+	_expect(session.exchange(1, 0), "a member and a friend change places")
+	_expect(_levels(session.party) == [4, 7, 3, 1, 5, 6] and _levels(session.sanctuary) == [2, 8], "both keep the place")
+	var resting := session.sanctuary[0]
+	_expect(resting.current_hp == resting.max_hp() and resting.status.is_empty(), "whoever stays rests")
+	_expect(not session.exchange(6, 0) and session.party.size() == 6, "a seventh does not fit")
+	_expect(session.exchange(5, 2) and _levels(session.sanctuary) == [2, 8, 6], "one stays, nobody comes")
+	_expect(session.exchange(5, 1) and _levels(session.party) == [4, 7, 3, 1, 5, 8], "one comes along")
+
+	# Someone who can battle always stays.
+	while session.party.size() > 2:
+		session.exchange(0, session.sanctuary.size())
+	session.party[0].receive_damage(999)
+	var before := _levels(session.party)
+	changes[0] = 0
+	_expect(not session.exchange(1, session.sanctuary.size()), "the last one who can battle stays")
+	_expect(_levels(session.party) == before and changes[0] == 0, "and nothing has changed")
+	_expect(session.exchange(1, 0), "unless another who can battle comes")
+	_expect(session.exchange(0, session.sanctuary.size()), "a fainted one may stay")
+	_expect(session.party.size() == 1 and not session.exchange(0, session.sanctuary.size()), "the party is never empty")
+
+
+func _test_cosmetics() -> void:
+	var session := GameSession.new()
+	for index in 7:
+		session.add_friend(CreatureInstance.new(MOSSLING, index + 1))
+	var first := session.party[0]
+	var away := session.sanctuary[0]
+	_expect(session.wearer_of(&"copper_goggles") == null, "nobody wears the goggles")
+	_expect(session.dress(first, &"copper_goggles") and session.dress(first, &"green_neckerchief"), "head and neck")
+	_expect(session.wearer_of(&"copper_goggles") == first, "the wearer")
+	_expect(session.dress(away, &"copper_goggles"), "a friend in the sanctuary puts them on")
+	_expect(session.wearer_of(&"copper_goggles") == away, "one friend at a time")
+	_expect(first.cosmetics == {&"neck": &"green_neckerchief"}, "only the goggles came off")
+	session.undress(first, &"neck")
+	_expect(first.cosmetics.is_empty(), "taken off")
+	var ampust := CreatureInstance.new(AMPUST, 5)
+	_expect(not session.dress(ampust, &"copper_goggles") and session.wearer_of(&"copper_goggles") == away, "refused without a place for it")
+
+	# An older save, where two friends wear the same goggles.
+	first.wear(&"copper_goggles")
+	var folder := DirAccess.create_temp("nokomon_doubles_test")
+	session.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+	session.save()
+	var next := GameSession.new()
+	next.store = session.store
+	_expect(next.continue_game(), "continued")
+	_expect(next.party[0].cosmetics.is_empty() and next.sanctuary[0].cosmetics.size() == 1, "the latest friend keeps them")
+
+
+func _levels(creatures: Array[CreatureInstance]) -> Array:
+	return creatures.map(func(creature: CreatureInstance) -> int: return creature.level)
 
 
 func _expect(condition: bool, label: String) -> void:

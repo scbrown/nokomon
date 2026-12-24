@@ -6,6 +6,7 @@ const START := Vector2(430, 500)
 ## Place, and how near the player must come: features stand in some of them.
 const PLACES := {
 	"clinic door": [Vector2(634, 800), 12],
+	"sanctuary gate": [Vector2(920, 860), 12],
 	"mill": [Vector2(735, 336), 12],
 	"garden": [Vector2(768, 393), 12],
 	"elder": [Vector2(309, 420), 12],
@@ -20,6 +21,8 @@ const PLACES := {
 	"reeds at the pool": [Vector2(1578, 557), 12],
 	"south shore of the pool": [Vector2(1662, 840), 12],
 	"tracks at the pool": [Vector2(1872, 696), 12],
+	"boater on the fence": [Vector2(960, 459), 12],
+	"collar under the trees": [Vector2(1250, 1010), 12],
 	"Hollow entrance": [Vector2(1914, 510), 12],
 	"guardian": [Vector2(2450, 512), 120],
 	"roots": [Vector2(2592, 505), 12],

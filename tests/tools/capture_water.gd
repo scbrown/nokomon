@@ -33,6 +33,8 @@ func _initialize() -> void:
 func capture() -> void:
 	root.size = Vector2i(1280, 720)
 	main = load("res://src/main/main.tscn").instantiate()
+	# The familiar is named already, so there is no opening scene.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(main)
 	await process_frame
 	world = main.world

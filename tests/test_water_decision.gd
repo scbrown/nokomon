@@ -38,6 +38,9 @@ func _play(goes_to: String) -> void:
 	var main := await _start()
 	var friend := CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 4, "Puddle")
 	main.session.add_friend(friend)
+	# The townspeople have already given their presents, and just talk.
+	for present: StringName in [&"bowler_hat", &"knitted_scarf"]:
+		main.session.inventory.add_item(ContentCatalog.item(present))
 
 	# Before: both needs can be learned, and the spring is closed.
 	_expect_places(main, ["mill_standing", "garden_beans_brown", "lamp_dark", "mill_keeper", "sluice_shut"], ["window_shuttered", "lamp_lit"])
@@ -250,6 +253,9 @@ func _treats(main: Main) -> int:
 
 func _start() -> Main:
 	var main: Main = load("res://src/main/main.tscn").instantiate()
+	# No opening scene, and light enough to walk into the Hollow.
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	main.session.world_state.set_fact(&"adaptation_glow", true)
 	main.save_store = SaveStore.new(_path)
 	root.add_child(main)
 	await _settle()

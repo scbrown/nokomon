@@ -1,0 +1,300 @@
+extends WorldFeature
+## The familiar: how it is found and named, how it follows, what it says, and how
+## watching Gloamoth from the ferns teaches it to glow.
+
+const PLAIN: SpriteFrames = preload("res://assets/gen/familiar/familiar_frames.tres")
+const GLOWING: SpriteFrames = preload("res://assets/gen/familiar/familiar_glow_frames.tres")
+const PORTRAIT: Texture2D = preload("res://assets/gen/familiar_portrait.png")
+const LOCOMOTIVE: Texture2D = preload("res://assets/gen/cold_locomotive.png")
+const TALL_FERN: Texture2D = preload("res://assets/gen/scenery_shrub_fern.png")
+const LOW_FERN: Texture2D = preload("res://assets/gen/scenery_ferns.png")
+const DEFAULT_NAME := "Wick"
+## HollowDark finds the familiar by this group.
+const GROUP := &"familiar"
+
+## Where the locomotive's wheels touch the rail, in the middle.
+const LOCOMOTIVE_PLACE := Vector2(261, 549)
+const CAB := Vector2(342, 550)
+## Lifts the sprite so that its position is at the feet, in source pixels.
+const FEET := Vector2(0, -10)
+const ON_FOOTPLATE := Vector2(0, -24)
+
+## It sets off when the player is this far away, and stops this close.
+const START_GAP := 88.0
+const REST_GAP := 54.0
+const BESIDE := Vector2(-51, 3)
+## Farther than the player can walk in one step: they were put somewhere else.
+const JUMP := 60.0
+const REST_AFTER := 1.2
+const REACH := 100.0
+
+## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
+const FERNS := Rect2(1518, 426, 276, 117)
+const GROVE := Vector2(1670, 330)
+const WATCH_TIME := 4.0
+const LIGHT := Color("#ffd16a")
+const LIGHT_PALE := Color("#f3e6bd")
+
+## Sprite in the world, with its feet at its position.
+var companion: AnimatedSprite2D
+## False until the opening scene is over.
+var _following := false
+## Where the player walked, so that the familiar takes the same way round things.
+var _trail: Array[Vector2] = []
+var _last_player := Vector2.ZERO
+var _walking := false
+var _facing := "down"
+var _still_for := 0.0
+## Seconds the player has watched without moving.
+var _watched := 0.0
+## Seconds left to say that the player moved too soon.
+var _broken_off := 0.0
+var _signs: Node2D
+
+
+func setup() -> void:
+	# The parts take their own place in the world's depth order.
+	y_sort_enabled = true
+	WorldArt.stand(self, LOCOMOTIVE, LOCOMOTIVE_PLACE)
+	# Low ones in front, so that they hide nobody.
+	for place: Vector2 in [
+		Vector2(1557, 453), Vector2(1647, 438), Vector2(1746, 447), Vector2(1518, 519), Vector2(1794, 522),
+	]:
+		WorldArt.stand(self, TALL_FERN, place)
+	for place: Vector2 in [Vector2(1575, 543), Vector2(1626, 549), Vector2(1686, 546), Vector2(1737, 540)]:
+		WorldArt.stand(self, LOW_FERN, place)
+	companion = AnimatedSprite2D.new()
+	companion.name = "Companion"
+	companion.scale = Vector2.ONE * ExplorationWorld.PIXEL
+	companion.offset = FEET
+	companion.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	companion.add_to_group(GROUP)
+	add_child(companion)
+	_signs = Node2D.new()
+	_signs.name = "Signs"
+	_signs.z_index = 4
+	_signs.draw.connect(_draw_signs)
+	add_child(_signs)
+	session.world_state.changed.connect(func(_key: StringName) -> void: _show_look())
+	_show_look()
+
+	_last_player = world.player.position
+	if not given_name().is_empty():
+		_join_player()
+	elif session.player_position != Vector2.ZERO:
+		# A save from before the familiar. Only a new game has no position yet.
+		session.world_state.set_fact(&"familiar_name", DEFAULT_NAME)
+		_join_player()
+	else:
+		_meet()
+
+
+func given_name() -> String:
+	return str(session.world_state.get_fact(&"familiar_name", ""))
+
+
+func glows() -> bool:
+	return session.world_state.get_fact(&"adaptation_glow") == true
+
+
+## The familiar is always near, so it answers only when the player has turned to
+## it, and everything else that wants the key goes first.
+func interact(player_position: Vector2) -> bool:
+	if not _following or not _player_faces_it(player_position):
+		return false
+	for feature in world._features.slice(world._features.find(self) + 1):
+		if feature.interact(player_position):
+			return true
+	if world._wild.try_interact():
+		return true
+	dialogue.say(given_name(), [line_at(player_position).replace("{name}", given_name())])
+	return true
+
+
+## What the familiar does when greeted here.
+func line_at(place: Vector2) -> String:
+	if place.x >= ExplorationWorld.HOLLOW_X:
+		return "{name} keeps close and holds its ears high, so that you can see where to put your feet."
+	if Rect2(1780, 380, 140, 260).has_point(place):
+		if glows():
+			return "{name}'s ears brighten. The dark between the trees draws back a little."
+		return "{name} peers into the dark, then back towards the moth in the grove. One of them has light to spare."
+	if Rect2(1545, 230, 240, 300).has_point(place):
+		if glows():
+			return "{name}'s light swells and fades in time with the moth's wings."
+		return "{name} cannot look away from the moth's wings. Perhaps if you both stood still among the ferns..."
+	if Rect2(1518, 537, 288, 288).has_point(place):
+		return "{name} sniffs at the reeds and sneezes."
+	if place.distance_to(ExplorationWorld.CLINIC_DOOR) < 130.0:
+		return "{name} hides behind your boots. The clinic smells of soap."
+	if Rect2(120, 400, 300, 200).has_point(place):
+		return "{name} looks at the cold firebox, then leans on your leg. This is the better place."
+	if place.x < 864:
+		return "{name} keeps close to your heels. There are too many people here."
+	if place.x < 1152:
+		return "{name} noses along the gravel and puffs out a little cloud of soot."
+	return "{name}'s ears turn at every rustle. More lives here than you can see."
+
+
+func _meet() -> void:
+	companion.position = CAB
+	companion.offset = ON_FOOTPLATE
+	companion.play("rest_right")
+	await dialogue.say("", [
+		"The old locomotive at the end of the line has been cold for years.",
+		"Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.",
+	])
+	companion.play("walk_right")
+	var hop := create_tween()
+	hop.tween_property(companion, "position", world.player.position + BESIDE, 0.7)
+	hop.parallel().tween_property(companion, "offset", FEET, 0.35).set_ease(Tween.EASE_IN)
+	hop.tween_callback(companion.play.bind("idle_right"))
+	await dialogue.say("", ["It hops down, sniffs your hand and decides to stay."])
+	world.set_player_input_enabled(false)
+	var naming := NamingBox.new()
+	dialogue.get_parent().add_child(naming)
+	var given: String = await naming.ask("What will you call it?", DEFAULT_NAME, PORTRAIT)
+	naming.queue_free()
+	session.world_state.set_fact(&"familiar_name", given)
+	session.save()
+	_last_player = world.player.position
+	_facing = "right"
+	_following = true
+	# This also lets the player walk again.
+	dialogue.say(given, ["%s shakes off the soot. Turn to it and press F / A when you want its company." % given])
+
+
+func _join_player() -> void:
+	var at := world.player.position
+	companion.position = at
+	for beside: Vector2 in [BESIDE, BESIDE * Vector2(-1, 1)]:
+		# Not in water or in a wall.
+		if world.limit_step(at, at + beside) == at + beside:
+			companion.position = at + beside
+			break
+	_trail.clear()
+	_walking = false
+	_following = true
+
+
+func _show_look() -> void:
+	companion.sprite_frames = GLOWING if glows() else PLAIN
+
+
+func _player_faces_it(player_position: Vector2) -> bool:
+	var towards := companion.position - player_position
+	if towards.length() > REACH:
+		return false
+	var ahead: Vector2 = {
+		"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN,
+	}[world.player._facing]
+	return towards.normalized().dot(ahead) > 0.6
+
+
+func _physics_process(delta: float) -> void:
+	if not _following:
+		return
+	_follow(delta)
+	if not glows():
+		_watch(delta)
+
+
+func _follow(delta: float) -> void:
+	var at := world.player.position
+	if at.distance_to(_last_player) > JUMP:
+		_join_player()
+	elif at != _last_player:
+		_trail.append(at)
+	_last_player = at
+
+	var gap := companion.position.distance_to(at)
+	if gap <= REST_GAP:
+		_trail.clear()
+		_walking = false
+	elif gap > START_GAP:
+		_walking = true
+	if not _walking:
+		_still_for += delta
+		companion.play(("rest_" if _still_for > REST_AFTER else "idle_") + _facing)
+		return
+
+	_still_for = 0.0
+	var before := companion.position
+	# Faster the farther behind it is, so it neither stutters nor gets lost.
+	var step := clampf((gap - REST_GAP) * 4.0, 60.0, 420.0) * delta
+	while step > 0.0 and not _trail.is_empty():
+		var to_next := companion.position.distance_to(_trail[0])
+		companion.position = companion.position.move_toward(_trail[0], step)
+		if to_next <= step:
+			_trail.remove_at(0)
+		step -= to_next
+	var moved := companion.position - before
+	if absf(moved.x) > absf(moved.y):
+		_facing = "right" if moved.x > 0.0 else "left"
+	elif moved.y != 0.0:
+		_facing = "down" if moved.y > 0.0 else "up"
+	companion.play("walk_" + _facing)
+
+
+## The lesson. It waits while a box, the satchel or a battle is open, and starts
+## again when the player walks.
+func _watch(delta: float) -> void:
+	_broken_off = maxf(_broken_off - delta, 0.0)
+	var player := world.player
+	if not FERNS.has_point(player.position) or player.velocity != Vector2.ZERO:
+		if _watched > 0.6:
+			_broken_off = 2.0
+		_watched = 0.0
+	elif player.input_enabled:
+		_watched += delta
+		if _watched >= WATCH_TIME:
+			_learn()
+	_signs.queue_redraw()
+
+
+func _learn() -> void:
+	_watched = 0.0
+	session.world_state.set_fact(&"adaptation_glow", true)
+	session.save()
+	dialogue.say(given_name(), [
+		"The moth folds its wings, and the light stays behind on %s's ears." % given_name(),
+		"%s has learned to glow, for good. Dark places are open to you now." % given_name(),
+	])
+
+
+## Light drifts from the moth to the familiar, more of it the longer they watch.
+func _draw_signs() -> void:
+	if glows():
+		return
+	if _broken_off > 0.0:
+		_draw_words("The light scatters. Stand still and it will come back.")
+	if _watched <= 0.0:
+		return
+	var moth := world.creature_named("Gloamoth")
+	var from := moth.position if moth != null else GROVE
+	var to := companion.position + Vector2(0, -30)
+	var progress := _watched / WATCH_TIME
+	var motes := 5 + int(progress * 16.0)
+	for index in motes:
+		var way := fposmod(_watched * 0.45 + index * 0.618, 1.0)
+		var sway := Vector2(sin(way * 7.0 + index), cos(way * 5.0 + index * 2.0)) * 36.0 * (1.0 - way)
+		_draw_mote(from.lerp(to, way) + sway, 2 if index % 3 == 0 else 1)
+	# A ring of light closes around the familiar as the lesson nears its end.
+	for index in int(progress * 24.0):
+		_draw_mote(to + Vector2.UP.rotated(TAU * index / 24.0) * 42.0, 1)
+	if _broken_off <= 0.0:
+		_draw_words("Keep still" + ".".repeat(1 + int(_watched * 2.0) % 3))
+
+
+## `size` is in source pixels, on the world's pixel grid.
+func _draw_mote(at: Vector2, size: int) -> void:
+	var pixel := float(ExplorationWorld.PIXEL)
+	_signs.draw_rect(Rect2(at.snappedf(pixel), Vector2.ONE * pixel * size), LIGHT if size == 1 else LIGHT_PALE)
+
+
+func _draw_words(text: String) -> void:
+	# Below the ferns, clear of the moth.
+	var at := world.player.position + Vector2(-300, 93)
+	var font := ThemeDB.fallback_font
+	_signs.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 8, Color("#172422"))
+	_signs.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, LIGHT_PALE)

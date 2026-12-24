@@ -27,7 +27,12 @@ change it.
 
 - **Familiar:** a small soot-grey, long-eared spirit found sleeping in a cold
   locomotive firebox. Curious, loyal and wary of crowds. Default name: Wick.
-  Nobody in town agrees on what it is, which keeps its origin open.
+  Nobody in town agrees on what it is, which keeps its origin open. It answers
+  the interact key only when the player has turned to it and nothing else there
+  wants the key, because it is always near.
+- **Glow lesson:** the player stands still for 4 seconds in the ferns south of
+  the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
+  Walking starts it over; the satchel or a battle only holds it.
 - **Rival:** Corin Vale, a railway surveyor's apprentice. He wants the spring
   for the town because his family lives there. He is not a villain.
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
@@ -115,7 +120,16 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   brush, log, stump. The count alone then says what is left. Each takes two
   seconds of standing still. Brackenewt is never battled there (**Proposal**).
 - With six in the party, a new friend goes to the sanctuary beside the clinic,
-  where the party can be changed (**Proposal**).
+  where the party can be changed (**Proposal**). Whoever stays there rests and is
+  well again at once; the clinic next door is free too (**Proposal**). Someone who
+  can battle always stays in the party.
+- The first in the party leads. Two members change places; nobody is pushed along.
+- A cosmetic is worn by one friend at a time and comes off whoever wore it. The
+  familiar's sprites have no attachment points yet, so it wears nothing yet.
+- Four cosmetics are not in a new satchel (**Proposal**). The porter gives the
+  bowler hat and the elder the knitted scarf to a player who has made a friend. The
+  straw boater hangs on the fence by the path, and the brass bell collar lies under
+  the trees in Fernwood.
 
 ## Creatures in the world
 
@@ -223,7 +237,13 @@ var sanctuary: Array[CreatureInstance]
 var inventory: InventoryModel
 var world_state: WorldState
 func save() -> bool
+signal friends_changed                                # who is where, and what they wear
 func add_friend(creature: CreatureInstance) -> bool   # false if it went to the sanctuary
+func swap_places(first: int, second: int) -> void     # in the party
+func exchange(party_index: int, sanctuary_index: int) -> bool   # false if refused; the index after the last is a free place
+func wearer_of(accessory_id: StringName) -> CreatureInstance
+func dress(creature: CreatureInstance, accessory_id: StringName) -> bool
+func undress(creature: CreatureInstance, point_name: StringName) -> void
 func next_fighter() -> CreatureInstance               # null when every one has fainted
 func needs_care() -> bool
 func heal_party() -> void                             # HP and status
@@ -332,11 +352,29 @@ func blocks(position_value: Vector2) -> bool      # true where the player may no
 Features get the interact key before creatures do. The player slides along a
 blocked place, and may always walk out of one they already stand in.
 
+A new game is one without a save: the familiar feature then plays the opening
+scene and sets `familiar_name`. A save without that fact gets the default name.
+A test or tool that starts `Main` without a save and wants no opening scene sets
+the fact on `main.session.world_state` before adding `Main` to the tree.
+
 Talking and choosing go through one box, `src/ui/dialogue/dialogue_box.gd`:
 `await dialogue.say(speaker, lines)` and `await dialogue.choose(question, options)`,
 which returns the index of the option. `await dialogue.ask(question, suggestion)`
-returns a name the player types, at most 12 letters. The player stands still while
-the box is open.
+returns a name of at most 12 letters, never an empty one. It is typed, or written on
+the board of letters below (`src/ui/naming/naming_board.gd`) with a gamepad, the
+mouse or a finger. The player stands still while the box is open.
+
+The party screen (`src/ui/party/party_screen.gd`) opens with P or X, from USE on a
+cosmetic in the satchel, and at the sanctuary, where a feature sends
+`world.sanctuary_requested`. Its frames and labels come from the static functions of
+`InventoryScreen`. All menus accept with A and go back with B; `project.godot` adds
+these to `ui_accept` and `ui_cancel`, which have no gamepad button of their own.
+
+With a gamepad `ask` can only accept the suggestion. `src/ui/naming/naming_box.gd`
+also has letters to pick with a gamepad, the arrow keys, the mouse or touch, and
+fits the familiar and any creature: `await naming.ask(question, suggestion,
+portrait)` returns a name of 1 to 12 letters. The caller adds the box beside the
+dialogue box and keeps the player from walking meanwhile.
 
 A feature starts a battle through the world and waits for the end:
 `await world.battle(opponents, kind)` with an array of `CreatureInstance` and
@@ -352,8 +390,11 @@ each of them.
 
 | Area | Place (x, y) | Feature |
 | --- | --- | --- |
-| Clinic door | 634, 800 | clinic, sanctuary |
+| Clinic door | 634, 800 | clinic |
+| Sanctuary, beside the clinic | 776 to 1064, 560 to 848; gate 920, 848 | sanctuary |
+| Fence by the path; trees in the south | 960, 447; 1250, 1010 | keepsakes to find |
 | Start, familiar | 430, 500 | familiar |
+| Cold locomotive | 153 to 369, 411 to 549 | familiar |
 | Mill and garden | 672 to 864, 81 to 441 | water decision, town side |
 | Townspeople, lamps | 234 to 642, 408 to 423; porter at 840, 543 | water decision, town side |
 | Path out of town | 1090, 500 | rival |
@@ -362,9 +403,10 @@ each of them.
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
 | Gloamoth grove | 1670, 330 | wild, glow lesson |
+| Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
-| Hollow entrance | 1920, 400 to 620 | dark until the familiar glows |
+| Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |
 | Guardian | 2450, 512 | guardian |
 | Trees and roots | 2544 to 2640, gap 400 to 610 | way to the sluice |
 | Sluice | 2720, 512 | the decision |
@@ -378,8 +420,9 @@ plants are soft. In two thickets, north and south, the trees stand too close to 
 through (**Proposal**). Nothing solid stands in the home of a creature. A feature that
 draws a solid thing uses `WorldScenery.base_of` in its `blocks`.
 
-A path runs from the town to a fork at (1056, 500): straight on to the authored floor
-of Fernwood, or south and around the pool to the Hollow entrance.
+Two paths leave the town. The upper one passes the rival and ends at the authored
+floor of Fernwood. The lower one passes the sanctuary gate and goes around the pool to
+the Hollow entrance. A third joins them at x = 1150.
 
 ## Art
 

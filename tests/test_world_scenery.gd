@@ -97,7 +97,7 @@ func _check_floor_picture() -> void:
 	var bare := 0
 	for along in range(0, int(2 * (area.size.x + area.size.y)), 6):
 		var point := WorldScenery._point_on_edge(area, along)
-		if SceneryLayout.KEEP_CLEAR[1].has_point(point):
+		if SceneryLayout.POOL.has_point(point):
 			continue
 		var covered := scenery.get_children().any(func(node: Node) -> bool:
 			var plant := node as Sprite2D
@@ -144,9 +144,9 @@ func _check_solid() -> void:
 		var player_top := base.position.y - PLAYER_HEIGHT
 		_expect(player_top < -size.y and base.position.y > -size.y, "behind the %s the player is partly hidden" % house)
 	_expect(scenery.y_sort_enabled and world.y_sort_enabled, "whoever stands further down is in front")
-	# The mill keeper's house and the mill belong to the water decision.
-	for place: Vector2 in [Vector2(540, 300), Vector2(777, 280)]:
-		_expect(world._is_blocked(place), "a building is solid at %s" % place)
+	# World features draw the mill keeper's house, the mill and the sanctuary's fence.
+	for place: Vector2 in [Vector2(540, 300), Vector2(777, 280), Vector2(920, 840), Vector2(815, 740)]:
+		_expect(world._is_blocked(place), "something solid is at %s" % place)
 
 
 func _check_clearings() -> void:

@@ -188,7 +188,7 @@ func _grow_border() -> void:
 		# A plant stands on its lower edge, so its middle is 24 units higher.
 		var feet := on_edge + Vector2(across, 24 + pick / 7 % 5 * PIXEL - 6)
 		var on_path := SceneryLayout.FLOOR_OPENINGS.any(func(gap: Rect2) -> bool: return gap.has_point(on_edge))
-		if SceneryLayout.KEEP_CLEAR.any(func(kept: Rect2) -> bool: return kept.has_point(feet)):
+		if SceneryLayout.POOL.has_point(feet):
 			continue
 		_place("grass" if on_path else BORDER_PLANTS[pick % BORDER_PLANTS.size()], feet.snappedf(PIXEL))
 
