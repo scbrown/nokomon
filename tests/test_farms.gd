@@ -101,7 +101,9 @@ func _test_everything_can_be_reached() -> void:
 		var label := "field left %s, underpass %s, answer '%s': " % state
 		var free := _free_cells()
 		var reached := _reached(free, FarmsLayout.BY_ROAD_END)
-		var shut_in := free.keys().filter(func(cell: Vector2i) -> bool: return not reached.has(cell))
+		# Only a line leads up to the shelf over the sand pit, and test_gliding.gd goes there.
+		var shelf := Rect2(FarmsLayout.SHELF.position * 3, FarmsLayout.SHELF.size * 3).grow(1)
+		var shut_in := free.keys().filter(func(cell: Vector2i) -> bool: return not reached.has(cell) and not shelf.has_point(Vector2(cell * GRID)))
 		_expect(shut_in.is_empty(), label + "%d places have no way to the road: %s" % [shut_in.size(), shut_in.slice(0, 6).map(func(cell: Vector2i) -> Vector2: return Vector2(cell * GRID) / 3)])
 		var goals := {"hay": [Farms.HAY, Farms.REACH], "signpost": [Farms.SIGNPOST, Farms.REACH], "gate": [OldPath.GATE, OldPath.REACH]}
 		for id in Folk.PEOPLE:

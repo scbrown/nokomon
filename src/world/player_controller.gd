@@ -14,6 +14,13 @@ const FRAMES: SpriteFrames = preload("res://assets/gen/player/player_frames.tres
 
 @export var movement_speed := 220.0
 var input_enabled := true
+## The way in which a feature moves the player while the keys do nothing, or none.
+var led := Vector2.ZERO
+## How far the feet are off the ground, in source pixels. The shadow stays below.
+var lift := 0.0:
+	set(value):
+		lift = value
+		_sprite.offset.y = FEET - lift
 ## Decides where the player may walk; without one there are no limits.
 var world: ExplorationWorld
 ## Takes the world's place while the player is indoors: from, to -> where the
@@ -66,10 +73,11 @@ func face(direction: String) -> void:
 
 
 func _update_animation() -> void:
-	var moving := velocity.length_squared() > 0.0
+	var way := velocity if input_enabled else led
+	var moving := way.length_squared() > 0.0
 	if moving:
-		if absf(velocity.x) > absf(velocity.y):
-			_facing = "right" if velocity.x > 0.0 else "left"
+		if absf(way.x) > absf(way.y):
+			_facing = "right" if way.x > 0.0 else "left"
 		else:
-			_facing = "down" if velocity.y > 0.0 else "up"
+			_facing = "down" if way.y > 0.0 else "up"
 	WorldArt.play(_sprite, ("walk_" if moving else "idle_") + _facing)
