@@ -3,7 +3,7 @@ extends SceneTree
 ## size, with a temporary save, and how wide the pixels of a sprite in each of
 ## them really are on the screen:
 ##
-##     xvfb-run -s "-screen 0 2880x2880x24" godot --path . \
+##     xvfb-run -s "-screen 0 2880x2880x24" godot --path . --fixed-fps 60 \
 ##         --script res://tests/tools/capture_view.gd -- 1920x1080 <folder> [places]
 ##
 ## For the count a sprite shows a ruler of black and white lines, each one source
