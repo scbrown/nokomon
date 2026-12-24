@@ -22,7 +22,7 @@ func _run() -> void:
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 
-	_main.world.place_player(Vector2(1026, 501))
+	_main.world.place_player(Vector2(951, 501))
 	await _press(KEY_F)
 	await _save("rival-1-not-ready")
 	await _finish_talking()

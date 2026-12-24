@@ -9,8 +9,7 @@ const SPEAKER := "Antlermoth"
 const ON_WATCH := Vector2(2451, 513)
 ## North of the way to the sluice.
 const ASIDE := Vector2(2436, 351)
-## Short enough to leave the roots behind it their own answer.
-const REACH := 96.0
+const REACH := 126.0
 ## Half the ground it stands on.
 const BODY := Vector2(66, 24)
 const STEP_SECONDS := 1.5
@@ -57,6 +56,9 @@ func setup() -> void:
 
 func interact(player_position: Vector2) -> bool:
 	if player_position.distance_to(_antlermoth.position) > REACH:
+		return false
+	# The roots behind it have their own answer.
+	if not _is_calm() and player_position.x > _antlermoth.position.x + BODY.x:
 		return false
 	if not _busy:
 		_meet()

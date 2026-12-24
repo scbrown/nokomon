@@ -14,6 +14,7 @@ var folders: Dictionary[String, Script] = {
 	"items": InventoryItemDefinition,
 	"moves": MoveDefinition,
 	"recruitment": RecruitmentCondition,
+	"spawns": SpawnDefinition,
 	"statuses": StatusDefinition,
 	"traits": TraitDefinition,
 }
@@ -31,6 +32,7 @@ func _init() -> void:
 	_test_evolutions()
 	_test_encounters()
 	_test_items()
+	_test_spawns()
 	print("content: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -211,6 +213,15 @@ func _test_items() -> void:
 		&"moss_biscuit", &"honeyed_seed", &"copper_goggles", &"green_neckerchief", &"copper_scrap",
 		&"ghostcap_spores",
 	], "the satchel keeps its order: %s" % [order])
+
+
+func _test_spawns() -> void:
+	for spawn in ContentCatalog.spawns():
+		_expect(ContentCatalog.creature(spawn.creature) != null, "%s is a creature" % spawn.id)
+		_expect(not spawn.roams or spawn.home.has_area(), "%s has a home" % spawn.id)
+		_expect(spawn.return_seconds > 0, "%s stays away for a while" % spawn.id)
+		_expect(spawn.after.is_empty() or ContentCatalog.spawn(spawn.after) != null, "%s follows another spawn" % spawn.id)
+		_expect(spawn.after != spawn.id, "%s does not wait for itself" % spawn.id)
 
 
 func _expect(condition: bool, label: String) -> void:

@@ -2,8 +2,9 @@ extends SceneTree
 ## Plays the rival and the guardian in the main scene with a temporary save and
 ## nothing but keys: turned away, lost and won, with a restart after each.
 
-const PATH := Vector2(1040, 501)
-const HOLLOW := Vector2(2360, 513)
+const PATH := Vector2(964, 501)
+## As far away as a player who has walked up to it in a hurry.
+const HOLLOW := Vector2(2340, 513)
 const SLUICE := Vector2(2721, 570)
 const MOST_PRESSES := 600
 
@@ -114,7 +115,7 @@ func _test_rival() -> void:
 	_expect(_battled and _heard.contains("Lantern, Clinker, Datum"), "won, and he talks: " + _heard)
 	_expect_won(&"rival_beaten")
 	_expect(_main.session.party[0].experience > 0, "EXP for the battle")
-	_expect((await _walk_right(PATH)) > 1130, "he has stepped off the path")
+	_expect((await _walk_right(PATH)) > 1100, "he has stepped off the path")
 	_main.free()
 	await _start()
 	_expect_won(&"rival_beaten")

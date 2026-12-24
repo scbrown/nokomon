@@ -8,10 +8,10 @@ const ENCOUNTER := &"corin_vale"
 const SPEAKER := "Corin Vale"
 const FIT_NEEDED := 2
 
-const ON_THE_PATH := Vector2(1089, 501)
-## Beside the path, once he has lost. Not on the other side: he would take the
-## key press from whoever wants to meet the Mossling there.
-const ASIDE := Vector2(1089, 603)
+const ON_THE_PATH := Vector2(1014, 501)
+## Beside the path, once he has lost. Both places are outside the home of the
+## Mossling, so that nobody gets him when they reach for it.
+const ASIDE := Vector2(1014, 603)
 const REACH := 72.0
 ## Half the ground he stands on.
 const BODY := Vector2(27, 15)
