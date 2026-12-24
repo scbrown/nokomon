@@ -199,7 +199,7 @@ func _test_description() -> void:
 	var save := SaveData.new()
 	for level: int in [7, 4, 9]:
 		save.party.append(CreatureInstance.new(ContentCatalog.creature(&"mossling"), level))
-	for place: Array in [[Vector2(430, 500), "Brassleaf"], [Vector2(1300, 500), "Fernwood"], [Vector2(2700, 500), "The Hollow"]]:
+	for place: Array in [[Vector2(430, 500), "Brassleaf"], [Vector2(1300, 500), "Fernwood"], [Vector2(2700, 500), "The Hollow"], [FarmsLayout.at(Vector2(1100, 290)), "The Farms"]]:
 		save.player_position = place[0]
 		_expect(StartMenu.describe(save) == "%s\nParty of 3, level 4 to 9" % place[1], StartMenu.describe(save))
 

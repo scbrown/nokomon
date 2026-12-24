@@ -118,7 +118,7 @@ Also here:
   none has been recorded yet.
 - **One lettering** on every screen, and one kind of frame.
 
-More pictures, step by step, are in [the play-through](design/verification/handheld/README.md).
+More pictures, step by step, are in [the play-through](design/verification/play-through/README.md).
 
 ## Now: December 2026 to January 2027
 

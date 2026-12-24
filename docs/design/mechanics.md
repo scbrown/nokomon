@@ -576,6 +576,11 @@ so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). 
 from a newer version is only moved aside. In a browser each tab has its own copy of the
 files, so only the tab that saved or loaded last may save (`SaveTabs`); the other one
 says that the page must be loaded again (**Proposal**).
+Whatever happens is saved at once. A walk, on which nothing happens, is saved where the
+player stops, every ten seconds, and when the window closes or loses the focus
+(`Main.STOP_SECONDS`, `Main.WALK_SECONDS`): a browser tab can be gone at any time without
+asking. After a save that failed it is not tried again on a walk, so that the player hears
+of it once (**Proposal**).
 
 **Battle engine** (`src/battle/engine/`, no nodes, no input, no timers):
 
@@ -833,7 +838,8 @@ know the game (**Proposal**). It is true whoever is there at the moment, names n
 and no key, has at most 62 letters so that it fits into the satchel, and says nothing of
 either decision. `test_story_guide.gd` knows act and place of every step.
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
-for six seconds of play; when it is empty, a changed hint takes its place.
+for six seconds of play; when it is empty, a changed hint takes its place. News that was
+seen for two seconds does not come back after a talk, a hint does (**Proposal**).
 
 **The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
 had its say after `water_goes_to` is set: the town, the pool, then the party by
@@ -1137,6 +1143,9 @@ other what stands side by side otherwise; it is called again when the window is 
 and nothing that was open closes. `BattleLayout` has every place of a battle twice, in a
 view of 640 x 360 and one of 360 x 640. A new screen, command or box needs both.
 `tests/test_upright.gd` opens every screen upright, and finds what is cut off or covered.
+
+Upright, the paper in the party screen has more room than the words need. The chosen friend,
+or the familiar, stands there large and in what it wears (`LargePortrait`, **Proposal**).
 
 Godot's own `scale_mode = integer` was the other choice. It knows only whole multiples of
 1280 x 720, so at 1920 x 1080 everything would be a third smaller, with half as much
