@@ -92,10 +92,11 @@ GitHub has a Windows machine for it. Nobody else needs one:
 gh workflow run windows-build.yml --ref BRANCH -f play='the whole story'
 ```
 
-It takes about ten minutes, because that machine plays eight times as fast as a person. A pull request or a push never starts this. The report, the pictures and the log are kept
-for three days as `windows-story`, the game itself is not. That machine has no graphics card
-and no sound: it says nothing about a real card or its driver, about sound, or about what
-Windows says to a program that it does not know.
+It takes six to ten minutes, for 70 minutes of play. A pull request or a push never starts
+this. The report, the pictures and the log are kept for three days as `windows-story`, the
+game itself is not. That machine has no graphics card and no sound: it says nothing about a
+real card or its driver, about sound, or about what Windows says to a program that it does
+not know.
 
 ## Adding a step
 
