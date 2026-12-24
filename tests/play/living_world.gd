@@ -12,8 +12,8 @@ const Life := preload("res://src/world/features/habitats.gd")
 
 const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
-## Beside the boards between the two waters, clear of the way of the snail.
-const BY_THE_BOARDS := Vector2(722, 634)
+## Between the two waters, clear of the way of the snail.
+const BY_THE_BOARDS := Vector2(712, 650)
 ## On the lower path in Fernwood, south of the way of the herd and farther than they are shy.
 const BY_THE_LOWER_PATH := Vector2(1330, 1040)
 ## What everybody hears who plays the whole story.
@@ -50,7 +50,7 @@ func _note_sound(sound: String) -> void:
 func give_to_milliner() -> String:
 	var hands = player.hands
 	var find: Dictionary = Milliner.FINDS[&"bottle_glass"]
-	if not await hands.walk_to(find.place + Vector2(0, 40), 12.0):
+	if not await hands.walk_to(find.place + Vector2(52, 28), 12.0):
 		return "cannot get to the end of the rails"
 	await player.take("the bottles")
 	if not await hands.use(find.place, Milliner.FIND_REACH):
@@ -187,7 +187,7 @@ func watch_them_go_home() -> String:
 	if not await hands.until(func() -> bool: return town._folk.step_of(&"child").is_inside(), 60.0):
 		return "the child does not get home"
 	var door: Vector2 = town.place_of(&"child")
-	if not await hands.walk_to(door + Vector2(30, 60), 12.0):
+	if not await hands.walk_to(door + Vector2(110, 75), 12.0):
 		return "cannot get to the red house"
 	await hands.wait(1.0)
 	await player.take("a light in the window")
@@ -334,7 +334,7 @@ func see_the_next_morning(goes: String) -> String:
 	problem = await _look_at_stall([] if is_dry else ["cress in bunches"])
 	if not problem.is_empty():
 		return problem
-	if not await hands.walk_to(FarmsLayout.at(Vector2(566, 540)), 60.0):
+	if not await hands.walk_to(FarmsLayout.at(Vector2(566, 500)), 12.0):
 		return "cannot get to the field"
 	await hands.wait(1.0)
 	await player.take("the field")
