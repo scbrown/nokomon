@@ -5,7 +5,7 @@ extends SceneTree
 ##     godot --path . --script res://tests/tools/capture_weather.gd -- <folder>
 
 const TOWN := Vector2(560, 560)
-const FOREST := Vector2(1250, 590)
+const FOREST := Vector2(1165, 600)
 const POOL := Vector2(1470, 860)
 ## Name, day, seconds, where the player stands, and facts of the world.
 const SHOTS: Array[Array] = [
