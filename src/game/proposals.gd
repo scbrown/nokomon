@@ -65,7 +65,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		&"town": {
 			"who": &"porter", "stance": "exploitation", "answer": WaterDecision.TOWN,
 			"words": [
-				"We of Brassleaf want all of the spring, and the most made of it: the wheel day and night, the garden, and flour down the line, so that the train is woken.",
+				"We of Brassleaf want all of the spring, and the most made of it: the wheel day and night, and flour down the line to wake the train.",
 				"It costs the pool, and what lives there pays for it. We do not pretend otherwise.",
 			],
 			"page": "All of it, for wheel and train.",
@@ -150,7 +150,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		&"path": {
 			"who": &"orchardist", "stance": "relocation", "answer": HollowDecision.LEFT,
 			"words": [
-				"We out here would make room for the gatherer: there is work in the orchard and at the harvest, and a bed. The Hollow would stay to the moth.",
+				"We out here would make room for the gatherer: work in the orchard and at the harvest, and a bed. The Hollow would stay to the moth.",
 				"The gatherer pays, with the work of a whole life, and the town with tallow in its lamps.",
 			],
 			"page": "Room here for the gatherer.",
@@ -163,8 +163,8 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		&"town": {
 			"who": &"porter", "stance": "control", "nearest": [HollowDecision.LIGHT],
 			"words": [
-				"We at the station would keep a register: who goes into the Hollow, and when, and never alone. A bell on the first root, and a watch until they are out.",
-				"We would pay with our time, the gatherer with being watched, and the moth with never being left alone either.",
+				"We at the station would keep a register of who goes into the Hollow, and when, and never alone, with a bell on the first root.",
+				"We would pay with our time on watch, the gatherer with being watched, and the moth with never being left alone either.",
 			],
 			"nearest_words": {HollowDecision.LIGHT: "Of these, the lanterns come nearest. A light that keeps it back is a fence, of a sort."},
 			"page": "A register of who goes in.",
