@@ -38,6 +38,7 @@ func _run() -> void:
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _test_journal_and_restart()
 	await _test_said_once_then_remembered()
+	await _test_after_once_a_day()
 	_folder = null
 	print("proposals: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -233,6 +234,31 @@ func _test_said_once_then_remembered() -> void:
 	var milliner := await _speak_to(&"milliner")
 	var after: String = Proposals.ALL[Proposals.WATER][&"fernwood"].after[WaterDecision.POOL]
 	_expect(milliner.has(after), "the milliner remembers what Fernwood asked for: %s" % milliner)
+	main.free()
+
+
+## What they had asked for is said once a day, also when a new proposal comes the same day,
+## and also after a restart.
+func _test_after_once_a_day() -> void:
+	DirAccess.remove_absolute(_path)
+	await _start({WaterDecision.FACT: WaterDecision.TOWN})
+	var after: String = Proposals.ALL[Proposals.WATER][&"town"].after[WaterDecision.TOWN]
+	var register: String = Proposals.ALL[Proposals.HOLLOW][&"town"].words[0]
+	var first: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(first.has(after), "the porter remembers what the town asked for: %s" % first)
+	# The same day the guardian is calmed, and the caps are something to speak of.
+	main.session.world_state.set_fact(&"guardian_calmed", true)
+	var again: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(again.has(register), "then the porter proposes for the caps: %s" % again)
+	_expect(not again.has(after), "and does not say again what was said today: %s" % again)
+	main.session.save()
+	main.free()
+	await _start({})
+	var restarted: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(not restarted.has(after) and not restarted.has(register), "not after a restart either: %s" % restarted)
+	main.session.clock.day += 1
+	var tomorrow: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(tomorrow.has(after), "but the next day: %s" % tomorrow)
 	main.free()
 
 

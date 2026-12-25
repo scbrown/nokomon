@@ -41,8 +41,11 @@ answers on offer comes nearest. No answer was added for it.
 
 The page *What you decided* keeps what was heard under its open question, in pencil, one short line for
 each group that has spoken, such as *Brassleaf: "A register of who goes in."* While a question is open it
-has the right page, and what was already decided stands on the left in fewer words, with its price. Once
-the question is decided those lines are gone and the decision is written there instead. What was heard is
+has the right page, and what was already decided stands on the left in fewer words, with its price. Late in
+the game, with more than three decided, the four oldest stand on the left in one line each, title and
+price, and the newest on the right above the question: nothing decided is left out, and nothing runs under
+the arrows, which `tests/test_upright.gd` checks at every size. Once the question is decided those lines
+are gone and the decision is written there instead. What was heard is
 a fact of the save, `proposal_heard_` with the decision and the group, so it is there after a restart, and
 an older save simply has heard nothing yet.
 
@@ -50,6 +53,7 @@ an older save simply has heard nothing yet.
 
 Once a question is decided, each of them says, once a day, one line about what they had asked for and what
 came of it, where they speak already: in Brassleaf, at the farms, in the clinic, and at the milliner's
-table. `tests/test_proposals.gd` holds this table against the data, every stance, at least three groups for
+table. A new proposal the same day does not bring that line back, and neither does a restart: the day it
+was said is a fact of the save, `proposal_after_said_` with the person. `tests/test_proposals.gd` holds this table against the data, every stance, at least three groups for
 each decision, and what the journal shows, also after a restart. How it looks in the running game, also on
 a phone: [design/verification/proposals](../../../../design/verification/proposals/README.md).

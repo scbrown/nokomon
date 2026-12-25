@@ -56,6 +56,11 @@ const DECISIONS_RIGHT := 2
 ## only with their price, so that every one has room.
 const DECISIONS_IN_FULL := 4
 const OLDEST := 2
+## While a question is open, more than this many do not fit onto the left page with their titles
+## apart. Then the oldest of them are written there in one line each, and the newer ones stand on
+## the right page above the question.
+const SHORT_BESIDE_A_QUESTION := 3
+const IN_A_LINE_BESIDE_A_QUESTION := 4
 ## The first of Habitats.ALL are on the left page, below its name.
 const PLACES_LEFT := 2
 const SPIRITS_LEFT := 2
@@ -589,16 +594,22 @@ func _show_decisions() -> void:
 	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
 	var is_crowded := decisions.size() > DECISIONS_IN_FULL
 	var oldest := OLDEST
-	# An open question has the right page, and what was decided is told in fewer words.
+	# What was decided is told in fewer words, for an open question needs the right page too.
+	var in_a_line := 0
 	if Proposals.has_heard_any(session.world_state):
 		on_left = decisions.size()
 		is_crowded = decisions.size() > 1
 		oldest = decisions.size()
+		if decisions.size() > SHORT_BESIDE_A_QUESTION:
+			on_left = mini(decisions.size(), IN_A_LINE_BESIDE_A_QUESTION)
+			in_a_line = on_left
 	for index in decisions.size():
 		if index > 0 and index != on_left:
 			_add_rule(_left if index < on_left else _right)
 		var side := _left if index < on_left else _right
-		if is_crowded and index < oldest:
+		if index < in_a_line:
+			_add(side, &"InkLabel", "%s: %s" % [decisions[index].title, decisions[index].price])
+		elif is_crowded and index < oldest:
 			_add(side, &"LargeInkLabel", decisions[index].title)
 			_add(side, &"InkLabel", "The price: " + decisions[index].price)
 		else:

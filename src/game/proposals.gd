@@ -28,6 +28,9 @@ const SHORT: Dictionary[StringName, String] = {
 }
 ## Followed by the decision, an underscore and the group: it has been heard.
 const HEARD := "proposal_heard_"
+## The day on which this one last said what they had asked for, so that it is said once a day,
+## also when the game was closed in between.
+const AFTER_SAID := "proposal_after_said_"
 ## Followed by the decision: what that person said when the player decided.
 const REMEMBERED := "You remember %s: \"%s\""
 
@@ -232,15 +235,17 @@ static func groups_of(who: StringName, decision: StringName) -> Array[StringName
 
 
 ## What this one says now: a proposal not heard yet for each decision that is spoken of, and
-## for each decided one what they had asked for. Ask only when it is said, then it is heard.
-static func words_of(who: StringName, facts: WorldState) -> PackedStringArray:
+## unless `with_after` is false, for each decided one what they had asked for. Ask only when it
+## is said, then it is heard.
+static func words_of(who: StringName, facts: WorldState, with_after := true) -> PackedStringArray:
 	var words: PackedStringArray = []
 	for decision in DECISIONS:
 		var answer := made(decision, facts)
 		for group in groups_of(who, decision):
 			var proposal: Dictionary = ALL[decision][group]
 			if not answer.is_empty():
-				words.append(proposal.after[answer])
+				if with_after:
+					words.append(proposal.after[answer])
 			elif is_spoken_of(decision, facts) and not is_heard(decision, group, facts):
 				words.append_array(proposal.words)
 	return words
@@ -303,3 +308,7 @@ static func at_deciding(decision: StringName, offered: Array[String], facts: Wor
 
 static func _heard(decision: StringName, group: StringName) -> StringName:
 	return StringName("%s%s_%s" % [HEARD, decision, group])
+
+
+static func after_said(who: StringName) -> StringName:
+	return StringName(AFTER_SAID + who)

@@ -23,6 +23,13 @@ All four groups have been heard. Nothing is decided yet, so the left page has on
 The way to the spring and the water are decided and stand on the left in fewer words; the right page has
 what was heard under each open question, by group.
 
+## The journal late, five decided and the caps open, 1280 x 720
+
+![](journal-five-and-caps.png)
+
+The four oldest decisions stand on the left in one line each, title and price; the newest stands on the
+right above the open question. Nothing runs under the arrows.
+
 ## At the sluice
 
 ![](sluice-remembered.png)
@@ -34,3 +41,4 @@ and say which answer comes nearest. No answer was added.
 
 ![](journal-water-phone.png)
 ![](journal-path-and-caps-phone.png)
+![](journal-five-and-caps-phone.png)

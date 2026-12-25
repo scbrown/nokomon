@@ -1,7 +1,7 @@
 extends SceneTree
 ## Saves pictures of what the neighbors propose before a decision into an existing folder:
 ## the porter speaking for the town, the journal with what was heard under the open questions,
-## and the words that come back at the sluice.
+## also late with five decided, and the words that come back at the sluice.
 ##
 ##     godot --path . --script res://tests/tools/capture_proposals.gd -- <folder> 1280 720
 ##
@@ -35,6 +35,15 @@ func _run() -> void:
 	for who: StringName in [&"farmer", &"orchardist", &"elder", &"porter", &"doctor"]:
 		Proposals.note_said(who, _main.session.world_state)
 	await _journal("journal-path-and-caps")
+	_main.free()
+	# Late: five are decided while the caps are still open.
+	await _begin({
+		&"pool_snags_cleared": 3, &"guardian_calmed": true, &"nurse_log": "broken", &"doctor_met": true,
+		WaterDecision.FACT: WaterDecision.TOWN, PathDecision.FACT: PathDecision.THROUGH,
+	})
+	for who: StringName in [&"farmer", &"orchardist", &"porter", &"doctor"]:
+		Proposals.note_said(who, _main.session.world_state)
+	await _journal("journal-five-and-caps")
 	_main.free()
 	quit()
 

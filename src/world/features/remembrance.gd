@@ -27,8 +27,6 @@ var _meeting: Dictionary[StringName, Remembrance.Act] = {}
 var _called: Dictionary[String, int] = {}
 var _said: Dictionary[String, int] = {}
 var _was_silent: Dictionary[String, int] = {}
-## By person, on which day they have said what they had asked for.
-var _asked_for: Dictionary[StringName, int] = {}
 var _words := WorldWords.new()
 var _farm: Folk
 var _town: Folk
@@ -212,12 +210,14 @@ func _remembered(id: StringName) -> PackedStringArray:
 ## A proposal is said until it is heard; what they had asked for, once a day.
 func _proposed(id: StringName) -> PackedStringArray:
 	var facts := session.world_state
-	if not Proposals.has_new(id, facts) and _asked_for.get(id, 0) == session.clock.day:
+	var is_after_due: bool = facts.get_fact(Proposals.after_said(id), 0) != session.clock.day
+	if not Proposals.has_new(id, facts) and not is_after_due:
 		return []
-	var words := Proposals.words_of(id, facts)
+	var words := Proposals.words_of(id, facts, is_after_due)
 	if words.is_empty():
 		return words
-	_asked_for[id] = session.clock.day
+	if is_after_due:
+		facts.set_fact(Proposals.after_said(id), session.clock.day)
 	if not Proposals.has_heard_any(facts) and Proposals.has_new(id, facts):
 		session.journal.noted.emit("New in your Field Journal: what the neighbors propose.")
 	# Before the words, so that closing the game in the middle loses nothing.
