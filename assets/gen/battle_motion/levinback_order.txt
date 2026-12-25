@@ -1,0 +1,25 @@
+# The frames of levinback.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+levinback_stance_0
+levinback_stance_1
+levinback_stance_2
+levinback_stance_3
+levinback_stance_4
+levinback_stance_5
+levinback_windup_0
+levinback_windup
+levinback_windup_2
+levinback_strike_0
+levinback_strike
+levinback_back_0
+levinback_back_1
+levinback_hit_0
+levinback_hit
+levinback_hit_2
+levinback_instinct_0
+levinback_instinct
+levinback_instinct_2
+levinback_instinct_3
+levinback_spent_0
+levinback_spent_1
+levinback_spent

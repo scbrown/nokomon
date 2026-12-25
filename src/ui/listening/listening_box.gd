@@ -185,6 +185,7 @@ static func _picture_of(id: StringName) -> TextureRect:
 
 func _build_interface() -> void:
 	_panel = PanelContainer.new()
+	_panel.add_to_group(NoticeLine.BOXES)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.theme_type_variation = &"MenuFrame"
 	add_child(_panel)

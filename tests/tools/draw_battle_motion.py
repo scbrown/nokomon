@@ -18,6 +18,10 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.dont_write_bytecode = True  # keep the import below from leaving a cache folder
+import sprite_frames  # noqa: E402
+
 GEN = ROOT / "assets/gen"
 STEP = 20  # milliseconds
 IDLE = 500
@@ -79,14 +83,11 @@ def drawn_by_hand(creature):
 
 def drawn_in_pixelsrc(creature):
     sheet = picture(GEN / f"battle_motion/{creature}.png")
-    resource = (GEN / f"battle_motion/{creature}_frames.tres").read_text()
-    regions = [tuple(map(int, region)) for region in re.findall(r"Rect2\((\d+), (\d+), (\d+), (\d+)\)", resource)]
     first = picture(GEN / f"{creature}_idle_0.png")
-    frames = [on_feet(sheet.crop((x, y, x + w, y + h)), first) for x, y, w, h in regions]
-    now = {}
-    for shown, name in re.findall(r'\{"frames": \[(.*?)\], "loop": \w+, "name": &"(\w+)"', resource):
-        now[name] = [(frames[int(index) - 1], round(float(seconds) * 1000))
-                     for seconds, index in re.findall(r'"duration": ([\d.]+), "texture": SubResource\("(\d+)"\)', shown)]
+    # By name, as the game plays them.
+    now = {name: [(on_feet(sheet.crop((x, y, x + w, y + h)), first), round(frame.seconds * 1000))
+                  for frame in shown.frames for x, y, w, h in [frame.box]]
+           for name, shown in sprite_frames.animations(GEN / f"battle_motion/{creature}_frames.tres").items()}
     rest = [(on_feet(picture(GEN / f"{creature}_idle_{index}.png"), first), IDLE) for index in range(2)]
     before = {pose: [(on_feet(picture(GEN / f"poses/{KEY_FRAMES.get(creature, creature)}_{pose}.png"), first), 400)]
               for pose in ("windup", "strike", "hit", "instinct", "spent")}

@@ -34,6 +34,9 @@ const NO_FINGER := -1
 ## A control under which the player stands lets them show through, and so much of it stays.
 const FADED := 0.35
 const FADES_PER_SECOND := 4.0
+## The round buttons at the right lie over the world, and let it show through until a finger
+## is on them.
+const RESTING := 0.5
 ## The player from the hat to the boots, around their place in the world.
 const BODY := Rect2(-18, -54, 36, 60)
 const DIRECTIONS: Dictionary[StringName, Vector2] = {
@@ -191,7 +194,13 @@ func _fade(control: Control, delta: float) -> void:
 		return
 	var body := player.get_canvas_transform() * Rect2(player.global_position + BODY.position, BODY.size)
 	var is_over_player := control.get_global_rect().intersects(body)
-	control.modulate.a = move_toward(control.modulate.a, FADED if is_over_player else 1.0, FADES_PER_SECOND * delta)
+	var wanted := FADED if is_over_player else 1.0
+	var action: StringName = _buttons.find_key(control) if control != _ring else &""
+	if not action.is_empty():
+		wanted = 1.0 if action in _pressing_fingers.values() else minf(wanted, RESTING)
+	# A finger sees at once what it has pressed.
+	var step := 1.0 if wanted == 1.0 and not action.is_empty() else FADES_PER_SECOND * delta
+	control.modulate.a = move_toward(control.modulate.a, wanted, step)
 
 
 func _push(at: Vector2) -> void:

@@ -1,0 +1,30 @@
+# The frames of antlermoth_guardian.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+antlermoth_guardian_stance_0
+antlermoth_guardian_stance_1
+antlermoth_guardian_stance_2
+antlermoth_guardian_stance_3
+antlermoth_guardian_stance_4
+antlermoth_guardian_stance_5
+antlermoth_guardian_lower_0
+antlermoth_guardian_lower_1
+antlermoth_guardian_lower_2
+antlermoth_guardian_waiting_0
+antlermoth_guardian_waiting_1
+antlermoth_guardian_waiting_2
+antlermoth_guardian_windup_0
+antlermoth_guardian_windup
+antlermoth_guardian_windup_2
+antlermoth_guardian_strike_0
+antlermoth_guardian_strike
+antlermoth_guardian_back_0
+antlermoth_guardian_back_1
+antlermoth_guardian_hit_0
+antlermoth_guardian_hit
+antlermoth_guardian_hit_2
+antlermoth_guardian_instinct
+antlermoth_guardian_instinct_2
+antlermoth_guardian_instinct_3
+antlermoth_guardian_spent_0
+antlermoth_guardian_spent_1
+antlermoth_guardian_spent

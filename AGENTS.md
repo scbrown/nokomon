@@ -98,6 +98,10 @@ Do not contradict these constraints unless the user explicitly changes them:
   encounters.
 - Cosmetics should use named attachment points with per-animation offsets. Begin
   with polished head and neck slots before expanding.
+- Ask for animations by name, never by a frame's number or place in a sheet. An
+  exporter puts a new frame at the end of its sheet, as `<sheet>_order.txt` beside
+  it says; the frames there never move. Prove it with
+  `python3 tests/test_animation_growth.py` (see the book, Art).
 
 ## Quality bar
 

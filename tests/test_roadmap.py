@@ -11,6 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_roadmap_timeline as timeline  # noqa: E402
+import sprite_frames  # noqa: E402
 
 TEXT = (ROOT / "ROADMAP.md").read_text()
 WALKERS = ("player/player", "familiar/familiar")
@@ -22,12 +23,8 @@ def resource(sheet):
 
 def played(text, name):
     """The boxes in the sheet of an animation, in the order that the game plays them, and its seconds."""
-    boxes = {}
-    for part in text.split("[sub_resource ")[1:]:
-        boxes[re.search(r'id="(\w+)"', part)[1]] = tuple(map(int, re.search(r"Rect2\(([\d, ]+)\)", part)[1].split(", ")))
-    shown, speed = re.search(r'"frames": \[([^]]*)\], "loop": \w+, "name": &"' + name + r'", "speed": ([\d.]+)', text).groups()
-    frames = re.findall(r'"duration": ([\d.]+), "texture": SubResource\("(\w+)"\)', shown)
-    return [boxes[texture] for _, texture in frames], sum(float(duration) for duration, _ in frames) / float(speed)
+    frames = sprite_frames.animation(text, name)
+    return [frame.box for frame in frames], sum(frame.seconds for frame in frames)
 
 
 def grown(text):

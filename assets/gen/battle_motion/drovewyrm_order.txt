@@ -1,0 +1,25 @@
+# The frames of drovewyrm.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+drovewyrm_stance_0
+drovewyrm_stance_1
+drovewyrm_stance_2
+drovewyrm_stance_3
+drovewyrm_stance_4
+drovewyrm_stance_5
+drovewyrm_windup_0
+drovewyrm_windup
+drovewyrm_windup_2
+drovewyrm_strike_0
+drovewyrm_strike
+drovewyrm_back_0
+drovewyrm_back_1
+drovewyrm_hit_0
+drovewyrm_hit
+drovewyrm_hit_2
+drovewyrm_instinct_0
+drovewyrm_instinct
+drovewyrm_instinct_2
+drovewyrm_instinct_3
+drovewyrm_spent_0
+drovewyrm_spent_1
+drovewyrm_spent

@@ -1,0 +1,24 @@
+# The frames of mossling.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+mossling_stance_0
+mossling_stance_1
+mossling_stance_2
+mossling_stance_3
+mossling_stance_4
+mossling_windup_0
+mossling_windup
+mossling_windup_2
+mossling_strike_0
+mossling_strike
+mossling_back_0
+mossling_back_1
+mossling_hit_0
+mossling_hit
+mossling_hit_2
+mossling_instinct_0
+mossling_instinct
+mossling_instinct_2
+mossling_instinct_3
+mossling_spent_0
+mossling_spent_1
+mossling_spent

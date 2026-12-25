@@ -1,0 +1,23 @@
+# The frames of frazel.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+frazel_stance_0
+frazel_stance_1
+frazel_stance_2
+frazel_stance_3
+frazel_windup_0
+frazel_windup
+frazel_windup_2
+frazel_strike_0
+frazel_strike
+frazel_back_0
+frazel_back_1
+frazel_hit_0
+frazel_hit
+frazel_hit_2
+frazel_instinct_0
+frazel_instinct
+frazel_instinct_2
+frazel_instinct_3
+frazel_spent_0
+frazel_spent_1
+frazel_spent

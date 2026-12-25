@@ -75,7 +75,8 @@ def points_of(path, now, before):
 
 def message_of(path, now, before):
     """The message for one file of the game as it is now, or None if that is no change."""
-    if now is None or now == before:
+    # Where the frames of a sheet lie is for the exporters, and nothing that a game shows.
+    if now is None or now == before or path.endswith("_order.txt"):
         return None
     if path.endswith(".png"):
         return {"do": "picture", "path": f"res://{path}", "png": base64.b64encode(now).decode()}

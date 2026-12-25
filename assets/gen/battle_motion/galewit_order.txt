@@ -1,0 +1,23 @@
+# The frames of galewit.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+galewit_stance_0
+galewit_stance_1
+galewit_stance_2
+galewit_stance_3
+galewit_windup_0
+galewit_windup
+galewit_windup_2
+galewit_strike_0
+galewit_strike
+galewit_back_0
+galewit_back_1
+galewit_hit_0
+galewit_hit
+galewit_hit_2
+galewit_instinct_0
+galewit_instinct
+galewit_instinct_2
+galewit_instinct_3
+galewit_spent_0
+galewit_spent_1
+galewit_spent

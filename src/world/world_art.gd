@@ -66,6 +66,12 @@ static func person(parent: Node2D, id: String, feet: Vector2, animation := &"idl
 ## Show this animation. Unlike AnimatedSprite2D.play() this may be called in every
 ## step: nothing is drawn anew while the picture stays the same.
 static func play(sprite: AnimatedSprite2D, animation: StringName) -> void:
+	# A name that is not there keeps the picture as it is, and says so; tests/test_animation_names.py
+	# holds every name that the code asks for.
+	if not sprite.sprite_frames.has_animation(animation):
+		var whose := sprite.sprite_frames.resource_path.get_file()
+		push_error("%s has no animation %s" % [whose if not whose.is_empty() else String(sprite.name), animation])
+		return
 	var moves := sprite.sprite_frames.get_frame_count(animation) > 1
 	if sprite.animation == animation and sprite.is_playing() == moves:
 		return

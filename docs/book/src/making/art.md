@@ -28,7 +28,10 @@ about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 **Nothing hides anybody.** What is tall and stands in front of the player or a creature is
-see-through for as long as it covers more than a little of them (`SeeThrough`).
+see-through for as long as it covers more than a little of them (`SeeThrough`). Where several
+stand in front of one another, such as the trees at the edge of the Hollow, each lets more
+through, so that all of them together let through as much as one alone; a tree of the Hollow
+counts twice, for its dark and its lit picture.
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
 Whoever must be seen is in the group `SeeThrough.SEEN`. A node whose tall things stay where
 they are for good joins `SeeThrough.ROOTED`: then they are looked up by their place and cost
@@ -89,3 +92,24 @@ One hand drew it all, so these hold for every new picture in the world:
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.
+
+## One more animation
+
+The game asks for every animation by its name, such as `walk_right`, and nothing outside
+the exporters counts frames on a sheet. The sheets of the player, the familiar with its
+marks, and the creatures in battle are laid out by `scripts/export_player.py`,
+`export_familiar.py` and `export_battle.py`. Each keeps the order of its frames in
+`<sheet>_order.txt` beside the sheet in `assets/gen/`: a new frame goes to the end, and
+those there stay where they are. Taking a frame out is a step of its own: write `- `
+before its name, and its place stays empty.
+
+To add one, draw its frames and the animation in the source, run its exporter and commit
+the sheet, its `_frames.tres` and the longer order. Python reads a frame by name with
+`scripts/sprite_frames.py`. Then run:
+
+    python3 tests/test_animation_growth.py
+    python3 tests/test_animation_names.py
+
+The first grows every such sheet with three animations, first, in the middle and last in
+the alphabet, and holds every old one to the same frames, places, pixels and speed; with
+Pixelsrc it draws them too. The second holds that every name the code asks for is there.

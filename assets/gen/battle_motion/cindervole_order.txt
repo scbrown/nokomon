@@ -1,0 +1,23 @@
+# The frames of cindervole.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+cindervole_stance_0
+cindervole_stance_1
+cindervole_stance_2
+cindervole_stance_3
+cindervole_windup_0
+cindervole_windup
+cindervole_windup_2
+cindervole_strike_0
+cindervole_strike
+cindervole_back_0
+cindervole_back_1
+cindervole_hit_0
+cindervole_hit
+cindervole_hit_2
+cindervole_instinct_0
+cindervole_instinct
+cindervole_instinct_2
+cindervole_instinct_3
+cindervole_spent_0
+cindervole_spent_1
+cindervole_spent

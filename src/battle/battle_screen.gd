@@ -51,6 +51,8 @@ const READING_SPEED := 30.0
 ## One press too many while the text plays chooses nothing: a menu that opens after it
 ## takes no confirming press for so long.
 const SETTLE_SECONDS := 0.25
+## Asked when one of the player's own has fainted.
+const QUESTION := "Who comes in next?"
 ## In the lower right corner of the lines: which key goes on.
 const SIGN_WIDTH := 48.0
 ## The frame has a leaf in that corner.
@@ -128,6 +130,10 @@ func _ready() -> void:
 ## In the middle of the window, with whole screen pixels for its own.
 func _fit_view() -> void:
 	var window := PixelView.window_size(get_viewport())
+	if BattleLayout.for_window(window) != _layout:
+		_arrange()
+	# Labels measure their words in new letters only a frame later, and the words change.
+	_size_words()
 	var pixel := PixelView.battle_pixel(window, _layout.view)
 	var drawn := PixelView.drawn_scale(get_viewport())
 	_view.scale = Vector2.ONE * pixel / drawn
@@ -294,6 +300,7 @@ func _reading_seconds(line: String) -> float:
 ## Show this line for so long, while the motions that were added to the tween run.
 func _tell(line: String, seconds: float) -> void:
 	_label_of(_message).text = line
+	_fit_words(_message)
 	_tween.tween_interval(seconds)
 	await _tween.finished
 
@@ -581,22 +588,23 @@ func _open_party() -> void:
 	present.grab_focus()
 
 
-## After a faint somebody has to come in, so there is no way back.
+## After a faint somebody has to come in, so there is no way back. The question is only
+## words: whoever taps it would think the game does not answer.
 func _open_replacements() -> void:
 	_open_menu(_open_replacements)
-	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted())
-	var question := BattleArt.frame(menu, "card_opponent", _layout.back)
-	BattleArt.text(question, "Who comes in next?", Vector2(14, 15), BattleArt.CREAM)
+	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted(), _layout.asked_step)
+	var question := BattleArt.text(menu, QUESTION, _layout.question.position, BattleArt.CREAM, _layout.question.size)
+	question.name = "Question"
 
 
-## The whole party, at most six. Only those for whom `can_enter` is true can be
-## chosen, and the first of them gets the focus.
-func _add_party(can_enter: Callable) -> void:
+## The whole party, at most six, `lower` further down. Only those for whom `can_enter` is
+## true can be chosen, and the first of them gets the focus.
+func _add_party(can_enter: Callable, lower := 0.0) -> void:
 	var first: BattleButton
 	for index in _parties[PLAYER].size():
 		var creature: CreatureInstance = _parties[PLAYER][index]
 		var place := _layout.friend
-		place.position += _layout.friend_step * Vector2(index % 2, index / 2)
+		place.position += _layout.friend_step * Vector2(index % 2, index / 2) + Vector2(0, lower)
 		var button := _add_button("Party%d" % index, "switch", place, can_enter.call(index))
 		_fill_party_button(button.content, creature)
 		button.pressed.connect(func() -> void: _chosen.emit(BattleAction.switch_to(index)))
@@ -690,6 +698,7 @@ func _close_menu() -> void:
 
 func _show_hint(words: String) -> void:
 	_label_of(_hint).text = "%s\n%s" % [BattleText.intent(state.enemy_intent(), _names[OPPONENT]), words]
+	_fit_words(_hint)
 
 
 ## The kind of move the opponent is about to make, over its head. When it will
@@ -790,6 +799,7 @@ func _build() -> void:
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, _layout.feet[side]))
 		cards.append(BattleCard.new(side, _layout.cards[side]))
+		cards[side].place_tags(_layout.tag_rooms[side], _layout.tags_up[side])
 	for side in [OPPONENT, PLAYER]:
 		_view.add_child(actors[side])
 	_tag = BattleArt.picture(_view, AtlasTexture.new(), Vector2.ZERO)
@@ -820,17 +830,27 @@ func _build() -> void:
 	_view.add_child(menu)
 
 
-func _arrange(upright: bool) -> void:
-	_layout = BattleLayout.upright if upright else BattleLayout.wide
+## Another shape of the window, or another size of the words in it.
+func _arrange(_upright := false) -> void:
+	_layout = BattleLayout.for_window(PixelView.window_size(get_viewport()))
 	_view.size = _layout.view
+	for box: NinePatchRect in [_hint, _message]:
+		_label_of(box).add_theme_font_size_override("font_size", BattleArt.TEXT_SIZE * _layout.words)
+	var lesson: Label = _lesson.get_child(0)
+	for label: Label in [_sign, lesson]:
+		label.add_theme_font_size_override("font_size", BattleArt.TEXT_SIZE * _layout.words)
+	# Large, the lesson takes two lines.
+	lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _layout.words > 1 else TextServer.AUTOWRAP_OFF
+	lesson.position = Vector2(12, 5 if _layout.words > 1 else 15)
 	_backdrop.stand(_layout.feet_in_picture())
 	for side in [PLAYER, OPPONENT]:
 		actors[side].position = _layout.feet[side]
 		cards[side].position = _layout.cards[side].position
+		cards[side].place_tags(_layout.tag_rooms[side], _layout.tags_up[side])
 	_rival.position = _layout.rival.position
 	_place_text_box(_hint, _layout.hint)
 	_place_text_box(_message, _layout.message)
-	_label_of(_message).size.x -= SIGN_WIDTH
+	_label_of(_message).size.x -= SIGN_WIDTH * _layout.words
 	_place_sign()
 	_lesson.position = _layout.lesson.position
 	_lesson.size = _layout.lesson.size
@@ -863,6 +883,29 @@ func _add_text_box(rect: Rect2) -> NinePatchRect:
 	var box := BattleArt.frame(_view, "card_opponent", rect)
 	BattleArt.text(box, "", Vector2(12, 5), BattleArt.CREAM, rect.size - Vector2(24, 9))
 	return box
+
+
+func _size_words() -> void:
+	var lesson: Label = _lesson.get_child(0)
+	if _layout.words == 1:
+		if lesson.size != lesson.get_minimum_size():
+			lesson.size = Vector2.ZERO
+	elif lesson.size != _layout.lesson.size - Vector2(24, 9):
+		lesson.size = _layout.lesson.size - Vector2(24, 9)
+	_place_sign()
+	for box: NinePatchRect in [_hint, _message]:
+		_fit_words(box)
+
+
+## Where the words are drawn larger, a line too long for its box is drawn as small as elsewhere.
+func _fit_words(box: NinePatchRect) -> void:
+	var label := _label_of(box)
+	var large := BattleArt.TEXT_SIZE * _layout.words
+	var room := box.size - Vector2(24, 9)
+	var lines := BattleArt.font().get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, large)
+	var letters := large if large == BattleArt.TEXT_SIZE or lines.y <= room.y else BattleArt.TEXT_SIZE
+	if label.get_theme_font_size("font_size") != letters:
+		label.add_theme_font_size_override("font_size", letters)
 
 
 func _show_sign() -> void:
