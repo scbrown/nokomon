@@ -15,7 +15,8 @@ is the ring in view, does a double tap zoom or a swipe scroll, does the game fol
 phone is turned, does it stand still and come back when the page was hidden, does the sound
 come back after an interruption, and does the game go on from its save after a reload.
 
---slow gives the page 4 Mbit/s. --stay stands in the town for so long and measures the memory.
+--slow gives the page 4 Mbit/s, also the one at --url. --stay stands in the town for so long and
+measures the memory.
 
 Needs Playwright and its browsers, which the repository does not have. They can be anywhere:
 
@@ -34,7 +35,7 @@ from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
 
-from play_page import PAGE, START_SECONDS, Host, SMALLEST_BUTTON
+from play_page import PAGE, START_SECONDS, Host, Relay, SMALLEST_BUTTON
 from smoke_build import READ_SAVE, Failure
 
 # What the page has of the screen between the bars of the browser: an iPhone 15 in Safari, and a
@@ -47,6 +48,9 @@ PIXELS = {"webkit": 3}
 IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
           "Version/26.0 Mobile/15E148 Safari/604.1")
 SLOW = 4_000_000  # Bits per second.
+# What an engine says about every page of Godot 4.7.1: the sound before the first tap, and
+# WebKit's word on each WebGL extension that Godot enables, which changes nothing.
+NOISE = ("AudioContext was", "non-portable extension enabled")
 LINE_SECONDS = 1.2
 LOUD = 0.001
 
@@ -174,11 +178,14 @@ class Game:
         stored = self.ask(READ_SAVE.strip())
         return json.loads(stored[1]) if stored else None
 
-    def stands_still(self):
-        """Two pictures of a moving world, a moment apart."""
+    def stands_still(self, seconds=3):
+        """Pictures of a moving world over some seconds."""
         first = self.page.screenshot()
-        time.sleep(0.7)
-        return first == self.page.screenshot()
+        for _moment in range(4):
+            time.sleep(seconds / 4)
+            if self.page.screenshot() != first:
+                return False
+        return True
 
 
 def play(game, narration, stay):
@@ -226,10 +233,16 @@ def play(game, narration, stay):
     game.page.set_viewport_size({"width": game.width, "height": game.height})
     time.sleep(2)
 
+    # The familiar rests at times, so a still picture alone may be luck: the game stands still
+    # because it lost the focus, see InputGuard.
+    focus = "document.activeElement === document.getElementById('canvas')"
+    had = game.ask(focus)
     game.page.evaluate(HIDE, True)
     time.sleep(1.5)
     game.picture("hidden")
-    game.answer("It stands still while the page is hidden", game.stands_still())
+    kept = game.ask(focus)
+    game.answer("It stands still while the page is hidden", had and not kept and game.stands_still(),
+                "the game keeps the focus" if kept else "" if had else "the game had no focus before")
     game.page.evaluate(HIDE, False)
     time.sleep(1)
     # As a call or the lock screen does it.
@@ -254,8 +267,8 @@ def play(game, narration, stay):
     game.picture("continued")
     second = game.save()
     game.answer("The game goes on after a reload", bool(first and second) and second["world"]["familiar_name"] == first["world"]["familiar_name"])
-    faults = [line for line in game.log if line.startswith(("error", "warning")) and "AudioContext was" not in line]
-    game.answer("No error and no warning in the log", not faults, " / ".join(sorted(set(faults)))[:400])
+    faults = sorted({line for line in game.log if line.startswith(("error", "warning")) and not any(part in line for part in NOISE)})
+    game.answer("No error and no warning in the log", not faults, "".join(f"\n       {line[:300]}" for line in faults))
 
 
 def play_slowly(game):
@@ -295,7 +308,11 @@ def main():
     narration = []
     if options.narration:
         narration = [entry["seconds"] for name, entry in json.loads(options.narration.read_text()).items() if name.startswith("narration/")]
-    url = options.url or Host(SLOW if options.slow else None, options.page.resolve()).url
+    if options.url:
+        address = options.url if options.url.endswith("/") else options.url + "/"
+        url = Relay(SLOW, address).url if options.slow else address
+    else:
+        url = Host(SLOW if options.slow else None, options.page.resolve()).url
     failed = False
     with sync_playwright() as playwright:
         for name in options.engines or ("webkit", "firefox"):
