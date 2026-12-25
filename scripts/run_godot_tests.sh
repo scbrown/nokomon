@@ -6,7 +6,7 @@
 #
 # --part 2/8 runs only the second of eight parts; scripts/test_parts.py divides
 # the files by the seconds they took on CI, and all parts together are every
-# test file once. Without it every file runs.
+# test file once. Without it every file runs; --part without a value is an error.
 #
 # Imports the project first (a fresh checkout has no .godot/ cache, so
 # class_name scripts and imported assets cannot load without it), then runs
@@ -26,7 +26,12 @@ set -uo pipefail
 part=""
 if [[ ${1:-} == --part ]]; then
 	part="${2:-}"
-	shift 2 || shift
+	# An empty part would run every file and hide a broken division.
+	if [[ -z $part || $part == -* ]]; then
+		echo "--part needs a part written like 2/8, the second of eight." >&2
+		exit 2
+	fi
+	shift 2
 fi
 godot="${1:-${GODOT:-godot}}"
 timeout_seconds="${GODOT_TEST_TIMEOUT:-180}"
