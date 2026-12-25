@@ -5,7 +5,7 @@ is now, at the speed of the game.
     python3 tests/tools/draw_battle_motion.py OUT.gif 2 strike,hit mossling levinback
 
 2 is the size of a pixel of a creature, or for the two drawn by hand 1 is used. The moments
-are any of: strike, hit, instinct, spent, calm. The frames and their durations are read from
+are any of: strike, hit, instinct, spent, calm, and for antlermoth_guardian also waiting. The frames and their durations are read from
 assets/gen/battle_motion, and the numbers of the moved ones from src/battle/moved_picture.gd.
 Needs Pillow. The movement over the ground is that of src/battle/battle_actor.gd.
 """
@@ -27,8 +27,12 @@ MOMENTS = {
     "instinct": [("instinct", 1700), ("stance", 800)],
     "spent": [("spent", 1100)],
     "calm": [("calm", 3600)],
+    # Only the guardian: it lowers its crown, waits, and answers a blow.
+    "waiting": [("stance", 1220), ("lower", 600), ("waiting", 3000), ("hit", 300), ("windup", 550), ("strike", 100), ("back", 200), ("stance", 1220)],
 }
 MARGIN = 4
+# The guardian is drawn under a longer name, but its key frames are not.
+KEY_FRAMES = {"antlermoth_guardian": "antlermoth"}
 
 
 def picture(path):
@@ -84,8 +88,11 @@ def drawn_in_pixelsrc(creature):
         now[name] = [(frames[int(index) - 1], round(float(seconds) * 1000))
                      for seconds, index in re.findall(r'"duration": ([\d.]+), "texture": SubResource\("(\d+)"\)', shown)]
     rest = [(on_feet(picture(GEN / f"{creature}_idle_{index}.png"), first), IDLE) for index in range(2)]
-    before = {pose: [(on_feet(picture(GEN / f"poses/{creature}_{pose}.png"), first), 400)]
+    before = {pose: [(on_feet(picture(GEN / f"poses/{KEY_FRAMES.get(creature, creature)}_{pose}.png"), first), 400)]
               for pose in ("windup", "strike", "hit", "instinct", "spent")}
+    if "waiting" in now:
+        waits = [(on_feet(picture(GEN / f"{creature}_calmed.png"), first), IDLE)]
+        before |= {"lower": waits, "waiting": waits}
     return {"stance": rest, "calm": rest, "back": rest, **before}, now
 
 
@@ -130,7 +137,7 @@ def film(moments, creatures):
             for both, height in zip(drawings, heights):
                 bottom += height
                 for side, looks in enumerate(both):
-                    is_loop = what in ("stance", "calm") or (side == 0 and what == "back")
+                    is_loop = what in ("stance", "calm", "waiting") or (side == 0 and what == "back")
                     drawn = frame_at(looks[what], begin + time if is_loop and side == 0 else time, is_loop)
                     feet = half * side + place - round(shift(what, time))
                     for part, y in ((shadow, bottom - 5), (drawn, bottom - drawn.height)):
