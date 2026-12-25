@@ -358,11 +358,8 @@ class Rooms:
 
     def _on_their_screens(self, rooms, name):
         """One thing as it stands in the game of each."""
-        def seen(room):
-            if room is self.home and not room.games:
-                return None
-            return self.do_in(room, "see", {"of": name}).pictures
-        return pixels.in_columns([[pictures[0] if pictures else None for pictures in map(seen, rooms)]])
+        seen = {number: self.do_in(room, "see", {"of": name}).pictures[0] for number, room in enumerate(rooms) if room is not self.home or room.games}
+        return pixels.in_columns([list(seen.values())], list(seen))
 
     # --- Play ---
 

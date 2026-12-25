@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Tries rooms of the live workshop with the finished Linux build, and says what they take.
 
-Usage: tests/tools/live_rooms.py [--games N] [--pictures FOLDER] [--pxl PATH]
+Usage: tests/tools/live_rooms.py [apart] [plays] [--pictures FOLDER] [--pxl PATH]
 
-Run scripts/build_game.sh linux first. Two rooms change the same creature in different ways, and the pictures of
-their games have to show it. Then one game is killed, the other one plays by itself, both versions stand beside
-each other, and at the end no process, port or worktree may be left. tests/test_live_isolated.py tries the rules
-with a small game. Needs Xvfb, and pxl in PATH or in PXL.
+Run scripts/build_game.sh linux first. There are two parts, which can run at the same time:
+
+    apart  Two rooms change the same creature in different ways, the pictures of their games have to show it, and
+           both versions stand beside each other. Then one game is killed, and the other one does not notice.
+    plays  A room whose game has been somewhere plays the beginning of the story by itself.
+
+At the end no process and no worktree may be left. tests/test_live_isolated.py tries the rules with a small game.
+Needs Xvfb, and pxl in PATH or in PXL.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import signal
 import sys
@@ -47,13 +50,16 @@ def share(png, color):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--games", type=int, default=2)
+    parser.add_argument("parts", nargs="*", metavar="PART", help="apart or plays, both if none is named")
     parser.add_argument("--pictures", type=Path)
     parser.add_argument("--pxl", default=os.environ.get("PXL") or shutil.which("pxl") or "pxl")
     options = parser.parse_args()
+    if not set(options.parts) <= {"apart", "plays"}:
+        parser.error("the parts are apart and plays")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))  # and everything is put away
     work = Path(tempfile.mkdtemp(prefix="nokomon-rooms-"))
     first = workshop.make_room(work / "home", ROOT, pxl=options.pxl)
-    server = workshop.make_server(first, port=0, linux_build=ROOT / "build/linux", places=options.games)
+    server = workshop.make_server(first, port=0, linux_build=ROOT / "build/linux", places=2)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def do(name, **told):
@@ -70,53 +76,71 @@ def main():
             options.pictures.mkdir(parents=True, exist_ok=True)
             (options.pictures / f"{name}.png").write_bytes(png)
 
-    try:
-        opened = do("open", no_game=True).data
-        print("    without a game:", opened["seconds"]["rooms"], "s")
-        do("close", rooms=opened["rooms"][0]["room"])
-        opened = do("open", count=2).data
-        print("    two with games:", opened["seconds"]["with_games"], "s")
-        names = [room["room"] for room in opened["rooms"]]
-        rooms = [server.rooms.rooms[name] for name in names]
-        inside = [number for room in rooms for number in unseen.with_children(room.unseen.process.pid)]
+    def opened(count):
+        """The rooms, and the processes of their games."""
+        answer = do("open", count=count).data
+        print(f"    {count} with a game:", answer["seconds"]["with_games"], "s")
+        rooms = [server.rooms.rooms[room["room"]] for room in answer["rooms"]]
+        return rooms, processes(rooms)
 
-        def change(name, room, color, attack):
-            source = room.checkout.folder / SOURCE
-            source.write_text(source.read_text().replace(COAT, color))
-            do("draw", file=CREATURE, room=name)
-            do("set", file=CREATURE, property="attack", value=attack, room=name)
-            do("go", place="town", hour=12, room=name)
+    def processes(rooms):
+        return [number for room in rooms if room.unseen.process for number in unseen.with_children(room.unseen.process.pid)]
 
+    def change(room, color, attack):
+        source = room.checkout.folder / SOURCE
+        source.write_text(source.read_text().replace(COAT, color))
+        do("draw", file=CREATURE, room=room.name)
+        do("set", file=CREATURE, property="attack", value=attack, room=room.name)
+        do("go", place="town", hour=12, room=room.name)
+
+    def closed(rooms, inside):
+        inside = inside + processes(rooms)
+        do("close", rooms=" ".join(room.name for room in rooms))
+        left = [number for number in inside if Path(f"/proc/{number}").exists()]
+        expect(not left, f"processes are left: {left}")
+        expect(str(work / "home/isolated") not in first.checkout.git("worktree", "list"), "a worktree is left")
+
+    def apart():
+        answer = do("open", no_game=True).data
+        print("    without a game:", answer["seconds"]["rooms"], "s")
+        do("close", rooms=answer["rooms"][0]["room"])
+        rooms, inside = opened(2)
         with ThreadPoolExecutor() as workers:
-            list(workers.map(change, names, rooms, COLORS, ("14", "3")))
-        for name, room, color, other in zip(names, rooms, COLORS, reversed(COLORS)):
+            list(workers.map(change, rooms, COLORS, ("14", "3")))
+        for room, color, other in zip(rooms, COLORS, reversed(COLORS)):
             seen = see(room)
-            keep(seen, name)
-            print("   ", name, "shows", f"{share(seen, color):.4f} of its color and {share(seen, other):.4f} of the other")
-            expect(share(seen, color) > 0.0003 and share(seen, other) == 0, f"{name} shows its own version")
+            keep(seen, room.name)
+            print(f"    {room.name} shows {share(seen, color):.4f} of its color and {share(seen, other):.4f} of the other")
+            expect(share(seen, color) > 0.0003 and share(seen, other) == 0, f"{room.name} shows its own version")
         time.sleep(4)
-        for room in do("rooms").data["rooms"][1:]:
-            print("   ", json.dumps(room["takes"]))
-        shown = do("show", rooms=" ".join(names), of=CREATURE)
+        for told in do("rooms").data["rooms"][1:]:
+            print("   ", json.dumps(told["takes"]))
+        shown = do("show", rooms=" ".join(room.name for room in rooms), of=CREATURE)
         for picture, name in zip(shown.pictures, ("on-their-screens", "beside-each-other")):
             keep(picture, name)
 
-        game = next(number for number in inside if b"nokomon" in Path(f"/proc/{number}/cmdline").read_bytes().split(b"\0")[0])
+        dead, alive = rooms
+        game = next(number for number in processes([dead]) if b"nokomon" in Path(f"/proc/{number}/cmdline").read_bytes().split(b"\0")[0])
         os.kill(game, signal.SIGSEGV)
-        dead, alive = rooms if game in unseen.with_children(rooms[0].unseen.process.pid) else reversed(rooms)
         while dead.unseen.state == "runs":
             time.sleep(0.05)
         expect(dead.unseen.state == "crashed" and alive.unseen.state == "runs", "one crashed, the other did not")
         do("state", room=alive.name)
-        expect(share(see(dead), "#000000") < 1, "it comes back")
-        played = do("play", steps="familiar", room=alive.name)
+        see(dead)
+        expect(dead.unseen.state == "runs", "it comes back when it is needed")
+        closed(rooms, inside)
+
+    def plays():
+        rooms, inside = opened(1)
+        change(rooms[0], COLORS[0], "14")
+        played = do("play", steps="familiar", room=rooms[0].name)
         print("   ", played.short, played.data.get("errors", ""))
         expect([step["result"] for step in played.data["steps"]] == ["done", "done"] and "errors" not in played.data, "it plays by itself")
-        inside += [number for room in rooms if room.unseen.process for number in unseen.with_children(room.unseen.process.pid)]
-        do("close", rooms=" ".join(names))
-        left = [number for number in inside if Path(f"/proc/{number}").exists()]
-        expect(not left, f"processes are left: {left}")
-        expect(not re.search(re.escape(str(work / "home/isolated")), first.checkout.git("worktree", "list")), "a worktree is left")
+        closed(rooms, inside)
+
+    try:
+        for part in options.parts or ("apart", "plays"):
+            {"apart": apart, "plays": plays}[part]()
         print("all is well")
     finally:
         if server.rooms.rooms:

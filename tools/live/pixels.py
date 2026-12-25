@@ -114,8 +114,8 @@ DIGITS = ("75557", "26227", "71747", "71717", "55711", "74717", "74757", "71111"
 DIGIT = 3  # times as large
 
 
-def in_columns(lines):
-    """One PNG: a line for each thing, a column for each version of it, with the number of the column above, from 0.
+def in_columns(lines, numbers=None):
+    """One PNG: a line for each thing, a column for each version of it, with its number above, from 0 unless told otherwise.
     None is a picture that this version does not have."""
     count = len(lines[0])
     read_lines = [[read(data) if data else None for data in line] for line in lines]
@@ -133,7 +133,7 @@ def in_columns(lines):
     rows = [LINE * whole] * GAP
     for y in range(5):
         row = LINE * GAP
-        for index in range(count):
+        for index in numbers or range(count):
             dots = "0".join(f"{int(DIGITS[int(digit)][y], 16):03b}" for digit in str(index))
             word = b"".join((b"\xff\xff\xff" if dot == "1" else LINE) * DIGIT for dot in dots)
             row += word + LINE * (column + GAP - len(word) // 3)
