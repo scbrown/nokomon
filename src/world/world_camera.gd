@@ -12,6 +12,9 @@ const FROM_EDGE := 36.0
 const FROM_CONTROL := 9.0
 ## The player themselves stays so far from the edges, in units of the world.
 const FROM_PLAYER := 60.0
+## Below the lower edge of town, forest and Hollow the forest goes on so far, so the view may
+## go there to show the player above what lies over the lower edge of the window.
+const BEYOND := WorldScenery.BEYOND_DEPTH
 ## Whoever wants something to be seen asks for it in every step.
 const ASKED_FOR := 0.2
 const ASIDE_SPEED := 7.0
@@ -70,6 +73,9 @@ func show_too(part: Rect2) -> void:
 func _go_aside(delta: float) -> void:
 	_asked = maxf(0.0, _asked - delta)
 	var goal := _way_aside() if _asked > 0.0 and Prompts.device == Prompts.Device.TOUCH else Vector2.ZERO
+	var below := _below_covers()
+	if below > 0.0:
+		goal.y = maxf(goal.y, below)
 	if goal == _aside:
 		return
 	var next := _aside.lerp(goal, 1.0 - exp(-ASIDE_SPEED * delta))
@@ -105,6 +111,32 @@ func _way_aside() -> Vector2:
 	var here := global_position - plain
 	way = way.clamp(here - shown + Vector2.ONE * FROM_PLAYER, here - Vector2.ONE * FROM_PLAYER)
 	return way.clamp(first - plain, last - plain)
+
+
+## In the world, how far down the view has to go so that the player stands above whatever
+## lies over the lower part of the window: the line with the keys and the controls for
+## fingers. It goes beyond the lower edge only where the forest goes on, and nowhere else
+## beyond the limits: there whatever lies over the player lets them show through.
+func _below_covers() -> float:
+	var player := get_parent() as PlayerController
+	if player == null:
+		return 0.0
+	var shown := get_viewport_rect().size / zoom
+	var first := Vector2(limit_left, limit_top)
+	var last := (Vector2(limit_right, limit_bottom) - shown).max(first)
+	var plain := (global_position - shown / 2.0).clamp(first, last)
+	var body := TouchControls.BODY
+	var seen := Rect2((player.global_position + body.position - plain) * zoom, body.size * zoom)
+	var down := 0.0
+	for control: Control in get_tree().get_nodes_in_group(WorldWords.COVERS):
+		var cover := control.get_global_rect().grow(FROM_CONTROL)
+		if control.is_visible_in_tree() and cover.get_center().y > shown.y * zoom.y / 2.0 and cover.intersects(seen):
+			down = maxf(down, (seen.end.y - cover.position.y) / zoom.y)
+	var is_whole_world := Rect2(first, Vector2(limit_right, limit_bottom) - first) == Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE)
+	var room := limit_bottom + (BEYOND if is_whole_world else 0) - (plain.y + shown.y)
+	# Never so far that the player would leave the upper part of the window.
+	room = minf(room, player.global_position.y - plain.y - FROM_PLAYER)
+	return clampf(down, 0.0, maxf(room, 0.0))
 
 
 ## Returns the part of the world that this window shows, in world units.
