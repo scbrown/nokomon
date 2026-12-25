@@ -81,4 +81,4 @@ func _values(one: CreatureDefinition, index: int) -> Array[int]:
 ## In the order of NAMES, as a battle counts them.
 static func numbers_at(one: CreatureDefinition, level: int) -> Array[int]:
 	var instance := CreatureInstance.new(one, level)
-	return [instance.max_hp(), one.attack + level, one.defense + level, int(BattleFighter.new(instance).speed())]
+	return [instance.max_hp(), instance.attack(), instance.defense(), int(BattleFighter.new(instance).speed())]
