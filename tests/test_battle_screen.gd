@@ -236,7 +236,9 @@ func _test_six_against_three() -> void:
 	_expect(results.size() == 1 and results[0] in [&"won", &"lost"], "six against three ends: %s in %d turns" % [results, turns])
 	_expect(replacements > 0, "with replacements")
 	var came_in := rivals.filter(func(creature: CreatureInstance) -> bool:
-		return _lines.has("The opponent's %s comes in." % creature.nickname)
+		return ["The opponent's %s comes in.", "The opponent's %s comes in fresh."].any(func(line: String) -> bool:
+			return _lines.has(line % creature.nickname)
+		)
 	)
 	_expect(came_in.size() == 3 or results[0] == &"lost", "every rival creature came in: %s" % _lines)
 	while _main.dialogue.visible:
@@ -281,6 +283,7 @@ func _check_cards(turn: int) -> void:
 		_expect(card._name.text == creature.nickname, "turn %d: name of side %d" % [turn, side])
 		_expect(card._level.text == "Lv. %d" % creature.level, "turn %d: level of side %d: %s" % [turn, side, card._level.text])
 		_expect(_screen.actors[side].visible, "turn %d: side %d is on the field" % [turn, side])
+		_expect(not card.is_fresh or _screen.state._fighter(side).charge == BattleRules.FRESH_CHARGE, "turn %d: side %d is fresh" % [turn, side])
 		for stat: String in ["attack", "defense", "speed"]:
 			var stage := _screen.state._fighter(side).stage(stat)
 			_expect(card.stages.get(stat, 0) == stage, "turn %d: %s of side %d" % [turn, stat, side])

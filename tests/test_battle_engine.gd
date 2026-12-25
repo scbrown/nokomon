@@ -32,6 +32,10 @@ func _init() -> void:
 	_test_guard()
 	_test_counter()
 	_test_punish_switch()
+	_test_fresh()
+	_test_calling_back()
+	_test_hurry()
+	_test_welcome()
 	_test_free_replacement()
 	_test_whole_parties()
 	_test_offering_food()
@@ -437,6 +441,141 @@ func _test_punish_switch() -> void:
 	events = battle.submit(BattleAction.switch_to(1))
 	_expect_equal(_kinds(events), ["move", "damage", "fainted", "left", "entered"], "it can fall on the way out")
 	_expect(not battle.needs_replacement() and battle.active(0) == newcomer, "the switch goes on")
+
+
+## Whoever is sent in by choice takes a quarter of the damage in that turn, and its first
+## technique does half as much again. Nobody is fresh who begins or comes in for one that fell.
+func _test_fresh() -> void:
+	var enemy := _creature(&"srmimilghel", 5, [&"loam_shove", &"settle_in"])
+	var friend := _creature(&"ampust", 5, [&"wraith_pounce", &"shed_husk"])
+	var second := _creature(&"ampust", 5, [&"wraith_pounce", &"shed_husk"])
+	var third := _creature(&"ampust", 5, [&"wraith_pounce", &"shed_husk"])
+	var battle := BattleState.create([friend, second, third], [enemy], RIVAL)
+	_expect(battle.opening_events().all(func(event: BattleEvent) -> bool: return not event.data.get("fresh", false)), "nobody begins fresh")
+	var events := battle.submit(BattleAction.use_move(&"wraith_pounce"))
+	var blow: int = _first(events, &"damage", 0).amount
+	var strike: int = _first(events, &"damage", 1).amount
+	_expect_equal(strike, 9, "11 + 17 - 19")
+	events = battle.submit(BattleAction.switch_to(1))
+	_expect(_first(events, &"entered", 0).fresh, "whoever is sent in is fresh")
+	_expect_equal(_first(events, &"damage", 0).amount, roundi(blow * 0.25), "a quarter of the blow")
+	battle = BattleState.from_dict(battle.to_dict())
+	enemy = battle.active(1)
+	enemy.current_hp = enemy.max_hp()
+	events = battle.submit(BattleAction.use_move(&"wraith_pounce"))
+	_expect_equal(_first(events, &"damage", 1).amount, 14, "half as hard again, also in a saved battle")
+	_expect_equal(_first(events, &"damage", 0).amount, blow, "it is hit as usual after that turn")
+	enemy.current_hp = enemy.max_hp()
+	events = battle.submit(BattleAction.use_move(&"wraith_pounce"))
+	_expect_equal(_first(events, &"damage", 1).amount, strike, "only the first technique")
+	battle.active(0).current_hp = 1
+	battle.submit(BattleAction.use_move(&"wraith_pounce"))
+	events = battle.replace_fainted(2)
+	_expect(not _first(events, &"entered", 0).fresh, "whoever comes in for one that fell is not")
+	enemy.current_hp = enemy.max_hp()
+	events = battle.submit(BattleAction.use_move(&"wraith_pounce"))
+	_expect_equal([_first(events, &"damage", 0).amount, _first(events, &"damage", 1).amount], [blow, strike], "and is hit and hits as usual")
+
+
+## The rival calls back whoever has the worse of it, once, for one who has the better of it,
+## and says so before the player chooses.
+func _test_calling_back() -> void:
+	# Plant against Water, Earth and Fire.
+	var plain := func(kind: BattleState.Kind, moves: Array[StringName] = [&"leaf_flick", &"swarm_descent", &"dew_rest"]) -> BattleState:
+		return BattleState.create(
+			[_creature(&"mossling", 5, moves), _creature(&"brackenewt", 5)],
+			[_creature(&"brackenewt", 6), _creature(&"srmimilghel", 6), _creature(&"cindervole", 6)], kind
+		)
+	var battle: BattleState = plain.call(RIVAL)
+	_expect_equal(battle.enemy_intent(), &"switch", "it is announced")
+	var before := str(battle.to_dict())
+	battle.enemy_intent()
+	_expect_equal(str(battle.to_dict()), before, "asking changes nothing")
+	var usual: int = _first((plain.call(GUARDIAN) as BattleState).submit(BattleAction.use_move(&"swarm_descent")), &"damage", 1).amount
+	var newt := battle.active(1)
+	var events := battle.submit(BattleAction.use_move(&"swarm_descent"))
+	_expect_equal(_kinds(events).slice(0, 2), ["move", "damage"], "struck before it leaves")
+	_expect_equal(_first(events, &"damage", 1).amount, usual * 2, "by what punishes it, twice as hard")
+	_expect_equal(newt.max_hp() - newt.current_hp, usual * 2, "and it is the one who leaves")
+	_expect(battle.active(1).definition.id == &"cindervole", "for the one who has the better of Plant")
+	_expect_equal(battle.active(1).current_hp, battle.active(1).max_hp(), "who is spared")
+	_expect(_first(events, &"entered", 1).fresh and _movers(events) == [0], "fresh, and that was the rival's turn")
+
+	battle = plain.call(RIVAL)
+	events = battle.submit(BattleAction.use_move(&"leaf_flick"))
+	_expect_equal(_kinds(events).slice(0, 4), ["left", "entered", "move", "damage"], "any other technique meets the new one")
+	_expect(battle.active(1).current_hp == battle.active(1).max_hp() - _first(events, &"damage", 1).amount, "who takes it")
+	var calls := 1
+	for turn in 12:
+		if not battle.result().is_empty() or battle.needs_replacement():
+			break
+		# Whoever is in now has the worse of it again.
+		var action := BattleAction.switch_to(1 - battle._active[0])
+		if not battle.available_actions(0).any(action.equals):
+			break
+		battle = BattleState.from_dict(battle.to_dict())
+		calls += int(battle.enemy_intent() == &"switch")
+		battle.submit(action)
+	_expect_equal(calls, 1, "only once in a battle, also in a saved one")
+
+	for kind: BattleState.Kind in [WILD, GUARDIAN]:
+		_expect(plain.call(kind).enemy_intent() != &"switch", "nobody calls back those who are on their own")
+	battle = plain.call(RIVAL)
+	battle.active(1).status = &"rooted"
+	_expect(battle.enemy_intent() != &"switch", "whoever is Rooted stays")
+	battle = plain.call(RIVAL)
+	battle.active(1).current_hp = 1
+	_expect(battle.enemy_intent() != &"switch", "whoever is spent goes on")
+	battle = BattleState.create([_creature(&"mossling", 5)], [_creature(&"brackenewt", 6), _creature(&"srmimilghel", 6)], RIVAL)
+	_expect(battle.enemy_intent() != &"switch", "nobody is sent in who has the worse of it as well")
+
+
+## The next technique comes first, whatever the other one has, and only that one.
+func _test_hurry() -> void:
+	var friend := _creature(&"frazel", 11, [&"hoar_bite", &"breathing_hole"])
+	var enemy := _creature(&"ampust", 11, [&"wraith_pounce", &"shed_husk"])
+	enemy.definition = enemy.definition.duplicate()
+	enemy.definition.speed = 99
+	var battle := BattleState.create([friend], [enemy], WILD)
+	var strike := BattleAction.use_move(&"hoar_bite")
+	_expect_equal(_movers(battle.submit(strike)), [1, 0], "it is slower")
+	friend.current_hp = friend.max_hp()
+	enemy.current_hp = enemy.max_hp()
+	_expect(_kinds(battle.submit(BattleAction.use_move(&"breathing_hole"))).has("hurrying"), "it gets ready")
+	battle = BattleState.from_dict(battle.to_dict())
+	battle.active(0).current_hp = friend.max_hp()
+	battle.active(1).current_hp = enemy.max_hp()
+	battle.active(1).definition = enemy.definition
+	_expect_equal(_movers(battle.submit(strike)), [0, 1], "then it is first, also in a saved battle")
+	battle.active(0).current_hp = friend.max_hp()
+	battle.active(1).current_hp = enemy.max_hp()
+	_expect_equal(_movers(battle.submit(strike)), [1, 0], "once")
+
+
+## It waits for whoever comes in next, by choice or for one that fell, and for nobody after.
+func _test_welcome() -> void:
+	for falls: bool in [false, true]:
+		var friend := _creature(&"tarrier", 11, [&"rat_shake", &"warm_place"])
+		var second := _creature(&"mossling", 11)
+		second.current_hp = 10
+		var battle := BattleState.create([friend, second], [_creature(&"ampust", 11, [&"wraith_pounce", &"shed_husk"])], WILD)
+		_expect(_kinds(battle.submit(BattleAction.use_move(&"warm_place"))).has("welcome_ready"), "a place is ready")
+		battle = BattleState.from_dict(battle.to_dict())
+		second = battle._parties[0][1].creature
+		var events: Array[BattleEvent]
+		if falls:
+			battle.active(0).current_hp = 0
+			events = battle.replace_fainted(1)
+		else:
+			events = battle.submit(BattleAction.switch_to(1))
+		var amount := roundi(second.max_hp() * 0.3)
+		_expect_equal(_first(events, &"heal", 0).get("amount"), amount, "whoever comes in recovers")
+		_expect_equal(_first(events, &"heal", 0).get("hp"), 10 + amount, "really")
+		if not falls:
+			battle.active(0).current_hp = 10
+			battle.submit(BattleAction.switch_to(0))
+			events = battle.submit(BattleAction.switch_to(1))
+			_expect(not events.any(func(event: BattleEvent) -> bool: return event.data.get("cause") == &"warm_place"), "only the first who comes")
 
 
 func _test_free_replacement() -> void:
