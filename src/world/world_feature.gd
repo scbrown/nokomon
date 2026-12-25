@@ -46,6 +46,13 @@ func mark_over(_player_position: Vector2) -> Vector2:
 	return NOBODY
 
 
+## Where whoever answers at `place`, under this mark, is measured from: features and wild
+## creatures alike by where they stand, and the nearest to the player answers. By default
+## that is below the mark, as below a person's.
+func answers_from(_player_position: Vector2, _place: Vector2, mark: Vector2) -> Vector2:
+	return mark - WorldArt.over_person(Vector2.ZERO)
+
+
 ## True for somebody who may stand within reach of another feature, and is meant then.
 func answers_first() -> bool:
 	return false

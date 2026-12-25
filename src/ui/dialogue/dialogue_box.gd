@@ -86,9 +86,15 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	_speaker.text = speaker
 	_speaker.show()
 	_show_portrait(portrait_of(speaker))
-	_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
-	for line in lines:
+	for index in lines.size():
+		var line := lines[index]
 		_message.text = line
+		# After the last line the next press is for the world again: whoever just spoke
+		# would begin anew.
+		if index < lines.size() - 1:
+			_hint.show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")
+		else:
+			_hint.show_prompt("{interact}  CLOSE", "", "TAP  CLOSE")
 		Sound.play(&"menu/talk")
 		var spoken := Narration.name_of(line)
 		tells_beside = Narration.is_beside(spoken)
@@ -239,7 +245,9 @@ func _stand_above(is_above: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if _settling > 0.0 and HeldKeys.is_confirming(event):
+	if _settling > 0.0 and (HeldKeys.is_confirming(event) or HeldKeys.is_tap(event)):
+		# Only a press after a pause is meant for what is shown now: pressing on waits longer.
+		_settling = HeldKeys.SETTLE_SECONDS
 		HeldKeys.let_go_first()
 		get_viewport().set_input_as_handled()
 		return

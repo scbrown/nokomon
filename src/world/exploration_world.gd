@@ -26,6 +26,13 @@ const NOOK := Rect2(1842, 0, 78, 72)
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 ## Whoever stands so near to the player may be talking to them.
 const TALKS := 80.0
+## Two who could answer are about equally near when one is no more than this farther away
+## than the other. Then the way the player looks decides.
+const ABOUT_AS_NEAR := 16.0
+## Whoever has just talked to the player answers again only after a step, or after so many
+## seconds: the press after the last line does not begin the same talk again.
+const TALKED_SECONDS := 1.5
+const STEP := 6.0
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -63,6 +70,22 @@ var _creatures: Array[VisibleCreature]:
 		return _wild.creatures
 var _features: Array[WorldFeature] = []
 var _scenery := WorldScenery.new()
+## Who answered the key last, and where the mark hung over them.
+var _talked_with: Object
+var _talked_mark := WorldFeature.NOBODY
+## Seconds until they answer again, and where the player stood when the talk was over.
+var _talked_left := 0.0
+var _talked_at := Vector2.INF
+
+
+## Somebody who would take the interact key: a feature or a wild creature, the place it was
+## asked for, the mark over it and where it is measured from the player.
+class Answer:
+	extends RefCounted
+	var who: Object
+	var place: Vector2
+	var mark: Vector2
+	var at: Vector2
 
 
 func _ready() -> void:
@@ -116,6 +139,7 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	for feature in _features:
 		feature.setup()
 	dialogue.opened.connect(func() -> void: get_tree().call_group(WorldWords.SAYING, &"let_talk"))
+	dialogue.closed.connect(_end_talk)
 	var place := waking_place(player.position)
 	if place != player.position:
 		place_player(place)
@@ -144,6 +168,19 @@ func who_talks() -> Array[Rect2]:
 
 
 func try_interact() -> bool:
+	var answer := _answer()
+	if answer != null:
+		_talked_with = answer.who
+		_talked_mark = answer.mark
+		_talked_left = 0.0
+		if answer.who is VisibleCreature:
+			meet(answer.who)
+			return true
+		if (answer.who as WorldFeature).interact(answer.place):
+			return true
+	# Whoever has just talked keeps the key for a moment, so that nobody behind them takes it.
+	if _rests(_talked_with, _talked_mark):
+		return true
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
@@ -152,24 +189,85 @@ func try_interact() -> bool:
 
 
 ## Where the mark hangs over whoever would answer the interact key now, or
-## WorldFeature.NOBODY. It asks in the order of try_interact().
+## WorldFeature.NOBODY. It is the one try_interact() asks.
 func mark_place() -> Vector2:
+	var answer := _answer()
+	return answer.mark if answer != null else WorldFeature.NOBODY
+
+
+## Whoever answers the key now, or null: the nearest of all, features and creatures alike.
+## Of two about equally near, the one the player looks at. Those who answer last are asked
+## only when nobody else answers, and whoever has just talked is left out for a moment.
+func _answer() -> Answer:
 	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
 	var creatures := _wild.close_to(player.position, REACHES[-1])
+	var found: Array[Answer] = []
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
-				return mark
+				_add_answer(found, feature, place, mark, feature.answers_from(player.position, place, mark))
 		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
-			return creature.mark_place()
-	for feature in _features:
-		var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
-		if mark != WorldFeature.NOBODY:
-			return mark
-	return WorldFeature.NOBODY
+			_add_answer(found, creature, place, creature.mark_place(), creature.feet())
+	if found.is_empty():
+		for feature in _features:
+			var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
+			if mark != WorldFeature.NOBODY:
+				_add_answer(found, feature, player.position, mark, player.position)
+	return _nearest(found, player.position, player.ahead())
+
+
+## Each one once, where they are first asked, and not whoever has just talked.
+func _add_answer(found: Array[Answer], who: Object, place: Vector2, mark: Vector2, at: Vector2) -> void:
+	if _rests(who, mark) or found.any(func(other: Answer) -> bool: return other.who == who and other.mark == mark):
+		return
+	var answer := Answer.new()
+	answer.who = who
+	answer.place = place
+	answer.mark = mark
+	answer.at = at
+	found.append(answer)
+
+
+## The nearest, or of those about as near as that one the one most straight ahead. The
+## first that is asked wins where all else is equal.
+static func _nearest(found: Array[Answer], from: Vector2, ahead: Vector2) -> Answer:
+	var nearest := INF
+	for answer in found:
+		nearest = minf(nearest, from.distance_to(answer.at))
+	var best: Answer = null
+	var best_ahead := -INF
+	for answer in found:
+		if from.distance_to(answer.at) > nearest + ABOUT_AS_NEAR:
+			continue
+		var way := answer.at - from
+		var straight := ahead.dot(way.normalized()) if not way.is_zero_approx() else 1.0
+		if best == null or straight > best_ahead + 0.01:
+			best = answer
+			best_ahead = straight
+	return best
+
+
+## Whether whoever has this mark has just talked, and the player has not moved since.
+func _rests(who: Object, mark: Vector2) -> bool:
+	if who == null or not is_instance_valid(_talked_with) or who != _talked_with or _talked_left <= 0.0:
+		return false
+	if player.position.distance_to(_talked_at) > STEP:
+		return false
+	return who is VisibleCreature or mark.distance_to(_talked_mark) < 1.0
+
+
+func _end_talk() -> void:
+	if not is_instance_valid(_talked_with):
+		return
+	_talked_left = TALKED_SECONDS
+	_talked_at = player.position
+
+
+func _process(delta: float) -> void:
+	_talked_left = maxf(0.0, _talked_left - delta)
 
 
 ## The features in the order in which they are asked, without those who answer last, and

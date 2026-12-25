@@ -131,6 +131,15 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return NOBODY
 
 
+## The snag in turn is what the pool asks for: it is at hand, before whatever stands on the
+## bank, from wherever it can be reached.
+func answers_from(player_position: Vector2, place: Vector2, mark: Vector2) -> Vector2:
+	var stage := _snags_cleared()
+	if stage < SNAGS.size() and not _busy and _snag_near(place - position) == stage:
+		return player_position
+	return super(player_position, place, mark)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_over():
 		return false
@@ -283,16 +292,25 @@ func _on_fact_changed(key: StringName) -> void:
 
 
 ## The nearest snag that is still there and within reach, or -1.
+## The snag in turn is reached from as far as the reeds, and before them; the others only
+## from nearer.
 func _snag_near(place: Vector2) -> int:
+	var stage := _snags_cleared()
+	if stage < SNAGS.size() and place.distance_to(_snag_middle(stage)) < REED_REACH:
+		return stage
 	var nearest := -1
 	var distance := SNAG_REACH
-	for index in range(_snags_cleared(), SNAGS.size()):
-		var snag_size: Vector2 = SNAGS[index].texture.get_size() * ExplorationWorld.PIXEL
-		var to_snag := place.distance_to(SNAGS[index].place + snag_size / 2)
+	for index in range(stage, SNAGS.size()):
+		var to_snag := place.distance_to(_snag_middle(index))
 		if to_snag < distance:
 			nearest = index
 			distance = to_snag
 	return nearest
+
+
+func _snag_middle(index: int) -> Vector2:
+	var snag_size: Vector2 = SNAGS[index].texture.get_size() * ExplorationWorld.PIXEL
+	return SNAGS[index].place + snag_size / 2
 
 
 func _newt_place() -> Vector2:

@@ -10,8 +10,9 @@ extends RefCounted
 
 const MOUSE := &"mouse"
 
-## Whoever closes a page may press the key once too often. A box for a name takes no
-## confirming key for so long after it has opened.
+## Whoever closes a page may press the key once too often. A box for a name, and a choice
+## that must not be made in passing, take no confirming key and no tap for so long after
+## they have opened, and for so long again after each press that came too early.
 const SETTLE_SECONDS := 0.4
 
 ## Physical keys pressed since something opened last.
@@ -37,6 +38,13 @@ static func is_held(action: StringName) -> bool:
 ## Whether this is a new press of a key that confirms or goes on.
 static func is_confirming(event: InputEvent) -> bool:
 	return event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
+
+
+## Whether this is a new press of the mouse or a finger.
+static func is_tap(event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	return event is InputEventScreenTouch and event.pressed
 
 
 static func is_mouse_held() -> bool:

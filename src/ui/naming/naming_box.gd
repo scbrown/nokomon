@@ -114,7 +114,9 @@ func _show_name(warning := "") -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if _settling > 0.0 and HeldKeys.is_confirming(event):
+	if _settling > 0.0 and (HeldKeys.is_confirming(event) or HeldKeys.is_tap(event)):
+		# Only a press after a pause is meant for what is shown now: pressing on waits longer.
+		_settling = HeldKeys.SETTLE_SECONDS
 		HeldKeys.let_go_first()
 		get_viewport().set_input_as_handled()
 		return

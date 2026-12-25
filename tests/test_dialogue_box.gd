@@ -36,9 +36,12 @@ func _run() -> void:
 		_say()
 		await _settle()
 		_expect(_box.visible and _box._message.text == "One", "%s: first line" % way[0])
+		_expect(_box._hint.text.ends_with("CONTINUE"), "%s: a line goes on: %s" % [way[0], _box._hint.text])
 		way[1].call()
 		await _settle()
 		_expect(_box._message.text == "Two" and _finished == 0, "%s: second line" % way[0])
+		# The press after it is for the world again.
+		_expect(_box._hint.text.ends_with("CLOSE"), "%s: the last line closes: %s" % [way[0], _box._hint.text])
 		way[1].call()
 		await _settle()
 		_expect(not _box.visible and _finished == 1, "%s: closed after the last line" % way[0])
@@ -109,6 +112,7 @@ func _run() -> void:
 	await _settle()
 	_expect(not _box.visible and _name == "Wick", "an empty name becomes the suggestion: '%s'" % _name)
 	await _test_naming_board()
+	await _test_pressing_on_into_a_name()
 	_say()
 	await _settle()
 	_expect(not _box._entry.visible and not _box._board.visible, "no entry beside a line")
@@ -185,6 +189,30 @@ func _test_naming_board() -> void:
 		press.call(_key_at(NamingBoard.DONE_PLACE))
 		await _settle()
 		_expect(not _box.visible and _name == "Fi En", "%s and keyboard together: '%s'" % [press.get_method(), _name])
+
+
+## Whoever presses on with F or a tap after a talk writes no letter, until they stop for a
+## moment. Then the suggestion still stands.
+func _test_pressing_on_into_a_name() -> void:
+	for way in ["F", "click", "touch"]:
+		_ask()
+		await _settle()
+		for again in 4:
+			# A tap lands on SPACE, which is where the last line of the talk was tapped.
+			var space := _key_at(Vector2i(1, 3))
+			match way:
+				"F":
+					_key(KEY_F, "f")
+				"click":
+					_click(space)
+				"touch":
+					_touch(space)
+			await create_timer(HeldKeys.SETTLE_SECONDS * 0.6).timeout
+		_expect(_box._entry.text == "Wick", "%s on: the suggestion stays: '%s'" % [way, _box._entry.text])
+		await _open_entry()
+		_key(KEY_ENTER)
+		await _settle()
+		_expect(not _box.visible and _name == "Wick", "%s on: then it is kept: '%s'" % [way, _name])
 
 
 func _letter() -> String:

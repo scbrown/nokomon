@@ -63,6 +63,28 @@ func _run() -> void:
 	_expect(_box.visible and _box._name == "Wick", "held keys are ignored")
 	await _key(KEY_ENTER)
 
+	# Whoever presses on with F or a tap after a talk writes no letter until they stop for a
+	# moment, and the suggestion stays.
+	for way in ["F", "click", "touch"]:
+		_given = ""
+		_wait_for_name("Wick")
+		await _settle()
+		for again in 4:
+			var letter := _box._letters[5].get_global_rect().get_center()
+			match way:
+				"F":
+					_send_key(KEY_F, "f", true)
+					_send_key(KEY_F, "f", false)
+				"click":
+					_click(letter)
+				"touch":
+					_touch(letter)
+			await create_timer(HeldKeys.SETTLE_SECONDS * 0.6).timeout
+		_expect(_box.visible and _box._name == "Wick", "%s on: the suggestion stays: %s" % [way, _box._name])
+		await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
+		await _key(KEY_ENTER)
+		_expect(_given == "Wick", "%s on: then it is kept: %s" % [way, _given])
+
 	# Letters picked with the arrow keys: from Done up to the last row.
 	await _ask("")
 	await _key(KEY_UP)
