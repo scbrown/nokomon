@@ -15,13 +15,18 @@ class GitError(Exception):
 
 
 class Checkout:
-    def __init__(self, folder):
-        self.folder = Path(folder).resolve()
+    """An agent may write in the folder, and nothing that it writes there may lead git or the workshop out of it."""
+
+    def __init__(self, folder, store=None):
+        # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
+        self.folder, self.store = Path(folder).resolve(), store
 
     def git(self, *arguments, ok=(0,), raw=False, index=None):
         environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
+        if self.store:
+            environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
         done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
                               stdin=subprocess.DEVNULL)
         if done.returncode not in ok:
@@ -32,12 +37,16 @@ class Checkout:
     @classmethod
     def beside(cls, project, folder, branch, base):
         """The worktree in this folder. It is made anew only if there is none."""
-        project, folder = cls(project), Path(folder)
+        folder = Path(folder)
         if not (folder / ".git").exists():
             project.git("worktree", "prune")
             folder.parent.mkdir(parents=True, exist_ok=True)
             project.git("worktree", "add", "-b", branch, str(folder), base)
-        return cls(folder)
+        store = Path((folder / ".git").read_text().strip().removeprefix("gitdir: ")).resolve()
+        shared = Path(project.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
+        if store.parent != shared / "worktrees":
+            raise GitError(f"{folder} is no worktree of {project.folder}")
+        return cls(folder, store)
 
     @property
     def head(self):
@@ -54,8 +63,10 @@ class Checkout:
 
     def text_at(self, commit, path):
         """The bytes of a file in a commit, or None."""
-        found = subprocess.run(["git", "-C", str(self.folder), "cat-file", "blob", f"{commit}:{path}"], capture_output=True)
-        return found.stdout if found.returncode == 0 else None
+        try:
+            return self.git("cat-file", "blob", f"{commit}:{path}", raw=True)
+        except GitError:
+            return None
 
     def find(self, name, folder, ending, fits=lambda path: True):
         """A file by its path, by the end of its path, or by its name alone; never outside `folder`.
@@ -84,9 +95,11 @@ class Checkout:
     def write(self, files):
         for path, data in files.items():
             target = self.folder / path
-            if data is None:
+            if not target.parent.resolve().is_relative_to(self.folder):
+                raise GitError(f"{path} leads out of the checkout")
+            if data is None or target.is_symlink():
                 target.unlink(missing_ok=True)
-            else:
+            if data is not None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
 
@@ -116,9 +129,9 @@ class Checkout:
         paths = self.git("diff", "--name-only", "--no-renames", "-z", "HEAD", tree).split("\0")
         return {path: self.text_at(tree, path) for path in paths if path}
 
-    def copy_of(self, paths, folder):
-        """Write these paths, as they were committed last, into a folder."""
-        packed = self.git("archive", "--format=tar", "HEAD", "--", *paths, raw=True)
+    def copy_of(self, paths, folder, commit="HEAD"):
+        """Write these paths, as they are in a commit, into a folder."""
+        packed = self.git("archive", "--format=tar", commit, "--", *paths, raw=True)
         with tarfile.open(fileobj=io.BytesIO(packed)) as files:
             files.extractall(folder, filter="data")
 

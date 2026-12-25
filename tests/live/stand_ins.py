@@ -107,7 +107,7 @@ def make_project(folder, pxl):
     (project / "scripts/export_familiar.py").write_text("")
     sources = drawing.read_sources(project)
     refuse, drawing.refuse_hand_drawn = drawing.refuse_hand_drawn, lambda names: None
-    made = drawing.Drawer(pxl).draw(project, drawing.Plan(drawing.Sources({}, sources.config | {"images": []}), sources))
+    made = drawing.Drawer(pxl, project / "scripts").draw(project, drawing.Plan(drawing.Sources({}, sources.config | {"images": []}), sources))
     drawing.refuse_hand_drawn = refuse
     for path, data in made.items():
         (project / path).parent.mkdir(parents=True, exist_ok=True)

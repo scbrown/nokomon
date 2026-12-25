@@ -614,7 +614,7 @@ class Room:
         stems = list(dict.fromkeys(Path(change["file"]).stem.removesuffix("_poses") for change in wanted))
         branch = f"live-{'-'.join(stems[:3])}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}".replace("_", "-")
         # A folder of its own that stays, so that the engine imports only what is new.
-        copy = Checkout.beside(self.checkout.folder, self.home / "keep", branch, main)
+        copy = Checkout.beside(self.checkout, self.home / "keep", branch, main)
         copy.git("checkout", "--quiet", "--force", "-B", branch, main)
         copy.git("clean", "--quiet", "-fd")
         first = drawing.read_sources(copy.folder)
@@ -627,7 +627,8 @@ class Room:
         report["step"] = "make the generated files anew"
         now = drawing.read_sources(copy.folder)
         plan = drawing.Plan(first, now)
-        made = self.drawer.draw(copy.folder, plan)
+        # With the scripts of the main line: no change of the workshop can touch these.
+        made = drawing.Drawer(self.drawer.pxl, copy.folder / "scripts").draw(copy.folder, plan)
         copy.write({path: data for path, data in made.items() if data != copy.text_at("HEAD", path)})
         if (copy.folder / "scripts/build_book.py").is_file():
             drawing.run([sys.executable, "scripts/build_book.py"], copy.folder, self.drawer.pxl)
@@ -885,9 +886,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", **more):
     home = Path(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
-    base = Checkout(project).git("rev-parse", "--verify", f"{base}^{{commit}}")
+    project = Checkout(project)
+    base = project.git("rev-parse", "--verify", f"{base}^{{commit}}")
     checkout = Checkout.beside(project, home / "checkout", f"live/{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}", base)
-    return Room(home, checkout, base, drawing.Drawer(pxl), **more)
+    shutil.rmtree(home / "build_scripts", ignore_errors=True)
+    (home / "build_scripts").mkdir()
+    project.copy_of(["scripts"], home / "build_scripts", base)
+    return Room(home, checkout, base, drawing.Drawer(pxl, home / "build_scripts/scripts"), **more)
 
 
 def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game"):

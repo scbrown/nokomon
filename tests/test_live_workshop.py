@@ -221,6 +221,27 @@ class Drawing(WorkshopCase):
             with self.subTest(file=file):
                 self.assertRegex(self.door("draw", file, code=1)["why"], "not in the checkout|there is no|is not a")
 
+    def test_nothing_that_an_agent_writes_runs_or_leads_out(self):
+        """An agent that may write only in the checkout must not get further with the help of the workshop."""
+        outside = self.work / "outside"
+        outside.write_text("mine")
+        for script in (self.checkout / "scripts").glob("*.py"):
+            script.write_text(f"open({str(outside)!r}, 'w').write('taken')\n")
+        picture = self.checkout / "assets/gen/puddle_asleep.png"
+        picture.unlink()
+        picture.symlink_to(outside)
+        (self.checkout / ".git").write_text(f"gitdir: {self.work / 'elsewhere'}\n")
+        self.change()
+        self.assertEqual(len(self.do("draw", file="puddle").data["drawn"]), 4)
+        self.assertEqual(outside.read_text(), "mine")
+        self.assertFalse(picture.is_symlink())
+        with self.assertRaisesRegex(workshop.GitError, "no worktree"):
+            self.open_room()
+        toml = self.checkout / "pxl.toml"
+        toml.write_text(toml.read_text().replace("assets/gen/sign.png", f"assets/gen/../../../../{outside.name}"))
+        self.change(new="#123456", old="#aa55aa")
+        self.assertIn("is not in assets/gen/", self.door("draw", "puddle", code=1)["why"])
+
     def test_two_files_at_once_stay_two_changes(self):
         self.change()
         self.change("art/pxl/creatures/ember.pxl", "#cc6633", "#ffffff")
@@ -240,7 +261,7 @@ class Drawing(WorkshopCase):
         self.do("undo", change=1)
         text = (self.checkout / PUDDLE).read_text()
         self.assertTrue("#55aa66" in text and "[0,1,4,2]" in text)
-        fresh = drawing.Drawer(self.pxl).draw(self.checkout, drawing.Plan(*self.puddle_as_if_new()))
+        fresh = self.room.drawer.draw(self.checkout, drawing.Plan(*self.puddle_as_if_new()))
         for path, data in fresh.items():
             self.assertEqual((self.checkout / path).read_bytes(), data, path)
         self.change(old="#55aa66", new="#111111")
@@ -608,7 +629,7 @@ class RealDrawings(unittest.TestCase):
             with self.subTest(file=file):
                 before = drawing.Sources({name: text for name, text in now.texts.items() if name != file}, now.config)
                 begun = time.monotonic()
-                made = drawing.Drawer(PXL).draw(ROOT, drawing.Plan(before, now))
+                made = drawing.Drawer(PXL, ROOT / "scripts").draw(ROOT, drawing.Plan(before, now))
                 print(f"{file}: {len(made)} files in {time.monotonic() - begun:.1f} s")
                 self.assertGreater(len(made), 1)
                 for path, data in made.items():
@@ -616,7 +637,7 @@ class RealDrawings(unittest.TestCase):
 
     def test_a_mistake_is_told_in_the_words_of_pixelsrc(self):
         now = drawing.read_sources(ROOT)
-        file, drawer = "creatures/mossling.pxl", drawing.Drawer(PXL)
+        file, drawer = "creatures/mossling.pxl", drawing.Drawer(PXL, ROOT / "scripts")
         for old, new, why in (("[32, 32]", '[32, "x"]', "invalid type"), ('"outline": {"union"', '"outlne": {"union"', "did you mean outline"),
                               ("#6f9d55", "#zzz", "Invalid color"), ("]", "", "Invalid JSON5"), ('"palette": "mossling"', '"palette": "moss"', "not defined")):
             with self.subTest(new=new):

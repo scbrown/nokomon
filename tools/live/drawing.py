@@ -170,6 +170,9 @@ class Plan:
         refuse_hand_drawn(name for _, _, name in self.changed)
         affected = now.reached_from(self.changed)
         # No entry is made of an animation, but some are called like one.
+        for entry in now.entries():
+            if not entry["out"].startswith(GEN + "/") or ".." in entry["out"].split("/"):
+                raise DrawError(f"pxl.toml: {entry['out']} is not in {GEN}/")
         names = {name for _, kind, name in {*affected, *self.changed} if kind != "animation"}
         known = {json.dumps(entry, sort_keys=True) for entry in before.entries()}
         self.images = [entry for entry in now.entries()
@@ -207,17 +210,18 @@ def run(command, folder, pxl):
 class Drawer:
     """Draws in small projects beside a checkout, and never changes the checkout itself."""
 
-    def __init__(self, pxl="pxl"):
-        self.pxl = pxl
+    def __init__(self, pxl, scripts):
+        # `scripts` are run, so they come from where the project is and not from where agents write.
+        self.pxl, self.scripts = pxl, Path(scripts)
 
-    def _project(self, checkout, folder, texts, config=None):
+    def _project(self, folder, texts, config=None):
         for file, text in texts.items():
             path = folder / ART / file
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         (folder / GEN).mkdir(parents=True)
         (folder / "scripts").mkdir()
-        for script in (checkout / "scripts").glob("*.py"):
+        for script in self.scripts.glob("*.py"):
             (folder / "scripts" / script.name).write_bytes(script.read_bytes())
         if config:
             (folder / "pxl.toml").write_text(toml_text(config), encoding="utf-8")
@@ -252,18 +256,18 @@ class Drawer:
 
     def _images(self, checkout, folder, plan):
         config = plan.now.config | {"images": plan.images, "atlases": plan.atlases}
-        self._project(checkout, folder, {file: plan.now.texts[file] for file in plan.files}, config)
+        self._project(folder, {file: plan.now.texts[file] for file in plan.files}, config)
         run([self.pxl, "build"], folder, self.pxl)
         for path in (folder / GEN).glob("*.json"):  # as scripts/build_pixel_assets.py does
             path.write_text(json.dumps(json.loads(path.read_text()), indent=2, sort_keys=True) + "\n")
 
     def _script(self, checkout, folder, plan, script, files):
-        self._project(checkout, folder, {file: plan.now.texts[file] for file in files})
+        self._project(folder, {file: plan.now.texts[file] for file in files})
         run([sys.executable, f"scripts/{script}", str(self.pxl)], folder, self.pxl)
 
     def _points(self, checkout, folder, plan):
         wanted = ("palettes/", *POINT_FOLDERS)
-        self._project(checkout, folder, {file: text for file, text in plan.now.texts.items() if file.startswith(wanted)})
+        self._project(folder, {file: text for file, text in plan.now.texts.items() if file.startswith(wanted)})
         for path in (checkout / "assets/creatures").glob("*/points.json"):
             copy = folder / path.relative_to(checkout)
             copy.parent.mkdir(parents=True)
@@ -297,5 +301,5 @@ class Drawer:
 def read_sources(checkout):
     """The sources as they lie in a checkout."""
     root = checkout / ART
-    return Sources({path.relative_to(root).as_posix(): path.read_text(encoding="utf-8") for path in root.rglob("*.pxl")},
+    return Sources({path.relative_to(root).as_posix(): path.read_text(encoding="utf-8") for path in root.rglob("*.pxl") if not path.is_symlink()},
                    tomllib.loads((checkout / "pxl.toml").read_text(encoding="utf-8")))
