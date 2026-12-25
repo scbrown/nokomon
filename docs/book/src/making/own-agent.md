@@ -189,6 +189,7 @@ If that does not help, ask your agent: it can read this page, too.
 | Linux, 64 bit | all of it, from an empty home folder to a change that was kept as a file, with the game in Chrome. A program played and wrote; nobody has spoken into a real microphone |
 | Windows, macOS, Linux on ARM | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
 | A pull request from a fork | with a stand-in for GitHub, not with the real one |
+| Somebody who knows only this page | **not yet.** Whoever wrote it went through it. If you get stuck, that is a mistake of this page: tell us where |
 
 How it works inside is in [Changing the game while it runs](live.md), and what an agent has to know in
 [`tools/live/README.md`](../../../../tools/live/README.md).
