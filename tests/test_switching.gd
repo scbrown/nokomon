@@ -2,7 +2,8 @@ extends SceneTree
 ## A change of places is worth its turn, and only when it is sensible: whoever does it when
 ## it is better wins clearly more often than whoever never does, with three and with four,
 ## against Corin and against Antlermoth. Whoever does it all the time wins less than either.
-## tests/tools/measure_switching.gd prints the whole table.
+## tests/tools/measure_switching.gd prints the whole table. And Corin calls somebody back in his
+## real battle, where a friend with a punishing technique can be by then.
 
 const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
 const DrawnParty := preload("res://tests/fixtures/drawn_party.gd")
@@ -32,8 +33,38 @@ func _init() -> void:
 			var gain := sensible - never
 			_expect(gain >= GAIN[size][0] and gain <= GAIN[size][1], "%s, %d: a sensible change is worth its turn: %.3f" % [id, size, gain])
 			_expect(maxf(fidgeting, restless) < never, "%s, %d: changing all the time is not" % [id, size])
+	_test_corin_is_punished()
 	print("switching: %d failure(s)" % failures)
 	quit(1 if failures else 0)
+
+
+## Undertow beats Lantern. Clinker comes in, is hopeless against Water and called back for
+## Datum, and Undertow strikes him on his way out. After that nobody is called back any more.
+func _test_corin_is_punished() -> void:
+	var newt := CreatureInstance.new(ContentCatalog.creature(&"brackenewt"), 7)
+	_expect(newt.equipped_moves.has(&"undertow"), "Brackenewt has Undertow by then")
+	var corin := ContentCatalog.encounter(&"corin_vale")
+	var his := corin.create_party()
+	var battle := BattleState.create([newt], his, corin.kind)
+	var undertow := BattleAction.use_move(&"undertow")
+	_expect(battle.enemy_intent() != &"switch", "Lantern stays")
+	his[0].current_hp = 1
+	while battle.active(BattleState.OPPONENT) == his[0]:
+		newt.current_hp = newt.max_hp()
+		battle.submit(undertow)
+	_expect(battle.active(BattleState.OPPONENT) == his[1] and battle.enemy_intent() == &"switch", "Clinker is about to be called back")
+	newt.status = &""
+	var kinds := battle.submit(undertow).map(func(event: BattleEvent) -> StringName: return event.kind)
+	_expect(kinds.find(&"damage") >= 0 and kinds.find(&"damage") < kinds.find(&"left"), "struck before leaving: %s" % [kinds])
+	_expect(his[1].current_hp < his[1].max_hp() and his[2].current_hp == his[2].max_hp(), "Clinker, and not Datum")
+	_expect(battle.active(BattleState.OPPONENT) == his[2], "Datum is in")
+	var calls := 0
+	while battle.result().is_empty():
+		newt.current_hp = newt.max_hp()
+		newt.status = &""
+		calls += int(battle.enemy_intent() == &"switch")
+		battle.submit(undertow)
+	_expect(calls == 0, "once in a battle")
 
 
 func _share(id: StringName, size: int, style: Style, battles: int) -> float:
