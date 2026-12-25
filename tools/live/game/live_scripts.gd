@@ -11,6 +11,9 @@ extends RefCounted
 ## - Static variables would be empty afterwards.
 ## - A constant is written into every script that uses it. Those are made anew as well.
 ##
+## And one thing that nobody expects: a new starting value would count only for objects that come
+## later. So whoever still holds the old one gets the new one, see _bring_starts().
+##
 ## What a script waits for in an `await` while it is replaced never goes on.
 
 const CODE := "res://src/"
@@ -36,6 +39,10 @@ var _known: Dictionary[String, bool] = {}
 var _bad: Dictionary = {}
 ## The names of variables, by script, for the search for objects.
 var _variables: Dictionary[Script, PackedStringArray] = {}
+## Who held a value of their own that is by chance the starting value now, by the path of the script
+## and the name of the variable: id -> true. They keep it when the starting value goes on or back.
+var _own: Dictionary[String, Dictionary] = {}
+var _stated := {}
 
 
 func _init(the_link: Node) -> void:
@@ -47,11 +54,14 @@ func has_sources() -> bool:
 	return not (load("res://src/view/pixel_view.gd") as GDScript).source_code.is_empty()
 
 
-func change(path: String, source: String) -> Dictionary:
+## `stated` names the files of data that say a value themselves, by the name of the variable. A build no
+## longer knows which did, when it is the starting value.
+func change(path: String, source: String, stated := {}) -> Dictionary:
 	if source.is_empty():
 		return link.no("There is nothing in it.")
 	match path.get_extension():
 		"gd":
+			_stated = stated
 			return await _change_script(path, source, true)
 		"tres":
 			return _change_resource(path, source)
@@ -124,6 +134,8 @@ func _change_script(path: String, source: String, is_asked := false) -> Dictiona
 	var is_late := is_asked and is_other_layout and _family(script).size() > MANY
 	if is_late:
 		await link.answer_early()
+	var users := _users_of(script, constants)
+	var starts := _starts_before(script, trial, users, constants)
 	var lost := _put(script, source, is_other_layout)
 	if not script.can_instantiate():
 		var why := _what_was_wrong("It does not work in the place of the old one.")
@@ -133,12 +145,18 @@ func _change_script(path: String, source: String, is_asked := false) -> Dictiona
 			_tell_back(path, 0, why)
 		return link.no(why)
 	link.lay_over({path: source.to_utf8_buffer()} as Dictionary[String, PackedByteArray])
-	var also := _renew_users(script, constants)
+	var also: PackedStringArray = []
+	for user in users:
+		_put(_scripts[user], _scripts[user].source_code, false)
+		also.append(user)
+	var moved := _bring_starts(starts)
 	_watched[path] = {"source": before, "until": Time.get_ticks_msec() + TRIAL_MSEC}
 	link.pictures.redraw()
 	var answer := {"also": also}
 	if lost > 0:
 		answer["lost"] = lost
+	if not moved.is_empty():
+		answer["starts"] = moved
 	return link.yes(answer)
 
 
@@ -294,22 +312,132 @@ func _other_constants(old: GDScript, new: GDScript) -> PackedStringArray:
 	return other
 
 
-## The scripts that have one of these constants written into them. Returns their paths.
-func _renew_users(script: GDScript, constants: PackedStringArray) -> PackedStringArray:
-	var renewed: PackedStringArray = []
+## The paths of the scripts that have one of these constants written into them.
+func _users_of(script: GDScript, constants: PackedStringArray) -> PackedStringArray:
+	var users: PackedStringArray = []
 	if constants.is_empty():
-		return renewed
+		return users
 	var name := String(script.get_global_name())
-	var used := RegEx.create_from_string("\\b(%s)\\b" % "|".join(constants))
+	var used := _any_of(constants)
 	for path in _scripts:
 		var other := _scripts[path]
 		if other == script:
 			continue
 		var knows := other.source_code.contains(script.resource_path) or not name.is_empty() and other.source_code.contains(name)
 		if (knows or _extends(other, script)) and used.search(other.source_code) != null:
-			_put(other, other.source_code, false)
-			renewed.append(path)
-	return renewed
+			users.append(path)
+	return users
+
+
+static func _any_of(names: PackedStringArray) -> RegEx:
+	return RegEx.create_from_string("\\b(%s)\\b" % "|".join(names))
+
+
+# Starting values.
+
+
+## What the variables with another starting value began with until now: [[script, {name: value}], ...].
+## A release build does not tell it, so an object is made that rests, and is asked.
+func _starts_before(script: GDScript, trial: GDScript, users: PackedStringArray, constants: PackedStringArray) -> Array[Array]:
+	var starts: Array[Array] = []
+	var old := _start_texts(script.source_code)
+	var new := _start_texts(trial.source_code)
+	var other: PackedStringArray = []
+	for name in old:
+		if new.has(name) and (new[name] != old[name] or _is_made_of(old[name], constants)):
+			other.append(name)
+	starts.append([script, _starting_values(script, other)])
+	for path in users:
+		var texts := _start_texts(_scripts[path].source_code)
+		var made_of_them: PackedStringArray = []
+		for name in texts:
+			if _is_made_of(texts[name], constants):
+				made_of_them.append(name)
+		starts.append([_scripts[path], _starting_values(_scripts[path], made_of_them)])
+	return starts.filter(func(entry: Array) -> bool: return not entry[1].is_empty())
+
+
+static func _is_made_of(text: String, constants: PackedStringArray) -> bool:
+	return not constants.is_empty() and _any_of(constants).search(text) != null
+
+
+## Variable -> the text of its starting value. Those of inner classes and what waits for the scene are not among them.
+static func _start_texts(source: String) -> Dictionary[String, String]:
+	var texts: Dictionary[String, String] = {}
+	var begins := RegEx.create_from_string("(?m)^(?:@export\\w*(?:\\([^\\n]*?\\))?\\s+)*(?:static )?var (\\w+)[^=\\n]*?=")
+	for found in begins.search_all(source):
+		var end := source.find("\n", found.get_end())
+		var text := source.substr(found.get_end(), -1 if end < 0 else end - found.get_end())
+		# A list may go on over several lines, which stand further in or close it. After a colon come setters.
+		while end >= 0 and end + 1 < source.length() and source[end + 1] in "\t])}" and not text.strip_edges().ends_with(":"):
+			var next := source.find("\n", end + 1)
+			text += source.substr(end, -1 if next < 0 else next - end)
+			end = next
+		texts[found.get_string(1)] = text.strip_edges()
+	return texts
+
+
+func _starting_values(script: GDScript, names: PackedStringArray) -> Dictionary:
+	if names.is_empty():
+		return {}
+	var resting := try_out(script, at_rest(script.source_code))
+	if resting == null or resting.is_abstract():
+		return {}
+	var fresh: Object = resting.new()
+	var statics := _static_names(script)
+	var values := {}
+	for name in names:
+		var value: Variant = resting.get(name) if name in statics else fresh.get(name)
+		# What is made for each object alone is the same for no other.
+		if not value is Object or value is Resource and not value.resource_path.is_empty():
+			values[name] = value
+	for name in _names(resting):
+		var part: Variant = fresh.get(name)
+		if part is Node and part.get_parent() == null:
+			part.free()
+	_variables.erase(resting)
+	if not fresh is RefCounted:
+		fresh.free()
+	return values
+
+
+## Whoever still holds the starting value from before gets the one of now. Whoever holds another one keeps it.
+## Says for each variable how many did which.
+func _bring_starts(starts: Array[Array]) -> Array[Dictionary]:
+	var moved: Array[Dictionary] = []
+	for entry in starts:
+		var script: GDScript = entry[0]
+		var before: Dictionary = entry[1]
+		var now := _starting_values(script, PackedStringArray(before.keys()))
+		var statics := _static_names(script)
+		var holders: Array[Object] = []
+		for name: String in before:
+			if not now.has(name) or _is_same(before[name], now[name]):
+				continue
+			if holders.is_empty() and not name in statics:
+				holders = _objects_of(_family(script))
+			var key := script.resource_path + ":" + name
+			var own: Dictionary = _own.get_or_add(key, {})
+			var count := {"name": name, "was": link.looks.plain(before[name]), "value": link.looks.plain(now[name]), "changed": 0, "kept": 0}
+			for holder: Object in ([script] if name in statics else holders):
+				var id := holder.get_instance_id()
+				var held: Variant = holder.get(name)
+				if holder is Resource and holder.resource_path in _stated.get(name, []):
+					own[id] = true
+				if _is_same(held, before[name]) and not own.has(id):
+					holder.set(name, now[name].duplicate(true) if now[name] is Array or now[name] is Dictionary else now[name])
+					count.changed += 1
+				else:
+					if _is_same(held, now[name]):
+						own[id] = true
+					count.kept += 1
+			moved.append(count)
+	return moved
+
+
+static func _is_same(left: Variant, right: Variant) -> bool:
+	var are_numbers := (left is int or left is float) and (right is int or right is float)
+	return (are_numbers or typeof(left) == typeof(right)) and left == right
 
 
 func _find_scripts() -> void:
@@ -381,6 +509,8 @@ func _objects_of(family: Array[GDScript]) -> Array[Object]:
 	for path in _scripts:
 		for name in _static_names(_scripts[path]):
 			open.append(_scripts[path].get(name))
+		# A file of data that a constant holds.
+		open.append_array(_scripts[path].get_script_constant_map().values())
 	while not open.is_empty():
 		var value: Variant = open.pop_back()
 		match typeof(value):

@@ -42,6 +42,7 @@ var pictures: RefCounted
 var scripts: RefCounted
 var looks: RefCounted
 var places: RefCounted
+var hands: RefCounted
 var sounds: Node
 var speech: Node
 var panel: Node
@@ -111,6 +112,7 @@ func _enter_tree() -> void:
 	scripts = load(here("live_scripts.gd")).new(self)
 	looks = load(here("live_looks.gd")).new(self)
 	places = load(here("live_places.gd")).new(self)
+	hands = load(here("live_hands.gd")).new(self)
 	sounds = load(here("live_sounds.gd")).new()
 	add_child(sounds)
 	speech = load(here("live_speech.gd")).new()
@@ -298,7 +300,7 @@ func carry_out(message: Dictionary) -> Dictionary:
 		"set":
 			return looks.set_value(path, String(message.get("property", "")), message.get("value"))
 		"code":
-			return await scripts.change(path, String(message.get("source", "")))
+			return await scripts.change(path, String(message.get("source", "")), message.get("stated", {}))
 		"sound":
 			return sounds.replace(path, Marshalls.base64_to_raw(String(message.get("bytes", ""))))
 		"see":
@@ -307,6 +309,12 @@ func carry_out(message: Dictionary) -> Dictionary:
 			return yes({"state": looks.state()})
 		"go":
 			return await places.go(message)
+		"walk":
+			return await hands.walk(String(message.get("way", "")), float(message.get("seconds", 0.0)))
+		"value":
+			return hands.value(String(message.get("of", "")))
+		"visible":
+			return yes({"paths": hands.visible_pictures()})
 		"say":
 			return _hear_workshop(message)
 		"room":

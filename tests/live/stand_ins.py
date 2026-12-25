@@ -34,7 +34,7 @@ SOURCES = {
     + sprite("puddle_idle_1", "puddle") + sprite("puddle_asleep", "puddle", "regions:{a:{rect:[0,2,4,2]}}")
     + "{type:'animation',name:'puddle_idle',frames:['puddle_idle_0','puddle_idle_1'],duration:500,loop:true}\n",
     # What it does in battle begins with how it stands, in the other file.
-    "creatures/puddle_poses.pxl": sprite("puddle_hit", "puddle", "extends:'puddle_idle_0'")
+    "creatures/puddle_poses.pxl": "// Puddle in battle.\n" + palette("puddle_poses", "#55aa66") + sprite("puddle_hit", "puddle", "extends:'puddle_idle_0'")
     + "{type:'animation',name:'puddle_hit',frames:['puddle_hit'],duration:100,loop:false}\n",
     "creatures/ember.pxl": palette("ember", "#cc6633") + sprite("ember_idle_0", "ember")
     + "{type:'animation',name:'ember_idle',frames:['ember_idle_0'],duration:500,loop:true}\n",
@@ -167,7 +167,9 @@ class SmallGame:
         self.status = int(reader.readline().split()[1])
         while reader.readline().strip():
             pass
-        self.told, self.refuses = [], {}
+        # What it refuses and why, and what it says about new code besides that all is well.
+        self.told, self.refuses, self.more = [], {}, {}
+        self.visible = []  # the pictures that can be seen in it, as paths
         self.came = threading.Condition()
         self.is_open = self.status == 101
         if not self.is_open:
@@ -184,6 +186,9 @@ class SmallGame:
         try:
             while (text := self.line.receive()) is not None:
                 message = json.loads(text)
+                if message["do"] == "visible":
+                    self.send({"id": message["id"], "ok": True, "paths": self.visible})
+                    continue
                 answer = {"id": message["id"], "ok": True} | self.answer_to(message)
                 with self.came:
                     self.told.append(message)
@@ -202,6 +207,8 @@ class SmallGame:
             return {"png": sockets.base64.b64encode(pixels.write(1, 1, [b"\1\2\3\xff"])).decode()}
         if message["do"] == "state":
             return {"state": {"place": "town", "hour": 9.5}}
+        if message["do"] == "code":
+            return dict(self.more)
         return {"was": "what the game had"} if message["do"] == "set" else {}
 
     def wait(self, enough, seconds=20):

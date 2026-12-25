@@ -144,7 +144,7 @@ func _ready() -> void:
 	_build()
 	if OS.has_feature("web"):
 		_field = load(link.here("live_field.gd")).new()
-		_field.submitted.connect(_on_submitted)
+		_field.submitted.connect(_on_enter)
 		_field.wanted.connect(_on_field_wanted)
 		_field.left.connect(_stop_typing)
 		_field.closed.connect(close)
@@ -510,6 +510,14 @@ func _set_hint(words: String) -> void:
 		_field.hint(words)
 
 
+## Enter on an empty line leads back to the game. In the start menu the next one begins it.
+func _on_enter(words: String) -> void:
+	if words.strip_edges().is_empty():
+		close()
+	else:
+		_on_submitted(words)
+
+
 func _on_submitted(words: String) -> void:
 	words = words.strip_edges()
 	_line.clear()
@@ -524,6 +532,8 @@ func _on_submitted(words: String) -> void:
 		_wants_code = false
 		_set_hint("")
 		link.use_code(words)
+		# Nobody has anything to say yet, and Enter shall begin the game.
+		_stop_typing()
 		return
 	_add_line(Who.YOU, words)
 	if not link.tell({"words": words}, await link.looks.moment()):
@@ -753,7 +763,7 @@ func _build() -> void:
 	_line.focus_mode = Control.FOCUS_NONE
 	_line.keep_editing_on_text_submit = true
 	_line.context_menu_enabled = false
-	_line.text_submitted.connect(_on_submitted)
+	_line.text_submitted.connect(_on_enter)
 	row.add_child(_line)
 	row.add_child(_speak)
 	row.add_child(_send)

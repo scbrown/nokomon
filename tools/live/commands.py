@@ -53,11 +53,19 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
             (Word("place", "text", "the name of the place, such as farms", needed=True),
              Word("hour", "number", "the hour of the day, such as 18.5", option=True),
              Word("rain", "flag", "let it rain", option=True), GAME)),
+    Command("walk", "Let the player walk, as if they had pressed the key, to see whether a change of the movement is right. "
+            "Answers with the way, the seconds and the speed. Refused while the person plays or types. `go` to another place first, and `go back` afterwards.",
+            (Word("direction", "text", "left, right, up or down", needed=True),
+             Word("seconds", "number", "how long, at most 3", needed=True), GAME), only_agents=True),
+    Command("value", "Look at one value in the running game, without changing it: Player.movement_speed, mossling.attack, Main.session.party.",
+            (Word("of", "text", "NODE.PROPERTY. NODE is the player, the name or class of something in the game, or a creature or an item; "
+                  "more names lead on into it", needed=True), GAME)),
     Command("compare", "The player sees the old and the new in turn, with a key or a tap.",
             (Word("change", "whole", "the number of the change; left out, the last one"), GAME)),
-    Command("undo", "Take one change back, in the checkout and in the game.",
-            (Word("change", "whole", "the number of the change; left out, the last open one"),)),
-    Command("changes", "The list of the changes: open, undone and kept, and how far `keep` is."),
+    Command("undo", "Take the last wish back, in the checkout and in the game: all that was changed after the same words of the player. "
+            "With a number only that change.",
+            (Word("change", "whole", "the number of one change; left out, all of the last wish"),)),
+    Command("changes", "The list of the changes, by the wish they belong to: open, undone and kept, and how far `keep` is."),
     Command("keep", "Make a pull request of the open changes: runs the nearest tests and makes the generated files anew. "
             "Only when the player has said that it is good. It may take minutes; `changes` tells how it went. "
             "Without an account of GitHub the changes go into a file, and the answer says where it is.",

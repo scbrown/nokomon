@@ -1,15 +1,28 @@
-"""Find the files that make what somebody sees, from the words with which they speak of it."""
+"""Find the files that make what somebody sees, from the words with which they speak of it.
+
+tools/knowledge is asked first: it knows who is meant and in which line each part of a drawing stands. The search in
+here knows every variable and constant. It is asked as well, and alone where that folder is missing.
+"""
+from itertools import zip_longest
 import math
+from pathlib import Path
 import re
+import sys
 
 LITTLE = set("a an the of in on at to and or is are his her its their he she it they that this with for by from me my please "
-             "too very more less some one who what where which there here be make makes made look looks".split())
+             "too very more less some one who what where which there here be make makes made look looks "
+             "want should shall can could would let twice half again bit".split())
 # What people call a thing, and what the files call it.
 ALSO = {"hat": ["boater", "bowler", "wreath", "millinery"], "scarf": ["neckerchief", "neckwear"], "glasses": ["spectacles", "goggles"],
         "train": ["locomotive"], "engine": ["locomotive"], "pet": ["familiar"], "ghost": ["spirit"], "backpack": ["satchel"],
         "bag": ["satchel"], "book": ["journal"], "pond": ["pool", "ice"], "health": ["hp"], "strength": ["attack"], "strong": ["attack"],
+        "color": ["palette"], "colour": ["palette"], "walk": ["movement"], "run": ["movement", "walk"], "fast": ["speed"], "quick": ["speed"],
+        "slow": ["speed"], "faster": ["speed"], "slower": ["speed"], "stronger": ["attack"], "bigger": ["size", "scale"], "smaller": ["size", "scale"], "big": ["size", "scale"], "small": ["size", "scale"], "loud": ["volume"], "damage": ["power"],
         "hut": ["house"], "shop": ["milliner"], "doctor": ["clinic"], "rain": ["weather"], "music": ["sound"], "voice": ["sound", "calls"]}
 MOST = 12
+# What makes something in the game. The rest of what is known is for reading.
+MAKES = ("src/", "art/pxl/", "assets/sound/", "pxl.toml")
+KINDS = {"src/data/": "data", "src/": "code", "art/pxl/": "drawing", "assets/sound/": "sound", "pxl.toml": "drawing"}
 
 
 def stem(word):
@@ -25,38 +38,113 @@ def words_in(text):
     return {stem(word) for word in re.findall(r"[A-Za-z]{2,}", text)}
 
 
+_read = {}  # path -> when it was read, and its pieces
+
+
+def _pieces_of(path, read):
+    """What `read` makes of the text of this file, anew only if the file has changed."""
+    state = path.stat()
+    stamp = state.st_mtime_ns, state.st_size
+    if _read.get(path, ("",))[0] != stamp:
+        _read[path] = stamp, list(read(path.read_text(encoding="utf-8")))
+    return _read[path][1]
+
+
 def pieces(checkout, sources):
     """(kind, file, line, name, words of the name, words of the rest, what it makes)"""
+    for file in dict.fromkeys(thing.file for thing in sources.things):
+        known = _read.get(file)
+        if not known or known[0] != (sources.texts[file], sources.config):
+            _read[file] = (sources.texts[file], sources.config), list(_drawings(sources, file))
+        yield from _read[file][1]
+    for path in sorted((checkout / "src/data").rglob("*.tres")):
+        yield from _pieces_of(path, lambda text: _data(path, path.relative_to(checkout).as_posix(), text))
+    for path in sorted((checkout / "src").rglob("*.gd")):
+        yield from _pieces_of(path, lambda text: _code(path, path.relative_to(checkout).as_posix(), text))
+
+
+def _drawings(sources, file):
     makes = {}
     for entry in sources.entries():
         makes.setdefault(entry.get("sprite") or entry.get("composition"), []).append(entry["out"])
-    ends = {}
+    end, text = 0, sources.texts[file]
+    lines = text.splitlines()
     for thing in sources.things:
-        text = sources.texts[thing.file]
+        if thing.file != file:
+            continue
         # The comment above an object says best what it is.
-        lines = text.splitlines()
         first = thing.line - 1
-        while first > ends.get(thing.file, 0) and lines[first - 1].lstrip().startswith("//"):
+        while first > end and lines[first - 1].lstrip().startswith("//"):
             first -= 1
-        ends[thing.file] = thing.line - 1 + thing.text.count("\n")
+        end = thing.line - 1 + thing.text.count("\n")
         about = "\n".join(lines[first:thing.line - 1])
-        yield ("drawing", f"art/pxl/{thing.file}", thing.line, f"{thing.kind} {thing.name}", words_in(thing.name),
-               words_in(about + " " + thing.file + " " + " ".join(thing.speaks_of)), makes.get(thing.name, []))
-    for path in sorted((checkout / "src/data").rglob("*.tres")):
-        text = path.read_text(encoding="utf-8")
-        values = text.partition("\n[resource]\n")[2]
-        name = re.search(r'^(?:species_name|display_name|title|name) = "([^"]*)"', values, re.MULTILINE)
-        yield ("data", path.relative_to(checkout).as_posix(), 1, name[1] if name else path.stem,
-               words_in(path.stem + " " + (name[1] if name else "")), words_in(values + " " + path.parent.name), [])
-    for path in sorted((checkout / "src").rglob("*.gd")):
-        text = path.read_text(encoding="utf-8")
-        file = path.relative_to(checkout).as_posix()
-        found = list(re.finditer(r"^(?:static )?(?:func|const|var|enum|class|class_name|signal) (\w+)", text, re.MULTILINE))
-        for place, start in enumerate(found):
-            end = found[place + 1].start() if place + 1 < len(found) else len(text)
-            above = text.rfind("\n\n", 0, start.start()) + 1
-            yield ("code", file, text.count("\n", 0, start.start()) + 1, start[1], words_in(start[1] + " " + path.stem),
-                   words_in(text[above:end]), [])
+        yield ("drawing", f"art/pxl/{file}", thing.line, f"{thing.kind} {thing.name}",
+               words_in(thing.name) | ({"color", "palette"} if thing.kind == "palette" else set()),
+               words_in(about + " " + file + " " + " ".join(thing.speaks_of)), makes.get(thing.name, []))
+
+
+def _data(path, file, text):
+    values = text.partition("\n[resource]\n")[2]
+    name = re.search(r'^(?:species_name|display_name|title|name) = "([^"]*)"', values, re.MULTILINE)
+    yield ("data", file, 1, name[1] if name else path.stem,
+           words_in(path.stem + " " + (name[1] if name else "")), words_in(values + " " + path.parent.name), [])
+
+
+def _code(path, file, text):
+    found = list(re.finditer(r"^(?:@export\w*(?:\([^\n]*?\))? )?(?:static )?(?:func|const|var|enum|class|class_name|signal) (\w+)", text, re.MULTILINE))
+    for place, start in enumerate(found):
+        end = found[place + 1].start() if place + 1 < len(found) else len(text)
+        above = text.rfind("\n\n", 0, start.start()) + 1
+        yield ("code", file, text.count("\n", 0, start.start()) + 1, start[1], words_in(start[1] + " " + path.stem),
+               words_in(text[above:end]), [])
+
+
+def knowledge_of(checkout, folder, tools):
+    """What tools/knowledge knows of this checkout, or None where it is missing. It keeps what it has read in `folder`."""
+    if not (tools / "knowledge.py").is_file():
+        return None
+    try:
+        if str(tools) not in sys.path:
+            sys.path.append(str(tools))
+        import knowledge
+        return knowledge.Knowledge(checkout, folder)
+    except Exception as error:  # The search in here does without it.
+        print(f"tools/knowledge cannot be used: {error!r}", file=sys.stderr)
+        return None
+
+
+def _name_of(hit):
+    kind, _, thing = hit["thing"].partition(":")
+    return thing if kind in ("file", "text", "function") else f"{kind} {hit['name'] or thing}"
+
+
+def known(knowledge, asked):
+    """What the knowledge store finds, in the form of find()."""
+    try:
+        hits = knowledge.find(asked, 3 * MOST) if knowledge else []
+    except Exception as error:
+        print(f"the knowledge store does not answer: {error!r}", file=sys.stderr)
+        return []
+    result = []
+    for hit in hits:
+        file, _, line = hit["where"].rpartition(":")
+        if file.startswith(MAKES) and not any((file, int(line)) == (one["file"], one["line"]) for one in result):
+            kind = next(kind for start, kind in KINDS.items() if file.startswith(start))
+            result.append({"kind": kind, "file": file, "line": int(line), "name": _name_of(hit),
+                           "because": hit["because"]})
+    return result
+
+
+def find_all(checkout, sources, asked, knowledge=None):
+    """The answers of both in turn, so that the best one of each stands at the top."""
+    result = []
+    for pair in zip_longest(known(knowledge, asked)[:MOST], find(checkout, sources, asked)):
+        for one in filter(None, pair):
+            # A file of data is short: once is enough, whichever line it is.
+            same = [other for other in result if other["file"] == one["file"]]
+            if not any(one["kind"] == "data" or one["line"] == other["line"] for other in same):
+                result.append(one)
+    return result[:MOST]
 
 
 def find(checkout, sources, asked):
@@ -67,10 +155,11 @@ def find(checkout, sources, asked):
     every = list(pieces(checkout, sources))
     seen_in = {word: 1 + sum(1 for piece in every if names & (piece[4] | piece[5])) for word, names in meant.items()}
     ranked = []
+    count = len(every)
     for kind, file, line, name, in_name, in_rest, makes in every:
         worth = 0.0
         for word, names in meant.items():
-            rare = math.log(1 + len(every) / seen_in[word])
+            rare = math.log(1 + count / seen_in[word])
             if word in in_name:
                 worth += 3 * rare
             elif names & in_name:
