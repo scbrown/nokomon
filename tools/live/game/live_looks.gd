@@ -23,14 +23,17 @@ func _init(the_link: Node) -> void:
 func moment() -> Dictionary:
 	var state_now := state()
 	var image := await screen()
-	return {"png": Marshalls.raw_to_base64(image.save_png_to_buffer()), "state": state_now}
+	return {"png": "" if image == null else Marshalls.raw_to_base64(image.save_png_to_buffer()), "state": state_now}
 
 
-## The screen without the chat.
+## The screen without the chat. Null in a game that draws nothing.
 func screen() -> Image:
 	link.panel.step_aside(true)
 	# The game draws nothing while nothing changes.
 	link.panel.redraw()
+	if DisplayServer.get_name() == "headless":
+		link.panel.step_aside(false)
+		return null
 	await RenderingServer.frame_post_draw
 	var image: Image = link.get_viewport().get_texture().get_image()
 	link.panel.step_aside(false)
@@ -38,6 +41,8 @@ func screen() -> Image:
 
 
 func see(of: String) -> Dictionary:
+	if of.is_empty() and DisplayServer.get_name() == "headless":
+		return link.no("This game draws nothing.")
 	if of.is_empty():
 		return _picture(await screen(), "screen")
 	var wanted := of.strip_edges().to_lower().replace(" ", "_").replace("-", "_")
@@ -46,7 +51,7 @@ func see(of: String) -> Dictionary:
 	if item != null:
 		var area := _on_screen(item)
 		var window := Rect2(Vector2.ZERO, link.get_viewport().get_texture().get_size())
-		if area.has_area() and window.encloses(area):
+		if area.has_area() and window.encloses(area) and DisplayServer.get_name() != "headless":
 			var image := await screen()
 			var part := Rect2i(area.grow(maxf(area.size.x, area.size.y) * AROUND).intersection(window))
 			return _picture(_enlarged(image.get_region(part)), "screen")

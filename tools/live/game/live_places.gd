@@ -21,6 +21,8 @@ var link: Node
 var _home := {}
 ## Someone may come from the start menu.
 var _is_looking := false
+## Kept, because it takes long to read.
+var _world: PackedScene
 
 
 func _init(the_link: Node) -> void:
@@ -33,7 +35,7 @@ func is_looking() -> bool:
 
 ## The world has not been read yet, and that takes long.
 func is_first_time() -> bool:
-	return not ResourceLoader.has_cached(MAIN)
+	return _world == null
 
 
 ## Every place by its name: where the player stands there.
@@ -83,24 +85,41 @@ static func seconds_of(hour: float) -> float:
 	return 0.0
 
 
+## Why there is no way there, or nothing.
+func problem(message: Dictionary) -> String:
+	var place := _place_in(message)
+	if place.begins_with(BATTLE):
+		var words := place.split(" ", false)
+		var foe := ContentCatalog.creature(StringName(words[1])) if words.size() > 1 else null
+		return "Say whom to battle, such as 'battle mossling 5'." if foe == null else ""
+	if place == BACK:
+		return "" if _is_looking else "Nobody has gone anywhere."
+	if place.is_empty() or _find(place) != Vector2.INF:
+		return ""
+	return "There is no '%s'. There are: %s, x,y, battle and back." % [place, ", ".join(_places().keys())]
+
+
+static func _place_in(message: Dictionary) -> String:
+	return String(message.get("place", "")).strip_edges().to_lower()
+
+
 ## "place" is a name, "x,y", "" for the same spot, "battle mossling 5" or "back".
 func go(message: Dictionary) -> Dictionary:
-	var place := String(message.get("place", "")).strip_edges().to_lower()
+	var why := problem(message)
+	if not why.is_empty():
+		return link.no(why)
+	var place := _place_in(message)
 	if place == BACK:
 		return await _go_back()
 	var words := place.split(" ", false)
 	var foe: CreatureDefinition = null
-	if not words.is_empty() and words[0] == BATTLE:
-		foe = ContentCatalog.creature(StringName(words[1])) if words.size() > 1 else null
-		if foe == null:
-			return link.no("Say whom to battle, such as 'battle mossling 5'.")
+	if place.begins_with(BATTLE):
+		foe = ContentCatalog.creature(StringName(words[1]))
 		place = ""
 	var data := _present()
 	if data == null:
 		return link.no("The save cannot be read.")
 	var to := data.player_position if place.is_empty() else _find(place)
-	if to == Vector2.INF:
-		return link.no("There is no '%s'. There are: %s, or x,y." % [place, ", ".join(_places().keys())])
 	data.player_position = to
 	if data.world.get_fact(Familiar.NAME_FACT, "") == "":
 		data.world.set_fact(Familiar.NAME_FACT, NAME)
@@ -154,8 +173,6 @@ func _present() -> SaveData:
 
 
 func _go_back() -> Dictionary:
-	if not _is_looking:
-		return link.no("Nobody has gone anywhere.")
 	_is_looking = false
 	if _home.is_empty():
 		var menu: StartMenu = load(START_MENU).instantiate()
@@ -206,7 +223,9 @@ func _find_weather(clock: WorldClock, rain: bool) -> void:
 
 
 func _new_main(store: SaveStore) -> Main:
-	var main: Main = load(MAIN).instantiate()
+	if _world == null:
+		_world = load(MAIN)
+	var main: Main = _world.instantiate()
 	main.save_store = store
 	return main
 

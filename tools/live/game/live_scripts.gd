@@ -106,12 +106,8 @@ func _change_script(path: String, source: String) -> Dictionary:
 		return link.yes({"same": true})
 	# What was wrong before is not the fault of this.
 	link._tell_trouble()
-	var trial := GDScript.new()
-	trial.take_over_path(path)
-	trial.source_code = source
-	var result := trial.reload()
-	script.take_over_path(path)
-	if result != OK:
+	var trial := try_out(script, source)
+	if trial == null:
 		return link.no(_what_was_wrong("It does not compile."))
 	_find_scripts()
 	var before := script.source_code
@@ -130,6 +126,17 @@ func _change_script(path: String, source: String) -> Dictionary:
 	if lost > 0:
 		answer["lost"] = lost
 	return link.yes(answer)
+
+
+## Compile a text in the place of a script and leave that as it is. Null when it does not compile.
+static func try_out(script: GDScript, source: String) -> GDScript:
+	var path := script.resource_path
+	var trial := GDScript.new()
+	trial.take_over_path(path)
+	trial.source_code = source
+	var result := trial.reload()
+	script.take_over_path(path)
+	return trial if result == OK else null
 
 
 ## The first error that was heard, with its line.
@@ -166,12 +173,13 @@ func _put(script: GDScript, source: String, is_other_layout: bool) -> int:
 	for object in objects:
 		object.set_script(null)
 	# An object is put on a script by a call of _init() without arguments. So while that is
-	# done no script has one, and nothing begins anew.
+	# done they do nothing, and nothing begins anew. Setters rest as well: they would do
+	# their work with variables that are not back yet.
 	var texts: Dictionary[GDScript, String] = {}
 	for member in _with_bases(family):
 		texts[member] = source if member == script else member.source_code
 	for member in texts:
-		member.source_code = without_init(texts[member])
+		member.source_code = at_rest(texts[member])
 		member.reload(true)
 	var lost := 0
 	_variables.clear()
@@ -180,10 +188,8 @@ func _put(script: GDScript, source: String, is_other_layout: bool) -> int:
 		if objects[index].get_script() == null:
 			lost += 1
 			continue
-		# Twice: a setter may want a variable that comes after its own.
-		for time in 2:
-			for name: String in values[index]:
-				objects[index].set(name, values[index][name])
+		for name: String in values[index]:
+			objects[index].set(name, values[index][name])
 	for member in texts:
 		member.source_code = texts[member]
 		member.reload(true)
@@ -212,21 +218,28 @@ func _run_by_themselves(script: Script) -> PackedStringArray:
 	return functions
 
 
-## The same text in which no class has a constructor.
-static func without_init(source: String) -> String:
+## The same text with constructors that do nothing, whatever they are given, and without setters and
+## getters. The lines keep their numbers.
+static func at_rest(source: String) -> String:
 	var lines := source.split("\n")
-	var inside := -1
+	# How far in the constructor or variable stands whose lines are left out, or -1.
+	var left_out := -1
+	var has_accessors := RegEx.create_from_string("^\\s*(@\\w+(\\(.*\\))? )*(static )?var .*:$")
 	for index in lines.size():
 		var line := lines[index]
 		var bare := line.strip_edges(true, false)
 		var depth := line.length() - bare.length()
-		if inside >= 0 and not bare.is_empty() and not bare.begins_with("#") and depth <= inside:
-			inside = -1
-		if bare.begins_with("func _init("):
-			inside = depth
-			lines[index] = line.replace("func _init(", "func _live_init(")
-		elif inside >= 0:
-			lines[index] = line.replace("super(", "super._live_init(")
+		# The end of a list of arguments stands as far out as its beginning.
+		if not bare.is_empty() and not bare.begins_with("#") and not bare.begins_with(")") and depth <= left_out:
+			left_out = -1
+		if left_out >= 0:
+			lines[index] = ""
+		elif bare.begins_with("func _init("):
+			left_out = depth
+			lines[index] = line.left(depth) + "func _init(..._all: Array) -> void: pass"
+		elif has_accessors.search(line) != null and not "func(" in line:
+			left_out = depth
+			lines[index] = line.trim_suffix(":")
 	return "\n".join(lines)
 
 
@@ -366,7 +379,8 @@ func _objects_of(family: Array[GDScript]) -> Array[Object]:
 			TYPE_CALLABLE, TYPE_SIGNAL:
 				open.append(value.get_object())
 			TYPE_OBJECT:
-				if not is_instance_valid(value) or seen.has(value.get_instance_id()):
+				# One of the page would take every call for one of its own functions.
+				if not is_instance_valid(value) or value is JavaScriptObject or seen.has(value.get_instance_id()):
 					continue
 				seen[value.get_instance_id()] = true
 				var own := value.get_script() as Script

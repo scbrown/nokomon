@@ -1,0 +1,234 @@
+extends SceneTree
+## The link of tools/live/game/ in the project itself, with a small stand-in for the workshop:
+## says hello, answers every message, comes back after a break, and does with the
+## game what it says. tests/tools/live_build.py does the same with the finished builds and
+## looks at the screen.
+
+const LINK := "res://tools/live/game/live_link.gd"
+const CREATURE := "res://src/data/creatures/mossling.tres"
+const SCRIPT := "res://src/world/player_controller.gd"
+const PICTURE := "res://assets/gen/mossling_idle_0.png"
+const WAIT_MSEC := 60_000
+## A script that is new goes back when an error comes so soon. See live_scripts.gd.
+const BACK_MSEC := 8000
+
+var failures := 0
+var _server := TCPServer.new()
+var _peer: WebSocketPeer
+var _heard: Array[Dictionary] = []
+var _next_id := 0
+var _link: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_expect(_server.listen(0, "127.0.0.1") == OK, "the stand-in listens")
+	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:%d/live" % _server.get_local_port())
+	ProjectSettings.set_setting("live/code", "4711")
+	_link = (load(LINK) as GDScript).new()
+	root.add_child(_link)
+	var hello := await _hear("hello")
+	_expect(hello.get("hello", {}).get("code") == "4711" and hello.get("hello", {}).get("sources") == true, "it says hello first: %s" % [hello])
+
+	await _check_answers()
+	await _check_world()
+	await _check_picture()
+	await _check_values()
+	await _check_code()
+	await _check_talk()
+	await _check_comes_back()
+
+	_link.panel.queue_free()
+	_link.queue_free()
+	for file: String in ["live.cfg", "look.json"]:
+		DirAccess.remove_absolute("user://" + file)
+	print("live link: %d failure(s)" % failures)
+	quit(mini(failures, 1))
+
+
+func _check_answers() -> void:
+	var state := await _do({"do": "state"})
+	_expect(state.get("state", {}).get("screen") == "start", "no game has begun")
+	for wrong: Dictionary in [
+		{"do": "dance"}, {"do": "picture", "path": "user://x.png", "png": ""}, {"do": "picture", "path": PICTURE, "png": "eA=="},
+		{"do": "code", "path": "res://../x.gd", "source": "x"}, {"do": "code", "path": "res://src/x.txt", "source": "x"},
+		{"do": "sound", "path": "res://assets/sound/calls/mossling.wav", "bytes": "eA=="}, {"do": "go", "place": "moon"},
+		{"do": "compare", "changes": []}, {"do": "see", "of": "nobody at all"}, {},
+	]:
+		var answer := await _ask(wrong)
+		_expect(answer.get("ok") == false and not String(answer.get("why", "")).is_empty(), "%s is refused with a reason: %s" % [wrong, answer])
+
+
+func _check_world() -> void:
+	await _do({"do": "go", "place": "town", "hour": 12, "rain": false})
+	var state: Dictionary = (await _do({"do": "state"})).state
+	_expect(state.screen == "world" and state.place == "town" and not state.rain and absf(state.hour - 12.0) < 0.5, "in the town at noon: %s" % [state])
+	await _do({"do": "go", "place": "farms", "hour": 19, "rain": true})
+	state = (await _do({"do": "state"})).state
+	_expect(state.place == "farms" and state.rain, "at the farms in the rain: %s" % [state])
+	await _do({"do": "go", "place": "town", "hour": 12, "rain": false})
+
+
+func _check_picture() -> void:
+	var held: Texture2D = load(PICTURE)
+	var before := held.get_image()
+	for size: Vector2i in [before.get_size(), Vector2i(48, 40)]:
+		var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+		image.fill(Color.MAGENTA)
+		var answer := await _do({"do": "picture", "path": PICTURE, "png": Marshalls.raw_to_base64(image.save_png_to_buffer())})
+		_expect(answer.get("size") == [float(size.x), float(size.y)], "the size is in the answer: %s" % [answer])
+		_expect(Vector2i(held.get_size()) == size and load(PICTURE) == held, "whoever holds the picture has the new one of %s" % size)
+	await _do({"do": "picture", "path": PICTURE, "png": Marshalls.raw_to_base64(before.save_png_to_buffer())})
+
+
+func _check_values() -> void:
+	var creature: CreatureDefinition = load(CREATURE)
+	var attack := creature.attack
+	var answer := await _do({"do": "set", "path": CREATURE, "property": "attack", "value": attack + 2})
+	_expect(answer.get("was") == float(attack) and creature.attack == attack + 2, "a number: %s" % [answer])
+	await _do({"do": "set", "path": CREATURE, "property": "attack", "value": attack})
+	answer = await _do({"do": "set", "path": CREATURE, "property": "learnset.ivy_snare", "value": 3})
+	_expect(creature.learnset[&"ivy_snare"] == 3, "one entry of a list")
+	await _do({"do": "set", "path": CREATURE, "property": "learnset.ivy_snare", "value": answer.was})
+	for wrong: Array in [["attack", "many"], ["attack", 1.5], ["atack", 1], ["battle_texture", CREATURE]]:
+		_expect((await _ask({"do": "set", "path": CREATURE, "property": wrong[0], "value": wrong[1]})).ok == false, "%s is refused" % [wrong])
+	_expect(creature.attack == attack, "and nothing has changed")
+
+
+func _check_code() -> void:
+	var source := FileAccess.get_file_as_string(SCRIPT)
+	var player: PlayerController = (current_scene as Main).world.player
+	var place := player.position
+	var line := "var input_enabled := true\n"
+	_expect(line in source, "the script is as this test knows it")
+	var answer := await _do({"do": "code", "path": SCRIPT, "source": source.replace(line, "var live_added := [41]\n" + line)})
+	_expect(answer.get("lost", 0) == 0 and player.get("live_added") == [41], "another variable: %s" % [answer])
+	_expect(player.position == place and player.world == (current_scene as Main).world, "and the values are still there")
+	await _do({"do": "code", "path": SCRIPT, "source": source})
+	_expect(player.get("live_added") == null, "the old script is back")
+
+	# While objects are put back, every script rests without a constructor and setters. Each one of
+	# the game has to compile that way.
+	_link.scripts._find_scripts()
+	_expect(_link.scripts._scripts.size() > 100, "the scripts of the game are found")
+	for path: String in _link.scripts._scripts:
+		var script: GDScript = _link.scripts._scripts[path]
+		_expect(_link.scripts.try_out(script, _link.scripts.at_rest(script.source_code)) != null, "%s compiles at rest" % path)
+
+	# An error that comes soon afterwards takes the change back.
+	_heard.clear()
+	var step := "\tvelocity = Vector2.ZERO\n"
+	await _do({"do": "code", "path": SCRIPT, "source": source.replace(step, step + "\tpush_error(\"this one is meant\")\n")})
+	var start := Time.get_ticks_msec()
+	var back := {}
+	while back.is_empty() and Time.get_ticks_msec() - start < BACK_MSEC:
+		var trouble := await _hear("trouble")
+		if trouble.get("trouble", {}).get("back", false):
+			back = trouble.trouble
+	_expect(back.get("path") == SCRIPT, "it goes back and says so: %s" % [back])
+	_expect((load(SCRIPT) as GDScript).source_code == source, "with the text from before")
+
+
+func _check_talk() -> void:
+	await _do({"do": "say", "words": "The ears are shorter.", "ogg": ""})
+	await _do({"do": "say", "words": "his ears are too long", "of": "you"})
+	var panel: Node = _link.panel
+	var lines: Array = panel._lines.get_children().map(func(label: Label) -> String: return label.text)
+	_expect(lines.slice(0, 2) == ["You: his ears are too long", "The ears are shorter."], "both sides stand in the chat: %s" % [lines])
+	var player: PlayerController = (current_scene as Main).world.player
+	panel.open(true)
+	_expect(panel.is_typing() and not player.input_enabled, "nobody walks while somebody types")
+	var place := player.position
+	_press(KEY_D)
+	for frame in 10:
+		await physics_frame
+	_expect(player.position == place, "no key reaches the game")
+	_heard.clear()
+	panel._line.text = "/undo"
+	panel._line.text_submitted.emit("/undo")
+	var said := await _hear("said")
+	_expect(said.get("said") == {"words": "/undo"} and said.has("png") and said.get("state", {}).get("place") == "town", "a line with the state: %s" % [said.get("said")])
+	panel.close()
+	_expect(player.input_enabled, "afterwards the player walks again")
+	var change := {
+		"before": {"do": "set", "path": CREATURE, "property": "speed", "value": 8},
+		"after": {"do": "set", "path": CREATURE, "property": "speed", "value": 9},
+	}
+	await _do({"do": "compare", "changes": [change]})
+	var creature: CreatureDefinition = load(CREATURE)
+	_expect(creature.speed == 8, "first the old one")
+	await panel._switch_side()
+	_expect(creature.speed == 9, "then the new one")
+	await panel._switch_side()
+	await panel._end_compare()
+	_expect(creature.speed == 9, "and it ends with the new one")
+
+
+func _press(key: Key) -> void:
+	for is_down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = is_down
+		root.push_input(event)
+
+
+func _check_comes_back() -> void:
+	_peer.close()
+	_heard.clear()
+	_expect(not (await _hear("hello")).is_empty(), "it comes back after a break")
+	await _do({"do": "state"})
+
+
+func _do(message: Dictionary) -> Dictionary:
+	var answer := await _ask(message)
+	_expect(answer.get("ok") == true, "%s %s: %s" % [message.get("do"), message.get("path", ""), answer.get("why", "no answer")])
+	return answer
+
+
+func _ask(message: Dictionary) -> Dictionary:
+	_next_id += 1
+	_peer.send_text(JSON.stringify(message.merged({"id": _next_id})))
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < WAIT_MSEC:
+		_listen()
+		for heard in _heard:
+			if heard.get("id") == _next_id:
+				_heard.erase(heard)
+				return heard
+		await process_frame
+	return {}
+
+
+## The next message of this kind.
+func _hear(kind: String) -> Dictionary:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < BACK_MSEC:
+		_listen()
+		for heard in _heard:
+			if heard.has(kind):
+				_heard.erase(heard)
+				return heard
+		await process_frame
+	return {}
+
+
+func _listen() -> void:
+	if _server.is_connection_available():
+		_peer = WebSocketPeer.new()
+		_peer.inbound_buffer_size = 1 << 24
+		_peer.accept_stream(_server.take_connection())
+	if _peer == null:
+		return
+	_peer.poll()
+	while _peer.get_available_packet_count() > 0:
+		_heard.append(JSON.parse_string(_peer.get_packet().get_string_from_utf8()))
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + message)

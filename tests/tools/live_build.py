@@ -374,9 +374,12 @@ class Tour:
     def color_on_screen(self, color, at_least, name):
         """The color is there, by the picture that the game sends and by the screen itself."""
         sent = share_of(show(self.shop.do("see", of="")), color)
-        seen = share_of(self.screen(name), color)
+        seen = wait_for(f"the new picture ({name})", lambda: share_of(self.screen(name), color), 5)
         self.tell(f"{name}: {sent:.5f} of the picture and {seen:.5f} of the screen in the new color")
         expect(sent >= at_least and seen >= at_least, f"the new picture is not on the screen ({name})")
+
+    def gone_from_screen(self, color, name):
+        wait_for(f"the old picture ({name})", lambda: share_of(self.screen(name), color) == 0, 5)
 
     def picture(self):
         """A creature in the middle of the town gets another color and then another size."""
@@ -397,8 +400,7 @@ class Tour:
             expect(share_of(large, color) > 0.05, "one thing, enlarged")
         for path in paths:
             self.shop.do("picture", path="res://" + path, png=as_base64(path))
-        time.sleep(0.6)
-        expect(share_of(self.screen("picture-again"), (0, 90, 255)) == 0, "the old picture is back")
+        self.gone_from_screen((0, 90, 255), "picture-again")
         self.shop.refuse("picture", path="res://" + paths[0], png="bm90IGEgcGljdHVyZQ==")
         # One that the build does not have.
         self.shop.do("picture", path="res://assets/gen/quite_new.png", png=as_png(painted(paths[0], (9, 9, 9))))
@@ -455,8 +457,7 @@ class Tour:
         time.sleep(0.4)
         self.color_on_screen(color, 0.005, "code-body")
         self.undo(draws, text)
-        time.sleep(0.4)
-        expect(share_of(self.screen("code-again"), color) == 0, "the old code is back")
+        self.gone_from_screen(color, "code-again")
         # Another variable, which the engine cannot do by itself, in a script that others extend,
         # in one with a constructor, and in the largest ones.
         for path, line in (

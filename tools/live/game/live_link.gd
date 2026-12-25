@@ -214,7 +214,7 @@ func _work() -> void:
 	get_tree().create_timer(ANSWER_SECONDS, true, false, true).timeout.connect(func() -> void:
 		finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
 	)
-	if message.get("do") == "go" and places.is_first_time():
+	if message.get("do") == "go" and places.is_first_time() and places.problem(message).is_empty():
 		# Nothing else happens while the game reads its world, not even a timer. So say it before.
 		finish.call(yes({"late": true}))
 		await get_tree().process_frame
