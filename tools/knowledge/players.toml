@@ -439,6 +439,12 @@ at = "playing/controls.md#settings"
 lead = "Sound:"
 
 [[ask]]
+ask = "What is a pack?"
+also = "packs mod mods addon install"
+at = "playing/controls.md#settings"
+lead = "Packs (start menu)"
+
+[[ask]]
 ask = "How do I stop the screen from shaking?"
 also = "turn off light flash flicker flashes setting effects dizzy hurts eyes"
 at = "playing/controls.md#settings"
