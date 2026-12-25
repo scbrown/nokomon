@@ -356,13 +356,15 @@ class Room:
 
     def warm(self):
         """Reads what the first `find` and the first `draw` would have to read, and starts Pixelsrc once."""
+        with self.work:
+            self.checkout.dirty()  # In a new checkout this alone may take ten seconds.
         sources = drawing.read_sources(self.checkout.folder)
         file = next((file for file in sources.texts if file.startswith("creatures/") and drawing.colors_of(sources, file)), None)
         if file:
-            # The points take longest. They are made, too, for a creature that is as if new.
+            # As if it were new, so that all is made that a creature can need.
             before = drawing.Sources({name: text for name, text in sources.texts.items() if name != file}, sources.config)
             try:
-                self.drawer.check(before, sources, file)
+                self.drawer.check(sources, sources, file)
                 self.drawer.draw(self.checkout.folder, drawing.Plan(before, sources))
             except drawing.DrawError as error:
                 print(f"Pixelsrc is not warm: {error}", file=sys.stderr)
@@ -403,12 +405,12 @@ class Room:
 
     def do_draw(self, told):
         with self.work:
-            begun = time.monotonic()
+            begun, seen = time.monotonic(), self._seen()
             if Path(told["file"]).name == "VISION.md":
                 raise Refusal("VISION.md is never changed here")
             drawing.refuse_hand_drawn([Path(told["file"]).name])
             file = self.checkout.find(told["file"], drawing.ART, ".pxl")
-            dirty = self.checkout.dirty()
+            dirty = self.checkout.dirty(drawing.ART, "pxl.toml")
             present, before = self._sources_before(dirty)
             name = file.removeprefix(drawing.ART + "/")
             # Of all that lies changed in the folder only this file, so that the commit is whole.
@@ -422,7 +424,6 @@ class Room:
                 raise Refusal(f"{file} draws the same as before. Change it in {self.checkout.folder} first"
                               + (f"; {', '.join(others)} is changed, too" if others else ""))
             seconds = {"checked": time.monotonic() - begun}
-            seen = self._seen() if len(plan.images) > 1 else frozenset
             old, new, shown = {}, {}, {}
             try:
                 for made in self.drawer.draw_in_turn(self.checkout.folder, plan, seen() if len(plan.images) > drawing.FEW else frozenset()):
@@ -499,7 +500,7 @@ class Room:
             name = told["property"]
             # "mossling" is a creature and a place where one lives; only one of them has an attack.
             file = self.checkout.find(told["file"], "src/data", ".tres", lambda path: name in self._data_file(path)[1])
-            if file in self.checkout.dirty():
+            if self.checkout.dirty(file):
                 raise Refusal(f"{file} has changes that were not made with set. Put them back first")
             data, types = self._data_file(file)
             if name not in types:
@@ -534,7 +535,7 @@ class Room:
 
     def _take_file(self, told, folder, ending, kind):
         file = self.checkout.find(told["file"], folder, ending)
-        if file not in self.checkout.dirty():
+        if not self.checkout.dirty(file):
             raise Refusal(f"{file} is the same as before. Change it in {self.checkout.folder} first")
         return file, self._bytes(file), kind
 
@@ -679,7 +680,7 @@ class Room:
     def _back(self, change):
         """Take the commit of a change back. Says how each file was and is: {path: (before, now)}."""
         files = self._with_change(self.checkout, change, back=True)
-        unsaved = sorted(set(files) & set(self.checkout.dirty()))
+        unsaved = sorted(set(files) & set(self.checkout.dirty(*files))) if files else []
         if unsaved:
             raise Refusal(f"{', '.join(unsaved)} is changed in the checkout and not taken over. Draw it or put it back first")
         old = {path: self._bytes(path) for path in files}

@@ -1,4 +1,5 @@
 """The checkout of the workshop: a git worktree on a branch of its own, one commit for each change."""
+import functools
 import io
 import os
 from pathlib import Path
@@ -56,9 +57,10 @@ class Checkout:
     def branch(self):
         return self.git("rev-parse", "--abbrev-ref", "HEAD")
 
-    def dirty(self):
-        """What is changed in the folder and not committed, as paths from its root."""
-        lines = self.git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", raw=True).decode().split("\0")
+    def dirty(self, *paths):
+        """What is changed in the folder, or in these parts of it, and not committed, as paths from its root. The
+        first time git reads every file of a new checkout for it, which can take long."""
+        lines = self.git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--", *paths, raw=True).decode().split("\0")
         return [line[3:] for line in lines if line]
 
     def text_at(self, commit, path):
@@ -116,6 +118,7 @@ class Checkout:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
 
+    @functools.cached_property
     def _who(self):
         return () if self.git("config", "user.email", ok=(0, 1)) else NOBODY
 
@@ -124,7 +127,7 @@ class Checkout:
         # Hooks are for what somebody is going to see. They run in `keep`.
         quick = () if hooks else ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
         self.git("add", "--all", "--", *paths)
-        self.git(*self._who(), *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
+        self.git(*self._who, *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
         return self.head
 
     def with_change(self, commit, back=False):
