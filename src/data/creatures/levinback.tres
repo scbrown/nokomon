@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"levinback"
 species_name = "Levinback"
 species_text = "Before a storm it climbs the embankment and stands there alone. No barn near it has ever burned."
+first_sight = "When everybody else runs from the rain, it climbs the bank and waits for thunder."
 habits = "Shy. It waits on the embankment for every storm."
 diet = "It eats beetles and fallen barley."
 face = Vector2i(13, 27)

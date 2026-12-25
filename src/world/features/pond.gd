@@ -87,6 +87,7 @@ const NO_LINE: PackedStringArray = [
 const LEARNED: PackedStringArray = [
 	"The reeds sink under it, slowly enough that it has time to notice. {name} paddles once, and again, and floats.",
 	"{name} has learned to swim, for good. It can take a line across deep water now, and where a line goes, you can go.",
+	"The water closes, and the reeds stand there as if nothing had happened. One of them shuts an eye.",
 ]
 const STONE_LINES: PackedStringArray = [
 	"Somebody very wide lies in the water, with reeds on their head. A row of others stands on their back: antlers first, two long ears last.",

@@ -2,8 +2,8 @@ class_name NoticeLine
 extends Label
 ## The line at the top of the world: what just happened, and the guide's hint
 ## whenever that changes. Whatever is put into `text` shows for a few seconds of
-## play and then goes away. A hint that is spoken stays until the voice has ended, and
-## the voice ends when something covers the hint.
+## play and then goes away. A line that is spoken stays until the voice has ended, and
+## the voice ends when something covers the line, unless that is told beside the main story.
 
 const SECONDS := 6.0
 const FADE_SECONDS := 0.5
@@ -63,12 +63,14 @@ func _process(delta: float) -> void:
 		if hint != _hint:
 			_hint = hint
 			text = hint
-		elif not _waiting.is_empty():
+		elif not _waiting.is_empty() and not _gives_way(_waiting[0]):
 			text = _waiting[0]
 			_waiting.remove_at(0)
 	var is_spoken := not _line.is_empty() and Sound.spoken_line() == _line
-	if is_spoken and not walking:
-		Sound.stop_speaking()
+	if not walking and not _is_told_beside():
+		if is_spoken:
+			Sound.stop_speaking()
+		get_tree().call_group(WorldWords.SAYING, &"hush")
 	if text != _shown:
 		_shown = text
 		_left = SECONDS
@@ -77,14 +79,28 @@ func _process(delta: float) -> void:
 		# What covers the world may be speaking already.
 		if walking:
 			Sound.speak(_line)
-	elif walking and not text.is_empty():
+	elif walking and not text.is_empty() and (is_spoken or not _gives_way(text)):
 		_left = maxf(_left - delta, FADE_SECONDS if is_spoken else 0.0)
 		if _left == 0.0:
 			text = ""
 			_shown = ""
 	# It would look out from behind a box that stands at the top.
-	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null
+	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null and not _gives_way(text)
 	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
+
+
+## What is told beside the main story has time, and does not cover the other side of a gap. A
+## line that is there already comes back afterwards; its voice goes on.
+func _gives_way(line: String) -> bool:
+	return Narration.is_beside(Narration.name_of(line)) and get_tree().get_nodes_in_group(GapFeature.GROUP).any(
+		func(gap: GapFeature) -> bool: return gap.needs_view()
+	)
+
+
+## What is told beside the main story does not cut the hint off.
+func _is_told_beside() -> bool:
+	var box := get_tree().get_first_node_in_group(DialogueBox.TALKING) as DialogueBox
+	return box != null and box.tells_beside
 
 
 func _goal() -> String:

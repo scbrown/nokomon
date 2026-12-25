@@ -237,7 +237,9 @@ func _lesson() -> void:
 	_expect(saved.world.get_fact(&"adaptation_glow") == true, "the glow is saved")
 	await _press(KEY_F)
 	await _press(KEY_F)
-	_expect(not main.dialogue.visible, "two lines")
+	_expect(main.dialogue._message.text == familiar.LIGHT_TO_WALK_BY, "the storyteller has the last word: %s" % main.dialogue._message.text)
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible, "three lines")
 
 	# Nobody has to be in the grove, and then nobody is spoken of who is not there.
 	for creature in main.world._creatures:

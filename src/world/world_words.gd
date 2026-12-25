@@ -44,6 +44,8 @@ var clear_of := Rect2()
 var _left := 0.0
 ## Who has begun before whom.
 var _turn := 0
+## The name of what tell() has said last, if it is a line of Narration.
+var _line := &""
 var _at := Vector2.ZERO
 var _place := Rect2()
 
@@ -65,7 +67,7 @@ func pass_time(delta: float) -> void:
 		return
 	# Nobody could read it while it had to wait, unless it was almost over.
 	if visible or _left <= SOON:
-		_left -= delta
+		_left = maxf(_left - delta, minf(_left, SOON) if _is_spoken() else 0.0)
 	if is_saying():
 		# The view may have moved on, and they stay inside it.
 		_arrange()
@@ -73,8 +75,31 @@ func pass_time(delta: float) -> void:
 		be_quiet()
 
 
+## Like say(), for a moment that the storyteller may speak of, see Narration. The words stay for
+## as long as the voice does.
+func tell(line: String, place: Vector2, seconds := SECONDS) -> void:
+	say(line, place, seconds)
+	_line = Narration.name_of(line)
+	# Whatever else is spoken now goes on, if nobody can speak this.
+	if not _line.is_empty():
+		Sound.speak(_line)
+
+
+## The words are gone, or something covers them.
+func hush() -> void:
+	if _is_spoken():
+		Sound.stop_speaking()
+	_line = &""
+
+
+func _is_spoken() -> bool:
+	return not _line.is_empty() and Sound.spoken_line() == _line
+
+
 ## Saying the same again only keeps it there.
 func say(line: String, place: Vector2, seconds := SECONDS) -> void:
+	if line != text:
+		hush()
 	text = line
 	var view := WorldArt.view_of(self)
 	var has_room := not stays_above and place.y + BELOW < view.end.y - EDGE
@@ -113,6 +138,7 @@ func end_soon() -> void:
 
 
 func be_quiet() -> void:
+	hush()
 	_left = 0.0
 	if is_in_group(SAYING):
 		remove_from_group(SAYING)

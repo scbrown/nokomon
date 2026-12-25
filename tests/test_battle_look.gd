@@ -152,6 +152,11 @@ func _test_rival() -> void:
 	var opponents: Array[CreatureInstance] = [_creature(&"gloamoth", 2, "Lantern")]
 	_begin([_creature(&"brackenewt", 12)], opponents, BattleState.Kind.RIVAL, Vector2(1000, 500))
 	await process_frame
+	_expect(_screen._rival.visible and _line() == Telling.BATTLES.corin, "he is there while he is told of: %s" % _line())
+	for frame in 600:
+		if _line() != Telling.BATTLES.corin:
+			break
+		await process_frame
 	_expect(_screen._rival.visible and _line() == "Corin Vale sends out Lantern first.", "he sends it: %s" % _line())
 	_expect(not _screen.actors[1].visible, "before it comes in")
 	await _until_menu()
