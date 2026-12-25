@@ -137,6 +137,27 @@ tests run after each.
 **How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
 number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
 
+## Packs: changes that others can play
+
+Not every good idea belongs in the game itself. Somebody makes a snowed-in Brassleaf, or gives all creatures hats: that is
+a **pack**. `pack NAME` turns the changes of a room into one file, and the finished game can load it, without a workshop
+and without an agent.
+
+- **The same list twice.** The changes of a room are kept as the very messages that the workshop sends to the game. A pack
+  is that list with its files, a picture, a name, whoever made it, and the version of the game it was made for. So there is one
+  format and not two.
+- **What a pack may hold:** pictures, animations, data, words and sounds. **Not code**: code from a stranger runs with
+  all the rights of the player's computer. Code comes into the game through `keep` and a pull request, where it is read.
+- **In the game** a list "Packs" in the settings turns them on and off and sets their order. When two change the same thing, the
+  later one wins, and the list says so. A pack that no longer fits is left out with a word about why, and the
+  game always starts.
+- **Saves** remember which packs were on. What a pack adds is kept by name, so a save opens without it, too.
+- **Sharing** starts with the file itself. A place where players find and rate the packs of others can come later: it needs
+  nothing but this file.
+
+Unlike the link, the reader of packs is a part of the game. It reads files and nothing else: it opens no
+connection, and a test holds that.
+
 ## With an agent of your own
 
 Nobody needs access to anybody else's computer. Whoever wants to change the game with their own agent
@@ -206,7 +227,8 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 5. **Playing together:** rooms, shared changes, and wishes.
 6. **Isolated workshops:** `open`, `bring`, `show`, `play`, and many agents at once.
 7. **With an agent of your own:** `start`, and a guide that a stranger can follow.
-8. **The rest:** code, sounds, places, `go`, `compare`, `find`.
+8. **Packs:** `pack`, and the list in the settings.
+9. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
 It is done when a person on a phone says something about a creature, sees the change within a
 minute, says "keep it", and finds it on the page of the game later without anybody having done anything by hand.
