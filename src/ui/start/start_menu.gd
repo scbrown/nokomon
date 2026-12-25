@@ -9,6 +9,7 @@ const CONTINUE := &"continue"
 const NEW_GAME := &"new_game"
 const SETTINGS := &"settings"
 const PACKS := &"packs"
+const CREDITS := &"credits"
 const START_OVER := &"start_over"
 const BACK := &"back"
 const QUIT := &"quit"
@@ -29,6 +30,8 @@ var _list: MenuList
 var _message: Label
 var _for_adults: Label
 var _packs: PacksPage
+var _credits := CreditsPage.new()
+var _column: VBoxContainer
 
 
 func _ready() -> void:
@@ -66,7 +69,7 @@ func _show_first_page() -> void:
 
 func _show_settings(focused := &"") -> void:
 	_say("")
-	_list.show_options({MenuList.SOUND: "", PACKS: "Packs", MenuList.SHAKING: "", BACK: "Back"}, focused)
+	_list.show_options({MenuList.SOUND: "", PACKS: "Packs", MenuList.SHAKING: "", CREDITS: "Credits", BACK: "Back"}, focused)
 
 
 ## The careful answer comes first, so that pressing on by habit changes nothing.
@@ -119,6 +122,9 @@ func _on_picked(id: StringName) -> void:
 		PACKS:
 			Packs.notice = ""
 			_packs.open()
+		CREDITS:
+			_column.hide()
+			_credits.open()
 		BACK:
 			_go_back()
 		QUIT:
@@ -127,7 +133,9 @@ func _on_picked(id: StringName) -> void:
 
 
 func _on_cancelled() -> void:
-	if _packs.is_open():
+	if _credits.is_open():
+		_credits.close()
+	elif _packs.is_open():
 		_packs.go_back()
 	elif _list.has_option(BACK):
 		_go_back()
@@ -153,6 +161,7 @@ func _play() -> void:
 
 func _build_interface() -> void:
 	var column := VBoxContainer.new()
+	_column = column
 	# Upright, it stands in the middle.
 	Upright.follow(self, func(upright: bool) -> void:
 		column.position = CORNER
@@ -191,6 +200,11 @@ func _build_interface() -> void:
 		_packs.reparent(column if upright else self, false)
 		place_card.call()
 	)
+	_credits.closed.connect(func() -> void:
+		column.show()
+		_show_settings(CREDITS)
+	)
+	add_child(_credits)
 	_for_adults = Label.new()
 	_for_adults.name = "ForAdults"
 	_for_adults.theme_type_variation = &"NoticeLabel"
