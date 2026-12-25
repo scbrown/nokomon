@@ -114,6 +114,13 @@ static func numbers(creature: CreatureDefinition) -> Array[String]:
 	for statistic: String in ["base_max_hp", "attack", "defense", "speed"]:
 		if creature.get(statistic) <= 0:
 			result.append("%s has to be more than 0" % statistic)
+	for statistic in CreatureDefinition.GROWTHS:
+		if creature.get(statistic) <= 0:
+			result.append("%s has to be more than 0" % statistic)
+	if creature.growth_sum() != CreatureDefinition.GROWTH_SUM:
+		result.append("its growth comes to %d in ten levels, and has to come to %d, like everybody's: take from one what you give another" % [
+			creature.growth_sum(), CreatureDefinition.GROWTH_SUM,
+		])
 	if creature.behavior not in BEHAVIORS:
 		result.append("there is no behavior '%s', only %s" % [creature.behavior, ", ".join(BEHAVIORS)])
 	if ContentCatalog.temper(creature.temper) == null:
@@ -175,9 +182,27 @@ static func growth(creature: CreatureDefinition) -> Array[String]:
 		result.append("it evolves into itself")
 	elif form.trait_id != creature.trait_id:
 		result.append("%s, into which it evolves, has to have the same trait" % form.species_name)
+	elif not keeps_shape(creature, form):
+		result.append("%s, into which it evolves, has to grow the way it does, only more so" % form.species_name)
 	if creature.evolution_level <= 1:
 		result.append("it evolves, but evolution_level is %d" % creature.evolution_level)
 	return result
+
+
+## `form` grows where `young` grows more than the even growth, and less where it grows less, each
+## at least as far from even, and all together further.
+static func keeps_shape(young: CreatureDefinition, form: CreatureDefinition) -> bool:
+	var young_growth := young.growth()
+	var form_growth := form.growth()
+	var further := 0
+	for index in CreatureDefinition.EVEN_GROWTH.size():
+		var even := CreatureDefinition.EVEN_GROWTH[index]
+		var before := young_growth[index] - even
+		var after := form_growth[index] - even
+		if before * after < 0 or absi(after) < absi(before):
+			return false
+		further += absi(after) - absi(before)
+	return further > 0
 
 
 # --- Its pictures ---

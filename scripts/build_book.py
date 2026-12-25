@@ -347,6 +347,37 @@ PLACES = {
 }
 
 
+# As CreatureDefinition.gained() and FieldJournal.growth_words() have them.
+GROWTHS = ["hp_growth", "attack_growth", "defense_growth", "speed_growth"]
+EVEN_GROWTH = [20, 10, 10, 10]
+GROWTH_WORDS = ["hardy", "strong", "sturdy", "quick"]
+
+
+def gained(growths, level):
+    result = [value * level // 10 for value in growths]
+    order = sorted(range(len(growths)), key=lambda index: (-(growths[index] * level % 10), index))
+    for index in order[:max(0, sum(growths) * level // 10 - sum(result))]:
+        result[index] += 1
+    return result
+
+
+def growth_words(creature):
+    growth = [creature[field] for field in GROWTHS]
+    leaning = [(value - even) * 10.0 / even for value, even in zip(growth, EVEN_GROWTH)]
+    most, least = max(leaning), min(leaning)
+    if most - least < 1.0:
+        return "It grows evenly."
+    more = [word for word, lean in zip(GROWTH_WORDS, leaning) if lean == most]
+    less = [word for word, lean in zip(GROWTH_WORDS, leaning) if lean == least and lean != most]
+    return f"It grows {' and '.join(more)} rather than {' and '.join(less)}."
+
+
+def statistics_at(creature, level):
+    bases = [creature.base_max_hp, creature.attack, creature.defense, creature.speed]
+    values = [base + part for base, part in zip(bases, gained([creature[field] for field in GROWTHS], level))]
+    return "health {}, attack {}, defense {}, speed {}".format(*values)
+
+
 def creature_pages():
     parts = []
     for creature in creatures.values():
@@ -373,7 +404,9 @@ def creature_pages():
             other = young_form(creature).species_name
             rows.append(["Grows out of", f"[{other}](#{anchor(other)})"])
         rows += [
-            ["At level 1", f"health {creature.base_max_hp}, attack {creature.attack}, defense {creature.defense}, speed {creature.speed}"],
+            ["At level 1", statistics_at(creature, 1)],
+            ["Grows", "{} In ten levels: health {}, attack {}, defense {}, speed {}.".format(
+                growth_words(creature), *(creature[field] for field in GROWTHS))],
             ["Trait", f"**{trait.display_name}.** {trait.description}"],
             ["Learns", "; ".join(f"level {level}: {', '.join(names)}" for level, names in sorted(levels.items()))],
         ]

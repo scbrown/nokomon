@@ -3,6 +3,13 @@ extends Resource
 
 enum Rarity { COMMON, UNCOMMON, RARE }
 
+## The growth of the four statistics together, in points per ten levels, the same for all.
+const GROWTH_SUM := 50
+## The growth fields, in the order health, attack, defense, speed.
+const GROWTHS: Array[StringName] = [&"hp_growth", &"attack_growth", &"defense_growth", &"speed_growth"]
+## Where every statistic would grow if no species had a shape of its own.
+const EVEN_GROWTH: Array[int] = [20, 10, 10, 10]
+
 @export var id: StringName
 @export var species_name: String
 @export_multiline var species_text: String
@@ -31,6 +38,15 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var trait_id: StringName
 ## A TemperDefinition ID: how it chooses its moves as an opponent.
 @export var temper := &"careful"
+
+@export_group("Growth")
+## What each statistic gains in ten levels, in whole points. The four make GROWTH_SUM for
+## every species, so that none is simply better; only the shape differs. Read through
+## max_hp_at(), attack_at(), defense_at() and speed_at().
+@export var hp_growth := 20
+@export var attack_growth := 10
+@export var defense_growth := 10
+@export var speed_growth := 10
 
 @export_group("Progress")
 ## EXP to leave level 1. Each further level takes 250 more.
@@ -67,6 +83,55 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export_group("Sound")
 ## Its call. Every species has one.
 @export var voice: AudioStream
+
+
+## The one rule of growth: what the four statistics have gained by `level`, in the order of
+## GROWTHS. Each has its growth for so many tenths of ten levels, in whole points: first the
+## whole part of its share, then the points left over, one each to those with the largest part
+## left, the first on a tie. So all four together gain five a level for every species, as
+## always, and only the shape differs. Nothing in it is chance, and nothing of it is saved.
+static func gained(growths: Array[int], level: int) -> Array[int]:
+	var result: Array[int] = []
+	var total := 0
+	for value in growths:
+		result.append(value * level / 10)
+		total += value * level
+	var order: Array = range(growths.size())
+	order.sort_custom(func(one: int, other: int) -> bool:
+		var part := growths[one] * level % 10
+		var other_part := growths[other] * level % 10
+		return part > other_part or (part == other_part and one < other)
+	)
+	var left := total / 10
+	for value in result:
+		left -= value
+	for index in clampi(left, 0, order.size()):
+		result[order[index]] += 1
+	return result
+
+
+func max_hp_at(level: int) -> int:
+	return base_max_hp + gained(growth(), level)[0]
+
+
+func attack_at(level: int) -> int:
+	return attack + gained(growth(), level)[1]
+
+
+func defense_at(level: int) -> int:
+	return defense + gained(growth(), level)[2]
+
+
+func speed_at(level: int) -> int:
+	return speed + gained(growth(), level)[3]
+
+
+func growth() -> Array[int]:
+	return [hp_growth, attack_growth, defense_growth, speed_growth]
+
+
+func growth_sum() -> int:
+	return hp_growth + attack_growth + defense_growth + speed_growth
 
 
 func affinity_label() -> String:

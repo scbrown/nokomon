@@ -511,8 +511,10 @@ func _show_notes(species: CreatureDefinition) -> void:
 	else:
 		_add(_right, &"PencilLabel", "Battle one or beside one, or walk far with one.")
 	_add_rule(_right)
-	_add_heading("journal_heart", "As a friend")
-	if journal.has_befriended(species.id):
+	# Who has lived with one has seen how it grows.
+	var is_friend := journal.has_befriended(species.id)
+	_add_heading("journal_heart", "As a friend", FieldJournal.growth_line(species) if is_friend else "")
+	if is_friend:
 		_add(_right, &"InkLabel", species.species_text)
 		var special := ContentCatalog.creature_trait(species.trait_id)
 		if special != null:

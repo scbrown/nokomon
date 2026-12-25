@@ -30,7 +30,20 @@ func _init(creature_definition: CreatureDefinition, creature_level: int, given_n
 
 
 func max_hp() -> int:
-	return definition.base_max_hp + level * 2
+	return definition.max_hp_at(level)
+
+
+## Attack, defense and speed at its level, as CreatureDefinition grows them.
+func attack() -> int:
+	return definition.attack_at(level)
+
+
+func defense() -> int:
+	return definition.defense_at(level)
+
+
+func speed() -> int:
+	return definition.speed_at(level)
 
 
 func is_fainted() -> bool:
