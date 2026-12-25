@@ -4,6 +4,7 @@ extends SceneTree
 ## game what it says. tests/tools/live_build.py does the same with the finished builds and
 ## looks at the screen.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const LINK := "res://tools/live/game/live_link.gd"
 const CREATURE := "res://src/data/creatures/mossling.tres"
 const SCRIPT := "res://src/world/player_controller.gd"
@@ -25,6 +26,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_expect(_server.listen(0, "127.0.0.1") == OK, "the stand-in listens")
 	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:%d/live" % _server.get_local_port())
 	ProjectSettings.set_setting("live/code", "4711")
