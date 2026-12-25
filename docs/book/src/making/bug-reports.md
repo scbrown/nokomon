@@ -63,7 +63,10 @@ the ring does not grow (`tests/test_bug_report.gd` measures both).
 
 `BugReporter` is an autoload: a layer above all others and the last node under the root, so it hears
 every press before anything else, whatever has the focus. F8, Back on a gamepad, *Something Is
-Wrong* in the pause menu and a small **!** at the top left after a touch open it. At the press it
+Wrong* in the pause menu, and for touch a small **!** and two fingers held still for 90 ticks open it.
+The **!** shows only beside the pause button of touch, so only while the player may walk, and there it
+covers nothing (left of it when wide, below it upright; at least 44 points for a finger). Every other
+screen fills the window, so there the two fingers do it. At the press it
 takes the state and the picture, before its own window is drawn; then the tree stands still
 (`InputGuard` leaves it so), and when the window closes everything goes on, the focus too.
 `Main` tells it the start points, the battle choices (from `BattleScreen`'s own signal) and what the

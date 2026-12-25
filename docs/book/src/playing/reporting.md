@@ -5,7 +5,7 @@ also when the game seems stuck: in a battle, in a talk, in the satchel.
 
 | How | Keys | Gamepad | Touch |
 | --- | --- | --- | --- |
-| Something is wrong | F8 | Back (View) | the small **!** at the top left |
+| Something is wrong | F8 | Back (View) | the small **!** beside the two bars, or two fingers held still for a moment on any screen |
 
 It is in the pause menu too. The game stands still while the window is open.
 

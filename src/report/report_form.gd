@@ -38,6 +38,9 @@ func open(can_send: bool, has_picture: bool) -> void:
 	field.text = ""
 	status.text = ""
 	_along.text = GOES_ALONG if has_picture else WITHOUT_PICTURE
+	# A finger needs more room than a mouse, and Prompts knows which is used.
+	for control: Control in [field, send_button, save_button, back_button]:
+		control.custom_minimum_size.y = FingerSize.least(self, 56)
 	send_button.visible = can_send
 	send_button.disabled = false
 	save_button.disabled = false

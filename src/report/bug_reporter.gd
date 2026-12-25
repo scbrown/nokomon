@@ -12,11 +12,18 @@ extends CanvasLayer
 ## docs/book/src/making/bug-reports.md; ReportFormat holds the game to it.
 
 const ACTION := &"report"
+## Two fingers held still so long, a second and a half, open the report on any screen, where the small button
+## would lie on something.
+const HOLD_TICKS := 90
+## A finger that moves further is not holding still.
+const HOLD_SLACK := 40.0
 ## So many ticks before the start point are kept as well: two minutes.
 const KEPT_SECONDS := 120
 const LAYER := 120
 const BUTTON_SIZE := Vector2(40, 40)
 const BUTTON_MARGIN := 6.0
+## However small the window, the button stays beside the pause button and not over the world.
+const LARGEST_BUTTON := 96.0
 ## The picture is made smaller until its PNG fits.
 const SHRINKS := 4
 
@@ -48,6 +55,9 @@ var _last_input := "keys"
 ## The last tick at which each finger's drag was kept: one a tick is enough.
 var _dragged: Dictionary[int, int] = {}
 var _typing_noted := false
+## The fingers on the glass and where they came down, and since when two have been there.
+var _fingers: Dictionary[int, Vector2] = {}
+var _two_since := -1
 
 
 func _ready() -> void:
@@ -122,9 +132,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	touch_button.visible = not form.visible and not is_replaying and Prompts.device == Prompts.Device.TOUCH
+	var pause: Rect2 = touch_pause.call() if touch_pause.is_valid() else Rect2()
+	touch_button.visible = not form.visible and not is_replaying and Prompts.device == Prompts.Device.TOUCH and pause.has_area()
 	if touch_button.visible:
-		_place_touch_button()
+		_place_touch_button(pause)
+	if _two_since >= 0 and Engine.get_physics_frames() - _two_since >= HOLD_TICKS and not form.visible:
+		_two_since = -1
+		_open()
 	var focus := get_viewport().gui_get_focus_owner()
 	if not (focus is LineEdit or focus is TextEdit):
 		_typing_noted = false
@@ -150,10 +164,13 @@ func _notification(what: int) -> void:
 
 func _record(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		_note_finger(event.index, event.position, event.pressed)
 		_last_input = "touch"
 		_keep("touch" if event.pressed else "lift", [event.index, roundi(event.position.x), roundi(event.position.y)])
 		return
 	if event is InputEventScreenDrag:
+		if _fingers.has(event.index) and _fingers[event.index].distance_to(event.position) > HOLD_SLACK:
+			_two_since = -1
 		var tick := Engine.get_physics_frames()
 		if _dragged.get(event.index, -1) != tick:
 			_dragged[event.index] = tick
@@ -190,6 +207,17 @@ func _record(event: InputEvent) -> void:
 			_keep("press" if is_down else "release", [action])
 
 
+func _note_finger(index: int, at: Vector2, is_down: bool) -> void:
+	if is_down:
+		_fingers[index] = at
+	else:
+		_fingers.erase(index)
+	if _fingers.size() == 2 and is_down:
+		_two_since = Engine.get_physics_frames()
+	elif _fingers.size() < 2:
+		_two_since = -1
+
+
 func _keep(kind: String, parts: Array = []) -> void:
 	if not is_replaying:
 		ring.add(Engine.get_physics_frames(), kind, parts)
@@ -213,6 +241,8 @@ func _on_node_added(node: Node) -> void:
 
 func _open() -> void:
 	_taken = _take()
+	_fingers.clear()
+	_two_since = -1
 	_focus_before = get_viewport().gui_get_focus_owner()
 	_was_paused = get_tree().paused
 	get_tree().paused = true
@@ -323,17 +353,17 @@ func _on_closed() -> void:
 # --- By touch ---
 
 
-## Beside the pause button of touch, where no control and no line of the HUD is: to its left
-## in a wide window, below it in an upright one, where the guide's line reaches further.
-## Without that button in the top right corner.
-func _place_touch_button() -> void:
-	var pause: Rect2 = touch_pause.call() if touch_pause.is_valid() else Rect2()
-	if pause.has_area() and Upright.is_upright(get_viewport().get_visible_rect().size):
-		touch_button.position = Vector2(pause.get_center().x - BUTTON_SIZE.x / 2.0, pause.end.y + BUTTON_MARGIN).round()
-	elif pause.has_area():
-		touch_button.position = Vector2(pause.position.x - BUTTON_SIZE.x - BUTTON_MARGIN, pause.get_center().y - BUTTON_SIZE.y / 2.0).round()
+## Beside the pause button of touch, which shows only while the player may walk: there no
+## control and no line of the HUD is to its left in a wide window, or below it in an upright
+## one, where the guide's line reaches further.
+func _place_touch_button(pause: Rect2) -> void:
+	# Large enough for a finger, on every screen.
+	var side := minf(FingerSize.least(touch_button, BUTTON_SIZE.y), LARGEST_BUTTON)
+	touch_button.size = Vector2(side, side)
+	if Upright.is_upright(get_viewport().get_visible_rect().size):
+		touch_button.position = Vector2(pause.get_center().x - side / 2.0, pause.end.y + BUTTON_MARGIN).round()
 	else:
-		touch_button.position = Vector2(get_viewport().get_visible_rect().size.x - BUTTON_SIZE.x - BUTTON_MARGIN, BUTTON_MARGIN)
+		touch_button.position = Vector2(pause.position.x - side - BUTTON_MARGIN, pause.get_center().y - side / 2.0).round()
 
 
 ## Small, and only after a touch.
@@ -341,6 +371,7 @@ func _add_touch_button() -> void:
 	touch_button = Button.new()
 	touch_button.name = "SomethingIsWrong"
 	touch_button.text = "!"
+	touch_button.add_theme_font_size_override("font_size", 36)
 	touch_button.tooltip_text = ReportForm.TITLE
 	touch_button.focus_mode = Control.FOCUS_NONE
 	touch_button.modulate.a = 0.85

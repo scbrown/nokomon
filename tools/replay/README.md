@@ -1,7 +1,7 @@
 # Replaying a bug report
 
 A player who finds something wrong presses F8 (Back on a gamepad, *Something Is Wrong* in the pause
-menu, or the small **!** by touch) and sends or saves a report: one JSON file. This replays it.
+menu, the small **!** or two fingers held still by touch) and sends or saves a report: one JSON file. This replays it.
 
 ```sh
 tools/replay/nokomon-replay path/to/nokomon-report-....json

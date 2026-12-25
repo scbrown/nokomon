@@ -223,7 +223,32 @@ func _test_every_way_in() -> void:
 		return step[1] == "touch" and button.get_global_rect().grow(4).has_point(Vector2(step[2 + 1], step[3 + 1]))
 	), "the touch that opens it is not one of the game's")
 	await _key(KEY_ESCAPE)
+	await _key(KEY_TAB)
+	_expect(not BugReporter.current.touch_button.visible, "over a screen the small button is gone, so it covers nothing there")
+	await _open_by(_hold_two_fingers, "two fingers held over the satchel")
+	await _key(KEY_ESCAPE)
+	_expect(_main.inventory.visible, "the satchel is still open")
+	await _key(KEY_TAB)
 	await _key(KEY_D)
+
+
+func _hold_two_fingers() -> void:
+	var places: Array[Vector2] = [Vector2(500, 300), Vector2(700, 320)]
+	for finger in 2:
+		var event := InputEventScreenTouch.new()
+		event.index = finger
+		event.position = root.get_final_transform() * places[finger]
+		event.pressed = true
+		Input.parse_input_event(event)
+		await process_frame
+	for tick in BugReporter.HOLD_TICKS + 10:
+		await physics_frame
+	for finger in 2:
+		var event := InputEventScreenTouch.new()
+		event.index = finger
+		event.position = root.get_final_transform() * places[finger]
+		Input.parse_input_event(event)
+		await process_frame
 
 
 ## Presses, clicks, touches and the gamepad, with their places and ticks.

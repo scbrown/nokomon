@@ -72,9 +72,9 @@ func _ready() -> void:
 	hide()
 
 
-## Where the button for this action lies on the screen.
+## Where the button for this action lies on the screen, or an empty Rect2 while it is not shown.
 func button_rect(action: StringName) -> Rect2:
-	return _buttons[action].get_global_rect()
+	return _buttons[action].get_global_rect() if _buttons[action].is_visible_in_tree() else Rect2()
 
 
 ## Only here do they appear, so the tap that ends a talk cannot also press them.
