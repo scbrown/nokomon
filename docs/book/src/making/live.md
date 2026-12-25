@@ -98,29 +98,108 @@ checks, the main line, the pages. `drop` throws the branch away.
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own, copied from the other one at the first start.
 
-## Rooms: who may change what
+## Playing together
 
-Everybody plays in a room of their own: an own game, an own save, an own branch with its changes. What one
-person tries out never shows up in the game of another. The device code opens one room, and the room says what is allowed there:
+Whoever is let in has the same rights: pictures, data, words, sounds, code, `undo` and `keep`. There is one kind
+of player. What somebody says reaches the agent as they said it, with the picture and the state.
 
-| | Maker | Player | Child |
-| --- | --- | --- | --- |
-| Pictures, movement, numbers, words | yes | yes | yes |
-| Going to a place, hour, rain | yes | yes | yes |
-| Rules and behaviour in code | yes | no, it becomes a wish | no, it becomes a wish |
-| Commands with `/` | yes | no | no |
-| `keep` | opens a pull request | opens a pull request that a maker looks at | the same |
-| Generated voice of an outside service | if set | if set | never: the voice of the own computer or of the browser |
-| Filter before the agent sees the words, and before the answer goes back | no | no | yes |
+Two can play at the same time, each with a save of their own. They choose at the start whether they share
+their changes, so that both see what either of them asks for, or try things out apart, each on an own branch. The device code
+opens such a **room**.
 
-**A wish** is what cannot be done at once: too large, not allowed in this room, or nobody is there to
-answer. It is written down with the picture and the state, the player is told so, and it is never lost.
-Later they hear what became of it.
+**A wish** is what cannot be done at once: too large, or no agent is there to answer. It is written down with the
+picture and the state, the player is told so, and it is never lost. Later they hear what became of it.
 
-**In the room of a child** a filter stands between the player and the agent, in both directions. It is a program
-that the household names in its settings: it gets the words and says yes or no. Without one, a room for a child does not open. Words that it holds back are
-not stored, not logged and not passed on, and the player gets a kind, fixed answer. The agent speaks about the game and nothing
-else, asks nothing about the person, and answers in short sentences.
+## Isolated workshops, and many agents at once
+
+A room is a closed world: its own worktree and branch, its own save, its own game, its own list of changes and
+its own token. What happens in one cannot reach another, and closing it leaves nothing behind but the changes
+that somebody wanted. So a room is also the place to try something risky, to run a test, or to let several agents work
+at the same time, one in each.
+
+| Command | What it does |
+| --- | --- |
+| `open [--from ROOM] [--count N] [--no-game]` | new rooms, as the main line is or as another room is now, with the open changes of that one. Each has a game without a window, unless it only draws |
+| `rooms` | all of them: whose, since when, how many changes, does the game run |
+| `bring ROOM [N...]` | takes changes of another room into this one, all or some. What does not fit is named, and nothing is half done |
+| `show ROOM ROOM ...` | the versions of several rooms beside each other in one picture; in the game of a player one after the other, by key or tap, and the one that is chosen is brought in |
+| `play STEPS` | lets the game of the room walk by itself with the test player of `tests/play/`, and answers with pictures and errors |
+| `close ROOM` | ends the game and removes the worktree. Changes that nobody took are kept as a patch for a week |
+
+**Many versions of one thing.** "Show me five hats for the porter": the agent opens five rooms, or gives each to an agent
+of its own. They draw side by side, each looks at its own picture in its own game, and the player leafs through
+the five in the running game and keeps one.
+
+**Many agents on many things.** Each gets a room and a token that opens only this room. An agent can break its own
+game as often as it likes. The rooms come together through `bring` or `keep`, one after the other, and the nearest
+tests run after each.
+
+**How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
+number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
+
+## What an agent knows
+
+An agent that has never seen the game must find "the hat of the porter" at once. So the workshop holds what there is to know
+about the project as a graph in [Quipu](https://github.com/intigraph/quipu), and hands it on as a **pendant**: one bundle that any agent
+can load, offline too.
+
+| In it | From |
+| --- | --- |
+| creatures, moves, traits, items, encounters, decisions, with their values | `src/data/` |
+| which picture, sound, script and test belongs to what, and who uses whom | references in the project |
+| which Pixelsrc file and region draws a picture | `art/pxl/`, `pxl.toml` |
+| rules, names, reasons and what is settled | the book and `VISION.md`, each with its place in the file |
+| ready questions: "what draws this", "what changes with it", "which test holds this" | written for this project |
+
+A first try took the data and the references of the scripts: 2,767 facts, loaded in 8 seconds, and a question is answered in 26 to 40
+milliseconds. The commands `find` and `ask` use it. It is made from the project and never edited by hand, so it cannot
+disagree with it: the workshop makes it anew for the files that change.
+
+**What the workshop remembers** goes there as well: each change that was asked for, the picture it changed, whether it was
+kept or dropped and why, and the wishes. So the next agent knows that the ears were too long once before. The words that somebody
+spoke stay in the workshop and go into no bundle. The open changes themselves stay files and commits, because they
+have to be exact and must be undone one by one.
+
+**The save of a player stays a small file.** Measured: 4.5 kB, written in about a millisecond, at every step that matters. In the
+graph the same save took 159 milliseconds through the command, and the reader for the browser would nearly double what a player has to download. But
+the workshop can read a save into the graph for a moment, to answer questions such as "which decisions led here".
+
+### The same knowledge for players
+
+The book teaches the game, and a player who is stuck wants one answer and not a chapter. So the graph also holds the
+part of the book that is for players, and answers questions from it: "how do I calm a creature", "why does it not
+follow me", "where was the pond".
+
+- **Nothing is given away.** Every answer knows from which moment on it may be told. The pages under "This gives something
+  away" are only used for what the save already knows; for everything else there is a hint, and the player decides whether to
+  hear more.
+- **In three places:** in the book on the web as a question field; in the Field Journal of the game as "Ask"; and by
+  voice, when an agent is connected in the workshop.
+- **Without Quipu in the download.** The questions and answers are made from the graph when the game is built, as a small file.
+  Only the workshop and the book ask the graph itself.
+- **Every answer names its page**, so that the book stays the one place where it is written. A question that finds no answer
+  says so. It invents nothing.
+
+## Packs: changes that others can play
+
+Not every good idea belongs in the game itself. Somebody makes a snowed-in Brassleaf, or gives all creatures hats: that is
+a **pack**. `pack NAME` turns the changes of a room into one file, and the finished game can load it, without a workshop
+and without an agent.
+
+- **The same list twice.** The changes of a room are kept as the very messages that the workshop sends to the game. A pack
+  is that list with its files, a picture, a name, whoever made it, and the version of the game it was made for. So there is one
+  format and not two.
+- **What a pack may hold:** pictures, animations, data, words and sounds. **Not code**: code from a stranger runs with
+  all the rights of the player's computer. Code comes into the game through `keep` and a pull request, where it is read.
+- **In the game** a list "Packs" in the settings turns them on and off and sets their order. When two change the same thing, the
+  later one wins, and the list says so. A pack that no longer fits is left out with a word about why, and the
+  game always starts.
+- **Saves** remember which packs were on. What a pack adds is kept by name, so a save opens without it, too.
+- **Sharing** starts with the file itself. A place where players find and rate the packs of others can come later: it needs
+  nothing but this file.
+
+Unlike the link, the reader of packs is a part of the game. It reads files and nothing else: it opens no
+connection, and a test holds that.
 
 ## With an agent of your own
 
@@ -191,9 +270,12 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 2. **Voice**, both ways.
 3. **Keep:** from a change to a pull request.
 4. **Pages by themselves.**
-5. **Rooms:** maker, player and child, the filter, and wishes.
-6. **With an agent of your own:** `start`, and a guide that a stranger can follow.
-7. **The rest:** code, sounds, places, `go`, `compare`, `find`.
+5. **Playing together:** rooms, shared changes, and wishes.
+6. **Isolated workshops:** `open`, `bring`, `show`, `play`, and many agents at once.
+7. **With an agent of your own:** `start`, and a guide that a stranger can follow.
+8. **Packs:** `pack`, and the list in the settings.
+9. **What an agent knows:** the pendant, `find` and `ask`. It needs none of the others and can come at any time.
+10. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
 It is done when a person on a phone says something about a creature, sees the change within a
 minute, says "keep it", and finds it on the page of the game later without anybody having done anything by hand.

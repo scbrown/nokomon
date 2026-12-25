@@ -64,7 +64,7 @@ is lost, and no sound becomes a sentence.
 
 It asks the ElevenLabs service, through [`make_samples.py`](../sound/README.md), and makes Ogg Vorbis
 of the answer, which the game can play. This needs `ffmpeg`. **What it is given leaves the computer**, so it is only for
-the answer of the agent, never for what a person said, and never in the room of a child.
+the answer of the agent, never for what a person said.
 
 | Setting | |
 | --- | --- |
