@@ -13,7 +13,7 @@ name: Story play
 # virtual display for Linux and in headless Chrome for the web.
 on:
   push:
-    branches: [main]
+    branches: [main, wt/eph-task-db7de4]
     paths:
       - "**"
       - "!design/**"
