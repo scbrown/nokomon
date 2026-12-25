@@ -118,7 +118,7 @@ def parse(name, words):
         raise Misunderstood(str(error)) from error
     if rest:
         raise Misunderstood(f"{name} does not know {' '.join(rest)}")
-    return checked(name, {key: value for key, value in vars(told).items() if value not in (None, [], False)})
+    return checked(name, {key: value for key, value in vars(told).items() if value is not None and value is not False and value != []})  # 0 is a value
 
 
 def checked(name, told):

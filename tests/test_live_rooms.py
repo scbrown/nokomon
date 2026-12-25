@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Several players in the live workshop: rooms, codes, saves and wishes (standard library only)."""
-import base64
-import json
 import os
 from pathlib import Path
 import re
@@ -15,6 +13,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tests/live"), str(ROOT / "tools/live")]
 from stand_ins import git  # noqa: E402
+import commands  # noqa: E402
 import pixels  # noqa: E402
 import rooms  # noqa: E402
 from test_live_workshop import PUDDLE, WorkshopCase  # noqa: E402
@@ -29,6 +28,16 @@ class RoomsCase(WorkshopCase):
         super().setUp()
         self.house = self.server.house
 
+    def ask(self, *words, code=0):
+        """As from the command line, but without starting a program each time."""
+        try:
+            answer = self.house.do(words[0], commands.parse(words[0], list(words[1:])))
+        except workshop.REFUSALS as error:
+            self.assertEqual(code, 1, error)
+            return {"why": str(error)}
+        self.assertEqual(code, 0, answer.data)
+        return answer.data | ({"pictures": answer.pictures} if answer.pictures else {})
+
     def player(self, number, **more):
         """The game of this player, once it is in its room."""
         before = len(self.house.games_of(number))
@@ -38,7 +47,7 @@ class RoomsCase(WorkshopCase):
 
     def alone(self):
         """Two players, each in a room of their own."""
-        self.door("invite", "--apart")
+        self.ask("invite", "--apart")
         return self.player(1), self.player(2)
 
     @staticmethod
@@ -57,7 +66,7 @@ class RoomsCase(WorkshopCase):
 
 class Together(RoomsCase):
     def test_both_see_what_one_asks_for_and_everybody_has_the_same_rights(self):
-        invited = self.door("invite")
+        invited = self.ask("invite")
         self.assertRegex(invited["code"], r"^\d{4}$")
         self.assertNotEqual(invited["code"], self.server.gate.code)
         self.assertEqual((invited["player"], invited["room"]), (2, "home"))
@@ -74,13 +83,13 @@ class Together(RoomsCase):
                 self.assertIn(answer, second.told[-1]["words"])
         self.assertEqual([message["value"] for message in first.told if message["do"] == "set"], [12, 10])
         self.write("home", "#aa55aa")
-        self.assertEqual([one["took"] for one in self.door("draw", "puddle")["shown"]], [4, 4])
+        self.assertEqual([one["took"] for one in self.ask("draw", "puddle")["shown"]], [4, 4])
         first.take()
         second.say("/keep")
         self.until(lambda: self.requests)
 
     def test_the_answer_goes_to_whoever_was_heard(self):
-        self.door("invite")
+        self.ask("invite")
         first, second = self.player(1), self.player(2)
         self.house.wishes.agent_is_in(["home"])
         first.say("shorter ears")
@@ -88,9 +97,9 @@ class Together(RoomsCase):
         second.say("a green hat")
         self.until(lambda: len(self.room.said) == 2)
         for game, words, number in ((first, "shorter ears", 1), (second, "a green hat", 2)):
-            heard = self.door("listen")
+            heard = self.ask("listen")
             self.assertEqual((heard["said"], heard["player"]), (words, number))
-            self.door("say", f"for {number}")
+            self.ask("say", f"for {number}")
             game.wait(lambda _: self.said_to(game) == [f"for {number}"])
         second.take()
         first.take()
@@ -99,8 +108,8 @@ class Together(RoomsCase):
         self.assertEqual(first.told, [])
 
     def test_players_are_still_known_after_a_new_start(self):
-        code = self.door("invite", "--apart")["code"]
-        self.door("set", "puddle", "attack", "14", "--room", "room-2")
+        code = self.ask("invite", "--apart")["code"]
+        self.ask("set", "puddle", "attack", "14", "--room", "room-2")
         again = rooms.House(self.open_room(), self.server.gate.code, workshop.Answer, workshop.Refusal)
         self.assertEqual(again.codes(), {1: self.server.gate.code, 2: code})
         self.assertEqual([change["value"] for change in again.room_of(2).changes], [14])
@@ -113,12 +122,12 @@ class Apart(RoomsCase):
         first, second = self.alone()
         for room, color, drops, attack in (("home", "#111111", "81", "21"), ("room-2", "#222222", "82", "22")):
             self.write(room, color)
-            self.door("draw", "puddle", "--room", room)
+            self.ask("draw", "puddle", "--room", room)
             self.write(room, drops, RAIN, "40")
             workshop.CODE_SECONDS, seconds = 0.2, workshop.CODE_SECONDS
             self.addCleanup(setattr, workshop, "CODE_SECONDS", seconds)
-            self.door("code", "rain", "--room", room)
-            self.door("set", "puddle", "attack", attack, "--room", room)
+            self.ask("code", "rain", "--room", room)
+            self.ask("set", "puddle", "attack", attack, "--room", room)
         one, two = self.house.rooms["home"], self.house.rooms["room-2"]
         self.assertNotEqual(one.checkout.branch, two.checkout.branch)
         for own, other, game in ((("#111111", "81", 21), ("#222222", "82", 22), first), (("#222222", "82", 22), ("#111111", "81", 21), second)):
@@ -139,7 +148,7 @@ class Apart(RoomsCase):
             later = self.player(number)
             later.wait(lambda told: any(message["do"] == "set" for message in told))
             self.assertEqual([message["value"] for message in later.told if message["do"] == "set"], [own[2]])
-        self.door("drop", "--room", "home")
+        self.ask("drop", "--room", "home")
         self.assertEqual(second.take(), [])
         self.assertEqual({change["state"] for change in two.changes}, {"open"})
         # What is said is in the list of the own room only.
@@ -149,12 +158,12 @@ class Apart(RoomsCase):
 
     def test_a_command_has_to_name_the_room_when_there_are_several(self):
         self.alone()
-        self.assertIn("several rooms: home, room-2", self.door("set", "puddle", "attack", "3", code=1)["why"])
-        self.assertIn("no room moon", self.door("changes", "--room", "moon", code=1)["why"])
+        self.assertIn("several rooms: home, room-2", self.ask("set", "puddle", "attack", "3", code=1)["why"])
+        self.assertIn("no room moon", self.ask("changes", "--room", "moon", code=1)["why"])
         self.assertEqual(self.house.rooms["home"].changes + self.house.rooms["room-2"].changes, [])
         game, = self.house.games_of(2)
-        self.assertEqual(self.door("state", "--game", str(game.number))["checkout"], str(self.house.rooms["room-2"].checkout.folder))
-        listed = self.door("games")
+        self.assertEqual(self.ask("state", "--game", str(game.number))["checkout"], str(self.house.rooms["room-2"].checkout.folder))
+        listed = self.ask("games")
         self.assertEqual([(room["room"], room["players"]) for room in listed["rooms"]], [("home", [1]), ("room-2", [2])])
         self.assertNotIn("checkout", listed, "there is more than one")
         os.environ["NOKOMON_LIVE_ROOM"] = "room-2"
@@ -171,13 +180,13 @@ class Apart(RoomsCase):
         heard = self.door("listen", "--room", "room-2")
         self.assertEqual((heard["said"], heard["room"], heard["checkout"]),
                          ("from the other room", "room-2", str(self.house.rooms["room-2"].checkout.folder)))
-        self.assertIsNone(self.door("listen", "--room", "room-2", "--wait", "0")["said"])
-        self.assertEqual(self.door("listen")["said"], "from home")
+        self.assertIsNone(self.ask("listen", "--room", "room-2", "--wait", "0")["said"])
+        self.assertEqual(self.ask("listen")["said"], "from home")
 
     def test_a_player_goes_and_comes_back_and_nothing_is_lost(self):
-        self.door("invite")
+        self.ask("invite")
         game = self.player(2, room="2.home")
-        self.door("set", "puddle", "attack", "14")
+        self.ask("set", "puddle", "attack", "14")
         game.say("/apart")
         game.wait(lambda _: not game.is_open)
         self.assertEqual(game.line.closed_with, (rooms.ANOTHER_PAGE, "2"))
@@ -189,27 +198,33 @@ class Apart(RoomsCase):
         game.wait(lambda _: self.said_to(game))
         self.assertEqual([message["do"] for message in game.told], ["say"], "none of the changes from home")
         self.assertIn("alone now", self.said_to(game)[0])
-        self.door("set", "puddle", "attack", "99", "--room", "room-2")
-        self.door("together", "--player", "2")
+        self.ask("set", "puddle", "attack", "99", "--room", "room-2")
+        self.ask("together", "--player", "2")
         game = self.player(2, room="2.home")
         game.wait(lambda _: self.said_to(game))
         self.assertEqual([message["value"] for message in game.told if message["do"] == "set"], [14])
-        self.door("apart", "--player", "2")
+        self.ask("apart", "--player", "2")
         self.assertEqual([change["value"] for change in self.house.room_of(2).changes], [99])
-        self.assertIn("which player", self.door("apart", code=1)["why"])
+        self.assertIn("which player", self.ask("apart", code=1)["why"])
 
     def test_no_name_or_number_of_a_player_is_in_a_branch_or_pull_request(self):
         self.alone()
-        self.door("set", "puddle", "attack", "14", "--room", "room-2")
+        self.ask("set", "puddle", "attack", "14", "--room", "room-2")
         self.assertRegex(self.house.rooms["room-2"].checkout.branch, r"^live/[\d-]+-[0-9a-f]{4}$")
-        self.assertEqual(self.door("keep", "--room", "room-2", "--wait", "40")["keep"]["state"], "done")
+        self.assertEqual(self.ask("keep", "--room", "room-2", "--wait", "40")["keep"]["state"], "done")
         request, = self.requests
         self.assertNotRegex(request["branch"] + request["title"] + request["body"] + git(request["checkout"].folder, "log", "-3"), r"(?i)player|room-2")
 
 
+class Words(unittest.TestCase):
+    def test_nothing_is_a_number_too(self):
+        self.assertEqual(commands.parse("go", ["farms", "--hour", "0"]), {"place": "farms", "hour": 0.0})
+        self.assertEqual(commands.parse("listen", ["--wait", "0"]), {"wait": 0.0})
+
+
 class Pages(RoomsCase):
     def test_every_player_has_an_own_page_and_the_device_remembers_it(self):
-        self.door("invite")
+        self.ask("invite")
         self.assertIn("<!--/live/live_link.gd-->", self.page()[0])
         page, cookie = self.page("/?player=2")
         self.assertIn("<!--/live/2/live_link.gd-->", page)
@@ -220,7 +235,7 @@ class Pages(RoomsCase):
             self.assertIn("<!--/live/live_link.gd-->", self.page(wrong)[0])
 
     def test_the_code_of_somebody_else_leads_to_their_page(self):
-        self.door("invite")
+        self.ask("invite")
         code = self.house.codes()[2]
         game = self.game(code, room="1.home")
         game.wait(lambda _: not game.is_open)
@@ -231,7 +246,7 @@ class Pages(RoomsCase):
         self.assertEqual({key: game.told[0][key] for key in ("do", "room")}, {"do": "room", "room": "2.home"})
 
     def test_guessing_is_slow_for_all_codes_together(self):
-        self.door("invite")
+        self.ask("invite")
         wrong = next(f"{number:04}" for number in range(10) if f"{number:04}" not in self.house.codes().values())
         for _ in range(workshop.WRONG_CODES):
             self.assertEqual(self.server.gate.let_in(wrong), (None, "wrong code"))
@@ -251,37 +266,37 @@ class Wishes(RoomsCase):
         # The workshop ends and begins again.
         again = rooms.House(self.open_room(), self.server.gate.code, workshop.Answer, workshop.Refusal)
         self.assertEqual(again.do("wishes", {}).data["wishes"][0]["words"], "the pond should be deeper")
-        heard = self.door("listen")
+        heard = self.ask("listen")
         self.assertEqual((heard["said"], heard["wish"], heard["state"]), ("the pond should be deeper", 1, {"place": "pool"}))
-        self.assertEqual(Path(heard["look_at"][0]).read_bytes(), self.PICTURE)
+        self.assertEqual(heard["pictures"][0], self.PICTURE)
         self.assertIn("answer 1", heard["next"])
-        self.assertEqual(self.door("listen", "--wait", "0")["open_wishes"], 1)
-        self.assertFalse(self.door("answer", "1", "it", "is", "deeper", "now")["told_now"])
-        self.assertEqual(self.door("wishes")["wishes"], [])
+        self.assertEqual(self.ask("listen", "--wait", "0")["open_wishes"], 1)
+        self.assertFalse(self.ask("answer", "1", "it", "is", "deeper", "now")["told_now"])
+        self.assertEqual(self.ask("wishes")["wishes"], [])
         game = self.player(1)
         game.wait(lambda _: self.said_to(game))
         self.assertEqual(self.said_to(game), ['Your wish "the pond should be deeper": it is deeper now'])
         game = self.player(1)
-        self.door("say", "hello")
+        self.ask("say", "hello")
         self.assertEqual(self.said_to(game), ["hello"], "once is enough")
 
     def test_what_is_too_large_is_written_down_and_answered_later(self):
         game = self.player(1)
-        with_agent = threading.Thread(target=lambda: self.door("listen", "--wait", "20"))
+        with_agent = threading.Thread(target=lambda: self.ask("listen", "--wait", "20"))
         with_agent.start()
         self.until(lambda: self.house.wishes._seen)
         game.say("a new town")
         with_agent.join()
-        self.door("say", "Understood.")
-        self.assertEqual(self.door("later", "--why", "it needs new drawings")["wish"], 1)
+        self.ask("say", "Understood.")
+        self.assertEqual(self.ask("later", "--why", "it needs new drawings")["wish"], 1)
         self.assertIn("written it down as wish 1: it needs new drawings", self.said_to(game)[-1])
-        shown = self.door("wishes", "1")
+        shown = self.ask("wishes", "1")
         self.assertEqual((shown["words"], shown["why"], shown["state"]), ("a new town", "it needs new drawings", {"place": "pool"}))
-        self.assertEqual(Path(shown["look_at"][0]).read_bytes(), self.PICTURE)
-        self.assertTrue(self.door("answer", "1", "it", "is", "begun")["told_now"])
+        self.assertEqual(shown["pictures"][0], self.PICTURE)
+        self.assertTrue(self.ask("answer", "1", "it", "is", "begun")["told_now"])
         self.assertIn("it is begun", self.said_to(game)[-1])
-        self.assertIn("answered already", self.door("later", "1", code=1)["why"])
-        self.assertIn("no wish 7", self.door("answer", "7", "x", code=1)["why"])
+        self.assertIn("answered already", self.ask("later", "1", code=1)["why"])
+        self.assertIn("no wish 7", self.ask("answer", "7", "x", code=1)["why"])
 
     def test_what_an_agent_heard_and_then_left_is_given_to_the_next(self):
         game = self.player(1)
