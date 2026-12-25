@@ -7,8 +7,8 @@ extends SceneTree
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Finger := preload("res://tests/fixtures/finger.gd")
-## Two phones held sideways, a wide window, and a phone held upright.
-const WINDOWS: Array[Vector2i] = [Vector2i(844, 390), Vector2i(667, 375), Vector2i(1280, 720), Vector2i(390, 844)]
+## Two phones held sideways, a wide window, a phone held upright and a high window.
+const WINDOWS: Array[Vector2i] = [Vector2i(844, 390), Vector2i(667, 375), Vector2i(1280, 720), Vector2i(390, 844), Vector2i(720, 1280)]
 ## The size of the letters in screen pixels, at the least: about twice the height of a capital.
 const LEAST := 14.0
 const LONG_TALK := "My mother carried water up from the river all summer, and the garden still went brown. Tonight she can stop."
@@ -21,6 +21,8 @@ var failures := 0
 var main: Main
 var finger: Finger
 var _where := ""
+## The layouts of a battle that were seen, see _test_tags().
+var _layouts: Array[BattleLayout] = []
 
 
 func _init() -> void:
@@ -47,6 +49,8 @@ func _run() -> void:
 			await _test_battle()
 			main.free()
 	Prompts.use_device(Prompts.Device.KEYS, self)
+	for layout in [BattleLayout.wide, BattleLayout.upright, BattleLayout.wide_large, BattleLayout.upright_large]:
+		_expect(layout in _layouts, "the tags were seen in a layout of %s" % layout.view)
 	print("phone words: %d failure(s)" % failures)
 	quit(1 if failures else 0)
 
@@ -140,6 +144,7 @@ func _test_battle() -> void:
 	var hint := battle._label_of(battle._hint)
 	_expect_readable(hint, "the battle's hint")
 	_expect_inside(battle._hint, "the battle's hint")
+	await _test_tags(battle)
 	battle._chosen.emit(battle.state.available_actions(0)[0])
 	await _frames(25)
 	var message := battle._label_of(battle._message)
@@ -155,6 +160,62 @@ func _test_battle() -> void:
 		battle._skips = true
 		await process_frame
 	await _end_talks()
+
+
+## Both creatures carry every tag they can have at once: fresh, the status with the longest
+## name and all three stages. Nothing of one side, card, tag or affinity, touches the other
+## side, the hint, the events, the lesson, the rival's picture or an open list, and all of it
+## stays in the view. With the commands open, the techniques and the choice of who comes in.
+func _test_tags(battle: BattleScreen) -> void:
+	if not battle._layout in _layouts:
+		_layouts.append(battle._layout)
+	var longest: StatusDefinition
+	for status in ContentCatalog.statuses():
+		if longest == null or BattleArt.text_width(status.display_name.to_upper()) > BattleArt.text_width(longest.display_name.to_upper()):
+			longest = status
+	for card in battle.cards:
+		card.set_fresh(true)
+		card.set_status(longest.id)
+		for stat in BattleCard.STAT_NAMES:
+			card.set_stage(stat, -6)
+	await _frames(2)
+	_expect_apart(battle, "the commands")
+	battle._open_techniques()
+	await _frames(2)
+	_expect_apart(battle, "the techniques")
+	battle._open_replacements()
+	await _frames(2)
+	_expect_apart(battle, "who comes in")
+	battle._open_commands()
+	await _frames(2)
+
+
+func _expect_apart(battle: BattleScreen, open: String) -> void:
+	var view := Finger.place_of(battle._view)
+	var sides: Array[Array] = []
+	for card in battle.cards:
+		var parts: Array[Rect2] = [Finger.place_of(card)]
+		for layer: Control in [card._tags, card._affinities]:
+			for part: Control in layer.get_children():
+				if part is NinePatchRect or layer == card._affinities:
+					parts.append(Finger.place_of(part))
+		sides.append(parts)
+	var others: Dictionary[String, Rect2] = {
+		"the hint": Finger.place_of(battle._hint),
+		"the events": Finger.place_of(battle._message),
+		"the lesson": Finger.place_of(battle._lesson),
+		"the rival": Finger.place_of(battle._rival),
+	}
+	for child: Control in battle.menu.get_children():
+		others["the list '%s'" % child.name] = Finger.place_of(child)
+	for side in sides.size():
+		var what := "the player's" if side == BattleState.PLAYER else "the opponent's"
+		for part: Rect2 in sides[side]:
+			_expect(view.grow(0.5).encloses(part), "%s, %s: %s card %s is in the view %s" % [_where, open, what, part, view])
+			for other: Rect2 in sides[1 - side]:
+				_expect(not part.intersects(other), "%s, %s: %s card %s touches the other side's %s" % [_where, open, what, part, other])
+			for name: String in others:
+				_expect(not part.intersects(others[name]), "%s, %s: %s card %s touches %s %s" % [_where, open, what, part, name, others[name]])
 
 
 ## Letters of LEAST screen pixels or more, whole pixels of the font, and every line shown.

@@ -796,6 +796,7 @@ func _build() -> void:
 	for side in [PLAYER, OPPONENT]:
 		actors.append(BattleActor.new(side, _layout.feet[side]))
 		cards.append(BattleCard.new(side, _layout.cards[side]))
+		cards[side].place_tags(_layout.tag_rooms[side], _layout.tags_up[side])
 	for side in [OPPONENT, PLAYER]:
 		_view.add_child(actors[side])
 	_tag = BattleArt.picture(_view, AtlasTexture.new(), Vector2.ZERO)
@@ -842,6 +843,7 @@ func _arrange(_upright := false) -> void:
 	for side in [PLAYER, OPPONENT]:
 		actors[side].position = _layout.feet[side]
 		cards[side].position = _layout.cards[side].position
+		cards[side].place_tags(_layout.tag_rooms[side], _layout.tags_up[side])
 	_rival.position = _layout.rival.position
 	_place_text_box(_hint, _layout.hint)
 	_place_text_box(_message, _layout.message)

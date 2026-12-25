@@ -5,12 +5,19 @@ extends Control
 ## turn the creature itself is already further on.
 
 const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF", "speed": "SPD"}
+const TAG_HEIGHT := 18.0
+## Between two tags, and between two rows of them.
+const TAG_GAP := 2.0
 
 var hp_bar: BattleHpBar
 var status: StringName
 var stages: Dictionary[String, int] = {}
 ## Sent in by choice, and its first technique is still to come.
 var is_fresh := false
+## Where status and stages are shown, in pixels of the battle's view, see
+## BattleLayout.tag_rooms. A row that is wider goes on in the next one, away from the card.
+var tag_room := Rect2()
+var tags_up := false
 
 var _is_player: bool
 var _name: Label
@@ -21,7 +28,7 @@ var _tags: Control
 
 
 ## `rect` is the frame. The affinities stick out to its left; status and stages
-## stand above the player's card and below the opponent's.
+## stand where the layout has room for them, see place_tags().
 func _init(side: int, rect: Rect2) -> void:
 	_is_player = side == BattleState.PLAYER
 	position = rect.position
@@ -39,7 +46,14 @@ func _init(side: int, rect: Rect2) -> void:
 		_hp_text = BattleArt.text(self, "", Vector2(22, 36), BattleArt.CREAM)
 	_affinities = _layer()
 	_tags = _layer()
-	_tags.position = Vector2(0, -20 if _is_player else 42)
+	place_tags(Rect2(position + Vector2(18, -20 if _is_player else 42), Vector2(INF, TAG_HEIGHT)), _is_player)
+
+
+## `room` is in pixels of the view, as the card's position. `up`: the rows go on upwards.
+func place_tags(room: Rect2, up: bool) -> void:
+	tag_room = room
+	tags_up = up
+	_show_tags()
 
 
 func show_creature(creature: CreatureInstance, hp: int, new_status: StringName) -> void:
@@ -80,29 +94,77 @@ func set_fresh(fresh: bool) -> void:
 	_show_tags()
 
 
+## Left to right in rows as wide as the room. Where they would need more rows than the room
+## has, the status shows only its picture.
 func _show_tags() -> void:
+	if _tags == null:
+		return
 	_clear(_tags)
-	var x := 18.0
+	_tags.position = tag_room.position - position
+	var tags := _tags_to_show(false)
+	var rows := maxi(1, floori((tag_room.size.y + TAG_GAP) / (TAG_HEIGHT + TAG_GAP)))
+	if not tags.is_empty() and _rows_of(tags).back() >= rows:
+		tags = _tags_to_show(true)
+	var row_of := _rows_of(tags)
+	var x := 0.0
+	var row := 0
+	for index in tags.size():
+		if row_of[index] != row:
+			row = row_of[index]
+			x = 0.0
+		var y := row * (TAG_HEIGHT + TAG_GAP)
+		if tags_up:
+			y = tag_room.size.y - TAG_HEIGHT - y
+		x += _add_tag(Vector2(x, y), tags[index])
+
+
+## Each with its words, its color and maybe a picture. `short`: the status without words.
+func _tags_to_show(short: bool) -> Array[Dictionary]:
+	var tags: Array[Dictionary] = []
 	if is_fresh:
-		x += _add_tag(x, "FRESH", BattleArt.CREAM)
+		tags.append({"words": "FRESH", "color": BattleArt.CREAM})
 	if not status.is_empty():
-		var words := ContentCatalog.status(status).display_name.to_upper()
-		x += _add_tag(x, words, BattleArt.MINT, BattleArt.texture("status_" + status))
+		var words := "" if short else ContentCatalog.status(status).display_name.to_upper()
+		tags.append({"words": words, "color": BattleArt.MINT, "icon": BattleArt.texture("status_" + status)})
 	for stat in STAT_NAMES:
 		var stage: int = stages.get(stat, 0)
 		if stage != 0:
-			x += _add_tag(x, "%s %+d" % [STAT_NAMES[stat], stage], BattleArt.MINT if stage > 0 else BattleArt.BRASS)
+			tags.append({"words": "%s %+d" % [STAT_NAMES[stat], stage], "color": BattleArt.MINT if stage > 0 else BattleArt.BRASS})
+	return tags
+
+
+## The row of every tag: a tag that does not fit beside the one before starts the next.
+func _rows_of(tags: Array[Dictionary]) -> Array[int]:
+	var rows: Array[int] = []
+	var x := 0.0
+	var row := 0
+	for tag in tags:
+		var width := _width_of(tag)
+		if x > 0.0 and x + width > tag_room.size.x:
+			row += 1
+			x = 0.0
+		rows.append(row)
+		x += width + TAG_GAP
+	return rows
+
+
+func _width_of(tag: Dictionary) -> float:
+	var before := 22.0 if tag.has("icon") else 6.0
+	var words: String = tag.words
+	if words.is_empty():
+		return before
+	return before + BattleArt.text_width(words) + 6
 
 
 ## Returns the room it takes.
-func _add_tag(x: float, words: String, color: Color, icon: Texture2D = null) -> float:
-	var before := 22 if icon != null else 6
-	var width := before + BattleArt.text_width(words) + 6
-	BattleArt.frame(_tags, "status_tag", Rect2(x, 0, width, 18))
-	if icon != null:
-		BattleArt.picture(_tags, icon, Vector2(x + 3, 1))
-	BattleArt.text(_tags, words, Vector2(x + before, 1), color)
-	return width + 2
+func _add_tag(at: Vector2, tag: Dictionary) -> float:
+	var width := _width_of(tag)
+	BattleArt.frame(_tags, "status_tag", Rect2(at, Vector2(width, TAG_HEIGHT)))
+	if tag.has("icon"):
+		BattleArt.picture(_tags, tag.icon, at + Vector2(3, 1))
+	if not (tag.words as String).is_empty():
+		BattleArt.text(_tags, tag.words, at + Vector2(22.0 if tag.has("icon") else 6.0, 1), tag.color)
+	return width + TAG_GAP
 
 
 func _layer() -> Control:

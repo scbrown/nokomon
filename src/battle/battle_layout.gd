@@ -25,6 +25,11 @@ var cut := 0.0
 var feet: Array[Vector2] = RINGS.duplicate()
 var cards: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
 var tag_from: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
+## By side, where a card shows status and stages, and whether its rows go on upwards. Nothing
+## of the other side, no box and no list lies in it, see BattleCard.place_tags(). The
+## player's stops before the techniques; the opponent's before the rival.
+var tag_rooms: Array[Rect2] = [Rect2(44, 207, 188, 38), Rect2(44, 58, 472, 38)]
+var tags_up: Array[bool] = [true, false]
 var rival := Rect2(516, 14, 106, 104)
 ## The events while they are played.
 var message := Rect2(18, 305, 604, 47)
@@ -70,6 +75,7 @@ static func _make_upright() -> BattleLayout:
 	layout.cut = 136.0
 	layout.feet = [RINGS[0] - Vector2(layout.cut, 0) + layout.field.position, RINGS[1] - Vector2(layout.cut, 0) + layout.field.position]
 	layout.cards = [Rect2(26, 324, 200, 52), Rect2(26, 10, 186, 40)]
+	layout.tag_rooms = [Rect2(44, 284, 306, 38), Rect2(44, 52, 198, 38)]
 	layout.tag_from = [Vector2(-10, 296), Vector2(330, 140)]
 	layout.rival = Rect2(244, 10, 106, 104)
 	layout.message = Rect2(10, 386, 340, 94)
@@ -86,23 +92,29 @@ static func _make_upright() -> BattleLayout:
 	return layout
 
 
-## The player's card goes up to the opponent's, and the words take its place above the
-## commands: two lines for the hint, three for the events.
+## The player's card goes up under the opponent's tags, with its own tags beside it, and
+## the words take its place above the commands: two lines for the hint, three for the
+## events. The lesson stands right of the opponent's tags.
 static func _make_wide_large() -> BattleLayout:
 	var layout := BattleLayout.new()
 	layout.words = 2
-	layout.cards[0] = Rect2(26, 62, 200, 52)
+	layout.cards[0] = Rect2(26, 78, 200, 52)
+	layout.tag_rooms = [Rect2(230, 78, 282, 38), Rect2(44, 58, 254, 18)]
+	layout.tags_up = [false, false]
 	layout.hint = Rect2(18, 236, 604, 66)
 	layout.message = Rect2(18, 236, 604, 116)
-	layout.lesson = Rect2(240, 10, 382, 66)
+	layout.lesson = Rect2(300, 10, 322, 66)
 	return layout
 
 
-## Four lines for the hint above the commands, and for the events.
+## The player's card under the opponent's tags, with its own below it, where the rival's
+## picture ends. Four lines for the hint above the commands, and for the events.
 static func _make_upright_large() -> BattleLayout:
 	var layout := _make_upright()
 	layout.words = 2
-	layout.cards[0] = Rect2(26, 56, 200, 52)
+	layout.cards[0] = Rect2(26, 92, 200, 52)
+	layout.tag_rooms[0] = Rect2(44, 146, 306, 18)
+	layout.tags_up[0] = false
 	layout.hint = Rect2(10, 330, 340, 122)
 	layout.message = Rect2(10, 386, 340, 121)
 	layout.lesson = Rect2(10, 512, 340, 66)
