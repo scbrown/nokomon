@@ -24,7 +24,7 @@ without a number it knows it from the start.
 | **Needle Clasp** | Bug | 6 | Spined arms close and leave the opponent Rooted. | Antlermoth |
 | **Lamp Rush** | Bug | 7 | Flies at the light and strikes first. | Gloamoth |
 | **Locust Rasp** | Bug | 8 | Files away at the hide and lowers defense. | Ampust |
-| **Swarm Descent** | Bug | 11 | Cloud of wings. Hits twice as hard if the opponent is switching out. | Ampust (6) |
+| **Swarm Descent** | Bug | 11 | Strikes first, and twice as hard if the opponent is switching out. | Ampust (6) |
 | **Path Press** | Dragon | 8 | Slides over the opponent like over a path, and leaves it flatter. | Drovewyrm |
 | **Wear Smooth** | Dragon | 12 | The whole weight, from chin to tail. Its own defense drops. | Drovewyrm (10) |
 | **Furrow Flick** | Earth | 6 | Kicks dry clods out of the furrow. Dust in the eyes lowers attack. | Galewit |
