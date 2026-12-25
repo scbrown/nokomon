@@ -743,7 +743,10 @@ def _references(files, read, facts, kinds, there):
 
 
 def _must_be_there(path, named):
-    """Tests name files that are not there on purpose, and so do lists of what is left out."""
+    """Tests name files that are not there on purpose, and so do lists of what is left out.
+    A file that is only called "x" stands for any file."""
+    if len(Path(named).stem) == 1:
+        return False
     if Path(path).suffix == ".md":
         return named.startswith(ROOTS)
     return not path.startswith(("tests/", "scripts/")) and named.startswith(("src/", "assets/", "art/", "workbench/"))
