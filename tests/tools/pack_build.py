@@ -37,7 +37,8 @@ SOUND = "assets/sound/menu/choose.wav"
 NAME, ID, ATTACK = "Blue Roofs", "blue-roofs", 23
 USER = "godot/app_userdata/Nokomon"
 # What the engine has to say of a broken picture, before the game leaves it out.
-BROKEN_PICTURE = ("IDA[00]: bad header", 'Condition "!success"', 'Condition "err" is true. Returning: Ref<Image>()', 'Condition "image.is_null()"')
+BROKEN_PICTURE = ("IDA[00]: bad header", 'Condition "!success"', 'Condition "err" is true. Returning: Ref<Image>()', 'Condition "image.is_null()"',
+                  "(drivers/png/", "_load_from_buffer (core/io/image.cpp")
 OVERRIDE = '[autoload]\nPackBuild="*%s"\n'
 
 
