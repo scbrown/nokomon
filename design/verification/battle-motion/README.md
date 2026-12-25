@@ -18,6 +18,25 @@ picture is squashed and leans, and their strike is the one they had.
 
 ![Ampust and Srmimilghel](hand-drawn-stance-and-strike.gif)
 
+## Seven more
+
+At rest first, then the frames of the stance, in color and in black:
+
+![Seven creatures at rest and standing ready](rest-and-stance.png)
+
+Each one stands ready, winds up, strikes, is hit, uses its Instinct and is spent, before
+beside now.
+
+| | |
+| --- | --- |
+| Brackenewt, stubborn, squats like a wrestler with one hand out | ![Brackenewt](brackenewt.gif) |
+| Tarrier, stubborn, plants its feet and does not give way | ![Tarrier](tarrier.gif) |
+| Gloamoth, fierce, points its head at the other one and beats its wings fast | ![Gloamoth](gloamoth.gif) |
+| Lambcap, playful, asks for a game of butting, and its loose cap nods a moment later | ![Lambcap](lambcap.gif) |
+| Sparchin, playful, wiggles its hindquarters before it pounces | ![Sparchin](sparchin.gif) |
+| Frazel, fierce, dances like a stoat before its prey | ![Frazel](frazel.gif) |
+| Kilnvole, careful, keeps its head in the ash and its shell high | ![Kilnvole](kilnvole.gif) |
+
 ## Being hit, the Instinct, being spent
 
 ![Mossling, Levinback, Cindervole and Galewit](hit-instinct-and-spent.gif)

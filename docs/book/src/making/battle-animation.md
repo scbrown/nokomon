@@ -1,9 +1,22 @@
 # How a creature moves in battle
 
-This is for whoever animates the next creature. Four are done: Mossling, Cindervole,
-Levinback and Galewit. Look at them first:
+This is for whoever animates the next creature. Look at those that are done first:
 [the pictures](../../../../design/verification/battle-motion/README.md). All of it is
 **Proposal** until the owner has decided.
+
+| Done | How it stands ready |
+| --- | --- |
+| Mossling | rocks like a boxer, its leaves laid back |
+| Cindervole | hops from foot to foot |
+| Levinback | chin over its paw, every quill leaning to the front |
+| Galewit | hangs in the wind and beats its wings |
+| Brackenewt | squats like a wrestler, one hand out, and beats its tail |
+| Tarrier | plants its four feet and never moves them; hackles up, tail stiff |
+| Gloamoth | hangs in the air with its head down, on fast wings |
+| Lambcap | front low, back high, asks for a game of butting; the cap nods later |
+| Sparchin | wiggles its hindquarters like a kitten about to pounce |
+| Frazel | the dance of a stoat before its prey, a wave from the hips to the head |
+| Kilnvole | head low in the ash, the shell held high like a shield |
 
 In the world a creature stands quietly and breathes. In a battle it stands **ready**, and
 between the key frames of its poses there are frames that lead from one to the next. The
@@ -22,7 +35,7 @@ after them. A key frame keeps its name without a number, because other things us
 | Animation | Frames | What happens |
 | --- | --- | --- |
 | `<id>_stance_motion` | 4 to 6, goes on and on | stands ready, and more than its breath moves |
-| `<id>_calm_motion` | 2 of the stance, 900 ms each | for players who turned off Shaking and Flashes |
+| `<id>_calm_motion` | 2 of the stance, 900 ms or more each | for players who turned off Shaking and Flashes |
 | `<id>_windup_motion` | `windup_0`, `windup`, `windup_2` | gathers itself; the last frame stays until it goes |
 | `<id>_strike_motion` | `strike_0`, `strike` | stretches out, then hits; the last frame stays |
 | `<id>_back_motion` | `back_0`, `back_1` | on its way home, and lands in its stance |
@@ -40,7 +53,7 @@ The game leaves this much time, and a battle never waits for a drawing:
 | `hit` must be over | after 0.3 seconds |
 | `spent` must be at its last frame | after 0.3 seconds |
 
-A stance takes 0.45 to 0.85 seconds. Give each creature its own: Galewit beats its wings
+A stance takes 0.45 to 0.95 seconds. Give each creature its own: Galewit beats its wings
 quickly, Mossling rocks like a boxer.
 
 ## What makes a stance good
@@ -69,7 +82,7 @@ calm frames have none.
 
 1. Draw `stance_0` with all its regions, and make the others from it with `extends`. Every
    frame needs `size`, `palette` and the points `head` and `neck` in its `metadata`.
-2. Write the animations as the four creatures have them, with `frame_durations`.
+2. Write the animations as the other creatures have them, with `frame_durations`.
 3. `pxl validate --strict art/pxl/creatures/<id>_poses.pxl`, then
    `python3 scripts/build_pixel_assets.py`. It runs `scripts/export_battle.py`, which writes
    `assets/gen/battle_motion/<id>.png` and `<id>_frames.tres`, and it writes the points.
@@ -99,4 +112,6 @@ frames in between.
 | `translate` of a group also moves a region that the same sprite draws anew, and offsets add up along `extends` | a region that is drawn anew stays where it is drawn |
 | `metadata.points` do not go with `translate`, so each frame writes its points | a point can belong to a region and move with it |
 | an outline has to be spelled out as the union of four moved copies | `outline: ink` on a region |
+| a region of the base cannot be left out: after `extends:'a'` the glint in the eye of `a` is still there when the eye is shut. It has to be drawn again where something covers it, `glint:{points:[[9,19]],z:1}` | `glint: null` takes it away |
+| a sprite has one `translate`, so the head cannot go down while the tail goes up: `translate:{by:[0,2],regions:['head']}` moves one group, and the other is drawn anew | a list of them, one for each group |
 | the atlas has only a rate for an animation, not `frame_durations`, and there is no output for SpriteFrames | both are written, and `export_battle.py` becomes one line in `pxl.toml` |
