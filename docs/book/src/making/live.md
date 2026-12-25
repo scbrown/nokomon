@@ -92,6 +92,10 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `keep [N...]`, `drop` | see below |
 | `listen` | waits until the person says something, and answers with the words, a picture and `state` |
 | `say WORDS` | speaks and shows them in the game |
+| `later [WISH] [--why WORDS]`, `wishes [WISH]`, `answer WISH WORDS` | see "Playing together" |
+| `invite [--apart]`, `apart`, `together` | the same |
+
+With several rooms, `--room NAME` says which one is meant.
 
 Over MCP they are tools with the same names behind `live_`, and pictures come back as pictures.
 
@@ -142,19 +146,38 @@ before and after pictures. It begins at the newest main line, and if a test fail
 checks, the main line, the pages. `drop` takes all open changes back.
 
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
-where they were. The live game has a save of its own, copied from the other one at the first start.
+where they were. The live game has a save of its own for each player, copied from the other one at the first start.
 
 ## Playing together
 
 Whoever is let in has the same rights: pictures, data, words, sounds, code, `undo` and `keep`. There is one kind
 of player. What somebody says reaches the agent as they said it, with the picture and the state.
 
-Two can play at the same time, each with a save of their own. They choose at the start whether they share
-their changes, so that both see what either of them asks for, or try things out apart, each on an own branch. The device code
-opens such a **room**.
+Several can play at the same time, each with a code and a save of their own. `invite`, or `/invite` in the chat, gives the code for
+one more player. They open the same address, type the code, and choose at the start:
+
+| | |
+| --- | --- |
+| **Together** | both are in the room "home": what either of them asks for changes both games. They share the list of changes, `undo` and the branch |
+| **Alone** | a **room** of their own, with a checkout, a branch and a list of changes of its own. It begins as the game was built. Nothing of it reaches another room |
+
+`/apart` and `/together` change it later. The game then begins anew, because only a fresh one is without the changes of the other room. The
+room that somebody leaves is kept as it is, and `/apart` leads back to it.
+
+A code stands for a player, and the player for a room. The device remembers whose it is, so the plain address is enough the next time;
+`?player=1` makes it that of the first player again. Players have numbers and no names, and neither is in a branch or a pull request.
+
+An agent hears everybody with `listen`, and is told the player, the room and the folder of that room. With several rooms it has to say in
+which one it works: a guess could change the game of somebody else. Two agents can take a room each.
 
 **A wish** is what cannot be done at once: too large, or no agent is there to answer. It is written down with the
 picture and the state, the player is told so, and it is never lost. Later they hear what became of it.
+
+- Everything that is said is in a file before anybody hears it, so it waits there when no agent listens and when the workshop ends.
+- When no agent is there, or none was seen for three minutes, the player is told that it is written down as a wish.
+- An agent that heard something too large does the same with `later`, and says why.
+- What an agent has heard without saying or changing anything within three minutes is given to the next one that listens.
+- Only `answer` ends a wish. The player hears it at once, or as soon as their game is there again.
 
 ## Isolated workshops, and many agents at once
 
@@ -297,15 +320,18 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 | `{"id":7,"do":"go","place":"farms","hour":18.5,"rain":false}` | `"place"` is a name, `"x,y"`, empty for the same spot, `"battle mossling 5"`, or `"back"` to the game from before. `"late":true` in the answer: the game is still on the way and answers the next question when it is there, which takes longest the first time |
 | `{"id":8,"do":"say","words":TEXT,"ogg":BASE64 or empty}` | with `"of":"you"` they are the words that the workshop has understood, and stand on the side of the person |
 | `{"id":9,"do":"compare","changes":[...]}` | each change is `{"before":MESSAGE,"after":MESSAGE}`, two messages of this table without an `id`. It begins with the old and ends with the new |
+| `{"id":10,"do":"choose","words":TEXT,"choices":[["TOGETHER","/together"],["ALONE","/apart"]]}` | two buttons. What stands second in the choice comes back as `said` |
+| `{"id":11,"do":"room","room":"2.home"}` | only to a game whose hello had `"room":""`: whose it is and in which room. It says so in every later hello |
 
 | From the game | |
 | --- | --- |
-| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code |
+| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code. `"room":"2.home"`: for which player and room the page was made |
 | `{"id":1,"ok":true}` or `{"id":1,"ok":false,"why":TEXT}` | to every question, within five seconds |
 | `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | what was typed or spoken. `"way":"device"` or `"way":"service"` beside the words: they were spoken, and the browser has written them down |
 | `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine or of a script. With `"back":true` the script in `"path"` is again as it was before |
 
-A workshop that does not know the code closes the connection with 4001; the game then asks the person for it. After any other
+A workshop that does not know the code closes the connection with 4001; the game then asks the person for it. With 4002 the code is that of another player, or the
+player is in another room now: the reason is the number of the player, and the game begins anew on the page `?player=NUMBER`. After any other
 break it tries again by itself.
 
 The sound of `say` is Ogg Vorbis, not Opus: `AudioStreamOggVorbis` plays it from its bytes. If it is empty, the game has

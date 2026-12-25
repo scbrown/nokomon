@@ -91,7 +91,7 @@ class House:
         self._tell_news(game.player)
         player = self.player(game.player)
         if not player["asked"]:
-            asked = game.ask({"do": "choose", "words": "Shall your changes show in both games, or do you want to try things out alone?",
+            asked = game.ask({"do": "choose", "words": "Shall both games show what you change?",
                               "choices": [["TOGETHER", "/together"], ["ALONE", "/apart"]]})
             if not asked["ok"]:
                 return
