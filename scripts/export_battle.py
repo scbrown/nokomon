@@ -5,6 +5,10 @@ The source is art/pxl/creatures/<creature>_poses.pxl. Every animation there whos
 in "_motion" is taken over with the milliseconds of each frame, and is named in the game
 after what lies between: "mossling_strike_motion" is "strike". A creature without such an
 animation is left out. docs/book/src/making/battle-animation.md tells which there are.
+
+The guardian is put together from parts that lie in its other file, so that file is read
+with it. A part that is moved is cut off at the edge, which strict mode takes for an error
+even where nothing is drawn, so only its sheet is not rendered strictly.
 """
 import math
 from pathlib import Path
@@ -61,14 +65,20 @@ def export(pxl="pxl"):
         if not motions:
             continue
         names = list(dict.fromkeys(frame for _, frames, _ in motions for frame, _ in frames))
-        width, height = map(int, re.search(r"type:'sprite'.*?size:\[(\d+),\s*(\d+)\]", text, re.DOTALL).groups())
+        width, height = map(int, re.search(r"type: ?'sprite'.*?size: ?\[(\d+),\s*(\d+)\]", text, re.DOTALL).groups())
         layers = ",".join(f"{{sprite:'{name}',x:{i % COLUMNS * width},y:{i // COLUMNS * height}}}" for i, name in enumerate(names))
         sheet = [COLUMNS * width, math.ceil(len(names) / COLUMNS) * height]
+        in_parts = "type: 'composition'" in text
+        if in_parts:
+            text = source.with_name(f"{creature}.pxl").read_text() + text
         with tempfile.TemporaryDirectory() as directory:
             whole = Path(directory) / source.name
             whole.write_text(f"{text}\n{{type:'composition',name:'sheet',size:{sheet},layers:[{layers}]}}\n")
-            subprocess.run([pxl, "render", "--strict", "--no-project", str(whole), "--composition", "sheet",
-                            "-o", str(OUT / f"{creature}.png")], check=True, stdout=subprocess.DEVNULL)
+            command = [pxl, "render", *([] if in_parts else ["--strict"]), "--no-project", str(whole),
+                       "--composition", "sheet", "-o", str(OUT / f"{creature}.png")]
+            done = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            if done.returncode:
+                sys.exit(f"{creature}: {done.stderr}")
         (OUT / f"{creature}_frames.tres").write_text(sprite_frames(creature, names, (width, height), motions))
 
 
