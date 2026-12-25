@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ##     godot --path . --script res://tests/tools/capture_burrow.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Burrow := preload("res://src/world/features/burrow.gd")
 const Buried := preload("res://src/world/features/buried.gd")
 
@@ -14,11 +15,12 @@ var _familiar: WorldFeature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	_saves = DirAccess.create_temp("nokomon_capture_burrow")
 	root.size = Vector2i(1280, 720)
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -110,13 +112,12 @@ func _talk() -> void:
 
 
 func _until(reached: Callable) -> void:
-	var end := Time.get_ticks_msec() + 20000
-	while not reached.call():
-		if Time.get_ticks_msec() > end:
-			push_error("this never came: %s" % reached)
-			quit(1)
+	for frame in 3600:
+		if reached.call():
 			return
 		await process_frame
+	push_error("this never came: %s" % reached)
+	quit(1)
 
 
 func _wait(seconds: float) -> void:
@@ -126,8 +127,7 @@ func _wait(seconds: float) -> void:
 func _save(picture: String) -> void:
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

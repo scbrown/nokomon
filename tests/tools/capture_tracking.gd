@@ -8,6 +8,7 @@ extends SceneTree
 ## folder it also saves every eighth frame of the way or the clearing, for a recording.
 ## Nothing is drawn between the pictures, so that it is quick without a graphics card.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const FRAME_EVERY := 8
@@ -26,13 +27,14 @@ var _shelter: WorldFeature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
-	if OS.get_cmdline_user_args().size() > 2:
-		_frames = OS.get_cmdline_user_args()[2]
+	_folder = DrawSeldom.words()[0]
+	if DrawSeldom.words().size() > 2:
+		_frames = DrawSeldom.words()[2]
 	_saves = DirAccess.create_temp("nokomon_capture_tracking")
 	root.size = Vector2i(1280, 720)
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -45,10 +47,9 @@ func _run() -> void:
 	_footprints = _main.world.get_node("Footprints")
 	_tracking = _main.world.get_node("Tracking")
 	_shelter = _main.world.get_node("Shelter")
-	RenderingServer.render_loop_enabled = false
 	physics_frame.connect(_record)
 
-	var part := OS.get_cmdline_user_args()[1]
+	var part := DrawSeldom.words()[1]
 	if part != "lesson":
 		_main.session.world_state.set_fact(Familiar.TRACK_FACT, true)
 	match part:
@@ -273,12 +274,9 @@ func _wait(seconds: float) -> void:
 
 func _save(picture: String) -> void:
 	await process_frame
-	RenderingServer.render_loop_enabled = true
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
-	RenderingServer.render_loop_enabled = false
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

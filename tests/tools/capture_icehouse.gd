@@ -3,6 +3,7 @@ extends SceneTree
 ## (parts: outside, meeting, light, night, battle, journal)
 ## godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/capture_icehouse.gd -- <folder> [part]
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Feature := preload("res://src/world/features/icehouse.gd")
 const Room := preload("res://src/world/interiors/icehouse_inside.gd")
 const State := CreatureBehavior.State
@@ -16,12 +17,13 @@ var _stoat: VisibleCreature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
-	for part in OS.get_cmdline_user_args().slice(1):
+	_folder = DrawSeldom.words()[0]
+	for part in DrawSeldom.words().slice(1):
 		await call("_" + part)
 	quit()
 
@@ -159,5 +161,4 @@ func _physics(ticks: int) -> void:
 
 func _save(file: String) -> void:
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(file + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(file + ".png"))

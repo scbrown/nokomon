@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ## The new creature in them is written into a temporary folder.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Maker := preload("res://workbench/creature_maker.gd")
 const SHOWN: Array[StringName] = [&"frazel", &"ampust", &"mossbarrow"]
 const SPRITE := "res://assets/gen/sparchin_idle_0.png"
@@ -13,11 +14,12 @@ var _folder: String
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	_bench = load("res://workbench/workbench.tscn").instantiate()
 	root.add_child(_bench)
 	for id in SHOWN:
@@ -71,5 +73,4 @@ func _a_new_one() -> void:
 func _save(picture: String) -> void:
 	for frame in 5:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))

@@ -6,11 +6,11 @@ and people have built and sown there since. [The farms](farms.md) says where eve
 
 | Before | The path is open |
 | --- | --- |
-| ![](../../../../design/verification/old-path/herd-before-dusk.png) | ![](../../../../design/verification/old-path/herd-through-dusk.png) |
+| ![The herd stands before the closed railway bank](https://scbrown.github.io/nokomon/shown/herd-before.png) | ![The herd rests in the open field](https://scbrown.github.io/nokomon/shown/herd-through.png) |
 | **The herd is led around** | **A lane between two fields** |
-| ![](../../../../design/verification/old-path/herd-around-dusk.png) | ![](../../../../design/verification/old-path/herd-lane-dusk.png) |
+| ![Three of the herd on their way over the hill](https://scbrown.github.io/nokomon/shown/herd-around.png) | ![The herd walks between two fields](https://scbrown.github.io/nokomon/shown/herd-lane.png) |
 
-All the pictures: [design/verification/old-path](../../../../design/verification/old-path/README.md).
+How it looked when it was made: [design/verification/old-path](../../../../design/verification/old-path/README.md).
 
 ## Who is right
 
@@ -68,9 +68,9 @@ No answer takes Drovewyrm away from the player, so the gate need not warn of it.
 
 | Undecided | The path is open |
 | --- | --- |
-| ![](../../../../design/verification/evening/drove-undecided.png) | ![](../../../../design/verification/evening/drove-through-2.png) |
+| ![Four stones in a row beside the lower path](https://scbrown.github.io/nokomon/shown/row-undecided.png) | ![The herd passes on the lower path, and Drovewyrm gets up](https://scbrown.github.io/nokomon/shown/row-through.png) |
 | **The herd is led around** | **A lane between two fields** |
-| ![](../../../../design/verification/evening/drove-around-2.png) | ![](../../../../design/verification/evening/drove-lane-2.png) |
+| ![Moss grows over the four stones](https://scbrown.github.io/nokomon/shown/row-around.png) | ![The herd hurries by](https://scbrown.github.io/nokomon/shown/row-lane.png) |
 
 ## Corin's later battle
 

@@ -101,22 +101,26 @@ version in its name, so a browser never mixes an old one with a new one. The fro
 
 ### Pictures of the game that stay current
 
-The README and the book show the game as it is today, because nobody takes these pictures by hand.
+The README, the roadmap and the book show the game as it is today, because nobody takes these pictures by hand.
 `scripts/shown.py` plays the game, films it and lays the pictures into `build/shown/`; they
-are not in the repository. The public page takes them along, and the README and the book show them
+are not in the repository. The public page takes them along, and all three show them
 from there. `scripts/public_page.py` makes no page with pictures of another version.
 
 ```sh
 scripts/shown.py --list                   # which there are
-scripts/shown.py --only battle --no-book  # one of them, in about a minute
+scripts/shown.py --only battle --no-book  # one of them
+scripts/shown.py --jobs 3                 # all of them, three at a time; it says how long each took
 ```
 
-It needs ffmpeg, mdBook, and a display or `xvfb-run`; `--godot` or `GODOT` names the Godot. To have a new moving picture, add a moment to
+It needs ffmpeg, mdBook, Pillow, and a display or `xvfb-run`; `--godot` or `GODOT` names the Godot. To have a new moving picture, add a moment to
 `tests/tools/record_moments.gd` and its name to `MOMENTS`; for a still one, add the tool and its file to
-`STILLS`. Then show `https://scbrown.github.io/nokomon/shown/NAME`. `tests/test_shown.py` holds that every name exists.
+`STILLS`. The tool calls `DrawSeldom.start()` and saves with `DrawSeldom.save()`, from `tests/tools/draw_seldom.gd`: then
+nothing is drawn but the pictures, `--only=name,name` makes some of them, and it ends after the last.
+`tests/tools/roadmap_pictures.py` puts the two sheets of the roadmap together from the others. Then show `https://scbrown.github.io/nokomon/shown/NAME`. `tests/test_shown.py` holds that every name exists.
 Sprites need none of this: `scripts/build_book.py` writes them from the game's own files, and a test fails while one is old.
 
-What lies in `design/verification/` is something else: proof of how a thing looked when it was made. It stays as it was.
+What lies in `design/verification/` is something else: proof of how a thing looked when it was made. It stays as it was, and
+a page that says "this is how the game looks" does not show it; the same test holds that.
 
 ### Draw only what has changed
 

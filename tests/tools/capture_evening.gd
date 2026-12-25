@@ -6,6 +6,8 @@ extends SceneTree
 ##
 ## Without names it takes all of SHOTS.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 ## Answer at the farms, day, seconds, where the player stands, how long that
 ## lasts, and whether they press the key then.
 const SHOTS: Dictionary[String, Array] = {
@@ -35,17 +37,18 @@ var _path: String
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var arguments := OS.get_cmdline_user_args()
+	var arguments := DrawSeldom.words()
 	_folder = arguments[0]
 	root.size = Vector2i(1280, 720)
 	var temporary := DirAccess.create_temp("nokomon_evening_pictures")
 	_path = temporary.get_current_dir().path_join("save.json")
 	for shot: String in SHOTS:
-		if arguments.size() == 1 or shot in arguments:
+		if DrawSeldom.wants(shot) and (arguments.size() == 1 or shot in arguments):
 			await _shoot(shot)
 	temporary = null
 	quit()
@@ -66,8 +69,7 @@ func _shoot(shot: String) -> void:
 		main.world.player.face("up")
 		main.world.try_interact()
 		await create_timer(0.4).timeout
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(shot + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(shot + ".png"))
 	main.free()
 
 

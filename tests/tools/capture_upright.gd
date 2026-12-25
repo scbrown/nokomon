@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## A size is written like 390x800.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const SIZES: PackedStringArray = ["390x800", "480x270", "640x360", "1000x700", "1280x720"]
 
 var _folder := ""
@@ -14,11 +15,12 @@ var _main: Main
 
 
 func _init() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var arguments := Array(OS.get_cmdline_user_args())
+	var arguments := Array(DrawSeldom.words())
 	_folder = arguments.pop_front()
 	var by_touch := arguments.has("--touch")
 	arguments.erase("--touch")
@@ -130,8 +132,7 @@ func _start() -> void:
 
 func _save(picture: String) -> void:
 	await _frames(20)
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/%s-%s.png" % [_folder, picture, _size])
+	await DrawSeldom.save(self, "%s/%s-%s.png" % [_folder, picture, _size])
 
 
 func _frames(count: int) -> void:

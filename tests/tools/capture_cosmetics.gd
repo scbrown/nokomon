@@ -5,6 +5,7 @@ extends SceneTree
 ##
 ## Main is not the current scene here, so no save file is touched.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const ITEMS: Array[StringName] = [
 	&"copper_goggles", &"bowler_hat", &"straw_boater", &"green_neckerchief", &"brass_bell_collar", &"knitted_scarf",
 	&"railway_spectacles", &"marigold_wreath", &"moth_silk_ribbon", &"antler_badge",
@@ -24,11 +25,12 @@ var _session: GameSession
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
 	_size = args[1]
 	root.size = Vector2i(int(args[1]), int(args[2]))
@@ -56,6 +58,8 @@ func _run() -> void:
 ## A row for each cosmetic, a column for each direction and pose. Each picture is
 ## cut out of the running game.
 func _familiar_sheet(picture: String) -> void:
+	if not DrawSeldom.wants(picture):
+		return
 	var feature := _main.world.get_node("Familiar")
 	_main.world.place_player(OPEN_GROUND + Vector2(150, 0))
 	_main.world.set_player_input_enabled(false)
@@ -76,7 +80,7 @@ func _familiar_sheet(picture: String) -> void:
 			var screen := await _screen()
 			var feet := Vector2i(familiar.get_global_transform_with_canvas().origin.round())
 			sheet.blit_rect(screen, Rect2i(feet + CUT.position, CUT.size), Vector2i(index * CUT.size.x, row * CUT.size.y))
-	sheet.save_png(_folder.path_join(picture + ".png"))
+	DrawSeldom.keep(self, sheet, _folder.path_join(picture + ".png"))
 	_undress()
 	feature.set_physics_process(true)
 	_main.world.set_player_input_enabled(true)
@@ -197,4 +201,4 @@ func _screen() -> Image:
 
 func _save(picture: String) -> void:
 	await _frames(3)
-	(await _screen()).save_png(_folder.path_join("%s-%s.png" % [picture, _size]))
+	await DrawSeldom.save(self, _folder.path_join("%s-%s.png" % [picture, _size]))

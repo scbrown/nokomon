@@ -6,16 +6,19 @@ extends SceneTree
 ##
 ## Main is not the current scene here, so no save file is touched.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 var _folder: String
 var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
 	root.size = Vector2i(int(args[1]), int(args[2]))
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -37,6 +40,8 @@ func _run() -> void:
 	await _press(KEY_ESCAPE)
 	await _press(KEY_D)
 	await _press(KEY_F)
+	# A box for a name takes no confirming key at first.
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	for letter in "Clove":
 		await _press(OS.find_keycode_from_string(letter.to_upper()), letter)
 	for step: JoyButton in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT]:
@@ -136,5 +141,4 @@ func _pad(button: JoyButton) -> void:
 func _save(picture: String) -> void:
 	for frame in 3:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
