@@ -42,6 +42,26 @@ PLACES = {
     "sideways": {"new": (150, 110), "continue": (150, 157), "named": (554, 275), "ring": (75, 315)},
 }
 SLOW = 4_000_000  # Bits per second.
+# The layouts of src/view/pixel_view.gd, and its letters at half the size.
+LAYOUTS = {"upright": (720, 1280), "sideways": (1280, 720)}
+HALF, NEARLY_HALF, PIXEL = 0.5, 0.6, 3
+
+
+def unit(width, height, pixels):
+    """The pixels of the page for one unit of the game's interface, as PixelView chooses it
+    for a page of this size with `pixels` screen pixels to one of the page. It is 0.5 for both
+    SIZES, the size that PLACES was measured in."""
+    layout = LAYOUTS["upright" if height > width else "sideways"]
+    stretched = min(width / layout[0], height / layout[1]) * pixels
+    if HALF <= stretched < NEARLY_HALF:
+        scale = HALF
+    elif stretched < 1:
+        scale = stretched
+    else:
+        scale = int(stretched * PIXEL + 0.001) / PIXEL
+    return scale / pixels
+
+
 # The front page alone has to be light: without the game, in bytes.
 LIGHT = 120_000
 # For the thumb, in the pixels of the page.

@@ -35,7 +35,7 @@ from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
 
-from play_page import PAGE, START_SECONDS, Host, Relay, SMALLEST_BUTTON
+from play_page import PAGE, PLACES, START_SECONDS, Host, Relay, SMALLEST_BUTTON, unit
 from smoke_build import READ_SAVE, Failure
 
 # What the page has of the screen between the bars of the browser: an iPhone 15 in Safari, and a
@@ -48,9 +48,12 @@ PIXELS = {"webkit": 3}
 IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
           "Version/26.0 Mobile/15E148 Safari/604.1")
 SLOW = 4_000_000  # Bits per second.
-# What an engine says about every page of Godot 4.7.1: the sound before the first tap, and
-# WebKit's word on each WebGL extension that Godot enables, which changes nothing.
-NOISE = ("AudioContext was", "non-portable extension enabled")
+# What an engine says about every page of Godot 4.7.1: the sound before the first tap,
+# WebKit's word on each WebGL extension that Godot enables, which changes nothing, and
+# Firefox's on the old form of WebAssembly's exceptions, which Godot's build has, and on
+# Godot's drawing, which only costs time.
+NOISE = ("AudioContext was", "non-portable extension enabled", "'try' instruction is deprecated",
+         "without vertex attrib 0 array enabled")
 LINE_SECONDS = 1.2
 LOUD = 0.001
 
@@ -144,9 +147,16 @@ class Game:
         return self.page.evaluate(expression)
 
     def at(self, x, y):
-        """A place in the interface, as play_page.py has it for a phone of 390 x 844 or 844 x 390."""
-        size = self.width / 390 if self.way == "upright" else min(self.width / 1280, self.height / 720) / (390 / 720)
+        """A place or a distance in the interface, as play_page.py has it for a phone of 390 x 844
+        or 844 x 390. The game draws its interface in whole pixels of the screen, so a page
+        a little smaller than those may get a much smaller one."""
+        size = unit(self.width, self.height, PIXELS.get(self.name, 2)) / unit(390, 844, 2)
         return x * size, y * size
+
+    def menu(self, line):
+        """A line of the start menu, which stands in the middle of a phone held upright."""
+        x, y = self.at(*PLACES[self.way][line])
+        return (self.width / 2 if self.way == "upright" else x), y
 
     def tap(self, x, y):
         self.page.touchscreen.tap(x, y)
@@ -199,7 +209,7 @@ def play(game, narration, stay):
     early = game.ask("[note.context.state, note.started.length]")
     game.answer("Silent before the first tap", early[1] == 0, f"the browser's sound is {early[0]}")
 
-    game.tap(*game.at(195 if game.way == "upright" else 150, 110))
+    game.tap(*game.menu("new"))
     time.sleep(5)
     game.picture("words")
     state, loudest, started = game.ask("[note.context.state, note.loudest, note.started]")
@@ -262,11 +272,20 @@ def play(game, narration, stay):
     game.page.wait_for_selector("#play")
     game.start()
     game.picture("again")
-    game.tap(*game.at(195 if game.way == "upright" else 150, 157))
+    saved = game.ask(READ_SAVE.strip())[0]
+    game.tap(*game.menu("continue"))
     time.sleep(3)
     game.picture("continued")
-    second = game.save()
-    game.answer("The game goes on after a reload", bool(first and second) and second["world"]["familiar_name"] == first["world"]["familiar_name"])
+    # The save is there with or without Continue. Only the game, not the start menu, saves
+    # again when it loses the focus.
+    game.page.evaluate(HIDE, True)
+    time.sleep(1.5)
+    game.page.evaluate(HIDE, False)
+    again = game.ask(READ_SAVE.strip())
+    second = json.loads(again[1]) if again else None
+    game.answer("The game goes on after a reload", bool(first and second) and again[0] > saved
+                and second["world"]["familiar_name"] == first["world"]["familiar_name"],
+                "" if again and again[0] > saved else "the start menu is still there")
     faults = sorted({line for line in game.log if line.startswith(("error", "warning")) and not any(part in line for part in NOISE)})
     game.answer("No error and no warning in the log", not faults, "".join(f"\n       {line[:300]}" for line in faults))
 
