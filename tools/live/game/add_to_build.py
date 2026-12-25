@@ -7,7 +7,7 @@
 
 The workshop uses the first two. From a shell, for a copy of the Linux build:
 
-    tools/live/game/add_to_build.py FOLDER ws://127.0.0.1:8765/live [CODE]
+    tools/live/game/add_to_build.py FOLDER ws://127.0.0.1:8765/live [CODE [PLAYER]]
 
 live_sources.zip holds the code of the project as text, because a build has it only in a form
 that cannot be changed while the game runs. Take the project at the commit that was built, or
@@ -55,16 +55,16 @@ def autoloads(project=PROJECT):
     return re.findall(r'^(\w+)=(".*")$', section, re.M)
 
 
-def override(project=PROJECT, code="", address="", commit="", folder="/"):
+def override(project=PROJECT, code="", address="", commit="", folder="/", player=1, room=""):
     """The settings that add the link. It has to come before the autoloads of the game, so those
-    are taken away and added again after it."""
+    are taken away and added again after it. Each player has a save of their own."""
     own = autoloads(project)
     lines = ["[autoload]", *(f"{name}=null" for name, _ in own)]
     lines.append(f"LiveLink={json.dumps('*' + folder + LINK)}")
     lines += [f"{name}={value}" for name, value in own]
     lines += [
-        "[live]", *(f"{name}={json.dumps(value)}" for name, value in (("address", address), ("code", code), ("commit", commit))),
-        "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(USER_FOLDER)}",
+        "[live]", *(f"{name}={json.dumps(value)}" for name, value in (("address", address), ("code", code), ("commit", commit), ("room", room))),
+        "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(USER_FOLDER + (f' {player}' if player != 1 else ''))}",
         "[audio]", "driver/enable_input=true",
         # So that an error says where in the game it came from.
         "[debug]", "settings/gdscript/always_track_call_stacks=true",
@@ -72,12 +72,13 @@ def override(project=PROJECT, code="", address="", commit="", folder="/"):
     return "\n".join(lines) + "\n"
 
 
-def files(project=PROJECT, code="", address="", commit="", folder="/"):
+def files(project=PROJECT, code="", address="", commit="", folder="/", player=1, room=""):
     """All that the game gets. `address` is that of the WebSocket; on a page nothing means the
-    page's own server, with the path /live. `folder` is where the files will be."""
+    page's own server, with the path /live. `folder` is where the files will be, `player` the number of
+    the player, and `room` what the workshop calls the room of whom the page is made for."""
     added = {path.name: path.read_bytes() for path in sorted(HERE.glob("*.gd"))}
     added[SOURCES] = sources(project)
-    added[OVERRIDE] = override(project, code, address, commit, folder).encode()
+    added[OVERRIDE] = override(project, code, address, commit, folder, player, room).encode()
     return added
 
 
@@ -101,6 +102,6 @@ def beside(folder, **settings):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) not in (3, 4, 5):
         sys.exit(__doc__)
-    beside(sys.argv[1], address=sys.argv[2], code=sys.argv[3] if len(sys.argv) > 3 else "")
+    beside(sys.argv[1], address=sys.argv[2], code=sys.argv[3] if len(sys.argv) > 3 else "", player=int(sys.argv[4]) if len(sys.argv) > 4 else 1)
