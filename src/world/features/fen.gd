@@ -91,6 +91,7 @@ const LEARNED: PackedStringArray = [
 	"The grass at the end of the row is pressed flat, and in it lies somebody small, with light spots on their back. They look at you, and at {name}, and are not afraid.",
 	"So that is the seventh. Nobody had a stone that was small enough, and nobody has counted this one since, except {friend}.",
 	"{name} has learned to show who was here before, for good. When it sits down beside nobody, stand still with it for a moment.",
+	"The wind goes over the stones. It is the same wind as before, but there is more in it.",
 ]
 const LAY_QUESTION := "A flat stone lies at the edge of the fen, no longer than your hand. Lay it at the end of the row?"
 const LAY_ANSWERS: PackedStringArray = ["Not yet", "Lay the stone"]
@@ -622,6 +623,9 @@ func _go(place: Vector2, facing: String) -> void:
 		session.world_state.set_fact(FOUND, true)
 		session.save()
 		_tell(ARRIVED if _ampust() != null else ARRIVED_AS_A_STRANGER)
+	if _is_inside:
+		# It is no creature of the wild, so the field notes do not find it.
+		session.journal.note_sighted(SPECIES)
 
 
 ## Another feature may move the player away at any time.

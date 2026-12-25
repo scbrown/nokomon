@@ -25,6 +25,7 @@ script = ExtResource("1")
 id = &"sparchin"
 species_name = "Sparchin"
 species_text = "It brushes through dry barley until its quills crackle. At night it lies down on the cold rails, and the iron takes the sparks."
+first_sight = "It brushes along the barley until it crackles, and seems to like the sound."
 habits = "Shy. Stand still, and it lets you walk up."
 diet = "It eats beetles. Once tired, it takes a treat."
 face = Vector2i(9, 20)

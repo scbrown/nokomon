@@ -6,6 +6,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var id: StringName
 @export var species_name: String
 @export_multiline var species_text: String
+## What the storyteller says when the player first sees one close by: one short sentence or two
+## about what it does, at most 90 letters.
+@export_multiline var first_sight: String
 ## For the Field Journal: how it behaves, and what it eats and whether food wins it over.
 @export_multiline var habits: String
 @export_multiline var diet: String

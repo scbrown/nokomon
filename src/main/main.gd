@@ -89,6 +89,7 @@ func _ready() -> void:
 	_continue_from_save()
 	session.note_friends()
 	session.journal.noted.connect(notice.add)
+	session.told.connect(notice.add)
 	session.inventory.changed.connect(_show_satchel_contents)
 	inventory.contents_changed.connect(_on_satchel_changed)
 	progress.setup(session, dialogue, world)
@@ -222,8 +223,12 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	battle.clock = session.clock
 	battle.teaches_pace = not session.world_state.get_fact(PACE_EXPLAINED)
 	session.world_state.set_fact(PACE_EXPLAINED, true)
+	battle.words_to_begin = Telling.battle_begins(session, kind, opponents[0].definition.id)
+	battle.words_for_spent = Telling.words_for_spent(session.world_state)
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory, world.battle_place())
 	session.in_battle = false
+	if battle.words_for_spent.is_empty():
+		Telling.note_spent(session.world_state)
 	session.journal.note_battle(battle.fought, battle.faced, kind, world.battle_place())
 	await _settle_battle(result, kind, opponents)
 	return result

@@ -15,6 +15,8 @@ signal friend_joined(friend: CreatureInstance, in_party: bool)
 ## The party has rested, at the clinic, in the sanctuary or after a lost battle. Sent before the
 ## save that follows, so facts set now are in it.
 signal rested
+## The storyteller says this beside the main story, see Telling.
+signal told(line: String)
 
 const MAX_PARTY_SIZE := SaveData.MAX_PARTY_SIZE
 

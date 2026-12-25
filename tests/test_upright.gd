@@ -35,6 +35,7 @@ func _run() -> void:
 		await _test_world()
 		await _test_words_in_the_world()
 		await _test_talks()
+		await _test_told_beside()
 		await _test_screens()
 	await _test_battle()
 	await _test_turning()
@@ -117,6 +118,30 @@ func _test_words_in_the_world() -> void:
 			_expect(root.get_visible_rect().encloses(shown), "'%s' is on the screen: %s" % [text, shown])
 			_expect(words.get_visible_line_count() == words.get_line_count(), "all lines of '%s'" % text)
 	words.free()
+
+
+## The longest of what the storyteller says beside the main story, each where it is shown.
+func _test_told_beside() -> void:
+	var notices: Array = Telling.PLACES.values() + ContentCatalog.creatures().map(func(species: CreatureDefinition) -> String: return species.first_sight)
+	for after: Dictionary in Telling.AFTER.values():
+		notices.append_array(after.values())
+	for text: String in _longest(notices):
+		_main.notice.text = text
+		await _settle()
+		_check(_main.get_node("Interface/Hud"), "told in the world")
+		_expect(not _main.notice.get_global_rect().intersects(_main.prompt.get_global_rect()), "apart from the line of help: %s" % text)
+	_main.notice.text = ""
+	var talks := Narration.lines().keys().filter(Narration.is_beside).map(func(line: StringName) -> String: return Narration.lines()[line])
+	for text: String in _longest(talks):
+		_main.dialogue.say("The stone", [text])
+		await _settle()
+		_check(_main.dialogue, "told in the box")
+		_main.dialogue._answered.emit(-1)
+
+
+func _longest(texts: Array) -> Array:
+	texts.sort_custom(func(one: String, other: String) -> bool: return one.length() > other.length())
+	return texts.slice(0, 4)
 
 
 func _test_talks() -> void:
@@ -303,6 +328,10 @@ func _check_message(battle: BattleScreen) -> void:
 		_check(battle, "battle, played")
 		_expect(not line.get_global_rect().intersects(battle._sign.get_global_rect()), "the sign is beside the line")
 		_expect(not battle._message.get_global_rect().intersects(battle._lesson.get_global_rect()), "the lesson does not cover it")
+	for text: String in Telling.BATTLES.values():
+		line.text = text
+		await _settle()
+		_check(battle, "battle, told")
 	battle._message.hide()
 	battle._lesson.hide()
 	battle._open_commands()

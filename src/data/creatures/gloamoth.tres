@@ -26,6 +26,7 @@ script = ExtResource("1")
 id = &"gloamoth"
 species_name = "Gloamoth"
 species_text = "It hunts the edges of lamplight. The glow in its wings is brightest when it believes no one is there."
+first_sight = "It stays at the edge of the light, and is brightest when you turn your back."
 habits = "Fierce. It follows you behind your back, stops, shivers and charges. Step aside then."
 diet = "It drinks nectar. Once worn out, it takes a treat."
 affinity = &"Ghost"
