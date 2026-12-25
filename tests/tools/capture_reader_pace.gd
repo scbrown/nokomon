@@ -5,6 +5,7 @@ extends SceneTree
 ##
 ##     godot --path . --fixed-fps 60 --script res://tests/tools/capture_reader_pace.gd -- <folder> <part>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const CLEARING := Vector2(1180, 470)
 
 var _folder: String
@@ -15,6 +16,7 @@ var _frame := 0
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
