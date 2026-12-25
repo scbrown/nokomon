@@ -59,7 +59,7 @@ Ask (F or A on a tab, or the button at the lower edge) answers questions in the 
 `src/ui/journal/ask_page.gd` shows it, and `src/game/asking.gd` has the rules.
 
 - **Every answer is a piece of a page**, cut out by `tools/knowledge/players.py`. Nobody writes an answer. When a
-  page changes, `tools/knowledge/nokomon-know answers` makes `assets/gen/player_answers.json` anew; the build does it
+  page changes, `tools/knowledge/nokomon-know answers` makes `assets/book/player_answers.json` anew; the build does it
   by itself, and `tests/test_player_answers.py` fails while the file is older than the book.
 - **Every piece has a moment**: facts of the save that have to be there first. It comes from what the piece speaks
   of, a creature, a spirit, a skill or a decision, and from `tools/knowledge/players.toml` for sections and places.
