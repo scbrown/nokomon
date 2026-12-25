@@ -45,6 +45,7 @@ MOMENTS = (
 # the file that it writes there. The tool starts DrawSeldom, which makes it quick, and is told
 # which pictures are wanted, so that it ends after the last of them.
 STILLS = {
+    ("capture_asking", "1280", "720"): {"ask": "2-questions.png"},
     ("capture_battle_poses", "blows_1", "blows_3"): {
         "strikes": "strikes-and-is-hit-1.png", "strikes-farmland": "strikes-and-is-hit-3.png",
     },
