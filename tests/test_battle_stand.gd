@@ -2,6 +2,8 @@ extends SceneTree
 ## At the first command of a battle every creature stands with its feet on the ring that the
 ## backdrop has painted for it: the middle of what it stands on is over the middle of the
 ## ring, and its lowest pixels on it. Frames that move by themselves may step a little aside.
+## Upright, where a creature would be cut off at the edge of the view, it steps inwards on its
+## ring instead, as far as it needs and the layout lets it, see BattleLayout.steps.
 ## For every species on both sides, side by side and upright, with the opening watched and
 ## with it skipped.
 
@@ -53,8 +55,12 @@ func _stand(ours: StringName, theirs: StringName, skipped: bool) -> void:
 		var actor := screen.actors[side]
 		var layout := screen._layout
 		var ring := PAINTED[side] - Vector2(layout.cut, 0) + layout.field.position
-		var feet := actor.position + feet_of(actor) - ring
 		var label := "%s, %s: %s" % [[ours, theirs][side], ["the player's", "the wild one"][side], how]
+		var inwards := 1.0 if side == BattleState.PLAYER else -1.0
+		var behind := layout.feet[side].x if side == BattleState.PLAYER else layout.view.x - layout.feet[side].x
+		var step := clampf(actor.reach_behind() - behind, 0.0, layout.steps[side])
+		_expect(absf(actor.position.x - layout.feet[side].x - inwards * step) < 0.01, "%s steps %.1f inwards: %s" % [label, step, actor.position - layout.feet[side]])
+		var feet := actor.position + feet_of(actor) - ring - Vector2(inwards * step, 0)
 		var animated := ContentCatalog.creature([ours, theirs][side]).battle_motion != null
 		var room := 16.0 if animated else maxf(3.0, actor.reach.x * 0.08)
 		_expect(actor.visible and absf(feet.x) <= room, "%s stands over its ring: %s, at most %.1f" % [label, feet, room])
