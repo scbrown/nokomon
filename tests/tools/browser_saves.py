@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 from smoke_build import (
+    OPENING_LINES,
     NOTE_START, SIZE, Failure, WebGame, leave_start_menu, meet_familiar, satchel_key, saved_since, wait_for,
 )
 
@@ -125,7 +126,7 @@ def try_full_storage(game, _picture):
     game._send("Storage.overrideQuotaForOrigin", origin=game.url, quotaSize=1)
     leave_start_menu(game, lambda _moment: None)
     time.sleep(0.5)
-    for _line in range(3):
+    for _line in range(OPENING_LINES):
         game.key("f")
         time.sleep(0.5)
     game.key("Return")

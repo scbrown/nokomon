@@ -31,7 +31,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-from smoke_build import ROOT, Failure, WebGame, expect_clean_log, saved_since, wait_for
+from smoke_build import OPENING_LINES, ROOT, Failure, WebGame, expect_clean_log, saved_since, wait_for
 
 PAGE = ROOT / "build/page"
 SIZES = {"upright": (390, 844), "sideways": (844, 390)}
@@ -260,7 +260,7 @@ def play(phone, picture):
     phone.touch(phone.places["new"])
     time.sleep(3)  # The world is built now.
     picture("words")
-    for _line in range(3):
+    for _line in range(OPENING_LINES):
         phone.touch((phone.size[0] / 2, phone.size[1] * 0.3))
         time.sleep(1)
     picture("naming")

@@ -296,6 +296,10 @@ func _decide() -> void:
 	_is_busy = true
 	await dialogue.say(PATCH_NAME, _all_named(explanation(session.world_state)))
 	var answers: Array[String] = HollowDecision.ANSWERS
+	# What was proposed for an answer that is not among these, and which comes nearest.
+	var remembered := Proposals.at_deciding(Proposals.HOLLOW, answers, session.world_state)
+	if not remembered.is_empty():
+		await dialogue.say("", remembered)
 	var options := PackedStringArray(answers.map(func(answer: String) -> String: return OPTIONS[answer]))
 	options.append(LEAVE)
 	var picked := await dialogue.choose(QUESTION, options)

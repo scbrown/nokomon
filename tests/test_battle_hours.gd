@@ -91,7 +91,8 @@ func _test_creatures_stand_out() -> void:
 ## For every second row of the picture on the field: where its left and right end are, and
 ## the brightness of its pixels there, from outside to inside.
 func _edge_of(species: CreatureDefinition, feet: Vector2, side: int) -> Array[Array]:
-	var picture := species.battle_texture.get_image()
+	# A copy: the picture of the texture itself must not be mirrored for the next one.
+	var picture: Image = species.battle_texture.get_image().duplicate()
 	picture.convert(Image.FORMAT_RGBA8)
 	var used := picture.get_used_rect()
 	var zoom := BattleActor.pixel_scale(species.battle_texture, used, BattleActor.VIEW_SCALE)
