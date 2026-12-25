@@ -5,8 +5,8 @@ with the finished Linux build. The hats are not in the game: only the way to the
 
 Three rooms, three processes at the same time, each with nothing but the folder of its room: its token, its checkout,
 its game. Each drew another hat for all twelve pictures of the porter, looked at it in its own game, and was
-refused everything outside of its room. One agent worked in all three, one room after the other in thought and all at
-once in time; three different agents have not been tried. Two games were allowed to run, so the third waited in the line.
+refused everything outside of its room. The three were scripts that one agent had written,
+so three agents that think for themselves have not been tried. Two games were allowed to run, so the third waited in the line.
 
 | | |
 | --- | --- |

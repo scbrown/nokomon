@@ -145,7 +145,7 @@ class ClosedToEachOther(RoomsCase):
         self.assertEqual(self.ask(one, "changes", room=one.name)["changes"][0]["number"], 1)
         for name, told in (("changes", {"room": two.name}), ("set", {"file": "puddle", "property": "attack", "value": "1", "room": two.name}),
                            ("see", {"room": "home"}), ("rooms", {}), ("open", {}), ("bring", {"source": two.name}),
-                           ("show", {"rooms": two.name}), ("close", {"rooms": two.name})):
+                           ("show", {"rooms": two.name}), ("close", {"rooms": two.name}), ("invite", {}), ("later", {})):
             with self.subTest(name=name):
                 answer = self.ask(one, name, **told)
                 self.assertEqual((answer["ok"], answer["why"]), (False, f"this token opens only the room {one.name}"))

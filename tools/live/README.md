@@ -27,6 +27,8 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
 | `--pxl PATH`, `--godot PATH` | where they are. Godot is only needed for the tests before a pull request |
+| `--linux-build FOLDER` | a Linux build of the same commit, such as `build/linux`. With it a closed room has a game without a window, see below |
+| `--games N` | how many of those run at the same time. Left out, as many as fit |
 
 A browser gives the microphone only to a page with `https`. For a phone put a proxy with a certificate in
 front, one that passes on `Host` and WebSockets. Never put the workshop on the open internet.
@@ -34,7 +36,7 @@ front, one that passes on `Host` and WebSockets. Never put the workshop on the o
 In the folder of the workshop are `token` (for agents, mode 600, never printed), `code` (for devices), `changes.json` (the list,
 with the words that led to each change; they go nowhere else), `checkout/` (a git worktree on a branch of its own) and `keep/` (another,
 in which pull requests are made). `players.json` has the codes, `said.json` and `said/` what was said, with its pictures, and `rooms/` the same again for each
-room of a player who tries things out alone. To begin from nothing, stop the workshop, run `git worktree remove --force` for every checkout, and delete the folder.
+room of a player who tries things out alone. `isolated/` has the closed rooms, and `left/` what nobody took from them. To begin from nothing, stop the workshop, run `git worktree remove --force` for every checkout, and delete the folder.
 
 ### Several players
 
@@ -44,6 +46,29 @@ in a room of their own. `/apart` and `/together` change it later; the game begin
 
 The device remembers whose it is. `?player=1` behind the address makes it that of the first player again. For a desktop build
 `add_to_build.py FOLDER ADDRESS CODE PLAYER` gives each player a folder and a save.
+
+### Closed rooms, for tries and for many agents
+
+```sh
+scripts/build_game.sh linux
+tools/live/workshop.py --build build/web --linux-build build/linux
+tools/live/nokomon-live open --count 3 --for "a hat for the porter"
+```
+
+Each of the three has a folder, `home` in the answer, that is a home like that of the workshop. Whoever works there needs nothing else, and gets no further:
+
+```sh
+export NOKOMON_LIVE_HOME=~/.local/state/nokomon-live/isolated/try-1
+tools/live/nokomon-live games            # `checkout`: the folder in which to change files
+tools/live/nokomon-live draw people      # and set, code, go, see, undo, keep, as everywhere
+tools/live/nokomon-live play mossling    # the game plays by itself, up to this step
+```
+
+Whoever has the token of the workshop puts them together: `show try-1 try-2 try-3 --of porter`, `bring try-2`, `close try-1 try-2 try-3`.
+
+The games need Linux and Xvfb. Without them, and without `--linux-build`, a room can still draw, set, bring and show. No game is left running
+when the workshop ends, however it ends. The rooms are still there the next time. To give the workshop less of the computer, start it with `nice` and `taskset`: the games
+get the same.
 
 ## Connect an agent
 
@@ -129,6 +154,16 @@ be from. The same goes for everything else that comes out of the game.
 | `invite [--apart]` | the code for one more player |
 | `apart [--player N]`, `together [--player N]` | a player gets a room alone, or shares the room "home" again |
 
+| `open [--from ROOM] [--count N] [--for WORDS] [--no-game]` | closed rooms, `try-1` and so on. The answer has the folder of each |
+| `rooms` | all rooms, what their games take, and which of them wait for a place |
+| `bring ROOM [N ...]` | all changes of a room or some, or none if one does not fit; the answer says which and why |
+| `show ROOM ... [--of NAME]` | one picture with a column for each, 0 is how it is now. The player leafs through them with `C` and takes one with `T`; `listen` then says `/bring try-2` |
+| `play [STEP] [--wait SECONDS]` | only in a closed room: a new game played by itself up to this step, or one of the ways `farms`, `tracks`, `water`, `spirits`, `hints`, `badly` |
+| `close ROOM ...` | what no other room has is left as a patch, and the answer says where. `git am` takes it |
+
+A closed room is right when a try may break the game, when several versions are wanted, or when several agents work at once.
+A `go` there may take a while if its game has to wait for a place in the line. `say` and `listen` make no sense there: nobody plays.
+
 `unheard` in an answer means that the player has said something while you worked. Listen before you go on.
 
 The player can use the same commands in the chat, with a `/`: `/set mossling attack 12`, `/undo`.
@@ -144,6 +179,8 @@ The player can use the same commands in the chat, with a `/`: `/set mossling att
 | `resources.py` | one property of a `.tres` file, with the type that its script gives it |
 | `checkout.py`, `keeping.py` | one commit for each change; from there to a pull request |
 | `rooms.py`, `wishes.py` | the players and their rooms; what they said, until it is answered |
+| `isolated.py` | the closed rooms: who may do what, `open`, `bring`, `show`, `close` |
+| `unseen.py`, `windowless.py` | their games and the line in which they wait; one game on a display of its own, which ends with whoever started it |
 | `finding.py`, `pixels.py`, `sockets.py` | the words of a search; before and after in one PNG; WebSockets |
 | `game/` | the link inside the game. `add_to_build.py` there adds it to the page |
 | `voice.py` | ears and mouth, see [voice.md](voice.md). Without its package and its key everything can be written and read instead |
@@ -165,5 +202,7 @@ request says which tests were not run.
 ```sh
 python3 tests/test_live_workshop.py              # with a small project, a small pxl and a small game
 python3 tests/test_live_rooms.py                 # several players, rooms and wishes, in the same way
+python3 tests/test_live_isolated.py              # closed rooms, in the same way
+tests/tools/live_rooms.py                        # closed rooms with the finished Linux build; `apart` and `plays` can run side by side
 PXL=/path/to/pxl python3 tests/test_live_workshop.py RealDrawings   # the real drawings against the whole build
 ```

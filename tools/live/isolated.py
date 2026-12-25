@@ -43,7 +43,7 @@ class Door:
 
     def do(self, name, told, is_there=lambda: True):
         told = dict(told)
-        if name in BEYOND or told.pop("room", self.room.name) != self.room.name:
+        if name in BEYOND or not (name in ("listen", "play") or hasattr(self.room, f"do_{name}")) or told.pop("room", self.room.name) != self.room.name:
             raise self.rooms.refusal(f"this token opens only the room {self.room.name}")
         return self.rooms.do_in(self.room, name, told, is_there)
 
