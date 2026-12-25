@@ -25,7 +25,7 @@ moves = Array[StringName]([&"loam_shove", &"gravel_spit", &"sinkhole_grip", &"se
 [sub_resource type="Resource" id="creature_4"]
 script = ExtResource("2")
 species = &"brackenewt"
-level = 6
+level = 7
 given_name = "Plumb"
 
 [resource]

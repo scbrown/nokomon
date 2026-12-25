@@ -14,7 +14,7 @@ const AFFINITIES: Array[String] = [
 	"mystic", "poison", "bug", "beast", "electric", "fungus", "dragon",
 ]
 const STATUSES: Array[String] = ["scorched", "poisoned", "soaked", "rooted", "dazed", "drowsy"]
-const INTENTS: Array[String] = ["strike", "guard", "hinder", "recover"]
+const INTENTS: Array[String] = ["strike", "guard", "hinder", "recover", "switch"]
 const COMMANDS: Array[String] = ["techniques", "instinct", "switch", "withdraw"]
 ## Nine-patch margins: left, top, right, bottom.
 const MARGINS := {

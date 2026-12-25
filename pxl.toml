@@ -508,6 +508,11 @@ out = "assets/gen/battle/intent_recover.png"
 
 [[images]]
 scale = 1
+sprite = "battle_intent_switch"
+out = "assets/gen/battle/intent_switch.png"
+
+[[images]]
+scale = 1
 composition = "battle_backdrop_forest"
 out = "assets/gen/battle/backdrop_forest.png"
 
