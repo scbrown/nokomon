@@ -28,7 +28,7 @@ import urllib.request
 from pathlib import Path
 
 import smoke_build
-from smoke_build import Failure, WebGame, expect_clean_log, saved_since, wait_for
+from smoke_build import OPENING_LINES, Failure, WebGame, expect_clean_log, saved_since, wait_for
 
 SPEED = 220
 # This far from the middle of the ring the player goes at a quarter of it.
@@ -399,7 +399,7 @@ def play(game, pictures):
     picture("start")
     game.new_game()
     time.sleep(2)  # The world is built now.
-    for _line in range(3):
+    for _line in range(OPENING_LINES):
         game.talk_on()
     picture("naming")
     game.accept_name()

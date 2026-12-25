@@ -839,12 +839,17 @@ def leave_start_menu(game, picture):
     game.pause(1)  # The world is built now.
 
 
+# What is said before the familiar gets its name, one press each: _meet() in
+# src/world/features/familiar.gd. tests/test_play_tools.py compares them.
+OPENING_LINES = 4
+
+
 def meet_familiar(game, picture):
-    """The opening scene: three lines, the suggested name and one more line. Another key press
+    """The opening scene: OPENING_LINES, the suggested name and one more line. Another key press
     would talk to the familiar."""
     game.pause(0.5)
     picture("opening")
-    for _line in range(3):
+    for _line in range(OPENING_LINES):
         game.key("f")
         game.pause(0.5)
     picture("naming")
