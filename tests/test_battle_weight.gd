@@ -65,7 +65,7 @@ func _test_blows() -> void:
 	for effectiveness: float in [2.0, 1.0, 0.5]:
 		_forget()
 		await _play([_move(0, &"brook_spout"), _damage(1, &"brook_spout", effectiveness, 9)])
-		_expect(_poses[0] == [&"windup", &"strike", &""], "winding up, striking, back again: %s" % [_poses[0]])
+		_expect(_poses[0] == [&"windup", &"strike", &"back", &""], "winding up, striking, back again: %s" % [_poses[0]])
 		_expect(_poses[1] == [&"hit", &""], "hit, back again: %s" % [_poses[1]])
 		_expect(_shadow_went, "and its shadow with it")
 		_expect(_farthest[0] >= BattleActor.DASH * 0.8, "it goes to the other one (%.0f)" % _farthest[0])
