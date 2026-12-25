@@ -5,6 +5,7 @@ extends SceneTree
 ##
 ## Without a screen the engine keeps no pixels. tests/tools/pack_build.py looks at the finished builds.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const PICTURE := "res://assets/gen/mossling_idle_0.png"
 const FRAMES := "res://assets/gen/battle_motion/mossling_frames.tres"
 const CREATURE := "res://src/data/creatures/mossling.tres"
@@ -25,6 +26,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	_folder = DirAccess.create_temp("nokomon_packs_test")
 	_save = _folder.get_current_dir().path_join("save.json")
 	Packs.open(_save)
