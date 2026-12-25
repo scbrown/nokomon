@@ -140,11 +140,24 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
+		if not _has_marks(feature):
+			feature.marks_in = Rect2()
 	dialogue.opened.connect(func() -> void: get_tree().call_group(WorldWords.SAYING, &"let_talk"))
 	dialogue.closed.connect(_end_talk)
 	var place := waking_place(player.position)
 	if place != player.position:
 		place_player(place)
+
+
+## Whether this feature's script has a mark_over() of its own. One without it has no mark
+## anywhere and is not asked for one in every frame.
+static func _has_marks(feature: WorldFeature) -> bool:
+	var count := 0
+	for method in feature.get_script().get_script_method_list():
+		if method.name == &"mark_over":
+			count += 1
+	# The list has the method of WorldFeature, too.
+	return count > 1
 
 
 ## Where a game goes on that was closed here. The world may have changed since then.
@@ -204,8 +217,8 @@ func mark_place() -> Vector2:
 ## while they would have answered, those who answer last are not asked either: then the
 ## answer has nobody in it.
 func _answer() -> Answer:
-	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
 	var creatures := _wild.close_to(player.position, REACHES[-1])
+	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0), creatures)
 	var found: Array[Answer] = []
 	var rests := false
 	for reach in REACHES:
@@ -290,16 +303,21 @@ func _process(delta: float) -> void:
 ## The features in the order in which they are asked, without those who answer last, and
 ## without those that have no mark for any place in this area. Those who are meant before
 ## others are not meant while a creature waits beside the player.
-func _in_turn(area := WorldFeature.EVERYWHERE) -> Array[WorldFeature]:
+## `creatures` may leave out those who are not close enough for certain.
+func _in_turn(area := WorldFeature.EVERYWHERE, creatures := _wild.creatures) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
 	var later: Array[WorldFeature] = []
-	var somebody_waits := _wild.who_waits() != null
+	# Asked only when somebody meant first may answer here, since it costs the most.
+	var waits := -1
 	for feature in _features:
 		if not feature.marks_in.intersects(area) or feature.answers_last():
 			continue
 		if not feature.answers_first():
 			later.append(feature)
-		elif not somebody_waits:
+			continue
+		if waits < 0:
+			waits = 1 if _wild.who_waits(creatures) != null else 0
+		if waits == 0:
 			in_turn.append(feature)
 	in_turn.append_array(later)
 	return in_turn
