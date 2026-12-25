@@ -7,7 +7,7 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## The outline color of everything that lives or grows.
 const INK := Color("#172422")
 const GEN := "res://assets/gen/%s.png"
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "milliner"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "milliner", "gatherer"]
 const CREATURES: Array[String] = [
 	"mossling_idle", "cindervole_idle", "gloamoth_idle", "brackenewt_idle",
 	"mossbarrow_idle", "kilnvole_idle", "mirewarden_idle", "antlermoth_guardian_idle",
@@ -93,7 +93,8 @@ func _check_shadows_in_world() -> void:
 	var companion: AnimatedSprite2D = get_first_node_in_group(&"familiar")
 	var bodies: Array[Node] = [world.player.get_node("Sprite"), companion]
 	for sprite: AnimatedSprite2D in world.find_children("*", "AnimatedSprite2D", true, false):
-		if sprite.sprite_frames.resource_path.begins_with("res://assets/people/"):
+		# Whoever is not here yet, such as the gatherer before the Hollow is open, needs none.
+		if sprite.sprite_frames.resource_path.begins_with("res://assets/people/") and sprite.is_visible_in_tree():
 			bodies.append(sprite)
 	_expect(bodies.size() >= 8, "player, familiar and six people")
 	for body: AnimatedSprite2D in bodies:
