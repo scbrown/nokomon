@@ -64,7 +64,7 @@ func setup() -> void:
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	if player_position.distance_to(_antlermoth.position) > REACH:
+	if not _antlermoth.visible or player_position.distance_to(_antlermoth.position) > REACH:
 		return NOBODY
 	# The roots behind it have their own answer.
 	if not _is_calm() and player_position.x > _antlermoth.position.x + BODY.x:
@@ -82,11 +82,11 @@ func interact(player_position: Vector2) -> bool:
 
 func blocks(position_value: Vector2) -> bool:
 	# Another feature may ask while it is set up, before this one is.
-	return _antlermoth != null and Rect2(_antlermoth.position - BODY, BODY * 2).has_point(position_value)
+	return _antlermoth != null and _antlermoth.visible and Rect2(_antlermoth.position - BODY, BODY * 2).has_point(position_value)
 
 
 func _process(delta: float) -> void:
-	if _busy or _is_calm():
+	if _busy or _is_calm() or not _antlermoth.visible:
 		return
 	_breath = fmod(_breath + delta, BREATH_SECONDS * BREATHS.size())
 	if WorldArt.is_near_view(self, _antlermoth.position, 200.0):
@@ -138,8 +138,10 @@ func _face() -> void:
 	await create_tween().tween_property(_antlermoth, "position", ASIDE, STEP_SECONDS).finished
 
 
-## Where the saved facts say it is. During a meeting it walks there by itself.
+## Where the saved facts say it is. During a meeting it walks there by itself. The lanterns
+## at the caps drive it out of the Hollow for good, see HollowDecision.
 func _take_place() -> void:
+	_antlermoth.visible = HollowDecision.is_guardian_there(session.world_state)
 	if _is_calm() and not _busy:
 		_antlermoth.position = ASIDE
 		_show("calmed")

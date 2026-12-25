@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/hollow_caps_half.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_sleep"
+sort_order = 62
+fact = &"hollow_caps"
+value = "sleep"
+title = "The caps in the Hollow"
+made_for = "For both, and for neither"
+outcome = "The gatherer goes in while its crown is down, by a sign that the familiar knows."
+price = "half a basket for everybody, and the sign has to be made again every few days."
+picture = ExtResource("2")

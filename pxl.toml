@@ -3822,3 +3822,53 @@ out = "assets/gen/old_ground_through.png"
 scale = 1
 sprite = "old_ground_lane"
 out = "assets/gen/old_ground_lane.png"
+
+[[images]]
+scale = 1
+composition = "gatherer_sheet"
+out = "assets/gen/gatherer_sheet.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_caps_full"
+out = "assets/gen/hollow_caps_full.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_caps_kept"
+out = "assets/gen/hollow_caps_kept.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_caps_half"
+out = "assets/gen/hollow_caps_half.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_caps_cut"
+out = "assets/gen/hollow_caps_cut.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_lantern"
+out = "assets/gen/hollow_lantern.png"
+
+[[images]]
+scale = 1
+sprite = "hollow_sign"
+out = "assets/gen/hollow_sign.png"
+
+[[images]]
+scale = 1
+sprite = "cap_basket_full"
+out = "assets/gen/cap_basket_full.png"
+
+[[images]]
+scale = 1
+sprite = "cap_basket_half"
+out = "assets/gen/cap_basket_half.png"
+
+[[images]]
+scale = 1
+sprite = "cap_basket_empty"
+out = "assets/gen/cap_basket_empty.png"
