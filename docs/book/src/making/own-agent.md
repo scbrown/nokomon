@@ -168,6 +168,7 @@ change their pictures, so you find out at once and not at the end.
 | The game asks for a code | it stands at the end of the address, after `#code=` |
 | The agent does nothing | look into its window. Perhaps it waits for your yes. If it has stopped listening, write there: "Listen to the player" |
 | It says "the workshop is not running" | the first window was closed. Start it again |
+| "Nobody is here to change the game right now" | no agent listens. Connect it as in step 4; what you wished for is written down and waits |
 | "the tests say no" | nothing is lost. Tell the agent: "Repair what the test names, and keep it again" |
 
 If that does not help, ask your agent: it can read this page, too.

@@ -398,7 +398,7 @@ def choose_base(project, home):
                           "Start it there, or give this copy a folder of its own with --home FOLDER")
         aside = home / f"before-{datetime.now():%Y%m%d-%H%M%S}"
         aside.mkdir()
-        for name in ("checkout", "keep", "changes.json"):
+        for name in ("checkout", "keep", "changes.json", "rooms"):
             if (home / name).exists():
                 (home / name).replace(aside / name)
         say(f"The copy of the project that was used before is gone. What the workshop had made of it is now in {aside}")
@@ -407,15 +407,22 @@ def choose_base(project, home):
     base = project.git("merge-base", present, checkout.head)
     if base == present:
         return present
-    count, unsaved = open_work(home, checkout)
+    # Other players may have rooms of their own, which began at the same version. The first one is the last to go on,
+    # so that this begins again if it is interrupted.
+    rooms = sorted(path.parent.parent for path in home.glob("rooms/*/checkout/.git"))
+    places = [(room, Checkout.beside(project, room / "checkout", "", present)) for room in rooms] + [(home, checkout)]
+    work = [(*open_work(*place), place[1].folder) for place in places]
+    count, unsaved = sum(count for count, _, _ in work), [str(where) for _, files, where in work if files]
     if count or unsaved:
-        what = f"{count} open change{'' if count == 1 else 's'}" if count else f"changed files in {folder}"
+        what = f"{count} open change{'' if count == 1 else 's'}" if count else f"changed files in {' and '.join(unsaved)}"
         say(f"There is a newer version of the project, but also {what}. So this goes on with the version from before.\n"
             "Keep or drop what is open, and start again to get the new one")
         return base
-    checkout.git("checkout", "--quiet", "-B", f"live/{datetime.now():%Y%m%d-%H%M%S}", present)
-    if (home / "changes.json").exists():  # All of them are kept or undone, and belong to the version from before.
-        (home / "changes.json").replace(home / f"changes-{datetime.now():%Y%m%d-%H%M%S}.json")
+    for place, checkout in places:
+        now = f"{datetime.now():%Y%m%d-%H%M%S}"
+        checkout.git("checkout", "--quiet", "-B", f"live/{now}" if place == home else f"live/{place.name}-{now}", present)
+        if (place / "changes.json").exists():  # All of them are kept or undone, and belong to the version from before.
+            (place / "changes.json").replace(place / f"changes-{now}.json")
     return present
 
 

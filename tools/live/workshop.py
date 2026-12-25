@@ -14,8 +14,10 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import hmac
+from http.cookies import CookieError, SimpleCookie
 import http.server
 import importlib.util
+import itertools
 import json
 import os
 from pathlib import Path
@@ -29,7 +31,7 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 sys.dont_write_bytecode = True  # keep the imports below from leaving a cache folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -39,7 +41,9 @@ import finding  # noqa: E402
 import keeping  # noqa: E402
 import pixels  # noqa: E402
 import resources  # noqa: E402
+import rooms  # noqa: E402
 import sockets  # noqa: E402
+import wishes  # noqa: E402
 from checkout import GEN, Checkout, GitError  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +55,9 @@ WRONG_CODES, WRONG_SECONDS = 5, 60
 MOST_PICTURES = 6  # in one answer
 # What the properties of a creature are called that show it.
 ART_PROPERTIES = {"battle_texture", "battle_idle", "battle_poses", "battle_motion", "face"}
+# An agent that only looks has not yet done anything about what the player said.
+LOOKS = {"games", "see", "state", "find", "changes", "listen"}
+COOKIE = "nokomon_player"
 
 
 class Refusal(Exception):
@@ -103,6 +110,7 @@ class Game:
 
     def __init__(self, line):
         self.line, self.number, self.hello = line, 0, {}
+        self.player, self.room = 1, None
         self.is_open = True
         self._asked, self._last = {}, 0
         self._lock = threading.Lock()
@@ -144,20 +152,23 @@ class Game:
             answered[0].set()
 
     def about(self):
-        return {"game": self.number, **{key: self.hello.get(key) for key in ("commit", "size", "touch")}}
+        return {"game": self.number, "player": self.player, **{key: self.hello.get(key) for key in ("commit", "size", "touch")}}
 
 
 class Room:
-    """One player or household: the games, the checkout with its changes, and the talk."""
+    """A checkout with its changes, the games that show them, and the talk. rooms.py has several of them."""
 
     def __init__(self, home, checkout, base, drawer, voice=None, godot=None, open_pull_request=keeping.open_pull_request,
-                 run_tests=keeping.run_tests):
+                 run_tests=keeping.run_tests, name=rooms.HOME, first=None):
+        # `first` is the room home, with which another one shares the numbers of the games and what is said.
+        self.name, self.house = name, None
         self.home, self.checkout, self.base, self.drawer = Path(home), checkout, base, drawer
         self.voice, self.godot = voice, godot
         self.open_pull_request, self.run_tests = open_pull_request, run_tests
-        self.games, self.spoke_last, self._joined = {}, None, 0
-        self.said, self.last_words, self.trouble = [], "", []
-        self.talk = threading.Condition()
+        self.games, self.heard_last = {}, None
+        self.numbers = first.numbers if first else itertools.count(1)
+        self.wishes = first.wishes if first else wishes.Wishes(self.home)
+        self.last_words, self.trouble = "", []
         self.work = threading.RLock()  # One change at a time.
         self.keeping = None
         self._list = self.home / "changes.json"
@@ -168,8 +179,7 @@ class Room:
     def join(self, game, hello):
         # Whoever joins between two changes gets both, and one that joins during a change waits for it.
         with self.work:
-            self._joined += 1
-            game.number, game.hello = self._joined, hello
+            game.number, game.hello, game.room = next(self.numbers), hello, self
             self.games[game.number] = game
             self._show([game], self._all_shown())
             if not game.is_open:
@@ -211,8 +221,8 @@ class Room:
             if told["game"] not in self.games:
                 raise Refusal(f"there is no game {told['game']}")
             return self.games[told["game"]]
-        if self.spoke_last in self.games:
-            return self.games[self.spoke_last]
+        if self.heard_last in self.games:
+            return self.games[self.heard_last]
         if not self.games:
             raise Refusal("no game is connected")
         return self.games[max(self.games)]
@@ -250,31 +260,46 @@ class Room:
             game.ask({"do": "say", "of": "you", "words": words, "ogg": ""})
         if not words:
             return
-        self.spoke_last, self.last_words = game.number, words
         if words.startswith("/"):
-            game.ask({"do": "say", "words": self._from_chat(words[1:]), "ogg": ""})
+            self.last_words = words
+            if answer := self._from_chat(words[1:], game):
+                game.ask({"do": "say", "words": answer, "ogg": ""})
             return
-        with self.talk:
-            self.said.append({"game": game.number, "words": words, "state": said.get("state") or {},
-                              "png": said.get("png") or ""})
-            self.talk.notify_all()
+        wish = self.wishes.add(self.name, game.player, game.number, words, said.get("state") or {}, said.get("png") or "")
+        if self.wishes.nobody_heard(wish):
+            game.ask({"do": "say", "words": rooms.NOBODY.format(wish["number"]), "ogg": ""})
 
-    def _from_chat(self, line):
+    @property
+    def said(self):
+        """What nobody has heard yet."""
+        return self.wishes.waiting([self.name])
+
+    def _from_chat(self, line, game):
         try:
             name, *words = shlex.split(line) or [""]
             if name in commands.COMMANDS and commands.COMMANDS[name].only_agents:
                 raise Refusal(f"/{name} is for agents")
-            return self.do(name, commands.parse(name, words)).short
+            told = commands.parse(name, words)
+            if any(word.name == "game" for word in commands.COMMANDS[name].words):
+                told.setdefault("game", game.number)
+            return (self.house or self).do(name, told, by=game).short
         except (*REFUSALS, ValueError) as error:
             return str(error)
 
     # --- The commands ---
 
-    def do(self, name, told, is_there=lambda: True):
-        """Run one command. `told` has been checked. `is_there` says whether somebody still waits."""
+    def do(self, name, told, is_there=lambda: True, by=None):
+        """Run one command. `told` has been checked. `is_there` says whether somebody still waits. `by` is the
+        game whose player asks for it in the chat; without one it is an agent."""
         if name == "listen":
             return self.listen(told, is_there)
+        if not by:
+            self.wishes.agent_is_in([self.name])
         answer = getattr(self, f"do_{name}")(told)
+        if not by:
+            self.wishes.agent_is_in([self.name])
+            if name not in LOOKS:
+                self.wishes.acted(self.name)
         if self.said:
             answer.data["unheard"] = len(self.said)
         return answer
@@ -679,82 +704,90 @@ class Room:
     # --- Talk ---
 
     def listen(self, told, is_there=lambda: True):
-        end = time.monotonic() + min(told.get("wait", 45), 3600)
-        with self.talk:
-            while not self.said:
-                left = end - time.monotonic()
-                if left <= 0 or not is_there():
-                    return Answer("nobody has said anything", said=None, next="call listen again")
-                self.talk.wait(min(left, 0.25))
-            if not is_there():
-                return Answer("", said=None)
-            said = self.said.pop(0)
-        answer = Answer(said["words"], [base64.b64decode(said["png"])], said=said["words"], game=said["game"], state=said["state"],
+        return self.heard(self.wishes.take(lambda: [self.name], min(told.get("wait", 45), 3600), is_there))
+
+    def heard(self, said):
+        """The answer for the agent who listens."""
+        if not said:
+            count = len(self.wishes.open())
+            return Answer("nobody has said anything", said=None, next="call listen again", **({"open_wishes": count} if count else {}))
+        self.heard_last, self.last_words = said["game"], said["words"]
+        answer = Answer(said["words"], [self.wishes.picture_of(said)], said=said["words"], wish=said["number"], at=said["at"],
+                        player=said["player"], game=said["game"], room=self.name, checkout=str(self.checkout.folder), state=said["state"],
                         open_changes=[self._line(change) for change in self._open()])
-        answer.give_back = lambda: self._say_again(said)
+        if said.get("promised"):
+            answer.data["next"] = (f"The player was told that this is written down. When it is done, or cannot be, call answer {said['number']}: "
+                                   "they hear it even if their game comes back only later")
+        answer.give_back = lambda: self.wishes.give_back(said)
         return answer
 
-    def _say_again(self, said):
-        with self.talk:
-            self.said.insert(0, said)
-            self.talk.notify_all()
-
-    def do_say(self, told):
+    def speak(self, game, words):
+        """Say it in this game. The answer has "with_voice"."""
         sound = b""
         if self.voice and hasattr(self.voice, "mouth"):
             try:
-                sound = self.voice.mouth(told["words"]) or b""
+                sound = self.voice.mouth(words) or b""
             except Exception as error:  # Without a voice the words still stand in the chat.
                 print(f"the mouth failed: {type(error).__name__}", file=sys.stderr)
+        return game.ask({"do": "say", "words": words, "ogg": base64.b64encode(sound).decode()}) | {"with_voice": bool(sound)}
+
+    def do_say(self, told):
         game = self._game(told)
-        self._asked(game, {"do": "say", "words": told["words"], "ogg": base64.b64encode(sound).decode()})
-        return Answer("said", game=game.number, with_voice=bool(sound))
+        answer = self.speak(game, told["words"])
+        if not answer["ok"]:
+            raise Refusal(f"the game says: {answer.get('why') or 'no'}")
+        return Answer("said", game=game.number, with_voice=answer["with_voice"])
 
 
 class Gate:
-    """Lets a game in by its code. Guessing is slow for everybody together."""
+    """Lets a game in by the code of its player. Guessing is slow for everybody together."""
 
-    def __init__(self, code):
+    def __init__(self, code, codes=None):
         self.code, self.wrong = code, []
+        self.codes = codes or (lambda: {1: code})  # number of the player -> code
         self._lock = threading.Lock()
 
-    def why_not(self, code):
+    def let_in(self, code):
+        """The number of the player and None, or None and why not."""
         with self._lock:
             now = time.monotonic()
             self.wrong = [at for at in self.wrong if now - at < WRONG_SECONDS]
             if len(self.wrong) >= WRONG_CODES:
-                return "too many wrong codes; wait a minute"
-            if hmac.compare_digest(str(code).encode(), self.code.encode()):
-                return None
+                return None, "too many wrong codes; wait a minute"
+            for player, right in self.codes().items():
+                if hmac.compare_digest(str(code).encode(), right.encode()):
+                    return player, None
             self.wrong.append(now)
-            return "wrong code"
+            return None, "wrong code"
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, room, gate, token, build, link=HERE / "game"):
-        self.room, self.gate, self.token = room, gate, token
+    def __init__(self, address, house, gate, token, build, link=HERE / "game"):
+        self.house, self.room, self.gate, self.token = house, house.home, gate, token
         self.build = Path(build).resolve() if build else None
         self.link = load_part(Path(link) / "add_to_build.py")
-        self.added = {}  # what the page of a game gets besides the build: name -> bytes
+        self.added = {}  # what the page of a player gets besides the build: number -> name -> bytes
         super().__init__(address, Handler)
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):
             super().handle_error(request, client_address)
 
-    def page(self):
-        """The page of the build with the link added. The build itself is not changed."""
+    def page(self, player=1):
+        """The page of the build with the link added, for one player. The build itself is not changed."""
         html = (self.build / "index.html").read_text(encoding="utf-8")
         if not self.link:
             raise Refusal("tools/live/game/add_to_build.py is not there, so the game cannot be linked")
         # With the code of the checkout, so that a page that is loaded again begins with the open changes.
-        checkout = self.room.checkout
+        room, page = self.house.room_of(player), self.house.page_of(player)
+        checkout = room.checkout
         with tempfile.TemporaryDirectory(prefix="nokomon-live-") as folder:
             checkout.copy_of(["src", "project.godot"], folder)  # without what somebody is just writing
-            self.added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", self.room.base))
-        return self.link.page(html, list(self.added), prefix="/live/")
+            added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", room.base), player=player, room=page)
+        self.added[player] = added
+        return self.link.page(html, list(added), prefix="/live/" if player == 1 else f"/live/{player}/")
 
 
 def load_part(path):
@@ -779,11 +812,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_arguments):
         pass
 
-    def _send(self, body, kind="application/json", status=200, keep=False):
+    def _send(self, body, kind="application/json", status=200, keep=False, more=()):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=600" if keep else "no-store")
+        for name, value in more:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -794,7 +829,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif path in ("", "index.html"):
             self._page()
         elif path.startswith("live/"):
-            added = self.server.added.get(path.removeprefix("live/"))
+            player, _, name = path.removeprefix("live/").rpartition("/")
+            added = self.server.added.get(int(player) if player.isdecimal() else 1, {}).get(name)
             self._send(added, "application/octet-stream") if added is not None else self.send_error(404)
         else:
             file = (self.server.build / path).resolve() if self.server.build else None
@@ -807,10 +843,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not self.server.build:
             self._send(b"The workshop is at work, but it was given no web build.", "text/plain", 404)
             return
+        player = self._player()
+        # The device remembers whose it is, so that the plain address is enough the next time.
+        remember = ("Set-Cookie", f"{COOKIE}={player}; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly")
         try:
-            self._send(self.server.page().encode(), "text/html; charset=utf-8")
+            self._send(self.server.page(player).encode(), "text/html; charset=utf-8", more=[remember])
         except (Refusal, ValueError) as error:
             self._send(str(error).encode(), "text/plain; charset=utf-8", 500)
+
+    def _player(self):
+        """Whose page it is: ?player=2, or as it was the last time on this device. It opens nothing, the code does."""
+        given = parse_qs(urlsplit(self.path).query).get("player", [])
+        try:
+            given += [cookie.value for name, cookie in SimpleCookie(self.headers.get("Cookie", "")).items() if name == COOKIE]
+        except CookieError:
+            pass
+        return next((number for number in self.server.house.codes() if str(number) in given[:1]), 1)
 
     # --- Games ---
 
@@ -828,30 +876,36 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.close_connection = True
         line = sockets.Socket(self.connection, self.rfile)
         self.connection.settimeout(10)
-        game, room = Game(line), self.server.room
+        game, house = Game(line), self.server.house
         try:
             hello = json.loads(line.receive() or "{}").get("hello")
             if not isinstance(hello, dict):
                 line.close(4000, "say hello first")
                 return
-            why = self.server.gate.why_not(hello.pop("code", ""))
+            player, why = self.server.gate.let_in(hello.pop("code", ""))
             if why:
                 line.close(4001, why)
                 return
+            # A page of somebody else, or of a room that the player has left, holds other changes and another save.
+            if hello.get("room") and hello["room"] != house.page_of(player):
+                line.close(rooms.ANOTHER_PAGE, str(player))
+                return
+            game.player, game.room = player, house.room_of(player)
             # A silent line is asked every 20 seconds; whoever does not answer is gone.
             self.connection.settimeout(60)
             threading.Thread(target=self._keep_awake, args=(game,), daemon=True).start()
-            threading.Thread(target=room.join, args=(game, hello), daemon=True).start()
+            threading.Thread(target=house.join, args=(game, hello), daemon=True).start()
             while (text := line.receive()) is not None:
                 message = json.loads(text)
                 if isinstance(message, dict):
-                    room.hear(game, message)
+                    game.room.hear(game, message)
         except (ConnectionError, TimeoutError, OSError):
             pass
         except ValueError:
             line.close(1007, "this is no JSON")
         finally:
-            room.leave(game)
+            if game.room:
+                game.room.leave(game)
 
     @staticmethod
     def _keep_awake(game):
@@ -879,7 +933,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         answer = None
         try:
             told = commands.checked(name, json.loads(self.rfile.read(size) or b"{}"))
-            answer = self.server.room.do(name, told, self._is_there)
+            answer = self.server.house.do(name, told, self._is_there)
             packed = answer.packed()
         except (*REFUSALS, ValueError) as error:
             packed = {"ok": False, "why": str(error)}
@@ -901,7 +955,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return False
 
 
-def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", **more):
+def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", name=rooms.HOME, first=None, **more):
     home = Path(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     project = Checkout(project)
@@ -910,13 +964,17 @@ def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", **more):
     shutil.rmtree(home / "build_scripts", ignore_errors=True)
     (home / "build_scripts").mkdir()
     project.copy_of(["scripts"], home / "build_scripts", base)
-    return Room(home, checkout, base, drawing.Drawer(pxl, home / "build_scripts/scripts"), **more)
+    room = Room(home, checkout, base, drawing.Drawer(pxl, home / "build_scripts/scripts"), name=name, first=first, **more)
+    # Another room begins where the build was made, without the changes of this one.
+    room.another = lambda name: make_room(home / "rooms" / name, project.folder, base, pxl, name, room, **more | {"voice": room.voice})
+    return room
 
 
 def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game"):
     token = private_text(room.home / "token", lambda: secrets.token_urlsafe(32))
     code = private_text(room.home / "code", lambda: f"{secrets.randbelow(10000):04}")
-    server = Server((address, port), room, Gate(code), token, build, link)
+    house = rooms.House(room, code, Answer, Refusal)
+    server = Server((address, port), house, Gate(code, house.codes), token, build, link)
     (room.home / "port").write_text(f"{server.server_port}\n")
     return server
 

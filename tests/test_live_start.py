@@ -198,6 +198,20 @@ class WhereItBegins(SmallProject):
         self.news()
         self.assertIn("changed files", self.base()[1])
 
+    def test_all_rooms_go_on_together(self):
+        first = git(self.project, "rev-parse", "HEAD")
+        apart = self.open_room().another("player-2")
+        newer = self.news()
+        apart.do("set", commands.checked("set", {"file": "puddle", "property": "attack", "value": "14"}))
+        base, said = self.base()
+        self.assertEqual(base, first, "somebody else has something open")
+        self.assertIn("1 open change", said)
+        apart.do("undo", {})
+        self.assertEqual(self.base(), (newer, ""))
+        for folder in (self.home, self.home / "rooms/player-2"):
+            self.assertEqual(git(folder / "checkout", "rev-parse", "HEAD"), newer)
+        self.assertEqual(self.open_room().another("player-2").changes, [])
+
     def test_another_copy_of_the_project(self):
         self.open_room()
         other = self.work / "other"
