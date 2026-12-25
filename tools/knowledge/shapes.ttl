@@ -1,0 +1,37 @@
+# What must be true of the project. "nokomon-know holes" checks it, and so does whoever loads
+# the pendant. A shape without a rule only says that this kind of thing exists.
+
+@prefix n: <urn:nokomon:v:> .
+@prefix code: <https://w3id.org/intigraph/camayoc/code-entities/ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+n:CreatureShape a sh:NodeShape ;
+    sh:targetClass n:Creature ;
+    sh:property [ sh:path n:picture ; sh:minCount 1 ; sh:message "a creature without a picture" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "a creature without a name" ] ;
+    sh:property [ sh:path n:affinity ; sh:minCount 1 ; sh:message "a creature without an affinity" ] .
+
+# Whatever is named has to be there. What is not there has no kind.
+n:NamedShape a sh:NodeShape ;
+    sh:targetObjectsOf n:uses, n:picture, n:drawnBy, n:palette, n:in, n:means, n:affinity,
+        n:secondary_affinity, n:strong_against, n:resists, n:trait_id, n:temper, n:evolves_to,
+        n:adaptation_id, n:creature, n:species, n:status, n:learnset, n:fact ;
+    sh:property [ sh:path rdf:type ; sh:minCount 1 ; sh:message "named, but not there" ] .
+
+n:WordShape a sh:NodeShape ;
+    sh:targetClass n:Word ;
+    sh:property [ sh:path n:means ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "one word for two things" ] .
+
+# An ID or the name of a drawing that stands in two files.
+n:OnceShape a sh:NodeShape ;
+    sh:targetClass n:Adaptation, n:Affinity, n:Creature, n:Decision, n:Encounter, n:Item, n:Move,
+        n:Recruitment, n:Spawn, n:Spirit, n:Status, n:Temper, n:Trait, n:Sprite, n:Composition,
+        n:Variant, n:Palette, n:Animation ;
+    sh:property [ sh:path n:in ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "one name in two files" ] .
+
+n:PlacedShape a sh:NodeShape ;
+    sh:targetClass n:Figure, n:Place, n:SaveFact, n:Text, n:Passage, n:Test, n:File, n:Picture,
+        n:Sound, n:Font, n:Drawing, code:CodeModule, code:CodeSymbol, code:Document, code:Section ;
+    sh:property [ sh:path n:where ; sh:minCount 1 ; sh:message "a fact without a place" ] .

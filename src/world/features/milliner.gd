@@ -134,8 +134,9 @@ func mark_over(player_position: Vector2) -> Vector2:
 
 func interact(player_position: Vector2) -> bool:
 	if _is_with_milliner(player_position):
-		_person.play("idle_" + _towards(player_position - FEET))
-		_talk()
+		look_at_place(player_position)
+		if not world.get_node("Remembrance").keeps_silent(&"milliner"):
+			_talk()
 		return true
 	var material := _find_near(player_position)
 	if material.is_empty():
@@ -146,6 +147,10 @@ func interact(player_position: Vector2) -> bool:
 
 func blocks(position_value: Vector2) -> bool:
 	return TABLE_BASE.has_point(position_value)
+
+
+func look_at_place(place: Vector2) -> void:
+	_person.play("idle_" + _towards(place - FEET))
 
 
 func _is_with_milliner(player_position: Vector2) -> bool:
@@ -180,6 +185,9 @@ func _look_at(material: StringName) -> void:
 
 
 func _talk() -> void:
+	var remembered: PackedStringArray = world.get_node("Remembrance").words_for(&"milliner")
+	if not remembered.is_empty():
+		await dialogue.say(SPEAKER, remembered)
 	var piece := Millinery.making(session)
 	if Millinery.is_ready(session):
 		_hand_over()

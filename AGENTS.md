@@ -10,6 +10,10 @@ new direction.
 The project is in preproduction. Prefer small, reviewable decisions and playable
 prototypes over speculative systems or large amounts of content.
 
+Ask first, then search: `tools/knowledge/nokomon-know find the hat of the porter` names the
+file and the line, and `nokomon-know ask` lists ready questions, such as what draws a thing,
+what uses it and which tests hold it. See [`tools/knowledge/README.md`](tools/knowledge/README.md).
+
 ## Working with the user
 
 - Collaborate on the game as a creative and technical partner. Explain important

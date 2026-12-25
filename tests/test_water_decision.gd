@@ -215,8 +215,10 @@ func _hear_everyone(main: Main) -> Array[String]:
 	var lines: Array[String] = []
 	for id: String in PEOPLE:
 		var heard := await _talk(main, PEOPLE[id])
-		_expect(heard.size() == 1, "%s says one line: %s" % [id, heard])
-		lines.append(" ".join(heard))
+		# Once there is something to remember they begin with that, see Remembrance.
+		var remembers := Remembrance.is_told(StringName(id.to_lower()), main.session)
+		_expect(heard.size() == 1 or (heard.size() > 1 and remembers), "%s says one line: %s" % [id, heard])
+		lines.append(heard[-1] if not heard.is_empty() else "")
 	return lines
 
 
