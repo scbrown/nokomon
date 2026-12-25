@@ -164,6 +164,22 @@ have to be exact and must be undone one by one.
 graph the same save took 159 milliseconds through the command, and the reader for the browser would nearly double what a player has to download. But
 the workshop can read a save into the graph for a moment, to answer questions such as "which decisions led here".
 
+### The same knowledge for players
+
+The book teaches the game, and a player who is stuck wants one answer and not a chapter. So the graph also holds the
+part of the book that is for players, and answers questions from it: "how do I calm a creature", "why does it not
+follow me", "where was the pond".
+
+- **Nothing is given away.** Every answer knows from which moment on it may be told. The pages under "This gives something
+  away" are only used for what the save already knows; for everything else there is a hint, and the player decides whether to
+  hear more.
+- **In three places:** in the book on the web as a question field; in the Field Journal of the game as "Ask"; and by
+  voice, when an agent is connected in the workshop.
+- **Without Quipu in the download.** The questions and answers are made from the graph when the game is built, as a small file.
+  Only the workshop and the book ask the graph itself.
+- **Every answer names its page**, so that the book stays the one place where it is written. A question that finds no answer
+  says so. It invents nothing.
+
 ## Packs: changes that others can play
 
 Not every good idea belongs in the game itself. Somebody makes a snowed-in Brassleaf, or gives all creatures hats: that is
