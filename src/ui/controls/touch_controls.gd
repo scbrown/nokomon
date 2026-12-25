@@ -72,6 +72,11 @@ func _ready() -> void:
 	hide()
 
 
+## Where the button for this action lies on the screen.
+func button_rect(action: StringName) -> Rect2:
+	return _buttons[action].get_global_rect()
+
+
 ## Only here do they appear, so the tap that ends a talk cannot also press them.
 func _process(delta: float) -> void:
 	var by_touch := Prompts.device == Prompts.Device.TOUCH

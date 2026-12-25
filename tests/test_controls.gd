@@ -14,6 +14,7 @@ const GAMEPAD_BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"move_left": JOY_BUTTON_DPAD_LEFT, &"move_right": JOY_BUTTON_DPAD_RIGHT,
 	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
 	&"ui_left": JOY_BUTTON_DPAD_LEFT, &"ui_right": JOY_BUTTON_DPAD_RIGHT,
+	&"report": JOY_BUTTON_BACK,
 }
 ## Around the clinic to its door, where the last step up leads in.
 const TO_CLINIC: Array[Vector2] = [Vector2(470, 500), Vector2(470, 820), Vector2(634, 820), Vector2(634, 780)]
@@ -272,6 +273,10 @@ func _test_gamepad_actions() -> void:
 			Input.flush_buffered_events()
 			_expect(not Input.is_action_pressed(action), "gamepad %d: %s let go" % [device, action])
 			await _settle()
+			if action == &"report":
+				_expect(BugReporter.is_open(), "gamepad %d: Back opens the report" % device)
+				await _button(JOY_BUTTON_B)
+				_expect(not BugReporter.is_open(), "gamepad %d: B closes it" % device)
 		for way: Vector2 in WAYS.values():
 			_send_stick(JOY_AXIS_LEFT_X, way.x, device)
 			_send_stick(JOY_AXIS_LEFT_Y, way.y, device)
@@ -317,7 +322,7 @@ func _test_gamepad_names() -> void:
 		Prompts.Gamepad.NINTENDO: "LEFT STICK  MOVE    B  INTERACT    X  SATCHEL    Y  PARTY    +  PAUSE",
 		Prompts.Gamepad.HANDHELD: "LEFT STICK  MOVE    A  INTERACT    Y  SATCHEL    X  PARTY    MENU  PAUSE",
 	}
-	await _button(JOY_BUTTON_BACK)
+	await _button(JOY_BUTTON_LEFT_STICK)
 	await _name_all_keys()
 	for printed: Prompts.Gamepad in names:
 		Prompts.gamepad_used = printed
@@ -331,11 +336,11 @@ func _test_gamepad_names() -> void:
 			_expect(not Prompts.PRINTED[printed].get(button, Prompts.BUTTON_NAMES[button]).is_empty(), "button %d has a name" % button)
 	# The next button comes from another gamepad, which prints the usual letters.
 	Prompts.gamepad_used = Prompts.Gamepad.PLAYSTATION
-	_send_button(JOY_BUTTON_BACK, true, 1)
-	_send_button(JOY_BUTTON_BACK, false, 1)
+	_send_button(JOY_BUTTON_LEFT_STICK, true, 1)
+	_send_button(JOY_BUTTON_LEFT_STICK, false, 1)
 	await _settle()
 	_expect_text(main.prompt, names[Prompts.Gamepad.LETTERS])
-	await _button(JOY_BUTTON_BACK)
+	await _button(JOY_BUTTON_LEFT_STICK)
 
 
 ## Whoever tries the arrow keys first walks as well, and the prompts still name one set only.
@@ -418,7 +423,7 @@ func _test_controls_on_screen() -> void:
 		_expect(not touch.visible, "a key hides the controls")
 		await _tap(Vector2(640, 100))
 		_expect(touch.visible, "a touch shows them")
-		await _button(JOY_BUTTON_BACK)
+		await _button(JOY_BUTTON_LEFT_STICK)
 		_expect(not touch.visible, "a gamepad button hides them")
 		await _tap(Vector2(640, 100))
 		await _name_all_keys()

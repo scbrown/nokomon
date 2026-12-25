@@ -174,10 +174,29 @@ func _test_form_of_a_report() -> void:
 	_expect(reporter.form._along.text in [ReportForm.GOES_ALONG, ReportForm.WITHOUT_PICTURE], "one line says what goes along")
 	_expect(reporter.form.field.max_length == ReportFormat.MOST_WORDS, "the field takes 1000 letters")
 	_expect(not reporter.form.send_button.visible, "no Send without an address")
+	_test_book_has_the_form(report)
 	await _key(KEY_ESCAPE)
 	_expect(not BugReporter.is_open() and not paused, "Escape goes back to the game")
 	_expect(not _main.pause.visible, "and opens nothing else")
 	_expect(_main.world.player.input_enabled, "the player walks again")
+
+
+## Every field the game writes is in the form that the book fixes, and the book's kinds of
+## step are those the game knows.
+func _test_book_has_the_form(report: Dictionary) -> void:
+	var page := FileAccess.get_file_as_string("res://docs/book/src/making/bug-reports.md")
+	var form := page.get_slice("<!-- report form -->", 1).get_slice("<!-- end of report form -->", 0)
+	_expect(not form.is_empty(), "the book has the form")
+	for key: String in report:
+		_expect(form.contains('"%s":' % key), "the book has %s" % key)
+		if report[key] is Dictionary and key != "start" and key != "now":
+			for inner: String in report[key]:
+				_expect(form.contains('"%s":' % inner), "the book has %s.%s" % [key, inner])
+	for key: String in ["kind", "save", "tick", "battle"]:
+		_expect(form.contains('"%s":' % key), "the book has start.%s" % key)
+	for kind: String in ReportFormat.STEPS:
+		_expect(page.contains("`%s`" % kind), "the book names the step %s" % kind)
+	_expect(form.contains('"version": %d' % SaveData.VERSION), "and the save version %d" % SaveData.VERSION)
 
 
 func _test_every_way_in() -> void:
@@ -288,6 +307,7 @@ func _test_upright_and_wide() -> void:
 		for control: Control in [_main.touch_controls._ring] + _main.touch_controls._buttons.values():
 			_expect(not control.get_global_rect().intersects(button), "%s: it covers no control: %s" % [size, control.get_global_rect()])
 		_expect(not _main.prompt.get_global_rect().intersects(button), "%s: nor the keys: %s" % [size, _main.prompt.get_global_rect()])
+		_expect(not _main.notice.get_global_rect().intersects(button), "%s: nor the guide's line: %s" % [size, _main.notice.get_global_rect()])
 		await _open_by(_key.bind(KEY_F8), "F8 %s" % size)
 		await _settle()
 		var panel := reporter.form._panel.get_global_rect()

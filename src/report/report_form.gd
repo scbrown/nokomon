@@ -12,6 +12,8 @@ const GOES_ALONG := "Goes along: the state of the game, the last minutes of pres
 const WITHOUT_PICTURE := "Goes along: the state of the game and the last minutes of presses."
 const PLACEHOLDER := "What happened? (you may leave this empty)"
 const SHADE := Color(0.04, 0.09, 0.08, 0.78)
+## The ink of the theme's fields, lighter, so that it reads as a hint on their paper.
+const HINT_INK := Color(0.16862746, 0.12941177, 0.105882354, 0.6)
 const WIDTH := 760
 const UPRIGHT_WIDTH := 640
 
@@ -97,6 +99,7 @@ func _build() -> void:
 	field.name = "Words"
 	field.max_length = ReportFormat.MOST_WORDS
 	field.placeholder_text = PLACEHOLDER
+	field.add_theme_color_override("font_placeholder_color", HINT_INK)
 	field.virtual_keyboard_enabled = true
 	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	field.custom_minimum_size.y = FingerSize.least(self, 56)

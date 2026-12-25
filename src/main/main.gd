@@ -99,6 +99,7 @@ func _ready() -> void:
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
 	BugReporter.describe = _describe_for_report
+	BugReporter.touch_pause = touch_controls.button_rect.bind(&"pause")
 	battle._chosen.connect(BugReporter.note_battle)
 	BugReporter.begin("load" if has_continued else "new_game", session.snapshot(world.player.position))
 

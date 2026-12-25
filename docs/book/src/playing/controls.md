@@ -15,6 +15,7 @@ screen always name what you used last.
 | Go back | Escape | B | the BACK button |
 | Turn a page, change the pocket | Q and E | LB and RB | tap the page |
 | Sort the satchel | S | Start | the SORT button |
+| [Something is wrong](reporting.md) | F8 | Back | the small ! at the top left |
 
 The letters of the gamepad are those of an Xbox gamepad. On others the button in the same *place*
 does the same, and the game shows the name that is printed on it. A mouse works in every menu.

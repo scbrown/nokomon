@@ -15,6 +15,7 @@
 - [The satchel and what one wears](playing/satchel.md)
 - [The Field Journal](playing/journal.md)
 - [Saving](playing/saving.md)
+- [Something is wrong](playing/reporting.md)
 
 # This gives something away
 
@@ -72,6 +73,7 @@
 - [Data and code](making/data.md)
   - [Engine, session and facts](making/engine.md)
   - [Saves](making/saves.md)
+  - [Bug reports and their replay](making/bug-reports.md)
   - [Features of the world](making/features.md)
   - [Screens, input and prompts](making/screens.md)
   - [Map](making/map.md)

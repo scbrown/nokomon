@@ -23,6 +23,9 @@ const SHRINKS := 4
 static var current: BugReporter
 ## Returns what the game knows of this moment: {"place", "now", "screen"}, see Main.
 static var describe := Callable()
+## Returns the place of the touch pause button, which the small button stands below, or an
+## empty Rect2 where there is none.
+static var touch_pause := Callable()
 ## Set by the replay tool: no window opens and nothing is recorded twice.
 static var is_replaying := false
 
@@ -120,6 +123,8 @@ func _input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	touch_button.visible = not form.visible and not is_replaying and Prompts.device == Prompts.Device.TOUCH
+	if touch_button.visible:
+		_place_touch_button()
 	var focus := get_viewport().gui_get_focus_owner()
 	if not (focus is LineEdit or focus is TextEdit):
 		_typing_noted = false
@@ -318,14 +323,27 @@ func _on_closed() -> void:
 # --- By touch ---
 
 
-## Small, in the corner above the left, where no screen has anything; only after a touch.
+## Beside the pause button of touch, where no control and no line of the HUD is: to its left
+## in a wide window, below it in an upright one, where the guide's line reaches further.
+## Without that button in the top right corner.
+func _place_touch_button() -> void:
+	var pause: Rect2 = touch_pause.call() if touch_pause.is_valid() else Rect2()
+	if pause.has_area() and Upright.is_upright(get_viewport().get_visible_rect().size):
+		touch_button.position = Vector2(pause.get_center().x - BUTTON_SIZE.x / 2.0, pause.end.y + BUTTON_MARGIN).round()
+	elif pause.has_area():
+		touch_button.position = Vector2(pause.position.x - BUTTON_SIZE.x - BUTTON_MARGIN, pause.get_center().y - BUTTON_SIZE.y / 2.0).round()
+	else:
+		touch_button.position = Vector2(get_viewport().get_visible_rect().size.x - BUTTON_SIZE.x - BUTTON_MARGIN, BUTTON_MARGIN)
+
+
+## Small, and only after a touch.
 func _add_touch_button() -> void:
 	touch_button = Button.new()
 	touch_button.name = "SomethingIsWrong"
 	touch_button.text = "!"
 	touch_button.tooltip_text = ReportForm.TITLE
 	touch_button.focus_mode = Control.FOCUS_NONE
-	touch_button.modulate.a = 0.55
+	touch_button.modulate.a = 0.85
 	touch_button.size = BUTTON_SIZE
 	touch_button.position = Vector2.ONE * BUTTON_MARGIN
 	touch_button.pressed.connect(open_report)
