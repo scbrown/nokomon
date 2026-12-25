@@ -297,9 +297,10 @@ func _check_cards(turn: int) -> void:
 		var able := party.filter(func(fighter: BattleFighter) -> bool: return fighter.can_fight()).size()
 		if _screen._parties[OPPONENT_SIDE].size() > 1:
 			_expect(card.all == party.size() and card.left == able, "turn %d: side %d has %d of %d left, the card says %d of %d" % [turn, side, able, party.size(), card.left, card.all])
-			_expect(card._tags.get_node_or_null("Left") != null, "turn %d: side %d shows it" % [turn, side])
+			var bright := card._marks.get_children().filter(func(mark: Control) -> bool: return mark.modulate.a > 0.9).size()
+			_expect(card._marks.get_child_count() == party.size() and bright == able, "turn %d: side %d shows it on the card" % [turn, side])
 		else:
-			_expect(card._tags.get_node_or_null("Left") == null, "turn %d: against one alone nobody counts" % turn)
+			_expect(card._marks.get_child_count() == 0, "turn %d: against one alone nobody counts" % turn)
 
 
 func _shown_hp(side: int) -> int:

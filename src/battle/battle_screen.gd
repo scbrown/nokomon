@@ -412,9 +412,9 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 				_show_rival(tween)
 
 
+## Against one alone nobody counts, also when the card counted in the battle before.
 func _show_left(side: int) -> void:
-	if _shows_left:
-		cards[side].set_left(_left[side], _parties[side].size())
+	cards[side].set_left(_left[side], _parties[side].size() if _shows_left else 0)
 
 
 static func _able(creatures: Array[CreatureInstance]) -> int:

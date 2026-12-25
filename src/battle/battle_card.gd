@@ -8,9 +8,14 @@ const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF
 const TAG_HEIGHT := 18.0
 ## Between two tags, and between two rows of them.
 const TAG_GAP := 2.0
-## The marks for how many are left, and the room between them.
-const LEFT_MARK := 6
-const LEFT_GAP := 3
+## The marks for how many are left, and the room between them. They stand on the card's rim:
+## the player's on the top one at the right, above the level, and the opponent's on the
+## bottom one under the bar. Old and larger cards both keep these places free, so no tag,
+## status or stage can push them away.
+const LEFT_MARK := 5
+const LEFT_GAP := 2
+## The leaf at the right of the card, where no mark goes.
+const LEAF := 30.0
 
 var hp_bar: BattleHpBar
 var status: StringName
@@ -31,6 +36,7 @@ var _level: Label
 var _hp_text: Label
 var _affinities: Control
 var _tags: Control
+var _marks: Control
 
 
 ## `rect` is the frame. The affinities stick out to its left; status and stages
@@ -52,6 +58,8 @@ func _init(side: int, rect: Rect2) -> void:
 		_hp_text = BattleArt.text(self, "", Vector2(22, 36), BattleArt.CREAM)
 	_affinities = _layer()
 	_tags = _layer()
+	_marks = _layer()
+	_marks.name = "Left"
 	place_tags(Rect2(position + Vector2(18, -20 if _is_player else 42), Vector2(INF, TAG_HEIGHT)), _is_player)
 
 
@@ -104,7 +112,31 @@ func set_fresh(fresh: bool) -> void:
 func set_left(still: int, of_all: int) -> void:
 	left = still
 	all = of_all
-	_show_tags()
+	_show_marks()
+
+
+## A mark for each of its side, bright for those who can still battle. None for one alone.
+func _show_marks() -> void:
+	_clear(_marks)
+	if all <= 1:
+		return
+	var width := all * (LEFT_MARK + LEFT_GAP) - LEFT_GAP
+	var at := Vector2(size.x - LEAF - width, 0) if _is_player else Vector2(22, size.y - LEFT_MARK)
+	for index in all:
+		var mark := ColorRect.new()
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.color = BattleArt.INK
+		mark.position = at + Vector2(index * (LEFT_MARK + LEFT_GAP), 0)
+		mark.size = Vector2.ONE * LEFT_MARK
+		var inside := ColorRect.new()
+		inside.mouse_filter = MOUSE_FILTER_IGNORE
+		inside.color = BattleArt.BRASS if _is_player else BattleArt.CREAM
+		inside.position = Vector2.ONE
+		inside.size = Vector2.ONE * (LEFT_MARK - 2)
+		mark.add_child(inside)
+		# Those who cannot battle any more are only a shadow of a mark.
+		mark.modulate.a = 1.0 if index < left else 0.35
+		_marks.add_child(mark)
 
 
 ## Left to right in rows as wide as the room. Where they would need more rows than the room
@@ -134,8 +166,6 @@ func _show_tags() -> void:
 ## Each with its words, its color and maybe a picture. `short`: the status without words.
 func _tags_to_show(short: bool) -> Array[Dictionary]:
 	var tags: Array[Dictionary] = []
-	if all > 1:
-		tags.append({"words": "", "color": BattleArt.CREAM, "marks": all})
 	if is_fresh:
 		tags.append({"words": "FRESH", "color": BattleArt.CREAM})
 	if not status.is_empty():
@@ -164,8 +194,6 @@ func _rows_of(tags: Array[Dictionary]) -> Array[int]:
 
 
 func _width_of(tag: Dictionary) -> float:
-	if tag.has("marks"):
-		return 6 + int(tag.marks) * (LEFT_MARK + LEFT_GAP) - LEFT_GAP + 6
 	var before := 22.0 if tag.has("icon") else 6.0
 	var words: String = tag.words
 	if words.is_empty():
@@ -176,16 +204,7 @@ func _width_of(tag: Dictionary) -> float:
 ## Returns the room it takes.
 func _add_tag(at: Vector2, tag: Dictionary) -> float:
 	var width := _width_of(tag)
-	var frame := BattleArt.frame(_tags, "status_tag", Rect2(at, Vector2(width, TAG_HEIGHT)))
-	if tag.has("marks"):
-		frame.name = "Left"
-		for index in int(tag.marks):
-			var mark := ColorRect.new()
-			mark.mouse_filter = MOUSE_FILTER_IGNORE
-			mark.color = tag.color if index < left else Color(tag.color, 0.25)
-			mark.position = at + Vector2(6 + index * (LEFT_MARK + LEFT_GAP), (TAG_HEIGHT - LEFT_MARK) / 2.0)
-			mark.size = Vector2.ONE * LEFT_MARK
-			_tags.add_child(mark)
+	BattleArt.frame(_tags, "status_tag", Rect2(at, Vector2(width, TAG_HEIGHT)))
 	if tag.has("icon"):
 		BattleArt.picture(_tags, tag.icon, at + Vector2(3, 1))
 	if not (tag.words as String).is_empty():

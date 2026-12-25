@@ -11,6 +11,8 @@ const Finger := preload("res://tests/fixtures/finger.gd")
 const WINDOWS: Array[Vector2i] = [Vector2i(844, 390), Vector2i(667, 375), Vector2i(1280, 720), Vector2i(390, 844), Vector2i(720, 1280)]
 ## The size of the letters in screen pixels, at the least: about twice the height of a capital.
 const LEAST := 14.0
+## How high a capital is, of the size of the letters; a little more, to be safe.
+const CAPITAL := 1.0
 const LONG_TALK := "My mother carried water up from the river all summer, and the garden still went brown. Tonight she can stop."
 const OPTIONS: Array[PackedStringArray] = [
 	["Not yet", "Yes, back to the pool"],
@@ -178,16 +180,70 @@ func _test_tags(battle: BattleScreen) -> void:
 		card.set_status(longest.id)
 		for stat in BattleCard.STAT_NAMES:
 			card.set_stage(stat, -6)
-	await _frames(2)
-	_expect_apart(battle, "the commands")
-	battle._open_techniques()
-	await _frames(2)
-	_expect_apart(battle, "the techniques")
-	battle._open_replacements()
-	await _frames(2)
-	_expect_apart(battle, "who comes in")
-	battle._open_commands()
-	await _frames(2)
+	# And the marks of a full match, for six of whom three are left, then all six.
+	for still: int in [3, 6]:
+		for card in battle.cards:
+			card.set_left(still, 6)
+		await _frames(2)
+		for card in battle.cards:
+			_expect_marks_free(card, still)
+		_expect_apart(battle, "the commands")
+		battle._open_techniques()
+		await _frames(2)
+		_expect_apart(battle, "the techniques")
+		battle._open_replacements()
+		await _frames(2)
+		_expect_apart(battle, "who comes in")
+		battle._open_commands()
+		await _frames(2)
+	for card in battle.cards:
+		card.set_left(0, 0)
+
+
+## The marks of how many are left stand on the card itself, all of them, and lie on nothing
+## of it: not on the name, the level, the HP, the bar, the medallions or the leaf.
+func _expect_marks_free(card: BattleCard, still: int) -> void:
+	var what := "%s: the %s marks" % [_where, "player's" if card._is_player else "opponent's"]
+	var marks: Array[Rect2] = []
+	var bright := 0
+	for mark: Control in card._marks.get_children():
+		marks.append(Finger.place_of(mark))
+		bright += int(mark.modulate.a > 0.9 and mark.visible)
+	_expect(marks.size() == 6, "%s: all six are there: %d" % [what, marks.size()])
+	_expect(bright == still, "%s: %d of them bright: %d" % [what, still, bright])
+	var parts: Dictionary[String, Rect2] = {
+		"the name": _ink_of(card._name),
+		"the level": _ink_of(card._level),
+		"the bar": Finger.place_of(card.hp_bar),
+	}
+	if card._hp_text != null:
+		parts["the HP"] = _ink_of(card._hp_text)
+	for index in card._affinities.get_child_count():
+		parts["medallion %d" % index] = Finger.place_of(card._affinities.get_child(index))
+	var place := Finger.place_of(card)
+	var scale := place.size.x / card.size.x
+	parts["the leaf"] = Rect2(place.end.x - BattleCard.LEAF * scale, place.position.y, BattleCard.LEAF * scale, place.size.y)
+	for mark in marks:
+		_expect(place.grow(0.5).encloses(mark), "%s: %s is on the card %s" % [what, mark, place])
+		for name: String in parts:
+			_expect(not mark.intersects(parts[name]), "%s: %s lies on %s %s" % [what, mark, name, parts[name]])
+
+
+## Where a label's letters are, in pixels of the window: as wide as its words, from the top
+## of a capital to the foot of the line.
+func _ink_of(label: Label) -> Rect2:
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var line := font.get_height(size)
+	var above := 0.0
+	if label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER:
+		above = maxf(0.0, (label.size.y - line) / 2.0)
+	elif label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
+		above = maxf(0.0, label.size.y - line)
+	var top := above + font.get_ascent(size) - CAPITAL * size
+	var left := label.size.x - width if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else 0.0
+	return label.get_global_transform_with_canvas() * Rect2(Vector2(left, top), Vector2(width, above + line - top))
 
 
 func _expect_apart(battle: BattleScreen, open: String) -> void:
@@ -195,9 +251,9 @@ func _expect_apart(battle: BattleScreen, open: String) -> void:
 	var sides: Array[Array] = []
 	for card in battle.cards:
 		var parts: Array[Rect2] = [Finger.place_of(card)]
-		for layer: Control in [card._tags, card._affinities]:
+		for layer: Control in [card._tags, card._affinities, card._marks]:
 			for part: Control in layer.get_children():
-				if part is NinePatchRect or layer == card._affinities:
+				if part is NinePatchRect or layer != card._tags:
 					parts.append(Finger.place_of(part))
 		sides.append(parts)
 	var others: Dictionary[String, Rect2] = {
