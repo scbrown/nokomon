@@ -13,7 +13,9 @@ func _init() -> void:
 	quit(1 if failures else 0)
 
 
-## As much as the move heals in a battle, all its turns together.
+## As much as the move heals in a battle, all its turns together. Warm Place counts with the
+## quarter that it restores to its user. What it leaves for whoever comes in next belongs to a
+## change of places, and there is none between battles.
 func _test_shares() -> void:
 	var shares := {}
 	for move in ContentCatalog.moves():
