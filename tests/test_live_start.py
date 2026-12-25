@@ -192,6 +192,19 @@ class WhereItBegins(SmallProject):
         self.assertTrue((room.checkout.folder / "news.txt").exists())
         self.assertEqual(room.changes, [])
 
+    def test_a_newer_project_says_where_the_kept_file_is(self):
+        def nobody(*_arguments):
+            raise keeping.NoAccount("nobody is logged in")
+        self.open_room(open_pull_request=nobody)
+        self.do("set", file="puddle", property="attack", value="14")
+        file = self.do("keep").data["keep"]["file"]
+        newer = self.news()
+        base, said = self.base()
+        self.assertEqual(base, newer)
+        self.assertIn(file, said)
+        self.assertTrue(Path(file).is_file())
+        self.assertEqual(self.base(), (newer, ""), "once is enough")
+
     def test_a_file_that_somebody_is_changing_is_not_lost(self):
         self.open_room()
         (self.home / "checkout/src/world/rain.gd").write_text("extends Node\n")
@@ -339,6 +352,15 @@ class KeepForEverybody(SmallProject):
         self.assertIn("no open change", str(self.refused("keep")))
         self.assertEqual(self.do("keep", changes=[1, 2]).data["keep"]["pull_request"], "https://example.com/pull/1")
         self.assertIn("kept", str(self.refused("undo", change=1)))
+
+    def test_the_file_of_one_change_has_its_title(self):
+        self.open_room(open_pull_request=self.without_account())
+        self.do("set", file="puddle", property="attack", value="14")
+        self.do("set", file="puddle", property="defense", value="15")
+        kept = self.do("keep", changes=[1], title="feat: a stronger Puddle").data["keep"]
+        self.assertIn("Subject: [PATCH] feat: a stronger Puddle", Path(kept["file"]).read_text())
+        kept = self.do("keep", changes=[1, 2], title="feat: a stronger Puddle").data["keep"]
+        self.assertEqual(Path(kept["file"]).read_text().count("a stronger Puddle"), 0, "of several each says what it is")
 
     def refused(self, name, **told):
         with self.assertRaises(workshop.REFUSALS) as refused:
