@@ -40,6 +40,7 @@ func _run() -> void:
 	await _check_world()
 	await _check_picture()
 	await _check_values()
+	await _check_hands()
 	await _check_code()
 	await _check_talk()
 	await _check_comes_back()
@@ -100,6 +101,38 @@ func _check_values() -> void:
 	for wrong: Array in [["attack", "many"], ["attack", 1.5], ["atack", 1], ["battle_texture", CREATURE]]:
 		_expect((await _ask({"do": "set", "path": CREATURE, "property": wrong[0], "value": wrong[1]})).ok == false, "%s is refused" % [wrong])
 	_expect(creature.attack == attack, "and nothing has changed")
+
+
+func _check_hands() -> void:
+	var player: PlayerController = (current_scene as Main).world.player
+	var at := player.position
+	var answer := await _do({"do": "walk", "way": "right", "seconds": 0.5})
+	_expect(player.position.x > at.x + 50.0 and player.position.y == at.y, "it walks to the right: %s" % [answer])
+	_expect(absf(answer.get("speed", 0.0) - player.movement_speed) < 1.0 and answer.get("seconds") == 0.5 and not answer.has("stopped"), "as fast as the player: %s" % [answer])
+	_expect(not Input.is_action_pressed("move_right"), "and lets go of the key")
+	Input.action_press("move_left")
+	_expect("walking" in (await _ask({"do": "walk", "way": "right", "seconds": 0.5})).get("why", ""), "not while somebody walks")
+	Input.action_release("move_left")
+	_link.panel.open(true)
+	_expect("writing" in (await _ask({"do": "walk", "way": "right", "seconds": 0.5})).get("why", ""), "and not while somebody types")
+	_link.panel.close()
+	for wrong: Dictionary in [{"way": "north", "seconds": 1}, {"way": "up", "seconds": 0}, {"way": "up", "seconds": 60}]:
+		_expect((await _ask({"do": "walk"}.merged(wrong))).ok == false, "%s is no walk" % [wrong])
+	# Somebody presses a key meanwhile: the game is theirs at once.
+	create_timer(0.2).timeout.connect(func() -> void: Input.action_press("move_up"))
+	answer = await _do({"do": "walk", "way": "right", "seconds": 3})
+	Input.action_release("move_up")
+	_expect(answer.has("stopped") and answer.seconds < 1.0, "it stops for the player: %s" % [answer])
+
+	var creature: CreatureDefinition = load(CREATURE)
+	for look: Array in [["Player.movement_speed", 220.0], ["PlayerController.movement_speed", 220.0], ["mossling.attack", float(creature.attack)], ["player.position.x", player.position.x],
+			["mossling.learnset.ivy_snare", float(creature.learnset[&"ivy_snare"])], [CREATURE + ".speed", float(creature.speed)], ["Main.session.party.0.level", null]]:
+		answer = await _do({"do": "value", "of": look[0]})
+		_expect(look[1] == null or is_equal_approx(answer.get("value"), look[1]), "%s: %s" % [look[0], answer])
+	for wrong: String in ["Player", "Player.wings", "nobody.speed", "LiveLink.code", "TalkPanel._line", "", "res://src/x.tres.a"]:
+		_expect((await _ask({"do": "value", "of": wrong})).ok == false, "%s is refused" % wrong)
+	answer = await _do({"do": "visible"})
+	_expect("res://assets/gen/familiar/familiar.png" in answer.get("paths", []), "the familiar beside the player can be seen: %s" % [answer])
 
 
 func _check_code() -> void:

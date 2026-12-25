@@ -33,7 +33,7 @@ SOURCES = {
     + sprite("puddle_idle_1", "puddle") + sprite("puddle_asleep", "puddle", "regions:{a:{rect:[0,2,4,2]}}")
     + "{type:'animation',name:'puddle_idle',frames:['puddle_idle_0','puddle_idle_1'],duration:500,loop:true}\n",
     # What it does in battle begins with how it stands, in the other file.
-    "creatures/puddle_poses.pxl": sprite("puddle_hit", "puddle", "extends:'puddle_idle_0'")
+    "creatures/puddle_poses.pxl": "// Puddle in battle.\n" + palette("puddle_poses", "#55aa66") + sprite("puddle_hit", "puddle", "extends:'puddle_idle_0'")
     + "{type:'animation',name:'puddle_hit',frames:['puddle_hit'],duration:100,loop:false}\n",
     "creatures/ember.pxl": palette("ember", "#cc6633") + sprite("ember_idle_0", "ember")
     + "{type:'animation',name:'ember_idle',frames:['ember_idle_0'],duration:500,loop:true}\n",
@@ -168,6 +168,7 @@ class SmallGame:
             pass
         # What it refuses and why, and what it says about new code besides that all is well.
         self.told, self.refuses, self.more = [], {}, {}
+        self.visible = []  # the pictures that can be seen in it, as paths
         self.came = threading.Condition()
         self.is_open = self.status == 101
         if not self.is_open:
@@ -184,6 +185,9 @@ class SmallGame:
         try:
             while (text := self.line.receive()) is not None:
                 message = json.loads(text)
+                if message["do"] == "visible":
+                    self.send({"id": message["id"], "ok": True, "paths": self.visible})
+                    continue
                 answer = {"id": message["id"], "ok": True}
                 if message["do"] in self.refuses:
                     answer |= {"ok": False, "why": self.refuses[message["do"]]}

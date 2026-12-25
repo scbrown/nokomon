@@ -51,12 +51,15 @@ PROJECT = HERE.parents[1]
 PORT = 8765
 ANSWER_SECONDS = 10  # The game has five, counted from when it reads the message. A slow one reads it late.
 CODE_SECONDS = 5.5  # So long an error may take to show that new code is bad.
+CODE_FIRST_SECONDS = 1.5  # Most show at once, so the answer does not wait longer. A later one takes the change back.
 WRONG_CODES, WRONG_SECONDS = 5, 60
 MOST_PICTURES = 6  # in one answer
+NO_GAME = "no game is connected; it gets the change when it connects"
+SEEN_SECONDS = 1  # So long a game may take to say what it shows. Then the pictures come in any order.
 # What the properties of a creature are called that show it.
 ART_PROPERTIES = {"battle_texture", "battle_idle", "battle_poses", "battle_motion", "face"}
 # An agent that only looks has not yet done anything about what the player said.
-LOOKS = {"games", "see", "state", "find", "changes", "listen"}
+LOOKS = {"games", "see", "state", "find", "changes", "listen", "walk", "value"}
 COOKIE = "nokomon_player"
 
 
@@ -169,6 +172,11 @@ class Room:
         self.numbers = first.numbers if first else itertools.count(1)
         self.wishes = first.wishes if first else wishes.Wishes(self.home)
         self.last_words, self.trouble = "", []
+        # What was heard last, its number and the words: whatever is changed after it belongs to that wish.
+        self.wish = None
+        self.asked = threading.local()  # .by is the game from whose chat the command of this thread comes
+        self.went_back = []  # what the game has taken back by itself and no agent has been told
+        self.knowledge = finding.knowledge_of(checkout.folder, self.home / "knowledge", HERE.parent / "knowledge")
         self.work = threading.RLock()  # One change at a time.
         self.keeping = None
         self._list = self.home / "changes.json"
@@ -224,7 +232,7 @@ class Room:
             values = [line for answer in answers for line in self._starts(answer)]
             result.append({"game": game.number, "took": len(messages) - len(refused)} | ({"refused": refused} if refused else {})
                           | ({"values": values} if values else {}))
-        return result or "no game is connected; it gets the change when it connects"
+        return result or NO_GAME
 
     @staticmethod
     def _starts(answer):
@@ -254,7 +262,10 @@ class Room:
         if "id" in message:
             game.take_answer(message)
         elif "trouble" in message:
-            self.trouble = [*self.trouble, {"game": game.number, "at": time.time(), **message["trouble"]}][-20:]
+            trouble = {"game": game.number, "at": time.time(), **message["trouble"]}
+            self.trouble = [*self.trouble, trouble][-20:]
+            if trouble.get("back"):
+                threading.Thread(target=self._went_back, args=(trouble,), daemon=True).start()
         elif isinstance(message.get("said"), dict):
             # The picture and the state stand beside what was said.
             threading.Thread(target=self._heard, args=(game, message | message["said"]), daemon=True).start()
@@ -309,6 +320,7 @@ class Room:
         game whose player asks for it in the chat; without one it is an agent."""
         if name == "listen":
             return self.listen(told, is_there)
+        self.asked.by = by
         if not by:
             self.wishes.agent_is_in([self.name])
         answer = getattr(self, f"do_{name}")(told)
@@ -316,6 +328,7 @@ class Room:
             self.wishes.agent_is_in([self.name])
             if name not in LOOKS:
                 self.wishes.acted(self.name)
+            self._tell_went_back(answer)
         if self.said:
             answer.data["unheard"] = len(self.said)
         return answer
@@ -338,8 +351,41 @@ class Room:
                       **({"trouble": self.trouble[-5:]} if self.trouble else {}))
 
     def do_find(self, told):
-        found = finding.find(self.checkout.folder, drawing.read_sources(self.checkout.folder), told["words"])
+        found = finding.find_all(self.checkout.folder, drawing.read_sources(self.checkout.folder), told["words"], self.knowledge)
         return Answer("\n".join(f"{one['file']}:{one['line']} {one['name']}" for one in found[:5]) or "nothing found", found=found)
+
+    def warm(self):
+        """Reads what the first `find` and the first `draw` would have to read, and starts Pixelsrc once."""
+        sources = drawing.read_sources(self.checkout.folder)
+        file = next((file for file in sources.texts if file.startswith("creatures/") and drawing.colors_of(sources, file)), None)
+        if file:
+            # The points take longest. They are made, too, for a creature that is as if new.
+            before = drawing.Sources({name: text for name, text in sources.texts.items() if name != file}, sources.config)
+            try:
+                self.drawer.check(before, sources, file)
+                self.drawer.draw(self.checkout.folder, drawing.Plan(before, sources))
+            except drawing.DrawError as error:
+                print(f"Pixelsrc is not warm: {error}", file=sys.stderr)
+        finding.find_all(self.checkout.folder, sources, "warm", self.knowledge)
+
+    def _seen(self):
+        """What the games show at this moment, as paths. A thread asks, so that nobody waits for a slow game. Returns
+        a function with the answer."""
+        seen, games = set(), list(self.games.values())
+
+        def ask(game):
+            seen.update(path.removeprefix("res://") for path in game.ask({"do": "visible"}, SEEN_SECONDS).get("paths", []))
+
+        asking = [threading.Thread(target=ask, args=(game,), daemon=True) for game in games]
+        for thread in asking:
+            thread.start()
+
+        def answer():
+            for thread in asking:
+                thread.join()
+            return frozenset(seen)
+
+        return answer
 
     def _sources_before(self, dirty):
         """The sources as they were committed last."""
@@ -375,20 +421,49 @@ class Room:
             if not plan.changed and not plan.images:
                 raise Refusal(f"{file} draws the same as before. Change it in {self.checkout.folder} first"
                               + (f"; {', '.join(others)} is changed, too" if others else ""))
-            made = self.drawer.draw(self.checkout.folder, plan)
-            old = {path: self.checkout.text_at("HEAD", path) for path in made}
-            new = {path: data for path, data in made.items() if data != old[path]}
-            if not new:
-                raise Refusal(f"{file} is changed, but nothing that the game shows comes out different. It is no change yet")
-            self.checkout.write(new)
-            commit = self.checkout.commit([file, *(["pxl.toml"] if "pxl.toml" in dirty else []), *new], f"art: change {Path(file).stem}")
+            seconds = {"checked": time.monotonic() - begun}
+            seen = self._seen() if len(plan.images) > 1 else frozenset
+            old, new, shown = {}, {}, {}
+            try:
+                for made in self.drawer.draw_in_turn(self.checkout.folder, plan, seen() if len(plan.images) > drawing.FEW else frozenset()):
+                    was = self.checkout.texts_at("HEAD", made)
+                    fresh = {path: data for path, data in made.items() if data != was[path]}
+                    old, new = old | was, new | fresh
+                    # Each part is shown as soon as it is drawn, and of these what can be seen comes first.
+                    now_seen = seen() if fresh else frozenset()
+                    messages = [as_message(path, fresh[path]) for path in sorted(fresh, key=lambda path: (path not in now_seen, path))]
+                    shown = self._together(shown, self._show(self.games.values(), messages) if messages else [])
+                    if fresh:
+                        seconds.setdefault("first_shown", time.monotonic() - begun)
+                seconds["all_shown"] = time.monotonic() - begun
+                if not new:
+                    raise Refusal(f"{file} is changed, but nothing that the game shows comes out different. It is no change yet")
+                self.checkout.write(new)
+                commit = self.checkout.commit([file, *(["pxl.toml"] if "pxl.toml" in dirty else []), *new], f"art: change {Path(file).stem}")
+            except Exception:
+                self._show(self.games.values(), [as_message(path, old[path]) for path in new])
+                raise
             pictures = [path for path in new if path.endswith(".png")]
             change = self._add("draw", file, commit, f"`{file}`: {self._count(pictures)}", shows=sorted(new))
-            drawn = time.monotonic() - begun
-            shown = self._show(self.games.values(), [as_message(path, new[path]) for path in change["shows"]])
-            return Answer(f"change {change['number']}: {change['about']}", [self._before_and_after(old, new)], change=change["number"],
-                          file=file, drawn=sorted(pictures), also=sorted(set(new) - set(pictures)), shown=shown,
-                          seconds={"drawn": round(drawn, 2), "shown": round(time.monotonic() - begun - drawn, 2)}, **more)
+            picture = self._before_and_after(old, new)
+            if same := drawing.same_elsewhere(before, now, name):
+                more["the_same_elsewhere"] = {"colors": same, "next": f"{same[0]['file']} still has "
+                                              + ", ".join(f"{one['color']} {one['is']} in line {one['line']}" for one in same)
+                                              + ". It is the same creature in battle or in the world: change it there, too, and draw that file"}
+            seconds["all"] = time.monotonic() - begun
+            return Answer(f"change {change['number']}: {change['about']}", [picture], change=change["number"],
+                          file=file, drawn=sorted(pictures), also=sorted(set(new) - set(pictures)),
+                          shown=list(shown.values()) or NO_GAME, seconds={name: round(value, 2) for name, value in seconds.items()}, **more)
+
+    @staticmethod
+    def _together(shown, more):
+        """The answers of _show() for one part and the next, by game."""
+        for one in more if isinstance(more, list) else []:
+            sum_of = shown.setdefault(one["game"], {"game": one["game"], "took": 0})
+            sum_of["took"] += one["took"]
+            if "refused" in one:
+                sum_of["refused"] = sum_of.get("refused", []) + one["refused"]
+        return shown
 
     @staticmethod
     def _count(pictures):
@@ -442,11 +517,11 @@ class Room:
             if was == value and type(was) is type(value):
                 raise Refusal(f"{name} is {json.dumps(value)} already")
             text = data.with_value(name, value, kind)
-            self.checkout.write({file: text.encode()})
-            commit = self.checkout.commit([file], f"data: set {name} of {Path(file).stem}")
             message = {"do": "set", "path": f"res://{file}", "property": name, "value": value}
             games = list(self.games.values())
             answers = [game.ask(message) for game in games]
+            self.checkout.write({file: text.encode()})
+            commit = self.checkout.commit([file], f"data: set {name} of {Path(file).stem}")
             if was is resources.NO_VALUE:
                 was = next((answer["was"] for answer in answers if "was" in answer), None)
             words = f"`{file}`: `{name}` from {json.dumps(was, ensure_ascii=False)} to {json.dumps(value, ensure_ascii=False)}"
@@ -455,7 +530,7 @@ class Room:
                      for game, answer in zip(games, answers)]
             return Answer(f"change {change['number']}: {name} was {json.dumps(was, ensure_ascii=False)} and is {json.dumps(value, ensure_ascii=False)}",
                           change=change["number"], file=file, property=name, was=was, now=value,
-                          shown=shown or "no game is connected; it gets the change when it connects")
+                          shown=shown or NO_GAME)
 
     def _take_file(self, told, folder, ending, kind):
         file = self.checkout.find(told["file"], folder, ending)
@@ -468,10 +543,11 @@ class Room:
             file, data, kind = self._take_file(told, "src", ".gd", "code")
             game, since = self._game(told), time.time()
             values = self._starts(self._asked(game, self._message(file, data)))
-            # The game goes back by itself if an error follows, and tells of it.
-            while time.time() - since < CODE_SECONDS:
+            # The game goes back by itself if an error follows, and tells of it. See also _went_back().
+            while time.time() - since < CODE_FIRST_SECONDS:
                 for trouble in self.trouble:
                     if trouble["at"] >= since and trouble.get("back") and trouble.get("path", "").removeprefix("res://") == file:
+                        trouble["is_told"] = True
                         raise Refusal(f"line {trouble.get('line')}: {trouble.get('text')} "
                                       f"Your {file} is still in the checkout and is no change yet")
                 time.sleep(0.1)
@@ -481,6 +557,29 @@ class Room:
             return Answer(f"change {change['number']}: {file}", change=change["number"], file=file,
                           shown=[{"game": game.number, "took": 1} | ({"values": values} if values else {}),
                                  *(self._show(others, [self._message(file, data)]) if others else [])])
+
+    def _went_back(self, trouble):
+        """An error has come when `code` had answered already: then it is no change after all."""
+        file = trouble.get("path", "").removeprefix("res://")
+        with self.work:
+            change = next((change for change in reversed(self._open()) if change["kind"] == "code" and change["file"] == file), None)
+            # The time of a change is in whole seconds. An older one cannot be meant.
+            if trouble.get("is_told") or not change or trouble["at"] - datetime.fromisoformat(change["at"]).timestamp() > CODE_SECONDS + 1:
+                return
+            tried = self._bytes(file)
+            try:
+                both = self._back(change)
+            except (*REFUSALS, ValueError) as error:
+                self.went_back.append(f"The game has taken {self._line(change)} back, but the workshop could not: {error}")
+                return
+            self._show([game for game in self.games.values() if game.number != trouble["game"]], self._after_undo(change, both))
+            self.checkout.write({file: tried})
+            self.went_back.append(f"The game has taken change {change['number']} back, because of line {trouble.get('line')}: {trouble.get('text')} "
+                                  f"Your {file} is still in the checkout and is no change any more")
+
+    def _tell_went_back(self, answer):
+        if self.went_back:
+            answer.data["went_back"], self.went_back = self.went_back, []
 
     def do_sound(self, told):
         with self.work:
@@ -503,6 +602,16 @@ class Room:
         picture = self._asked(game, {"do": "see", "of": ""})
         return Answer(f"at {told['place']}", [base64.b64decode(picture.get("png") or "")], game=game.number, place=told["place"])
 
+    def do_walk(self, told):
+        answer = self._asked(self._game(told), {"do": "walk", "way": told["direction"], "seconds": told["seconds"]})
+        data = {key: value for key, value in answer.items() if key not in ("id", "ok", "why")}
+        return Answer(f"walked {data.get('way_walked')} in {data.get('seconds')} seconds", **data)
+
+    def do_value(self, told):
+        answer = self._asked(self._game(told), {"do": "value", "of": told["of"]})
+        data = {key: value for key, value in answer.items() if key not in ("id", "ok", "why")}
+        return Answer(f"{told['of']} is {json.dumps(data.get('value'), ensure_ascii=False)}", **data)
+
     def do_compare(self, told):
         game, change = self._game(told), self._change(told.get("change"))
         if change["kind"] == "set":
@@ -517,9 +626,13 @@ class Room:
 
     def _add(self, kind, file, commit, about, shows=(), **more):
         number = 1 + max((change["number"] for change in self.changes), default=0)
+        words = self.last_words
+        # What the player has typed as a command stands for itself.
+        if self.wish and not getattr(self.asked, "by", None):
+            more["wish"], words = self.wish
         # The words that led to it stay here, and are in no commit.
         self.changes.append({"number": number, "kind": kind, "file": file, "commit": commit, "about": about, "state": "open",
-                             "shows": list(shows), "words": self.last_words, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **more})
+                             "shows": list(shows), "words": words, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **more})
         self._write_list()
         return self.changes[-1]
 
@@ -594,34 +707,58 @@ class Room:
                      "value": change["was"] if value is resources.NO_VALUE else value}]
         return [self._message(path, now) for path, (_, now) in both.items() if not path.startswith("art/")]
 
+    def _take_back(self, gone):
+        """Take these back, the newest first. Says which are, the picture, what the games made of it, and why it ended early."""
+        done, first, last, seen, why = [], {}, {}, {}, ""
+        for change in sorted(gone, key=lambda change: -change["number"]):
+            try:
+                both = self._back(change)
+            except REFUSALS as error:
+                if not done:
+                    raise
+                why = f"{self._line(change)} is not undone: {error}"
+                break
+            done.append(change)
+            first, last = {path: pair[0] for path, pair in both.items()} | first, last | {path: pair[1] for path, pair in both.items()}
+            for message in filter(None, self._after_undo(change, both)):  # Of each thing only what it is in the end.
+                seen[message["path"], message.get("property")] = message
+        return done, self._before_and_after(first, last), self._show(self.games.values(), list(seen.values())), why
+
+    def _of_one_wish(self, change):
+        """The open changes that were made after the same words of the player."""
+        return [one for one in self._open() if one is change or change.get("wish") and one.get("wish") == change["wish"]]
+
     def do_undo(self, told):
         with self.work:
             change = self._change(told.get("change"))
             if change["state"] == "kept":
                 raise Refusal(f"change {change['number']} is kept, in {change.get('kept_in')}")
-            both = self._back(change)
-            shown = self._show(self.games.values(), self._after_undo(change, both))
-            picture = self._before_and_after({path: pair[0] for path, pair in both.items()}, {path: pair[1] for path, pair in both.items()})
-            return Answer(f"change {change['number']} is undone: {change['about']}", [picture], undone=self._line(change), shown=shown,
-                          open_changes=[self._line(one) for one in self._open()])
+            done, picture, shown, why = self._take_back([change] if "change" in told else self._of_one_wish(change))
+            lines = [self._line(one) for one in done]
+            short = f"change {lines[0]} is undone" if len(lines) == 1 else f"\"{change['words']}\" is undone, {len(lines)} changes:\n" + "\n".join(lines)
+            return Answer(short + (f"\n{why}" if why else ""), [picture], undone=lines, shown=shown,
+                          open_changes=[self._line(one) for one in self._open()], **({"not_undone": why} if why else {}))
 
     def do_changes(self, _told):
-        lines = [{key: change[key] for key in ("number", "state", "about", "at", "kept_in") if key in change} for change in self.changes]
-        return Answer("\n".join(f"{one['number']} ({one['state']}): {one['about']}" for one in lines) or "nothing is changed",
-                      changes=lines, **({"keep": self.keeping} if self.keeping else {}))
+        lines = [{key: change[key] for key in ("number", "state", "about", "at", "kept_in", "wish") if key in change} for change in self.changes]
+        wishes, short, wish = {}, [], None
+        for change in self.changes:
+            if change.get("wish"):
+                wishes.setdefault(change["wish"], {"wish": change["wish"], "words": change["words"], "changes": []})["changes"].append(change["number"])
+                if change["wish"] != wish:
+                    short.append(f"\"{change['words']}\"")
+            wish = change.get("wish")
+            short.append(f"{change['number']} ({change['state']}): {change['about']}")
+        return Answer("\n".join(short) or "nothing is changed", changes=lines, wishes=list(wishes.values()),
+                      **({"keep": self.keeping} if self.keeping else {}))
 
     def do_drop(self, _told):
         with self.work:
-            gone, seen = self._open(), {}
-            messages = []
-            for change in reversed(gone):
-                both = self._back(change)
-                messages += [message for message in self._after_undo(change, both) if message]
-            for message in messages:  # Of each thing only what it is in the end.
-                seen[message["path"], message.get("property")] = message
-            shown = self._show(self.games.values(), list(seen.values()))
-            return Answer(f"{len(gone)} taken back" if gone else "there is no open change",
-                          dropped=[self._line(change) for change in gone], shown=shown)
+            if not self._open():
+                return Answer("there is no open change", dropped=[], shown=[])
+            done, _, shown, why = self._take_back(self._open())
+            return Answer(f"{len(done)} taken back" + (f"\n{why}" if why else ""), dropped=[self._line(change) for change in done], shown=shown,
+                          **({"not_undone": why} if why else {}))
 
     # --- Keep ---
 
@@ -706,22 +843,30 @@ class Room:
     # --- Talk ---
 
     def listen(self, told, is_there=lambda: True):
-        return self.heard(self.wishes.take(lambda: [self.name], min(told.get("wait", 45), 3600), is_there))
+        return self.heard(self.wishes.take(lambda: [self.name], min(told.get("wait", 45), 3600), lambda: is_there() and not self.went_back))
 
     def heard(self, said):
         """The answer for the agent who listens."""
         if not said:
             count = len(self.wishes.open())
-            return Answer("nobody has said anything", said=None, next="call listen again", **({"open_wishes": count} if count else {}))
-        self.heard_last, self.last_words = said["game"], said["words"]
+            answer = Answer("nobody has said anything", said=None, next="call listen again", **({"open_wishes": count} if count else {}))
+            self._tell_went_back(answer)
+            return answer
+        self.heard_last = said["game"]
+        self.take_up(said)
         answer = Answer(said["words"], [self.wishes.picture_of(said)], said=said["words"], wish=said["number"], at=said["at"],
                         player=said["player"], game=said["game"], room=self.name, checkout=str(self.checkout.folder), state=said["state"],
                         open_changes=[self._line(change) for change in self._open()])
         if said.get("promised"):
             answer.data["next"] = (f"The player was told that this is written down. When it is done, or cannot be, call answer {said['number']}: "
                                    "they hear it even if their game comes back only later")
+        self._tell_went_back(answer)
         answer.give_back = lambda: self.wishes.give_back(said)
         return answer
+
+    def take_up(self, said):
+        """From now on what is changed belongs to these words."""
+        self.wish, self.last_words = (said["number"], said["words"]), said["words"]
 
     def speak(self, game, words):
         """Say it in this game. The answer has "with_voice"."""
@@ -1006,6 +1151,7 @@ def main():
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
     if room.voice:
         threading.Thread(target=warm, args=(room.voice,), daemon=True).start()
+    threading.Thread(target=room.warm, daemon=True).start()
     try:
         server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
     except OSError as error:

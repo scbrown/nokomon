@@ -21,14 +21,14 @@ class Checkout:
         # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
         self.folder, self.store = Path(folder).resolve(), store
 
-    def git(self, *arguments, ok=(0,), raw=False, index=None):
+    def git(self, *arguments, ok=(0,), raw=False, index=None, given=None):
         environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
         if self.store:
             environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
         done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
-                              stdin=subprocess.DEVNULL)
+                              **({"stdin": subprocess.DEVNULL} if given is None else {"input": given}))
         if done.returncode not in ok:
             said = (done.stderr or done.stdout).decode(errors="replace").strip()
             raise GitError(f"git {arguments[0]}: {said[-600:]}")
@@ -67,6 +67,19 @@ class Checkout:
             return self.git("cat-file", "blob", f"{commit}:{path}", raw=True)
         except GitError:
             return None
+
+    def texts_at(self, commit, paths):
+        """{path: bytes or None} of several files in a commit, with one call of git."""
+        paths, result, place = list(paths), {}, 0
+        packed = self.git("cat-file", "--batch", raw=True, given="".join(f"{commit}:{path}\n" for path in paths).encode())
+        for path in paths:
+            line, place = packed[place:packed.index(b"\n", place)], packed.index(b"\n", place) + 1
+            if line.endswith(b" missing"):
+                result[path] = None
+                continue
+            size = int(line.rsplit(b" ", 1)[1])
+            result[path], place = packed[place:place + size], place + size + 1
+        return result
 
     def find(self, name, folder, ending, fits=lambda path: True):
         """A file by its path, by the end of its path, or by its name alone; never outside `folder`.

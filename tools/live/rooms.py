@@ -146,10 +146,12 @@ class House:
     def _listen(self, name, told, is_there):
         """An agent that names no room hears all of them."""
         only = name and self._room(name).name
-        said = self.wishes.take(lambda: [only] if only else list(self.rooms), min(told.get("wait", 45), 3600), is_there)
+        names = lambda: [only] if only else list(self.rooms)
+        went_back = lambda: next((self.rooms[name] for name in names() if self.rooms[name].went_back), None)
+        said = self.wishes.take(names, min(told.get("wait", 45), 3600), lambda: is_there() and not went_back())
         if said and said["room"] in self.rooms:
             return self.rooms[said["room"]].heard(said)
-        return self.home.heard(said)
+        return (went_back() or self.home).heard(said)
 
     def do_games(self, _told, _by):
         answers = {name: room.do_games({}) for name, room in self.rooms.items()}
@@ -211,6 +213,8 @@ class House:
     def do_wishes(self, told, by):
         if "wish" in told:
             said = self._wish(told["wish"], by)
+            if not by and said["room"] in self.rooms:
+                self.rooms[said["room"]].take_up(said)  # Whoever looks at one is about to do it.
             return self.answer(said["words"], [self.wishes.picture_of(said)], **self._shown(said), state=said["state"])
         wishes = [self._shown(said) for said in self.wishes.open() if not by or said["player"] == by.player]
         return self.answer("\n".join(f"{one['wish']}: {one['words']}" for one in wishes) or "no wish is open", wishes=wishes)

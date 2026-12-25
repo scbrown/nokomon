@@ -538,6 +538,8 @@ def _index(found):
             add(subject, name.rsplit(":", 1)[-1], 5)
         elif kind not in ("text", "passage", "section"):
             add(subject, name, 5)
+        if kind == "palette":
+            add(subject, "palette colors", 4)
         for thing in shows.get(subject, ()):
             add(subject, thing.partition(":")[2], 5)
             add(subject, label.get(thing, ""), 5)
