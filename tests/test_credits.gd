@@ -2,6 +2,7 @@ extends SceneTree
 ## The credits page of the start menu shows NOTICES.txt and every licence of the work of
 ## others, and leads back to the settings with keys and by touch.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const NOTICES := "res://NOTICES.txt"
 
 var failures := 0
@@ -14,6 +15,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	var folder := DirAccess.create_temp("nokomon_credits_test")
 	_path = folder.get_current_dir().path_join("save.json")
 	_test_notices()
