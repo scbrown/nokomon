@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 func _may_look_here() -> bool:
 	var place := world.player.position
 	return (
-		Footprints.FOREST.has_point(place) and not FamiliarFeature.FERNS.has_point(place)
+		Footprints.FOREST.has_point(place) and not FamiliarFeature.is_among_ferns(place)
 		and not world.get_node("Pool")._working
 	)
 

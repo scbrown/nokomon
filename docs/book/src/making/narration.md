@@ -3,17 +3,18 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-215 lines, 18131 letters, about 22 minutes.
+216 lines, 18195 letters, about 22 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
 | `narration/opening/1` | 66 | 5 | The old locomotive at the end of the line has been cold for years. |
 | `narration/opening/2` | 83 | 6 | Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes. |
 | `narration/opening/3` | 51 | 4 | It hops down, sniffs your hand and decides to stay. |
+| `narration/opening/4` | 54 | 4 | Your friend Ampust has walked with you from the start. |
 | `narration/opening/friend_1` | 90 | 7 | Ampust waits on your other side: a locust with a jackal's patience, and your first friend. |
 | `narration/opening/friend_2` | 115 | 9 | It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along. |
 | `narration/opening/friend_3` | 81 | 6 | When a wild creature wants a battle, Ampust is the one who steps in front of you. |
-| `narration/guide/first_friend` | 55 | 4 | Offer a treat to the small green creature east of town. |
+| `narration/guide/first_friend` | 60 | 5 | Offer a treat to the green one by the signpost east of town. |
 | `narration/guide/two_fit` | 60 | 5 | Rest at the town clinic. Two fit friends are safer than one. |
 | `narration/guide/pool` | 59 | 5 | Clear the choked pool in east Fernwood. Two gold eyes wait. |
 | `narration/guide/more_friends` | 47 | 4 | Make one more friend in Fernwood, east of town. |
@@ -26,7 +27,7 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/swim` | 60 | 5 | Stand still on the jetty at the ice pond, south of the town. |
 | `narration/guide/ferry` | 57 | 5 | In the evening, look out over the ice pond south of town. |
 | `narration/guide/boulder` | 59 | 5 | Lean on the boulder with the Mossbarrow, north of the path. |
-| `narration/guide/graves` | 55 | 4 | Stand still with the one who counts, in north Fernwood. |
+| `narration/guide/graves` | 60 | 5 | Stand still with the one who counts, at the graves up north. |
 | `narration/guide/seventh` | 57 | 5 | Look for a seventh stone at the graves in north Fernwood. |
 | `narration/guide/at_the_mill` | 59 | 5 | After dusk, stand still before the mill wheel in Brassleaf. |
 | `narration/guide/at_the_pool` | 57 | 5 | After dusk, stand still beside the pool in east Fernwood. |
@@ -42,8 +43,8 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/guide/listen` | 60 | 5 | Stand still beside Antlermoth in the Hollow, and take turns. |
 | `narration/guide/free_play` | 61 | 5 | Look around Brassleaf and Fernwood, and see what has changed. |
 | `narration/guide/hay` | 56 | 4 | Let your tired friends rest in the hay by the farm barn. |
-| `narration/guide/friend_srmimilghel` | 57 | 5 | Tire the wide one in mid Fernwood, then offer it a treat. |
-| `narration/guide/friend_cindervole` | 60 | 5 | Tire the sooty one in south Fernwood, then offer it a treat. |
+| `narration/guide/friend_srmimilghel` | 57 | 5 | Tire the wide one in the clearing, then offer it a treat. |
+| `narration/guide/friend_cindervole` | 60 | 5 | Tire the orange one west of the pool, then offer it a treat. |
 | `narration/guide/friend_gloamoth` | 60 | 5 | Tire the pale moth north of the pool, then offer it a treat. |
 | `narration/guide/friend_lambcap` | 52 | 4 | Offer a treat to the woolly one on the farm pasture. |
 | `narration/pool/1` | 75 | 6 | Two gold eyes watch from the reeds. They follow your boots, not your hands. |

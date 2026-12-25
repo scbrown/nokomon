@@ -155,7 +155,7 @@ static func hardest_blow(from: CreatureInstance, to: CreatureInstance) -> int:
 
 
 static func _speed(creature: CreatureInstance) -> int:
-	return creature.definition.speed + creature.level
+	return creature.speed()
 
 
 ## The numbers are others now, so every question is new.

@@ -37,8 +37,8 @@ each of them.
 | Cindervole clearing | 1360, 740 | wild |
 | Second Mossling, later | 1130, 770 | wild |
 | The old path in Fernwood | 1080 to 1830, 876 to 930; its stone at 993, 858; a skin after rain at 1560, 903; four stones at 1752, 897. The herd comes from 1860, 1236 along y 927 to 948, 1236; the old row walks along y 912 to the stone and leaves to the south | drove, drove herd, old row |
-| Gloamoth grove | 1670, 330 | wild, glow lesson |
-| Ferns to watch from | 1518 to 1794, 426 to 543 | familiar |
+| Gloamoth grove | 1670, 330; it hunts in 1440 to 1880, 100 to 360, above the ferns | wild, glow lesson |
+| Ferns to watch from | 1452 to 1860, 384 to 552; the lesson begins a step (24) from it, up to the tips of the tallest fern at 360 | familiar |
 | Pool | 1518 to 1806, 537 to 825 | Brackenewt, water decision, wild side |
 | Tracks at the pool | 1824 to 1920, 663 to 735 | water decision, wild side |
 | Hollow entrance | 1920, 400 to 620 | dark until the familiar glows; trees close the rest of the edge, x 1920 to 2016 |

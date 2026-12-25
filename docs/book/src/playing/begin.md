@@ -14,15 +14,15 @@ repository says [how to build them](../making/build.md#build-the-game).
    [familiar](familiar.md), and it stays.
 2. Ampust waits on your other side. It is your first friend, and steps in front of you when
    somebody wants a battle.
-3. Walk east. A small green creature at the edge of the town is curious about you. Stand
+3. Walk east. A small green creature by the signpost at the edge of the town is curious about you. Stand
    beside it and offer it a treat from your satchel.
 
 A small gold mark over a head or a door means that somebody or something there answers you.
 
 ## When you do not know where to go
 
-One short line at the top of the picture says what could be next. It comes back when you
-open the pause menu, and it stands in the satchel, too. It is a hint and no order: you may go
+One short line at the top of the picture says what could be next. It comes back after a
+minute in which nothing new was said, and it stands in the pause menu and the satchel, too. It is a hint and no order: you may go
 anywhere from the first minute, and most of what there is to see is on no list.
 
 The first story takes about 60 to 90 minutes. That is an estimate from plays by a program, not

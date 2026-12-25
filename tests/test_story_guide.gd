@@ -15,6 +15,7 @@ const Farms := preload("res://src/world/features/farms.gd")
 const OldPath := preload("res://src/world/features/old_path.gd")
 const FarmFolk := preload("res://src/world/features/farm_folk.gd")
 const Sluice := preload("res://src/world/features/sluice.gd")
+const FernwoodSign := preload("res://src/world/features/fernwood_sign.gd")
 ## Of each step, the act and the place that its line has to name.
 const HELP := {
 	StoryGuide.MEET_FAMILIAR: ["Look into", "locomotive on the tracks in Brassleaf"],
@@ -37,7 +38,7 @@ const HELP := {
 	StoryGuide.FERRY: ["In the evening, look out", "ice pond south of town"],
 	StoryGuide.BOULDER: ["Lean on the boulder", "north of the path"],
 	StoryGuide.DEAD_TREE: ["Push the leaning tree", "south in the Hollow"],
-	StoryGuide.GRAVES: ["Stand still", "in north Fernwood"],
+	StoryGuide.GRAVES: ["Stand still", "one who counts", "at the graves up north"],
 	StoryGuide.SEVENTH: ["Look for", "graves in north Fernwood"],
 	StoryGuide.AT_THE_MILL: ["After dusk, stand still", "mill wheel in Brassleaf"],
 	StoryGuide.AT_THE_POOL: ["After dusk, stand still", "pool in east Fernwood"],
@@ -58,11 +59,16 @@ const HELP := {
 ## The same for the next friend, by species.
 const FRIEND_HELP := {
 	&"mossling": ["Offer a treat", "east of town"],
-	&"srmimilghel": ["Tire", "in mid Fernwood", "offer it a treat"],
-	&"cindervole": ["Tire", "in south Fernwood", "offer it a treat"],
+	&"srmimilghel": ["Tire", "in the clearing", "offer it a treat"],
+	&"cindervole": ["Tire", "west of the pool", "offer it a treat"],
 	&"gloamoth": ["Tire", "north of the pool", "offer it a treat"],
 	&"lambcap": ["Offer a treat", "on the farm pasture"],
 }
+
+## So far from what it names may a creature live.
+const NEAR_LANDMARK := 250.0
+## Words of color that a line may use, and the picture has to show.
+const COLORS: Array[String] = ["green", "orange", "pale", "sooty", "grey"]
 
 var failures := 0
 
@@ -171,6 +177,7 @@ func _init() -> void:
 	_expect(guide.line(two, _state(pool_done)).contains("Soot"), "the familiar is called by its name")
 	_test_help()
 	_test_places()
+	_test_landmarks()
 	for word: String in ["herd", "antler", "field", "barley", "open", "choose", "decide"]:
 		for step: StringName in [guide.FARM_FOLK, guide.OLD_PATH, guide.GATE]:
 			_expect(not guide.LINES[step].to_lower().contains(word), "%s does not tell of the %s" % [step, word])
@@ -235,6 +242,65 @@ func _test_places() -> void:
 	_expect(OldPath.GATE.y > 448 and FarmsLayout.GROUND[14].contains("PP"), "the gate is south of the bank, and a crossing leads there")
 	_expect(PeopleDay.PEOPLE[&"farmer"].way[0].y < FarmsLayout.at(Vector2(0, 346)).y and PeopleDay.PEOPLE[&"orchardist"].way[0].x < FarmsLayout.at(Vector2(288, 0)).x, "one side is heard in the yard, the other in the orchard")
 	_expect(Sluice.FEET.x > (hollow + ExplorationWorld.WORLD_SIZE.x) / 2.0, "the way ends far in the Hollow")
+
+
+## Whoever is sent to a creature finds it by what is seen there: the words of the line name
+## something that stands near where it lives, and a color that its picture has.
+func _test_landmarks() -> void:
+	var floor := Rect2(SceneryLayout.FLOOR, WorldScenery.FLOOR_REGION.size)
+	var pool := Rect2(Pool.ORIGIN, Vector2.ONE * Pool.SIZE)
+	# From the stones by the hedge to the birch, and down to the mushroom ring and the hedge below it.
+	var pasture := FarmsLayout.area(Rect2(1040, 520, 200, 280))
+	var landmarks := {
+		&"mossling": ["signpost", Rect2(FernwoodSign.POST, Vector2.ZERO)],
+		&"srmimilghel": ["clearing", floor],
+		&"cindervole": ["west of the pool", pool],
+		&"gloamoth": ["north of the pool", pool],
+		&"lambcap": ["farm pasture", pasture],
+	}
+	var lines := StoryGuide.FRIEND_LINES.duplicate()
+	lines[&"brackenewt"] = StoryGuide.LINES[StoryGuide.POOL]
+	landmarks[&"brackenewt"] = ["pool", pool]
+	_expect(StoryGuide.LINES[StoryGuide.FIRST_FRIEND] == lines[&"mossling"], "the first friend is found in the same way")
+	for species: StringName in lines:
+		_expect(landmarks.has(species), "%s: this test knows what stands there" % species)
+		var landmark: Array = landmarks.get(species, ["", Rect2()])
+		var line: String = lines[species]
+		_expect(line.contains(landmark[0]), "%s: the line names the %s: %s" % [species, landmark[0], line])
+		var spawn := ContentCatalog.spawn(species)
+		var near: Rect2 = landmark[1].grow(NEAR_LANDMARK)
+		_expect(near.has_point(spawn.position), "%s lives near the %s" % [species, landmark[0]])
+		var color := _color_of(ContentCatalog.creature(species).battle_texture)
+		for word: String in COLORS:
+			if line.to_lower().contains(word):
+				_expect(_looks(word, color), "%s looks %s in its picture: %s" % [species, word, color.to_html(false)])
+
+
+func _looks(word: String, color: Color) -> bool:
+	match word:
+		"green":
+			return color.h > 0.17 and color.h < 0.5 and color.s > 0.2
+		"orange":
+			return color.h > 0.02 and color.h < 0.12 and color.s > 0.35
+		"pale":
+			return color.v > 0.42 and color.s < 0.3
+		"sooty":
+			return color.v < 0.45 and color.s < 0.3
+	return color.s < 0.2
+
+
+## What color most of a picture has, from the pixels that are not see-through.
+func _color_of(texture: Texture2D) -> Color:
+	var image := texture.get_image()
+	var sum := Color(0, 0, 0, 0)
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.5:
+				sum += Color(pixel.r, pixel.g, pixel.b, 0)
+				count += 1
+	return Color(sum.r / count, sum.g / count, sum.b / count) if count > 0 else Color.BLACK
 
 
 ## The line at the top is for somebody who stands somewhere. At the farms it names what is

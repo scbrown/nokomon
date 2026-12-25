@@ -98,11 +98,26 @@ func _goes_on(goal: StringName) -> void:
 	_complaints.said.clear()
 
 
+## Every species grows in its own way now. Whoever had all its health when every level gave two
+## has all of it, and whoever had less has as much, unless that is more than all.
+static func _with_health_of_now(creatures: Variant) -> Variant:
+	if not creatures is Array:
+		return creatures
+	var result: Array = creatures.duplicate(true)
+	for creature in result:
+		if creature is Dictionary and creature.has("hp"):
+			var definition := ContentCatalog.creature(StringName(creature.species))
+			var level := int(creature.level)
+			var most := definition.max_hp_at(level)
+			creature.hp = float(most if creature.hp == definition.base_max_hp + 2 * level else mini(creature.hp, most))
+	return result
+
+
 func _nothing_is_lost(old: Dictionary) -> void:
 	_expect(_main.notice.text.begins_with("Welcome back"), "it goes on: %s" % _main.notice.text)
 	var now: Dictionary = JSON.parse_string(JSON.stringify(_main.session._make_save().encode()))
 	for part: String in ["party", "sanctuary", "inventory"]:
-		_expect(now[part] == old[part], "the same %s:\n%s\n%s" % [part, old[part], now[part]])
+		_expect(now[part] == _with_health_of_now(old[part]), "the same %s:\n%s\n%s" % [part, old[part], now[part]])
 	for fact: String in old.world:
 		_expect(fact == "clock_seconds" or now.world.get(fact) == old.world[fact], "%s is still %s: %s" % [fact, old.world[fact], now.world.get(fact)])
 	var journal := _main.session.journal
@@ -152,7 +167,7 @@ func _walk_to_town() -> void:
 		walker.hands.let_go()
 	_expect(await walker.hands.walk_to(TOWN, 24.0), "there is a way from %s to the town, not only to %s" % [place, world.player.position])
 	var beginning := Array(FamiliarFeature.FOUND + FamiliarFeature.about_first_friend(_main.session.party[0].nickname))
-	beginning.append(FamiliarFeature.COMES_DOWN)
+	beginning.append_array([FamiliarFeature.COMES_DOWN, FamiliarFeature.with_you(_main.session.party[0].nickname)])
 	_expect(not heard.any(func(line: String) -> bool: return line in beginning), "nobody hears the beginning again: %s" % [heard])
 	walker.free()
 

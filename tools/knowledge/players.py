@@ -295,6 +295,8 @@ def make(root=ROOT, found=None):
         entry = {"way": place(ways, [rule["ask"], rule.get("also", ""), int(rule.get("whole", False)), rule.get("fits", []), hint_of(rule)]), "at": place(addresses, address), "tell": number(told)}
         if name:
             entry["name"] = name
+        if rule.get("goal"):
+            entry["goal"] = 1
         moment = pages.moment_of_names(rule["ask"].replace("{name}", name))
         if moment:
             entry["when"] = place(moments, moment)

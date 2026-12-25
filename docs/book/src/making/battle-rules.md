@@ -8,7 +8,14 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   attacker. Both can apply. With two affinities the factors multiply.
 - **Damage:**
   `max(1, round(max(1, power + attack - defense) * attack stage / defense stage * affinity * other))`,
-  where attack and defense include the level. Speed includes level and stage.
+  where attack and defense are those of its level. Speed is that of its level, with its stage.
+- **Growth:** what a level adds comes from the species: each statistic has a growth in
+  whole points per ten levels, and the four together are 50 for every species, as two health
+  and one of each other a level were before. By any level it has gained five points a level,
+  shared out by those growths: the whole parts first, then the points left, one each to the
+  largest parts left over. So nobody is simply better; a heavy one grows in health, a quick one in speed, and a form it grows into
+  grows the same way, only more so. Nothing of it is chance or in a save. The
+  [creatures](../secrets/creatures.md) say each one's growth.
 - **Stages:** attack, defense and speed each go from -3 to +3. The factor is
   `(2 + n) / 2` upward and `2 / (2 + n)` downward. The factor for attack multiplies
   the damage and the one for defense divides it. So one stage is worth the same

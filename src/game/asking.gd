@@ -51,6 +51,8 @@ static var _index: Array[Dictionary] = []
 static var _count: Dictionary[String, int] = {}
 
 var session: GameSession
+## Where the player stands who asks, for the question that the present goal answers.
+var standing_at := Vector2.INF
 
 
 func _init(game_session: GameSession) -> void:
@@ -134,7 +136,12 @@ func of(number: int) -> Answer:
 	answer.known = Known.YES
 	answer.question = question(number)
 	answer.hint = told[0][0]
-	for piece in told.slice(1):
+	var rest := told.slice(1)
+	# Whoever asks where to go hears it, and then where it always stands.
+	if _made.asks[number].get("goal", 0):
+		answer.hint = StoryGuide.line(session.party, session.world_state, standing_at)
+		rest = told
+	for piece in rest:
 		if piece[1] and not answer.more.is_empty():
 			answer.more[-1] += " " + piece[0]
 		else:
