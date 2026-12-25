@@ -1,0 +1,23 @@
+# The frames of gloamoth.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+gloamoth_stance_0
+gloamoth_stance_1
+gloamoth_stance_2
+gloamoth_stance_3
+gloamoth_windup_0
+gloamoth_windup
+gloamoth_windup_2
+gloamoth_strike_0
+gloamoth_strike
+gloamoth_back_0
+gloamoth_back_1
+gloamoth_hit_0
+gloamoth_hit
+gloamoth_hit_2
+gloamoth_instinct_0
+gloamoth_instinct
+gloamoth_instinct_2
+gloamoth_instinct_3
+gloamoth_spent_0
+gloamoth_spent_1
+gloamoth_spent

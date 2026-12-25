@@ -1,0 +1,24 @@
+# The frames of mirewarden.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+mirewarden_stance_0
+mirewarden_stance_1
+mirewarden_stance_2
+mirewarden_stance_3
+mirewarden_stance_4
+mirewarden_windup_0
+mirewarden_windup
+mirewarden_windup_2
+mirewarden_strike_0
+mirewarden_strike
+mirewarden_back_0
+mirewarden_back_1
+mirewarden_hit_0
+mirewarden_hit
+mirewarden_hit_2
+mirewarden_instinct_0
+mirewarden_instinct
+mirewarden_instinct_2
+mirewarden_instinct_3
+mirewarden_spent_0
+mirewarden_spent_1
+mirewarden_spent

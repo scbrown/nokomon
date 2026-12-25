@@ -332,6 +332,11 @@ class Drawer:
 
     def _script(self, checkout, folder, plan, script, files):
         self._project(folder, {file: plan.now.texts[file] for file in files})
+        # Where each frame lies in a sheet, so that a new one goes to the end and moves no other.
+        for order in (checkout / GEN).rglob("*_order.txt"):
+            copy = folder / order.relative_to(checkout)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes(order.read_bytes())
         run([sys.executable, f"scripts/{script}", str(self.pxl)], folder, self.pxl)
 
     def _points(self, checkout, folder, plan):

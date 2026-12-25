@@ -1,0 +1,14 @@
+# The frames of player.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+player_down_0
+player_down_1
+player_down_2
+player_left_0
+player_left_1
+player_left_2
+player_right_0
+player_right_1
+player_right_2
+player_up_0
+player_up_1
+player_up_2
