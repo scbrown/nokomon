@@ -32,7 +32,7 @@ import workshop  # noqa: E402
 
 DATA = "src/data/creatures/puddle.tres"
 LINK = '''
-def files(project, code="", address="", commit="", folder="/"):
+def files(project, code="", address="", commit="", folder="/", player=1, room=""):
     import json
     return {"live_link.gd": b"extends Node", "code.txt": (project / "src/world/rain.gd").read_bytes(),
             "override.cfg": f"[live]\\naddress={json.dumps(address)}\\ncode={json.dumps(code)}\\n".encode()}
@@ -72,7 +72,7 @@ class RoomsCase(WorkshopCase):
         self.addCleanup(self.server.shutdown)
 
     def do(self, name, **told):
-        return self.rooms.do(name, commands.checked(name, {key.replace("_", "-"): value for key, value in told.items()}))
+        return self.server.house.do(name, commands.checked(name, {key.replace("_", "-"): value for key, value in told.items()}))
 
     def opened(self, count=1, **told):
         rooms = self.do("open", count=count, **told).data["rooms"]
@@ -205,7 +205,7 @@ class ClosedToEachOther(RoomsCase):
     def test_nobody_listens_or_plays_where_it_makes_no_sense(self):
         one, = self.opened(no_game=True)
         self.refused("nobody plays in the room", "listen", room=one.name)
-        self.refused("room of the player", "play")
+        self.refused("room of a player", "play")
         self.refused("there is no room nowhere. There are: home, try-1", "changes", room="nowhere")
         self.refused("it stays", "close", rooms="home")
         self.rooms.linux_build = None
@@ -268,7 +268,7 @@ class OpenAndClose(RoomsCase):
                    f"room = workshop.make_room({str(self.work / 'second')!r}, {str(self.project)!r}, pxl={self.pxl!r})\n"
                    f"server = workshop.make_server(room, port=0, link={str(self.work / 'link')!r}, linux_build={str(self.build)!r}, places=1)\n"
                    "threading.Thread(target=server.serve_forever, daemon=True).start()\n"
-                   "server.rooms.do('open', {})\nprint(json.dumps(unseen.with_children(server.rooms.rooms['try-1'].unseen.process.pid)), flush=True)\n"
+                   "server.house.do('open', {})\nprint(json.dumps(unseen.with_children(server.rooms.rooms['try-1'].unseen.process.pid)), flush=True)\n"
                    "threading.Event().wait()\n")
         started = subprocess.Popen([sys.executable, "-c", program], stdout=subprocess.PIPE, text=True)
         self.addCleanup(started.stdout.close)
@@ -470,6 +470,29 @@ class Together(RoomsCase):
         self.assertEqual(self.do("listen", wait=20).data["said"], "/bring try-2", "the agent hears which one it was")
         self.until(lambda: any("The version of try-2 is here now" in message.get("words", "") for message in player.told))
         self.refused("nothing differs|nothing new|name the rooms", "show", rooms="home")
+
+    def test_a_player_alone_takes_a_version(self):
+        self.do("invite", apart=True)
+        first, second = self.joined(), self.game(self.server.house.codes()[2])
+        self.until(lambda: self.server.house.games_of(2))
+        one, = self.opened(no_game=True)
+        self.do("set", file="puddle", property="attack", value="14", room=one.name)
+        self.refused("several rooms: home, room-2", "bring", source=one.name)
+        self.refused("several rooms: home, room-2", "show", rooms=one.name)
+        self.assertEqual([room["room"] for room in self.do("rooms").data["rooms"]], ["home", "room-2", one.name])
+        self.do("show", rooms=one.name, room="room-2")
+        second.wait(lambda told: told and told[-1]["do"] == "leaf")
+        second.say(f"/bring {one.name}")
+        self.until(lambda: self.server.house.rooms["room-2"].changes)
+        second.wait(lambda told: any("is here now" in message.get("words", "") for message in told))
+        self.assertEqual((self.room.changes, [message["do"] for message in first.told if message["do"] != "say"]), ([], []))
+        heard = self.do("listen", wait=20).data
+        self.assertEqual((heard["said"], heard["player"], heard["room"]), (f"/bring {one.name}", 2, "room-2"))
+        self.assertEqual([wish["status"] for wish in self.server.house.wishes.all], ["done"], "to know it is enough")
+        # And from there others can go on.
+        two, = self.opened(**{"from": "room-2"}, no_game=True)
+        self.assertEqual([change["value"] for change in two.changes], [14])
+        self.assertNotIn("left", self.do("close", rooms=f"{one.name} {two.name}").data)
 
     def test_the_last_one_who_has_it_leaves_it(self):
         one, = self.opened(no_game=True)

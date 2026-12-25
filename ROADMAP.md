@@ -21,7 +21,7 @@ drawn. New places may look different.
 
 The first story can be played from beginning to end, on the desktop and in the browser.
 [Play it in the browser](https://scbrown.github.io/nokomon/), on a computer or a phone. There is no
-download yet; [build it yourself](README.md#build-the-game). A program
+download yet; [build it yourself](docs/book/src/making/build.md#build-the-game). A program
 has played the Windows build to the end, but no person has so far. All of these
 pictures come from the running game.
 

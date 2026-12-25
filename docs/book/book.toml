@@ -24,3 +24,7 @@ edit-url-template = "https://github.com/scbrown/nokomon/edit/main/docs/book/{pat
 [output.html.fold]
 enable = true
 level = 0
+
+# The whole book on one page would hold every picture a second time.
+[output.html.print]
+enable = false

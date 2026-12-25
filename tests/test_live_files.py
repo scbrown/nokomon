@@ -39,6 +39,12 @@ class LiveFiles(unittest.TestCase):
         self.assertIn('address=""', lines)
         self.assertIn('code=""', lines)
 
+    def test_each_player_has_an_own_save(self):
+        folders = [line for player in (1, 2) for line in add_to_build.override(player=player, room=f"{player}.home").splitlines()
+                   if line.startswith(("config/custom_user_dir_name", "room="))]
+        self.assertEqual(folders, ['room="1.home"', 'config/custom_user_dir_name="Nokomon live"',
+                                   'room="2.home"', 'config/custom_user_dir_name="Nokomon live 2"'])
+
     def test_the_page_hands_over_the_files(self):
         build = 'const GODOT_CONFIG = {"args":[]};\nconst engine = new Engine(GODOT_CONFIG);\nrun();'
         page = add_to_build.page(build, ["live_link.gd"], "/live-files/")

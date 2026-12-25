@@ -23,12 +23,14 @@ class Command:
     in_a_room: bool = True
 
 
-GAME = Word("game", "whole", "the number of the game, from `games`; left out, the one that spoke or joined last", option=True)
+GAME = Word("game", "whole", "the number of the game, from `games`; left out, the one that was heard or joined last", option=True)
 
-ROOM = Word("room", "text", "the name of the room, from `rooms`; left out, the one that the token opens", option=True)
+ROOM = Word("room", "text", "the name of the room, from `listen` or `rooms`; needed only when there are several", option=True)
+PLAYER = Word("player", "whole", "the number of the player; in the chat it is whoever types", option=True)
 
 COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if command.in_a_room else command for command in (
-    Command("games", "Who is connected: number, commit, size of the window. Also where the checkout is in which you change files."),
+    Command("games", "Who is connected: number, player, commit, size of the window. Also the rooms, and where the checkout of each is in which "
+            "you change files.", in_a_room=False),
     Command("see", "A picture of the screen of the player, or of one thing on it, large.",
             (Word("of", "text", "the name of one thing on the screen, such as Mossling", option=True), GAME)),
     Command("state", "Place, hour, weather, screen, party, who is near, what was said last, and the open changes.", (GAME,)),
@@ -87,6 +89,19 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
              Word("wait", "number", "how many seconds it may take; 100 unless told otherwise", option=True))),
     Command("close", "End the game of a room and remove its checkout. What nobody has taken is kept as a patch for a week.",
             (Word("rooms", "texts", "the names of the rooms", needed=True),), in_a_room=False),
+    Command("later", "Write down as a wish what cannot be done at once. The player is told so, and it waits with its picture until `answer`.",
+            (Word("wish", "whole", "its number, from `listen`; left out, what was heard last"),
+             Word("why", "text", "why it has to wait, in a few words for the player", option=True)), only_agents=True, in_a_room=False),
+    Command("wishes", "The wishes that wait. With a number that one, with the picture and the state of its moment.",
+            (Word("wish", "whole", "the number of one wish"),), in_a_room=False),
+    Command("answer", "Say what became of a wish. The player hears it now, or when their game is there again. Then the wish is done.",
+            (Word("wish", "whole", "the number of the wish", needed=True), Word("words", "texts", "what became of it", needed=True)),
+            only_agents=True, in_a_room=False),
+    Command("invite", "Let one more player in, with a code and a save of their own. They share the changes of the room home.",
+            (Word("apart", "flag", "they try things out alone, in a room of their own", option=True),), in_a_room=False),
+    Command("apart", "From now on a player tries things out alone, on a branch of their own. Their game begins anew.", (PLAYER,), in_a_room=False),
+    Command("together", "A player shares the changes of the room home again. Their game begins anew, and their own room is kept.",
+            (PLAYER,), in_a_room=False),
 )}
 
 
@@ -123,7 +138,7 @@ def parse(name, words):
         raise Misunderstood(str(error)) from error
     if rest:
         raise Misunderstood(f"{name} does not know {' '.join(rest)}")
-    return checked(name, {key: value for key, value in vars(told).items() if value not in (None, [], False)})
+    return checked(name, {key: value for key, value in vars(told).items() if value is not None and value is not False and value != []})  # 0 is a value
 
 
 def checked(name, told):
@@ -154,7 +169,7 @@ def checked(name, told):
         except (TypeError, ValueError):
             raise Misunderstood(f"{name}: {key} is {known[key].about}, not {json.dumps(value)}") from None
     for word in COMMANDS[name].words:
-        if word.needed and not result.get(word.name, "").strip():
+        if word.needed and not str(result.get(word.name, "")).strip():
             raise Misunderstood(f"{name} needs {word.name}: {word.about}")
     return result
 

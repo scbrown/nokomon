@@ -64,7 +64,7 @@ def main():
 
     def do(name, **told):
         begun = time.monotonic()
-        answer = server.rooms.do(name, commands.checked(name, {key.replace("_", "-"): value for key, value in told.items()}))
+        answer = server.house.do(name, commands.checked(name, {key.replace("_", "-"): value for key, value in told.items()}))
         print(f"{time.monotonic() - begun:6.2f} s  {name} {told or ''}", flush=True)
         return answer
 

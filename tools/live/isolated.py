@@ -21,7 +21,6 @@ import pixels
 import resources
 import unseen
 
-HOME = "home"  # the room of the player
 FOLDER, LEFT = "isolated", "left"  # in the home of the workshop: the rooms, and what nobody took
 DAYS = 7  # so long a patch of it is kept
 MOST_ROOMS = 24
@@ -50,14 +49,14 @@ class Door:
 
 
 class Rooms:
-    """All rooms of a workshop, and the commands for whoever has the token of the workshop itself."""
+    """All closed rooms of a workshop, and the commands for whoever has the token of the workshop itself."""
 
-    def __init__(self, home, make_room, answer, refusal, linux_build=None, link=None, places=None):
-        # `home` is the room of the player. `answer` and `refusal` are the classes with which a room speaks.
-        self.home, self.make_room, self.answer, self.refusal = home, make_room, answer, refusal
-        self.line = unseen.Line(places, refusal)
+    def __init__(self, house, make_room, linux_build=None, link=None, places=None):
+        # `house` has the players and their rooms, see rooms.py. Its first room is the one beside which these are made.
+        self.house, self.home, self.make_room, self.answer, self.refusal = house, house.home, make_room, house.answer, house.refusal
+        self.line = unseen.Line(places, self.refusal)
         self.linux_build, self.link, self.port = linux_build and Path(linux_build).resolve(), link, None
-        self.folder, self.left = home.home / FOLDER, home.home / LEFT
+        self.folder, self.left = self.home.home / FOLDER, self.home.home / LEFT
         self.lock = threading.RLock()  # Rooms come and go one after the other.
         self.rooms = {}
         for folder in sorted(self.folder.iterdir()) if self.folder.is_dir() else ():
@@ -87,16 +86,27 @@ class Rooms:
                 return room
         return None
 
-    def do(self, name, told, is_there=lambda: True):
+    def takes(self, name, told):
+        """Whether this is for a closed room, or goes beyond one."""
+        return name in BEYOND or name == "play" or told.get("room") in self.rooms
+
+    def do(self, name, told, is_there=lambda: True, by=None):
+        """`by` is the game whose player asks for it in the chat."""
         told = dict(told)
         if name in BEYOND:
-            return getattr(self, f"do_{name}")(told)
-        return self.do_in(self.named(told.pop("room", HOME)), name, told, is_there)
+            return getattr(self, f"do_{name}")(told, by)
+        return self.do_in(self.target(told, by), name, {key: value for key, value in told.items() if key != "room"}, is_there)
+
+    def target(self, told, by):
+        """The room in which something shall happen: the one that is named, or that of the player."""
+        if "room" in told:
+            return self.named(told["room"])
+        return by.room if by else self.house._room(None)
 
     def do_in(self, room, name, told, is_there=lambda: True):
-        if room is self.home:
+        if room.house:
             if name == "play":
-                raise self.refusal("this is the room of the player. open another one, and let the game play there")
+                raise self.refusal("this is the room of a player. open another one, and let the game play there")
             return room.do(name, told, is_there)
         if name == "listen":
             raise self.refusal(f"nobody plays in the room {room.name}, so nobody speaks there")
@@ -108,11 +118,7 @@ class Rooms:
         return room.do(name, told, is_there)
 
     def named(self, name):
-        if name == HOME:
-            return self.home
-        if name not in self.rooms:
-            raise self.refusal(f"there is no room {name}. There are: {', '.join([HOME, *self.rooms])}")
-        return self.rooms[name]
+        return self.rooms[name] if name in self.rooms else self.house._room(name)
 
     def several(self, names):
         """The rooms that somebody names in one line, each once."""
@@ -125,7 +131,7 @@ class Rooms:
         base = about["base"]
         checkout = Checkout.beside(self.home.checkout, folder / "checkout", about["branch"], about["begins"], without=NOT_NEEDED)
         room = self.make_room(folder, checkout, base, self.home)
-        room.name, room.about = folder.name, about
+        room.about = about
         room.unseen = unseen.Unseen(room, self)
         if self.port:
             (folder / "port").write_text(f"{self.port}\n")
@@ -146,7 +152,7 @@ class Rooms:
         try:
             with source.work:  # not between two changes
                 begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
-            about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": getattr(source, "name", HOME), "whose": whose,
+            about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
             for file, data in (("changes.json", changes), ("room.json", about)):
                 (folder / file).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -156,8 +162,8 @@ class Rooms:
             self._remove(folder, None)
             raise
 
-    def do_open(self, told):
-        source, count = self.named(told.get("from", HOME)), told.get("count", 1)
+    def do_open(self, told, by):
+        source, count = self.named(told["from"]) if "from" in told else by.room if by else self.home, told.get("count", 1)
         if count < 1:
             raise self.refusal("count is how many rooms to open, at least 1")
         wants_game = not told.get("no-game", False)
@@ -192,16 +198,17 @@ class Rooms:
                 "not_brought": [change["number"] for change in self.untaken(room)], "game": room.unseen.state,
                 **({"takes": room.unseen.measured()} if room.unseen.is_running() else {}), "home": str(room.home), "checkout": str(room.checkout.folder)}
 
-    def do_rooms(self, _told):
+    def do_rooms(self, _told, _by):
         rooms = [self._about(room) for room in list(self.rooms.values())]
-        home = {"room": HOME, "changes": len(self.home._open()), "games": len(self.home.games), "checkout": str(self.home.checkout.folder)}
+        of_players = [{"room": room.name, "changes": len(room._open()), "games": len(room.games), "checkout": str(room.checkout.folder)}
+                      for room in list(self.house.rooms.values())]
         lines = [f"{one['room']}{' (' + one['whose'] + ')' if one['whose'] else ''}: {one['changes']} open changes, game {one['game']}" for one in rooms]
-        return self.answer("\n".join(lines) or "no room is open", rooms=[home, *rooms], games_at_once=self.line.places, in_line=self.line.names())
+        return self.answer("\n".join(lines) or "no room is open", rooms=[*of_players, *rooms], games_at_once=self.line.places, in_line=self.line.names())
 
-    def do_close(self, told):
+    def do_close(self, told, _by):
         rooms = self.several(told["rooms"])
-        if self.home in rooms:
-            raise self.refusal("this is the room of the player, and it stays")
+        if any(room.house for room in rooms):
+            raise self.refusal("this is the room of a player, and it stays")
         for room in rooms:
             if room.keeping and room.keeping["state"] == "at work":
                 raise self.refusal(f"keep is still at work in {room.name}; changes tells how far it is")
@@ -268,7 +275,7 @@ class Rooms:
 
     def untaken(self, room):
         """What this room has and no other one has now."""
-        elsewhere = {self.origin(change) for other in (self.home, *self.rooms.values()) if other is not room
+        elsewhere = {self.origin(change) for other in (*self.house.rooms.values(), *self.rooms.values()) if other is not room
                      for change in other.changes if change["state"] != "undone"}
         return [change for change in room._open() if self.origin(change) not in elsewhere]
 
@@ -276,8 +283,8 @@ class Rooms:
         here = {self.origin(change) for change in target.changes if change["state"] != "undone"}
         return [change for change in source._open() if self.origin(change) not in here]
 
-    def do_bring(self, told):
-        source, target = self.named(told["source"]), self.named(told.get("room", HOME))
+    def do_bring(self, told, by):
+        source, target = self.named(told["source"]), self.target(told, by)
         if source is target:
             raise self.refusal(f"these are the changes of {told['source']} already")
         numbers = told.get("changes")
@@ -289,15 +296,15 @@ class Rooms:
         if not wanted:
             raise self.refusal(f"there is nothing new in {told['source']}")
         needs_game = any(change["kind"] == "code" for change in wanted)
-        if needs_game and target is not self.home:
+        if needs_game and not target.house:
             with target.unseen.at_work():
                 return target.bring(wanted, told["source"])
         return target.bring(wanted, told["source"])
 
     # --- Show ---
 
-    def do_show(self, told):
-        rooms, target = self.several(told["rooms"]), self.named(told.get("room", HOME))
+    def do_show(self, told, by):
+        rooms, target = self.several(told["rooms"]), self.target(told, by)
         rooms = [room for room in rooms if room is not target]
         if not rooms:
             raise self.refusal("name the rooms whose versions are shown")
@@ -309,7 +316,7 @@ class Rooms:
                 if change["kind"] == "set":
                     values[change["file"], change["property"]] = None
         versions = [self._version(room, paths, values) for room in (target, *rooms)]
-        now, names = versions[0], [HOME if target is self.home else target.name, *(room.name for room in rooms)]
+        now, names = versions[0], [room.name for room in (target, *rooms)]
         differ = [key for key in now if any(version[key] != now[key] for version in versions)]
         if not differ:
             raise self.refusal(f"{', '.join(names[1:])}: nothing differs from {names[0]}")
@@ -323,7 +330,7 @@ class Rooms:
         differences = [{"file": file, "property": name, "values": [None if version[file, name] is resources.NO_VALUE else version[file, name] for version in versions]}
                        for file, name in (key for key in shown if not isinstance(key, str))]
         with_player = "no game of a player is connected"
-        if target is self.home and target.games and shown:
+        if target.house and target.games and shown:
             messages = [{"name": name, "changes": [message for key in shown if (message := self._message(key, version[key], target))]}
                         for name, version in zip(names, versions)]
             game = target._game(told)
@@ -356,11 +363,11 @@ class Rooms:
         """One thing as it stands in the game of each."""
         seen = {}
         for number, room in enumerate(rooms):
-            if room is not self.home or room.games:
+            if not room.house or room.games:
                 try:
                     seen[number], = self.do_in(room, "see", {"of": name}).pictures
                 except self.refusal as error:
-                    raise self.refusal(f"{HOME if room is self.home else room.name}: {error}") from None
+                    raise self.refusal(f"{room.name}: {error}") from None
         return pixels.in_columns([list(seen.values())], list(seen))
 
     # --- Play ---

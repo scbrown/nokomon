@@ -3,7 +3,7 @@
 Nokomon is a pixel art game about making friends with creatures, set around 1900, in a small
 town by the railway and the forest beside it. It is made for players 18 and over.
 
-![Brassleaf in the evening, with lit windows and lamps](../../../design/verification/time-and-weather/brassleaf-evening.png)
+![Brassleaf in the evening, with lit windows and lamps](https://scbrown.github.io/nokomon/shown/town-evening.png)
 
 This book says what the game is today: how it is played, what is in it, and how it is made.
 It is an unfinished game, so the book changes with it.
