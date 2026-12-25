@@ -6,10 +6,12 @@ extends RefCounted
 ## decided which of his two old friends has grown; the Hollow sent him one more. Rules without
 ## nodes; rival.gd says it all.
 ##
-## He asks once in a day. "Not today" is a good answer: he asks again on another day.
+## "Not today" is a good answer: he asks again on another day, and so he does after a loss.
+## Until the player has answered, or while the match is not over, nothing is noted: whoever
+## closes the game then is asked again at once.
 
 const WON := &"full_match_won"
-## The day on which he last asked, so that he asks only once in it.
+## The day on which the player last said "Not today" or lost, so that he asks only once in it.
 const ASKED_DAY := &"full_match_asked_day"
 ## The gift: his spare pair. It is worn, and changes nothing in a battle.
 const GIFT := &"railway_spectacles"
@@ -36,13 +38,13 @@ const BY_HOLLOW := {
 ## When he comes back and asks. His friends are named in the second line.
 const BACK := "I have been up the line, as far as the rails go, and back again. I have seen three valleys, and none of them is like ours."
 const ASK := "%s. All of mine against all of yours, for once. Would you?"
-const QUESTION := "A full match, Corin's %s against yours?"
-const NUMBERS := {4: "four", 5: "five", 6: "six"}
+## His and the player's, also when the player has fewer than his fewest.
+const QUESTION := "A full match, Corin's %s against your %s?"
+const NUMBERS := {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 const ANSWERS: PackedStringArray = ["Not today", "Yes, all of them"]
 const NOT_TODAY: PackedStringArray = ["Not today, then. I am here tomorrow, and the day after."]
-## When he has already asked today.
+## When the player has already said no or lost today.
 const TODAY: PackedStringArray = ["Tomorrow, perhaps. Mine have walked far enough for one day."]
-const AGAIN: PackedStringArray = ["Back on your feet? Then mine are, too. Another day, if you like."]
 ## What he says about what both have done to the valley, after he has lost.
 const WATER_WORDS := {
 	WaterDecision.TOWN: "Brassleaf drinks",
@@ -78,7 +80,7 @@ static func is_won(world_state: WorldState) -> bool:
 	return bool(world_state.get_fact(WON))
 
 
-## He asks when it is open, not won, and he has not asked yet today.
+## He asks when it is open, not won, and the player has neither said no nor lost today.
 static func asks_today(world_state: WorldState, day: int) -> bool:
 	if not is_open(world_state) or is_won(world_state):
 		return false
@@ -88,6 +90,12 @@ static func asks_today(world_state: WorldState, day: int) -> bool:
 
 static func note_asked(world_state: WorldState, day: int) -> void:
 	world_state.set_fact(ASKED_DAY, day)
+
+
+## What he asks: his against the player's who can battle, both named, as "Corin's four
+## against your three".
+static func question(his: int, fit: int) -> String:
+	return QUESTION % [NUMBERS[his], NUMBERS[clampi(fit, 1, MOST)]]
 
 
 ## How many he brings against so many who can battle.

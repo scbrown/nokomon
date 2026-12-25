@@ -214,17 +214,21 @@ func _full_match() -> void:
 		await dialogue.say(SPEAKER, FullMatch.TODAY)
 		return
 	var encounter := FullMatch.encounter(facts, session.party)
-	FullMatch.note_asked(facts, day)
-	session.save()
 	var words: PackedStringArray = [FullMatch.ASK % FullMatch.names(encounter)]
 	if not _has_asked_full:
 		words.insert(0, FullMatch.BACK)
 	_has_asked_full = true
 	await dialogue.say(SPEAKER, words)
-	var question := FullMatch.QUESTION % FullMatch.NUMBERS[encounter.creatures.size()]
+	var question := FullMatch.question(encounter.creatures.size(), _fit_creatures())
 	if await dialogue.choose(question, FullMatch.ANSWERS) == 0:
+		FullMatch.note_asked(facts, day)
+		session.save()
 		await dialogue.say(SPEAKER, FullMatch.NOT_TODAY)
 		return
+	# Noted now, but a battle is saved only once it is over, and a rival's cannot be left: a
+	# loss is saved together with the day, and whoever closes the game in the match is asked
+	# again at once.
+	FullMatch.note_asked(facts, day)
 	if not await wins_against(encounter, encounter.create_party(_fit_creatures())):
 		return
 	facts.set_fact(FullMatch.WON, true)
