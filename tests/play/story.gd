@@ -21,6 +21,7 @@ const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const Pond := preload("res://src/world/features/pond.gd")
 const Fen := preload("res://src/world/features/fen.gd")
+const HandFeeding := preload("res://src/world/features/hand_feeding.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -1918,11 +1919,15 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	hands.answers = [Rival.ANSWERS[1], "Become a"]
-	if not await hands.use(_person("Rival"), Rival.REACH):
-		return "Corin does not answer"
-	await player.take("meeting")
-	await hands.finish_talking(900.0)
+	# A creature that has come over and waits is meant first. It is left be, and then Corin is.
+	hands.answers = [Rival.ANSWERS[1], "Become a", HandFeeding.LEAVE]
+	for attempt in 2:
+		if not await hands.use(_person("Rival"), Rival.REACH):
+			return "Corin does not answer"
+		await player.take("meeting")
+		await hands.finish_talking(900.0)
+		if player.battles.size() > count:
+			break
 	if player.battles.size() == count:
 		return "there was no battle"
 	# After a defeat this leads out of the clinic, where the game would save another place.

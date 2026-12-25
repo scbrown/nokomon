@@ -97,6 +97,27 @@ func _test_who_waits_is_meant() -> void:
 		_expect(_main.dialogue._message.text.begins_with("Mossling has come over"), "from %s Corin does not keep it off: %s" % [before, _main.dialogue._message.text])
 		_end()
 
+	# Once the water is decided Corin stands aside, below the road and near the burrow. Neither
+	# the burrow nor he keeps off the one who waits, and once it is left be, Corin is meant.
+	await _start("Wick", {WaterDecision.FACT: WaterDecision.POOL})
+	var corin: Vector2 = _main.world.get_node("Rival")._corin.position
+	var stand := corin + Vector2(0, 50)
+	_main.world.place_player(stand)
+	_main.world.player.face("up")
+	moss = _main.world.creature_named("Mossling")
+	moss.move_feet(moss.feet(), stand + Vector2(30, 10), 1.0)
+	await _until(func() -> bool: return moss.waits_for_player() and moss.is_in_reach())
+	_expect(_main.world.mark_place() == moss.mark_place(), "beside the burrow the mark hangs over the one with the heart")
+	await _key(KEY_F)
+	_expect(_main.dialogue._message.text.begins_with("Mossling has come over"), "and not the burrow is meant: %s" % _main.dialogue._message.text)
+	await create_timer(HeldKeys.SETTLE_SECONDS).timeout
+	await _key(KEY_S)
+	await _key(KEY_S)
+	await _key(KEY_F)
+	await _key(KEY_F)
+	_expect(_main.dialogue._speaker.text == "Corin Vale", "then Corin, who is nearer than the burrow: %s" % _main.dialogue._speaker.text)
+	_end()
+
 
 func _test_familiar_stays_on_the_road() -> void:
 	await _start()
@@ -144,10 +165,12 @@ func _test_goal_before_notes() -> void:
 	_end()
 
 
-func _start(familiar := "Wick") -> void:
+func _start(familiar := "Wick", facts := {}) -> void:
 	_main = load("res://src/main/main.tscn").instantiate()
 	if not familiar.is_empty():
 		_main.session.world_state.set_fact(&"familiar_name", familiar)
+	for fact: StringName in facts:
+		_main.session.world_state.set_fact(fact, facts[fact])
 	_main.save_store = SaveStore.new(_path)
 	root.add_child(_main)
 	await process_frame
