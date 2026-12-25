@@ -182,7 +182,7 @@ of their pixels four times as wide and high.
 | What it eats | It drinks nectar. Once worn out, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 40 % of its health or less, or [stand still among the ferns](../making/progress.md) once the familiar glows |
 | At level 1 | health 30, attack 14, defense 10, speed 9 |
-| Grows | It grows quick rather than hardy. In ten levels: health 18, attack 10, defense 10, speed 12. |
+| Grows | It grows strong and quick rather than sturdy. In ten levels: health 18, attack 12, defense 8, speed 12. |
 | Trait | **Staring Wings.** The eyes on its wings lower the attack of the creature it faces when it enters. |
 | Learns | level 1: Dusk Wing, Scale Dust, Lamp Rush, Lullwing; level 6: Stalking Shade; level 9: Night Draught |
 | Teaches the familiar | Glow |
