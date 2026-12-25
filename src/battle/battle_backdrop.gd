@@ -284,3 +284,8 @@ static func _paint_rings(picture: Image, middle: Vector2, radii: Vector2, rings:
 
 static func _as_vector(color: Color) -> Vector3:
 	return Vector3(color.r, color.g, color.b)
+
+
+## The pictures are others now, so paint all of these anew.
+static func forget() -> void:
+	_painted.clear()

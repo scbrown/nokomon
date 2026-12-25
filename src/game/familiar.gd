@@ -187,3 +187,9 @@ func take_off(point_name: StringName) -> bool:
 		return false
 	_facts.set_fact(OUTFIT_FACTS[point_name], "")
 	return true
+
+
+## The pictures are others now, so make all of these anew.
+static func forget_pictures() -> void:
+	_frames = {"": PLAIN}
+	_portraits = {"": PLAIN_PORTRAIT}

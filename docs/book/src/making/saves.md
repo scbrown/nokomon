@@ -5,6 +5,9 @@ missing for a creature, as in saves from before friends could tend each other. A
 against the rival or the guardian is a fact before the summary shows, so that it is in
 the same save as the EXP.
 
+`packs` holds the names of the packs that were on (`src/packs/`), and is missing without one. It
+is only there to tell the player which one is not on now; the save opens either way.
+
 `SaveStore` never writes over a save it cannot use. Each save that loads is copied to
 `save.previous.json`; when the save is damaged, the game goes on from that copy and says
 so, and the damaged file stays beside it as `save.aside-1.json` (**Proposal**). A save

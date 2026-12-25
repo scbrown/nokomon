@@ -34,7 +34,7 @@ SOURCES = ("project.godot", "README.md", "ROADMAP.md", "VISION.md", "assets", "d
 ADDRESS = "https://scbrown.github.io/nokomon/shown/"
 FRAMES_A_SECOND = 15
 # Moving pictures: the moments of tests/tools/record_moments.gd.
-MOMENTS = ("day", "forest", "battle")
+MOMENTS = ("day", "friend", "battle")
 # Still pictures: a tool in tests/tools/ and what it is told after the folder -> the name here, and
 # the file that it writes there. A tool that starts DrawSeldom is quick.
 STILLS = {
