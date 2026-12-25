@@ -10,6 +10,7 @@ supplies a community's livelihood. **All of this page is a proposal**, and the o
 | ![The caps in rings, and Antlermoth beside its roots](https://scbrown.github.io/nokomon/shown/caps-left.png) | ![Half of the caps cut, and a sign on the root](https://scbrown.github.io/nokomon/shown/caps-sleep.png) |
 
 `tests/tools/capture_hollow.gd` takes these, and those of the gatherer by the clinic, in any size of window.
+How it looked when it was made, also on a phone: [design/verification/hollow-caps](../../../../design/verification/hollow-caps/README.md).
 
 ## Who is right
 
