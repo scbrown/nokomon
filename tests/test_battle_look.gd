@@ -17,6 +17,8 @@ const SHOWN := {
 	&"status_blocked": [{"status": &"poisoned", "trait": &"spring_fed"}, "guard"],
 	&"guarded": [{}, "guard"],
 	&"counter_charged": [{}, "stat_up"],
+	&"hurrying": [{}, "stat_up"],
+	&"welcome_ready": [{}, "heal"],
 	&"fainted": [{}, "faint"],
 	&"ended": [{"result": &"befriended"}, "befriended"],
 }

@@ -188,10 +188,10 @@ func _test_intent() -> void:
 			var friend := CreatureInstance.new(ContentCatalog.creature(&"mirewarden"), 9)
 			var battle := BattleState.create([friend], [CreatureInstance.new(species, 9)], kind)
 			while battle.result().is_empty():
-				var move := battle._opponent_move()
+				var move := battle._opponent_action().move_id
 				var shown := battle.enemy_intent()
 				var again := BattleState.from_dict(JSON.parse_string(JSON.stringify(battle.to_dict())))
-				_expect(again._opponent_move() == move and battle._opponent_move() == move, "%s: always %s" % [species.id, move])
+				_expect(again._opponent_action().move_id == move and battle._opponent_action().move_id == move, "%s: always %s" % [species.id, move])
 				for event in battle.submit(battle.available_actions(BattleState.PLAYER)[0]):
 					if event.side == OPPONENT and event.kind == &"move":
 						_expect(event.data.move == move and event.data.kind == shown, "%s does what it showed: %s" % [species.id, move])

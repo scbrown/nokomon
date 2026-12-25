@@ -105,6 +105,11 @@ func _test_effect(move: MoveDefinition, effect: MoveEffect) -> void:
 			_expect(move.priority > 0, "%s is ready before the blow" % move.id)
 		MoveEffect.Kind.PUNISH_SWITCH:
 			_expect(effect.amount > 1.0, "%s punishes a switch" % move.id)
+		MoveEffect.Kind.HURRY:
+			_expect(move.is_instinct, "%s makes the next technique ready, not itself" % move.id)
+			_expect(move.priority < BattleRules.HURRY_PRIORITY, "%s is not faster than that" % move.id)
+		MoveEffect.Kind.WELCOME:
+			_expect(effect.amount > 0.0 and effect.amount <= 1.0, "%s heals a part of HP" % move.id)
 
 
 func _test_statuses() -> void:

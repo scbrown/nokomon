@@ -21,6 +21,10 @@ enum Kind {
 	## If the opponent is switching out this turn, strike it before it leaves, for
 	## `amount` times the damage.
 	PUNISH_SWITCH,
+	## The user's next technique comes before every other move, whatever its priority.
+	HURRY,
+	## Whoever comes in next on the user's side gets back `amount` of maximum HP.
+	WELCOME,
 }
 
 @export var kind := Kind.STAGE

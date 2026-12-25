@@ -26,6 +26,7 @@ const HP_SECONDS := 0.6
 ## What an Instinct does comes in these events. Its pose lasts as long.
 const RESULTS_OF_INSTINCT: Array[StringName] = [
 	&"heal", &"stage", &"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready",
+	&"hurrying", &"welcome_ready",
 ]
 ## The brass tag that calls a friend: how long it flies, and how high.
 const TAG_SECONDS := 0.24
@@ -327,6 +328,7 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 			if not stood.has(creature):
 				stood.append(creature)
 			card.show_creature(creature, data.hp, data.status)
+			card.set_fresh(data.get("fresh", false))
 			card.show()
 			actor.stand(creature)
 			_bring_in(side, tween)
@@ -337,6 +339,7 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 			if data.kind == OpponentChoice.STRIKE:
 				actor.strike(tween, seconds)
 				_striker = actor
+				card.set_fresh(false)
 			else:
 				actor.hold(&"instinct")
 				if actor.stance != "waiting":
@@ -469,6 +472,8 @@ func _open_commands(focused := "") -> void:
 	var places := _layout.wild_commands if is_wild else _layout.commands
 	var techniques := _add_command("Techniques", "techniques", places[0])
 	techniques.hint = "Choose one of %s's techniques." % creature.nickname
+	if cards[PLAYER].is_fresh:
+		techniques.hint = "%s is fresh: its first technique hits harder." % creature.nickname
 	techniques.pressed.connect(_open_techniques)
 
 	var note := ""
@@ -482,7 +487,7 @@ func _open_commands(focused := "") -> void:
 	var can_switch := _find(actions, BattleAction.Kind.SWITCH) != null
 	note = "" if can_switch else (status.display_name if is_held else "nobody left")
 	var switch := _add_command("Switch", "switch", places[2], note, can_switch)
-	switch.hint = "Send in another creature. This uses the turn."
+	switch.hint = "Uses the turn. Who comes in is fresh: hurt less now, and hits harder at first."
 	switch.pressed.connect(_open_party)
 
 	if is_wild:

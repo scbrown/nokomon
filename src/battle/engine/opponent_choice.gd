@@ -14,6 +14,9 @@ extends RefCounted
 ##    status or lowered stage that would work as a little more power.
 ## On a tie it takes the move that comes first.
 ##
+## A rival also calls back somebody who is badly matched, once in a battle, see
+## better_partner().
+##
 ## When an Instinct helps, and what a technique is worth beside its power, depends on the
 ## temper of its species, a TemperDefinition.
 
@@ -21,9 +24,15 @@ const STRIKE := &"strike"
 const GUARD := &"guard"
 const HINDER := &"hinder"
 const RECOVER := &"recover"
+## No move: it goes back, and another comes in.
+const SWITCH := &"switch"
 
 const MOST_INSTINCTS := 3
 const LOW_HP := 0.5
+## Whoever has no more than this stays and goes on as long as it can.
+const TIRED_HP := 0.34
+## The other one has to suit so many times better.
+const CLEARLY_BETTER := 2.0
 ## How the tests' players count a status or a lowered stage. Opponents have their temper.
 const EFFECT_WORTH := 4.0
 
@@ -67,6 +76,26 @@ static func choose(me: BattleFighter, foe: BattleFighter, move_ids: Array[String
 		if worth > best_worth:
 			best = id
 			best_worth = worth
+	return best
+
+
+## The place in the party of whoever suits best against `foe`, for one who has the worse of
+## it, or -1 if nobody suits clearly better.
+static func better_partner(party: Array, active: int, foe: BattleFighter) -> int:
+	var me: BattleFighter = party[active]
+	var mine := BattleRules.advantage(me.creature, foe.creature)
+	if mine >= 1.0 or me.is_hp_at_most(TIRED_HP):
+		return -1
+	var best := -1
+	var best_advantage := 0.0
+	for index in party.size():
+		var other: BattleFighter = party[index]
+		if index == active or other.is_hp_at_most(TIRED_HP):
+			continue
+		var advantage := BattleRules.advantage(other.creature, foe.creature)
+		if advantage >= CLEARLY_BETTER * mine and advantage > best_advantage:
+			best = index
+			best_advantage = advantage
 	return best
 
 

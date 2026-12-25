@@ -50,13 +50,13 @@ static func effect_of(event: BattleEvent) -> String:
 			return "status_" + data.cause if move == null else "affinity_" + String(move.affinity).to_lower()
 		&"heal":
 			return "heal" if data.amount > 0 else ""
-		&"recovering":
+		&"recovering", &"welcome_ready":
 			return "heal"
 		&"stage":
 			if data.change == 0:
 				return ""
 			return "stat_up" if data.change > 0 else "stat_down"
-		&"counter_charged":
+		&"counter_charged", &"hurrying":
 			return "stat_up"
 		&"status", &"missed":
 			return "status_" + data.status

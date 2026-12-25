@@ -9,7 +9,7 @@ static func create(player_party: Array[CreatureInstance], enemy_party: Array[Cre
 func opening_events() -> Array[BattleEvent]         # who came in and what their traits did
 func active(side: int) -> CreatureInstance          # 0 is the player, 1 the opponent
 func available_actions(side: int) -> Array[BattleAction]
-func enemy_intent() -> StringName                   # strike, guard, hinder, recover; "" if it will miss its turn
+func enemy_intent() -> StringName                   # strike, guard, hinder, recover, switch; "" if it will miss its turn
 func submit(player_action: BattleAction) -> Array[BattleEvent]   # resolves the whole turn
 func needs_replacement() -> bool
 func replace_fainted(party_index: int) -> Array[BattleEvent]

@@ -196,7 +196,7 @@ class Route:
 	func _lead_against(wild: CreatureInstance) -> void:
 		party.sort_custom(func(one: CreatureInstance, other: CreatureInstance) -> bool:
 			var ranks := [one, other].map(func(creature: CreatureInstance) -> float:
-				return BattlePlayer.advantage(creature, wild) - creature.level * 0.01 - 100.0 * int(creature.is_fainted())
+				return BattleRules.advantage(creature, wild) - creature.level * 0.01 - 100.0 * int(creature.is_fainted())
 			)
 			return ranks[0] > ranks[1]
 		)
