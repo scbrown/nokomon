@@ -83,6 +83,19 @@ without an agent, such as `/set mossling attack 12`.
 An agent answers within a few seconds that it has understood, and only then begins to work.
 One change at a time, small ones first, and it asks only when there are two good ways.
 
+**Who writes the words down.** Phones and browsers can do it themselves, so there are three ways, and the settings of the
+link show which one is in use:
+
+| Way | Good for | To know |
+| --- | --- | --- |
+| **The workshop** (first choice) | the names of the game: it is told them, so "Mossling" does not become "muscling" | needs a computer that can do it, and the sound goes to that computer only |
+| **The browser itself** | a workshop without such a computer, and words that appear while somebody still speaks | where the browser can do it on the device (`processLocally`), it is used without asking. Many can only do it through the service of their maker, and then the sound leaves the house: that is a switch, off at first, and says so |
+| **The microphone key of the phone's keyboard** | always there, needs nothing from us | it writes into the chat field, which must therefore be a real text field of the page and not one that the game draws |
+
+When one way fails or stays silent for three seconds, the next allowed one is offered. Names that were nearly right are put
+right by the workshop, whoever wrote them down: it knows all names of the game. For the spoken answer it is the same: the
+voice of the workshop first, and the voice of the device when there is none.
+
 Recordings are not kept: they are deleted as soon as they are words. The browser gives the microphone
 only to a page with `https`.
 
