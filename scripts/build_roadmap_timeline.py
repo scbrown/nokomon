@@ -13,6 +13,7 @@ tests/test_roadmap.py fails while the committed pictures are older than that.
 import base64
 import json
 from pathlib import Path
+import re
 import struct
 from xml.sax.saxutils import escape, quoteattr
 
@@ -43,19 +44,23 @@ ALT = (
 
 # The familiar with all that it can learn so far: its sheet, and the marks over it.
 LEARNED = ("familiar/familiar", *(f"familiar/mark_{mark}" for mark in ("glow", "burrow", "track", "swim", "move", "reveal", "glide", "listen")))
-# Title, months, and each line with its picture: file, and a frame of 24 pixels if it is a sheet.
+# Title, months, and each line with its picture: file, and an animation of the first sheet's _frames.tres if it is a sheet.
 PARTS = [
     ("NOW", "December 2026 to January 2027", ["DEC", "JAN"], [
         ("item_field_journal", None, "The first story, played by hand"),
     ]),
     ("NEXT", "February 2027", ["FEB"], [
-        (LEARNED, 26, "More for the familiar to learn"),
+        (LEARNED, "idle_right", "More for the familiar to learn"),
     ]),
     ("LATER", "March to May 2027", ["MAR", "APR", "MAY"], [
         ("item_railway_pass", None, "More settlements and regions"),
         ("scenery_signpost", None, "People who take sides"),
     ]),
 ]
+
+# Who walks along the path, and their left edge. Sheets grow with each new animation, so their
+# frames are read by name from their _frames.tres, as the game plays them.
+WALKERS = (("player/player", -20), ("familiar/familiar", -66))
 
 # What stands in each scene: sprite, left edge and lower edge in sprite pixels, in drawing order.
 # A pair of names is one creature with two frames, three names are a turning wheel.
@@ -111,6 +116,24 @@ class Pictures:
         left, top, w, h = box
         return (f'<svg x="{x:g}" y="{y:g}" width="{w * scale:g}" height="{h * scale:g}" '
                 f'viewBox="{left} {top} {w} {h}"><use href="#{key(name)}"/></svg>')
+
+
+def resource(sheet):
+    return (ROOT / f"{GEN}{sheet}_frames.tres").read_text()
+
+
+def animation(sheet, name):
+    """The frames of an animation by its name: each its box in the sheet and its seconds, in the order of the game."""
+    text = resource(sheet)
+    boxes = {}
+    for part in text.split("[sub_resource ")[1:]:
+        boxes[re.search(r'id="(\w+)"', part)[1]] = tuple(map(int, re.search(r"Rect2\(([\d, ]+)\)", part)[1].split(", ")))
+    found = re.search(r'"frames": \[([^]]*)\], "loop": \w+, "name": &"' + re.escape(name) + r'", "speed": ([\d.]+)', text)
+    if not found:
+        raise KeyError(f"{sheet} has no animation {name}")
+    shown, speed = found.groups()
+    return [(boxes[texture], float(duration) / float(speed))
+            for duration, texture in re.findall(r'"duration": ([\d.]+), "texture": SubResource\("(\w+)"\)', shown)]
 
 
 def key(name):
@@ -194,12 +217,13 @@ def walkers(pictures, part):
     """Everybody walks through all three parts at the same time, but each part shows only its own stretch."""
     result = [f'<svg width="{WIDTH}" height="{SCENE}"><g transform="translate({month_places(0)[0] - part * WIDTH:g} 0)"><g class="walk">']
     top = (FEET - 24) * PIXEL
-    # The frames of walking to the right in each sheet, standing or resting last.
-    for name, x, order in (("player/player", -20, (6, 7, 6, 8, 6)), ("familiar/familiar", -66, (26, 27, 26, 28, 26))):
+    # Walking to the right while they walk, then standing and looking to the right.
+    for walker, (name, x) in enumerate(WALKERS):
         result.append(f'<path d="M{x + 10} {top + 46}h28v4h-28z" fill="{COLORS["rail_tie"]}" opacity=".5"/>')
-        for index, frame in enumerate(order):
-            css = "idle" if index == 4 else f"s{index}"
-            result.append(f'<g class="{css}">{pictures.crop(name, (frame * 24, 0, 24, 24), x, top)}</g>')
+        steps = "".join(f'<g class="w{walker}s{index}">{pictures.crop(name, box, x, top)}</g>'
+                        for index, (box, _) in enumerate(animation(name, "walk_right")))
+        (box, _), *_ = animation(name, "idle_right")
+        result.append(f'<g class="steps">{steps}</g><g class="idle">{pictures.crop(name, box, x, top)}</g>')
     return result + ["</g></g></svg>"]
 
 
@@ -227,7 +251,9 @@ def panel(pictures, part, height, styles):
         styles.append(lights_up(css, at, 0.6))
         if frame is not None:
             sheets = (name,) if isinstance(name, str) else name
-            picture = "".join(pictures.crop(sheet, (frame * 24, 0, 24, 24), 18, y, 1) for sheet in sheets)
+            # Marks are drawn on sheets of the same order as the first.
+            (box, _), *_ = animation(sheets[0], frame)
+            picture = "".join(pictures.crop(sheet, box, 18, y, 1) for sheet in sheets)
         else:
             w, h = pictures.size(name)
             scale = 1.5 if max(w, h) == 16 else min(1, 24 / max(w, h))
@@ -249,14 +275,20 @@ def motion(styles):
               f"{WALK_END:.1%},100%{{transform:translateX({WALK_TO - start:g}px)}}}}",
               f".walk{{animation:walk {SECONDS}s linear infinite,again {SECONDS}s linear infinite}}",
               f"@keyframes again{{0%{{opacity:0}}2%,{HOLD_END:.1%}{{opacity:1}}100%{{opacity:0}}}}",
-              f"@keyframes idle{{0%{{opacity:0}}{WALK_END:.1%},100%{{opacity:1}}}}.idle{{animation:idle {SECONDS}s {step}}}"]
-    # A step takes an eighth of a second in the game. Walking ends in the last sign's month.
-    for n in range(4):
-        shown = f"{n * 25}%{{opacity:1}}{(n + 1) * 25}%{{opacity:0}}"
-        before = "0%{opacity:0}" if n else ""
-        after = "" if n == 3 else "100%{opacity:0}"
-        frames.append(f"@keyframes s{n}{{{before}{shown}{after}}}"
-                      f".s{n}{{animation:s{n} .5s {step};animation-iteration-count:{int(SECONDS * WALK_END / 0.5)}}}")
+              f"@keyframes idle{{0%{{opacity:0}}{WALK_END:.1%},100%{{opacity:1}}}}.idle{{animation:idle {SECONDS}s {step}}}",
+              f"@keyframes steps{{0%{{opacity:1}}{WALK_END:.1%},100%{{opacity:0}}}}.steps{{animation:steps {SECONDS}s {step}}}"]
+    # Each step as long as in the game, over and over while they walk. Walking ends in the last sign's month.
+    for walker, (name, _) in enumerate(WALKERS):
+        shown = animation(name, "walk_right")
+        cycle, start = sum(seconds for _, seconds in shown), 0
+        for n, (_, seconds) in enumerate(shown):
+            a, b = 100 * start / cycle, 100 * (start + seconds) / cycle
+            before = "0%{opacity:0}" if n else ""
+            after = "" if n == len(shown) - 1 else "100%{opacity:0}"
+            css = f"w{walker}s{n}"
+            frames.append(f"@keyframes {css}{{{before}{a:g}%{{opacity:1}}{b:g}%{{opacity:0}}{after}}}"
+                          f".{css}{{animation:{css} {cycle:g}s {step}}}")
+            start += seconds
     for count, seconds in ((2, 1), (3, 0.6)):
         for n in range(count):
             a, b = 100 * n / count, 100 * (n + 1) / count
@@ -292,7 +324,7 @@ def build(narrow):
     css = (
         'text{font-family:"Open Sans","Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600}'
         "image{image-rendering:pixelated}"
-        ".s0,.s1,.s2,.s3,.f21,.f31,.f32{opacity:0}"
+        ".steps,.f21,.f31,.f32{opacity:0}"
         "@media (prefers-reduced-motion:no-preference){" + motion(styles) + "}"
     )
     return "\n".join([
