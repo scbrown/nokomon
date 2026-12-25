@@ -1,0 +1,26 @@
+Nokomon
+=======
+
+Nokomon is made with Godot Engine and the letters of Galmuri.
+
+Everything in the game that others made, and on what terms:
+
+Godot Engine 4.7.1
+  (c) 2014-present Godot Engine contributors.
+  (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+  MIT License. The licence follows below, with the parts of the engine
+  that others made and their licences.
+
+The Godot logo, in the picture shown while the game starts and in the icon
+  by Andrea Calabró, under the Creative Commons Attribution 4.0
+  International licence (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+Galmuri 2.40.4, the letters of the game
+  (c) 2019-2025 Lee Minseo, https://github.com/quiple/galmuri
+  SIL Open Font License 1.1. Changed: only the letters that the game
+  needs are kept, as pictures. The licence follows below.
+
+The pictures of the game were drawn for it, by hand or in the Pixelsrc
+format, and the sounds and the music were made for it by a program of the
+game. No picture, sound, melody or voice in the game comes from anyone else.
