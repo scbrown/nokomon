@@ -161,7 +161,7 @@ when = "row"
 
 [parts."secrets/found.md#where"]
 when = "row"
-rows = { "The other four" = "milliner_met", "A familiar that digs" = "adaptation_burrow & landmark_split_oak & landmark_ring & glided_sand" }
+rows = { "The other four" = "milliner_met", "Railway Spectacles, a second pair" = "full_match_won", "A familiar that digs" = "adaptation_burrow & landmark_split_oak & landmark_ring & glided_sand" }
 
 [parts."secrets/corin-and-antlermoth.md#corin-and-antlermoth"]
 when = "rival_beaten_again"
@@ -170,6 +170,9 @@ rows = { "Corin Vale, where the path leaves the town" = "rival_beaten|corin_vale
 [parts."secrets/corin-and-antlermoth.md#corin-vale"]
 when = "adaptation_glow|rival_beaten|corin_vale_lost_with"
 rows = { "Once in a battle" = "rival_beaten|corin_vale_lost_with", "What Corin wants" = "rival_beaten_again" }
+
+[parts."secrets/corin-and-antlermoth.md#the-full-match"]
+when = "full_match_asked_day|full_match_won"
 
 [parts."secrets/corin-and-antlermoth.md#antlermoth"]
 when = "journal_watched_antlermoth|hollow_guardian_lost_with|guardian_calmed"
