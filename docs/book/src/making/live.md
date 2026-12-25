@@ -90,6 +90,7 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `compare` | the person sees the old and the new in turn, with a key or a tap |
 | `undo [N]`, `changes` | one change back; the list |
 | `keep [N...]`, `drop` | see below |
+| `pack NAME [--by WHO] [--about WORDS] [--only N...]` | the place of the file, see [Packs](#packs-changes-that-others-can-play) |
 | `listen` | waits until the person says something, and answers with the words, a picture and `state` |
 | `say WORDS` | speaks and shows them in the game |
 

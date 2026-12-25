@@ -104,6 +104,7 @@ be from. The same goes for everything else that comes out of the game.
 | `undo [N]` | the last change, or the one with this number |
 | `changes` | the list, and how far `keep` is |
 | `keep [N ...] [--title WORDS]` | a pull request. It may take minutes; the answer comes after 45 seconds at the latest, and `changes` tells the rest |
+| `pack NAME [--by WHO] [--about WORDS] [--only N ...]` | one file of all changes that are not undone, for the finished game: *Settings*, *Packs*. The answer has its place. Code is refused; choose the others with `--only` |
 | `drop` | takes all open changes back |
 | `say WORDS` | spoken if there is a voice, and always in the chat |
 
@@ -121,6 +122,7 @@ The player can use the same commands in the chat, with a `/`: `/set mossling att
 | `drawing.py` | what a changed `.pxl` file makes, and drawing only that |
 | `resources.py` | one property of a `.tres` file, with the type that its script gives it |
 | `checkout.py`, `keeping.py` | one commit for each change; from there to a pull request |
+| `packing.py` | the changes as one file, a pack, that the finished game loads |
 | `finding.py`, `pixels.py`, `sockets.py` | the words of a search; before and after in one PNG; WebSockets |
 | `game/` | the link inside the game. `add_to_build.py` there adds it to the page |
 | `voice.py` | ears and mouth, see [voice.md](voice.md). Without its package and its key everything can be written and read instead |
