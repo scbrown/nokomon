@@ -120,6 +120,7 @@ class Game:
         self.player, self.room = 1, None
         self.is_open, self.patience = True, ANSWER_SECONDS
         self._asked, self._last = {}, 0
+        self.typed = None  # The last command from the chat, as a thread.
         self._lock = threading.Lock()
 
     def ask(self, message, seconds=None):
@@ -285,10 +286,16 @@ class Room:
                 threading.Thread(target=self._went_back, args=(trouble,), daemon=True).start()
         elif isinstance(message.get("said"), dict):
             # The picture and the state stand beside what was said.
-            threading.Thread(target=self._heard, args=(game, message | message["said"]), daemon=True).start()
+            said = message | message["said"]
+            one = threading.Thread(target=self._heard, args=(game, said, game.typed), daemon=True)
+            if str(said.get("words") or "").lstrip().startswith("/"):
+                game.typed = one
+            one.start()
 
-    def _heard(self, game, said):
+    def _heard(self, game, said, before=None):
         words = str(said.get("words") or "").strip()
+        if before and words.startswith("/"):
+            before.join()  # What is typed as a command comes in its turn. Words need not wait for it.
         # The browser or the keyboard of a phone may have written it down: they do not know our names.
         if words and hasattr(self.voice, "right_names"):
             words = self.voice.right_names(words)
