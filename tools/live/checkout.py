@@ -1,0 +1,142 @@
+"""The checkout of the workshop: a git worktree on a branch of its own, one commit for each change."""
+import io
+import os
+from pathlib import Path
+import re
+import subprocess
+import tarfile
+
+GEN = "assets/gen/"
+NOBODY = ("-c", "user.name=Nokomon workshop", "-c", "user.email=workshop@localhost")
+
+
+class GitError(Exception):
+    pass
+
+
+class Checkout:
+    """An agent may write in the folder, and nothing that it writes there may lead git or the workshop out of it."""
+
+    def __init__(self, folder, store=None):
+        # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
+        self.folder, self.store = Path(folder).resolve(), store
+
+    def git(self, *arguments, ok=(0,), raw=False, index=None):
+        environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
+        for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
+            environment.pop(name, None)
+        if self.store:
+            environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
+        done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
+                              stdin=subprocess.DEVNULL)
+        if done.returncode not in ok:
+            said = (done.stderr or done.stdout).decode(errors="replace").strip()
+            raise GitError(f"git {arguments[0]}: {said[-600:]}")
+        return done.stdout if raw else done.stdout.decode().strip()
+
+    @classmethod
+    def beside(cls, project, folder, branch, base):
+        """The worktree in this folder. It is made anew only if there is none."""
+        folder = Path(folder)
+        if not (folder / ".git").exists():
+            project.git("worktree", "prune")
+            folder.parent.mkdir(parents=True, exist_ok=True)
+            project.git("worktree", "add", "-b", branch, str(folder), base)
+        store = Path((folder / ".git").read_text().strip().removeprefix("gitdir: ")).resolve()
+        shared = Path(project.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
+        if store.parent != shared / "worktrees":
+            raise GitError(f"{folder} is no worktree of {project.folder}")
+        return cls(folder, store)
+
+    @property
+    def head(self):
+        return self.git("rev-parse", "HEAD")
+
+    @property
+    def branch(self):
+        return self.git("rev-parse", "--abbrev-ref", "HEAD")
+
+    def dirty(self):
+        """What is changed in the folder and not committed, as paths from its root."""
+        lines = self.git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", raw=True).decode().split("\0")
+        return [line[3:] for line in lines if line]
+
+    def text_at(self, commit, path):
+        """The bytes of a file in a commit, or None."""
+        try:
+            return self.git("cat-file", "blob", f"{commit}:{path}", raw=True)
+        except GitError:
+            return None
+
+    def find(self, name, folder, ending, fits=lambda path: True):
+        """A file by its path, by the end of its path, or by its name alone; never outside `folder`.
+        Of several with this name the ones count that `fits` says yes to."""
+        name = name.removeprefix("res://")
+        path = Path(name) if os.path.isabs(name) else self.folder / name
+        if not path.is_file() and not os.path.isabs(name) and ".." not in Path(name).parts:
+            wanted = "/" + (name if name.endswith(ending) else name + ending)
+            found = [one.relative_to(self.folder).as_posix() for one in sorted((self.folder / folder).rglob("*" + ending))]
+            found = [one for one in found if one.endswith(wanted)]
+            if len(found) > 1:
+                found = [one for one in found if fits(one)] or found
+            if len(found) > 1:
+                raise GitError(f"{name} can be {' or '.join(found)}")
+            path = self.folder / found[0] if found else path
+        path = path.resolve()
+        if not path.is_relative_to(self.folder):
+            raise GitError(f"{name} is not in the checkout of the workshop. Change the file in {self.folder}")
+        inside = path.relative_to(self.folder).as_posix()
+        if not path.is_file():
+            raise GitError(f"there is no {inside}")
+        if not inside.startswith(folder + "/") or not inside.endswith(ending):
+            raise GitError(f"{inside} is not a {ending} file in {folder}/")
+        return inside
+
+    def write(self, files):
+        for path, data in files.items():
+            target = self.folder / path
+            if not target.parent.resolve().is_relative_to(self.folder):
+                raise GitError(f"{path} leads out of the checkout")
+            if data is None or target.is_symlink():
+                target.unlink(missing_ok=True)
+            if data is not None:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+
+    def _who(self):
+        return () if self.git("config", "user.email", ok=(0, 1)) else NOBODY
+
+    def commit(self, paths, message, hooks=False):
+        """Commit these paths and nothing else that lies changed in the folder."""
+        # Hooks are for what somebody is going to see. They run in `keep`.
+        quick = () if hooks else ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
+        self.git("add", "--all", "--", *paths)
+        self.git(*self._who(), *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
+        return self.head
+
+    def with_change(self, commit, back=False):
+        """What the files are with one commit taken back, or taken over: {path: bytes or None}.
+
+        Nothing in the folder is touched. Generated files on which two changes meet are left
+        to be drawn anew; anything else on which they meet is refused.
+        """
+        base, other = (commit, f"{commit}^") if back else (f"{commit}^", commit)
+        words = self.git("merge-tree", "--write-tree", "--name-only", "-z", "--no-messages", f"--merge-base={base}", "HEAD", other, ok=(0, 1))
+        tree, *meet = [word for word in words.split("\0") if word]
+        meet = [path for path in meet if not path.startswith(GEN)]
+        if meet:
+            raise GitError(f"another change touches the same place in {', '.join(sorted(set(meet)))}")
+        paths = self.git("diff", "--name-only", "--no-renames", "-z", "HEAD", tree).split("\0")
+        return {path: self.text_at(tree, path) for path in paths if path}
+
+    def copy_of(self, paths, folder, commit="HEAD"):
+        """Write these paths, as they are in a commit, into a folder."""
+        packed = self.git("archive", "--format=tar", commit, "--", *paths, raw=True)
+        with tarfile.open(fileobj=io.BytesIO(packed)) as files:
+            files.extractall(folder, filter="data")
+
+    def repository(self):
+        """"owner/name" on GitHub, or None."""
+        address = self.git("remote", "get-url", "origin", ok=(0, 2, 128))
+        found = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?$", address)
+        return found[1] if found else None
