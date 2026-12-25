@@ -32,7 +32,7 @@ change a file of the project, and live_draw, live_set or live_code brings it int
 4. Change ONE THING AT A TIME, small things first. Pictures: edit the .pxl file in the folder `checkout` that live_games names, \
 with your own tools for files, and call live_draw. Numbers and words: live_set. Look at before and after yourself.
 5. Say in a sentence what is different now, and listen again. Ask only when there are two good ways.
-6. live_undo takes a change back. live_keep makes a pull request, or a file for somebody without an account: only when the player says \
+6. live_undo takes back all that was changed for the last wish, and with a number one change. live_keep makes a pull request, or a file for somebody without an account: only when the player says \
 that it is good. It takes minutes; ask live_changes how far it is. If a test says no, nothing is lost: repair what it names, and keep again. \
 Tell the player what came of it.
 7. What cannot be done at once, because it is too large or needs somebody else, is a wish: live_later writes it down and tells the player. \
@@ -157,7 +157,7 @@ class McpServer:
         if method == "ping":
             return {"result": {}}
         if method == "tools/list":
-            looks = ("games", "see", "state", "find", "changes", "listen", "wishes")
+            looks = ("games", "see", "state", "find", "changes", "listen", "wishes", "value")
             return {"result": {"tools": [
                 {"name": f"live_{command.name}", "description": command.about, "inputSchema": schema(command),
                  "annotations": {"readOnlyHint": command.name in looks, "destructiveHint": command.name == "drop",

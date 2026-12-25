@@ -41,6 +41,7 @@ func _run() -> void:
 	await _check_world()
 	await _check_picture()
 	await _check_values()
+	await _check_hands()
 	await _check_code()
 	await _check_talk()
 	await _check_comes_back()
@@ -110,6 +111,38 @@ func _check_values() -> void:
 	_expect(creature.attack == attack, "and nothing has changed")
 
 
+func _check_hands() -> void:
+	var player: PlayerController = (current_scene as Main).world.player
+	var at := player.position
+	var answer := await _do({"do": "walk", "way": "right", "seconds": 0.5})
+	_expect(player.position.x > at.x + 50.0 and player.position.y == at.y, "it walks to the right: %s" % [answer])
+	_expect(absf(answer.get("speed", 0.0) - player.movement_speed) < 1.0 and answer.get("seconds") == 0.5 and not answer.has("stopped"), "as fast as the player: %s" % [answer])
+	_expect(not Input.is_action_pressed("move_right"), "and lets go of the key")
+	Input.action_press("move_left")
+	_expect("walking" in (await _ask({"do": "walk", "way": "right", "seconds": 0.5})).get("why", ""), "not while somebody walks")
+	Input.action_release("move_left")
+	_link.panel.open(true)
+	_expect("writing" in (await _ask({"do": "walk", "way": "right", "seconds": 0.5})).get("why", ""), "and not while somebody types")
+	_link.panel.close()
+	for wrong: Dictionary in [{"way": "north", "seconds": 1}, {"way": "up", "seconds": 0}, {"way": "up", "seconds": 60}]:
+		_expect((await _ask({"do": "walk"}.merged(wrong))).ok == false, "%s is no walk" % [wrong])
+	# Somebody presses a key meanwhile: the game is theirs at once.
+	create_timer(0.2).timeout.connect(func() -> void: Input.action_press("move_up"))
+	answer = await _do({"do": "walk", "way": "right", "seconds": 3})
+	Input.action_release("move_up")
+	_expect(answer.has("stopped") and answer.seconds < 1.0, "it stops for the player: %s" % [answer])
+
+	var creature: CreatureDefinition = load(CREATURE)
+	for look: Array in [["Player.movement_speed", 220.0], ["PlayerController.movement_speed", 220.0], ["mossling.attack", float(creature.attack)], ["player.position.x", player.position.x],
+			["mossling.learnset.ivy_snare", float(creature.learnset[&"ivy_snare"])], [CREATURE + ".speed", float(creature.speed)], ["Main.session.party.0.level", null]]:
+		answer = await _do({"do": "value", "of": look[0]})
+		_expect(look[1] == null or is_equal_approx(answer.get("value"), look[1]), "%s: %s" % [look[0], answer])
+	for wrong: String in ["Player", "Player.wings", "nobody.speed", "LiveLink.code", "TalkPanel._line", "", "res://src/x.tres.a"]:
+		_expect((await _ask({"do": "value", "of": wrong})).ok == false, "%s is refused" % wrong)
+	answer = await _do({"do": "visible"})
+	_expect("res://assets/gen/familiar/familiar.png" in answer.get("paths", []), "the familiar beside the player can be seen: %s" % [answer])
+
+
 func _check_code() -> void:
 	var source := FileAccess.get_file_as_string(SCRIPT)
 	var player: PlayerController = (current_scene as Main).world.player
@@ -121,6 +154,35 @@ func _check_code() -> void:
 	_expect(player.position == place and player.world == (current_scene as Main).world, "and the values are still there")
 	await _do({"do": "code", "path": SCRIPT, "source": source})
 	_expect(player.get("live_added") == null, "the old script is back")
+
+	# A new starting value reaches whoever still holds the old one, and nobody else.
+	var speed := "var movement_speed := 220.0"
+	var faster := source.replace(speed, "var movement_speed := 440.0")
+	var slow: PlayerController = _another_player(130.0)
+	var fast: PlayerController = _another_player(440.0)
+	answer = await _do({"do": "code", "path": SCRIPT, "source": faster})
+	_expect([player.movement_speed, slow.movement_speed, fast.movement_speed] == [440.0, 130.0, 440.0], "the new starting value: %s" % [answer])
+	_expect(answer.get("starts") == [{"name": "movement_speed", "was": 220.0, "value": 440.0, "changed": 1.0, "kept": 2.0}], "and how many have it: %s" % [answer])
+	answer = await _do({"do": "code", "path": SCRIPT, "source": source})
+	_expect([player.movement_speed, slow.movement_speed, fast.movement_speed] == [220.0, 130.0, 440.0], "the way back leaves alone what somebody had before: %s" % [answer])
+	slow.free()
+	fast.free()
+
+	# The same for data: an attack that no file says, one that a file says, and a constant behind it.
+	var data := "res://src/data/creature_definition.gd"
+	var data_source := FileAccess.get_file_as_string(data)
+	var silent: CreatureDefinition = load(CREATURE)
+	var stated: CreatureDefinition = load("res://src/data/creatures/drovewyrm.tres")
+	var own := silent.attack
+	silent.attack = 12
+	_expect("var attack := 12" in data_source and stated.attack == 12, "the data is as this test knows it")
+	var by_constant := data_source.replace("var attack := 12", "var attack := STRONG").replace("\nenum ", "\nconst STRONG := 12\nenum ")
+	await _do({"do": "code", "path": data, "source": by_constant})
+	answer = await _do({"do": "code", "path": data, "source": by_constant.replace("STRONG := 12", "STRONG := 15"), "stated": {"attack": [stated.resource_path]}})
+	_expect(silent.attack == 15 and stated.attack == 12, "a constant that is a starting value: %s" % [answer])
+	await _do({"do": "code", "path": data, "source": data_source, "stated": {"attack": [stated.resource_path]}})
+	_expect(silent.attack == 12 and stated.attack == 12, "and back")
+	silent.attack = own
 
 	# While objects are put back, every script rests without a constructor and setters. Each one of
 	# the game has to compile that way.
@@ -144,6 +206,14 @@ func _check_code() -> void:
 	_expect((load(SCRIPT) as GDScript).source_code == source, "with the text from before")
 
 
+func _another_player(speed: float) -> PlayerController:
+	var other := PlayerController.new()
+	other.movement_speed = speed
+	other.process_mode = Node.PROCESS_MODE_DISABLED
+	(current_scene as Main).add_child(other)
+	return other
+
+
 func _check_talk() -> void:
 	await _do({"do": "say", "words": "The ears are shorter.", "ogg": ""})
 	await _do({"do": "say", "words": "his ears are too long", "of": "you"})
@@ -163,8 +233,8 @@ func _check_talk() -> void:
 	panel._line.text_submitted.emit("/undo")
 	var said := await _hear("said")
 	_expect(said.get("said") == {"words": "/undo"} and said.has("png") and said.get("state", {}).get("place") == "town", "a line with the state: %s" % [said.get("said")])
-	panel.close()
-	_expect(player.input_enabled, "afterwards the player walks again")
+	panel._line.text_submitted.emit(" ")
+	_expect(not panel.is_open and player.input_enabled, "Enter on an empty line leads back, and the player walks again")
 	var change := {
 		"before": {"do": "set", "path": CREATURE, "property": "speed", "value": 8},
 		"after": {"do": "set", "path": CREATURE, "property": "speed", "value": 9},

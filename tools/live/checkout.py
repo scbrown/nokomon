@@ -1,4 +1,5 @@
 """The checkout of the workshop: a git worktree on a branch of its own, one commit for each change."""
+import functools
 import io
 import os
 from pathlib import Path
@@ -21,13 +22,14 @@ class Checkout:
         # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
         self.folder, self.store = Path(folder).resolve(), store
 
-    def git(self, *arguments, ok=(0,), raw=False, index=None, given=b""):
+    def git(self, *arguments, ok=(0,), raw=False, index=None, given=None):
         environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
         if self.store:
             environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
-        done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment, input=given)
+        done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
+                              **({"stdin": subprocess.DEVNULL} if given is None else {"input": given}))
         if done.returncode not in ok:
             said = (done.stderr or done.stdout).decode(errors="replace").strip()
             raise GitError(f"git {arguments[0]}: {said[-600:]}")
@@ -62,9 +64,10 @@ class Checkout:
     def branch(self):
         return self.git("rev-parse", "--abbrev-ref", "HEAD")
 
-    def dirty(self):
-        """What is changed in the folder and not committed, as paths from its root."""
-        lines = self.git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", raw=True).decode().split("\0")
+    def dirty(self, *paths):
+        """What is changed in the folder, or in these parts of it, and not committed, as paths from its root. The
+        first time git reads every file of a new checkout for it, which can take long."""
+        lines = self.git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--", *paths, raw=True).decode().split("\0")
         return [line[3:] for line in lines if line]
 
     def text_at(self, commit, path):
@@ -73,6 +76,19 @@ class Checkout:
             return self.git("cat-file", "blob", f"{commit}:{path}", raw=True)
         except GitError:
             return None
+
+    def texts_at(self, commit, paths):
+        """{path: bytes or None} of several files in a commit, with one call of git."""
+        paths, result, place = list(paths), {}, 0
+        packed = self.git("cat-file", "--batch", raw=True, given="".join(f"{commit}:{path}\n" for path in paths).encode())
+        for path in paths:
+            line, place = packed[place:packed.index(b"\n", place)], packed.index(b"\n", place) + 1
+            if line.endswith(b" missing"):
+                result[path] = None
+                continue
+            size = int(line.rsplit(b" ", 1)[1])
+            result[path], place = packed[place:place + size], place + size + 1
+        return result
 
     def find(self, name, folder, ending, fits=lambda path: True):
         """A file by its path, by the end of its path, or by its name alone; never outside `folder`.
@@ -109,6 +125,7 @@ class Checkout:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
 
+    @functools.cached_property
     def _who(self):
         return () if self.git("config", "user.email", ok=(0, 1)) else NOBODY
 
@@ -117,7 +134,7 @@ class Checkout:
         # Hooks are for what somebody is going to see. They run in `keep`.
         quick = () if hooks else ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
         self.git("add", "--all", "--", *paths)
-        self.git(*self._who(), *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
+        self.git(*self._who, *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
         return self.head
 
     def with_change(self, commit, back=False):

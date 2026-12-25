@@ -130,9 +130,7 @@ class TheWholeWay(WorkshopCase):
         waiting = []
         listener = threading.Thread(target=lambda: waiting.append(self.door("listen", "--wait", "20")))
         listener.start()
-        end = time.monotonic() + 20
-        while not self.room.wishes._seen and time.monotonic() < end:  # Until the agent is there, nobody hears.
-            time.sleep(0.02)
+        self.until(lambda: self.room.wishes._seen)  # Before that nobody is there to hear it.
         game.say("Puddle should be purple")
         listener.join()
         self.assertEqual(waiting[0]["said"], "Puddle should be purple")
@@ -296,6 +294,55 @@ class Drawing(WorkshopCase):
         self.assertEqual(middle[4 * (3 * width // 4):][:3], pixels.GROUND)
 
 
+    def test_the_same_color_in_the_other_drawing_is_named(self):
+        self.change()
+        poses = "art/pxl/creatures/puddle_poses.pxl"
+        same = self.do("draw", file="puddle").data["the_same_elsewhere"]
+        self.assertEqual(same["colors"], [{"file": poses, "line": 2, "color": "a", "is": "#55aa66", "here": "#aa55aa"}])
+        self.assertIn("line 2", same["next"])
+        before, now = (drawing.Sources(texts, {}) for texts in ({"creatures/x.pxl": "{type:'palette',name:'x',colors:{a:'#112233',b:'#445566'}}",
+                                                                 "creatures/x_poses.pxl": "{type:'palette',name:'y',colors:{\n  a:'#112233',\n  b:'#000000', c:'#112233'}}"},) * 2)
+        now = drawing.Sources(before.texts | {"creatures/x.pxl": before.texts["creatures/x.pxl"].replace("#112233", "#FFFFFF").replace("#445566", "#ffffff")}, {})
+        self.assertEqual([(one["color"], one["line"]) for one in drawing.same_elsewhere(before, now, "creatures/x.pxl")], [("a", 2)],
+                         "neither another color under the name nor another name for the color")
+
+    def test_only_what_may_move_a_hat_has_its_points_made_anew(self):
+        sources = drawing.read_sources(self.checkout)
+        for old, new, moves in (("#55aa66", "#aa55aa", False), ("[0,2,4,2]", "[0,1,4,2]", False), ("head:[1,1]", "head:[2,1]", True), ("duration:500", "duration:400", True)):
+            with self.subTest(new=new):
+                file = "creatures/puddle.pxl"
+                now = drawing.Sources(sources.texts | {file: sources.texts[file].replace(old, new)}, sources.config)
+                self.assertEqual(drawing.Plan(sources, now).points, moves)
+
+    def test_what_can_be_seen_comes_first(self):
+        game = self.joined()
+        game.visible = ["res://assets/gen/puddle_hit.png", "res://assets/gen/elsewhere.png"]
+        few, drawing.FEW = drawing.FEW, 2
+        self.addCleanup(setattr, drawing, "FEW", few)
+        self.change()
+        seconds = self.do("draw", file="puddle").data["seconds"]
+        told = [message["path"].rpartition("/")[2] for message in game.take()]
+        self.assertEqual((told[0], len(told), len(set(told))), ("puddle_hit.png", 4, 4))
+        self.assertLessEqual(seconds["checked"], seconds["first_shown"])
+        self.assertLessEqual(seconds["first_shown"], seconds["all_shown"])
+
+    def test_what_was_shown_goes_back_if_the_rest_cannot_be_drawn(self):
+        game = self.joined()
+        self.change(old="head:[1,1]", new="head:[2,1]")
+        before = {path.name: path.read_bytes() for path in (self.checkout / "assets/gen").glob("puddle*.png")}
+
+        def points(*_):
+            game.wait(lambda told: any(message["do"] == "picture" for message in told))
+            raise drawing.DrawError("no points today")
+
+        self.room.drawer._points = points
+        self.assertIn("no points today", self.door("draw", "puddle", code=1)["why"])
+        last = {path.rpartition("/")[2]: data for path, data in self.pictures(game.take()).items()}
+        self.assertEqual(last, {name: before[name] for name in last})
+        self.assertTrue(last)
+        self.assertEqual(self.room.changes, [])
+
+
 class Values(WorkshopCase):
     def test_set_changes_the_file_and_the_game(self):
         game = self.joined()
@@ -425,6 +472,75 @@ class Games(WorkshopCase):
         self.server.proxy = "127.0.0.2"
         self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, None])
 
+    def test_one_wish_one_undo(self):
+        game = self.joined()
+
+        def wish(words, **values):
+            game.say(words)
+            self.assertEqual(self.do("listen", wait=20).data["said"], words)
+            for name, value in values.items():
+                self.do("set", file="puddle", property=name, value=value)
+
+        wish("stronger, and tougher", attack="20", defense="20")
+        wish("faster names", species_name="Quick")
+        wish("stronger, and tougher", attack="30", defense="30")
+        lines = self.do("changes")
+        self.assertEqual([one["changes"] for one in lines.data["wishes"]], [[1, 2], [3], [4, 5]], "the same words a second time are another wish")
+        self.assertEqual(lines.short.splitlines()[0], '"stronger, and tougher"')
+        game.take()
+        undone = self.do("undo")
+        self.assertEqual(len(undone.data["undone"]), 2)
+        self.assertIn('"stronger, and tougher" is undone, 2 changes', undone.short)
+        self.assertEqual({message["property"]: message["value"] for message in game.take()}, {"attack": 20, "defense": 20})
+        self.assertEqual(self.do("undo", change=1).data["undone"], ["1: `src/data/creatures/puddle.tres`: `attack` from 10 to 20"])
+        self.assertEqual([change["number"] for change in self.room._open()], [2, 3])
+        # What a player types as a command is a wish of its own, whatever an agent is about.
+        game.say("/set puddle attack 40")
+        game.say("/undo")
+        game.wait(lambda told: any("change 6" in message.get("words", "") and "undone" in message["words"] for message in told))
+        self.do("undo")
+        self.do("undo")
+        self.assertEqual(self.room._open(), [])
+        self.assertEqual(git(self.checkout, "diff", "--stat", self.room.base, "HEAD"), "")
+
+    def test_an_error_that_comes_late_takes_the_change_back(self):
+        workshop.CODE_FIRST_SECONDS, seconds = 0.05, workshop.CODE_FIRST_SECONDS
+        self.addCleanup(setattr, workshop, "CODE_FIRST_SECONDS", seconds)
+        game, other, file = self.joined(), self.joined(), "src/world/rain.gd"
+        self.change(file, "40", "80")
+        self.assertEqual(self.do("code", file="rain").data["change"], 1)
+        other.wait(lambda told: told)
+        self.assertIn("80", other.take()[-1]["source"])
+        listening = []
+        listener = threading.Thread(target=lambda: listening.append(self.do("listen", wait=20).data))
+        listener.start()
+        game.send({"trouble": {"text": "Division by zero", "path": f"res://{file}", "line": 9, "back": True}})
+        listener.join()
+        self.assertIsNone(listening[0]["said"])
+        self.assertIn("line 9: Division by zero", listening[0]["went_back"][0])
+        self.assertEqual(self.room._open(), [])
+        self.assertIn("80", (self.checkout / file).read_text(), "what the agent has written is still there")
+        self.assertEqual(git(self.checkout, "status", "--porcelain"), f"M {file}")
+        self.assertNotIn("went_back", self.do("changes").data, "it is told once")
+
+    def test_walk_and_value(self):
+        game = self.joined()
+        self.door("walk", "left", "1.5")
+        self.door("value", "Player.movement_speed")
+        self.assertEqual([{key: value for key, value in message.items() if key != "id"} for message in game.take()],
+                         [{"do": "walk", "way": "left", "seconds": 1.5}, {"do": "value", "of": "Player.movement_speed"}])
+        game.refuses["walk"] = "The player is walking at the moment."
+        self.assertIn("is walking", self.door("walk", "left", "1", code=1)["why"])
+        self.assertEqual(self.room.changes, [])
+
+    def test_find_does_without_the_knowledge_store(self):
+        self.assertTrue(self.room.knowledge)
+        with_it = self.do("find", words="how many drops").data["found"]
+        self.assertTrue(any("because" in one for one in with_it))
+        self.room.knowledge = finding.knowledge_of(self.checkout, self.work / "know", self.work / "nothing")
+        self.assertIsNone(self.room.knowledge)
+        self.assertEqual(self.do("find", words="how many drops").data["found"][0]["line"], 4)
+
     def test_code_goes_in_only_if_the_game_keeps_it(self):
         game, file = self.joined(), "src/world/rain.gd"
         self.change(file, "40", "80")
@@ -439,6 +555,17 @@ class Games(WorkshopCase):
         self.assertEqual(self.room.changes, [])
         self.assertEqual(self.do("code", file="rain").data["change"], 1)
         self.assertIn("80", game.take()[-1]["source"])
+        game.more = {"starts": [{"name": "speed", "was": 220.0, "value": 440.0, "changed": 1, "kept": 2}]}
+        self.change(file, "80", "90")
+        self.assertRegex(self.door("code", "rain")["shown"][0]["values"][0], "speed from 220.0 to 440.0: 1 changed, 2 not")
+        self.assertRegex(self.do("undo").data["shown"][0]["values"][0], "1 changed")
+        # A build no longer knows which files say just the starting value.
+        self.change("src/data/creature.gd", "attack := 12", "attack := 13")
+        self.do("code", file="creature")
+        stated = game.take()[-1]["stated"]
+        self.assertEqual(stated["attack"], ["res://src/data/creatures/puddle.tres"])
+        self.assertNotIn("defense", stated)
+        self.do("undo")
         self.do("undo")
         self.assertIn("40", game.take()[-1]["source"])
 
@@ -455,7 +582,7 @@ class Games(WorkshopCase):
         game.refuses["go"] = "there is no such place"
         self.assertIn("no such place", self.door("go", "moon", code=1)["why"])
         found = self.door("find", "how", "many", "drops")["found"]
-        self.assertEqual((found[0]["file"], found[0]["line"]), ("src/world/rain.gd", 4))
+        self.assertIn(("src/world/rain.gd", 4), [(one["file"], one["line"]) for one in found[:2]])
 
     def test_the_ears_and_the_mouth(self):
         class Voice:
@@ -761,6 +888,18 @@ class RealDrawings(unittest.TestCase):
                     drawer.check(now, drawing.Sources(texts, now.config), file)
         for file in ("creatures/mossling.pxl", "creatures/brackenewt.pxl", "characters/people_walk.pxl"):
             drawer.check(now, drawing.Sources(now.texts | {file: now.texts[file] + "\n// more\n"}, now.config), file)
+
+    def test_find_with_the_knowledge_store(self):
+        sources = drawing.read_sources(ROOT)
+        with tempfile.TemporaryDirectory() as folder:
+            store = finding.knowledge_of(ROOT, Path(folder), ROOT / "tools/knowledge")
+            for words, wanted in (("player walk speed", {("src/world/player_controller.gd", "movement_speed := ")}),
+                                  ("mossling colors", {("art/pxl/creatures/mossling.pxl", "{"), ("art/pxl/creatures/mossling_poses.pxl", "{type:'palette'")})):
+                with self.subTest(words):
+                    found = finding.find_all(ROOT, sources, words, store)[:4]
+                    for file, text in wanted:
+                        lines = (ROOT / file).read_text().splitlines()
+                        self.assertTrue([one for one in found if one["file"] == file and text in lines[one["line"] - 1]], found)
 
     def test_find_in_the_real_game(self):
         found = finding.find(ROOT, drawing.read_sources(ROOT), "the hat of the porter")

@@ -425,7 +425,7 @@ class Together(RoomsCase):
 
     def test_code_comes_only_if_the_game_takes_it(self):
         one, = self.opened()
-        with mock.patch.object(workshop, "CODE_SECONDS", 0.3):
+        with mock.patch.object(workshop, "CODE_FIRST_SECONDS", 0.3):
             self.edit(one, "src/world/rain.gd", "40", "80")
             self.do("code", file="rain", room=one.name)
             self.do("set", file="puddle", property="attack", value="14", room=one.name)
@@ -438,6 +438,9 @@ class Together(RoomsCase):
             player.refuses.clear()
             self.do("bring", source=one.name)
             self.assertIn("80", (self.checkout / "src/world/rain.gd").read_text())
+            self.assertEqual(len(self.do("undo").data["undone"]), 2, "a version is taken back as one")
+            self.assertEqual(self.room._open(), [])
+            self.do("bring", source=one.name)
 
     def test_versions_beside_each_other_and_in_the_game(self):
         rooms = self.opened(3, no_game=True)

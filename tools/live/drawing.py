@@ -6,7 +6,8 @@ uses or recolors the changed ones, and which entries of pxl.toml come from there
 same scripts that build the game run in a small project of its own that holds only
 these, and their pictures are the same to the byte.
 """
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import copy
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,8 @@ WORLD = "palettes/earthy.pxl"
 COLOR = re.compile(r"""["'](#[0-9a-fA-F]{6})["']""")
 POINT_FOLDERS = ("creatures/", "accessories/", "characters/familiar.pxl")
 SECONDS = 120
+# Up to so many pictures are drawn at once. Of more, those that the player sees come first.
+FEW = 12
 
 
 class DrawError(Exception):
@@ -134,6 +137,54 @@ def changed_keys(before, now):
     return {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
 
 
+LOOKS = re.compile(r"""["']?(?:regions|colors)["']?\s*:\s*(?=\{)""")
+
+
+def without_looks(text):
+    """An object without its colors and regions: what is left decides where a hat sits."""
+    result, place, depth = [], 0, 0
+    begins = {found.end(): found.start() for found in LOOKS.finditer(text)}
+    for token in TOKEN.finditer(text):
+        if token.group() in "{[":
+            if depth == 0 and token.start() in begins:
+                result.append(text[place:begins[token.start()]])
+                depth = 1
+            elif depth:
+                depth += 1
+        elif depth and token.group() in "}]":
+            depth -= 1
+            place = token.end()
+    return "".join(result) + text[place:]
+
+
+def moves_points(before, now, keys):
+    """Whether these changed objects may move a point, and not only look different."""
+    old, new = ({thing.key: thing.text for thing in sources.things if thing.key in keys} for sources in (before, now))
+    return any(key not in old or key not in new or without_looks(old[key]) != without_looks(new[key]) for key in keys)
+
+
+def colors_of(sources, file):
+    """[(palette, name of the color, color, line)] of one source."""
+    result = []
+    for thing in sources.things:
+        if thing.file == file and thing.kind == "palette":
+            for found in re.finditer(r"""["']?(\w+)["']?\s*:\s*["'](#[0-9a-fA-F]{3,8})["']""", thing.text):
+                result.append((thing.name, found[1], found[2].lower(), thing.line + thing.text.count("\n", 0, found.start())))
+    return result
+
+
+def same_elsewhere(before, now, file):
+    """Colors that have changed in one drawing of a creature, and that its other one still has as they were, under the
+    same name: [{"file", "line", "color", "is", "here"}]."""
+    other = file.replace("_poses.pxl", ".pxl") if file.endswith("_poses.pxl") else file.replace(".pxl", "_poses.pxl")
+    if not file.startswith("creatures/") or other not in now.texts:
+        return []
+    were = {(palette, name): color for palette, name, color, _ in colors_of(before, file)} if file in before.texts else {}
+    changed = {(name, were[palette, name]): color for palette, name, color, _ in colors_of(now, file) if were.get((palette, name), color) != color}
+    return [{"file": f"{ART}/{other}", "line": line, "color": name, "is": color, "here": changed[name, color]}
+            for _, name, color, line in colors_of(now, other) if (name, color) in changed]
+
+
 def strange_colors(before, now, file):
     """People, places and things have only the colors of the world, and a test holds that. What a file that kept
     to them has now besides: {color: the nearest ones of the world}."""
@@ -202,7 +253,7 @@ class Plan:
             ("export_familiar.py", "characters/familiar.pxl", ["characters/familiar.pxl"]),
             ("export_player.py", "characters/player.pxl", ["characters/player.pxl", "palettes/earthy.pxl"]),
         ) if source in files}
-        self.points = any(file.startswith(POINT_FOLDERS) for file in files)
+        self.points = any(file.startswith(POINT_FOLDERS) for file in files) and moves_points(before, now, self.changed)
         # What an entry names is needed even if nothing in it has changed.
         roots = [thing for entry in self.images for name in words_of(entry) for thing in now.named.get(name, [])]
         roots += [thing for atlas in self.atlases.values() for thing in now.things if thing.file in atlas["sources"]]
@@ -295,8 +346,20 @@ class Drawer:
 
     def draw(self, checkout, plan):
         """{"assets/gen/x.png": bytes} of all that the plan names, changed or not."""
-        jobs = []
-        if plan.images or plan.atlases:
+        return {path: data for made in self.draw_in_turn(checkout, plan) for path, data in made.items()}
+
+    def draw_in_turn(self, checkout, plan, first=frozenset()):
+        """The same bit by bit, each as soon as it is there. The pictures named in `first` come first of all."""
+        jobs, now = [], plan
+        if first and len(plan.images) > FEW and (seen := [entry for entry in plan.images if entry["out"] in first]):
+            now = copy.copy(plan)
+            now.images, now.atlases = [entry for entry in plan.images if entry not in seen], plan.atlases
+            soon = copy.copy(plan)
+            soon.images, soon.atlases = seen, {}
+            with tempfile.TemporaryDirectory(prefix="nokomon-live-") as work:
+                self._images(checkout, Path(work), soon)
+                yield self._made(Path(work))
+        if now.images or now.atlases:
             jobs.append((self._images,))
         if plan.motions:
             # A large creature is put together from parts that lie in its other file.
@@ -306,14 +369,18 @@ class Drawer:
         if plan.points:
             jobs.append((self._points,))
         if not jobs:
-            return {}
+            return
         with tempfile.TemporaryDirectory(prefix="nokomon-live-") as work, ThreadPoolExecutor(len(jobs)) as workers:
-            folders = [Path(work) / str(index) for index in range(len(jobs))]
-            running = [workers.submit(job, checkout, folder, plan, *more) for folder, (job, *more) in zip(folders, jobs)]
-            for one in running:
+            running = {workers.submit(job, checkout, Path(work) / str(index), now, *more): Path(work) / str(index)
+                       for index, (job, *more) in enumerate(jobs)}
+            for one in as_completed(running):
                 one.result()
-            return {path.relative_to(folder).as_posix(): path.read_bytes() for folder in folders
-                    for path in sorted((folder / GEN).rglob("*")) if path.is_file() and not path.name.startswith(".")}
+                yield self._made(running[one])
+
+    @staticmethod
+    def _made(folder):
+        return {path.relative_to(folder).as_posix(): path.read_bytes()
+                for path in sorted((folder / GEN).rglob("*")) if path.is_file() and not path.name.startswith(".")}
 
 
 def read_sources(checkout):
