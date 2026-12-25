@@ -82,7 +82,7 @@ def open_pull_request(checkout, branch, title, body):
 
 def body_of(changes, pictures, tests, repository, before, after):
     """The text of the pull request. `pictures` are paths that differ between two commits."""
-    lines = ["Changed while playing, with the live workshop (`tools/live/`), and looked at in the running game.", ""]
+    lines = ["Changed while playing, with the live workshop (`tools/live/`).", ""]
     lines += [f"- {change['about']}" for change in changes]
     if pictures and repository:
         lines += ["", "| Picture | Before | After |", "| --- | --- | --- |"]

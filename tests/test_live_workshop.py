@@ -467,6 +467,19 @@ class Keep(WorkshopCase):
         self.assertIn("| `new.png` | none |", body)
         self.assertIn("`test_x.gd`: not run", body)
 
+    def test_godot_tests_are_read_as_in_the_checks(self):
+        folder, godot = self.work / "tried", self.work / "godot"
+        (folder / "tests").mkdir(parents=True)
+        for name in ("test_puddle.gd", "test_puddle_loud.gd", "test_puddle_ends.gd", "test_puddle.py"):
+            (folder / "tests" / name).write_text("")
+        # An error in the output counts, also when the engine ends as if all were well.
+        godot.write_text("#!/bin/sh\ncase \"$*\" in *loud*) echo 'SCRIPT ERROR: no water';; *ends*) exit 1;; esac\n")
+        godot.chmod(0o755)
+        paths = ["src/world/puddle.gd"]
+        self.assertEqual({name: result for name, result, _ in keeping.run_tests(folder, paths, str(godot))},
+                         {"test_puddle.gd": "passed", "test_puddle_loud.gd": "failed", "test_puddle_ends.gd": "failed", "test_puddle.py": "passed"})
+        self.assertEqual({result for name, result, _ in keeping.run_tests(folder, paths, "no_godot_here") if name.endswith(".gd")}, {"not run"})
+
     def test_the_nearest_tests_of_the_real_game(self):
         for path, wanted in (("art/pxl/creatures/tarrier_poses.pxl", "test_tarrier.gd"), ("src/data/creatures/hodmadross.tres", "test_hodmadross.gd"),
                              ("src/world/features/weather.gd", "test_time_and_weather.gd"), ("assets/sound/calls/mossling.wav", "test_sounds.py")):
