@@ -9,7 +9,7 @@ extends SceneTree
 const VARIABLE := "NOKOMON_LIVE_FILES"
 const LINK := "res://tools/live/game/"
 ## The project's own autoloads. The link would be another one.
-const AUTOLOADS: Array[String] = ["autoload/PixelViewFit", "autoload/SoundPlayer"]
+const AUTOLOADS: Array[String] = ["autoload/PixelViewFit", "autoload/SoundPlayer", "autoload/Reports"]
 
 
 func _init() -> void:
