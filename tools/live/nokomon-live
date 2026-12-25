@@ -74,6 +74,11 @@ def ask(name, told, on_line=lambda line: None):
         on_line(line)
         line.request("POST", f"/agent/{name}", json.dumps(told), {"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
         return json.loads(line.getresponse().read())
+    except PermissionError as error:
+        # What the sandbox of an agent such as Codex says when it keeps a command from the network, even from this computer.
+        raise NoWorkshop("This command may not reach the workshop: the sandbox that it runs in forbids it. The workshop itself may well be running. "
+                         "Use the same commands over MCP, `nokomon-live mcp`, which the agent starts outside its sandbox: for Codex that is the "
+                         f"line `codex mcp add` that start prints ({error})") from error
     except (OSError, http.client.HTTPException, ValueError) as error:
         raise NoWorkshop("The workshop is not running, or it is gone. Somebody has to start it in a window of its own: "
                          f"{sys.executable} {Path(__file__).resolve()} start ({type(error).__name__})") from error

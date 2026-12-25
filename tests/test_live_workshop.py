@@ -7,6 +7,8 @@ is asked by the client of the MCP package, in the versions of tests/live/mcp_cli
 import base64
 import contextlib
 import http.client
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -877,6 +879,23 @@ class Mcp(WorkshopCase):
     def test_without_a_workshop(self):
         self.assertIn("not running", subprocess.run([sys.executable, str(DOOR), "games"], capture_output=True, text=True,
                                                     env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "nowhere")}).stderr)
+
+    def test_in_a_sandbox_without_the_network(self):
+        # The sandbox of Codex refuses even a connection to this computer, and Python hears that as PermissionError.
+        home = self.work / "sandboxed"
+        home.mkdir()
+        (home / "port").write_text("8765")
+        (home / "token").write_text("t")
+        loader = importlib.machinery.SourceFileLoader("door", str(DOOR))
+        door = importlib.util.module_from_spec(importlib.util.spec_from_loader("door", loader))
+        loader.exec_module(door)
+        for refused, wanted in ((PermissionError(1, "Operation not permitted"), "sandbox"), (ConnectionRefusedError(61, "refused"), "not running")):
+            with self.subTest(wanted), unittest.mock.patch.dict(os.environ, {"NOKOMON_LIVE_HOME": str(home)}), \
+                    unittest.mock.patch.object(http.client.HTTPConnection, "request", side_effect=refused):
+                with self.assertRaises(door.NoWorkshop) as said:
+                    door.ask("games", {})
+                self.assertIn(wanted, str(said.exception))
+                self.assertEqual("mcp" in str(said.exception), wanted == "sandbox")
 
 
 @unittest.skipUnless(PXL, "Pixelsrc is not here; set PXL to try the real drawings")
