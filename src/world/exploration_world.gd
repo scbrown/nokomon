@@ -76,6 +76,12 @@ var _talked_id := &""
 ## Seconds until they answer again, and where the player stood when the talk was over.
 var _talked_left := 0.0
 var _talked_at := Vector2.INF
+## Only the talk that a press began keeps its speaker quiet afterwards, not one the game
+## began by itself later: the frame of the press, whether that talk is still open, and the
+## frame in which a part of it closed (a talk may go on at once with a question).
+var _pressed_frame := -10
+var _talk_open := false
+var _talk_closed_frame := -10
 
 
 ## Somebody who would take the interact key: a feature or a wild creature, which one of the
@@ -143,7 +149,13 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 		if not _has_marks(feature):
 			feature.marks_in = Rect2()
 	dialogue.opened.connect(func() -> void: get_tree().call_group(WorldWords.SAYING, &"let_talk"))
+	dialogue.opened.connect(_begin_talk)
 	dialogue.closed.connect(_end_talk)
+	# Whoever has just talked may have something new to say once anything has changed.
+	session.world_state.changed.connect(func(_key: StringName) -> void:
+		if not _talk_open:
+			_talked_left = 0.0
+	)
 	var place := waking_place(player.position)
 	if place != player.position:
 		place_player(place)
@@ -193,6 +205,8 @@ func try_interact() -> bool:
 		# Whoever has just talked keeps the key for a moment, so that nobody behind them takes it.
 		return true
 	var took := true
+	_pressed_frame = Engine.get_process_frames()
+	_talk_open = false
 	if answer.who is VisibleCreature:
 		meet(answer.who)
 	else:
@@ -201,6 +215,8 @@ func try_interact() -> bool:
 		_talked_with = answer.who
 		_talked_id = answer.id
 		_talked_left = 0.0
+	else:
+		_talk_open = false
 	return took
 
 
@@ -296,9 +312,20 @@ func _rests(who: Object, id: StringName) -> bool:
 	return player.position.distance_to(_talked_at) <= STEP
 
 
+## A talk opens: the one the press has just begun, or the next part of it.
+func _begin_talk() -> void:
+	var now := Engine.get_process_frames()
+	_talk_open = now - _pressed_frame <= 1 or now - _talk_closed_frame <= 1
+	if _talk_open:
+		_talked_left = 0.0
+
+
+## A talk closes. Only the end of one that a press began keeps its speaker quiet a moment.
 func _end_talk() -> void:
-	if not is_instance_valid(_talked_with):
+	if not _talk_open or not is_instance_valid(_talked_with):
 		return
+	_talk_open = false
+	_talk_closed_frame = Engine.get_process_frames()
 	_talked_left = TALKED_SECONDS
 	_talked_at = player.position
 

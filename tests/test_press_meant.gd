@@ -45,6 +45,9 @@ func _run() -> void:
 	await _start()
 	await _test_known_by_who()
 	main.free()
+	await _start()
+	await _test_quiet_only_after_own_talk()
+	main.free()
 	for stage in Pool.SNAGS.size():
 		DirAccess.remove_absolute(_path)
 		await _start(stage)
@@ -180,6 +183,34 @@ func _test_known_by_who() -> void:
 	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
 	_expect(world.mark_place() == WorldArt.over_person(follower.people[&"follower"]), "a moment later it has the mark again")
 	_forget(follower)
+
+
+## Only the talk that the press began keeps the speaker quiet: not a talk that the game
+## begins by itself afterwards, such as the familiar learning something, and not once
+## anything has changed, because then they may have something new to say.
+func _test_quiet_only_after_own_talk() -> void:
+	world.place_player(CORIN + Vector2(40, 0))
+	world.player.face("left")
+	await _frames(2)
+	await _press(KEY_F)
+	_expect(_is_corin_talking(), "Corin speaks")
+	await _talk()
+	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
+	main.dialogue.say("Wick", ["Something happens by itself."])
+	await _frames(2)
+	await _talk()
+	_expect(world.mark_place() == WorldArt.over_person(CORIN), "after a talk he did not begin, Corin has the mark: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(_is_corin_talking(), "and answers the first press at once")
+	await _talk()
+	main.session.world_state.set_fact(&"press_meant_news", true)
+	await _frames(1)
+	_expect(world.mark_place() == WorldArt.over_person(CORIN), "once something has changed, Corin has the mark at once: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(_is_corin_talking(), "and answers at once")
+	await _talk()
+	await _press(KEY_F)
+	_expect(not main.dialogue.visible, "when nothing has changed, the press after the last line still begins nothing")
 
 
 ## From every bank from which the snag in turn is within reach, it answers, not the reeds
