@@ -121,20 +121,40 @@ func exchange(party_index: int, sanctuary_index: int) -> bool:
 	return true
 
 
-## The friend or the familiar who wears this accessory, or null.
+## The friend or the familiar who wears this accessory, or null. Where several wear one of
+## it, the first of them: the familiar, then the party, then the sanctuary.
 func wearer_of(accessory_id: StringName) -> Wearer:
-	for candidate in _wearers():
-		if candidate.cosmetics.values().has(accessory_id):
-			return candidate
-	return null
+	var wearers := wearers_of(accessory_id)
+	return null if wearers.is_empty() else wearers[0]
 
 
-## Put an accessory on. Each is worn by one of them at a time, so it comes off
-## whoever wore it.
+## Everybody who wears one of this accessory, in the order of wearer_of().
+func wearers_of(accessory_id: StringName) -> Array[Wearer]:
+	return _wearers().filter(func(candidate: Wearer) -> bool: return candidate.cosmetics.values().has(accessory_id))
+
+
+## So many can wear this accessory at a time: as many as the satchel holds of it, and one
+## where it holds none.
+func pairs_of(accessory_id: StringName) -> int:
+	var entry := inventory.find_entry(accessory_id)
+	return 1 if entry == null else maxi(1, entry.quantity)
+
+
+## Who gives this accessory up when `who` puts it on: nobody while one of it is still free,
+## and nobody for whoever wears one already.
+func giving_up(who: Wearer, accessory_id: StringName) -> Wearer:
+	var others := wearers_of(accessory_id)
+	if others.has(who):
+		return null
+	return others[0] if others.size() >= pairs_of(accessory_id) else null
+
+
+## Put an accessory on. As many wear it at a time as the satchel holds, so when all are
+## in use it comes off one who wore it, see giving_up().
 func dress(who: Wearer, accessory_id: StringName) -> bool:
 	if not who.can_wear(accessory_id):
 		return false
-	var wearer := wearer_of(accessory_id)
+	var wearer := giving_up(who, accessory_id)
 	if wearer != null:
 		wearer.take_off(AttachmentPoints.accessory_point(accessory_id))
 	who.wear(accessory_id)
@@ -224,14 +244,15 @@ func _read_save(data: SaveData) -> void:
 	_undress_doubles()
 
 
-## Older games let several friends wear the same accessory. The latest keeps it.
+## Older games let several friends wear the same accessory, more than the satchel holds of
+## it. The latest keep it.
 func _undress_doubles() -> void:
 	var worn := {}
 	var wearers := _wearers()
 	wearers.reverse()
 	for who in wearers:
 		for point_name: StringName in who.cosmetics.keys():
-			if worn.has(who.cosmetics[point_name]):
+			var accessory_id: StringName = who.cosmetics[point_name]
+			worn[accessory_id] = worn.get(accessory_id, 0) + 1
+			if worn[accessory_id] > pairs_of(accessory_id):
 				who.take_off(point_name)
-			else:
-				worn[who.cosmetics[point_name]] = true

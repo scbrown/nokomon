@@ -42,6 +42,7 @@ func _run() -> void:
 	_test_saving(session)
 	_test_places()
 	_test_cosmetics()
+	_test_two_pairs()
 
 	var state := WorldState.new()
 	state.set_fact(&"pool_snags_cleared", 2)
@@ -157,6 +158,50 @@ func _test_cosmetics() -> void:
 	next.store = session.store
 	_expect(next.continue_game(), "continued")
 	_expect(next.party[0].cosmetics.is_empty() and next.sanctuary[0].cosmetics.size() == 1, "the latest friend keeps them")
+
+
+## As many can wear an accessory at a time as the satchel holds of it: with two pairs of
+## spectacles the familiar and a friend, or two friends. One comes off somebody only when all
+## are in use. Undressing, exchanging places and saving keep the second pair where it is.
+func _test_two_pairs() -> void:
+	const SPECTACLES := &"railway_spectacles"
+	var session := GameSession.new()
+	for index in 7:
+		session.add_friend(CreatureInstance.new(MOSSLING, index + 1))
+	var first := session.party[0]
+	var second := session.party[1]
+	var point := AttachmentPoints.accessory_point(SPECTACLES)
+	var pair := ContentCatalog.item(SPECTACLES)
+	session.inventory.add_item(pair)
+	_expect(session.dress(session.familiar, SPECTACLES) and session.dress(first, SPECTACLES), "one pair: worn")
+	_expect(session.wearers_of(SPECTACLES) == ([first] as Array[Wearer]) and session.familiar.cosmetics.is_empty(), "one pair, one at a time")
+	session.inventory.add_item(pair)
+	_expect(session.pairs_of(SPECTACLES) == 2, "two pairs in the satchel")
+	_expect(session.giving_up(session.familiar, SPECTACLES) == null, "nobody has to give up the second pair")
+	_expect(session.dress(session.familiar, SPECTACLES) and first.cosmetics.get(point) == SPECTACLES, "the familiar and a friend wear a pair each")
+	_expect(session.wearers_of(SPECTACLES).size() == 2 and session.wearer_of(SPECTACLES) != null, "two wearers")
+	_expect(session.giving_up(second, SPECTACLES) == session.familiar, "with both in use, somebody gives one up")
+	_expect(session.dress(second, SPECTACLES) and session.familiar.cosmetics.is_empty(), "and only then")
+	_expect(first.cosmetics.get(point) == SPECTACLES and second.cosmetics.get(point) == SPECTACLES, "two friends wear a pair each")
+	_expect(session.giving_up(first, SPECTACLES) == null and session.giving_up(second, SPECTACLES) == null, "whoever wears one gives nothing up")
+	session.undress(first, point)
+	_expect(session.wearers_of(SPECTACLES) == ([second] as Array[Wearer]), "one taken off, the other stays on")
+	_expect(session.exchange(1, 0) and session.sanctuary.has(second) and second.cosmetics.get(point) == SPECTACLES, "a friend who goes to the sanctuary keeps them on")
+	_expect(session.dress(first, SPECTACLES) and session.wearers_of(SPECTACLES).size() == 2, "and the other pair is free again")
+	var folder := DirAccess.create_temp("nokomon_pairs_test")
+	session.store = SaveStore.new(folder.get_current_dir().path_join("save.json"))
+	session.save()
+	var next := GameSession.new()
+	next.store = session.store
+	_expect(next.continue_game(), "continued")
+	_expect(next.wearers_of(SPECTACLES).size() == 2, "both pairs are worn after loading: %d" % next.wearers_of(SPECTACLES).size())
+	# A save in which three wear what there are two of: the latest two keep them.
+	session.familiar.wear(SPECTACLES)
+	session.save()
+	next = GameSession.new()
+	next.store = session.store
+	_expect(next.continue_game(), "continued again")
+	_expect(next.familiar.cosmetics.is_empty() and next.wearers_of(SPECTACLES).size() == 2, "three for two pairs: the latest two keep them")
 
 
 func _levels(creatures: Array[CreatureInstance]) -> Array:

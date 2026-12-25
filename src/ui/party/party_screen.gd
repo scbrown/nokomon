@@ -637,8 +637,9 @@ func _list_accessories() -> void:
 	_add_text("For the %s" % POINTS[_slot], &"LargeLabel")
 	var list := _add_list()
 	for item in _owned_accessories():
-		var wearer := session.wearer_of(item.id)
-		var tag := "" if wearer == null else ("Take off" if wearer == _wearer() else "On " + wearer.called())
+		# With a free one in the satchel nobody has to give it up, so nobody is named.
+		var gives := session.giving_up(_wearer(), item.id)
+		var tag := "Take off" if session.wearers_of(item.id).has(_wearer()) else ("" if gives == null else "On " + gives.called())
 		_add_row(list, item.display_name, InventoryScreen.item_icon(item.id), tag, item.description, _wear.bind(item))
 		_rows[-1].focus_entered.connect(_try_on.bind(item))
 	_add_list_note()
@@ -671,9 +672,9 @@ func _wear(item: InventoryItemDefinition) -> void:
 ## Put it on, or take it off if they already wear it. Returns what happened, or
 ## nothing if they cannot wear it.
 func _change_accessory(who: Wearer, item: InventoryItemDefinition) -> String:
-	var wearer := session.wearer_of(item.id)
+	var wearer := session.giving_up(who, item.id)
 	var message := ""
-	if wearer == who:
+	if session.wearers_of(item.id).has(who):
 		session.undress(who, AttachmentPoints.accessory_point(item.id))
 		message = "%s takes off the %s." % [who.called(), item.display_name]
 	elif session.dress(who, item.id):
