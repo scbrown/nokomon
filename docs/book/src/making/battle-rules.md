@@ -78,8 +78,9 @@ All of this is a **Proposal**. It settles what the vision asks for: that switchi
   tag FRESH stays on its card until that technique, and Techniques says it once more. It holds
   for both sides. Nobody is fresh who begins, or who comes in for one that fell.
 - **The rival calls somebody back**, once in a battle: somebody who has the worse of the
-  player's creature by affinity, when another one of the rival's suits at least twice as well,
-  and both still have more than a third of their HP. The intent shows two arrows and says so.
+  player's creature by affinity, for one who has the better of it. Whoever is hopeless there,
+  like Fire against Water, goes back for anybody who suits at least twice as well. Both must
+  have more than a third of their HP. The intent shows two arrows and says so.
   A technique that punishes a switch then strikes twice as hard, before anybody leaves. Any
   other one meets whoever comes in, who is fresh. Wild creatures and guardians never switch,
   and nobody who is Rooted.
@@ -117,9 +118,12 @@ against Antlermoth. `tests/tools/measure_switching.gd` prints the table for ever
 
 What had to change with it, so that the battles stay as hard as they were: Spiral Stare lowers
 attack and no longer speed, so that staying before Antlermoth costs something. Antlermoth has
-106 HP at level 1 in place of 110. Corin's Lantern and Datum are one level higher, Clinker two
-lower, Plumb two higher; what each of them carries is written down with them. Offset is at
-level 9. Drovewyrm has 12 defense in place of 13.
+106 HP at level 1 in place of 110. Corin's Datum is one level higher and has Quarry Fall,
+Clinker is two lower, Plumb two higher, without Undertow and Spring Sip. Offset is at level 9.
+Drovewyrm has 12 defense in place of 13.
+
+A rival who only calls somebody back for one who has the better of it plays a little stronger.
+But then no creature that has a punishing technique would ever see it in the first battle.
 
 ## What the tests prove
 
