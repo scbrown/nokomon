@@ -225,8 +225,8 @@ func _check_talk() -> void:
 	panel._line.text_submitted.emit("/undo")
 	var said := await _hear("said")
 	_expect(said.get("said") == {"words": "/undo"} and said.has("png") and said.get("state", {}).get("place") == "town", "a line with the state: %s" % [said.get("said")])
-	panel.close()
-	_expect(player.input_enabled, "afterwards the player walks again")
+	panel._line.text_submitted.emit(" ")
+	_expect(not panel.is_open and player.input_enabled, "Enter on an empty line leads back, and the player walks again")
 	var change := {
 		"before": {"do": "set", "path": CREATURE, "property": "speed", "value": 8},
 		"after": {"do": "set", "path": CREATURE, "property": "speed", "value": 9},
