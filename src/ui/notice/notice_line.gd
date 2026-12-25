@@ -3,8 +3,9 @@ extends Label
 ## The line at the top of the world: what just happened, and the guide's hint
 ## whenever that changes. Whatever is put into `text` shows for a few seconds of
 ## play and then goes away. The hint comes back after a line that pushed it out before its
-## time, and once after a minute of walking in which no line was shown. A line that is spoken stays until the voice has ended, and
-## the voice ends when something covers the line, unless that is told beside the main story.
+## time, and once after a minute of walking in which no line was shown. A line that is
+## spoken stays until the voice has ended, and the voice ends when something covers the
+## line, unless that is told beside the main story.
 
 const SECONDS := 6.0
 ## After so many seconds of walking without a new line the goal comes back once.
