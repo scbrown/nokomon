@@ -24,6 +24,8 @@ func _init() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	# A window as large as the interface, where the line at the top has its usual letters.
+	root.size = Vector2i(1280, 720)
 	_sound = Sound._node
 	_sound.began.connect(_heard.append)
 	_temporary = DirAccess.create_temp("nokomon_sound_pack_test")

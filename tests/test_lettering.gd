@@ -197,7 +197,9 @@ func _test_notices() -> void:
 		notice._fit()
 		await process_frame
 		await process_frame
-		_expect(notice.get_line_count() <= 2 and notice.get_global_rect().end.x <= 1280 - 24, "at most two rows: %s" % text)
+		# Twice as large in a small window, it may take twice as many rows.
+		var rows := 2 * int(notice.scale.y)
+		_expect(notice.get_line_count() <= rows and notice.get_global_rect().end.x <= 1280 - 24, "at most %d rows: %s" % [rows, text])
 	notice.set_process(true)
 	for device: Prompts.Device in Prompts.Device.values():
 		Prompts.use_device(device, self)
@@ -420,7 +422,15 @@ func _check_fit(screen: Control, what: String) -> void:
 		for child in button.get_children():
 			if child is Label and child.theme_type_variation == &"TagLabel" and child.position.x > button.size.x / 2.0:
 				room = child.position.x - style.content_margin_left
-		var words := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size"))
+		var font := button.get_theme_font("font")
+		var letters := button.get_theme_font_size("font_size")
+		if button.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			# An answer in large letters may take two lines, if the button is high enough for them.
+			var lines := font.get_multiline_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, room, letters)
+			var height := button.size.y - style.content_margin_top - style.content_margin_bottom
+			_expect(lines.y <= height + 1.0, "%s: '%s' needs %d of %d high" % [what, button.text, lines.y, height])
+			continue
+		var words := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters)
 		_expect(words.x <= room, "%s: '%s' takes %d of %d" % [what, button.text, words.x, room])
 	for panel: PanelContainer in screen.find_children("*", "PanelContainer", true, false):
 		if panel.is_visible_in_tree() and panel.find_parent("*ScrollContainer*") == null:

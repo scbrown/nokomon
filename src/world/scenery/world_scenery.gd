@@ -47,7 +47,10 @@ const BORDER_PLANTS: Array[String] = ["ferns", "grass", "ferns", "flowers_pale",
 
 const LIT := "_lit"
 const DARK := "_dark"
-## Beyond the lower edge of the world the forest goes on, for a view that reaches there.
+## Beyond the lower edge of the world the forest goes on, for a view that reaches there:
+## so deep, and beside it the Hollow as dark as at night.
+const BEYOND_DEPTH := 480
+const BEYOND_NIGHT := Color("#172422")
 const BEYOND_STEP := Vector2i(108, 78)
 const BEYOND_FIRST_ROW := 1260
 const BEYOND: Array[String] = [
@@ -70,6 +73,9 @@ func _init() -> void:
 		_place(thing[0], Vector2(thing[1], thing[2]))
 	_grow_plants()
 	_grow_border()
+	var beyond := forest_beyond(BEYOND_DEPTH)
+	beyond.add_to_group(SeeThrough.ROOTED)
+	add_child(beyond)
 
 
 ## True inside the base of something solid, and in a thicket.
@@ -223,6 +229,13 @@ static func forest_beyond(depth: int) -> Node2D:
 			var spot := Vector2i(x, y)
 			var shift := Vector2(_chance(spot, 25) - 12, _chance(spot + Vector2i(1, 0), 15) - 7) * PIXEL
 			WorldArt.stand(forest, picture(BEYOND[_chance(spot + Vector2i(2, 3), BEYOND.size())]), Vector2(spot) + shift)
+	var hollow := Node2D.new()
+	hollow.z_index = GROUND_Z - 1
+	var size := Vector2(ExplorationWorld.WORLD_SIZE)
+	hollow.draw.connect(func() -> void:
+		hollow.draw_rect(Rect2(ExplorationWorld.HOLLOW_X, size.y, size.x - ExplorationWorld.HOLLOW_X, depth), BEYOND_NIGHT)
+	)
+	forest.add_child(hollow)
 	return forest
 
 
