@@ -9,6 +9,8 @@ godot --path . --fixed-fps 60 --script res://tests/tools/capture_always_seen.gd 
 godot --path . --fixed-fps 60 --script res://tests/tools/capture_always_seen.gd -- <folder> 844x390 --touch
 godot --path . --fixed-fps 60 --script res://tests/tools/capture_upright.gd -- <folder> 844x390 667x375 390x844 1280x720 --touch
 godot --path . --fixed-fps 60 --script res://tests/tools/capture_upright.gd -- <folder> 844x390
+godot --path . --fixed-fps 60 --script res://tests/tools/capture_battle_tags.gd -- <folder>
+godot --path . --fixed-fps 60 --script res://tests/tools/capture_battle_tags.gd -- <folder> --touch
 ```
 
 The names say the window and the device: `-touch` by touch, `-keys` by keys.
@@ -43,6 +45,8 @@ world show through while the player is behind it.
 | `name-*` | The letters for a name, ten pixels. | Twice as large where they fit. Upright they do not, and stay as they were. |
 | `battle-*`, `battle-turn-*` | The hint and the events of a battle, ten pixels. | Twenty, in larger boxes: the player's card moves up beside the opponent's. A line too long for three rows is drawn as before. |
 | every touch picture | The round buttons at the right covered the world. | They are half see-through until a finger is on one. |
+| `battle-tags-*` | Both creatures fresh, with the status of the longest name and all three stages. The player's card stood under the opponent's, but each card drew its tags at a fixed place, 20 above the player's card and 42 below the opponent's, so the tags of each lay on the other card. | The layout says where each card shows its tags. The opponent's stay below its card; the player's go beside its card side by side, and below it upright. A row wider than its room goes on in the next row. |
+| `battle-tags-techniques-*`, `battle-tags-next-*` | The same with the techniques and the choice of who comes in open. | Nothing of one card touches the other card, a box or a list. At 1280 x 720 the player's tags no longer reach under the techniques: there they go on in a second row. |
 
 At 1280 x 720 nothing changes: there the interface is drawn at its full size.
 
