@@ -123,7 +123,7 @@ The player can use the same commands in the chat, with a `/`: `/set mossling att
 | `checkout.py`, `keeping.py` | one commit for each change; from there to a pull request |
 | `finding.py`, `pixels.py`, `sockets.py` | the words of a search; before and after in one PNG; WebSockets |
 | `game/` | the link inside the game. `add_to_build.py` there adds it to the page |
-| `voice.py` | if it is there: `ears(sound, kind)` gives words, `mouth(words)` gives Ogg or `None` |
+| `voice.py` | ears and mouth, see [voice.md](voice.md). Without its package and its key everything can be written and read instead |
 
 **Drawing only what is needed.** `pxl build` reads all sources for each picture, which takes minutes for everything.
 `draw` follows the names instead: what extends, uses or recolors the changed objects, and which entries of `pxl.toml`
