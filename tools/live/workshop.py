@@ -322,6 +322,8 @@ class Room:
             name = file.removeprefix(drawing.ART + "/")
             # Of all that lies changed in the folder only this file, so that the commit is whole.
             now = drawing.Sources(before.texts | {name: present.texts[name]}, present.config)
+            if present.texts[name] != before.texts.get(name):
+                self.drawer.check(before, now, name)
             plan = drawing.Plan(before, now)
             others = [path for path in dirty if path.endswith(".pxl") and path != file]
             more = {"changed_but_not_drawn": others} if others else {}
@@ -340,7 +342,7 @@ class Room:
             drawn = time.monotonic() - begun
             shown = self._show(self.games.values(), [as_message(path, new[path]) for path in change["shows"]])
             return Answer(f"change {change['number']}: {change['about']}", [self._before_and_after(old, new)], change=change["number"],
-                          file=file, pictures=sorted(pictures), also=sorted(set(new) - set(pictures)), shown=shown,
+                          file=file, drawn=sorted(pictures), also=sorted(set(new) - set(pictures)), shown=shown,
                           seconds={"drawn": round(drawn, 2), "shown": round(time.monotonic() - begun - drawn, 2)}, **more)
 
     @staticmethod
@@ -374,7 +376,9 @@ class Room:
 
     def do_set(self, told):
         with self.work:
-            file, name = self.checkout.find(told["file"], "src/data", ".tres"), told["property"]
+            name = told["property"]
+            # "mossling" is a creature and a place where one lives; only one of them has an attack.
+            file = self.checkout.find(told["file"], "src/data", ".tres", lambda path: name in self._data_file(path)[1])
             if file in self.checkout.dirty():
                 raise Refusal(f"{file} has changes that were not made with set. Put them back first")
             data, types = self._data_file(file)
@@ -495,9 +499,26 @@ class Room:
             raise Refusal(f"there is no change {number}" + (" any more, it was undone" if found else ""))
         return found[0]
 
+    @staticmethod
+    def _with_change(checkout, change, back=False):
+        """What the files of a checkout are with a change taken back, or taken over."""
+        try:
+            return checkout.with_change(change["commit"], back)
+        except GitError:
+            if change["kind"] != "set":
+                raise
+        # Two values that stand in neighbouring lines meet for git, but not here.
+        old, new = (resources.DataFile(checkout.text_at(commit, change["file"]).decode()) for commit in (f"{change['commit']}^", change["commit"]))
+        if back:
+            old, new = new, old
+        here = resources.DataFile((checkout.folder / change["file"]).read_text(encoding="utf-8"))
+        if here.get(change["property"]) != old.get(change["property"]):
+            raise Refusal(f"another change has set {change['property']} of {change['file']}, too")
+        return {change["file"]: here.with_text_of(change["property"], new).encode()}
+
     def _back(self, change):
         """Take the commit of a change back. Says how each file was and is: {path: (before, now)}."""
-        files = self.checkout.with_change(change["commit"], back=True)
+        files = self._with_change(self.checkout, change, back=True)
         unsaved = sorted(set(files) & set(self.checkout.dirty()))
         if unsaved:
             raise Refusal(f"{', '.join(unsaved)} is changed in the checkout and not taken over. Draw it or put it back first")
@@ -596,7 +617,7 @@ class Room:
         copy.git("clean", "--quiet", "-fd")
         first = drawing.read_sources(copy.folder)
         for change in wanted:
-            files = copy.with_change(change["commit"])
+            files = self._with_change(copy, change)
             if files:
                 copy.write(files)
                 message = self.checkout.git("log", "-1", "--format=%s", change["commit"])
@@ -891,7 +912,7 @@ def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", **more):
     home = Path(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     base = Checkout(project).git("rev-parse", "--verify", f"{base}^{{commit}}")
-    checkout = Checkout.beside(project, home / "checkout", f"live/{datetime.now():%Y%m%d-%H%M%S}", base)
+    checkout = Checkout.beside(project, home / "checkout", f"live/{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}", base)
     return Room(home, checkout, base, drawing.Drawer(pxl), **more)
 
 

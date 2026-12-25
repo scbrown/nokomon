@@ -153,12 +153,28 @@ class DataFile:
             text = text[:span[0]] + written + text[span[1]:]
         else:
             text = text.rstrip("\n") + f"\n{name} = {written}\n"
-        if added:
-            place = max((m.end() for m in re.finditer(r"^\[ext_resource [^\n]*\]\n", text, re.MULTILINE)),
-                        default=text.index("\n") + 1)
-            text = text[:place] + "".join(added) + text[place:]
-            text = re.sub(r"load_steps=(\d+)", lambda m: f"load_steps={int(m[1]) + len(added)}", text, count=1)
-        return text
+        return self._with_paths(text, added)
+
+    def with_text_of(self, name, other):
+        """The new text of the file with a property as it is in another state of the same file."""
+        here, there = self._span(name), other._span(name)
+        if there is None:
+            return self.text if here is None else self.text[:here[0] - len(f"{name} = ")] + self.text[here[1] + 1:]
+        text = other.text[slice(*there)]
+        added = []
+        for number in re.findall(r'ExtResource\("([^"]+)"\)', text):
+            if number not in self.paths:
+                added += re.findall(rf'^\[ext_resource [^\n]*id="{re.escape(number)}"\]\n', other.text, re.MULTILINE)
+        whole = self.text[:here[0]] + text + self.text[here[1]:] if here else self.text.rstrip("\n") + f"\n{name} = {text}\n"
+        return self._with_paths(whole, added)
+
+    @staticmethod
+    def _with_paths(text, added):
+        if not added:
+            return text
+        place = max((m.end() for m in re.finditer(r"^\[ext_resource [^\n]*\]\n", text, re.MULTILINE)), default=text.index("\n") + 1)
+        text = text[:place] + "".join(added) + text[place:]
+        return re.sub(r"load_steps=(\d+)", lambda m: f"load_steps={int(m[1]) + len(added)}", text, count=1)
 
     def _write(self, value, kind, added):
         def refuse(wanted):

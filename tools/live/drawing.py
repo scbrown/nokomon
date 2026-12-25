@@ -169,9 +169,9 @@ class Plan:
         self.changed = changed_keys(before, now)
         refuse_hand_drawn(name for _, _, name in self.changed)
         affected = now.reached_from(self.changed)
-        names = {name for _, _, name in affected} | {name for _, _, name in self.changed}
-        known = [json.dumps(entry, sort_keys=True) for entry in before.entries()]
-        known = set(known)
+        # No entry is made of an animation, but some are called like one.
+        names = {name for _, kind, name in {*affected, *self.changed} if kind != "animation"}
+        known = {json.dumps(entry, sort_keys=True) for entry in before.entries()}
         self.images = [entry for entry in now.entries()
                        if words_of(entry) & names or json.dumps(entry, sort_keys=True) not in known]
         files = {file for file, _, _ in affected}
@@ -223,6 +223,32 @@ class Drawer:
             (folder / "pxl.toml").write_text(toml_text(config), encoding="utf-8")
             for entry in config["images"]:
                 (folder / entry["out"]).parent.mkdir(parents=True, exist_ok=True)
+
+    def _mistakes(self, sources, file):
+        """What Pixelsrc finds wrong in one source, seen together with what it needs."""
+        files = sources.needed_by(thing for thing in sources.things if thing.file == file) | {file}
+        with tempfile.TemporaryDirectory(prefix="nokomon-live-") as work:
+            for name in files:
+                path = Path(work) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(sources.texts[name], encoding="utf-8")
+            try:
+                done = subprocess.run([self.pxl, "validate", "--json", *sorted(files)], cwd=work, stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, timeout=SECONDS)
+                found = json.loads(done.stdout)
+            except (FileNotFoundError, subprocess.TimeoutExpired, ValueError) as error:
+                raise DrawError(f"Pixelsrc cannot check {file} ({type(error).__name__}); see tools/live/README.md") from error
+        return {(one.get("context", ""), ", ".join(filter(None, (one["message"], one.get("suggestion"))))): one["line"] for one in found["errors"] + found["warnings"]}
+
+    def check(self, before, now, file):
+        """Refuse a source with a new mistake. `pxl build` draws it all the same, only wrong."""
+        mistakes = self._mistakes(now, file)
+        if mistakes and file in before.texts:
+            for known in self._mistakes(before, file):
+                mistakes.pop(known, None)
+        if mistakes:
+            raise DrawError("\n".join(f"{file}, line {line}: {message}" + (f" ({where})" if where else "")
+                                      for (where, message), line in mistakes.items()))
 
     def _images(self, checkout, folder, plan):
         config = plan.now.config | {"images": plan.images, "atlases": plan.atlases}

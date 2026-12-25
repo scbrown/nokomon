@@ -55,23 +55,28 @@ class Checkout:
         found = subprocess.run(["git", "-C", str(self.folder), "cat-file", "blob", f"{commit}:{path}"], capture_output=True)
         return found.stdout if found.returncode == 0 else None
 
-    def find(self, name, folder, ending):
-        """A file by its path, by its path in the game, or by its name alone; never outside `folder`."""
+    def find(self, name, folder, ending, fits=lambda path: True):
+        """A file by its path, by the end of its path, or by its name alone; never outside `folder`.
+        Of several with this name the ones count that `fits` says yes to."""
         name = name.removeprefix("res://")
         path = Path(name) if os.path.isabs(name) else self.folder / name
-        if not path.is_file() and "/" not in name:
-            found = sorted((self.folder / folder).rglob(name if name.endswith(ending) else name + ending))
+        if not path.is_file() and not os.path.isabs(name) and ".." not in Path(name).parts:
+            wanted = "/" + (name if name.endswith(ending) else name + ending)
+            found = [one.relative_to(self.folder).as_posix() for one in sorted((self.folder / folder).rglob("*" + ending))]
+            found = [one for one in found if one.endswith(wanted)]
             if len(found) > 1:
-                raise GitError(f"{name} can be " + " or ".join(str(one.relative_to(self.folder)) for one in found))
-            path = found[0] if found else path
+                found = [one for one in found if fits(one)] or found
+            if len(found) > 1:
+                raise GitError(f"{name} can be {' or '.join(found)}")
+            path = self.folder / found[0] if found else path
         path = path.resolve()
         if not path.is_relative_to(self.folder):
             raise GitError(f"{name} is not in the checkout of the workshop. Change the file in {self.folder}")
         inside = path.relative_to(self.folder).as_posix()
-        if not inside.startswith(folder + "/") or not inside.endswith(ending):
-            raise GitError(f"{inside} is not a {ending} file in {folder}/")
         if not path.is_file():
             raise GitError(f"there is no {inside}")
+        if not inside.startswith(folder + "/") or not inside.endswith(ending):
+            raise GitError(f"{inside} is not a {ending} file in {folder}/")
         return inside
 
     def write(self, files):

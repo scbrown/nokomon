@@ -6,7 +6,7 @@ SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # What lies behind transparent pixels, and between the pictures.
 GROUND, LINE = b"\x7c\x85\x8c", b"\x2a\x2e\x33"
 LARGEST = 1400  # The longest side of an answer, in pixels.
-HIGHEST_ROW = 420
+HIGHEST_ROW = 420  # of one pair
 GAP = 8
 
 
@@ -88,11 +88,12 @@ def side_by_side(pairs):
     """One PNG: a line for each pair, before on the left and after on the right. None as one of
     a pair is a picture that was not there, or is no more."""
     lines = []
+    highest = min(HIGHEST_ROW, LARGEST // len(pairs) - GAP)
     for pair in pairs:
         pictures = [read(data) if data else None for data in pair]
         width = max(p[0] for p in pictures if p)
         height = max(p[1] for p in pictures if p)
-        times = max(1, min((LARGEST - 3 * GAP) // 2 // width, HIGHEST_ROW // height))
+        times = max(1, min((LARGEST - 3 * GAP) // 2 // width, highest // height))
         lines.append((pictures, width * times, height * times, times))
     whole = max(line[1] for line in lines) * 2 + 3 * GAP
     rows = [LINE * whole] * GAP

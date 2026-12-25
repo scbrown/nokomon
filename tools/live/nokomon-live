@@ -82,8 +82,7 @@ def command_line(words):
         print(error, file=sys.stderr)
         return 2
     pictures = answer.pop("pictures", [])
-    if name != "draw" or pictures:
-        answer.pop("short", None)
+    answer.pop("short", None)
     if pictures:
         folder = Path(tempfile.mkdtemp(prefix=f"nokomon-{name}-"))
         answer["look_at"] = []
