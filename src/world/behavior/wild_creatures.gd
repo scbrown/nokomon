@@ -86,10 +86,17 @@ func who_waits(among := creatures) -> VisibleCreature:
 		return null
 	for reach in ExplorationWorld.REACHES:
 		var creature := who_answers(world.player.position + world.player.ahead() * reach, among)
-		var rules := creature.behavior_rules as CuriousBehavior if creature != null else null
-		if rules != null and creature.waits_for_player() and not rules.is_left_be:
+		if waits(creature):
 			return creature
 	return null
+
+
+## Whether this one, who answers at some place, has come over and waits; see who_waits().
+func waits(creature: VisibleCreature) -> bool:
+	if creature == null or not world.player.input_enabled:
+		return false
+	var rules := creature.behavior_rules as CuriousBehavior
+	return rules != null and creature.waits_for_player() and not rules.is_left_be
 
 
 ## Any encounter, with one of these creatures or with one of a world feature.

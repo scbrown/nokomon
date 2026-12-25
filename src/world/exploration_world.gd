@@ -218,16 +218,23 @@ func mark_place() -> Vector2:
 ## answer has nobody in it.
 func _answer() -> Answer:
 	var creatures := _wild.close_to(player.position, REACHES[-1])
-	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0), creatures)
+	var places: Array[Vector2] = []
+	var ahead: Array[VisibleCreature] = []
+	var waits := false
+	for reach in REACHES:
+		places.append(player.position + player.ahead() * reach)
+		ahead.append(_wild.who_answers(places[-1], creatures))
+		waits = waits or _wild.waits(ahead[-1])
+	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0), waits)
 	var found: Array[Answer] = []
 	var rests := false
-	for reach in REACHES:
-		var place := player.position + player.ahead() * reach
+	for index in places.size():
+		var place := places[index]
 		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
 				rests = _add_answer(found, feature, feature.answerer(place), place, mark, feature.answers_from(player.position, place, mark)) or rests
-		var creature := _wild.who_answers(place, creatures)
+		var creature := ahead[index]
 		if creature != null:
 			rests = _add_answer(found, creature, &"", place, creature.mark_place(), creature.feet()) or rests
 	if found.is_empty() and not rests:
@@ -303,21 +310,16 @@ func _process(delta: float) -> void:
 ## The features in the order in which they are asked, without those who answer last, and
 ## without those that have no mark for any place in this area. Those who are meant before
 ## others are not meant while a creature waits beside the player.
-## `creatures` may leave out those who are not close enough for certain.
-func _in_turn(area := WorldFeature.EVERYWHERE, creatures := _wild.creatures) -> Array[WorldFeature]:
+## `somebody_waits` tells whether a creature waits, see WildCreatures.who_waits().
+func _in_turn(area: Rect2, somebody_waits: bool) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
 	var later: Array[WorldFeature] = []
-	# Asked only when somebody meant first may answer here, since it costs the most.
-	var waits := -1
 	for feature in _features:
 		if not feature.marks_in.intersects(area) or feature.answers_last():
 			continue
 		if not feature.answers_first():
 			later.append(feature)
-			continue
-		if waits < 0:
-			waits = 1 if _wild.who_waits(creatures) != null else 0
-		if waits == 0:
+		elif not somebody_waits:
 			in_turn.append(feature)
 	in_turn.append_array(later)
 	return in_turn
