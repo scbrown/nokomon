@@ -4,12 +4,12 @@ extends SceneTree
 ##
 ##     godot --path . --resolution 640x360 --fixed-fps 60 --script res://tests/tools/record_moments.gd -- <folder> <moment>
 ##
-## The moments are day, forest and battle. scripts/shown.py makes them all and puts the
+## The moments are day, friend and battle. scripts/shown.py makes them all and puts the
 ## frames together.
 
 const FRAME_EVERY := 4
 const TOWN := Vector2(560, 560)
-const FOREST := Vector2(1010, 600)
+const CLEARING := Vector2(1180, 470)
 ## So long the whole day takes in the picture.
 const DAY_SECONDS := 9.0
 
@@ -35,8 +35,8 @@ func _run() -> void:
 	match OS.get_cmdline_user_args()[1]:
 		"day":
 			await _day()
-		"forest":
-			await _walk(FOREST, 330, "move_right", 6.0)
+		"friend":
+			await _friend()
 		"battle":
 			await _battle()
 	_records = false
@@ -57,14 +57,73 @@ func _day() -> void:
 		await process_frame
 
 
-func _walk(from: Vector2, seconds: float, way: String, how_long: float) -> void:
-	await _start(2, seconds, from)
+## A Mossling comes over, takes a treat from the hand and gets a name. Then Corin introduces himself.
+func _friend() -> void:
+	await _start(2, 40, CLEARING)
+	var moss := _main.world.creature_named("Mossling")
+	_main.world.place_player(moss.position + Vector2(-70, 0))
 	_records = true
-	await create_timer(0.4).timeout
-	Input.action_press(way)
-	await create_timer(how_long).timeout
-	Input.action_release(way)
-	await create_timer(0.8).timeout
+	while not (moss.waits_for_player() and moss.is_in_reach()):
+		await process_frame
+	await _wait(0.8)
+	await _key(KEY_F)
+	await _wait(1.4)
+	await _key(KEY_F)
+	while not _main.dialogue.visible:
+		await process_frame
+	# What it says about this is cut, and the numbers after it as well.
+	_records = false
+	await _wait(1.0)
+	await _key(KEY_F)
+	await _wait(1.6)
+	await _key(KEY_F)
+	await _wait(0.6)
+	_records = true
+	await _wait(0.4)
+	for letter in "Fern":
+		await _key(OS.find_keycode_from_string(letter.to_upper()), letter.unicode_at(0))
+		await _wait(0.15)
+	await _wait(0.6)
+	await _key(KEY_ENTER)
+	_records = false
+	await _wait(1.0)
+	while _main.progress.visible:
+		await _key(KEY_F)
+		await _wait(0.8)
+	await _wait(1.0)
+	_records = true
+	await _wait(1.6)
+	await _key(KEY_F)
+	_records = false
+	while _main.dialogue.visible:
+		await _wait(1.0)
+		await _key(KEY_F)
+	var corin: Vector2 = _main.world.get_node("Rival")._corin.position
+	_main.world.place_player(corin + Vector2(110, 6))
+	await _wait(0.5)
+	_records = true
+	Input.action_press("move_left")
+	while _main.world.player.position.x > corin.x + 42.0:
+		await process_frame
+	Input.action_release("move_left")
+	await _wait(0.3)
+	await _key(KEY_F)
+	await _wait(3.0)
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _key(code: Key, letter := 0) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.unicode = letter if pressed else 0
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
 
 
 ## Puddle against two of Corin's, as in capture_switching.gd.
