@@ -719,6 +719,30 @@ class Mcp(WorkshopCase):
                                                     env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "nowhere")}).stderr)
 
 
+class FindInTheRealGame(unittest.TestCase):
+    """In the words of a player, and not in those of the files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = drawing.read_sources(ROOT)
+
+    def found(self, words):
+        return finding.find(ROOT, self.sources, words)
+
+    def test_the_hat_of_the_porter(self):
+        self.assertIn("art/pxl/characters/people.pxl", [one["file"] for one in self.found("the hat of the porter")])
+
+    def test_a_value_with_a_mark_before_it(self):
+        self.assertIn("\n@export var movement_speed", (ROOT / "src/world/player_controller.gd").read_text(encoding="utf-8"))
+        first = self.found("how fast the player walks")[0]
+        self.assertEqual((first["file"], first["name"]), ("src/world/player_controller.gd", "movement_speed"))
+
+    def test_the_animal_that_comes_along(self):
+        for name in ("bunny", "rabbit", "pet"):
+            with self.subTest(name=name):
+                self.assertIn("art/pxl/characters/familiar.pxl", [one["file"] for one in self.found(f"make the {name} cooler")])
+
+
 @unittest.skipUnless(PXL, "Pixelsrc is not here; set PXL to try the real drawings")
 class RealDrawings(unittest.TestCase):
     def test_they_are_the_same_as_in_the_whole_build(self):
@@ -745,10 +769,6 @@ class RealDrawings(unittest.TestCase):
                     drawer.check(now, drawing.Sources(texts, now.config), file)
         for file in ("creatures/mossling.pxl", "creatures/brackenewt.pxl", "characters/people_walk.pxl"):
             drawer.check(now, drawing.Sources(now.texts | {file: now.texts[file] + "\n// more\n"}, now.config), file)
-
-    def test_find_in_the_real_game(self):
-        found = finding.find(ROOT, drawing.read_sources(ROOT), "the hat of the porter")
-        self.assertIn("art/pxl/characters/people.pxl", [one["file"] for one in found])
 
 
 if __name__ == "__main__":

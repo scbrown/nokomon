@@ -687,7 +687,8 @@ class Room:
             files = self._with_change(copy, change)
             if files:
                 copy.write(files)
-                message = self.checkout.git("log", "-1", "--format=%s", change["commit"])
+                # Whoever gets the file of a single change reads its title nowhere else.
+                message = title if title and len(wanted) == 1 else self.checkout.git("log", "-1", "--format=%s", change["commit"])
                 copy.commit(list(files), message, hooks=True)
         report["step"] = "make the generated files anew"
         now = drawing.read_sources(copy.folder)

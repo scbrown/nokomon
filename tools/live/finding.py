@@ -6,10 +6,14 @@ LITTLE = set("a an the of in on at to and or is are his her its their he she it 
              "too very more less some one who what where which there here be make makes made look looks".split())
 # What people call a thing, and what the files call it.
 ALSO = {"hat": ["boater", "bowler", "wreath", "millinery"], "scarf": ["neckerchief", "neckwear"], "glasses": ["spectacles", "goggles"],
-        "train": ["locomotive"], "engine": ["locomotive"], "pet": ["familiar"], "ghost": ["spirit"], "backpack": ["satchel"],
-        "bag": ["satchel"], "book": ["journal"], "pond": ["pool", "ice"], "health": ["hp"], "strength": ["attack"], "strong": ["attack"],
-        "hut": ["house"], "shop": ["milliner"], "doctor": ["clinic"], "rain": ["weather"], "music": ["sound"], "voice": ["sound", "calls"]}
+        "train": ["locomotive"], "engine": ["locomotive"], "pet": ["familiar"], "bunny": ["familiar"], "rabbit": ["familiar"],
+        "ghost": ["spirit"], "backpack": ["satchel"], "bag": ["satchel"], "book": ["journal"], "pond": ["pool", "ice"],
+        "health": ["hp"], "strength": ["attack"], "strong": ["attack"], "hut": ["house"], "shop": ["milliner"],
+        "doctor": ["clinic"], "rain": ["weather"], "music": ["sound"], "voice": ["sound", "calls"], "walk": ["movement"],
+        "fast": ["speed"], "faster": ["speed"], "quick": ["speed"], "slow": ["speed"], "slower": ["speed"]}
 MOST = 12
+# What has a name in a script, with @export or @onready before it or without.
+NAMED = re.compile(r"^(?:@\w+(?:\([^\n]*?\))? )*(?:static )?(?:func|const|var|enum|class|class_name|signal) (\w+)", re.MULTILINE)
 
 
 def stem(word):
@@ -51,7 +55,7 @@ def pieces(checkout, sources):
     for path in sorted((checkout / "src").rglob("*.gd")):
         text = path.read_text(encoding="utf-8")
         file = path.relative_to(checkout).as_posix()
-        found = list(re.finditer(r"^(?:static )?(?:func|const|var|enum|class|class_name|signal) (\w+)", text, re.MULTILINE))
+        found = list(NAMED.finditer(text))
         for place, start in enumerate(found):
             end = found[place + 1].start() if place + 1 < len(found) else len(text)
             above = text.rfind("\n\n", 0, start.start()) + 1

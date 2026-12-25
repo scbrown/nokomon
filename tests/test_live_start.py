@@ -340,6 +340,15 @@ class KeepForEverybody(SmallProject):
         self.assertEqual(self.do("keep", changes=[1, 2]).data["keep"]["pull_request"], "https://example.com/pull/1")
         self.assertIn("kept", str(self.refused("undo", change=1)))
 
+    def test_the_file_of_one_change_has_its_title(self):
+        self.open_room(open_pull_request=self.without_account())
+        self.do("set", file="puddle", property="attack", value="14")
+        self.do("set", file="puddle", property="defense", value="15")
+        kept = self.do("keep", changes=[1], title="feat: a stronger Puddle").data["keep"]
+        self.assertIn("Subject: [PATCH] feat: a stronger Puddle", Path(kept["file"]).read_text())
+        kept = self.do("keep", changes=[1, 2], title="feat: a stronger Puddle").data["keep"]
+        self.assertEqual(Path(kept["file"]).read_text().count("a stronger Puddle"), 0, "of several each says what it is")
+
     def refused(self, name, **told):
         with self.assertRaises(workshop.REFUSALS) as refused:
             self.do(name, **told)
