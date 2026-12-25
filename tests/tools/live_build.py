@@ -2,6 +2,7 @@
 """Tries the link of tools/live/game/ in the finished builds, with a stand-in for the workshop.
 
 Usage: tests/tools/live_build.py [web] [linux] [phone] [--pictures FOLDER] [--only STEP...]
+           [--project FOLDER]
 
 Run scripts/build_game.sh first. The release build is not changed: the link is added from
 outside. The stand-in sends every message that docs/book/src/making/live.md knows and looks
@@ -36,6 +37,8 @@ import smoke_build  # noqa: E402
 from smoke_build import ROOT, Failure, wait_for  # noqa: E402
 
 CODE = "4711"
+# The checkout that was built, see --project.
+project = ROOT
 PHONE = (390, 844)
 MAGIC = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 WRONG_CODE = 4001
@@ -223,7 +226,7 @@ class LinuxLive(smoke_build.LinuxGame):
     def begin(self, work, shop):
         copy = work / "live"
         shutil.copytree(ROOT / "build/linux", copy)
-        add_to_build.beside(copy, address=shop.address, code=CODE, commit="test")
+        add_to_build.beside(copy, project=project, address=shop.address, code=CODE, commit="test")
         self.launch(copy, "--max-fps", "30")
         wait_for("the window", lambda: shop.hellos)
         self._xdotool("search", "--class", "Nokomon", "windowfocus")
@@ -260,7 +263,7 @@ class WebLive(smoke_build.WebGame):
         )
         chrome.chmod(0o755)
         os.environ["CHROME"] = str(chrome)
-        added = add_to_build.files(address=shop.address, code=CODE, commit="test")
+        added = add_to_build.files(project, address=shop.address, code=CODE, commit="test")
         # As the workshop will do it: the page comes from add_to_build.py.
         page = add_to_build.page((ROOT / "build/web/index.html").read_text(), added)
         smoke_build.BuildHandler.added = {**added, "live.html": page.encode()}
@@ -439,7 +442,7 @@ class Tour:
 
     def change(self, path, old, new):
         """Send a script with one passage changed. Returns the answer and the text as it was."""
-        text = (ROOT / path).read_text()
+        text = (project / path).read_text()
         expect(old in text, f"{path} has no '{old}'")
         return self.shop.do("code", path="res://" + path, source=text.replace(old, new, 1)), text
 
@@ -469,7 +472,7 @@ class Tour:
             ("src/main/main.gd", None), ("src/world/exploration_world.gd", None), ("src/game/game_session.gd", None),
             ("src/world/player_controller.gd", None), ("src/battle/battle_screen.gd", None), ("src/ui/dialogue/dialogue_box.gd", None),
         ):
-            text = (ROOT / path).read_text()
+            text = (project / path).read_text()
             line = line or next(line for line in text.splitlines(True) if line.startswith("var "))
             answer, text = self.change(path, line, "var live_added := [41]\n" + line)
             expect(not answer.get("lost"), f"objects were lost: {answer}")
@@ -745,6 +748,15 @@ class Tour:
         self.tap("close")
         self.shop.do("state")
 
+    def older(self):
+        """Not among the others: the project has a class that the build does not know."""
+        hello = wait_for("hello", lambda: self.shop.hellos and self.shop.hellos[0])
+        expect(hello["sources"] is False, "it goes on without the new code")
+        state = self.town()
+        expect(state["screen"] == "world" and state["near"], "and the game is there")
+        self.tell(self.shop.refuse("code", path="res://src/main/main.gd", source="extends Node\n"))
+        self.shop.do("set", path="res://src/data/creatures/mossling.tres", property="attack", value=10)
+
     def run(self, only):
         for step in only or ("hello", "go", "picture", "values", "sound", "code", "say", "chat", "speech", "words", "trouble", "reconnect"):
             start = time.monotonic()
@@ -761,7 +773,10 @@ def main():
     parser.add_argument("games", nargs="*", choices=[*GAMES, []])
     parser.add_argument("--pictures", type=Path)
     parser.add_argument("--only", nargs="+")
+    parser.add_argument("--project", type=Path, default=ROOT, help="a checkout of what was built, if that is not this one")
     options = parser.parse_args()
+    global project
+    project = options.project.resolve()
     if options.pictures:
         options.pictures.mkdir(parents=True, exist_ok=True)
     failed = []

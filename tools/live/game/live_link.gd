@@ -14,6 +14,7 @@ extends Node
 ## What a person says or types is never printed: it goes to the workshop and nowhere else.
 
 const SOURCES := "live_sources.zip"
+const CLASSES := "live_classes.txt"
 ## What the page or the start of the game says, see add_to_build.py.
 const SETTING := "live/%s"
 ## The code of the workshop and who writes the words down, kept for this device.
@@ -45,6 +46,8 @@ var address := ""
 var code := ""
 ## The paths that the workshop has changed since the start, in order.
 var changed: Array[String] = []
+## Why the game goes on with the scripts of the build, see _init().
+var unknown_class := ""
 ## Whether there is a workshop at the other end.
 var is_linked := false
 
@@ -66,8 +69,24 @@ var _told: Dictionary[String, int] = {}
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var sources := here(SOURCES)
-	if FileAccess.file_exists(sources):
+	if not FileAccess.file_exists(sources):
+		return
+	unknown_class = _find_unknown_class(sources)
+	if unknown_class.is_empty():
 		ProjectSettings.load_resource_pack(sources, true)
+
+
+## A class in there that this build has never heard of. The scripts that use it would not compile,
+## and there would be no game at all. A build learns the names of classes only when it is made.
+func _find_unknown_class(sources: String) -> String:
+	var zip := ZIPReader.new()
+	if zip.open(sources) != OK:
+		return ""
+	var known := ProjectSettings.get_global_class_list().map(func(entry: Dictionary) -> String: return entry["class"])
+	for name in zip.read_file(CLASSES).get_string_from_utf8().split("\n", false):
+		if not name in known:
+			return name
+	return ""
 
 
 ## A file beside this one.

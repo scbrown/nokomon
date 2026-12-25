@@ -12,6 +12,7 @@ The workshop uses the first two. From a shell, for a copy of the Linux build:
 live_sources.zip holds the code of the project as text, because a build has it only in a form
 that cannot be changed while the game runs. Take the project at the commit that was built, or
 with the changes that shall be there from the beginning. Whatever is in there runs in the game.
+If it has a class that the build does not know, the game starts without it, and says so in its hello.
 """
 
 import io
@@ -24,6 +25,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2]
 SOURCES = "live_sources.zip"
+# In there: the names of all classes. A build cannot learn a new one.
+CLASSES = "live_classes.txt"
 OVERRIDE = "override.cfg"
 LINK = "live_link.gd"
 # Where the live game keeps its own save, beside the one of the ordinary game.
@@ -34,11 +37,14 @@ def sources(project=PROJECT):
     """The text of every script, each with a note that leads the engine to it and not to
     what the build has in its place."""
     packed = io.BytesIO()
+    classes = []
     with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as files:
         for path in sorted((Path(project) / "src").rglob("*.gd")):
             name = path.relative_to(project).as_posix()
             files.writestr(name, path.read_bytes())
+            classes += re.findall(r"^class_name (\w+)", path.read_text(encoding="utf-8"), re.M)
             files.writestr(name + ".remap", f'[remap]\n\npath="res://{name}"\n')
+        files.writestr(CLASSES, "\n".join(classes))
     return packed.getvalue()
 
 

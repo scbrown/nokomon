@@ -47,6 +47,10 @@ and what recognises speech in the browser was a stand-in.
 - `page(index_html, names, prefix)` gives the page of the web build that hands these files to the engine;
 - `beside(folder, address=...)` writes them beside a copy of a desktop build.
 
+The project has to be the one that was built. A build learns the names of classes only when it is made, so with a new
+`class_name` in the project the game starts with its own scripts, says `"sources":false` in its hello and refuses `code` until
+it has been built anew. Everything else can be changed all the same.
+
 On a page the link finds the workshop by itself, at `/live` on the server that the page came from. It finds the code in the address of
 the page, `#code=1234`, and keeps it for the device once the workshop has accepted it.
 

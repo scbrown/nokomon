@@ -32,6 +32,7 @@ class LiveFiles(unittest.TestCase):
                 name = path.relative_to(ROOT).as_posix()
                 self.assertEqual(files.read(name), path.read_bytes())
                 self.assertIn(f'path="res://{name}"', files.read(name + ".remap").decode())
+            self.assertIn("PixelView", files.read(add_to_build.CLASSES).decode().splitlines())
 
     def test_no_code_and_no_address_by_itself(self):
         lines = add_to_build.override().splitlines()

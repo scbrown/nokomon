@@ -107,6 +107,8 @@ func _change_script(path: String, source: String, is_asked := false) -> Dictiona
 		return link.yes({"new": true})
 	var script: GDScript = load(path)
 	if script.source_code.is_empty():
+		if not link.unknown_class.is_empty():
+			return link.no("This build is older than the code and does not know %s. Build it anew." % link.unknown_class)
 		return link.no("This game was started without %s, so its code cannot be changed." % link.SOURCES)
 	if script.source_code == source:
 		return link.yes({"same": true})
