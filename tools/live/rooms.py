@@ -23,6 +23,7 @@ class House:
         # `home` is the first room; `answer` and `refusal` are the classes with which a room speaks.
         self.home, self.rooms, self.wishes = home, {home.name: home}, home.wishes
         self.answer, self.refusal = answer, refusal
+        self.closed = None  # the rooms of isolated.py, in which nobody plays
         self.lock = threading.RLock()
         self._list = home.home / "players.json"
         self.players = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else [self._new(1, code, HOME, asked=True)]
@@ -121,6 +122,8 @@ class House:
 
     def do(self, name, told, is_there=lambda: True, by=None):
         """`by` is the game whose player asks for it in the chat. Without one it is an agent."""
+        if self.closed and self.closed.takes(name, told):
+            return self.closed.do(name, told, is_there, by)
         if hasattr(self, f"do_{name}"):
             return getattr(self, f"do_{name}")(told, by)
         if name == "listen":
@@ -133,7 +136,7 @@ class House:
     def _room(self, name, game=None):
         if name is not None:
             if name not in self.rooms:
-                raise self.refusal(f"there is no room {name}. There are: {', '.join(self.rooms)}")
+                raise self.refusal(f"there is no room {name}. There are: {', '.join([*self.rooms, *(self.closed.rooms if self.closed else ())])}")
             return self.rooms[name]
         if len(self.rooms) == 1:
             return self.home

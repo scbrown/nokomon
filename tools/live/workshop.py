@@ -2,7 +2,7 @@
 """The workshop: change the running game live.
 
 Usage: tools/live/workshop.py --build FOLDER [--port 8765] [--home-network] [--base COMMIT]
-                              [--home FOLDER] [--pxl PATH] [--godot PATH]
+                              [--home FOLDER] [--pxl PATH] [--godot PATH] [--linux-build FOLDER] [--games N]
 
 Serves the web build in FOLDER with the link of tools/live/game/ added to its page, and talks
 with every game that has the code. The build itself is not changed. Agents come in by
@@ -38,12 +38,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import commands  # noqa: E402
 import drawing  # noqa: E402
 import finding  # noqa: E402
+import isolated  # noqa: E402
 import keeping  # noqa: E402
 import packing  # noqa: E402
 import pixels  # noqa: E402
 import resources  # noqa: E402
 import rooms  # noqa: E402
 import sockets  # noqa: E402
+import unseen  # noqa: E402
 import wishes  # noqa: E402
 from checkout import GEN, Checkout, GitError  # noqa: E402
 
@@ -112,15 +114,15 @@ class Game:
     def __init__(self, line):
         self.line, self.number, self.hello = line, 0, {}
         self.player, self.room = 1, None
-        self.is_open = True
+        self.is_open, self.patience = True, ANSWER_SECONDS
         self._asked, self._last = {}, 0
         self._lock = threading.Lock()
 
-    def ask(self, message, seconds=ANSWER_SECONDS):
+    def ask(self, message, seconds=None):
         """Send one message and wait for its answer, which always has "ok"."""
         return self.ask_all([message], seconds)[0]
 
-    def ask_all(self, messages, seconds=ANSWER_SECONDS):
+    def ask_all(self, messages, seconds=None):
         waiting = []
         for message in messages:
             with self._lock:
@@ -135,7 +137,7 @@ class Game:
         result = []
         for number, answered in waiting:
             # Each has its time from when the one before it was done.
-            came = answered[0].wait(seconds) if self.is_open else answered[0].is_set()
+            came = answered[0].wait(seconds or self.patience) if self.is_open else answered[0].is_set()
             self._asked.pop(number, None)
             result.append(answered[1] if came and answered[1] else
                           {"ok": False, "why": "the game did not answer" if self.is_open else "the game is gone"})
@@ -159,6 +161,8 @@ class Game:
 class Room:
     """A checkout with its changes, the games that show them, and the talk. rooms.py has several of them."""
 
+    as_message = staticmethod(as_message)
+
     def __init__(self, home, checkout, base, drawer, voice=None, godot=None, open_pull_request=keeping.open_pull_request,
                  run_tests=keeping.run_tests, name=rooms.HOME, first=None):
         # `first` is the room home, with which another one shares the numbers of the games and what is said.
@@ -170,8 +174,11 @@ class Room:
         self.numbers = first.numbers if first else itertools.count(1)
         self.wishes = first.wishes if first else wishes.Wishes(self.home)
         self.last_words, self.trouble = "", []
+        self.went = None  # The last `go`: a game without a window that begins again goes back there.
         self.work = threading.RLock()  # One change at a time.
         self.keeping = None
+        # Closed rooms have one folder for `keep` together with the room home, which one at a time can use.
+        self.keep_home, self.one_keep = self.home, threading.Lock()
         self._list = self.home / "changes.json"
         self.changes = json.loads(self._list.read_text()) if self._list.exists() else []
 
@@ -228,9 +235,17 @@ class Room:
             raise Refusal("no game is connected")
         return self.games[max(self.games)]
 
+    def go_back(self):
+        """To where the game before this one was."""
+        if self.went:
+            self._asked(self._game({}), self.went)
+
     def _asked(self, game, message):
-        answer = game.ask(message)
-        if not answer["ok"]:
+        end = time.monotonic() + game.patience
+        while not (answer := game.ask(message))["ok"]:
+            # Where nobody plays, a slow computer is no reason to give up. To look twice does no harm.
+            if game.patience > ANSWER_SECONDS and message["do"] in ("see", "state") and "too long" in answer.get("why", "") and time.monotonic() < end:
+                continue
             raise Refusal(f"the game says: {answer.get('why') or 'no'}")
         return answer
 
@@ -263,8 +278,11 @@ class Room:
             return
         if words.startswith("/"):
             self.last_words = words
-            if answer := self._from_chat(words[1:], game):
+            answer, is_news = self._from_chat(words[1:], game)
+            if answer:
                 game.ask({"do": "say", "words": answer, "ogg": ""})
+            if is_news:
+                self.wishes.add(self.name, game.player, game.number, words, said.get("state") or {}, said.get("png") or "", news=True)
             return
         wish = self.wishes.add(self.name, game.player, game.number, words, said.get("state") or {}, said.get("png") or "")
         if self.wishes.nobody_heard(wish):
@@ -276,6 +294,7 @@ class Room:
         return self.wishes.waiting([self.name])
 
     def _from_chat(self, line, game):
+        """What the player reads, and whether the agent hears of it: which version was taken it wants to know."""
         try:
             name, *words = shlex.split(line) or [""]
             if name in commands.COMMANDS and commands.COMMANDS[name].only_agents:
@@ -283,9 +302,9 @@ class Room:
             told = commands.parse(name, words)
             if any(word.name == "game" for word in commands.COMMANDS[name].words):
                 told.setdefault("game", game.number)
-            return (self.house or self).do(name, told, by=game).short
+            return (self.house or self).do(name, told, by=game).short, name == "bring"
         except (*REFUSALS, ValueError) as error:
-            return str(error)
+            return str(error), False
 
     # --- The commands ---
 
@@ -452,18 +471,25 @@ class Room:
             raise Refusal(f"{file} is the same as before. Change it in {self.checkout.folder} first")
         return file, self._bytes(file), kind
 
+    def _try_code(self, game, files):
+        """Give scripts to a game. Says what is wrong with them, or None. The game goes back by itself if an error
+        follows, and tells of it."""
+        since = time.time()
+        for file, data in files.items():
+            self._asked(game, as_message(file, data))
+        while time.time() - since < CODE_SECONDS:
+            for trouble in self.trouble:
+                if trouble["at"] >= since and trouble.get("back") and trouble.get("path", "").removeprefix("res://") in files:
+                    return f"line {trouble.get('line')}: {trouble.get('text')}"
+            time.sleep(0.1)
+        return None
+
     def do_code(self, told):
         with self.work:
             file, data, kind = self._take_file(told, "src", ".gd", "code")
-            game, since = self._game(told), time.time()
-            self._asked(game, as_message(file, data))
-            # The game goes back by itself if an error follows, and tells of it.
-            while time.time() - since < CODE_SECONDS:
-                for trouble in self.trouble:
-                    if trouble["at"] >= since and trouble.get("back") and trouble.get("path", "").removeprefix("res://") == file:
-                        raise Refusal(f"line {trouble.get('line')}: {trouble.get('text')} "
-                                      f"Your {file} is still in the checkout and is no change yet")
-                time.sleep(0.1)
+            game = self._game(told)
+            if why := self._try_code(game, {file: data}):
+                raise Refusal(f"{why} Your {file} is still in the checkout and is no change yet")
             commit = self.checkout.commit([file], f"code: change {Path(file).stem}")
             change = self._add(kind, file, commit, f"`{file}`", shows=[file])
             others = [other for other in self.games.values() if other is not game]
@@ -487,6 +513,8 @@ class Room:
         if "hour" in told:
             message["hour"] = told["hour"]
         self._asked(game, message)
+        if told["place"]:
+            self.went = message if told["place"] != "back" else None
         time.sleep(0.5)  # until the place is drawn
         picture = self._asked(game, {"do": "see", "of": ""})
         return Answer(f"at {told['place']}", [base64.b64decode(picture.get("png") or "")], game=game.number, place=told["place"])
@@ -611,6 +639,80 @@ class Room:
             return Answer(f"{len(gone)} taken back" if gone else "there is no open change",
                           dropped=[self._line(change) for change in gone], shown=shown)
 
+    # --- Bring ---
+
+    def bring(self, wanted, name):
+        """Take changes of the room `name` over, all of them or none."""
+        with self.work:
+            start, fits, wrong, changes, touched = self.checkout.head, [], [], [], {}
+            try:
+                for change in wanted:
+                    try:
+                        changes.append(self._bring_one(change, name, touched))
+                        fits.append(change["number"])
+                    except (GitError, Refusal) as error:
+                        wrong.append(f"change {change['number']} ({change['about']}) does not fit: {error}")
+                if wrong:
+                    raise Refusal("\n".join(wrong) + "\nSo nothing is brought." + (f" Without it these fit: {' '.join(map(str, fits))}" if fits else ""))
+                messages = [as_message(path, self._bytes(path)) for path in dict.fromkeys(path for change in changes for path in change["shows"])]
+                messages += [{"do": "set", "path": f"res://{change['file']}", "property": change["property"], "value": change["value"]}
+                             for change in changes if change["kind"] == "set"]
+                scripts = {path: self._bytes(path) for path in touched if path.endswith(".gd")}
+                if scripts and (why := self._try_code(self._game({}), scripts)):
+                    raise Refusal(f"the game does not take the code of {name}: {why} So nothing is brought.")
+            except BaseException:
+                self._as_it_was(start, touched)
+                raise
+            for change in changes:
+                self._add(**change)
+            shown = self._show(self.games.values(), messages)
+            numbers = [change["number"] for change in self.changes[-len(changes):]]
+            picture = self._before_and_after(touched, {path: self._bytes(path) for path in touched})
+            lines = [self._line(change) for change in self.changes[-len(changes):]]
+            back = "/undo takes it back." if len(lines) == 1 else f"It is {len(lines)} changes, and /undo takes back the last."
+            return Answer(f"The version of {name} is here now. {back}", [picture], brought=fits, changes=numbers, lines=lines, shown=shown)
+
+    def _bring_one(self, change, name, touched):
+        """Commit one change of another room here. `touched` notes how each file was before the first."""
+        files = self._with_change(self.checkout, change)
+        unsaved = sorted(set(files) & set(self.checkout.dirty()))
+        if unsaved:
+            raise Refusal(f"{', '.join(unsaved)} is changed here and not taken over. Draw it or put it back first")
+        more = {}
+        if change["kind"] == "set":
+            more = {"property": change["property"], "was": self._value(*self._data_file(change["file"]), change["property"]), "value": change["value"]}
+            if more["was"] is resources.NO_VALUE:
+                more["was"] = change["was"]
+        sources = drawing.read_sources(self.checkout.folder)
+        self._write_noted(files, touched)
+        if change["kind"] == "draw":
+            # What the sources of both rooms make together.
+            made = self.drawer.draw(self.checkout.folder, drawing.Plan(sources, drawing.read_sources(self.checkout.folder)))
+            made = {path: data for path, data in made.items() if data != self._bytes(path)}
+            self._write_noted(made, touched)
+            files |= made
+        if not files:
+            raise Refusal("all of it is here already")
+        commit = self.checkout.commit(list(files), self.checkout.git("log", "-1", "--format=%s", change["commit"]))
+        shows = [path for path in files if path.startswith(GEN)] if change["kind"] == "draw" else change["shows"]
+        return {"kind": change["kind"], "file": change["file"], "commit": commit, "about": change["about"], "shows": sorted(shows),
+                "origin": change.get("origin", change["commit"]), "brought_from": name, **more}
+
+    def _write_noted(self, files, touched):
+        for path in files:
+            touched.setdefault(path, self._bytes(path))
+        self.checkout.write(files)
+
+    def _as_it_was(self, start, touched):
+        """Take back what was begun and not finished, in the files, in git and in the games."""
+        self.checkout.write(touched)
+        self.checkout.git("update-ref", "HEAD", start)
+        if touched:
+            self.checkout.git("reset", "--quiet", "HEAD", "--", *touched)
+        scripts = [as_message(path, data) for path, data in touched.items() if path.endswith(".gd") and data is not None]
+        if scripts and self.games:
+            self._show(self.games.values(), scripts)
+
     # --- Pack ---
 
     def do_pack(self, told):
@@ -661,7 +763,8 @@ class Room:
 
         def work():
             try:
-                self._keep(wanted, told.get("title"), report)
+                with self.one_keep:
+                    self._keep(wanted, told.get("title"), report)
             except Exception as error:  # It is told by `changes`, whatever it was.
                 report.update(state="failed", why=str(error)[:3000] or type(error).__name__)
             done.set()
@@ -679,7 +782,7 @@ class Room:
         stems = list(dict.fromkeys(Path(change["file"]).stem.removesuffix("_poses") for change in wanted))
         branch = f"live-{'-'.join(stems[:3])}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}".replace("_", "-")
         # A folder of its own that stays, so that the engine imports only what is new.
-        copy = Checkout.beside(self.checkout, self.home / "keep", branch, main)
+        copy = Checkout.beside(self.checkout, self.keep_home / "keep", branch, main)
         copy.git("checkout", "--quiet", "--force", "-B", branch, main)
         copy.git("clean", "--quiet", "-fd")
         first = drawing.read_sources(copy.folder)
@@ -799,12 +902,26 @@ class Gate:
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, house, gate, token, build, link=HERE / "game"):
+    def __init__(self, address, house, gate, token, build, link=HERE / "game", linux_build=None, places=None):
         self.house, self.room, self.gate, self.token = house, house.home, gate, token
         self.build = Path(build).resolve() if build else None
         self.link = load_part(Path(link) / "add_to_build.py")
         self.added = {}  # what the page of a player gets besides the build: number -> name -> bytes
+        self.rooms = None
         super().__init__(address, Handler)
+        self.rooms = house.closed = isolated.Rooms(house, closed_room, linux_build, self.link, places)
+        self.rooms.is_at(self.server_port)
+
+    def door_of(self, token):
+        """What a token opens: everything, one closed room, or nothing."""
+        if hmac.compare_digest(token.encode(), self.token.encode()):
+            return self.house
+        return self.rooms.door_of(token)
+
+    def server_close(self):
+        super().server_close()
+        if self.rooms:
+            self.rooms.end()
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):
@@ -917,7 +1034,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not isinstance(hello, dict):
                 line.close(4000, "say hello first")
                 return
-            player, why = self.server.gate.let_in(hello.pop("code", ""))
+            code = hello.pop("code", "")
+            if closed := self.server.rooms.room_of_game(code):
+                game.patience = unseen.PATIENCE
+                self._talk(game, closed, closed.join, hello)
+                return
+            player, why = self.server.gate.let_in(code)
             if why:
                 line.close(4001, why)
                 return
@@ -925,15 +1047,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if hello.get("room") and hello["room"] != house.page_of(player):
                 line.close(rooms.ANOTHER_PAGE, str(player))
                 return
-            game.player, game.room = player, house.room_of(player)
-            # A silent line is asked every 20 seconds; whoever does not answer is gone.
-            self.connection.settimeout(60)
-            threading.Thread(target=self._keep_awake, args=(game,), daemon=True).start()
-            threading.Thread(target=house.join, args=(game, hello), daemon=True).start()
-            while (text := line.receive()) is not None:
-                message = json.loads(text)
-                if isinstance(message, dict):
-                    game.room.hear(game, message)
+            game.player = player
+            self._talk(game, house.room_of(player), house.join, hello)
         except (ConnectionError, TimeoutError, OSError):
             pass
         except ValueError:
@@ -941,6 +1056,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         finally:
             if game.room:
                 game.room.leave(game)
+
+    def _talk(self, game, room, join, hello):
+        game.room = room
+        # A silent line is asked every 20 seconds; whoever does not answer is gone.
+        self.connection.settimeout(60)
+        threading.Thread(target=self._keep_awake, args=(game,), daemon=True).start()
+        threading.Thread(target=join, args=(game, hello), daemon=True).start()
+        while (text := game.line.receive()) is not None:
+            message = json.loads(text)
+            if isinstance(message, dict):
+                game.room.hear(game, message)
 
     @staticmethod
     def _keep_awake(game):
@@ -957,7 +1083,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         name = urlsplit(self.path).path.removeprefix("/agent/")
         size = int(self.headers.get("Content-Length") or 0)
         given = self.headers.get("Authorization", "").removeprefix("Bearer ")
-        if self.headers.get("Origin") or not hmac.compare_digest(given.encode(), self.server.token.encode()):
+        door = None if self.headers.get("Origin") else self.server.door_of(given)
+        if not door:
             self.close_connection = True
             self._send(b'{"ok": false, "why": "this needs the token of the workshop"}', status=403)
             return
@@ -968,7 +1095,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         answer = None
         try:
             told = commands.checked(name, json.loads(self.rfile.read(size) or b"{}"))
-            answer = self.server.house.do(name, told, self._is_there)
+            answer = door.do(name, told, self._is_there)
             packed = answer.packed()
         except (*REFUSALS, ValueError) as error:
             packed = {"ok": False, "why": str(error)}
@@ -1005,11 +1132,19 @@ def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", name=rooms.HOME, fi
     return room
 
 
-def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game"):
+def closed_room(folder, checkout, base, first):
+    """A room for isolated.py: it draws and keeps as the first one does, and shares nothing else with it."""
+    room = Room(folder, checkout, base, first.drawer, None, first.godot, first.open_pull_request, first.run_tests, name=folder.name)
+    room.token = private_text(folder / "token", lambda: secrets.token_urlsafe(32))
+    room.keep_home, room.one_keep = first.keep_home, first.one_keep
+    return room
+
+
+def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game", **more):
     token = private_text(room.home / "token", lambda: secrets.token_urlsafe(32))
     code = private_text(room.home / "code", lambda: f"{secrets.randbelow(10000):04}")
     house = rooms.House(room, code, Answer, Refusal)
-    server = Server((address, port), house, Gate(code, house.codes), token, build, link)
+    server = Server((address, port), house, Gate(code, house.codes), token, build, link, **more)
     (room.home / "port").write_text(f"{server.server_port}\n")
     return server
 
@@ -1031,16 +1166,22 @@ def main():
     parser.add_argument("--home", type=Path, default=home_folder(), help="where the checkout, the token and the changes are")
     parser.add_argument("--pxl", default=os.environ.get("PXL") or shutil.which("pxl") or "pxl")
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="for the tests before a pull request")
+    parser.add_argument("--linux-build", type=Path, help="the folder of a Linux build of the same commit, such as build/linux: with it a room of its "
+                        "own has a game without a window")
+    parser.add_argument("--games", type=int, help="how many games without a window run at the same time; as many as fit unless told otherwise")
     options = parser.parse_args()
     if options.build and not (options.build / "index.html").is_file():
         parser.error(f"there is no index.html in {options.build}; run scripts/build_game.sh web")
+    if options.linux_build and not (options.linux_build / unseen.PROGRAM).is_file():
+        parser.error(f"there is no {unseen.PROGRAM} in {options.linux_build}; run scripts/build_game.sh linux")
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
     if room.voice:
         threading.Thread(target=warm, args=(room.voice,), daemon=True).start()
     try:
-        server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
+        server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1",
+                             linux_build=options.linux_build, places=options.games)
     except OSError as error:
         parser.error(f"port {options.port} cannot be used ({error.strerror}); is another workshop running?")
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
@@ -1051,6 +1192,8 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         print()
+    finally:
+        server.server_close()
 
 
 if __name__ == "__main__":

@@ -21,32 +21,38 @@ class Checkout:
         # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
         self.folder, self.store = Path(folder).resolve(), store
 
-    def git(self, *arguments, ok=(0,), raw=False, index=None):
+    def git(self, *arguments, ok=(0,), raw=False, index=None, given=b""):
         environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
         if self.store:
             environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
-        done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
-                              stdin=subprocess.DEVNULL)
+        done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment, input=given)
         if done.returncode not in ok:
             said = (done.stderr or done.stdout).decode(errors="replace").strip()
             raise GitError(f"git {arguments[0]}: {said[-600:]}")
         return done.stdout if raw else done.stdout.decode().strip()
 
     @classmethod
-    def beside(cls, project, folder, branch, base):
-        """The worktree in this folder. It is made anew only if there is none."""
+    def beside(cls, project, folder, branch, base, without=()):
+        """The worktree in this folder. It is made anew only if there is none, and then without the files of the
+        folders in `without`: git knows of them, but they take neither time nor room."""
         folder = Path(folder)
         if not (folder / ".git").exists():
             project.git("worktree", "prune")
             folder.parent.mkdir(parents=True, exist_ok=True)
-            project.git("worktree", "add", "-b", branch, str(folder), base)
+            project.git("worktree", "add", *(["--no-checkout"] if without else []), "-b", branch, str(folder), base)
         store = Path((folder / ".git").read_text().strip().removeprefix("gitdir: ")).resolve()
         shared = Path(project.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
         if store.parent != shared / "worktrees":
             raise GitError(f"{folder} is no worktree of {project.folder}")
-        return cls(folder, store)
+        checkout = cls(folder, store)
+        if without and not (store / "index").exists():
+            checkout.git("read-tree", "HEAD")
+            if left_out := checkout.git("ls-files", "-z", "--", *without).split("\0")[:-1]:
+                checkout.git("update-index", "--skip-worktree", "-z", "--stdin", given="\0".join(left_out).encode())
+            checkout.git("checkout-index", "--all", "--quiet")
+        return checkout
 
     @property
     def head(self):
