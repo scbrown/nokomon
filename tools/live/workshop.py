@@ -555,7 +555,7 @@ class Room:
     def do_undo(self, told):
         with self.work:
             change = self._change(told.get("change"))
-            if change["state"] == "kept":
+            if change["state"] == "kept" and not change.get("only_file"):
                 raise Refusal(f"change {change['number']} is kept, in {change.get('kept_in')}")
             both = self._back(change)
             shown = self._show(self.games.values(), self._after_undo(change, both))
@@ -591,7 +591,8 @@ class Room:
             if not wanted:
                 raise Refusal("there is no open change")
             for change in wanted:
-                if change["state"] != "open":
+                # What is only in a file can still become a pull request.
+                if change["state"] != "open" and not change.get("only_file"):
                     raise Refusal(f"change {change['number']} is kept already")
             wanted.sort(key=lambda change: change["number"])
             self.keeping = report = {"state": "at work", "step": "collect the changes", "changes": [change["number"] for change in wanted]}
@@ -607,7 +608,7 @@ class Room:
         threading.Thread(target=work, daemon=True).start()
         done.wait(told.get("wait", 45))
         short = {"at work": f"at work: {report['step']}. changes tells how it went", "failed": f"not kept: {report.get('why')}"}
-        return Answer(short.get(report["state"], f"kept: {report.get('pull_request')}"), keep=dict(report))
+        return Answer(short.get(report["state"], f"kept: {report.get('pull_request') or report.get('next')}"), keep=dict(report))
 
     def _keep(self, wanted, title, report):
         main = self.base
@@ -654,12 +655,22 @@ class Room:
                 pictures.append((path, copy.text_at(main, path) is not None, width * max(1, min(256 // width, 256 // height))))
         body = keeping.body_of(wanted, pictures[:30], tests, copy.repository(), main, copy.head)
         kind = "feat(art)" if wanted[0]["kind"] == "draw" else "feat"
-        address = self.open_pull_request(copy, branch, title or f"{kind}: change {', '.join(stems)} while playing".replace("_", " "), body)
+        title = title or f"{kind}: change {', '.join(stems)} while playing".replace("_", " ")
+        try:
+            address = self.open_pull_request(copy, branch, title, body)
+            kept, more = {"kept_in": address}, {"pull_request": address}
+        except keeping.NoAccount as missing:
+            file = keeping.write_patch(copy, main, self.home / "patches" / f"{branch}.patch", title, body)
+            numbers = " ".join(str(change["number"]) for change in wanted)
+            kept = {"kept_in": str(file), "only_file": True}
+            more = {"file": str(file), "why_no_pull_request": str(missing),
+                    "next": f"it is in the file {file}. Send it to somebody of the project, or log in to GitHub and say keep {numbers} for a pull request"}
         for change in wanted:
-            change.update(state="kept", kept_in=address)
+            change.pop("only_file", None)
+            change.update(state="kept", **kept)
         with self.work:
             self._write_list()
-        report.update(state="done", step="", pull_request=address, branch=branch, commit=copy.head)
+        report.update(state="done", step="", **more, branch=branch, commit=copy.head)
 
     # --- Talk ---
 
