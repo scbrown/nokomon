@@ -16,6 +16,16 @@ sys.path[:0] = [str(ROOT / "tools/knowledge"), str(ROOT / "tests")]
 import knowledge
 from test_knowledge import copy_of_the_project
 
+CAP = '"cap"'
+PEOPLE = "art/pxl/characters/people.pxl"
+
+
+def line(path, text, after="", root=ROOT):
+    """The line where `text` stands, the first one after `after`: files grow."""
+    whole = (root / path).read_text()
+    return whole.count("\n", 0, whole.index(text, whole.index(after))) + 1
+
+
 # question: what it is asked about, a row that has to be there, a row that must not.
 # "?" stands for any value, and "...x" for any text with x in it.
 WANTED = {
@@ -27,13 +37,13 @@ WANTED = {
     ),
     "what-draws": (
         "figure:porter",
-        {"drawing": "sprite:porter_down", "picture": "file:assets/gen/porter_sheet.png", "regions": "...cap:756"},
+        {"drawing": "sprite:porter_down", "picture": "file:assets/gen/porter_sheet.png", "regions": f"...cap:{line(PEOPLE, CAP, 'porter_down')}"},
         {"drawing": "sprite:elder_down"},
     ),
-    "which-colors": ("figure:porter", {"palette": "palette:porter", "colors": "...cap=#302c27:737"}, {"palette": "palette:elder"}),
+    "which-colors": ("figure:porter", {"palette": "palette:porter", "colors": "...cap=#302c27:"}, {"palette": "palette:elder"}),
     "what-uses": (
         "item:bowler_hat",
-        {"user": "file:src/world/features/keepsakes.gd", "where": "src/world/features/keepsakes.gd:16"},
+        {"user": "file:src/world/features/keepsakes.gd", "where": f"src/world/features/keepsakes.gd:{line('src/world/features/keepsakes.gd', 'bowler_hat')}"},
         {"user": "file:src/game/world_clock.gd"},
     ),
     "what-changes": (
@@ -61,13 +71,13 @@ WANTED = {
     ),
     "where-a-text-is-from": (
         "every Sunday",
-        {"of": "item:bowler_hat", "where": "src/data/items/bowler_hat.tres:9"},
+        {"of": "item:bowler_hat", "where": f"src/data/items/bowler_hat.tres:{line('src/data/items/bowler_hat.tres', 'every Sunday')}"},
         {"of": "item:straw_boater"},
     ),
     "where-to-meet": ("creature:mossling", {"spawn": "spawn:mossling", "lowest": 3, "highest": 4}, {"spawn": "spawn:gloamoth"}),
     "who-learns": (
         "move:leaf_flick",
-        {"creature": "creature:mossling", "learns": "leaf_flick at level 1", "where": "src/data/creatures/mossling.tres:40"},
+        {"creature": "creature:mossling", "learns": "leaf_flick at level 1", "where": f"src/data/creatures/mossling.tres:{line('src/data/creatures/mossling.tres', 'leaf_flick')}"},
         {"creature": "creature:cindervole"},
     ),
     "what-is-in": ("src/battle/battle_rules.gd", {"name": "technique_damage", "kind": "CodeSymbol"}, {"name": "open_journal"}),
@@ -201,7 +211,7 @@ class HoleTest(WithQuipu):
             ("named, but not there", "file:assets/gen/gone_for_good.png"),
         })
         self.assertEqual(found["named, but not there", "file:assets/gen/gone_for_good.png"], [f"src/game/world_clock.gd:{last}"])
-        self.assertEqual(found["named, but not there", "move:leaf_flock"], ["src/data/creatures/mossling.tres:40"])
+        self.assertEqual(found["named, but not there", "move:leaf_flock"], [f"src/data/creatures/mossling.tres:{line('src/data/creatures/mossling.tres', 'leaf_flock', root=root)}"])
         self.assertTrue(all(found.values()), found)
         with self.assertRaisesRegex(knowledge.Trouble, "no pendant with holes"):
             know.pendant(self.folder / "pendant")
