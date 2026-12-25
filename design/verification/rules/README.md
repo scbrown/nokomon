@@ -27,6 +27,7 @@ its line. Every line was last read against the game in December 2026, after the 
 | The rules knew `OBSERVE`, but no creature used it. | Gloamoth comes to a player who stays still in the ferns, once the familiar glows. [Picture](../four-promises/observing-2-near-1280.png) | `moth_watch` |
 | The design page said that a gamepad can only accept a suggested name. | The page tells of the board of letters. | `dialogue_box` |
 | There was no time of day and no weather, so creatures behaved according to species and home only. | Days, nights and one shower a day. Some sleep, seek shelter, hunt nobody at night, or come only then or in the rain. [Pictures](../time-and-weather/README.md) | `time_and_weather`, `wild_creatures` |
+| Nobody became closer or colder to the player, and there were no groups. | Four of them remember what the player did, and greet, bring something, ask for help, fall silent or go aside. [Pictures](../remembrance/README.md) | `remembrance` |
 | There was no sound. | Every species has a call; blows, steps, places and menus are heard, and so are the rain and the night. [List](../sound/README.md) | `sound`, `sounds` |
 | The glow was the only thing that the familiar could learn. | It also learns to dig, finds what is buried and opens the way to a den. [Pictures](../burrow/README.md) Then it learns to follow tracks, and one leads to a sleeping Kilnvole. [Pictures](../tracking/README.md) | `burrow`, `tracking` |
 | A glowing familiar lit no circle in the sanctuary behind the clinic. | The same circle as in town, forest and farms. [Before](../web-speed/sanctuary-before.png), [after](../web-speed/sanctuary-after.png) | `time_and_weather` |
@@ -44,7 +45,6 @@ The game does not do these. None is a part of the first playable prototype in
 | A creature definition refers to portraits and battle behavior. | It has a call and poses for battle, but the battle picture is the portrait, too, and all opponents choose by the same rules. |
 | Rarity and habitat tags. | Both are in the data. The habitat only chooses the leaf that is pressed into a full page of the journal. Nothing reads the rarity. |
 | Swimming, gliding, revealing spirits, moving obstacles and speaking with ancient creatures. | The familiar learns to glow, to dig and to follow tracks, and nothing else. |
-| Relationships with communities and conservation-minded groups. | People speak for the town, the fields or the herd, and say what they think of a decision. There are no groups, and nobody becomes closer or colder to the player. |
 | Cosmetics for the face, the back and the tail. | Head and neck only, as the vision asks for the beginning. |
 | Desktop builds, a part of the prototype. | A program plays the whole story in all of them, in the one for Windows without a graphics card and without sound ([how that went](../play-through/windows.md)). No person has played that one yet. |
 

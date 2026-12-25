@@ -6,14 +6,13 @@ does. Read in December 2026 at commit `79b80bb4` together with four branches tha
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 71 |
+| **as written** | The game does it, and a test would fail if it stopped | 72 |
 | **partly** | A part is missing, or no test holds it | 8 |
-| **not there** | The game does not do it | 2 |
+| **not there** | The game does not do it | 1 |
 | **later** | Not a rule for the first version | 3 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
-played the Windows build. Of the mechanics, one is missing altogether: nobody *remembers* the player,
-as communities or groups. One is there but does not
+played the Windows build. Of the mechanics, none is missing altogether. One is there but does not
 matter as the vision wants it: *switching*. The rest is small, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
@@ -45,7 +44,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Choices change settlements and their services | as written | [town_water.gd](../../../../src/world/features/town_water.gd) | [water_decision](../../../../tests/test_water_decision.gd) · [old_path](../../../../tests/test_old_path.gd) |
 | They change habitats and how many live there | as written | [habitats.gd](../../../../src/game/habitats.gd) | [habitats](../../../../tests/test_habitats.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
 | They change migration, routes, talk and later battles | as written | [old_path.gd](../../../../src/world/features/old_path.gd) | [old_path](../../../../tests/test_old_path.gd) |
-| They change relationships with communities and groups that protect nature | not there **[1]** | | |
+| They change relationships with communities and groups that protect nature | as written, **test new**: four groups, in words and deeds | [remembrance.gd](../../../../src/game/remembrance.gd) · [remembrance.gd](../../../../src/world/features/remembrance.gd) | [remembrance](../../../../tests/test_remembrance.gd) |
 | They change how the familiar behaves and understands the world | as written | [familiar_habits.gd](../../../../src/game/familiar_habits.gd) | [habits](../../../../tests/test_habits.gd) |
 | Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | partly **[13]**: the first two are there, the guardian is no decision of its own | [decisions/](../../../../src/data/decisions/) | [old_path](../../../../tests/test_old_path.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
 
@@ -170,7 +169,7 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 
 | | What | Size | Proposal |
 | --- | --- | --- | --- |
-| 1 | No relationships with communities or groups | large | The only missing mechanic. Ask the owner first whether it belongs to the first version. If so: begin with the two sides at the farms, who greet, help or avoid the player by what was decided, in words and deeds and without a number |
+| 1 | No relationships with communities or groups | done | Four groups remember what the player did, and greet, help, fall silent or go aside, without a number, see [People remember](remembrance.md). A proposal for the owner |
 | 2 | Obstacles, spirits and ancient creatures were on branches only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
 | 3 | The first of Beast was on a branch only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
 | 4 | The familiar only had words for a decision | done | One lasting habit for each of the five answers, see [Features of the world](features.md#what-a-decision-leaves-with-the-familiar) |
