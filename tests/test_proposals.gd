@@ -197,7 +197,7 @@ func _test_journal_and_restart() -> void:
 	_expect(written.contains(Proposals.QUESTIONS[Proposals.WATER]), "the question is there: " + written)
 	for group: StringName in [&"town", &"farms"]:
 		_expect(written.contains(Proposals.ALL[Proposals.WATER][group].page), "%s is under it: %s" % [group, written])
-		_expect(written.contains(Remembrance.GROUPS[group].title), "by group: " + written)
+		_expect(written.contains(Proposals.SHORT[group] + ": "), "by group: " + written)
 	_expect(not written.contains(Proposals.ALL[Proposals.WATER][&"fernwood"].page), "whoever was not heard is not there")
 	_expect(not written.contains("Nothing yet"), "something is written")
 	_expect(journal._tabs[journal._decisions_page()].theme_type_variation != &"JournalTabEmpty", "its tab is not empty")

@@ -588,11 +588,17 @@ func _show_decisions() -> void:
 		return
 	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
 	var is_crowded := decisions.size() > DECISIONS_IN_FULL
+	var oldest := OLDEST
+	# An open question has the right page, and what was decided is told in fewer words.
+	if Proposals.has_heard_any(session.world_state):
+		on_left = decisions.size()
+		is_crowded = decisions.size() > 1
+		oldest = decisions.size()
 	for index in decisions.size():
 		if index > 0 and index != on_left:
 			_add_rule(_left if index < on_left else _right)
 		var side := _left if index < on_left else _right
-		if is_crowded and index < OLDEST:
+		if is_crowded and index < oldest:
 			_add(side, &"LargeInkLabel", decisions[index].title)
 			_add(side, &"InkLabel", "The price: " + decisions[index].price)
 		else:

@@ -22,6 +22,10 @@ const QUESTIONS: Dictionary[StringName, String] = {
 	PATH: "What becomes of the old path?",
 	HOLLOW: "What becomes of the caps in the Hollow?",
 }
+## The groups of Remembrance in fewer words, for a line of the journal.
+const SHORT: Dictionary[StringName, String] = {
+	&"farms": "The farms", &"path": "The orchard", &"town": "Brassleaf", &"fernwood": "Fernwood",
+}
 ## Followed by the decision, an underscore and the group: it has been heard.
 const HEARD := "proposal_heard_"
 ## Followed by the decision: what that person said when the player decided.
@@ -39,7 +43,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We would pay with our evenings. The newts would pay with the only home they ever knew, and some of them will not like the new one.",
 			],
 			"nearest_words": {WaterDecision.TOWN: "Of the two, the town comes nearest. The carrying would still be ours to do."},
-			"page": "First carry the newts to the ice pond, then the water to the town.",
+			"page": "The newts to the ice pond first.",
 			"after": {
 				WaterDecision.TOWN: "We said carry them first. Whoever carries the last of them now does it after the water, not before.",
 				WaterDecision.POOL: "We said carry them, and give the town the water. Nobody had to carry anything in the end but the town its buckets.",
@@ -52,7 +56,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"Everybody pays a little, every day, and nobody is thanked for it. That is the hard part.",
 			],
 			"nearest_words": {WaterDecision.POOL: "Of the two, the pool comes nearest. Then the town has to learn to need less, and that is what we meant."},
-			"page": "Everybody learns to need less, and nobody is thanked.",
+			"page": "Everybody learns to need less.",
 			"after": {
 				WaterDecision.TOWN: "We said everybody should learn to need less. Nobody has had to, so nobody has.",
 				WaterDecision.POOL: "We said everybody should learn to need less. Brassleaf is learning it, and not gladly.",
@@ -64,7 +68,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We of Brassleaf want all of the spring, and the most made of it: the wheel day and night, the garden, and flour down the line, so that the train is woken.",
 				"It costs the pool, and what lives there pays for it. We do not pretend otherwise.",
 			],
-			"page": "All of the spring for the wheel, and flour down the line.",
+			"page": "All of it, for wheel and train.",
 			"after": {
 				WaterDecision.TOWN: "We asked for the wheel and the train. The wheel we got. The train is still cold, but it is talked about.",
 				WaterDecision.POOL: "We asked for the wheel and the train, and the pool has the water. We carry buckets, and say less about trains.",
@@ -76,7 +80,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We in Fernwood want the water back where it ran before anybody built a mill: the pool, the reeds, the newts, all of it as it was.",
 				"The town pays: the wheel stands, and somebody carries buckets up from the river. We know whose arms those are.",
 			],
-			"page": "The water back where it ran, as it was.",
+			"page": "Back to the pool, as it was.",
 			"after": {
 				WaterDecision.TOWN: "We asked for the pool as it was. It is a bed of cracked mud now, and we have stopped walking that way.",
 				WaterDecision.POOL: "We asked for the pool as it was, and it is. The town pays for it every morning, two buckets at a time.",
@@ -91,7 +95,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We would take turns, every night, all of us. The herd pays with the long way round, and not all of the young arrive.",
 			],
 			"nearest_words": {PathDecision.AROUND: "Of these, leading them around comes nearest. The bell and the watch would have been ours to keep."},
-			"page": "A fence along the bank, a bell, and a watch at dusk.",
+			"page": "A fence, a bell, a watch at dusk.",
 			"after": {
 				PathDecision.THROUGH: "We asked for a fence and a watch, to keep the field. There is no field to keep now.",
 				PathDecision.AROUND: "We asked for a fence and a watch. Cloth on stakes does the same, and nobody has to stay up for it.",
@@ -104,7 +108,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We who care for the old path want it open, all the way, as it was before anybody sowed on it.",
 				"The farm pays with its field, and the town with dearer bread. We know that. The path was here first.",
 			],
-			"page": "The old path open, all of it, as it was.",
+			"page": "Open it, all of it, as it was.",
 			"after": {
 				PathDecision.THROUGH: "We asked for the path as it was. It is, and the bread in Brassleaf is dearer for it.",
 				PathDecision.AROUND: "We asked for the path as it was. It is behind a hedge now, and the hedge is growing.",
@@ -121,7 +125,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				PathDecision.LANE: "Of these, the lane comes nearest: a strip for each, and somebody to watch it.",
 				PathDecision.AROUND: "Of these, leading them around comes nearest: the field kept, and the herd on a way that somebody can follow.",
 			},
-			"page": "A book of nights: the path open on some, barley on the rest.",
+			"page": "A book of nights, some for each.",
 			"after": {
 				PathDecision.THROUGH: "We asked for some nights each. The herd has all of them now, and the bread is dearer.",
 				PathDecision.AROUND: "We asked for some nights each. The herd has none of them, and the bread is cheap.",
@@ -136,7 +140,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We at the farms would hang the lanterns and pick every ring, and dry caps for every lamp in the valley, ours too, and for the winter.",
 				"The moth pays, and the small ones asleep under the caps. A winter with light in it is worth a good deal out here.",
 			],
-			"page": "Lanterns, and every ring picked for the winter.",
+			"page": "Lanterns, and every ring picked.",
 			"after": {
 				HollowDecision.LIGHT: "We asked for caps for every lamp. We have them, and the Hollow has lanterns instead of a moth.",
 				HollowDecision.LEFT: "We asked for caps for the winter. The gatherer came to us instead, and is good with a scythe.",
@@ -149,7 +153,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We out here would make room for the gatherer: there is work in the orchard and at the harvest, and a bed. The Hollow would stay to the moth.",
 				"The gatherer pays, with the work of a whole life, and the town with tallow in its lamps.",
 			],
-			"page": "Room at the farms for the gatherer, and the Hollow to the moth.",
+			"page": "Room here for the gatherer.",
 			"after": {
 				HollowDecision.LIGHT: "We had made room for the gatherer. It was not needed, and the bed is still made.",
 				HollowDecision.LEFT: "We asked for room for the gatherer, and made it. Good hands, and they still look east every evening.",
@@ -163,7 +167,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We would pay with our time, the gatherer with being watched, and the moth with never being left alone either.",
 			],
 			"nearest_words": {HollowDecision.LIGHT: "Of these, the lanterns come nearest. A light that keeps it back is a fence, of a sort."},
-			"page": "A register of who goes in, a bell, and a watch.",
+			"page": "A register of who goes in.",
 			"after": {
 				HollowDecision.LIGHT: "We asked for a bell and a register. The lanterns do it without us, and nobody signs anything.",
 				HollowDecision.LEFT: "We asked for a register of who goes in. Nobody goes in now, so the page is empty.",
@@ -176,7 +180,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 				"We at the clinic would pick by the moth's sleep: only while its crown is down, only half of each ring, and the clinic first.",
 				"Somebody has to keep the sign, again and again. Everybody gets less than they want, and the gatherer pays most, going in at odd hours.",
 			],
-			"page": "Pick by its sleep, half of each ring, and the clinic first.",
+			"page": "Pick by its sleep, clinic first.",
 			"after": {
 				HollowDecision.LIGHT: "We asked to pick by its sleep. There is no sleep to pick by now, only lanterns.",
 				HollowDecision.LEFT: "We asked for half a basket. There is none, and the nests smell of tallow.",
@@ -269,7 +273,7 @@ static func pages(decision: StringName, facts: WorldState) -> PackedStringArray:
 	for group: StringName in Remembrance.GROUPS:
 		if ALL[decision].has(group) and is_heard(decision, group, facts):
 			var proposal: Dictionary = ALL[decision][group]
-			lines.append("%s, %s: \"%s\"" % [Remembrance.GROUPS[group].title, Remembrance.NAMES[proposal.who].to_lower(), proposal.page])
+			lines.append("%s: \"%s\"" % [SHORT[group], proposal.page])
 	return lines
 
 
