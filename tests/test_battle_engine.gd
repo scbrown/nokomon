@@ -526,8 +526,8 @@ func _test_calling_back() -> void:
 	battle = plain.call(RIVAL)
 	battle.active(1).current_hp = 1
 	_expect(battle.enemy_intent() != &"switch", "whoever is spent goes on")
-	battle = BattleState.create([_creature(&"mossling", 5)], [_creature(&"brackenewt", 6), _creature(&"srmimilghel", 6)], RIVAL)
-	_expect(battle.enemy_intent() != &"switch", "nobody is sent in who has the worse of it as well")
+	battle = BattleState.create([_creature(&"mossling", 5)], [_creature(&"srmimilghel", 6), _creature(&"srmimilghel", 6)], RIVAL)
+	_expect(battle.enemy_intent() != &"switch", "nobody is sent in who suits no better")
 
 
 ## The next technique comes first, whatever the other one has, and only that one.
