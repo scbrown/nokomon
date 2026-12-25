@@ -80,6 +80,8 @@ var _explained := false
 var _has_asked := false
 ## He has won against the player since the game was started.
 var _has_won := false
+## He has come back from his travels and said so, since the game was started.
+var _has_asked_full := false
 ## While he talks, battles or walks, the key does nothing else here.
 var _busy := false
 
@@ -121,7 +123,9 @@ func blocks(position_value: Vector2) -> bool:
 func _meet(player_position: Vector2) -> void:
 	_busy = true
 	WorldArt.play(_corin, "idle_" + _direction_to(player_position))
-	if _is_done():
+	if _is_done() and FullMatch.is_open(session.world_state):
+		await _full_match()
+	elif _is_done():
 		await dialogue.say(SPEAKER, _later_lines())
 		await _offer_again()
 	elif _fit_creatures() < FIT_NEEDED:
@@ -193,6 +197,42 @@ func _offer_again() -> void:
 	session.world_state.set_fact(BEATEN_AGAIN, true)
 	session.save()
 	await dialogue.say(SPEAKER, WON_AGAIN)
+
+
+## After all three decisions, all of his against all of the player's, once in a day until it
+## is won. See FullMatch.
+func _full_match() -> void:
+	var facts := session.world_state
+	if FullMatch.is_won(facts):
+		await dialogue.say(SPEAKER, FullMatch.WON_LINES)
+		return
+	if _fit_creatures() < FIT_NEEDED:
+		await dialogue.say(SPEAKER, [TIRED_OUT])
+		return
+	var day := session.clock.day
+	if not FullMatch.asks_today(facts, day):
+		await dialogue.say(SPEAKER, FullMatch.TODAY)
+		return
+	var encounter := FullMatch.encounter(facts, session.party)
+	FullMatch.note_asked(facts, day)
+	session.save()
+	var words: PackedStringArray = [FullMatch.ASK % FullMatch.names(encounter)]
+	if not _has_asked_full:
+		words.insert(0, FullMatch.BACK)
+	_has_asked_full = true
+	await dialogue.say(SPEAKER, words)
+	var question := FullMatch.QUESTION % FullMatch.NUMBERS[encounter.creatures.size()]
+	if await dialogue.choose(question, FullMatch.ANSWERS) == 0:
+		await dialogue.say(SPEAKER, FullMatch.NOT_TODAY)
+		return
+	if not await wins_against(encounter, encounter.create_party(_fit_creatures())):
+		return
+	facts.set_fact(FullMatch.WON, true)
+	session.inventory.add_item(ContentCatalog.item(FullMatch.GIFT))
+	session.save()
+	await dialogue.say(SPEAKER, [FullMatch.valley_line(facts)])
+	await dialogue.say("", [FullMatch.GIVES])
+	await dialogue.say(SPEAKER, FullMatch.AFTER)
 
 
 ## How many friends it takes, or that they are not strong enough yet.

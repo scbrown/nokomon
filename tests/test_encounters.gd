@@ -32,6 +32,8 @@ func _run() -> void:
 	await _test_guardian()
 	DirAccess.remove_absolute(_path)
 	await _test_water_decided_first()
+	DirAccess.remove_absolute(_path)
+	await _test_full_match()
 	folder = null
 	print("encounters: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -214,6 +216,52 @@ func _test_water_decided_first() -> void:
 	_main.free()
 
 
+## After the three decisions: he asks for all against all once a day, a loss costs the walk to
+## the clinic, and a win is said in a line about the valley and a gift.
+func _test_full_match() -> void:
+	await _start()
+	var facts := _main.session.world_state
+	facts.set_fact(WaterDecision.FACT, WaterDecision.POOL)
+	facts.set_fact(PathDecision.FACT, PathDecision.LANE)
+	facts.set_fact(HollowDecision.FACT, HollowDecision.SLEEP)
+	_main.session.save()
+	_main.free()
+	await _start()
+	facts = _main.session.world_state
+	for species: StringName in [&"mossling", &"brackenewt", &"cindervole", &"gloamoth"]:
+		_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(species), 3))
+	var aside := corin_place(true) + Vector2(0, 45)
+	await _meet(aside, false)
+	_expect(_heard.contains(FullMatch.BACK) and _heard.contains("Lantern, Datum, Offset, Plumb and Nod"), "back from his travels, he names five against five: " + _heard)
+	_expect(_heard.contains("A full match, Corin's five") and _heard.contains(FullMatch.NOT_TODAY[0]) and not _battled, "not today is an answer: " + _heard)
+	await _meet(aside, false)
+	_expect(_heard.contains(FullMatch.TODAY[0]) and not _heard.contains("A full match") and not _battled, "he asks once in a day: " + _heard)
+	_main.session.clock.day += 1
+	await _meet(aside)
+	_expect(_battled and not _heard.contains(FullMatch.BACK), "on another day he asks again, and battles: " + _heard)
+	_expect_lost(FullMatch.WON)
+	_expect(_main.session.inventory.find_entry(FullMatch.GIFT) == null, "no gift for a loss")
+	await _meet(aside, false)
+	_expect(not _battled and _heard.contains(FullMatch.TODAY[0]), "not twice in a day: " + _heard)
+	_main.session.clock.day += 1
+	while _main.session.party.size() < GameSession.MAX_PARTY_SIZE:
+		_main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"frazel"), 3))
+	# He comes at the level of the party on the whole, so one very strong friend wins it.
+	_main.session.party[0] = CreatureInstance.new(ContentCatalog.creature(&"antlermoth"), 100)
+	await _meet(aside)
+	_expect(_battled and _heard.contains("Corin's six"), "six against six: " + _heard)
+	_expect(_heard.contains(FullMatch.valley_line(facts)) and _heard.contains(FullMatch.GIVES), "he says what both did to the valley, and gives something: " + _heard)
+	_expect_won(FullMatch.WON)
+	_expect(_main.session.inventory.find_entry(FullMatch.GIFT) != null, "the spectacles are in the satchel")
+	_main.free()
+	await _start()
+	_expect_won(FullMatch.WON)
+	_main.session.clock.day += 1
+	await _meet(aside, false)
+	_expect(not _battled and _heard.contains(FullMatch.WON_LINES[0]), "once won, he only talks: " + _heard)
+	_main.free()
+
+
 func _expect_lost(fact: StringName) -> void:
 	_expect(not _main.session.world_state.get_fact(fact), "%s is not set after a loss" % fact)
 	# Beside a bed, or in front of the door after a restart.
@@ -261,7 +309,7 @@ func _meet(place: Vector2, accept := true) -> void:
 		_battled = _battled or _main.battle.visible
 		if _main.dialogue.visible:
 			_heard += _main.dialogue._message.text + " "
-			var asks_to_battle := _main.dialogue._message.text in ["Battle Corin and his three creatures?", "Battle Corin and his four creatures?", "It will not let you pass. What do you do?"]
+			var asks_to_battle := _main.dialogue._message.text.begins_with("A full match") or _main.dialogue._message.text in ["Battle Corin and his three creatures?", "Battle Corin and his four creatures?", "It will not let you pass. What do you do?"]
 			if asks_to_battle and accept:
 				await _press(KEY_S)
 		await _press(KEY_ENTER)

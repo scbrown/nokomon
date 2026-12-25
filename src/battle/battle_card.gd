@@ -5,12 +5,18 @@ extends Control
 ## turn the creature itself is already further on.
 
 const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF", "speed": "SPD"}
+## The marks for how many are left, and the room between them.
+const LEFT_MARK := 6
+const LEFT_GAP := 3
 
 var hp_bar: BattleHpBar
 var status: StringName
 var stages: Dictionary[String, int] = {}
 ## Sent in by choice, and its first technique is still to come.
 var is_fresh := false
+## How many of its side can still battle, of how many. Shown when there are more than one.
+var left := 0
+var all := 0
 
 var _is_player: bool
 var _name: Label
@@ -80,9 +86,18 @@ func set_fresh(fresh: bool) -> void:
 	_show_tags()
 
 
+## How many of its side can still battle, of `of_all`: a mark for each, bright while it can.
+func set_left(still: int, of_all: int) -> void:
+	left = still
+	all = of_all
+	_show_tags()
+
+
 func _show_tags() -> void:
 	_clear(_tags)
 	var x := 18.0
+	if all > 1:
+		x += _add_left(x)
 	if is_fresh:
 		x += _add_tag(x, "FRESH", BattleArt.CREAM)
 	if not status.is_empty():
@@ -102,6 +117,21 @@ func _add_tag(x: float, words: String, color: Color, icon: Texture2D = null) -> 
 	if icon != null:
 		BattleArt.picture(_tags, icon, Vector2(x + 3, 1))
 	BattleArt.text(_tags, words, Vector2(x + before, 1), color)
+	return width + 2
+
+
+## Returns the room it takes.
+func _add_left(x: float) -> float:
+	var width := 6 + all * (LEFT_MARK + LEFT_GAP) - LEFT_GAP + 6
+	var tag := BattleArt.frame(_tags, "status_tag", Rect2(x, 0, width, 18))
+	tag.name = "Left"
+	for index in all:
+		var mark := ColorRect.new()
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.color = BattleArt.CREAM if index < left else Color(BattleArt.CREAM, 0.25)
+		mark.position = Vector2(x + 6 + index * (LEFT_MARK + LEFT_GAP), (18 - LEFT_MARK) / 2.0)
+		mark.size = Vector2.ONE * LEFT_MARK
+		_tags.add_child(mark)
 	return width + 2
 
 
