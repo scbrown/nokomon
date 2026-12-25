@@ -6,6 +6,9 @@ Fernwood remember what the player **did**, and are to them accordingly, in words
 `src/world/features/remembrance.gd`, and the work that makes up for something in
 `src/world/features/helping_hands.gd`.
 
+Before each decision the same groups also propose an answer of their own, see
+[The neighbors propose](proposals.md).
+
 There is no number, no bar and no list of points, not in the code either. Everything follows from facts that
 a deed has set, so an older save knows it all at once.
 
