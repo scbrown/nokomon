@@ -1,6 +1,7 @@
 extends SceneTree
 ## The first battle of a new game, with a party of two: the first one faints, and the
-## other one is chosen by keys, mouse, touch and gamepad, in a wide and an upright window.
+## other one is chosen by keys, mouse, touch and gamepad, in a wide and an upright window,
+## also when something else has taken the focus: a healthy one is always marked.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 
@@ -18,7 +19,7 @@ func _run() -> void:
 		return
 	root.min_size = Vector2i.ZERO
 	for window: Vector2i in [Vector2i(1280, 720), Vector2i(390, 844)]:
-		for way in ["key", "f", "mouse", "touch", "pad", "held f", "held mouse", "turned"]:
+		for way in ["key", "f", "mouse", "touch", "pad", "held f", "held mouse", "turned", "lost key", "lost pad"]:
 			for early in [true, false]:
 				await _replace(window, way, early)
 	print("first battle: %d failure(s)" % failures)
@@ -74,6 +75,21 @@ func _replace(window: Vector2i, way: String, early: bool) -> void:
 			_mouse(_at("Party1"), false)
 		await process_frame
 	await _until_menu(not early)
+	if way == "mouse" and not early:
+		var motion := InputEventMouseMotion.new()
+		motion.position = _at("Party1")
+		motion.global_position = motion.position
+		Input.parse_input_event(motion)
+		await process_frame
+		await process_frame
+		_expect(root.gui_get_hovered_control() == _button("Party1"), "%s: nothing lies over the second one: %s" % [label, root.gui_get_hovered_control()])
+		_expect(_button("Party0").disabled and root.gui_get_focus_owner() == _button("Party1"), "%s: the healthy one is marked" % label)
+	if way.begins_with("lost"):
+		# Whatever else takes the focus, a healthy one is marked again.
+		root.gui_release_focus()
+		await process_frame
+		_expect(root.gui_get_focus_owner() == _button("Party1"), "%s: the second one is marked again" % label)
+		root.gui_release_focus()
 	if way == "turned":
 		root.size = Vector2i(window.y, window.x)
 		for frame in 10:
@@ -87,13 +103,13 @@ func _replace(window: Vector2i, way: String, early: bool) -> void:
 	var seconds := 0.0
 	while _screen.state.needs_replacement() and seconds < 3.0:
 		match way:
-			"key", "turned":
+			"key", "turned", "lost key":
 				await _key(KEY_ENTER)
 			"f", "held f":
 				await _key(KEY_F)
 			"held mouse":
 				await _click("Party1")
-			"pad":
+			"pad", "lost pad":
 				await _pad(JOY_BUTTON_A)
 			"mouse":
 				await _click("Party1")
