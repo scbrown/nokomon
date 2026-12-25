@@ -147,12 +147,15 @@ func mark_over(player_position: Vector2) -> Vector2:
 ## Whoever is inside comes to the door.
 func interact(player_position: Vector2) -> bool:
 	var id := _folk.nearest(player_position, REACH)
-	if id == KEEPER:
+	if not id.is_empty():
 		_folk.look_at_place(id, player_position)
-		_visit_mill_keeper()
-	elif not id.is_empty():
-		_folk.look_at_place(id, player_position)
-		dialogue.say(id.capitalize(), greeting(id) + lines_of(id) + _wonders(id))
+		var remembrance := world.get_node("Remembrance")
+		if remembrance.keeps_silent(id):
+			return true
+		if id == KEEPER:
+			_visit_mill_keeper(remembrance.words_for(id))
+		else:
+			dialogue.say(id.capitalize(), greeting(id) + remembrance.words_for(id) + lines_of(id) + _wonders(id))
 	elif player_position.distance_to(MILL_DOOR) <= REACH:
 		var has_left := WaterDecision.made(session.world_state) == WaterDecision.POOL
 		dialogue.say("Note on the door", MILL_NOTE if has_left else MILL_AT_NIGHT)
@@ -212,9 +215,9 @@ static func burning_lamps(goes_to: String, is_lamp_time: bool) -> Array[Vector2]
 	return []
 
 
-func _visit_mill_keeper() -> void:
+func _visit_mill_keeper(remembered: PackedStringArray) -> void:
 	var has_water := WaterDecision.made(session.world_state) == WaterDecision.TOWN
-	dialogue.say(MILL_KEEPER, greeting(KEEPER) + (_give_treat() if has_water else MILL_NEED))
+	dialogue.say(MILL_KEEPER, greeting(KEEPER) + remembered + (_give_treat() if has_water else MILL_NEED))
 
 
 ## Hands over a waiting treat, if there is room for it, and returns the words.

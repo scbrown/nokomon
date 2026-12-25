@@ -1862,6 +1862,9 @@ func _hear_farms_after(goes: String) -> String:
 			return "nobody answers beside the %s" % id
 		# Where nobody stands any more the familiar answers.
 		var words := await _read_to_the_end(id)
+		# Whoever is disappointed says nothing at first, see Remembrance, and talks the next time.
+		if FarmFolk.AFTER[id].has(goes) and not FarmFolk.AFTER[id][goes][0] in words and await _use_person(player.hands.world.get_node("FarmFolk"), id, FarmFolk.REACH):
+			words = await _read_to_the_end(id)
 		var is_here := words.contains(FarmFolk.PEOPLE[id].name)
 		if is_here != FarmFolk.AFTER[id].has(goes):
 			return "the %s is %s" % [id, "still here" if is_here else "not here"]

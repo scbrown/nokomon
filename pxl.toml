@@ -3611,6 +3611,11 @@ scale = 1
 sprite = "journal_places"
 out = "assets/gen/journal_places.png"
 
+[[images]]
+scale = 1
+sprite = "journal_neighbors"
+out = "assets/gen/journal_neighbors.png"
+
 # === set: what the familiar has learned ===
 [[images]]
 scale = 1

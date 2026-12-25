@@ -110,7 +110,9 @@ const PROPS_WORDS: PackedStringArray = [
 const PROPS_QUESTION := "Ask for the three old trees?"
 const PROPS_ANSWERS: PackedStringArray = ["Let them stand", "Ask for the trees"]
 const PROPS_GIVEN: PackedStringArray = ["Then I will tie a cloth around each. They stand until you have made up your mind. Do not ask me twice."]
-
+## See Remembrance. The first answer changes nothing.
+const BED_QUESTION := "A lamp stands on the stairs. Sleep under the roof until morning?"
+const BED_ANSWERS: PackedStringArray = ["Not tonight", "Sleep here"]
 
 var _folk: Folk
 var _is_lit := false
@@ -163,7 +165,8 @@ func interact(player_position: Vector2) -> bool:
 	if id.is_empty():
 		return false
 	_folk.look_at_place(id, player_position)
-	_talk(id)
+	if not world.get_node("Remembrance").keeps_silent(id):
+		_talk(id)
 	return true
 
 
@@ -179,7 +182,11 @@ func greeting(id: StringName) -> PackedStringArray:
 func _talk(id: String) -> void:
 	var facts := session.world_state
 	var is_open := PathDecision.is_open(facts)
-	await dialogue.say(PEOPLE[id].name, greeting(id) + lines_of(id))
+	await dialogue.say(PEOPLE[id].name, greeting(id) + world.get_node("Remembrance").words_for(id) + lines_of(id))
+	if id == "farmer" and _has_bed_now():
+		if await dialogue.choose(BED_QUESTION, BED_ANSWERS) == 1:
+			world.get_node("Farms").sleep_until_morning()
+		return
 	if HEARD.has(id) and not facts.get_fact(HEARD[id]) and PathDecision.made(facts) == PathDecision.UNDECIDED:
 		facts.set_fact(HEARD[id], true)
 		session.save()
@@ -192,6 +199,12 @@ func _talk(id: String) -> void:
 		facts.set_fact(PathDecision.PROPS, true)
 		session.save()
 		dialogue.say(PEOPLE[id].name, PROPS_GIVEN)
+
+
+## Whoever is welcome in the farmhouse may stay there overnight.
+func _has_bed_now() -> bool:
+	var is_late := session.clock.part() != WorldClock.Part.MORNING
+	return is_late and _folk.step_of(&"farmer").is_inside() and world.get_node("Remembrance").has_bed()
 
 
 func _may_ask_for_props() -> bool:

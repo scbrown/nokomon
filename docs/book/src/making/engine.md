@@ -163,3 +163,9 @@ For the habitats there are `habitat_beaten_`, `habitat_beaten_day_`, `habitat_be
 `icehouse`. The journal keeps `journal_place_` (how it looked) and `journal_place_notes_`
 (what was noticed, by ID) for each. A save without them is one where nothing happened lately,
 so the version of the save stays.
+
+For [what people remember](remembrance.md) there are `farms_sheaves_in`, `town_barrel_filled`,
+`pool_last_carried` and `nurse_log_tended` (the work that makes up for something),
+`people_worn_day_` with a habitat (the last day on which it was worn out), `people_gave_` with a
+person (they have handed something over) and `people_told` (who has said what last, as
+`person=memory` with commas between). A save without them is one where nobody has said anything yet.
