@@ -45,7 +45,7 @@ from checkout import GEN, Checkout, GitError  # noqa: E402
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 PORT = 8765
-ANSWER_SECONDS = 6  # The game has five.
+ANSWER_SECONDS = 10  # The game has five, counted from when it reads the message. A slow one reads it late.
 CODE_SECONDS = 5.5  # So long an error may take to show that new code is bad.
 WRONG_CODES, WRONG_SECONDS = 5, 60
 MOST_PICTURES = 6  # in one answer
