@@ -3,7 +3,7 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-214 lines, 18045 letters, about 22 minutes.
+215 lines, 18131 letters, about 22 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
@@ -138,6 +138,7 @@ Written by `scripts/sound_pack.gd`. A recording has the name of its line, such a
 | `narration/graves/stones_1` | 98 | 7 | A hoof, a paw, a boot, a wing, a fish and a tail, each cut by another hand. Nobody has cut a name. |
 | `narration/graves/stones_2` | 104 | 8 | These are the ones who did not get any farther. Somebody else stopped each time, and looked for a stone. |
 | `narration/graves/one_too_many` | 81 | 6 | Six stones, and seven who are counted. At the end of the row there is only grass. |
+| `narration/graves/learned_4` | 86 | 7 | The wind goes over the stones. It is the same wind as before, but there is more in it. |
 | `narration/graves/laid_1` | 97 | 7 | It has no sign, and it is not straight. The small one smells at it, and then puts its chin on it. |
 | `narration/graves/laid_3` | 109 | 8 | Out on the fen the moss moves, though there is no wind. Somebody may come for the small one, once it is dusk. |
 | `narration/fen/lead_1` | 142 | 11 | Somebody stands at the edge of the fen, with more on her head than any of the herd has now. The small one gets up, stretches, and goes to her. |

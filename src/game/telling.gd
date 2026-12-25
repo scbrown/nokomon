@@ -74,7 +74,11 @@ static func catch_up(session: GameSession) -> void:
 		facts.set_fact(StringName(ARRIVED % place), true)
 	for what: String in [WILD, SPENT]:
 		facts.set_fact(StringName(BATTLED % what), true)
-	session.journal.forget_first_sights()
+	# Ampusts sit at the graves only, and the player may have had one from the beginning.
+	var unknown: Array[StringName] = []
+	if not facts.get_fact(&"graves_found"):
+		unknown.append(&"ampust")
+	session.journal.forget_first_sights(unknown)
 
 
 ## The words for somebody who has just come here for the first time, or "".

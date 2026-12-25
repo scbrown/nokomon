@@ -318,10 +318,11 @@ func note_sighted(species: StringName) -> void:
 		sighted.emit(species)
 
 
-## For a save from before anything was said about them: whoever is in the journal is known.
-func forget_first_sights() -> void:
+## For a save from before anything was said about them: whoever is in the journal is known,
+## except `unknown`, whom the player can have as a friend without ever having seen one.
+func forget_first_sights(unknown: Array[StringName] = []) -> void:
 	for species in pages():
-		if has_seen(species.id):
+		if has_seen(species.id) and species.id not in unknown:
 			_facts.set_fact(SIGHTED + species.id, true)
 
 
