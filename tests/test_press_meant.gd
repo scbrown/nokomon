@@ -75,7 +75,7 @@ func _test_same_talk() -> void:
 	await _press(KEY_F)
 	_expect(not main.dialogue.visible, "the press after the last line does not begin the talk again")
 	_expect(main.notice.text != Main.NOTHING_NEAR, "nor tells of nobody near")
-	_expect(world.mark_place() != WorldArt.over_person(CORIN), "the mark is not over Corin meanwhile")
+	_expect(world.mark_place() == WorldFeature.NOBODY, "nor is there a mark over anybody meanwhile: %s" % world.mark_place())
 	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
 	_expect(world.mark_place() == WorldArt.over_person(CORIN), "a moment later the mark is over him again")
 	await _press(KEY_F)

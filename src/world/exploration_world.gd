@@ -197,7 +197,9 @@ func try_interact() -> bool:
 ## Where the mark hangs over whoever would answer the interact key now, or
 ## WorldFeature.NOBODY. It is the one try_interact() asks.
 func mark_place() -> Vector2:
-	var answer := _answer()
+	var answer := _answer(false)
+	if answer == null and not _rests(_talked_with, _talked_mark):
+		answer = _answer()
 	return answer.mark if answer != null else WorldFeature.NOBODY
 
 
