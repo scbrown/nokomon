@@ -49,6 +49,7 @@ when it helps, and differ in one thing:
 | Antlermoth | 2 | 17.2 % | 18.8 % (1.6) | 4.8 % (13.1) | 1.2 % (28.1) |
 | Antlermoth | 3 | 50.5 % | **61.2 %** (3.2) | 29.2 % (18.8) | 2.5 % (46.3) |
 | Antlermoth | 4 | 82.0 % | **90.0 %** (4.0) | 64.5 % (27.4) | 9.8 % (65.8) |
+| Antlermoth | 6 | 99.8 % | 100.0 % (4.3) | 93.8 % (39.5) | 35.2 % (97.6) |
 
 Before, with the same friends:
 
