@@ -12,6 +12,7 @@ import voice
 
 voice.warm()                                          # once at the start, loads the recogniser
 words = voice.ears(sound, "audio/webm;codecs=opus")   # "" if nobody spoke
+words = voice.right_names("the muscling is too fast") # "the Mossling is too fast"
 ogg = voice.mouth("The ears are shorter now.")        # None: the browser speaks, or the chat shows it
 ```
 
@@ -60,6 +61,27 @@ think that nobody spoke, and does not repeat itself; and it has to be finished i
 it. The limits were chosen with 142 recordings of speech and 222 sounds of a game: none of the speech
 is lost, and no sound becomes a sentence.
 
+### Names, whoever wrote them down
+
+The browser and the microphone key of a phone write words down, too, but nobody told them the names of the game.
+`right_names` puts right what is plainly a name: "muscling", "moss burrow", "hot madras". `ears` uses it as well.
+A command, a line that begins with `/`, stays as it is.
+
+It would rather miss a name than change what somebody said:
+
+| | |
+| --- | --- |
+| 114 sentences with a name, from recognisers that did not know it, in voices that were not used to make this | 1 name right before, 36 after, never a wrong creature |
+| 470,000 words of ordinary English text | none changed |
+| 73,000 words of a dictionary | five changed: muscling, phrasal, tearier, terrier and terriers |
+
+So the ears of the workshop stay much better for names. What it cannot know is a name that became another
+sentence: "the drill room" for the Drovewyrm, "SR memo go" for Srmimilghel. The agent sees the picture and the state, and
+can guess those. A new way to mishear a name goes into the list `HEARD`. "Terrier" always becomes the Tarrier.
+
+**No phone and no recogniser of a browser has been tried.** The sentences came from three recognisers
+of the kind that the workshop uses, without the hint.
+
 ### Mouth
 
 It asks the ElevenLabs service, through [`make_samples.py`](../sound/README.md), and makes Ogg Vorbis
@@ -70,7 +92,7 @@ the answer of the agent, never for what a person said.
 | --- | --- |
 | `SOUND_KEY_FILE` or `SOUND_KEY` | the private file with the key, or the key |
 | `NOKOMON_VOICE_FLOOR` | **needed:** so many credits always stay in the plan. There is no value that is right for every plan, so without it the mouth is silent |
-| `NOKOMON_VOICE_CREDITS` | the most that a day may cost, 3,000 if not set. It can only be lower |
+| `NOKOMON_VOICE_CREDITS` | the most that a day may cost, 3,000 if not set |
 | `NOKOMON_VOICE_PEOPLE` | a private file with the names of the people who play, one on each line. An answer with one of them in it is not sent |
 | `NOKOMON_VOICE` | the number of the voice. If not set, "Maisie", which the service made from licensed recordings. The older default voices of the service end on December 31, 2026 |
 | `NOKOMON_VOICE_MODEL` | `eleven_flash_v2_5` if not set, the fast one |

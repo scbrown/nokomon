@@ -2,6 +2,7 @@
 """Ears and mouth of the workshop.
 
     ears(sound, kind) -> str           what somebody said, written down on this computer
+    right_names(words) -> str          the same words, with names that were nearly right put right
     mouth(words) -> bytes | None       the words as Ogg Vorbis, or None: then somebody else speaks
 
 The README beside this file explains both, their settings and how well they work.
@@ -40,6 +41,102 @@ make_samples = _load_make_samples()
 Problem = make_samples.Problem
 
 
+# --- Names --------------------------------------------------------------------------
+
+# How far a word, or words that belong together, may be from a name: the part of its letters.
+# Two words need more care: "search in" is not far from Sparchin.
+ONE_WORD, MORE_WORDS = 0.15, 0.12
+VOWELS = "aeiouy"
+SOUND_ALIKE = {frozenset(pair) for pair in ("ck", "kq", "cs", "sz", "dt", "bp", "mn", "gj", "fv", "vw", "iy")}
+# Words that are nearly a name and still mean themselves.
+ORDINARY = {"mottling", "muzzling"}
+# What recognisers made of a name when nobody had told them about it, and is too far from it.
+HEARD = {
+    "antelope moth": "Antlermoth",
+    "cinder bowl": "Cindervole",
+    "drill worm": "Drovewyrm",
+    "glow moth": "Gloamoth",
+    "glow mouth": "Gloamoth",
+    "kiln voila": "Kilnvole",
+    "living back": "Levinback",
+    "phrasal": "Frazel",
+    "ring ramp": "Ringram",
+}
+
+
+def names_of_creatures(folder=CREATURES):
+    """The names that were made up for this game, which no recogniser has heard before."""
+    found = []
+    for path in sorted(folder.glob("*.tres")):
+        found += re.findall(r'^species_name = "([^"]+)"', path.read_text(encoding="utf-8"), re.M)
+    return found
+
+
+def _bare(words):
+    """Only what one hears: small letters, none of them doubled, and one way to write a sound."""
+    words = re.sub("[^a-z]", "", words.lower()).replace("ph", "f").replace("ck", "k")
+    return re.sub(r"(.)\1", r"\1", re.sub("sc(?=[eil])", "s", words))
+
+
+def _swap(one, other):
+    if one == other:
+        return 0
+    return 0.5 if one in VOWELS and other in VOWELS or frozenset((one, other)) in SOUND_ALIKE else 1
+
+
+def _distance(heard, name):
+    """The letters that have to change, as a part of the name. A vowel counts half."""
+    if not heard or _swap(heard[0], name[0]) == 1:
+        return 1
+    gap = {letter: 0.5 if letter in VOWELS + "h" else 1 for letter in heard + name}
+    row = [0]
+    for letter in name:
+        row.append(row[-1] + gap[letter])
+    for letter in heard:
+        above, row = row, [row[0] + gap[letter]]
+        for i, other in enumerate(name):
+            row.append(min(above[i + 1] + gap[letter], row[-1] + gap[other], above[i] + _swap(letter, other)))
+    return row[-1] / len(name)
+
+
+def right_names(words, names=None):
+    """The words of a person, whoever wrote them down, with the names of the creatures put right:
+    "the muscling" is the Mossling. Everything that is not plainly a name stays as it is, and so
+    does a command."""
+    if words.lstrip().startswith("/"):
+        return words
+    known = [(name, _bare(name)) for name in names or names_of_creatures()]
+    found = list(re.finditer(r"[^\W\d_]+(?:['’][^\W\d_]+)*", words))
+    done, at, i = [], 0, 0
+    while i < len(found):
+        choices = []
+        for count in (1, 2, 3):
+            group = found[i : i + count]
+            between = [words[a.end() : b.start()] for a, b in zip(group, group[1:])]
+            if len(group) < count or any(gap not in (" ", "-") for gap in between):
+                break
+            said = words[group[0].start() : group[-1].end()]
+            for ending in ("", "'s", "’s", "s"):
+                stem = said[: len(said) - len(ending)]
+                if not said.endswith(ending) or not stem[-1:].isalpha() or stem.lower() in ORDINARY:
+                    continue
+                if stem.lower().replace("-", " ") in HEARD:
+                    choices.append((0, count, len(ending), HEARD[stem.lower().replace("-", " ")], ending))
+                limit = ONE_WORD if count == 1 else MORE_WORDS
+                heard = _bare(stem)
+                for name, bare in known:
+                    if abs(len(heard) - len(bare)) <= 2 and (far := _distance(heard, bare)) <= limit:
+                        choices.append((far, count, len(ending), name, ending))
+        if choices:
+            _far, count, _length, name, ending = min(choices)
+            done += [words[at : found[i].start()], name, ending]
+            at = found[i + count - 1].end()
+            i += count
+        else:
+            i += 1
+    return "".join(done) + words[at:]
+
+
 # --- Ears ---------------------------------------------------------------------------
 
 RATE = 16000
@@ -64,14 +161,6 @@ LONGEST = 60
 # spoke. The README has what was measured with these two limits.
 SURE = -0.9
 REPEATED = 2.0
-
-
-def names_of_creatures(folder=CREATURES):
-    """The names that were made up for this game, which no recogniser has heard before."""
-    found = []
-    for path in sorted(folder.glob("*.tres")):
-        found += re.findall(r'^species_name = "([^"]+)"', path.read_text(encoding="utf-8"), re.M)
-    return found
 
 
 def decode(sound, container):
@@ -172,7 +261,7 @@ def ears(sound, kind):
             # Nobody speaks faster. Without this an invented sentence may take 15 seconds.
             max_new_tokens=min(200, 20 + 8 * len(heard) // RATE),
         )
-        return " ".join(part.text.strip() for part in parts if is_said(part))
+        return right_names(" ".join(part.text.strip() for part in parts if is_said(part)))
 
 
 # --- Mouth --------------------------------------------------------------------------
@@ -182,7 +271,7 @@ VOICE = "QtY3JBOUKEB5xzrRfOKc"
 MODEL = "eleven_flash_v2_5"
 LETTERS = 300
 PATIENCE = 4.0
-# The most that a day may cost. A setting can lower it, not raise it.
+# The most that a day may cost, unless NOKOMON_VOICE_CREDITS says otherwise.
 CREDITS_A_DAY = 3000
 # How long the answer of the service about the plan is believed, in seconds.
 BELIEVED = 600
@@ -264,7 +353,7 @@ class Mouth:
         request = {"voice": self._voice(), "text": words, "model": self._model()}
         price = make_samples.expected_cost(request)
         book = folder / f"credits-{datetime.date.today()}.txt"
-        limit = min(CREDITS_A_DAY, self._number("NOKOMON_VOICE_CREDITS", CREDITS_A_DAY))
+        limit = self._number("NOKOMON_VOICE_CREDITS", CREDITS_A_DAY)
         if self._spent(book) + price > limit:
             raise Problem("the credits for today are used up")
         if self._left(service) - price < self._number("NOKOMON_VOICE_FLOOR"):

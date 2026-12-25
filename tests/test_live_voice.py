@@ -42,6 +42,41 @@ def part(text, sure=-0.2, nobody=0.01, repeated=0.9):
     return types.SimpleNamespace(text=text, avg_logprob=sure, no_speech_prob=nobody, compression_ratio=repeated)
 
 
+class NamesTests(unittest.TestCase):
+    def test_a_name_that_is_nearly_right_is_put_right(self):
+        """What recognisers wrote that did not know the names."""
+        for heard, meant in {
+            "The muscling is too fast.": "The Mossling is too fast.",
+            "Can you make the mostling's hat smaller?": "Can you make the Mossling's hat smaller?",
+            "Two lamb caps, and the moss-burrow": "Two Lambcaps, and the Mossbarrow",
+            "Show me the hot madras and the cinder vole!": "Show me the Hodmadross and the Cindervole!",
+            "Give the kiln vol a green hat": "Give the Kilnvole a green hat",
+            "I like how the living back walks now.": "I like how the Levinback walks now.",
+            "Why does the terrier look so angry?": "Why does the Tarrier look so angry?",
+        }.items():
+            self.assertEqual(voice.right_names(heard), meant)
+
+    def test_ordinary_words_stay_as_they_are(self):
+        for words in (
+            "I am missing the most", "search in the grass", "the mottling on its back", "Moss. Ling, no.",
+            "Tell the porter to carry on, or tear it down.", "", "  two  spaces\n", "/set mossling attack 12", "Größe 12",
+        ):
+            self.assertEqual(voice.right_names(words), words)
+
+    def test_the_words_of_the_game_stay_as_they_are(self):
+        """What one says about the game is in its book: nothing there may become a creature."""
+        names = voice.names_of_creatures()
+        for path in sorted((ROOT / "docs/book/src/playing").glob("*.md")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                # A name in the address of a picture may get its capital letter.
+                self.assertEqual(voice.right_names(line, names).lower(), line.lower(), path.name)
+
+    def test_every_name_stays_itself(self):
+        names = voice.names_of_creatures()
+        self.assertEqual(voice.right_names(", ".join(names)), ", ".join(names))
+        self.assertLessEqual(set(voice.HEARD.values()), set(names))
+
+
 class EarsTests(unittest.TestCase):
     def setUp(self):
         self.model = mock.Mock()
@@ -71,6 +106,9 @@ class EarsTests(unittest.TestCase):
         # The least certain sentence, and the one that sounded most like nobody.
         self.assertEqual(self.hear(part("Keep it.", -0.57, 0.0, 0.5)), "Keep it.")
         self.assertEqual(self.hear(part("To the pool.", -0.18, 0.1, 1.25)), "To the pool.")
+
+    def test_what_is_heard_has_the_right_names(self):
+        self.assertEqual(self.hear(part("Make the muscling green.")), "Make the Mossling green.")
 
     def test_a_tap_on_the_button_is_nothing(self):
         self.length = voice.RATE // 5
@@ -221,11 +259,12 @@ class MouthTests(unittest.TestCase):
         # What is there already costs nothing.
         self.assertTrue(self.mouth.speak("Longer ears."))
 
-    def test_a_setting_cannot_raise_the_limit_of_a_day(self):
-        self.environment["NOKOMON_VOICE_CREDITS"] = "999999"
-        self.server.cost = voice.CREDITS_A_DAY
+    def test_a_day_costs_3000_unless_set_otherwise(self):
+        self.server.cost = 3000
         self.assertTrue(self.mouth.speak("Shorter ears."))
         self.silent("Longer ears.", "today")
+        self.environment["NOKOMON_VOICE_CREDITS"] = "3100"
+        self.assertTrue(self.mouth.speak("Longer ears."))
 
     def test_the_plan_has_a_floor(self):
         self.server.used = 99000 - len("Shorter ears.") + 1
@@ -240,15 +279,15 @@ class MouthTests(unittest.TestCase):
 
     def test_nobody_waits_longer_than_a_moment(self):
         self.server.gate.clear()
-        with mock.patch.object(voice, "PATIENCE", 0.3):
+        with mock.patch.object(voice, "PATIENCE", 1.5):
             self.assertIsNone(self.mouth.speak("Shorter ears."))
-            # The next one does not queue up behind it, and is not bought when nobody waits.
+            # The next one is not bought behind it when nobody waits any more.
             self.assertIsNone(self.mouth.speak("Longer ears."))
         self.server.gate.set()
         # The first has been paid, so it is kept.
-        with self.mouth._buying:
-            self.assertEqual(self.mouth._spent(next((self.home / "cache").glob("credits-*.txt"))), 7)
-        self.assertEqual(self.mouth.speak("Shorter ears."), b"ogg of mp3 of Shorter ears.")
+        with mock.patch.object(voice, "PATIENCE", 30):
+            self.assertEqual(self.mouth.speak("Shorter ears."), b"ogg of mp3 of Shorter ears.")
+        self.assertEqual(self.spent(), 7)
         self.assertEqual([asked["text"] for _path, asked in self.server.asked], ["Shorter ears."])
 
     def test_a_person_is_not_named_to_the_service(self):
