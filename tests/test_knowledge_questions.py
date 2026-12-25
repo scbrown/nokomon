@@ -133,6 +133,12 @@ class QuestionTest(WithQuipu):
             self.assertEqual(self.know.ask("where-to-meet", "item:bowler_hat", session)["rows"], [])
             for name, about in (("no-question", "porter"), ("what-draws", ""), ("what-draws", "zxqv")):
                 self.assertRaises(knowledge.Trouble, self.know.ask, name, about, session)
+            self.assertFalse(self.know.ask("who-learns", "Leaf Flick", session)["guessed"])
+            self.assertTrue(self.know.ask("who-learns", "Leaf Flock of leaves", session)["guessed"])
+            # Most tests of a decision never name its fact, but the script that keeps it.
+            through = {"test": "file:tests/test_swimming.gd", "how": "through src/game/water_decision.gd"}
+            for thing in ("fact:water_goes_to", "decision:water_to_town"):
+                self.assertTrue(any(fits(row, through) for row in self.know.ask("which-tests", thing, session)["rows"]), thing)
             # What somebody types stays a word, whatever is in it.
             self.assertEqual(self.know.ask("who-is", 'porter") || ("a" = "a', session)["rows"], [])
 

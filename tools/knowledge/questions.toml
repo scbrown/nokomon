@@ -103,7 +103,7 @@ SELECT DISTINCT ?changes ?kind ?because WHERE {
 
 [[question]]
 name = "which-tests"
-ask = "Which tests hold this: by its own name, or because they look at all of its kind?"
+ask = "Which tests hold this: by its own name, through a script that uses it, or because they look at all of its kind?"
 takes = "thing"
 example = "creature:tarrier"
 returns = { test = "iri", how = "string", about = "string" }
@@ -116,6 +116,9 @@ SELECT DISTINCT ?test ?how ?about WHERE {
   UNION { ?part n:in <{thing}> . ?test n:uses ?part . BIND("what is in it" AS ?how) }
   UNION { <{thing}> a ?kind ; n:uses ?rules . ?test n:uses ?rules . BIND("all of its kind" AS ?how)
     FILTER(?kind NOT IN (n:Test, code:CodeModule)) FILTER(STRENDS(STR(?rules), "_definition.gd")) }
+  UNION { { <{thing}> a n:SaveFact . BIND(<{thing}> AS ?fact) } UNION { <{thing}> a n:Decision ; n:fact ?fact }
+    ?script n:uses ?fact ; n:where ?place . FILTER(STRSTARTS(?place, "src/game/")) ?test n:uses ?script .
+    BIND(CONCAT("through ", STRAFTER(STR(?script), "file:")) AS ?how) }
   OPTIONAL { ?test rdfs:comment ?about }
 } ORDER BY DESC(?how = "by name") ?how ?test"""
 

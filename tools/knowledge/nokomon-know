@@ -34,6 +34,8 @@ def show_found(found):
 
 def show_answer(answer):
     lines = [answer["question"] + (f"  [{answer['about']}]" if answer["about"] else "")]
+    if answer["guessed"]:
+        lines.append("Nothing is called just that. This is about the nearest thing.")
     if not answer["rows"]:
         lines.append("Nothing.")
     for row in answer["rows"]:

@@ -310,6 +310,12 @@ class Knowledge:
             raise Trouble(f"nothing here is called {said!r}")
         return found[0]["thing"]
 
+    def _is_called(self, said, thing):
+        """Whether somebody named this very thing, or it is only the nearest to their words."""
+        said = said.strip().strip("<>").removeprefix(maker.BASE).removeprefix("res://")
+        plain = re.sub(r"^the |[\s_-]+", " ", said.lower()).strip()
+        return said in (thing, thing.removeprefix("file:")) or thing in self._words()["called"].get(plain, ())
+
     def ask(self, name, about="", session=None):
         """The rows of a ready question. `about` is a thing or words, as the question takes it."""
         known = questions()
@@ -318,6 +324,7 @@ class Knowledge:
         takes = known[name]["takes"]
         if takes and not about:
             raise Trouble(f"{name} needs {'a thing' if takes == 'thing' else 'words'}: {known[name]['ask']}")
+        said = about
         if takes == "thing":
             about = self.thing(about)
         parameters = {takes: maker.iri(about) if takes == "thing" else about} if takes else {}
@@ -328,7 +335,8 @@ class Knowledge:
         else:
             answer = session.call("quipu_ask", name=name, params=parameters)
         rows = [{key: _short(value) for key, value in row.items()} for row in answer["rows"]]
-        return {"question": known[name]["ask"], "about": about, "rows": rows, "whole": not answer.get("truncated", False)}
+        guessed = takes == "thing" and not self._is_called(said, about)
+        return {"question": known[name]["ask"], "about": about, "guessed": guessed, "rows": rows, "whole": not answer.get("truncated", False)}
 
     # --- Holes and the pendant ------------------------------------------------------------
 

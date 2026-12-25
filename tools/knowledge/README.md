@@ -48,6 +48,24 @@ These need the program [Quipu](https://github.com/scbrown/quipu); `QUIPU` can ho
 An answer is as good as what is written in the project: a name that a script puts together
 while the game runs is not in it. No row means that nothing is written, not that there is nothing.
 
+When nothing is called just like that, the answer is about the nearest thing and says so.
+
+## Compared with grep
+
+Five things, each looked for with one call of `nokomon-know`, and with the calls of `grep` that
+somebody would make who knows the game but not its files. What counts is how much has to be read.
+
+| Looked for | nokomon-know | grep |
+| --- | --- | --- |
+| the hat of the porter | 16 lines, the first is right | 3 calls, 1,643 lines: the drawing says "cap" |
+| where "spread on the ground with care" comes from | 3 lines | 1 call, 1 line: as good |
+| what draws `item_bowler_hat.png` | 3 lines, with every region | 1 call, 5 lines: as good, without regions |
+| who learns Leaf Flick | 5 lines | 2 calls, 3 lines: the first call finds its ID |
+| which tests hold the decision about the water | 29 tests and what each is about | 2 calls find 2 of them: the others go through `WaterDecision` |
+
+So for a name or a sentence that stands in the project word for word, `grep` is just as good.
+`nokomon-know` is better where the words differ or where the answer lies one step further.
+
 ## For programs
 
 - `--json` gives every answer as JSON.
