@@ -19,6 +19,10 @@ most twice a second. Antlermoth stands roused and lowers its antlers as soon as 
 intent is a guard, so the player sees it before choosing (`BattleActor.STANCES`).
 Corin is seen when he sends out his first creature and when the battle ends.
 
+Whoever is sent in by choice has the tag FRESH on its card until its first technique, see
+[Changing places](battle-rules.md#changing-places). Two arrows over an opponent say that it is
+about to be called back.
+
 **Poses and weight** (all of this is **Proposal**). Every creature has five poses,
 `windup`, `strike`, `hit`, `instinct` and `spent`:
 
