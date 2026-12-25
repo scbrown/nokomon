@@ -129,8 +129,264 @@ metadata:{points:{head:[17,32],neck:[18,42]}},regions:{
   nose:{rect:[16,40,2,1],z:18},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Careful: it has dug its front paws into the ash and keeps its head low between them, so that
+// whoever comes finds the shell first, high and tipped forward like a shield. It is heavy and in
+// no hurry: it leans in, waits, and rocks back, the shell follows a moment later, and the coals
+// in the cracks breathe with it. The first frame and stance_2 are the two of the calm loop.
+// Ready behind its shell.
+{type:'sprite',name:'kilnvole_stance_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_windup',
+metadata:{points:{head:[12,27],neck:[20,35]}},regions:{
+  clay:{base:{union:[{ellipse:[29,19,17,17]},{polygon:[[29,22],[45,18],[46,20],[46,29],[46,33],[33,36],[30,35]]}]},subtract:[{polygon:[[28,1],[29,1],[30,2],[29,3]]},{polygon:[[43,8],[46,8],[46,9],[43,9]]},{polygon:[[46,21],[46,20],[46,21],[46,22]]},{polygon:[[19,2],[19,4]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,18,15,14]},subtract:[{ellipse:[31,21,15,14]}]},{line:[[34,11],[38,10],[41,11]]},{line:[[40,16],[42,17]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,19,17,17]},{polygon:[[29,22],[45,18],[46,20],[46,29],[46,33],[33,36],[30,35]]}]},subtract:[{polygon:[[28,1],[29,1],[30,2],[29,3]]},{polygon:[[43,8],[46,8],[46,9],[43,9]]},{polygon:[[46,21],[46,20],[46,21],[46,22]]},{polygon:[[19,2],[19,4]]}]},subtract:[{ellipse:[26,16,17,19]}],z:4},
+  crack:{union:[{line:[[29,3],[29,7],[33,9],[33,13],[37,16],[39,21],[43,24],[43,30]],thickness:2},{line:[[33,9],[37,8],[43,9]]},{line:[[38,18],[42,19],[46,21]]},{line:[[29,7],[24,9],[19,5]]},{line:[[43,24],[46,27]]}],z:5},
+  crack_glow:{union:[{line:[[29,7],[33,9],[33,13],[37,16],[39,21]]},{line:[[33,9],[36,8]]}],z:6},
+  fur:{union:[{base:{ellipse:[13,36,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[14,28],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[20,43]]}],z:13},
+  fur_shadow:{base:{union:[{base:{ellipse:[13,36,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[14,28],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[20,43]]}]},subtract:[{ellipse:[12,33,17,11]}],z:15},
+  ear:{union:[{rect:[4,24,4,4],round:1},{rect:[18,23,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[7,29,4,1]},{rect:[5,30,3,1]}],z:14},
+  belly:{ellipse:[12,41,6,2],z:16},
+  brow:{union:[{line:[[5,31],[9,33]],thickness:2},{line:[[20,31],[16,33]],thickness:2}],z:17},
+  eye:{union:[{rect:[7,34,3,3]},{rect:[16,34,3,3]}],z:18},
+  eye_glint:{union:[{rect:[8,34,1,2]},{rect:[16,34,1,2]}],z:19},
+  nose:{rect:[12,37,2,1],z:20},
+  foot:{union:[{polygon:[[1,43],[5,40],[12,42],[14,45],[2,45]]},{polygon:[[30,43],[36,39],[43,40],[45,43],[45,45],[30,45]]}],z:8},
+  foot_shadow:{union:[{rect:[4,45,9,1]},{rect:[33,45,10,1]}],z:9},
+}}
+// Leans in, and the shell comes after.
+{type:'sprite',name:'kilnvole_stance_1',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_stance_0',
+metadata:{points:{head:[11,28],neck:[19,36]}},regions:{
+  clay:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[28,22],[44,16],[46,18],[46,27],[46,31],[34,36],[31,35]]}]},subtract:[{polygon:[[25,1],[26,1],[27,2],[26,3]]},{polygon:[[41,7],[43,6],[44,7],[41,8]]},{polygon:[[46,19],[46,18],[46,19],[46,20]]},{polygon:[[16,3],[17,5]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,18,15,14]},subtract:[{ellipse:[30,21,15,14]}]},{line:[[32,10],[36,9],[39,10]]},{line:[[38,15],[41,15]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[28,22],[44,16],[46,18],[46,27],[46,31],[34,36],[31,35]]}]},subtract:[{polygon:[[25,1],[26,1],[27,2],[26,3]]},{polygon:[[41,7],[43,6],[44,7],[41,8]]},{polygon:[[46,19],[46,18],[46,19],[46,20]]},{polygon:[[16,3],[17,5]]}]},subtract:[{ellipse:[25,16,17,19]}],z:4},
+  crack:{union:[{line:[[26,3],[27,7],[31,8],[31,13],[36,15],[38,20],[42,22],[43,28]],thickness:2},{line:[[31,8],[35,7],[41,8]]},{line:[[37,17],[41,17],[46,19]]},{line:[[27,7],[22,9],[17,6]]},{line:[[42,22],[46,25]]}],z:5},
+  crack_glow:{union:[{line:[[27,7],[31,8],[31,13],[36,15],[38,20]]},{line:[[31,8],[33,7]]}],z:6},
+  fur:{union:[{base:{ellipse:[12,37,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[13,29],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[19,43]]}],z:13},
+  fur_shadow:{base:{union:[{base:{ellipse:[12,37,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[13,29],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[19,43]]}]},subtract:[{ellipse:[11,34,17,11]}],z:15},
+  ear:{union:[{rect:[3,25,4,4],round:1},{rect:[17,24,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[6,30,4,1]},{rect:[4,31,3,1]}],z:14},
+  belly:{ellipse:[11,42,6,2],z:16},
+  brow:{union:[{line:[[4,32],[8,34]],thickness:2},{line:[[19,32],[15,34]],thickness:2}],z:17},
+  eye:{union:[{rect:[6,35,3,3]},{rect:[15,35,3,3]}],z:18},
+  eye_glint:{union:[{rect:[7,35,1,2]},{rect:[15,35,1,2]}],z:19},
+  nose:{rect:[11,38,2,1],z:20},
+}}
+// Waits as low as it can, and the coals draw air.
+{type:'sprite',name:'kilnvole_stance_2',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_stance_0',
+metadata:{points:{head:[11,29],neck:[19,37]}},regions:{
+  clay:{base:{union:[{ellipse:[28,20,17,17]},{polygon:[[28,23],[44,15],[45,17],[46,26],[46,30],[36,36],[33,36]]}]},subtract:[{polygon:[[23,1],[24,1],[25,3],[24,4]]},{polygon:[[39,6],[42,5],[42,6],[40,7]]},{polygon:[[46,18],[46,17],[46,18],[46,19]]},{polygon:[[14,6],[15,8]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,19,15,14]},subtract:[{ellipse:[30,22,15,14]}]},{line:[[31,11],[35,9],[38,9]]},{line:[[38,15],[40,15]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,20,17,17]},{polygon:[[28,23],[44,15],[45,17],[46,26],[46,30],[36,36],[33,36]]}]},subtract:[{polygon:[[23,1],[24,1],[25,3],[24,4]]},{polygon:[[39,6],[42,5],[42,6],[40,7]]},{polygon:[[46,18],[46,17],[46,18],[46,19]]},{polygon:[[14,6],[15,8]]}]},subtract:[{ellipse:[25,17,17,19]}],z:4},
+  crack:{union:[{line:[[24,4],[25,8],[29,9],[30,13],[36,15],[38,19],[42,22],[44,27]],thickness:2},{line:[[29,9],[34,7],[40,7]]},{line:[[36,17],[41,17],[46,18]]},{line:[[25,8],[21,11],[15,8]]},{line:[[42,22],[46,24]]}],z:5},
+  crack_glow:{union:[{line:[[24,4],[25,8],[29,9],[30,13],[36,15],[38,19],[42,22],[44,27]]},{line:[[29,9],[34,7],[37,7]]},{line:[[36,17],[41,17],[44,18]]},{line:[[25,8],[21,11]]},{line:[[42,22],[45,23]]}],z:6},
+  fur:{union:[{base:{ellipse:[12,38,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[13,30],[24,27],[36,27],[41,30],[43,34],[43,38],[41,41],[35,41],[32,36],[26,36],[19,43]]}],z:13},
+  fur_shadow:{base:{union:[{base:{ellipse:[12,38,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[13,30],[24,27],[36,27],[41,30],[43,34],[43,38],[41,41],[35,41],[32,36],[26,36],[19,43]]}]},subtract:[{ellipse:[11,35,17,11]}],z:15},
+  ear:{union:[{rect:[3,26,4,4],round:1},{rect:[17,25,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[6,31,4,1]},{rect:[4,32,3,1]}],z:14},
+  belly:{ellipse:[11,43,6,2],z:16},
+  brow:{union:[{line:[[4,33],[8,35]],thickness:2},{line:[[19,33],[15,35]],thickness:2}],z:17},
+  eye:{union:[{rect:[6,36,3,3]},{rect:[15,36,3,3]}],z:18},
+  eye_glint:{union:[{rect:[7,36,1,2]},{rect:[15,36,1,2]}],z:19},
+  nose:{rect:[11,39,2,1],z:20},
+}}
+// Rocks back on its hind feet.
+{type:'sprite',name:'kilnvole_stance_3',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_stance_0',
+metadata:{points:{head:[13,26],neck:[21,34]}},regions:{
+  clay:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,21],[46,23],[46,32],[45,36],[32,38],[28,36]]}]},subtract:[{polygon:[[30,1],[31,1],[32,3],[31,4]]},{polygon:[[44,11],[46,10],[46,11],[44,12]]},{polygon:[[46,24],[46,23],[46,24],[46,25]]},{polygon:[[20,2],[21,4]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,19,15,14]},subtract:[{ellipse:[31,22,15,14]}]},{line:[[35,12],[39,12],[42,13]]},{line:[[40,18],[42,19]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,21],[46,23],[46,32],[45,36],[32,38],[28,36]]}]},subtract:[{polygon:[[30,1],[31,1],[32,3],[31,4]]},{polygon:[[44,11],[46,10],[46,11],[44,12]]},{polygon:[[46,24],[46,23],[46,24],[46,25]]},{polygon:[[20,2],[21,4]]}]},subtract:[{ellipse:[26,17,17,19]}],z:4},
+  crack:{union:[{line:[[31,4],[30,8],[34,10],[33,14],[38,18],[38,23],[42,26],[42,32]],thickness:2},{line:[[34,10],[39,10],[44,12]]},{line:[[38,20],[42,21],[46,24]]},{line:[[30,8],[25,9],[21,5]]},{line:[[42,26],[46,30]]}],z:5},
+  crack_glow:{union:[{line:[[30,8],[34,10],[33,14],[38,18],[38,23]]},{line:[[34,10],[37,10]]}],z:6},
+  fur:{union:[{base:{ellipse:[14,35,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[15,27],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[21,43]]}],z:13},
+  fur_shadow:{base:{union:[{base:{ellipse:[14,35,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[15,27],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[21,43]]}]},subtract:[{ellipse:[13,32,17,11]}],z:15},
+  ear:{union:[{rect:[5,23,4,4],round:1},{rect:[19,22,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[8,28,4,1]},{rect:[6,29,3,1]}],z:14},
+  belly:{ellipse:[13,40,6,2],z:16},
+  brow:{union:[{line:[[6,30],[10,32]],thickness:2},{line:[[21,30],[17,32]],thickness:2}],z:17},
+  eye:{union:[{rect:[8,33,3,3]},{rect:[17,33,3,3]}],z:18},
+  eye_glint:{union:[{rect:[9,33,1,2]},{rect:[17,33,1,2]}],z:19},
+  nose:{rect:[13,36,2,1],z:20},
+}}
+
+// --- Between the key frames ---
+// Draws its head in and lets the shell sink.
+{type:'sprite',name:'kilnvole_windup_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_windup',
+metadata:{points:{head:[15,24],neck:[18,37]}},translate:{by:[-3,1],regions:['ear','fur_light','belly','brow','eye','eye_glint','nose']},regions:{
+  clay:{base:{union:[{ellipse:[29,23,17,17]},{polygon:[[28,26],[45,24],[46,26],[46,36],[45,39],[31,41],[28,39]]}]},subtract:[{polygon:[[31,4],[32,4],[32,7],[31,7]]},{polygon:[[44,14],[46,14],[46,15],[44,15]]},{polygon:[[46,27],[46,27],[46,28],[46,28]]},{polygon:[[21,5],[21,7]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,22,15,14]},subtract:[{ellipse:[31,25,15,14]}]},{line:[[35,15],[39,15],[42,16]]},{line:[[40,22],[42,22]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,23,17,17]},{polygon:[[28,26],[45,24],[46,26],[46,36],[45,39],[31,41],[28,39]]}]},subtract:[{polygon:[[31,4],[32,4],[32,7],[31,7]]},{polygon:[[44,14],[46,14],[46,15],[44,15]]},{polygon:[[46,27],[46,27],[46,28],[46,28]]},{polygon:[[21,5],[21,7]]}]},subtract:[{ellipse:[26,20,17,19]}],z:4},
+  crack:{union:[{line:[[31,7],[31,11],[34,13],[33,17],[38,21],[38,26],[42,29],[42,36]],thickness:2},{line:[[34,13],[39,13],[44,15]]},{line:[[38,23],[42,24],[46,27]]},{line:[[31,11],[26,12],[21,8]]},{line:[[42,29],[45,33]]}],z:5},
+  crack_glow:{union:[{line:[[31,11],[34,13],[33,17],[38,21],[38,26]]},{line:[[34,13],[37,13]]}],z:6},
+  fur:{union:[{ellipse:[16,34,13,11]},{ellipse:[26,36,16,9]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[16,34,13,11]},{ellipse:[26,36,16,9]}]},subtract:[{ellipse:[13,31,18,14]}],z:15},
+}}
+// Presses itself to the ground, and the coals flare.
+{type:'sprite',name:'kilnvole_windup_2',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_windup',
+metadata:{points:{head:[18,25],neck:[19,39]}},translate:{by:[0,2],regions:['ear','fur_light','brow','eye','eye_glint','nose']},regions:{
+  clay:{base:{union:[{ellipse:[28,28,17,17]},{polygon:[[27,31],[44,31],[45,33],[45,43],[42,45],[28,45],[25,44]]}]},subtract:[{polygon:[[32,9],[33,9],[33,12],[32,12]]},{polygon:[[44,21],[46,21],[46,22],[44,22]]},{polygon:[[45,34],[46,34],[46,35],[45,35]]},{polygon:[[22,9],[22,11]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,27,15,14]},subtract:[{ellipse:[30,30,15,14]}]},{line:[[35,21],[39,21],[42,23]]},{line:[[39,28],[41,29]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,28,17,17]},{polygon:[[27,31],[44,31],[45,33],[45,43],[42,45],[28,45],[25,44]]}]},subtract:[{polygon:[[32,9],[33,9],[33,12],[32,12]]},{polygon:[[44,21],[46,21],[46,22],[44,22]]},{polygon:[[45,34],[46,34],[46,35],[45,35]]},{polygon:[[22,9],[22,11]]}]},subtract:[{ellipse:[25,25,17,19]}],z:4},
+  crack:{union:[{line:[[32,12],[31,16],[34,19],[33,23],[37,27],[37,32],[40,36],[39,42]],thickness:2},{line:[[34,19],[39,19],[44,22]]},{line:[[37,29],[41,31],[45,34]]},{line:[[31,16],[26,17],[22,12]]},{line:[[40,36],[43,40]]}],z:5},
+  crack_glow:{union:[{line:[[32,12],[31,16],[34,19],[33,23],[37,27],[37,32],[40,36],[39,42]]},{line:[[34,19],[39,19],[42,21]]},{line:[[37,29],[41,31],[43,33]]},{line:[[31,16],[26,17]]},{line:[[40,36],[42,39]]}],z:6},
+  fur:{union:[{ellipse:[20,35,16,10]},{rect:[5,35,31,9],round:4}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[20,35,16,10]},{rect:[5,35,31,9],round:4}]},subtract:[{ellipse:[13,31,18,14]}],z:15},
+}}
+// Pushes off with all four.
+{type:'sprite',name:'kilnvole_strike_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_windup',
+metadata:{points:{head:[15,19],neck:[17,36]}},translate:{by:[-4,-4],regions:['ear','fur_light','belly','brow','eye','eye_glint','nose']},regions:{
+  clay:{base:{union:[{ellipse:[29,23,17,17]},{polygon:[[29,26],[45,23],[46,25],[46,35],[46,38],[32,41],[29,39]]}]},subtract:[{polygon:[[30,4],[31,3],[31,6],[30,7]]},{polygon:[[44,13],[46,13],[46,14],[44,14]]},{polygon:[[46,26],[46,26],[46,27],[46,27]]},{polygon:[[20,5],[20,7]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,22,15,14]},subtract:[{ellipse:[31,25,15,14]}]},{line:[[35,15],[39,14],[42,16]]},{line:[[40,21],[42,22]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,23,17,17]},{polygon:[[29,26],[45,23],[46,25],[46,35],[46,38],[32,41],[29,39]]}]},subtract:[{polygon:[[30,4],[31,3],[31,6],[30,7]]},{polygon:[[44,13],[46,13],[46,14],[44,14]]},{polygon:[[46,26],[46,26],[46,27],[46,27]]},{polygon:[[20,5],[20,7]]}]},subtract:[{ellipse:[26,20,17,19]}],z:4},
+  crack:{union:[{line:[[30,7],[30,11],[33,13],[33,17],[38,20],[39,25],[42,29],[42,35]],thickness:2},{line:[[33,13],[38,12],[44,14]]},{line:[[38,22],[42,24],[46,26]]},{line:[[30,11],[25,13],[20,8]]},{line:[[42,29],[46,32]]}],z:5},
+  crack_glow:{union:[{line:[[30,7],[30,11],[33,13],[33,17],[38,20],[39,25],[42,29],[42,35]]},{line:[[33,13],[38,12],[42,14]]},{line:[[38,22],[42,24],[45,25]]},{line:[[30,11],[25,13]]},{line:[[42,29],[45,31]]}],z:6},
+  fur:{union:[{ellipse:[15,31,13,13]},{ellipse:[19,35,15,9]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[15,31,13,13]},{ellipse:[19,35,15,9]}]},subtract:[{ellipse:[13,31,18,14]}],z:15},
+  foot:{union:[{polygon:[[2,42],[8,40],[14,43],[14,45],[4,45]]},{polygon:[[29,42],[36,38],[43,40],[43,45],[29,45]]}],z:8},
+  foot_shadow:{union:[{rect:[6,45,6,1]},{rect:[32,45,7,1]}],z:9},
+}}
+// Falls back on its hind feet.
+{type:'sprite',name:'kilnvole_back_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_stance_0',
+metadata:{points:{head:[14,23],neck:[20,33]}},regions:{
+  clay:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,22],[46,24],[46,34],[44,38],[30,38],[27,36]]}]},subtract:[{polygon:[[32,1],[33,1],[33,4],[32,4]]},{polygon:[[45,12],[46,12],[46,13],[45,13]]},{polygon:[[46,25],[46,25],[46,26],[46,26]]},{polygon:[[22,1],[22,3]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,19,15,14]},subtract:[{ellipse:[31,22,15,14]}]},{line:[[36,13],[40,13],[43,15]]},{line:[[40,20],[42,21]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,22],[46,24],[46,34],[44,38],[30,38],[27,36]]}]},subtract:[{polygon:[[32,1],[33,1],[33,4],[32,4]]},{polygon:[[45,12],[46,12],[46,13],[45,13]]},{polygon:[[46,25],[46,25],[46,26],[46,26]]},{polygon:[[22,1],[22,3]]}]},subtract:[{ellipse:[26,17,17,19]}],z:4},
+  crack:{union:[{line:[[32,4],[32,8],[35,11],[34,15],[38,19],[38,24],[41,28],[40,34]],thickness:2},{line:[[35,11],[40,11],[45,13]]},{line:[[38,21],[42,23],[46,25]]},{line:[[32,8],[27,9],[22,4]]},{line:[[41,28],[44,31]]}],z:5},
+  crack_glow:{union:[{line:[[32,8],[35,11],[34,15],[38,19],[38,24]]},{line:[[35,11],[38,11]]}],z:6},
+  fur:{union:[{ellipse:[15,33,13,11]},{ellipse:[27,34,15,9]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[15,33,13,11]},{ellipse:[27,34,15,9]}]},subtract:[{ellipse:[13,31,18,14]}],z:15},
+  ear:{union:[{rect:[6,20,4,4],round:1},{rect:[20,19,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[9,25,4,1]},{rect:[7,26,3,1]}],z:14},
+  belly:{ellipse:[14,37,6,2],z:16},
+  brow:{union:[{line:[[7,27],[11,29]],thickness:2},{line:[[22,27],[18,29]],thickness:2}],z:17},
+  eye:{union:[{rect:[9,30,3,3]},{rect:[18,30,3,3]}],z:18},
+  eye_glint:{union:[{rect:[10,30,1,2]},{rect:[18,30,1,2]}],z:19},
+  nose:{rect:[14,33,2,1],z:20},
+  foot:{union:[{polygon:[[3,42],[8,39],[14,41],[15,44],[5,45]]},{polygon:[[30,43],[36,39],[43,40],[45,43],[45,45],[30,45]]}],z:8},
+}}
+// Digs itself in again, and the shell swings forward.
+{type:'sprite',name:'kilnvole_back_1',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_stance_0',
+metadata:{points:{head:[12,28],neck:[20,36]}},regions:{
+  clay:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[28,22],[44,15],[46,17],[46,26],[46,30],[35,35],[32,35]]}]},subtract:[{polygon:[[24,1],[25,1],[26,2],[25,3]]},{polygon:[[40,6],[43,5],[43,6],[40,7]]},{polygon:[[46,18],[46,17],[46,18],[46,18]]},{polygon:[[15,4],[16,6]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,18,15,14]},subtract:[{ellipse:[30,21,15,14]}]},{line:[[32,10],[35,8],[39,9]]},{line:[[38,15],[40,15]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[28,22],[44,15],[46,17],[46,26],[46,30],[35,35],[32,35]]}]},subtract:[{polygon:[[24,1],[25,1],[26,2],[25,3]]},{polygon:[[40,6],[43,5],[43,6],[40,7]]},{polygon:[[46,18],[46,17],[46,18],[46,18]]},{polygon:[[15,4],[16,6]]}]},subtract:[{ellipse:[25,16,17,19]}],z:4},
+  crack:{union:[{line:[[25,3],[26,7],[30,8],[31,12],[36,14],[38,19],[42,21],[44,27]],thickness:2},{line:[[30,8],[34,6],[40,7]]},{line:[[37,16],[41,16],[46,18]]},{line:[[26,7],[22,10],[16,7]]},{line:[[42,21],[46,24]]}],z:5},
+  crack_glow:{union:[{line:[[26,7],[30,8],[31,12],[36,14],[38,19]]},{line:[[30,8],[33,7]]}],z:6},
+  fur:{union:[{base:{ellipse:[13,37,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[14,29],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[20,43]]}],z:13},
+  fur_shadow:{base:{union:[{base:{ellipse:[13,37,11,8]},subtract:[{rect:[0,46,48,2]}]},{polygon:[[14,29],[24,26],[36,26],[41,29],[43,33],[43,38],[41,41],[35,41],[32,36],[26,36],[20,43]]}]},subtract:[{ellipse:[12,34,17,11]}],z:15},
+  ear:{union:[{rect:[4,25,4,4],round:1},{rect:[18,24,4,4],round:1}],z:11},
+  fur_light:{union:[{rect:[7,30,4,1]},{rect:[5,31,3,1]}],z:14},
+  belly:{ellipse:[12,42,6,2],z:16},
+  brow:{union:[{line:[[5,32],[9,34]],thickness:2},{line:[[20,32],[16,34]],thickness:2}],z:17},
+  eye:{union:[{rect:[7,35,3,3]},{rect:[16,35,3,3]}],z:18},
+  eye_glint:{union:[{rect:[8,35,1,2]},{rect:[16,35,1,2]}],z:19},
+  nose:{rect:[12,38,2,1],z:20},
+}}
+// The blow lifts its head.
+{type:'sprite',name:'kilnvole_hit_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_hit',
+metadata:{points:{head:[17,16],neck:[19,34]}},translate:{by:[-4,2],regions:['ear','fur_light','brow','nose']},regions:{
+  clay:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,21],[46,23],[46,33],[45,36],[31,38],[28,36]]}]},subtract:[{polygon:[[31,1],[32,1],[32,4],[31,4]]},{polygon:[[44,11],[46,11],[46,12],[44,12]]},{polygon:[[46,24],[46,24],[46,25],[46,25]]},{polygon:[[21,2],[21,4]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,19,15,14]},subtract:[{ellipse:[31,22,15,14]}]},{line:[[35,12],[39,12],[42,14]]},{line:[[40,19],[42,20]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,20,17,17]},{polygon:[[28,23],[45,21],[46,23],[46,33],[45,36],[31,38],[28,36]]}]},subtract:[{polygon:[[31,1],[32,1],[32,4],[31,4]]},{polygon:[[44,11],[46,11],[46,12],[44,12]]},{polygon:[[46,24],[46,24],[46,25],[46,25]]},{polygon:[[21,2],[21,4]]}]},subtract:[{ellipse:[26,17,17,19]}],z:4},
+  crack:{union:[{line:[[31,4],[31,8],[34,10],[33,15],[38,18],[38,23],[42,27],[41,33]],thickness:2},{line:[[34,10],[39,10],[44,12]]},{line:[[38,20],[42,22],[46,24]]},{line:[[31,8],[26,9],[21,5]]},{line:[[42,27],[45,30]]}],z:5},
+  fur:{union:[{ellipse:[18,29,14,14]},{ellipse:[21,34,16,10]}],z:12},
+  fur_shadow:{base:{union:[{ellipse:[18,29,14,14]},{ellipse:[21,34,16,10]}]},subtract:[{ellipse:[14,28,17,17]}],z:14},
+  belly:{ellipse:[17,38,9,4],z:15},
+  eye:{union:[{rect:[10,23,3,4]},{rect:[22,23,3,4]}],z:17},
+  foot:{union:[{polygon:[[1,42],[6,40],[13,43],[13,45],[3,45]]},{polygon:[[29,43],[35,40],[42,42],[41,45],[29,45]]}],z:7},
+  foot_shadow:{union:[{rect:[5,45,6,1]},{rect:[32,45,7,1]}],z:8},
+}}
+// Comes down again, and the shell knocks on the ground.
+{type:'sprite',name:'kilnvole_hit_2',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_hit',
+metadata:{points:{head:[18,18],neck:[20,35]}},translate:{by:[-3,4],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  belly:{ellipse:[18,39,9,4],z:15},
+  clay:{base:{union:[{ellipse:[29,25,17,17]},{polygon:[[28,28],[44,30],[45,32],[44,42],[40,45],[26,43],[24,40]]}]},subtract:[{polygon:[[36,7],[37,7],[36,10],[35,10]]},{polygon:[[46,20],[46,21],[46,22],[46,21]]},{polygon:[[45,33],[46,34],[46,35],[45,34]]},{polygon:[[26,5],[25,7]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,24,15,14]},subtract:[{ellipse:[31,27,15,14]}]},{line:[[37,19],[41,20],[44,22]]},{line:[[40,27],[42,28]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,25,17,17]},{polygon:[[28,28],[44,30],[45,32],[44,42],[40,45],[26,43],[24,40]]}]},subtract:[{polygon:[[36,7],[37,7],[36,10],[35,10]]},{polygon:[[46,20],[46,21],[46,22],[46,21]]},{polygon:[[45,33],[46,34],[46,35],[45,34]]},{polygon:[[26,5],[25,7]]}]},subtract:[{ellipse:[26,22,17,19]}],z:4},
+  crack:{union:[{line:[[35,10],[34,14],[36,17],[35,21],[38,25],[37,30],[40,35],[38,40]],thickness:2},{line:[[36,17],[41,18],[46,21]]},{line:[[38,27],[41,30],[45,33]]},{line:[[34,14],[29,14],[25,8]]},{line:[[40,35],[42,39]]}],z:5},
+  fur:{union:[{ellipse:[19,31,14,13]},{ellipse:[21,35,16,9]}],z:12},
+  fur_shadow:{base:{union:[{ellipse:[19,31,14,13]},{ellipse:[21,35,16,9]}]},subtract:[{ellipse:[15,31,17,16]}],z:14},
+  foot:{union:[{polygon:[[1,40],[6,38],[12,41],[12,44],[3,44]]},{polygon:[[28,43],[34,40],[42,42],[40,45],[28,45]]}],z:7},
+}}
+// Shuts its eyes.
+{type:'sprite',name:'kilnvole_instinct_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_instinct',
+metadata:{points:{head:[16,16],neck:[17,34]}},translate:{by:[0,4],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  clay:{base:{union:[{ellipse:[28,22,17,17]},{polygon:[[27,25],[44,23],[45,25],[46,35],[44,38],[30,40],[27,38]]}]},subtract:[{polygon:[[30,3],[31,3],[31,6],[30,6]]},{polygon:[[43,13],[46,13],[46,14],[43,14]]},{polygon:[[46,26],[46,26],[46,27],[46,27]]},{polygon:[[20,4],[20,6]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,21,15,14]},subtract:[{ellipse:[30,24,15,14]}]},{line:[[34,14],[38,14],[41,16]]},{line:[[39,21],[41,22]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,22,17,17]},{polygon:[[27,25],[44,23],[45,25],[46,35],[44,38],[30,40],[27,38]]}]},subtract:[{polygon:[[30,3],[31,3],[31,6],[30,6]]},{polygon:[[43,13],[46,13],[46,14],[43,14]]},{polygon:[[46,26],[46,26],[46,27],[46,27]]},{polygon:[[20,4],[20,6]]}]},subtract:[{ellipse:[25,19,17,19]}],z:4},
+  crack:{union:[{line:[[30,6],[30,10],[33,12],[32,17],[37,20],[37,25],[41,29],[40,35]],thickness:2},{line:[[33,12],[38,12],[43,14]]},{line:[[37,22],[41,24],[46,26]]},{line:[[30,10],[25,11],[20,7]]},{line:[[41,29],[44,32]]}],z:5},
+  crack_glow:{union:[{line:[[30,10],[33,12],[32,17],[37,20],[37,25]]},{line:[[33,12],[36,12]]}],z:6},
+  fur:{union:[{ellipse:[17,31,14,14]},{ellipse:[20,35,16,9]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[17,31,14,14]},{ellipse:[20,35,16,9]}]},subtract:[{ellipse:[13,31,17,16]}],z:15},
+  belly:{ellipse:[16,39,9,4],z:16},
+}}
+// As full as it will go; the shell gapes and glows.
+{type:'sprite',name:'kilnvole_instinct_2',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_instinct',
+metadata:{points:{head:[17,9],neck:[18,30]}},translate:{by:[0,-2],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  clay:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[27,22],[44,24],[44,26],[43,36],[40,38],[26,37],[23,35]]}]},subtract:[{polygon:[[34,1],[35,1],[35,4],[34,4]]},{polygon:[[45,14],[46,14],[46,15],[45,15]]},{polygon:[[44,27],[46,27],[46,28],[44,28]]},{polygon:[[24,1],[24,1]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,18,15,14]},subtract:[{ellipse:[30,21,15,14]}]},{line:[[36,13],[40,13],[42,15]]},{line:[[39,20],[41,21]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,19,17,17]},{polygon:[[27,22],[44,24],[44,26],[43,36],[40,38],[26,37],[23,35]]}]},subtract:[{polygon:[[34,1],[35,1],[35,4],[34,4]]},{polygon:[[45,14],[46,14],[46,15],[45,15]]},{polygon:[[44,27],[46,27],[46,28],[44,28]]},{polygon:[[24,1],[24,1]]}]},subtract:[{ellipse:[25,16,17,19]}],z:4},
+  crack:{union:[{line:[[34,4],[32,7],[35,11],[33,15],[37,19],[37,24],[39,28],[37,34]],thickness:2},{line:[[35,11],[40,11],[45,15]]},{line:[[37,21],[41,23],[44,27]]},{line:[[32,7],[27,8],[24,2]]},{line:[[39,28],[42,33]]}],z:5},
+  crack_glow:{union:[{line:[[34,4],[32,7],[35,11],[33,15],[37,19],[37,24],[39,28],[37,34]]},{line:[[35,11],[40,11],[43,14]]},{line:[[37,21],[41,23],[42,26]]},{line:[[32,7],[27,8]]},{line:[[39,28],[41,31]]}],z:6},
+  fur:{union:[{ellipse:[18,26,16,17]},{ellipse:[20,33,17,10]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[18,26,16,17]},{ellipse:[20,33,17,10]}]},subtract:[{ellipse:[14,26,17,19]}],z:15},
+  belly:{ellipse:[17,35,11,7],z:16},
+}}
+// Lets the warmth out slowly.
+{type:'sprite',name:'kilnvole_instinct_3',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_instinct',
+metadata:{points:{head:[16,14],neck:[17,33]}},translate:{by:[0,2],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  clay:{base:{union:[{ellipse:[28,23,17,17]},{polygon:[[27,26],[44,26],[45,28],[45,38],[42,41],[28,41],[25,39]]}]},subtract:[{polygon:[[32,4],[33,4],[33,7],[32,7]]},{polygon:[[44,16],[46,16],[46,17],[44,17]]},{polygon:[[45,29],[46,29],[46,30],[45,30]]},{polygon:[[22,4],[22,6]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[28,22,15,14]},subtract:[{ellipse:[30,25,15,14]}]},{line:[[35,16],[39,16],[42,18]]},{line:[[39,23],[41,24]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[28,23,17,17]},{polygon:[[27,26],[44,26],[45,28],[45,38],[42,41],[28,41],[25,39]]}]},subtract:[{polygon:[[32,4],[33,4],[33,7],[32,7]]},{polygon:[[44,16],[46,16],[46,17],[44,17]]},{polygon:[[45,29],[46,29],[46,30],[45,30]]},{polygon:[[22,4],[22,6]]}]},subtract:[{ellipse:[25,20,17,19]}],z:4},
+  crack:{union:[{line:[[32,7],[31,11],[34,14],[33,18],[37,22],[37,27],[40,31],[39,37]],thickness:2},{line:[[34,14],[39,14],[44,17]]},{line:[[37,24],[41,26],[45,29]]},{line:[[31,11],[26,12],[22,7]]},{line:[[40,31],[43,35]]}],z:5},
+  crack_glow:{union:[{line:[[31,11],[34,14],[33,18],[37,22],[37,27]]},{line:[[34,14],[37,14]]}],z:6},
+  fur:{union:[{ellipse:[18,29,15,15]},{ellipse:[20,34,17,9]}],z:13},
+  fur_shadow:{base:{union:[{ellipse:[18,29,15,15]},{ellipse:[20,34,17,9]}]},subtract:[{ellipse:[14,29,17,18]}],z:15},
+  belly:{ellipse:[17,38,10,5],z:16},
+}}
+// The knees give way.
+{type:'sprite',name:'kilnvole_spent_0',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_spent',
+metadata:{points:{head:[16,27],neck:[18,39]}},translate:{by:[-1,-5],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  clay:{base:{union:[{ellipse:[29,21,17,17]},{polygon:[[29,24],[45,21],[46,22],[46,32],[46,36],[33,39],[29,37]]}]},subtract:[{polygon:[[29,2],[30,1],[31,4],[30,5]]},{polygon:[[43,11],[46,10],[46,11],[43,12]]},{polygon:[[46,23],[46,23],[46,24],[46,24]]},{polygon:[[19,4],[20,6]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,20,15,14]},subtract:[{ellipse:[31,23,15,14]}]},{line:[[34,13],[38,12],[42,13]]},{line:[[40,19],[42,19]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,21,17,17]},{polygon:[[29,24],[45,21],[46,22],[46,32],[46,36],[33,39],[29,37]]}]},subtract:[{polygon:[[29,2],[30,1],[31,4],[30,5]]},{polygon:[[43,11],[46,10],[46,11],[43,12]]},{polygon:[[46,23],[46,23],[46,24],[46,24]]},{polygon:[[19,4],[20,6]]}]},subtract:[{ellipse:[26,18,17,19]}],z:4},
+  crack:{union:[{line:[[30,5],[29,9],[33,11],[33,15],[38,18],[39,23],[42,26],[43,32]],thickness:2},{line:[[33,11],[38,10],[43,12]]},{line:[[38,20],[42,21],[46,23]]},{line:[[29,9],[25,11],[20,7]]},{line:[[42,26],[46,30]]}],z:5},
+  fur:{union:[{ellipse:[17,34,14,10]},{ellipse:[26,37,16,7]}],z:12},
+  fur_shadow:{base:{union:[{ellipse:[17,34,14,10]},{ellipse:[26,37,16,7]}]},subtract:[{ellipse:[13,31,18,14]}],z:14},
+  belly:{ellipse:[15,42,8,2],z:15},
+}}
+// Slides out flat, and the shell settles on it.
+{type:'sprite',name:'kilnvole_spent_1',size:[48,48],palette:'kilnvole_poses',extends:'kilnvole_spent',
+metadata:{points:{head:[17,30],neck:[18,41]}},translate:{by:[0,-2],regions:['ear','fur_light','brow','eye','nose']},regions:{
+  clay:{base:{union:[{ellipse:[29,24,17,17]},{polygon:[[28,27],[45,26],[46,27],[46,37],[45,41],[31,42],[27,40]]}]},subtract:[{polygon:[[31,5],[32,5],[33,8],[32,8]]},{polygon:[[44,16],[46,15],[46,16],[44,17]]},{polygon:[[46,28],[46,28],[46,29],[46,29]]},{polygon:[[21,6],[22,8]]}],z:2},
+  clay_light:{union:[{base:{ellipse:[29,23,15,14]},subtract:[{ellipse:[31,26,15,14]}]},{line:[[35,16],[39,16],[43,18]]},{line:[[40,23],[42,24]]}],z:3},
+  clay_shadow:{base:{base:{union:[{ellipse:[29,24,17,17]},{polygon:[[28,27],[45,26],[46,27],[46,37],[45,41],[31,42],[27,40]]}]},subtract:[{polygon:[[31,5],[32,5],[33,8],[32,8]]},{polygon:[[44,16],[46,15],[46,16],[44,17]]},{polygon:[[46,28],[46,28],[46,29],[46,29]]},{polygon:[[21,6],[22,8]]}]},subtract:[{ellipse:[26,21,17,19]}],z:4},
+  crack:{union:[{line:[[32,8],[31,12],[34,15],[34,19],[38,22],[38,27],[42,31],[41,37]],thickness:2},{line:[[34,15],[39,14],[44,17]]},{line:[[38,24],[42,26],[46,28]]},{line:[[31,12],[26,13],[22,9]]},{line:[[42,31],[45,35]]}],z:5},
+  fur:{union:[{ellipse:[18,37,17,8]},{rect:[4,38,33,6],round:3}],z:12},
+  fur_shadow:{base:{union:[{ellipse:[18,37,17,8]},{rect:[4,38,33,6],round:3}]},subtract:[{ellipse:[13,31,18,14]}],z:14},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'kilnvole_windup',frames:['kilnvole_windup'],duration:1000,loop:false}
 {type:'animation',name:'kilnvole_strike',frames:['kilnvole_strike'],duration:1000,loop:false}
 {type:'animation',name:'kilnvole_hit',frames:['kilnvole_hit'],duration:1000,loop:false}
 {type:'animation',name:'kilnvole_instinct',frames:['kilnvole_instinct'],duration:1000,loop:false}
 {type:'animation',name:'kilnvole_spent',frames:['kilnvole_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'kilnvole_stance_motion',frames:['kilnvole_stance_0','kilnvole_stance_1','kilnvole_stance_2','kilnvole_stance_3'],
+  frame_durations:[250,210,250,240],loop:true}
+{type:'animation',name:'kilnvole_calm_motion',frames:['kilnvole_stance_0','kilnvole_stance_2'],
+  frame_durations:[1200,1200],loop:true}
+{type:'animation',name:'kilnvole_windup_motion',frames:['kilnvole_windup_0','kilnvole_windup','kilnvole_windup_2'],
+  frame_durations:[120,160,400],loop:false}
+{type:'animation',name:'kilnvole_strike_motion',frames:['kilnvole_strike_0','kilnvole_strike'],
+  frame_durations:[60,400],loop:false}
+{type:'animation',name:'kilnvole_back_motion',frames:['kilnvole_back_0','kilnvole_back_1'],
+  frame_durations:[100,100],loop:false}
+{type:'animation',name:'kilnvole_hit_motion',frames:['kilnvole_hit_0','kilnvole_hit','kilnvole_hit_2'],
+  frame_durations:[60,130,110],loop:false}
+{type:'animation',name:'kilnvole_instinct_motion',frames:['kilnvole_instinct_0','kilnvole_instinct','kilnvole_instinct_2','kilnvole_instinct_3','kilnvole_instinct','kilnvole_instinct_2','kilnvole_instinct_3'],
+  frame_durations:[180,260,340,280,260,340,280],loop:false}
+{type:'animation',name:'kilnvole_spent_motion',frames:['kilnvole_spent_0','kilnvole_spent_1','kilnvole_spent'],
+  frame_durations:[130,160,400],loop:false}

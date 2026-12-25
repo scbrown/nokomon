@@ -1,6 +1,6 @@
 extends SceneTree
-## How creatures move in battle. Most have frames of their own, and the two that are drawn
-## by hand are moved as they are. What the frames have to look like is in
+## How creatures move in battle. Those in ANIMATED have frames of their own, and the two that
+## are drawn by hand are moved as they are. What the frames have to look like is in
 ## workbench/creature_checks.gd and tested by test_battle_poses.gd; here they are played.
 
 const Checks := preload("res://workbench/creature_checks.gd")
@@ -16,6 +16,13 @@ const ANIMATED: Array[StringName] = [
 	&"ringram",
 	&"drovewyrm",
 	&"hodmadross",
+	&"brackenewt",
+	&"tarrier",
+	&"gloamoth",
+	&"lambcap",
+	&"sparchin",
+	&"frazel",
+	&"kilnvole",
 ]
 const HAND_DRAWN: Array[StringName] = [&"ampust", &"srmimilghel"]
 const FOLDER := "res://assets/gen/battle_motion/"
