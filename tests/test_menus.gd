@@ -72,6 +72,8 @@ func _test_pause() -> void:
 
 	await _key(KEY_ESCAPE)
 	_expect(main.pause._hint.text == StoryGuide.LINES[StoryGuide.FIRST_FRIEND], "the pause menu shows the hint")
+	var frame: Rect2 = main.pause._list.get_parent().get_parent().get_global_rect()
+	_expect(frame.end.y <= main.pause._keys.get_global_rect().position.y, "all six rows stand above the keys: %s, %s" % [frame, main.pause._keys.get_global_rect()])
 	for code: Key in [KEY_TAB, KEY_P]:
 		await _key(code)
 		_expect(not main.inventory.visible and not main.party_screen.visible, "no other screen over the pause menu")
@@ -79,6 +81,8 @@ func _test_pause() -> void:
 		await _stick()
 	_expect(_focused(main.pause._list) == MenuList.SHAKING, "the stick moves one step for each push")
 	await _test_shaking(main.pause._list)
+	await _stick()
+	_expect(_focused(main.pause._list) == PauseMenu.REPORT, "something is wrong comes before leaving")
 	await _stick()
 	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "leaving comes last")
 	await _pad(JOY_BUTTON_A)

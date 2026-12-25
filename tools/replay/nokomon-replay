@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Replays a bug report that the game made. See tools/replay/README.md.
+#
+# Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]
+#   GODOT=/path/to/godot tools/replay/nokomon-replay report.json
+#
+# Without OUT_FOLDER the results go beside the report, into REPORT-replay/.
+# --window replays in a window and takes a picture of its end; without it no window opens.
+set -euo pipefail
+
+window=""
+words=()
+for word in "$@"; do
+	case $word in
+	--window) window=1 ;;
+	-h | --help)
+		sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+		exit 0
+		;;
+	*) words+=("$word") ;;
+	esac
+done
+if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 ]]; then
+	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]" >&2
+	exit 2
+fi
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+godot="${GODOT:-godot}"
+if ! command -v "$godot" >/dev/null 2>&1; then
+	echo "Godot not found: $godot. Set GODOT to the Godot 4.7 executable." >&2
+	exit 2
+fi
+report="${words[0]}"
+if [[ ! -f $report ]]; then
+	echo "No such report: $report" >&2
+	exit 2
+fi
+report="$(cd "$(dirname "$report")" && pwd)/$(basename "$report")"
+out="${words[1]:-${report%.json}-replay}"
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+
+# A fresh checkout has no imported project yet, and its scripts cannot load without it.
+if [[ ! -d $root/.godot/imported ]]; then
+	timeout 600 "$godot" --headless --path "$root" --editor --import --quit >/dev/null 2>&1 || true
+fi
+display=(--headless)
+[[ -n $window ]] && display=()
+exec "$godot" "${display[@]}" --fixed-fps 60 --path "$root" --script "$root/tools/replay/replay.gd" -- "$report" "$out"

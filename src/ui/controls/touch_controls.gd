@@ -44,6 +44,9 @@ const DIRECTIONS: Dictionary[StringName, Vector2] = {
 	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN,
 }
 
+## The group of the controls, which a bug report asks to let go of every finger.
+const GROUP := &"touch_controls"
+
 ## Set this to whoever walks with the ring.
 var player: PlayerController
 ## Returns whether a screen is open that cannot be left by touch.
@@ -60,6 +63,7 @@ var _held: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	add_child(InputGuard.new())
 	_ring = _add_picture(self, RING)
 	_knob = _add_picture(_ring, KNOB)
@@ -73,6 +77,25 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_place)
 	_place()
 	hide()
+
+
+## Where the button for this action lies on the screen, or an empty Rect2 while it is not shown.
+func button_rect(action: StringName) -> Rect2:
+	return _buttons[action].get_global_rect() if _buttons[action].is_visible_in_tree() else Rect2()
+
+
+## Whether a finger at this point walks with the ring or presses a button.
+func is_on_control(at: Vector2) -> bool:
+	if not visible or not _ring.visible:
+		return false
+	if _ring.get_global_rect().grow(SLACK).has_point(at):
+		return true
+	return _buttons.values().any(func(button: TextureRect) -> bool: return button.get_global_rect().has_point(at))
+
+
+## Every finger counts as lifted, and nothing stays held: for a window that takes every press.
+func let_go() -> void:
+	_let_go()
 
 
 ## Only here do they appear, so the tap that ends a talk cannot also press them.

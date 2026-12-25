@@ -8,11 +8,14 @@ const START_MENU := "res://src/ui/start/start_menu.tscn"
 const RESUME := &"resume"
 const LEAVE := &"leave"
 const LEAVE_UNSAVED := &"leave_unsaved"
+const REPORT := &"report"
 const SHADE := Color(0.04, 0.09, 0.08, 0.7)
 const WIDTH := 520
 ## The keys stand below the menu, where the world has them, too. Upright they need rows.
 const KEYS_MARGIN := 16
 const KEYS_IN_A_ROW := 3
+const COLUMN_GAP := 6
+const ROW_GAP := 5
 
 var session: GameSession
 var world: ExplorationWorld
@@ -55,6 +58,7 @@ func open() -> void:
 func _show_options(leave: StringName, leave_text: String) -> void:
 	var options: Dictionary[StringName, String] = {
 		RESUME: "Resume", MenuList.SOUND: "", MenuList.FULL_SCREEN: "", MenuList.SHAKING: "",
+		REPORT: "Something Is Wrong",
 	}
 	# A game that a tool or test started without a save file has nowhere to go.
 	if session.store != null:
@@ -66,6 +70,8 @@ func _on_picked(id: StringName) -> void:
 	match id:
 		RESUME:
 			_resume()
+		REPORT:
+			BugReporter.open_report()
 		LEAVE:
 			if session.save():
 				_leave()
@@ -100,7 +106,8 @@ func _build_interface() -> void:
 	panel.theme_type_variation = &"MenuFrame"
 	center.add_child(panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
+	# Close enough that six rows and the hint stay above the keys in a wide window.
+	column.add_theme_constant_override("separation", COLUMN_GAP)
 	panel.add_child(column)
 	var title := InventoryScreen.make_label(&"TitleBrassLabel")
 	title.text = "Paused"
@@ -114,6 +121,7 @@ func _build_interface() -> void:
 	_list.picked.connect(_on_picked)
 	_list.cancelled.connect(_resume)
 	column.add_child(_list)
+	_list.add_theme_constant_override("separation", ROW_GAP)
 	_keys = PromptLabel.new()
 	_keys.name = "Keys"
 	_keys.theme_type_variation = &"NoticeLabel"

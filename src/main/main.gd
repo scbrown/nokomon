@@ -87,7 +87,7 @@ func _ready() -> void:
 	session.save_failed.connect(_on_save_failed)
 	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
 	session.inventory.replace_entries(inventory.contents())
-	_continue_from_save()
+	var has_continued := _continue_from_save()
 	session.note_friends()
 	session.journal.noted.connect(notice.add)
 	session.told.connect(notice.add)
@@ -98,6 +98,11 @@ func _ready() -> void:
 	prompt.setup(session, world, touch_controls)
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
+	BugReporter.describe = _describe_for_report
+	BugReporter.touch_pause = touch_controls.button_rect.bind(&"pause")
+	BugReporter.on_touch_control = touch_controls.is_on_control
+	battle._chosen.connect(BugReporter.note_battle)
+	BugReporter.begin("load" if has_continued else "new_game", session.snapshot(world.player.position))
 
 
 func _process(delta: float) -> void:
@@ -226,6 +231,7 @@ func _run_battle(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> 
 	session.world_state.set_fact(PACE_EXPLAINED, true)
 	battle.words_to_begin = Telling.battle_begins(session, kind, opponents[0].definition.id)
 	battle.words_for_spent = Telling.words_for_spent(session.world_state)
+	BugReporter.begin("battle", session.snapshot(world.player.position), _battle_for_report(opponents, kind))
 	var result: StringName = await battle.fight(session.party, opponents, kind, session.inventory, world.battle_place())
 	session.in_battle = false
 	if battle.words_for_spent.is_empty():
@@ -374,13 +380,16 @@ func _report_item_result(message: String) -> void:
 	_item_result_shown = true
 
 
-func _continue_from_save() -> void:
+## Whether a saved game was taken up.
+func _continue_from_save() -> bool:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
 		notice.text = _welcome() if save_store.notice.is_empty() else save_store.notice
-	elif save_store != null and not save_store.notice.is_empty():
+		return true
+	if save_store != null and not save_store.notice.is_empty():
 		notice.text = save_store.notice
+	return false
 
 
 ## Whoever played with a pack hears that it is not there now. The game itself is the same.
@@ -399,3 +408,40 @@ func _on_save_failed(message: String) -> void:
 		_report_item_result(message)
 	else:
 		notice.text = message
+
+
+# --- For a bug report, see BugReporter ---
+
+
+## What a battle begins with: who fights whom, and how.
+func _battle_for_report(opponents: Array[CreatureInstance], kind: BattleState.Kind) -> Dictionary:
+	var fighters := SaveData.new()
+	fighters.party = session.party
+	fighters.sanctuary = opponents
+	fighters.region = ExplorationWorld.REGION_ID
+	return {"kind": kind, "place": String(world.battle_place()), "creatures": fighters.encode()}
+
+
+func _describe_for_report() -> Dictionary:
+	var at := world.player.position
+	var now := {"save": session.snapshot(at), "battle": null}
+	if battle.visible and battle.state != null:
+		var shown := ReportFormat.battle_summary(battle.state)
+		shown["choosing"] = battle.menu.get_child_count() > 0
+		var focused := get_viewport().gui_get_focus_owner()
+		shown["focus"] = String(focused.name) if focused != null and battle.is_ancestor_of(focused) else ""
+		now.battle = shown
+	return {
+		"place": {"region": String(ExplorationWorld.REGION_ID), "position": [at.x, at.y], "screen": _screen_for_report()},
+		"now": now,
+	}
+
+
+func _screen_for_report() -> String:
+	for shown: Array in [
+		[battle, "battle"], [dialogue, "talk"], [progress, "progress"], [inventory, "satchel"],
+		[party_screen, "party"], [journal, "journal"], [pause, "pause"],
+	]:
+		if shown[0].visible:
+			return shown[1]
+	return "world"
