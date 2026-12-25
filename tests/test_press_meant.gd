@@ -5,7 +5,8 @@ extends SceneTree
 ## somebody else answers at once. At the pool the snag in turn answers before the reeds and
 ## the stones beside it. Whoever has the mark answers, and nobody else: not when the marked one
 ## says no, and not somebody without a mark. Who has just talked is known by who they are, not
-## by where their mark hangs.
+## by where their mark hangs. Only the talk that a press began keeps the speaker quiet, and
+## not when they have more to say.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Pool := preload("res://src/world/features/pool.gd")
@@ -47,6 +48,10 @@ func _run() -> void:
 	main.free()
 	await _start()
 	await _test_quiet_only_after_own_talk()
+	main.free()
+	DirAccess.remove_absolute(_path)
+	await _start(0, PathDecision.THROUGH)
+	await _test_silent_first()
 	main.free()
 	for stage in Pool.SNAGS.size():
 		DirAccess.remove_absolute(_path)
@@ -213,6 +218,23 @@ func _test_quiet_only_after_own_talk() -> void:
 	_expect(not main.dialogue.visible, "when nothing has changed, the press after the last line still begins nothing")
 
 
+## Somebody who keeps silent at first talks the next time: the next press is for them at once,
+## not for somebody else nearby while they keep quiet.
+func _test_silent_first() -> void:
+	var town: WorldFeature = world.get_node("TownWater")
+	world.place_player(town.place_of(&"porter") + Vector2(0, 30))
+	world.player.face("up")
+	await _frames(2)
+	await _press(KEY_F)
+	var silence := Remembrance.silence_of(&"porter", main.session)
+	_expect(main.dialogue.visible and main.dialogue._message.text == silence, "the porter keeps silent at first: %s" % main.dialogue._message.text)
+	await _talk()
+	_expect(world.mark_place() == WorldArt.over_person(town.place_of(&"porter")), "then the porter has the mark at once: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(main.dialogue.visible and main.dialogue._speaker.text == "Porter", "and talks at the next press: %s" % main.dialogue._speaker.text)
+	await _talk()
+
+
 ## From every bank from which the snag in turn is within reach, it answers, not the reeds
 ## and not the stones.
 func _test_pool(stage: int) -> void:
@@ -247,9 +269,11 @@ func _test_pool(stage: int) -> void:
 	_expect(pool._working and not main.dialogue.visible, "stage %d: from the near bank the snag is worked" % stage)
 
 
-func _start(snags := 0) -> void:
+func _start(snags := 0, path := "") -> void:
 	main = load("res://src/main/main.tscn").instantiate()
 	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	if not path.is_empty():
+		PathDecision.make(main.session.world_state, path)
 	if snags > 0:
 		main.session.world_state.set_fact(Pool.SNAGS_CLEARED, snags)
 	main.save_store = SaveStore.new(_path)

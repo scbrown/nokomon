@@ -312,6 +312,12 @@ func _rests(who: Object, id: StringName) -> bool:
 	return player.position.distance_to(_talked_at) <= STEP
 
 
+## Whoever talks now has more to say the next time, as somebody who keeps silent at first:
+## then they answer the next press at once, not only a moment later.
+func has_more_to_say() -> void:
+	_talk_open = false
+
+
 ## A talk opens: the one the press has just begun, or the next part of it.
 func _begin_talk() -> void:
 	var now := Engine.get_process_frames()

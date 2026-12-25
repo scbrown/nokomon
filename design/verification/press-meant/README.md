@@ -79,6 +79,42 @@ was red on the game before the repair and is green after it.
    The browser build could not be made on this computer, so it was not measured there; the
    story play workflow plays it.
 
+## After the story play
+
+The story played by itself stopped at the end of the jetty, on Linux and in the browser, while
+main went through. Every later failure followed from that one.
+
+- **across** (hits a player). On the jetty the pond talks first ("no way over"), then the
+  familiar learns to swim, a talk the game begins by itself. Its end refreshed the quiet
+  moment of whoever had answered the press before, the pond, so the first press after the
+  lesson was swallowed without a sign (`ExplorationWorld._end_talk()`), although the pond had
+  something new to offer: the line goes over now. Now only the end of the talk that the press
+  began starts the quiet moment (`_begin_talk()` and `_end_talk()` in
+  `src/world/exploration_world.gd`), and any fact that changes afterwards ends it. Red before:
+  `tests/test_press_meant.gd` "after a talk he did not begin, Corin has the mark: (inf, inf)"
+  and "once something has changed, Corin has the mark at once: (inf, inf)". The press after
+  the last line of a talk still begins nothing.
+- **homeward, night, graves, rain, fitting, pool_life, boulder, corin, hollow, farms, save**:
+  the player was left on the near side of the pond, and every step after it went from there.
+  Played again from a new game on this computer, all of them are done.
+- **through_decide, around_decide** ("it is ''") and **lane_work** ("The old cart does not
+  answer"): the gate asks its question, and the farmhand speaks of a lane, only once the water
+  has been decided (`PathDecision.is_open()`), and that step was not reached. Played from a
+  save after the story, the gate and the cart answer the first press, on main and on this
+  branch alike. Not the nearest one answering, and not the choice that waits for a pause.
+- **decide_other** ("the sluice does not answer"): it begins from the save before the water
+  decision, which was never made.
+
+Once the line went over, one step failed on both, **through_town** ("the porter says nothing
+about it"), and it hits a player too. After the path through the farms the porter keeps
+silent at first and talks the next time (`Remembrance.keeps_silent()`). The press after his
+silence was for somebody else: he kept quiet for the moment after a talk, and the dig spot
+by the bread stall answered instead, again and again as the player pressed. Now whoever
+keeps silent at first answers the next press at once (`ExplorationWorld.has_more_to_say()`).
+Red before: `tests/test_press_meant.gd` "then the porter has the mark at once: (inf, inf)" and
+"and talks at the next press". The same holds for the farm folk and the milliner, who keep
+silent in the same way.
+
 ## Not tried
 
 The story play in the exported web or Linux build: the build needs export templates that

@@ -84,7 +84,12 @@ a button:
   just talked is known by who they are, not by where their mark hangs, which moves when they
   walk: a feature that holds several people, such as the farm folk, names the one at a place
   in `answerer(place)`, so that a neighbour of the same feature answers at once. Without it the
-  feature itself is the one, so the reeds and the snag of the pool rest together.
+  feature itself is the one, so the reeds and the snag of the pool rest together. Only the
+  end of the talk that the press began starts that moment, not a talk that the game begins
+  by itself afterwards (the familiar learning to swim on the jetty), and any change in the
+  world's facts ends it, because then they may have something new to say. Whoever keeps
+  silent at first and talks the next time (see `Remembrance.keeps_silent()`) has no such
+  moment: `ExplorationWorld.has_more_to_say()`.
 - The player stays 60 units below the upper edge of the world and of the farms, so that
   their head stays in the picture. At the sides they may walk to the edge, where the ways
   out are.

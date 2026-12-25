@@ -177,6 +177,8 @@ func keeps_silent(id: StringName) -> bool:
 	_was_silent[_key(id)] = session.clock.day
 	_look(id, 2 * _place_of(id) - world.player.position)
 	dialogue.say("", [silence])
+	# They talk the next time, so the next press is for them at once.
+	world.has_more_to_say()
 	return true
 
 
