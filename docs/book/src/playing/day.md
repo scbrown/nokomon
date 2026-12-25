@@ -6,9 +6,9 @@ as slowly as you like.
 
 | Day | Evening |
 | --- | --- |
-| ![Brassleaf by day](../../../../design/verification/time-and-weather/brassleaf-day.png) | ![Brassleaf in the evening](../../../../design/verification/time-and-weather/brassleaf-evening.png) |
+| ![Brassleaf by day](https://scbrown.github.io/nokomon/shown/town-day.png) | ![Brassleaf in the evening](https://scbrown.github.io/nokomon/shown/town-evening.png) |
 | **Night** | **Rain** |
-| ![Brassleaf at night](../../../../design/verification/time-and-weather/brassleaf-night.png) | ![Brassleaf in the rain](../../../../design/verification/time-and-weather/brassleaf-rain.png) |
+| ![Brassleaf at night](https://scbrown.github.io/nokomon/shown/town-night.png) | ![Brassleaf in the rain](https://scbrown.github.io/nokomon/shown/town-rain.png) |
 
 - **People go home** in the evening and when it rains. A lit window means that somebody is
   there. Knock at the door, and they say what they would say outside.

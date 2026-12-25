@@ -689,6 +689,8 @@ class Room:
             address = self.open_pull_request(copy, branch, title, body)
             kept, more = {"kept_in": address}, {"pull_request": address}
         except keeping.NoAccount as missing:
+            # GitHub does not have these commits, so nobody could see pictures of them there. They are in the file.
+            body = keeping.body_of(wanted, [], tests, "", main, copy.head)
             file = keeping.write_patch(copy, main, self.home / "patches" / f"{branch}.patch", title, body)
             numbers = " ".join(str(change["number"]) for change in wanted)
             kept = {"kept_in": str(file), "only_file": True}

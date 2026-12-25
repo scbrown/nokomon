@@ -83,6 +83,8 @@ class BookTests(unittest.TestCase):
                 name = page.relative_to(SRC).as_posix()
                 built = without_code(book_links.corrected(name, page.read_text()))
                 for target in re.findall(r"\]\(([^)\s]+)\)", built):
+                    if target.removeprefix("../" * len(Path(name).parts)).startswith("shown/"):
+                        continue  # It lies beside the book; tests/test_shown.py knows these.
                     if not re.match(r"https?:|data:image/|#", target):
                         file = Path(os.path.normpath(page.parent / target.partition("#")[0]))
                         self.assertTrue(file.is_relative_to(SRC), f"{target} is not in the built book")

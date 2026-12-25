@@ -39,6 +39,9 @@
 # Making it
 
 - [Making it](making/README.md)
+- [Open, test and build](making/build.md)
+  - [Try one part alone](making/one-part.md)
+  - [Where every picture comes from](making/pictures.md)
 - [How to make one more](making/one-more.md)
   - [A new creature](making/new-creature.md)
 - [The story in one play-through](making/story.md)
