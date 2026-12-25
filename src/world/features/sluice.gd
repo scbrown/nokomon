@@ -120,6 +120,7 @@ func _is_at_roots(player_position: Vector2) -> bool:
 
 func _decide() -> void:
 	await dialogue.say(SPEAKER, EXPLANATION)
+	await _remember_proposals()
 	var picked := await dialogue.choose(QUESTION, ["To the town", "Back to the pool", "Leave it for now"])
 	if picked == 2:
 		return
@@ -130,6 +131,14 @@ func _decide() -> void:
 	session.world_state.set_fact(WaterDecision.FACT, goes_to)
 	session.save()
 	await _react(goes_to)
+
+
+## What was proposed for an answer that is not among these, and which of them comes nearest.
+func _remember_proposals() -> void:
+	var answers: Array[String] = [WaterDecision.TOWN, WaterDecision.POOL]
+	var remembered := Proposals.at_deciding(Proposals.WATER, answers, session.world_state)
+	if not remembered.is_empty():
+		await dialogue.say("", remembered)
 
 
 func _react(goes_to: String) -> void:

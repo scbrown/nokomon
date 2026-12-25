@@ -251,6 +251,65 @@ func _test_five_decisions() -> void:
 			await _resize(before)
 			await _resize(size)
 			_check(_main.journal, "journal, five decisions, after %s" % before)
+	# The caps are still open with all five made, and what the groups proposed for them is heard.
+	await _test_heard_of([Proposals.HOLLOW], "five decisions and the caps heard of")
+	# Or the old path is open beside the caps, and both questions share the right page.
+	_main.session.world_state.set_fact(PathDecision.FACT, PathDecision.UNDECIDED)
+	await _test_heard_of([Proposals.PATH, Proposals.HOLLOW], "four decisions, the path and the caps heard of")
+	# With the answers whose prices are the longest.
+	_main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.POOL)
+	_main.session.world_state.set_fact(PathDecision.FACT, PathDecision.AROUND)
+	await _test_heard_of([Proposals.HOLLOW], "five decisions with long prices and the caps heard of")
+	# The caps decided before the old path, which is still open.
+	_main.session.world_state.set_fact(PathDecision.FACT, PathDecision.UNDECIDED)
+	_main.session.world_state.set_fact(HollowDecision.FACT, HollowDecision.LEFT)
+	await _test_heard_of([Proposals.PATH], "five decisions with the caps and the path heard of")
+	_main.session.world_state.set_fact(HollowDecision.FACT, HollowDecision.UNDECIDED)
+	_main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
+	_main.session.world_state.set_fact(PathDecision.FACT, PathDecision.THROUGH)
+
+
+## The page of decisions while all that the groups proposed for `open` is heard, also on a desktop.
+func _test_heard_of(open: Array[StringName], what: String) -> void:
+	var facts := _main.session.world_state
+	for decision in open:
+		for group: StringName in Proposals.ALL[decision]:
+			facts.set_fact(Proposals._heard(decision, group), true)
+	_expect(Proposals.open_questions(facts) == open, "%s: open and heard of" % what)
+	# The same page again would not be written anew.
+	_main.journal.turn_to(_main.journal._places_page())
+	_main.journal.turn_to(_main.journal._decisions_page())
+	await _settle()
+	for size: Vector2i in SIZES + [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		for before: Vector2i in [Vector2i(size.y, size.x), size - Vector2i(0, 40)]:
+			await _resize(before)
+			await _resize(size)
+			_check(_main.journal, "journal, %s, after %s" % [what, before])
+			_expect_beside_arrows("journal, %s" % what)
+			_expect(_decided_on_page() == _main.session.journal.decisions().size(), "%s: nothing decided is gone at %s" % [what, size])
+	for decision in open:
+		for group: StringName in Proposals.ALL[decision]:
+			facts.set_fact(Proposals._heard(decision, group), false)
+
+
+## The arrows to turn the page cover no words.
+func _expect_beside_arrows(what: String) -> void:
+	for arrow: TextureRect in _main.journal._arrows:
+		if not arrow.is_visible_in_tree():
+			continue
+		for label: Label in _main.journal.find_children("*", "Label", true, false):
+			if label.is_visible_in_tree() and not label.text.is_empty():
+				_expect(not arrow.get_global_rect().intersects(label.get_global_rect()), "%s: an arrow covers '%s'" % [what, label.text])
+
+
+## How many decisions are written on the open page, with their title and their price.
+func _decided_on_page() -> int:
+	var words := " ".join(_main.journal.find_children("*", "Label", true, false).filter(
+		func(label: Label) -> bool: return label.is_visible_in_tree()
+	).map(func(label: Label) -> String: return label.text))
+	return _main.session.journal.decisions().filter(
+		func(decision: DecisionDefinition) -> bool: return decision.title in words and decision.price in words
+	).size()
 
 
 ## The paper shows who is chosen, large, above the words about them.

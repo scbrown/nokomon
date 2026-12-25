@@ -215,8 +215,12 @@ func _hear_everyone(main: Main) -> Array[String]:
 	var lines: Array[String] = []
 	for id: String in PEOPLE:
 		var heard := await _talk(main, PEOPLE[id])
-		# Once there is something to remember they begin with that, see Remembrance.
-		var remembers := Remembrance.is_told(StringName(id.to_lower()), main.session)
+		# Once there is something to remember they begin with that, see Remembrance, and so does
+		# whoever speaks for what their group proposes, see Proposals.
+		var who := StringName(id.to_lower())
+		var remembers := Remembrance.is_told(who, main.session) or Proposals.DECISIONS.any(
+			func(decision: StringName) -> bool: return not Proposals.groups_of(who, decision).is_empty()
+		)
 		_expect(heard.size() == 1 or (heard.size() > 1 and remembers), "%s says one line: %s" % [id, heard])
 		lines.append(heard[-1] if not heard.is_empty() else "")
 	return lines

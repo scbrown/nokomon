@@ -51,6 +51,8 @@ const READING_SPEED := 30.0
 ## One press too many while the text plays chooses nothing: a menu that opens after it
 ## takes no confirming press for so long.
 const SETTLE_SECONDS := 0.25
+## Asked when one of the player's own has fainted.
+const QUESTION := "Who comes in next?"
 ## In the lower right corner of the lines: which key goes on.
 const SIGN_WIDTH := 48.0
 ## The frame has a leaf in that corner.
@@ -586,22 +588,23 @@ func _open_party() -> void:
 	present.grab_focus()
 
 
-## After a faint somebody has to come in, so there is no way back.
+## After a faint somebody has to come in, so there is no way back. The question is only
+## words: whoever taps it would think the game does not answer.
 func _open_replacements() -> void:
 	_open_menu(_open_replacements)
-	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted())
-	var question := BattleArt.frame(menu, "card_opponent", _layout.back)
-	BattleArt.text(question, "Who comes in next?", Vector2(14, 15), BattleArt.CREAM)
+	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted(), _layout.asked_step)
+	var question := BattleArt.text(menu, QUESTION, _layout.question.position, BattleArt.CREAM, _layout.question.size)
+	question.name = "Question"
 
 
-## The whole party, at most six. Only those for whom `can_enter` is true can be
-## chosen, and the first of them gets the focus.
-func _add_party(can_enter: Callable) -> void:
+## The whole party, at most six, `lower` further down. Only those for whom `can_enter` is
+## true can be chosen, and the first of them gets the focus.
+func _add_party(can_enter: Callable, lower := 0.0) -> void:
 	var first: BattleButton
 	for index in _parties[PLAYER].size():
 		var creature: CreatureInstance = _parties[PLAYER][index]
 		var place := _layout.friend
-		place.position += _layout.friend_step * Vector2(index % 2, index / 2)
+		place.position += _layout.friend_step * Vector2(index % 2, index / 2) + Vector2(0, lower)
 		var button := _add_button("Party%d" % index, "switch", place, can_enter.call(index))
 		_fill_party_button(button.content, creature)
 		button.pressed.connect(func() -> void: _chosen.emit(BattleAction.switch_to(index)))
