@@ -1918,15 +1918,26 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	# Somebody who comes over to the player may answer first.
-	for attempt in 3:
+	# Below him lies the burrow, which answers from farther away. So from above first.
+	var corin := _person("Rival")
+	var is_met := false
+	for side: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
 		hands.answers = [Rival.ANSWERS[1], "Become a"]
-		if not await hands.use(_person("Rival"), Rival.REACH):
-			return "Corin does not answer"
+		var spot := corin + side * Rival.REACH * 0.5
+		if hands.finder.is_solid(spot) or not await hands.walk_to(spot, 8.0):
+			continue
+		if not await hands.until(hands.sees_mark, 0.2):
+			continue
+		await hands.press(KEY_F)
+		if not await hands.until(func() -> bool: return not hands.is_free(), 0.5):
+			continue
+		is_met = true
 		await player.take("meeting")
 		await hands.finish_talking(900.0)
 		if player.battles.size() > count:
 			break
+	if not is_met:
+		return "Corin does not answer"
 	if player.battles.size() == count:
 		return "there was no battle"
 	# After a defeat this leads out of the clinic, where the game would save another place.
