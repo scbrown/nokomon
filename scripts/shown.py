@@ -70,6 +70,10 @@ STILLS = {
         "start-menu": "1-start-first-time.png", "start-continue": "2-start-continue.png",
         "water-town": "7-closing-town-brassleaf.png", "water-pool": "8-closing-pool-pool.png",
     },
+    ("capture_hollow",): {
+        "caps-before": "caps-before-1280x720.png", "caps-light": "caps-light-1280x720.png",
+        "caps-left": "caps-left-1280x720.png", "caps-sleep": "caps-sleep-1280x720.png",
+    },
     ("capture_moving", "lesson"): {"boulder": "5-together.png"},
     ("capture_old_path",): {
         "herd-before": "herd-before-dusk.png", "herd-through": "herd-through-dusk.png",
