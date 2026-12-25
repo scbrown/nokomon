@@ -35,13 +35,14 @@ class ShownTests(unittest.TestCase):
                 self.assertRegex(picture, rf"^({re.escape(shown.ADDRESS)}|docs/book/src/pictures/|https://img\.shields\.io/|.*/badge\.svg$)")
 
     def test_no_page_has_a_picture_of_another_time(self):
-        """What lies in design/verification/ shows the game as it was then. A page that says so may link to it."""
+        """What lies in design/verification/ shows the game as it was then: proof for the pages about how it is made."""
         for page in PAGES[1:]:
+            if page.parent.name == "making":
+                continue
             text = page.read_text()
             for picture in re.findall(r'<img[^>]* src="([^"]+)"', text) + re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text):
                 with self.subTest(page=page.relative_to(ROOT).as_posix(), picture=picture):
-                    if not picture.endswith("sound/calls.png"):  # A picture of sounds, and not of the game.
-                        self.assertNotIn("design/verification/", picture)
+                    self.assertNotIn("design/verification/", picture)
 
     def test_every_moving_picture_says_what_it_shows(self):
         for page in PAGES[1:]:
