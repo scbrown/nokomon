@@ -51,9 +51,10 @@ func _test_when_he_asks() -> void:
 	_expect(FullMatch.asks_today(world_state, 8), "and again on another day")
 	world_state.set_fact(FullMatch.WON, true)
 	_expect(not FullMatch.asks_today(world_state, 9), "never again once it is won")
-	world_state.set_fact(FullMatch.ASKED_DAY, "a damaged save")
-	world_state.set_fact(FullMatch.WON, false)
-	_expect(FullMatch.asks_today(world_state, 9), "a damaged day counts as never asked")
+	var damaged := world_state.encode()
+	damaged[String(FullMatch.ASKED_DAY)] = "a damaged save"
+	damaged[String(FullMatch.WON)] = false
+	_expect(FullMatch.asks_today(WorldState.decode(damaged), 9), "a damaged day counts as never asked")
 
 
 func _test_lineup() -> void:
