@@ -115,8 +115,263 @@ metadata:{points:{head:[9,21],neck:[13,24]}},regions:{
   cheek:{rect:[9,27,1,1],z:17},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Playful: it crouches like a kitten that is about to pounce, the nose near the ground and the back
+// end in the air, and wiggles it. That rubs the quills, which lean back and whip after it, until
+// one spark runs over them. The loop is long enough that it comes less than twice a second.
+// The first frame and stance_3 are the two of the calm loop, without a spark.
+// Ready, the nose down.
+{type:'sprite',name:'sparchin_stance_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_windup',
+metadata:{points:{head:[11,16],neck:[13,24]}},regions:{
+  spines:{polygon:[[10,18],[12,9],[14,16],[18,5],[19,13],[24,2],[24,12],[29,5],[27,13],[30,11],[28,17],[30,18],[27,22],[26,25],[20,25],[14,26],[10,26]],z:7},
+  tips:{points:[[12,9],[12,10],[18,5],[18,6],[24,2],[24,3],[29,5],[29,6],[30,11],[29,12],[30,18],[29,19]],z:9},
+  spines_light:{union:[{line:[[12,12],[12,21]]},{line:[[17,8],[16,19]]},{line:[[23,6],[20,18]]},{line:[[28,8],[24,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[26,25],[27,21],[25,17],[21,21],[14,23],[12,26],[20,25]]},{line:[[18,10],[17,16]]},{line:[[24,7],[22,15]]},{line:[[28,9],[26,14]]},{line:[[29,12],[26,17]]},{line:[[29,19],[26,20]]}],z:8},
+  face:{union:[{ellipse:[10,21,5,4]},{polygon:[[2,25],[5,20],[9,17],[13,18],[12,25],[4,26]]}],z:12},
+  face_shadow:{union:[{rect:[5,25,8,1]},{rect:[13,22,2,2]}],z:13},
+  ear:{union:[{rect:[13,17,3,2]},{rect:[14,16,1,4]}],z:15},
+  eye:{union:[{rect:[7,20,3,2]},{points:[[6,18],[7,19],[8,19]]}],z:16},
+  eye_glint:{points:[[7,20]],z:17},
+  nose:{rect:[1,24,2,2],z:16},
+  mouth:{rect:[6,24,2,1],z:16},
+  cheek:{rect:[11,23,2,1],z:16},
+  foot:{union:[{polygon:[[5,27],[9,26],[10,28],[4,28]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[8,28,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+// The back end swings one way, and the quills stay behind.
+{type:'sprite',name:'sparchin_stance_1',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[11,16],neck:[13,24]}},regions:{
+  spines:{polygon:[[10,18],[11,10],[14,16],[16,6],[20,14],[22,4],[25,13],[28,7],[28,14],[30,12],[29,18],[30,19],[28,22],[27,25],[21,25],[14,26],[10,26]],z:7},
+  tips:{points:[[11,10],[11,11],[16,6],[16,7],[22,4],[22,5],[28,7],[28,8],[30,12],[30,13],[30,19],[29,20]],z:9},
+  spines_light:{union:[{line:[[11,12],[12,20]]},{line:[[16,9],[18,20]]},{line:[[22,7],[23,18]]},{line:[[27,9],[26,17]]}],z:8},
+  spines_shadow:{union:[{polygon:[[27,25],[28,21],[26,17],[22,21],[14,23],[12,26],[21,25]]},{line:[[17,10],[18,17]]},{line:[[23,9],[24,15]]},{line:[[28,10],[27,15]]},{line:[[29,13],[28,18]]},{line:[[29,19],[28,20]]}],z:8},
+  face:{union:[{ellipse:[10,21,5,4]},{polygon:[[2,25],[5,20],[9,17],[13,18],[12,25],[4,26]]}],z:12},
+  face_shadow:{union:[{rect:[5,25,8,1]},{rect:[13,22,2,2]}],z:13},
+  ear:{union:[{rect:[13,17,3,2]},{rect:[14,16,1,4]}],z:15},
+  eye:{union:[{rect:[7,20,3,2]},{points:[[6,18],[7,19],[8,19]]}],z:16},
+  eye_glint:{points:[[7,20]],z:17},
+  nose:{rect:[1,24,2,2],z:16},
+  mouth:{rect:[6,24,2,1],z:16},
+  cheek:{rect:[11,23,2,1],z:16},
+  foot:{union:[{polygon:[[5,27],[9,26],[10,28],[4,28]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[8,28,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+// Then the other way, and a spark runs over the tips.
+{type:'sprite',name:'sparchin_stance_2',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[10,17],neck:[12,25]}},regions:{
+  spines:{polygon:[[10,18],[13,9],[13,16],[19,5],[18,12],[25,1],[22,11],[29,4],[25,12],[29,10],[26,16],[28,17],[25,22],[24,25],[18,25],[13,26],[9,26]],z:7},
+  tips:{points:[[13,9],[13,10],[19,5],[19,6],[25,1],[25,2],[29,4],[28,5],[29,10],[28,11],[28,17],[27,18]],z:9},
+  spines_light:{union:[{line:[[12,12],[11,21]]},{line:[[18,8],[14,18]]},{line:[[23,5],[18,17]]},{line:[[27,7],[21,15]]}],z:8},
+  spines_shadow:{union:[{polygon:[[24,25],[25,21],[23,17],[19,21],[13,23],[11,26],[18,25]]},{line:[[18,10],[16,16]]},{line:[[23,6],[20,14]]},{line:[[27,8],[23,13]]},{line:[[28,11],[24,16]]},{line:[[27,18],[24,20]]}],z:8},
+  face:{union:[{ellipse:[9,22,5,4]},{polygon:[[1,26],[4,21],[8,18],[12,19],[11,26],[3,27]]}],z:12},
+  face_shadow:{union:[{rect:[4,26,8,1]},{rect:[12,23,2,2]}],z:13},
+  ear:{union:[{rect:[12,18,3,2]},{rect:[13,17,1,4]}],z:15},
+  eye:{union:[{rect:[6,21,3,2]},{points:[[5,19],[6,20],[7,20]]}],z:16},
+  eye_glint:{points:[[6,21]],z:17},
+  nose:{rect:[0,25,2,2],z:16},
+  mouth:{rect:[5,25,2,1],z:16},
+  cheek:{rect:[10,24,2,1],z:16},
+  foot:{union:[{polygon:[[4,27],[8,26],[9,28],[3,28]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[7,28,2,1]},{rect:[24,27,2,2]}],z:15},
+  spark:{line:[[12,15],[15,12],[17,15],[20,10],[22,13],[25,9],[26,13]],z:10},
+}}
+// It pats the ground, and the quills settle.
+{type:'sprite',name:'sparchin_stance_3',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[11,15],neck:[13,23]}},regions:{
+  spines:{polygon:[[10,18],[11,10],[14,16],[17,6],[18,13],[22,3],[23,12],[27,6],[26,13],[29,11],[27,17],[29,18],[26,22],[25,25],[19,25],[14,26],[10,26]],z:7},
+  tips:{points:[[11,10],[11,11],[17,6],[17,7],[22,3],[22,4],[27,6],[27,7],[29,11],[28,12],[29,18],[28,19]],z:9},
+  spines_light:{union:[{line:[[11,12],[12,20]]},{line:[[17,9],[16,19]]},{line:[[21,6],[20,17]]},{line:[[26,8],[23,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[25,25],[26,21],[24,17],[20,21],[14,23],[12,26],[19,25]]},{line:[[17,10],[17,16]]},{line:[[22,8],[21,14]]},{line:[[27,9],[25,14]]},{line:[[28,12],[25,17]]},{line:[[28,19],[25,20]]}],z:8},
+  face:{union:[{ellipse:[10,20,5,4]},{polygon:[[2,24],[5,19],[9,16],[13,17],[12,24],[4,25]]}],z:12},
+  face_shadow:{union:[{rect:[5,24,8,1]},{rect:[13,21,2,2]}],z:13},
+  ear:{union:[{rect:[13,16,3,2]},{rect:[14,15,1,4]}],z:15},
+  eye:{union:[{rect:[7,19,3,2]},{points:[[6,17],[7,18],[8,18]]}],z:16},
+  eye_glint:{points:[[7,19]],z:17},
+  nose:{rect:[1,23,2,2],z:16},
+  mouth:{rect:[6,23,2,1],z:16},
+  cheek:{rect:[11,22,2,1],z:16},
+  foot:{union:[{polygon:[[5,26],[9,25],[10,27],[4,27]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[8,27,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+
+// --- Between the key frames ---
+// Draws the nose in, and the quills come forward over it.
+{type:'sprite',name:'sparchin_windup_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[12,17],neck:[14,25]}},regions:{
+  spines:{polygon:[[9,18],[8,12],[12,15],[14,7],[18,13],[22,5],[23,12],[28,8],[26,15],[30,14],[28,20],[30,22],[29,25],[27,27],[11,27]],z:7},
+  tips:{points:[[8,12],[9,13],[14,7],[14,8],[22,5],[22,6],[28,8],[27,9],[30,14],[29,15],[30,22],[29,22]],z:9},
+  spines_light:{union:[{line:[[9,14],[12,19]]},{line:[[14,9],[16,18]]},{line:[[21,8],[20,16]]},{line:[[27,10],[23,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[26,25],[27,21],[25,17],[21,21],[14,23],[12,26],[20,25]]},{line:[[15,10],[16,15]]},{line:[[22,9],[21,14]]},{line:[[27,11],[25,15]]},{line:[[29,15],[26,19]]},{line:[[29,22],[28,23]]}],z:8},
+  face:{union:[{ellipse:[11,22,5,4]},{polygon:[[3,26],[6,21],[10,18],[14,19],[13,26],[5,27]]}],z:12},
+  face_shadow:{union:[{rect:[6,26,8,1]},{rect:[14,23,2,2]}],z:13},
+  ear:{union:[{rect:[14,18,3,2]},{rect:[15,17,1,4]}],z:15},
+  eye:{union:[{rect:[8,21,3,2]},{points:[[7,19],[8,20],[9,20]]}],z:16},
+  eye_glint:{points:[[8,21]],z:17},
+  nose:{rect:[2,25,2,2],z:16},
+  mouth:{rect:[7,25,2,1],z:16},
+  cheek:{rect:[12,24,2,1],z:16},
+  foot:{union:[{rect:[8,27,4,2]},{rect:[20,27,6,2]}],z:14},
+  foot_shadow:{union:[{rect:[11,28,1,1]},{rect:[24,28,2,1]}],z:15},
+}}
+// Curled up as tight as it can.
+{type:'sprite',name:'sparchin_windup_2',size:[32,32],palette:'sparchin_poses',extends:'sparchin_windup',
+metadata:{points:{head:[12,18],neck:[14,26]}},translate:{by:[2,1],regions:['face','face_shadow','ear','eye','eye_glint','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[8,21],[3,17],[9,17],[7,10],[13,14],[15,7],[20,12],[24,8],[26,15],[29,14],[28,20],[30,23],[28,27],[10,27]],z:7},
+  tips:{points:[[3,17],[4,17],[7,10],[8,11],[15,7],[15,8],[24,8],[24,9],[29,14],[28,15],[30,23],[29,23]],z:9},
+  spines_light:{union:[{line:[[5,18],[11,20]]},{line:[[8,12],[13,18]]},{line:[[16,9],[17,16]]},{line:[[24,10],[22,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[26,25],[27,21],[25,17],[21,21],[14,23],[12,26],[20,25]]},{line:[[10,13],[13,17]]},{line:[[17,10],[18,14]]},{line:[[25,11],[24,15]]},{line:[[28,15],[26,19]]},{line:[[29,23],[27,24]]}],z:8},
+  foot:{rect:[21,27,5,2],z:14},
+  foot_shadow:{rect:[24,28,2,1],z:15},
+}}
+// Begins to roll.
+{type:'sprite',name:'sparchin_strike_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_strike',
+metadata:{points:{head:[10,13],neck:[10,20]}},translate:{by:[-1,-3],regions:['face','face_shadow','eye','eye_glint','nose','foot','foot_shadow']},regions:{
+  spines:{polygon:[[20,8],[26,9],[24,12],[29,16],[24,17],[26,23],[22,22],[20,27],[17,25],[13,28],[12,24],[6,23],[8,20],[3,16],[8,15],[6,9],[10,10],[12,5],[15,7],[19,4]],z:7},
+  tips:{points:[[26,9],[24,10],[29,16],[27,16],[26,23],[24,22],[20,27],[19,25],[13,28],[13,26],[6,23],[8,22],[3,16],[5,16],[6,9],[8,10],[12,5],[13,7],[19,4],[19,6]],z:9},
+  spines_light:{union:[{line:[[23,9],[19,11]]},{line:[[12,7],[12,11]]},{line:[[18,6],[16,10]]}],z:8},
+  spines_shadow:{union:[{base:{circle:[16,16,8]},subtract:[{circle:[13,13,9]}]},{line:[[26,14],[22,13]]},{line:[[25,21],[22,17]]},{line:[[20,25],[20,21]]},{line:[[14,26],[16,22]]},{line:[[9,23],[13,21]]},{line:[[6,18],[10,19]]},{line:[[7,11],[10,15]]}],z:8},
+}}
+// Unrolls in the air and puts out its feet.
+{type:'sprite',name:'sparchin_back_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[11,14],neck:[13,23]}},regions:{
+  spines:{polygon:[[8,16],[7,8],[12,11],[14,4],[18,10],[22,4],[24,12],[28,9],[26,16],[30,16],[27,20],[29,23],[26,26],[12,26]],z:7},
+  tips:{points:[[7,8],[8,9],[14,4],[14,5],[22,4],[22,5],[28,9],[27,10],[30,16],[29,17],[29,23],[28,23]],z:9},
+  spines_light:{union:[{line:[[8,10],[12,16]]},{line:[[14,6],[16,14]]},{line:[[22,6],[20,14]]},{line:[[27,11],[24,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[26,25],[27,21],[25,17],[21,21],[14,23],[12,26],[20,25]]},{line:[[15,7],[16,12]]},{line:[[23,8],[22,12]]},{line:[[27,12],[25,15]]},{line:[[29,17],[25,19]]},{line:[[28,23],[25,23]]}],z:8},
+  face:{union:[{ellipse:[10,19,5,4]},{polygon:[[2,23],[5,18],[9,15],[13,16],[12,23],[4,24]]}],z:12},
+  face_shadow:{union:[{rect:[5,23,8,1]},{rect:[13,20,2,2]}],z:13},
+  ear:{union:[{rect:[13,15,3,2]},{rect:[14,14,1,4]}],z:15},
+  eye:{union:[{rect:[7,18,3,2]},{points:[[6,16],[7,17],[8,17]]}],z:16},
+  eye_glint:{points:[[7,18]],z:17},
+  nose:{rect:[1,22,2,2],z:16},
+  mouth:{rect:[6,22,2,1],z:16},
+  cheek:{rect:[11,21,2,1],z:16},
+  foot:{union:[{polygon:[[4,24],[9,23],[11,25],[7,27],[4,26]]},{polygon:[[18,25],[23,25],[24,28],[18,28]]}],z:14},
+  foot_shadow:{union:[{line:[[7,26],[10,25]]},{rect:[21,27,2,2]}],z:15},
+}}
+// Lands on its front feet, and the quills swing on.
+{type:'sprite',name:'sparchin_back_1',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[10,17],neck:[12,25]}},regions:{
+  spines:{polygon:[[10,18],[11,10],[14,17],[16,7],[18,14],[21,4],[23,14],[26,8],[26,15],[28,13],[27,19],[29,20],[26,22],[25,25],[19,25],[14,26],[10,26]],z:7},
+  tips:{points:[[11,10],[11,11],[16,7],[16,8],[21,4],[21,5],[26,8],[26,9],[28,13],[28,14],[29,20],[28,20]],z:9},
+  spines_light:{union:[{line:[[11,13],[12,21]]},{line:[[16,10],[16,20]]},{line:[[21,8],[20,19]]},{line:[[25,10],[24,18]]}],z:8},
+  spines_shadow:{union:[{polygon:[[25,25],[26,21],[24,17],[20,21],[14,23],[12,26],[19,25]]},{line:[[17,11],[17,17]]},{line:[[22,9],[21,16]]},{line:[[26,11],[25,16]]},{line:[[27,14],[26,19]]},{line:[[28,20],[25,21]]}],z:8},
+  face:{union:[{ellipse:[9,22,5,4]},{polygon:[[1,26],[4,21],[8,18],[12,19],[11,26],[3,27]]}],z:12},
+  face_shadow:{union:[{rect:[4,26,8,1]},{rect:[12,23,2,2]}],z:13},
+  ear:{union:[{rect:[12,18,3,2]},{rect:[13,17,1,4]}],z:15},
+  eye:{union:[{rect:[6,21,3,2]},{points:[[5,19],[6,20],[7,20]]}],z:16},
+  eye_glint:{points:[[6,21]],z:17},
+  nose:{rect:[0,25,2,2],z:16},
+  mouth:{rect:[5,25,2,1],z:16},
+  cheek:{rect:[10,24,2,1],z:16},
+  foot:{union:[{polygon:[[4,27],[8,26],[9,28],[3,28]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[7,28,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+// Every quill goes up with fright.
+{type:'sprite',name:'sparchin_hit_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[12,13],neck:[14,21]}},regions:{
+  spines:{polygon:[[9,16],[8,9],[13,13],[14,3],[18,11],[21,1],[23,11],[27,3],[27,12],[30,9],[28,17],[30,16],[27,22],[26,25],[20,25],[14,26],[10,26]],z:7},
+  tips:{points:[[8,9],[9,10],[14,3],[14,4],[21,1],[21,2],[27,3],[27,4],[30,9],[30,10],[30,16],[29,17]],z:9},
+  spines_light:{union:[{line:[[9,11],[12,17]]},{line:[[15,6],[16,16]]},{line:[[21,4],[20,16]]},{line:[[26,6],[24,16]]}],z:8},
+  spines_shadow:{union:[{polygon:[[26,25],[27,21],[25,17],[21,21],[14,23],[12,26],[20,25]]},{line:[[16,8],[17,14]]},{line:[[22,6],[21,13]]},{line:[[27,7],[26,13]]},{line:[[29,11],[26,17]]},{line:[[29,17],[26,21]]}],z:8},
+  face:{union:[{ellipse:[11,19,5,4]},{polygon:[[3,23],[6,18],[10,15],[14,16],[13,23],[5,24]]}],z:12},
+  face_shadow:{union:[{rect:[6,23,8,1]},{rect:[14,20,2,2]}],z:13},
+  ear:{union:[{rect:[14,15,3,2]},{rect:[15,14,1,4]}],z:15},
+  eye:{rect:[8,17,3,3],z:16},
+  eye_glint:{points:[[8,17]],z:17},
+  nose:{rect:[2,22,2,2],z:16},
+  mouth:{rect:[7,22,2,1],z:16},
+  cheek:{rect:[12,21,2,1],z:16},
+  foot:{union:[{polygon:[[6,27],[10,26],[11,28],[5,28]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[9,28,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+// Tips forward again and shakes itself.
+{type:'sprite',name:'sparchin_hit_2',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[12,14],neck:[14,22]}},regions:{
+  spines:{polygon:[[10,18],[13,10],[14,16],[20,6],[20,14],[27,4],[25,13],[30,7],[28,14],[30,12],[29,18],[30,19],[28,22],[27,25],[21,25],[14,26],[10,26]],z:7},
+  tips:{points:[[13,10],[13,11],[20,6],[20,7],[27,4],[27,5],[30,7],[29,8],[30,12],[30,13],[30,19],[29,20]],z:9},
+  spines_light:{union:[{line:[[13,12],[12,20]]},{line:[[19,9],[16,20]]},{line:[[25,7],[20,18]]},{line:[[29,9],[25,17]]}],z:8},
+  spines_shadow:{union:[{polygon:[[27,25],[28,21],[26,17],[22,21],[14,23],[12,26],[21,25]]},{line:[[19,10],[17,17]]},{line:[[26,9],[23,15]]},{line:[[29,10],[27,15]]},{line:[[29,13],[28,18]]},{line:[[29,19],[28,20]]}],z:8},
+  face:{union:[{ellipse:[11,20,5,4]},{polygon:[[3,24],[6,19],[10,16],[14,17],[13,24],[5,25]]}],z:12},
+  face_shadow:{union:[{rect:[6,24,8,1]},{rect:[14,21,2,2]}],z:13},
+  ear:{union:[{rect:[14,16,3,2]},{rect:[15,15,1,4]}],z:15},
+  eye:{union:[{line:[[8,18],[10,19]]},{line:[[8,20],[10,19]]}],z:16},
+  eye_glint:{points:[[9,19]],z:1},
+  nose:{rect:[2,23,2,2],z:16},
+  mouth:{rect:[7,23,2,1],z:16},
+  cheek:{rect:[12,22,2,1],z:16},
+  foot:{union:[{polygon:[[6,25],[10,24],[11,26],[5,26]]},{polygon:[[21,24],[25,24],[27,28],[20,28]]}],z:14},
+  foot_shadow:{union:[{rect:[9,26,2,1]},{rect:[24,27,2,2]}],z:15},
+}}
+// Shuts its eyes, and the quills begin to rise.
+{type:'sprite',name:'sparchin_instinct_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_instinct',
+metadata:{points:{head:[10,16],neck:[12,25]}},translate:{by:[0,1],regions:['face','face_shadow','ear','eye','eye_glint','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[9,19],[4,17],[10,16],[5,12],[11,13],[9,7],[14,12],[14,5],[17,11],[20,5],[20,12],[25,7],[23,13],[28,12],[25,16],[28,17],[25,19],[29,22],[26,24],[28,27],[10,27]],z:7},
+  tips:{points:[[4,17],[5,17],[6,17],[5,12],[6,12],[7,13],[9,7],[10,8],[10,9],[14,5],[14,6],[14,7],[20,5],[20,6],[20,7],[25,7],[24,8],[24,9],[28,12],[27,13],[26,13],[28,17],[27,17],[26,17],[29,22],[28,22],[27,22]],z:9},
+  spark:{points:[[14,5],[20,5]],z:10},
+}}
+// They tremble, and the spark jumps to the back.
+{type:'sprite',name:'sparchin_instinct_2',size:[32,32],palette:'sparchin_poses',extends:'sparchin_instinct',
+metadata:{points:{head:[10,15],neck:[12,25]}},regions:{
+  spines:{polygon:[[9,19],[2,18],[10,16],[3,10],[11,13],[9,5],[14,12],[15,2],[17,11],[20,2],[20,12],[27,5],[23,13],[30,10],[25,16],[30,18],[25,19],[30,21],[26,24],[28,27],[10,27]],z:7},
+  tips:{points:[[2,18],[3,18],[4,18],[3,10],[4,11],[5,11],[9,5],[9,6],[10,7],[15,2],[15,3],[15,4],[20,2],[20,3],[20,4],[27,5],[26,6],[26,7],[30,10],[29,11],[28,12],[30,18],[29,18],[28,18],[30,21],[29,21],[28,21]],z:9},
+  spark:{union:[{line:[[14,9],[16,12],[18,8],[20,13],[23,9],[24,14],[27,13],[26,18],[28,20]]}],z:10},
+}}
+// The spark is gone, and the quills gather a new one.
+{type:'sprite',name:'sparchin_instinct_3',size:[32,32],palette:'sparchin_poses',extends:'sparchin_instinct',
+metadata:{points:{head:[10,16],neck:[12,25]}},translate:{by:[0,1],regions:['face','face_shadow','ear','eye','eye_glint','nose','mouth','cheek']},regions:{
+  spines:{polygon:[[9,19],[3,17],[10,16],[4,11],[11,13],[8,6],[14,12],[14,3],[17,11],[21,3],[20,12],[26,6],[23,13],[29,11],[25,16],[30,17],[25,19],[30,22],[26,24],[28,27],[10,27]],z:7},
+  tips:{points:[[3,17],[4,17],[5,17],[4,11],[5,12],[6,12],[8,6],[9,7],[9,8],[14,3],[14,4],[14,5],[21,3],[21,4],[20,5],[26,6],[25,7],[25,8],[29,11],[28,12],[27,12],[30,17],[29,17],[28,17],[30,22],[29,22],[28,22]],z:9},
+  spark:{points:[[14,3],[21,3]],z:10},
+}}
+// Its feet slide out from under it.
+{type:'sprite',name:'sparchin_spent_0',size:[32,32],palette:'sparchin_poses',extends:'sparchin_stance_0',
+metadata:{points:{head:[11,17],neck:[13,25]}},regions:{
+  spines:{polygon:[[10,20],[11,14],[14,18],[17,10],[19,17],[24,8],[24,16],[29,11],[27,18],[30,16],[28,21],[30,22],[27,26],[12,27]],z:7},
+  tips:{points:[[11,14],[11,15],[17,10],[17,11],[24,8],[24,9],[29,11],[28,12],[30,16],[29,17],[30,22],[29,23]],z:9},
+  spines_light:{union:[{line:[[11,16],[12,22]]},{line:[[17,13],[16,21]]},{line:[[23,11],[20,21]]},{line:[[28,13],[24,20]]}],z:8},
+  spines_shadow:{union:[{polygon:[[27,26],[28,22],[25,20],[20,23],[12,27]]},{line:[[18,14],[17,19]]},{line:[[24,12],[22,18]]},{line:[[28,14],[26,18]]},{line:[[29,17],[26,21]]},{line:[[29,23],[26,24]]}],z:8},
+  face:{union:[{ellipse:[10,23,5,4]},{polygon:[[2,27],[5,22],[9,19],[13,20],[12,27],[4,28]]}],z:12},
+  face_shadow:{union:[{rect:[5,27,8,1]},{rect:[13,24,2,2]}],z:13},
+  ear:{union:[{rect:[13,19,3,2]},{rect:[14,18,1,4]}],z:15},
+  eye:{line:[[7,22],[9,22]],z:16},
+  eye_glint:{points:[[8,22]],z:1},
+  nose:{rect:[1,26,2,2],z:16},
+  mouth:{rect:[6,26,2,1],z:16},
+  cheek:{rect:[11,25,2,1],z:16},
+  foot:{union:[{polygon:[[2,27],[9,26],[9,28],[2,28]]},{polygon:[[20,26],[25,26],[27,28],[19,28]]}],z:14},
+  foot_shadow:{union:[{rect:[7,28,2,1]},{rect:[24,28,3,1]}],z:15},
+}}
+// Lies down, and the quills sink one after the other.
+{type:'sprite',name:'sparchin_spent_1',size:[32,32],palette:'sparchin_poses',extends:'sparchin_spent',
+metadata:{points:{head:[9,20],neck:[13,23]}},translate:{by:[0,-1],regions:['face','ear','eye','nose','cheek']},regions:{
+  spines:{polygon:[[11,21],[12,15],[15,18],[19,12],[21,17],[26,13],[26,19],[30,18],[28,22],[30,24],[28,28],[10,28]],z:7},
+  tips:{points:[[12,15],[12,16],[19,12],[19,13],[26,13],[26,14],[30,18],[29,19],[30,24],[29,24]],z:9},
+  spines_light:{union:[{line:[[12,17],[14,22]]},{line:[[19,14],[18,20]]},{line:[[25,15],[22,20]]},{line:[[29,19],[26,22]]}],z:8},
+  spines_shadow:{union:[{polygon:[[28,28],[28,24],[25,22],[20,25],[14,27],[14,28]]},{line:[[19,15],[19,19]]},{line:[[26,16],[24,19]]},{line:[[29,19],[27,21]]},{line:[[29,24],[27,26]]}],z:8},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'sparchin_windup',frames:['sparchin_windup'],duration:1000,loop:false}
 {type:'animation',name:'sparchin_strike',frames:['sparchin_strike'],duration:1000,loop:false}
 {type:'animation',name:'sparchin_hit',frames:['sparchin_hit'],duration:1000,loop:false}
 {type:'animation',name:'sparchin_instinct',frames:['sparchin_instinct'],duration:1000,loop:false}
 {type:'animation',name:'sparchin_spent',frames:['sparchin_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'sparchin_stance_motion',frames:['sparchin_stance_0','sparchin_stance_1','sparchin_stance_2','sparchin_stance_3'],
+  frame_durations:[170,130,130,180],loop:true}
+{type:'animation',name:'sparchin_calm_motion',frames:['sparchin_stance_0','sparchin_stance_3'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'sparchin_windup_motion',frames:['sparchin_windup_0','sparchin_windup','sparchin_windup_2'],
+  frame_durations:[80,110,400],loop:false}
+{type:'animation',name:'sparchin_strike_motion',frames:['sparchin_strike_0','sparchin_strike'],
+  frame_durations:[60,400],loop:false}
+{type:'animation',name:'sparchin_back_motion',frames:['sparchin_back_0','sparchin_back_1'],
+  frame_durations:[90,110],loop:false}
+{type:'animation',name:'sparchin_hit_motion',frames:['sparchin_hit_0','sparchin_hit','sparchin_hit_2'],
+  frame_durations:[70,130,100],loop:false}
+{type:'animation',name:'sparchin_instinct_motion',frames:['sparchin_instinct_0','sparchin_instinct','sparchin_instinct_2','sparchin_instinct_3','sparchin_instinct','sparchin_instinct_2','sparchin_instinct_3'],
+  frame_durations:[150,240,240,280,240,240,280],loop:false}
+{type:'animation',name:'sparchin_spent_motion',frames:['sparchin_spent_0','sparchin_spent_1','sparchin_spent'],
+  frame_durations:[130,150,400],loop:false}
