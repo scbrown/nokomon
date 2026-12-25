@@ -156,8 +156,238 @@ metadata:{points:{head:[9,18],neck:[13,23]}},regions:{
   brush:{polygon:[[1,26],[4,25],[9,25],[9,27],[4,27]],z:32},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Fierce: the dance of a stoat before its prey. It is long and low, the neck bent like that of a
+// snake, and a wave runs from the hips through the back to the head, which comes a little
+// nearer each time. The needles go with the wave, and the black tip of the tail lashes last.
+// The first frame and stance_2 are the two of the calm loop.
+// Ready, the neck drawn up like a snake's.
+{type:'sprite',name:'frazel_stance_0',size:[32,32],palette:'frazel_poses',extends:'frazel_windup',
+metadata:{points:{head:[9,9],neck:[11,17]}},translate:{by:[1,-6],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[8,13],[12,11],[13,15],[15,18],[18,15],[21,13],[25,15],[27,20],[27,27],[23,27],[23,21],[21,18],[18,20],[16,23],[13,24],[9,22],[8,17]],z:14},
+  shade:{union:[{polygon:[[25,16],[26,20],[26,26],[24,26],[24,20]]},{line:[[10,21],[13,22],[17,19],[21,16]]}],z:15},
+  coat_light:{line:[[18,16],[21,14],[24,15]],z:16},
+  needle:{union:[{polygon:[[13,16],[16,10],[17,17]]},{polygon:[[18,16],[20,8],[22,14]]},{polygon:[[22,14],[25,8],[25,16]]}],z:8},
+  needle_light:{union:[{line:[[16,10],[15,14]]},{line:[[20,8],[20,13]]},{line:[[25,8],[24,12]]}],z:9},
+  tail:{polygon:[[26,22],[30,21],[30,14],[28,14],[28,18],[26,19]],z:5},
+  tail_shade:{line:[[29,20],[29,15]],z:6},
+  tip:{polygon:[[28,14],[29,10],[30,7],[31,9],[30,12],[30,14]],z:6},
+  leg:{union:[{polygon:[[10,22],[14,23],[10,27],[4,27],[4,26],[8,25]]},{rect:[21,26,6,2]}],z:11},
+}}
+// The hips go up and push the head forward.
+{type:'sprite',name:'frazel_stance_1',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[8,13],neck:[11,20]}},translate:{by:[-1,4],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[8,17],[11,15],[14,18],[17,15],[21,11],[25,13],[28,19],[27,27],[23,27],[23,20],[21,17],[18,20],[16,23],[13,24],[9,23],[8,20]],z:14},
+  shade:{union:[{polygon:[[25,14],[27,19],[26,26],[24,26],[24,19]]},{line:[[10,22],[14,21],[18,18],[21,14]]}],z:15},
+  coat_light:{line:[[17,16],[21,12],[24,13]],z:16},
+  needle:{union:[{polygon:[[12,17],[13,10],[16,17]]},{polygon:[[16,17],[17,8],[20,13]]},{polygon:[[21,12],[24,4],[25,14]]}],z:8},
+  needle_light:{union:[{line:[[13,10],[13,14]]},{line:[[17,8],[17,13]]},{line:[[24,4],[23,9]]}],z:9},
+  tail:{polygon:[[27,20],[30,19],[30,11],[28,11],[28,16],[27,17]],z:5},
+  tail_shade:{line:[[29,18],[29,12]],z:6},
+  tip:{polygon:[[28,11],[28,8],[29,5],[30,7],[30,9],[30,11]],z:6},
+}}
+// The wave is in the back, the head low over the ground, a paw in the air.
+{type:'sprite',name:'frazel_stance_2',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[8,16],neck:[12,21]}},translate:{by:[-1,7],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[8,20],[11,16],[15,12],[19,11],[23,14],[27,19],[27,27],[23,27],[22,21],[19,17],[16,18],[15,23],[13,25],[9,24]],z:14},
+  shade:{union:[{polygon:[[24,17],[26,20],[26,26],[24,26],[23,20]]},{line:[[12,22],[15,18],[19,15],[22,17]]}],z:15},
+  coat_light:{line:[[14,14],[18,12],[21,13]],z:16},
+  needle:{union:[{polygon:[[11,17],[9,9],[14,14]]},{polygon:[[14,14],[16,5],[18,12]]},{polygon:[[19,12],[24,6],[23,15]]}],z:8},
+  needle_light:{union:[{line:[[9,9],[11,14]]},{line:[[16,5],[16,10]]},{line:[[24,6],[22,10]]}],z:9},
+  tail:{polygon:[[26,22],[30,21],[30,14],[28,14],[28,18],[26,19]],z:5},
+  tail_shade:{line:[[29,20],[29,15]],z:6},
+  tip:{polygon:[[28,14],[26,11],[27,8],[28,10],[30,12],[30,14]],z:6},
+  leg:{union:[{polygon:[[11,23],[15,23],[14,27],[10,27]]},{rect:[21,26,6,2]}],z:11},
+  paw:{polygon:[[9,23],[11,25],[6,26],[3,25],[4,24]],z:30},
+  paw_outline:{union:[{from:'paw',transform:'translate(1,0)'},{from:'paw',transform:'translate(-1,0)'},{from:'paw',transform:'translate(0,1)'},{from:'paw',transform:'translate(0,-1)'}],z:29},
+}}
+// It reaches the shoulders, and the head rises again.
+{type:'sprite',name:'frazel_stance_3',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[9,13],neck:[12,19]}},translate:{by:[0,4],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[8,16],[11,12],[15,12],[18,15],[22,17],[26,18],[27,21],[27,27],[23,27],[22,23],[19,20],[16,19],[15,23],[13,24],[9,23],[8,19]],z:14},
+  shade:{union:[{polygon:[[25,19],[26,21],[26,26],[24,26],[23,22]]},{line:[[11,21],[15,17],[19,18],[22,20]]}],z:15},
+  coat_light:{line:[[12,14],[15,13],[18,16]],z:16},
+  needle:{union:[{polygon:[[10,14],[12,6],[14,12]]},{polygon:[[14,13],[19,8],[18,16]]},{polygon:[[18,15],[23,11],[22,17]]}],z:8},
+  needle_light:{union:[{line:[[12,6],[12,11]]},{line:[[19,8],[17,11]]},{line:[[23,11],[21,14]]}],z:9},
+  tail:{polygon:[[26,23],[30,22],[30,14],[28,14],[28,19],[26,20]],z:5},
+  tail_shade:{line:[[29,21],[29,15]],z:6},
+  tip:{polygon:[[28,14],[26,11],[27,8],[28,10],[30,12],[30,14]],z:6},
+}}
+
+// --- Between the key frames ---
+// Draws the neck in, and the back goes up.
+{type:'sprite',name:'frazel_windup_0',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[9,13],neck:[12,19]}},translate:{by:[0,4],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[10,17],[13,14],[16,14],[20,12],[24,14],[27,19],[27,27],[23,27],[21,22],[18,19],[15,21],[14,26],[10,26],[9,21]],z:14},
+  shade:{union:[{polygon:[[25,16],[26,20],[26,26],[24,26],[23,20]]},{line:[[13,21],[16,18],[20,17]]}],z:15},
+  coat_light:{line:[[15,15],[20,13],[23,14]],z:16},
+  needle:{union:[{polygon:[[12,15],[12,8],[15,14]]},{polygon:[[16,14],[18,6],[20,13]]},{polygon:[[21,13],[24,7],[24,15]]}],z:8},
+  needle_light:{union:[{line:[[12,8],[13,12]]},{line:[[18,6],[18,11]]},{line:[[24,7],[23,11]]}],z:9},
+  tail:{polygon:[[26,22],[30,21],[30,12],[28,12],[28,18],[26,19]],z:5},
+  tail_shade:{line:[[29,20],[29,13]],z:6},
+  tip:{polygon:[[28,12],[27,9],[28,6],[29,8],[30,10],[30,12]],z:6},
+  leg:{union:[{polygon:[[10,23],[14,23],[13,27],[7,27],[7,26]]},{rect:[21,26,6,2]}],z:11},
+}}
+// As short as a stoat can be, and shaking.
+{type:'sprite',name:'frazel_windup_2',size:[32,32],palette:'frazel_poses',extends:'frazel_windup',
+metadata:{points:{head:[9,17],neck:[13,22]}},translate:{by:[1,2],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[11,27],[10,21],[13,15],[17,11],[21,10],[25,12],[27,17],[28,22],[27,27],[22,27],[21,21],[19,18],[16,19],[14,23],[14,27]],z:14},
+  shade:{union:[{polygon:[[24,14],[26,18],[27,22],[26,26],[24,26],[24,20]]},{line:[[15,20],[17,17],[20,18]]}],z:15},
+  coat_light:{line:[[15,14],[19,11],[22,11]],z:16},
+  needle:{union:[{polygon:[[12,16],[9,10],[15,13]]},{polygon:[[16,12],[16,4],[20,11]]},{polygon:[[21,11],[25,4],[25,13]]}],z:8},
+  needle_light:{union:[{line:[[9,10],[11,14]]},{line:[[16,4],[17,9]]},{line:[[25,4],[24,8]]}],z:9},
+  tail:{polygon:[[25,21],[29,20],[30,14],[29,9],[27,9],[28,14],[25,18]],z:5},
+  tail_shade:{line:[[28,19],[30,14]],z:6},
+  tip:{polygon:[[29,2],[30,5],[30,9],[29,11],[27,10],[27,5]],z:6},
+}}
+// The spring lets go.
+{type:'sprite',name:'frazel_strike_0',size:[32,32],palette:'frazel_poses',extends:'frazel_strike',
+metadata:{points:{head:[10,12],neck:[14,18]}},translate:{by:[1,3],regions:['ear','head','head_shade','head_light','mouth','nose','eye','glint']},regions:{
+  body:{polygon:[[9,16],[14,13],[20,12],[25,14],[28,18],[26,22],[21,20],[15,22],[10,22]],z:14},
+  shade:{polygon:[[15,21],[21,19],[26,21],[27,18],[22,17]],z:15},
+  coat_light:{line:[[13,15],[20,13],[23,14]],z:16},
+  chest:{line:[[11,21],[14,21]],z:17},
+  needle:{union:[{polygon:[[13,14],[15,8],[17,13]]},{polygon:[[18,13],[22,6],[22,13]]},{polygon:[[23,13],[27,8],[26,16]]}],z:8},
+  needle_light:{union:[{line:[[15,8],[15,12]]},{line:[[22,6],[21,10]]},{line:[[27,8],[26,11]]}],z:9},
+  tail:{polygon:[[26,16],[29,13],[30,10],[30,15],[27,20]],z:5},
+  tip:{polygon:[[29,5],[30,7],[31,11],[29,12]],z:6},
+  leg:{polygon:[[22,19],[27,21],[28,27],[21,27],[21,26],[24,25],[20,21]],z:11},
+  paw:{polygon:[[12,20],[6,22],[3,24],[4,25],[8,25],[14,23]],z:30},
+  far:{polygon:[[14,21],[11,24],[8,27],[12,27],[16,23]],z:2},
+}}
+// Whips its neck back while its paws are still in the air.
+{type:'sprite',name:'frazel_back_0',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[9,8],neck:[12,16]}},translate:{by:[0,-1],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[9,13],[13,10],[15,14],[19,16],[23,15],[26,17],[27,21],[27,27],[23,27],[22,23],[19,21],[16,22],[13,23],[10,21],[9,17]],z:14},
+  shade:{union:[{polygon:[[25,18],[26,21],[26,26],[24,26],[24,22]]},{line:[[11,20],[15,20],[19,19],[22,20]]}],z:15},
+  coat_light:{line:[[16,16],[20,16],[23,16]],z:16},
+  needle:{union:[{polygon:[[13,14],[17,9],[16,16]]},{polygon:[[17,16],[21,9],[21,16]]},{polygon:[[22,15],[26,10],[25,17]]}],z:8},
+  needle_light:{union:[{line:[[17,9],[16,12]]},{line:[[21,9],[20,13]]},{line:[[26,10],[25,13]]}],z:9},
+  tail:{polygon:[[26,23],[30,22],[31,16],[29,16],[28,19],[26,20]],z:5},
+  tail_shade:{line:[[29,21],[30,17]],z:6},
+  tip:{polygon:[[29,16],[28,13],[29,10],[30,12],[31,14],[31,16]],z:6},
+  leg:{union:[{polygon:[[11,20],[14,22],[9,25],[5,26],[4,24],[8,22]]},{rect:[21,26,6,2]}],z:11},
+}}
+// Lands low, and the wave begins again.
+{type:'sprite',name:'frazel_back_1',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[9,12],neck:[12,19]}},translate:{by:[0,3],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[8,17],[12,14],[14,18],[18,18],[22,16],[26,18],[27,22],[27,27],[23,27],[23,23],[20,22],[17,23],[13,24],[9,23],[8,20]],z:14},
+  shade:{union:[{polygon:[[25,19],[26,22],[26,26],[24,26],[24,22]]},{line:[[10,22],[14,22],[19,20],[23,20]]}],z:15},
+  coat_light:{line:[[15,19],[19,18],[23,17]],z:16},
+  needle:{union:[{polygon:[[12,16],[14,10],[16,17]]},{polygon:[[16,18],[19,11],[20,17]]},{polygon:[[21,16],[25,11],[25,18]]}],z:8},
+  needle_light:{union:[{line:[[14,10],[14,14]]},{line:[[19,11],[18,15]]},{line:[[25,11],[24,14]]}],z:9},
+  tail:{polygon:[[26,23],[30,22],[29,14],[27,14],[28,19],[26,20]],z:5},
+  tail_shade:{line:[[29,21],[28,15]],z:6},
+  tip:{polygon:[[27,14],[25,12],[26,9],[27,11],[29,12],[29,14]],z:6},
+}}
+// Starts up, every needle on end.
+{type:'sprite',name:'frazel_hit_0',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[11,7],neck:[13,15]}},translate:{by:[2,-2],regions:['ear','head','head_shade','head_light','nose']},regions:{
+  eye:{rect:[9,9,2,3],z:26},
+  glint:{points:[[9,9]],z:27},
+  body:{polygon:[[10,11],[14,9],[15,14],[17,17],[20,15],[24,15],[27,20],[27,27],[23,27],[22,22],[19,20],[17,23],[13,24],[10,21],[9,16]],z:14},
+  shade:{union:[{polygon:[[25,17],[26,21],[26,26],[24,26],[24,20]]},{line:[[11,20],[14,21],[18,19],[22,19]]}],z:15},
+  coat_light:{line:[[17,17],[20,16],[23,16]],z:16},
+  needle:{union:[{polygon:[[14,14],[18,6],[18,16]]},{polygon:[[18,16],[22,6],[22,15]]},{polygon:[[22,15],[26,8],[26,17]]}],z:8},
+  needle_light:{union:[{line:[[18,6],[17,11]]},{line:[[22,6],[21,12]]},{line:[[26,8],[25,12]]}],z:9},
+  tail:{polygon:[[26,22],[30,21],[30,12],[28,12],[28,18],[26,19]],z:5},
+  tail_shade:{line:[[29,20],[29,13]],z:6},
+  tip:{polygon:[[28,12],[28,8],[29,5],[30,7],[30,10],[30,12]],z:6},
+}}
+// Drops back onto its front feet.
+{type:'sprite',name:'frazel_hit_2',size:[32,32],palette:'frazel_poses',extends:'frazel_hit',
+metadata:{points:{head:[14,7],neck:[15,16]}},translate:{by:[-3,4],regions:['ear','head','head_shade','head_light','mouth','nose','eye']},regions:{
+  body:{union:[{polygon:[[12,13],[16,12],[20,15],[24,17],[26,21],[26,27],[21,27],[19,23],[16,24],[13,24],[11,18]]}],z:14},
+  shade:{union:[{line:[[17,15],[20,18]]},{ellipse:[24,22,1,4]}],z:15},
+  deep:{line:[[22,26],[25,26]],z:16},
+  chest:{polygon:[[12,15],[14,15],[14,21],[12,21]],z:17},
+  paw:{union:[{polygon:[[13,17],[7,17],[5,19],[7,20],[13,20]]},{polygon:[[13,22],[9,24],[6,26],[8,27],[14,25]]}],z:30},
+  far:{polygon:[[15,22],[13,26],[11,27],[15,27],[17,24]],z:2},
+  leg:{rect:[19,26,8,2],z:11},
+  needle:{union:[{polygon:[[17,13],[23,9],[20,16]]},{polygon:[[20,16],[27,14],[23,18]]}],z:8},
+  needle_light:{union:[{line:[[20,12],[23,9]]},{line:[[24,15],[27,14]]}],z:9},
+  loose:{polygon:[[28,8],[30,7],[29,11]],z:39},
+  tail:{polygon:[[25,25],[30,23],[31,17],[29,17],[28,20],[25,22]],z:5},
+  tail_shade:{line:[[29,22],[30,18]],z:6},
+  tip:{polygon:[[29,17],[28,14],[29,11],[30,13],[31,15],[31,17]],z:6},
+}}
+// Puts its nose to the ground.
+{type:'sprite',name:'frazel_instinct_0',size:[32,32],palette:'frazel_poses',extends:'frazel_windup',
+metadata:{points:{head:[11,16],neck:[15,20]}},translate:{by:[3,1],regions:['ear','head','head_shade','head_light','nose','eye','glint']},regions:{
+  body:{polygon:[[13,27],[11,22],[13,17],[17,13],[22,12],[26,15],[28,20],[27,27],[22,27],[22,22],[19,18],[17,21],[17,27]],z:14},
+  shade:{union:[{polygon:[[25,15],[26,18],[27,22],[26,26],[24,26],[24,20]]},{line:[[17,20],[19,17],[22,19]]}],z:15},
+  coat_light:{line:[[17,15],[21,13],[23,13]],z:16},
+  needle:{union:[{polygon:[[14,15],[13,9],[17,13]]},{polygon:[[18,13],[20,5],[22,12]]},{polygon:[[22,12],[26,7],[26,15]]}],z:8},
+  needle_light:{union:[{line:[[13,9],[14,13]]},{line:[[20,5],[20,10]]},{line:[[26,7],[25,10]]}],z:9},
+  leg:{union:[{rect:[21,26,7,2]},{rect:[12,26,5,2]}],z:11},
+}}
+// The ice climbs, and the tail lashes.
+{type:'sprite',name:'frazel_instinct_2',size:[32,32],palette:'frazel_poses',extends:'frazel_instinct',
+metadata:{points:{head:[12,18],neck:[16,21]}},regions:{
+  ice:{union:[{polygon:[[1,27],[3,26],[12,26],[14,27]]},{polygon:[[1,26],[1,15],[4,26]]},{polygon:[[4,26],[5,24],[8,26]]}],z:36},
+  ice_light:{union:[{line:[[4,27],[12,27]]},{line:[[1,15],[2,25]]}],z:37},
+  needle:{union:[{polygon:[[16,14],[14,7],[19,13]]},{polygon:[[20,12],[21,4],[24,13]]}],z:8},
+  needle_light:{union:[{line:[[14,7],[16,13]]},{line:[[21,4],[21,11]]}],z:9},
+  tail:{polygon:[[26,19],[30,17],[30,12],[29,8],[27,8],[27,12],[25,15]],z:5},
+  tail_shade:{line:[[28,17],[29,12]],z:6},
+  tip:{polygon:[[25,3],[27,4],[30,7],[29,9],[27,9],[25,6]],z:6},
+}}
+// Draws breath, and the needles sink.
+{type:'sprite',name:'frazel_instinct_3',size:[32,32],palette:'frazel_poses',extends:'frazel_instinct',
+metadata:{points:{head:[12,17],neck:[16,20]}},translate:{by:[0,-1],regions:['ear','head','head_shade','head_light','mouth','nose','eye','glint']},regions:{
+  ice:{union:[{polygon:[[1,27],[3,26],[10,26],[12,27]]},{polygon:[[1,26],[1,21],[3,26]]},{polygon:[[5,26],[5,25],[7,26]]}],z:36},
+  ice_light:{union:[{line:[[5,27],[9,27]]},{line:[[1,21],[2,25]]}],z:37},
+  needle:{union:[{polygon:[[16,14],[18,9],[19,13]]},{polygon:[[20,12],[25,7],[24,13]]}],z:8},
+  needle_light:{union:[{line:[[18,9],[17,12]]},{line:[[25,7],[22,11]]}],z:9},
+}}
+// The legs slide away from under it.
+{type:'sprite',name:'frazel_spent_0',size:[32,32],palette:'frazel_poses',extends:'frazel_stance_0',
+metadata:{points:{head:[9,17],neck:[12,22]}},translate:{by:[0,8],regions:['ear','head','head_shade','head_light','nose']},regions:{
+  eye:{union:[{line:[[6,20],[8,20]]}],z:26},
+  glint:{points:[[6,20]],z:1},
+  body:{polygon:[[9,21],[12,18],[16,18],[21,17],[25,19],[27,23],[27,27],[13,27],[9,25]],z:14},
+  shade:{union:[{polygon:[[25,20],[26,23],[26,26],[22,26],[24,23]]},{line:[[13,25],[18,24],[22,22]]}],z:15},
+  coat_light:{line:[[14,19],[19,18],[22,18]],z:16},
+  needle:{union:[{polygon:[[13,18],[13,12],[17,18]]},{polygon:[[17,18],[20,11],[21,17]]},{polygon:[[21,17],[26,13],[25,19]]}],z:8},
+  needle_light:{union:[{line:[[13,12],[14,16]]},{line:[[20,11],[19,15]]},{line:[[26,13],[24,16]]}],z:9},
+  tail:{polygon:[[26,25],[30,24],[31,17],[29,17],[28,21],[26,22]],z:5},
+  tail_shade:{line:[[29,23],[30,18]],z:6},
+  tip:{polygon:[[29,17],[28,14],[29,11],[30,13],[31,15],[31,17]],z:6},
+  leg:{union:[{polygon:[[10,24],[14,25],[10,27],[4,27],[4,26]]},{rect:[20,26,8,2]}],z:11},
+}}
+// Curls up, and the tail comes round.
+{type:'sprite',name:'frazel_spent_1',size:[32,32],palette:'frazel_poses',extends:'frazel_spent',
+metadata:{points:{head:[9,16],neck:[13,21]}},translate:{by:[0,-2],regions:['ear','head','head_shade','head_light','eye','nose']},regions:{
+  body:{union:[{ellipse:[17,22,9,5]},{rect:[9,23,16,5]}],z:14},
+  coat_light:{line:[[14,18],[18,18]],z:16},
+  needle:{union:[{polygon:[[14,18],[17,13],[18,18]]},{polygon:[[20,18],[25,15],[24,20]]}],z:8},
+  needle_light:{union:[{line:[[16,16],[17,13]]},{line:[[22,17],[25,15]]}],z:9},
+  curl:{polygon:[[25,20],[28,20],[29,24],[27,27],[14,27],[14,26],[22,25],[25,23]],z:31},
+  curl_shade:{line:[[16,27],[26,27]],z:32},
+  brush:{polygon:[[5,26],[9,25],[14,25],[14,27],[8,27]],z:32},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'frazel_windup',frames:['frazel_windup'],duration:1000,loop:false}
 {type:'animation',name:'frazel_strike',frames:['frazel_strike'],duration:1000,loop:false}
 {type:'animation',name:'frazel_hit',frames:['frazel_hit'],duration:1000,loop:false}
 {type:'animation',name:'frazel_instinct',frames:['frazel_instinct'],duration:1000,loop:false}
 {type:'animation',name:'frazel_spent',frames:['frazel_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'frazel_stance_motion',frames:['frazel_stance_0','frazel_stance_1','frazel_stance_2','frazel_stance_3'],
+  frame_durations:[140,100,120,100],loop:true}
+{type:'animation',name:'frazel_calm_motion',frames:['frazel_stance_0','frazel_stance_2'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'frazel_windup_motion',frames:['frazel_windup_0','frazel_windup','frazel_windup_2'],
+  frame_durations:[80,110,400],loop:false}
+{type:'animation',name:'frazel_strike_motion',frames:['frazel_strike_0','frazel_strike'],
+  frame_durations:[50,400],loop:false}
+{type:'animation',name:'frazel_back_motion',frames:['frazel_back_0','frazel_back_1'],
+  frame_durations:[100,100],loop:false}
+{type:'animation',name:'frazel_hit_motion',frames:['frazel_hit_0','frazel_hit','frazel_hit_2'],
+  frame_durations:[60,130,110],loop:false}
+{type:'animation',name:'frazel_instinct_motion',frames:['frazel_instinct_0','frazel_instinct','frazel_instinct_2','frazel_instinct_3','frazel_instinct','frazel_instinct_2','frazel_instinct_3'],
+  frame_durations:[150,240,280,240,240,280,240],loop:false}
+{type:'animation',name:'frazel_spent_motion',frames:['frazel_spent_0','frazel_spent_1','frazel_spent'],
+  frame_durations:[130,150,400],loop:false}
