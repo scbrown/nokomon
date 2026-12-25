@@ -179,6 +179,7 @@ class ClosedToEachOther(RoomsCase):
         one, two = self.opened(2)
         player = self.joined()
         self.do("set", file="puddle", property="attack", value="14", room=one.name)
+        self.do("go", place="farms", room=one.name)
         before, was = self.state(two), self.state(one)
         self.refused("the game is gone", "go", place="cliff", room=one.name)
         self.until(lambda: one.unseen.state == "crashed")
@@ -188,6 +189,7 @@ class ClosedToEachOther(RoomsCase):
         # Whoever wants something of it gets a new one, with the change.
         again = self.state(one)
         self.assertNotEqual(again["process"], was["process"])
+        self.assertEqual(again["place"], "start", "not where it may crash again")
         self.assertEqual(again["holds"], was["holds"])
 
     def test_a_slow_game_has_time(self):
@@ -320,7 +322,7 @@ class TheLine(RoomsCase):
             unseen.WAIT_SECONDS = 20
             self.assertEqual(self.state(two)["place"], "start")
             self.assertEqual([one.unseen.state, two.unseen.state], ["none", "runs"])
-            self.assertEqual(self.state(one)["place"], "farms", "it comes back with its save")
+            self.assertEqual(self.state(one)["place"], "farms", "it comes back where it was")
             # In the order of asking, and a game that is at work is not sent away.
             order, workers = [], []
             with one.unseen.at_work():
@@ -465,7 +467,18 @@ class Together(RoomsCase):
         player.say("/bring try-2")
         self.until(lambda: len(self.room.changes) == 2)
         self.assertIn("#112233", (self.checkout / PUDDLE).read_text())
+        self.assertEqual(self.do("listen", wait=20).data["said"], "/bring try-2", "the agent hears which one it was")
+        self.until(lambda: any("The version of try-2 is here now" in message.get("words", "") for message in player.told))
         self.refused("nothing differs|nothing new|name the rooms", "show", rooms="home")
+
+    def test_the_last_one_who_has_it_leaves_it(self):
+        one, = self.opened(no_game=True)
+        self.do("set", file="puddle", property="attack", value="14", room=one.name)
+        self.do("bring", source=one.name)
+        self.do("drop")
+        two, = self.opened(**{"from": one.name}, no_game=True)
+        self.assertNotIn("left", self.do("close", rooms=one.name).data, "the other room has it")
+        self.assertIn("attack = 14", Path(self.do("close", rooms=two.name).data["left"][two.name]).read_text())
 
     def test_on_the_screens_of_all_games(self):
         rooms = self.opened(2)
@@ -502,7 +515,7 @@ class Plays(RoomsCase):
         self.assertEqual((answer.data["ended"], len(answer.pictures), "errors" in answer.data), ("done", 2, False))
         self.assertEqual(one.unseen.state, "none")
         self.assertEqual([path.name for path in one.home.iterdir() if path.name.startswith("play")], [])
-        self.assertEqual(self.state(one)["place"], "farms", "the save of the room is not touched")
+        self.assertEqual(self.state(one)["place"], "farms", "the game of the room is as it was")
         answer = self.do("play", steps="water", room=one.name)
         self.assertEqual((answer.data["errors"], answer.data["pictured"][0]), (["ERROR: the water is ice"], "swim"))
         self.assertIn("failed: swim", answer.short)

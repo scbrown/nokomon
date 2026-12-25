@@ -161,6 +161,7 @@ class Room:
         self.open_pull_request, self.run_tests = open_pull_request, run_tests
         self.games, self.spoke_last, self._joined = {}, None, 0
         self.said, self.last_words, self.trouble = [], "", []
+        self.went = None  # The last `go`: a game without a window that begins again goes back there.
         self.talk = threading.Condition()
         self.work = threading.RLock()  # One change at a time.
         self.keeping = None
@@ -223,6 +224,11 @@ class Room:
             raise Refusal("no game is connected")
         return self.games[max(self.games)]
 
+    def go_back(self):
+        """To where the game before this one was."""
+        if self.went:
+            self._asked(self._game({}), self.went)
+
     def _asked(self, game, message):
         end = time.monotonic() + game.patience
         while not (answer := game.ask(message))["ok"]:
@@ -261,21 +267,24 @@ class Room:
             return
         self.spoke_last, self.last_words = game.number, words
         if words.startswith("/"):
-            game.ask({"do": "say", "words": self._from_chat(words[1:]), "ogg": ""})
-            return
+            words_back, is_news = self._from_chat(words[1:])
+            game.ask({"do": "say", "words": words_back, "ogg": ""})
+            if not is_news:
+                return
         with self.talk:
             self.said.append({"game": game.number, "words": words, "state": said.get("state") or {},
                               "png": said.get("png") or ""})
             self.talk.notify_all()
 
     def _from_chat(self, line):
+        """What the player reads, and whether the agent hears of it: which version was taken it wants to know."""
         try:
             name, *words = shlex.split(line) or [""]
             if name in commands.COMMANDS and commands.COMMANDS[name].only_agents:
                 raise Refusal(f"/{name} is for agents")
-            return (self.house or self).do(name, commands.parse(name, words)).short
+            return (self.house or self).do(name, commands.parse(name, words)).short, name == "bring"
         except (*REFUSALS, ValueError) as error:
-            return str(error)
+            return str(error), False
 
     # --- The commands ---
 
@@ -473,6 +482,8 @@ class Room:
         if "hour" in told:
             message["hour"] = told["hour"]
         self._asked(game, message)
+        if told["place"]:
+            self.went = message if told["place"] != "back" else None
         time.sleep(0.5)  # until the place is drawn
         picture = self._asked(game, {"do": "see", "of": ""})
         return Answer(f"at {told['place']}", [base64.b64decode(picture.get("png") or "")], game=game.number, place=told["place"])
@@ -626,8 +637,9 @@ class Room:
             shown = self._show(self.games.values(), messages)
             numbers = [change["number"] for change in self.changes[-len(changes):]]
             picture = self._before_and_after(touched, {path: self._bytes(path) for path in touched})
-            return Answer("\n".join(self._line(change) for change in self.changes[-len(changes):]), [picture], brought=fits, changes=numbers,
-                          shown=shown)
+            lines = [self._line(change) for change in self.changes[-len(changes):]]
+            back = "/undo takes it back." if len(lines) == 1 else f"It is {len(lines)} changes, and /undo takes back the last."
+            return Answer(f"The version of {name} is here now. {back}", [picture], brought=fits, changes=numbers, lines=lines, shown=shown)
 
     def _bring_one(self, change, name, touched):
         """Commit one change of another room here. `touched` notes how each file was before the first."""

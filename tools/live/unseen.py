@@ -256,7 +256,7 @@ class Unseen:
         with self.line.changed:
             if self.process is not process:
                 return  # It was told to end.
-            self.process, self.state = None, "crashed"
+            self.process, self.state, self.room.went = None, "crashed", None  # It may be the place that it cannot bear.
             self.line.leave(self)
         self._forget_games()
         self.room.trouble = [*self.room.trouble, {"at": time.time(), "text": f"the game crashed ({code})", "log": list(self.log)[-8:]}][-20:]
@@ -274,6 +274,12 @@ class Unseen:
                     raise self.rooms.refusal(f"the game of {self.room.name} {'crashed' if self.process is not process else 'did not begin'}\n{said}")
                 time.sleep(0.02)
             self.state = "runs"
+            try:
+                self.room.go_back()
+            except self.rooms.refusal:
+                self.room.went = None  # Perhaps the place is no more.
+                if self.process is not process:
+                    raise
         except BaseException:
             state = self.state
             self.stop()

@@ -145,7 +145,7 @@ class Rooms:
         folder.mkdir(parents=True, mode=0o700)
         try:
             with source.work:  # not between two changes
-                begins, changes = source.checkout.head, [change | {"origin": self.origin(change), "inherited": True} for change in source.changes]
+                begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
             about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": getattr(source, "name", HOME), "whose": whose,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
             for file, data in (("changes.json", changes), ("room.json", about)):
@@ -267,8 +267,10 @@ class Rooms:
         return change.get("origin", change["commit"])
 
     def untaken(self, room):
-        """What was changed in this room, and nobody has it yet."""
-        return [change for change in room._open() if not change.get("inherited") and not change.get("taken")]
+        """What this room has and no other one has now."""
+        elsewhere = {self.origin(change) for other in (self.home, *self.rooms.values()) if other is not room
+                     for change in other.changes if change["state"] != "undone"}
+        return [change for change in room._open() if self.origin(change) not in elsewhere]
 
     def _new_for(self, target, source):
         here = {self.origin(change) for change in target.changes if change["state"] != "undone"}
@@ -289,14 +291,8 @@ class Rooms:
         needs_game = any(change["kind"] == "code" for change in wanted)
         if needs_game and target is not self.home:
             with target.unseen.at_work():
-                brought = target.bring(wanted, told["source"])
-        else:
-            brought = target.bring(wanted, told["source"])
-        with source.work:
-            for change in wanted:
-                change["taken"] = [*change.get("taken", []), told.get("room", HOME)]
-            source._write_list()
-        return brought
+                return target.bring(wanted, told["source"])
+        return target.bring(wanted, told["source"])
 
     # --- Show ---
 
@@ -358,7 +354,13 @@ class Rooms:
 
     def _on_their_screens(self, rooms, name):
         """One thing as it stands in the game of each."""
-        seen = {number: self.do_in(room, "see", {"of": name}).pictures[0] for number, room in enumerate(rooms) if room is not self.home or room.games}
+        seen = {}
+        for number, room in enumerate(rooms):
+            if room is not self.home or room.games:
+                try:
+                    seen[number], = self.do_in(room, "see", {"of": name}).pictures
+                except self.refusal as error:
+                    raise self.refusal(f"{HOME if room is self.home else room.name}: {error}") from None
         return pixels.in_columns([list(seen.values())], list(seen))
 
     # --- Play ---

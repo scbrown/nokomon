@@ -250,7 +250,7 @@ def be_a_game(file, words):
     if "StoryPlayer" in settings:
         be_a_player(json.loads(json.loads(settings["order"])))
     save = Path(os.environ["XDG_DATA_HOME"]) / "save.json"
-    held = {}
+    held, at = {}, ["start"]  # Like the real one, it begins at the start whatever was looked at before.
 
     class Unseen(SmallGame):
         def answer_to(self, message):
@@ -258,12 +258,13 @@ def be_a_game(file, words):
                 print("ERROR: the ground is gone", flush=True)
                 os.abort()
             if message["do"] == "go":
+                at[0] = message["place"]
                 save.write_text(json.dumps(message["place"]))
             if message["do"] in ("set", "picture", "code"):
                 what = message.get("value", message.get("png") or message.get("source"))
                 held[message["path"] + ":" + message.get("property", "")] = hashlib.sha256(json.dumps(what).encode()).hexdigest()
             if message["do"] == "state":
-                return {"state": {"place": json.loads(save.read_text()) if save.exists() else "start", "holds": held,
+                return {"state": {"place": at[0], "holds": held,
                                   "display": os.environ["DISPLAY"], "process": os.getpid()}}
             return super().answer_to(message)
 
