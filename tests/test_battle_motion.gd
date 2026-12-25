@@ -14,6 +14,7 @@ const ANIMATED: Array[StringName] = [
 	&"mirewarden",
 	&"mossbarrow",
 	&"ringram",
+	&"drovewyrm",
 ]
 const HAND_DRAWN: Array[StringName] = [&"ampust", &"srmimilghel"]
 const FOLDER := "res://assets/gen/battle_motion/"
