@@ -1,7 +1,7 @@
 # The public page
 
 <https://scbrown.github.io/nokomon/>, made by `scripts/public_page.py` and played by
-`tests/tools/play_page.py`. [How it is renewed](../../../README.md#the-public-page).
+`tests/tools/play_page.py`. [How it is renewed](../../../docs/book/src/making/build.md#the-public-page).
 
 | Upright | While it loads | A browser that is too old |
 | --- | --- | --- |

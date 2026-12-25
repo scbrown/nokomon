@@ -3,7 +3,8 @@
 
 The pages are plain Markdown that reads well on GitHub, so they link to files anywhere in the
 repository. A built book has only its own files. So here a link to another file becomes one
-to that file on GitHub, and a picture is put into the page itself. The book then needs
+to that file on GitHub, and a picture is put into the page itself. The pictures that
+scripts/shown.py takes of the game lie beside the book, in shown/. The book then needs
 nothing from another host to be read. A file that does not exist stops the build.
 
 The page ask.md gets its field here, with the answers from all pages as they are now and the
@@ -37,7 +38,9 @@ FIELD = """<div id="question-field" hidden>
 </script>
 """
 GITHUB = "https://github.com/scbrown/nokomon"
+GITHUB_PAGES = "https://scbrown.github.io/nokomon/"
 KINDS = {".png": "png", ".gif": "gif", ".svg": "svg+xml"}
+SHOWN = GITHUB_PAGES + "shown/"
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
 
 
@@ -55,6 +58,8 @@ def outside(page, target):
 def corrected(page, text):
     def link(match):
         shown, label, target = match.groups()
+        if target.startswith(SHOWN):
+            return f"![{label}]({'../' * len(Path(page).parts)}shown/{target.removeprefix(SHOWN)})"
         found = outside(page, target)
         if not found:
             # mdBook makes index.html of a README.md, but does not correct the links to it.

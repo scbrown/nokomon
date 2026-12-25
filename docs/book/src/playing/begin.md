@@ -3,7 +3,7 @@
 **[Open the game in a browser](https://scbrown.github.io/nokomon/)** and choose *New Game*. It is about
 13 MB, needs no account, and works with keys, with a gamepad and by touch.
 There are builds for Linux and Windows as well. Nobody has made a download of them yet; the
-repository says [how to build them](../../../../README.md#build-the-game).
+repository says [how to build them](../making/build.md#build-the-game).
 
 ![The start menu, with the town at night behind it](../../../../design/verification/menus/1-start-first-time.png)
 

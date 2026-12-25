@@ -6,10 +6,12 @@ These chapters say how the game works inside and why. Whoever changes a rule cha
 - **Proposal** beside a sentence means that the vision does not settle it. It is in the game now, and the owner may change it.
 - **Every fact stands in one place.** Other chapters link to it. Numbers that the game reads stand in `src/data/`, and
   the tables for players are written from there.
-- How to open, test and build the game is in the [README](../../../../README.md).
+- **[Open, test and build](build.md)** says how to run the game from its source.
 
 | If you want to | Read |
 | --- | --- |
+| run one part, its tests or its pictures | [Try one part alone](one-part.md) |
+| know how a picture is made | [Where every picture comes from](pictures.md) |
 | add a creature, a place, a sound, a line or a test | [How to make one more](one-more.md) |
 | know what happens in which order | [The story in one play-through](story.md) |
 | change a number in a battle | [Battle rules](battle-rules.md), [Progress](progress.md) |
