@@ -9,9 +9,17 @@ permissions:
   contents: read
 
 jobs:
-  godot-tests:
+  # The tests run in parts at the same time; scripts/test_parts.py divides the
+  # files by the seconds they took. The number of parts is the length of the
+  # list below, and every part learns it from the strategy itself.
+  part:
+    name: godot-tests part ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       GODOT_VERSION: 4.7.1-stable
       # sha256 of Godot_v4.7.1-stable_linux.x86_64.zip from the official
@@ -34,5 +42,41 @@ jobs:
           mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
           chmod +x "$RUNNER_TEMP/godot/godot"
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
-      - name: Run Godot test scripts
-        run: scripts/run_godot_tests.sh godot
+      # The import of an earlier run; Godot imports again whatever has changed
+      # since, so an older cache only makes the import shorter.
+      - name: Restore the project import
+        id: import
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .godot
+            **/*.import
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.png', '**/*.wav', '**/*.ogg', '**/*.fnt') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: Run this part of the Godot test scripts
+        env:
+          PART: ${{ strategy.job-index }}/${{ strategy.job-total }}
+        run: scripts/run_godot_tests.sh --part "$((${PART%/*} + 1))/${PART#*/}" godot
+      - name: Keep the project import
+        if: strategy.job-index == 0 && steps.import.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .godot
+            **/*.import
+          key: ${{ steps.import.outputs.cache-primary-key }}
+
+  # The required check. It is green only when every part is green: a part that
+  # failed, was cancelled or skipped, or never ran makes it red.
+  godot-tests:
+    needs: part
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part is green
+        env:
+          RESULT: ${{ needs.part.result }}
+        run: |
+          echo "The parts: $RESULT"
+          test "$RESULT" = success
