@@ -27,6 +27,8 @@ var heal_turns := 0
 var heal_cause: StringName
 ## Its next technique deals this many times the damage.
 var charge := 1.0
+## Its next technique comes before everything else.
+var is_hurrying := false
 ## It came in and its trait has not yet looked at who stands opposite.
 var is_new := false
 
@@ -92,6 +94,11 @@ func defense_factor() -> float:
 	return BattleRules.stage_factor(stage("defense"))
 
 
+## Whose move is higher goes first.
+func priority_of(move: MoveDefinition) -> int:
+	return BattleRules.HURRY_PRIORITY if is_hurrying and not move.is_instinct else move.priority
+
+
 ## Like attack and defense, speed grows with the level.
 func speed() -> float:
 	var status := status_definition()
@@ -122,6 +129,7 @@ func leave_field() -> void:
 	heal_turns = 0
 	heal_cause = &""
 	charge = 1.0
+	is_hurrying = false
 	is_new = false
 	end_turn()
 
@@ -146,6 +154,7 @@ func to_dict() -> Dictionary:
 		"heal_turns": heal_turns,
 		"heal_cause": String(heal_cause),
 		"charge": charge,
+		"is_hurrying": is_hurrying,
 		"is_new": is_new,
 	}
 
@@ -164,5 +173,6 @@ static func from_dict(data: Dictionary, fighting_creature: CreatureInstance) -> 
 	fighter.heal_turns = int(data["heal_turns"])
 	fighter.heal_cause = StringName(data["heal_cause"])
 	fighter.charge = data["charge"]
+	fighter.is_hurrying = data["is_hurrying"]
 	fighter.is_new = data["is_new"]
 	return fighter

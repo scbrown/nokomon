@@ -16,5 +16,8 @@ func create_party(against := 0) -> Array[CreatureInstance]:
 	var party: Array[CreatureInstance] = []
 	for creature in creatures + (against_full_party if against >= SaveData.MAX_PARTY_SIZE else []):
 		var definition := ContentCatalog.creature(creature.species)
-		party.append(CreatureInstance.new(definition, creature.level, creature.given_name))
+		var instance := CreatureInstance.new(definition, creature.level, creature.given_name)
+		if not creature.moves.is_empty():
+			instance.equip(creature.moves)
+		party.append(instance)
 	return party

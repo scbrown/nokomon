@@ -70,7 +70,8 @@ give it back.
 **In battle** it is quick to be glad and has little weight. *Glad to Be Called* raises its
 attack whenever it enters, so it likes to be called in more than once. *Rat Shake* makes
 slow, *Hold Fast* opens the defense, *Dig Out* is of Earth, and *Whole Heart*, from level 8,
-is everything it has. Its Instinct *Stay Put* ends its status and answers a blow.
+is everything it has. Its Instinct *Stay Put* ends its status and answers a blow. From level 11 it
+also has *Warm Place*: it lies down, recovers, and keeps the place warm for whoever comes in next.
 
 **Nobody's duty.** No hint, no guide and nothing in the satchel names it, and the ways through
 the story are measured without it. It takes no food as payment. The [pictures and

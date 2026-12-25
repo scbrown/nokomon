@@ -49,13 +49,16 @@ func _test_creatures() -> void:
 ## As the design page says.
 func _test_encounters() -> void:
 	for encounter in ContentCatalog.encounters():
+		for creature in encounter.creatures + encounter.against_full_party:
+			var carried := CreatureInstance.new(ContentCatalog.creature(creature.species), creature.level)
+			_expect(creature.moves.is_empty() or carried.equip(creature.moves), "%s knows what it carries" % creature.given_name)
 		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
 	var described := func(id: StringName) -> Array:
 		return ContentCatalog.encounter(id).creatures.map(func(creature: EncounterCreature) -> Array: return [creature.species, creature.level])
-	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 5], [&"srmimilghel", 6]], "the rival's three")
+	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 3], [&"srmimilghel", 7]], "the rival's three")
 	for goes: String in Rival.ENCOUNTERS_AGAIN:
 		var newcomer: StringName = {PathDecision.THROUGH: &"ringram", PathDecision.AROUND: &"levinback", PathDecision.LANE: &"galewit"}[goes]
-		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)
+		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 9 if goes == PathDecision.LANE else 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)
 	_expect(described.call(Guardian.ENCOUNTER) == [[&"antlermoth", 13]], "the guardian")
 
 
@@ -128,6 +131,10 @@ func _test_move_descriptions() -> void:
 				MoveEffect.Kind.COUNTER:
 					var factor: String = {1.5: "half as hard again", 2.0: "twice as hard", 3.0: "three times as hard"}[effect.amount]
 					_expect(text.contains(factor), "%s: %s" % [move.id, factor])
+				MoveEffect.Kind.HURRY:
+					_expect(text.contains("next technique comes before anything else"), "%s hurries" % move.id)
+				MoveEffect.Kind.WELCOME:
+					_expect(text.contains("whoever comes in next recovers"), "%s helps the next one" % move.id)
 				MoveEffect.Kind.PUNISH_SWITCH:
 					_expect(effect.amount == 2.0 and text.contains("twice as hard if the opponent is switching"), "%s punishes" % move.id)
 		for stat: String in ["attack", "defense", "speed"]:

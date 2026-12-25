@@ -13,7 +13,7 @@ extends RefCounted
 ## different positions for one; see knows_every_field().
 const KNOWN_FIELDS: Array[String] = [
 	"status_turns_left", "status_hp_turns", "seen_blocking", "stages", "last_move", "instincts_used",
-	"heal_amount", "heal_turns", "heal_cause", "charge", "is_new",
+	"heal_amount", "heal_turns", "heal_cause", "charge", "is_hurrying", "is_new",
 ]
 ## The ID of a move that does nothing. It is only for this search and no content.
 const WAIT := &"wait"
@@ -83,6 +83,7 @@ func _notification(what: int) -> void:
 			position.next.clear()
 
 
+## Nobody comes in or goes back in a duel, so what BattleState keeps for that does not matter.
 ## False when a fighter has learned to remember something that this search does not know of.
 static func knows_every_field(fighter: BattleFighter) -> bool:
 	return fighter.to_dict().keys() == KNOWN_FIELDS
@@ -215,6 +216,7 @@ func _key(battle: BattleState) -> Array:
 			fighter.creature.status, fighter.status_turns_left, growth,
 			fighter.stage("attack"), fighter.stage("defense"), fighter.stage("speed"),
 			fighter.heal_turns, fighter.heal_amount if fighter.heal_turns > 0 else 0.0, fighter.charge,
+			fighter.is_hurrying,
 		])
 	return key
 

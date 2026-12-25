@@ -13,7 +13,7 @@ Content is data. Files are found by listing their folder with
 | `src/data/tempers/` | `TemperDefinition` | `id`, `description` (a few words for the journal) and what it counts for how much, see [Tempers](battle-rules.md#tempers) |
 | `src/data/creatures/` | `CreatureDefinition` | everything in the vision's creature list, including `species_text`, `habitat`, `rarity`, `base_exp`, `learnset` (move ID to level), `evolves_to`, `evolution_level`, `behavior`, `recruitment`, `observation` (a second way, by watching it, or none), `trait_id`, `temper`, `adaptation_id`, `voice` |
 | `src/data/recruitment/` | `RecruitmentCondition` | `id`, `kind` (treat, calm_then_treat, observe, help), numbers and hint text |
-| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level` and `given_name`; `against_full_party`: who else comes against six; `ready_margin` |
+| `src/data/encounters/` | `EncounterDefinition` | `id`, `kind`, `creatures`: the fixed party of the rival or the guardian, each an `EncounterCreature` with `species`, `level`, `given_name` and, if it does not carry what it learned last, `moves`; `against_full_party`: who else comes against six; `ready_margin` |
 | `src/data/adaptations/` | `AdaptationDefinition` | `id`, `display_name`, `description` |
 | `src/data/spirits/` | `SpiritDefinition` | `id`, `sort_order`, `title`, `whereabouts`, `story`, `after` (a fact) and `after_words` (what each of its values adds), `picture` |
 | `src/data/items/` | `InventoryItemDefinition` | as now, plus `sort_order` |
@@ -38,6 +38,8 @@ makes creatures. It is not exported, and nothing in `src/` may use it. How to ad
 | `GUARD` | multiplies damage taken for the rest of the turn by `amount` |
 | `COUNTER` | if a technique hits the user this turn, its next technique deals `amount` times the damage. An Instinct can therefore prepare a counter without dealing damage (**Proposal**) |
 | `PUNISH_SWITCH` | if the opponent is switching out, strikes it before it leaves, for `amount` times the damage |
+| `HURRY` | the user's next technique comes before every other move. It waits until then, or until the user leaves the field |
+| `WELCOME` | whoever comes in next on the user's side gets back `amount` of maximum HP |
 
 Effects follow the damage, in order. Each species has one trait; what a trait
 does is its `TraitDefinition.Hook`. Evolved creatures keep the trait of their

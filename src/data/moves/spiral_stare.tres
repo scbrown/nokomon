@@ -5,14 +5,14 @@
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("2")
-stat = "speed"
+stat = "attack"
 amount = -1.0
 
 [resource]
 script = ExtResource("1")
 id = &"spiral_stare"
 display_name = "Spiral Stare"
-description = "Four spirals turn at once. Dizzying: lowers speed."
+description = "Four spirals turn at once. Dizzying: lowers attack."
 affinity = &"Mystic"
 power = 8
 effects = Array[ExtResource("2")]([SubResource("effect_1")])

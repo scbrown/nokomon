@@ -3,6 +3,12 @@ extends RefCounted
 ## The sums of a battle. Nothing here is random or knows about turns.
 
 const MAX_STAGE := 3
+## Whoever is sent in by choice is fresh: in that turn blows do so much of their damage, and
+## its first technique does so many times its own.
+const FRESH_GUARD := 0.25
+const FRESH_CHARGE := 1.5
+## Of a technique that HURRY has made ready. No move has more.
+const HURRY_PRIORITY := 10
 
 
 ## `multiplier` is affinity and everything else that scales the result. The two
@@ -47,6 +53,19 @@ static func effectiveness_against(attack_affinity: StringName, defender: Creatur
 	for defense_affinity in defender.affinities():
 		result *= effectiveness(attack_affinity, defense_affinity)
 	return result
+
+
+## How `creature` and `foe` suit each other by affinity alone, which everybody can see: the
+## best that it can do, compared with the best that it has to fear. 1 is even.
+static func advantage(creature: CreatureInstance, foe: CreatureInstance) -> float:
+	return _best_effect(creature, foe) / _best_effect(foe, creature)
+
+
+static func _best_effect(attacker: CreatureInstance, target: CreatureInstance) -> float:
+	var best := 0.0
+	for affinity in attacker.definition.affinities():
+		best = maxf(best, effectiveness_against(affinity, target.definition))
+	return best
 
 
 ## HP lost to a status at the end of a turn. `turn` is 1 on the first one.

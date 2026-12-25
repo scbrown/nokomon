@@ -7,6 +7,7 @@ const INTENTS: Dictionary[StringName, String] = {
 	&"guard": "%s is about to guard itself.",
 	&"hinder": "%s is about to hinder you.",
 	&"recover": "%s is about to recover.",
+	&"switch": "%s is about to be called back.",
 	&"": "%s will miss its turn.",
 }
 
@@ -28,7 +29,7 @@ static func sentence(event: BattleEvent, who: String, opponent: String, treat: S
 	var data := event.data
 	match event.kind:
 		&"entered":
-			return "%s comes in." % who
+			return "%s comes in fresh." % who if data.get("fresh", false) else "%s comes in." % who
 		&"left":
 			return "%s goes back." % who
 		&"move":
@@ -64,6 +65,10 @@ static func sentence(event: BattleEvent, who: String, opponent: String, treat: S
 			return "%s waits for a blow." % who
 		&"counter_charged":
 			return "%s will hit harder next." % who
+		&"hurrying":
+			return "%s will strike before anything else next." % who
+		&"welcome_ready":
+			return "%s leaves something for whoever comes in next." % who
 		&"fainted":
 			return "%s faints." % who
 		&"offered":
@@ -84,7 +89,7 @@ static func is_result(event: BattleEvent, move: BattleEvent) -> bool:
 	match event.kind:
 		&"damage", &"heal", &"stage":
 			return event.data.cause == move.data.move
-		&"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready", &"counter_charged":
+		&"status", &"status_blocked", &"recovering", &"guarded", &"counter_ready", &"counter_charged", &"hurrying", &"welcome_ready":
 			return true
 		&"status_ended":
 			# At the end of the turn a status goes by itself.
@@ -111,6 +116,10 @@ static func result_of(event: BattleEvent, move: BattleEvent, who: String) -> Str
 			return "Its %s cannot change any further." % data.stat
 		&"guarded":
 			return "It takes less damage."
+		&"hurrying":
+			return "It strikes first next."
+		&"welcome_ready":
+			return "It leaves something for the next one."
 	return sentence(event, "It", "", "")
 
 

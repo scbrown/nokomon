@@ -19,6 +19,10 @@ most twice a second. Antlermoth lowers its crown as soon as its intent is a guar
 sees it before choosing ([how it waits](battle-animation.md#the-guardian-waits)).
 Corin is seen when he sends out his first creature and when the battle ends.
 
+Whoever is sent in by choice has the tag FRESH on its card until its first technique, see
+[Changing places](battle-rules.md#changing-places). Two arrows over an opponent say that it is
+about to be called back.
+
 **Poses and weight** (all of this is **Proposal**). Every creature has five poses,
 `windup`, `strike`, `hit`, `instinct` and `spent`:
 

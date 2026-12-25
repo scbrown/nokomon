@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --path . --script tests/tools/print_battle.gd -- /tmp/sample.txt
 
 const INTENTS := {
-	&"strike": "is about to strike", &"guard": "is about to guard itself",
+	&"strike": "is about to strike", &"guard": "is about to guard itself", &"switch": "is about to be called back",
 	&"hinder": "is about to hinder you", &"recover": "is about to recover", &"": "will miss its turn",
 }
 
