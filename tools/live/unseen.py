@@ -26,6 +26,7 @@ FRAMES = 10  # in a second. They are what costs, and nobody looks but for single
 # What one was measured to take, see docs/book/src/making/live.md.
 CORES, MEGABYTES = 1, 400
 START_SECONDS = 60
+PATIENCE = 40  # So many seconds it may take to answer. Many games at once make a computer slow, and nobody is kept waiting.
 WAIT_SECONDS = 90  # in the line
 REST_SECONDS = 10  # So long a game keeps its place after it was needed, if another one waits,
 IDLE_SECONDS = 300  # and so long if none does.

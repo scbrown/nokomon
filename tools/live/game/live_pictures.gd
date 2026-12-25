@@ -12,8 +12,9 @@ const MADE: Dictionary[String, Array] = {
 }
 
 var link: Node
-## Pictures that are not in the build. Somebody has to hold them.
-var _new: Dictionary[String, Texture2D] = {}
+## Every changed picture. Somebody has to hold them: one that nobody uses yet would be forgotten, and the
+## old one be read from the build when it is needed.
+var _held: Dictionary[String, Texture2D] = {}
 
 
 func _init(the_link: Node) -> void:
@@ -31,14 +32,15 @@ func show_picture(path: String, png: PackedByteArray) -> Dictionary:
 	var size := image.get_size()
 	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if texture == null:
-		_new[path] = ImageTexture.create_from_image(image)
-		_new[path].take_over_path(path)
+		_held[path] = ImageTexture.create_from_image(image)
+		_held[path].take_over_path(path)
 		return link.yes({"was": null, "size": [size.x, size.y]})
 	var was := Vector2i(texture.get_size())
 	if texture is ImageTexture:
 		texture.set_image(image)
 	elif not texture is CompressedTexture2D or not _load_into(texture, image):
 		return link.no("%s is a %s, and its picture cannot be changed." % [path, texture.get_class()])
+	_held[path] = texture
 	_after(texture, was)
 	return link.yes({"was": [was.x, was.y], "size": [size.x, size.y]})
 

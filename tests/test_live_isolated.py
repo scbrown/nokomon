@@ -190,6 +190,16 @@ class ClosedToEachOther(RoomsCase):
         self.assertNotEqual(again["process"], was["process"])
         self.assertEqual(again["holds"], was["holds"])
 
+    def test_a_slow_game_has_time(self):
+        one, = self.opened()
+        game, = one.games.values()
+        answers = [{"ok": False, "why": "It took too long."}] * 2 + [{"ok": True, "state": {}}]
+        with mock.patch.object(game, "ask", side_effect=answers) as ask:
+            self.state(one)
+        self.assertEqual(ask.call_count, 3)
+        with mock.patch.object(game, "ask", side_effect=answers):
+            self.refused("too long", "go", place="farms", room=one.name)
+
     def test_nobody_listens_or_plays_where_it_makes_no_sense(self):
         one, = self.opened(no_game=True)
         self.refused("nobody plays in the room", "listen", room=one.name)

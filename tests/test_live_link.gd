@@ -9,6 +9,7 @@ const LINK := "res://tools/live/game/live_link.gd"
 const CREATURE := "res://src/data/creatures/mossling.tres"
 const SCRIPT := "res://src/world/player_controller.gd"
 const PICTURE := "res://assets/gen/mossling_idle_0.png"
+const UNUSED := "res://assets/gen/kilnvole_asleep.png"
 const WAIT_MSEC := 60_000
 ## A script that is new goes back when an error comes so soon. See live_scripts.gd.
 const BACK_MSEC := 8000
@@ -85,6 +86,13 @@ func _check_picture() -> void:
 		_expect(answer.get("size") == [float(size.x), float(size.y)], "the size is in the answer: %s" % [answer])
 		_expect(Vector2i(held.get_size()) == size and load(PICTURE) == held, "whoever holds the picture has the new one of %s" % size)
 	await _do({"do": "picture", "path": PICTURE, "png": Marshalls.raw_to_base64(before.save_png_to_buffer())})
+	# One that nobody uses yet is still the new one when somebody does.
+	var red := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	red.fill(Color.RED)
+	_expect(not ResourceLoader.has_cached(UNUSED), "nobody uses it yet")
+	await _do({"do": "picture", "path": UNUSED, "png": Marshalls.raw_to_base64(red.save_png_to_buffer())})
+	await process_frame
+	_expect(Vector2i((load(UNUSED) as Texture2D).get_size()) == red.get_size(), "the new one is not forgotten")
 
 
 func _check_values() -> void:

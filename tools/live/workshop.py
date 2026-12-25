@@ -105,15 +105,15 @@ class Game:
 
     def __init__(self, line):
         self.line, self.number, self.hello = line, 0, {}
-        self.is_open = True
+        self.is_open, self.patience = True, ANSWER_SECONDS
         self._asked, self._last = {}, 0
         self._lock = threading.Lock()
 
-    def ask(self, message, seconds=ANSWER_SECONDS):
+    def ask(self, message, seconds=None):
         """Send one message and wait for its answer, which always has "ok"."""
         return self.ask_all([message], seconds)[0]
 
-    def ask_all(self, messages, seconds=ANSWER_SECONDS):
+    def ask_all(self, messages, seconds=None):
         waiting = []
         for message in messages:
             with self._lock:
@@ -128,7 +128,7 @@ class Game:
         result = []
         for number, answered in waiting:
             # Each has its time from when the one before it was done.
-            came = answered[0].wait(seconds) if self.is_open else answered[0].is_set()
+            came = answered[0].wait(seconds or self.patience) if self.is_open else answered[0].is_set()
             self._asked.pop(number, None)
             result.append(answered[1] if came and answered[1] else
                           {"ok": False, "why": "the game did not answer" if self.is_open else "the game is gone"})
@@ -224,8 +224,11 @@ class Room:
         return self.games[max(self.games)]
 
     def _asked(self, game, message):
-        answer = game.ask(message)
-        if not answer["ok"]:
+        end = time.monotonic() + game.patience
+        while not (answer := game.ask(message))["ok"]:
+            # Where nobody plays, a slow computer is no reason to give up. To look twice does no harm.
+            if game.patience > ANSWER_SECONDS and message["do"] in ("see", "state") and "too long" in answer.get("why", "") and time.monotonic() < end:
+                continue
             raise Refusal(f"the game says: {answer.get('why') or 'no'}")
         return answer
 
@@ -922,7 +925,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             code = hello.pop("code", "")
             if beside := self.server.rooms.room_of_game(code):
-                room = beside
+                room, game.patience = beside, unseen.PATIENCE
             elif why := self.server.gate.why_not(code):
                 line.close(4001, why)
                 return
