@@ -181,14 +181,21 @@ func _right_moments() -> void:
 			# Night falls while it is in the air. It lands all the same, and the birds go to sleep.
 			await _until(func() -> bool: return _lesson._stage == Lesson.Stage.FLYING)
 			_at_time(WorldClock.NIGHT_STARTS - 0.1)
+		var birds_stayed := true
 		for step in 600:
 			await physics_frame
 			poses[String(_familiar.companion.animation).get_slice("_", 0)] = true
 			highest = maxf(highest, _familiar.FEET.y - _familiar.companion.offset.y)
 			if _lesson._good > jump:
 				break
+			birds_stayed = birds_stayed and _lesson._birds.visible
 		_expect(_lesson._good == jump + 1, "and is carried: %d" % _lesson._good)
 		if jump == 0:
+			_expect(birds_stayed, "the birds stay beside it until it is on the ground")
+			_expect(not _lesson.interact(_player().position), "after nightfall no jump begins")
+			await _physics(5)
+			_expect(_lesson._stage == Lesson.Stage.AWAY, "after the landing at night the lesson is over for the day: %s" % _lesson._stage)
+			_expect(not _lesson._birds.visible and _gap("SandGap")._birds.visible, "and the birds sleep, as on every evening")
 			_at_time(DAY)
 	_expect(_ears.heard("world/glide_carries") and not _ears.heard("world/glide_drops"), "one hears that the wind has it: %s" % [_ears.sounds])
 	_expect(poses.has("glide") and highest > 20.0, "it was in the air: %s, %d pixels" % [poses.keys(), highest])

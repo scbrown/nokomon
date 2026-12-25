@@ -93,7 +93,7 @@ func is_open() -> bool:
 
 
 func mark_over(player_position: Vector2) -> Vector2:
-	if _stage != Stage.READY or _waits or not FarmsLayout.is_in(player_position, PLACE):
+	if not is_open() or _stage != Stage.READY or _waits or not FarmsLayout.is_in(player_position, PLACE):
 		return NOBODY
 	return WorldArt.over_person(_familiar.companion.position)
 
@@ -124,16 +124,20 @@ func _physics_process(delta: float) -> void:
 		_step = int(_seconds * STEPS_PER_SECOND)
 		_grass.queue_redraw()
 	# A jump that has begun ends on the ground, even when the night has come meanwhile.
-	var is_in_the_air := _stage in [Stage.FLYING, Stage.FALLING]
-	if not (is_open() or is_in_the_air) or not FarmsLayout.is_in(player.position, PLACE):
+	if not (is_open() or _is_in_the_air()) or not FarmsLayout.is_in(player.position, PLACE):
 		_leave_off()
 		return
 	_teach(delta)
 
 
+## The birds stay beside it until it is on the ground, and sleep only then.
 func _show() -> void:
-	_birds.visible = is_open() or _are_leaving
+	_birds.visible = is_open() or _is_in_the_air() or _are_leaving
 	_coil.visible = not session.familiar.glides()
+
+
+func _is_in_the_air() -> bool:
+	return _stage in [Stage.FLYING, Stage.FALLING]
 
 
 func _move_birds(delta: float) -> void:
