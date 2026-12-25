@@ -101,6 +101,10 @@ codex -C THE-CHECKOUT "Listen to the player ..."
 all of them want to know, in the form that nearly all of them read. One without MCP can use the same commands in a shell:
 `tools/live/nokomon-live help` lists them.
 
+Codex keeps the first line in its own settings. If you want them left as they are, give Codex a folder of its own for this, with
+`CODEX_HOME`: then it asks you to log in once more. Inside its sandbox Codex cannot use the commands in a shell, because the sandbox
+lets nothing reach the workshop; over MCP it can.
+
 The agent may ask whether it can trust the folder, and whether it may use a tool. The folder is a copy of the game
 that belongs to the workshop, and the tools have names that begin with `live_`.
 
@@ -175,6 +179,7 @@ change their pictures, so you find out at once and not at the end.
 | "cannot be fetched" or "broke off" | the connection. Start again: what has arrived is not fetched a second time |
 | "is not what it should be" | a file arrived damaged, or it is not the one we chose. It has been thrown away. Start again |
 | "The workshop will not hear you" | the recogniser of speech does not fit your computer, as on a Mac with an Intel processor. Everything can be written |
+| "the sandbox that it runs in forbids it" | the agent tried the commands in a shell from inside its sandbox. Connect it with MCP, as in step 4 |
 | "port 8765 cannot be used" | another program has it: add `--port 8766` to the line |
 | The game asks for a code | it stands at the end of the address, after `#code=` |
 | The agent does nothing | look into its window. Perhaps it waits for your yes. If it has stopped listening, write there: "Listen to the player" |
@@ -198,7 +203,9 @@ If that does not help, ask your agent: it can read this page, too.
 | | |
 | --- | --- |
 | Linux, 64 bit | all of it, from an empty home folder to a change that was kept as a file, with the game in Chrome. A program played and wrote; nobody has spoken into a real microphone |
-| Windows, macOS, Linux on ARM | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
+| macOS on Apple silicon | from an empty home folder to the game in Chrome, a wish in the chat and `listen` hearing it. No change was made there yet |
+| Codex | its line for MCP works in a folder of its own, and the commands in a shell are refused inside its sandbox. Its login could not be renewed, so it has not yet heard a player or changed anything |
+| Windows, Linux on ARM, macOS on Intel | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
 | A pull request from a fork | with a stand-in for GitHub, not with the real one |
 | Somebody who knows only this page | an agent that had read nothing else, on Linux and without an account: 19 minutes from the first line to a change that was kept as a file. It was the player as well, and wrote three wishes. **No person has done it yet.** If you get stuck, that is a mistake of this page: tell us where |
 | A pack | made of one change, and added under *Settings*, *Packs* in a game that did not have the change |
