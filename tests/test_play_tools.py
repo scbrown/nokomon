@@ -15,6 +15,11 @@ import play_page  # noqa: E402
 SPEED = 2_000_000  # Bits per second.
 
 
+def stop(server):
+    server.shutdown()
+    server.server_close()
+
+
 def fetch(url):
     with urlopen(url, timeout=30) as answer:
         return answer.read(), answer.headers["Content-Type"]
@@ -29,11 +34,11 @@ class Hosts(unittest.TestCase):
         self.body = bytes(range(256)) * 1000
         (self.page / "game-0123456789ab.wasm").write_bytes(self.body)
         self.public = play_page.Host(page=self.page)
-        self.addCleanup(self.public.shutdown)
+        self.addCleanup(stop, self.public)
 
     def relay(self):
         relay = play_page.Relay(SPEED, self.public.url)
-        self.addCleanup(relay.shutdown)
+        self.addCleanup(stop, relay)
         return relay
 
     def test_the_page_comes_through_the_relay_as_it_is(self):
@@ -52,9 +57,11 @@ class Hosts(unittest.TestCase):
         for path in ("missing.js", "../index.html"):
             with self.subTest(path), self.assertRaises(HTTPError) as caught:
                 fetch(relay.url + path)
+            caught.exception.close()
             self.assertEqual(caught.exception.code, 404)
-        with self.assertRaises(HTTPError):
+        with self.assertRaises(HTTPError) as caught:
             fetch(relay.url.replace("/nokomon/", "/other/"))
+        caught.exception.close()
 
 
 if __name__ == "__main__":

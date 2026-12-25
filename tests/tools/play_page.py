@@ -125,7 +125,10 @@ class Passing(Handler):
             with urlopen(self.server.address + name, timeout=60) as answer:
                 self.send(answer.read(), answer.headers.get("Content-Type", "application/octet-stream"))
         except HTTPError as fault:
+            fault.close()
             self.send_error(fault.code)
+        except ConnectionError:
+            pass  # The browser went before the file was through.
 
 
 class Phone(WebGame):
