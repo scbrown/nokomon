@@ -1,6 +1,7 @@
 extends SceneTree
-## The four volumes in both menus, and lines while they are spoken. The pack is one of
-## tones that this makes itself. Uses a temporary save only.
+## The four volumes in both menus, and lines while they are spoken, also beside the main story:
+## a place, a creature, the evening after a decision, a stone, and Corin before a battle. The
+## pack is one of tones that this makes itself. Uses a temporary save only.
 ##
 ##     godot --path . --script res://tests/tools/capture_narration.gd -- <folder>
 
@@ -48,6 +49,28 @@ func _run() -> void:
 	main.pause._resume()
 	main.dialogue.say("Old sluice", load("res://src/world/features/sluice.gd").EXPLANATION)
 	await _save("sluice")
+	while main.dialogue.visible:
+		main.dialogue._answered.emit(-1)
+		await process_frame
+	for told: Array in [
+		["place", Telling.PLACES[&"fernwood"]], ["creature", ContentCatalog.creature(&"lambcap").first_sight],
+		["evening", Telling.AFTER.water_town.evening],
+	]:
+		main.notice.text = told[1]
+		await _save("told-" + told[0])
+	Sound.stop_speaking()
+	main.dialogue.say("The stone", load("res://src/world/features/pond.gd").STONE_LINES)
+	await _save("told-stone")
+	while main.dialogue.visible:
+		main.dialogue._answered.emit(-1)
+		await process_frame
+	main.world.battle([CreatureInstance.new(ContentCatalog.creature(&"gloamoth"), 2)] as Array[CreatureInstance], BattleState.Kind.RIVAL)
+	await create_timer(0.7).timeout
+	await _save("told-corin")
+	main.free()
+	main = load("res://src/main/main.tscn").instantiate()
+	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	root.add_child(main)
 	main.session.store = SaveStore.new(here.path_join("save.json"))
 	main.session.save()
 	main.free()
