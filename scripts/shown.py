@@ -39,6 +39,7 @@ MOMENTS = ("day", "forest", "battle")
 # the file that it writes there. A tool that starts DrawSeldom is quick.
 STILLS = {
     ("capture_reader_pace", "hand"): {"offer": "8-offer.png"},
+    ("capture_weather", "pool-night-glow"): {"glow": "pool-night-glow.png"},
     ("capture_weather", "brassleaf-day", "brassleaf-evening", "brassleaf-night", "brassleaf-rain"): {
         "town-day": "brassleaf-day.png", "town-evening": "brassleaf-evening.png",
         "town-night": "brassleaf-night.png", "town-rain": "brassleaf-rain.png",

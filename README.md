@@ -16,33 +16,54 @@ desktop, with keys, a gamepad or touch, and is made for players 18 and over. It 
 
 ## What you do in it
 
-| | |
-| --- | --- |
-| <img src="https://scbrown.github.io/nokomon/shown/day.gif" width="400" alt="Moving picture: a street with a locomotive goes from day to evening to night. The lamps and the windows light up."> | **Live a day in Brassleaf.** Morning, evening, night and rain each bring out somebody else. People go home, lamps are lit, and some creatures come only in the dark. [The day](https://scbrown.github.io/nokomon/book/playing/day.html) |
-| <img src="https://scbrown.github.io/nokomon/shown/battle.gif" width="400" alt="Moving picture: a turn-based battle in a forest clearing. Brackenewt strikes, a moth unfolds its wings and makes it drowsy."> | **Battle without luck.** No blow misses by chance, and you see what the other side is about to do. Whoever loses can see why. [Battles](https://scbrown.github.io/nokomon/book/playing/battles.html) |
-| <img src="https://scbrown.github.io/nokomon/shown/offer.png" width="400" alt="A Mossling with a heart over its head, and the question whether to offer it food."> | **Win somebody over.** With food from the hand, with patience, or with help. Friends keep their names, wear hats and remember. [Making friends](https://scbrown.github.io/nokomon/book/playing/friends.html) |
-
-A familiar travels with you, too. It never fights: it learns to glow, to swim, to follow tracks and to
-listen, and each of these opens a way that was shut. [The familiar](https://scbrown.github.io/nokomon/book/playing/familiar.html)
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://scbrown.github.io/nokomon/shown/day.gif" width="100%" alt="Moving picture: a street with a locomotive goes from day to evening to night. The lamps and the windows light up.">
+<br><strong>Live a day in Brassleaf.</strong> Morning, evening, night and rain each bring out somebody else. People go home, lamps are lit, and some creatures come only in the dark. <a href="https://scbrown.github.io/nokomon/book/playing/day.html">The day</a>
+</td>
+<td width="50%" valign="top">
+<img src="https://scbrown.github.io/nokomon/shown/battle.gif" width="100%" alt="Moving picture: a turn-based battle in a forest clearing. Brackenewt strikes, a moth unfolds its wings and makes it drowsy.">
+<br><strong>Battle without luck.</strong> No blow misses by chance, and you see what the other side is about to do. Whoever loses can see why. <a href="https://scbrown.github.io/nokomon/book/playing/battles.html">Battles</a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://scbrown.github.io/nokomon/shown/offer.png" width="100%" alt="A Mossling with a heart over its head, and the question whether to offer it food.">
+<br><strong>Win somebody over.</strong> With food from the hand, with patience, or with help. Friends keep their names, wear hats and remember. <a href="https://scbrown.github.io/nokomon/book/playing/friends.html">Making friends</a>
+</td>
+<td width="50%" valign="top">
+<img src="https://scbrown.github.io/nokomon/shown/glow.png" width="100%" alt="A pool in the forest on a rainy night. The familiar glows and lights the way.">
+<br><strong>Teach your familiar.</strong> It never fights. It learns to glow, to swim, to follow tracks and to listen, and each of these opens a way that was shut. <a href="https://scbrown.github.io/nokomon/book/playing/familiar.html">The familiar</a>
+</td>
+</tr>
+</table>
 
 ## Pictures that are text
 
 <img src="docs/book/src/pictures/mossling.png" align="right" width="128" alt="Mossling, a round green creature with two leaves on its head">
 
-Nearly every picture in the game is written, not painted. [Pixelsrc](https://github.com/scbrown/pixelsrc) turns text
-like this into sprites and animations. So a change to a creature can be read, reviewed and undone
+Nearly every picture in the game is written, not painted. [Pixelsrc](https://github.com/scbrown/pixelsrc) turns text like
+this into sprites and animations. So a change to a creature can be read, reviewed and undone
 like a change to code, and an AI agent can draw, too.
 
 ```json5
 {
   "type": "palette",
   "name": "mossling",
-  "colors": {"outline": "#172422", "shadow": "#285f52", "moss": "#6f9d55", "light": "#bdd28c", "cream": "#f3e6bd", "gold": "#ffd16a"}
+  "colors": {
+    "outline": "#172422",
+    "shadow": "#285f52",
+    "moss": "#6f9d55",
+    "light": "#bdd28c",
+    "cream": "#f3e6bd"
+  }
 }
 ```
 
-Change `moss` to a blue, and Mossling is blue everywhere. Two creatures are drawn by hand by a player, and
-stay as they are. [Where every picture comes from](https://scbrown.github.io/nokomon/book/making/pictures.html)
+Change `moss` to a blue, and a blue Mossling walks through the forest. Two creatures are drawn by hand by a player, and
+stay as they are.
+[Where every picture comes from](https://scbrown.github.io/nokomon/book/making/pictures.html)
 
 ## A game that agents can ask
 
