@@ -7,7 +7,7 @@
 </p>
 <p align="center"><strong><a href="https://scbrown.github.io/nokomon/">Play it in the browser →</a> &nbsp;·&nbsp; <a href="https://scbrown.github.io/nokomon/book/">Read the book →</a></strong></p>
 
-<p align="center"><img src="https://scbrown.github.io/nokomon/shown/forest.gif" width="640" alt="Moving picture: the player walks out of the town into the forest with a gray, long-eared familiar. A Mossling hums, others look up, and frogs sit on a log."></p>
+<p align="center"><img src="https://scbrown.github.io/nokomon/shown/friend.gif" width="640" alt="Moving picture: a Mossling comes over with a heart above its head, takes a biscuit out of the player's hand and gets the name Fern. Then Corin, a young surveyor, introduces himself."></p>
 
 **Nokomon is a pixel art game about collecting creatures, set around 1900.** Railways, mills and farms
 spread over the old paths of the creatures. You make friends by understanding who lives there. Your
