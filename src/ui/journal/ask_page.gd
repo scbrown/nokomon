@@ -47,6 +47,7 @@ func _ready() -> void:
 
 func open(asking: Asking, place: Vector2, near: Array[StringName]) -> void:
 	_asking = asking
+	_asking.standing_at = place
 	_fitting = asking.fitting(place, near)
 	_line.text = ""
 	show()

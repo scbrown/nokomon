@@ -14,7 +14,7 @@ code and the data before this page was read. Where this page said more than was 
 | **later** | Not a rule for the first version | 2 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
-played the Windows build. Of the mechanics none is missing; the data of a creature lacks its own growth **[16]**. The rest is small, or is a "may" in the vision.
+played the Windows build. Of the mechanics none is missing; the data of a creature does not name the points where cosmetics sit **[16]**. The rest is small, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
 after the code. The longer table, with the rules of [Making it](README.md), is in
@@ -141,7 +141,7 @@ All fourteen affinities have a creature.
 | Godot 4, GDScript, Compatibility renderer, web builds from the start | as written, **test of the renderer new** | [project.godot](../../../../project.godot) · [export_presets.cfg](../../../../export_presets.cfg) | [export_presets](../../../../tests/test_export_presets.gd) · [content_export](../../../../tests/test_content_export.gd) |
 | Rules of battle without chance, apart from screens, animation and the save | as written | [engine/](../../../../src/battle/engine/) | [battle_engine_play](../../../../tests/test_battle_engine_play.gd) |
 | A new creature needs data and pictures, no code | as written | [A new creature](new-creature.md) · [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) · [content](../../../../tests/test_content.gd) |
-| A creature's data names what the vision lists | partly **[16]**: no growth of its own, and the points for cosmetics are not named in it; the battle picture serves as the portrait **[10]** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) |
+| A creature's data names what the vision lists | partly **[16]**: the points for cosmetics are not named in it; the battle picture serves as the portrait **[10]**. Each species has a growth of its own, **test new** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) · [growth](../../../../tests/test_growth.gd) |
 | Affinities, moves, traits, statuses, recruitment and adaptations are data, too | as written | [content_catalog.gd](../../../../src/data/content_catalog.gd) | [content](../../../../tests/test_content.gd) |
 | An editor tool for creatures | later, but there already | [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) |
 
@@ -185,7 +185,7 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 13 | The dangerous guardian was no dilemma | done | A gatherer lives from the caps that Antlermoth guards; the player drives it out with light, leaves the Hollow to it, or gathers by its sleep, see [The caps that Antlermoth guards](hollow-caps.md) |
 | 14 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
 | 15 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |
-| 16 | Every species grows by the same rule: a level gives 2 HP and 1 attack, defense and speed. The points where cosmetics sit come from the pixel sources by the creature's ID, not from its data | medium | A growth for each statistic in the creature's data, read wherever the level is used now |
+| 16 | The points where cosmetics sit come from the pixel sources by the creature's ID, not from its data. Growth is in the data now: each species grows in its own way, by the same sum | small | The points in the creature's data |
 
 ## More than the vision
 

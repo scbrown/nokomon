@@ -11,6 +11,8 @@ signal noted(line: String)
 signal sighted(species: StringName)
 
 const ITEM := &"field_journal"
+## For growth_words(), in the order of CreatureDefinition.GROWTHS.
+const GROWTH_WORDS: Array[String] = ["hardy", "strong", "sturdy", "quick"]
 
 ## Every fact is one of these and the ID of the species.
 const SEEN := "journal_seen_"
@@ -267,6 +269,44 @@ static func can_befriend(species: StringName) -> bool:
 static func home_of(species: CreatureDefinition) -> String:
 	var places: PackedStringArray = species.habitat.map(func(id: StringName) -> String: return HABITATS[id])
 	return "%s, %s." % [RARITIES[species.rarity], " and ".join(places)]
+
+
+## How it grows, in words and without numbers: where it grows most beyond the even growth, and
+## where least, each against its own even growth.
+static func growth_words(species: CreatureDefinition) -> String:
+	var leaning := _leaning(species)
+	if leaning.is_empty():
+		return "It grows evenly."
+	return "It grows %s rather than %s." % [" and ".join(leaning[0]), " and ".join(leaning[1])]
+
+
+## The same, short enough to stand beside a heading of the journal.
+static func growth_line(species: CreatureDefinition) -> String:
+	var leaning := _leaning(species)
+	if leaning.is_empty():
+		return "Grows evenly"
+	return "Grows %s, not %s" % [" and ".join(leaning[0]), " and ".join(leaning[1])]
+
+
+## The words for where it grows most and where least, or empty if it grows about evenly.
+static func _leaning(species: CreatureDefinition) -> Array[PackedStringArray]:
+	var growth := species.growth()
+	var leaning: Array[float] = []
+	for index in growth.size():
+		var even := CreatureDefinition.EVEN_GROWTH[index]
+		leaning.append(float(growth[index] - even) * 10.0 / even)
+	var most: float = leaning.max()
+	var least: float = leaning.min()
+	if most - least < 1.0:
+		return []
+	var more: PackedStringArray = []
+	var less: PackedStringArray = []
+	for index in leaning.size():
+		if leaning[index] == most:
+			more.append(GROWTH_WORDS[index])
+		elif leaning[index] == least:
+			less.append(GROWTH_WORDS[index])
+	return [more, less]
 
 
 ## The affinities whose techniques hurt it more than others.

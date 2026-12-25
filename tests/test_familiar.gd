@@ -42,10 +42,15 @@ func _opening() -> void:
 	Input.action_release("move_left")
 	_expect(main.world.player.position == start, "the player stands still in the scene")
 	var presses := 0
+	var said := ""
 	while _naming(main) == null and presses < 6:
+		said += main.dialogue._message.text + " "
 		await _press(KEY_F)
 		presses += 1
-	_expect(presses == 3, "the scene is three lines long: %d" % presses)
+	_expect(presses == 4, "the scene is four lines long: %d" % presses)
+	# Whoever is given EXP after the first friend has been named before.
+	var first_friend: String = main.session.party[0].nickname
+	_expect(said.contains("Your friend %s has walked with you from the start" % first_friend), "the scene names Ampust: %s" % said)
 	var naming := _naming(main)
 	if naming == null:
 		return
@@ -211,6 +216,35 @@ func _lesson() -> void:
 	main.world.place_player(IN_FERNS + Vector2(0, 90))
 	await _physics(int(familiar.WATCH_TIME * 60) + 20)
 	_expect(not familiar.glows() and familiar._watched == 0.0, "nothing to learn outside the ferns")
+
+	# The place is where the ferns stand, and a little more. A step from it is among them as
+	# they are drawn.
+	var drawn := Rect2()
+	var near: Rect2 = familiar.FERNS.grow_individual(familiar.STEP, familiar.STEP, familiar.STEP, 0.0)
+	for sprite: Sprite2D in familiar.find_children("*", "Sprite2D", false, false):
+		if sprite.texture in [familiar.TALL_FERN, familiar.LOW_FERN]:
+			var leaves := Rect2(sprite.position + sprite.offset * sprite.scale, sprite.texture.get_size() * sprite.scale)
+			var ground := Rect2(leaves.position.x, sprite.position.y, leaves.size.x, 0.0)
+			drawn = ground if drawn.size.x == 0.0 else drawn.merge(ground)
+			_expect(familiar.FERNS.encloses(ground), "the fern at %s stands in the place" % sprite.position)
+			_expect(near.encloses(leaves), "and a step from it is among its leaves")
+	_expect(familiar.FERNS.encloses(drawn) and familiar.FERNS.size > drawn.size, "the place is larger than the drawn ferns")
+	var moth_home := ContentCatalog.spawn(&"gloamoth").home
+	# Within a step of it the lesson begins at once, and no moth hunts there.
+	near = near.grow(-3.0)
+	for place: Vector2 in [
+		Vector2(near.get_center().x, near.position.y), Vector2(near.position.x, near.get_center().y),
+		Vector2(near.end.x, near.get_center().y), Vector2(1637, 399),
+	]:
+		main.world.place_player(place)
+		await _physics(3)
+		_expect(familiar._said().begins_with("Keep still"), "a step from the ferns at %s it says keep still: '%s'" % [place, familiar._said()])
+		_expect(not moth_home.has_point(place), "and the moth does not hunt at %s" % place)
+		main.world.place_player(IN_FERNS + Vector2(0, 90))
+		await _physics(3)
+	main.world.place_player(Vector2(near.get_center().x, near.position.y - familiar.STEP))
+	await _physics(3)
+	_expect(familiar._said().is_empty(), "two steps away it does not")
 
 	main.world.place_player(IN_FERNS)
 	await _physics(120)

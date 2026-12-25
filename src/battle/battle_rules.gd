@@ -24,8 +24,8 @@ static func technique_damage(
 	attack_factor := 1.0,
 	defense_factor := 1.0
 ) -> int:
-	var attack := power + attacker.definition.attack + attacker.level
-	var base := maxi(1, attack - defender.definition.defense - defender.level)
+	var attack := power + attacker.attack()
+	var base := maxi(1, attack - defender.defense())
 	return maxi(1, roundi(base * attack_factor / defense_factor * multiplier))
 
 
