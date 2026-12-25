@@ -18,7 +18,8 @@ A feature is one thing that happens in the world, in one file: the clinic, the p
 2. Keep the rules apart from the drawing, in a class without nodes in `src/game/`. Then a test can ask them alone.
 3. What has to last is a fact: `session.world_state.set_fact(...)`. Name it in the list of
    [facts](engine.md).
-4. If it answers to a key, give it a mark overhead with `mark_over`.
+4. If it answers to a key, give it a mark overhead with `mark_over` for every place where
+   `interact` takes the key: nobody without a mark is asked.
 
 [Features of the world](features.md)
 

@@ -66,16 +66,25 @@ a button:
   `answers_from()`, which is below its mark as below a person's unless the feature says
   otherwise. Of two about as near (16 units), the one the player looks at answers. Whoever
   would answer has a small gold mark overhead (`InteractMark`), and `world.try_interact()`
-  and the mark ask the same, so a feature with an `interact(place)` needs a
+  and the mark are decided by the same function: whoever has the mark answers, and nobody
+  else. When the marked one's `interact()` returns false, nobody else answers that press, and
+  a feature without a mark is never asked, so a feature with an `interact(place)` needs a
   `mark_over(place)` for the same places: a point over what answers, or `NOBODY`. A feature
+  in the middle of something, such as a fade through a door, keeps a press that nobody with a
+  mark takes by saying so in `is_busy()`. A feature
   that answers only when nothing else does, such as the familiar, says so in
   `answers_last()`. Whoever `answers_first()`, such as Corin, is not asked at all while a
   creature that has come over waits in reach, and wins where two are equally near. The mark
   asks in every frame, so a feature that is found in one part of the world only may name that
-  in `marks_in`, with all of its reach.
+  in `marks_in`, with all of its reach. A feature whose script has no `mark_over()` of its own
+  is not asked at all.
 - Whoever has just talked answers the same player again only after they have taken a step or
   1.5 seconds have passed, and has no mark meanwhile, so that the press after the last line
-  does not begin the same talk again. Somebody else beside them answers at once.
+  does not begin the same talk again. Somebody else beside them answers at once. Who has
+  just talked is known by who they are, not by where their mark hangs, which moves when they
+  walk: a feature that holds several people, such as the farm folk, names the one at a place
+  in `answerer(place)`, so that a neighbour of the same feature answers at once. Without it the
+  feature itself is the one, so the reeds and the snag of the pool rest together.
 - The player stays 60 units below the upper edge of the world and of the farms, so that
   their head stays in the picture. At the sides they may walk to the edge, where the ways
   out are.
@@ -88,7 +97,10 @@ a button:
   and every choice after a battle (a new move, a new form) take no confirming key and no
   tap for 0.4 seconds, and for 0.4 seconds again after each press that came too early, so
   that whoever presses on writes no letter and chooses nothing until they stop for a moment.
-  The suggested name stays. A menu in a battle takes none for 0.25 seconds after the text.
+  The suggested name stays. A gamepad that presses by itself, or taps faster than about
+  two and a half a second, would wait for ever, so once the box has been open for 3 seconds
+  (`HeldKeys.PRESSING_ON_SECONDS`) the next new press counts, pause or not; a key that is
+  held and its repeats never do. A menu in a battle takes none for 0.25 seconds after the text.
 - A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
   gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
   handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of

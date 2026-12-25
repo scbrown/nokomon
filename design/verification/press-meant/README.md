@@ -26,6 +26,59 @@ made by `tests/tools/capture_press_meant.gd` once from the game before this chan
   each press that comes too early begins the pause again. The choices after a battle have
   the pause now, as the question about food had.
 
+## After the review
+
+The rule: whoever has the mark answers, and nobody else. Each point began with a test that
+was red on the game before the repair and is green after it.
+
+1. **The marked one says no.** Before, the talk was remembered before `interact()` was asked,
+   and when the marked one said no, the old order asked every feature again: Corin, who had
+   just talked, began anew. Red: `tests/test_press_meant.gd` "and when it says no, nobody else
+   answers: Corin true". Now the talk is remembered only once `interact()` took the press,
+   and that old order is gone. In the whole test suite it answered for one feature only, the
+   clinic, at the turned-back bed and at its doors seen from inside; they have a mark now.
+   The press that nobody with a mark takes is kept only by a feature in the middle of
+   something (`is_busy()`, as while a door fades), so it does not tell of nobody near.
+2. **Known by who they are.** Before, whoever had just talked was known by where the mark hung,
+   so somebody who walked on a little began the same talk again. Red: "when the walker has
+   walked on, there is no mark over them: (1512, 244)" and "the press does not begin the talk
+   again: [walker, walker]". Now a feature names the one who answers (`answerer()`): the farm
+   folk and the people of the town by their names, any other feature by itself. Tested with
+   somebody who walks, with one who answers last and follows (as the familiar does), and with
+   two people of one feature, where the neighbour answers at once.
+3. **Nobody kept out for good.** The pause of 0.4 seconds after each early press stays. Once a
+   box has been open for 3 seconds, the next new press counts. Red: with a press every 0.2
+   seconds nothing got through in 6 seconds; now it gets through after about 3, and before
+   that no letter is written (`tests/test_naming_box.gd`). The book says it in
+   [Screens, input and prompts](../../../docs/book/src/making/screens.md).
+4. **Cost.** `mark_place()` runs in every frame. `tests/tools/measure_mark_place.gd` calls it
+   1,000 times at each place, late in the morning when everybody is out, on main (`df0fb7b1`)
+   and on this branch in turn, three times each, on a computer that was busy with other work
+   (load about 50). Microseconds for each call, the middle of 1,000 calls, three runs:
+
+   | Place | Main | This branch | Difference |
+   | --- | --- | --- | --- |
+   | Town, everybody out | 156, 170, 144 | 237, 234, 219 | +0.07 ms |
+   | Farms, everybody out | 146, 147, 119 | 293, 259, 282 | +0.14 ms |
+   | Pool | 163, 157, 148 | 249, 201, 197 | +0.06 ms |
+   | Alone in the forest | 289, 274, 255 | 217, 217, 192 | -0.06 ms |
+   | Forest, every wild creature near | 102, 107, 111 | 241, 284, 234 | +0.15 ms |
+
+   The worst of 1,000 calls was between 1.4 and 62 milliseconds on both, in every place, and
+   follows the other work on the computer, not the game: it says nothing here. Main stopped
+   at the first who had a mark; the nearest of all needs everybody in reach at all three
+   places ahead. What made it cheaper: features without a `mark_over()` of their own are no
+   longer asked (33 instead of 50 at each place), the creatures ahead are found once for the
+   mark and for whether one waits, no lambda and no object for each feature asked (an object
+   only for whoever has a mark), and `_answer()` runs once a frame. Still allocated in every
+   frame: a few small arrays. The goal of at most 0.1 milliseconds more is met in the town, at
+   the pool and alone; at the farms and with every creature near it is about 0.05 milliseconds
+   over. Not tried: asking again only when the player, the facing or the creatures near have
+   moved, because people walk while the player stands still and their mark would stay
+   behind; and a `marks_in` for each of the 32 features that still have none.
+   The browser build could not be made on this computer, so it was not measured there; the
+   story play workflow plays it.
+
 ## Not tried
 
 The story play in the exported web or Linux build: the build needs export templates that
