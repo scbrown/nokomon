@@ -1,10 +1,22 @@
 extends SceneTree
-## How creatures move in battle. Four have frames of their own, and the two that are drawn
+## How creatures move in battle. Most have frames of their own, and the two that are drawn
 ## by hand are moved as they are. What the frames have to look like is in
 ## workbench/creature_checks.gd and tested by test_battle_poses.gd; here they are played.
 
 const Checks := preload("res://workbench/creature_checks.gd")
-const ANIMATED: Array[StringName] = [&"mossling", &"cindervole", &"levinback", &"galewit"]
+## One row for each, so that two people can add to it at the same time.
+const ANIMATED: Array[StringName] = [
+	&"mossling",
+	&"cindervole",
+	&"levinback",
+	&"galewit",
+	&"antlermoth",
+	&"mirewarden",
+	&"mossbarrow",
+	&"ringram",
+	&"drovewyrm",
+	&"hodmadross",
+]
 const HAND_DRAWN: Array[StringName] = [&"ampust", &"srmimilghel"]
 const FOLDER := "res://assets/gen/battle_motion/"
 const MOST_BYTES := 1024 * 1024
@@ -28,6 +40,7 @@ func _run() -> void:
 		_test_loop(id)
 		_test_moved(id)
 		_test_calm(id)
+	_test_waiting()
 	_test_no_two_alike()
 	_test_elsewhere()
 	_test_calm_light()
@@ -39,14 +52,21 @@ func _run() -> void:
 
 func _actor(id: StringName, side := BattleState.OPPONENT) -> BattleActor:
 	var creature := CreatureInstance.new(ContentCatalog.creature(id), 8)
-	creature.wear(&"bowler_hat")
-	creature.wear(&"knitted_scarf")
+	if Checks.can_befriend(creature.definition):
+		creature.wear(&"bowler_hat")
+		creature.wear(&"knitted_scarf")
 	var actor := BattleActor.new(side, Vector2(300, 200))
 	root.add_child(actor)
 	actor.stand(creature)
 	# The test tells it how much time has gone by.
 	actor.portrait.set_process(false)
 	return actor
+
+
+## A hat and a scarf, on its body. The guardian wears nothing.
+func _is_dressed(portrait: CreaturePortrait) -> bool:
+	var things := 2 if Checks.can_befriend(portrait._definition) else 0
+	return portrait.cosmetic_layer.rects().size() == things and _is_on_body(portrait)
 
 
 ## It stands ready with 4 to 6 frames, one after the other in their own time, in its place
@@ -64,8 +84,7 @@ func _test_loop(id: StringName) -> void:
 			_expect(portrait._frame == frame and not seen.has(portrait.texture), "%s: frame %d is shown" % [id, frame])
 			seen.append(portrait.texture)
 			_expect(absf(_ground(actor) - ground) < 1.0, "%s, frame %d: its feet stay on the ground" % [id, frame])
-			_expect(portrait.cosmetic_layer.rects().size() == 2, "%s, frame %d: wears a hat and a scarf" % [id, frame])
-			_expect(_is_on_body(portrait), "%s, frame %d: and has them on" % [id, frame])
+			_expect(_is_dressed(portrait), "%s, frame %d: wears a hat and a scarf" % [id, frame])
 			var seconds := portrait._seconds_of(frame)
 			_expect(seconds >= 0.08 and seconds <= 0.25, "%s, frame %d: %.2f seconds" % [id, frame, seconds])
 			portrait._process(seconds)
@@ -89,7 +108,7 @@ func _test_poses(id: StringName) -> void:
 		var last := motion.get_frame_count(pose) - 1
 		for frame in last + 1:
 			_expect(portrait.texture == motion.get_frame_texture(pose, frame), "%s, %s: frame %d" % [id, pose, frame])
-			_expect(portrait.cosmetic_layer.rects().size() == 2 and _is_on_body(portrait), "%s, %s, frame %d: dressed" % [id, pose, frame])
+			_expect(_is_dressed(portrait), "%s, %s, frame %d: dressed" % [id, pose, frame])
 			portrait._process(motion.get_frame_duration(pose, frame))
 		portrait._process(5.0)
 		_expect(portrait.texture == motion.get_frame_texture(pose, last), "%s, %s: stays at its end" % [id, pose])
@@ -123,7 +142,7 @@ func _test_calm(id: StringName) -> void:
 	_expect(portrait._frames_playing() == 2, "%s: two frames" % id)
 	for frame in 2:
 		_expect(portrait._seconds_of(frame) >= 0.8, "%s: slowly" % id)
-		_expect(portrait.cosmetic_layer.rects().size() == 2 and _is_on_body(portrait), "%s: dressed" % id)
+		_expect(_is_dressed(portrait), "%s: dressed" % id)
 		portrait._process(portrait._seconds_of(frame))
 	actor.hold(&"instinct")
 	var shown := portrait.texture
@@ -143,6 +162,40 @@ func _test_calm_light() -> void:
 	for frame in 2:
 		var light := _count(levinback.battle_motion.get_frame_texture(&"calm", frame).get_image(), SPARK)
 		_expect(light <= at_rest + 4 and light <= brightest - 6, "no spark when it is calm: %d, %d at rest, %d at most" % [light, at_rest, brightest])
+
+
+## Antlermoth lowers its crown once, waits behind it for as long as nothing happens, and
+## stands ready again. Whoever wants less motion sees it wait at once.
+func _test_waiting() -> void:
+	for moves: bool in [true, false]:
+		Settings.shaking_and_flashes = moves
+		var actor := _actor(&"antlermoth")
+		var portrait := actor.portrait
+		var motion := portrait._definition.battle_motion
+		var ready := portrait.texture
+		actor.take_stance("waiting")
+		if moves:
+			for frame in motion.get_frame_count(&"lower"):
+				_expect(portrait.texture == motion.get_frame_texture(&"lower", frame), "it lowers its crown: frame %d" % frame)
+				portrait._process(motion.get_frame_duration(&"lower", frame))
+		for round in 2:
+			for frame in motion.get_frame_count(&"waiting"):
+				_expect(portrait.texture == motion.get_frame_texture(&"waiting", frame), "it waits: frame %d" % frame)
+				_expect(motion.get_frame_duration(&"waiting", frame) >= 0.34, "and nothing flickers")
+				portrait._process(motion.get_frame_duration(&"waiting", frame))
+		actor.hold(&"hit")
+		actor.hold(&"")
+		_expect(portrait.texture == motion.get_frame_texture(&"waiting", 0), "after a pose it still waits, without going down again")
+		actor.take_stance("ready")
+		_expect(portrait.texture == ready, "and stands ready again")
+		actor.free()
+		# Nobody else has frames for it.
+		actor = _actor(&"mossling")
+		ready = actor.portrait.texture
+		actor.take_stance("waiting")
+		_expect(actor.portrait.texture == ready, "a Mossling stands as before")
+		actor.free()
+	Settings.shaking_and_flashes = true
 
 
 ## Each has a rhythm of its own.
