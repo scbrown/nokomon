@@ -96,6 +96,9 @@ func fetch_from_milliner() -> String:
 	if not await hands.use(Milliner.FEET, Milliner.REACH):
 		return "the milliner does not answer"
 	await _go_through_lines()
+	# Whoever is disappointed says nothing at first, see Remembrance.
+	if hands.is_free() and await hands.use(Milliner.FEET, Milliner.REACH):
+		await _go_through_lines()
 	if hands.screen() != &"party":
 		return "nobody asks who wears it"
 	await player.look_for_cut_text()
