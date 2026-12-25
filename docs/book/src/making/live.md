@@ -110,6 +110,33 @@ opens such a **room**.
 **A wish** is what cannot be done at once: too large, or no agent is there to answer. It is written down with the
 picture and the state, the player is told so, and it is never lost. Later they hear what became of it.
 
+## Isolated workshops, and many agents at once
+
+A room is a closed world: its own worktree and branch, its own save, its own game, its own list of changes and
+its own token. What happens in one cannot reach another, and closing it leaves nothing behind but the changes
+that somebody wanted. So a room is also the place to try something risky, to run a test, or to let several agents work
+at the same time, one in each.
+
+| Command | What it does |
+| --- | --- |
+| `open [--from ROOM] [--count N] [--no-game]` | new rooms, as the main line is or as another room is now, with the open changes of that one. Each has a game without a window, unless it only draws |
+| `rooms` | all of them: whose, since when, how many changes, does the game run |
+| `bring ROOM [N...]` | takes changes of another room into this one, all or some. What does not fit is named, and nothing is half done |
+| `show ROOM ROOM ...` | the versions of several rooms beside each other in one picture; in the game of a player one after the other, by key or tap, and the one that is chosen is brought in |
+| `play STEPS` | lets the game of the room walk by itself with the test player of `tests/play/`, and answers with pictures and errors |
+| `close ROOM` | ends the game and removes the worktree. Changes that nobody took are kept as a patch for a week |
+
+**Many versions of one thing.** "Show me five hats for the porter": the agent opens five rooms, or gives each to an agent
+of its own. They draw side by side, each looks at its own picture in its own game, and the player leafs through
+the five in the running game and keeps one.
+
+**Many agents on many things.** Each gets a room and a token that opens only this room. An agent can break its own
+game as often as it likes. The rooms come together through `bring` or `keep`, one after the other, and the nearest
+tests run after each.
+
+**How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
+number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
+
 ## With an agent of your own
 
 Nobody needs access to anybody else's computer. Whoever wants to change the game with their own agent
@@ -177,8 +204,9 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 3. **Keep:** from a change to a pull request.
 4. **Pages by themselves.**
 5. **Playing together:** rooms, shared changes, and wishes.
-6. **With an agent of your own:** `start`, and a guide that a stranger can follow.
-7. **The rest:** code, sounds, places, `go`, `compare`, `find`.
+6. **Isolated workshops:** `open`, `bring`, `show`, `play`, and many agents at once.
+7. **With an agent of your own:** `start`, and a guide that a stranger can follow.
+8. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
 It is done when a person on a phone says something about a creature, sees the change within a
 minute, says "keep it", and finds it on the page of the game later without anybody having done anything by hand.
