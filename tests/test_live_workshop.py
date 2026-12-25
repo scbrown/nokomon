@@ -127,7 +127,9 @@ class TheWholeWay(WorkshopCase):
         waiting = []
         listener = threading.Thread(target=lambda: waiting.append(self.door("listen", "--wait", "20")))
         listener.start()
-        time.sleep(0.2)
+        end = time.monotonic() + 20
+        while not self.room.wishes._seen and time.monotonic() < end:  # Until the agent is there, nobody hears.
+            time.sleep(0.02)
         game.say("Puddle should be purple")
         listener.join()
         self.assertEqual(waiting[0]["said"], "Puddle should be purple")
