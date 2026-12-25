@@ -1,0 +1,342 @@
+class_name BugReporter
+extends CanvasLayer
+## "Something is wrong": a bug report that can be made at any moment, also when the game
+## is stuck. An autoload, a layer above everything else, and the last node under the
+## root, so that it is the first to hear every press: nothing below can keep the report
+## key from it. While its window is open the game stands still and hears nothing.
+##
+## It remembers what was pressed since the last start point (a new game, a load, the
+## begin of a battle), and at least the last two minutes, see ReportRing. The state and
+## the picture are taken at the moment of the press, before the window is drawn.
+## Letters typed into a text field are never kept. The form of a report is in
+## docs/book/src/making/bug-reports.md; ReportFormat holds the game to it.
+
+const ACTION := &"report"
+## So many ticks before the start point are kept as well: two minutes.
+const KEPT_SECONDS := 120
+const LAYER := 120
+const BUTTON_SIZE := Vector2(40, 40)
+const BUTTON_MARGIN := 6.0
+## The picture is made smaller until its PNG fits.
+const SHRINKS := 4
+
+static var current: BugReporter
+## Returns what the game knows of this moment: {"place", "now", "screen"}, see Main.
+static var describe := Callable()
+## Set by the replay tool: no window opens and nothing is recorded twice.
+static var is_replaying := false
+
+var ring := ReportRing.new()
+var engine_log := ReportLog.new()
+var sending: ReportSending
+var form: ReportForm
+var touch_button: Button
+## The state the steps begin from: {"kind", "save", "tick", "battle"}.
+var start := {}
+## What was taken at the press that opened the window.
+var _taken := {}
+var _was_paused := false
+## Whoever had the focus before the window took it, and gets it back.
+var _focus_before: Control
+var _seen_paused := false
+## Actions as the ring knows them, so that a stick's many motions are one press.
+var _held: Dictionary[StringName, bool] = {}
+var _last_input := "keys"
+## The last tick at which each finger's drag was kept: one a tick is enough.
+var _dragged: Dictionary[int, int] = {}
+var _typing_noted := false
+
+
+func _ready() -> void:
+	current = self
+	layer = LAYER
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	OS.add_logger(engine_log)
+	sending = ReportSending.new()
+	add_child(sending)
+	form = ReportForm.new()
+	form.send_requested.connect(_on_send)
+	form.save_requested.connect(_on_save)
+	form.closed.connect(_on_closed)
+	add_child(form)
+	_add_touch_button()
+	get_tree().node_added.connect(_on_node_added)
+	get_viewport().size_changed.connect(_on_size_changed)
+	if not is_replaying:
+		sending.send_waiting.call_deferred()
+
+
+func _exit_tree() -> void:
+	OS.remove_logger(engine_log)
+	if current == self:
+		current = null
+
+
+static func is_open() -> bool:
+	return current != null and current.form.visible
+
+
+## A start point: the state that the following steps begin from. `battle` is what a
+## battle began with, or null.
+static func begin(kind: String, save: Dictionary, battle: Variant = null) -> void:
+	if current == null:
+		return
+	current.start = {"kind": kind, "save": save, "tick": Engine.get_physics_frames(), "battle": battle}
+	current._keep("begin", [kind])
+
+
+## What the player chose in a battle, as BattleState takes it.
+static func note_battle(action: BattleAction) -> void:
+	if current == null:
+		return
+	match action.kind:
+		BattleAction.Kind.MOVE:
+			current._keep("battle", ["move", action.move_id])
+		BattleAction.Kind.SWITCH:
+			current._keep("battle", ["switch", action.party_index])
+		BattleAction.Kind.OFFER:
+			current._keep("battle", ["offer", ""])
+		BattleAction.Kind.WITHDRAW:
+			current._keep("battle", ["withdraw", ""])
+
+
+## Opens the report, as the key does. The pause menu has this.
+static func open_report() -> void:
+	if current != null and not is_open():
+		current._open()
+
+
+func _input(event: InputEvent) -> void:
+	if form.visible or is_replaying:
+		return
+	if event.is_action_pressed(ACTION) and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_open()
+		return
+	if _is_on_button(event):
+		return
+	_record(event)
+
+
+func _process(_delta: float) -> void:
+	touch_button.visible = not form.visible and not is_replaying and Prompts.device == Prompts.Device.TOUCH
+	var focus := get_viewport().gui_get_focus_owner()
+	if not (focus is LineEdit or focus is TextEdit):
+		_typing_noted = false
+	if form.visible:
+		return
+	var is_paused := get_tree().paused
+	if is_paused != _seen_paused:
+		_seen_paused = is_paused
+		_keep("pause", [is_paused])
+
+
+func _notification(what: int) -> void:
+	if form == null or form.visible:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_keep("focus", [false])
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		_keep("focus", [true])
+
+
+# --- Remembering ---
+
+
+func _record(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_last_input = "touch"
+		_keep("touch" if event.pressed else "lift", [event.index, roundi(event.position.x), roundi(event.position.y)])
+		return
+	if event is InputEventScreenDrag:
+		var tick := Engine.get_physics_frames()
+		if _dragged.get(event.index, -1) != tick:
+			_dragged[event.index] = tick
+			_keep("drag", [event.index, roundi(event.position.x), roundi(event.position.y)])
+		return
+	if event is InputEventMouseButton:
+		# A touch comes once more as a mouse click.
+		if event.device != InputEvent.DEVICE_ID_EMULATION:
+			_last_input = "mouse"
+			_keep("click" if event.pressed else "unclick", [event.button_index, roundi(event.position.x), roundi(event.position.y)])
+		return
+	if event is InputEventKey:
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is LineEdit or focus is TextEdit:
+			# Only that something was typed: never the letters.
+			if not _typing_noted:
+				_typing_noted = true
+				_keep("typing")
+			return
+		_last_input = "keys"
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event is InputEventJoypadButton or absf(event.axis_value) > 0.5:
+			_last_input = "pad"
+	else:
+		return
+	for action in InputMap.get_actions():
+		if action == ACTION:
+			continue
+		if not event.is_action(action):
+			continue
+		var is_down := event.is_action_pressed(action, true)
+		if is_down != _held.get(action, false):
+			_held[action] = is_down
+			_keep("press" if is_down else "release", [action])
+
+
+func _keep(kind: String, parts: Array = []) -> void:
+	if not is_replaying:
+		ring.add(Engine.get_physics_frames(), kind, parts)
+
+
+func _on_size_changed() -> void:
+	if form.visible:
+		return
+	var size := get_window().size
+	_keep("size", [size.x, size.y])
+
+
+## Stays the last child of the root, and so the first to hear a press.
+func _on_node_added(node: Node) -> void:
+	if node.get_parent() == get_tree().root and node != self:
+		get_tree().root.move_child.call_deferred(self, -1)
+
+
+# --- The report ---
+
+
+func _open() -> void:
+	_taken = _take()
+	_focus_before = get_viewport().gui_get_focus_owner()
+	_was_paused = get_tree().paused
+	get_tree().paused = true
+	form.open(not sending.address.is_empty(), not _taken.picture.is_empty())
+
+
+## Everything a report holds but the player's words, at this moment.
+func _take() -> Dictionary:
+	var size := get_window().size
+	var known: Dictionary = describe.call() if describe.is_valid() else {}
+	var now_save: Dictionary = known.get("now", {}).get("save", start.get("save", _new_game()))
+	var since: int = Engine.get_physics_frames() - KEPT_SECONDS * Engine.physics_ticks_per_second
+	var begun: Dictionary = start if not start.is_empty() else {"kind": "load", "save": now_save, "tick": 0, "battle": null}
+	since = mini(since, begun.tick)
+	var steps := ring.steps_since(since)
+	var kept_start := begun.duplicate()
+	if ring.dropped > 0 and ring.oldest_tick() > begun.tick:
+		kept_start["steps_lost"] = true
+	return {
+		"commit": commit(),
+		"window": {
+			"width": size.x, "height": size.y,
+			"touch": DisplayServer.is_touchscreen_available(), "last_input": _last_input,
+		},
+		"place": known.get("place", {"region": "", "position": [0, 0], "screen": known.get("screen", "start")}),
+		"start": kept_start,
+		"steps": steps.slice(maxi(0, steps.size() - ReportFormat.MOST_STEPS)),
+		"now": {"save": now_save, "battle": known.get("now", {}).get("battle")},
+		"log": engine_log.lines(),
+		"picture": _picture(),
+	}
+
+
+## The report with the player's words, as one JSON text.
+func report_text(words: String) -> String:
+	var parts := _taken.duplicate()
+	parts["words"] = words
+	return JSON.stringify(ReportFormat.make(parts))
+
+
+func _picture() -> String:
+	if DisplayServer.get_name() == "headless":
+		return ""
+	var image := get_viewport().get_texture().get_image()
+	if image == null or image.is_empty():
+		return ""
+	for shrink in SHRINKS:
+		var png := image.save_png_to_buffer()
+		if png.size() <= ReportFormat.MOST_PICTURE_BYTES:
+			return Marshalls.raw_to_base64(png)
+		image.resize(image.get_width() / 2, image.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+	return ""
+
+
+## The full hash of the commit this game was made from, or empty. A build carries it in
+## res://commit.txt; a game run from a checkout asks git.
+static func commit() -> String:
+	if FileAccess.file_exists("res://commit.txt"):
+		return _hash_or_empty(FileAccess.get_file_as_string("res://commit.txt"))
+	if OS.has_feature("template") or not OS.has_feature("pc"):
+		return ""
+	var output := []
+	if OS.execute("git", ["-C", ProjectSettings.globalize_path("res://"), "rev-parse", "HEAD"], output) != 0:
+		return ""
+	return _hash_or_empty(output[0] if not output.is_empty() else "")
+
+
+static func _hash_or_empty(text: String) -> String:
+	text = text.strip_edges()
+	return text if text.length() == 40 and text.is_valid_hex_number() else ""
+
+
+## The save of a game that has just begun, for a report from the start menu.
+static func _new_game() -> Dictionary:
+	var session := GameSession.new()
+	session.party.append(CreatureInstance.new(ContentCatalog.creature(&"ampust"), 5))
+	return session.snapshot(Vector2.ZERO)
+
+
+func _on_send(words: String) -> void:
+	var text := report_text(words)
+	form.send_button.disabled = true
+	form.tell("Sending...")
+	form.tell(await sending.send(text, _taken_id()))
+	form.send_button.disabled = false
+
+
+func _on_save(words: String) -> void:
+	form.tell(sending.save_file(report_text(words), _taken_id()))
+
+
+func _taken_id() -> String:
+	if not _taken.has("id"):
+		_taken["id"] = ReportFormat.new_id()
+	return _taken.id
+
+
+func _on_closed() -> void:
+	_taken = {}
+	get_tree().paused = _was_paused
+	if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
+		_focus_before.grab_focus()
+	_focus_before = null
+	# The key that closed the window does nothing in the game.
+	HeldKeys.let_go_first()
+
+
+# --- By touch ---
+
+
+## Small, in the corner above the left, where no screen has anything; only after a touch.
+func _add_touch_button() -> void:
+	touch_button = Button.new()
+	touch_button.name = "SomethingIsWrong"
+	touch_button.text = "!"
+	touch_button.tooltip_text = ReportForm.TITLE
+	touch_button.focus_mode = Control.FOCUS_NONE
+	touch_button.modulate.a = 0.55
+	touch_button.size = BUTTON_SIZE
+	touch_button.position = Vector2.ONE * BUTTON_MARGIN
+	touch_button.pressed.connect(open_report)
+	touch_button.hide()
+	add_child(touch_button)
+
+
+## The press that opens the report is not one of the game's.
+func _is_on_button(event: InputEvent) -> bool:
+	if not touch_button.visible:
+		return false
+	if event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventScreenDrag:
+		return touch_button.get_global_rect().grow(4).has_point(event.position)
+	return false

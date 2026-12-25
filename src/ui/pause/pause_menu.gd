@@ -8,6 +8,7 @@ const START_MENU := "res://src/ui/start/start_menu.tscn"
 const RESUME := &"resume"
 const LEAVE := &"leave"
 const LEAVE_UNSAVED := &"leave_unsaved"
+const REPORT := &"report"
 const SHADE := Color(0.04, 0.09, 0.08, 0.7)
 const WIDTH := 520
 ## The keys stand below the menu, where the world has them, too. Upright they need rows.
@@ -55,6 +56,7 @@ func open() -> void:
 func _show_options(leave: StringName, leave_text: String) -> void:
 	var options: Dictionary[StringName, String] = {
 		RESUME: "Resume", MenuList.SOUND: "", MenuList.FULL_SCREEN: "", MenuList.SHAKING: "",
+		REPORT: "Something Is Wrong",
 	}
 	# A game that a tool or test started without a save file has nowhere to go.
 	if session.store != null:
@@ -66,6 +68,8 @@ func _on_picked(id: StringName) -> void:
 	match id:
 		RESUME:
 			_resume()
+		REPORT:
+			BugReporter.open_report()
 		LEAVE:
 			if session.save():
 				_leave()

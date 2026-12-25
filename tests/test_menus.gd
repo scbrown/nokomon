@@ -80,6 +80,8 @@ func _test_pause() -> void:
 	_expect(_focused(main.pause._list) == MenuList.SHAKING, "the stick moves one step for each push")
 	await _test_shaking(main.pause._list)
 	await _stick()
+	_expect(_focused(main.pause._list) == PauseMenu.REPORT, "something is wrong comes before leaving")
+	await _stick()
 	_expect(_focused(main.pause._list) == PauseMenu.LEAVE, "leaving comes last")
 	await _pad(JOY_BUTTON_A)
 	_expect(current_scene is StartMenu, "back at the start menu")
