@@ -358,6 +358,8 @@ func _test_bed_and_save() -> void:
 	_expect(not main.dialogue.visible and absf(main.session.clock.seconds - before) < 1.0, "the first answer changes nothing")
 	_expect(main.session.needs_care(), "not even the party")
 	for case: Array in [[2, Part.EVENING, 1], [1, Part.MORNING, 2]]:
+		# The bed answers again a moment after it was last asked.
+		await _physics(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
 		await _press(KEY_F)
 		for step: int in case[0]:
 			await _press(KEY_DOWN)

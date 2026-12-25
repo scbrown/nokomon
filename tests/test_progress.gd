@@ -78,6 +78,11 @@ func _test_win_to_evolution() -> void:
 
 	# Its new move has no free place.
 	_same(_options(), ["Keep the moves it has", "Replace Burr Toss", "Replace Stump Bump", "Replace Ivy Snare"], "the move choice")
+	# Whoever presses on through the pages chooses nothing in passing, however long they go on.
+	for press in 4:
+		_press(KEY_F)
+		await create_timer(HeldKeys.SETTLE_SECONDS * 0.6).timeout
+	_expect(_main.dialogue.visible and _options().size() == 4, "pressing on chooses no move")
 	await _pick(3)
 	var moves: Array[StringName] = [&"burr_toss", &"stump_bump", &"barrow_slam", &"moss_poultice"]
 	_same(button.equipped_moves, moves, "Barrow Slam replaced Ivy Snare")
@@ -247,7 +252,9 @@ func _options() -> Array:
 	return _main.dialogue._options.get_children().map(func(button: Button) -> String: return button.text)
 
 
+## A choice after a battle takes a key only after a pause, see HeldKeys.
 func _pick(index: int) -> void:
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
 	for step in index:
 		_press(KEY_S)
 	_press(KEY_F)

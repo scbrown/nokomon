@@ -211,15 +211,29 @@ func sleep_until(part: WorldClock.Part) -> void:
 	heal_party()
 
 
+## The game as a save would hold it now, with the player at `at`, without writing
+## anything or changing anything. A bug report carries this.
+func snapshot(at: Vector2) -> Dictionary:
+	var data := _make_save(false)
+	data.player_position = at
+	var encoded := data.encode()
+	# As _make_save() writes them, without touching the world state.
+	encoded.world[String(WorldClock.DAY_FACT)] = clock.day
+	encoded.world[String(WorldClock.SECONDS_FACT)] = int(clock.seconds)
+	return encoded
+
+
 # What goes from the session into a save and back is decided in the next two
 # functions and nowhere else.
 
 
-func _make_save() -> SaveData:
+## `writes_clock` false leaves the time of day out of the world state, for snapshot().
+func _make_save(writes_clock := true) -> SaveData:
 	var data := SaveData.new()
 	data.party = party
 	data.sanctuary = sanctuary
-	clock.write_facts(world_state)
+	if writes_clock:
+		clock.write_facts(world_state)
 	data.world = world_state
 	data.inventory = inventory.entries()
 	data.region = ExplorationWorld.REGION_ID

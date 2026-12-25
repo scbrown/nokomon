@@ -23,6 +23,9 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# A bug report stands the game still, and takes every press itself.
+	if BugReporter.is_open():
+		return
 	if get_tree().paused:
 		# A gamepad is heard without the focus, too; everything else only with it, so
 		# the player is back even if the system has not said so.
@@ -46,7 +49,8 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
-		get_tree().paused = false
+		if not BugReporter.is_open():
+			get_tree().paused = false
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		get_tree().paused = true
 		for action in InputMap.get_actions():

@@ -26,6 +26,13 @@ const NOOK := Rect2(1842, 0, 78, 72)
 const REACHES: Array[float] = [0.0, 24.0, 48.0]
 ## Whoever stands so near to the player may be talking to them.
 const TALKS := 80.0
+## Two who could answer are about equally near when one is no more than this farther away
+## than the other. Then the way the player looks decides.
+const ABOUT_AS_NEAR := 16.0
+## Whoever has just talked to the player answers again only after a step, or after so many
+## seconds: the press after the last line does not begin the same talk again.
+const TALKED_SECONDS := 1.5
+const STEP := 6.0
 const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
@@ -63,6 +70,30 @@ var _creatures: Array[VisibleCreature]:
 		return _wild.creatures
 var _features: Array[WorldFeature] = []
 var _scenery := WorldScenery.new()
+## Who answered the key last: a feature or a creature, and of the feature which one.
+var _talked_with: Object
+var _talked_id := &""
+## Seconds until they answer again, and where the player stood when the talk was over.
+var _talked_left := 0.0
+var _talked_at := Vector2.INF
+## Only the talk that a press began keeps its speaker quiet afterwards, not one the game
+## began by itself later: the frame of the press, whether that talk is still open, and the
+## frame in which a part of it closed (a talk may go on at once with a question).
+var _pressed_frame := -10
+var _talk_open := false
+var _talk_closed_frame := -10
+
+
+## Somebody who would take the interact key: a feature or a wild creature, which one of the
+## feature (see WorldFeature.answerer()), the place it was asked for, the mark over it and
+## where it stands. Without `who` nobody answers, because whoever has just talked keeps quiet.
+class Answer:
+	extends RefCounted
+	var who: Object
+	var id: StringName
+	var place: Vector2
+	var mark: Vector2
+	var at: Vector2
 
 
 func _ready() -> void:
@@ -115,10 +146,30 @@ func add_features(session: GameSession, dialogue: DialogueBox) -> void:
 	_wild.use_session(session)
 	for feature in _features:
 		feature.setup()
+		if not _has_marks(feature):
+			feature.marks_in = Rect2()
 	dialogue.opened.connect(func() -> void: get_tree().call_group(WorldWords.SAYING, &"let_talk"))
+	dialogue.opened.connect(_begin_talk)
+	dialogue.closed.connect(_end_talk)
+	# Whoever has just talked may have something new to say once anything has changed.
+	session.world_state.changed.connect(func(_key: StringName) -> void:
+		if not _talk_open:
+			_talked_left = 0.0
+	)
 	var place := waking_place(player.position)
 	if place != player.position:
 		place_player(place)
+
+
+## Whether this feature's script has a mark_over() of its own. One without it has no mark
+## anywhere and is not asked for one in every frame.
+static func _has_marks(feature: WorldFeature) -> bool:
+	var count := 0
+	for method in feature.get_script().get_script_method_list():
+		if method.name == &"mark_over":
+			count += 1
+	# The list has the method of WorldFeature, too.
+	return count > 1
 
 
 ## Where a game goes on that was closed here. The world may have changed since then.
@@ -143,42 +194,159 @@ func who_talks() -> Array[Rect2]:
 	return bodies
 
 
+## The interact key was pressed. Whoever has the mark answers, and nobody else: the same
+## _answer() decides for both. Without a mark only a feature in the middle of something takes
+## the key (WorldFeature.is_busy()), so that the press does not tell of nobody near.
 func try_interact() -> bool:
-	for reach in REACHES:
-		var place := player.position + player.ahead() * reach
-		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
-			return true
-	return _features.any(func(feature: WorldFeature) -> bool: return feature.answers_last() and feature.interact(player.position))
+	var answer := _answer()
+	if answer == null:
+		return _features.any(func(feature: WorldFeature) -> bool: return feature.is_busy())
+	if answer.who == null:
+		# Whoever has just talked keeps the key for a moment, so that nobody behind them takes it.
+		return true
+	var took := true
+	_pressed_frame = Engine.get_process_frames()
+	_talk_open = false
+	if answer.who is VisibleCreature:
+		meet(answer.who)
+	else:
+		took = (answer.who as WorldFeature).interact(answer.place)
+	if took:
+		_talked_with = answer.who
+		_talked_id = answer.id
+		_talked_left = 0.0
+	else:
+		_talk_open = false
+	return took
 
 
 ## Where the mark hangs over whoever would answer the interact key now, or
-## WorldFeature.NOBODY. It asks in the order of try_interact().
+## WorldFeature.NOBODY. It is the one try_interact() asks.
 func mark_place() -> Vector2:
-	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
+	var answer := _answer()
+	return answer.mark if answer != null else WorldFeature.NOBODY
+
+
+## Whoever answers the key now, or null: the nearest of all, features and creatures alike.
+## Of two about equally near, the one the player looks at. Those who answer last are asked
+## only when nobody else answers. Whoever has just talked is left out for a moment, and
+## while they would have answered, those who answer last are not asked either: then the
+## answer has nobody in it.
+func _answer() -> Answer:
 	var creatures := _wild.close_to(player.position, REACHES[-1])
+	var places: Array[Vector2] = []
+	var ahead: Array[VisibleCreature] = []
+	var waits := false
 	for reach in REACHES:
-		var place := player.position + player.ahead() * reach
+		places.append(player.position + player.ahead() * reach)
+		ahead.append(_wild.who_answers(places[-1], creatures))
+		waits = waits or _wild.waits(ahead[-1])
+	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0), waits)
+	var found: Array[Answer] = []
+	var rests := false
+	for index in places.size():
+		var place := places[index]
 		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
-				return mark
-		var creature := _wild.who_answers(place, creatures)
+				rests = _add_answer(found, feature, feature.answerer(place), place, mark, feature.answers_from(player.position, place, mark)) or rests
+		var creature := ahead[index]
 		if creature != null:
-			return creature.mark_place()
-	for feature in _features:
-		var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
-		if mark != WorldFeature.NOBODY:
-			return mark
-	return WorldFeature.NOBODY
+			rests = _add_answer(found, creature, &"", place, creature.mark_place(), creature.feet()) or rests
+	if found.is_empty() and not rests:
+		for feature in _features:
+			var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
+			if mark != WorldFeature.NOBODY:
+				rests = _add_answer(found, feature, feature.answerer(player.position), player.position, mark, player.position) or rests
+	if found.is_empty() and rests:
+		var quiet := Answer.new()
+		quiet.mark = WorldFeature.NOBODY
+		return quiet
+	return _nearest(found, player.position, player.ahead())
+
+
+## Each one under each mark once, where they are first asked, and not whoever has just
+## talked: one feature may have a mark for each thing in it, such as the reeds and the snag
+## of the pool. True when
+## this one was left out because they have just talked.
+func _add_answer(found: Array[Answer], who: Object, id: StringName, place: Vector2, mark: Vector2, at: Vector2) -> bool:
+	if _rests(who, id):
+		return true
+	for other in found:
+		if other.who == who and other.id == id and other.mark == mark:
+			return false
+	var answer := Answer.new()
+	answer.who = who
+	answer.id = id
+	answer.place = place
+	answer.mark = mark
+	answer.at = at
+	found.append(answer)
+	return false
+
+
+## The nearest, or of those about as near as that one the one most straight ahead. The
+## first that is asked wins where all else is equal.
+static func _nearest(found: Array[Answer], from: Vector2, ahead: Vector2) -> Answer:
+	var nearest := INF
+	for answer in found:
+		nearest = minf(nearest, from.distance_to(answer.at))
+	var best: Answer = null
+	var best_ahead := -INF
+	for answer in found:
+		if from.distance_to(answer.at) > nearest + ABOUT_AS_NEAR:
+			continue
+		var way := answer.at - from
+		var straight := ahead.dot(way.normalized()) if not way.is_zero_approx() else 1.0
+		if best == null or straight > best_ahead + 0.01:
+			best = answer
+			best_ahead = straight
+	return best
+
+
+## Whether this one has just talked, and the player has not moved since. They are known by
+## who they are, not by where their mark hangs, which moves when they walk.
+func _rests(who: Object, id: StringName) -> bool:
+	if _talked_left <= 0.0 or not is_instance_valid(_talked_with) or who != _talked_with or id != _talked_id:
+		return false
+	return player.position.distance_to(_talked_at) <= STEP
+
+
+## Whoever talks now has more to say the next time, as somebody who keeps silent at first:
+## then they answer the next press at once, not only a moment later.
+func has_more_to_say() -> void:
+	_talk_open = false
+
+
+## A talk opens: the one the press has just begun, or the next part of it.
+func _begin_talk() -> void:
+	var now := Engine.get_process_frames()
+	_talk_open = now - _pressed_frame <= 1 or now - _talk_closed_frame <= 1
+	if _talk_open:
+		_talked_left = 0.0
+
+
+## A talk closes. Only the end of one that a press began keeps its speaker quiet a moment.
+func _end_talk() -> void:
+	if not _talk_open or not is_instance_valid(_talked_with):
+		return
+	_talk_open = false
+	_talk_closed_frame = Engine.get_process_frames()
+	_talked_left = TALKED_SECONDS
+	_talked_at = player.position
+
+
+func _process(delta: float) -> void:
+	_talked_left = maxf(0.0, _talked_left - delta)
 
 
 ## The features in the order in which they are asked, without those who answer last, and
 ## without those that have no mark for any place in this area. Those who are meant before
 ## others are not meant while a creature waits beside the player.
-func _in_turn(area := WorldFeature.EVERYWHERE) -> Array[WorldFeature]:
+## `somebody_waits` tells whether a creature waits, see WildCreatures.who_waits().
+func _in_turn(area: Rect2, somebody_waits: bool) -> Array[WorldFeature]:
 	var in_turn: Array[WorldFeature] = []
 	var later: Array[WorldFeature] = []
-	var somebody_waits := _wild.who_waits() != null
 	for feature in _features:
 		if not feature.marks_in.intersects(area) or feature.answers_last():
 			continue
@@ -247,6 +415,8 @@ func set_player_input_enabled(enabled: bool) -> void:
 
 ## Move the player at once, without the camera gliding after them.
 func place_player(position_value: Vector2) -> void:
+	# Somewhere else everybody answers at once again.
+	_talked_left = 0.0
 	_wild.show_all()
 	if FORMER_LANE.has_point(position_value):
 		position_value = FarmsLayout.at(FarmsLayout.BY_ROAD_END)

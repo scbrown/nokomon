@@ -24,7 +24,9 @@
   hurrying through (**Proposal**).
 - At the pool the snags come loose in one order, because each lies on the next:
   brush, log, stump. The count alone then says what is left. Each takes two
-  seconds of standing still. Brackenewt is never battled there (**Proposal**).
+  seconds of standing still. The snag in turn answers from as far as the reeds do, and
+  before the reeds and whatever stands on the bank, from every side from which it can be
+  reached. Brackenewt is never battled there (**Proposal**).
 - **Watching Gloamoth:** the second way to befriend it; food still works. It begins
   among the ferns of the glow lesson, but only once the familiar glows and the player
   has walked since, so the two are never open at the same time: first the moth's light

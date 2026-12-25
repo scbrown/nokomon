@@ -179,6 +179,21 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return NOBODY
 
 
+## In the order of mark_over(): the gatherer, the basket or the middle of the patch.
+func answers_from(player_position: Vector2, place: Vector2, mark: Vector2) -> Vector2:
+	if _gatherer.visible and place.distance_to(GATHERER) <= PERSON_REACH:
+		return GATHERER
+	if _basket.visible and place.distance_to(BASKET) <= PERSON_REACH:
+		return BASKET
+	if HollowDecision.has_begun(session.world_state) and _is_at_patch(place):
+		return _patch_middle()
+	return super(player_position, place, mark)
+
+
+func is_busy() -> bool:
+	return _is_busy
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_busy:
 		return true

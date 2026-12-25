@@ -23,6 +23,10 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return POST - Vector2(0, HEIGHT) if _is_nearest(player_position) else NOBODY
 
 
+func answers_from(_player_position: Vector2, _place: Vector2, _mark: Vector2) -> Vector2:
+	return POST
+
+
 func interact(player_position: Vector2) -> bool:
 	if not _is_nearest(player_position):
 		return false

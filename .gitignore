@@ -7,6 +7,8 @@ build/
 
 # A sound pack, copied here by scripts/build_game.sh while it builds
 /sound_pack/
+# The commit, written here by scripts/build_game.sh while it exports the game
+/commit.txt
 
 # Pixelsrc incremental build cache (generated assets are committed)
 assets/gen/.pxl-manifest.json

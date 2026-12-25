@@ -60,6 +60,10 @@ func answers_first() -> bool:
 	return _busy
 
 
+func is_busy() -> bool:
+	return _busy
+
+
 func interact(_player_position: Vector2) -> bool:
 	return _busy
 

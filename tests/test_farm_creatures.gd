@@ -179,6 +179,9 @@ func _after_joining(id: StringName) -> void:
 		await _settle()
 		if main.world.player.input_enabled and not main.dialogue.visible and not main.progress.visible and not main.battle.visible:
 			break
+		# A name or a choice takes a key only after a pause, see HeldKeys.
+		if main.dialogue._entry.visible or main.dialogue._options.get_child_count() > 0:
+			await _physics(ceili(HeldKeys.SETTLE_SECONDS * 60) + 3)
 		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
 	_expect(main.world.player.input_enabled, "the player walks on after %s" % id)
 	_expect(main.session.party.any(func(friend: CreatureInstance) -> bool: return friend.definition.id == id), "%s joins" % id)

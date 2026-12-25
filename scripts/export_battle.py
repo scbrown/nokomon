@@ -9,6 +9,9 @@ animation is left out. docs/book/src/making/battle-animation.md tells which ther
 The guardian is put together from parts that lie in its other file, so that file is read
 with it. A part that is moved is cut off at the edge, which strict mode takes for an error
 even where nothing is drawn, so only its sheet is not rendered strictly.
+
+Each frame keeps its place in the sheet: <creature>_order.txt beside it says where, and a
+new frame goes to the end (scripts/sheet_order.py), wherever its motion stands in the source.
 """
 import math
 from pathlib import Path
@@ -16,6 +19,9 @@ import re
 import subprocess
 import sys
 import tempfile
+
+sys.dont_write_bytecode = True  # keep the import below from leaving a cache folder
+import sheet_order
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/gen/battle_motion"
@@ -40,9 +46,11 @@ def animations(creature, text):
 
 
 def sprite_frames(creature, names, size, motions):
-    lines = [f'[gd_resource type="SpriteFrames" load_steps={len(names) + 2} format=3]', '',
+    lines = [f'[gd_resource type="SpriteFrames" load_steps={sum(map(bool, names)) + 2} format=3]', '',
              f'[ext_resource type="Texture2D" path="res://assets/gen/battle_motion/{creature}.png" id="1"]', '']
-    for index in range(len(names)):
+    for index, name in enumerate(names):
+        if name is None:
+            continue
         x, y = index % COLUMNS * size[0], index // COLUMNS * size[1]
         lines += [f'[sub_resource type="AtlasTexture" id="{index + 1}"]', 'atlas = ExtResource("1")',
                   f'region = Rect2({x}, {y}, {size[0]}, {size[1]})', '']
@@ -56,24 +64,32 @@ def sprite_frames(creature, names, size, motions):
     return '\n'.join(lines) + '\n'
 
 
+def sheet(creature, text, order=None):
+    """The frames in their places (None where one was taken out), the size of one, and the motions."""
+    motions = animations(creature, text)
+    drawn = dict.fromkeys(frame for _, frames, _ in motions for frame, _ in frames)
+    names = sheet_order.places(order or OUT / f"{creature}_order.txt", drawn, f"{creature}.png") if motions else []
+    size = tuple(map(int, re.search(r"type: ?'sprite'.*?size: ?\[(\d+),\s*(\d+)\]", text, re.DOTALL).groups()))
+    return names, size, motions
+
+
 def export(pxl="pxl"):
     OUT.mkdir(parents=True, exist_ok=True)
     for source in sorted((ROOT / "art/pxl/creatures").glob("*_poses.pxl")):
         creature = source.name.removesuffix("_poses.pxl")
         text = source.read_text()
-        motions = animations(creature, text)
-        if not motions:
+        if not animations(creature, text):
             continue
-        names = list(dict.fromkeys(frame for _, frames, _ in motions for frame, _ in frames))
-        width, height = map(int, re.search(r"type: ?'sprite'.*?size: ?\[(\d+),\s*(\d+)\]", text, re.DOTALL).groups())
-        layers = ",".join(f"{{sprite:'{name}',x:{i % COLUMNS * width},y:{i // COLUMNS * height}}}" for i, name in enumerate(names))
-        sheet = [COLUMNS * width, math.ceil(len(names) / COLUMNS) * height]
+        names, (width, height), motions = sheet(creature, text)
+        layers = ",".join(f"{{sprite:'{name}',x:{i % COLUMNS * width},y:{i // COLUMNS * height}}}"
+                          for i, name in enumerate(names) if name)
+        area = [COLUMNS * width, math.ceil(len(names) / COLUMNS) * height]
         in_parts = "type: 'composition'" in text
         if in_parts:
             text = source.with_name(f"{creature}.pxl").read_text() + text
         with tempfile.TemporaryDirectory() as directory:
             whole = Path(directory) / source.name
-            whole.write_text(f"{text}\n{{type:'composition',name:'sheet',size:{sheet},layers:[{layers}]}}\n")
+            whole.write_text(f"{text}\n{{type:'composition',name:'sheet',size:{area},layers:[{layers}]}}\n")
             command = [pxl, "render", *([] if in_parts else ["--strict"]), "--no-project", str(whole),
                        "--composition", "sheet", "-o", str(OUT / f"{creature}.png")]
             done = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)

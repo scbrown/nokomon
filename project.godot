@@ -17,6 +17,7 @@ run/low_processor_mode.template=true
 
 PixelViewFit="*res://src/view/pixel_view.gd"
 SoundPlayer="*res://src/audio/sound.gd"
+Reports="*res://src/report/bug_reporter.gd"
 
 [display]
 
@@ -77,6 +78,10 @@ page_next={
 sort_items={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventJoypadButton,"device":-1,"button_index":6)]
+}
+report={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194339), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
 }
 ui_accept={
 "deadzone": 0.5,

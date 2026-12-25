@@ -1,0 +1,23 @@
+# The frames of tarrier.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+tarrier_stance_0
+tarrier_stance_1
+tarrier_stance_2
+tarrier_stance_3
+tarrier_windup_0
+tarrier_windup
+tarrier_windup_2
+tarrier_strike_0
+tarrier_strike
+tarrier_back_0
+tarrier_back_1
+tarrier_hit_0
+tarrier_hit
+tarrier_hit_2
+tarrier_instinct_0
+tarrier_instinct
+tarrier_instinct_2
+tarrier_instinct_3
+tarrier_spent_0
+tarrier_spent_1
+tarrier_spent

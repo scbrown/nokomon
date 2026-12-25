@@ -63,27 +63,15 @@ func _stand(ours: StringName, theirs: StringName, skipped: bool) -> void:
 	await process_frame
 
 
-## Where the middle of the lowest rows of the shown picture is, from the feet of the actor.
+## Where the middle of what it stands on is in the picture that is drawn now, from the feet of
+## the actor. The middle is the game's own rule, measured on that picture, not a copy of it.
 static func feet_of(actor: BattleActor) -> Vector2:
 	var portrait := actor.portrait
 	var image := portrait.texture.get_image()
 	var used := image.get_used_rect()
-	var middle := Vector2(_ground_middle(image, used), used.end.y)
+	var middle := Vector2(BattleActor.ground_middle(image, used), used.end.y)
 	var per_pixel := portrait.size / portrait.texture.get_size()
 	return portrait.position + middle * per_pixel * portrait.scale
-
-
-## The middle of the opaque pixels in the lowest eighth of what is drawn.
-static func _ground_middle(image: Image, used: Rect2i) -> float:
-	var rows := maxi(2, ceili(used.size.y / 8.0))
-	var left := INF
-	var right := -INF
-	for y in range(used.end.y - rows, used.end.y):
-		for x in range(used.position.x, used.end.x):
-			if image.get_pixel(x, y).a > 0.0:
-				left = minf(left, x)
-				right = maxf(right, x + 1)
-	return (left + right) / 2.0
 
 
 func _key(code: Key) -> void:

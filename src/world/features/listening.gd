@@ -122,6 +122,22 @@ func answers_first() -> bool:
 	return true
 
 
+## Where an old one is listened to, it is measured as whoever otherwise answers for it.
+func answers_from(player_position: Vector2, place: Vector2, mark: Vector2) -> Vector2:
+	if _stone.visible and place.distance_to(STONE) <= STONE_REACH or _is_at_ground(place):
+		return super(player_position, place, mark)
+	match _who_is_at(place):
+		&"":
+			return super(player_position, place, mark)
+		OldTalk.ANTLERMOTH:
+			return _guardian.answers_from(player_position, place, mark)
+		OldTalk.HODMADROSS when not _is_in_sanctuary(place):
+			return _slag.answers_from(player_position, place, mark)
+		OldTalk.DROVEWYRM when not _is_in_sanctuary(place):
+			return _drove.answers_from(player_position, place, mark)
+	return _clinic.answers_from(player_position, place, mark)
+
+
 func blocks(position_value: Vector2) -> bool:
 	return _stone != null and _stone.visible and STONE_BASE.has_point(position_value)
 

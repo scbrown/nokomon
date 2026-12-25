@@ -85,6 +85,10 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return NOBODY if _is_busy or fact.is_empty() else WorldArt.over_height(WORK[fact].place, WORK[fact].height)
 
 
+func is_busy() -> bool:
+	return _is_busy
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_busy:
 		return true

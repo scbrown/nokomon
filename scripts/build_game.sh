@@ -7,6 +7,10 @@
 # With a sound pack (see src/audio/sound_pack.gd), its files go into the game file.
 # Without one the game has its own sounds and no voice.
 #
+# The game file carries the commit it was made from as res://commit.txt, so that a bug
+# report from a built game names it. The file lies in the project only while the game is
+# exported, and is gone afterwards, also when the build fails.
+#
 # Each build replaces build/<target>/. The first run downloads Godot and the
 # export templates (1.3 GB) and keeps the four files it needs (330 MB) in
 # build/tools/; set NOKOMON_BUILD_TOOLS to share that folder between checkouts.
@@ -97,6 +101,14 @@ if [[ -e sound_pack ]]; then
 	echo "sound_pack/ is in the project, perhaps from a build that was broken off. Remove it." >&2
 	exit 1
 fi
+# What only lies in the project while it is built.
+made_here=()
+clean_up() {
+	if [[ ${#made_here[@]} -gt 0 ]]; then
+		rm -rf -- "${made_here[@]}"
+	fi
+}
+trap clean_up EXIT
 
 tools_are_good() {
 	(cd "$tools" && sha256sum --check >/dev/null 2>&1 <<<"$tool_sums")
@@ -124,7 +136,7 @@ fetch_tools() {
 	local download
 	download="$(mktemp -d "$tools/download.XXXXXX")"
 	# shellcheck disable=SC2064
-	trap "rm -rf '$download'" EXIT
+	trap "rm -rf '$download'; clean_up" EXIT
 	echo "Downloading Godot $version and its export templates"
 	curl --fail --silent --show-error --location --retry 3 --parallel \
 		--output "$download/$editor_zip" "$release/$editor_zip" \
@@ -136,7 +148,7 @@ fetch_tools() {
 		templates/linux_release.x86_64 templates/windows_release_x86_64.exe
 	chmod +x "$tools/$editor"
 	rm -rf "$download"
-	trap - EXIT
+	trap clean_up EXIT
 }
 
 tools_are_good || fetch_tools
@@ -183,9 +195,19 @@ fi
 run_godot --editor --import --quit
 if [[ -n $sound_pack ]]; then
 	echo "Adding the sound pack"
-	trap 'rm -rf sound_pack' EXIT
+	made_here+=(sound_pack)
 	run_godot --script res://scripts/sound_pack.gd -- copy "$sound_pack" "$PWD/sound_pack"
 	run_godot --editor --import --quit
+fi
+
+# The commit of the checkout, for bug reports; none where git does not know it.
+commit="$(git rev-parse HEAD 2>/dev/null || true)"
+if [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+	made_here+=(commit.txt)
+	printf '%s\n' "$commit" >commit.txt
+else
+	echo "git names no commit here: a bug report from this game says no commit" >&2
+	commit=""
 fi
 
 for target in "$@"; do
@@ -202,5 +224,9 @@ for target in "$@"; do
 		echo "Godot wrote no $target build" >&2
 		exit 1
 	}
+	if [[ -n $commit ]] && ! grep -aqF "$commit" "build/$target/$pack"; then
+		echo "The $target game file does not carry commit.txt; is it in the include_filter of export_presets.cfg?" >&2
+		exit 1
+	fi
 	(cd "build/$target" && sha256sum -- * && du -b --total -- * | tail -n 1)
 done

@@ -1,0 +1,23 @@
+# The frames of sparchin.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+sparchin_stance_0
+sparchin_stance_1
+sparchin_stance_2
+sparchin_stance_3
+sparchin_windup_0
+sparchin_windup
+sparchin_windup_2
+sparchin_strike_0
+sparchin_strike
+sparchin_back_0
+sparchin_back_1
+sparchin_hit_0
+sparchin_hit
+sparchin_hit_2
+sparchin_instinct_0
+sparchin_instinct
+sparchin_instinct_2
+sparchin_instinct_3
+sparchin_spent_0
+sparchin_spent_1
+sparchin_spent

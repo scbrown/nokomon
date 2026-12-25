@@ -79,16 +79,24 @@ func close_to(place: Vector2, distance: float) -> Array[VisibleCreature]:
 
 
 ## The creature that has come over to the player and waits with a heart, or null. It is
-## meant before a person who stands there, until the player has left it be.
-func who_waits() -> VisibleCreature:
+## meant before a person who stands there, until the player has left it be. `among` may
+## leave out whoever is not close enough for certain, see close_to().
+func who_waits(among := creatures) -> VisibleCreature:
 	if not world.player.input_enabled:
 		return null
 	for reach in ExplorationWorld.REACHES:
-		var creature := who_answers(world.player.position + world.player.ahead() * reach)
-		var rules := creature.behavior_rules as CuriousBehavior if creature != null else null
-		if rules != null and creature.waits_for_player() and not rules.is_left_be:
+		var creature := who_answers(world.player.position + world.player.ahead() * reach, among)
+		if waits(creature):
 			return creature
 	return null
+
+
+## Whether this one, who answers at some place, has come over and waits; see who_waits().
+func waits(creature: VisibleCreature) -> bool:
+	if creature == null or not world.player.input_enabled:
+		return false
+	var rules := creature.behavior_rules as CuriousBehavior
+	return rules != null and creature.waits_for_player() and not rules.is_left_be
 
 
 ## Any encounter, with one of these creatures or with one of a world feature.
