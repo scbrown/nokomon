@@ -8,10 +8,10 @@ code and the data before this page was read. Where this page said more than was 
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 75 |
+| **as written** | The game does it, and a test would fail if it stopped | 76 |
 | **partly** | A part is missing, or no test holds it | 6 |
 | **not there** | The game does not do it | 0 |
-| **later** | Not a rule for the first version | 3 |
+| **later** | Not a rule for the first version | 2 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
 played the Windows build. Of the mechanics none is missing; the data of a creature does not name the points where cosmetics sit **[16]**. The rest is small, or is a "may" in the vision.
@@ -132,7 +132,7 @@ All fourteen affinities have a creature.
 | --- | --- | --- | --- |
 | Railway, mill and farms close the old ways; the player meets those who try to understand them | as written, in a small part | [rival.gd](../../../../src/world/features/rival.gd) · [farm_folk.gd](../../../../src/world/features/farm_folk.gd) | [encounters](../../../../tests/test_encounters.gd) · [old_path](../../../../tests/test_old_path.gd) |
 | No answer is obviously the perfect one | as written | [path_decision.gd](../../../../src/game/path_decision.gd) | [old_path](../../../../tests/test_old_path.gd) · [encounter_balance](../../../../tests/test_encounter_balance.gd) |
-| Different *communities* want to preserve, adapt, move, manage, exploit or control | later: single people speak for a side; whole communities need more settlements | | |
+| Different *communities* want to preserve, adapt, move, manage, exploit or control | as written, **test new**: before each of the three decisions three or four of the four groups propose an answer of their own, every stance at least once, control by those who need the fields and the rails safe; see [The neighbors propose](proposals.md). The groups are those of one valley, not of more settlements | [proposals.gd](../../../../src/game/proposals.gd) | [proposals](../../../../tests/test_proposals.gd) |
 
 ## Technical direction
 

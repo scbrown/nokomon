@@ -198,7 +198,8 @@ func _test_lane_work() -> void:
 		_expect(not main.dialogue.visible, "%s means nothing without the idea" % OldPath.LOADS[part].name)
 	await _use_person(&"farmhand")
 	lines = await _read_all()
-	_expect(lines == Folk.IDEA and facts.get_fact(PathDecision.LANE_IDEA), "the farmhand has an idea")
+	# After what the farms had asked for at the sluice, see Proposals.
+	_expect(lines.slice(-Folk.IDEA.size()) == Folk.IDEA and facts.get_fact(PathDecision.LANE_IDEA), "the farmhand has an idea: %s" % lines)
 	await _use_person(&"orchardist")
 	await _choose(Folk.PROPS_ANSWERS[0])
 	_expect(not facts.get_fact(PathDecision.PROPS), "the trees may be left alone")
