@@ -81,12 +81,16 @@ var world: ExplorationWorld
 var dialogue: DialogueBox
 func setup() -> void                    # called once, after the save is loaded and these are set
 func interact(player_position: Vector2) -> bool   # true if this feature took the key press
+func mark_over(player_position: Vector2) -> Vector2 # the mark over whoever answers there, or NOBODY
+func answerer(player_position: Vector2) -> StringName # which one of the feature answers there; empty: the feature
+func is_busy() -> bool                  # true while it keeps every press that nobody with a mark takes
 func blocks(position_value: Vector2) -> bool      # true where the player may not walk now
 func wakes_at(place: Vector2) -> Vector2          # a free place, if a game was closed where this stands now; the world itself then leads out of anything solid
 ```
 
 `interact` answers at once, so a feature that talks does it in a second function.
-Features get the interact key before creatures do. The player slides along a
+Only whoever has the mark gets the interact key, the nearest of all, features and
+creatures alike ([Screens, input and prompts](screens.md)). The player slides along a
 blocked place, and may always walk out of one they already stand in.
 
 ## Places, the familiar, heavy things and gaps

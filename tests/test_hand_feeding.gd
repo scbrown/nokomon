@@ -103,6 +103,7 @@ func _test_battle_and_leaving() -> void:
 	await _key(KEY_F)
 	_expect(not _main.dialogue.visible and not _main.battle.visible and _main.world.player.input_enabled, "leaving it changes nothing")
 	_expect(not moss.is_away and moss.waits_for_player() and _treats() == treats, "it still waits")
+	await _moment()
 	await _key(KEY_F)
 	await create_timer(HeldKeys.SETTLE_SECONDS).timeout
 	await _key(KEY_S)
@@ -214,3 +215,8 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame

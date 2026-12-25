@@ -119,6 +119,8 @@ func _heal() -> void:
 	session.party[1].receive_damage(999)
 	session.party[3].status = &"scorched"
 	var satchel := session.inventory.entries().size()
+	# Whoever has just talked answers again a moment later.
+	await _seconds(ExplorationWorld.TALKED_SECONDS)
 	await _press(KEY_F)
 	_expect(_main.dialogue._message.text != healthy, "another line")
 	_expect(_in_nests() == [session.party[0], session.party[1]], "two who need care lie in the nests")
@@ -224,9 +226,11 @@ func _rest_on_straw() -> void:
 	session.party[2].has_tended = true
 	session.party[3].status = &"scorched"
 	DirAccess.remove_absolute(_path)
+	await _seconds(ExplorationWorld.TALKED_SECONDS)
 	await _press(KEY_F)
 	await _press(KEY_F)
 	_expect(not _main.dialogue.visible and session.party[1].is_fainted(), "the first answer changes nothing")
+	await _seconds(ExplorationWorld.TALKED_SECONDS)
 	await _press(KEY_F)
 	await _press(KEY_S)
 	await _press(KEY_F)

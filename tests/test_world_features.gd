@@ -8,13 +8,20 @@ var failures := 0
 ## Takes the interact key and blocks a square while `active`.
 class Probe extends WorldFeature:
 	const AREA := Rect2(1000, 500, 100, 100)
+	const REACH := 90.0
 	var active := true
 	var presses := 0
+	## Where it stands, as a person does.
+	var at := Vector2.ZERO
 
-	func interact(_player_position: Vector2) -> bool:
-		if active:
-			presses += 1
-		return active
+	func mark_over(player_position: Vector2) -> Vector2:
+		return WorldArt.over_person(at) if active and player_position.distance_to(at) <= REACH else NOBODY
+
+	func interact(player_position: Vector2) -> bool:
+		if mark_over(player_position) == NOBODY:
+			return false
+		presses += 1
+		return true
 
 	func blocks(position_value: Vector2) -> bool:
 		return active and AREA.has_point(position_value)
@@ -47,7 +54,7 @@ func _run() -> void:
 				_expect(feature.session == session and feature.world == world and feature.dialogue == dialogue, "%s has what it needs" % file_name)
 	_expect(scripts > 0 and world._features.size() == scripts, "one feature for each script")
 
-	# Features get the interact key before creatures.
+	# The nearer of a feature and a creature gets the interact key.
 	var probe := Probe.new()
 	world._features.append(probe)
 	world.add_child(probe)
@@ -56,12 +63,14 @@ func _run() -> void:
 		_expect(opponents.size() == 1 and kind == BattleState.Kind.WILD, "one wild creature")
 		encounters.append(opponents[0].definition.id)
 		return &"won"
-	world.place_player(world.creature_named("Mossling").feet() - Vector2(0, VisibleCreature.GROUND))
+	var moss := world.creature_named("Mossling")
+	world.place_player(moss.feet() + Vector2(30, 0))
+	probe.at = world.player.position + Vector2(12, 0)
 	for frame in 4:
 		await physics_frame
-	_expect(world.try_interact() and probe.presses == 1 and encounters.is_empty(), "a feature takes the key first")
-	probe.active = false
-	_expect(world.try_interact() and encounters == ([&"mossling"] as Array[StringName]), "then a creature gets it")
+	_expect(world.try_interact() and probe.presses == 1 and encounters.is_empty(), "a feature nearer than the creature takes the key")
+	probe.at = world.player.position + Vector2(80, 0)
+	_expect(world.try_interact() and probe.presses == 1 and encounters == ([&"mossling"] as Array[StringName]), "a creature nearer than the feature gets it")
 
 	# The edge of the world, now with the Hollow.
 	_expect(ExplorationWorld.WORLD_SIZE == Vector2i(2880, 1088), "world size")

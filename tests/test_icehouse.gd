@@ -98,6 +98,7 @@ func _opening() -> void:
 		await _settle()
 		if main.world.player.input_enabled and not main.dialogue.visible:
 			break
+		await _wait_if_asked()
 		await _press(KEY_ENTER)
 		await _physics(8)
 	_expect(main.world.player.input_enabled and main.session.world_state.get_fact(&"familiar_name", "") != "", "the opening is over")
@@ -162,6 +163,7 @@ func _is_gone_and_saved() -> void:
 		await _settle()
 		if main.world.player.input_enabled and not main.dialogue.visible and not main.progress.visible:
 			break
+		await _wait_if_asked()
 		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
 		await _physics(8)
 	_expect(main.world.player.input_enabled, "the player walks on")
@@ -271,8 +273,17 @@ func _finish_talk_and_name() -> void:
 		await _settle()
 		if main.world.player.input_enabled and not main.dialogue.visible and not main.progress.visible:
 			return
+		await _wait_if_asked()
 		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
 		await _physics(8)
+
+
+## A name or a choice that must not be made in passing takes a key only after a pause, see
+## HeldKeys.
+func _wait_if_asked() -> void:
+	var naming := main.dialogue.get_parent().get_children().any(func(node: Node) -> bool: return node is NamingBox and node.visible)
+	if naming or main.dialogue._entry.visible or main.dialogue._options.get_child_count() > 0:
+		await _physics(ceili(HeldKeys.SETTLE_SECONDS * 60) + 3)
 
 
 func _press(code: Key) -> void:

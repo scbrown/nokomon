@@ -405,6 +405,9 @@ func _test_battle() -> void:
 		_expect(at > last, "%s comes in its turn: %s" % [sound, _heard])
 		last = at
 	while _main.progress.visible:
+		# A choice after a battle takes a key only after a pause, see HeldKeys.
+		if _main.dialogue._options.get_child_count() > 0:
+			await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
 		await _key(KEY_F)
 
 

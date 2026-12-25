@@ -107,7 +107,8 @@ func _play_with_keys() -> void:
 func _play_with_gamepad() -> void:
 	await _start(true)
 	await _button(JOY_BUTTON_A)
-	_expect_text(main.dialogue._hint, "A  CONTINUE")
+	# The last line of the first talk.
+	_expect_text(main.dialogue._hint, "A  CLOSE")
 	for line in OPENING - 1:
 		await _button(JOY_BUTTON_A)
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
@@ -153,11 +154,12 @@ func _play_by_touch() -> void:
 	await _start(true)
 	_expect(not touch.visible, "touch: nothing shows before the first touch")
 	await _tap(Vector2(640, 200))
-	_expect_text(main.dialogue._hint, "TAP  CONTINUE")
+	_expect_text(main.dialogue._hint, "TAP  CLOSE")
 	_expect(not touch.visible, "touch: no controls over a talk")
 	for line in OPENING - 1:
 		await _tap(Vector2(640, 200))
 	_expect_text(_naming()._hint, "TAP THE LETTERS, THEN DONE")
+	await _settle_name()
 	for letter: int in [0, 1]:
 		await _tap(_middle(_naming()._letters[letter]))
 	await _tap(_middle(_naming()._done))
@@ -205,6 +207,7 @@ func _play_by_touch() -> void:
 	main.party_screen._rows[2].pressed.emit()
 	await _settle()
 	_expect(main.dialogue.visible and not touch.visible, "touch: no BACK button over the naming")
+	await _settle_name()
 	await _tap(_middle(main.dialogue._board._rows[3][3]))
 	_expect(not main.dialogue.visible and touch._back.visible, "touch: DONE ends it")
 	await _tap(_middle(touch._back))

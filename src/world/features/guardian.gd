@@ -72,6 +72,11 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return WorldArt.over(_antlermoth)
 
 
+## It is tall, and stands where it is drawn.
+func answers_from(_player_position: Vector2, _place: Vector2, _mark: Vector2) -> Vector2:
+	return _antlermoth.position
+
+
 func interact(player_position: Vector2) -> bool:
 	if mark_over(player_position) == NOBODY:
 		return false

@@ -208,18 +208,38 @@ func _test_plain_way() -> void:
 	_expect(faded.size() > 12, "and behind many things: %d" % faded.size())
 
 
-## The order of ExplorationWorld.try_interact(), and everybody is asked.
+## The rule of ExplorationWorld.try_interact(), and everybody is asked: the nearest of all,
+## and of those about as near the one most straight ahead.
 func _plain_mark() -> Vector2:
+	var player := world.player
+	var waits := world._wild.who_waits() != null
+	var found: Array[Array] = []
 	for reach in ExplorationWorld.REACHES:
-		var place := world.player.position + world.player.ahead() * reach
+		var place := player.position + player.ahead() * reach
 		for first: bool in [true, false]:
 			for feature in world._features:
-				if feature.answers_first() == first and not feature.answers_last() and feature.mark_over(place) != WorldFeature.NOBODY:
-					return feature.mark_over(place)
+				if feature.answers_first() != first or feature.answers_last() or first and waits:
+					continue
+				var mark := feature.mark_over(place)
+				if mark != WorldFeature.NOBODY and not found.any(func(other: Array) -> bool: return other[0] == feature and other[1] == mark):
+					found.append([feature, mark, feature.answers_from(player.position, place, mark)])
 		var creature := world._wild.who_answers(place)
-		if creature != null:
-			return creature.mark_place()
-	return world.get_node("Familiar").mark_over(world.player.position)
+		if creature != null and not found.any(func(other: Array) -> bool: return other[0] == creature):
+			found.append([creature, creature.mark_place(), creature.feet()])
+	if found.is_empty():
+		return world.get_node("Familiar").mark_over(player.position)
+	var nearest: float = found.map(func(one: Array) -> float: return player.position.distance_to(one[2])).min()
+	var best: Array = []
+	var best_ahead := -INF
+	for one in found:
+		if player.position.distance_to(one[2]) > nearest + ExplorationWorld.ABOUT_AS_NEAR:
+			continue
+		var way: Vector2 = one[2] - player.position
+		var straight := player.ahead().dot(way.normalized()) if not way.is_zero_approx() else 1.0
+		if best.is_empty() or straight > best_ahead + 0.01:
+			best = one
+			best_ahead = straight
+	return best[1]
 
 
 ## By the places of all tall things that hide somebody, how much of each may still be drawn:

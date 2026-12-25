@@ -240,7 +240,9 @@ func _test_approach_and_befriend() -> void:
 	for press in 20:
 		if main.world.player.input_enabled:
 			break
-		# F goes on, ENTER accepts the name of the new friend.
+		# F goes on, ENTER accepts the name of the new friend or a choice, after a pause.
+		if main.dialogue.visible:
+			await _seconds(HeldKeys.SETTLE_SECONDS + 0.05)
 		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
 	_expect(main.world.player.input_enabled, "the player may walk again")
 	_expect(mossling.is_away, "and Mossling has left its place")
@@ -278,6 +280,9 @@ func _test_levels_and_successors() -> void:
 				main.battle._chosen.emit(main.battle.state.available_actions(0)[0])
 			await process_frame
 		while main.progress.visible or main.dialogue.visible:
+			# A choice after a battle takes a key only after a pause, see HeldKeys.
+			if main.dialogue._options.get_child_count() > 0:
+				await _seconds(HeldKeys.SETTLE_SECONDS + 0.05)
 			await _press(KEY_F)
 		await _settle()
 		_same_level(vole, mini(vole.spawn.lowest_level + victory + 1, vole.spawn.highest_level), "after victory %d" % victory)

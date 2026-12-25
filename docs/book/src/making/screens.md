@@ -55,19 +55,41 @@ a button:
   for the device used last, and `Prompts.fill("{interact}  CONTINUE")` puts it in
   a text. A `PromptLabel` with `show_prompt(...)` also changes when the player
   picks up another device. Both take other words for a gamepad and for touch:
-  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`.
+  `show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")`. The last line of a talk says
+  `CLOSE` instead, because the press after it is for the world again.
 - The line at the bottom of the world (`KeyLine`) has a dark plate and names each key until
   the player has used it once in this game; in the end it is gone. It never shows beside
   a box or a screen. The pause menu names all of them (**Proposal**).
-- `interact` reaches what is under the player first, and then up to 48 units farther in
-  the direction they look. Whoever would answer has a small gold mark overhead
-  (`InteractMark`). `world.try_interact()` and the mark ask in the same order, so a
-  feature with an `interact(place)` needs a `mark_over(place)` for the same places: a
-  point over what answers, or `NOBODY`. A feature that answers only when nothing else
-  does, such as the familiar, says so in `answers_last()`. Whoever `answers_first()`, such
-  as Corin, is not asked at all while a creature that has come over waits in reach. The mark
+- `interact` reaches what is under the player, and up to 48 units farther in the direction
+  they look. Of all who could answer there, features and wild creatures alike, the nearest
+  does: each is measured from where it stands, a creature by its feet and a feature by
+  `answers_from()`, which is below its mark as below a person's unless the feature says
+  otherwise. Of two about as near (16 units), the one the player looks at answers. Whoever
+  would answer has a small gold mark overhead (`InteractMark`), and `world.try_interact()`
+  and the mark are decided by the same function: whoever has the mark answers, and nobody
+  else. When the marked one's `interact()` returns false, nobody else answers that press, and
+  a feature without a mark is never asked, so a feature with an `interact(place)` needs a
+  `mark_over(place)` for the same places: a point over what answers, or `NOBODY`. A feature
+  in the middle of something, such as a fade through a door, keeps a press that nobody with a
+  mark takes by saying so in `is_busy()`. A feature
+  that answers only when nothing else does, such as the familiar, says so in
+  `answers_last()`. Whoever `answers_first()`, such as Corin, is not asked at all while a
+  creature that has come over waits in reach, and wins where two are equally near. The mark
   asks in every frame, so a feature that is found in one part of the world only may name that
-  in `marks_in`, with all of its reach.
+  in `marks_in`, with all of its reach. A feature whose script has no `mark_over()` of its own
+  is not asked at all.
+- Whoever has just talked answers the same player again only after they have taken a step or
+  1.5 seconds have passed, and has no mark meanwhile, so that the press after the last line
+  does not begin the same talk again. Somebody else beside them answers at once. Who has
+  just talked is known by who they are, not by where their mark hangs, which moves when they
+  walk: a feature that holds several people, such as the farm folk, names the one at a place
+  in `answerer(place)`, so that a neighbour of the same feature answers at once. Without it the
+  feature itself is the one, so the reeds and the snag of the pool rest together. Only the
+  end of the talk that the press began starts that moment, not a talk that the game begins
+  by itself afterwards (the familiar learning to swim on the jetty), and any change in the
+  world's facts ends it, because then they may have something new to say. Whoever keeps
+  silent at first and talks the next time (see `Remembrance.keeps_silent()`) has no such
+  moment: `ExplorationWorld.has_more_to_say()`.
 - The player stays 60 units below the upper edge of the world and of the farms, so that
   their head stays in the picture. At the sides they may walk to the edge, where the ways
   out are.
@@ -76,9 +98,14 @@ a button:
   does nothing there until it was let go (`HeldKeys`). Whatever opens and stops the
   player gets this by itself, through `world.set_player_input_enabled(false)`; anything
   else calls `HeldKeys.let_go_first()`.
-- One press too many chooses nothing: a box for a name and the question whether to give
-  food take no confirming key for 0.4 seconds, a menu in a battle none for 0.25 seconds
-  after the text.
+- One press too many chooses nothing: a box for a name, the question whether to give food
+  and every choice after a battle (a new move, a new form) take no confirming key and no
+  tap for 0.4 seconds, and for 0.4 seconds again after each press that came too early, so
+  that whoever presses on writes no letter and chooses nothing until they stop for a moment.
+  The suggested name stays. A gamepad that presses by itself, or taps faster than about
+  two and a half a second, would wait for ever, so once the box has been open for 3 seconds
+  (`HeldKeys.PRESSING_ON_SECONDS`) the next new press counts, pause or not; a key that is
+  held and its repeats never do. A menu in a battle takes none for 0.25 seconds after the text.
 - A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
   gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
   handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of

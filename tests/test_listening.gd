@@ -573,6 +573,9 @@ func _step() -> void:
 
 ## Ask the old one here, and look at so many pictures.
 func _listen(count: int) -> void:
+	# Whoever has just been asked answers again only a moment later.
+	if main.world._rests(main.world._talked_with, main.world._talked_id):
+		await _moment()
 	_expect(main.world.try_interact(), "somebody answers")
 	await _seconds(0.1)
 	_expect(main.dialogue.visible and main.dialogue._options.get_child_count() == 2, "it can be listened to")
@@ -725,3 +728,8 @@ func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame

@@ -191,7 +191,8 @@ func _offer_evolution(creature: CreatureInstance, form: CreatureDefinition) -> v
 
 ## Closing the box lets the player walk, which must wait until this is over.
 func _choose(question: String, options: PackedStringArray) -> int:
-	var picked: int = await dialogue.choose(question, options)
+	# Whoever presses on through the summary chooses nothing in passing.
+	var picked: int = await dialogue.choose(question, options, true)
 	world.set_player_input_enabled(false)
 	return picked
 

@@ -67,6 +67,7 @@ func _run() -> void:
 	_expect(not main.dialogue.visible, "that is all")
 
 	# A healthy party gets another line and changes nothing.
+	await _moment()
 	DirAccess.remove_absolute(_path)
 	await _press(KEY_F)
 	_expect(not clinic.LETTER_LINES.has(main.dialogue._message.text), "not a second time")
@@ -79,6 +80,7 @@ func _run() -> void:
 	# A hurt party is healed and saved, for free.
 	main.session.party[1].receive_damage(999)
 	var satchel_before := _satchel(main)
+	await _moment()
 	await _press(KEY_F)
 	_expect(main.dialogue._message.text != healthy_line, "another line for a hurt party")
 	await _press(KEY_F)
@@ -93,6 +95,7 @@ func _run() -> void:
 	main.session.inventory.remove_item(&"honeyed_seed", 99)
 	for visit in 2:
 		main.session.party[1].receive_damage(1 - visit)
+		await _moment()
 		await _press(KEY_F)
 		var lines: PackedStringArray = []
 		while main.dialogue.visible:
@@ -193,3 +196,9 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame

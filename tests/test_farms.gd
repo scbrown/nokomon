@@ -188,6 +188,7 @@ func _test_landmarks() -> void:
 		_expect(SaveStore.new(_path).load_save().world.get_fact(place.fact) == true, "and saved at once")
 		_expect(_count(place.get("item", &"")) == had + place.get("count", 0), "with what lies there")
 		await _finish_talking()
+		await _moment()
 		await _press(KEY_F)
 		_expect(_text() == place.again and _count(place.get("item", &"")) == had + place.get("count", 0), "%s gives nothing twice" % place.name)
 		await _finish_talking()
@@ -211,10 +212,12 @@ func _test_rest() -> void:
 	await _finish_talking()
 	var tired := main.session.party[0]
 	tired.current_hp = 1
+	await _moment()
 	await _press(KEY_F)
 	await _press(KEY_F)
 	await _seconds(0.3)
 	_expect(tired.current_hp == 1 and not main.dialogue.visible, "the first answer changes nothing")
+	await _moment()
 	var hour := main.session.clock.seconds
 	await _press(KEY_F)
 	await _press(KEY_S)
@@ -387,3 +390,8 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame

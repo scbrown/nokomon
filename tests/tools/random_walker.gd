@@ -384,8 +384,12 @@ func _go_back_to_walking() -> void:
 				# The switch menu starts at the one that is in, who cannot come in.
 				_send_key([KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN][_random.randi_range(0, 3)])
 			_send_key(KEY_ENTER)
-		await _frames(6)
-		frames += 6
+		# A name or a choice that must not be made in passing waits until the keys have
+		# rested for a moment, see HeldKeys.
+		var waits := _is_naming(main) or main.dialogue._entry.visible or main.dialogue._options.get_child_count() > 0
+		var pause := ceili(HeldKeys.SETTLE_SECONDS * 60) + 6 if waits else 6
+		await _frames(pause)
+		frames += pause
 	var start := (current_scene as Main).world.player.position
 	for code in MOVES:
 		Input.parse_input_event(_key_event(code, true))

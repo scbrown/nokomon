@@ -254,6 +254,10 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return NOBODY
 
 
+func is_busy() -> bool:
+	return _is_fading
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true

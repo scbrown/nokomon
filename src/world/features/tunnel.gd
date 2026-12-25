@@ -117,6 +117,11 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return DOOR + MARK if player_position.distance_to(DOOR) <= REACH else NOBODY
 
 
+## Outside it is measured by the stump, which its mark hangs high over.
+func answers_from(player_position: Vector2, place: Vector2, mark: Vector2) -> Vector2:
+	return DOOR if mark == DOOR + MARK else super(player_position, place, mark)
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true
