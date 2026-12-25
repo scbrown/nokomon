@@ -21,3 +21,7 @@ godot --path . --resolution 1280x720 --fixed-fps 60 --script res://tests/tools/c
 
 What the tests hold: `tests/test_remembrance.gd` plays the same meetings after five histories, and
 `tests/test_field_journal.gd` measures the fullest page.
+
+The most important ones in one picture:
+
+![People who remember, in ten moments](overview.png)

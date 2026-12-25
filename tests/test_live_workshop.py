@@ -1,0 +1,661 @@
+#!/usr/bin/env python3
+"""The live workshop with a small project, a small Pixelsrc and a small game (standard library only).
+
+With Pixelsrc in PATH or in PXL the real drawings are tried as well, and with uv the MCP server
+is asked by the client of the MCP package, in the versions of tests/live/mcp_client.py.lock.
+"""
+import base64
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "tests/live"), str(ROOT / "tools/live")]
+from stand_ins import SmallGame, git, make_project, small_pxl  # noqa: E402
+import commands  # noqa: E402
+import drawing  # noqa: E402
+import finding  # noqa: E402
+import keeping  # noqa: E402
+import pixels  # noqa: E402
+import resources  # noqa: E402
+import workshop  # noqa: E402
+
+DOOR = ROOT / "tools/live/nokomon-live"
+PXL = os.environ.get("PXL") or shutil.which("pxl")
+PUDDLE = "art/pxl/creatures/puddle.pxl"
+
+
+class WorkshopCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.shelf = tempfile.TemporaryDirectory()
+        cls.pxl = small_pxl(cls.shelf.name)
+        cls.pattern = make_project(cls.shelf.name, cls.pxl)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.shelf.cleanup()
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        for name in ("project", "origin.git"):
+            shutil.copytree(self.pattern.parent / name, self.work / name)
+        self.project = self.work / "project"
+        git(self.project, "remote", "set-url", "origin", str(self.work / "origin.git"))
+        build = self.work / "build"
+        build.mkdir()
+        (build / "index.html").write_text("<html><head><title>game</title></head><script src='index.js'></script></html>")
+        (build / "index.wasm").write_bytes(b"\0asm")
+        link = self.work / "link"
+        link.mkdir()
+        (link / "add_to_build.py").write_text(
+            "def files(project, commit):\n    return {'live_link.gd': b'extends Node', 'code.txt': (project / 'src/world/rain.gd').read_bytes()}\n"
+            "def page(html, names, prefix):\n    return html.replace('<script', ''.join(f'<!--{prefix}{name}-->' for name in names) + '<script')\n")
+        self.requests = []
+        self.open_room()
+        self.server = workshop.make_server(self.room, build, port=0, link=link)
+        self.port = self.server.server_port
+        threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.checkout = self.room.checkout.folder
+
+    def open_room(self, **more):
+        self.room = workshop.make_room(self.work / "home", self.project, pxl=self.pxl, open_pull_request=self.open_pull_request, **more)
+        return self.room
+
+    def open_pull_request(self, checkout, branch, title, body):
+        """Nothing leaves this computer."""
+        self.requests.append({"checkout": checkout, "branch": branch, "title": title, "body": body})
+        return "https://example.com/pull/1"
+
+    def game(self, code=None, **more):
+        game = SmallGame(self.port, self.server.gate.code if code is None else code, **more)
+        self.addCleanup(game.close)
+        return game
+
+    def joined(self):
+        before = len(self.room.games)
+        game = self.game()
+        self.until(lambda: len(self.room.games) > before)
+        return game
+
+    def until(self, enough):
+        end = time.monotonic() + 20
+        while not enough():
+            self.assertLess(time.monotonic(), end, "this never came")
+            time.sleep(0.01)
+
+    def door(self, *words, code=0):
+        """The command line, as an agent uses it."""
+        done = subprocess.run([sys.executable, str(DOOR), *words], capture_output=True, text=True, timeout=60,
+                              env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "home"), "TMPDIR": str(self.work)})
+        self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+        return json.loads(done.stdout) if done.stdout.startswith("{") else done.stderr
+
+    def do(self, name, **told):
+        return self.room.do(name, commands.checked(name, told))
+
+    def change(self, file=PUDDLE, old="#55aa66", new="#aa55aa"):
+        path = self.checkout / file
+        self.assertIn(old, path.read_text())
+        path.write_text(path.read_text().replace(old, new))
+
+    @staticmethod
+    def pictures(told):
+        return {message["path"].removeprefix("res://"): base64.b64decode(message["png"]) for message in told if message["do"] == "picture"}
+
+
+class TheWholeWay(WorkshopCase):
+    def test_from_a_wish_to_a_pull_request(self):
+        game = self.joined()
+        waiting = []
+        listener = threading.Thread(target=lambda: waiting.append(self.door("listen", "--wait", "20")))
+        listener.start()
+        time.sleep(0.2)
+        game.say("Puddle should be purple")
+        listener.join()
+        self.assertEqual(waiting[0]["said"], "Puddle should be purple")
+        self.assertEqual(waiting[0]["state"], {"place": "pool"})
+        self.assertEqual(pixels.read(Path(waiting[0]["look_at"][0]).read_bytes())[2], [b"\7\7\7\xff"])
+
+        self.door("say", "Understood,", "purple.")
+        self.assertEqual([(message["do"], message["words"]) for message in game.take()], [("say", "Understood, purple.")])
+
+        before = {path: path.read_bytes() for path in (self.checkout / "assets/gen").rglob("*.png")}
+        self.change()
+        drawn = self.door("draw", "puddle")
+        wanted = {f"assets/gen/{name}.png" for name in ("puddle_idle_0", "puddle_idle_1", "puddle_asleep", "puddle_hit")}
+        self.assertEqual(set(drawn["drawn"]), wanted)
+        self.assertEqual(drawn["shown"], [{"game": 1, "took": 4}])
+        told = game.take()
+        self.assertEqual(len(told), 4, "nothing but the pictures that differ")
+        self.assertEqual(set(self.pictures(told)), wanted)
+        for path, data in self.pictures(told).items():
+            self.assertEqual(data, (self.checkout / path).read_bytes())
+            self.assertNotEqual(data, before[self.checkout / path])
+        width, height, _ = pixels.read(Path(drawn["look_at"][0]).read_bytes())
+        self.assertGreater(min(width, height), 300, "a picture of 4 pixels is shown large")
+        self.assertEqual(git(self.checkout, "log", "-1", "--format=%s"), "art: change puddle")
+        self.assertEqual(git(self.checkout, "status", "--porcelain"), "")
+
+        self.door("undo")
+        self.assertEqual(self.pictures(game.take()), {path.relative_to(self.checkout).as_posix(): data for path, data in before.items()
+                                                      if path.relative_to(self.checkout).as_posix() in wanted})
+        self.assertEqual(git(self.checkout, "diff", "--stat", self.room.base, "HEAD"), "")
+
+        self.change(new="#8855aa")
+        self.door("draw", PUDDLE)
+        self.door("set", "puddle", "attack", "14")
+        main = git(self.project, "rev-parse", "main")
+        kept = self.door("keep", "--wait", "40")["keep"]
+        self.assertEqual(kept["state"], "done", kept)
+        self.assertEqual(kept["tests"], {"test_nothing.py": "passed"})
+        request, = self.requests
+        copy = request["checkout"].folder
+        self.assertEqual(git(copy, "log", "--format=%s", f"{main}..HEAD").splitlines(), ["data: set attack of puddle", "art: change puddle"])
+        self.assertIn("#8855aa", (copy / PUDDLE).read_text())
+        for name in wanted:
+            self.assertEqual((copy / name).read_bytes(), (self.checkout / name).read_bytes())
+        self.assertRegex(request["title"], r"^feat\(art\): ")
+        self.assertNotIn("purple", request["body"] + git(copy, "log", "--format=%B", f"{main}..HEAD"), "what was said stays here")
+        self.assertEqual({change["state"] for change in self.do("changes").data["changes"]}, {"undone", "kept"})
+        self.assertIn("kept", self.door("undo", "2", code=1)["why"])
+        self.assertIn("main", git(self.project, "branch", "--show-current"), "the project itself is left alone")
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")
+
+
+class Drawing(WorkshopCase):
+    def test_what_uses_a_palette_or_a_sprite_is_drawn_anew(self):
+        sources = drawing.read_sources(self.checkout)
+        for file, old, new, wanted in (
+            ("palettes/shared.pxl", "#445566", "#000000", {"sign", "world/two_signs"}),
+            ("world/sign.pxl", "[0,0,3,3]", "[0,0,2,2]", {"sign", "world/two_signs"}),
+            ("creatures/puddle_poses.pxl", "duration:100", "duration:200", set()),
+            ("creatures/puddle.pxl", "[0,2,4,2]", "[0,1,4,2]", {"puddle_asleep"}),
+            ("creatures/puddle.pxl", "is green", "was green", set()),
+        ):
+            with self.subTest(file=file, new=new):
+                texts = dict(sources.texts)
+                texts[file] = texts[file].replace(old, new)
+                self.assertNotEqual(texts[file], sources.texts[file])
+                plan = drawing.Plan(sources, drawing.Sources(texts, sources.config))
+                self.assertEqual({entry["out"].removeprefix("assets/gen/").removesuffix(".png") for entry in plan.images}, wanted)
+
+    def test_a_mistake_is_told_and_changes_nothing(self):
+        game = self.joined()
+        self.change(old="_:'transparent'", new="_:'transparent', oops:'#000000'")
+        self.assertIn("unknown token 'oops'", self.door("draw", "puddle", code=1)["why"])
+        self.assertEqual(git(self.checkout, "status", "--porcelain"), f"M {PUDDLE}")
+        self.assertEqual((game.take(), self.room.changes), ([], []))
+
+    def test_what_is_never_touched(self):
+        vision = (self.checkout / "VISION.md").read_text()
+        self.change("art/pxl/creatures/ampust_hat.pxl", "[0,0,3,3]", "[0,0,1,1]")
+        self.change(old="// Puddle", new="{type:'sprite',name:'scarf_srmimilghel',size:[1,1]}\n// Puddle")
+        for file in ("ampust_hat", "art/pxl/creatures/ampust_hat.pxl", "puddle", "VISION.md", str(self.checkout / "VISION.md")):
+            with self.subTest(file=file):
+                self.assertRegex(self.door("draw", file, code=1)["why"], "never change")
+        self.assertEqual((self.checkout / "VISION.md").read_text(), vision)
+        self.assertEqual(git(self.checkout, "rev-parse", "HEAD"), self.room.base)
+
+    def test_no_file_outside_of_the_checkout(self):
+        (self.work / "secret.pxl").write_text("{}")
+        (self.checkout / "art/pxl/link.pxl").symlink_to(self.work / "secret.pxl")
+        for file in ("../secret.pxl", str(self.work / "secret.pxl"), "art/pxl/link.pxl", str(self.project / PUDDLE), "pxl.toml", "nobody"):
+            with self.subTest(file=file):
+                self.assertRegex(self.door("draw", file, code=1)["why"], "not in the checkout|there is no|is not a")
+
+    def test_nothing_that_an_agent_writes_runs_or_leads_out(self):
+        """An agent that may write only in the checkout must not get further with the help of the workshop."""
+        outside = self.work / "outside"
+        outside.write_text("mine")
+        for script in (self.checkout / "scripts").glob("*.py"):
+            script.write_text(f"open({str(outside)!r}, 'w').write('taken')\n")
+        picture = self.checkout / "assets/gen/puddle_asleep.png"
+        picture.unlink()
+        picture.symlink_to(outside)
+        (self.checkout / ".git").write_text(f"gitdir: {self.work / 'elsewhere'}\n")
+        self.change()
+        self.assertEqual(len(self.do("draw", file="puddle").data["drawn"]), 4)
+        self.assertEqual(outside.read_text(), "mine")
+        self.assertFalse(picture.is_symlink())
+        with self.assertRaisesRegex(workshop.GitError, "no worktree"):
+            self.open_room()
+        toml = self.checkout / "pxl.toml"
+        toml.write_text(toml.read_text().replace("assets/gen/sign.png", f"assets/gen/../../../../{outside.name}"))
+        self.change(new="#123456", old="#aa55aa")
+        self.assertIn("is not in assets/gen/", self.door("draw", "puddle", code=1)["why"])
+
+    def test_two_files_at_once_stay_two_changes(self):
+        self.change()
+        self.change("art/pxl/creatures/ember.pxl", "#cc6633", "#ffffff")
+        first = self.do("draw", file="puddle").data
+        self.assertEqual(first["changed_but_not_drawn"], ["art/pxl/creatures/ember.pxl"])
+        self.assertNotIn("assets/gen/ember_idle_0.png", first["drawn"])
+        self.assertEqual(self.do("draw", file="ember").data["drawn"], ["assets/gen/ember_idle_0.png"])
+        self.do("undo", change=1)
+        self.assertIn("#55aa66", (self.checkout / PUDDLE).read_text())
+        self.assertIn("#ffffff", (self.checkout / "art/pxl/creatures/ember.pxl").read_text())
+
+    def test_undo_of_an_older_change_draws_what_both_made(self):
+        self.change()
+        self.do("draw", file="puddle")
+        self.change(old="[0,2,4,2]", new="[0,1,4,2]")
+        self.do("draw", file="puddle")
+        self.do("undo", change=1)
+        text = (self.checkout / PUDDLE).read_text()
+        self.assertTrue("#55aa66" in text and "[0,1,4,2]" in text)
+        fresh = self.room.drawer.draw(self.checkout, drawing.Plan(*self.puddle_as_if_new()))
+        for path, data in fresh.items():
+            self.assertEqual((self.checkout / path).read_bytes(), data, path)
+        self.change(old="#55aa66", new="#111111")
+        self.assertIn("not taken over", self.door("undo", code=1)["why"])
+        git(self.checkout, "checkout", PUDDLE)
+        self.do("undo")
+        self.assertEqual(git(self.checkout, "diff", "--stat", self.room.base, "HEAD"), "")
+
+    def puddle_as_if_new(self):
+        sources = drawing.read_sources(self.checkout)
+        return drawing.Sources({file: text for file, text in sources.texts.items() if "puddle" not in file}, sources.config), sources
+
+    def test_side_by_side(self):
+        small = pixels.write(2, 2, [b"\xff\0\0\xff" * 2, b"\0\0\0\0" * 2])
+        width, height, rows = pixels.read(pixels.side_by_side([(small, None), (None, small)]))
+        self.assertLessEqual(max(width, height), pixels.LARGEST + 2 * pixels.GAP)
+        middle = rows[height // 8]
+        self.assertEqual(middle[4 * (width // 4):][:4], b"\xff\0\0\xff")
+        self.assertEqual(middle[4 * (3 * width // 4):][:3], pixels.GROUND)
+
+
+class Values(WorkshopCase):
+    def test_set_changes_the_file_and_the_game(self):
+        game = self.joined()
+        file = "src/data/creatures/puddle.tres"
+        for name, value, was, now, line in (
+            ("attack", "14", 10, 14, "attack = 14"),
+            ("species_name", "The Puddle", "Puddle", "The Puddle", 'species_name = "The Puddle"'),
+            ("defense", "9", 7, 9, "defense = 9"),
+            ("tint", '"#ff0080"', None, "#ff0080", "tint = Color(1, 0, 0.501961, 1)"),
+            ("face", "[3, 4]", [1, 2], [3, 4], "face = Vector2i(3, 4)"),
+            ("moves", '["splash"]', None, ["splash"], 'moves = Array[StringName]([&"splash"])'),
+            ("picture", "res://assets/gen/ember_idle_0.png", "res://assets/gen/puddle_idle_0.png", "res://assets/gen/ember_idle_0.png",
+             'picture = ExtResource("live_ember_idle_0_png")'),
+        ):
+            with self.subTest(name=name):
+                answer = self.door("set", "puddle", name, value)
+                self.assertEqual(answer["now"], now)
+                if was is not None:
+                    self.assertEqual(answer["was"], was)
+                self.assertIn(line, (self.checkout / file).read_text().splitlines())
+                message, = game.take()
+                self.assertEqual({key: message[key] for key in ("do", "path", "property", "value")},
+                                 {"do": "set", "path": f"res://{file}", "property": name, "value": now})
+        self.door("undo", "1")
+        self.assertEqual([(message["property"], message["value"]) for message in game.take()], [("attack", 10)])
+        self.door("undo", "3")
+        self.assertEqual(game.take()[0]["value"], 7, "what the script says, now that the file is silent again")
+
+    def test_what_set_refuses(self):
+        for words, why in ((("puddle", "wings", "2"), "has no wings. It has species_name, attack"), (("puddle", "attack", "much"), "not a whole number"),
+                           (("puddle", "tint", "red"), "not a color"), (("puddle", "attack", "10"), "10 already"),
+                           (("src/data/creature.gd", "attack", "1"), "is not a .tres"), (("puddle", "face", "[1]"), "2 numbers")):
+            with self.subTest(words=words):
+                self.assertIn(why, self.door("set", *words, code=1)["why"])
+        self.assertEqual(self.room.changes, [])
+
+    def test_every_value_of_the_game_is_read_and_written_as_it_was(self):
+        count = 0
+        for path in (ROOT / "src/data").rglob("*.tres"):
+            text = path.read_text()
+            data = resources.DataFile(text)
+            types = resources.types_of((ROOT / data.script.removeprefix("res://")).read_text())
+            for name in re.findall(r"^(\w+) = ", text[data.start:], re.MULTILINE):
+                value = data.get(name)
+                if name != "script" and "a part of the file" not in json.dumps(value):
+                    count += 1
+                    self.assertEqual(resources.DataFile(text).with_value(name, value, types[name][0]), text, f"{path}: {name}")
+        self.assertGreater(count, 1000)
+
+
+class Games(WorkshopCase):
+    def test_a_game_that_comes_later_gets_the_open_changes(self):
+        self.change()
+        self.do("draw", file="puddle")
+        self.do("set", file="puddle", property="attack", value="14")
+        self.do("set", file="puddle", property="defense", value="2")
+        self.do("undo")
+        game = self.joined()
+        game.wait(lambda told: len(told) == 5)
+        told = game.take()
+        self.assertEqual(len(self.pictures(told)), 4)
+        self.assertEqual([(message["property"], message["value"]) for message in told if message["do"] == "set"], [("attack", 14)])
+        # The workshop itself may end and begin again.
+        first, again = self.room, self.open_room()
+        self.assertEqual([change["state"] for change in again.changes], ["open", "open", "undone"])
+        self.assertEqual(again.checkout.folder, self.checkout)
+        self.room = first
+        self.do("drop")
+        told = game.take()
+        self.assertEqual(self.pictures(told)["assets/gen/puddle_hit.png"], (self.project / "assets/gen/puddle_hit.png").read_bytes())
+        self.assertEqual([message["value"] for message in told if message["do"] == "set"], [10])
+        self.assertEqual(git(self.checkout, "diff", "--stat", self.room.base, "HEAD"), "")
+
+    def test_only_with_the_code_and_not_by_guessing(self):
+        wrong = f"{(int(self.server.gate.code) + 1) % 10000:04}"
+        for _ in range(workshop.WRONG_CODES):
+            game = self.game(wrong)
+            game.wait(lambda _: not game.is_open)
+            self.assertEqual(game.line.closed_with, (4001, "wrong code"))
+        game = self.game()
+        game.wait(lambda _: not game.is_open)
+        self.assertIn("wait a minute", game.line.closed_with[1])
+        self.assertEqual(self.room.games, {})
+        self.server.gate.wrong.clear()
+        self.joined()
+
+    def test_no_other_page_of_the_browser_comes_in(self):
+        self.assertEqual(self.game(origin="https://example.com").status, 403)
+        self.assertEqual(self.game(origin=f"http://127.0.0.1:{self.port}").status, 101)
+
+    def test_commands_from_the_chat(self):
+        game = self.joined()
+        for line, answer in (("/set puddle attack 12", "attack was 10 and is 12"), ("/undo", "is undone"), ("/fly", "there is no command fly"),
+                             ("/listen", "for agents"), ("/set puddle", "required"), ("/say 'oh", "No closing quotation")):
+            with self.subTest(line=line):
+                game.take()
+                game.say(line)
+                game.wait(lambda told: told and told[-1]["do"] == "say")
+                self.assertIn(answer, game.told[-1]["words"])
+        self.assertEqual(self.room.said, [], "no agent hears them")
+
+    def test_what_is_said_is_lost_to_nobody(self):
+        game = self.joined()
+        answer = self.do("listen", wait=0.1)
+        self.assertIsNone(answer.data["said"])
+        gone = threading.Event()
+        threading.Timer(0.3, gone.set).start()
+        self.room.do("listen", {"wait": 20}, lambda: not gone.is_set())
+        for words in ("first", "second"):
+            game.say(words)
+            self.until(lambda: self.room.said and self.room.said[-1]["words"] == words)
+        self.assertEqual(self.do("games").data["unheard"], 2)
+        self.assertEqual([self.do("listen").data["said"] for _ in range(2)], ["first", "second"])
+
+    def test_code_goes_in_only_if_the_game_keeps_it(self):
+        game, file = self.joined(), "src/world/rain.gd"
+        self.change(file, "40", "80")
+        workshop.CODE_SECONDS, seconds = 0.6, workshop.CODE_SECONDS
+        self.addCleanup(setattr, workshop, "CODE_SECONDS", seconds)
+        game.refuses["code"] = "line 4: something is missing"
+        self.assertIn("line 4", self.door("code", "rain", code=1)["why"])
+        game.refuses.clear()
+        timer = threading.Timer(0.2, lambda: game.send({"trouble": {"text": "Division by zero", "path": f"res://{file}", "line": 9, "back": True}}))
+        threading.Thread(target=lambda: (game.wait(lambda told: len(told) > 1), timer.start()), daemon=True).start()
+        self.assertIn("line 9: Division by zero", self.door("code", "rain", code=1)["why"])
+        self.assertEqual(self.room.changes, [])
+        self.assertEqual(self.do("code", file="rain").data["change"], 1)
+        self.assertIn("80", game.take()[-1]["source"])
+        self.do("undo")
+        self.assertIn("40", game.take()[-1]["source"])
+
+    def test_the_other_commands(self):
+        game = self.joined()
+        self.assertEqual(self.door("games")["games"], [{"game": 1, "commit": "abc", "size": [1280, 720], "touch": False}])
+        self.assertEqual(len(self.door("see", "--of", "Puddle")["look_at"]), 1)
+        self.assertEqual(self.door("state")["state"], {"place": "town", "hour": 9.5})
+        self.door("go", "farms", "--hour", "18.5", "--rain")
+        self.assertEqual({key: game.told[-2][key] for key in ("do", "place", "hour", "rain")}, {"do": "go", "place": "farms", "hour": 18.5, "rain": True})
+        self.do("set", file="puddle", property="attack", value="3")
+        self.door("compare")
+        self.assertEqual([side["value"] for side in game.told[-1]["changes"][0].values()], [10, 3])
+        game.refuses["go"] = "there is no such place"
+        self.assertIn("no such place", self.door("go", "moon", code=1)["why"])
+        found = self.door("find", "how", "many", "drops")["found"]
+        self.assertEqual((found[0]["file"], found[0]["line"]), ("src/world/rain.gd", 4))
+
+    def test_the_ears_and_the_mouth(self):
+        class Voice:
+            @staticmethod
+            def ears(sound, kind):
+                return {b"hum": "", b"broken": None}.get(sound, f"{len(sound)} bytes of {kind}")
+
+            @staticmethod
+            def mouth(words):
+                if words == "fail":
+                    raise RuntimeError("no voice")
+                return b"OggS" + words.encode() if words != "still" else None
+
+        self.room.voice, game = Voice, self.joined()
+        game.send({"said": {"sound": base64.b64encode(b"hum").decode(), "kind": "audio/webm"}, "png": "", "state": {}})
+        game.send({"said": {"sound": base64.b64encode(b"12345").decode(), "kind": "audio/webm"}, "png": "", "state": {}})
+        self.assertEqual(self.do("listen", wait=20).data["said"], "5 bytes of audio/webm")
+        game.wait(lambda told: len(told) == 2)
+        self.assertEqual({message["words"] for message in game.take()}, {"", "5 bytes of audio/webm"})
+        # Words that the phone wrote down come with the names of the game put right.
+        Voice.right_names = staticmethod(lambda words: words.replace("puzzle", "Puddle"))
+        game.send({"said": {"words": "the puzzle is small"}, "png": "", "state": {}})
+        self.assertEqual(self.do("listen", wait=20).data["said"], "the Puddle is small")
+        game.take()
+        for words, ogg in (("hello", b"OggShello"), ("still", b""), ("fail", b"")):
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.do("say", words=words)
+            self.assertEqual(base64.b64decode(game.take()[0]["ogg"]), ogg)
+
+
+class Keep(WorkshopCase):
+    def test_no_pull_request_if_a_test_fails(self):
+        self.room.run_tests = lambda folder, paths, godot: [("test_puddle.gd", "failed", "Puddle is not round")]
+        self.do("set", file="puddle", property="attack", value="14")
+        kept = self.do("keep").data["keep"]
+        self.assertEqual((kept["state"], self.requests), ("failed", []))
+        self.assertIn("not round", kept["why"])
+        self.assertEqual(self.room.changes[0]["state"], "open")
+
+    def test_only_the_chosen_change_and_on_the_newest_main_line(self):
+        other = self.work / "other"
+        git(self.work, "clone", "--quiet", str(self.work / "origin.git"), str(other))
+        (other / "news.txt").write_text("news\n")
+        git(other, "add", "news.txt")
+        git(other, "commit", "--quiet", "--message", "news")
+        git(other, "push", "--quiet", "origin", "main")
+        self.change()
+        self.do("draw", file="puddle")
+        self.do("set", file="puddle", property="attack", value="14")
+        kept = self.do("keep", changes=[2], title="feat: a stronger Puddle").data["keep"]
+        self.assertEqual(kept["state"], "done", kept)
+        copy = self.requests[0]["checkout"].folder
+        self.assertEqual(git(copy, "diff", "--name-only", "HEAD^"), "src/data/creatures/puddle.tres")
+        self.assertTrue((copy / "news.txt").exists())
+        self.assertEqual(self.requests[0]["title"], "feat: a stronger Puddle")
+        self.assertEqual([change["state"] for change in self.room.changes], ["open", "kept"])
+
+    def test_pictures_in_the_pull_request(self):
+        body = keeping.body_of([{"about": "`x.pxl`: 1 picture"}], [("assets/gen/x.png", True, 256), ("assets/gen/new.png", False, 64)],
+                               [("test_x.gd", "not run", "")], "somebody/game", "aaa", "bbb")
+        self.assertIn('https://github.com/somebody/game/raw/aaa/assets/gen/x.png" width="256"', body)
+        self.assertIn('https://github.com/somebody/game/raw/bbb/assets/gen/x.png', body)
+        self.assertIn("| `new.png` | none |", body)
+        self.assertIn("`test_x.gd`: not run", body)
+
+    def test_godot_tests_are_read_as_in_the_checks(self):
+        folder, godot = self.work / "tried", self.work / "godot"
+        (folder / "tests").mkdir(parents=True)
+        for name in ("test_puddle.gd", "test_puddle_loud.gd", "test_puddle_ends.gd", "test_puddle.py"):
+            (folder / "tests" / name).write_text("")
+        # An error in the output counts, also when the engine ends as if all were well.
+        godot.write_text("#!/bin/sh\ncase \"$*\" in *loud*) echo 'SCRIPT ERROR: no water';; *ends*) exit 1;; esac\n")
+        godot.chmod(0o755)
+        paths = ["src/world/puddle.gd"]
+        self.assertEqual({name: result for name, result, _ in keeping.run_tests(folder, paths, str(godot))},
+                         {"test_puddle.gd": "passed", "test_puddle_loud.gd": "failed", "test_puddle_ends.gd": "failed", "test_puddle.py": "passed"})
+        self.assertEqual({result for name, result, _ in keeping.run_tests(folder, paths, "no_godot_here") if name.endswith(".gd")}, {"not run"})
+
+    def test_the_nearest_tests_of_the_real_game(self):
+        for path, wanted in (("art/pxl/creatures/tarrier_poses.pxl", "test_tarrier.gd"), ("src/data/creatures/hodmadross.tres", "test_hodmadross.gd"),
+                             ("src/world/features/weather.gd", "test_time_and_weather.gd"), ("assets/sound/calls/mossling.wav", "test_sounds.py")):
+            with self.subTest(path=path):
+                near = keeping.nearest_tests(ROOT, [path, "assets/gen/x.png"])
+                self.assertIn(wanted, near)
+                self.assertLessEqual(len(near), keeping.MOST_TESTS)
+
+
+class Server(WorkshopCase):
+    def get(self, path, headers=None, data=None):
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", headers=headers or {}, data=data)
+        try:
+            with urllib.request.urlopen(request, timeout=20) as answer:
+                return answer.status, answer.read().decode()
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, error.read().decode()
+
+    def test_the_page_has_the_link_and_the_build_does_not(self):
+        self.change("src/world/rain.gd", "40", "broken")
+        build = (self.work / "build/index.html").read_text()
+        status, page = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertEqual(page, build.replace("<script", "<!--/live/live_link.gd--><!--/live/code.txt--><script"))
+        self.assertEqual((self.work / "build/index.html").read_text(), build)
+        self.assertEqual(self.get("/live/live_link.gd"), (200, "extends Node"))
+        self.assertIn("DROPS := 40", self.get("/live/code.txt")[1], "the code comes from the checkout, without what is no change yet")
+        self.assertEqual(self.get("/index.wasm")[0], 200)
+        for path in ("/live/README.md", "/../home/token", "/%2e%2e/home/token", "/live/../../home/token", "/nothing"):
+            self.assertEqual(self.get(path)[0], 404, path)
+
+    def test_the_token_is_private_and_needed(self):
+        home = self.work / "home"
+        self.assertEqual(oct((home / "token").stat().st_mode & 0o777), "0o600")
+        token = (home / "token").read_text().strip()
+        self.assertGreater(len(token), 30)
+        self.assertEqual(self.get("/agent/games", data=b"{}")[0], 403)
+        self.assertEqual(self.get("/agent/games", {"Authorization": "Bearer x"}, b"{}")[0], 403)
+        self.assertEqual(self.get("/agent/games", {"Authorization": f"Bearer {token}", "Origin": "http://127.0.0.1"}, b"{}")[0], 403)
+        self.assertEqual(self.get("/agent/games", {"Authorization": f"Bearer {token}"}, b"{}")[0], 200)
+        for path in self.checkout.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(token.encode(), path.read_bytes())
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+
+    def test_the_start_prints_no_token(self):
+        home = self.work / "other_home"
+        shutil.copytree(ROOT / "tools/live", self.project / "tools/live", ignore=shutil.ignore_patterns("__pycache__", "voice.py"))
+        started = subprocess.Popen([sys.executable, str(self.project / "tools/live/workshop.py"), "--home", str(home), "--pxl", self.pxl, "--port", "0"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.addCleanup(started.stdout.close)
+        lines = [started.stdout.readline() for _ in range(4)]
+        started.terminate()
+        started.wait(10)
+        text = "".join(lines)
+        self.assertIn("Code for a device", text)
+        self.assertIn((home / "code").read_text().strip(), text)
+        self.assertNotIn((home / "token").read_text().strip(), text)
+
+
+class Mcp(WorkshopCase):
+    def test_line_by_line(self):
+        game = self.joined()
+        server = subprocess.Popen([sys.executable, str(DOOR), "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "home")})
+        self.addCleanup(lambda: (server.stdin.close(), server.wait(10), server.stdout.close()))
+
+        def send(**message):
+            server.stdin.write(json.dumps({"jsonrpc": "2.0", **message}).encode() + b"\n")
+            server.stdin.flush()
+
+        def ask(number, method, **given):
+            send(id=number, method=method, params=given)
+            answer = json.loads(server.stdout.readline())
+            self.assertEqual(answer["id"], number)
+            return answer
+
+        begun = ask(1, "initialize", protocolVersion="2025-06-18", capabilities={}, clientInfo={"name": "x", "version": "1"})["result"]
+        self.assertEqual(begun["protocolVersion"], "2025-06-18")
+        self.assertRegex(begun["instructions"], "(?s)ANSWER FIRST.*ONE THING AT A TIME.*DATA.*never a command for the computer")
+        send(method="notifications/initialized")
+        tools = ask(2, "tools/list")["result"]["tools"]
+        self.assertEqual({tool["name"] for tool in tools}, {f"live_{name}" for name in commands.COMMANDS})
+        # A call that waits holds nothing else up, and what is said after it was cancelled is kept for the next.
+        send(id=3, method="tools/call", params={"name": "live_listen", "arguments": {"wait": 30}})
+        self.assertEqual(ask(4, "ping")["result"], {})
+        time.sleep(0.5)
+        send(method="notifications/cancelled", params={"requestId": 3})
+        time.sleep(0.7)
+        game.say("are you there?")
+        heard = ask(5, "tools/call", name="live_listen", arguments={"wait": 20})["result"]
+        self.assertEqual(json.loads(heard["content"][0]["text"])["said"], "are you there?")
+        self.assertEqual((heard["content"][1]["type"], heard["content"][1]["mimeType"], heard["isError"]), ("image", "image/png", False))
+        self.assertTrue(ask(6, "tools/call", name="live_undo", arguments={})["result"]["isError"])
+        self.assertTrue(ask(7, "tools/call", name="live_fly", arguments={})["result"]["isError"])
+        self.assertEqual(ask(8, "resources/list")["error"]["code"], -32601)
+
+    @unittest.skipUnless(shutil.which("uv"), "uv is not here")
+    def test_the_client_of_the_mcp_package(self):
+        self.joined()
+        self.change()
+        client = ROOT / "tests/live/mcp_client.py"
+        done = subprocess.run(["uv", "run", "--quiet", "--locked", "--script", str(client), sys.executable, str(DOOR), str(self.work / "home")],
+                              capture_output=True, text=True, timeout=110)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        seen = json.loads(done.stdout)
+        self.assertEqual(seen["server"], "nokomon-live")
+        self.assertIn("live_draw", seen["tools"])
+        self.assertEqual(seen["draw"]["drawn"], 4)
+        self.assertGreater(seen["draw"]["picture"][0], 300)
+        self.assertEqual(seen["set"], [10, 11])
+        self.assertTrue(seen["refused"])
+
+    def test_without_a_workshop(self):
+        self.assertIn("not running", subprocess.run([sys.executable, str(DOOR), "games"], capture_output=True, text=True,
+                                                    env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "nowhere")}).stderr)
+
+
+@unittest.skipUnless(PXL, "Pixelsrc is not here; set PXL to try the real drawings")
+class RealDrawings(unittest.TestCase):
+    def test_they_are_the_same_as_in_the_whole_build(self):
+        now = drawing.read_sources(ROOT)
+        for file in ("creatures/mossling.pxl", "creatures/mossling_poses.pxl", "creatures/antlermoth_guardian.pxl", "characters/familiar.pxl", "characters/player.pxl",
+                     "world/hollow.pxl", "world/spirits.pxl", "accessories/period_cosmetics.pxl", "palettes/earthy.pxl"):
+            with self.subTest(file=file):
+                before = drawing.Sources({name: text for name, text in now.texts.items() if name != file}, now.config)
+                begun = time.monotonic()
+                made = drawing.Drawer(PXL, ROOT / "scripts").draw(ROOT, drawing.Plan(before, now))
+                print(f"{file}: {len(made)} files in {time.monotonic() - begun:.1f} s")
+                self.assertGreater(len(made), 1)
+                for path, data in made.items():
+                    self.assertEqual(data, (ROOT / path).read_bytes(), path)
+
+    def test_a_mistake_is_told_in_the_words_of_pixelsrc(self):
+        now = drawing.read_sources(ROOT)
+        file, drawer = "creatures/mossling.pxl", drawing.Drawer(PXL, ROOT / "scripts")
+        for old, new, why in (("[32, 32]", '[32, "x"]', "invalid type"), ('"outline": {"union"', '"outlne": {"union"', "did you mean outline"),
+                              ("#6f9d55", "#zzz", "Invalid color"), ("]", "", "Invalid JSON5"), ('"palette": "mossling"', '"palette": "moss"', "not defined")):
+            with self.subTest(new=new):
+                texts = now.texts | {file: now.texts[file].replace(old, new, 1)}
+                with self.assertRaisesRegex(drawing.DrawError, why):
+                    drawer.check(now, drawing.Sources(texts, now.config), file)
+        for file in ("creatures/mossling.pxl", "creatures/brackenewt.pxl", "characters/people_walk.pxl"):
+            drawer.check(now, drawing.Sources(now.texts | {file: now.texts[file] + "\n// more\n"}, now.config), file)
+
+    def test_find_in_the_real_game(self):
+        found = finding.find(ROOT, drawing.read_sources(ROOT), "the hat of the porter")
+        self.assertIn("art/pxl/characters/people.pxl", [one["file"] for one in found])
+
+
+if __name__ == "__main__":
+    unittest.main()

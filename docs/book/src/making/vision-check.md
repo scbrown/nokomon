@@ -6,7 +6,7 @@ does. Read in December 2026 at commit `79b80bb4` together with four branches tha
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 74 |
+| **as written** | The game does it, and a test would fail if it stopped | 75 |
 | **partly** | A part is missing, or no test holds it | 6 |
 | **not there** | The game does not do it | 0 |
 | **later** | Not a rule for the first version | 3 |
