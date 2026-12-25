@@ -13,6 +13,7 @@ from wishes import DONE, OPEN, write_private
 
 HOME = "home"
 ANOTHER_PAGE = 4002  # closes a connection: the game has to begin anew, as the player that the reason names
+COMING = "Someone is coming. I keep what you say until then, with the picture."
 NOBODY = "Nobody is here to change the game right now. I have written it down as wish {}, with the picture. You will hear what became of it."
 
 
@@ -163,7 +164,7 @@ class House:
         waiting = len(self.wishes.waiting(list(self.rooms)))
         # With one room it is the only one; with several nobody shall take the wrong folder.
         alone = {key: rooms[0][key] for key in ("checkout", "branch")} if len(rooms) == 1 else {}
-        return self.answer(f"{len(games)} connected", games=games, **alone, rooms=rooms, **({"unheard": waiting} if waiting else {}))
+        return self.answer(f"{len(games)} connected", games=games, **alone, rooms=rooms, agent_away=self.wishes.agent_away(), **({"unheard": waiting} if waiting else {}))
 
     def do_invite(self, told, by):
         with self.lock:

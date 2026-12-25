@@ -16,7 +16,7 @@ python3 tools/live/nokomon-live start      # on Windows: py tools/live/nokomon-l
 You need Python 3.12 or newer and git 2.40 or newer. It fetches everything else, compares it with its checksum, builds the
 game, starts the workshop and prints the lines that connect an agent. [The guide](../../docs/book/src/making/own-agent.md) goes
 through it step by step. `--no-ears` leaves out the recogniser of speech, `--no-browser` opens nothing, and `--port`,
-`--home-network`, `--proxy` and `--home` are those of the table below.
+`--home-network`, `--proxy`, `--agent-comes` and `--home` are those of the table below.
 
 ### Or each part by itself
 
@@ -36,6 +36,7 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--port 8765` | the game page, the games and the agents all use this one |
 | `--home-network` | let other devices of the home network in. Without it only this computer gets an answer |
 | `--proxy ADDRESS` | let in nobody but this computer and the web server with this address, see below |
+| `--agent-comes` | whoever runs the workshop sees to it that an agent comes when it is needed: `games` tells since when none was there (`agent_away`) and how much nobody has heard (`unheard`). The player reads that someone is coming |
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
 | `--pxl PATH`, `--godot PATH` | where they are. Godot is only needed for the tests before a pull request |

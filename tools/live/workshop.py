@@ -287,7 +287,7 @@ class Room:
             return
         wish = self.wishes.add(self.name, game.player, game.number, words, said.get("state") or {}, said.get("png") or "")
         if self.wishes.nobody_heard(wish):
-            game.ask({"do": "say", "words": rooms.NOBODY.format(wish["number"]), "ogg": ""})
+            game.ask({"do": "say", "words": rooms.COMING if self.wishes.agent_comes else rooms.NOBODY.format(wish["number"]), "ogg": ""})
 
     @property
     def said(self):
@@ -1168,6 +1168,7 @@ def main():
     parser.add_argument("--home-network", action="store_true", help="let the devices of the home network in; without it only this computer")
     parser.add_argument("--proxy", metavar="ADDRESS", type=ipaddress.IPv4Address,
                         help="let in only the web server with this address, which passes the devices of the home network on")
+    parser.add_argument("--agent-comes", action="store_true", help="somebody sees to it that an agent comes when a player speaks, so the player is told that")
     parser.add_argument("--base", default="HEAD", help="the commit that the build was made of; the checkout begins there")
     parser.add_argument("--home", type=Path, default=home_folder(), help="where the checkout, the token and the changes are")
     parser.add_argument("--pxl", default=os.environ.get("PXL") or shutil.which("pxl") or "pxl")
@@ -1183,6 +1184,7 @@ def main():
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
+    room.wishes.agent_comes = options.agent_comes
     if room.voice:
         threading.Thread(target=warm, args=(room.voice,), daemon=True).start()
     try:

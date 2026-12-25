@@ -35,6 +35,7 @@ class Wishes:
         self.all = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else []
         self.talk = threading.Condition()
         self._seen = {}  # room -> when an agent was there last
+        self.agent_comes = False  # whether somebody brings an agent when a player speaks
         self._last = max((one["number"] for one in self.all), default=0)
 
     def _write(self):
@@ -72,14 +73,19 @@ class Wishes:
         for room in rooms:
             self._seen[room] = time.monotonic()
 
+    def agent_away(self):
+        """Seconds since an agent has listened or done something in any room, or None if there was none."""
+        return round(time.monotonic() - max(self._seen.values()), 1) if self._seen else None
+
     def nobody_heard(self, said):
         """Waits until an agent has heard it (False), or none has been in the room for a while (True).
-        Then it is a promise: only `answer` ends it."""
+        Then it is a promise: only `answer` ends it. If one is on the way, it waits for that one like anything else."""
         with self.talk:
             while said["status"] == WAITING:
                 if time.monotonic() - self._seen.get(said["room"], float("-inf")) > AWAY_SECONDS:
-                    said["promised"] = True
-                    self._write()
+                    if not self.agent_comes:
+                        said["promised"] = True
+                        self._write()
                     return True
                 self.talk.wait(0.5)
         return False
