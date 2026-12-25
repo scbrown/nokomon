@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Make the public page, a front page with the game behind it, from the web build.
 
-Usage: scripts/public_page.py [--commit COMMIT] [--licences FILE] [--sound-pack FOLDER]
+Usage: scripts/public_page.py [--commit COMMIT] [--licences FILE] [--sound-pack FOLDER] [--without-book]
 
-Run scripts/build_game.sh web first. The page replaces build/page/, and
-tests/tools/play_page.py plays it. --commit names on the page what the build was made
+Run scripts/build_game.sh web and scripts/shown.py first. The page replaces build/page/, and
+tests/tools/play_page.py plays it. The book of the game lies beside it in book/, and in shown/
+the pictures of the game for the book and the README; without them, or with old ones, no page
+is made. --without-book is for trying the page alone. --commit names on the page what the build was made
 from. The licences are written by the Godot of that build unless --licences gives them.
 
 * Nothing on the page comes from another host.
@@ -40,6 +42,7 @@ import wave
 from pathlib import Path
 
 import make_sounds
+import shown
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/web"
@@ -223,6 +226,7 @@ def main():
     parser.add_argument("--commit", default="", help="the commit that the build was made from")
     parser.add_argument("--licences", type=Path, help="a file with the licences, instead of asking Godot")
     parser.add_argument("--sound-pack", type=Path, help="the pack in the build, if you have the right to publish it")
+    parser.add_argument("--without-book", action="store_true", help="a page to try, not to publish")
     options = parser.parse_args()
     if options.commit and not re.fullmatch(r"[0-9a-f]{40}", options.commit):
         parser.error("--commit needs all 40 digits")
@@ -241,14 +245,18 @@ def main():
         tools = Path(os.environ.get("NOKOMON_BUILD_TOOLS") or ROOT / "build/tools").resolve()
         licences = options.licences.read_bytes() if options.licences else write_licences(tools)
         files = make_page(BUILD, licences, options.commit, bool(pack))
-    except Refused as reason:
+        if not options.without_book:
+            files |= shown.for_the_page()
+    except (Refused, shown.Failed) as reason:
         print(f"No page was made: {reason}", file=sys.stderr)
         return 1
     shutil.rmtree(PAGE, ignore_errors=True)
     PAGE.mkdir(parents=True)
     for name, content in files.items():
+        (PAGE / name).parent.mkdir(parents=True, exist_ok=True)
         (PAGE / name).write_bytes(content)
-        print(f"{len(content):>9} {name}")
+        if not name.startswith("book/"):
+            print(f"{len(content):>9} {name}")
     return 0
 
 

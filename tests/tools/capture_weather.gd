@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## Words after the folder choose the pictures whose names contain one of them.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const TOWN := Vector2(560, 560)
 const FOREST := Vector2(1165, 600)
 const POOL := Vector2(1470, 860)
@@ -33,6 +34,7 @@ var _temporary: DirAccess
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
