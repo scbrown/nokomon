@@ -27,7 +27,8 @@ func _init() -> void:
 		_expect(presets.get_value(section, "platform") == PLATFORMS[preset], "%s is for its platform" % preset)
 		_expect(presets.get_value(section, "export_path").begins_with("build/"), "%s stays out of git" % preset)
 		_expect(presets.get_value(section, "include_filter") == "assets/gen/*.json,assets/fonts/OFL.txt,sound_pack/list.json", "%s has the JSON, the licence of the font and the list of a sound pack" % preset)
-		_expect("workbench/*" in presets.get_value(section, "exclude_filter").split(","), "%s leaves the workbench out" % preset)
+		for folder: String in ["workbench", "tools"]:
+			_expect(folder + "/*" in presets.get_value(section, "exclude_filter").split(","), "%s leaves %s out" % [preset, folder])
 		for filter in FILTERS:
 			_expect(
 				presets.get_value(section, filter) == presets.get_value(sections["Web"], filter),

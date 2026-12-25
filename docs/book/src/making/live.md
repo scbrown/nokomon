@@ -19,18 +19,44 @@ in [`tools/live/README.md`](../../../../tools/live/README.md).
 
 ## What was tried first
 
-In the release build for Linux, with the link added from outside:
+In the release build, with the link added from outside, on Linux and as the web build in Chrome without a window. Both
+gave the same results:
 
 | | Result |
 | --- | --- |
-| Another picture of the same size | `RenderingServer.texture_replace` on the texture that is there: every place that shows it has the new one, 0.2 ms |
-| Another picture of another size | `take_over_path`: whatever loads it from now on gets the new one. Places that hold the old one have to be found and given the new one |
+| Another picture of the same size | `RenderingServer.texture_replace` on the texture that is there: 0.1 ms on Linux, 0.2 ms in the browser |
+| Another picture of another size | `texture_replace` shows it, but the texture goes on telling its old size. So the link writes the picture as a file of the engine's own kind and lets the **same** texture read it, `CompressedTexture2D.load()`. Everybody who holds it has the new picture and the new size at once, and nobody has to be searched for. It is used for the same size as well |
 | A value in a data file | set on the loaded resource, and everybody who shares it reads the new one |
-| Code | a script compiles at run time, and an object that uses it keeps its values with `reload(true)`. Scripts in the build carry no source, so the workshop sends the whole file |
-| Broken code | refused with an error; the game goes on |
+| Code | a build has its scripts only as tokens, and those win over every new text: a script from the build **cannot** be changed. So the link lays the text of all scripts over the build before the game reads the first one. From then on `reload(true)` works and objects keep their values |
+| A script with other variables than before | ends the game without a word: the engine reads past the end of the objects. The link takes all objects off the script first and puts them back with their values |
+| Static variables, and constants in other scripts | the first are empty after a change, the second stay old. The link brings the first back and makes the scripts anew that use such a constant |
+| Broken code | refused with its line; the game goes on with the old one |
+| A mistake while it runs, such as a call on nothing | a release build says nothing and goes on. Only what the engine itself refuses, `push_error` and scripts that do not compile can be noticed |
+| A script that waits in an `await` while it is replaced | never goes on from there. Go to the place anew |
+| Animations and points for hats | the file as a whole, laid over the one in the build: 2 ms |
 | Drawing one creature with `pxl render` | 1 second |
 
-**Not tried yet:** the browser, a phone, a script that is in the middle of an `await`.
+**Not tried yet:** a real phone and a real microphone. The screen of a phone, touch and the microphone were those that Chrome makes up,
+and what recognises speech in the browser was a stand-in.
+
+## How the link gets into a build
+
+`tools/live/game/add_to_build.py` adds it, and the build stays as it is:
+
+- `files(project, commit=...)` gives everything that the game gets, name by name: the scripts of the link, `live_sources.zip` with the text
+  of all scripts of the project, and an `override.cfg` that makes the link the first autoload;
+- `page(index_html, names, prefix)` gives the page of the web build that hands these files to the engine;
+- `beside(folder, address=...)` writes them beside a copy of a desktop build.
+
+The project has to be the one that was built. A build learns the names of classes only when it is made, so with a new
+`class_name` in the project the game starts with its own scripts, says `"sources":false` in its hello and refuses `code` until
+it has been built anew. Everything else can be changed all the same.
+
+On a page the link finds the workshop by itself, at `/live` on the server that the page came from. It finds the code in the address of
+the page, `#code=1234`, and keeps it for the device once the workshop has accepted it.
+
+`tests/test_live_link.gd` tries every message inside the project. `tests/tools/live_build.py` does it with the
+finished builds, on Linux, in the browser and at the size of a phone, and looks at the screen.
 
 ## What can be changed
 
@@ -262,22 +288,25 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 
 | From the workshop | |
 | --- | --- |
-| `{"id":1,"do":"picture","path":"res://assets/gen/x.png","png":BASE64}` | show it everywhere |
-| `{"id":2,"do":"set","path":"res://src/data/creatures/x.tres","property":"attack","value":12}` | `"was"` is in the answer |
-| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | |
-| `{"id":4,"do":"sound","path":"res://assets/sound/x.wav","bytes":BASE64}` | |
-| `{"id":5,"do":"see","of":"NAME or empty"}` | `"png"` is in the answer |
-| `{"id":6,"do":"state"}` | |
-| `{"id":7,"do":"go","place":"farms","hour":18.5,"rain":false}` | |
-| `{"id":8,"do":"say","words":TEXT,"ogg":BASE64 or empty}` | |
-| `{"id":9,"do":"compare","changes":[...]}` | the list of messages for "before" and "after" |
+| `{"id":1,"do":"picture","path":"res://assets/gen/x.png","png":BASE64}` | show it everywhere. `"was"` and `"size"` are in the answer |
+| `{"id":2,"do":"set","path":"res://src/data/creatures/x.tres","property":"attack","value":12}` | `"was"` is in the answer. A dot leads on into a list or another resource: `learnset.ivy_snare` |
+| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | also for `.tres` and `.json` files as a whole. The answer has `"also"`, the scripts that were made anew with it, and `"lost"` if objects could not be kept. `"late":true`: very many scripts change with it, and it is still at it. If that fails, a `trouble` with `"back"` says so |
+| `{"id":4,"do":"sound","path":"res://assets/sound/x.wav","bytes":BASE64}` | `.wav` or `.ogg`; it is heard once |
+| `{"id":5,"do":"see","of":"NAME or empty"}` | `"png"` is in the answer. A name is that of a creature, a person, a thing or a picture, or `player` |
+| `{"id":6,"do":"state"}` | `"state"` is in the answer |
+| `{"id":7,"do":"go","place":"farms","hour":18.5,"rain":false}` | `"place"` is a name, `"x,y"`, empty for the same spot, `"battle mossling 5"`, or `"back"` to the game from before. `"late":true` in the answer: the game is still on the way and answers the next question when it is there, which takes longest the first time |
+| `{"id":8,"do":"say","words":TEXT,"ogg":BASE64 or empty}` | with `"of":"you"` they are the words that the workshop has understood, and stand on the side of the person |
+| `{"id":9,"do":"compare","changes":[...]}` | each change is `{"before":MESSAGE,"after":MESSAGE}`, two messages of this table without an `id`. It begins with the old and ends with the new |
 
 | From the game | |
 | --- | --- |
-| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all |
+| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code |
 | `{"id":1,"ok":true}` or `{"id":1,"ok":false,"why":TEXT}` | to every question, within five seconds |
-| `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | |
-| `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine |
+| `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | what was typed or spoken. `"way":"device"` or `"way":"service"` beside the words: they were spoken, and the browser has written them down |
+| `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine or of a script. With `"back":true` the script in `"path"` is again as it was before |
+
+A workshop that does not know the code closes the connection with 4001; the game then asks the person for it. After any other
+break it tries again by itself.
 
 The sound of `say` is Ogg Vorbis, not Opus: `AudioStreamOggVorbis` plays it from its bytes. If it is empty, the game has
 the browser speak, or only shows the words. How speaking and listening work, and how well, is in `tools/live/README.md`.

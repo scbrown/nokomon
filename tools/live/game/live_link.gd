@@ -1,0 +1,421 @@
+extends Node
+## The link between a finished game and the workshop, see docs/book/src/making/live.md. It
+## is no part of the game: add_to_build.py adds it to a build from outside, as the very first
+## autoload.
+##
+## It says hello over a WebSocket, does what the workshop asks, answers each question within
+## five seconds, and tries again after a break. The work itself is done by its parts, the
+## other scripts in this folder.
+##
+## Code can be changed only where the game has read it as text, and a build holds none. So
+## before the game loads its first script, live_sources.zip is laid over it. For that reason
+## nothing in this file may name a class of the game, and the parts are loaded afterwards.
+##
+## What a person says or types is never printed: it goes to the workshop and nowhere else.
+
+const SOURCES := "live_sources.zip"
+const CLASSES := "live_classes.txt"
+## What the page or the start of the game says, see add_to_build.py.
+const SETTING := "live/%s"
+## The code of the workshop and who writes the words down, kept for this device.
+const KEPT := "user://live.cfg"
+## Where everything lies that is laid over the files of the game. Emptied at every start.
+const WORK := "user://live/"
+const ANSWER_SECONDS := 4.5
+## Between two tries. It grows, so that a workshop that is gone is not called all the time.
+const FIRST_PAUSE := 0.5
+const LONGEST_PAUSE := 8.0
+## The workshop does not know the code.
+const WRONG_CODE := 4001
+## A picture of a large screen and half a minute of speech have room in it.
+const BUFFER := 1 << 24
+## The same trouble is told again only after so long.
+const TROUBLE_AGAIN_MSEC := 10_000
+
+## The parts.
+var ears: Logger
+var pictures: RefCounted
+var scripts: RefCounted
+var looks: RefCounted
+var places: RefCounted
+var sounds: Node
+var speech: Node
+var panel: Node
+
+var address := ""
+var code := ""
+## The paths that the workshop has changed since the start, in order.
+var changed: Array[String] = []
+## Why the game goes on with the scripts of the build, see _init().
+var unknown_class := ""
+## Whether there is a workshop at the other end.
+var is_linked := false
+
+var _socket: WebSocketPeer
+var _pause := 0.0
+var _next_pause := FIRST_PAUSE
+var _said_hello := false
+var _is_accepted := false
+var _asks_for_code := false
+## Questions that wait for their turn.
+var _waiting: Array[Dictionary] = []
+var _is_busy := false
+## Answers the question that is being worked on. Once only, later answers go nowhere.
+var _finish: Callable
+## Text of a trouble -> when it was told.
+var _told: Dictionary[String, int] = {}
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var sources := here(SOURCES)
+	if not FileAccess.file_exists(sources):
+		return
+	unknown_class = _find_unknown_class(sources)
+	if unknown_class.is_empty():
+		ProjectSettings.load_resource_pack(sources, true)
+
+
+## A class in there that this build has never heard of. The scripts that use it would not compile,
+## and there would be no game at all. A build learns the names of classes only when it is made.
+func _find_unknown_class(sources: String) -> String:
+	var zip := ZIPReader.new()
+	if zip.open(sources) != OK:
+		return ""
+	var known := ProjectSettings.get_global_class_list().map(func(entry: Dictionary) -> String: return entry["class"])
+	for name in zip.read_file(CLASSES).get_string_from_utf8().split("\n", false):
+		if not name in known:
+			return name
+	return ""
+
+
+## A file beside this one.
+func here(file: String) -> String:
+	return (get_script() as Script).resource_path.get_base_dir().path_join(file)
+
+
+func _enter_tree() -> void:
+	_empty_work()
+	_bring_save()
+	ears = load(here("live_ears.gd")).new()
+	OS.add_logger(ears)
+	pictures = load(here("live_pictures.gd")).new(self)
+	scripts = load(here("live_scripts.gd")).new(self)
+	looks = load(here("live_looks.gd")).new(self)
+	places = load(here("live_places.gd")).new(self)
+	sounds = load(here("live_sounds.gd")).new()
+	add_child(sounds)
+	speech = load(here("live_speech.gd")).new()
+	speech.link = self
+	add_child(speech)
+	panel = load(here("talk_panel.gd")).new()
+	panel.name = "TalkPanel"
+	panel.link = self
+	# Last of all, so that it hears of every key before the game does.
+	get_parent().add_child.call_deferred(panel)
+
+
+func _ready() -> void:
+	address = _find_address()
+	code = _find_code()
+
+
+func _exit_tree() -> void:
+	OS.remove_logger(ears)
+	if _socket != null:
+		_socket.close()
+
+
+## Something the player says to the workshop, with what was on the screen: `moment` comes from
+## live_looks.gd. False when nobody is there.
+func tell(said: Dictionary, moment: Dictionary) -> bool:
+	return send({"said": said, "png": moment.get("png", ""), "state": moment.get("state", {})})
+
+
+func send(message: Dictionary) -> bool:
+	if not is_linked:
+		return false
+	return _socket.send_text(JSON.stringify(message)) == OK
+
+
+## The player has typed the code that the workshop shows.
+func use_code(typed: String) -> void:
+	code = typed
+	_asks_for_code = false
+	_pause = 0.0
+
+
+func _process(delta: float) -> void:
+	scripts.watch()
+	_tell_trouble()
+	if address.is_empty() or _asks_for_code:
+		return
+	if _socket == null:
+		_pause -= delta
+		if _pause <= 0.0:
+			_connect()
+		return
+	_socket.poll()
+	match _socket.get_ready_state():
+		WebSocketPeer.STATE_OPEN:
+			if not _said_hello:
+				_say_hello()
+			while _socket != null and _socket.get_available_packet_count() > 0:
+				_take(_socket.get_packet().get_string_from_utf8())
+		WebSocketPeer.STATE_CLOSED:
+			_on_closed(_socket.get_close_code())
+
+
+func _connect() -> void:
+	_socket = WebSocketPeer.new()
+	_socket.inbound_buffer_size = BUFFER
+	_socket.outbound_buffer_size = BUFFER
+	_said_hello = false
+	if _socket.connect_to_url(address) != OK:
+		_on_closed(-1)
+
+
+func _say_hello() -> void:
+	_said_hello = true
+	_is_accepted = false
+	is_linked = true
+	var window := get_window().size
+	send({"hello": {
+		"code": code, "commit": _setting("commit"), "size": [window.x, window.y],
+		"touch": DisplayServer.is_touchscreen_available(),
+		# Whether scripts can be changed, and whether every error in them is noticed.
+		"sources": scripts.has_sources(), "debug": OS.is_debug_build(),
+	}})
+
+
+func _on_closed(reason: int) -> void:
+	var was_linked := is_linked
+	is_linked = false
+	_socket = null
+	_waiting.clear()
+	if reason == WRONG_CODE:
+		_asks_for_code = true
+		panel.ask_for_code()
+		return
+	_pause = _next_pause
+	_next_pause = minf(_next_pause * 2.0, LONGEST_PAUSE)
+	if was_linked:
+		panel.note("The workshop is gone. The game looks for it again.")
+
+
+func _take(text: String) -> void:
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return
+	# Whoever sends something has accepted the code.
+	if not _is_accepted:
+		_is_accepted = true
+		keep("code", code)
+	_next_pause = FIRST_PAUSE
+	if json.data.has("id"):
+		_waiting.append(json.data)
+		_work()
+
+
+## One after the other: a picture is taken after the change before it has been made.
+func _work() -> void:
+	if _is_busy or _waiting.is_empty():
+		return
+	_is_busy = true
+	var message: Dictionary = _waiting.pop_front()
+	var id: Variant = message.id
+	if id is float and id == floorf(id):
+		id = int(id)
+	var is_answered := [false]
+	_finish = func(answer: Dictionary) -> void:
+		if not is_answered[0]:
+			is_answered[0] = true
+			answer["id"] = id
+			send(answer)
+	get_tree().create_timer(ANSWER_SECONDS, true, false, true).timeout.connect(func() -> void:
+		if not is_answered[0]:
+			_finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
+	)
+	if message.get("do") == "go" and places.is_first_time() and places.problem(message).is_empty():
+		await answer_early()
+	var answer: Variant = await carry_out(message)
+	# In a release build a mistake in here ends in null and not in an error.
+	_finish.call(answer if answer is Dictionary else no("The game could not do that."))
+	_is_busy = false
+	_work.call_deferred()
+
+
+## Nothing else happens while the game reads its world or many scripts, not even a timer. So
+## answer before it begins. The next question waits until it is done.
+func answer_early() -> void:
+	_finish.call(yes({"late": true}))
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## Do what a message asks, and return the answer to it.
+func carry_out(message: Dictionary) -> Dictionary:
+	var path := String(message.get("path", ""))
+	if message.has("path"):
+		if not path.begins_with("res://") or ".." in path:
+			return no("The path has to begin with res://")
+		if not path in changed and message.get("do") != "sound":
+			changed.append(path)
+	match message.get("do"):
+		"picture":
+			return pictures.show_picture(path, Marshalls.base64_to_raw(String(message.get("png", ""))))
+		"set":
+			return looks.set_value(path, String(message.get("property", "")), message.get("value"))
+		"code":
+			return await scripts.change(path, String(message.get("source", "")))
+		"sound":
+			return sounds.replace(path, Marshalls.base64_to_raw(String(message.get("bytes", ""))))
+		"see":
+			return await looks.see(String(message.get("of", "")))
+		"state":
+			return yes({"state": looks.state()})
+		"go":
+			return await places.go(message)
+		"say":
+			return _hear_workshop(message)
+		"compare":
+			return await _compare(message.get("changes", []))
+	return no("This game does not know '%s'." % message.get("do"))
+
+
+static func yes(more := {}) -> Dictionary:
+	return {"ok": true}.merged(more)
+
+
+static func no(why: String) -> Dictionary:
+	return {"ok": false, "why": why}
+
+
+func _hear_workshop(message: Dictionary) -> Dictionary:
+	var words := String(message.get("words", ""))
+	if message.get("of", "") == "you":
+		# What the recogniser has understood.
+		speech.got_words()
+		panel.show_heard(words)
+		return yes()
+	panel.show_answer(words)
+	var sound := Marshalls.base64_to_raw(String(message.get("ogg", "")))
+	sounds.speak(words, sound)
+	return yes()
+
+
+## The player sees the old and the new in turn. It ends with the new.
+func _compare(changes: Variant) -> Dictionary:
+	if not changes is Array or changes.is_empty():
+		return no("There is nothing to compare.")
+	for change: Variant in changes:
+		if not change is Dictionary or not change.get("before") is Dictionary or not change.get("after") is Dictionary:
+			return no("Each change needs a message for 'before' and one for 'after'.")
+	var show_side := func(side: String) -> Dictionary:
+		var last := yes()
+		for change: Dictionary in changes:
+			var answer := await carry_out(change[side])
+			if not answer.ok:
+				last = answer
+		return last
+	var first: Dictionary = await show_side.call("before")
+	if not first.ok:
+		await show_side.call("after")
+		return first
+	panel.compare(show_side)
+	return yes()
+
+
+## Errors of the engine and of scripts, since the last frame.
+func _tell_trouble() -> void:
+	for trouble: Dictionary in ears.take():
+		scripts.note_trouble(trouble)
+		var now := Time.get_ticks_msec()
+		if now - _told.get(trouble.text, -TROUBLE_AGAIN_MSEC) >= TROUBLE_AGAIN_MSEC and is_linked:
+			_told[trouble.text] = now
+			send({"trouble": trouble})
+
+
+func _setting(name: String) -> String:
+	return str(ProjectSettings.get_setting(SETTING % name, ""))
+
+
+## On a page without an address it is the page's own server.
+func _find_address() -> String:
+	var given := _setting("address")
+	if given.is_empty() and OS.has_feature("web"):
+		return JavaScriptBridge.eval("location.protocol.replace('http', 'ws') + '//' + location.host + '/live'", true)
+	return given
+
+
+## From the address of the page (#code=1234), from the start (-- --code=1234), from the settings, or as
+## it was used the last time.
+func _find_code() -> String:
+	var found := ""
+	if OS.has_feature("web"):
+		found = JavaScriptBridge.eval("(/[#?&]code=(\\w+)/.exec(location.href) || ['', ''])[1]", true)
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--code="):
+			found = argument.trim_prefix("--code=")
+	if found.is_empty():
+		found = _setting("code")
+	return str(kept("code", "")) if found.is_empty() else found
+
+
+## Something that this device remembers.
+func kept(name: String, otherwise: Variant) -> Variant:
+	var file := ConfigFile.new()
+	if not FileAccess.file_exists(KEPT) or file.load(KEPT) != OK:
+		return otherwise
+	return file.get_value("live", name, otherwise)
+
+
+func keep(name: String, value: Variant) -> void:
+	var file := ConfigFile.new()
+	if FileAccess.file_exists(KEPT):
+		file.load(KEPT)
+	file.set_value("live", name, value)
+	file.save(KEPT)
+
+
+func _empty_work() -> void:
+	DirAccess.make_dir_recursive_absolute(WORK)
+	for file in DirAccess.get_files_at(WORK):
+		DirAccess.remove_absolute(WORK + file)
+
+
+## This game has a save of its own. The first time it begins with a copy of the other one.
+func _bring_save() -> void:
+	if not ProjectSettings.get_setting("application/config/use_custom_user_dir", false) or FileAccess.file_exists("user://save.json"):
+		return
+	var own := OS.get_user_data_dir()
+	var other := own.get_base_dir().path_join("godot/app_userdata").path_join(ProjectSettings.get_setting("application/config/name"))
+	if not DirAccess.dir_exists_absolute(other):
+		return
+	for file in DirAccess.get_files_at(other):
+		# Older saves that were set aside stay where they are.
+		if file == "save.json" or not file.begins_with("save.") and file.get_extension() in ["cfg", "json"]:
+			DirAccess.copy_absolute(other.path_join(file), own.path_join(file))
+
+
+## Lay files over those of the game: path -> content. From now on whoever reads one gets it.
+func lay_over(files: Dictionary[String, PackedByteArray]) -> bool:
+	var number := DirAccess.get_files_at(WORK).size()
+	while FileAccess.file_exists(WORK + "%d.zip" % number):
+		number += 1
+	# It stays open for reading, so each change is a file of its own.
+	var place := WORK + "%d.zip" % number
+	var zip := ZIPPacker.new()
+	if zip.open(place) != OK:
+		return false
+	for path in files:
+		var inside := path.trim_prefix("res://")
+		var parts := {inside: files[path]}
+		if FileAccess.file_exists(path + ".remap"):
+			# The build has converted it, and leads whoever asks for it to that.
+			parts[inside + ".remap"] = ('[remap]\n\npath="%s"\n' % path).to_utf8_buffer()
+		for part: String in parts:
+			zip.start_file(part)
+			zip.write_file(parts[part])
+			zip.close_file()
+	return zip.close() == OK and ProjectSettings.load_resource_pack(place, true)
