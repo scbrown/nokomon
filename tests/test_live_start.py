@@ -79,6 +79,16 @@ class WhatIsFetched(unittest.TestCase):
         self.assertIn(f"faster-whisper=={version}", (ROOT / "tools/live/ears/pyproject.toml").read_text())
 
 
+    def test_the_engine_finds_its_template_on_every_system(self):
+        # Where Godot looks: on Linux XDG_DATA_HOME/godot, on Windows APPDATA/Godot, on a Mac only HOME/Library/Application Support/Godot.
+        tools = Path("/w/tools")
+        for system, name, under in (("Linux", "XDG_DATA_HOME", "godot"), ("Windows", "APPDATA", "Godot"),
+                                    ("Darwin", "HOME", "Library/Application Support/Godot")):
+            told, folder = start.engine_data(tools, system)
+            self.assertEqual(folder, Path(told[name]) / under, system)
+            self.assertTrue(folder.is_relative_to(tools), system)
+
+
 class Fetching(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()

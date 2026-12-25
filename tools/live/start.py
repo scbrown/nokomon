@@ -239,6 +239,18 @@ class FarFile(io.RawIOBase):
         return len(data)
 
 
+def engine_data(tools, system=None):
+    """What tells the engine to keep its settings and export templates in the folder of the workshop, and the folder of
+    its own in there. A Mac knows no XDG_ names: there only HOME counts, and the folder is Library/Application Support."""
+    own, system = tools / "xdg", system or platform.system()
+    told = dict.fromkeys(("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"), str(own))
+    if system == "Darwin":
+        return told | {"HOME": str(own)}, own / "Library/Application Support/Godot"
+    if system == "Windows":
+        return told | dict.fromkeys(("APPDATA", "LOCALAPPDATA"), str(own)), own / "Godot"
+    return told, own / "godot"
+
+
 def get_editor(tools):
     """Godot, which builds the game and runs its tests."""
     editor, folder = EDITORS[machine()], tools / f"godot-{GODOT}"
@@ -246,7 +258,7 @@ def get_editor(tools):
         packed = fetch(GODOT_FROM, editor, tools)
         _unpack(packed, folder)
         packed.unlink()
-    template = tools / "xdg" / ("godot" if sys.platform == "linux" else "Godot") / f"export_templates/{GODOT}.stable" / TEMPLATE["file"]
+    template = engine_data(tools)[1] / f"export_templates/{GODOT}.stable" / TEMPLATE["file"]
     if not template.is_file():
         say("  fetch what makes a page of the game, 10 MB")
         with zipfile.ZipFile(io.BufferedReader(FarFile(GODOT_FROM + TEMPLATES), 1 << 22)) as files:
@@ -341,9 +353,7 @@ def build(project, home, tools, godot, commit):
         return made
     say("Build the game. This happens once and takes a few minutes")
     folder, log = folder_for_builds(project, home, commit), home / "build.log"
-    environment = os.environ | {name: str(tools / "xdg") for name in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME")}
-    if os.name == "nt":
-        environment |= {name: str(tools / "xdg") for name in ("APPDATA", "LOCALAPPDATA")}
+    environment = os.environ | engine_data(tools)[0]
     for name in ("DISPLAY", "WAYLAND_DISPLAY"):  # Then not even an error opens a window.
         environment.pop(name, None)
 
