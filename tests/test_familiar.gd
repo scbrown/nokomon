@@ -50,7 +50,7 @@ func _opening() -> void:
 	_expect(presses == 4, "the scene is four lines long: %d" % presses)
 	# Whoever is given EXP after the first friend has been named before.
 	var first_friend: String = main.session.party[0].nickname
-	_expect(said.contains(first_friend + ", the friend who has walked with you from the start"), "the scene names Ampust: %s" % said)
+	_expect(said.contains("Your friend %s has walked with you from the start" % first_friend), "the scene names Ampust: %s" % said)
 	var naming := _naming(main)
 	if naming == null:
 		return

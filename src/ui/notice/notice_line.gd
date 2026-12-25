@@ -52,6 +52,10 @@ func add(line: String) -> void:
 
 
 func _process(delta: float) -> void:
+	# Whatever pushes the hint out before its time, it comes back after that. Whoever empties
+	# the line means it to be gone.
+	if text != _shown and _shown == _hint and not _hint.is_empty() and _left > 0.0:
+		_owed = not text.is_empty() and text != _hint
 	# Time stands still for the line while something covers the world.
 	var walking := world.player.input_enabled
 	if walking and _was_covered and text == _shown and text != _hint and _left < SECONDS - SEEN_SECONDS:
@@ -84,9 +88,6 @@ func _process(delta: float) -> void:
 			Sound.stop_speaking()
 		get_tree().call_group(WorldWords.SAYING, &"hush")
 	if text != _shown:
-		# Whatever pushes the hint out before its time, it comes back after that.
-		if _shown == _hint and not _hint.is_empty() and _left > 0.0 and not text.is_empty() and text != _hint:
-			_owed = true
 		if not text.is_empty():
 			_quiet = 0.0
 		_shown = text

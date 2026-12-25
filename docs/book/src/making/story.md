@@ -43,8 +43,7 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   wants the key, because it is always near. When the player may walk for the first time
   they are turned to it, so that the key it has just been said to answer does find it.
 - **First friend:** the opening scene says in one line that Ampust has walked with the player
-  from the start and watches from their other side, so that nobody hears its name first when
-  it is given EXP. The player may walk as soon as the familiar has its name and has said
+  from the start, so that nobody hears its name first when it is given EXP. The player may walk as soon as the familiar has its name and has said
   one line. Ampust stands on their other side and tells who it is to whoever greets it, in
   three lines: it sat by the old graves, began to count the player's steps, and has not
   finished, so it comes along. Whoever goes 250 units on without a word has it with them

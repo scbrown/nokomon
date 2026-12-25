@@ -205,9 +205,9 @@ func _test_creatures() -> void:
 		_set_time(case[0])
 		await _physics(10)
 		# From its own place: it strolls at random, and beside the edge of its home the
-		# player would stand outside.
+		# player would stand outside. Its home ends just below it, above the ferns.
 		moth.come_back()
-		main.world.place_player(moth.feet() + Vector2(-150, 60))
+		main.world.place_player(moth.feet() + Vector2(-150, -60))
 		main.world._wild._safe_seconds = 0.0
 		var hunted := false
 		for frame in 360:

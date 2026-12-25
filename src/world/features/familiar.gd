@@ -76,7 +76,7 @@ const BY_THE_ENGINE := Rect2(120, 400, 320, 200)
 const COMES_DOWN := "It hops down, sniffs your hand and decides to stay."
 ## Said in the same scene of the friend who battles for the player, so that nobody hears its
 ## name first when it is given EXP.
-const WITH_YOU := "%s, the friend who has walked with you from the start, watches from your other side."
+const WITH_YOU := "Your friend %s has walked with you from the start."
 
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D

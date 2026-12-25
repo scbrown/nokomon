@@ -3,14 +3,14 @@
 Written by `scripts/sound_pack.gd`. A recording has the name of its line, such as
 `narration/opening/1.ogg`; `.mp3` and `.wav` work too. The seconds are an estimate for calm reading.
 
-216 lines, 18229 letters, about 22 minutes.
+216 lines, 18195 letters, about 22 minutes.
 
 | Name | Letters | Seconds | Words |
 | --- | --- | --- | --- |
 | `narration/opening/1` | 66 | 5 | The old locomotive at the end of the line has been cold for years. |
 | `narration/opening/2` | 83 | 6 | Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes. |
 | `narration/opening/3` | 51 | 4 | It hops down, sniffs your hand and decides to stay. |
-| `narration/opening/4` | 88 | 7 | Ampust, the friend who has walked with you from the start, watches from your other side. |
+| `narration/opening/4` | 54 | 4 | Your friend Ampust has walked with you from the start. |
 | `narration/opening/friend_1` | 90 | 7 | Ampust waits on your other side: a locust with a jackal's patience, and your first friend. |
 | `narration/opening/friend_2` | 115 | 9 | It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along. |
 | `narration/opening/friend_3` | 81 | 6 | When a wild creature wants a battle, Ampust is the one who steps in front of you. |
