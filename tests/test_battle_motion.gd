@@ -4,7 +4,10 @@ extends SceneTree
 ## workbench/creature_checks.gd and tested by test_battle_poses.gd; here they are played.
 
 const Checks := preload("res://workbench/creature_checks.gd")
-const ANIMATED: Array[StringName] = [&"mossling", &"cindervole", &"levinback", &"galewit"]
+const ANIMATED: Array[StringName] = [
+	&"mossling", &"cindervole", &"levinback", &"galewit",
+	&"brackenewt",
+]
 const HAND_DRAWN: Array[StringName] = [&"ampust", &"srmimilghel"]
 const FOLDER := "res://assets/gen/battle_motion/"
 const MOST_BYTES := 1024 * 1024
