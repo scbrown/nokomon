@@ -55,6 +55,14 @@ func _test_goal() -> void:
 	main.notice.text = StoryGuide.LINES[StoryGuide.FIRST_FRIEND]
 	await _frames(4)
 	_expect_readable(main.notice, "the goal")
+	# Shown in a large window first, as when a phone is turned or a window made smaller.
+	var window := root.size
+	root.size = Vector2i(1280, 720)
+	main.notice.text = StoryGuide.LINES[StoryGuide.FIRST_FRIEND] + " "
+	await _frames(4)
+	root.size = window
+	await _frames(4)
+	_expect_readable(main.notice, "the goal, after the window changed")
 
 
 func _test_talk() -> void:

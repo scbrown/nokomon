@@ -367,10 +367,10 @@ func _test_turning() -> void:
 	await _until_choice()
 	(battle.menu.get_node("Switch") as Button).grab_focus()
 	await _resize(Vector2i(1280, 720))
-	_expect(battle._layout == BattleLayout.wide and root.gui_get_focus_owner().name == "Switch", "the commands, turned")
+	_expect(battle._layout.view == BattleLayout.wide.view and root.gui_get_focus_owner().name == "Switch", "the commands, turned")
 	battle._open_party()
 	await _resize(Vector2i(390, 800))
-	_expect(battle._layout == BattleLayout.upright and battle.menu.has_node("Party5"), "the list, turned back")
+	_expect(battle._layout.view == BattleLayout.upright.view and battle.menu.has_node("Party5"), "the list, turned back")
 	battle._go_back.call()
 	battle._chosen.emit(BattleAction.withdraw())
 	while battle.visible:

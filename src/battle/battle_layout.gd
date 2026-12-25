@@ -8,8 +8,14 @@ const BACKDROP := Vector2(640, 360)
 
 static var wide := BattleLayout.new()
 static var upright := _make_upright()
+## Where the battle gets one screen pixel for each of its own, as on a phone, its words are
+## drawn twice as large and have more room: these are the same with larger boxes for them.
+static var wide_large := _make_wide_large()
+static var upright_large := _make_upright_large()
 
 var view := Vector2(640, 360)
+## How many times larger than TEXT_SIZE the words of the boxes are.
+var words := 1
 ## Where the backdrop shows, and how much of its left side is cut off.
 var field := Rect2(Vector2.ZERO, BACKDROP)
 var cut := 0.0
@@ -39,7 +45,11 @@ var back := Rect2(18, 305, 206, 47)
 
 
 static func for_window(window: Vector2) -> BattleLayout:
-	return upright if Upright.is_upright(window) else wide
+	var is_upright := Upright.is_upright(window)
+	var plain := upright if is_upright else wide
+	if PixelView.battle_pixel(window, plain.view) >= LargeLetters.LARGER:
+		return plain
+	return upright_large if is_upright else wide_large
 
 
 ## The feet of both, in pixels of the backdrop.
@@ -71,6 +81,29 @@ static func _make_upright() -> BattleLayout:
 	layout.friend = Rect2(10, 386, 168, 46)
 	layout.friend_step = Vector2(172, 50)
 	layout.back = Rect2(10, 580, 340, 47)
+	return layout
+
+
+## The player's card goes up to the opponent's, and the words take its place above the
+## commands: two lines for the hint, three for the events.
+static func _make_wide_large() -> BattleLayout:
+	var layout := BattleLayout.new()
+	layout.words = 2
+	layout.cards[0] = Rect2(26, 62, 200, 52)
+	layout.hint = Rect2(18, 236, 604, 66)
+	layout.message = Rect2(18, 236, 604, 116)
+	layout.lesson = Rect2(240, 10, 382, 66)
+	return layout
+
+
+## Four lines for the hint above the commands, and for the events.
+static func _make_upright_large() -> BattleLayout:
+	var layout := _make_upright()
+	layout.words = 2
+	layout.cards[0] = Rect2(26, 56, 200, 52)
+	layout.hint = Rect2(10, 330, 340, 122)
+	layout.message = Rect2(10, 386, 340, 121)
+	layout.lesson = Rect2(10, 512, 340, 66)
 	return layout
 
 

@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 	# It would look out from behind a box that stands at the top.
 	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null and not _gives_way(text)
 	visible = visible and not _meets_a_box()
-	var seen_through := TouchControls.FADED if visible and _covers_somebody() else 1.0
+	var seen_through := TouchControls.FADED if visible and scale.y > 1.0 and _covers_somebody() else 1.0
 	modulate.a = minf(clampf(_left / FADE_SECONDS, 0.0, 1.0), seen_through)
 
 
