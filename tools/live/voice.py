@@ -433,7 +433,10 @@ class Mouth:
                 # The same one stays until somebody does something about it, such as a key that is not there.
                 if str(problem) != self._told:
                     self._told = str(problem)
-                    log.warning("no voice: %s", problem)
+                    if self._environment.get("SOUND_KEY") or self._environment.get("SOUND_KEY_FILE"):
+                        log.warning("no voice: %s", problem)
+                    else:  # Nobody has asked for one, so nothing is wrong.
+                        log.warning("The browser speaks, or the chat shows the words: there is no key for another voice, and none is needed")
             except Exception as error:
                 log.warning("no voice: %s", type(error).__name__)
 

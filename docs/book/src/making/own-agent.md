@@ -113,7 +113,7 @@ letter of that name. Then:
 - **or speak:** hold the microphone below the bubble, or the key `V`, and let go when you have finished. The browser asks once
   whether the game may use the microphone.
 
-![The game with the chat open: "The hat of the porter should be red", and the answer of the agent](../../../../design/verification/live/own-agent-wish.png)
+![The game with the chat open. The player wished for a red hat, the porter wears one, and the agent asks: "Shall I keep it?"](../../../../design/verification/live/own-agent-wish.png)
 
 The agent answers first, and then it begins to work. A new color takes less than a minute, a new behavior a few. Say
 one thing at a time, and say it as you would to a person: "it is too fast", "make it rain more often", "that one, but sadder".

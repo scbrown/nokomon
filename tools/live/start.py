@@ -21,6 +21,7 @@ import platform
 import re
 import shlex
 import shutil
+import signal
 import ssl
 import subprocess
 import sys
@@ -290,7 +291,7 @@ def get_ears(tools):
     version = f"{sys.version_info[0]}.{sys.version_info[1]}"
     folder = tools / f"ears-{version}-{hashlib.sha256(lock.read_bytes()).hexdigest()[:8]}"
     if not folder.is_dir():
-        say("  fetch the recogniser of speech, about 130 MB")
+        say("  fetch the recogniser of speech, about 120 MB. It is quiet meanwhile")
         new = folder.with_name(folder.name + ".new")
         shutil.rmtree(new, ignore_errors=True)
         if _quiet([sys.executable, "-m", "venv", str(new)]).returncode:
@@ -518,6 +519,7 @@ def start(options):
     command = [sys.executable, str(HERE / "workshop.py"), "--build", str(page), "--base", base, "--home", str(home),
                "--pxl", str(pxl), "--godot", str(godot), "--port", str(options.port)]
     workshop = subprocess.Popen([*command, *(["--home-network"] if options.home_network else [])], env=environment, stdout=subprocess.PIPE, text=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # Then the workshop ends, too.
     try:
         # It says where it is once it listens. If it cannot, it has said why.
         if not any(line.startswith("Agents come in by") for line in iter(workshop.stdout.readline, "")):

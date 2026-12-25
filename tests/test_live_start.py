@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -221,13 +222,65 @@ class WhereItBegins(SmallProject):
         for wanted in ("claude ", "codex mcp add nokomon-live", str(self.home / "mcp.json"), str(self.home / "checkout")):
             self.assertIn(wanted, text)
 
-    def test_the_game_is_built_beside_the_project(self):
-        home, tools = self.home, self.home / "tools"
+    def small_godot(self):
         godot = self.work / "godot"
         godot.write_text("#!/bin/sh\necho \"$@\" >> " + str(self.work / "asked") + "\ncase \"$*\" in\n"
                          "*--export-release*) echo page > build/web/index.html; echo pack > build/web/index.pck;;\n"
                          "*) [ -d .godot/imported ] || echo 'ERROR: not ready'; mkdir -p .godot/imported;;\nesac\n")
         godot.chmod(0o755)
+        return godot
+
+    def begin(self):
+        """The real `start` in the small project, with a small Godot and a small Pixelsrc. Returns it once it is ready."""
+        begun = subprocess.Popen(
+            [sys.executable, "-c", f"import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools/live'); import start\n"
+             f"start.get_drawer = lambda tools: {self.pxl!r}\nstart.get_editor = lambda tools: {str(self.work / 'godot')!r}\n"
+             "sys.exit(start.main(sys.argv[1:], None))", "--home", str(self.home), "--port", "0", "--no-ears", "--no-browser"],
+            cwd=self.project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+            preexec_fn=lambda: signal.signal(signal.SIGINT, signal.default_int_handler))
+        self.addCleanup(begun.stdout.close)
+        self.addCleanup(lambda: begun.poll() is None and os.killpg(begun.pid, signal.SIGKILL))
+        said = ""
+        for line in begun.stdout:
+            said += line
+            if line.startswith("Leave this window") or "already" in said and line.startswith("In the game press Enter"):
+                break
+        return begun, said
+
+    def test_start_go_on_and_stop(self):
+        self.small_godot()
+        shutil.copytree(ROOT / "tools/live", self.project / "tools/live", ignore=shutil.ignore_patterns("__pycache__", "voice.py"))
+        git(self.project, "add", "--all")
+        git(self.project, "commit", "--quiet", "--message", "the workshop")
+        begun, said = self.begin()
+        self.assertIn("Build the game", said)
+        port, code = (self.home / "port").read_text().strip(), (self.home / "code").read_text().strip()
+        self.assertIn(f"http://127.0.0.1:{port}/#code={code}\n", said)
+        self.assertNotIn((self.home / "token").read_text().strip(), said)
+        settings = json.loads((self.home / "mcp.json").read_text())["mcpServers"]["nokomon-live"]
+        door = [settings["command"], settings["args"][0]]
+        games = subprocess.run([*door, "games"], env=os.environ | settings["env"], capture_output=True, text=True, timeout=30)
+        self.assertEqual(json.loads(games.stdout)["checkout"], str(self.home / "checkout"), games.stderr)
+
+        second, said = self.begin()
+        self.assertEqual(second.wait(20), 0)
+        self.assertIn("running already", said)
+        self.assertIn(f"#code={code}", said)
+
+        os.killpg(begun.pid, signal.SIGINT)  # Ctrl+C reaches both.
+        self.assertIn("The workshop is closed", begun.stdout.read())
+        self.assertEqual(begun.wait(20), 0)
+        self.assertFalse(start.is_running(self.home))
+
+        third, said = self.begin()
+        self.assertNotIn("Build the game", said, "once")
+        third.terminate()
+        third.wait(20)
+        self.assertFalse(start.is_running(self.home), "the workshop does not go on alone")
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")
+
+    def test_the_game_is_built_beside_the_project(self):
+        home, tools, godot = self.home, self.home / "tools", self.small_godot()
         (self.project / "half_done.txt").write_text("somebody works here\n")
         commit = git(self.project, "rev-parse", "HEAD")
         with contextlib.redirect_stdout(io.StringIO()):
