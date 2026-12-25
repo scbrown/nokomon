@@ -356,6 +356,10 @@ class Room:
             plan = drawing.Plan(before, now)
             others = [path for path in dirty if path.endswith(".pxl") and path != file]
             more = {"changed_but_not_drawn": others} if others else {}
+            if strange := drawing.strange_colors(before, now, name):
+                more["mind"] = (f"until now this file had only colors of {drawing.ART}/{drawing.WORLD}, and tests hold people and places to them, "
+                                "so `keep` may be refused. Take one of the nearest, unless the player wants exactly this one")
+                more["nearest_colors"] = strange
             if not plan.changed and not plan.images:
                 raise Refusal(f"{file} draws the same as before. Change it in {self.checkout.folder} first"
                               + (f"; {', '.join(others)} is changed, too" if others else ""))
@@ -580,7 +584,7 @@ class Room:
     def do_undo(self, told):
         with self.work:
             change = self._change(told.get("change"))
-            if change["state"] == "kept":
+            if change["state"] == "kept" and not change.get("only_file"):
                 raise Refusal(f"change {change['number']} is kept, in {change.get('kept_in')}")
             both = self._back(change)
             shown = self._show(self.games.values(), self._after_undo(change, both))
@@ -616,7 +620,8 @@ class Room:
             if not wanted:
                 raise Refusal("there is no open change")
             for change in wanted:
-                if change["state"] != "open":
+                # What is only in a file can still become a pull request.
+                if change["state"] != "open" and not change.get("only_file"):
                     raise Refusal(f"change {change['number']} is kept already")
             wanted.sort(key=lambda change: change["number"])
             self.keeping = report = {"state": "at work", "step": "collect the changes", "changes": [change["number"] for change in wanted]}
@@ -626,13 +631,13 @@ class Room:
             try:
                 self._keep(wanted, told.get("title"), report)
             except Exception as error:  # It is told by `changes`, whatever it was.
-                report.update(state="failed", why=str(error)[-1500:] or type(error).__name__)
+                report.update(state="failed", why=str(error)[:3000] or type(error).__name__)
             done.set()
 
         threading.Thread(target=work, daemon=True).start()
         done.wait(told.get("wait", 45))
         short = {"at work": f"at work: {report['step']}. changes tells how it went", "failed": f"not kept: {report.get('why')}"}
-        return Answer(short.get(report["state"], f"kept: {report.get('pull_request')}"), keep=dict(report))
+        return Answer(short.get(report["state"], f"kept: {report.get('pull_request') or report.get('next')}"), keep=dict(report))
 
     def _keep(self, wanted, title, report):
         main = self.base
@@ -666,11 +671,11 @@ class Room:
         if not paths:
             raise Refusal("the main line has all of this already")
         report["step"] = "run the nearest tests"
-        tests = self.run_tests(copy.folder, paths, self.godot)
+        tests = self.run_tests(copy.folder, paths, self.godot, lambda step: report.update(step=step))
         report["tests"] = {name: result for name, result, _ in tests}
         failed = [f"{name}:\n{said}" for name, result, said in tests if result == "failed"]
         if failed:
-            raise Refusal("the tests say no, so there is no pull request.\n" + "\n".join(failed))
+            raise Refusal("the tests say no, so nothing is kept yet. Change what they name, draw it, and keep again.\n" + "\n".join(failed))
         report["step"] = "open the pull request"
         pictures = []
         for path in paths:
@@ -679,12 +684,24 @@ class Room:
                 pictures.append((path, copy.text_at(main, path) is not None, width * max(1, min(256 // width, 256 // height))))
         body = keeping.body_of(wanted, pictures[:30], tests, copy.repository(), main, copy.head)
         kind = "feat(art)" if wanted[0]["kind"] == "draw" else "feat"
-        address = self.open_pull_request(copy, branch, title or f"{kind}: change {', '.join(stems)} while playing".replace("_", " "), body)
+        title = title or f"{kind}: change {', '.join(stems)} while playing".replace("_", " ")
+        try:
+            address = self.open_pull_request(copy, branch, title, body)
+            kept, more = {"kept_in": address}, {"pull_request": address}
+        except keeping.NoAccount as missing:
+            # GitHub does not have these commits, so nobody could see pictures of them there. They are in the file.
+            body = keeping.body_of(wanted, [], tests, "", main, copy.head)
+            file = keeping.write_patch(copy, main, self.home / "patches" / f"{branch}.patch", title, body)
+            numbers = " ".join(str(change["number"]) for change in wanted)
+            kept = {"kept_in": str(file), "only_file": True}
+            more = {"file": str(file), "why_no_pull_request": str(missing),
+                    "next": f"it is in the file {file}. Send it to somebody of the project, or log in to GitHub and say keep {numbers} for a pull request"}
         for change in wanted:
-            change.update(state="kept", kept_in=address)
+            change.pop("only_file", None)
+            change.update(state="kept", **kept)
         with self.work:
             self._write_list()
-        report.update(state="done", step="", pull_request=address, branch=branch, commit=copy.head)
+        report.update(state="done", step="", **more, branch=branch, commit=copy.head)
 
     # --- Talk ---
 
