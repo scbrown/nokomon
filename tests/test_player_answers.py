@@ -155,7 +155,6 @@ class ChangedPageTest(unittest.TestCase):
             if name.startswith(("docs/book/src/", "src/data/")) and name.endswith((".md", ".tres")):
                 (self.root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, self.root / name)
-        (self.root / "assets/gen").mkdir(parents=True)
 
     def change(self, page, old, new):
         file = self.root / "docs/book/src" / page
