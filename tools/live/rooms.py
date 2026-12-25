@@ -212,6 +212,12 @@ class House:
 
     # --- Wishes ---
 
+    def do_coming(self, told, _by):
+        if told["answer"] not in ("yes", "no"):
+            raise self.refusal("say yes or no")
+        self.wishes.agent_comes = told["answer"] == "yes"
+        return self.answer(f"players read that {'someone is coming' if self.wishes.agent_comes else 'nobody is here'}")
+
     def do_wishes(self, told, by):
         if "wish" in told:
             said = self._wish(told["wish"], by)

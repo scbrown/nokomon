@@ -36,7 +36,7 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--port 8765` | the game page, the games and the agents all use this one |
 | `--home-network` | let other devices of the home network in. Without it only this computer gets an answer |
 | `--proxy ADDRESS` | let in nobody but this computer and the web server with this address, see below |
-| `--agent-comes` | whoever runs the workshop sees to it that an agent comes when it is needed: `games` tells since when none was there (`agent_away`) and how much nobody has heard (`unheard`). The player reads that someone is coming |
+| `--agent-comes` | whoever runs the workshop sees to it that an agent comes when it is needed: `games` tells since when none was there (`agent_away`) and how much nobody has heard (`unheard`). The player reads that someone is coming, until `coming no` says otherwise |
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
 | `--pxl PATH`, `--godot PATH` | where they are. Godot is only needed for the tests before a pull request |

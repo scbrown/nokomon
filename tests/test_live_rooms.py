@@ -328,7 +328,8 @@ class Wishes(RoomsCase):
     def test_an_agent_on_the_way_is_waited_for(self):
         game = self.player(1)
         self.assertIsNone(self.house.do("games", {}).data["agent_away"])
-        self.house.wishes.agent_comes = True
+        self.house.do("coming", {"answer": "yes"})
+        self.assertIsNone(self.house.do("games", {}).data["agent_away"], "whoever brings one is none")
         game.say("anybody?")
         game.wait(lambda _: self.said_to(game))
         self.assertIn("Someone is coming", self.said_to(game)[0])
@@ -337,6 +338,12 @@ class Wishes(RoomsCase):
         self.assertEqual(self.do("listen", wait=0).data["said"], "anybody?")
         self.assertLess(self.house.do("games", {}).data["agent_away"], 5)
         self.assertNotIn("unheard", self.house.do("games", {}).data)
+        wishes.AWAY_SECONDS, seconds = 0, wishes.AWAY_SECONDS
+        self.addCleanup(setattr, wishes, "AWAY_SECONDS", seconds)
+        self.house.do("coming", {"answer": "no"})
+        game.say("and now?")
+        game.wait(lambda _: any("Nobody is here" in words for words in self.said_to(game)))
+        self.assertEqual([one["words"] for one in self.house.wishes.open()], ["and now?"])
 
     def test_what_is_said_is_private_and_a_broken_picture_does_not_lose_it(self):
         game = self.player(1)

@@ -104,6 +104,9 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
     Command("answer", "Say what became of a wish. The player hears it now, or when their game is there again. Then the wish is done.",
             (Word("wish", "whole", "the number of the wish", needed=True), Word("words", "texts", "what became of it", needed=True)),
             only_agents=True, in_a_room=False),
+    Command("coming", "For whoever brings agents when they are needed: whether one comes. Until one is there, a player reads that someone is coming (yes), "
+            "or that nobody is here and the words are a wish (no).",
+            (Word("answer", "text", "yes or no", needed=True),), only_agents=True, in_a_room=False),
     Command("invite", "Let one more player in, with a code and a save of their own. They share the changes of the room home.",
             (Word("apart", "flag", "they try things out alone, in a room of their own", option=True),), in_a_room=False),
     Command("apart", "From now on a player tries things out alone, on a branch of their own. Their game begins anew.", (PLAYER,), in_a_room=False),
