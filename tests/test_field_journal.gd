@@ -527,6 +527,10 @@ func _test_room() -> void:
 			var species := FieldJournal.pages()[page]
 			_expect(_says(ContentCatalog.temper(species.temper).description), "%s: how it battles" % _title())
 			_expect(_says(FieldJournal.home_of(species)), "%s: how rare it is, and where it lives" % _title())
+			if FieldJournal.can_befriend(species.id):
+				_expect(_says(FieldJournal.growth_line(species)), "%s: a friend shows how it grows" % _title())
+				for label: Label in screen._right.find_children("*", "Label", true, false):
+					_expect(label.get_minimum_size().x <= label.size.x + 1 and label.get_visible_line_count() == label.get_line_count(), "%s: '%s' has room" % [_title(), label.text])
 		_expect(screen._leaf.visible == (page < FieldJournal.pages().size()), "%s: a leaf in a full page" % _title())
 	for spirit in ContentCatalog.spirits():
 		_expect(_says(spirit.title), "%s is on the last page" % spirit.id)

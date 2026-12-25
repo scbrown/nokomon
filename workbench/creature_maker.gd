@@ -189,10 +189,46 @@ animations = [{
 	text += 'affinity = &"%s"\nhabitat = Array[StringName]([])\n' % affinity
 	for statistic: String in ["base_max_hp", "attack", "defense", "speed"]:
 		text += "%s = %d\n" % [statistic, _in_the_middle(statistic)]
+	# Even at first: whoever makes it gives it its own shape on NUMBERS.
+	for index in CreatureDefinition.GROWTHS.size():
+		text += "%s = %d\n" % [CreatureDefinition.GROWTHS[index], CreatureDefinition.EVEN_GROWTH[index]]
 	text += 'temper = &"careful"\ntrait_id = &"%s"\nbase_exp = %d\n' % [_trait(affinity), snappedi(_in_the_middle("base_exp"), 10)]
 	text += "learnset = Dictionary[StringName, int]({\n%s\n})\n" % ",\n".join(learnset)
 	text += 'behavior = "curious"\nrecruitment = ExtResource("9")\nbattle_texture = ExtResource("2")\n'
 	return text + more
+
+
+## Writes this growth into the creature's file, in place of the growth that is there, and
+## leaves the rest of the file as it is. Refuses a growth whose sum is not GROWTH_SUM.
+static func write_growth(path: String, growth: Array[int]) -> Error:
+	var sum := 0
+	for value in growth:
+		sum += value
+	if growth.size() != CreatureDefinition.GROWTHS.size() or sum != CreatureDefinition.GROWTH_SUM or growth.min() <= 0:
+		return ERR_INVALID_PARAMETER
+	var text := FileAccess.get_file_as_string(path)
+	var lines := text.split("\n")
+	var start := lines.find("[resource]")
+	if start < 0:
+		return ERR_FILE_CORRUPT
+	var kept: PackedStringArray = []
+	var after := start
+	for index in lines.size():
+		var line := lines[index]
+		if index > start and CreatureDefinition.GROWTHS.any(func(field: StringName) -> bool: return line.begins_with(field + " = ")):
+			continue
+		kept.append(line)
+		if index > start and line.begins_with("speed = "):
+			after = kept.size()
+	if after == start:
+		after = start + 2
+	for index in growth.size():
+		kept.insert(after + index, "%s = %d" % [CreatureDefinition.GROWTHS[index], growth[index]])
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string("\n".join(kept))
+	return OK
 
 
 ## What Pixelsrc and the sound script have already made for it, by the names that all

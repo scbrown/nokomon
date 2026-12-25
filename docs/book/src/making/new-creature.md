@@ -26,7 +26,7 @@ bottom the list says what is wrong or missing. The pages:
 | --- | --- |
 | LOOKS | at rest and in the five poses, on both sides, as large as in a battle and as small as in the smallest window. "(moved)" means that a pose has no picture of its own, and the resting one is moved instead |
 | OUTFITS | the points for the head and the neck, each cosmetic on it, and a hat and a scarf in every pose |
-| NUMBERS | health, attack, defense and speed from level 1 to 20 against all others, and everybody's numbers at the level you point at |
+| NUMBERS | health, attack, defense and speed from level 1 to 20 against all others, everybody's numbers at the level you point at, and its growth, which you can change and write into its file |
 | MOVES | what hurts it, what it resists, its trait, its moves by level, and its call |
 | BATTLE | against whom, at which levels and where; then the game's own battle screen |
 
@@ -98,6 +98,7 @@ it never changes, because saved games name it.
 | `habitat` | the kinds of place where it lives, the first one that has a leaf chooses the one on its page in the journal: `LEAVES` in `src/ui/journal/journal_screen.gd`. Words for a new one go into `HABITATS` in `src/game/field_journal.gd` |
 | `rarity` | common, uncommon or rare; only the journal says it |
 | `base_max_hp`, `attack`, `defense`, `speed` | compare them on NUMBERS |
+| `hp_growth`, `attack_growth`, `defense_growth`, `speed_growth` | what each gains in ten levels. Together 50, like everybody's: give its shape by taking from one what you give another, on NUMBERS. A form it grows into grows the same way, only more so |
 | `trait_id` | a file in `src/data/traits/` |
 | `learnset` | moves and the level at which each comes. At level 1 it needs three techniques and an Instinct |
 | `behavior` | `curious` comes closer, `wary` runs away, `aggressive` chases |

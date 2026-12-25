@@ -324,7 +324,7 @@ func _test_version_1_file() -> void:
 	_expect(store.write(save), "it is saved again")
 	var again := store.load_save()
 	_expect(again != null and again.encode() == save.encode(), "as the same game")
-	_expect(JSON.parse_string(FileAccess.get_file_as_string(store.path))["version"] == 2, "in version 2")
+	_expect(JSON.parse_string(FileAccess.get_file_as_string(store.path))["version"] == SaveData.VERSION, "in the present version")
 
 	# Damaged version 1 files must not stop the step.
 	for damage: Array in [
@@ -344,13 +344,18 @@ func _test_first_version_2_file() -> void:
 	var save := store.load_save()
 	_expect(save != null and store.notice.is_empty(), "the first version 2 save loads: " + store.notice)
 	if save != null:
-		# Nobody could tend a friend then, and HP above what a species has today is lost.
+		# Nobody could tend a friend then, and HP above what a species has today is lost. Whoever
+		# had all its HP when every level gave two has all of it in version 3.
 		var now: Dictionary = JSON.parse_string(JSON.stringify(save.encode()))
 		var then: Dictionary = JSON.parse_string(text)
+		then["version"] = SaveData.VERSION
 		for group: String in ["party", "sanctuary"]:
 			for index in then[group].size():
-				then[group][index]["tended"] = false
-				then[group][index]["hp"] = minf(then[group][index]["hp"], save.get(group)[index].max_hp())
+				var creature: Dictionary = then[group][index]
+				var most: int = save.get(group)[index].max_hp()
+				var old_most: int = save.get(group)[index].definition.base_max_hp + 2 * int(creature["level"])
+				creature["tended"] = false
+				creature["hp"] = float(most) if creature["hp"] == old_most else minf(creature["hp"], most)
 		for key: String in then:
 			_expect(now[key] == then[key], "its %s is the same: %s, was %s" % [key, now[key], then[key]])
 

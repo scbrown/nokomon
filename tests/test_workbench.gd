@@ -276,6 +276,21 @@ func _test_pages() -> void:
 	numbers._charts[0].level_pointed_at.emit(12)
 	_expect(numbers.numbers_at(ContentCatalog.creature(&"mossling"), 12)[0] == 28 + 24 and numbers._title.text.begins_with("At level 12"), "the level that is pointed at")
 	_expect(numbers._table.get_child_count() == 6 * (1 + ContentCatalog.creatures().size()), "a row for everybody")
+	# Its growth can be changed here; a wrong sum is not written.
+	var mossling := ContentCatalog.creature(&"mossling")
+	var growth := mossling.growth()
+	_expect(numbers.growth_boxes.size() == 4 and numbers.growth_boxes[3].value == mossling.speed_growth, "a box for each growth")
+	_expect(not numbers.write_button.disabled and numbers.growth_words.text == FieldJournal.growth_words(mossling), "a right sum can be written")
+	numbers.growth_boxes[3].value = mossling.speed_growth + 4
+	_expect(mossling.speed_growth == growth[3] + 4 and numbers.numbers_at(mossling, 10)[3] == mossling.speed + growth[3] + 4, "the pictures follow it")
+	_expect(numbers.write_button.disabled and numbers.growth_words.text.contains("Together 54"), "a wrong one cannot: %s" % numbers.growth_words.text)
+	_expect(not numbers.write_growth(), "and is not")
+	_expect(Checks.numbers(mossling).any(func(problem: String) -> bool: return problem.contains("comes to 54")), "the checks say so")
+	numbers.growth_boxes[0].value = mossling.hp_growth - 4
+	_expect(not numbers.write_button.disabled and FileAccess.get_file_as_string(mossling.resource_path).contains("hp_growth = %d\n" % growth[0]), "right again, and the file is as it was")
+	for index in growth.size():
+		numbers.growth_boxes[index].value = growth[index]
+	_expect(mossling.growth() == growth, "as it was")
 
 
 ## The words are not cut, and lie in the window.

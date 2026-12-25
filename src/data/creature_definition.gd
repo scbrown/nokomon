@@ -85,26 +85,45 @@ const EVEN_GROWTH: Array[int] = [20, 10, 10, 10]
 @export var voice: AudioStream
 
 
-## The one rule of growth: a statistic at `level` is its base and its growth for so many
-## tenths of ten levels, rounded down. Nothing in it is chance, and nothing of it is saved.
-static func grown(base: int, growth: int, level: int) -> int:
-	return base + growth * level / 10
+## The one rule of growth: what the four statistics have gained by `level`, in the order of
+## GROWTHS. Each has its growth for so many tenths of ten levels, in whole points: first the
+## whole part of its share, then the points left over, one each to those with the largest part
+## left, the first on a tie. So all four together gain five a level for every species, as
+## always, and only the shape differs. Nothing in it is chance, and nothing of it is saved.
+static func gained(growths: Array[int], level: int) -> Array[int]:
+	var result: Array[int] = []
+	var total := 0
+	for value in growths:
+		result.append(value * level / 10)
+		total += value * level
+	var order: Array = range(growths.size())
+	order.sort_custom(func(one: int, other: int) -> bool:
+		var part := growths[one] * level % 10
+		var other_part := growths[other] * level % 10
+		return part > other_part or (part == other_part and one < other)
+	)
+	var left := total / 10
+	for value in result:
+		left -= value
+	for index in clampi(left, 0, order.size()):
+		result[order[index]] += 1
+	return result
 
 
 func max_hp_at(level: int) -> int:
-	return grown(base_max_hp, hp_growth, level)
+	return base_max_hp + gained(growth(), level)[0]
 
 
 func attack_at(level: int) -> int:
-	return grown(attack, attack_growth, level)
+	return attack + gained(growth(), level)[1]
 
 
 func defense_at(level: int) -> int:
-	return grown(defense, defense_growth, level)
+	return defense + gained(growth(), level)[2]
 
 
 func speed_at(level: int) -> int:
-	return grown(speed, speed_growth, level)
+	return speed + gained(growth(), level)[3]
 
 
 func growth() -> Array[int]:
