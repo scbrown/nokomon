@@ -123,6 +123,9 @@ static func others(pack: PackFile, after: bool) -> Array[PackFile]:
 ## Take a file from the player, and turn it on. A pack with the same ID is replaced. Returns the
 ## pack: with a problem nothing is kept.
 static func add(bytes: PackedByteArray) -> PackFile:
+	# Those that are there keep their places.
+	if _all.is_empty():
+		_find(_order)
 	# The game as it is without packs is what every pack is made for.
 	_take_all_back()
 	var pack := PackFile.read(bytes)
@@ -142,6 +145,17 @@ static func add(bytes: PackedByteArray) -> PackFile:
 			_on[pack.id] = true
 	_renew()
 	_keep()
+	return pack
+
+
+## The same for a file, which is left where it is.
+static func add_file(path: String) -> PackFile:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var length := file.get_length() if file != null else 0
+	if length <= PackFile.MOST_BYTES:
+		return add(file.get_buffer(length) if file != null else PackedByteArray())
+	var pack := PackFile.new()
+	pack.problem = PackFile.TOO_LARGE
 	return pack
 
 

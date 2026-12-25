@@ -36,8 +36,8 @@ func _ready() -> void:
 	get_window().size_changed.connect(_name_full_screen)
 
 
-## ID -> words, from the top. The first option has the focus.
-func show_options(options: Dictionary[StringName, String]) -> void:
+## ID -> words, from the top. The first option has the focus, unless `focused` is one of them.
+func show_options(options: Dictionary[StringName, String], focused := &"") -> void:
 	for button: Button in _buttons.values():
 		remove_child(button)
 		button.queue_free()
@@ -56,7 +56,18 @@ func show_options(options: Dictionary[StringName, String]) -> void:
 	_name_sound()
 	_name_shaking()
 	_stick = _stick_direction(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
-	(_buttons.values()[0] as Button).grab_focus()
+	(_buttons.get(focused, _buttons.values()[0]) as Button).grab_focus()
+
+
+## The option that has the focus.
+func selected_option() -> StringName:
+	return _buttons.keys()[_selected()]
+
+
+## Move to this option, if there is one.
+func focus(id: StringName) -> void:
+	if has_option(id):
+		_buttons[id].grab_focus()
 
 
 func has_option(id: StringName) -> bool:
@@ -161,7 +172,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-			_pick(_buttons.keys()[_selected()])
+			_pick(selected_option())
 		elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 			if _before_sound.is_empty():
 				cancelled.emit()

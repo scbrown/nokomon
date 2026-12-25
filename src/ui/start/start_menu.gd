@@ -7,11 +7,15 @@ const MAIN := "res://src/main/main.tscn"
 const TITLE: Texture2D = preload("res://assets/gen/title.png")
 const CONTINUE := &"continue"
 const NEW_GAME := &"new_game"
+const SETTINGS := &"settings"
+const PACKS := &"packs"
 const START_OVER := &"start_over"
 const BACK := &"back"
 const QUIT := &"quit"
 const CORNER := Vector2(66, 57)
 const WIDTH := 468
+## Between the menu and the card of a pack.
+const GAP := 24
 ## Said with a sound pack, because the service that makes its voices and sounds asks for it.
 const FOR_ADULTS := "For players 18 and over"
 const FOR_ADULTS_MARGIN := 24
@@ -24,6 +28,7 @@ var _save: SaveData
 var _list: MenuList
 var _message: Label
 var _for_adults: Label
+var _packs: PacksPage
 
 
 func _ready() -> void:
@@ -32,6 +37,7 @@ func _ready() -> void:
 	assert(store != null)
 	Sound.stop_speaking()
 	Settings.open(store.path)
+	Packs.open(store.path)
 	Sound.stay_in(&"")
 	Sound.play_music(&"start")
 	_build_interface()
@@ -46,13 +52,21 @@ func _show_first_page() -> void:
 	if _save != null:
 		options[CONTINUE] = "Continue"
 	options[NEW_GAME] = "New Game"
-	options[MenuList.SOUND] = ""
+	options[SETTINGS] = "Settings"
 	options[MenuList.FULL_SCREEN] = ""
 	if OS.has_feature("pc"):
 		options[QUIT] = "Quit"
 	_list.show_options(options)
-	# There is no room for both.
+	# There is no room for more than one of them.
+	if not Packs.notice.is_empty() and store.notice.is_empty():
+		_say(Packs.notice)
+		return
 	_say(store.notice if not store.notice.is_empty() or _save == null else describe(_save))
+
+
+func _show_settings(focused := &"") -> void:
+	_say("")
+	_list.show_options({MenuList.SOUND: "", PACKS: "Packs", MenuList.SHAKING: "", BACK: "Back"}, focused)
 
 
 ## The careful answer comes first, so that pressing on by habit changes nothing.
@@ -84,6 +98,8 @@ static func describe(save: SaveData) -> String:
 
 
 func _on_picked(id: StringName) -> void:
+	if _packs.pick(id):
+		return
 	match id:
 		CONTINUE:
 			_play()
@@ -98,22 +114,34 @@ func _on_picked(id: StringName) -> void:
 			else:
 				_show_first_page()
 				_say(store.notice)
+		SETTINGS:
+			_show_settings()
+		PACKS:
+			Packs.notice = ""
+			_packs.open()
 		BACK:
-			_show_first_page()
+			_go_back()
 		QUIT:
 			Sound.fall_silent()
 			get_tree().quit()
 
 
 func _on_cancelled() -> void:
-	if _list.has_option(BACK):
-		_show_first_page()
+	if _packs.is_open():
+		_packs.go_back()
+	elif _list.has_option(BACK):
+		_go_back()
 
 
-## The fourth volume needs the room of the message above the list, and that at the lower edge.
+func _go_back() -> void:
+	var from := SETTINGS if _list.has_option(PACKS) else &""
+	_show_first_page()
+	_list.focus(from)
+
+
+## The fourth volume needs the room at the lower edge.
 func _on_sound_shown(is_shown: bool) -> void:
 	_for_adults.visible = Sound.has_pack() and not is_shown
-	_message.visible = not _message.text.is_empty() and not (is_shown and Sound.has_voice())
 
 
 ## Main reads the save itself; without one it begins a new game.
@@ -150,6 +178,19 @@ func _build_interface() -> void:
 	_list.cancelled.connect(_on_cancelled)
 	_list.sound_shown.connect(_on_sound_shown)
 	inside.add_child(_list)
+	_packs = PacksPage.new(_list)
+	_packs.said.connect(_say)
+	_packs.closed.connect(_show_settings.bind(PACKS))
+	add_child(_packs)
+	# Beside the menu, where only the picture of the evening is, or below it.
+	var place_card := func() -> void:
+		if _packs.get_parent() == self:
+			_packs.position = column.position + plate.position + Vector2(WIDTH + GAP, 0)
+	plate.item_rect_changed.connect(place_card)
+	Upright.follow(self, func(upright: bool) -> void:
+		_packs.reparent(column if upright else self, false)
+		place_card.call()
+	)
 	_for_adults = Label.new()
 	_for_adults.name = "ForAdults"
 	_for_adults.theme_type_variation = &"NoticeLabel"

@@ -16,8 +16,9 @@ const FORMAT := 1
 const MOST_BYTES := 8 << 20
 const MOST_PIXELS := 1 << 24
 const MOST_CHANGES := 2000
-const LONGEST_NAME := 32
-const LONGEST_ABOUT := 160
+const LONGEST_NAME := 24
+const LONGEST_ABOUT := 120
+const LONGEST_ID := 48
 const LARGEST_PICTURE := 512
 const KINDS: Dictionary[String, GDScript] = {
 	"picture": preload("res://src/packs/picture_change.gd"),
@@ -84,7 +85,7 @@ func _read(bytes: PackedByteArray) -> String:
 		return NO_PACK
 	if data.nokopack > FORMAT:
 		return "It is for a newer version of the game."
-	if not data.get("id") is String or data.id.length() > LONGEST_NAME or _id_form.search(data.id) == null:
+	if not data.get("id") is String or data.id.length() > LONGEST_ID or _id_form.search(data.id) == null:
 		return NO_PACK
 	id = data.id
 	name = _line(data.get("name"), LONGEST_NAME)
