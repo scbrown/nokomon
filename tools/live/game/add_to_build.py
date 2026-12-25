@@ -77,12 +77,12 @@ def files(project=PROJECT, code="", address="", commit="", folder="/"):
 
 def page(index_html, names, prefix="/"):
     """The index.html of the build, but the engine also gets the files with these names, which the
-    server has under `prefix`. On a phone the keyboard of the device comes up for the chat."""
+    server has under `prefix`."""
     start = "const engine = new Engine(GODOT_CONFIG);"
     if index_html.count(start) != 1:
         raise ValueError("this page does not start the engine as expected")
     added = "".join(f"\nengine.preloadFile({json.dumps(prefix + name)}, {json.dumps('/' + name)});" for name in names)
-    return index_html.replace(start, start + added).replace('"experimentalVK":false', '"experimentalVK":true')
+    return index_html.replace(start, start + added)
 
 
 def beside(folder, **settings):

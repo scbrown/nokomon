@@ -25,6 +25,9 @@ const WIDTH := 560.0
 const HEIGHT_UPRIGHT := 600.0
 const LEAST_HEIGHT := 240.0
 const TOAST_WIDTH := 480.0
+## So that a button of the strip stays under the finger when its words change.
+const FIRST_WIDTH := 150.0
+const SECOND_WIDTH := 120.0
 ## A line beside the closed chat stays so long, and longer for each letter.
 const TOAST_SECONDS := 3.0
 const SECONDS_A_LETTER := 0.06
@@ -32,6 +35,7 @@ const NO_FINGER := -1
 const MOUSE := 1000
 const V_KEY := 1001
 
+const YOU := "You: "
 const PIXEL := 3.0
 const DARK := Color("#172422")
 const BRASS := Color("#d9b46a")
@@ -97,10 +101,16 @@ var _lines := VBoxContainer.new()
 var _toast := PanelContainer.new()
 var _toast_words := Label.new()
 var _toast_seconds := 0.0
-var _compare := PanelContainer.new()
-var _side_name := Label.new()
-var _switch := Button.new()
-var _done := Button.new()
+## On a page: the text field over the line.
+var _field: RefCounted
+var _change := Button.new()
+## A strip with words and two buttons: old and new in turn, or a question.
+var _strip := PanelContainer.new()
+var _strip_words := Label.new()
+var _first := Button.new()
+var _second := Button.new()
+var _on_first: Callable
+var _on_second: Callable
 ## Shows one side of what is compared: "before" or "after".
 var _show_side: Callable
 var _side := "after"
@@ -117,15 +127,26 @@ var _focus_before: Control
 var _deaf: Array[Array] = []
 ## The player who stands still meanwhile.
 var _held: WeakRef
+var _field_has_keys := false
+## The words that the browser has understood last.
+var _heard_line: Label
 
 
 func _ready() -> void:
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
+	if OS.has_feature("web"):
+		_field = load(link.here("live_field.gd")).new()
+		_field.submitted.connect(_on_submitted)
+		_field.wanted.connect(_on_field_wanted)
+		_field.left.connect(_stop_typing)
+		_field.closed.connect(close)
 	link.sounds.recorded.connect(_on_recorded)
-	link.sounds.failed.connect(_on_not_heard)
-	link.sounds.listening.connect(func() -> void: _show_toast("Listening. Let go when you have said it."))
+	link.speech.heard.connect(_on_words)
+	link.speech.failed.connect(_on_not_heard)
+	link.speech.hearing.connect(_show_toast)
+	link.speech.listening.connect(func() -> void: _show_toast("Listening. Let go when you have said it."))
 
 
 func _process(delta: float) -> void:
@@ -163,16 +184,20 @@ func show_answer(words: String) -> void:
 		_show_toast(words)
 
 
-## What the workshop has understood of what the person said.
+## What was understood of what the person said. The workshop may put it right once more.
 func show_heard(words: String) -> void:
-	_add_line(Who.YOU, words)
+	if is_instance_valid(_heard_line):
+		_heard_line.text = YOU + words
+		_heard_line = null
+	else:
+		_add_line(Who.YOU, words)
 	if not is_open:
 		_show_toast("\"%s\"" % words)
 
 
 func ask_for_code() -> void:
 	_wants_code = true
-	_line.placeholder_text = "Code"
+	_set_hint("Code")
 	note("Which code does the workshop show? Type it here.")
 	if not is_open:
 		_chat_tab.note_news(true)
@@ -183,7 +208,6 @@ func ask_for_code() -> void:
 func compare(show_side: Callable) -> void:
 	_show_side = show_side
 	_side = "before"
-	_compare.show()
 	_name_side()
 
 
@@ -221,7 +245,7 @@ func is_busy() -> bool:
 
 
 func is_typing() -> bool:
-	return is_open and _line.has_focus()
+	return is_open and (_field_has_keys if _field != null else _line.has_focus())
 
 
 func _on_key(event: InputEventKey) -> void:
@@ -250,7 +274,7 @@ func _on_key(event: InputEventKey) -> void:
 		elif code == TALK_KEY and not _somebody_types():
 			get_viewport().set_input_as_handled()
 			_begin_speaking(V_KEY)
-		elif code == SWITCH_KEY and _compare.visible and not _somebody_types():
+		elif code == SWITCH_KEY and _strip.visible and _is_comparing() and not _somebody_types():
 			get_viewport().set_input_as_handled()
 			_switch_side()
 
@@ -308,13 +332,15 @@ func _on_pointer(finger: int, at: Vector2, is_down: bool) -> void:
 	elif _hits(_close, at):
 		close()
 	elif _hits(_send, at):
-		_on_submitted(_line.text)
+		_on_submitted(_field.text() if _field != null else _line.text)
 	elif _hits(_line, at):
 		_begin_typing()
-	elif _hits(_switch, at):
-		_switch_side()
-	elif _hits(_done, at):
-		_end_compare()
+	elif _hits(_change, at):
+		_change_way()
+	elif _hits(_first, at):
+		_on_first.call()
+	elif _hits(_second, at):
+		_on_second.call()
 	else:
 		_dragging = finger
 
@@ -332,7 +358,7 @@ func _hits(control: Control, at: Vector2) -> bool:
 
 
 func _is_mine(at: Vector2) -> bool:
-	return [_speak_tab, _chat_tab, _panel, _compare].any(func(control: Control) -> bool: return _hits(control, at))
+	return [_speak_tab, _chat_tab, _panel, _strip].any(func(control: Control) -> bool: return _hits(control, at))
 
 
 ## Nobody else hears of a key from now on. Whatever has come into the tree since the last time
@@ -404,45 +430,70 @@ func close() -> void:
 	_stop_typing()
 	is_open = false
 	_panel.hide()
+	if _field != null:
+		_field.hide()
 
 
 func _begin_typing() -> void:
-	if not _line.has_focus():
-		_focus_before = get_viewport().gui_get_focus_owner()
+	if is_typing():
+		return
+	_focus_before = get_viewport().gui_get_focus_owner()
+	# First of all, because the game pauses when the page takes the keys away from it.
+	_deafen()
+	_let_go_of_keys()
+	if _field != null:
+		_field_has_keys = true
+		_field.focus()
+		return
 	_line.focus_mode = Control.FOCUS_ALL
 	_line.grab_focus()
 	_line.edit()
-	_deafen()
-	_let_go_of_keys()
+
+
+## A finger is on the field, or it has the keys.
+func _on_field_wanted() -> void:
+	if not _field_has_keys:
+		_deafen()
+		_let_go_of_keys()
+		_field_has_keys = true
 
 
 func _stop_typing() -> void:
-	if not _line.has_focus():
+	if not is_typing():
 		return
-	_line.release_focus()
-	# So that no arrow key of the game ever leads here.
-	_line.focus_mode = Control.FOCUS_NONE
-	if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
-		_focus_before.grab_focus()
+	if _field != null:
+		_field_has_keys = false
+		_field.leave()
+	else:
+		_line.release_focus()
+		# So that no arrow key of the game ever leads here.
+		_line.focus_mode = Control.FOCUS_NONE
+		if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
+			_focus_before.grab_focus()
 	_focus_before = null
-	if OS.has_feature("web"):
-		# The keyboard of a phone had it, and without it the game stays silent.
-		JavaScriptBridge.eval("document.querySelector('canvas').focus()", true)
 	if _speaker == NO_FINGER:
 		_let_hear()
+
+
+func _set_hint(words: String) -> void:
+	_line.placeholder_text = words
+	if _field != null:
+		_field.hint(words)
 
 
 func _on_submitted(words: String) -> void:
 	words = words.strip_edges()
 	_line.clear()
+	if _field != null:
+		_field.write("")
 	if Prompts.device == Prompts.Device.TOUCH:
-		# It covers what is about to change.
+		# The keyboard covers what is about to change.
 		_stop_typing()
 	if words.is_empty():
 		return
 	if _wants_code:
 		_wants_code = false
-		_line.placeholder_text = ""
+		_set_hint("")
 		link.use_code(words)
 		return
 	_add_line(Who.YOU, words)
@@ -456,7 +507,7 @@ func _add_line(who: Who, words: String) -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.text = ("You: " if who == Who.YOU else "") + words
+	line.text = (YOU if who == Who.YOU else "") + words
 	_lines.add_child(line)
 	# The newest stands under the line to type in, where no keyboard on the screen covers it.
 	_lines.move_child(line, 0)
@@ -481,7 +532,8 @@ func _begin_speaking(finger: int) -> void:
 		knob.press(true)
 	_deafen()
 	_let_go_of_keys()
-	link.sounds.listen()
+	_heard_line = null
+	link.speech.listen()
 	_catch_moment()
 
 
@@ -495,26 +547,87 @@ func _end_speaking(keeps: bool) -> void:
 	for knob: Knob in [_speak, _speak_tab]:
 		knob.press(false)
 	_toast_seconds = 0.0
-	link.sounds.stop_listening(keeps)
+	link.speech.stop(keeps)
 	if not is_typing():
 		_let_hear()
 
 
 func _on_recorded(sound: PackedByteArray, kind: String) -> void:
+	link.speech.expect_words()
+	await _send_spoken({"sound": Marshalls.raw_to_base64(sound), "kind": kind})
+
+
+## The browser has written them down. The workshop puts the names right.
+func _on_words(words: String, way: String) -> void:
+	_heard_line = null
+	show_heard(words)
+	_heard_line = _lines.get_child(0)
+	await _send_spoken({"words": words, "way": way})
+
+
+func _send_spoken(said: Dictionary) -> void:
 	while _moment.is_empty():
 		await get_tree().process_frame
-	if not link.tell({"sound": Marshalls.raw_to_base64(sound), "kind": kind}, _moment):
-		_on_not_heard("There is no workshop at the moment.")
+	if not link.tell(said, _moment):
+		link.speech.got_words()
+		_tell_here("There is no workshop at the moment.")
+
+
+## Something about the talk itself.
+func _tell_here(words: String) -> void:
+	if is_open:
+		note(words)
+	else:
+		_show_toast(words)
 
 
 func _on_not_heard(why: String) -> void:
-	if is_open:
-		note(why)
+	_tell_here(why)
+	if why == link.sounds.TOO_SHORT:
+		return
+	# Never by itself to a service outside: that is only for whoever turns it on.
+	var other: String = link.speech.other_at_home()
+	if other != link.speech.way:
+		_ask("Shall the %s write your words down?" % link.speech.NAMES[other], "YES", "NO", link.speech.use.bind(other))
+
+
+func _change_way() -> void:
+	var other: String = link.speech.next()
+	if other == link.speech.SERVICE:
+		_ask("The maker of the browser would write your words down. Your voice leaves the house then.", "TURN ON", "NO", func() -> void:
+			link.speech.use(other)
+		, link.speech.use.bind(link.speech.WORKSHOP))
 	else:
-		_show_toast(why)
+		link.speech.use(other)
 
 
-# Old and new in turn.
+# The strip.
+
+
+func _ask(words: String, yes: String, no: String, on_yes: Callable, on_no := Callable()) -> void:
+	if _is_comparing():
+		return
+	_show_strip(words, yes, no, func() -> void:
+		_strip.hide()
+		on_yes.call()
+	, func() -> void:
+		_strip.hide()
+		if on_no.is_valid():
+			on_no.call()
+	)
+
+
+func _show_strip(words: String, first: String, second: String, on_first: Callable, on_second: Callable) -> void:
+	_strip_words.text = words
+	_first.text = first
+	_second.text = second
+	_on_first = on_first
+	_on_second = on_second
+	_strip.show()
+
+
+func _is_comparing() -> bool:
+	return _strip.visible and _show_side.is_valid()
 
 
 func _switch_side() -> void:
@@ -528,8 +641,11 @@ func _switch_side() -> void:
 
 
 func _name_side() -> void:
-	_side_name.text = "This is how it was." if _side == "before" else "This is how it is now."
-	_switch.text = "SHOW THE NEW" if _side == "before" else "SHOW THE OLD"
+	var is_old := _side == "before"
+	_show_strip(
+		"This is how it was." if is_old else "This is how it is now.",
+		"SHOW THE NEW" if is_old else "SHOW THE OLD", "DONE", _switch_side, _end_compare
+	)
 
 
 func _end_compare() -> void:
@@ -537,7 +653,8 @@ func _end_compare() -> void:
 		return
 	if _side == "before":
 		await _switch_side()
-	_compare.hide()
+	_strip.hide()
+	_show_side = Callable()
 
 
 # How it looks.
@@ -561,6 +678,9 @@ func _build() -> void:
 	_title.text = "Workshop"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
+	_change.text = "CHANGE"
+	_set_up_button(_change)
+	head.add_child(_change)
 	head.add_child(_close)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", int(GAP))
@@ -590,24 +710,31 @@ func _build() -> void:
 	_toast.hide()
 	_all.add_child(_toast)
 
-	_compare.theme_type_variation = &"MenuFrame"
-	var sides := HBoxContainer.new()
-	sides.add_theme_constant_override("separation", int(EDGE))
-	_side_name.theme_type_variation = &"LargeLabel"
-	_side_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sides.add_child(_side_name)
-	_done.text = "DONE"
-	for button: Button in [_switch, _done]:
-		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.theme_type_variation = &"ChoiceButton"
-		button.custom_minimum_size.y = BUTTON_BY_KEYS
-		sides.add_child(button)
-	_compare.add_child(sides)
-	_compare.hide()
-	_all.add_child(_compare)
-	for box: PanelContainer in [_panel, _toast, _compare]:
+	_strip.theme_type_variation = &"MenuFrame"
+	var parts := HBoxContainer.new()
+	parts.add_theme_constant_override("separation", int(EDGE))
+	_strip_words.theme_type_variation = &"LargeLabel"
+	_strip_words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_strip_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parts.add_child(_strip_words)
+	for button: Button in [_first, _second]:
+		_set_up_button(button)
+		parts.add_child(button)
+	_first.custom_minimum_size.x = FIRST_WIDTH
+	_second.custom_minimum_size.x = SECOND_WIDTH
+	_strip.add_child(parts)
+	_strip.hide()
+	_all.add_child(_strip)
+	for box: PanelContainer in [_panel, _toast, _strip]:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## It is pressed through _input() and never has the keys.
+static func _set_up_button(button: Button) -> void:
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.theme_type_variation = &"ChoiceButton"
+	button.custom_minimum_size.y = BUTTON_BY_KEYS
 
 
 ## The buttons stand above the ring, whether it is there or not, so they never jump. The chat
@@ -635,6 +762,15 @@ func _place() -> void:
 		_toast.custom_minimum_size.x = width
 		_toast.size = Vector2(width, 0)
 		_toast.position = Vector2(beside, maxf(EDGE, bottom - _toast.get_combined_minimum_size().y))
-	if _compare.visible:
-		_compare.size = Vector2(minf(area.x - 2 * EDGE, 2 * WIDTH / 1.4), 0)
-		_compare.position = Vector2((area.x - _compare.size.x) / 2.0, area.y - RING_ROOM if is_upright else EDGE)
+	if _strip.visible:
+		# Beside the chat, or between it and the buttons.
+		var width := area.x - 2 * EDGE if is_upright else area.x - beside - WIDTH - 2 * EDGE
+		_strip.size = Vector2(width, 0)
+		_strip.position = Vector2(area.x - width - EDGE, _chat_tab.position.y - _strip.size.y - GAP if is_upright else EDGE)
+	_title.text = "Ears: " + link.speech.NAMES[link.speech.way] if link.speech.ways.size() > 1 else "Workshop"
+	_change.visible = link.speech.ways.size() > 1
+	if _field != null and is_open:
+		# The frame of the line stays around it.
+		var inside := get_viewport().get_final_transform() * _line.get_global_rect().grow(-2 * PIXEL)
+		var window := Vector2(get_window().size)
+		_field.place(Rect2(inside.position / window, inside.size / window))

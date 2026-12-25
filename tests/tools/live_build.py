@@ -52,6 +52,7 @@ class Workshop:
         self.hellos, self.said, self.troubles, self.answers = [], [], [], {}
         self.next_id = 0
         self.refuses = False
+        self.patience = ANSWER_SECONDS
         shop = self
 
         class Handler(socketserver.StreamRequestHandler):
@@ -139,10 +140,10 @@ class Workshop:
         mine = self.next_id
         start = time.monotonic()
         self.send({"id": mine, "do": do, **fields})
-        answer = wait_for(f"the answer to '{do}'", lambda: self.answers.pop(mine, None), 20)
+        answer = wait_for(f"the answer to '{do}'", lambda: self.answers.pop(mine, None), 45)
         seconds = time.monotonic() - start
         answer["seconds"] = round(seconds, 3)
-        expect(seconds < ANSWER_SECONDS, f"'{do}' took {seconds:.1f} s")
+        expect(seconds < self.patience, f"'{do}' took {seconds:.1f} s")
         return answer
 
     def do(self, do, **fields):
@@ -196,6 +197,26 @@ def painted(path, color, width=1, height=1):
     return flat
 
 
+# No browser without a window recognises speech. This one always understands the same, on the device,
+# and can be made to stay silent, as an iPhone may.
+STAND_IN_RECOGNISER = """
+window.webkitSpeechRecognition = undefined;
+window.SpeechRecognition = class {
+  static available(options) { return Promise.resolve('available'); }
+  start() {
+    window.recogniser = this;
+    if (window.staysSilent) return;
+    const result = (words, isFinal) => Object.assign([{transcript: words}], {isFinal});
+    this.say = (words, isFinal) => this.onresult({results: [result(words, isFinal)]});
+    setTimeout(() => this.onstart(), 50);
+    setTimeout(() => this.say('his ears are', false), 300);
+  }
+  stop() { if (!window.staysSilent) setTimeout(() => { this.say('his ears are too long', true); this.onend(); }, 100); }
+  abort() {}
+};
+"""
+
+
 class LinuxLive(smoke_build.LinuxGame):
     by_touch = False
 
@@ -247,6 +268,7 @@ class WebLive(smoke_build.WebGame):
         self._send("Emulation.setDeviceMetricsOverride", width=self.size[0], height=self.size[1], deviceScaleFactor=1, mobile=self.by_touch)
         if self.by_touch:
             self._send("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
+        self._send("Page.addScriptToEvaluateOnNewDocument", source=STAND_IN_RECOGNISER)
         self._send("Page.navigate", url=self.url + "live.html")
 
     def _event(self, kind, name, **more):
@@ -341,10 +363,13 @@ class Tour:
         return self.go_to(place="town", hour=12, rain=False)
 
     def go_to(self, **there):
-        answer = self.shop.do("go", **there)
-        if answer.get("late"):
-            self.tell("the game needed longer")
-        return self.shop.do("state")["state"]
+        if self.shop.do("go", **there).get("late"):
+            self.tell("the game is still on the way")
+            # As long as it reads the world it answers nothing at all.
+            self.shop.patience = 40
+        state = self.shop.do("state")["state"]
+        self.shop.patience = ANSWER_SECONDS
+        return state
 
     def color_on_screen(self, color, at_least, name):
         """The color is there, by the picture that the game sends and by the screen itself."""
@@ -529,13 +554,13 @@ class Tour:
         time.sleep(0.6)
         self.screen("compare-after")
         expect(self.shop.do("set", path=path, property="attack", value=10)["was"] == 13, "then the new one")
-        self.tap("done")
+        self.tap("second")
         time.sleep(0.3)
         self.tell(self.shop.refuse("compare", changes=[]))
 
     def switch(self):
         if self.game.by_touch:
-            self.tap("switch")
+            self.tap("first")
         else:
             self.game.key("c")
 
@@ -548,9 +573,9 @@ class Tour:
         bottom = height - 294
         found = {"speak": (button / 2, bottom - button / 2), "chat": (button / 2, bottom - button * 1.5 - 6)}
         if height > 720:
-            found.update(line=(280, 124), send=(652, 130), close=(666, 54), switch=(460, bottom + 44), done=(650, bottom + 44))
+            found.update(line=(280, 142), send=(640, 142), close=(654, 68), change=(545, 68), first=(468, bottom - 235), second=(618, bottom - 235))
         else:
-            found.update(line=(280, 120), send=(585, 120), close=(588, 54), switch=(800, 50), done=(995, 50))
+            found.update(line=(280, 138), send=(566, 138), close=(566, 72), change=(460, 72), first=(1028, 74), second=(1178, 74))
         return {name: (at[0] / scale, at[1] / scale) for name, at in found.items()}
 
     def tap(self, name, seconds=0.1):
@@ -637,6 +662,57 @@ class Tour:
         time.sleep(0.8)
         expect(not self.shop.said, "a touch is no recording")
 
+    def words(self):
+        """The browser writes the words down, on the device itself."""
+        if self.name == "linux":
+            return
+        self.town()
+        self.shop.said.clear()
+        self.tap("chat")
+        self.expect_ears("workshop")
+        self.tap("change")
+        self.expect_ears("device")
+        self.screen("words-way")
+        self.tap("close")
+        at = self.places()["speak"]
+        self.game.press(at)
+        time.sleep(1)
+        self.screen("words-while-speaking")
+        self.game.release(at)
+        said = wait_for("the words", lambda: self.shop.said and self.shop.said.pop(0), 10)
+        self.tell(said["said"])
+        expect(said["said"] == {"words": "his ears are too long", "way": "device"} and said["png"] and said["state"], "words from the browser")
+        expect(self.game._evaluate("recogniser.processLocally") is True, "on the device")
+        self.shop.do("say", words="His ears are too long.", of="you")
+        # One that never answers: after three seconds another way is offered.
+        self.game._evaluate("window.staysSilent = true")
+        self.game.press(at)
+        time.sleep(1)
+        self.game.release(at)
+        time.sleep(4)
+        self.screen("words-silent")
+        expect(not self.shop.said, "nothing was understood")
+        self.tap("first")
+        self.expect_ears("workshop")
+        # The service of the browser's maker only after a question.
+        self.tap("chat")
+        self.tap("change")
+        for answer, way in (("second", "workshop"), ("first", "service")):
+            if way == "service":
+                self.tap("change")
+            self.tap("change")
+            self.screen("words-service")
+            expect(self.shop.do("state")["state"]["ears"] == "device", "nothing happens before the answer")
+            self.tap(answer)
+            self.expect_ears(way)
+        self.tap("change")
+        self.expect_ears("workshop")
+        self.tap("close")
+
+    def expect_ears(self, way):
+        ears = self.shop.do("state")["state"]["ears"]
+        expect(ears == way, f"the words are written down by '{ears}' and not by '{way}'")
+
     def reconnect(self):
         count = len(self.shop.hellos)
         self.shop.cut()
@@ -663,7 +739,7 @@ class Tour:
         self.shop.do("state")
 
     def run(self, only):
-        for step in only or ("hello", "go", "picture", "values", "sound", "code", "say", "chat", "speech", "trouble", "reconnect"):
+        for step in only or ("hello", "go", "picture", "values", "sound", "code", "say", "chat", "speech", "words", "trouble", "reconnect"):
             start = time.monotonic()
             print(f"  {step}", flush=True)
             getattr(self, step)()

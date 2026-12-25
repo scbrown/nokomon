@@ -18,6 +18,7 @@ const BEHIND := 0.3
 const LONGEST_SECONDS := 60.0
 ## Whoever only touches the button has said nothing.
 const SHORTEST_SECONDS := 0.3
+const TOO_SHORT := "Hold the button while you speak."
 ## Enough for speech.
 const RATE := 16000.0
 
@@ -169,7 +170,7 @@ func stop_listening(keeps: bool) -> void:
 		if keeps and sound != null:
 			recorded.emit(wav(sound), "audio/wav")
 	if not keeps:
-		failed.emit("Hold the button while you speak.")
+		failed.emit(TOO_SHORT)
 
 
 func _seconds() -> float:

@@ -16,7 +16,7 @@ extends Node
 const SOURCES := "live_sources.zip"
 ## What the page or the start of the game says, see add_to_build.py.
 const SETTING := "live/%s"
-## The code of the workshop, kept for this device.
+## The code of the workshop and who writes the words down, kept for this device.
 const KEPT := "user://live.cfg"
 ## Where everything lies that is laid over the files of the game. Emptied at every start.
 const WORK := "user://live/"
@@ -38,6 +38,7 @@ var scripts: RefCounted
 var looks: RefCounted
 var places: RefCounted
 var sounds: Node
+var speech: Node
 var panel: Node
 
 var address := ""
@@ -51,6 +52,7 @@ var _socket: WebSocketPeer
 var _pause := 0.0
 var _next_pause := FIRST_PAUSE
 var _said_hello := false
+var _is_accepted := false
 var _asks_for_code := false
 ## Questions that wait for their turn.
 var _waiting: Array[Dictionary] = []
@@ -82,6 +84,9 @@ func _enter_tree() -> void:
 	places = load(here("live_places.gd")).new(self)
 	sounds = load(here("live_sounds.gd")).new()
 	add_child(sounds)
+	speech = load(here("live_speech.gd")).new()
+	speech.link = self
+	add_child(speech)
 	panel = load(here("talk_panel.gd")).new()
 	panel.name = "TalkPanel"
 	panel.link = self
@@ -151,6 +156,7 @@ func _connect() -> void:
 
 func _say_hello() -> void:
 	_said_hello = true
+	_is_accepted = false
 	is_linked = true
 	var window := get_window().size
 	send({"hello": {
@@ -181,8 +187,9 @@ func _take(text: String) -> void:
 	if json.parse(text) != OK or not json.data is Dictionary:
 		return
 	# Whoever sends something has accepted the code.
-	if _next_pause != FIRST_PAUSE or not FileAccess.file_exists(KEPT):
-		_keep_code()
+	if not _is_accepted:
+		_is_accepted = true
+		keep("code", code)
 	_next_pause = FIRST_PAUSE
 	if json.data.has("id"):
 		_waiting.append(json.data)
@@ -205,9 +212,13 @@ func _work() -> void:
 			answer["id"] = id
 			send(answer)
 	get_tree().create_timer(ANSWER_SECONDS, true, false, true).timeout.connect(func() -> void:
-		# A slow computer needs its time to build a place, and is still at it.
 		finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
 	)
+	if message.get("do") == "go" and places.is_first_time():
+		# Nothing else happens while the game reads its world, not even a timer. So say it before.
+		finish.call(yes({"late": true}))
+		await get_tree().process_frame
+		await get_tree().process_frame
 	var answer: Variant = await carry_out(message)
 	# In a release build a mistake in here ends in null and not in an error.
 	finish.call(answer if answer is Dictionary else no("The game could not do that."))
@@ -257,6 +268,7 @@ func _hear_workshop(message: Dictionary) -> Dictionary:
 	var words := String(message.get("words", ""))
 	if message.get("of", "") == "you":
 		# What the recogniser has understood.
+		speech.got_words()
 		panel.show_heard(words)
 		return yes()
 	panel.show_answer(words)
@@ -320,16 +332,23 @@ func _find_code() -> String:
 			found = argument.trim_prefix("--code=")
 	if found.is_empty():
 		found = _setting("code")
-	var kept := ConfigFile.new()
-	if found.is_empty() and FileAccess.file_exists(KEPT) and kept.load(KEPT) == OK:
-		found = str(kept.get_value("live", "code", ""))
-	return found
+	return str(kept("code", "")) if found.is_empty() else found
 
 
-func _keep_code() -> void:
-	var kept := ConfigFile.new()
-	kept.set_value("live", "code", code)
-	kept.save(KEPT)
+## Something that this device remembers.
+func kept(name: String, otherwise: Variant) -> Variant:
+	var file := ConfigFile.new()
+	if not FileAccess.file_exists(KEPT) or file.load(KEPT) != OK:
+		return otherwise
+	return file.get_value("live", name, otherwise)
+
+
+func keep(name: String, value: Variant) -> void:
+	var file := ConfigFile.new()
+	if FileAccess.file_exists(KEPT):
+		file.load(KEPT)
+	file.set_value("live", name, value)
+	file.save(KEPT)
 
 
 func _empty_work() -> void:

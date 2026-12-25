@@ -31,6 +31,11 @@ func is_looking() -> bool:
 	return _is_looking
 
 
+## The world has not been read yet, and that takes long.
+func is_first_time() -> bool:
+	return not ResourceLoader.has_cached(MAIN)
+
+
 ## Every place by its name: where the player stands there.
 func _places() -> Dictionary[String, Vector2]:
 	return {

@@ -190,7 +190,7 @@ func state() -> Dictionary:
 				"hp": [creature.current_hp, creature.max_hp()], "wears": creature.cosmetics.values().map(func(id: Variant) -> String: return String(id)),
 			}),
 		"near": _who_is_near(main),
-		"said": _said_last(main), "looking": link.places.is_looking(), "changes": link.changed,
+		"said": _said_last(main), "looking": link.places.is_looking(), "ears": link.speech.way, "changes": link.changed,
 	}
 	if main.battle.visible:
 		now["battle"] = _names_in_battle(main)

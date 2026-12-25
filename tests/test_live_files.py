@@ -39,10 +39,9 @@ class LiveFiles(unittest.TestCase):
         self.assertIn('code=""', lines)
 
     def test_the_page_hands_over_the_files(self):
-        build = 'const GODOT_CONFIG = {"args":[],"experimentalVK":false};\nconst engine = new Engine(GODOT_CONFIG);\nrun();'
+        build = 'const GODOT_CONFIG = {"args":[]};\nconst engine = new Engine(GODOT_CONFIG);\nrun();'
         page = add_to_build.page(build, ["live_link.gd"], "/live-files/")
         self.assertIn('engine.preloadFile("/live-files/live_link.gd", "/live_link.gd");', page)
-        self.assertIn('"experimentalVK":true', page)
         with self.assertRaises(ValueError):
             add_to_build.page("another page", [])
 
