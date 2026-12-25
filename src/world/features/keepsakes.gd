@@ -74,10 +74,7 @@ func _is_near(keepsake: Dictionary, player_position: Vector2) -> bool:
 	if not keepsake.has("person"):
 		return player_position.distance_to(keepsake.place) <= REACH
 	var has_friend := session.party.size() + session.sanctuary.size() > 1
-	# Whoever says nothing to the player today gives nothing either, until they speak again.
-	if not has_friend or world.get_node("Remembrance").will_keep_silent(keepsake.person):
-		return false
-	return player_position.distance_to(_place_of(keepsake.person)) <= Town.REACH
+	return has_friend and player_position.distance_to(_place_of(keepsake.person)) <= Town.REACH
 
 
 ## In the evening and in the rain it is given at the door, and wherever they have gone.

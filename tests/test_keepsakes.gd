@@ -78,48 +78,9 @@ func _run() -> void:
 		_expect(main.session.inventory.find_entry(item_id).quantity == 1, "%s is kept" % item_id)
 		_expect(not feature._finds.has(item_id) or not feature._finds[item_id].visible, "%s does not come back" % item_id)
 	main.free()
-	await _test_silent_porter()
 	_folder = null
 	print("keepsakes: %d failure(s)" % failures)
 	quit(1 if failures else 0)
-
-
-## Whoever says nothing to the player gives nothing either: after the three went down the
-## line the porter is silent first, then gives the bowler, then speaks of it.
-func _test_silent_porter() -> void:
-	DirAccess.remove_absolute(_path)
-	var main: Main = load("res://src/main/main.tscn").instantiate()
-	main.session.world_state.set_fact(&"familiar_name", "Wick")
-	PathDecision.make(main.session.world_state, PathDecision.THROUGH)
-	main.save_store = SaveStore.new(_path)
-	root.add_child(main)
-	await _settle()
-	main.session.add_friend(CreatureInstance.new(ContentCatalog.creature(&"mossling"), 3))
-	var town := main.world.get_node("TownWater")
-	var silence := Remembrance.silence_of(&"porter", main.session)
-	_expect(not silence.is_empty(), "the porter is disappointed")
-	var said := await _talk(main, town.place_of(&"porter"))
-	_expect(said == PackedStringArray([silence]), "the porter says nothing at first: %s" % [said])
-	_expect(main.session.inventory.find_entry(&"bowler_hat") == null, "and gives nothing then")
-	said = await _talk(main, town.place_of(&"porter"))
-	_expect(said.size() > 0 and said[0] == main.world.get_node("Keepsakes").KEEPSAKES[0].lines[0], "then gives the bowler: %s" % [said])
-	_expect(main.session.inventory.find_entry(&"bowler_hat") != null, "which is in the satchel")
-	said = await _talk(main, town.place_of(&"porter"))
-	_expect(town.PATH_LINES["porter"][PathDecision.THROUGH] in said, "and then speaks of the old path: %s" % [said])
-	main.free()
-
-
-## Speaks to whoever stands there, and returns all that is said.
-func _talk(main: Main, place: Vector2) -> PackedStringArray:
-	main.world.place_player(place + Vector2(0, 40))
-	await _press()
-	var lines: PackedStringArray = []
-	for line in 20:
-		if not main.dialogue.visible:
-			break
-		lines.append(main.dialogue._message.text)
-		await _press()
-	return lines
 
 
 func _start() -> Main:
