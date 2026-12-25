@@ -165,6 +165,10 @@ func _ask(place: Vector2, speaker: String) -> PackedStringArray:
 	_expect(main.world.mark_place() != WorldFeature.NOBODY, "%s: a mark hangs there" % speaker)
 	main.world.try_interact()
 	var said: PackedStringArray = []
+	if main.dialogue.visible and main.dialogue._speaker.text.is_empty():
+		# Whoever is disappointed says nothing at first, see Remembrance, and answers when asked again.
+		await _press(KEY_F)
+		main.world.try_interact()
 	if not main.dialogue._speaker.text.begins_with(speaker):
 		_expect(false, "not the %s but %s" % [speaker, main.dialogue._speaker.text])
 	for line in 12:

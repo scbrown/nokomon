@@ -421,8 +421,12 @@ func _test_reading() -> void:
 	_expect(screen._page == last and _title() == "Who was here before", "back past the first is the last: %d" % screen._page)
 	_expect(_says("Nobody yet"), "nobody was seen so far")
 	await _key(KEY_Q)
+	_expect(_title() == "Who knows you", "before it is what people say")
+	_expect(_says("Nobody yet"), "nobody has said anything so far")
+	await _key(KEY_Q)
 	_expect(_title() == "What you decided", "before it are the decisions")
 	_expect(_says("Nothing yet"), "no decision so far")
+	await _key(KEY_E)
 	await _key(KEY_E)
 	_expect(screen._tabs[last].has_focus(), "the tab has the focus")
 	await _key(KEY_ESCAPE)
@@ -542,6 +546,7 @@ func _test_room() -> void:
 				var end := column.global_position.y + column.get_combined_minimum_size().y
 				_expect(end <= screen._arrows[0].global_position.y, "decisions, %s, %s: clear of the arrows: %d of %d" % [goes_to, goes, end, screen._arrows[0].global_position.y])
 	await _test_full_places(screen)
+	await _test_full_neighbors(screen)
 	await _test_old_ones(screen)
 	main.free()
 
@@ -571,6 +576,30 @@ func _test_old_ones(screen: JournalScreen) -> void:
 			await _settle()
 			_expect_room(screen, "decisions, %s" % goes)
 			_expect(_shows("old_" + OldTalk.LINE_OF[goes]) == is_done, "'%s': the page has the old line once it was found" % goes)
+
+
+## The two longest things that people of each group can have said, clear of the arrows below them.
+func _test_full_neighbors(screen: JournalScreen) -> void:
+	var told: PackedStringArray = []
+	for group in Remembrance.GROUPS:
+		var said := []
+		for id: StringName in Remembrance.GROUPS[group].people:
+			var memories := Remembrance.MEMORIES[id].duplicate()
+			memories.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return one.page.length() > other.page.length())
+			said.append([id, memories[0]])
+		said.sort_custom(func(one: Array, other: Array) -> bool: return one[1].page.length() > other[1].page.length())
+		for entry: Array in said.slice(0, Remembrance.SHOWN):
+			told.append("%s=%s" % [entry[0], entry[1].id])
+	main.session.world_state.set_fact(Remembrance.TOLD, ",".join(told))
+	screen.turn_to(screen._neighbors_page())
+	screen._show_page()
+	await _settle()
+	for group in Remembrance.GROUPS:
+		_expect(_says(Remembrance.GROUPS[group].title), "%s have their place" % group)
+	_expect_room(screen, "who knows you")
+	for column: VBoxContainer in [screen._left, screen._right]:
+		var end := column.global_position.y + column.get_combined_minimum_size().y
+		_expect(end <= screen._arrows[0].global_position.y, "who knows you: clear of the arrows: %d of %d" % [end, screen._arrows[0].global_position.y])
 
 
 ## The longest that can stand on the page of the places, clear of the arrows below it.

@@ -1,0 +1,273 @@
+# The ready questions. Each goes into the pendant under its name, so that any agent can ask it
+# there too, and has an example of what to ask it about. "takes" is what stands for {thing} or {words} in the query: a thing has a short name
+# such as creature:mossling or file:pxl.toml, and nokomon-know finds it from ordinary words.
+#
+# `where` is the place at which something itself is said to be there. A fact that stands anywhere
+# else has its place in `at`: "PREDICATE OBJECT path:line".
+
+[[question]]
+name = "who-is"
+ask = "What is called this?"
+takes = "words"
+example = "porter"
+returns = { thing = "iri", kind = "iri", name = "string", where = "string" }
+about = ["Creature", "Item", "Move", "Figure", "Place"]
+query = """
+SELECT DISTINCT ?thing ?kind ?name ?where WHERE {
+  ?thing rdfs:label ?name ; a ?kind ; n:where ?where .
+  FILTER(LCASE(?name) = LCASE('{words}') && ?kind != n:Word)
+} ORDER BY ?thing"""
+
+[[question]]
+name = "everything-about"
+ask = "What is known about this creature, person, place or anything else, and where does it stand?"
+takes = "thing"
+example = "creature:mossling"
+returns = { fact = "iri", value = "string", where = "string" }
+about = ["Creature", "Figure", "Place", "Item"]
+query = """
+SELECT DISTINCT ?fact ?value ?where WHERE {
+  <{thing}> ?fact ?value ; n:where ?home .
+  FILTER(?fact NOT IN (n:at, n:where))
+  BIND(REPLACE(STR(?fact), "^.*[:#]", "") AS ?short)
+  BIND(IF(?fact = rdfs:label, "label", IF(?fact = rdfs:comment, "note", ?short)) AS ?word)
+  BIND(IF(isIRI(?value), CONCAT(?word, " ", STRAFTER(STR(?value), "urn:nokomon:"), " "), CONCAT(?word, " ")) AS ?start)
+  OPTIONAL { <{thing}> n:at ?at . FILTER(STRSTARTS(?at, ?start)) }
+  BIND(COALESCE(REPLACE(?at, "^.* ", ""), ?home) AS ?where)
+} ORDER BY ?fact ?where"""
+
+[[question]]
+name = "what-draws"
+ask = "Which drawing makes the pictures of this, and in which line does each region stand?"
+takes = "thing"
+example = "figure:porter"
+returns = { picture = "iri", drawing = "iri", where = "string", regions = "string" }
+about = ["Picture", "Sprite", "Figure", "Creature"]
+query = """
+SELECT DISTINCT ?picture ?drawing ?where ?regions WHERE {
+  { ?picture n:shows <{thing}> ; a n:Picture } UNION { <{thing}> n:picture ?picture }
+  UNION { <{thing}> a n:Picture . BIND(<{thing}> AS ?picture) }
+  UNION { ?picture n:drawnBy <{thing}> ; a n:Picture }
+  { ?picture n:drawnBy ?drawing } UNION { ?picture n:drawnBy/n:drawnBy ?drawing }
+  ?drawing n:where ?where .
+  OPTIONAL { ?drawing n:regions ?regions }
+} ORDER BY ?picture ?drawing"""
+
+[[question]]
+name = "which-colors"
+ask = "Which colors does this have, and in which line does each stand?"
+takes = "thing"
+example = "figure:porter"
+returns = { palette = "iri", where = "string", colors = "string" }
+about = ["Palette"]
+query = """
+SELECT DISTINCT ?palette ?where ?colors WHERE {
+  { ?drawing n:shows <{thing}> . ?drawing n:palette ?palette } UNION { <{thing}> n:palette ?palette }
+  UNION { ?palette n:in <{thing}> } UNION { <{thing}> n:drawnBy ?drawing . ?drawing n:palette ?palette }
+  UNION { <{thing}> n:drawnBy/n:drawnBy ?drawing . ?drawing n:palette ?palette }
+  ?palette n:colors ?colors ; n:where ?where .
+} ORDER BY ?palette"""
+
+[[question]]
+name = "what-uses"
+ask = "Who uses this, how, and in which line?"
+takes = "thing"
+example = "item:bowler_hat"
+returns = { user = "iri", how = "iri", where = "string" }
+about = ["CodeModule", "Picture", "Item", "SaveFact"]
+query = """
+SELECT DISTINCT ?user ?how ?where WHERE {
+  ?user ?how <{thing}> ; n:where ?home .
+  FILTER(?how NOT IN (n:in, n:about, n:shows, n:means, n:knownFrom, code:definedIn, code:inDocument))
+  BIND(CONCAT(REPLACE(STR(?how), "^.*[:#]", ""), " ", STRAFTER("{thing}", "urn:nokomon:"), " ") AS ?start)
+  OPTIONAL { ?user n:at ?at . FILTER(STRSTARTS(?at, ?start)) }
+  BIND(COALESCE(REPLACE(?at, "^.* ", ""), ?home) AS ?where)
+} ORDER BY ?how ?user"""
+
+[[question]]
+name = "what-changes"
+ask = "What changes when this is changed: which pictures are drawn anew, and what shows or uses them?"
+takes = "thing"
+example = "sprite:porter_down"
+returns = { changes = "iri", kind = "iri", because = "iri" }
+about = ["Sprite", "Palette", "Picture", "CodeModule"]
+query = """
+SELECT DISTINCT ?changes ?kind ?because WHERE {
+  { ?changes n:uses|n:drawnBy|n:palette|n:picture <{thing}> . BIND(<{thing}> AS ?because) }
+  UNION { ?because n:in <{thing}> . ?changes n:uses|n:drawnBy|n:palette|n:picture ?because }
+  UNION { ?because n:drawnBy|n:palette <{thing}> . ?changes n:uses|n:drawnBy|n:picture ?because }
+  UNION { ?because n:drawnBy/(n:drawnBy|n:palette) <{thing}> . ?changes n:uses|n:drawnBy|n:picture ?because }
+  UNION { ?part n:in <{thing}> . ?because n:drawnBy ?part . ?changes n:uses|n:drawnBy|n:picture ?because }
+  ?changes a ?kind .
+} ORDER BY ?kind ?changes"""
+
+[[question]]
+name = "which-tests"
+ask = "Which tests hold this: by its own name, through a script that uses it, or because they look at all of its kind?"
+takes = "thing"
+example = "creature:tarrier"
+returns = { test = "iri", how = "string", about = "string" }
+about = ["Test"]
+query = """
+SELECT DISTINCT ?test ?how ?about WHERE {
+  ?test a n:Test .
+  { ?test n:uses <{thing}> . BIND("by name" AS ?how) }
+  UNION { <{thing}> n:in ?file . ?test n:uses ?file . BIND("its file" AS ?how) }
+  UNION { ?part n:in <{thing}> . ?test n:uses ?part . BIND("what is in it" AS ?how) }
+  UNION { <{thing}> a ?kind ; n:uses ?rules . ?test n:uses ?rules . BIND("all of its kind" AS ?how)
+    FILTER(?kind NOT IN (n:Test, code:CodeModule)) FILTER(STRENDS(STR(?rules), "_definition.gd")) }
+  UNION { { <{thing}> a n:SaveFact . BIND(<{thing}> AS ?fact) } UNION { <{thing}> a n:Decision ; n:fact ?fact }
+    ?script n:uses ?fact ; n:where ?place . FILTER(STRSTARTS(?place, "src/game/")) ?test n:uses ?script .
+    BIND(CONCAT("through ", STRAFTER(STR(?script), "file:")) AS ?how) }
+  OPTIONAL { ?test rdfs:comment ?about }
+} ORDER BY DESC(?how = "by name") ?how ?test"""
+
+[[question]]
+name = "in-the-book"
+ask = "What do the book and the vision say about this, on which page, and is it only a proposal?"
+takes = "thing"
+example = "figure:porter"
+returns = { part = "string", heading = "string", says = "string", where = "string", standing = "string" }
+about = ["Passage", "Section"]
+query = """
+SELECT DISTINCT ?part ?heading ?says ?where ?standing WHERE {
+  ?passage n:about <{thing}> ; n:words ?says ; n:in ?section ; n:where ?where .
+  ?section code:heading ?heading ; code:inDocument ?page .
+  ?page n:part ?part .
+  OPTIONAL { ?passage n:standing ?own } OPTIONAL { ?section n:standing ?above } OPTIONAL { ?page n:standing ?whole }
+  BIND(COALESCE(?own, ?above, ?whole, "") AS ?standing)
+} ORDER BY ?part ?where"""
+
+[[question]]
+name = "what-the-vision-says"
+ask = "What does the vision say about these words?"
+takes = "words"
+example = "potions"
+returns = { heading = "string", says = "string", where = "string", standing = "string" }
+about = ["Passage"]
+query = """
+SELECT DISTINCT ?heading ?says ?where ?standing WHERE {
+  ?section code:inDocument <urn:nokomon:file:VISION.md> ; code:heading ?heading .
+  ?passage n:in ?section ; n:words ?says ; n:where ?where .
+  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE('{words}')))
+  OPTIONAL { ?section n:standing ?open } BIND(COALESCE(?open, "settled") AS ?standing)
+} ORDER BY ?where"""
+
+[[question]]
+name = "only-proposed"
+ask = "What about these words is only a proposal, and not settled?"
+takes = "words"
+example = "porter"
+returns = { heading = "string", says = "string", where = "string" }
+about = ["Passage"]
+query = """
+SELECT DISTINCT ?heading ?says ?where WHERE {
+  { ?passage n:standing "proposal" ; n:in ?section . ?section code:inDocument ?page }
+  UNION { ?section n:standing "proposal" ; code:inDocument ?page . ?passage n:in ?section }
+  UNION { ?page n:standing "proposal" . ?section code:inDocument ?page . ?passage n:in ?section }
+  ?passage n:words ?says ; n:where ?where . ?section code:heading ?heading .
+  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE('{words}')))
+} ORDER BY ?where"""
+
+[[question]]
+name = "decisions"
+ask = "What can a player decide, for whom, what comes of it, and what does it cost?"
+takes = ""
+returns = { decision = "iri", title = "string", for = "string", outcome = "string", price = "string", fact = "iri", value = "string" }
+about = ["Decision"]
+query = """
+SELECT ?decision ?title ?for ?outcome ?price ?fact ?value WHERE {
+  ?decision a n:Decision ; rdfs:label ?title ; n:made_for ?for ; n:outcome ?outcome ; n:price ?price ;
+    n:fact ?fact ; n:value ?value ; n:sort_order ?order .
+} ORDER BY ?order"""
+
+[[question]]
+name = "where-a-decision-leads"
+ask = "Which code, test or creature looks at what was decided here?"
+takes = "thing"
+example = "decision:water_to_town"
+returns = { decision = "iri", fact = "iri", value = "string", looks = "iri", where = "string" }
+about = ["Decision", "SaveFact"]
+query = """
+SELECT DISTINCT ?decision ?fact ?value ?looks ?where WHERE {
+  { BIND(<{thing}> AS ?decision) ?decision n:fact ?fact } UNION { ?decision n:fact <{thing}> . BIND(<{thing}> AS ?fact) }
+  ?decision a n:Decision ; n:value ?value .
+  ?looks n:uses|n:fact|n:after ?fact ; n:where ?home . FILTER(?looks != ?decision)
+  OPTIONAL { ?looks n:at ?at . FILTER(CONTAINS(?at, CONCAT(" ", STRAFTER(STR(?fact), "urn:nokomon:"), " "))) }
+  BIND(COALESCE(REPLACE(?at, "^.* ", ""), ?home) AS ?where)
+} ORDER BY ?looks"""
+
+[[question]]
+name = "where-a-text-is-from"
+ask = "Where does a text on the screen come from?"
+takes = "words"
+example = "every Sunday"
+returns = { text = "string", of = "iri", where = "string" }
+about = ["Text"]
+query = """
+SELECT DISTINCT ?text ?of ?where WHERE {
+  { ?said a n:Text ; n:words ?text ; n:where ?where ; n:in ?of . FILTER(CONTAINS(LCASE(?text), LCASE('{words}'))) }
+  UNION { VALUES ?how { rdfs:label n:description n:species_text n:habits n:diet n:shelter n:story n:outcome n:price n:made_for n:hint n:whereabouts n:after_words }
+    ?of ?how ?text ; n:in ?file ; n:where ?home . FILTER(CONTAINS(LCASE(STR(?text)), LCASE('{words}')))
+    FILTER(STRSTARTS(?home, "src/data/"))
+    BIND(IF(?how = rdfs:label, "label ", CONCAT(STRAFTER(STR(?how), ":v:"), " ")) AS ?start)
+    OPTIONAL { ?of n:at ?at . FILTER(STRSTARTS(?at, ?start)) }
+    BIND(COALESCE(REPLACE(?at, "^.* ", ""), ?home) AS ?where) }
+} ORDER BY ?where"""
+
+[[question]]
+name = "where-to-meet"
+ask = "Where does this creature live, at which level, and what has to have happened before?"
+takes = "thing"
+example = "creature:mossling"
+returns = { spawn = "iri", whereabouts = "string", position = "string", lowest = "integer", highest = "integer", after = "string", where = "string" }
+about = ["Spawn"]
+query = """
+SELECT ?spawn ?whereabouts ?position ?lowest ?highest ?after ?where WHERE {
+  ?spawn a n:Spawn ; n:creature <{thing}> ; n:position ?position ; n:where ?where .
+  OPTIONAL { ?spawn n:whereabouts ?whereabouts } OPTIONAL { ?spawn n:lowest_level ?lowest }
+  OPTIONAL { ?spawn n:highest_level ?highest } OPTIONAL { ?spawn n:after ?after }
+} ORDER BY ?spawn"""
+
+[[question]]
+name = "who-learns"
+ask = "Which creatures learn this technique, and at which level?"
+takes = "thing"
+example = "move:leaf_flick"
+returns = { creature = "iri", learns = "string", where = "string" }
+about = ["Move", "Creature"]
+query = """
+SELECT ?creature ?learns ?where WHERE {
+  ?creature n:learnset <{thing}> ; n:learns ?learns ; n:at ?at .
+  FILTER(STRSTARTS(?learns, CONCAT(STRAFTER("{thing}", "move:"), " ")))
+  FILTER(STRSTARTS(?at, CONCAT("learnset ", STRAFTER("{thing}", "urn:nokomon:"), " ")))
+  BIND(REPLACE(?at, "^.* ", "") AS ?where)
+} ORDER BY ?creature"""
+
+[[question]]
+name = "what-is-in"
+ask = "What is in this file?"
+takes = "thing"
+example = "file:src/battle/battle_rules.gd"
+returns = { thing = "iri", kind = "iri", name = "string", where = "string" }
+about = ["CodeModule", "CodeSymbol"]
+query = """
+SELECT DISTINCT ?thing ?kind ?name ?where WHERE {
+  ?thing n:in|code:definedIn|code:inDocument <{thing}> ; a ?kind ; n:where ?where .
+  OPTIONAL { ?thing rdfs:label ?label } OPTIONAL { ?thing code:heading ?heading } OPTIONAL { ?thing n:words ?words }
+  BIND(COALESCE(?label, ?heading, ?words, "") AS ?name)
+} ORDER BY ?thing"""
+
+[[question]]
+name = "when-it-may-be-told"
+ask = "From which fact of the save on does a player know of this, and which pages of the book speak of it?"
+takes = "thing"
+example = "decision:water_to_town"
+returns = { fact = "iri", value = "string", part = "string", page = "iri", heading = "string" }
+about = ["SaveFact", "Section"]
+query = """
+SELECT DISTINCT ?fact ?value ?part ?page ?heading WHERE {
+  <{thing}> n:knownFrom ?fact .
+  OPTIONAL { <{thing}> n:value ?value }
+  OPTIONAL { ?passage n:about <{thing}> ; n:in ?section . ?section code:heading ?heading ; code:inDocument ?page . ?page n:part ?part }
+} ORDER BY ?part ?page ?heading"""

@@ -459,7 +459,7 @@ func _play_journal() -> void:
 	await _open_journal_in_satchel()
 	var journal := main.journal
 	_expect(journal.visible, "the journal opens by touch")
-	for spread: Array in [["what the old ones showed", journal._old_ones_page()], ["who was here before", journal._spirits_page()], ["what you decided", journal._decisions_page()]]:
+	for spread: Array in [["what the old ones showed", journal._old_ones_page()], ["who was here before", journal._spirits_page()], ["what you decided", journal._decisions_page()], ["who knows you", journal._neighbors_page()]]:
 		_expect(await finger.tap_on(journal._tabs[spread[1]]), "the tab is there")
 		_expect(journal._page == spread[1], "%s: a tap on its tab opens it" % spread[0])
 		await finger.frames(15)

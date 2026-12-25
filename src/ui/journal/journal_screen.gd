@@ -1,9 +1,10 @@
 class_name JournalScreen
 extends Control
 ## The Field Journal, open: a spread for each species, one for the places, one for what the
-## very old ones have shown, one for what the player has decided, and one for those who were
-## here before and have been seen. A row of tabs turns the pages. It only shows what
-## `session.journal`, PlaceNotes and OldTalk know and changes nothing.
+## very old ones have shown, one for what the player has decided, one for what people have said
+## to them about it, and one for those who were here before and have been seen. A row of tabs
+## turns the pages. It only shows what `session.journal`, PlaceNotes, OldTalk and Remembrance
+## know and changes nothing.
 
 signal close_requested
 
@@ -86,8 +87,8 @@ var _tab_picture: Vector2:
 		return Vector2(floorf((_tab_size.x - 18) / PIXEL), 15)
 ## What a finger needed when the tabs were last put in their places.
 var _finger := 0.0
-## The species in their order, then the places, the old ones, the decisions, and last who was
-## here before.
+## The species in their order, then the places, the old ones, the decisions, who knows the
+## player, and last who was here before.
 var _page := 0
 var _tabs: Array[Button] = []
 var _desk: Control
@@ -132,7 +133,7 @@ func open() -> void:
 
 
 func page_count() -> int:
-	return _species.size() + 4
+	return _species.size() + 5
 
 
 func _places_page() -> int:
@@ -144,6 +145,10 @@ func _old_ones_page() -> int:
 
 
 func _spirits_page() -> int:
+	return _species.size() + 4
+
+
+func _neighbors_page() -> int:
 	return _species.size() + 3
 
 
@@ -246,6 +251,8 @@ func _show_page() -> void:
 		_show_decisions()
 	elif _page == _places_page():
 		_show_places()
+	elif _page == _neighbors_page():
+		_show_neighbors()
 	elif _page == _spirits_page():
 		_show_spirits()
 	elif _page == _old_ones_page():
@@ -286,6 +293,8 @@ func _show_tab(index: int) -> void:
 		is_known = not session.journal.decisions().is_empty()
 	elif index == _places_page():
 		is_known = PlaceNotes.has_been_anywhere(session)
+	elif index == _neighbors_page():
+		is_known = Remembrance.has_heard_any(session)
 	elif index == _spirits_page():
 		is_known = not session.journal.spirits().is_empty()
 	elif index == _old_ones_page():
@@ -605,6 +614,27 @@ func _add_decision(side: Control, decision: DecisionDefinition, is_crowded: bool
 	_add(words, &"InkLabel", "The price: " + decision.price)
 
 
+## What people have said about what the player did, in their own words. Whoever has said nothing
+## is not here, and nobody is added up.
+func _show_neighbors() -> void:
+	_add_name("Who knows you", [])
+	_add_rule(_left)
+	var groups := Remembrance.GROUPS.keys().filter(
+		func(group: StringName) -> bool: return not Remembrance.pages(group, session).is_empty()
+	)
+	if groups.is_empty():
+		_add(_left, &"PencilLabel", "Nobody yet. People see what you do, and one day somebody will say what they think of it.")
+		return
+	var on_left := ceili(groups.size() / 2.0)
+	for index in groups.size():
+		var side := _left if index < on_left else _right
+		if index not in [0, on_left]:
+			_add_rule(side)
+		_add(side, &"LargeInkLabel", Remembrance.GROUPS[groups[index]].title)
+		for line in Remembrance.pages(groups[index], session):
+			_add(side, &"InkLabel", line)
+
+
 ## Only who has been seen, and not a word about how many there are.
 func _show_spirits() -> void:
 	var spirits := session.journal.spirits()
@@ -805,6 +835,8 @@ func _build_tab(index: int) -> Button:
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_old_ones.png")))
 	elif index == _decisions_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/item_field_journal.png")))
+	elif index == _neighbors_page():
+		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/journal_neighbors.png")))
 	elif index == _spirits_page():
 		_add_tab_picture(tab, InventoryScreen.make_picture(preload("res://assets/gen/spirits/grave_paw.png")))
 	return tab

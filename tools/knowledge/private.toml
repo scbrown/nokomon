@@ -1,0 +1,12 @@
+# What must not stand in a pendant that leaves this computer. Quipu checks every byte of it
+# against these rules before it writes anything, and refuses when one of them fits. They are
+# general ones. Whoever has names of their own to keep gives a second file like this one:
+# nokomon-know pendant FOLDER --private FILE
+
+[rules]
+"a folder of somebody" = '(?:/home|/Users|[A-Z]:\\+Users)[/\\]+[A-Za-z0-9_.-]+'
+"an address in a private network" = '\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b'
+"a computer in a private network" = '\b[a-z0-9-]+\.(?:lan|local|internal|intranet)\b'
+"an address for mail" = '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b'
+"an access token" = '(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{40,})'
+"a private key" = '-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----'
