@@ -19,7 +19,7 @@ screen always name what you used last.
 The letters of the gamepad are those of an Xbox gamepad. On others the button in the same *place*
 does the same, and the game shows the name that is printed on it. A mouse works in every menu.
 
-![The game with the ring and four buttons for touch](../../../../design/verification/controls/touch-world-1280x720.png)
+![The game with the ring and four buttons for touch](https://scbrown.github.io/nokomon/shown/touch.png)
 
 The line at the bottom names each key until you have used it once. The pause menu always has
 all of them.

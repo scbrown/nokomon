@@ -5,16 +5,19 @@ extends SceneTree
 ##
 ## Main is not the current scene here, so no save is touched.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 var _folder: String
 var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
 	root.min_size = Vector2i.ZERO
 	root.size = Vector2i(int(args[1]), int(args[2]))
@@ -49,7 +52,4 @@ func _run() -> void:
 
 func _save(picture_name: String) -> void:
 	await create_timer(0.3).timeout
-	await RenderingServer.frame_post_draw
-	var error := root.get_texture().get_image().save_png(_folder.path_join(picture_name + ".png"))
-	if error != OK:
-		push_error("Cannot save %s" % picture_name)
+	await DrawSeldom.save(self, _folder.path_join(picture_name + ".png"))

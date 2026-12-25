@@ -5,20 +5,21 @@ extends SceneTree
 ## Writes one picture for each pocket, and the cosmetics worn in the world and in
 ## battle. Main is not the current scene here, so no save file is touched.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const HATS: Array[StringName] = [&"straw_boater", &"bowler_hat"]
 const NECKWEAR: Array[StringName] = [&"knitted_scarf", &"brass_bell_collar"]
 const SPECIES: Array[String] = ["Mossling", "Cindervole", "Brackenewt", "Gloamoth"]
 
 var _folder := ""
-var _result := OK
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("capture")
 
 
 func capture() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	root.size = Vector2i(1280, 720)
 	var main: Main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
@@ -62,7 +63,7 @@ func capture() -> void:
 	while main.battle.menu.get_child_count() == 0:
 		await process_frame
 	await _save("worn-battle")
-	quit(_result)
+	quit()
 
 
 func _outfit(index: int) -> Dictionary:
@@ -72,7 +73,4 @@ func _outfit(index: int) -> Dictionary:
 func _save(picture: String) -> void:
 	for _i in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	var saved := root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
-	if saved != OK:
-		_result = saved
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))

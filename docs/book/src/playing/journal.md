@@ -2,7 +2,7 @@
 
 It lies in the satchel among the tools. Choose *Use*.
 
-![A full page of the journal, about Mossling](../../../../design/verification/journal/full-02-mossling.png)
+![A full page of the journal, about Mossling](https://scbrown.github.io/nokomon/shown/journal.png)
 
 Every creature has two pages, and they fill in different ways:
 
@@ -24,7 +24,7 @@ about it and for some other things. They say so when there is still nothing in t
 
 ## Asking
 
-![The last pages of the journal, with questions that fit the moment](../../../../design/verification/asking/questions-1280x720.png)
+![The last pages of the journal, with questions that fit the moment](https://scbrown.github.io/nokomon/shown/ask.png)
 
 *Ask* at the lower edge of the journal opens its last pages. There you find questions that fit the
 place and the moment, and a line for words of your own. You get a hint first, and more only when

@@ -9,6 +9,7 @@ extends SceneTree
 ## night, and map-*.png the whole of the farms. With "talk" it takes the way through the
 ## questions instead, and Corin's later battle.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const OldPath := preload("res://src/world/features/old_path.gd")
 const Rival := preload("res://src/world/features/rival.gd")
 const Stall := preload("res://src/world/features/bread_stall.gd")
@@ -30,15 +31,16 @@ var _path: String
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	root.size = Vector2i(1280, 720)
 	var temporary := DirAccess.create_temp("nokomon_old_path_pictures")
 	_path = temporary.get_current_dir().path_join("save.json")
-	if OS.get_cmdline_user_args().size() > 1:
+	if DrawSeldom.words().size() > 1:
 		for goes: String in PathDecision.ANSWERS:
 			await _talk(goes)
 	else:
@@ -48,25 +50,30 @@ func _run() -> void:
 
 
 func _places() -> void:
-	var parts := {"stall": []}
+	var parts := {}
 	for goes in ANSWERS:
+		await _herd(goes)
+		if not (VIEWS.keys() + ["stall"]).any(DrawSeldom.wants):
+			continue
 		var main := _start(goes)
 		main.get_node("Interface/Hud").hide()
 		main.session.clock.seconds = 200.0
 		for view: String in VIEWS:
 			var area := FarmsLayout.area(VIEWS[view][0])
 			parts.get_or_add(view, []).append(await _shoot(main, Rect2i(area), FarmsLayout.at(VIEWS[view][1])))
-		parts.stall.append(await _shoot(main, STALL, Vector2(560, 880)))
+		parts.get_or_add("stall", []).append(await _shoot(main, STALL, Vector2(560, 880)))
 		main.free()
-		await _herd(goes)
 	for view: String in parts:
-		_grid(parts[view]).save_png(_folder.path_join(view + ".png"))
+		DrawSeldom.keep(self, _grid(parts[view]), _folder.path_join(view + ".png"))
 	await _maps()
 
 
 ## The herd in the whole window, at dusk and at night.
 func _herd(goes: String) -> void:
 	for hour: String in ["dusk", "night"]:
+		var picture := "herd-%s-%s" % [goes if not goes.is_empty() else "before", hour]
+		if not DrawSeldom.wants(picture):
+			continue
 		var main := _start(goes)
 		main.session.world_state.set_fact(PathDecision.HERD_SEEN, true)
 		main.session.world_state.set_fact(PathDecision.HERD_SEEN_AGAIN, true)
@@ -76,7 +83,7 @@ func _herd(goes: String) -> void:
 		main.world.place_player(FarmsLayout.at(LOOKOUT[goes]))
 		main.world.player.face("left")
 		await create_timer(0.5).timeout
-		await _save("herd-%s-%s" % [goes if not goes.is_empty() else "before", hour])
+		await _save(picture)
 		main.free()
 
 
@@ -188,8 +195,9 @@ func _grid(parts: Array) -> Image:
 
 
 func _save(picture: String) -> void:
-	await _frames()
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	for frame in 4:
+		await process_frame
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:
