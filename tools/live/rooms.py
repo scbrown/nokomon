@@ -13,6 +13,7 @@ from wishes import DONE, OPEN, write_private
 
 HOME = "home"
 ANOTHER_PAGE = 4002  # closes a connection: the game has to begin anew, as the player that the reason names
+COMING = "Someone is coming. I keep what you say until then, with the picture."
 NOBODY = "Nobody is here to change the game right now. I have written it down as wish {}, with the picture. You will hear what became of it."
 
 
@@ -23,6 +24,7 @@ class House:
         # `home` is the first room; `answer` and `refusal` are the classes with which a room speaks.
         self.home, self.rooms, self.wishes = home, {home.name: home}, home.wishes
         self.answer, self.refusal = answer, refusal
+        self.closed = None  # the rooms of isolated.py, in which nobody plays
         self.lock = threading.RLock()
         self._list = home.home / "players.json"
         self.players = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else [self._new(1, code, HOME, asked=True)]
@@ -121,6 +123,8 @@ class House:
 
     def do(self, name, told, is_there=lambda: True, by=None):
         """`by` is the game whose player asks for it in the chat. Without one it is an agent."""
+        if self.closed and self.closed.takes(name, told):
+            return self.closed.do(name, told, is_there, by)
         if hasattr(self, f"do_{name}"):
             return getattr(self, f"do_{name}")(told, by)
         if name == "listen":
@@ -133,7 +137,7 @@ class House:
     def _room(self, name, game=None):
         if name is not None:
             if name not in self.rooms:
-                raise self.refusal(f"there is no room {name}. There are: {', '.join(self.rooms)}")
+                raise self.refusal(f"there is no room {name}. There are: {', '.join([*self.rooms, *(self.closed.rooms if self.closed else ())])}")
             return self.rooms[name]
         if len(self.rooms) == 1:
             return self.home
@@ -160,7 +164,7 @@ class House:
         waiting = len(self.wishes.waiting(list(self.rooms)))
         # With one room it is the only one; with several nobody shall take the wrong folder.
         alone = {key: rooms[0][key] for key in ("checkout", "branch")} if len(rooms) == 1 else {}
-        return self.answer(f"{len(games)} connected", games=games, **alone, rooms=rooms, **({"unheard": waiting} if waiting else {}))
+        return self.answer(f"{len(games)} connected", games=games, **alone, rooms=rooms, agent_away=self.wishes.agent_away(), **({"unheard": waiting} if waiting else {}))
 
     def do_invite(self, told, by):
         with self.lock:
@@ -207,6 +211,12 @@ class House:
         return self.answer("", player=number, room=name)
 
     # --- Wishes ---
+
+    def do_coming(self, told, _by):
+        if told["answer"] not in ("yes", "no"):
+            raise self.refusal("say yes or no")
+        self.wishes.agent_comes = told["answer"] == "yes"
+        return self.answer(f"players read that {'someone is coming' if self.wishes.agent_comes else 'nobody is here'}")
 
     def do_wishes(self, told, by):
         if "wish" in told:

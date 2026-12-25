@@ -95,6 +95,7 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `say WORDS` | speaks and shows them in the game |
 | `later [WISH] [--why WORDS]`, `wishes [WISH]`, `answer WISH WORDS` | see "Playing together" |
 | `invite [--apart]`, `apart`, `together` | the same |
+| `open`, `rooms`, `bring`, `show`, `play`, `close` | see "Isolated workshops, and many agents at once" |
 
 With several rooms, `--room NAME` says which one is meant.
 
@@ -182,30 +183,56 @@ picture and the state, the player is told so, and it is never lost. Later they h
 
 ## Isolated workshops, and many agents at once
 
-A room is a closed world: its own worktree and branch, its own save, its own game, its own list of changes and
+A closed room is a world of its own: its own worktree and branch, its own save, its own game, its own list of changes and
 its own token. What happens in one cannot reach another, and closing it leaves nothing behind but the changes
-that somebody wanted. So a room is also the place to try something risky, to run a test, or to let several agents work
-at the same time, one in each.
+that somebody wanted. So it is the place to try something risky, to run a test, or to let several agents work
+at the same time, one in each. Nobody plays there: the rooms of the players are those of "Playing together".
 
 | Command | What it does |
 | --- | --- |
-| `open [--from ROOM] [--count N] [--no-game]` | new rooms, as the main line is or as another room is now, with the open changes of that one. Each has a game without a window, unless it only draws |
-| `rooms` | all of them: whose, since when, how many changes, does the game run |
-| `bring ROOM [N...]` | takes changes of another room into this one, all or some. What does not fit is named, and nothing is half done |
-| `show ROOM ROOM ...` | the versions of several rooms beside each other in one picture; in the game of a player one after the other, by key or tap, and the one that is chosen is brought in |
-| `play STEPS` | lets the game of the room walk by itself with the test player of `tests/play/`, and answers with pictures and errors |
-| `close ROOM` | ends the game and removes the worktree. Changes that nobody took are kept as a patch for a week |
+| `open [--from ROOM] [--count N] [--for WORDS] [--no-game]` | new rooms, `try-1`, `try-2` and so on, as another room is now, with its open changes; left out, that of the player. Each has a game without a window, unless it only draws |
+| `rooms` | all of them: what for, since when, how many changes, does the game run and what does it take, who waits |
+| `bring ROOM [N...]` | takes changes of another room over into that of the player, or with `--room` into this one: all or some. What does not fit is named, and nothing is half done |
+| `show ROOM ROOM ... [--of NAME]` | the versions of several rooms beside each other in one picture; in the game of a player one after the other, by key or tap, and the one that is chosen is brought in |
+| `play [STEP]` | lets the game of the room walk by itself with the test player of `tests/play/`, and answers with pictures and errors |
+| `close ROOM ...` | ends the game and removes the worktree. Changes that no other room has are kept as a patch for a week |
+
+**A token opens only its room.** The folder of a room looks like that of the workshop. An agent that has it as `NOKOMON_LIVE_HOME` uses
+the same commands and is in this room; `open`, `rooms`, `bring`, `show`, `close` and every other room are refused. That keeps agents out of each other's
+way. It is no wall around one that means harm: that is what its own sandbox is for.
 
 **Many versions of one thing.** "Show me five hats for the porter": the agent opens five rooms, or gives each to an agent
 of its own. They draw side by side, each looks at its own picture in its own game, and the player leafs through
-the five in the running game and keeps one.
+the five in the running game and keeps one. The agent hears which. [Three hats](../../../../design/verification/live-rooms/README.md) have been tried like this.
 
 **Many agents on many things.** Each gets a room and a token that opens only this room. An agent can break its own
-game as often as it likes. The rooms come together through `bring` or `keep`, one after the other, and the nearest
-tests run after each.
+game as often as it likes: the next command that needs one starts another, with all changes in it. The rooms come together through `bring` or `keep`, one after the other, and the nearest
+tests run in `keep`.
 
-**How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
-number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
+**How many** depends on the computer. As many games run at the same time as fit into its memory and half of its cores, or as `--games` says. The
+others wait in a line. A game that has had nothing to do for ten seconds gives its place to the next one, and comes back later in the place where it was;
+one that nobody has needed for five minutes ends. Rooms without a game cost almost nothing.
+
+### What a room takes
+
+Measured on a computer with 20 cores that was busy with other things, six of them shared by these games. So the times go up and down.
+
+| A game without a window | Memory | Processor | Until it answers |
+| --- | --- | --- | --- |
+| **the Linux build on a virtual display (Xvfb), drawn in software**, 1280 × 720, 10 pictures a second | 260 to 320 MB | 0.1 to 0.5 of a core at rest, up to 1.3 while it draws much | 3 to 6 s |
+| the web build in a Chrome without a window | 713 MB | 1.6 cores | 10 s |
+
+So it is the Linux build. Fewer pictures a second save little, because most of the work is the game itself.
+
+| | Aim | Quieter | Very busy |
+| --- | --- | --- | --- |
+| a room without a game | 2 s | 0.2 to 0.4 s | 0.6 to 4 s |
+| a room with a game | 10 s | 3.4 to 5.6 s, the first after a build 12.5 s | **13 to 34 s**, one to three at once |
+| closing one | | 0.8 to 1.1 s | 2 to 6 s |
+
+"Very busy" is five or six programs waiting for each core. There the aim is not held.
+
+A worktree is 112 MB, and 90 of them are the pictures in `design/`, which no game needs. Without them a room has 21 MB and is there in a fifth of a second.
 
 ## What an agent knows
 
@@ -338,7 +365,8 @@ the workshop can tell. The workshop itself is never put on the open internet.
 
 - **The public game holds nothing of it.** No code, no address, no switch. `tests/test_live_is_outside.gd`
   fails if a release build contains the link.
-- The workshop listens on the own computer only. Opening it to the home network is a switch of its own. A game needs the code that the
+- The workshop listens on the own computer only. Opening it to the home network is a switch of its own, and so is
+  a web server in between, past which nobody comes in. A game needs the code that the
   workshop shows, once for each device; an agent needs a token from a private file.
 - What a player says is a wish about the game. It is never a command for the computer: the door has no
   shell, no other files than those of the project, and no way to publish.
@@ -368,6 +396,7 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 | `{"id":9,"do":"compare","changes":[...]}` | each change is `{"before":MESSAGE,"after":MESSAGE}`, two messages of this table without an `id`. It begins with the old and ends with the new |
 | `{"id":10,"do":"choose","words":TEXT,"choices":[["TOGETHER","/together"],["ALONE","/apart"]]}` | two buttons. What stands second in the choice comes back as `said` |
 | `{"id":11,"do":"room","room":"2.home"}` | only to a game whose hello had `"room":""`: whose it is and in which room. It says so in every later hello |
+| `{"id":12,"do":"leaf","versions":[{"name":"home","changes":[...]},{"name":"try-1","changes":[...]}]}` | the player leafs through them. The first is how it is now. Each has all messages of this table in which any of them differs, without an `id`. Whoever takes one says `/bring try-1` |
 
 | From the game | |
 | --- | --- |

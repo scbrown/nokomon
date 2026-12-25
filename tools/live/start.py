@@ -1,6 +1,6 @@
 """From a fresh copy of the project to the running game: `nokomon-live start`.
 
-Usage: nokomon-live start [--no-ears] [--no-browser] [--home-network] [--port 8765] [--home FOLDER]
+Usage: nokomon-live start [--no-ears] [--no-browser] [--home-network | --proxy ADDRESS] [--port 8765] [--home FOLDER]
 
 Fetches what is needed, builds the game once, starts the workshop, opens the game in the browser and
 says how an agent is connected. The next time everything is there, and it takes a few seconds.
@@ -525,7 +525,8 @@ def start(options):
     (home / "port").unlink(missing_ok=True)
     command = [sys.executable, str(HERE / "workshop.py"), "--build", str(page), "--base", base, "--home", str(home),
                "--pxl", str(pxl), "--godot", str(godot), "--port", str(options.port)]
-    workshop = subprocess.Popen([*command, *(["--home-network"] if options.home_network else [])], env=environment, stdout=subprocess.PIPE, text=True)
+    workshop = subprocess.Popen([*command, *(["--home-network"] if options.home_network else []), *(["--proxy", options.proxy] if options.proxy else []),
+                                 *(["--agent-comes"] if options.agent_comes else [])], env=environment, stdout=subprocess.PIPE, text=True)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # Then the workshop ends, too.
     try:
         # It says where it is once it listens. If it cannot, it has said why.
@@ -551,6 +552,8 @@ def main(words, home):
     parser.add_argument("--no-ears", action="store_true", help="do not fetch the recogniser of speech, 280 MB; then you write")
     parser.add_argument("--no-browser", action="store_true", help="only say where the game is")
     parser.add_argument("--home-network", action="store_true", help="let the devices of the home network in; without it only this computer")
+    parser.add_argument("--proxy", metavar="ADDRESS", help="let in only the web server with this address, which passes the devices of the home network on")
+    parser.add_argument("--agent-comes", action="store_true", help="somebody sees to it that an agent comes when a player speaks, so the player is told that")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--home", type=Path, default=home, help="where everything is kept")
     try:

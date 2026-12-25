@@ -9,6 +9,7 @@ const LINK := "res://tools/live/game/live_link.gd"
 const CREATURE := "res://src/data/creatures/mossling.tres"
 const SCRIPT := "res://src/world/player_controller.gd"
 const PICTURE := "res://assets/gen/mossling_idle_0.png"
+const UNUSED := "res://assets/gen/kilnvole_asleep.png"
 const WAIT_MSEC := 60_000
 ## A script that is new goes back when an error comes so soon. See live_scripts.gd.
 const BACK_MSEC := 8000
@@ -60,7 +61,7 @@ func _check_answers() -> void:
 		{"do": "dance"}, {"do": "picture", "path": "user://x.png", "png": ""}, {"do": "picture", "path": PICTURE, "png": "eA=="},
 		{"do": "code", "path": "res://../x.gd", "source": "x"}, {"do": "code", "path": "res://src/x.txt", "source": "x"},
 		{"do": "sound", "path": "res://assets/sound/calls/mossling.wav", "bytes": "eA=="}, {"do": "go", "place": "moon"},
-		{"do": "compare", "changes": []}, {"do": "see", "of": "nobody at all"}, {},
+		{"do": "compare", "changes": []}, {"do": "leaf", "versions": [{"name": "now", "changes": []}]}, {"do": "leaf", "versions": [1, 2]}, {"do": "see", "of": "nobody at all"}, {},
 	]:
 		var answer := await _ask(wrong)
 		_expect(answer.get("ok") == false and not String(answer.get("why", "")).is_empty(), "%s is refused with a reason: %s" % [wrong, answer])
@@ -86,6 +87,13 @@ func _check_picture() -> void:
 		_expect(answer.get("size") == [float(size.x), float(size.y)], "the size is in the answer: %s" % [answer])
 		_expect(Vector2i(held.get_size()) == size and load(PICTURE) == held, "whoever holds the picture has the new one of %s" % size)
 	await _do({"do": "picture", "path": PICTURE, "png": Marshalls.raw_to_base64(before.save_png_to_buffer())})
+	# One that nobody uses yet is still the new one when somebody does.
+	var red := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	red.fill(Color.RED)
+	_expect(not ResourceLoader.has_cached(UNUSED), "nobody uses it yet")
+	await _do({"do": "picture", "path": UNUSED, "png": Marshalls.raw_to_base64(red.save_png_to_buffer())})
+	await process_frame
+	_expect(Vector2i((load(UNUSED) as Texture2D).get_size()) == red.get_size(), "the new one is not forgotten")
 
 
 func _check_values() -> void:
@@ -169,6 +177,32 @@ func _check_talk() -> void:
 	await panel._switch_side()
 	await panel._end_compare()
 	_expect(creature.speed == 9, "and it ends with the new one")
+
+	# Several versions: with keys through all of them, and one is taken.
+	var versions := [["now", 9], ["try-1", 4], ["try-2", 5]].map(func(version: Array) -> Dictionary:
+		return {"name": version[0], "changes": [{"do": "set", "path": CREATURE, "property": "speed", "value": version[1]}]}
+	)
+	await _do({"do": "leaf", "versions": versions})
+	_expect(creature.speed == 4, "the first version is seen at once")
+	for speed: int in [5, 9, 4, 5]:
+		_press(KEY_C)
+		await process_frame
+		await process_frame
+		_expect(creature.speed == speed, "the next one is %d, not %d" % [speed, creature.speed])
+	_heard.clear()
+	_press(KEY_T)
+	var asked := await _hear("said")
+	_expect(asked.get("said", {}).get("words") == "/bring try-2", "the workshop is asked for it: %s" % [asked])
+	_expect(creature.speed == 9 and not panel._strip.visible, "until it comes all is as it was")
+	await _do({"do": "leaf", "versions": versions})
+	_press(KEY_C)
+	await process_frame
+	await process_frame
+	_press(KEY_C)
+	await process_frame
+	await process_frame
+	_press(KEY_T)
+	_expect(creature.speed == 9 and not panel._strip.visible, "or it stays as it is")
 
 
 func _press(key: Key) -> void:

@@ -6,6 +6,7 @@ is asked by the client of the MCP package, in the versions of tests/live/mcp_cli
 """
 import base64
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -408,6 +409,21 @@ class Games(WorkshopCase):
             self.until(lambda: self.room.said and self.room.said[-1]["words"] == words)
         self.assertEqual(self.do("games").data["unheard"], 2)
         self.assertEqual([self.do("listen").data["said"] for _ in range(2)], ["first", "second"])
+
+    def test_with_a_proxy_nobody_comes_in_past_it(self):
+        def page_for(address):
+            line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5, source_address=(address, 0))
+            try:
+                line.request("GET", "/index.html")
+                return line.getresponse().status
+            except (ConnectionError, http.client.HTTPException):
+                return None
+            finally:
+                line.close()
+
+        self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, 200])
+        self.server.proxy = "127.0.0.2"
+        self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, None])
 
     def test_code_goes_in_only_if_the_game_keeps_it(self):
         game, file = self.joined(), "src/world/rain.gd"
