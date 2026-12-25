@@ -159,6 +159,9 @@ Also here:
 - **A party of your own.** Up to six friends with names, levels, moves and outfits. Every
   one of them can wear cosmetics, and so can your familiar. Some of them evolve, and those
   who know a healing move can tend the others between battles.
+- **People who remember.** At the farms, in the town and around Fernwood they greet you, bring
+  you something, ask for help or [go to the other side of the street](design/verification/remembrance/README.md),
+  by what you did. Somebody who is disappointed can be won back, but not by talking.
 - **Something to wear, made for you.** A milliner in Brassleaf makes
   [four pieces](design/verification/milliner/README.md) from what others have let go. Finding
   it is up to you, and so is who wears it.
@@ -189,7 +192,7 @@ More pictures, step by step, are in [the play-through](design/verification/play-
 | Area | What you will notice | More |
 | --- | --- | --- |
 | World | More settlements and regions, joined to the ones you know. | [vision](VISION.md#exploration) |
-| People | Communities that answer the same trouble in different ways, and remember what you decided. | [vision](VISION.md#narrative-foundation) |
+| People | More communities that answer the same trouble in different ways. Those you know remember already what you did. | [vision](VISION.md#narrative-foundation) |
 
 ## Open questions
 

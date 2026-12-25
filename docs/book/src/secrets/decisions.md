@@ -36,6 +36,11 @@ is not the right answer either. [Why](../making/old-path.md).
 | --- | --- |
 | ![The herd in the open field at dusk](../../../../design/verification/old-path/herd-through-dusk.png) | ![The herd between two fields at dusk](../../../../design/verification/old-path/herd-lane-dusk.png) |
 
+## Who thinks what of it
+
+Each answer makes some people glad and disappoints others, and there is something to do for those who bear its price:
+sheaves behind the gate, a barrel in Brassleaf, a last puddle in the pool. [Who remembers what](../making/remembrance.md#who-remembers-what).
+
 ## What the journal writes down
 
 Smaller things count as decisions, too: the pool that was cleared by hand, the way past Antlermoth, and a rotten log that

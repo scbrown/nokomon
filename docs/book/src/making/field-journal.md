@@ -1,8 +1,8 @@
 # The Field Journal
 
 USE on the Field Journal in the satchel opens it: two pages for each species, two for the
-places, two for what the very old ones have shown, two for what the player has decided, and two
-for those who were here before. Learning about creatures is worth something here,
+places, two for what the very old ones have shown, two for what the player has decided, two for
+what people say about it, and two for those who were here before. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -43,6 +43,9 @@ because what a page says helps the next time (all of this is a **Proposal**).
   (`OldTalk.is_understood`). Until somebody has listened to them it says "?".
 - **What the player decided** is told with whom it was for, what came of it and what it
   cost: the pool that was cleared, Antlermoth stood up to, and the water. It judges nothing.
+- **Who knows you** has the latest words of the people of four groups about what the player did, as
+  they said them ([People remember](remembrance.md)). Before anybody has spoken it is empty. It has
+  no number and does not say who is missing.
 - **Who was here before** has only those who were seen, with where and when, and what a later
   decision has added. It never says how many there are or that somebody is missing.
 - **Open in the vision:** how Ampust and Srmimilghel live. Their habits and food in the

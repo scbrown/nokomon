@@ -5,6 +5,7 @@ extends HeavyFeature
 ## come by itself here, and the first answer leaves the log where it is.
 ##
 ## Whoever pushes it gets a straight path and nothing else. The small ones do not come back.
+## The moss can still be laid in the shade, and that is remembered, see Remembrance.
 
 ## Something rolls or gives way.
 signal moved
@@ -48,6 +49,15 @@ const BREAKS: PackedStringArray = [
 ]
 const PIECES: PackedStringArray = [
 	"Two pieces of a log, and crumbs. The moss on them has turned brown. {name} walks past without looking.",
+]
+const TEND := "Lay the moss in the shade, and fetch it some water?"
+const TEND_ANSWERS: PackedStringArray = ["Leave it", "Lay it in the shade"]
+const TEND_SECONDS := 20.0
+const TENDS: PackedStringArray = [
+	"You turn the pieces over, with the moss to the north, and carry water to them in your hands. {name} pats the earth down where you have been.",
+]
+const TENDED: PackedStringArray = [
+	"The pieces lie in the shade, and their moss is green again. Nobody sits in it. {name} looks every time.",
 ]
 
 var _log: Sprite2D
@@ -111,7 +121,7 @@ func interact(player_position: Vector2) -> bool:
 
 func _look() -> void:
 	if is_moved():
-		tell("The log", PIECES)
+		_look_at_pieces()
 		return
 	var lines := (GROWN if has_grown() else LOOKED_AT).duplicate()
 	if not session.familiar.moves_things():
@@ -129,6 +139,21 @@ func _look() -> void:
 	if _answer().is_empty():
 		_keep(LEFT)
 	tell("", LEFT_ALONE)
+
+
+func _look_at_pieces() -> void:
+	if session.world_state.get_fact(Remembrance.LOG_TENDED):
+		tell("The log", TENDED)
+		return
+	await tell("The log", PIECES)
+	_busy = true
+	var tends := await dialogue.choose(TEND, TEND_ANSWERS) == 1
+	_busy = false
+	if tends:
+		session.world_state.set_fact(Remembrance.LOG_TENDED, true)
+		session.clock.advance(TEND_SECONDS)
+		session.save()
+		tell("", TENDS)
 
 
 func _keep(answer: String) -> void:

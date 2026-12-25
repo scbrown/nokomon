@@ -77,9 +77,9 @@ func _is_near(keepsake: Dictionary, player_position: Vector2) -> bool:
 	return has_friend and player_position.distance_to(_place_of(keepsake.person)) <= Town.REACH
 
 
-## In the evening and in the rain it is given at the door.
+## In the evening and in the rain it is given at the door, and wherever they have gone.
 func _place_of(person: String) -> Vector2:
-	return PeopleDay.step_of(person, session.clock).place
+	return world.get_node("TownWater").place_of(person)
 
 
 func _hand_over(keepsake: Dictionary) -> void:

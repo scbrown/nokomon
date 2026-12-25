@@ -202,7 +202,7 @@ func _is_indoors() -> bool:
 
 ## In the evening and in the rain the porter answers at the door of the cab.
 func porter_place() -> Vector2:
-	return PeopleDay.step_of(&"porter", session.clock).place
+	return world.get_node("TownWater").place_of(&"porter")
 
 
 ## What the porter could tell now that he has not told, or 0.
