@@ -32,8 +32,14 @@ uv run --with playwright tests/tools/play_engines.py --stay 45 --pictures /some/
 uv run --with playwright tests/tools/play_engines.py --slow --way upright --pictures /some/other/folder
 ```
 
-The tool itself has not run either, except for its `--help`. The places it touches are those of
-`play_page.py`, brought to other sizes by calculation, and may need a correction. The
+With `--url https://scbrown.github.io/nokomon/` the same plays the public page.
+
+The tool has run once in both engines, against a public page from before the repairs below, to
+check the tool, not the page. Its taps land where they should, upright and sideways. Three
+faults of the tool were repaired: a still picture alone counted as standing still, so now the
+game also has to lose the focus; `--slow` did nothing with `--url`, and now a relay gives that
+page the same slow line; and WebKit's notice about each WebGL extension that Godot enables
+counted as a warning. The answers in the table wait for a page with the repairs. The
 storyteller is only there in a page with a sound pack, and `--narration` needs the list of that
 pack.
 

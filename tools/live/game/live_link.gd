@@ -316,6 +316,8 @@ func carry_out(message: Dictionary) -> Dictionary:
 			return _choose(message)
 		"compare":
 			return await _compare(message.get("changes", []))
+		"leaf":
+			return await _leaf(message.get("versions", []))
 	return no("This game does not know '%s'." % message.get("do"))
 
 
@@ -368,6 +370,31 @@ func _compare(changes: Variant) -> Dictionary:
 		await show_side.call("after")
 		return first
 	panel.compare(show_side)
+	return yes()
+
+
+## The player leafs through several versions: the first is how it is now, and each says all in which
+## any of them differs. Whoever takes one asks the workshop for it, as in the chat.
+func _leaf(versions: Variant) -> Dictionary:
+	if not versions is Array or versions.size() < 2:
+		return no("There is nothing to leaf through.")
+	var names: PackedStringArray = []
+	for version: Variant in versions:
+		if not version is Dictionary or not version.get("changes") is Array or not version.changes.all(func(change: Variant) -> bool: return change is Dictionary):
+			return no("Each version needs a name and its changes.")
+		names.append(String(version.get("name", "")))
+	var show_version := func(index: int) -> Dictionary:
+		var last := yes()
+		for change: Dictionary in versions[index].changes:
+			var answer := await carry_out(change)
+			if not answer.ok:
+				last = answer
+		return last
+	var first: Dictionary = await show_version.call(1)
+	if not first.ok:
+		await show_version.call(0)
+		return first
+	panel.leaf(names, show_version, func(name: String) -> void: tell({"words": "/bring " + name}, {}))
 	return yes()
 
 

@@ -27,7 +27,9 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from smoke_build import ROOT, Failure, WebGame, expect_clean_log, saved_since, wait_for
 
@@ -78,9 +80,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if folder != "nokomon" or path.parent != self.server.page or not path.is_file() or name and self.server.was_replaced:
             self.send_error(404)
             return
-        body = path.read_bytes()
+        self.send(path.read_bytes(), self.guess_type(path.name))
+
+    def send(self, body, kind):
+        """Sends a whole file, over the slow line if there is one."""
         self.send_response(200)
-        self.send_header("Content-Type", self.guess_type(path.name))
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=600")
         self.end_headers()
@@ -95,6 +100,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, *_args):
         pass
+
+
+class Relay(http.server.ThreadingHTTPServer):
+    """Passes on the page at another address, all files together at `speed` bits per second,
+    as Host does it with build/page/. Playwright has no slow line for WebKit and Firefox."""
+
+    _line = Host._line
+
+    def __init__(self, speed, address):
+        super().__init__(("127.0.0.1", 0), Passing)
+        self.speed, self.address = speed, address
+        threading.Thread(target=self.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server_port}/nokomon/"
+
+
+class Passing(Handler):
+    def do_GET(self):
+        folder, _, name = self.path.lstrip("/").partition("/")
+        if folder != "nokomon":
+            self.send_error(404)
+            return
+        try:
+            with urlopen(self.server.address + name, timeout=60) as answer:
+                self.send(answer.read(), answer.headers.get("Content-Type", "application/octet-stream"))
+        except HTTPError as fault:
+            fault.close()
+            self.send_error(fault.code)
+        except ConnectionError:
+            pass  # The browser went before the file was through.
 
 
 class Phone(WebGame):
