@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ##     godot --path . --resolution 1280x720 --script res://tests/tools/capture_tarrier.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Tarry := preload("res://src/world/features/tarry.gd")
 
 ## Not behind the locomotive, which would be drawn faintly then, and not behind the tree.
@@ -16,11 +17,12 @@ var _tarry: WorldFeature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	_saves = DirAccess.create_temp("nokomon_capture_tarrier")
 	await _start("first")
 	_at(2, WorldClock.Part.MORNING, 20.0)
@@ -167,5 +169,4 @@ func _seconds(seconds: float) -> void:
 func _save(picture: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))

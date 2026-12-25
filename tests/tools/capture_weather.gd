@@ -20,6 +20,8 @@ const SHOTS: Array[Array] = [
 	["brassleaf-rain", 2, 180, TOWN, {}], ["fernwood-rain", 2, 180, FOREST, {}],
 	["brassleaf-night-rain", 3, 640, TOWN, {}], ["fernwood-night-rain", 3, 640, FOREST, {}],
 	["brassleaf-night-with-water", 2, 660, TOWN, {WaterDecision.FACT: WaterDecision.TOWN}],
+	["pool-choked", 2, 320, POOL, {}],
+	["pool-without-water", 2, 320, POOL, {WaterDecision.FACT: WaterDecision.TOWN, &"pool_snags_cleared": 3, &"brackenewt_joined": true}],
 	["pool-rain", 2, 180, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true}],
 	["pool-night-glow", 3, 640, POOL, {&"pool_snags_cleared": 3, &"brackenewt_joined": true, &"adaptation_glow": true}],
 	["farms-night-glow", 2, 660, FARMS, {&"farms_found": true, &"adaptation_glow": true}],
@@ -39,11 +41,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var folder := OS.get_cmdline_user_args()[0]
+	var folder := DrawSeldom.words()[0]
 	root.size = Vector2i(1280, 720)
-	var words := Array(OS.get_cmdline_user_args().slice(1))
+	var words := Array(DrawSeldom.words().slice(1))
 	var is_wanted := func(shot: String) -> bool:
-		return words.is_empty() or words.any(func(word: String) -> bool: return shot.contains(word))
+		return DrawSeldom.wants(shot) and (words.is_empty() or words.any(func(word: String) -> bool: return shot.contains(word)))
 	for shot in SHOTS:
 		if not is_wanted.call(shot[0]):
 			continue
@@ -92,5 +94,4 @@ func _start(facts: Dictionary, day: int, seconds: float) -> void:
 func _save(path: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(path)
+	await DrawSeldom.save(self, path)

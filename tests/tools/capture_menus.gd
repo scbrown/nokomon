@@ -4,16 +4,19 @@ extends SceneTree
 ##
 ##     godot --path . --script res://tests/tools/capture_menus.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 var _folder: String
 var _store: SaveStore
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	var temporary := DirAccess.create_temp("nokomon_capture_menus")
 	_store = SaveStore.new(temporary.get_current_dir().path_join("save.json"))
 	var menu := _open_menu()
@@ -91,8 +94,7 @@ func _wait_for_talk(main: Main) -> void:
 
 func _save(picture: String) -> void:
 	await create_timer(0.3).timeout
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

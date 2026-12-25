@@ -1,6 +1,6 @@
 # The satchel and what one wears
 
-![The satchel, open at the treats](../../../../design/verification/satchel/satchel-treats.png)
+![The satchel, open at the treats](https://scbrown.github.io/nokomon/shown/satchel.png)
 
 It has five pockets: tools, key items, treats, cosmetics and materials. *Use* says what a thing
 is good for, or does it. Nothing is used up that way. There is no money and there is no shop.
@@ -30,7 +30,7 @@ meet, and the familiar hears the whistle.
 
 ## Dressing somebody
 
-![Choosing a hat for a friend](../../../../design/verification/party/5-outfit-1280.png)
+![Choosing a hat for a friend](https://scbrown.github.io/nokomon/shown/outfit.png)
 
 Every friend and the familiar can wear one thing on the head and one around the neck, in the world and
 in battles. It changes nothing but the looks. Each piece is there once: whoever puts it on takes it

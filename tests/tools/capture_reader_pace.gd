@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pictures of battles at the reader's pace and of food from the hand, in the running
 ## game with a temporary save. The second argument picks a part, `wild`, `guardian`,
-## `moves` or `hand`. The frames of `hand` are for a recording at 15 pictures a second.
+## `moves` or `hand`.
 ##
 ##     godot --path . --fixed-fps 60 --script res://tests/tools/capture_reader_pace.gd -- <folder> <part>
 
@@ -11,8 +11,6 @@ const CLEARING := Vector2(1180, 470)
 var _folder: String
 var _main: Main
 var _screen: BattleScreen
-var _is_recording := false
-var _frame := 0
 
 
 func _initialize() -> void:
@@ -21,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	root.size = Vector2i(1280, 720)
 	var temporary := DirAccess.create_temp("nokomon_reader_pictures")
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -30,7 +28,7 @@ func _run() -> void:
 	root.add_child(_main)
 	_screen = _main.battle
 	await process_frame
-	match OS.get_cmdline_user_args()[1]:
+	match DrawSeldom.words()[1]:
 		"wild":
 			await _wild_battle()
 		"guardian":
@@ -38,7 +36,6 @@ func _run() -> void:
 		"moves":
 			await _new_moves()
 		"hand":
-			# One window pixel for each pixel of the game, or a recording takes many minutes.
 			root.size = Vector2i(640, 360)
 			await _befriend_by_hand()
 	temporary = null
@@ -95,8 +92,6 @@ func _new_moves() -> void:
 
 func _befriend_by_hand() -> void:
 	_main.world.place_player(CLEARING)
-	process_frame.connect(_record)
-	_is_recording = true
 	var moss := _main.world.creature_named("Mossling")
 	while not (moss.waits_for_player() and moss.is_in_reach()):
 		await process_frame
@@ -125,16 +120,6 @@ func _befriend_by_hand() -> void:
 		await _wait(0.6)
 	await _wait(1.6)
 	await _save("10-joined")
-	_is_recording = false
-
-
-## Every fourth frame of 60 a second.
-func _record() -> void:
-	if not _is_recording:
-		return
-	_frame += 1
-	if _frame % 4 == 0:
-		root.get_texture().get_image().save_png(_folder.path_join("frame-%04d.png" % (_frame / 4)))
 
 
 func _begin(party: Array[CreatureInstance], opponents: Array[CreatureInstance], kind: BattleState.Kind) -> void:
@@ -168,5 +153,4 @@ func _key(code: Key, letter := 0) -> void:
 
 func _save(picture: String) -> void:
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))

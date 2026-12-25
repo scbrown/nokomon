@@ -3,7 +3,7 @@
 Brassleaf lies in the middle, Fernwood in the east and the farms in the west. All of it is open from
 the first minute, except where this page says something else.
 
-![Brassleaf, Fernwood and the dark Hollow from above](../../../../design/verification/world/map.png)
+![Brassleaf, Fernwood and the dark Hollow from above](https://scbrown.github.io/nokomon/shown/map.png)
 
 ## Brassleaf
 
@@ -22,14 +22,14 @@ table in front of the red house, and a dog that waits by the cold locomotive eve
 A mound under turf at the south edge of the town. Somebody lives in there who flees from
 warmth. No hint speaks of it.
 
-![The icehouse at the edge of the town](../../../../design/verification/icehouse/1-outside.png)
+![The icehouse at the edge of the town](https://scbrown.github.io/nokomon/shown/icehouse.png)
 
 ## The ice pond
 
 South of the town, dark and deep. The raft can be used only by somebody whose familiar swims.
 On the other side a stone stands in the water. Come back in the evening when you have read it.
 
-![The raft on the pond](../../../../design/verification/swimming/9-pulling-over.png)
+![Moving picture: the familiar swims away from a jetty with a line. Then the player stands on a raft and pulls themselves over the dark pond by hand](https://scbrown.github.io/nokomon/shown/raft.gif)
 
 ## Fernwood
 
@@ -42,7 +42,7 @@ one is the old path of the herd. In the east lies the choked pool.
 - **Thick bushes** in the south. Tracks in the morning lead to who sleeps behind them.
 - **Four stones** in a row on the lower path. They are warm.
 
-![The den under the stump, with drawings on the wall](../../../../design/verification/burrow/11-den.png)
+![The den under the stump, with drawings on the wall](https://scbrown.github.io/nokomon/shown/den.png)
 
 ## The old graves and the fen
 
@@ -54,14 +54,16 @@ There is no way over the fen by day, and only one at dusk.
 It is too dark to enter until the familiar glows. Antlermoth stands before the spring at its far end. In the north a line
 leads over a cleft, but only between evening and morning, when the air rises.
 
-![Antlermoth in the Hollow, in the light of the familiar](../../../../design/verification/encounters/guardian-1-on-watch.png)
+![Antlermoth in the Hollow, in the light of the familiar](https://scbrown.github.io/nokomon/shown/hollow.png)
+
+![Moving picture: in the evening the familiar glides over a black cleft with a line, and the player walks after it, one line under the boots and one in the hands](https://scbrown.github.io/nokomon/shown/cleft.gif)
 
 ## The farms
 
 West of the town: barley, a windmill, an orchard, and a railway bank that cuts the old path in
 two. The hay beside the barn is a place to rest.
 
-![The farms from above, with the way through the bank opened](../../../../design/verification/farms/map-open.png)
+![The farms from above, with the way through the bank opened](https://scbrown.github.io/nokomon/shown/farms-open.png)
 
 Four landmarks have something to tell: the windmill, the old path itself, a split oak and a ring of
 mushrooms. Behind the slag heap in the south somebody is drinking.

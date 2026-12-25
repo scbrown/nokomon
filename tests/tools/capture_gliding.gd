@@ -8,6 +8,7 @@ extends SceneTree
 ## side. With a second folder it also saves every fourth frame of a crossing, for a recording.
 ## Nothing is drawn between the pictures, so that it is quick without a graphics card.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Lesson := preload("res://src/world/features/air_lesson.gd")
 const FRAME_EVERY := 4
 const SPECIES := &"galewit"
@@ -25,14 +26,15 @@ var _lesson: WorldFeature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
-	var part := OS.get_cmdline_user_args()[1]
-	if OS.get_cmdline_user_args().size() > 2:
-		_frames = OS.get_cmdline_user_args()[2]
+	_folder = DrawSeldom.words()[0]
+	var part := DrawSeldom.words()[1]
+	if DrawSeldom.words().size() > 2:
+		_frames = DrawSeldom.words()[2]
 	_saves = DirAccess.create_temp("nokomon_capture_gliding")
 	root.size = Vector2i(1280, 720)
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -48,7 +50,6 @@ func _run() -> void:
 	_main.world._camera.position_smoothing_enabled = false
 	_familiar = _main.world.get_node("Familiar")
 	_lesson = _main.world.get_node("AirLesson")
-	RenderingServer.render_loop_enabled = false
 	physics_frame.connect(_record)
 	match part:
 		"before":
@@ -288,12 +289,9 @@ func _wait(seconds: float) -> void:
 
 func _save(picture: String) -> void:
 	await process_frame
-	RenderingServer.render_loop_enabled = true
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
-	RenderingServer.render_loop_enabled = false
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

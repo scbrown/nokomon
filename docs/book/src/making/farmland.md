@@ -5,7 +5,7 @@ migration route through farmland" as one of its dilemmas; this page only settles
 pictures for it. The map is in [The farms](farms.md); the choice itself comes later. **Everything here is
 a proposal** and the owner may change it.
 
-![The sample, field sown and embankment closed](../../../../design/verification/farmland/map-closed.png)
+![The sample, field sown and embankment closed](https://scbrown.github.io/nokomon/shown/farmland-sample.png)
 
 ## What the place tells
 

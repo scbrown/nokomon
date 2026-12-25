@@ -1,26 +1,30 @@
 extends SceneTree
 ## Capture the controls and the prompts in the running game, on a phone and in a
 ## window, into an existing folder:
-## godot --path . --script tests/tools/capture_controls.gd -- /tmp/pictures
+## godot --path . --script tests/tools/capture_controls.gd -- /tmp/pictures [1280x720]
 ##
 ## Main is not the current scene here, so no save file is touched.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const SIZES: Array[Vector2i] = [Vector2i(640, 360), Vector2i(1280, 720)]
 
 var _folder := ""
-var _result := OK
 var _size := ""
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("capture")
 
 
 func capture() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
+	var sizes := DrawSeldom.words().slice(1)
 	for size in SIZES:
-		root.size = size
 		_size = "%dx%d" % [size.x, size.y]
+		if not sizes.is_empty() and _size not in sizes:
+			continue
+		root.size = size
 		var main: Main = load("res://src/main/main.tscn").instantiate()
 		main.session.world_state.set_fact(&"familiar_name", "Wick")
 		root.add_child(main)
@@ -64,7 +68,7 @@ func capture() -> void:
 			await process_frame
 		await _save("touch-battle")
 		main.free()
-	quit(_result)
+	quit()
 
 
 func _open_satchel(main: Main, device: String) -> void:
@@ -94,8 +98,4 @@ func _touch(at: Vector2, pressed: bool, drag := false) -> void:
 func _save(picture: String) -> void:
 	for _i in 6:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	var path := _folder.path_join("%s-%s.png" % [picture, _size])
-	var saved := root.get_texture().get_image().save_png(path)
-	if saved != OK:
-		_result = saved
+	await DrawSeldom.save(self, _folder.path_join("%s-%s.png" % [picture, _size]))

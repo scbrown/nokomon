@@ -5,6 +5,7 @@ extends SceneTree
 ##
 ##     godot --path . --script res://tests/tools/capture_handheld.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const SIZE := Vector2i(1280, 800)
 
 var _folder: String
@@ -12,11 +13,12 @@ var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	root.size = SIZE
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
@@ -34,7 +36,7 @@ func _run() -> void:
 		_main.world.set_player_input_enabled(false)
 		var naming := NamingBox.new()
 		_main.dialogue.get_parent().add_child(naming)
-		naming.ask("What will you call it?", "Wick", DialogueBox.FAMILIAR)
+		naming.ask("What will you call it?", "Wick", _main.session.familiar.portrait())
 		await _save("naming-" + kind)
 		naming.free()
 		_main.world.set_player_input_enabled(true)
@@ -71,5 +73,4 @@ func _run() -> void:
 func _save(name: String) -> void:
 	for frame in 12:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(name + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(name + ".png"))

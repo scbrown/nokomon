@@ -3,16 +3,19 @@ extends SceneTree
 ##
 ##     godot --path . --resolution 1280x720 --script res://tests/tools/capture_clinic_walk.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 var _folder: String
 var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
@@ -89,8 +92,7 @@ func _physics(frames: int) -> void:
 func _save(picture: String) -> void:
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

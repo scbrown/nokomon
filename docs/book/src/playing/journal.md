@@ -2,7 +2,7 @@
 
 It lies in the satchel among the tools. Choose *Use*.
 
-![A full page of the journal, about Mossling](../../../../design/verification/journal/full-02-mossling.png)
+![A full page of the journal, about Mossling](https://scbrown.github.io/nokomon/shown/journal.png)
 
 Every creature has two pages, and they fill in different ways:
 

@@ -15,7 +15,7 @@ Behind Antlermoth is an old sluice. The spring is enough for one place.
 
 | Water for the town | Water for the pool |
 | --- | --- |
-| ![The mill wheel turns and the garden is green](../../../../design/verification/menus/7-closing-town-brassleaf.png) | ![The pool is full and a Mirewarden sits at its edge](../../../../design/verification/menus/8-closing-pool-pool.png) |
+| ![The mill wheel turns and the garden is green](https://scbrown.github.io/nokomon/shown/water-town.png) | ![The pool is full and a Mirewarden sits at its edge](https://scbrown.github.io/nokomon/shown/water-pool.png) |
 
 ## The old path
 
@@ -34,7 +34,9 @@ is not the right answer either. [Why](../making/old-path.md).
 
 | The path is open | A lane |
 | --- | --- |
-| ![The herd in the open field at dusk](../../../../design/verification/old-path/herd-through-dusk.png) | ![The herd between two fields at dusk](../../../../design/verification/old-path/herd-lane-dusk.png) |
+| ![The herd in the open field at dusk](https://scbrown.github.io/nokomon/shown/herd-through.png) | ![The herd between two fields at dusk](https://scbrown.github.io/nokomon/shown/herd-lane.png) |
+
+![Moving picture: at dusk one deer after the other comes through an arch in the railway bank, and the player looks on](https://scbrown.github.io/nokomon/shown/herd.gif)
 
 ## Who thinks what of it
 

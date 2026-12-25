@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## With names after the folder, only these pictures.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const VIEW := Vector2i(1280, 720)
 ## Where the player stands, whether the field is sown and the embankment open.
 const SHOTS := {
@@ -26,16 +27,17 @@ const MAPS := {"map-closed": [true, false], "map-open": [false, true]}
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var words := OS.get_cmdline_user_args()
+	var words := DrawSeldom.words()
 	var sample: FarmSample = load("res://tests/farmland/farm_sample.tscn").instantiate()
 	root.add_child(sample)
 	sample.player.input_enabled = false
 	for shot: String in SHOTS:
-		if words.size() > 1 and shot not in words:
+		if not DrawSeldom.wants(shot) or words.size() > 1 and shot not in words:
 			continue
 		root.size = VIEW
 		sample.show_state(SHOTS[shot][1], SHOTS[shot][2])
@@ -47,7 +49,7 @@ func _run() -> void:
 	# One source pixel to a pixel; the size of the world would be three times that.
 	var whole := FarmSample.TILES * 32
 	for map: String in MAPS:
-		if words.size() > 1 and map not in words:
+		if not DrawSeldom.wants(map) or words.size() > 1 and map not in words:
 			continue
 		sample.show_state(MAPS[map][0], MAPS[map][1])
 		sample.player.position = FarmSample.PLAYER_START
@@ -59,7 +61,7 @@ func _run() -> void:
 		await _save(words[0].path_join(map + ".png"))
 	sample.free()
 	for place: String in NEIGHBORS:
-		if words.size() > 1 and place not in words:
+		if not DrawSeldom.wants(place) or words.size() > 1 and place not in words:
 			continue
 		root.size = VIEW
 		root.content_scale_size = VIEW
@@ -84,5 +86,4 @@ func _save_sails(mill: AnimatedSprite2D, folder: String) -> void:
 func _save(path: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(path)
+	await DrawSeldom.save(self, path)

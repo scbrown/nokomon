@@ -2,38 +2,50 @@ extends SceneTree
 ## Saves pictures of the Field Journal while it is empty, half full and full, into
 ## an existing folder:
 ##
-##     godot --path . --script res://tests/tools/capture_journal.gd -- <folder> 1280 720
+##     godot --path . --script res://tests/tools/capture_journal.gd -- <folder> 1280 720 [part ...]
 ##
+## The parts are writing, empty, half, travelled, hours and full.
 ## Main is not the current scene here, so no save is touched.
+
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 
 var _folder: String
 var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
 	root.size = Vector2i(int(args[1]), int(args[2]))
-	var species := FieldJournal.pages()
-	await _begin()
+	var parts := args.slice(3)
+	for part: String in ["writing", "empty", "half", "travelled", "hours", "full"]:
+		if parts.is_empty() or part in parts:
+			await _begin()
+			await call("_" + part)
+			_main.free()
+	quit()
+
+
+func _writing() -> void:
 	_main.world._camera.position_smoothing_enabled = false
 	_main.world.player.position = _main.world.creature_named("Mossling").feet() - Vector2(180, 0)
 	await create_timer(2.4).timeout
 	await _save("writing")
-	_main.free()
 
-	await _begin()
+
+func _empty() -> void:
 	await _open()
 	await _save("empty-1-first-page")
 	await _page_of(&"cindervole", "empty-2-unseen")
 	await _page_of(&"", "empty-3-decisions")
-	_main.free()
 
-	await _begin()
+
+func _half() -> void:
 	for id: StringName in [&"mossling", &"srmimilghel", &"cindervole", &"gloamoth"]:
 		_see(id)
 	_befriend(&"mossling", ["Moss"])
@@ -48,19 +60,19 @@ func _run() -> void:
 	await _page_of(&"gloamoth", "half-4-only-seen")
 	await _page_of(&"kilnvole", "half-5-unseen")
 	await _page_of(&"", "half-6-decisions")
-	_main.free()
 
-	# Nobody here has been in a battle.
-	await _begin()
+
+## Nobody here has been in a battle.
+func _travelled() -> void:
 	_see(&"mossling")
 	_befriend(&"mossling", ["Moss"])
 	_main.session.journal.note_watched(&"mossling")
 	_main.session.journal.note_travel(_main.session.party, FieldJournal.TRAVEL_SECONDS)
 	await _open()
 	await _page_of(&"mossling", "travelled")
-	_main.free()
 
-	await _begin()
+
+func _hours() -> void:
 	_see(&"cindervole")
 	_main.session.journal.note_hour(&"cindervole", "asleep")
 	_main.session.journal.note_hour(&"cindervole", "shelters")
@@ -70,9 +82,10 @@ func _run() -> void:
 	await _open()
 	await _page_of(&"cindervole", "hours-1-asleep-and-in-the-rain")
 	await _page_of(&"gloamoth", "hours-2-gentle-at-night")
-	_main.free()
 
-	await _begin()
+
+func _full() -> void:
+	var species := FieldJournal.pages()
 	for definition in species:
 		_see(definition.id)
 		_battle(definition.id)
@@ -84,10 +97,8 @@ func _run() -> void:
 	_main.session.world_state.set_fact(&"water_goes_to", "pool")
 	await _open()
 	for index in species.size():
-		await _page_of(species[index].id, "full-%02d-%s" % [index + 1, species[index].id])
-	await _page_of(&"", "full-%02d-decisions" % (species.size() + 1))
-	_main.free()
-	quit()
+		await _page_of(species[index].id, "full-" + species[index].id)
+	await _page_of(&"", "full-decisions")
 
 
 func _begin() -> void:
@@ -147,7 +158,4 @@ func _page_of(species: StringName, picture_name: String) -> void:
 
 
 func _save(picture_name: String) -> void:
-	await RenderingServer.frame_post_draw
-	var error := root.get_texture().get_image().save_png(_folder.path_join(picture_name + ".png"))
-	if error != OK:
-		push_error("Cannot save %s" % picture_name)
+	await DrawSeldom.save(self, _folder.path_join(picture_name + ".png"))

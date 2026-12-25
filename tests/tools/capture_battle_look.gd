@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## "film" plays one turn against the guardian for --write-movie turn.avi --fixed-fps 20.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const PLACES := {"town": Vector2(1000, 500), "forest": Vector2(1360, 740), "hollow": Vector2(2350, 512)}
 ## Events as the engine sends them, shown on the side they happen to.
 const EVENTS: Array[Array] = [
@@ -28,11 +29,12 @@ var _screen: BattleScreen
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
@@ -188,6 +190,5 @@ func _save(picture: String) -> void:
 	paused = true
 	for frame in 2:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 	paused = false
