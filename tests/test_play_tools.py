@@ -64,5 +64,24 @@ class Hosts(unittest.TestCase):
         caught.exception.close()
 
 
+class Places(unittest.TestCase):
+    """The game draws its interface in whole screen pixels, so a page a little smaller than the
+    one the places were measured in can have a much smaller interface."""
+
+    def test_the_phones_of_the_places_have_half_a_page_pixel_for_a_unit(self):
+        for width, height in play_page.SIZES.values():
+            self.assertEqual(play_page.unit(width, height, 2), 0.5)
+
+    def test_safari_on_an_iphone_has_four_ninths(self):
+        # 393 x 659 at three screen pixels: 1.54 units go to a pixel, and then 4/3.
+        self.assertAlmostEqual(play_page.unit(393, 659, 3), 4 / 9)
+        self.assertAlmostEqual(play_page.unit(734, 343, 3), 4 / 9)
+
+    def test_a_small_window_keeps_its_own_size_or_half_of_it(self):
+        self.assertAlmostEqual(play_page.unit(780, 340, 2), 340 / 720)
+        self.assertEqual(play_page.unit(400, 720, 1), 0.5)
+        self.assertAlmostEqual(play_page.unit(1600, 900, 1), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
