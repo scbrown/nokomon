@@ -5,11 +5,14 @@ extends Node
 ## address of its own origin: then a report is sent there as application/json. Without
 ## that line nothing is sent and no request is made; the player keeps the report as a file.
 ##
-## The answer is read, not only its number: only a 2xx whose JSON says the report was kept is
-## a thank-you. "blocked" kept nothing and has a reply for the player, who may send the report
-## again without words. 400, 411, 413 and 415 never take it, so it is offered as a file. Any
-## other answer, a redirect or one that cannot be understood, keeps it waiting in the browser,
-## at most KEPT of them, and it goes at the next start.
+## The answer is read, not only its number. The page answers, and the book's answer table
+## (making/bug-reports.md) names the same pairs:
+##   201 {"status": "received"}: stored, also for a repeat of an id it has stored. A thank-you.
+##   200 {"status": "blocked", "reply": TEXT}: nothing stored; the player sees the reply and
+##   may send the report again without words.
+##   400, 411, 413, 415 {"error": TEXT}: never taken, so it is offered as a file.
+## Any other pair, a redirect or an answer that cannot be understood keeps it waiting in the
+## browser, at most KEPT of them, and it goes at the next start.
 
 ## KEPT: thanked for. BLOCKED: refused with a reply, nothing kept. REFUSED: never taken.
 ## WAITS: not confirmed, tried again at the next start.
@@ -28,6 +31,12 @@ const REFUSED_TELL := "The page does not take this report. Save it as a file ins
 const NEVER: Array[int] = [400, 411, 413, 415]
 ## A longer answer is not read, and so not understood.
 const MOST_ANSWER_BYTES := 4096
+## The one status and word that confirm a report was stored.
+const STORED_STATUS := 201
+const STORED_WORD := "received"
+## The one status and word of a report refused for its words, with a reply.
+const BLOCKED_STATUS := 200
+const BLOCKED_WORD := "blocked"
 
 ## Sends a report and returns its answer, {"status": int, "body": String}, status 0 for none:
 ## (url, text) -> Dictionary, awaited. A test replaces it to see every request that would leave.
@@ -97,13 +106,12 @@ static func answer(status: int, body: String) -> Dictionary:
 	var said: Variant = JSON.parse_string(body)
 	if not said is Dictionary or not said.get("status") is String:
 		return {"outcome": Outcome.WAITS, "reply": ""}
-	match said.status:
-		"kept":
-			return {"outcome": Outcome.KEPT, "reply": ""}
-		"blocked":
-			var reply: Variant = said.get("reply")
-			if reply is String and not plain(reply).strip_edges().is_empty():
-				return {"outcome": Outcome.BLOCKED, "reply": plain(reply).strip_edges()}
+	if status == STORED_STATUS and said.status == STORED_WORD:
+		return {"outcome": Outcome.KEPT, "reply": ""}
+	if status == BLOCKED_STATUS and said.status == BLOCKED_WORD:
+		var reply: Variant = said.get("reply")
+		if reply is String and not plain(reply).strip_edges().is_empty():
+			return {"outcome": Outcome.BLOCKED, "reply": plain(reply).strip_edges()}
 	return {"outcome": Outcome.WAITS, "reply": ""}
 
 

@@ -92,10 +92,12 @@ The game reads the answer, at most 4096 bytes of JSON, as plain text and never a
 
 | Answer | What the player sees | The report |
 | --- | --- | --- |
-| 2xx `{"status": "kept"}` | "Thank you, it is written down." | kept by the page |
-| 2xx `{"status": "blocked", "reply": "..."}` | the reply in full, *Send without the Words* beside *Back to the Game* | nothing was kept; sent again only without the words, with a new `id` |
-| 400, 411, 413, 415 | that the page does not take it, and *Save as a File* | never sent again |
-| anything else: 409, 429, 503, a redirect, no answer, a 2xx that cannot be understood | that it goes at the next start | waits in the browser, at most five, and goes at the next start |
+| 201 `{"status": "received"}`, also for a repeat of an `id` that is stored | "Thank you, it is written down." | stored by the page |
+| 200 `{"status": "blocked", "reply": "..."}` | the reply in full, *Send without the Words* beside *Back to the Game* | nothing was stored; sent again only without the words, with a new `id` |
+| 400, 411, 413, 415 `{"error": "..."}` | that the page does not take it, and *Save as a File* | never sent again |
+| any other pair: 409, 429, 503 `{"error": "..."}`, a redirect, no answer, `received` with another status than 201, `blocked` with another than 200, a body that cannot be understood | that it goes at the next start | waits in the browser, at most five, and goes at the next start |
+
+These are the answers of the receiving side, in one place; `ReportSending` names the same pairs.
 
 A report that waited gets its answer at that next start, and the player sees a blocked reply or
 the offer of the file then, in the same window.

@@ -12,7 +12,8 @@ const WIDE := Vector2i(1280, 720)
 const PHONE := Vector2i(390, 844)
 ## What a step of the ring may cost, here and in the book.
 const MOST_MICROSECONDS := 25
-const KEPT_ANSWER := '{"status": "kept"}'
+## What the page answers when it stored a report, also for a repeat of an id it has stored.
+const KEPT_ANSWER := '{"status": "received"}'
 const REPLY := "These words cannot be kept: they name a person. Nothing was written down. You can send the report again without your words, and it will help all the same."
 
 var failures := 0
@@ -35,6 +36,7 @@ func _run() -> void:
 	await _test_waiting_reports()
 	_test_answers()
 	await _test_answers_when_sent()
+	await _test_a_repeat_lets_the_report_go()
 	await _test_no_redirect()
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
@@ -132,7 +134,7 @@ func _test_nothing_leaves_without_the_line() -> void:
 	var requests := []
 	sending.post = func(url: String, text: String) -> Dictionary:
 		requests.append([url, text])
-		return {"status": 200, "body": '{"status": "kept"}'}
+		return {"status": 201, "body": KEPT_ANSWER}
 	root.add_child(sending)
 	_expect(sending.address.is_empty(), "outside a browser there is no address")
 	_expect((await sending.send("{}", "0123456789abcdef0123456789abcdef")).is_empty(), "nothing is sent")
@@ -152,7 +154,7 @@ func _test_waiting_reports() -> void:
 	var requests := []
 	sending.post = func(url: String, text: String) -> Dictionary:
 		requests.append([url, text])
-		return {"status": answers[0], "body": '{"status": "kept"}'}
+		return {"status": answers[0], "body": KEPT_ANSWER}
 	root.add_child(sending)
 	sending.address = "https://play.example.org/reports"
 	_expect((await sending.send('{"a":1}', "aaaaaaaa")).tell == ReportSending.NOT_SENT, "a failure is told")
@@ -165,7 +167,22 @@ func _test_waiting_reports() -> void:
 	await sending.send_waiting()
 	_expect(requests.size() == ReportSending.KEPT and sending.waiting_count() == 0, "they go at the next start")
 	_expect(requests.all(func(request: Array) -> bool: return request[0] == sending.address), "to the page's own address")
-	_expect((await sending.send('{"a":2}', "cccccccc")).tell == ReportSending.SENT, "a 2xx that says it is kept thanks the player")
+	_expect((await sending.send('{"a":2}', "cccccccc")).tell == ReportSending.SENT, "a 201 that says received thanks the player")
+	sending.free()
+
+
+## A report that was stored but whose answer was lost waits and goes again; the page answers a
+## repeat of a stored id with 201 received too, and that lets the report go.
+func _test_a_repeat_lets_the_report_go() -> void:
+	var requests := []
+	var answers := [{"status": 201, "body": ""}, {"status": 201, "body": KEPT_ANSWER}]
+	var sending := _sending_with(answers, requests, "repeat")
+	var told: Dictionary = await sending.send('{"a":1}', "eeeeeeee")
+	_expect(told.outcome == ReportSending.Outcome.WAITS and told.tell == ReportSending.NOT_SENT, "a 201 with an empty body is not confirmed: %s" % [told])
+	_expect(sending.waiting_count() == 1, "and the report waits")
+	await sending.send_waiting()
+	_expect(requests.size() == 2 and requests[1][1] == requests[0][1], "the same report goes again: %d" % requests.size())
+	_expect(sending.waiting_count() == 0, "the repeat is answered 201 received, and it waits no more: %d" % sending.waiting_count())
 	sending.free()
 
 
@@ -383,9 +400,12 @@ func _test_answers() -> void:
 	_expect(blocked.reply == REPLY, "and has its reply in full: %s" % blocked.get("reply"))
 	var markup := ReportSending.answer(200, JSON.stringify({"status": "blocked", "reply": "[b]No[/b] <i>names</i>\u001b[2J\u0007."}))
 	_expect(markup.reply == "[b]No[/b] <i>names</i>[2J.", "a reply is plain text, without the signs a terminal or a page obeys: %s" % markup.get("reply"))
-	for status: int in [200, 201, 204]:
-		_expect(ReportSending.answer(status, KEPT_ANSWER).outcome == ReportSending.Outcome.KEPT, "%d that says kept is kept" % status)
-	for body: String in ["", "kept", "[1]", "<html>ok</html>", '{"status": 1}', '{"status": "blocked"}', " ".repeat(ReportSending.MOST_ANSWER_BYTES) + KEPT_ANSWER]:
+	_expect(ReportSending.answer(201, KEPT_ANSWER).outcome == ReportSending.Outcome.KEPT, "201 that says received is kept")
+	for status: int in [200, 202, 204]:
+		_expect(ReportSending.answer(status, KEPT_ANSWER).outcome == ReportSending.Outcome.WAITS, "%d that says received is not confirmed, and the report waits" % status)
+	for body: String in ["", '{"status": "kept"}', '{"status": "Received"}', '{"status": "blocked", "reply": "x"}']:
+		_expect(ReportSending.answer(201, body).outcome == ReportSending.Outcome.WAITS, "201 without received is not confirmed: %s" % body)
+	for body: String in ["", "kept", "[1]", "<html>ok</html>", '{"status": 1}', '{"status": "blocked"}', '{"status": "kept"}', " ".repeat(ReportSending.MOST_ANSWER_BYTES) + KEPT_ANSWER]:
 		_expect(ReportSending.answer(200, body).outcome == ReportSending.Outcome.WAITS, "an answer that cannot be understood is no thank-you, and the report waits: %s" % body.left(40))
 	for status: int in [400, 411, 413, 415]:
 		_expect(ReportSending.answer(status, "").outcome == ReportSending.Outcome.REFUSED, "%d never takes it" % status)
@@ -565,7 +585,7 @@ func _test_blocked_in_the_window() -> void:
 
 ## A report that waited and is blocked at the next start: the player sees the reply then.
 func _test_blocked_at_the_next_start() -> void:
-	var answers := [{"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}, {"status": 200, "body": KEPT_ANSWER}]
+	var answers := [{"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}, {"status": 201, "body": KEPT_ANSWER}]
 	var requests := []
 	_with_address(answers, requests)
 	var reporter := BugReporter.current
