@@ -33,6 +33,9 @@ static var describe := Callable()
 ## Returns the place of the touch pause button, which the small button stands below, or an
 ## empty Rect2 where there is none.
 static var touch_pause := Callable()
+## Returns whether a point lies on a control of touch, the ring or a button: (Vector2) -> bool.
+## A finger there walks or presses, and is not one of two held still.
+static var on_touch_control := Callable()
 ## Set by the replay tool: no window opens and nothing is recorded twice.
 static var is_replaying := false
 
@@ -58,6 +61,10 @@ var _typing_noted := false
 ## The fingers on the glass and where they came down, and since when two have been there.
 var _fingers: Dictionary[int, Vector2] = {}
 var _two_since := -1
+## The report text last sent or shown, which Send without the Words and Save use.
+var _last_text := ""
+## Answers of the page to reports that waited, for the player to see one after another.
+var _answers := []
 
 
 func _ready() -> void:
@@ -70,13 +77,14 @@ func _ready() -> void:
 	form = ReportForm.new()
 	form.send_requested.connect(_on_send)
 	form.save_requested.connect(_on_save)
+	form.send_without_words_requested.connect(_on_send_without_words)
 	form.closed.connect(_on_closed)
 	add_child(form)
 	_add_touch_button()
 	get_tree().node_added.connect(_on_node_added)
 	get_viewport().size_changed.connect(_on_size_changed)
 	if not is_replaying:
-		sending.send_waiting.call_deferred()
+		send_waiting.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -208,6 +216,8 @@ func _record(event: InputEvent) -> void:
 
 
 func _note_finger(index: int, at: Vector2, is_down: bool) -> void:
+	if is_down and on_touch_control.is_valid() and on_touch_control.call(at):
+		return
 	if is_down:
 		_fingers[index] = at
 	else:
@@ -241,12 +251,19 @@ func _on_node_added(node: Node) -> void:
 
 func _open() -> void:
 	_taken = _take()
+	_stand_still()
+	form.open(not sending.address.is_empty(), not _taken.picture.is_empty())
+
+
+## The tree stands still, and no finger holds anything down: a thumb on the ring would
+## otherwise walk on after the window closes, as its lift goes to the window.
+func _stand_still() -> void:
 	_fingers.clear()
 	_two_since = -1
+	get_tree().call_group(TouchControls.GROUP, &"let_go")
 	_focus_before = get_viewport().gui_get_focus_owner()
 	_was_paused = get_tree().paused
 	get_tree().paused = true
-	form.open(not sending.address.is_empty(), not _taken.picture.is_empty())
 
 
 ## Everything a report holds but the player's words, at this moment.
@@ -278,6 +295,7 @@ func _take() -> Dictionary:
 
 ## The report with the player's words, as one JSON text.
 func report_text(words: String) -> String:
+	_taken_id()
 	var parts := _taken.duplicate()
 	parts["words"] = words
 	return JSON.stringify(ReportFormat.make(parts))
@@ -323,15 +341,68 @@ static func _new_game() -> Dictionary:
 
 
 func _on_send(words: String) -> void:
-	var text := report_text(words)
+	await _send(report_text(words), _taken_id())
+
+
+## The same report again, with no words and a new id: the page blocked the words.
+func _on_send_without_words() -> void:
+	var report: Variant = JSON.parse_string(_last_text)
+	if not report is Dictionary:
+		form.tell(ReportSending.NOT_KEPT)
+		return
+	report["words"] = ""
+	report["id"] = ReportFormat.new_id()
+	await _send(JSON.stringify(report), report.id)
+
+
+func _send(text: String, id: String) -> void:
+	_last_text = text
 	form.send_button.disabled = true
+	form.without_words_button.disabled = true
 	form.tell("Sending...")
-	form.tell(await sending.send(text, _taken_id()))
+	var told: Dictionary = await sending.send(text, id)
+	if not form.visible:
+		return
 	form.send_button.disabled = false
+	form.without_words_button.disabled = false
+	match told.get("outcome"):
+		ReportSending.Outcome.KEPT:
+			form.show_kept()
+		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED:
+			form.show_answer(told.outcome, told.reply)
+		_:
+			form.tell(told.get("tell", ""))
 
 
+## In the answer to a report, Save keeps that report; otherwise the one of this moment.
 func _on_save(words: String) -> void:
+	if _taken.is_empty() and not _last_text.is_empty():
+		form.tell(sending.save_file(_last_text, _id_of(_last_text)))
+		return
 	form.tell(sending.save_file(report_text(words), _taken_id()))
+
+
+static func _id_of(text: String) -> String:
+	var report: Variant = JSON.parse_string(text)
+	var id: Variant = report.get("id") if report is Dictionary else null
+	return id if id is String and id.is_valid_hex_number() else "report"
+
+
+## Sends the reports that wait from before. Those the page blocked or will never take open the
+## window with its answer, one after another.
+func send_waiting() -> void:
+	_answers.append_array(await sending.send_waiting())
+	_show_next_answer()
+
+
+func _show_next_answer() -> void:
+	if _answers.is_empty() or form.visible or is_replaying:
+		return
+	var answered: Dictionary = _answers.pop_front()
+	_taken = {}
+	_last_text = answered.text
+	_stand_still()
+	form.open_answer(answered.outcome, answered.reply)
 
 
 func _taken_id() -> String:
@@ -342,12 +413,14 @@ func _taken_id() -> String:
 
 func _on_closed() -> void:
 	_taken = {}
+	_last_text = ""
 	get_tree().paused = _was_paused
 	if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
 		_focus_before.grab_focus()
 	_focus_before = null
 	# The key that closed the window does nothing in the game.
 	HeldKeys.let_go_first()
+	_show_next_answer.call_deferred()
 
 
 # --- By touch ---

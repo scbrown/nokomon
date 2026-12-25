@@ -56,33 +56,49 @@ player gave in the game, as they stand in the save.
 | `battle` | `move` and its ID, `switch` and a party place, `offer`, `withdraw` | a choice in a battle, as `BattleState` takes it |
 
 The ring (`ReportRing`) keeps 8192 steps in packed arrays, the steps since the start and at least the
-last two minutes; a stick that moves many times is one press. A step costs under a microsecond and
-the ring does not grow (`tests/test_bug_report.gd` measures both).
+last two minutes; a stick that moves many times is one press. A step costs about a microsecond
+(0.6 to 1.2 µs measured on a laptop) and the ring does not grow; `tests/test_bug_report.gd` measures
+both and allows at most 25 µs a step, room for a slow phone or a busy machine.
 
 ## In the game
 
 `BugReporter` is an autoload: a layer above all others and the last node under the root, so it hears
 every press before anything else, whatever has the focus. F8, Back on a gamepad, *Something Is
 Wrong* in the pause menu, and for touch a small **!** and two fingers held still for 90 ticks open it.
+A finger on the ring or on a button of touch does not count as held still: a thumb that walks and
+another that presses or rests open nothing, however long.
 The **!** shows only beside the pause button of touch, so only while the player may walk, and there it
 covers nothing (left of it when wide, below it upright; at least 44 points for a finger). Every other
 screen fills the window, so there the two fingers do it. At the press it
 takes the state and the picture, before its own window is drawn; then the tree stands still
-(`InputGuard` leaves it so), and when the window closes everything goes on, the focus too.
+(`InputGuard` leaves it so) and the controls of touch let go of every finger, so that nobody walks
+on; when the window closes everything goes on, the focus too.
 `Main` tells it the start points, the battle choices (from `BattleScreen`'s own signal) and what the
 game looks like now; the battle screen itself is not changed.
 
-The commit comes from `res://commit.txt` in a build that has one, else from git in a checkout,
-else it is empty. No build writes `commit.txt` yet.
+The commit comes from `res://commit.txt`, which `scripts/build_game.sh` puts into every game file it
+builds (it lies in the project only while the game is exported); a game run from a checkout asks
+git; else it is empty.
 
 ## Where it goes
 
 Only when the page that serves the game has
 `<meta name="nokomon-reports" content="/some/path">` and the path is of the page's own origin
 (`ReportSending.resolve` refuses every other address, `//host` and `https://other` alike) is a
-report sent there, with POST as `application/json`. A 2xx thanks the player. On failure up to five
-reports wait in the browser and go at the next start; the player can still save the file. Without
-that line nothing is sent and no request leaves.
+report sent there, with POST as `application/json`. A redirect is not followed. Without that line
+nothing is sent and no request leaves.
+
+The game reads the answer, at most 4096 bytes of JSON, as plain text and never as markup:
+
+| Answer | What the player sees | The report |
+| --- | --- | --- |
+| 2xx `{"status": "kept"}` | "Thank you, it is written down." | kept by the page |
+| 2xx `{"status": "blocked", "reply": "..."}` | the reply in full, *Send without the Words* beside *Back to the Game* | nothing was kept; sent again only without the words, with a new `id` |
+| 400, 411, 413, 415 | that the page does not take it, and *Save as a File* | never sent again |
+| anything else: 409, 429, 503, a redirect, no answer, a 2xx that cannot be understood | that it goes at the next start | waits in the browser, at most five, and goes at the next start |
+
+A report that waited gets its answer at that next start, and the player sees a blocked reply or
+the offer of the file then, in the same window.
 
 ## Replay
 
@@ -92,7 +108,10 @@ tools/replay/nokomon-replay report.json out --window
 ```
 
 See `tools/replay/README.md`. The replay checks the report as data from outside (`ReportFormat.check`:
-type, size and known IDs; nothing in it is loaded as code, a path or a resource), says whether its
+type, size and known IDs; the picture's size from its PNG header before it is unpacked, at most 4096 ×
+4096 pixels; ticks of at most a year, and steps at most a day of play after the start; nothing in it is
+loaded as code, a path or a resource). Letters in it that would steer a terminal are written as escapes
+such as `\u001b`, and of the files in the folder for the results only its own are replaced. It says whether its
 commit is the checkout's, and writes the state before, the steps, the state after, a comparison with
 `now` (the same, or where it differs first), the picture and the engine's errors. A report that
 began with a battle is replayed in `BattleState` alone, choice by choice, and ends with the same HP,

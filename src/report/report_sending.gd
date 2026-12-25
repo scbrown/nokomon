@@ -5,8 +5,15 @@ extends Node
 ## address of its own origin: then a report is sent there as application/json. Without
 ## that line nothing is sent and no request is made; the player keeps the report as a file.
 ##
-## A report that could not be sent waits in the browser, at most KEPT of them, and goes at
-## the next start.
+## The answer is read, not only its number: only a 2xx whose JSON says the report was kept is
+## a thank-you. "blocked" kept nothing and has a reply for the player, who may send the report
+## again without words. 400, 411, 413 and 415 never take it, so it is offered as a file. Any
+## other answer, a redirect or one that cannot be understood, keeps it waiting in the browser,
+## at most KEPT of them, and it goes at the next start.
+
+## KEPT: thanked for. BLOCKED: refused with a reply, nothing kept. REFUSED: never taken.
+## WAITS: not confirmed, tried again at the next start.
+enum Outcome { KEPT, BLOCKED, REFUSED, WAITS }
 
 const META := "nokomon-reports"
 const FOLDER := "user://reports"
@@ -15,9 +22,15 @@ const KEPT := 5
 const SENT := "Thank you, it is written down."
 const NOT_SENT := "It could not be sent now. It is kept and goes at the next start, or save it as a file."
 const NOT_KEPT := "The report could not be kept."
+const BLOCKED_TELL := "Nothing was written down."
+const REFUSED_TELL := "The page does not take this report. Save it as a file instead."
+## Statuses that will never take the report, however often it is sent.
+const NEVER: Array[int] = [400, 411, 413, 415]
+## A longer answer is not read, and so not understood.
+const MOST_ANSWER_BYTES := 4096
 
-## Sends a report and returns the HTTP status, 0 for no answer: (url, text) -> int, awaited.
-## A test replaces it to see every request that would leave.
+## Sends a report and returns its answer, {"status": int, "body": String}, status 0 for none:
+## (url, text) -> Dictionary, awaited. A test replaces it to see every request that would leave.
 var post := _post
 ## The address reports go to, or empty. Read once, at the start.
 var address := ""
@@ -75,27 +88,76 @@ static func _is_plain(text: String) -> bool:
 	return true
 
 
-## Sends the report, or keeps it to send later. What to tell the player.
-func send(text: String, id: String) -> String:
-	if address.is_empty():
-		return ""
-	var status: int = await post.call(address, text)
-	if status >= 200 and status < 300:
-		return SENT
-	keep_waiting(text, id)
-	return NOT_SENT
+## What an answer means: {"outcome": Outcome, "reply": String}, the reply only when blocked.
+static func answer(status: int, body: String) -> Dictionary:
+	if status in NEVER:
+		return {"outcome": Outcome.REFUSED, "reply": ""}
+	if status < 200 or status >= 300 or body.to_utf8_buffer().size() > MOST_ANSWER_BYTES:
+		return {"outcome": Outcome.WAITS, "reply": ""}
+	var said: Variant = JSON.parse_string(body)
+	if not said is Dictionary or not said.get("status") is String:
+		return {"outcome": Outcome.WAITS, "reply": ""}
+	match said.status:
+		"kept":
+			return {"outcome": Outcome.KEPT, "reply": ""}
+		"blocked":
+			var reply: Variant = said.get("reply")
+			if reply is String and not plain(reply).strip_edges().is_empty():
+				return {"outcome": Outcome.BLOCKED, "reply": plain(reply).strip_edges()}
+	return {"outcome": Outcome.WAITS, "reply": ""}
 
 
-## Sends whatever waits from before. Nothing happens without an address.
-func send_waiting() -> void:
+## The text without the letters that steer a terminal or turn the text: the C0 and C1 controls
+## but the new line, and the marks of direction. A Label shows the rest as it is, never as markup.
+static func plain(text: String) -> String:
+	var result := ""
+	for letter in text:
+		var code := letter.unicode_at(0)
+		if (code < 32 and letter != "\n") or (code >= 127 and code < 160) or (code >= 0x202a and code <= 0x202e) or (code >= 0x2066 and code <= 0x2069):
+			continue
+		result += letter
+	return result
+
+
+## Sends the report, or keeps it to send later: {"outcome", "reply", "tell"}, with what to tell
+## the player. Empty without an address.
+func send(text: String, id: String) -> Dictionary:
 	if address.is_empty():
-		return
+		return {}
+	var answered: Dictionary = await post.call(address, text)
+	var meant := answer(int(answered.get("status", 0)), String(answered.get("body", "")))
+	match meant.outcome:
+		Outcome.KEPT:
+			meant["tell"] = SENT
+		Outcome.BLOCKED:
+			meant["tell"] = BLOCKED_TELL
+		Outcome.REFUSED:
+			meant["tell"] = REFUSED_TELL
+		_:
+			keep_waiting(text, id)
+			meant["tell"] = NOT_SENT
+	return meant
+
+
+## Sends whatever waits from before. Nothing happens without an address. Returns the answers
+## the player has to see, {"outcome", "reply", "text"}: those blocked and those never taken.
+## Neither waits any longer.
+func send_waiting() -> Array:
+	var to_see := []
+	if address.is_empty():
+		return to_see
 	for file in _waiting_files():
 		var path := waiting.path_join(file)
 		var text := FileAccess.get_file_as_string(path)
-		var status: int = await post.call(address, text)
-		if status >= 200 and status < 300:
-			DirAccess.remove_absolute(path)
+		var answered: Dictionary = await post.call(address, text)
+		var meant := answer(int(answered.get("status", 0)), String(answered.get("body", "")))
+		if meant.outcome == Outcome.WAITS:
+			continue
+		DirAccess.remove_absolute(path)
+		if meant.outcome != Outcome.KEPT:
+			meant["text"] = text
+			to_see.append(meant)
+	return to_see
 
 
 func keep_waiting(text: String, id: String) -> void:
@@ -140,16 +202,22 @@ func save_file(text: String, id: String) -> String:
 	return "The report is kept in the folder %s, as %s." % [ProjectSettings.globalize_path(folder), name]
 
 
-func _post(url: String, text: String) -> int:
+## A redirect is not followed: the report goes to the page's own address and nowhere else, and
+## an answer that sends it on is no thank-you. A longer answer than is read is none.
+func _post(url: String, text: String) -> Dictionary:
 	var request := HTTPRequest.new()
 	request.timeout = 20.0
+	request.max_redirects = 0
+	request.body_size_limit = MOST_ANSWER_BYTES
 	add_child(request)
 	if request.request(url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, text) != OK:
 		request.queue_free()
-		return 0
-	var answer: Array = await request.request_completed
+		return {"status": 0, "body": ""}
+	var answered: Array = await request.request_completed
 	request.queue_free()
-	return answer[1] if answer[0] == HTTPRequest.RESULT_SUCCESS else 0
+	if answered[0] != HTTPRequest.RESULT_SUCCESS:
+		return {"status": 0, "body": ""}
+	return {"status": answered[1], "body": (answered[3] as PackedByteArray).get_string_from_utf8()}
 
 
 func _meta_content() -> String:

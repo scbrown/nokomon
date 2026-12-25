@@ -33,6 +33,7 @@ func _run() -> void:
 	await _test_battle_replays()
 	await _test_old_save_replays()
 	_test_refused()
+	_test_hostile()
 	_temporary = null
 	print("replay: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -164,6 +165,71 @@ func _test_refused() -> void:
 		var replayed := _replay(name)
 		_expect(replayed.status == 2 and replayed.output.contains("refused"), "%s is refused: %s" % [name, replayed.output.right(200)])
 		_expect(not FileAccess.file_exists(_out(name).path_join("after.json")), "%s is not replayed" % name)
+
+
+## A hostile report: a picture that would be huge once unpacked, a step so far away that the
+## replay would never end, words and log lines that would steer a terminal, and a folder for
+## the results with other files in it.
+func _test_hostile() -> void:
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path("asking")))
+	var refused := {
+		"huge_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(60000, 60000))),
+		"wide_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(ReportFormat.LARGEST_WINDOW + 1, 1))),
+		"far_tick": _with(good, "steps", [[9007199254740991, "press", "move_right"]]),
+		"far_start": _with_start_tick(good, 9007199254740991),
+	}
+	for name: String in refused:
+		var text := JSON.stringify(refused[name])
+		var checked := ReportFormat.check(text)
+		_expect(checked.has("problem"), "%s is refused by the check" % name)
+		# Only then is it safe to run: before, the replay would never end.
+		if checked.has("problem"):
+			_write(name, text)
+			var replayed := _replay(name)
+			_expect(replayed.status == 2 and replayed.output.contains("refused"), "%s is refused: %s" % [name, replayed.output.right(200)])
+	var steering := "\u001b]0;taken\u0007\u001b[2J\u009b31m\u202eworded\r"
+	var loud := _with(good, "words", "Look " + steering)
+	loud.log = ["ERROR: " + steering]
+	_write("steering", JSON.stringify(loud))
+	DirAccess.make_dir_recursive_absolute(_out("steering"))
+	var other := FileAccess.open(_out("steering").path_join("mine.txt"), FileAccess.WRITE)
+	other.store_string("mine")
+	other.close()
+	var replayed := _replay("steering")
+	_expect(replayed.status == 0, "the report with strange letters replays: %s" % replayed.output.right(200))
+	for name: String in ["summary.txt", "log.txt", "steps.txt", "compare.txt"]:
+		var text := FileAccess.get_file_as_string(_out("steering").path_join(name))
+		_expect(_is_tame(text), "%s holds no sign a terminal obeys: %s" % [name, text.c_escape().left(200)])
+	_expect(_is_tame(replayed.output), "nor does what it prints: %s" % replayed.output.c_escape().right(300))
+	_expect(FileAccess.get_file_as_string(_out("steering").path_join("summary.txt")).contains("\\u001b"), "the signs are written as escapes")
+	_expect(FileAccess.file_exists(_out("steering").path_join("mine.txt")), "a file the replay did not write stays in its folder")
+
+
+## Only new lines and tabs, and no letter of the C0 and C1 controls or one that turns the text.
+func _is_tame(text: String) -> bool:
+	for letter in text:
+		var code := letter.unicode_at(0)
+		if (code < 32 and letter != "\n" and letter != "\t") or (code >= 127 and code < 160) or (code >= 0x202a and code <= 0x202e) or (code >= 0x2066 and code <= 0x2069):
+			return false
+	return true
+
+
+## The signature and the header of a PNG of that size, and nothing else.
+func _png_header(width: int, height: int) -> PackedByteArray:
+	var bytes := PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13])
+	bytes.append_array("IHDR".to_ascii_buffer())
+	for side in [width, height]:
+		for shift in [24, 16, 8, 0]:
+			bytes.append((side >> shift) & 0xff)
+	bytes.append_array(PackedByteArray([8, 6, 0, 0, 0, 0, 0, 0, 0]))
+	return bytes
+
+
+func _with_start_tick(report: Dictionary, tick: int) -> Dictionary:
+	var changed := report.duplicate(true)
+	changed.start.tick = tick
+	changed.start.battle = null
+	return changed
 
 
 # --- Helpers ---

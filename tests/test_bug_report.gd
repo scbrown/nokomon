@@ -8,6 +8,12 @@ const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const POSITION := Vector2(1400, 610)
 const UPRIGHT := Vector2i(720, 1280)
 const WIDE := Vector2i(1280, 720)
+## A phone held upright.
+const PHONE := Vector2i(390, 844)
+## What a step of the ring may cost, here and in the book.
+const MOST_MICROSECONDS := 25
+const KEPT_ANSWER := '{"status": "kept"}'
+const REPLY := "These words cannot be kept: they name a person. Nothing was written down. You can send the report again without your words, and it will help all the same."
 
 var failures := 0
 var _main: Main
@@ -24,8 +30,12 @@ func _run() -> void:
 	_folder = DirAccess.create_temp("nokomon_bug_report_test")
 	_test_ring_costs_little()
 	_test_addresses()
+	_test_log_hides_homes()
 	await _test_nothing_leaves_without_the_line()
 	await _test_waiting_reports()
+	_test_answers()
+	await _test_answers_when_sent()
+	await _test_no_redirect()
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
 	root.add_child(_main)
@@ -38,6 +48,12 @@ func _run() -> void:
 	await _test_no_letters()
 	await _test_over_a_talk_and_the_satchel()
 	await _test_upright_and_wide()
+	await _test_hint_is_whole()
+	await _test_blocked_in_the_window()
+	await _test_blocked_at_the_next_start()
+	await _test_refused_at_the_next_start()
+	await _test_ring_let_go_on_open()
+	await _test_two_thumbs_do_not_open()
 	_main.free()
 	_folder = null
 	print("bug report: %d failure(s)" % failures)
@@ -59,7 +75,9 @@ func _test_ring_costs_little() -> void:
 	var grown := OS.get_static_memory_usage() - before
 	print("ring: %d steps kept of %d, %.2f µs a step, %d bytes more after the ring was made" % [ring.size(), count, each, grown])
 	_expect(ring.size() == ReportRing.CAPACITY and ring.dropped == count - ReportRing.CAPACITY, "the ring keeps its size")
-	_expect(each < 25.0, "a step costs little: %.2f µs" % each)
+	_expect(each < MOST_MICROSECONDS, "a step costs little: %.2f µs" % each)
+	var book := FileAccess.get_file_as_string("res://docs/book/src/making/bug-reports.md")
+	_expect(book.contains("at most %d µs" % MOST_MICROSECONDS), "the book says what this test allows")
 	_expect(grown < 64 * 1024, "nothing grows while the ring turns: %d bytes" % grown)
 	var steps := ring.steps_since(0)
 	_expect(steps[0][0] == count - ReportRing.CAPACITY and steps[-1][0] == count - 1, "the oldest are gone")
@@ -93,18 +111,31 @@ func _test_addresses() -> void:
 	_expect(ReportSending.resolve("/r", "").is_empty(), "nor has no page")
 
 
+## A line of the engine names no home folder, on no system.
+func _test_log_hides_homes() -> void:
+	for line: String in [
+		"ERROR: at C:/Users/someone/AppData/Roaming/Godot/app_userdata/Nokomon/x.json",
+		"ERROR: at C:\\Users\\someone\\Documents\\x.json",
+		"ERROR: at d:/users/someone/x.json",
+		"ERROR: at /home/someone/x.json",
+		"ERROR: at /Users/someone/Library/x.json",
+	]:
+		var hidden := ReportLog._without_folders(line)
+		_expect(not hidden.contains("someone") and hidden.contains("x.json"), "no name of a home: %s" % hidden)
+
+
 ## Without the line on the page nothing is sent and no request leaves, now or later.
 func _test_nothing_leaves_without_the_line() -> void:
 	var sending := ReportSending.new()
 	sending.waiting = _folder.get_current_dir().path_join("waiting-none")
 	sending.folder = _folder.get_current_dir().path_join("files")
 	var requests := []
-	sending.post = func(url: String, text: String) -> int:
+	sending.post = func(url: String, text: String) -> Dictionary:
 		requests.append([url, text])
-		return 200
+		return {"status": 200, "body": '{"status": "kept"}'}
 	root.add_child(sending)
 	_expect(sending.address.is_empty(), "outside a browser there is no address")
-	_expect(await sending.send("{}", "0123456789abcdef0123456789abcdef") == "", "nothing is sent")
+	_expect((await sending.send("{}", "0123456789abcdef0123456789abcdef")).is_empty(), "nothing is sent")
 	sending.keep_waiting("{}", "0123456789abcdef0123456789abcdef")
 	await sending.send_waiting()
 	_expect(requests.is_empty(), "no request leaves: %s" % [requests])
@@ -119,12 +150,12 @@ func _test_waiting_reports() -> void:
 	sending.waiting = _folder.get_current_dir().path_join("waiting")
 	var answers := [503]
 	var requests := []
-	sending.post = func(url: String, text: String) -> int:
+	sending.post = func(url: String, text: String) -> Dictionary:
 		requests.append([url, text])
-		return answers[0]
+		return {"status": answers[0], "body": '{"status": "kept"}'}
 	root.add_child(sending)
 	sending.address = "https://play.example.org/reports"
-	_expect(await sending.send('{"a":1}', "aaaaaaaa") == ReportSending.NOT_SENT, "a failure is told")
+	_expect((await sending.send('{"a":1}', "aaaaaaaa")).tell == ReportSending.NOT_SENT, "a failure is told")
 	_expect(sending.waiting_count() == 1, "and the report waits")
 	for index in 7:
 		sending.keep_waiting('{"n":%d}' % index, "b%07d" % index)
@@ -134,7 +165,7 @@ func _test_waiting_reports() -> void:
 	await sending.send_waiting()
 	_expect(requests.size() == ReportSending.KEPT and sending.waiting_count() == 0, "they go at the next start")
 	_expect(requests.all(func(request: Array) -> bool: return request[0] == sending.address), "to the page's own address")
-	_expect(await sending.send('{"a":2}', "cccccccc") == ReportSending.SENT, "a 2xx thanks the player")
+	_expect((await sending.send('{"a":2}', "cccccccc")).tell == ReportSending.SENT, "a 2xx that says it is kept thanks the player")
 	sending.free()
 
 
@@ -339,6 +370,310 @@ func _test_upright_and_wide() -> void:
 		_expect(view.encloses(panel), "%s: the window fits: %s in %s" % [size, panel, view])
 		await _key(KEY_ESCAPE)
 		await _key(KEY_D)
+
+
+# --- The answer of the page ---
+
+
+## The answer is read, not only its number: a 2xx is a thank-you only when the page says
+## that it kept the report. "blocked" kept nothing and has a reply for the player.
+func _test_answers() -> void:
+	var blocked := ReportSending.answer(200, JSON.stringify({"status": "blocked", "reply": REPLY}))
+	_expect(blocked.outcome == ReportSending.Outcome.BLOCKED, "200 with blocked is blocked: %s" % [blocked])
+	_expect(blocked.reply == REPLY, "and has its reply in full: %s" % blocked.get("reply"))
+	var markup := ReportSending.answer(200, JSON.stringify({"status": "blocked", "reply": "[b]No[/b] <i>names</i>\u001b[2J\u0007."}))
+	_expect(markup.reply == "[b]No[/b] <i>names</i>[2J.", "a reply is plain text, without the signs a terminal or a page obeys: %s" % markup.get("reply"))
+	for status: int in [200, 201, 204]:
+		_expect(ReportSending.answer(status, KEPT_ANSWER).outcome == ReportSending.Outcome.KEPT, "%d that says kept is kept" % status)
+	for body: String in ["", "kept", "[1]", "<html>ok</html>", '{"status": 1}', '{"status": "blocked"}', " ".repeat(ReportSending.MOST_ANSWER_BYTES) + KEPT_ANSWER]:
+		_expect(ReportSending.answer(200, body).outcome == ReportSending.Outcome.WAITS, "an answer that cannot be understood is no thank-you, and the report waits: %s" % body.left(40))
+	for status: int in [400, 411, 413, 415]:
+		_expect(ReportSending.answer(status, "").outcome == ReportSending.Outcome.REFUSED, "%d never takes it" % status)
+	for status: int in [0, 300, 301, 302, 303, 307, 308, 409, 429, 500, 503]:
+		_expect(ReportSending.answer(status, KEPT_ANSWER).outcome == ReportSending.Outcome.WAITS, "%d: the report waits for the next start" % status)
+
+
+func _sending_with(answers: Array, requests: Array, name: String) -> ReportSending:
+	var sending := ReportSending.new()
+	sending.waiting = _folder.get_current_dir().path_join(name)
+	sending.folder = _folder.get_current_dir().path_join(name + "-files")
+	sending.post = func(url: String, text: String) -> Dictionary:
+		requests.append([url, text])
+		return answers.pop_front() if not answers.is_empty() else {"status": 0, "body": ""}
+	root.add_child(sending)
+	sending.address = "https://play.example.org/reports"
+	return sending
+
+
+## What the player is told and what waits, for every kind of answer, now and at the next start.
+func _test_answers_when_sent() -> void:
+	var requests := []
+	var answers := []
+	var sending := _sending_with(answers, requests, "answered")
+	answers.append({"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})})
+	var told: Dictionary = await sending.send('{"a":1}', "aaaaaaaa")
+	_expect(told.outcome == ReportSending.Outcome.BLOCKED and told.reply == REPLY, "blocked: the reply comes back: %s" % [told])
+	_expect(told.tell != ReportSending.SENT, "and no thank-you")
+	_expect(sending.waiting_count() == 0, "nothing waits: the same words would be blocked again")
+	for status: int in [400, 411, 413, 415]:
+		answers.append({"status": status, "body": ""})
+		told = await sending.send('{"a":1}', "bbbbbbbb")
+		_expect(told.outcome == ReportSending.Outcome.REFUSED and told.tell == ReportSending.REFUSED_TELL, "%d: the player is offered the file: %s" % [status, told.tell])
+		_expect(sending.waiting_count() == 0, "%d: it does not wait" % status)
+	for status: int in [409, 429, 503, 0]:
+		answers.append({"status": status, "body": ""})
+		told = await sending.send('{"a":1}', "c%07d" % status)
+		_expect(told.outcome == ReportSending.Outcome.WAITS and told.tell == ReportSending.NOT_SENT, "%d: it waits" % status)
+	_expect(sending.waiting_count() == 4, "409, 429, 503 and no answer wait: %d" % sending.waiting_count())
+	# At the next start: one is kept, one blocked, one never taken, one waits on.
+	requests.clear()
+	answers.append_array([
+		{"status": 201, "body": KEPT_ANSWER},
+		{"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})},
+		{"status": 413, "body": ""},
+		{"status": 429, "body": ""},
+	])
+	var to_see: Array = await sending.send_waiting()
+	_expect(requests.size() == 4, "every waiting report is tried: %d" % requests.size())
+	_expect(sending.waiting_count() == 1, "only the one that may still go waits: %d" % sending.waiting_count())
+	_expect(to_see.size() == 2, "the player sees two answers: %s" % [to_see])
+	if to_see.size() == 2:
+		_expect(to_see[0].outcome == ReportSending.Outcome.BLOCKED and to_see[0].reply == REPLY, "the reply of the blocked one")
+		_expect(to_see[1].outcome == ReportSending.Outcome.REFUSED and to_see[1].text == requests[2][1], "and the one never taken, with its report for the file")
+	sending.free()
+
+
+## The report goes to the page's own address and nowhere else: an answer that sends it on is
+## not followed, and is no thank-you.
+func _test_no_redirect() -> void:
+	var server := TCPServer.new()
+	_expect(server.listen(0, "127.0.0.1") == OK, "a server for the test")
+	var port := server.get_local_port()
+	var sending := ReportSending.new()
+	root.add_child(sending)
+	var result := []
+	var go := func() -> void: result.append(await sending._post("http://127.0.0.1:%d/reports" % port, "{}"))
+	go.call()
+	var asked := PackedStringArray()
+	var peers := []
+	var waited := 0
+	while result.is_empty() and waited < 600:
+		waited += 1
+		await process_frame
+		while server.is_connection_available():
+			peers.append(server.take_connection())
+		for peer: StreamPeerTCP in peers:
+			peer.poll()
+			if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED or peer.get_available_bytes() == 0:
+				continue
+			var request := peer.get_utf8_string(peer.get_available_bytes())
+			asked.append(request.get_slice("\r\n", 0))
+			peer.put_data(("HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:%d/elsewhere\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" % port).to_utf8_buffer())
+			peer.disconnect_from_host()
+	server.stop()
+	_expect(not result.is_empty(), "the request ends")
+	_expect(asked.size() == 1 and asked[0].begins_with("POST /reports"), "only the page's address is asked: %s" % [asked])
+	if not result.is_empty():
+		var outcome := ReportSending.answer(result[0].status, result[0].body)
+		_expect(outcome.outcome == ReportSending.Outcome.WAITS, "a redirect is no thank-you: %s" % [result[0]])
+	sending.free()
+
+
+# --- The window, upright and wide ---
+
+
+## The hint of the field can be read whole, also on a phone held upright.
+func _test_hint_is_whole() -> void:
+	root.min_size = Vector2i.ZERO
+	for size: Vector2i in [PHONE, WIDE]:
+		root.size = size
+		await _settle()
+		await _open_by(BugReporter.open_report, "the pause menu's entry %s" % size)
+		var form := BugReporter.current.form
+		var field := form.field
+		var font := field.get_theme_font("font")
+		var room := field.size.x - field.get_theme_stylebox("normal").get_minimum_size().x
+		var wide := font.get_string_size(field.placeholder_text, HORIZONTAL_ALIGNMENT_LEFT, -1, field.get_theme_font_size("font_size")).x
+		_expect(wide <= room, "%s: the field's hint fits: %d of %d" % [size, wide, room])
+		var hint: Variant = form.get("hint")
+		_expect(hint is Label and hint.visible and hint.text.contains("leave") and hint.autowrap_mode != TextServer.AUTOWRAP_OFF, "%s: that it may stay empty is said whole" % size)
+		if hint is Label:
+			_expect(form._panel.get_global_rect().encloses(hint.get_global_rect()), "%s: inside the window" % size)
+		await _key(KEY_ESCAPE)
+	root.size = WIDE
+	await _settle()
+
+
+func _with_address(answers: Array, requests: Array) -> void:
+	var sending := BugReporter.current.sending
+	sending.address = "https://play.example.org/reports"
+	sending.waiting = _folder.get_current_dir().path_join("reporter-waiting")
+	sending.folder = _folder.get_current_dir().path_join("reporter-files")
+	sending.post = func(url: String, text: String) -> Dictionary:
+		requests.append([url, text])
+		return answers.pop_front() if not answers.is_empty() else {"status": 0, "body": ""}
+
+
+func _without_address() -> void:
+	BugReporter.current.sending.address = ""
+
+
+func _press(button: Button) -> void:
+	button.pressed.emit()
+	for frame in 6:
+		await process_frame
+
+
+## A blocked report: the reply is shown whole, upright too, with Send without the Words beside
+## Back to the Game; that sends the report again with a new id and no words.
+func _test_blocked_in_the_window() -> void:
+	var answers := [{"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}, {"status": 201, "body": KEPT_ANSWER}]
+	var requests := []
+	_with_address(answers, requests)
+	root.size = PHONE
+	await _settle()
+	await _open_by(BugReporter.open_report, "the entry, with an address")
+	var form := BugReporter.current.form
+	form.field.text = "My friend at school said the newt is stuck."
+	await _press(form.send_button)
+	_expect(requests.size() == 1, "it is sent")
+	_expect(form.status.text != ReportSending.SENT, "no thank-you for a blocked report: %s" % form.status.text)
+	var reply: Variant = form.get("reply")
+	_expect(reply is Label and reply.is_visible_in_tree() and reply.text == REPLY, "the reply is shown whole: %s" % (reply.text if reply is Label else "no reply"))
+	var again: Variant = form.get("without_words_button")
+	_expect(again is Button and again.is_visible_in_tree(), "Send without the Words is offered")
+	_expect(form.back_button.is_visible_in_tree(), "beside Back to the Game")
+	var view := root.get_visible_rect()
+	_expect(view.encloses(form._panel.get_global_rect()), "the window fits upright: %s in %s" % [form._panel.get_global_rect(), view])
+	if reply is Label:
+		_expect(reply.get_line_count() > 1 and reply.get_visible_line_count() >= reply.get_line_count(), "every line of the reply can be read: %d of %d" % [reply.get_visible_line_count(), reply.get_line_count()])
+	if again is Button and requests.size() == 1:
+		await _press(again)
+		_expect(requests.size() == 2, "it is sent again")
+		if requests.size() == 2:
+			var first: Dictionary = JSON.parse_string(requests[0][1])
+			var second: Dictionary = JSON.parse_string(requests[1][1])
+			_expect(first.words.contains("friend") and second.words == "", "without the words: %s" % second.get("words"))
+			_expect(second.id != first.id and ReportFormat.check(requests[1][1]).has("report"), "with a new id, and still a report")
+		_expect(form.status.text == ReportSending.SENT, "and now it is thanked for: %s" % form.status.text)
+	await _key(KEY_ESCAPE)
+	_expect(not BugReporter.is_open() and not paused, "Back to the game")
+	_without_address()
+	root.size = WIDE
+	await _settle()
+
+
+## A report that waited and is blocked at the next start: the player sees the reply then.
+func _test_blocked_at_the_next_start() -> void:
+	var answers := [{"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}, {"status": 200, "body": KEPT_ANSWER}]
+	var requests := []
+	_with_address(answers, requests)
+	var reporter := BugReporter.current
+	reporter.sending.keep_waiting(reporter.report_text("My friend said so."), "dddddddd")
+	await reporter.send_waiting()
+	await _settle()
+	_expect(requests.size() == 1, "the waiting report is tried")
+	_expect(BugReporter.is_open(), "the window opens with the answer")
+	var reply: Variant = reporter.form.get("reply")
+	_expect(reply is Label and reply.is_visible_in_tree() and reply.text == REPLY, "with the reply")
+	var again: Variant = reporter.form.get("without_words_button")
+	_expect(again is Button and again.is_visible_in_tree(), "and Send without the Words")
+	_expect(reporter.sending.waiting_count() == 0, "it waits no more")
+	if again is Button:
+		await _press(again)
+		_expect(requests.size() == 2 and JSON.parse_string(requests[1][1]).words == "", "it goes without the words")
+		_expect(reporter.form.status.text == ReportSending.SENT, "and is thanked for")
+	await _key(KEY_ESCAPE)
+	_expect(not BugReporter.is_open() and not paused, "and the game goes on")
+	_without_address()
+
+
+## One the page will never take, at the next start: it is offered as a file, and waits no more.
+func _test_refused_at_the_next_start() -> void:
+	var answers := [{"status": 413, "body": ""}]
+	var requests := []
+	_with_address(answers, requests)
+	var reporter := BugReporter.current
+	reporter.sending.keep_waiting(reporter.report_text("too large"), "eeeeeeee")
+	await reporter.send_waiting()
+	await _settle()
+	_expect(BugReporter.is_open(), "the window opens")
+	_expect(reporter.form.save_button.is_visible_in_tree() and not reporter.form.send_button.is_visible_in_tree(), "with Save as a File, not Send")
+	_expect(reporter.sending.waiting_count() == 0, "it waits no more")
+	var files := reporter.sending.folder
+	await _press(reporter.form.save_button)
+	var saved := DirAccess.get_files_at(files) if DirAccess.dir_exists_absolute(files) else PackedStringArray()
+	_expect(saved.size() == 1 and FileAccess.get_file_as_string(files.path_join(saved[0])) == requests[0][1], "the file is that report")
+	await _key(KEY_ESCAPE)
+	_without_address()
+
+
+# --- By touch ---
+
+
+func _finger(finger: int, at: Vector2, is_down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	event.pressed = is_down
+	Input.parse_input_event(event)
+	await process_frame
+
+
+func _drag(finger: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	Input.parse_input_event(event)
+	await process_frame
+
+
+## A thumb on the ring when the report opens: nobody walks on after it closes.
+func _test_ring_let_go_on_open() -> void:
+	await _touch(root.get_final_transform() * Vector2(640, 300))
+	await _settle()
+	var ring := _main.touch_controls._ring.get_global_rect()
+	_expect(_main.touch_controls._ring.is_visible_in_tree(), "the ring shows")
+	await _finger(0, ring.get_center(), true)
+	await _drag(0, ring.get_center() + Vector2(TouchControls.REACH, 0))
+	await _settle()
+	_expect(Input.is_action_pressed(&"move_right"), "the thumb walks")
+	BugReporter.open_report()
+	await _settle()
+	_expect(BugReporter.is_open(), "the report opens")
+	_expect(not Input.is_action_pressed(&"move_right"), "and lets go of the ring")
+	await _key(KEY_ESCAPE)
+	_expect(not BugReporter.is_open(), "closed")
+	var at := _main.world.player.position
+	for tick in 30:
+		await physics_frame
+	_expect(_main.world.player.position.distance_to(at) < 1.0, "the player does not walk on: %s to %s" % [at, _main.world.player.position])
+	await _finger(0, ring.get_center() + Vector2(TouchControls.REACH, 0), false)
+	await _settle()
+
+
+## A thumb that walks with the ring and another that presses or rests: that is how a phone is
+## played, and it opens nothing however long it lasts.
+func _test_two_thumbs_do_not_open() -> void:
+	await _touch(root.get_final_transform() * Vector2(640, 300))
+	await _settle()
+	var ring := _main.touch_controls._ring.get_global_rect().get_center()
+	for other: Vector2 in [_main.touch_controls.button_rect(&"interact").get_center(), Vector2(900, 200)]:
+		await _touch(root.get_final_transform() * Vector2(640, 300))
+		await _settle()
+		_expect(_main.touch_controls._ring.is_visible_in_tree(), "the ring shows")
+		await _finger(0, ring, true)
+		await _finger(1, other, true)
+		for tick in BugReporter.HOLD_TICKS + 20:
+			await physics_frame
+		_expect(not BugReporter.is_open(), "a ring thumb and another at %s open nothing" % other)
+		await _finger(1, other, false)
+		await _finger(0, ring, false)
+		await _settle()
+		if BugReporter.is_open():
+			await _key(KEY_ESCAPE)
+		while _main.dialogue.visible:
+			await _key(KEY_F)
 
 
 # --- Helpers ---

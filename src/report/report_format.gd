@@ -19,6 +19,13 @@ const MOST_STEPS := 20000
 const MOST_LOG_LINES := 200
 const MOST_LOG_LETTERS := 500
 const LARGEST_WINDOW := 16384
+## The picture once unpacked, read from its header before it is: no side beyond the largest
+## window, and at most so many pixels, 64 MB at four bytes each.
+const MOST_PICTURE_PIXELS := 4096 * 4096
+## A tick, 60 a second since the game started: a year of play.
+const MOST_TICK := 60 * 60 * 60 * 24 * 365
+## The replay presses every tick from the start to the last step: at most a day of play.
+const MOST_REPLAY_TICKS := 60 * 60 * 60 * 24
 const SYSTEMS: Array[String] = ["web", "linux", "windows", "macos", "android", "ios", "freebsd", "other"]
 const INPUTS: Array[String] = ["keys", "mouse", "touch", "pad"]
 const SCREENS: Array[String] = [
@@ -152,8 +159,8 @@ static func _start_problem(report: Dictionary) -> String:
 	if not save_problem.is_empty():
 		return save_problem
 	var tick: Variant = _whole(start.get("tick"))
-	if tick == null or tick < 0:
-		return "its start has no tick"
+	if tick == null or tick < 0 or tick > MOST_TICK:
+		return "its start has no tick of at most %d" % MOST_TICK
 	if not start.get("kind", "load") in BEGINNINGS:
 		return "its start is not one of %s" % ", ".join(BEGINNINGS)
 	var battle: Variant = start.get("battle")
@@ -184,8 +191,11 @@ static func _steps_problem(report: Dictionary) -> String:
 	var steps: Variant = report.get("steps")
 	if not steps is Array or steps.size() > MOST_STEPS:
 		return "its steps are not a list of at most %d" % MOST_STEPS
+	var start_tick: Variant = _whole(report.get("start", {}).get("tick")) if report.get("start") is Dictionary else null
 	for index in steps.size():
 		var problem := _step_problem(steps[index])
+		if problem.is_empty() and start_tick != null and _whole(steps[index][0]) - start_tick > MOST_REPLAY_TICKS:
+			problem = "lies more than a day of play after the start"
 		if not problem.is_empty():
 			return "step %d %s" % [index, problem]
 	return ""
@@ -195,8 +205,8 @@ static func _step_problem(step: Variant) -> String:
 	if not step is Array or step.size() < 2:
 		return "is not a tick and a kind"
 	var tick: Variant = _whole(step[0])
-	if tick == null or tick < 0:
-		return "has no tick"
+	if tick == null or tick < 0 or tick > MOST_TICK:
+		return "has no tick of at most %d" % MOST_TICK
 	var kind: Variant = step[1]
 	if not kind is String or not STEPS.has(kind):
 		return "is of no known kind"
@@ -270,7 +280,19 @@ static func _picture_problem(report: Dictionary) -> String:
 	var bytes := Marshalls.base64_to_raw(picture)
 	if bytes.size() < PNG_SIGNATURE.size() or Array(bytes.slice(0, PNG_SIGNATURE.size())) != PNG_SIGNATURE:
 		return "its picture is not a PNG"
+	# The first chunk of a PNG is its header, with the width and the height: read before
+	# anything is unpacked.
+	if bytes.size() < 24 or bytes.slice(12, 16).get_string_from_ascii() != "IHDR":
+		return "its picture has no PNG header"
+	var width := _big_endian(bytes, 16)
+	var height := _big_endian(bytes, 20)
+	if width < 1 or height < 1 or width > LARGEST_WINDOW or height > LARGEST_WINDOW or width * height > MOST_PICTURE_PIXELS:
+		return "its picture is %dx%d, larger than %d pixels unpacked" % [width, height, MOST_PICTURE_PIXELS]
 	return ""
+
+
+static func _big_endian(bytes: PackedByteArray, at: int) -> int:
+	return (bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]
 
 
 ## Where a battle stands, as a report keeps it and the replay compares it: the HP of

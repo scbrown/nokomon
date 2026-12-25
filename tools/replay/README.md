@@ -37,6 +37,10 @@ does not.
 
 **A report is data from outside.** It is checked for type, size (2 MB, the picture 1 MB) and known
 IDs of creatures, moves, items and actions before anything happens, and nothing in it is loaded as
-code, a path or a resource. A broken, strange or huge report is refused with the reason.
+code, a path or a resource. A picture larger than 4096 × 4096 pixels once unpacked (read from its
+header), a tick beyond a year of play or a step more than a day after the start is refused, as is a
+broken, strange or huge report, with the reason. Letters that would steer a terminal, in the player's
+words, names or log lines, are printed and written as escapes such as `\u001b`. Of the files in the
+results folder only those in the table above are replaced; anything else there stays.
 
 The form of a report is in the book: `docs/book/src/making/bug-reports.md`.

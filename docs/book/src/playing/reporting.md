@@ -18,7 +18,9 @@ Write what happened if you like, up to 1000 letters, or leave it empty. Then:
 
 - **Send**, where the page that serves the game takes reports. It thanks you when the report
   has arrived. When it cannot be sent, the game keeps it and tries again the next time you
-  start it.
+  start it. When the page does not keep your words, it says why; then **Send without the
+  Words** sends the report with nothing you wrote. A report the page cannot take at all you
+  can save as a file.
 - **Save as a File** everywhere: a download in a browser, or the share sheet on a phone that
   has one; elsewhere a file in a folder, and the game names that folder.
 

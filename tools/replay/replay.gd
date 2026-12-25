@@ -14,6 +14,11 @@ const MAIN := "res://src/main/main.tscn"
 ## Frames that the world goes on after the last step, so that it settles.
 const SETTLE_TICKS := 30
 const NUMBERS_CLOSE := 0.01
+## Every file the replay writes into OUT. Only these are replaced; nothing else there is touched.
+const WRITTEN: Array[String] = [
+	"summary.txt", "before.json", "steps.txt", "after.json", "now.json", "compare.txt",
+	"picture.png", "replay.png", "log.txt", "errors.txt",
+]
 
 var _out := ""
 var _lines := PackedStringArray()
@@ -37,8 +42,9 @@ func _run() -> void:
 		quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
-	for old in DirAccess.get_files_at(_out):
-		DirAccess.remove_absolute(_out.path_join(old))
+	for old in WRITTEN:
+		if FileAccess.file_exists(_out.path_join(old)):
+			DirAccess.remove_absolute(_out.path_join(old))
 	OS.add_logger(_errors)
 	_say("Report %s, made on %s." % [report.id, report.game.system])
 	_say(_commit_line(report.game.commit))
@@ -50,7 +56,7 @@ func _run() -> void:
 	_write_json("before.json", report.start)
 	_write_json("now.json", report.now)
 	_write_text("steps.txt", "\n".join(_step_lines(report)))
-	_write_text("log.txt", "\n".join(report.log))
+	_write_text("log.txt", "\n".join(report.log.map(tame)))
 	_keep_picture(report)
 	var after: Dictionary
 	if report.start.get("battle") != null:
@@ -98,7 +104,7 @@ func _step_lines(report: Dictionary) -> PackedStringArray:
 	var start_tick: int = int(report.start.tick)
 	for step: Array in report.steps:
 		var parts := step.slice(1).map(func(part: Variant) -> String: return str(int(part)) if part is float and part == floorf(part) else str(part))
-		result.append("%+8.2fs  %s" % [(int(step[0]) - start_tick) / 60.0, " ".join(parts)])
+		result.append(tame("%+8.2fs  %s" % [(int(step[0]) - start_tick) / 60.0, " ".join(parts)]))
 	return result
 
 
@@ -245,6 +251,7 @@ func _on_window(step: Array) -> Vector2:
 ## Says whether the report and the replay agree, and where they differ first.
 func _compare(what: String, reported: Variant, replayed: Variant) -> bool:
 	var difference := first_difference(reported, replayed, what)
+	difference = tame(difference)
 	_write_text("compare.txt", ("SAME: the replay ends as the report's now (%s)." % what) if difference.is_empty() else difference, true)
 	_say("Compared with now: " + ("the same %s." % what if difference.is_empty() else difference))
 	return difference.is_empty()
@@ -278,7 +285,21 @@ static func first_difference(a: Variant, b: Variant, path: String) -> String:
 	return "" if a == b else "DIFFERS first at %s: report %s, replay %s" % [path, a, b]
 
 
+## The text with every letter that steers a terminal or turns the text written as an escape,
+## \u001b for ESC: words and names of a report are data from outside.
+static func tame(text: String) -> String:
+	var result := ""
+	for letter in text:
+		var code := letter.unicode_at(0)
+		if code < 32 or (code >= 127 and code < 160) or (code >= 0x202a and code <= 0x202e) or (code >= 0x2066 and code <= 0x2069):
+			result += "\\u%04x" % code
+		else:
+			result += letter
+	return result
+
+
 func _say(line: String) -> void:
+	line = tame(line)
 	print(line)
 	_lines.append(line)
 
