@@ -378,11 +378,14 @@ def build(project, home, tools, godot, commit):
     return made
 
 
+def changes_in(home):
+    listed = home / "changes.json"
+    return json.loads(listed.read_text(encoding="utf-8")) if listed.exists() else []
+
+
 def open_work(home, checkout):
     """What would be lost if the checkout of the workshop began anew: how many changes, and files that are no change yet."""
-    listed = home / "changes.json"
-    changes = json.loads(listed.read_text(encoding="utf-8")) if listed.exists() else []
-    return sum(change["state"] == "open" for change in changes), checkout.dirty()
+    return sum(change["state"] == "open" for change in changes_in(home)), checkout.dirty()
 
 
 def choose_base(project, home):
@@ -418,6 +421,10 @@ def choose_base(project, home):
         say(f"There is a newer version of the project, but also {what}. So this goes on with the version from before.\n"
             "Keep or drop what is open, and start again to get the new one")
         return base
+    files = [change["kept_in"] for place, _ in places for change in changes_in(place) if change.get("only_file")]
+    if files:
+        say("This is the newest version of the game. What you kept as a file is in it only if the project has taken it. You still have it:\n  "
+            + "\n  ".join(dict.fromkeys(files)))
     for place, checkout in places:
         now = f"{datetime.now():%Y%m%d-%H%M%S}"
         checkout.git("checkout", "--quiet", "-B", f"live/{now}" if place == home else f"live/{place.name}-{now}", present)

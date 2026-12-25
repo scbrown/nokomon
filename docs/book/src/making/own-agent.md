@@ -111,18 +111,20 @@ letter of that name. Then:
 
 - **write:** click on the bubble at the left edge, write, and press Enter. While you walk about, Enter opens it as well;
 - **or speak:** hold the microphone below the bubble, or the key `V`, and let go when you have finished. The browser asks once
-  whether the game may use the microphone.
+  whether the game may use the microphone. Above the line stands who turns your voice into words. `Ears: workshop` is your own
+  computer. *CHANGE* lets the browser do it, and if the sound would go to the maker of the browser, the game asks you first.
 
 ![The game with the chat open. The player wished for a red hat, the porter wears one, and the agent asks: "Shall I keep it?"](../../../../design/verification/live/own-agent-wish.png)
 
 The agent answers first, and then it begins to work. A new color takes less than a minute, a new behavior a few. Say
 one thing at a time, and say it as you would to a person: "it is too fast", "make it rain more often", "that one, but sadder".
+If it could mean several things, the agent asks back in the chat.
 
 **You cannot break anything.** Say "undo that", and it is as before. If a change stops the game, it goes back by itself.
 
 ## 6. Keep what is good
 
-Say "keep it". The workshop now takes your change over to the newest version of the game and runs the tests that are nearest to
+Say "keep it", or name the one that you mean: "keep the red train". The workshop now takes your change over to the newest version of the game and runs the tests that are nearest to
 it, which takes a few minutes. You can go on playing. If a test says no, the agent reads why, repairs it and tries again.
 
 What comes out depends on whether you have an account on GitHub, the place where the project lives:
@@ -134,7 +136,15 @@ What comes out depends on whether you have an account on GitHub, the place where
   makes a copy of the project under your name, a *fork*, and sends your change from there. A pull request is
   public, and your name on GitHub stands beside it.
 
-You can begin without an account and get one later. Say "keep number 1 again", and the file becomes a pull request.
+If git on your computer knows your name and your e-mail address, both stand in the file and in the pull request.
+`git config user.name` and `git config user.email` show them. If they show nothing, the file names nobody.
+
+You can begin without an account and get one later. Say "keep number 1 again", and the file becomes a pull request. This works until you
+[get the newest version](#stop-go-on-and-be-rid-of-it) of the game.
+
+**Or give it to a friend.** Say "make a pack of it, and call it Red Train". You get one small file, and nobody has to agree. Whoever
+has a game with *Settings* on its first screen adds the file there, under *Packs*, without a workshop and without an agent. A pack holds
+pictures, numbers, words and sounds. It may hold no code, so a change of behavior cannot go into one.
 
 ## 7. What we do with it
 
@@ -152,7 +162,8 @@ change their pictures, so you find out at once and not at the end.
 - **Stop:** press Ctrl and C in the window of the workshop. What you have changed stays.
 - **Go on:** the same line as before, `... nokomon-live start`, in the folder `nokomon`.
 - **Get the newest version:** `git pull` in the folder `nokomon`, then start. If changes are still open, it goes on with the old
-  version and says so. Keep them or drop them first.
+  version and says so. Say "keep it" or "drop the rest" first, then stop, and start again.
+  What you kept as a file is not in the new version until the project has taken it. The start says where the file is.
 - **Be rid of it:** delete the folder `nokomon` and the folder of the workshop, `.local/state/nokomon-live` in your own folder. There is
   nothing else, apart from the one line that Codex remembers: `codex mcp remove nokomon-live`.
 
@@ -189,7 +200,9 @@ If that does not help, ask your agent: it can read this page, too.
 | Linux, 64 bit | all of it, from an empty home folder to a change that was kept as a file, with the game in Chrome. A program played and wrote; nobody has spoken into a real microphone |
 | Windows, macOS, Linux on ARM | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
 | A pull request from a fork | with a stand-in for GitHub, not with the real one |
-| Somebody who knows only this page | **not yet.** Whoever wrote it went through it. If you get stuck, that is a mistake of this page: tell us where |
+| Somebody who knows only this page | an agent that had read nothing else, on Linux and without an account: 19 minutes from the first line to a change that was kept as a file. It was the player as well, and wrote three wishes. **No person has done it yet.** If you get stuck, that is a mistake of this page: tell us where |
+| A pack | made of one change, and added under *Settings*, *Packs* in a game that did not have the change |
+| Claude Code and Codex by the lines of step 4 | not in that trial: the agent came in by `mcp.json`, like any other |
 
 How it works inside is in [Changing the game while it runs](live.md), and what an agent has to know in
 [`tools/live/README.md`](../../../../tools/live/README.md).
