@@ -447,6 +447,11 @@ class Games(WorkshopCase):
         self.assertEqual(self.do("listen", wait=20).data["said"], "5 bytes of audio/webm")
         game.wait(lambda told: len(told) == 2)
         self.assertEqual({message["words"] for message in game.take()}, {"", "5 bytes of audio/webm"})
+        # Words that the phone wrote down come with the names of the game put right.
+        Voice.right_names = staticmethod(lambda words: words.replace("puzzle", "Puddle"))
+        game.send({"said": {"words": "the puzzle is small"}, "png": "", "state": {}})
+        self.assertEqual(self.do("listen", wait=20).data["said"], "the Puddle is small")
+        game.take()
         for words, ogg in (("hello", b"OggShello"), ("still", b""), ("fail", b"")):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.do("say", words=words)
