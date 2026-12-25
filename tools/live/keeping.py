@@ -83,6 +83,9 @@ def run_tests(folder, paths, godot=None, tell=lambda step: None):
     return result
 
 
+NEEDS_LOGIN = 4  # What gh ends with when a command needs an account.
+
+
 class NoAccount(Exception):
     """Nobody is known to GitHub here, so there is no pull request. Says what is missing."""
 
@@ -109,9 +112,13 @@ def open_pull_request(checkout, branch, title, body):
         raise NoAccount("this copy of the project does not come from GitHub")
     if not shutil.which("gh"):
         raise NoAccount("the program gh of GitHub is not here (https://cli.github.com)")
-    if _gh(folder, "auth", "token").returncode:
+    # `gh auth token` is no answer: it may find an old one in the keyring that the other commands do not use.
+    seen = _gh(folder, "repo", "view", project, "--json", "viewerPermission,parent")
+    if seen.returncode == NEEDS_LOGIN or "gh auth login" in seen.stderr:
         raise NoAccount("nobody is logged in to GitHub here (gh auth login)")
-    about = json.loads(_asked(folder, f"{project} cannot be read", "repo", "view", project, "--json", "viewerPermission,parent").stdout)
+    if seen.returncode:
+        raise RuntimeError(f"{project} cannot be read: {seen.stderr.strip()[-400:]}")
+    about = json.loads(seen.stdout)
     head, parent = branch, about.get("parent")
     if about["viewerPermission"] in ("ADMIN", "MAINTAIN", "WRITE"):
         checkout.git("push", "--set-upstream", "origin", branch)

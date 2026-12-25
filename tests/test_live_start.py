@@ -41,8 +41,8 @@ words = sys.argv[1:]
 with open(here / "asked", "a") as file:
     file.write(json.dumps([words, sys.stdin.read()]) + "\\n")
 about = json.loads((here / "about.json").read_text())
-if words[:2] == ["auth", "token"]:
-    sys.exit(0 if about["logged_in"] else 1)
+if words[:2] != ["auth", "token"] and not about["logged_in"]:  # The keyring may still have a token.
+    sys.exit("To get started with GitHub CLI, please run:  gh auth login" if about["logged_in"] is None else 4)
 if words[:2] == ["repo", "view"]:
     print(json.dumps({{"viewerPermission": about["may"], "parent": about["parent"]}}))
 if words[:2] == ["repo", "fork"]:
@@ -393,6 +393,10 @@ class KeepForEverybody(SmallProject):
     def test_from_a_copy_of_the_own_fork(self):
         parent = {"name": "game", "owner": {"login": "maker"}}
         self.assertEqual(self.ask_github(may="ADMIN", project="player/my-game", parent=parent), ("maker/game", "player:live-puddle"))
+
+    def test_an_older_gh_that_says_it_in_words(self):
+        with self.assertRaisesRegex(keeping.NoAccount, "gh auth login"):
+            self.ask_github(logged_in=None)
 
     def test_without_an_account(self):
         with self.assertRaisesRegex(keeping.NoAccount, "gh auth login"):
