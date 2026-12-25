@@ -12,20 +12,21 @@ given_name = "Lantern"
 [sub_resource type="Resource" id="creature_2"]
 script = ExtResource("2")
 species = &"cindervole"
-level = 5
+level = 3
 given_name = "Clinker"
 
 [sub_resource type="Resource" id="creature_3"]
 script = ExtResource("2")
 species = &"srmimilghel"
-level = 6
+level = 7
 given_name = "Datum"
 
 [sub_resource type="Resource" id="creature_4"]
 script = ExtResource("2")
 species = &"brackenewt"
-level = 6
+level = 8
 given_name = "Plumb"
+moves = Array[StringName]([&"pond_slap", &"reed_lash", &"brook_spout", &"still_pool"])
 
 [resource]
 script = ExtResource("1")

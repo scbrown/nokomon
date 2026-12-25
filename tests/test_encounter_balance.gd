@@ -1,17 +1,9 @@
 extends SceneTree
 ## Plays the rival's and the guardian's battle a few hundred times with the real
 ## engine and prints how often the player wins. The parties are drawn from a
-## seed: Ampust, whom every player has, and other species a player can have met,
-## in any order, each at a level that players bring along by then (see
-## test_route_balance.gd).
+## seed, see tests/fixtures/drawn_party.gd.
 
 const BATTLES := 200
-const LEVELS: Dictionary[StringName, Array] = {
-	&"corin_vale": [5, 7], &"hollow_guardian": [7, 9],
-	&"corin_through": [8, 10], &"corin_around": [8, 10], &"corin_lane": [8, 10],
-}
-const STARTER := &"ampust"
-const OTHERS: Array[StringName] = [&"brackenewt", &"cindervole", &"gloamoth", &"mossling", &"srmimilghel", &"sparchin", &"lambcap", &"galewit", &"frazel"]
 
 ## What everybody has left who comes from other battles without a rest.
 const WORN_HP := 0.4
@@ -19,6 +11,7 @@ const WORN_HP := 0.4
 enum Arrival { RESTED, WORN, TENDED }
 
 const BattlePlayer := preload("res://tests/fixtures/battle_player.gd")
+const DrawnParty := preload("res://tests/fixtures/drawn_party.gd")
 const Style := BattlePlayer.Style
 
 var failures := 0
@@ -71,7 +64,7 @@ func _test_advantage() -> void:
 					continue
 				var mine := CreatureInstance.new(strong, level)
 				var theirs := CreatureInstance.new(weak, level)
-				if BattlePlayer.advantage(mine, theirs) < 2.0 * BattlePlayer.advantage(theirs, mine):
+				if BattleRules.advantage(mine, theirs) < 2.0 * BattleRules.advantage(theirs, mine):
 					continue
 				var player := BattlePlayer.new(Style.SENSIBLE, RandomNumberGenerator.new())
 				won += int(player.play([mine], [theirs], BattleState.Kind.RIVAL) == &"won")
@@ -132,7 +125,7 @@ func _play_many(
 		var random := RandomNumberGenerator.new()
 		random.seed = battle_seed
 		var player := BattlePlayer.new(style, random)
-		var party := _party(random, size, LEVELS[encounter.id])
+		var party := DrawnParty.draw(random, size, encounter.id, _always)
 		if arrival != Arrival.RESTED:
 			for creature in party:
 				creature.current_hp = ceili(creature.max_hp() * WORN_HP)
@@ -145,19 +138,6 @@ func _play_many(
 	cells.append("%d %%" % roundi(100.0 * won / BATTLES))
 	cells.append("%d" % roundi(float(turns) / BATTLES))
 	return float(won) / BATTLES
-
-
-func _party(random: RandomNumberGenerator, size: int, levels: Array) -> Array[CreatureInstance]:
-	var species := OTHERS.duplicate()
-	while species.size() > size - 1:
-		species.remove_at(random.randi_range(0, species.size() - 1))
-	if not _always.is_empty():
-		species[0] = _always
-	species.insert(random.randi_range(0, species.size()), STARTER)
-	var party: Array[CreatureInstance] = []
-	for id: StringName in species:
-		party.append(CreatureInstance.new(ContentCatalog.creature(id), random.randi_range(levels[0], levels[1])))
-	return party
 
 
 func _expect(condition: bool, label: String) -> void:

@@ -235,6 +235,9 @@ class Room:
 
     def _heard(self, game, said):
         words = str(said.get("words") or "").strip()
+        # The browser or the keyboard of a phone may have written it down: they do not know our names.
+        if words and hasattr(self.voice, "right_names"):
+            words = self.voice.right_names(words)
         if said.get("sound"):
             if not self.voice or not hasattr(self.voice, "ears"):
                 game.ask({"do": "say", "words": "Nobody here can hear yet. Please write it.", "ogg": ""})
@@ -903,6 +906,14 @@ def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "g
     return server
 
 
+def warm(voice):
+    """The game can be played meanwhile."""
+    try:
+        voice.warm()
+    except Exception as error:  # Without a voice the chat is still there.
+        print(f"no voice yet: {error}", file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build", type=Path, help="the folder of a web build, such as build/web")
@@ -918,6 +929,8 @@ def main():
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
+    if room.voice:
+        threading.Thread(target=warm, args=(room.voice,), daemon=True).start()
     try:
         server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
     except OSError as error:

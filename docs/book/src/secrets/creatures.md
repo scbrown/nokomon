@@ -65,7 +65,7 @@ of their pixels four times as wide and high.
 | How it lives | Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard. |
 | What it eats | Nobody has seen it eat. It drinks from the spring. |
 | Friendship | It does not join anybody |
-| At level 1 | health 110, attack 13, defense 8, speed 7 |
+| At level 1 | health 106, attack 13, defense 8, speed 7 |
 | Trait | **Spring-Fed.** It has drunk clean water all its life, so it is never Poisoned. |
 | Learns | level 1: Antler Sweep, Spiral Stare, Needle Clasp, Lowered Crown; level 14: Night Draught |
 | Teaches the familiar | Listen |
@@ -120,7 +120,7 @@ of their pixels four times as wide and high.
 | How it lives | Patient. It goes behind whoever walks ahead. |
 | What it eats | It licks dew from stones. Food does not win it over. |
 | Friendship | [Read three signs, then walk ahead of it](../making/drovewyrm.md) |
-| At level 1 | health 38, attack 12, defense 13, speed 5 |
+| At level 1 | health 38, attack 12, defense 12, speed 5 |
 | Trait | **Keeps Walking.** Whatever takes hold of it is simply dragged along, so it is never Rooted. |
 | Learns | level 1: Path Press, Gravel Spit, Herd Back, Long Look; level 10: Wear Smooth; level 12: Cast Skin |
 
@@ -139,7 +139,7 @@ of their pixels four times as wide and high.
 | Friendship | [Shut the door and stand still](../making/icehouse.md) |
 | At level 1 | health 29, attack 13, defense 8, speed 13 |
 | Trait | **Rime Coat.** Water freezes on its needles, so it takes less damage from Water techniques. |
-| Learns | level 1: Needle Coat, Hoar Bite, Under the Ice, Black Ice; level 7: Ice Drift |
+| Learns | level 1: Needle Coat, Hoar Bite, Under the Ice, Black Ice; level 7: Ice Drift; level 11: Breathing Hole |
 
 ## Galewit
 
@@ -373,6 +373,6 @@ of their pixels four times as wide and high.
 | Friendship | [Keep it company](../making/tarrier.md) on more than one evening |
 | At level 1 | health 31, attack 11, defense 10, speed 11 |
 | Trait | **Glad to Be Called.** Somebody has called it, and its joy raises its attack when it enters. |
-| Learns | level 1: Rat Shake, Hold Fast, Dig Out, Stay Put; level 8: Whole Heart |
+| Learns | level 1: Rat Shake, Hold Fast, Dig Out, Stay Put; level 8: Whole Heart; level 11: Warm Place |
 
 <!-- end of table -->

@@ -9,6 +9,8 @@ const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF
 var hp_bar: BattleHpBar
 var status: StringName
 var stages: Dictionary[String, int] = {}
+## Sent in by choice, and its first technique is still to come.
+var is_fresh := false
 
 var _is_player: bool
 var _name: Label
@@ -53,6 +55,7 @@ func show_creature(creature: CreatureInstance, hp: int, new_status: StringName) 
 		BattleArt.picture(_affinities, BattleArt.texture("medallion_player" if _is_player else "medallion_opponent"), at)
 		BattleArt.picture(_affinities, BattleArt.affinity_texture(affinities[index]), at + Vector2(6, 6))
 	stages.clear()
+	is_fresh = false
 	set_status(new_status)
 
 
@@ -72,9 +75,16 @@ func set_stage(stat: String, stage: int) -> void:
 	_show_tags()
 
 
+func set_fresh(fresh: bool) -> void:
+	is_fresh = fresh
+	_show_tags()
+
+
 func _show_tags() -> void:
 	_clear(_tags)
 	var x := 18.0
+	if is_fresh:
+		x += _add_tag(x, "FRESH", BattleArt.CREAM)
 	if not status.is_empty():
 		var words := ContentCatalog.status(status).display_name.to_upper()
 		x += _add_tag(x, words, BattleArt.MINT, BattleArt.texture("status_" + status))

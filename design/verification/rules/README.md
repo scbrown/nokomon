@@ -127,6 +127,7 @@ The game does not do these. None is a part of the first playable prototype in
 | Stages from -3 to +3, worth the same share for every technique, over when leaving the field | `battle/battle_rules.gd`, `battle/engine/battle_fighter.gd` | `battle_rules`, `battle_engine` |
 | Withdraw, switch, then moves by priority and speed; the player on a tie | `battle/engine/battle_state.gd` | `battle_engine` |
 | A switch uses the turn, a replacement after a faint does not | `battle/engine/battle_state.gd` | `battle_engine` |
+| Whoever is sent in is fresh, and that makes a sensible switch worth its turn | `battle/battle_rules.gd` | `switching`, `switching_screen` |
 | Withdrawing always works in the wild unless Rooted; never against rival or guardian | `battle/engine/battle_state.gd` | `battle_engine`, `encounters` |
 | Losing costs only the walk; the party wakes healed at the clinic | `main/main.gd` | `clinic` |
 | Food in a battle uses the turn, comes first, only in the wild | `battle/engine/battle_state.gd` | `battle_engine` |
@@ -134,7 +135,7 @@ The game does not do these. None is a part of the first playable prototype in
 | One status at a time; its turns count only on the field | `battle/engine/battle_fighter.gd` | `battle_engine` |
 | The six statuses and their numbers, and which last after the battle | `data/statuses/` | `content`, `battle_engine`, `reach` |
 | The intent shows the kind of move and is kept | `battle/engine/opponent_choice.gd` | `battle_engine`, `battle_look` |
-| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, no recovery in the wild, else the most power, counting affinity and Soaked; never switches | `battle/engine/opponent_choice.gd` | `battle_engine` |
+| The opponent's choice: when it uses its Instinct, never twice in a row, three times at most, no recovery in the wild, else the most power, counting affinity and Soaked; only a rival calls somebody back, once | `battle/engine/opponent_choice.gd` | `battle_engine` |
 | Every move is worth a turn against somebody, none is always the best | `data/moves/` | `move_balance` |
 
 ## Progress

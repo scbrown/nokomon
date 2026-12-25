@@ -55,7 +55,7 @@ without a number it knows it from the start.
 | **Hoar Bite** | Ice | 6 | The cold goes into the legs and lowers speed. | Frazel |
 | **Needle Coat** | Ice | 8 | Brushes past with every needle of its coat on end. | Frazel |
 | **Ice Drift** | Ice | 12 | A whole river of ice breaks up at once. Its own speed drops. | Frazel (7) |
-| **Spiral Stare** | Mystic | 8 | Four spirals turn at once. Dizzying: lowers speed. | Antlermoth |
+| **Spiral Stare** | Mystic | 8 | Four spirals turn at once. Dizzying: lowers attack. | Antlermoth |
 | **Burr Toss** | Plant | 7 | Clinging burrs lower speed. | Levinback, Mossbarrow, Mossling, Sparchin |
 | **Ivy Snare** | Plant | 7 | Creeping ivy leaves the opponent Rooted. | Mossbarrow, Mossling (6) |
 | **Reed Lash** | Plant | 8 | Whips a long reed about. | Brackenewt, Mirewarden |
@@ -79,6 +79,7 @@ without a number it knows it from the start.
 | --- | --- | --- | --- |
 | **Bank the Fire** | Fire | Holds its heat in and raises defense. If it is struck this turn, its next technique hits half as hard again. | Kilnvole (12) |
 | **Black Ice** | Ice | Breathes along the ground until it shines. Whoever slips on it stands open: lowers speed and defense. | Frazel |
+| **Breathing Hole** | Ice | Goes under the ice. Softens blows this turn, and its next technique comes before anything else. | Frazel (11) |
 | **Bristle** | Electric | Every quill on end: softens blows this turn. If it is struck, its next technique hits half as hard again. | Levinback, Sparchin |
 | **Broken Wing** | Air | Trails a wing as if it were hurt. Whoever believes it is careless: lowers attack and defense. | Galewit |
 | **Cast Skin** | Dragon | Creeps out of its old skin and leaves the wounds behind. Ends its status, restores some health and raises speed. | Drovewyrm (12) |
@@ -101,6 +102,7 @@ without a number it knows it from the start.
 | **Still Pool** | Water | Goes quiet as a pool. Ends its status and raises defense. | Brackenewt, Mirewarden |
 | **Stoke** | Fire | Fans its own coals to raise attack and speed. | Cindervole, Kilnvole |
 | **Take It In** | Poison | Draws the blow into its shell: softens it, and if it is struck, its next technique hits twice as hard. | Hodmadross |
+| **Warm Place** | Beast | Lies down and keeps the place warm. Restores some health, and whoever comes in next recovers some too. | Tarrier (11) |
 | **Weighing Gaze** | Ghost | Judges the next blow. If it is struck this turn, its next technique hits three times as hard. | Ampust (10) |
 
 <!-- end of table -->

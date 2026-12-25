@@ -15,12 +15,14 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   share of the damage whichever technique is used: attack up or defense down adds
   half, attack down or defense up takes off a third (**Proposal**). They end with
   the battle or when the creature leaves the field.
-- **Turn order:** withdraw, then switch, then moves by priority, then by speed.
+- **Turn order:** withdraw, then switch, the player before the rival, then moves by priority,
+  then by speed.
   On an exact tie the player's side goes first (**Proposal**).
 - **Moves:** three techniques and one Instinct, which never deals damage. There
   are no uses to run out of (**Proposal**).
-- **Switching** uses the turn. After a faint the replacement is free. Some
-  techniques strike a creature that is switching out before it leaves.
+- **Switching** uses the turn, and whoever is sent in is *fresh*, see
+  [Changing places](#changing-places). After a faint the replacement is free, and not
+  fresh. Some techniques strike a creature that is switching out before it leaves.
 - **Withdrawing** always works in a wild encounter unless the creature is Rooted.
   It is not offered against the rival or the guardian. Losing costs nothing but
   the walk: the party wakes at the clinic, healed.
@@ -46,8 +48,8 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   Scorched and Poisoned last after the battle until the clinic, a rest or a
   cleansing move. The others end with it (**Proposal**).
 - **Enemy intent (Proposal):** the game shows the kind of move the opponent is
-  about to make (strike, guard, hinder, recover), never which one. Every technique
-  is a strike; an Instinct that raises its own stages is a guard.
+  about to make (strike, guard, hinder, recover), never which one, or that it is about to be
+  called back. Every technique is a strike; an Instinct that raises its own stages is a guard.
 - **The opponent's choice (Proposal):** it uses its Instinct when that helps now
   (heals or guards when it is hurt, ends its status, raises a stage once,
   hinders a creature that it can hinder), but never twice in a row and at most
@@ -57,13 +59,73 @@ result, so there are no misses, critical hits or damage rolls (**Proposal**).
   that makes it worse (Soaked against Electric), plus a few points
   if its status or lowered stage would work. How hurt, and how many points, depends on
   its [temper](#tempers). It knows only what a player could
-  see. It never switches by choice, because no intent would announce that; its
-  next creature is the next in its party.
+  see. After a faint its next creature is the next in its party. Only a rival
+  [calls somebody back](#changing-places).
 - **Healing** comes from creature moves, the clinic and rest. No item heals.
   Between battles friends can tend each other, see [Progress](progress.md).
 - **Every move is worth a turn** against somebody, and none is always the best. A
-  technique that punishes a switch has to be worth using without one, because the
-  opponent never switches by choice. [Tests prove it](#what-the-tests-prove) (**Proposal**).
+  technique that punishes a switch has to be worth using without one, because a rival
+  switches once at most and the others never. [Tests prove it](#what-the-tests-prove)
+  (**Proposal**).
+
+## Changing places
+
+All of this is a **Proposal**. It settles what the vision asks for: that switching matters.
+
+- **Fresh.** Whoever is sent in by choice takes a quarter of the damage in that turn, and its
+  first technique does half as much again. That is one sentence, and Switch says it before
+  the player chooses: "Who comes in is fresh: hurt less now, and hits harder at first." The
+  tag FRESH stays on its card until that technique, and Techniques says it once more. It holds
+  for both sides. Nobody is fresh who begins, or who comes in for one that fell.
+- **The rival calls somebody back**, once in a battle: somebody who has the worse of the
+  player's creature by affinity, for one who has the better of it. Whoever is hopeless there,
+  like Fire against Water, goes back for anybody who suits at least twice as well. Both must
+  have more than a third of their HP. The intent shows two arrows and says so.
+  A technique that punishes a switch then strikes twice as hard, before anybody leaves. Any
+  other one meets whoever comes in, who is fresh. Wild creatures and guardians never switch,
+  and nobody who is Rooted.
+- **Two effects for Instincts.** *Hurry*: the user's next technique comes before every other
+  move (Breathing Hole, Frazel at level 11). *Welcome*: whoever comes in next on the user's
+  side, by choice or not, recovers a part of its HP (Warm Place, Tarrier at level 11).
+
+**Is it worth it?** `tests/test_switching.gd` plays the same 400 battles with a player who never
+changes places while somebody can battle, and with one who does it when it is better. That one
+compares how many of the opponent's hardest blows each friend can take, for each of its own
+that the opponent can. It changes when another is twice as well off, or no worse off while the
+opponent does not strike. It stays when one blow ends it, or when it is nearly spent. The other
+two change in every second turn or in every turn, whatever stands there.
+
+| Won of 100 | Friends | never | when it is better | every second turn | every turn |
+| --- | --- | --- | --- | --- | --- |
+| Corin | 3 | 46 | 60 | 2 | 2 |
+| Corin | 4 | 77 | 86 | 6 | 0 |
+| Antlermoth | 3 | 50 | 61 | 29 | 2 |
+| Antlermoth | 4 | 82 | 90 | 64 | 10 |
+
+Before, the first two columns were 65 and 64 of 100 with three against Corin, and 78 and 73
+against Antlermoth. So both battles are a little harder than they were for whoever switches,
+and clearly harder for whoever never does. `tests/tools/measure_switching.gd` prints the table for
+[every party size](../../../../design/verification/switching/README.md).
+
+**Rules that were tried first**, in 200 battles each:
+
+| Rule for whoever comes in | What came of it |
+| --- | --- |
+| takes half of the first blow | nothing gained: 67 and 67 against Corin, 78 and 77 against Antlermoth |
+| also acts first in the next turn | nothing gained |
+| the blow misses it altogether | whoever changes in every turn is never hurt, and battles do not end |
+| its first technique does twice as much, and nothing else | good against Corin, next to nothing against Antlermoth |
+| half of the blow, and twice as much | 29 more in 100 against Corin. Two friends who take turns are then better than one who stays |
+| **a quarter of the blow, and half as much again** | chosen |
+
+What had to change with it, so that the battles stay as hard as they were: Spiral Stare lowers
+attack and no longer speed, so that staying before Antlermoth costs something. Antlermoth has
+106 HP at level 1 in place of 110. Corin's Datum is one level higher and has Quarry Fall,
+Clinker is two lower, Plumb two higher, without Undertow and Spring Sip. Offset is at level 9.
+Drovewyrm has 12 defense in place of 13.
+
+A rival who only calls somebody back for one who has the better of it plays a little stronger.
+But then no creature that has a punishing technique would ever see it in the first battle.
 
 ## What the tests prove
 

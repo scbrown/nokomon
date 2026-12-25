@@ -308,6 +308,9 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 A workshop that does not know the code closes the connection with 4001; the game then asks the person for it. After any other
 break it tries again by itself.
 
+The sound of `say` is Ogg Vorbis, not Opus: `AudioStreamOggVorbis` plays it from its bytes. If it is empty, the game has
+the browser speak, or only shows the words. How speaking and listening work, and how well, is in `tools/live/README.md`.
+
 A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a resource its path.
 
 ## In this order

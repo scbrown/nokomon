@@ -58,6 +58,14 @@ class Problem(Exception):
     """Something to tell in one line. It never contains the key."""
 
 
+class Refused(Problem):
+    """The service said no, so nothing was made and nothing is paid."""
+
+    def __init__(self, code, said):
+        super().__init__(f"the service answered {code}: {said}")
+        self.code = code
+
+
 def read_key(environment):
     """The key, from the file that is named or from the environment."""
     place = environment.get("SOUND_KEY_FILE")
@@ -102,7 +110,7 @@ class Service:
                 return answer.read(), answer.headers
         except urllib.error.HTTPError as error:
             said = error.read(600).decode("utf-8", "replace").replace(self._key, "[key]")
-            raise Problem(f"the service answered {error.code}: {said}") from None
+            raise Refused(error.code, said) from None
         except (OSError, ValueError) as error:
             said = str(error).replace(self._key, "[key]")
             raise Problem(f"no answer from the service: {said}") from None
@@ -111,6 +119,12 @@ class Service:
         """What the service has counted since its last reset, by everybody who uses the key."""
         answer, _headers = self._ask("/v1/user/subscription")
         return json.loads(answer)["character_count"]
+
+    def left(self):
+        """What the plan still has until its next reset, without what would cost extra."""
+        answer, _headers = self._ask("/v1/user/subscription")
+        plan = json.loads(answer)
+        return plan["character_limit"] - plan["character_count"]
 
     def make(self, request):
         """The bytes of one sound and what it cost, or None if the service did not say."""

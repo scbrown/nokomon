@@ -6,7 +6,7 @@ extends RefCounted
 ## creatures themselves already hold the end of the turn.
 ##
 ## kind             data
-## entered          index (in the party), hp, status
+## entered          index (in the party), hp, status, fresh (it was sent in by choice)
 ## left             index
 ## move             move, kind (strike, guard, hinder, recover)
 ## missed           move, status (the reason why nothing happens)
@@ -21,6 +21,8 @@ extends RefCounted
 ## guarded          factor (for damage taken this turn)
 ## counter_ready    factor (waiting for a hit this turn)
 ## counter_charged  factor (for its next technique)
+## hurrying         - (its next technique comes first)
+## welcome_ready    - (whoever comes in next on this side recovers)
 ## fainted          -
 ## offered          accepted, hint (what it needs, when it refuses)
 ## ended            result; side is always 0

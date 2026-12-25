@@ -25,13 +25,13 @@ static func of(event: BattleEvent, creature: CreatureInstance) -> AudioStream:
 			return ContentCatalog.affinity(move.affinity).strike if move != null else _named("status")
 		&"heal":
 			return _named("heal") if data.amount > 0 else null
-		&"recovering":
+		&"recovering", &"welcome_ready":
 			return _named("heal")
 		&"stage":
 			if data.change == 0:
 				return null
 			return _named("stat_up" if data.change > 0 else "stat_down")
-		&"counter_charged":
+		&"counter_charged", &"hurrying":
 			return _named("stat_up")
 		&"status", &"missed":
 			return _named("status")

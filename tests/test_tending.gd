@@ -13,7 +13,9 @@ func _init() -> void:
 	quit(1 if failures else 0)
 
 
-## As much as the move heals in a battle, all its turns together.
+## As much as the move heals in a battle, all its turns together. Warm Place counts with the
+## quarter that it restores to its user. What it leaves for whoever comes in next belongs to a
+## change of places, and there is none between battles.
 func _test_shares() -> void:
 	var shares := {}
 	for move in ContentCatalog.moves():
@@ -22,7 +24,7 @@ func _test_shares() -> void:
 	_expect(shares == {
 		&"cast_skin": "0.300", &"clear_water": "0.375", &"deep_rest": "0.500", &"dew_rest": "0.300", &"glass_lid": "0.250",
 		&"moss_poultice": "0.250", &"night_growth": "0.300", &"old_growth": "0.375",
-		&"quiet_grazing": "0.200", &"spring_sip": "0.350",
+		&"quiet_grazing": "0.200", &"spring_sip": "0.350", &"warm_place": "0.250",
 	}, "each healing move and its share: %s" % shares)
 	for id: StringName in shares:
 		var healer := _friend(&"mossling", id)

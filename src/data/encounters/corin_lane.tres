@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="creature_1"]
 script = ExtResource("2")
 species = &"galewit"
-level = 8
+level = 9
 given_name = "Offset"
 
 [sub_resource type="Resource" id="creature_2"]

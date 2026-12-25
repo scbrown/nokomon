@@ -28,7 +28,8 @@ Whoever sees the door may be curious.
   broad or winged. In a strike it is as long as it was tall.
 - **Trait, Rime Coat:** water freezes before it gets through, so Water techniques do half
   the damage. **Instinct, Black Ice:** it breathes along the ground; whoever slips stands
-  open. Lowers speed and defense by one stage each.
+  open. Lowers speed and defense by one stage each. From level 11 also **Breathing Hole:** it goes
+  under the ice, so a blow does half, and its next technique comes before anything else.
 - **Techniques:** Needle Coat, Hoar Bite (lowers speed) and Under the Ice (Water), and from
   level 7 Ice Drift, strong and slow. The vision makes Ice strong against seven affinities,
   so its own numbers stay modest, and its defense is low.
