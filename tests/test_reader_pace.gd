@@ -298,6 +298,9 @@ func _test_new_moves() -> void:
 		_expect(root.get_visible_rect().encloses(row.news.get_global_rect()), "in the window: %s" % row.news.get_global_rect())
 	_expect(learned > 0, "somebody has learned something")
 	while _main.progress.visible or _main.dialogue.visible:
+		# The choice of a move takes a key only after a pause, see HeldKeys.
+		if _main.dialogue._options.get_child_count() > 0:
+			await _wait(HeldKeys.SETTLE_SECONDS + 0.05)
 		await _key(KEY_ENTER)
 
 
