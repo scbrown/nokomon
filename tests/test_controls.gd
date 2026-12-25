@@ -22,6 +22,9 @@ const TO_DESK: Array[Vector2] = [Vector2(214, 304), Vector2(214, 288)]
 const WALK_KEYS: Dictionary[Vector2, Key] = {
 	Vector2.UP: KEY_W, Vector2.DOWN: KEY_S, Vector2.LEFT: KEY_A, Vector2.RIGHT: KEY_D,
 }
+const ARROWS: Dictionary[Key, Vector2] = {
+	KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN, KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT,
+}
 const WAYS := {
 	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN, &"move_left": Vector2.LEFT, &"move_right": Vector2.RIGHT,
 }
@@ -52,6 +55,7 @@ func _run() -> void:
 	await _start()
 	await _test_gamepad_actions()
 	await _test_gamepad_names()
+	await _test_arrows()
 	await _test_letting_go()
 	await _test_controls_on_screen()
 	main.free()
@@ -329,6 +333,18 @@ func _test_gamepad_names() -> void:
 	await _settle()
 	_expect_text(main.prompt, names[Prompts.Gamepad.LETTERS])
 	await _button(JOY_BUTTON_BACK)
+
+
+## Whoever tries the arrow keys first walks as well, and the prompts still name one set only.
+func _test_arrows() -> void:
+	for key: Key in ARROWS:
+		_send_key(key, true)
+		await _settle()
+		_expect(_push() == ARROWS[key], "%s walks: %s" % [OS.get_keycode_string(key), _push()])
+		_send_key(key, false)
+		await _settle()
+		_expect(_push() == Vector2.ZERO, "%s is let go" % OS.get_keycode_string(key))
+	_expect(Prompts.fill("{move}").begins_with("W"), "the prompts name the letters: %s" % Prompts.fill("{move}"))
 
 
 func _test_letting_go() -> void:
