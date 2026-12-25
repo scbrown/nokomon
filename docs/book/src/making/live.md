@@ -364,7 +364,8 @@ the workshop can tell. The workshop itself is never put on the open internet.
 
 - **The public game holds nothing of it.** No code, no address, no switch. `tests/test_live_is_outside.gd`
   fails if a release build contains the link.
-- The workshop listens on the own computer only. Opening it to the home network is a switch of its own. A game needs the code that the
+- The workshop listens on the own computer only. Opening it to the home network is a switch of its own, and so is
+  a web server in between, past which nobody comes in. A game needs the code that the
   workshop shows, once for each device; an agent needs a token from a private file.
 - What a player says is a wish about the game. It is never a command for the computer: the door has no
   shell, no other files than those of the project, and no way to publish.
