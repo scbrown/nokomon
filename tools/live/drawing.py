@@ -277,7 +277,9 @@ class Drawer:
         if plan.images or plan.atlases:
             jobs.append((self._images,))
         if plan.motions:
-            jobs.append((self._script, "export_battle.py", plan.motions))
+            # A large creature is put together from parts that lie in its other file.
+            both = {name for file in plan.motions for name in (file, file.replace("_poses.pxl", ".pxl"))}
+            jobs.append((self._script, "export_battle.py", both & plan.now.texts.keys()))
         jobs += [(self._script, script, files) for script, files in plan.scripts.items()]
         if plan.points:
             jobs.append((self._points,))

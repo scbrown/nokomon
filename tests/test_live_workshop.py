@@ -590,7 +590,7 @@ class Mcp(WorkshopCase):
 class RealDrawings(unittest.TestCase):
     def test_they_are_the_same_as_in_the_whole_build(self):
         now = drawing.read_sources(ROOT)
-        for file in ("creatures/mossling.pxl", "creatures/mossling_poses.pxl", "characters/familiar.pxl", "characters/player.pxl",
+        for file in ("creatures/mossling.pxl", "creatures/mossling_poses.pxl", "creatures/antlermoth_guardian.pxl", "characters/familiar.pxl", "characters/player.pxl",
                      "world/hollow.pxl", "world/spirits.pxl", "accessories/period_cosmetics.pxl", "palettes/earthy.pxl"):
             with self.subTest(file=file):
                 before = drawing.Sources({name: text for name, text in now.texts.items() if name != file}, now.config)

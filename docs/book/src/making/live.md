@@ -14,7 +14,8 @@ build. Nothing is lost on the way: what is good becomes a commit, and the rest i
 | **The door for agents** | the same commands twice: `tools/live/nokomon-live COMMAND` and an MCP server, `nokomon-live mcp`. Any agent that has a shell or MCP can use it |
 
 The person needs nothing but the game. The agent needs nothing but the door: it never speaks to the
-game itself.
+game itself. How to start it, how to connect Claude Code or Codex, and what an agent has to know stands
+in [`tools/live/README.md`](../../../../tools/live/README.md).
 
 ## What was tried first
 
@@ -38,7 +39,7 @@ In the release build for Linux, with the link added from outside:
 | Pictures from `art/pxl/` | the workshop draws what the changed file makes, and sends each picture that differs |
 | Animations, points for hats | the same, and the `SpriteFrames` and points are read anew |
 | Numbers and words in `src/data/` | property by property, on the loaded resource |
-| Rules, words and behaviour in code | the whole script, after it has compiled in the workshop. If it adds an error in the next five seconds, it goes back by itself |
+| Rules, words and behaviour in code | the whole script. The game compiles it first and refuses it if that fails. If it adds an error in the next five seconds, it goes back by itself |
 | Things in a place: where they stand, how many | through the script or data that puts them there; the place is then built anew with the player on the same spot |
 | Sounds | the file, under its name |
 | The moment | go to a place, set hour and rain, begin a battle, give a creature: for looking only, never saved |
@@ -55,10 +56,10 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `see [--of NAME]` | a picture of the screen, or of one thing on it, large |
 | `state` | place, hour, weather, screen, party, who is near, what was said last, open changes |
 | `find WORDS` | files and data that make what is seen, such as "the hat of the porter" |
-| `draw FILE` | draws a changed `.pxl` file of the checkout and shows it in the game; answers with before and after in one picture |
+| `draw FILE` | draws a changed `.pxl` file of the checkout and shows it in the game; answers with before and after in one picture. A file in which Pixelsrc finds a new mistake is refused, with the line |
 | `set FILE PROPERTY VALUE` | the old and the new value |
 | `code FILE` | compiled or not, with the line of the error |
-| `sound FILE` | played once |
+| `sound FILE` | takes a changed sound file over; played once |
 | `go PLACE [--hour H] [--rain]` | a picture from there |
 | `compare` | the person sees the old and the new in turn, with a key or a tap |
 | `undo [N]`, `changes` | one change back; the list |
@@ -89,11 +90,17 @@ only to a page with `https`.
 ## Keeping what is good
 
 The workshop has a checkout of its own on a branch of its own. Each change is one commit there, with
-the words that led to it left out: they stay with the workshop. `undo` takes the commit back.
+the words that led to it left out: they stay with the workshop. `undo` takes the commit back, with another
+commit, also when newer ones follow. When two changes meet in one drawing, it is drawn anew.
+
+**Only what is needed is drawn.** `pxl build` reads every source for every picture: 740 pictures took 160 seconds
+on a busy computer. The workshop follows the names in the sources instead, and runs the scripts of the build in a small
+folder with only what the change reaches. The files are the same to the byte, and a creature takes 0.3 to 3 seconds. `pxl build`
+also draws a file with a mistake, only wrong, so each one is checked first.
 
 `keep` runs the nearest tests, makes the generated files anew and opens a pull request with the
-before and after pictures. From there everything goes its ordinary way: the complete
-checks, the main line, the pages. `drop` throws the branch away.
+before and after pictures. It begins at the newest main line, and if a test fails, there is no pull request. From there everything goes its ordinary way: the complete
+checks, the main line, the pages. `drop` takes all open changes back.
 
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own, copied from the other one at the first start.

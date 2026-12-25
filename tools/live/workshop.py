@@ -575,7 +575,7 @@ class Room:
             for message in messages:  # Of each thing only what it is in the end.
                 seen[message["path"], message.get("property")] = message
             shown = self._show(self.games.values(), list(seen.values()))
-            return Answer(f"{len(gone)} thrown away" if gone else "there was nothing to throw away",
+            return Answer(f"{len(gone)} taken back" if gone else "there is no open change",
                           dropped=[self._line(change) for change in gone], shown=shown)
 
     # --- Keep ---
@@ -913,7 +913,10 @@ def main():
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
-    server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
+    try:
+        server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
+    except OSError as error:
+        parser.error(f"port {options.port} cannot be used ({error.strerror}); is another workshop running?")
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
     print(f"Code for a device:   {server.gate.code}")
     print(f"Change files in:     {room.checkout.folder}")
