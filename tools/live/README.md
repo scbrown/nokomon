@@ -16,7 +16,7 @@ python3 tools/live/nokomon-live start      # on Windows: py tools/live/nokomon-l
 You need Python 3.12 or newer and git 2.40 or newer. It fetches everything else, compares it with its checksum, builds the
 game, starts the workshop and prints the lines that connect an agent. [The guide](../../docs/book/src/making/own-agent.md) goes
 through it step by step. `--no-ears` leaves out the recogniser of speech, `--no-browser` opens nothing, and `--port`,
-`--home-network` and `--home` are those of the table below.
+`--home-network`, `--proxy` and `--home` are those of the table below.
 
 ### Or each part by itself
 
@@ -35,6 +35,7 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | --- | --- |
 | `--port 8765` | the game page, the games and the agents all use this one |
 | `--home-network` | let other devices of the home network in. Without it only this computer gets an answer |
+| `--proxy ADDRESS` | let in nobody but this computer and the web server with this address, see below |
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
 | `--pxl PATH`, `--godot PATH` | where they are. Godot is only needed for the tests before a pull request |
@@ -42,7 +43,8 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--games N` | how many of those run at the same time. Left out, as many as fit |
 
 A browser gives the microphone only to a page with `https`. For a phone put a proxy with a certificate in
-front, one that passes on `Host` and WebSockets. Never put the workshop on the open internet.
+front, one that passes on `Host` and WebSockets, and start the workshop with `--proxy` and its address: then no
+device comes in past it. Keep `/agent/` back in the proxy; agents work on the computer of the workshop. Never put the workshop on the open internet.
 
 In the folder of the workshop are `token` (for agents, mode 600, never printed), `code` (for devices), `changes.json` (the list,
 with the words that led to each change; they go nowhere else), `checkout/` (a git worktree on a branch of its own) and `keep/` (another,

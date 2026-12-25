@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The workshop: change the running game live.
 
-Usage: tools/live/workshop.py --build FOLDER [--port 8765] [--home-network] [--base COMMIT]
+Usage: tools/live/workshop.py --build FOLDER [--port 8765] [--home-network | --proxy ADDRESS] [--base COMMIT]
                               [--home FOLDER] [--pxl PATH] [--godot PATH] [--linux-build FOLDER] [--games N]
 
 Serves the web build in FOLDER with the link of tools/live/game/ added to its page, and talks
@@ -17,6 +17,7 @@ import hmac
 from http.cookies import CookieError, SimpleCookie
 import http.server
 import importlib.util
+import ipaddress
 import itertools
 import json
 import os
@@ -901,7 +902,8 @@ class Gate:
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, house, gate, token, build, link=HERE / "game", linux_build=None, places=None):
+    def __init__(self, address, house, gate, token, build, link=HERE / "game", linux_build=None, places=None, proxy=None):
+        self.proxy = proxy  # the only other computer that is heard, or None for all that reach the address
         self.house, self.room, self.gate, self.token = house, house.home, gate, token
         self.build = Path(build).resolve() if build else None
         self.link = load_part(Path(link) / "add_to_build.py")
@@ -910,6 +912,9 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         super().__init__(address, Handler)
         self.rooms = house.closed = isolated.Rooms(house, closed_room, linux_build, self.link, places)
         self.rooms.is_at(self.server_port)
+
+    def verify_request(self, _request, client_address):
+        return not self.proxy or client_address[0] in ("127.0.0.1", self.proxy)
 
     def door_of(self, token):
         """What a token opens: everything, one closed room, or nothing."""
@@ -1161,6 +1166,8 @@ def main():
     parser.add_argument("--build", type=Path, help="the folder of a web build, such as build/web")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--home-network", action="store_true", help="let the devices of the home network in; without it only this computer")
+    parser.add_argument("--proxy", metavar="ADDRESS", type=ipaddress.IPv4Address,
+                        help="let in only the web server with this address, which passes the devices of the home network on")
     parser.add_argument("--base", default="HEAD", help="the commit that the build was made of; the checkout begins there")
     parser.add_argument("--home", type=Path, default=home_folder(), help="where the checkout, the token and the changes are")
     parser.add_argument("--pxl", default=os.environ.get("PXL") or shutil.which("pxl") or "pxl")
@@ -1179,8 +1186,8 @@ def main():
     if room.voice:
         threading.Thread(target=warm, args=(room.voice,), daemon=True).start()
     try:
-        server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1",
-                             linux_build=options.linux_build, places=options.games)
+        server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network or options.proxy else "127.0.0.1",
+                             proxy=options.proxy and str(options.proxy), linux_build=options.linux_build, places=options.games)
     except OSError as error:
         parser.error(f"port {options.port} cannot be used ({error.strerror}); is another workshop running?")
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
