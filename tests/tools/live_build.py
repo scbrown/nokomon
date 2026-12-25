@@ -606,7 +606,7 @@ class Tour:
             self.game.key("Return")
             time.sleep(0.3)
         # Every key of the game is in it: walking, the journal, the party, the satchel, talking.
-        words = "his jaws are too wide, dad says so fast"
+        words = "her hat is too wide, make it narrower"
         self.game.type(words)
         time.sleep(0.4)
         self.screen("chat-typing")
@@ -617,7 +617,7 @@ class Tour:
         self.tell(said["said"], said["state"]["place"])
         expect(said["said"] == {"words": words}, "the line as it was typed")
         self.keep(show(said), "chat-sent-picture")
-        self.shop.do("say", words="I have understood: narrower jaws. It takes me about a minute, and then you will see it here.", ogg="")
+        self.shop.do("say", words="I have understood: a narrower hat. It takes me about a minute, and then you will see it here.", ogg="")
         if self.game.by_touch:
             self.tap("line")
         self.game.type("/undo")
