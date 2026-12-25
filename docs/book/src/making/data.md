@@ -38,6 +38,8 @@ makes creatures. It is not exported, and nothing in `src/` may use it. How to ad
 | `GUARD` | multiplies damage taken for the rest of the turn by `amount` |
 | `COUNTER` | if a technique hits the user this turn, its next technique deals `amount` times the damage. An Instinct can therefore prepare a counter without dealing damage (**Proposal**) |
 | `PUNISH_SWITCH` | if the opponent is switching out, strikes it before it leaves, for `amount` times the damage |
+| `HURRY` | the user's next technique comes before every other move. It waits until then, or until the user leaves the field |
+| `WELCOME` | whoever comes in next on the user's side gets back `amount` of maximum HP |
 
 Effects follow the damage, in order. Each species has one trait; what a trait
 does is its `TraitDefinition.Hook`. Evolved creatures keep the trait of their

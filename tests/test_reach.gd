@@ -55,7 +55,7 @@ func _test_encounters() -> void:
 		_expect(encounter.id in [Rival.ENCOUNTER, Guardian.ENCOUNTER] or encounter.id in Rival.ENCOUNTERS_AGAIN.values(), "somebody starts %s" % encounter.id)
 	var described := func(id: StringName) -> Array:
 		return ContentCatalog.encounter(id).creatures.map(func(creature: EncounterCreature) -> Array: return [creature.species, creature.level])
-	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 6], [&"cindervole", 4], [&"srmimilghel", 7]], "the rival's three")
+	_expect(described.call(Rival.ENCOUNTER) == [[&"gloamoth", 7], [&"cindervole", 3], [&"srmimilghel", 7]], "the rival's three")
 	for goes: String in Rival.ENCOUNTERS_AGAIN:
 		var newcomer: StringName = {PathDecision.THROUGH: &"ringram", PathDecision.AROUND: &"levinback", PathDecision.LANE: &"galewit"}[goes]
 		_expect(described.call(Rival.ENCOUNTERS_AGAIN[goes]) == [[newcomer, 9 if goes == PathDecision.LANE else 8], [&"gloamoth", 8], [&"srmimilghel", 8]], "his three after '%s'" % goes)

@@ -8,7 +8,7 @@ One creature of yours faces one other. Both choose, and then the faster one goes
 | --- | --- |
 | **Techniques** | One of up to three. A technique always strikes, and some do something more |
 | **Instinct** | The one move that never strikes. It heals, guards, prepares or hinders |
-| **Switch** | Another friend comes in. This takes the turn, except after somebody fainted |
+| **Switch** | Another friend comes in, [fresh](#changing-places). This takes the turn, except after somebody fainted |
 | **Offer Food** | Only with wild creatures: [win it over](friends.md) |
 | **Withdraw** | Always works with wild creatures, unless yours is Rooted |
 
@@ -21,9 +21,25 @@ shows what *kind* of move comes next, and it keeps to that:
 - **Guard:** it protects itself or grows stronger. Some give the next blow back.
 - **Hinder:** it makes you weaker or slower.
 - **Recover:** it heals.
+- **Two arrows:** it is about to be called back, and somebody else comes in. Only Corin does
+  that, once in a battle.
 
 *Beyond the vision:* it leaves open whether you see what comes.
 [Why you do](../beyond/open-questions.md#the-opponent-shows-what-it-will-do).
+
+## Changing places
+
+Whoever you send in is **fresh**: it is hurt much less in that turn, and its first technique
+hits harder. The tag FRESH on its card says so until then. So a change is worth its turn when
+somebody else suits the opponent much better, or when the opponent does not strike anyway.
+Doing it all the time is not: you are hit and hardly ever strike.
+
+Some techniques hit twice as hard when the opponent is switching out, before it leaves. When
+the sign shows two arrows, that is the moment for them. Yours can be struck in the same way,
+and whoever is Rooted cannot leave at all. Whoever comes in for a friend that fainted is not
+fresh.
+
+*Beyond the vision:* it wants switching to matter, and leaves open how.
 
 ## Affinities
 

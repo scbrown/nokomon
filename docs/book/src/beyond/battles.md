@@ -19,9 +19,18 @@ and for one that is never worth a turn, and fails when it finds either.
 
 [All traits and moves](../secrets/techniques.md) · [Battle rules](../making/battle-rules.md)
 
+## Whoever is sent in is fresh
+
+It is hurt less in that turn, and its first technique hits harder. Once in a battle Corin calls somebody back,
+and the sign beside the creature says so.
+
+**Why:** the vision wants switching to matter, and some techniques to punish it. A turn is a lot to pay, so
+without this whoever switched won no more often than whoever never did.
+[How it was measured](../making/battle-rules.md#changing-places)
+
 ## Corin's later battle
 
 After the decision about the old path Corin offers one more battle. Who stands on the other side depends on your answer.
 
-**Why:** the vision wants decisions to reach into later battles. All three parties have the same levels, so no
+**Why:** the vision wants decisions to reach into later battles. All three parties are about equally hard to beat, so no
 answer is punished, and nothing depends on winning.

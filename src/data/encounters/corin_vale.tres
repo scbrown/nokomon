@@ -6,13 +6,13 @@
 [sub_resource type="Resource" id="creature_1"]
 script = ExtResource("2")
 species = &"gloamoth"
-level = 6
+level = 7
 given_name = "Lantern"
 
 [sub_resource type="Resource" id="creature_2"]
 script = ExtResource("2")
 species = &"cindervole"
-level = 4
+level = 3
 given_name = "Clinker"
 
 [sub_resource type="Resource" id="creature_3"]
@@ -20,13 +20,14 @@ script = ExtResource("2")
 species = &"srmimilghel"
 level = 7
 given_name = "Datum"
-moves = Array[StringName]([&"gravel_spit", &"sinkhole_grip", &"quarry_fall", &"settle_in"])
+moves = Array[StringName]([&"loam_shove", &"gravel_spit", &"sinkhole_grip", &"settle_in"])
 
 [sub_resource type="Resource" id="creature_4"]
 script = ExtResource("2")
 species = &"brackenewt"
-level = 7
+level = 8
 given_name = "Plumb"
+moves = Array[StringName]([&"pond_slap", &"reed_lash", &"brook_spout", &"spring_sip"])
 
 [resource]
 script = ExtResource("1")

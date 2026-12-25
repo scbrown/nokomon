@@ -75,4 +75,4 @@ No answer takes Drovewyrm away from the player, so the gate need not warn of it.
 ## Corin's later battle
 
 After the decision Corin offers one more battle, and nothing depends on it. The newcomer
-in his party is there because of the answer. All three parties have the same levels.
+in his party is there because of the answer. All three parties are about equally hard to beat.

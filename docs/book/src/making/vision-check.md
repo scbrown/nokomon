@@ -6,15 +6,14 @@ does. Read in December 2026 at commit `79b80bb4` together with four branches tha
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 71 |
-| **partly** | A part is missing, or no test holds it | 8 |
-| **not there** | The game does not do it | 2 |
+| **as written** | The game does it, and a test would fail if it stopped | 74 |
+| **partly** | A part is missing, or no test holds it | 6 |
+| **not there** | The game does not do it | 1 |
 | **later** | Not a rule for the first version | 3 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
 played the Windows build. Of the mechanics, one is missing altogether: nobody *remembers* the player,
-as communities or groups. One is there but does not
-matter as the vision wants it: *switching*. The rest is small, or is a "may" in the vision.
+as communities or groups. The rest is small, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
 after the code. The longer table, with the rules of [Making it](README.md), is in
@@ -100,10 +99,10 @@ All fourteen affinities have a creature.
 | Large commands for mouse, controller and touch; green, mint, teal and cream | as written | [battle_button.gd](../../../../src/battle/battle_button.gd) · [battle_layout.gd](../../../../src/battle/battle_layout.gd) | [battle_screen](../../../../tests/test_battle_screen.gd) · [battle_ui_art](../../../../tests/test_battle_ui_art.gd) · [upright](../../../../tests/test_upright.gd) |
 | Three techniques and one Instinct that does no damage; several Instincts are known, one is equipped | as written | [creature_instance.gd](../../../../src/data/creature_instance.gd) | [creature_instance](../../../../tests/test_creature_instance.gd) · [content](../../../../tests/test_content.gd) |
 | Instincts protect, change statistics, heal, cleanse, prepare a counter | as written | [move_effect.gd](../../../../src/data/move_effect.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) · [content](../../../../tests/test_content.gd) |
-| Instincts *may* change priority or help a later switch | not there **[8]** | | |
+| Instincts *may* change priority or help a later switch | as written: Breathing Hole and Warm Place | [move_effect.gd](../../../../src/data/move_effect.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) · [content](../../../../tests/test_content.gd) |
 | A turn is a move, a switch or withdrawing where that is allowed; priority, then speed | as written | [battle_state.gd](../../../../src/battle/engine/battle_state.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) |
-| Switching matters | partly **[6]**: possible and shown, but by simulation it does not win more battles | [battle_state.gd](../../../../src/battle/engine/battle_state.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) |
-| Some techniques punish a switch | partly **[7]**: the opponent's do; those of the player never can, because no opponent ever switches | [opponent_choice.gd](../../../../src/battle/engine/opponent_choice.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) |
+| Switching matters | as written: a player who switches when it is better wins clearly more often, and one who does it all the time hardly ever | [battle_state.gd](../../../../src/battle/engine/battle_state.gd) | [switching](../../../../tests/test_switching.gd) · [switching_screen](../../../../tests/test_switching_screen.gd) |
+| Some techniques punish a switch | as written: the opponent's do, and the player's when Corin calls somebody back | [opponent_choice.gd](../../../../src/battle/engine/opponent_choice.gd) | [battle_engine](../../../../tests/test_battle_engine.gd) · [switching_screen](../../../../tests/test_switching_screen.gd) |
 | Wild battles have fewer than six opponents, large ones are for the rival and the story | as written, **test new**: wild ones are alone, Corin has three, or four against six | [encounters/](../../../../src/data/encounters/) | [battle_screen](../../../../tests/test_battle_screen.gd) · [reach](../../../../tests/test_reach.gd) · [encounters](../../../../tests/test_encounters.gd) |
 
 ## Experience and recovery
@@ -175,9 +174,9 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 3 | The first of Beast was on a branch only | done | In the main line since [#104](https://github.com/scbrown/nokomon/pull/104) |
 | 4 | The familiar only had words for a decision | done | One lasting habit for each of the five answers, see [Features of the world](features.md#what-a-decision-leaves-with-the-familiar) |
 | 5 | Hour and rain meant nothing to most creatures at the farms | done | One habit for each species there, see [Time and weather](time-and-weather.md) |
-| 6 | Switching is hardly worth it. The same 400 battles for each party size, once with a player who switches to a better affinity and once with one who never does by choice: with three against Corin 64 % and 67 % are won, against Antlermoth 65 % and 68 %; other sizes differ as little. The simulated player is simple, so a person may do better | medium | Make a switch pay, for example by letting whoever comes in take less from the first blow, measure again, and let a test hold it |
-| 7 | No opponent ever switches, so four techniques promise something that cannot happen | medium | Corin may switch once when he is badly matched, and the shown intent says so. This changes the balance |
-| 8 | No Instinct for priority or for a later switch | medium | A "may" in the vision. Two new effects and one Instinct for each, together with 7 |
+| 6 | Switching was hardly worth it: whoever did it when it was better won no more battles than whoever never did | done | Whoever is sent in is fresh, see [Changing places](battle-rules.md#changing-places) |
+| 7 | No opponent ever switched, so four techniques promised something that could not happen | done | Corin calls somebody back once in a battle, and the shown intent says so |
+| 8 | No Instinct for priority or for a later switch | done | Breathing Hole and Warm Place, each with an effect of its own |
 | 9 | All species chose their moves by the same rules | done | Four [tempers](battle-rules.md#tempers) in the data; the Field Journal tells them after three battles |
 | 10 | No portrait of its own | small | Let the owner say whether the battle picture is enough. It serves as the portrait everywhere now |
 | 11 | Nothing read the rarity, and the habitat only picked the leaf on a page of the journal | done | The Field Journal says both in words once the player knows how a species lives |

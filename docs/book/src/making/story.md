@@ -57,8 +57,9 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   for the town because his family lives there. He is not a villain.
   His three are Lantern the Gloamoth, Clinker the Cindervole and Datum the
   Srmimilghel, at levels 6, 5 and 6. Against six that are fit to battle he brings a
-  fourth, Plumb the Brackenewt at level 6, and says so: otherwise six
-  friends who have only just joined would beat him at the first try. He waits on the
+  fourth, Plumb the Brackenewt at level 8, and says so: otherwise six
+  friends who have only just joined would beat him at the first try. Once in a battle he
+  [calls somebody back](battle-rules.md#changing-places) who is badly matched. He waits on the
   path, can always be walked
   around, and only talks until the player has two creatures fit to battle. The first thing
   that he says is who he is, and to somebody with a single friend that four or five would be

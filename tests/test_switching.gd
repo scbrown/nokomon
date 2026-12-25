@@ -12,7 +12,7 @@ const BATTLES := 400
 const FEWER_BATTLES := 80
 ## By party size: how many more in a hundred, at least and at most. Four win so often that
 ## little is left to gain.
-const GAIN := {3: [0.08, 0.17], 4: [0.06, 0.15]}
+const GAIN := {3: [0.08, 0.15], 4: [0.06, 0.15]}
 
 var failures := 0
 
