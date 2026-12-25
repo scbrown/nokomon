@@ -5,7 +5,7 @@ screen always name what you used last.
 
 | What | Keys | Gamepad | Touch |
 | --- | --- | --- | --- |
-| Walk | W A S D | left stick or cross | the ring on the left |
+| Walk | W A S D or the arrow keys | left stick or cross | the ring on the left |
 | Talk, look, choose | F | A | the hand, or a tap |
 | Satchel | Tab or Backspace | Y | the bag |
 | Party | P | X | the paw |
