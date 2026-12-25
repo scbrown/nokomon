@@ -26,12 +26,15 @@ all of them.
 
 ## Settings
 
-They are in the start menu and in the pause menu.
+They are in the start menu, behind *Settings*, and in the pause menu.
 
 - **Sound:** Sounds, Places and Music, each from 0 to 5, and one button for all of them. Whatever
   you hear can also be seen, so the game can be played without sound.
 - **Full Screen.**
-- **Shaking and Flashes** (pause menu): *Off* keeps the picture still. The
+- **Packs** (start menu): changes to the game that others have made, each in one file. Turn them on and
+  off, and put them in order: where two change the same thing, the later one wins. A game that was saved
+  with a pack also opens without it.
+- **Shaking and Flashes:** *Off* keeps the picture still. The
   screen does not shake, no drops fall and nothing flickers. What they mean is still shown.
 
 On a phone the game can be held upright or sideways. Some browsers have no full screen; the

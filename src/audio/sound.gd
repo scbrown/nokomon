@@ -47,6 +47,8 @@ static var _node: Sound
 var settings := SoundSettings.new()
 ## Null plays the game's own sounds and says nothing.
 var _pack: SoundPack
+## Name -> what a pack of the player has in its place, see src/packs/. These come before all others.
+var _others: Dictionary[String, AudioStream] = {}
 ## A browser lets nothing sound before the first key, click or touch, and would warn.
 var _may_sound := not OS.has_feature("web")
 var _voices: Array[AudioStreamPlayer] = []
@@ -167,6 +169,12 @@ static func use_pack(pack: SoundPack) -> void:
 	_node._pack = pack
 	_node._line = &""
 	_node._spoken.clear()
+
+
+## What is heard in the place of the sounds with these names, from now on.
+static func use_others(others: Dictionary[String, AudioStream]) -> void:
+	if _node != null:
+		_node._others = others
 
 
 ## Call this right before the game quits. Godot reports whatever still sounds then as
@@ -303,6 +311,8 @@ func _on_focus_changed(control: Control) -> void:
 
 ## The pack's sound of the same name, or the game's own one.
 func _in_pack(own: AudioStream) -> AudioStream:
+	if _others.has(name_of(own)):
+		return _others[name_of(own)]
 	var other := _pack.sound(name_of(own)) if _pack != null else null
 	return other if other != null else own
 

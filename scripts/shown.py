@@ -38,7 +38,7 @@ FRAMES_A_SECOND = 15
 MOST_BYTES = 1_700_000
 # Moving pictures: the moments of tests/tools/record_moments.gd.
 MOMENTS = (
-    "day", "forest", "battle", "feed", "charge", "track", "meadow", "befriend",
+    "day", "friend", "battle", "feed", "charge", "track", "meadow", "befriend",
     "raft", "cleft", "along", "crown", "herd", "fen", "asks",
 )
 # Still pictures: a tool in tests/tools/ and what it is told after the folder -> the name here, and

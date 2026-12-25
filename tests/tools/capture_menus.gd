@@ -23,6 +23,7 @@ func _run() -> void:
 	await _save("1-start-first-time")
 	await _press(KEY_S)
 	await _press(KEY_F)
+	await _press(KEY_F)
 	await _save("10-sound-in-start-menu")
 	menu.free()
 

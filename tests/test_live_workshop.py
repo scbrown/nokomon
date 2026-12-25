@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 
@@ -29,6 +30,7 @@ import commands  # noqa: E402
 import drawing  # noqa: E402
 import finding  # noqa: E402
 import keeping  # noqa: E402
+import packing  # noqa: E402
 import pixels  # noqa: E402
 import resources  # noqa: E402
 import workshop  # noqa: E402
@@ -108,7 +110,7 @@ class WorkshopCase(unittest.TestCase):
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         return json.loads(done.stdout) if done.stdout.startswith("{") else done.stderr
 
-    def do(self, name, **told):
+    def do(self, name, /, **told):
         return self.room.do(name, commands.checked(name, told))
 
     def change(self, file=PUDDLE, old="#55aa66", new="#aa55aa"):
@@ -530,6 +532,81 @@ class Keep(WorkshopCase):
                 near = keeping.nearest_tests(ROOT, [path, "assets/gen/x.png"])
                 self.assertIn(wanted, near)
                 self.assertLessEqual(len(near), keeping.MOST_TESTS)
+
+
+class Packs(WorkshopCase):
+    def pack(self, **told):
+        answer = self.do("pack", name="Purple Puddle", **told)
+        return answer, json.loads(Path(answer.data["file"]).read_text())
+
+    def test_changes_become_one_file(self):
+        self.change()
+        self.do("draw", file="puddle")
+        self.do("set", file="puddle", property="attack", value="12")
+        self.do("set", file="puddle", property="attack", value="14")
+        self.do("set", file="puddle", property="defense", value="9")
+        self.do("undo")
+        answer, pack = self.pack(by="Somebody", about="It is purple.")
+        self.assertEqual((pack["nokopack"], pack["id"], pack["name"], pack["by"], pack["about"]), (1, "purple-puddle", "Purple Puddle", "Somebody", "It is purple."))
+        self.assertEqual(pack["made_for"], self.room.checkout.git("rev-parse", "--short=8", self.room.base))
+        kinds = [message["do"] for message in pack["changes"]]
+        self.assertEqual(sorted(kinds, key=packing.ORDER.index), kinds, "what is new comes before what speaks of it")
+        self.assertEqual([message for message in pack["changes"] if message["do"] == "set"],
+                         [{"do": "set", "path": "res://src/data/creatures/puddle.tres", "property": "attack", "value": 14}])
+        pictures = self.pictures(pack["changes"])
+        self.assertIn("assets/gen/puddle_idle_0.png", pictures)
+        self.assertNotIn("assets/gen/ember_idle_0.png", pictures)
+        for path, png in pictures.items():
+            self.assertEqual(png, (self.checkout / path).read_bytes())
+        self.assertIn(base64.b64decode(pack["picture"]), pictures.values())
+        self.assertNotIn("code", kinds)
+        self.assertEqual(len(answer.data["holds"]), 3)
+        self.assertNotIn(str(self.work), Path(answer.data["file"]).read_text(), "no place of this computer is in it")
+
+        _, only = self.pack(only=[2])
+        self.assertEqual([message["value"] for message in only["changes"]], [12])
+        done = self.door("pack", "Purple", "Puddle", "--only", "2", "3")
+        self.assertEqual(Path(done["file"]).name, "purple-puddle.nokopack")
+
+    def test_what_is_refused(self):
+        for told, why in (({"name": "Nothing"}, "nothing is changed"), ({"name": "!!"}, "needs a name"), ({"name": "x" * 25}, "room for 24")):
+            with self.assertRaisesRegex(workshop.REFUSALS, why):
+                self.do("pack", **told)
+        self.joined()
+        self.change("src/world/rain.gd", "40", "41")
+        self.room.trouble = []
+        self.do("set", file="puddle", property="attack", value="12")
+        with unittest.mock.patch.object(workshop, "CODE_SECONDS", 0.1):
+            self.do("code", file="src/world/rain.gd")
+        with self.assertRaisesRegex(workshop.Refusal, "2: .*this is code"):
+            self.pack()
+        self.assertEqual(len(self.pack(only=[1])[1]["changes"]), 1)
+
+    def test_every_animation_of_the_game_as_a_plain_list(self):
+        found = 0
+        for path in sorted((ROOT / "assets/gen").rglob("*.tres")):
+            text = path.read_text()
+            name = path.relative_to(ROOT).as_posix()
+            if 'type="SpriteFrames"' not in text.splitlines()[0]:
+                with self.assertRaises(packing.PackRefused):
+                    packing.animation_of(name, text)
+                continue
+            found += 1
+            message = packing.animation_of(name, text)
+            self.assertEqual(sorted(message["animations"]), sorted(re.findall(r'"name": &"(\w+)"', text)), name)
+            frames = [frame for one in message["animations"].values() for frame in one["frames"]]
+            self.assertEqual(len(frames), text.count('"texture": '), name)
+            for frame in frames:
+                self.assertTrue((ROOT / frame["picture"].removeprefix("res://")).is_file(), frame)
+        self.assertGreater(found, 10)
+
+    def test_only_who_differs_is_in_the_points(self):
+        before = (ROOT / packing.POINTS).read_bytes()
+        now = json.loads(before)
+        now["creatures"]["mossling"]["idle"]["head"][0] = [1, 2]
+        message = packing.message_of(packing.POINTS, json.dumps(now).encode(), before)
+        self.assertEqual(message["points"], {"creatures": {"mossling": now["creatures"]["mossling"]}})
+        self.assertIsNone(packing.message_of(packing.POINTS, json.dumps(json.loads(before)).encode(), before))
 
 
 class Server(WorkshopCase):
