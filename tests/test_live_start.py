@@ -192,6 +192,19 @@ class WhereItBegins(SmallProject):
         self.assertTrue((room.checkout.folder / "news.txt").exists())
         self.assertEqual(room.changes, [])
 
+    def test_a_newer_project_says_where_the_kept_file_is(self):
+        def nobody(*_arguments):
+            raise keeping.NoAccount("nobody is logged in")
+        self.open_room(open_pull_request=nobody)
+        self.do("set", file="puddle", property="attack", value="14")
+        file = self.do("keep").data["keep"]["file"]
+        newer = self.news()
+        base, said = self.base()
+        self.assertEqual(base, newer)
+        self.assertIn(file, said)
+        self.assertTrue(Path(file).is_file())
+        self.assertEqual(self.base(), (newer, ""), "once is enough")
+
     def test_a_file_that_somebody_is_changing_is_not_lost(self):
         self.open_room()
         (self.home / "checkout/src/world/rain.gd").write_text("extends Node\n")
