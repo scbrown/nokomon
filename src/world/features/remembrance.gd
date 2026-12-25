@@ -27,6 +27,8 @@ var _meeting: Dictionary[StringName, Remembrance.Act] = {}
 var _called: Dictionary[String, int] = {}
 var _said: Dictionary[String, int] = {}
 var _was_silent: Dictionary[String, int] = {}
+## By person, on which day they have said what they had asked for.
+var _asked_for: Dictionary[StringName, int] = {}
 var _words := WorldWords.new()
 var _farm: Folk
 var _town: Folk
@@ -181,9 +183,18 @@ func keeps_silent(id: StringName) -> bool:
 
 
 ## What this one says before everything else, once a day, with something small if there is
-## something. Ask only when it is said, for then it counts as heard.
+## something; and then what their group proposes, see Proposals. Ask only when it is said, for
+## then it counts as heard.
 func words_for(id: StringName) -> PackedStringArray:
-	if not _knows_player(id) or Remembrance.of(id, session).is_empty():
+	if not _knows_player(id):
+		return []
+	var words := _remembered(id)
+	words.append_array(_proposed(id))
+	return words
+
+
+func _remembered(id: StringName) -> PackedStringArray:
+	if Remembrance.of(id, session).is_empty():
 		return []
 	var words: PackedStringArray = []
 	if _said.get(_key(id), 0) != session.clock.day:
@@ -194,6 +205,23 @@ func words_for(id: StringName) -> PackedStringArray:
 		session.journal.noted.emit("New in your Field Journal: who knows you.")
 	# Before the words, so that closing the game in the middle loses nothing.
 	Remembrance.note_told(id, session)
+	session.save()
+	return words
+
+
+## A proposal is said until it is heard; what they had asked for, once a day.
+func _proposed(id: StringName) -> PackedStringArray:
+	var facts := session.world_state
+	if not Proposals.has_new(id, facts) and _asked_for.get(id, 0) == session.clock.day:
+		return []
+	var words := Proposals.words_of(id, facts)
+	if words.is_empty():
+		return words
+	_asked_for[id] = session.clock.day
+	if not Proposals.has_heard_any(facts) and Proposals.has_new(id, facts):
+		session.journal.noted.emit("New in your Field Journal: what the neighbors propose.")
+	# Before the words, so that closing the game in the middle loses nothing.
+	Proposals.note_said(id, facts)
 	session.save()
 	return words
 

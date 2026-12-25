@@ -306,7 +306,7 @@ func _lay_out_again() -> void:
 func _show_tab(index: int) -> void:
 	var is_known: bool
 	if index == _decisions_page():
-		is_known = not session.journal.decisions().is_empty()
+		is_known = not session.journal.decisions().is_empty() or Proposals.has_heard_any(session.world_state)
 	elif index == _places_page():
 		is_known = PlaceNotes.has_been_anywhere(session)
 	elif index == _neighbors_page():
@@ -582,7 +582,9 @@ func _show_decisions() -> void:
 	_add_rule(_left)
 	if decisions.is_empty():
 		_add_inkwell()
-		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
+		if not Proposals.has_heard_any(session.world_state):
+			_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
+		_add_open_questions(_right)
 		return
 	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
 	var is_crowded := decisions.size() > DECISIONS_IN_FULL
@@ -598,6 +600,18 @@ func _show_decisions() -> void:
 	if on_left == 1:
 		_add_rule(_left)
 		_add_inkwell()
+	_add_open_questions(_right)
+
+
+## What the groups have proposed for a question that is still open, in pencil, for it may
+## still go any way. Once it is decided only the decision is written here.
+func _add_open_questions(side: Control) -> void:
+	for decision in Proposals.open_questions(session.world_state):
+		if side.get_child_count() > 0:
+			_add_rule(side)
+		_add(side, &"LargeInkLabel", Proposals.QUESTIONS[decision])
+		for line in Proposals.pages(decision, session.world_state):
+			_add(side, &"PencilLabel", line)
 
 
 func _add_inkwell() -> void:
