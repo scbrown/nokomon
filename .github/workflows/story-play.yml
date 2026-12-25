@@ -65,7 +65,7 @@ jobs:
       - name: Play the story
         env:
           BUILD: ${{ matrix.build }}
-          BROKEN: ${{ inputs.break }}
+          BROKEN: ${{ inputs.break || 'heal' }}
         run: |
           mkdir -p "$RUNNER_TEMP/story"
           python3 tests/play/play_story.py "$BUILD" --no-build --report "$RUNNER_TEMP/story" \
