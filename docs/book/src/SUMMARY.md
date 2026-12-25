@@ -51,6 +51,7 @@
   - [Creatures in the world](making/wild-creatures.md)
   - [Time and weather](making/time-and-weather.md)
   - [Habitats](making/habitats.md)
+  - [People remember](making/remembrance.md)
   - [The Field Journal](making/field-journal.md)
 - [The farms](making/farms.md)
   - [Ground and scenery of the farms](making/farmland.md)

@@ -466,3 +466,22 @@
     water_light: {union: [{rect: [5, 12, 2, 1]}, {rect: [7, 13, 2, 1]}]},
   },
 }
+
+// The tab of "Who knows you" in the Field Journal: two neighbors.
+{
+  type: "sprite", name: "journal_neighbors", size: [14, 15],
+  palette: {edge: "#172422", hair: "#7f4b2d", skin: "#d0a466", skin_light: "#f3e6bd", coat: "#5f9fb0", coat_light: "#cfe6dc", hat: "#6f9d55", hat_light: "#9dbc73", hat_dark: "#285f52", apron: "#bd8b57", apron_dark: "#926741"},
+  regions: {
+    edge: {union: [{rect: [2, 0, 5, 1]}, {rect: [1, 1, 1, 1]}, {rect: [7, 1, 1, 1]}, {rect: [0, 2, 1, 1]}, {rect: [8, 2, 1, 1]}, {rect: [0, 3, 1, 1]}, {rect: [9, 3, 4, 1]}, {rect: [1, 4, 1, 1]}, {rect: [8, 4, 1, 1]}, {rect: [1, 5, 1, 1]}, {rect: [3, 5, 1, 1]}, {rect: [5, 5, 1, 1]}, {rect: [8, 5, 1, 1]}, {rect: [1, 6, 1, 1]}, {rect: [7, 6, 1, 1]}, {rect: [2, 7, 1, 1]}, {rect: [7, 7, 1, 1]}, {rect: [9, 7, 1, 1]}, {rect: [11, 7, 1, 1]}, {rect: [13, 7, 1, 1]}, {rect: [1, 8, 1, 1]}, {rect: [7, 8, 1, 1]}, {rect: [13, 8, 1, 1]}, {rect: [0, 9, 1, 1]}, {rect: [0, 10, 1, 1]}, {rect: [8, 10, 1, 1]}, {rect: [11, 10, 1, 1]}, {rect: [0, 11, 1, 1]}, {rect: [7, 11, 1, 1]}, {rect: [12, 11, 1, 1]}, {rect: [0, 12, 1, 1]}, {rect: [6, 12, 1, 1]}, {rect: [13, 12, 1, 1]}, {rect: [0, 13, 1, 1]}, {rect: [6, 13, 1, 1]}, {rect: [13, 13, 1, 1]}, {rect: [0, 14, 14, 1]}]},
+    hair: {union: [{rect: [2, 1, 5, 1]}, {rect: [1, 2, 7, 1]}, {rect: [1, 3, 1, 1]}, {rect: [7, 3, 1, 1]}]},
+    skin: {union: [{rect: [2, 3, 5, 1]}, {rect: [2, 4, 5, 1]}, {rect: [2, 5, 1, 1]}, {rect: [4, 5, 1, 1]}, {rect: [6, 5, 1, 1]}, {rect: [2, 6, 5, 1]}, {rect: [3, 7, 3, 1]}]},
+    hat_light: {rect: [9, 4, 1, 1]},
+    hat: {union: [{rect: [10, 4, 3, 1]}, {rect: [9, 5, 3, 1]}, {rect: [8, 6, 5, 1]}]},
+    hat_dark: {union: [{rect: [13, 4, 1, 1]}, {rect: [12, 5, 2, 1]}, {rect: [13, 6, 1, 1]}]},
+    skin_light: {union: [{rect: [8, 7, 1, 1]}, {rect: [10, 7, 1, 1]}, {rect: [12, 7, 1, 1]}, {rect: [8, 8, 5, 1]}, {rect: [8, 9, 4, 1]}, {rect: [9, 10, 2, 1]}]},
+    coat: {union: [{rect: [2, 8, 5, 1]}, {rect: [1, 9, 2, 1]}, {rect: [4, 9, 4, 1]}, {rect: [1, 10, 2, 1]}, {rect: [4, 10, 4, 1]}, {rect: [1, 11, 2, 1]}, {rect: [4, 11, 3, 1]}, {rect: [1, 12, 2, 1]}, {rect: [4, 12, 2, 1]}, {rect: [1, 13, 2, 1]}, {rect: [4, 13, 2, 1]}]},
+    coat_light: {union: [{rect: [3, 9, 1, 1]}, {rect: [3, 10, 1, 1]}, {rect: [3, 11, 1, 1]}, {rect: [3, 12, 1, 1]}, {rect: [3, 13, 1, 1]}]},
+    apron: {union: [{rect: [8, 11, 4, 1]}, {rect: [7, 12, 6, 1]}, {rect: [7, 13, 1, 1]}, {rect: [9, 13, 4, 1]}]},
+    apron_dark: {rect: [8, 13, 1, 1]},
+  },
+}

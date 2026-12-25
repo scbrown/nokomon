@@ -19,7 +19,7 @@ Every creature has two pages, and they fill in different ways:
 - A pressed leaf goes into a page once nothing is missing.
 - Nobody has to be battled for a page if there is another way to its friendship.
 
-Behind the creatures there are pages for places, for what you have decided and for some
-other things. They say so when there is still nothing in them.
+Behind the creatures there are pages for places, for what you have decided, for what people say
+about it and for some other things. They say so when there is still nothing in them.
 
 *Beyond the vision:* [why there is a journal](../beyond/bonds.md#the-field-journal).

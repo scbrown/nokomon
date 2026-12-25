@@ -21,6 +21,7 @@ may keep, change or drop any of them, and only the owner changes the vision.
 | [The old path](world.md#the-old-path) | one decision could be an exception, two are a way of telling |
 | [Day, night and rain](world.md#day-night-and-rain) | whoever lives somewhere has hours |
 | [Habitats that remember](world.md#habitats-that-remember) | the wild is more than a place to gain levels |
+| [People who remember](world.md#people-who-remember) | what one does is seen by somebody who lives there |
 | **[Bonds](bonds.md)** | |
 | [The Field Journal](bonds.md#the-field-journal) | learning about somebody is worth something |
 | [Tending](bonds.md#tending) | healing comes from friends between battles, too |

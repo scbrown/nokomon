@@ -282,7 +282,7 @@ func _see_doctor() -> void:
 	inside.turn_doctor(world.player.position)
 	var patients := session.patients()
 	if patients.is_empty():
-		var lines := _speak_of_letter()
+		var lines := _remembers() + _speak_of_letter()
 		lines.append("Bright eyes, all of them. If it is you who is tired, the open bed is free.")
 		if not session.sanctuary.is_empty():
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
@@ -301,12 +301,18 @@ func _see_doctor() -> void:
 	inside.lay_in_nests([])
 	session.heal_party()
 	var words: PackedStringArray = ["There now. Everyone is rested and well again."]
+	words.append_array(_remembers())
 	words.append_array(_speak_of_letter())
 	words.append_array(_speak_of_the_others())
 	words.append_array(_give_treat())
 	session.save()
 	await dialogue.say("Doctor", words)
 	create_tween().tween_property(_camera, "offset", Vector2.ZERO, FADE_SECONDS)
+
+
+## Of what the player did, see Remembrance. Whoever is hurt is healed first.
+func _remembers() -> PackedStringArray:
+	return world.get_node("Remembrance").words_for(&"doctor")
 
 
 ## Of the wild one in the nest, and of a friend who is not in the sanctuary now.

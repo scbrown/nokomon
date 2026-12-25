@@ -46,3 +46,14 @@ After one night it has recovered.
 as usual costs nothing.
 
 [Habitats](../making/habitats.md)
+
+## People who remember
+
+The farms, the old path, Brassleaf and Fernwood each have people who remember what you did, and show it: they call out
+to you, bring you something, ask for help, fall silent or go to the other side of the street. Two of them may see
+the same deed differently. Whoever is disappointed can be won back, by doing something and not by saying it.
+
+**Why:** the vision wants choices that change how communities are to the player. How they show it was open. A number
+would turn them into a purse to be filled, so there is none, and nobody is a fool for what they think.
+
+[People remember](../making/remembrance.md) gives things away.

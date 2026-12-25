@@ -25,6 +25,7 @@ const HAY_QUESTION := "The hay is dry and smells of July. Will you sleep here fo
 const HAY_WAIT := "Wait for dusk"
 const HAY_DUSK := "The light has gone red. Somewhere in the north a twig breaks, and then another."
 const HAY_SLEPT := "Something small has slept between you and left a barley ear. Everyone is rested and well again."
+const BED_SLEPT := "You wake under a low roof. Everyone is rested, and somebody has put your boots by the stove."
 const FADE_SECONDS := 0.18
 
 var scenery: FarmScenery
@@ -169,6 +170,16 @@ func _offer_rest() -> void:
 	session.save()
 	await _fade_to(0.0, 3 * FADE_SECONDS).finished
 	dialogue.say("", [HAY_DUSK if picked == HAY_WAIT else HAY_SLEPT])
+
+
+## In the farmhouse, once its door is open to the player, see Remembrance.
+func sleep_until_morning() -> void:
+	world.set_player_input_enabled(false)
+	await _fade_to(1.0, 3 * FADE_SECONDS).finished
+	session.sleep_until(WorldClock.Part.MORNING)
+	session.save()
+	await _fade_to(0.0, 3 * FADE_SECONDS).finished
+	dialogue.say("", [BED_SLEPT])
 
 
 func _is_near(player_position: Vector2, inside: Vector2) -> bool:
