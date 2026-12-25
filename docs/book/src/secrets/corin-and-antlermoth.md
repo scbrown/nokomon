@@ -4,7 +4,7 @@
 
 | Battle | Who is sent out |
 | --- | --- |
-| **Corin Vale**, where the path leaves the town | Lantern, a Gloamoth (level 7), Clinker, a Cindervole (level 3), Datum, a Srmimilghel (level 7); against six also Plumb, a Brackenewt (level 8) |
+| **Corin Vale**, where the path leaves the town | Lantern, a Gloamoth (level 6), Clinker, a Cindervole (level 3), Datum, a Srmimilghel (level 7); against six also Plumb, a Brackenewt (level 8) |
 | **Antlermoth**, in the Hollow | Antlermoth (level 13) |
 | **Corin again**, when the old path is open | Furlong, a Ringram (level 8), Lantern, a Gloamoth (level 8), Datum, a Srmimilghel (level 8) |
 | **Corin again**, when the herd is led around | Fathom, a Levinback (level 8), Lantern, a Gloamoth (level 8), Datum, a Srmimilghel (level 8) |
@@ -21,7 +21,7 @@ that is where the family lives. You can walk around the battle, and nobody is tu
 friends fit to battle. Four or five are wiser.
 
 Once in a battle Corin calls somebody back whom your creature has the better of, for one who
-suits much better. Two arrows show it before you choose. A technique that hits harder when
+suits better. Two arrows show it before you choose. A technique that hits harder when
 somebody is switching out then does double damage: Undertow (Brackenewt) when Clinker is out,
 or Herd Back (Drovewyrm). [Changing places](../playing/battles.md#changing-places) has the rest.
 
