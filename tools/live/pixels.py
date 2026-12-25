@@ -107,3 +107,43 @@ def side_by_side(pairs):
         rows += [LINE * GAP + left + LINE * GAP + right + LINE * rest for left, right in zip(*halves)]
         rows += [LINE * whole] * GAP
     return write(whole, len(rows), rows, 2)
+
+
+# Three by five, a row in each digit of the number: enough to say which column is which.
+DIGITS = ("75557", "26227", "71747", "71717", "55711", "74717", "74757", "71111", "75757", "75717")
+DIGIT = 3  # times as large
+
+
+def in_columns(lines):
+    """One PNG: a line for each thing, a column for each version of it, with the number of the column above, from 0.
+    None is a picture that this version does not have."""
+    count = len(lines[0])
+    read_lines = [[read(data) if data else None for data in line] for line in lines]
+    widest = max(8, (LARGEST - GAP) // count - GAP)
+    highest = min(HIGHEST_ROW, (LARGEST - 5 * DIGIT - GAP) // len(lines) - GAP)
+    sizes = []
+    for line in read_lines:
+        there = [picture for picture in line if picture] or [(1, 1, [])]
+        width, height = max(one[0] for one in there), max(one[1] for one in there)
+        # What is too large for its column makes the whole picture wider: it is never made smaller.
+        times = max(1, min(widest // width, highest // height))
+        sizes.append((width * times, height * times, times))
+    column = max(width for width, _, _ in sizes)
+    whole = (column + GAP) * count + GAP
+    rows = [LINE * whole] * GAP
+    for y in range(5):
+        row = LINE * GAP
+        for index in range(count):
+            dots = "0".join(f"{int(DIGITS[int(digit)][y], 16):03b}" for digit in str(index))
+            word = b"".join((b"\xff\xff\xff" if dot == "1" else LINE) * DIGIT for dot in dots)
+            row += word + LINE * (column + GAP - len(word) // 3)
+        rows += [row] * DIGIT
+    rows += [LINE * whole] * GAP
+    for line, (_, height, times) in zip(read_lines, sizes):
+        columns = []
+        for picture in line:
+            shown = [row + GROUND * (column - len(row) // 3) for row in (enlarged(picture, times) if picture else [])]
+            columns.append(shown + [GROUND * column] * (height - len(shown)))
+        rows += [LINE * GAP + b"".join(part + LINE * GAP for part in parts) for parts in zip(*columns)]
+        rows += [LINE * whole] * GAP
+    return write(whole, len(rows), rows, 2)

@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import signal
 import socket
 import subprocess
 import sys
@@ -183,15 +184,7 @@ class SmallGame:
         try:
             while (text := self.line.receive()) is not None:
                 message = json.loads(text)
-                answer = {"id": message["id"], "ok": True}
-                if message["do"] in self.refuses:
-                    answer |= {"ok": False, "why": self.refuses[message["do"]]}
-                elif message["do"] == "see":
-                    answer["png"] = sockets.base64.b64encode(pixels.write(1, 1, [b"\1\2\3\xff"])).decode()
-                elif message["do"] == "state":
-                    answer["state"] = {"place": "town", "hour": 9.5}
-                elif message["do"] == "set":
-                    answer["was"] = "what the game had"
+                answer = {"id": message["id"], "ok": True} | self.answer_to(message)
                 with self.came:
                     self.told.append(message)
                     self.came.notify_all()
@@ -201,6 +194,15 @@ class SmallGame:
         with self.came:
             self.is_open = False
             self.came.notify_all()
+
+    def answer_to(self, message):
+        if message["do"] in self.refuses:
+            return {"ok": False, "why": self.refuses[message["do"]]}
+        if message["do"] == "see":
+            return {"png": sockets.base64.b64encode(pixels.write(1, 1, [b"\1\2\3\xff"])).decode()}
+        if message["do"] == "state":
+            return {"state": {"place": "town", "hour": 9.5}}
+        return {"was": "what the game had"} if message["do"] == "set" else {}
 
     def wait(self, enough, seconds=20):
         """Until `enough` is true of what it was told."""
@@ -222,3 +224,69 @@ class SmallGame:
         if self.is_open:
             self.line.close()
         self.connection.close()
+
+
+def small_build(folder):
+    """A folder with a "Linux build", and one with an Xvfb that shows nothing. The game is a program of its own."""
+    build, commands = Path(folder) / "linux", Path(folder) / "commands"
+    for path, call in ((build / "nokomon.x86_64", "be_a_game(__file__, sys.argv[1:])"), (commands / "Xvfb", "be_a_display(sys.argv[1:])")):
+        path.parent.mkdir()
+        path.write_text(f"#!{sys.executable}\nimport sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, {str(Path(__file__).parent)!r})\n"
+                        f"import stand_ins\nstand_ins.{call}\n")
+        path.chmod(0o755)
+    (build / "nokomon.pck").write_text("the pictures")
+    return build, commands
+
+
+def be_a_display(words):
+    os.write(int(words[words.index("-displayfd") + 1]), b"7\n")
+    signal.pause()
+
+
+def be_a_game(file, words):
+    """Notes what it is told, saves where it is, and falls over the cliff if it is sent there."""
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+    settings = dict(line.split("=", 1) for line in (Path(file).parent / "override.cfg").read_text().splitlines() if "=" in line)
+    if "StoryPlayer" in settings:
+        be_a_player(json.loads(json.loads(settings["order"])))
+    save = Path(os.environ["XDG_DATA_HOME"]) / "save.json"
+    held = {}
+
+    class Unseen(SmallGame):
+        def answer_to(self, message):
+            if message["do"] == "go" and message["place"] == "cliff":
+                print("ERROR: the ground is gone", flush=True)
+                os.abort()
+            if message["do"] == "go":
+                save.write_text(json.dumps(message["place"]))
+            if message["do"] in ("set", "picture", "code"):
+                what = message.get("value", message.get("png") or message.get("source"))
+                held[message["path"] + ":" + message.get("property", "")] = hashlib.sha256(json.dumps(what).encode()).hexdigest()
+            if message["do"] == "state":
+                return {"state": {"place": json.loads(save.read_text()) if save.exists() else "start", "holds": held,
+                                  "display": os.environ["DISPLAY"], "process": os.getpid()}}
+            return super().answer_to(message)
+
+    address = json.loads(settings["address"])
+    game = Unseen(int(address.split(":")[2].split("/")[0]), json.loads(settings["code"]))
+    game.wait(lambda _: not game.is_open, 600)
+
+
+def be_a_player(order):
+    """What the test player of tests/play/ says while it plays."""
+    def say(**what):
+        print("play: " + json.dumps(what), flush=True)
+
+    steps = ["menu", "familiar", "mossling"] if order["way"] == "all" else ["pond", "swim"]
+    say(steps=[[step, f"Do {step}"] for step in steps])
+    print("WARNING: Could not set V-Sync mode, as there is none", flush=True)
+    for step in steps:
+        say(picture=step, step=step, png=sockets.base64.b64encode(pixels.write(1, 1, [b"\1\2\3\xff"])).decode())
+        result = "failed" if step == "swim" else "done"
+        say(step=step, title=f"Do {step}", result=result, note="too cold" if result == "failed" else "")
+        if step == "swim":
+            print("ERROR: the water is ice", flush=True)
+        if step in order.get("until", []):
+            break
+    say(end="story", seconds=1, state="", save="")
+    signal.pause()

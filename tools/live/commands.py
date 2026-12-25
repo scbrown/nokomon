@@ -1,6 +1,6 @@
 """The commands of the workshop, once for the command line, for MCP and for a line with / in the chat."""
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 
 
@@ -20,11 +20,14 @@ class Command:
     about: str
     words: tuple = ()
     only_agents: bool = False
+    in_a_room: bool = True
 
 
 GAME = Word("game", "whole", "the number of the game, from `games`; left out, the one that spoke or joined last", option=True)
 
-COMMANDS = {command.name: command for command in (
+ROOM = Word("room", "text", "the name of the room, from `rooms`; left out, the one that the token opens", option=True)
+
+COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if command.in_a_room else command for command in (
     Command("games", "Who is connected: number, commit, size of the window. Also where the checkout is in which you change files."),
     Command("see", "A picture of the screen of the player, or of one thing on it, large.",
             (Word("of", "text", "the name of one thing on the screen, such as Mossling", option=True), GAME)),
@@ -64,6 +67,26 @@ COMMANDS = {command.name: command for command in (
             (Word("wait", "number", "how many seconds to wait; 45 unless told otherwise", option=True),), only_agents=True),
     Command("say", "Speak to the player. The words stand in the chat, too. One or two short sentences.",
             (Word("words", "texts", "what to say", needed=True), GAME)),
+    Command("open", "Open new rooms: each has a checkout, a list of changes, a token and a game without a window of its own, and nothing in "
+            "it reaches another one. For a try that may fail, for several versions of one thing, or for several agents at once.",
+            (Word("from", "text", "the room whose open changes they begin with; left out, the room of the player", option=True),
+             Word("count", "whole", "how many; 1 unless told otherwise", option=True),
+             Word("for", "text", "whose it is or what for, in a few words", option=True),
+             Word("no-game", "flag", "begin no game now, because it only draws; one begins if it is needed after all", option=True)), in_a_room=False),
+    Command("rooms", "All rooms: whose, since when, how many changes, whether its game runs and what it takes, and which games wait in the line.", in_a_room=False),
+    Command("bring", "Take the changes of another room over, into the checkout and the game here: all of them or none. What does not fit is named.",
+            (Word("source", "text", "the room that has them", needed=True), Word("changes", "wholes", "their numbers there; left out, all that are open"))),
+    Command("show", "The versions of several rooms beside each other in one picture. The player leafs through them in the game, and the one "
+            "that they take is brought in.",
+            (Word("rooms", "texts", "the names of the rooms", needed=True),
+             Word("of", "text", "one thing, such as Mossling, as it stands on the screens of all these games as well", option=True), GAME)),
+    Command("play", "Let the game of a room play by itself from a new game, with the test player of tests/play/. Answers with its steps, "
+            "pictures and errors. Not in the room of the player.",
+            (Word("steps", "texts", "a step to play to, such as mossling, or a way: farms, tracks, water, spirits, hints or badly; "
+                  "left out, until the familiar has a name"),
+             Word("wait", "number", "how many seconds it may take; 100 unless told otherwise", option=True))),
+    Command("close", "End the game of a room and remove its checkout. What nobody has taken is kept as a patch for a week.",
+            (Word("rooms", "texts", "the names of the rooms", needed=True),), in_a_room=False),
 )}
 
 
@@ -88,7 +111,7 @@ def parse(name, words):
     for word in COMMANDS[name].words:
         kind = dict(KINDS[word.kind])
         if word.option:
-            parser.add_argument(f"--{word.name}", **kind)
+            parser.add_argument(f"--{word.name}", dest=word.name, **kind)
         else:
             if not word.needed and "nargs" not in kind:
                 kind["nargs"] = "?"
