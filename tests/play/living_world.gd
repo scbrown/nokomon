@@ -15,13 +15,13 @@ const AirLesson := preload("res://src/world/features/air_lesson.gd")
 const Boulder := preload("res://src/world/features/boulder.gd")
 const NurseLog := preload("res://src/world/features/nurse_log.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
+## Seconds from the moment the player sees to the key: the wait, and more than a frame.
+const JUMP_LATER := 0.6
 
 const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
 ## A longer night is slept away.
 const SHORT_WAIT := 60.0
-## Seconds of play that the lesson on the railway bank takes at most, falls included.
-const LESSON_SECONDS := 60.0
 ## Below the birds on the railway bank, where the familiar climbs up to them.
 const BY_THE_BIRDS := Vector2(352, 474)
 ## Between the two waters, clear of the way of the snail.
@@ -247,18 +247,16 @@ func watch_them_go_home() -> String:
 func learn_to_glide() -> String:
 	var hands = player.hands
 	var clock: WorldClock = hands.main.session.clock
-	# Light enough for the whole lesson: the birds go to sleep at night.
-	var is_day := func() -> bool:
-		return RisingAir.is_bird_time(clock) and (clock.part() != WorldClock.Part.EVENING or WorldClock.NIGHT_STARTS - clock.seconds > LESSON_SECONDS)
+	var is_day := func() -> bool: return RisingAir.is_bird_time(clock)
+	if not is_day.call() and WorldClock.DAY_SECONDS - clock.seconds > SHORT_WAIT:
+		var slept := await _sleep("In the morning")
+		if not slept.is_empty():
+			return slept
 	var gap: GapFeature = hands.world.get_node("BankGap")
 	if not await hands.use(gap.rods[1], GapFeature.REACH):
 		return "the rod says nothing"
 	await player.take("a-rod")
 	await hands.finish_talking()
-	if not is_day.call() and (RisingAir.is_bird_time(clock) or WorldClock.DAY_SECONDS - clock.seconds > SHORT_WAIT):
-		var slept := await _sleep("In the morning")
-		if not slept.is_empty():
-			return slept
 	if not await hands.walk_to(FarmsLayout.at(BY_THE_BIRDS), 12.0):
 		return "cannot get to the birds"
 	if not await _wait_there(is_day, SHORT_WAIT):
@@ -285,8 +283,10 @@ func learn_to_glide() -> String:
 
 func _jump(lesson: Node, is_in_time: bool) -> String:
 	var hands = player.hands
+	# The key comes a moment later. By then the gust must not have ended, or begun.
 	var is_the_moment := func() -> bool:
-		return lesson._stage == AirLesson.Stage.READY and RisingAir.carries(lesson._seconds) == is_in_time
+		return lesson._stage == AirLesson.Stage.READY and RisingAir.carries(lesson._seconds) == is_in_time \
+				and RisingAir.carries(lesson._seconds + JUMP_LATER) == is_in_time
 	if not await _wait_there(is_the_moment, 30.0):
 		return "the familiar does not get ready"
 	await hands.wait(0.3)

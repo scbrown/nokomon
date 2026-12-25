@@ -21,7 +21,6 @@ const Footprints := preload("res://src/world/features/footprints.gd")
 const Shelter := preload("res://src/world/features/shelter.gd")
 const Pond := preload("res://src/world/features/pond.gd")
 const Fen := preload("res://src/world/features/fen.gd")
-const HandFeeding := preload("res://src/world/features/hand_feeding.gd")
 
 const NOT_YET := "not in the game yet: "
 const FAMILIAR_NAME := "Pip"
@@ -1880,9 +1879,9 @@ func _hear_town_after(goes: String) -> String:
 		if not await _use_person(town, id, town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
-		# Whoever is disappointed says nothing at first, see Remembrance, and whoever has
-		# something for a friend gives it first. Each talks the next time.
-		for again in 2:
+		# Whoever has something for a friend gives it first, and talks the next time. So does
+		# whoever keeps silent the first time, and somebody nearer may answer in between.
+		for attempt in 2:
 			if town.PATH_LINES[id][goes] in words or not await _use_person(town, id, town.REACH):
 				break
 			words = await _read_to_the_end(id)
@@ -1919,15 +1918,26 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	# A creature that has come over and waits is meant first. It is left be, and then Corin is.
-	hands.answers = [Rival.ANSWERS[1], "Become a", HandFeeding.LEAVE]
-	for attempt in 2:
-		if not await hands.use(_person("Rival"), Rival.REACH):
-			return "Corin does not answer"
+	# Below him lies the burrow, which answers from farther away. So from above first.
+	var corin := _person("Rival")
+	var is_met := false
+	for side: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+		hands.answers = [Rival.ANSWERS[1], "Become a"]
+		var spot := corin + side * Rival.REACH * 0.5
+		if hands.finder.is_solid(spot) or not await hands.walk_to(spot, 8.0):
+			continue
+		if not await hands.until(hands.sees_mark, 0.2):
+			continue
+		await hands.press(KEY_F)
+		if not await hands.until(func() -> bool: return not hands.is_free(), 0.5):
+			continue
+		is_met = true
 		await player.take("meeting")
 		await hands.finish_talking(900.0)
 		if player.battles.size() > count:
 			break
+	if not is_met:
+		return "Corin does not answer"
 	if player.battles.size() == count:
 		return "there was no battle"
 	# After a defeat this leads out of the clinic, where the game would save another place.
