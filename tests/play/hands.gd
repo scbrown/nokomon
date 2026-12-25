@@ -62,6 +62,9 @@ var names: PackedStringArray = []
 var on_move_choice: Callable
 
 var _held: Dictionary[Key, bool] = {}
+## The frame in which a talk was over, after which whoever spoke answers again only a
+## moment later.
+var _talk_over_at := -1_000_000
 var _last_seen := ""
 var _is_glancing := false
 
@@ -213,6 +216,7 @@ func finish_talking(seconds := 60.0) -> bool:
 				# A next line may follow at once.
 				await wait(0.1)
 				if is_free():
+					_talk_over_at = frames
 					return true
 			&"battle":
 				await on_battle.call()
@@ -233,8 +237,12 @@ func answer() -> void:
 		&"line", &"progress":
 			await press(KEY_F)
 		&"choice":
+			# A person who means it does not press on: a choice that must not be made in
+			# passing takes a key only after a pause, see HeldKeys.
+			await wait(HeldKeys.SETTLE_SECONDS + 0.05)
 			await pick(await _wanted_option())
 		&"asking", &"naming":
+			await wait(HeldKeys.SETTLE_SECONDS + 0.05)
 			if not names.is_empty():
 				await type(names[0])
 				names.remove_at(0)
@@ -465,7 +473,9 @@ func use(place: Vector2, reach: float) -> bool:
 			continue
 		if not await walk_to(spot, reach * 0.25):
 			continue
-		if not await until(sees_mark, 0.2):
+		# Whoever has just talked answers again a moment later, unless the player has moved.
+		var rest := ExplorationWorld.TALKED_SECONDS - (frames - _talk_over_at) * FRAME
+		if not await until(sees_mark, maxf(0.2, rest + 0.1)):
 			# Nobody would answer from here, unless the game has forgotten a mark.
 			await press(KEY_F)
 			if await until(func() -> bool: return not is_free(), 0.5):

@@ -168,6 +168,9 @@ func _ask(place: Vector2, speaker: String) -> PackedStringArray:
 	if main.dialogue.visible and main.dialogue._speaker.text.is_empty():
 		# Whoever is disappointed says nothing at first, see Remembrance, and answers when asked again.
 		await _press(KEY_F)
+		# A moment later, as whoever has just talked answers again only then.
+		for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+			await process_frame
 		main.world.try_interact()
 	if not main.dialogue._speaker.text.begins_with(speaker):
 		_expect(false, "not the %s but %s" % [speaker, main.dialogue._speaker.text])

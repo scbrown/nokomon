@@ -209,6 +209,7 @@ func _stone() -> void:
 	await _press(KEY_F)
 	await _finish_talk()
 	_expect(not _fact(Fen.STONE_LAID), "the first answer changes nothing")
+	await _moment()
 	await _press(KEY_F)
 	await _press(KEY_DOWN)
 	await _press(KEY_F)
@@ -458,3 +459,8 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame

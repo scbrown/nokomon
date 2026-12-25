@@ -113,6 +113,7 @@ func _test_from_bottle_to_friend() -> void:
 	await _press(KEY_F)
 	_expect(_count(&"bottle_glass") == 1, "the glass is still there")
 
+	await _moment()
 	await _press(KEY_F)
 	await _press(KEY_S)
 	await _press(KEY_F)
@@ -143,6 +144,7 @@ func _test_from_bottle_to_friend() -> void:
 	_expect(not _main.party_screen.visible and not _main.inventory.visible, "back in the world and not in the satchel")
 	_expect(_main.notice.text == "Button now wears the Railway Spectacles.", "and that is said: " + _main.notice.text)
 	_expect(_main.world.player.input_enabled, "the player walks on")
+	await _moment()
 	await _press(KEY_F)
 	_expect(_words() == Feature.WORN % ["Button", "Railway Spectacles"], "the milliner has seen it")
 	await _press(KEY_F)
@@ -173,6 +175,7 @@ func _test_the_other_pieces() -> void:
 	_expect(_words() == Feature.FINDS[&"marsh_marigold"].question, "and is asked")
 	await _press(KEY_F)
 	_expect(not _main.dialogue.visible and _count(&"marsh_marigold") == 0, "they can stay")
+	await _moment()
 	await _press(KEY_F)
 	await _press(KEY_F)
 	await _press(KEY_S)
@@ -363,12 +366,20 @@ func _forget_save() -> void:
 		_folder.remove(file)
 
 
+## And a moment passes, after which the same one answers again.
 func _finish_talk() -> void:
 	for line in 9:
 		if not _main.dialogue.visible:
+			await _moment()
 			return
 		await _press(KEY_F)
 	_expect(false, "the talk comes to an end")
+
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame
 
 
 func _words() -> String:
