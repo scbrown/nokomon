@@ -43,6 +43,10 @@ const LATER: Dictionary[String, String] = {
 
 const _NOT_HEARD := "Nobody has listened to this one yet."
 const _ASKED := "It has asked something, and it can wait."
+## The lanterns drove it away while its question was open. The talk is closed for good.
+const UNANSWERED := "It asked something. Nobody answered, and it is gone."
+## The lanterns came before it asked anything.
+const _GONE := "It showed where the water could go. Then it went into the dark past the spring."
 const _ANSWERED: Dictionary[String, String] = {
 	"people": "Who shall be there after it? You showed it people.",
 	"creatures": "Who shall be there after it? You showed it creatures.",
@@ -90,7 +94,7 @@ static func word(who: StringName, session: GameSession) -> String:
 
 ## What the player may show it in return, or nothing. The first of them changes nothing.
 static func replies(who: StringName, facts: WorldState) -> Array[StringName]:
-	if who == ANTLERMOTH and WaterDecision.made(facts) != WaterDecision.UNDECIDED and answer(facts).is_empty():
+	if who == ANTLERMOTH and WaterDecision.made(facts) != WaterDecision.UNDECIDED and answer(facts).is_empty() and not is_gone(facts):
 		return REPLIES
 	if who == HODMADROSS and PathDecision.made(facts) != PathDecision.UNDECIDED and not is_line_found(facts):
 		return ([&"silence"] as Array[StringName]) + YEARS
@@ -104,6 +108,21 @@ static func replies(who: StringName, facts: WorldState) -> Array[StringName]:
 static func keep_answer(facts: WorldState, reply: StringName) -> void:
 	assert(answer(facts).is_empty() and REPLIES.find(reply) > 0)
 	facts.set_fact(ANSWER, ANSWERS[REPLIES.find(reply) - 1])
+
+
+## It has asked who shall be there after it, and nobody has answered yet. Only after the water
+## is given away does it ask, and then it shows the empty place.
+static func is_asked(facts: WorldState) -> bool:
+	return answer(facts).is_empty() and not is_gone(facts) and was_asked(facts)
+
+
+static func was_asked(facts: WorldState) -> bool:
+	return &"empty" in heard(ANTLERMOTH, facts)
+
+
+## The lanterns at the caps drove Antlermoth away for good: nobody can answer it any more.
+static func is_gone(facts: WorldState) -> bool:
+	return not HollowDecision.is_guardian_there(facts)
 
 
 ## One of ANSWERS, or nothing. So is anything else in a damaged save.
@@ -155,7 +174,8 @@ static func has_heard_any(facts: WorldState) -> bool:
 static func is_understood(who: StringName, facts: WorldState) -> bool:
 	match who:
 		ANTLERMOTH:
-			return not answer(facts).is_empty()
+			# An answer, or a question that nobody can answer any more: either is for good.
+			return not answer(facts).is_empty() or (is_gone(facts) and was_asked(facts))
 		HODMADROSS:
 			return is_line_found(facts)
 	return bool(facts.get_fact(RowWalk.WALKED))
@@ -167,8 +187,10 @@ static func line(who: StringName, facts: WorldState) -> String:
 		return _NOT_HEARD
 	match who:
 		ANTLERMOTH:
-			if is_understood(who, facts):
+			if not answer(facts).is_empty():
 				return _ANSWERED[answer(facts)]
+			if is_gone(facts):
+				return UNANSWERED if was_asked(facts) else _GONE
 			return "It has shown where the water could go." if WaterDecision.made(facts) == WaterDecision.UNDECIDED else _ASKED
 		HODMADROSS:
 			if is_understood(who, facts):

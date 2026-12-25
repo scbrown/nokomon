@@ -29,12 +29,24 @@ arm, the second this year. Antlermoth wants nothing from anybody. Under each cap
 The caps are where it is decided. Until then they say what is missing. They name every cost before they
 ask, "Not yet" comes first, and the answer is for good.
 
+## Antlermoth's question
+
+The caps open at the same time as Antlermoth's question, who shall be there after it, and the player
+may come to the caps first. The lanterns end that talk too. So while the question is open, asked and
+not answered, the caps add one more line after the cost of the light: "It has asked you something. It
+will not be here to hear the answer." After the lanterns the journal closes the talk in ink: "It asked
+something. Nobody answered, and it is gone." No stone comes up, and nothing leads back to it. Whoever
+chose the light before it asked anything finds no question in the journal at all. An answer given
+before stays, and so does its stone. Leaving the Hollow to it, or gathering while it sleeps, changes
+nothing about the talk: it still asks. Nothing else in the game needs the answer or the stone.
+
 ## The answers
 
 | | Drive it away with light | Leave the Hollow to it | Gather only while it sleeps |
 | --- | --- | --- | --- |
 | In the Hollow | three lanterns, stumps of caps | the caps in rings, with the young under them | half of each ring cut, a sign on the root |
 | Antlermoth | gone, and with it every later talk with it | stays | stays |
+| Its question | unanswered for good, if it was still open | still open | still open |
 | The gatherer | well, a full basket | gone to the farms | well, half a basket |
 | The clinic | caps every night | tallow | caps on the worst nights |
 | Town | the lamps burn caps | tallow in the lamps | caps on the long nights only |
