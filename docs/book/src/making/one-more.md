@@ -33,7 +33,7 @@ A data file, its pictures and a call, without code. The workbench names what is 
 2. `pxl validate --strict`, then `python3 scripts/build_pixel_assets.py`.
 3. Commit the source together with the picture in `assets/gen/`.
 
-[Art](art.md) · [the tools](../../../../README.md#palette-assets)
+[Art](art.md) · [the tools](pictures.md#palette-assets)
 
 ## A sound
 
@@ -63,4 +63,4 @@ A data file, its pictures and a call, without code. The workbench names what is 
 3. It never touches the save of a player.
 4. What one has to see also gets pictures from the running game, in `design/verification/<name>/`.
 
-[Proof](proof.md) · [run the tests](../../../../README.md#run-the-tests)
+[Proof](proof.md) · [run the tests](build.md#run-the-tests)

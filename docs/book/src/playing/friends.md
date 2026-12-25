@@ -10,7 +10,7 @@ Creatures live in the open, and you see them before they notice you. Each kind b
 
 A few do none of this. Watch them for a while.
 
-![A Mossling with a heart over its head, and the question whether to offer it food](../../../../design/verification/reader-pace/8-offer.png)
+![A Mossling with a heart over its head, and the question whether to offer it food](https://scbrown.github.io/nokomon/shown/offer.png)
 
 ## Ways to win somebody over
 
