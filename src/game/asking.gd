@@ -155,7 +155,9 @@ func answer(words: String) -> Answer:
 		result = Answer.new()
 		result.says = _made.say.unknown
 	else:
-		result = of(found[0][0])
+		# Of those that fit as well as the first, rather one that may be told.
+		var first := found.find_custom(func(entry: Array) -> bool: return entry[1] >= found[0][1] and is_told(entry[0]))
+		result = of(found[maxi(first, 0)][0])
 	for entry in found:
 		if result.others.size() == OTHERS:
 			break

@@ -109,7 +109,7 @@ func _test_what_fits() -> void:
 	var asking := Asking.new(session)
 	var town := Vector2(430, 560)
 	var usual := _fitting(asking, town)
-	_expect(usual.has("What do I do first?") and usual.has("What is there in Brassleaf?"), "a new player in the town: %s" % [usual])
+	_expect(usual.has("How do I begin?") and usual.has("What is there in Brassleaf?"), "a new player in the town: %s" % [usual])
 	_expect(usual.size() <= Asking.OFFERED, "no more than fit: %d" % usual.size())
 	session.party[0].current_hp = 1
 	_expect(_fitting(asking, town)[0] == "How do I heal my friends?", "whoever is hurt comes first: %s" % [_fitting(asking, town)])

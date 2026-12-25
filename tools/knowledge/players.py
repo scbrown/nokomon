@@ -507,7 +507,9 @@ class Answers:
         if not found or found[0][0] < self.made["sure"]:
             result = {"known": "no", "question": "", "says": self.made["say"]["unknown"], "hint": "", "more": [], "page": "", "address": ""}
         else:
-            result = self.of(found[0][1], save)
+            # Of those that fit as well as the first, rather one that may be told.
+            told = [number for sure, number in found if sure >= found[0][0] and self.told(number, save)]
+            result = self.of(told[0] if told else found[0][1], save)
         near = [number for _, number in found if self.told(number, save)]
         others = [self.title(self.made["asks"][number]) for number in near[:4]]
         return result | {"others": [ask for ask in others if ask != result["question"]][:3]}

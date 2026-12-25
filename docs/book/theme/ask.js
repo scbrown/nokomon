@@ -93,7 +93,9 @@ function askTheBook(made) {
 
     function answer(text, isOpen) {
         const found = search(text);
-        const result = found.length && found[0][1] >= made.sure ? of(found[0][0], isOpen)
+        // Of those that fit as well as the first, rather one that may be told.
+        const first = found.find(entry => entry[1] >= found[0][1] && told(entry[0], isOpen).length) || found[0];
+        const result = found.length && found[0][1] >= made.sure ? of(first[0], isOpen)
             : { known: "no", question: "", says: made.say.unknown, hint: "", more: [], page: "", address: "" };
         result.others = found.map(entry => entry[0]).filter(number => told(number, false).length && title(made.asks[number]) !== result.question).slice(0, 3);
         return result;

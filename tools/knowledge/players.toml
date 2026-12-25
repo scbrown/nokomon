@@ -21,7 +21,8 @@ come could creature critter monster animal beastie nokomon pokemon did didnt do 
 hello help her here hers hey hi him his how i if im in into is isnt it its just know let like make makes many maybe me mean means more most
 much must my need no not now of off ok on one or our out please play playing player game really say says she should so some somebody someone something
 stuff supposed tell than that the their them then there these they thing things this those to too up us use very want was way we
-well were what whats when where which who whom whos whose why will with wont work works would yes you your work working"""
+well were what whats when where which who whom whos whose why will with wont work works would yes you your work working without with somewhere way back possible automatically know turn
+everyone everybody find finding found pick picking use using came happen reach each other others another"""
 # Each line is one meaning. The first word stands for all of them.
 same = [
     "friend befriend tame catch capture recruit buddy mate",
@@ -40,7 +41,7 @@ same = [
     "lose lost defeat beaten",
     "win won beat",
     "sleep bed rest",
-    "gamepad controller joystick xbox",
+    "gamepad controller joystick xbox playstation nintendo pad",
     "keys keyboard button key",
     "touch phone tablet finger mobile",
     "switch swap change exchange",
@@ -58,11 +59,13 @@ same = [
     "people townspeople villager person",
     "stay kept stored",
     "rain weather raining",
-    "stuck next objective quest goal",
+    "stuck next objective quest goal task mission",
     "begin start beginning",
     "opponent enemy foe",
     "sign icon symbol",
     "talk speak interact",
+    "party team group squad",
+    "maximum limit number most",
     "go went gone going",
     "status condition",
 ]
@@ -256,6 +259,11 @@ ask = "What does {name} do?"
 also = "status"
 
 [[row]]
+at = "playing/battles.md#battles"
+ask = "What does {name} do in a battle?"
+also = "command"
+
+[[row]]
 at = "playing/battles.md#affinities"
 ask = "What is {name} good against?"
 also = "affinity strong weak resist double half damage beat"
@@ -269,7 +277,7 @@ hint = "playing/familiar.md#how-it-learns > Watch where it runs."
 [[row]]
 at = "playing/satchel.md#in-a-new-satchel"
 ask = "What is the {name} for?"
-also = "item satchel"
+also = "item satchel use read"
 
 [[row]]
 at = "secrets/found.md#what-there-is-to-find"
@@ -305,7 +313,7 @@ hint = "playing/battles.md#battles"
 
 [[ask]]
 ask = "How do I heal my friends?"
-also = "hurt health back low medicine potion hp tired"
+also = "hurt health lost low medicine potion hp tired"
 at = "playing/party.md#who-is-hurt"
 lead = "The clinic."
 fits = ["hurt"]
@@ -319,39 +327,39 @@ fits = ["fainted"]
 
 [[ask]]
 ask = "What do I do when I lose a battle?"
-also = "everybody all happens game over punish"
+also = "party everybody all happens game over punish"
 at = "playing/battles.md#if-you-lose"
 fits = ["fainted"]
 
 [[ask]]
 ask = "Where do I go next?"
-also = "stuck story line hint should now lost help"
+also = "do stuck story line hint should now lost help"
 at = "playing/begin.md#when-you-do-not-know-where-to-go"
 fits = ["always"]
 
 [[ask]]
-ask = "What do I do first?"
-also = "begin new game first minutes start"
+ask = "How do I begin?"
+also = "new game first minutes start do"
 at = "playing/begin.md#the-first-minutes"
 lead = "Walk east."
 fits = ["new"]
 
 [[ask]]
 ask = "How do I make friends with a creature?"
-also = "win over follow trust join offer treat calm wild get more"
+also = "battle first approach win over follow trust join offer treat calm wild get more"
 at = "playing/friends.md#ways-to-win-somebody-over"
 fits = ["new", "near"]
 
 [[ask]]
 ask = "Why does it run away from me?"
-also = "creature wary shy scared runs leaves near close approach follow"
+also = "off approach creature wary shy scared runs leaves near close approach follow"
 at = "playing/friends.md#making-friends"
 lead = "Wary"
 fits = ["near"]
 
 [[ask]]
 ask = "Why does a creature follow me and charge?"
-also = "aggressive angry chases hunts attacks"
+also = "chasing hunting aggressive angry chases hunts attacks"
 at = "playing/friends.md#making-friends"
 lead = "Aggressive"
 fits = ["night"]
@@ -365,7 +373,7 @@ fits = ["near"]
 
 [[ask]]
 ask = "Where do I get more treats?"
-also = "none left ran out empty seed honeyed moss"
+also = "new gone none left ran out empty seed honeyed moss"
 at = "playing/friends.md#ways-to-win-somebody-over"
 lead = "Treats do not heal"
 fits = ["no_treats"]
@@ -396,7 +404,7 @@ lead = "The first story takes"
 
 [[ask]]
 ask = "Which keys are there?"
-also = "controls walk move press gamepad touch pad"
+also = "controls walk move press gamepad touch"
 at = "playing/controls.md#keys-gamepad-and-touch"
 fits = ["new"]
 
@@ -432,7 +440,7 @@ lead = "Sound:"
 
 [[ask]]
 ask = "How do I stop the screen from shaking?"
-also = "flash flicker flashes setting effects dizzy hurts eyes"
+also = "turn off light flash flicker flashes setting effects dizzy hurts eyes"
 at = "playing/controls.md#settings"
 lead = "Shaking and Flashes"
 
@@ -444,9 +452,16 @@ lead = "On a phone"
 
 [[ask]]
 ask = "How do I sleep until the morning?"
-also = "skip night wait day time pass"
+also = "can skip night wait day time pass"
 at = "playing/day.md#the-day"
 lead = "A bed in the clinic"
+fits = ["night"]
+
+[[ask]]
+ask = "What is different at night?"
+also = "evening happens dark creatures come"
+at = "playing/day.md#the-day"
+lead = "Creatures have their own hours."
 fits = ["night"]
 
 [[ask]]
@@ -456,7 +471,7 @@ at = "playing/day.md#the-day"
 
 [[ask]]
 ask = "Where are all the people?"
-also = "town empty nobody home window knock door night rain"
+also = "inside town empty nobody home window knock door night rain"
 at = "playing/day.md#the-day"
 lead = "People go home"
 fits = ["night", "rain"]
@@ -538,14 +553,14 @@ fits = ["status"]
 
 [[ask]]
 ask = "How do my friends get stronger?"
-also = "level up experience train learn new technique"
+also = "next level up experience train learn new technique"
 at = "playing/battles.md#experience"
 lead = "New levels bring"
 fits = ["new_friend"]
 
 [[ask]]
 ask = "When does a friend evolve?"
-also = "grow into another form change level"
+also = "refuse stop no grow into another form change level"
 at = "playing/battles.md#experience"
 lead = "Some creatures grow"
 
@@ -557,13 +572,13 @@ fits = ["full"]
 
 [[ask]]
 ask = "How do I choose the techniques of a friend?"
-also = "moves instinct equip forget three change swap replace teach"
+also = "which moves instinct equip forget three change swap replace teach"
 at = "playing/party.md#party-clinic-and-sanctuary"
 lead = "Moves:"
 
 [[ask]]
 ask = "How do I change who goes first?"
-also = "order lead party"
+also = "reorder send order lead party"
 at = "playing/party.md#party-clinic-and-sanctuary"
 lead = "Order:"
 
@@ -575,7 +590,7 @@ lead = "Name:"
 
 [[ask]]
 ask = "Where are my other friends?"
-also = "sanctuary meadow seventh stay gone full party"
+also = "green door sanctuary meadow seventh stay gone full party"
 at = "playing/party.md#the-sanctuary"
 fits = ["full"]
 
@@ -621,13 +636,19 @@ also = "book open field notes"
 at = "playing/journal.md#the-field-journal"
 
 [[ask]]
+ask = "How do I learn what hurts a creature, or what it eats?"
+also = "weak likes resist about page"
+at = "playing/journal.md#the-field-journal"
+lead = "Battle it, or walk"
+
+[[ask]]
 ask = "How do I ask a question?"
 also = "book answer search write words here"
 at = "playing/journal.md#asking"
 
 [[ask]]
 ask = "How do I fill the journal?"
-also = "page empty write learn pencil full leaf"
+also = "gold page empty write learn pencil full leaf"
 at = "playing/journal.md#the-field-journal"
 fits = ["always"]
 
@@ -639,12 +660,12 @@ lead = "A small notebook"
 
 [[ask]]
 ask = "How do I save?"
-also = "continue keep close quit leave"
+also = "game itself autosave continue keep close quit leave"
 at = "playing/saving.md#saving"
 fits = ["always"]
 
 [[ask]]
-ask = "Can I begin anew, or have two games?"
+ask = "Can I start over, or have two games?"
 also = "new game second save slot sister brother old over again restart"
 at = "playing/saving.md#saving"
 lead = "One game at a time."
