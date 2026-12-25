@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Asks what there is to know about the project. tools/knowledge/README.md tells more.
+
+    nokomon-know find the hat of the porter
+    nokomon-know ask what-draws porter
+    nokomon-know ask                          (the ready questions)
+    nokomon-know build                        (find and ask do it by themselves)
+    nokomon-know holes
+    nokomon-know pendant FOLDER [--private FILE]...
+    nokomon-know try FOLDER                   (loads a pendant into an empty store)
+    nokomon-know mcp                          (find and ask for an agent that speaks MCP)
+
+--json gives the answer as JSON.
+"""
+import json
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import knowledge
+from knowledge import Knowledge, Trouble
+
+
+def show_found(found):
+    if not found:
+        return "Nothing."
+    lines = []
+    for hit in found:
+        more = f", and {hit['more']} more like it" if hit["more"] else ""
+        lines.append(f"{hit['where']}\n    {hit['thing']}{more}  ({', '.join(hit['because'])})")
+    return "\n".join(lines)
+
+
+def show_answer(answer):
+    lines = [answer["question"] + (f"  [{answer['about']}]" if answer["about"] else "")]
+    if answer["guessed"]:
+        lines.append("Nothing is called just that. This is about the nearest thing.")
+    if not answer["rows"]:
+        lines.append("Nothing.")
+    for row in answer["rows"]:
+        rest = [f"{key}: {value}" for key, value in row.items() if key != "where" and value != ""]
+        lines.append((f"{row['where']}\n    " if "where" in row else "- ") + " | ".join(rest))
+    if not answer["whole"]:
+        lines.append("There is more than was shown.")
+    return "\n".join(lines)
+
+
+def show_questions():
+    width = max(map(len, knowledge.questions()))
+    return "\n".join(f"{name:{width}}  {q['takes'].upper() or '-':5}  {q['ask']}" for name, q in knowledge.questions().items())
+
+
+TOOLS = [
+    {"name": "know_find", "description": "Finds the file and line of anything in the game from ordinary words, such as \"the hat of the porter\". Ask this before you search.",
+     "inputSchema": {"type": "object", "properties": {"words": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["words"]}},
+    {"name": "know_ask", "description": "Asks a ready question about a thing of the game or a file. know_questions lists them.",
+     "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}, "about": {"type": "string", "description": "A thing (creature:mossling, a path, or its name) or words, as the question takes it"}}, "required": ["name"]}},
+    {"name": "know_questions", "description": "The ready questions, and what each of them takes.", "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def serve(know):
+    """MCP over standard input and output, one JSON object in each line."""
+    def call(name, given):
+        if name == "know_find":
+            return know.find(given["words"], given.get("limit", 8))
+        if name == "know_ask":
+            return know.ask(given["name"], given.get("about", ""))
+        if name == "know_questions":
+            return [{"name": n, "takes": q["takes"], "ask": q["ask"]} for n, q in knowledge.questions().items()]
+        raise Trouble(f"there is no tool {name!r}")
+
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            message = json.loads(line)
+        except ValueError:
+            print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}}), flush=True)
+            continue
+        if not isinstance(message, dict) or "id" not in message:
+            continue
+        method, given, answer = message.get("method"), message.get("params") or {}, {}
+        if method == "initialize":
+            answer["result"] = {"protocolVersion": given.get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {}},
+                                "serverInfo": {"name": "nokomon-know", "version": "1"}}
+        elif method == "ping":
+            answer["result"] = {}
+        elif method == "tools/list":
+            answer["result"] = {"tools": TOOLS}
+        elif method == "tools/call":
+            try:
+                text, wrong = json.dumps(call(given.get("name"), given.get("arguments") or {}), ensure_ascii=False), False
+            except KeyError as missing:
+                text, wrong = f"{missing} is missing", True
+            except (Trouble, OSError) as trouble:
+                text, wrong = str(trouble), True
+            answer["result"] = {"content": [{"type": "text", "text": text}], "isError": wrong}
+        else:
+            answer["error"] = {"code": -32601, "message": f"no method {method}"}
+        print(json.dumps({"jsonrpc": "2.0", "id": message["id"], **answer}), flush=True)
+
+
+def main(arguments):
+    as_json = "--json" in arguments
+    arguments = [a for a in arguments if a != "--json"]
+    private = []
+    while "--private" in arguments:
+        at = arguments.index("--private")
+        if at + 1 == len(arguments):
+            raise Trouble("--private needs a file")
+        private.append(arguments[at + 1])
+        del arguments[at:at + 2]
+    command, *rest = arguments or ["help"]
+    know = Knowledge()
+    if command == "find" and rest:
+        answer, show = know.find(" ".join(rest)), show_found
+    elif command == "ask" and rest:
+        answer, show = know.ask(rest[0], " ".join(rest[1:])), show_answer
+    elif command == "ask":
+        answer, show = knowledge.questions(), lambda _: show_questions()
+    elif command == "build":
+        answer = know.build()
+        show = lambda done: f"{len(done['read'])} files read anew; the store: {done['store']}"
+    elif command == "holes":
+        answer = know.holes()
+        show = lambda holes: "\n".join(f"{h['what']}: {h['thing']}  {' '.join(h['where'][:5])}" for h in holes) or "No holes."
+    elif command == "pendant" and len(rest) == 1:
+        answer = know.pendant(rest[0], private)
+        show = lambda done: f"{done['folder']}: {done['bytes']} bytes, checked against {done['private rules']} rules about private words"
+    elif command == "try" and len(rest) == 1:
+        answer = knowledge.try_pendant(rest[0])
+        show = lambda done: f"{done['outcome']}, {len(done['questions'])} questions, {len(done['rows'])} facts about Mossling"
+    elif command == "mcp":
+        return serve(know)
+    else:
+        print(__doc__.strip())
+        return 0 if command in ("help", "-h", "--help") else 2
+    print(json.dumps(answer, ensure_ascii=False, indent=1) if as_json else show(answer))
+    return 1 if command == "holes" and answer else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Trouble as trouble:
+        sys.exit(f"nokomon-know: {trouble}")
+    except BrokenPipeError:
+        sys.exit(0)
