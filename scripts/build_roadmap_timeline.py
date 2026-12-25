@@ -15,7 +15,11 @@ import json
 from pathlib import Path
 import re
 import struct
+import sys
 from xml.sax.saxutils import escape, quoteattr
+
+sys.dont_write_bytecode = True  # keep the import below from leaving a cache folder
+import sprite_frames
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/assets/roadmap"
@@ -123,17 +127,8 @@ def resource(sheet):
 
 
 def animation(sheet, name):
-    """The frames of an animation by its name: each its box in the sheet and its seconds, in the order of the game."""
-    text = resource(sheet)
-    boxes = {}
-    for part in text.split("[sub_resource ")[1:]:
-        boxes[re.search(r'id="(\w+)"', part)[1]] = tuple(map(int, re.search(r"Rect2\(([\d, ]+)\)", part)[1].split(", ")))
-    found = re.search(r'"frames": \[([^]]*)\], "loop": \w+, "name": &"' + re.escape(name) + r'", "speed": ([\d.]+)', text)
-    if not found:
-        raise KeyError(f"{sheet} has no animation {name}")
-    shown, speed = found.groups()
-    return [(boxes[texture], float(duration) / float(speed))
-            for duration, texture in re.findall(r'"duration": ([\d.]+), "texture": SubResource\("(\w+)"\)', shown)]
+    """The frames of an animation by its name, in the order of the game: each its box in the sheet and its seconds."""
+    return sprite_frames.animation(resource(sheet), name, f"{sheet}_frames.tres")
 
 
 def key(name):
@@ -221,8 +216,8 @@ def walkers(pictures, part):
     for walker, (name, x) in enumerate(WALKERS):
         result.append(f'<path d="M{x + 10} {top + 46}h28v4h-28z" fill="{COLORS["rail_tie"]}" opacity=".5"/>')
         steps = "".join(f'<g class="w{walker}s{index}">{pictures.crop(name, box, x, top)}</g>'
-                        for index, (box, _) in enumerate(animation(name, "walk_right")))
-        (box, _), *_ = animation(name, "idle_right")
+                        for index, (_, box, _) in enumerate(animation(name, "walk_right")))
+        (_, box, _), *_ = animation(name, "idle_right")
         result.append(f'<g class="steps">{steps}</g><g class="idle">{pictures.crop(name, box, x, top)}</g>')
     return result + ["</g></g></svg>"]
 
@@ -252,7 +247,7 @@ def panel(pictures, part, height, styles):
         if frame is not None:
             sheets = (name,) if isinstance(name, str) else name
             # Marks are drawn on sheets of the same order as the first.
-            (box, _), *_ = animation(sheets[0], frame)
+            (_, box, _), *_ = animation(sheets[0], frame)
             picture = "".join(pictures.crop(sheet, box, 18, y, 1) for sheet in sheets)
         else:
             w, h = pictures.size(name)
@@ -280,8 +275,8 @@ def motion(styles):
     # Each step as long as in the game, over and over while they walk. Walking ends in the last sign's month.
     for walker, (name, _) in enumerate(WALKERS):
         shown = animation(name, "walk_right")
-        cycle, start = sum(seconds for _, seconds in shown), 0
-        for n, (_, seconds) in enumerate(shown):
+        cycle, start = sum(seconds for _, _, seconds in shown), 0
+        for n, (_, _, seconds) in enumerate(shown):
             a, b = 100 * start / cycle, 100 * (start + seconds) / cycle
             before = "0%{opacity:0}" if n else ""
             after = "" if n == len(shown) - 1 else "100%{opacity:0}"

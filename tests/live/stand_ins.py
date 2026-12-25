@@ -102,7 +102,7 @@ def make_project(folder, pxl):
         (project / file).parent.mkdir(parents=True, exist_ok=True)
         (project / file).write_text(text)
     (project / "scripts").mkdir()
-    for name in ("build_pixel_assets.py", "export_battle.py"):
+    for name in ("build_pixel_assets.py", "export_battle.py", "sheet_order.py"):
         (project / "scripts" / name).write_bytes((ROOT / "scripts" / name).read_bytes())
     # The sheets of the familiar and the player are left out here.
     (project / "scripts/export_familiar.py").write_text("")

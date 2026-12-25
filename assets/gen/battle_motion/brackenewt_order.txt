@@ -1,0 +1,23 @@
+# The frames of brackenewt.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+brackenewt_stance_0
+brackenewt_stance_1
+brackenewt_stance_2
+brackenewt_stance_3
+brackenewt_windup_0
+brackenewt_windup
+brackenewt_windup_2
+brackenewt_strike_0
+brackenewt_strike
+brackenewt_back_0
+brackenewt_back_1
+brackenewt_hit_0
+brackenewt_hit
+brackenewt_hit_2
+brackenewt_instinct_0
+brackenewt_instinct
+brackenewt_instinct_2
+brackenewt_instinct_3
+brackenewt_spent_0
+brackenewt_spent_1
+brackenewt_spent

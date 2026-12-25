@@ -102,7 +102,8 @@ def private_text(path, make):
 def as_message(path, data):
     """The message that brings a file of the project into a game, or None."""
     where = f"res://{path}"
-    if data is None:
+    # Where the frames of a sheet lie is for the exporters, and nothing that a game shows.
+    if data is None or path.endswith("_order.txt"):
         return None
     if path.endswith(".png"):
         return {"do": "picture", "path": where, "png": base64.b64encode(data).decode()}
