@@ -26,7 +26,9 @@ const NOT_YET := "not in the game yet: "
 ## A full match may take this long, see tests/test_full_match.gd.
 const FULL_MATCH_TURNS := 240
 ## Lines that have a picture of their own when they are said.
-const PICTURED_WORDS := {"valley": "the two of us", "gift": "spare pair of railway spectacles"}
+const PICTURED_WORDS := {
+	"asked": "A full match, Corin's", "valley": "the two of us", "gift": "spare pair of railway spectacles",
+}
 const FAMILIAR_NAME := "Pip"
 const FRIEND_NAME := "Tuffet"
 const NEWT_NAME := "Puddle"

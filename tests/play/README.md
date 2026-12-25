@@ -11,6 +11,7 @@ tests/play/play_story.py --way tracks        # from a new game to the end of a t
 tests/play/play_story.py --way water         # from a new game over the ice pond and back
 tests/play/play_story.py --way spirits       # from a new game to the old graves, over the fen and back
 tests/play/play_story.py --way paths         # only the three answers to the old path at the farms
+tests/play/play_story.py --way full          # only Corin's full match after the three decisions
 tests/play/play_story.py linux --gamepad --size 1280x800   # with a gamepad, in the window of a handheld
 tests/play/play_story.py web --touch --size 390x800        # with fingers alone, on an upright phone
 python tests/play/play_story.py windows --no-build         # on Windows, after scripts/build_game.sh windows
@@ -22,7 +23,10 @@ it brings the milliner something, sees the ground after many battles, learns to 
 ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on
 the line that the familiar has learned to carry. At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on the evening after and at
 the pool and the field on the next morning, saves after each and starts again. In the middle it closes the window or the tab without
-saving and opens the game again; at the end it saves in the pause menu. Both times it
+saving and opens the game again; at the end it saves in the pause menu.
+After the last answer to the old path it decides the caps in the Hollow in the save (the play does not go
+to them yet), hears Corin ask for a full match, says not today, is not asked again that day, and plays
+it on the next morning, with a picture of the first and the last change of places. Both times it
 compares everything. Then it plays on once more from the decision with the other answer.
 The report,
 `build/play/report.md`, has for every step the result, the time, the battles, the levels,

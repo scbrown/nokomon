@@ -66,6 +66,14 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   that he says is who he is, and to somebody with a single friend that four or five would be
   wise. The story of his family comes once it matters: when the player could win, or says yes. After
   the water is given away there is nothing left to battle about (**Proposal**).
+- **The full match:** after all three decisions Corin asks once in a day for all of his
+  against all of the player's, four to six at the level of the player's party and never
+  below 10; see [the full match](../secrets/corin-and-antlermoth.md#the-full-match).
+  `test_full_match.gd` plays six against six at the same level, 20 times for each of the
+  eighteen ways the story can go, with levels 10, 12 and 14: sensible play wins about 54
+  in a hundred, every answer to the old path between 30 and 75, and pressing anything
+  almost never. Such a match takes about 80 turns. Played by the story player, one took
+  67 turns and about six minutes of play, with reading (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
 - **Antlermoth in battle:** Mystic and Bug, level 13. It only strikes until half
