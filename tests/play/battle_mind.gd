@@ -30,6 +30,8 @@ var on_line: Callable
 var on_techniques: Callable
 ## Called while a move of the player's own creature gives HP back.
 var on_healing: Callable
+## A battle that takes longer leads nowhere.
+var most_turns := MOST_TURNS
 
 ## What the player has done with their creatures so far, by move ID.
 var techniques_used: Dictionary[StringName, bool] = {}
@@ -54,7 +56,7 @@ func _init(story_hands: Hands) -> void:
 ## Fight to the end. Returns what happened, for the report.
 func fight(goal: Goal) -> Dictionary:
 	var report := {"turns": 0, "result": "stuck", "foes": []}
-	while screen.visible and not hands.is_late() and report.turns < MOST_TURNS:
+	while screen.visible and not hands.is_late() and report.turns < most_turns:
 		if not await hands.until(func() -> bool: return _may_choose() or not screen.visible, 60.0) or not screen.visible:
 			break
 		var foe := opponent()

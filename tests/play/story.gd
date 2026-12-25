@@ -23,6 +23,10 @@ const Pond := preload("res://src/world/features/pond.gd")
 const Fen := preload("res://src/world/features/fen.gd")
 
 const NOT_YET := "not in the game yet: "
+## A full match may take this long, see tests/test_full_match.gd.
+const FULL_MATCH_TURNS := 240
+## Lines that have a picture of their own when they are said.
+const PICTURED_WORDS := {"valley": "the two of us", "gift": "spare pair of railway spectacles"}
 const FAMILIAR_NAME := "Pip"
 const FRIEND_NAME := "Tuffet"
 const NEWT_NAME := "Puddle"
@@ -41,6 +45,7 @@ const TRACKS := "tracks"
 const WATER := "water"
 const SPIRITS := "spirits"
 const PATHS := "paths"
+const FULL := "full"
 const HINTS := "hints"
 const BADLY := "badly"
 ## So often may following the hint lead to nothing before it counts as stuck.
@@ -65,6 +70,8 @@ var _wants_healing_picture := false
 var _wants_techniques_picture := false
 ## Species that have stood in a battle.
 var _met: Dictionary[StringName, bool] = {}
+## What was said and asked in the last talk with Corin.
+var _heard := ""
 
 
 func _init(story_player: Node) -> void:
@@ -117,6 +124,8 @@ func steps(part: String) -> Array[Dictionary]:
 			]
 		"path":
 			return _path_steps(player.order.answer)
+		"full":
+			return _full_steps()
 	match player.order.get("way", ALL):
 		ALL:
 			pass
@@ -316,6 +325,17 @@ func _path_steps(goes: String) -> Array[Dictionary]:
 		_step(id.call("save"), "Save in the pause menu and leave", 60, [id.call("road")], _save),
 	])
 	return steps
+
+
+## On from a save after all three decisions: Corin asks for a full match, hears "not today",
+## asks once in a day, and on the next one all of his battle all of the player's.
+func _full_steps() -> Array[Dictionary]:
+	return [
+		_step("full_asked", "Hear Corin ask for a full match, and say not today", 300, [], _hear_full_match_asked),
+		_step("full_once", "Talk to him again on the same day", 120, ["full_asked"], _hear_once_a_day),
+		_step("full_match", "Sleep until the morning and play the full match", 3600, ["full_asked"], _play_full_match),
+		_step("full_save", "Save in the pause menu and leave", 60, ["full_asked"], _save),
+	]
 
 
 func _step(id: String, title: String, limit: int, needs: Array, run: Callable, missing := Callable()) -> Dictionary:
@@ -1918,25 +1938,8 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	# Below him lies the burrow, which answers from farther away. So from above first.
-	var corin := _person("Rival")
-	var is_met := false
-	for side: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-		hands.answers = [Rival.ANSWERS[1], "Become a"]
-		var spot := corin + side * Rival.REACH * 0.5
-		if hands.finder.is_solid(spot) or not await hands.walk_to(spot, 8.0):
-			continue
-		if not await hands.until(hands.sees_mark, 0.2):
-			continue
-		await hands.press(KEY_F)
-		if not await hands.until(func() -> bool: return not hands.is_free(), 0.5):
-			continue
-		is_met = true
-		await player.take("meeting")
-		await hands.finish_talking(900.0)
-		if player.battles.size() > count:
-			break
-	if not is_met:
+	hands.answers = [Rival.ANSWERS[1], "Become a"]
+	if not await _talk_to_corin():
 		return "Corin does not answer"
 	if player.battles.size() == count:
 		return "there was no battle"
@@ -1948,6 +1951,167 @@ func _battle_corin_again(goes: String) -> String:
 	var battle: Dictionary = player.battles[-1]
 	remark = "%s, against %s" % [battle.result, ", ".join(battle.foes)]
 	return "" if ", ".join(battle.foes).contains(newcomer) else "without %s: %s" % [newcomer, remark]
+
+
+## Walk up to Corin and talk to him until it is over, with `hands.answers` to his questions.
+## Below him lies the burrow, which answers from farther away. So from above first.
+func _talk_to_corin() -> bool:
+	var hands = player.hands
+	var answers: PackedStringArray = hands.answers
+	var corin := _person("Rival")
+	for side: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP, Vector2.LEFT]:
+		hands.answers = answers
+		var spot := corin + side * Rival.REACH * 0.5
+		if hands.finder.is_solid(spot) or not await hands.walk_to(spot, 8.0):
+			continue
+		if not await hands.until(hands.sees_mark, 0.2):
+			continue
+		await hands.press(KEY_F)
+		if not await hands.until(func() -> bool: return not hands.is_free(), 0.5):
+			continue
+		# Somebody else may have come over first, such as a creature that wants a treat.
+		if hands.main.dialogue.visible and hands.main.dialogue._speaker.text != Rival.SPEAKER:
+			await hands.finish_talking()
+			continue
+		await player.take("meeting")
+		_heard = await _hear_out(1800.0)
+		return true
+	return false
+
+
+## Every line and question until the player is free again, battles included.
+func _hear_out(seconds: float) -> String:
+	var hands = player.hands
+	var words := ""
+	var end: int = hands.frames + roundi(seconds * 60.0)
+	while hands.frames < end and not hands.is_late():
+		match hands.screen():
+			&"world":
+				await hands.wait(0.1)
+				if hands.is_free():
+					return words
+			&"battle":
+				await hands.on_battle.call()
+			&"busy":
+				await hands.frame()
+			&"line", &"choice":
+				var line: String = hands.visible_words()
+				words += line + " "
+				for moment: String in PICTURED_WORDS:
+					if line.contains(PICTURED_WORDS[moment]):
+						await player.take(moment)
+				await hands.answer()
+			_:
+				await hands.answer()
+	return words
+
+
+func _hear_full_match_asked() -> String:
+	var hands = player.hands
+	if hands.main == null:
+		var problem := await _start_game("Continue")
+		if not problem.is_empty():
+			return problem
+		await hands.finish_talking()
+	if not FullMatch.is_open(hands.main.session.world_state):
+		return "the three decisions are not made"
+	# The last answer may have been given at the farms.
+	if not await hands.walk_to(Vector2(430, 500), 24.0):
+		return "cannot walk into Brassleaf"
+	if not await _rest():
+		return "cannot rest"
+	var count: int = player.battles.size()
+	hands.answers = [FullMatch.ANSWERS[0]]
+	if not await _talk_to_corin():
+		return "Corin does not answer"
+	if player.battles.size() > count:
+		return "a battle began after not today"
+	if not _heard.contains("A full match, Corin's"):
+		return "he does not ask for a full match: " + _heard
+	var asked := _heard.find("A full match")
+	remark = _heard.substr(asked, _heard.find("?", asked) + 1 - asked)
+	return "" if _heard.contains(FullMatch.NOT_TODAY[0]) else "not today is no answer: " + _heard
+
+
+func _hear_once_a_day() -> String:
+	var hands = player.hands
+	var count: int = player.battles.size()
+	hands.answers = [FullMatch.ANSWERS[1]]
+	if not await _talk_to_corin():
+		return "Corin does not answer"
+	if player.battles.size() > count or _heard.contains("A full match"):
+		return "he asks twice in a day: " + _heard
+	return "" if _heard.contains(FullMatch.TODAY[0]) else "he says nothing of tomorrow: " + _heard
+
+
+## All against all. The first and the last change of places in it are pictures, and so is
+## what he says and gives after a win. A loss is an answer too: he asks again another day.
+func _play_full_match() -> String:
+	var hands = player.hands
+	var session: GameSession = hands.main.session
+	var mind = player.mind
+	var watching: Callable = mind.on_line
+	var switches := {"count": 0, "last": null, "words": ""}
+	mind.on_line = func() -> void:
+		await watching.call()
+		var words: String = hands.main.battle._label_of(hands.main.battle._message).text
+		if words.ends_with(" comes in fresh."):
+			switches.count += 1
+			switches.words = words
+			if switches.count == 1:
+				await player.take("first-switch")
+			else:
+				switches.last = await player.see()
+	mind.most_turns = FULL_MATCH_TURNS
+	var count: int = player.battles.size()
+	var problem := await _sleep_until_morning()
+	if problem.is_empty() and not await _rest():
+		problem = "cannot rest"
+	if problem.is_empty():
+		hands.answers = [FullMatch.ANSWERS[1]]
+		if not await _talk_to_corin():
+			problem = "Corin does not answer"
+		elif player.battles.size() == count:
+			problem = "there was no battle: " + _heard
+	mind.on_line = watching
+	mind.most_turns = BattleMind.MOST_TURNS
+	if switches.last != null:
+		player.show_picture("last-switch", switches.last)
+	var fought: Array = player.battles.filter(func(battle: Dictionary) -> bool: return battle.step == "full_match")
+	remark = "; ".join(fought.map(func(battle: Dictionary) -> String:
+		return "%s in %d turns and %d s, %d against %s" % [battle.result, battle.turns, battle.seconds, _party().size(), ", ".join(battle.foes)]
+	)) + "; %d changes of places by choice, the last: %s" % [switches.count, switches.words]
+	if not problem.is_empty():
+		return problem
+	if fought.is_empty() or not fought[-1].result in ["won", "lost"]:
+		return "the full match has no end: " + remark
+	# Lost: from the clinic, where the game would save another place. He asks again another day.
+	if not FullMatch.is_won(session.world_state) and not await hands.walk_to(Vector2(430, 500), 24.0):
+		return "cannot walk on after the battle"
+	if switches.count == 0:
+		return "nobody changed places: " + remark
+	if not FullMatch.is_won(session.world_state):
+		return ""
+	if not _heard.contains(FullMatch.valley_line(session.world_state)) or not _heard.contains(FullMatch.GIVES):
+		return "nothing said about the valley after it: " + _heard
+	return "" if session.inventory.find_entry(FullMatch.GIFT) != null else "no gift in the satchel"
+
+
+## Sleep in the clinic until the next morning.
+func _sleep_until_morning() -> String:
+	var hands = player.hands
+	var clock: WorldClock = hands.main.session.clock
+	var day := clock.day
+	if not await hands.walk_to(ClinicInside.at(BESIDE_BED), 6.0):
+		return "cannot get to the bed"
+	hands.answers = ["In the morning"]
+	await hands.press(KEY_F)
+	if not await hands.until(func() -> bool: return not hands.is_free(), 1.0):
+		return "the bed does not answer"
+	await hands.finish_talking()
+	if clock.day == day:
+		return "it is the same day after sleeping"
+	return "" if await hands.walk_to(Vector2(430, 500), 24.0) else "cannot walk out of the clinic"
 
 
 # --- The end ---
