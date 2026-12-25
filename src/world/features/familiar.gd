@@ -55,6 +55,7 @@ const FERNS := Rect2(1518, 426, 276, 117)
 const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT_FROM_MOTH := "The moth folds its wings, and the light stays behind on %s's ears."
+const LIGHT_TO_WALK_BY := "It is not much light. It is about as much as two of you need."
 const LIGHT_LEFT_BEHIND := "Pale dust from a moth's wings still drifts over the ferns. It settles on %s's ears, and the light stays."
 ## Where the words of the lesson begin, from the player.
 const BELOW := Vector2(0, 72)
@@ -556,6 +557,7 @@ func _learn() -> void:
 	dialogue.say(given_name(), [
 		(LIGHT_FROM_MOTH if _is_moth_there() else LIGHT_LEFT_BEHIND) % given_name(),
 		"%s has learned to glow, for good. Dark places are open to you now." % given_name(),
+		LIGHT_TO_WALK_BY,
 	])
 
 

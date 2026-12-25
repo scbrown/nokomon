@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"ampust"
 species_name = "Ampust"
 species_text = "A locust with a jackal's patience. It is seen where the old dead lie, and seems to be counting."
+first_sight = "It folds its legs, looks at something that you cannot see, and goes on counting."
 habits = "Curious. It sits in your shadow and seems to count."
 diet = "It eats dry grass, when nobody is watching."
 affinity = &"Ghost"

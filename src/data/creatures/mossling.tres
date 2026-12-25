@@ -25,6 +25,7 @@ script = ExtResource("1")
 id = &"mossling"
 species_name = "Mossling"
 species_text = "It follows walkers to the edge of the trees and tends whatever they trample. Where Mosslings gather, the ground heals."
+first_sight = "It sets up the moss again that you have trodden down. Then it comes to look at you."
 habits = "Curious. It comes over to whoever walks by and waits to be noticed."
 diet = "It eats moss and seed, and is glad of any treat."
 affinity = &"Plant"

@@ -144,6 +144,8 @@ One storyteller speaks lines that are on the screen anyway: the opening, the gui
 hints, the first sight of the pool, the dark Hollow, the roots and the guardian, the
 sluice and the closing scene. `Narration` names them and takes the words from where the
 game shows them; [What a voice may speak](narration.md) lists them for whoever records them.
+Beside the main story they tell of places, creatures and battles, see
+[below](#beside-the-main-story).
 
 - **Silent** stay lines with the name that the player gave the familiar, and what people
   say, such as Corin at the sluice (**Proposal**).
@@ -151,6 +153,7 @@ game shows them; [What a voice may speak](narration.md) lists them for whoever r
   player walks, the interact key, button or hand does when nothing else wants it.
 - A new line ends the one before, recorded or not. So does whatever covers the hint, like
   the pause menu, and the window losing the focus. No line is spoken twice in a row.
+  What is told beside the main story keeps out of its way, as said below.
 - A line begins a quarter of a second after its words, so whoever taps on quickly hears no
   scraps. One that is cut short fades for a tenth of a second first, because a browser ends
   a sound within one sample, which clicks. Two lines never sound at once (**Proposal**).
@@ -159,6 +162,61 @@ game shows them; [What a voice may speak](narration.md) lists them for whoever r
 - A hint stays on the screen for as long as it is spoken.
 - Places and music go down to a third meanwhile, and calls, steps and all other sounds to
   half, because a call is as loud as the voice (**Proposal**).
+
+### Beside the main story
+
+All of this is **Proposal**. `Narration.BESIDE` names the words that a feature shows
+anyway; `Telling` has the few that were missing, and `first_sight` in the data of a creature
+is its line.
+
+- **It gives way.** While a line of the main story is spoken, nothing beside it begins: it is
+  only read. The other way round the story ends it. A talk whose first line is told beside
+  the story lets the hint go on, and whoever moves on hears the next line.
+- **Never twice in a row at one place.** Whoever looks at the same thing again only reads,
+  until something else was told in between. `Narration.place_of()` says what one place is: all
+  lines with the same first part of the name.
+- **Nothing waits for it.** Words in a battle stand for as long as they take to read, and one
+  can choose while the voice goes on. Words over the world and at the top stay until the
+  voice has ended.
+- **Without a pack** only the new words on the screen are new. The volume of the voice is for
+  all of it.
+- **A game from before** knows its places, its creatures and its first battle already, so it
+  is not told of them all at once.
+
+Everything that is told by nobody in the world, and what becomes of it. "In part" means that
+the lines with a name that the player gave stay silent:
+
+| Where | Words | Spoken | Why |
+| --- | --- | --- | --- |
+| Opening, sluice, closing scene, the guide's hints | the main story | yes | As before |
+| Fernwood, clinic, sanctuary, the Hollow with a light | one new line each, the first time | yes | The first time at a place |
+| Farms | the first look at them | yes, in part | As before |
+| Icehouse, ice pond, old graves, den, hiding place of Kilnvole | the first look inside | yes | The first time at a place |
+| Pool | the first look, and how the newt comes along | yes, in part | A friendship begins. The words about brush, log and stump are only read: the hands are busy |
+| Mill, old path, split oak, ring of mushrooms | the first look | yes, in part | Landmarks. What is seen on a later visit, and what a decision has changed there, is only read |
+| Small carved stones by the way | what is cut into them | no | One passes them often, and no story hangs on them |
+| Signposts, boards, letters, labels | what is written there | no | Somebody in the world wrote it |
+| Things that Milliner can use | where they are found | yes | Each is found once |
+| Glow, digging, tracks, swimming, pushing, gliding, spirits, listening | the end of the lesson | yes, in part | The familiar learns something. For glow, swimming, spirits and listening the last line is new, because all others have its name |
+| The same lessons | "keep still", "once more", what went wrong | no | They come many times, and in the middle of something |
+| Ice pond | the stone, the ferry | yes | Moments. The hollows in the bank are only read |
+| Old graves and fen | the stones, the seventh, the one who leads, the other side, the last stone | yes, in part | Moments. The edge of the fen, and what a decision adds to the last stone, are only read |
+| Heavy things: boulder, dead tree, stone in the ditch | what they are, and how they give way | yes, in part | Moments. The steps between two pushes are only read |
+| The log with the small Mosslings | what it is, and how it breaks | yes | It can be decided once |
+| The snail at the slag heap | the heap, and how it comes along | yes | A moment. Its waters are only read, because they change from day to day |
+| The dog in the town | how it is fetched, or stays | yes, in part | A moment. What it does by day, asleep or in the evening is only read |
+| Four stones and the old row | what they are, and that all have gone past | yes, in part | A moment. Most of it depends on who walks where |
+| The guardian | how it calms down | yes | Its meeting is in the main story |
+| The end of a track | that it ends, was washed away, or was too old | yes | What was followed is over |
+| Words over the world on the way | "It lifts its nose", counting, creeping | no | They are gone in two seconds, and a voice would lag behind |
+| Hay at the farms | dusk | yes | A moment. The rest is a question |
+| After a decision | the first evening and the first morning, new | yes | One hears what it has changed. Whoever sleeps through the evening is told of the morning only |
+| Creatures | one new line for each species, at the first sight close by | yes | Once in a game |
+| Battle | Corin begins, the guardian begins, the first wild one, the first friend who can go on no longer; new | yes | Never for a single blow |
+| Battle | what happens in it | no | It has its own sounds, and goes too fast |
+| Field Journal, party, satchel | notes, numbers | no | They are read in one's own time |
+| "New in your Field Journal", "It is saved", new friends, EXP | messages | no | They tell of the game and not of the valley |
+| People, and what the familiar feels | what they say | no | People keep their own words |
 
 `tools/sound/` asks a service for samples to compare with these sounds. It is run by
 hand, and nothing that it made is in the repository. `tools/sound/new_pieces.json` is a plan

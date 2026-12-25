@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"ringram"
 species_name = "Ringram"
 species_text = "Its horns grow a ring each autumn, like the shelves on an old birch. Sheep sleep in its circle, and foxes walk around it."
+first_sight = "It walks the same ring every evening, and the sheep lie down inside."
 habits = "Curious. It walks its ring at dusk and sleeps in the middle."
 diet = "It eats grass, and never the mushrooms."
 face = Vector2i(13, 24)

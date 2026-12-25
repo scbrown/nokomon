@@ -97,13 +97,15 @@ two change in every second turn or in every turn, whatever stands there.
 
 | Won of 100 | Friends | never | when it is better | every second turn | every turn |
 | --- | --- | --- | --- | --- | --- |
-| Corin | 3 | 52 | 64 | 0 | 0 |
-| Corin | 4 | 84 | 91 | 8 | 0 |
-| Antlermoth | 3 | 50 | 61 | 40 | 5 |
-| Antlermoth | 4 | 82 | 90 | 64 | 8 |
+| Corin | 3 | 46 | 60 | 2 | 2 |
+| Corin | 4 | 77 | 86 | 6 | 0 |
+| Antlermoth | 3 | 50 | 61 | 29 | 2 |
+| Antlermoth | 4 | 82 | 90 | 64 | 10 |
 
 Before, the first two columns were 65 and 64 of 100 with three against Corin, and 78 and 73
-against Antlermoth. `tests/tools/measure_switching.gd` prints the table for every party size.
+against Antlermoth. So both battles are a little harder than they were for whoever switches,
+and clearly harder for whoever never does. `tests/tools/measure_switching.gd` prints the table for
+[every party size](../../../../design/verification/switching/README.md).
 
 **Rules that were tried first**, in 200 battles each:
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/kilnvole_idle_0.png" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/gen/poses/kilnvole_hit.png" id="pose_hit"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/kilnvole_instinct.png" id="pose_instinct"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/kilnvole_spent.png" id="pose_spent"]
+[ext_resource type="SpriteFrames" path="res://assets/gen/battle_motion/kilnvole_frames.tres" id="motion"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -23,6 +24,7 @@ script = ExtResource("1")
 id = &"kilnvole"
 species_name = "Kilnvole"
 species_text = "Its fur has baked hard as brick. In winter, smaller creatures sleep against it."
+first_sight = "Its fur is as hard as brick, and as warm. The small ones know where to find it."
 habits = "Calm. It digs itself into warm ash and lets smaller animals lean on it."
 diet = "It eats charcoal, and roots that a fire has dried."
 shelter = "By day it sleeps in an old charcoal pit in south Fernwood, and small ones lean against it."
@@ -57,3 +59,4 @@ battle_poses = Dictionary[StringName, Texture2D]({
 &"instinct": ExtResource("pose_instinct"),
 &"spent": ExtResource("pose_spent")
 })
+battle_motion = ExtResource("motion")

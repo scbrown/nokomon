@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	var nearest: VisibleCreature
 	for creature in _creatures_in_sight():
 		var species := creature.creature_id()
-		if not session.journal.has_seen(species):
+		if not session.journal.has_seen(species) or not session.journal.has_sighted(species):
 			# This goes into the next save. Walking about does not write one.
 			session.journal.note_seen(species, place_of(creature))
 		var habit := hour_of(creature)

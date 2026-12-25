@@ -16,6 +16,8 @@ signal stepped_on
 
 enum Stage { READY, GOING, FLYING, TYING, CROSSING, PULLING_IN, TURNING_BACK, DROPPING }
 
+## Whoever is in here is asked needs_view().
+const GROUP := &"gaps"
 const REACH := 66.0
 const PIXEL := ExplorationWorld.PIXEL
 ## The eyes of a rod, over its foot, and how high its picture is, in source pixels.
@@ -73,6 +75,7 @@ var _start := Vector2.ZERO
 
 ## Call this at the end of setup().
 func begin() -> void:
+	add_to_group(GROUP)
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_familiar = world.get_node("Familiar")
@@ -119,6 +122,12 @@ func _below_the_ledge(place: Vector2) -> Vector2:
 
 func is_ready() -> bool:
 	return _stage == Stage.READY
+
+
+## Whether the player is at a rod or on the way over. The other side is then far up on an
+## upright screen, where the notice stands.
+func needs_view() -> bool:
+	return _stage != Stage.READY or _side_at(world.player.position) >= 0
 
 
 func mark_over(player_position: Vector2) -> Vector2:

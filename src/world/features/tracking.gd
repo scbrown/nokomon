@@ -22,6 +22,13 @@ const LOST := 330.0
 ## Whoever is this near needs no nose to be found.
 const IN_VIEW := 220.0
 
+## The end of a track.
+const ENDS: Dictionary[String, String] = {
+	"here": "The track ends here.",
+	"rain": "The rain has washed the track away.",
+	"old": "The scent is gone. The track was too old.",
+}
+
 var _familiar: WorldFeature
 var _log: TrackLog
 var _words := WorldWords.new()
@@ -102,7 +109,7 @@ func _go_on() -> void:
 	var now := TrackLog.time_of(session.clock)
 	if TrackLog.freshness(_track, now) == 0.0:
 		var is_wet := TrackLog.rained(_track.made, now) > 0.0
-		_stop("The rain has washed the track away." if is_wet else "The scent is gone. The track was too old.")
+		_stop(ENDS.rain if is_wet else ENDS.old)
 		return
 	if _waits and away > GO_ON:
 		return
@@ -132,7 +139,7 @@ func _arrive() -> void:
 			if creature.feet().distance_to(_familiar.companion.position) <= IN_VIEW:
 				_stop("%s lifts its nose. There it is." % session.familiar.called())
 				return
-	_stop("The track ends here.")
+	_stop(ENDS.here)
 
 
 func _stop(words: String) -> void:
@@ -143,7 +150,7 @@ func _stop(words: String) -> void:
 	if words.is_empty():
 		_words.be_quiet()
 	else:
-		_say(words)
+		_words.tell(words, world.player.position)
 
 
 ## Its nose points where the creature went.

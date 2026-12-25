@@ -74,6 +74,10 @@ var actors: Array[BattleActor] = []
 var menu: Control
 ## Set this before the first battle of a game: it says once how the text goes on.
 var teaches_pace := false
+## What the storyteller says before anything happens, and when one of the player's own faints.
+## Set them before a battle; each is said once, and "" is nothing.
+var words_to_begin := ""
+var words_for_spent := ""
 
 var _kind := BattleState.Kind.WILD
 var _parties: Array[Array] = [[], []]
@@ -105,6 +109,8 @@ var _skips := false
 var _told_move: BattleEvent
 ## How long its line has been shown.
 var _told_seconds := 0.0
+## The line of the storyteller that was said last.
+var _spoken := &""
 ## Seconds until a menu takes the confirm key.
 var _settling := 0.0
 ## Reopens the commands from a list; empty when there is no way back.
@@ -159,6 +165,12 @@ func fight(
 	show()
 	_fit_view()
 	state = BattleState.create(party, opponents, kind)
+	if not words_to_begin.is_empty():
+		_begin_telling()
+		if kind == BattleState.Kind.RIVAL:
+			_show_rival(create_tween())
+		await _tell_beside(words_to_begin)
+		words_to_begin = ""
 	if kind == BattleState.Kind.RIVAL:
 		await _introduce_rival()
 	await _play(state.opening_events(), "")
@@ -178,6 +190,8 @@ func fight(
 			_satchel.remove_item(treat.id)
 		await _play(state.submit(action), treat.display_name if treat != null else "")
 	hide()
+	if _spoken == Sound.spoken_line():
+		Sound.stop_speaking()
 	return state.result()
 
 
@@ -212,6 +226,9 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 			# The end of a battle has no side, and the friend was the opponent.
 			actors[OPPONENT if event.kind == &"ended" else event.side].play_effect(effect)
 		await _tell(line, seconds)
+		if event.kind == &"fainted" and event.side == PLAYER and not words_for_spent.is_empty():
+			await _tell_beside(words_for_spent)
+			words_for_spent = ""
 		if is_refusal:
 			await _until_pressed()
 	for actor in actors:
@@ -281,10 +298,20 @@ func _tell(line: String, seconds: float) -> void:
 	await _tween.finished
 
 
+## Words of the storyteller. The battle goes on when they were read, and not when they were
+## spoken: nothing waits for the voice. Whoever goes on during these words has heard enough.
+func _tell_beside(words: String) -> void:
+	_tween = create_tween()
+	_spoken = Narration.name_of(words)
+	Sound.speak(_spoken)
+	await _tell(words, words.length() / READING_SPEED)
+
+
 func _introduce_rival() -> void:
 	_begin_telling()
 	_tween = create_tween().set_parallel()
-	_show_rival(_tween)
+	if not _rival.visible:
+		_show_rival(_tween)
 	var line := "%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname]
 	await _tell(line, RIVAL_SECONDS + _reading_seconds(line))
 
@@ -686,6 +713,8 @@ func _input(event: InputEvent) -> void:
 	if menu.get_child_count() == 0:
 		if _is_skip(event):
 			_skips = true
+			if not _spoken.is_empty() and Narration.name_of(_label_of(_message).text) == _spoken:
+				Sound.stop_speaking()
 			# Whoever has gone on by themselves knows it now.
 			teaches_pace = false
 		return

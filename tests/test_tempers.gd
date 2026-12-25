@@ -197,24 +197,29 @@ func _test_intent() -> void:
 						_expect(event.data.move == move and event.data.kind == shown, "%s does what it showed: %s" % [species.id, move])
 
 
-## Two of a kind that differ only in their temper do not stand alike in a battle.
+## A creature without a drawn stance, as a new one is at first, breathes as fast as its temper.
 func _test_stance() -> void:
 	var moved := {}
 	var drawn := {}
 	for temper in _tempers:
-		moved[temper] = _movements(&"gloamoth", temper)
-		drawn[_movements(&"levinback", temper)] = true
-	_expect(drawn.size() == 1, "a stance with sparks keeps its own time: %s" % [drawn.keys()])
+		moved[temper] = _movements(&"gloamoth", temper, false)
+		for id: StringName in [&"levinback", &"gloamoth"]:
+			drawn.get_or_add(id, {})[_movements(id, temper)] = true
+	for id: StringName in drawn:
+		_expect(drawn[id].size() == 1, "a drawn stance keeps its own time: %s %s" % [id, drawn[id].keys()])
 	print("\nMovements in ten seconds of waiting: %s" % moved)
 	_expect(moved[FIERCE] > moved[PLAYFUL] and moved[PLAYFUL] > moved[CAREFUL] and moved[CAREFUL] > moved[STUBBORN], "each at its own pace: %s" % moved)
 	_expect(moved[FIERCE] <= 40, "and nobody flickers: %d" % moved[FIERCE])
 
 
 ## How often its picture changes while it waits for ten seconds.
-func _movements(id: StringName, temper: StringName) -> int:
+func _movements(id: StringName, temper: StringName, has_stance := true) -> int:
 	var actor := BattleActor.new(OPPONENT, Vector2.ZERO)
 	root.add_child(actor)
-	actor.stand(_fighter(id, temper, 5, 1.0).creature)
+	var creature := _fighter(id, temper, 5, 1.0).creature
+	if not has_stance:
+		creature.definition.battle_motion = null
+	actor.stand(creature)
 	var frame := actor.portrait._frame
 	var result := 0
 	for step in 600:

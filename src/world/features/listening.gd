@@ -34,6 +34,7 @@ const BROKEN := "You have moved in its turn. It begins again, without any hurry.
 const LEARNED: PackedStringArray = [
 	"Its turn, and yours, and its turn. That was all of it. {name} has sat through it with both ears back, and something has come over its face, like frost.",
 	"{name} has learned to listen, for good. The very old ones do not speak, but they show it pictures, and it can show you.",
+	"Nobody has said a word. The wood is as quiet as before, only not as empty.",
 ]
 
 const QUESTION := "{name} lays back its ears and looks at {old}."

@@ -46,6 +46,9 @@ var session: GameSession
 ## Returns the places on the screen, as an Array[Rect2], that it should not cover. Main sets it.
 var who_talks: Callable
 
+## What it says now is told beside the main story, and lets a hint be spoken to its end.
+var tells_beside := false
+
 var _panel: PanelContainer
 var _is_above := false
 ## Where it stood when it was opened, and in which frame that was.
@@ -87,8 +90,11 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	for line in lines:
 		_message.text = line
 		Sound.play(&"menu/talk")
-		Sound.speak(Narration.name_of(line))
+		var spoken := Narration.name_of(line)
+		tells_beside = Narration.is_beside(spoken)
+		Sound.speak(spoken)
 		await _answered
+		Sound.stop_speaking()
 	_show_portrait(null)
 	_close()
 
@@ -176,6 +182,7 @@ func _open() -> void:
 
 func _close() -> void:
 	hide()
+	tells_beside = false
 	remove_from_group(TALKING)
 	if is_in_group(ABOVE):
 		remove_from_group(ABOVE)
