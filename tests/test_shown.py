@@ -34,6 +34,24 @@ class ShownTests(unittest.TestCase):
             with self.subTest(picture=picture):
                 self.assertRegex(picture, rf"^({re.escape(shown.ADDRESS)}|docs/book/src/pictures/|https://img\.shields\.io/|.*/badge\.svg$)")
 
+    def test_no_page_has_a_picture_of_another_time(self):
+        """What lies in design/verification/ shows the game as it was then: proof for the pages about how it is made."""
+        for page in PAGES[1:]:
+            if page.parent.name == "making":
+                continue
+            text = page.read_text()
+            for picture in re.findall(r'<img[^>]* src="([^"]+)"', text) + re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text):
+                with self.subTest(page=page.relative_to(ROOT).as_posix(), picture=picture):
+                    self.assertNotIn("design/verification/", picture)
+
+    def test_every_moving_picture_says_what_it_shows(self):
+        for page in PAGES[1:]:
+            text = page.read_text()
+            for words in re.findall(r"!\[([^\]]*)\]\([^)]+\.gif\)", text) + re.findall(r'<img src="[^"]+\.gif"[^>]* alt="([^"]*)"', text):
+                with self.subTest(page=page.relative_to(ROOT).as_posix(), words=words):
+                    self.assertTrue(words.startswith("Moving picture: "))
+                    self.assertGreater(len(words), 60)
+
     def test_links_into_the_book_exist(self):
         book = shown.ADDRESS.removesuffix("shown/") + "book/"
         pages = [page.relative_to(ROOT / "docs/book/src").as_posix() for page in PAGES[2:]]
@@ -48,8 +66,14 @@ class ShownTests(unittest.TestCase):
         self.assertEqual(sorted(moments), sorted(shown.MOMENTS))
         for (tool, *_told), files in shown.STILLS.items():
             with self.subTest(tool=tool):
-                self.assertTrue((ROOT / f"tests/tools/{tool}.gd").is_file())
+                self.assertIn("DrawSeldom.start(self)", (ROOT / f"tests/tools/{tool}.gd").read_text())
                 self.assertTrue(files)
+        stills = [name for files in shown.STILLS.values() for name in files]
+        self.assertEqual(len(stills), len(set(stills)), "two pictures have the same name")
+        for sheet, needed in shown.SHEETS.items():
+            with self.subTest(sheet=sheet):
+                self.assertEqual(set(needed) - set(stills), set())
+        self.assertEqual(set(shown.PARTS) - {part for needed in shown.SHEETS.values() for part in needed}, set())
 
     def test_no_page_with_old_pictures(self):
         with tempfile.TemporaryDirectory() as folder:

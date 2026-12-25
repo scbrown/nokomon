@@ -8,6 +8,7 @@ extends SceneTree
 ## by side. With a second folder it also saves every eighth frame, for a recording. Nothing is
 ## drawn between the pictures, so that it is quick without a graphics card.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Boulder := preload("res://src/world/features/boulder.gd")
 const DeadTree := preload("res://src/world/features/dead_tree.gd")
 const DitchStone := preload("res://src/world/features/ditch_stone.gd")
@@ -27,13 +28,14 @@ var _boulder: WorldFeature
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
-	if OS.get_cmdline_user_args().size() > 2:
-		_frames = OS.get_cmdline_user_args()[2]
+	_folder = DrawSeldom.words()[0]
+	if DrawSeldom.words().size() > 2:
+		_frames = DrawSeldom.words()[2]
 	_saves = DirAccess.create_temp("nokomon_capture_moving")
 	root.size = Vector2i(1280, 720)
 	_main = load("res://src/main/main.tscn").instantiate()
@@ -41,7 +43,7 @@ func _run() -> void:
 	var facts := _main.session.world_state
 	# The familiar is named already, so there is no opening scene.
 	facts.set_fact(&"familiar_name", "Wick")
-	var part := OS.get_cmdline_user_args()[1]
+	var part := DrawSeldom.words()[1]
 	if part != "first":
 		facts.set_fact(Familiar.GLOW_FACT, true)
 	if part in ["tree", "ditch", "log", "broken", "looks"]:
@@ -55,7 +57,6 @@ func _run() -> void:
 	# Nobody runs into the pictures.
 	_main.world._wild.set_physics_process(false)
 	_boulder = _main.world.get_node("Boulder")
-	RenderingServer.render_loop_enabled = false
 	physics_frame.connect(_record)
 	match part:
 		"first":
@@ -365,12 +366,9 @@ func _wait(seconds: float) -> void:
 
 func _save(picture: String) -> void:
 	await process_frame
-	RenderingServer.render_loop_enabled = true
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
-	RenderingServer.render_loop_enabled = false
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

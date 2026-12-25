@@ -4,7 +4,7 @@
 who lives there. This page is about the place itself: where it lies, what can be found and
 who speaks. **Everything here is a proposal** and the owner may change it.
 
-![The farms, field sown and embankment closed](../../../../design/verification/farms/map-closed.png)
+![The farms, field sown and embankment closed](https://scbrown.github.io/nokomon/shown/farms-closed.png)
 
 ## Where it lies
 

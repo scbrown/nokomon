@@ -6,6 +6,8 @@ extends SceneTree
 ##
 ## With "map" it draws the whole place in both states of the old path instead.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
+
 ## Picture, where the player stands in source pixels from the corner of the farms, where
 ## they look, and whether they press the key there.
 const VIEWS: Array[Array] = [
@@ -28,11 +30,12 @@ var _saves: DirAccess
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var arguments := OS.get_cmdline_user_args()
+	var arguments := DrawSeldom.words()
 	_folder = arguments[0]
 	if arguments.size() > 1:
 		await _map()
@@ -116,5 +119,4 @@ func _seconds(seconds: float) -> void:
 func _save(picture: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))

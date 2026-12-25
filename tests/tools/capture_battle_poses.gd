@@ -3,7 +3,7 @@ extends SceneTree
 ## existing folder. Each picture is a sheet: a row for each creature or case, and from
 ## left to right the moments of what happens. Only the field is shown, without the cards.
 ## Give one or more of: blows_1, blows_2, blows_3, others_1, others_2, others_3, dressed,
-## dressed_farmland, weights, arrivals, drovewyrm, hodmadross, tarrier.
+## dressed_farmland, worn, weights, arrivals, drovewyrm, hodmadross, tarrier.
 ##
 ##     godot --path . --resolution 640x360 --fixed-fps 60 \
 ##         --script tests/tools/capture_battle_poses.gd -- /tmp/pictures blows_1 weights
@@ -11,6 +11,7 @@ extends SceneTree
 ## "film" plays one turn for --write-movie turn.avi --fixed-fps 30, and "motion" shows how
 ## six creatures stand ready and move between their poses.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const FIRST_HALF: Array[StringName] = [&"mossling", &"cindervole", &"gloamoth", &"brackenewt", &"ampust"]
 const SECOND_HALF: Array[StringName] = [&"mossbarrow", &"kilnvole", &"mirewarden", &"antlermoth", &"srmimilghel"]
 const FARMLAND: Array[StringName] = [&"sparchin", &"levinback", &"lambcap", &"ringram", &"galewit", &"frazel"]
@@ -30,12 +31,14 @@ var _screen: BattleScreen
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := DrawSeldom.words()
 	_folder = args[0]
+	root.size = Vector2i(640, 360)
 	_main = load("res://src/main/main.tscn").instantiate()
 	# The familiar is named already, so there is no opening scene.
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")
@@ -69,6 +72,24 @@ func _dressed() -> void:
 ## Each creature against another one of its kind, so that both sides are seen dressed.
 func _dressed_farmland() -> void:
 	await _blows("dressed-on-both-sides", FARMLAND, [&"bowler_hat", &"knitted_scarf"], true)
+
+
+## The two that are drawn by hand, in everything that can be worn, two and two.
+func _worn() -> void:
+	var rows: Array[Image] = []
+	var items := AttachmentPoints.accessory_ids()
+	for index in items.size():
+		var item := StringName(items[index])
+		await _begin(&"ampust", &"srmimilghel", BattleState.Kind.WILD, "forest", [item])
+		_screen._close_menu()
+		_screen.state.active(1).wear(item)
+		_screen.actors[1].stand(_screen.state.active(1))
+		await _seconds(0.5)
+		if index % 2 == 0:
+			rows.append(Image.create_empty(FIELD.size.x * 2 + GAP, FIELD.size.y, false, Image.FORMAT_RGB8))
+		rows[-1].blit_rect(await _field(), Rect2i(Vector2i.ZERO, FIELD.size), Vector2i((FIELD.size.x + GAP) * (index % 2), 0))
+		await _end()
+	_save("worn", rows)
 
 
 ## The last in the row: how it strikes, how it is spent, and dressed on both sides.
@@ -244,7 +265,7 @@ func _save(name: String, rows: Array[Image]) -> void:
 	var sheet := Image.create_empty(rows[0].get_width(), (FIELD.size.y + GAP) * rows.size() - GAP, false, Image.FORMAT_RGB8)
 	for index in rows.size():
 		sheet.blit_rect(rows[index], Rect2i(Vector2i.ZERO, rows[index].get_size()), Vector2i(0, (FIELD.size.y + GAP) * index))
-	sheet.save_png(_folder.path_join(name + ".png"))
+	DrawSeldom.keep(self, sheet, _folder.path_join(name + ".png"))
 
 
 func _begin(id: StringName, opponent: StringName, kind: BattleState.Kind, place: String, worn: Array[StringName] = []) -> void:

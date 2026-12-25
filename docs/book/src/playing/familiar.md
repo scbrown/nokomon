@@ -40,4 +40,6 @@ The first skill, the glow, belongs to the story. The others open places beside i
 You do not have to call it. Near something that it can do, it goes there by itself. Where it
 needs you, you press the key for talking, or lean on the same thing from the same side.
 
+![Moving picture: the familiar has its nose on prints in the grass and goes ahead along a forest path, and the player walks after it](https://scbrown.github.io/nokomon/shown/track.gif)
+
 [Where each skill is learned](../secrets/places.md#where-the-familiar-learns) gives something away.

@@ -30,7 +30,7 @@ After the one about the old path Corin offers one more battle, with a new friend
 
 ## Antlermoth
 
-![Antlermoth waits with its crown lowered](../../../../design/verification/battle-look/guardian-2-waiting-1280.png)
+![Moving picture: Antlermoth waits with its crown lowered. Brackenewt strikes it all the same, and the text says that Antlermoth will hit harder next](https://scbrown.github.io/nokomon/shown/crown.gif)
 
 It stands before the spring in the Hollow. Until half of its health is gone it only strikes. Then it also lowers its
 crown for a turn. The sign shows a guard. **Do not strike then:** use an Instinct, or switch. If

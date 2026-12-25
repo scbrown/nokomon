@@ -2,7 +2,7 @@
 
 One creature of yours faces one other. Both choose, and then the faster one goes first.
 
-![A battle: Ampust faces a Cindervole that is about to guard itself](../../../../design/verification/any-window/battle-1280x720.png)
+![A battle: Ampust faces a Cindervole that is about to guard itself](https://scbrown.github.io/nokomon/shown/battle-choice.png)
 
 | Command | What it does |
 | --- | --- |

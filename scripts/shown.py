@@ -10,11 +10,12 @@ show the same version as the game beside them.
 
 Writes build/shown/ and build/book/, and in build/shown.json what they were made from.
 scripts/public_page.py takes both along, and refuses them when the game has changed since. Needs Godot,
-ffmpeg and mdbook, and a display or xvfb-run. tests/test_shown.py holds that every name in a
-page is one of MOMENTS or STILLS, and that the README has no other pictures.
+ffmpeg, mdbook and Pillow, and a display or xvfb-run. tests/test_shown.py holds that every name in a
+page is one of MOMENTS, STILLS or SHEETS, and that no page for players has other pictures of it.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import hashlib
 import json
 import os
@@ -33,18 +34,73 @@ MADE_FROM = ROOT / "build/shown.json"
 SOURCES = ("project.godot", "README.md", "ROADMAP.md", "VISION.md", "assets", "design", "docs", "scripts", "src", "tests/tools")
 ADDRESS = "https://scbrown.github.io/nokomon/shown/"
 FRAMES_A_SECOND = 15
+# No moving picture is larger than this, so that a page with some of them still comes quickly.
+MOST_BYTES = 1_700_000
 # Moving pictures: the moments of tests/tools/record_moments.gd.
-MOMENTS = ("day", "friend", "battle")
+MOMENTS = (
+    "day", "friend", "battle", "feed", "charge", "track", "meadow", "befriend",
+    "raft", "cleft", "along", "crown", "herd", "fen", "asks",
+)
 # Still pictures: a tool in tests/tools/ and what it is told after the folder -> the name here, and
-# the file that it writes there. A tool that starts DrawSeldom is quick.
+# the file that it writes there. The tool starts DrawSeldom, which makes it quick, and is told
+# which pictures are wanted, so that it ends after the last of them.
 STILLS = {
-    ("capture_reader_pace", "hand"): {"offer": "8-offer.png"},
-    ("capture_weather", "pool-night-glow"): {"glow": "pool-night-glow.png"},
-    ("capture_weather", "brassleaf-day", "brassleaf-evening", "brassleaf-night", "brassleaf-rain"): {
-        "town-day": "brassleaf-day.png", "town-evening": "brassleaf-evening.png",
-        "town-night": "brassleaf-night.png", "town-rain": "brassleaf-rain.png",
+    ("capture_battle_poses", "blows_1", "blows_3"): {
+        "strikes": "strikes-and-is-hit-1.png", "strikes-farmland": "strikes-and-is-hit-3.png",
     },
+    ("capture_battle_poses", "worn"): {"worn": "worn.png"},
+    ("capture_burrow",): {"den": "11-den.png"},
+    ("capture_clinic",): {"wake": "2-wake-at-clinic.png"},
+    ("capture_clinic_walk",): {"nests": "2-nests.png", "sanctuary": "4-sanctuary.png"},
+    ("capture_controls", "1280x720"): {"touch": "touch-world-1280x720.png"},
+    ("capture_cosmetics", "1280", "720"): {"dressed": "friend-and-wild-battle-1280.png"},
+    ("capture_encounters", "guardian"): {"hollow": "guardian-1-on-watch.png"},
+    ("capture_evening",): {
+        "row-undecided": "drove-undecided.png", "row-through": "drove-through-2.png",
+        "row-around": "drove-around-2.png", "row-lane": "drove-lane-2.png",
+    },
+    ("capture_farmland",): {"farmland-sample": "map-closed.png"},
+    ("capture_farms",): {"farms-arrival": "1-arrival.png"},
+    ("capture_farms", "map"): {"farms-closed": "map-closed.png", "farms-open": "map-open.png"},
+    ("capture_handheld",): {"gamepad": "world-letters.png"},
+    ("capture_icehouse", "outside", "meeting"): {"icehouse": "1-outside.png", "stoat": "4-comes-with-the-door-shut.png"},
+    ("capture_journal", "1280", "720", "half", "full"): {"journal-begun": "half-1-full-page.png", "journal": "full-mossling.png"},
+    ("capture_menus",): {
+        "start-menu": "1-start-first-time.png", "start-continue": "2-start-continue.png",
+        "water-town": "7-closing-town-brassleaf.png", "water-pool": "8-closing-pool-pool.png",
+    },
+    ("capture_moving", "lesson"): {"boulder": "5-together.png"},
+    ("capture_old_path",): {
+        "herd-before": "herd-before-dusk.png", "herd-through": "herd-through-dusk.png",
+        "herd-around": "herd-around-dusk.png", "herd-lane": "herd-lane-dusk.png",
+    },
+    ("capture_party", "1280", "720"): {"outfit": "5-outfit.png"},
+    ("capture_reader_pace", "hand"): {"offer": "8-offer.png"},
+    ("capture_readiness",): {"corin-waits": "5-corin-would-wait.png"},
+    ("capture_satchel",): {"satchel": "satchel-treats.png"},
+    ("capture_slag",): {"slag": "1-by-day.png"},
+    ("capture_swimming", "evening"): {"ferry": "14-in-the-evening.png"},
+    ("capture_tarrier",): {"dog": "3-second-evening.png"},
+    ("capture_tracking", "clearing"): {"asleep": "13-asleep.png"},
+    ("capture_upright", "1280x720"): {"battle-choice": "battle-1280x720.png", "party": "party-1280x720.png"},
+    ("capture_weather",): {
+        "glow": "pool-night-glow.png", "pool-choked": "pool-choked.png", "pool-dry": "pool-without-water.png",
+        "town-day": "brassleaf-day.png", "town-evening": "brassleaf-evening.png", "town-night": "brassleaf-night.png",
+        "town-rain": "brassleaf-rain.png", "town-night-rain": "brassleaf-night-rain.png",
+    },
+    ("capture_workbench",): {
+        "bench-looks": "frazel-looks.png", "bench-form": "new-1-form.png", "bench-missing": "new-2-what-is-missing.png",
+        "bench-battle": "new-4-battle.png", "bench-mistakes": "with-an-error.png",
+    },
+    ("capture_world", "map"): {"map": "map.png"},
 }
+# Sheets that tests/tools/roadmap_pictures.py puts together from the others -> what they need.
+SHEETS = {
+    "hours": ("town-day", "town-evening", "town-night", "town-night-rain"),
+    "poses": ("strikes", "strikes-farmland"),
+}
+# Only in the sheets, and on no page by themselves.
+PARTS = ("town-night-rain", "strikes-farmland")
 # From the frames of a moment to one file: 256 colors of its own, and only what has changed.
 PALETTE = "split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle"
 
@@ -96,21 +152,35 @@ def moment(godot, name):
             raise Failed(f"{name} has only {frames} frames")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FRAMES_A_SECOND), "-i", f"{folder}/%04d.png",
                         "-vf", PALETTE, "-loop", "0", str(SHOWN / f"{name}.gif")], check=True)
+    if (SHOWN / f"{name}.gif").stat().st_size > MOST_BYTES:
+        raise Failed(f"{name} is larger than {MOST_BYTES} bytes")
     return [f"{name}.gif"]
 
 
 def stills(godot, run):
     tool, *told = run
     with tempfile.TemporaryDirectory(prefix="nokomon-stills-") as folder:
-        play(godot, tool, folder, *told)
+        play(godot, tool, folder, *told, "--only=" + ",".join(Path(file).stem for file in STILLS[run].values()))
         for name, file in STILLS[run].items():
             shutil.copyfile(Path(folder) / file, SHOWN / f"{name}.png")
     return [f"{name}.png" for name in STILLS[run]]
 
 
+def sheets():
+    subprocess.run([sys.executable, str(ROOT / "tests/tools/roadmap_pictures.py"), str(SHOWN)], check=True)
+    return [f"{name}.png" for name in SHEETS]
+
+
+def timed(job):
+    """Which files a job has made, and in how many seconds."""
+    began = time.monotonic()
+    return job(), time.monotonic() - began
+
+
 def names():
     """Every file that a page may show."""
-    return [f"{name}.gif" for name in MOMENTS] + [f"{name}.png" for files in STILLS.values() for name in files]
+    alone = [name for files in STILLS.values() for name in files if name not in PARTS]
+    return [f"{name}.gif" for name in MOMENTS] + [f"{name}.png" for name in [*alone, *SHEETS]]
 
 
 def main():
@@ -127,8 +197,10 @@ def main():
     only = set(options.only or [])
     if only - {Path(name).stem for name in names()}:
         parser.error("--list says which names there are")
-    jobs = [(moment, name) for name in MOMENTS if not only or name in only]
-    jobs += [(stills, run) for run, files in STILLS.items() if not only or only & set(files)]
+    wanted_sheets = not only or only & set(SHEETS)
+    only |= {part for sheet in only & set(SHEETS) for part in SHEETS[sheet]}
+    jobs = [partial(stills, options.godot, run) for run, files in STILLS.items() if not only or only & set(files)]
+    jobs += [partial(moment, options.godot, name) for name in MOMENTS if not only or name in only]
     whole = not only and not options.no_book
     made_from = fingerprint()
     if whole:
@@ -138,9 +210,12 @@ def main():
     began = time.monotonic()
     try:
         with ThreadPoolExecutor(options.jobs) as pool:
-            for files in pool.map(lambda job: job[0](options.godot, job[1]), jobs):
-                for file in files:
-                    print(f"{(SHOWN / file).stat().st_size:>9} {file}  after {time.monotonic() - began:.0f} s", flush=True)
+            for files, seconds in pool.map(timed, jobs):
+                made = ", ".join(f"{file} ({(SHOWN / file).stat().st_size // 1000} kB)" for file in files)
+                print(f"{seconds:4.0f} s  {made}", flush=True)
+        if wanted_sheets:
+            print("        " + ", ".join(sheets()))
+        print(f"{time.monotonic() - began:4.0f} s  for all of them, {options.jobs} at a time", flush=True)
         if not options.no_book:
             shutil.rmtree(BOOK, ignore_errors=True)
             subprocess.run(["mdbook", "build", str(ROOT / "docs/book")], check=True)

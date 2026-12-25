@@ -2,18 +2,21 @@ extends SceneTree
 ## Pictures of the rival and the guardian in the running game, before, during and
 ## after their battles, played with keys and a temporary save.
 ##
-##     godot --path . --script res://tests/tools/capture_encounters.gd -- <folder>
+##     godot --path . --script res://tests/tools/capture_encounters.gd -- <folder> [rival] [guardian]
+
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 
 var _folder: String
 var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	root.size = Vector2i(1280, 720)
 	Engine.time_scale = 4.0
 	var temporary := DirAccess.create_temp("nokomon_encounter_pictures")
@@ -25,6 +28,16 @@ func _run() -> void:
 	root.add_child(_main)
 	_main.world._camera.position_smoothing_enabled = false
 
+	var parts := DrawSeldom.words().slice(1)
+	if parts.is_empty() or "rival" in parts:
+		await _rival()
+	if parts.is_empty() or "guardian" in parts:
+		await _guardian()
+	temporary = null
+	quit()
+
+
+func _rival() -> void:
 	_main.world.place_player(Vector2(951, 501))
 	await _press(KEY_F)
 	await _save("rival-1-not-ready")
@@ -42,6 +55,9 @@ func _run() -> void:
 	await _finish_talking()
 	await _save("rival-6-aside")
 
+
+func _guardian() -> void:
+	_make_strong()
 	_main.world.place_player(Vector2(2355, 516))
 	await _save("guardian-1-on-watch")
 	await _press(KEY_F)
@@ -59,8 +75,6 @@ func _run() -> void:
 	await _finish_talking()
 	_main.world.place_player(Vector2(2436, 414))
 	await _save("guardian-7-aside")
-	temporary = null
-	quit()
 
 
 func _make_strong() -> void:
@@ -90,8 +104,7 @@ func _finish_talking() -> void:
 func _save(picture: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

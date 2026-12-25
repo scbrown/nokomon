@@ -240,11 +240,11 @@ cosmetics do not change stats. They are drawn in the party screen, in battle, in
 sanctuary and on the familiar at the player's side. A wild creature wears nothing,
 whatever a friend of its species wears.
 
-![A dressed Mossling and a bare wild one in battle](../../../../design/verification/cosmetics/friend-and-wild-battle-1280.png)
+![A dressed Mossling and a bare wild one in battle](https://scbrown.github.io/nokomon/shown/dressed.png)
 
 Ampust and Srmimilghel in every cosmetic, cut out of the running game:
 
-![Ampust and Srmimilghel in six cosmetics in battle](../../../../design/verification/four-promises/battle-1280.png)
+![Ampust and Srmimilghel in battle ten times, each time with another hat, scarf or collar](https://scbrown.github.io/nokomon/shown/worn.png)
 
 [The familiar](../../../../design/verification/cosmetics/familiar-dark.png) with each cosmetic,
 standing, walking and resting in each direction, and

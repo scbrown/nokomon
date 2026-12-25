@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## With "map" as a second word: also the whole world in one picture, map.png.
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(640, 360)]
 const SHOTS := {
 	"town": Vector2(430, 500),
@@ -19,11 +20,12 @@ var main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var words := OS.get_cmdline_user_args()
+	var words := DrawSeldom.words()
 	var temporary := DirAccess.create_temp("nokomon_world_pictures")
 	main = load("res://src/main/main.tscn").instantiate()
 	main.save_store = SaveStore.new(temporary.get_current_dir().path_join("save.json"))
@@ -38,10 +40,16 @@ func _run() -> void:
 			main.world.place_player(SHOTS[shot])
 			await _save(words[0].path_join("%s-%d.png" % [shot, size.x]))
 	if words.size() > 1:
-		root.content_scale_size = ExplorationWorld.WORLD_SIZE
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		root.size = ExplorationWorld.WORLD_SIZE
 		main.get_node("Interface/Hud").hide()
 		main.world.place_player(Vector2(430, 500))
+		# The camera of the world never shows people this small.
+		var above := Camera2D.new()
+		above.position = ExplorationWorld.WORLD_SIZE / 2
+		above.zoom = Vector2.ONE / root.content_scale_factor
+		main.world.add_child(above)
+		above.make_current()
 		await _save(words[0].path_join("map.png"))
 	main.free()
 	temporary = null
@@ -51,5 +59,4 @@ func _run() -> void:
 func _save(path: String) -> void:
 	for frame in 4:
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(path)
+	await DrawSeldom.save(self, path)

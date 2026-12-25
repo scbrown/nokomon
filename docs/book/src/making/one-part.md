@@ -11,15 +11,15 @@ events back one by one; holding the confirm key, a mouse button or a finger
 hurries them, and each new press skips one. Arrows, WASD, stick, D-pad, mouse and touch all move the same
 focus. Every battle starts with `await world.battle(opponents, kind)`.
 
-![A whole wild battle, from refused food to a new friend](../../../../design/verification/battle-screen/battle.gif)
+![Moving picture: a wild battle in which a tired Cindervole takes a treat and becomes a friend](https://scbrown.github.io/nokomon/shown/befriend.gif)
 
-[Pictures of each state](../../../../design/verification/battle-screen), also at 640×360.
+[Pictures of each state](../../../../design/verification/battle-screen) when the screen was made, also at 640×360.
 
 Every creature winds up, strikes, is hit, uses its Instinct and is spent in a pose of
 its own. The two hand-drawn creatures get theirs by moving the picture that exists.
 [All poses, and the time of each turn before and after](../../../../design/verification/battle-poses/README.md).
 
-![Five creatures striking and being hit, from left to right](../../../../design/verification/battle-poses/strikes-and-is-hit-1.png)
+![Five creatures striking and being hit, from left to right](https://scbrown.github.io/nokomon/shown/strikes.png)
 
 ```sh
 godot --headless --path . --script tests/test_battle_screen.gd
@@ -39,10 +39,10 @@ sanctuary, where friends live for whom the party has no room; talk to them there
 After a lost battle the party wakes beside a bed, healed. A game saved inside
 continues in front of the door.
 
-![The doctor heals two creatures in the nests](../../../../design/verification/clinic-walk-in/1280x720/2-nests.png)
-![Friends in the sanctuary](../../../../design/verification/clinic-walk-in/1280x720/4-sanctuary.png)
+![The doctor heals two creatures in the nests](https://scbrown.github.io/nokomon/shown/nests.png)
+![Friends in the sanctuary](https://scbrown.github.io/nokomon/shown/sanctuary.png)
 
-![Waking at the clinic after a lost battle](../../../../design/verification/clinic/2-wake-at-clinic.png)
+![Waking at the clinic after a lost battle](https://scbrown.github.io/nokomon/shown/wake.png)
 
 ```sh
 godot --headless --path . --script tests/test_clinic.gd
@@ -94,7 +94,7 @@ step: what to do, and where. It shows for six seconds when it changes, and in th
 satchel and the pause menu. After the water decision a short closing scene looks at
 the town and the pool and thanks the party; then play goes on.
 
-![The start menu with a saved game](../../../../design/verification/menus/2-start-continue.png)
+![The start menu with a saved game](https://scbrown.github.io/nokomon/shown/start-continue.png)
 
 ```sh
 godot --headless --path . --script tests/test_menus.gd
@@ -165,8 +165,9 @@ godot --headless --path . --script tests/test_world_walks.gd     # walks to ever
 godot --path . --script tests/tools/capture_world.gd -- FOLDER map
 ```
 
-The pictures in `design/verification/world/` were taken with the last command.
-[The whole world](../../../../design/verification/world/map.png), before it
+![Brassleaf, Fernwood and the dark Hollow from above](https://scbrown.github.io/nokomon/shown/map.png)
+
+Before they were drawn like this the town and the forest looked
 [here](../../../../design/verification/town/before.png) and
 [here](../../../../design/verification/fernwood/before.png).
 

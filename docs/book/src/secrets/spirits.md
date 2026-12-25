@@ -3,7 +3,7 @@
 Once the familiar has learned to *Reveal*, it sits down beside nobody at some places and hours. Stand still
 there, and you see who it is looking at. They are no monsters. They do what they have always done, and go when you do.
 
-![The first in the row on the fen at night](../../../../design/verification/spirits/10-by-night.png)
+![Moving picture: at night a pale, see-through deer and a young one walk over a fen, and moss rises from the water where they have stepped. The player follows with the glowing familiar](https://scbrown.github.io/nokomon/shown/fen.gif)
 
 <!-- table: spirits -->
 

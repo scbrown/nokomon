@@ -3,6 +3,8 @@
 This page is written from the data of the game. Levels, food and places are those that hold
 today. "At level 1" is what a creature starts from; every level adds to it.
 
+![Moving picture: Drovewyrm, long and low with four stones on its back, comes along behind the player on a forest path, and waits whenever they stop](https://scbrown.github.io/nokomon/shown/along.gif)
+
 <!-- table: creatures -->
 
 | Creature | Affinity | Behavior | How it becomes a friend |

@@ -5,7 +5,7 @@
 There are builds for Linux and Windows as well. Nobody has made a download of them yet; the
 repository says [how to build them](../making/build.md#build-the-game).
 
-![The start menu, with the town at night behind it](../../../../design/verification/menus/1-start-first-time.png)
+![The start menu, with the town at night behind it](https://scbrown.github.io/nokomon/shown/start-menu.png)
 
 ## The first minutes
 

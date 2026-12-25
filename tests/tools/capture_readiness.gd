@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ##     xvfb-run godot --path . --resolution 1280x720 --script res://tests/tools/capture_readiness.gd -- <folder>
 
+const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const TOWN := Vector2(820, 640)
 const CORIN := Vector2(964, 501)
 const HOLLOW := Vector2(2340, 513)
@@ -14,11 +15,12 @@ var _main: Main
 
 
 func _initialize() -> void:
+	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = OS.get_cmdline_user_args()[0]
+	_folder = DrawSeldom.words()[0]
 	var saves := DirAccess.create_temp("nokomon_readiness_pictures")
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.save_store = SaveStore.new(saves.get_current_dir().path_join("save.json"))
@@ -59,6 +61,8 @@ func _set_party(species: Array[StringName], level: int, hp := 1.0) -> void:
 
 
 func _hint(picture: String) -> void:
+	if not DrawSeldom.wants(picture):
+		return
 	_main.world.place_player(TOWN)
 	# The line shows each hint for a while before the next one.
 	var line := StoryGuide.line(_main.session.party, _main.session.world_state)
@@ -70,6 +74,8 @@ func _hint(picture: String) -> void:
 
 ## Talk to whoever is there until these words come, and leave without a battle.
 func _hear(place: Vector2, words: String, picture: String) -> void:
+	if not DrawSeldom.wants(picture):
+		return
 	_main.world.place_player(place)
 	for tick in 4:
 		await physics_frame
@@ -88,8 +94,7 @@ func _hear(place: Vector2, words: String, picture: String) -> void:
 func _save(picture: String) -> void:
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))
+	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
 
 
 func _press(code: Key) -> void:

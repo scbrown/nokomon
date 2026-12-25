@@ -3,7 +3,7 @@
 Antlermoth, Hodmadross and Drovewyrm have been here longer than any fence. A familiar that has learned to
 *Listen* can be shown what they know. They have no sentences, only pictures and one word.
 
-![Antlermoth asks: After?](../../../../design/verification/listening/5-asks.png)
+![Moving picture: Antlermoth has lowered its crown before the familiar. One picture after the other appears: reeds, a crowned head, snow, and an empty outline. Then it asks: After?](https://scbrown.github.io/nokomon/shown/asks.gif)
 
 - **Antlermoth** asks who shall be there after it. Whatever you answer is kept, and nobody calls it right or wrong.
 - **Hodmadross** has a line in its shell for each year. One of those years was like yours. Point at it, and see what
