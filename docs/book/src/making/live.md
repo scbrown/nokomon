@@ -66,6 +66,7 @@ finished builds, on Linux, in the browser and at the size of a phone, and looks 
 | Animations, points for hats | the same, and the `SpriteFrames` and points are read anew |
 | Numbers and words in `src/data/` | property by property, on the loaded resource |
 | Rules, words and behaviour in code | the whole script. The game compiles it first and refuses it if that fails. If it adds an error in the next five seconds, it goes back by itself |
+| The value with which a variable begins | with its script. Whoever still holds the old one gets the new one; whoever holds another value keeps it |
 | Things in a place: where they stand, how many | through the script or data that puts them there; the place is then built anew with the player on the same spot |
 | Sounds | the file, under its name |
 | The moment | go to a place, set hour and rain, begin a battle, give a creature: for looking only, never saved |
@@ -81,14 +82,16 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `games` | who is connected: number, commit, size of the window |
 | `see [--of NAME]` | a picture of the screen, or of one thing on it, large |
 | `state` | place, hour, weather, screen, party, who is near, what was said last, open changes |
-| `find WORDS` | files and data that make what is seen, such as "the hat of the porter" |
-| `draw FILE` | draws a changed `.pxl` file of the checkout and shows it in the game; answers with before and after in one picture. A file in which Pixelsrc finds a new mistake is refused, with the line |
+| `find WORDS` | files and data that make what is seen, such as "the hat of the porter": from the knowledge about the project first, and from a search of its own |
+| `draw FILE` | draws a changed `.pxl` file of the checkout and shows it in the game; answers with before and after in one picture, and with the colors that the other drawing of the creature still has as they were. A file in which Pixelsrc finds a new mistake is refused, with the line |
 | `set FILE PROPERTY VALUE` | the old and the new value |
-| `code FILE` | compiled or not, with the line of the error |
+| `code FILE` | compiled or not, with the line of the error; how many have a new starting value and how many keep their own |
 | `sound FILE` | takes a changed sound file over; played once |
 | `go PLACE [--hour H] [--rain]` | a picture from there |
+| `walk DIRECTION SECONDS` | the way and the speed, as if the person had pressed the key. Refused while they walk or type |
+| `value NODE.PROPERTY` | one value in the running game, for looking only |
 | `compare` | the person sees the old and the new in turn, with a key or a tap |
-| `undo [N]`, `changes` | one change back; the list |
+| `undo [N]`, `changes` | all changes of the last wish back, or the one with this number; the list, by wish |
 | `keep [N...]`, `drop` | see below |
 | `listen` | waits until the person says something, and answers with the words, a picture and `state` |
 | `say WORDS` | speaks and shows them in the game |
@@ -134,11 +137,12 @@ only to a page with `https`.
 
 The workshop has a checkout of its own on a branch of its own. Each change is one commit there, with
 the words that led to it left out: they stay with the workshop. `undo` takes the commit back, with another
-commit, also when newer ones follow. When two changes meet in one drawing, it is drawn anew.
+commit, also when newer ones follow. Changes that were made after the same words of the person belong together, and `undo` without a number takes all
+of them back. When two changes meet in one drawing, it is drawn anew.
 
 **Only what is needed is drawn.** `pxl build` reads every source for every picture: 740 pictures took 160 seconds
 on a busy computer. The workshop follows the names in the sources instead, and runs the scripts of the build in a small
-folder with only what the change reaches. The files are the same to the byte, and a creature takes 0.3 to 3 seconds. `pxl build`
+folder with only what the change reaches. The files are the same to the byte, and a creature takes 0.6 to 2 seconds. `pxl build`
 also draws a file with a mistake, only wrong, so each one is checked first.
 
 `keep` runs the nearest tests, makes the generated files anew and opens a pull request with the
@@ -147,6 +151,35 @@ checks, the main line, the pages. `drop` takes all open changes back.
 
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own for each player, copied from the other one at the first start.
+
+## What the first real try showed
+
+Somebody played, an agent changed the game, and this was in the way. All of it is repaired:
+
+| What was in the way | Now |
+| --- | --- |
+| "Faster" was changed in the script, and the player walked as before: the object was there already and kept its old value | a new starting value reaches everybody who still holds the old one. The same goes for constants that somebody has taken over |
+| One wish needed three changes, and three times `undo` | `undo` takes back the wish, `undo N` one change |
+| `find player walk speed` did not find the speed, `find mossling colors` only one of two palettes | both are among the first four, because `find` asks the knowledge about the project first |
+| The Mossling was purple in the world and green in battle | `draw` names the file and the lines with the same color |
+| Nobody could tell whether a new speed was right without asking the person to walk | `walk` and `value` |
+| The first drawing took up to 19 seconds, because git read every file of the new checkout | that happens when the workshop starts. What can be seen now is shown first |
+| `code` waited five seconds for errors that hardly ever come | it answers after a second and a half. A later error still takes the change back, and the next answer says so |
+| After the code was typed in the start menu, the chat kept the keys, and `Enter` did not begin the game | it lets go of them, and `Enter` on an empty line leads back to the game |
+
+From the command to its answer, in the web build in Chrome without a window, on a computer with much other work. Both versions ran one right after the
+other, two or three commands of each kind, in seconds:
+
+| | Before | After |
+| --- | --- | --- |
+| A color, the first drawing | 5.9 | 1.4, in the game after 0.7 |
+| A color, the next ones | 2.1 and 3.9 | 1.9 and 1.0 |
+| A size | 2.7 and 2.7 | 0.8 and 0.6 |
+| A value | 0.5 and 0.7 | 0.5 and 0.2 |
+| A script | 6.0 and 5.8 | 1.7 and 2.3 |
+| `undo` | 0.7 and 1.3 | 2.0 and 2.1 |
+
+`undo` has not become faster. In other runs it took 0.4 to 3 seconds, as busy as the computer was.
 
 ## Playing together
 
@@ -320,7 +353,7 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 | --- | --- |
 | `{"id":1,"do":"picture","path":"res://assets/gen/x.png","png":BASE64}` | show it everywhere. `"was"` and `"size"` are in the answer |
 | `{"id":2,"do":"set","path":"res://src/data/creatures/x.tres","property":"attack","value":12}` | `"was"` is in the answer. A dot leads on into a list or another resource: `learnset.ivy_snare` |
-| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | also for `.tres` and `.json` files as a whole. The answer has `"also"`, the scripts that were made anew with it, and `"lost"` if objects could not be kept. `"late":true`: very many scripts change with it, and it is still at it. If that fails, a `trouble` with `"back"` says so |
+| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | also for `.tres` and `.json` files as a whole. `"stated":{"attack":["res://x.tres"]}` beside it names the data files that set a variable themselves: those keep their value. `"starts"` in the answer: `[{"name":"movement_speed","was":220.0,"value":440.0,"changed":1,"kept":0}]`. The answer has `"also"`, the scripts that were made anew with it, and `"lost"` if objects could not be kept. `"late":true`: very many scripts change with it, and it is still at it. If that fails, a `trouble` with `"back"` says so |
 | `{"id":4,"do":"sound","path":"res://assets/sound/x.wav","bytes":BASE64}` | `.wav` or `.ogg`; it is heard once |
 | `{"id":5,"do":"see","of":"NAME or empty"}` | `"png"` is in the answer. A name is that of a creature, a person, a thing or a picture, or `player` |
 | `{"id":6,"do":"state"}` | `"state"` is in the answer |
@@ -329,6 +362,9 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 | `{"id":9,"do":"compare","changes":[...]}` | each change is `{"before":MESSAGE,"after":MESSAGE}`, two messages of this table without an `id`. It begins with the old and ends with the new |
 | `{"id":10,"do":"choose","words":TEXT,"choices":[["TOGETHER","/together"],["ALONE","/apart"]]}` | two buttons. What stands second in the choice comes back as `said` |
 | `{"id":11,"do":"room","room":"2.home"}` | only to a game whose hello had `"room":""`: whose it is and in which room. It says so in every later hello |
+| `{"id":12,"do":"walk","way":"left","seconds":1.5}` | `"from"`, `"to"`, `"way_walked"`, `"seconds"` and `"speed"` are in the answer, and `"stopped"` if it ended early |
+| `{"id":13,"do":"value","of":"Player.movement_speed"}` | `"value"` and `"type"` are in the answer, and `"others"` if several have this name |
+| `{"id":14,"do":"visible"}` | `"paths"`: the pictures that are on the screen now |
 
 | From the game | |
 | --- | --- |
