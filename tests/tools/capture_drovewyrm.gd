@@ -4,7 +4,6 @@ extends SceneTree
 ##
 ##     godot --path . --resolution 1280x720 --script res://tests/tools/capture_drovewyrm.gd -- <folder>
 
-const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Drove := preload("res://src/world/features/drove.gd")
 const Tunnel := preload("res://src/world/features/tunnel.gd")
 
@@ -15,12 +14,11 @@ var _drove: WorldFeature
 
 
 func _initialize() -> void:
-	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	_folder = DrawSeldom.words()[0]
+	_folder = OS.get_cmdline_user_args()[0]
 	_saves = DirAccess.create_temp("nokomon_capture_drovewyrm")
 	_main = load("res://src/main/main.tscn").instantiate()
 	_main.save_store = SaveStore.new(_saves.get_current_dir().path_join("save.json"))
@@ -132,4 +130,5 @@ func _seconds(seconds: float) -> void:
 func _save(picture: String) -> void:
 	for frame in 4:
 		await process_frame
-	await DrawSeldom.save(self, _folder.path_join(picture + ".png"))
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_folder.path_join(picture + ".png"))

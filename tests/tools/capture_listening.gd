@@ -6,7 +6,6 @@ extends SceneTree
 ##
 ## Without names it takes all of SHOTS. With `upright` the window is that of a phone.
 
-const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
 const BY_GUARDIAN := Vector2(2436, 440)
 
@@ -23,12 +22,11 @@ var _size := Vector2i(1280, 720)
 
 
 func _initialize() -> void:
-	DrawSeldom.start(self)
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var arguments := Array(DrawSeldom.words())
+	var arguments := Array(OS.get_cmdline_user_args())
 	_folder = arguments.pop_front()
 	if "upright" in arguments:
 		arguments.erase("upright")
@@ -37,7 +35,7 @@ func _run() -> void:
 	var temporary := DirAccess.create_temp("nokomon_listening_pictures")
 	_path = temporary.get_current_dir().path_join("save.json")
 	for shot in SHOTS:
-		if DrawSeldom.wants(shot) and (arguments.is_empty() or shot in arguments):
+		if arguments.is_empty() or shot in arguments:
 			await _shoot(shot)
 	temporary = null
 	quit()
@@ -210,5 +208,6 @@ func _seconds(seconds: float) -> void:
 
 
 func _take(main: Main, shot: String) -> void:
-	await DrawSeldom.save(self, _folder.path_join(shot + ".png"))
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_folder.path_join(shot + ".png"))
 	main.free()
