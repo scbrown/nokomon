@@ -15,6 +15,7 @@
 #
 # Runs on Linux, and on Windows in Git Bash with the Windows editor of the same
 # release. There, check the project out with core.autocrlf=false. Needs Python 3.11.
+# On a Mac it stops at once: tools/live/nokomon-live start builds the web game there.
 set -euo pipefail
 
 version=4.7.1
@@ -25,6 +26,12 @@ template_dir="xdg/godot/export_templates/$version.stable"
 
 # The official archives; their sha512 match the release's SHA512-SUMS.txt.
 case "$(uname -s)" in
+	Darwin)
+		# Its tools are those of Linux, which a Mac cannot run: say so before 1.3 GB are fetched for nothing.
+		echo "On a Mac this script builds nothing. tools/live/nokomon-live start builds the web game there," >&2
+		echo "with a Godot for the Mac; the Linux and Windows games are built on those systems." >&2
+		exit 2
+		;;
 	MINGW* | MSYS*)
 		# This one starts the other and passes on what it prints.
 		editor="Godot_v$version-stable_win64_console.exe"

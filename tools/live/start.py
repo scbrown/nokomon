@@ -555,12 +555,21 @@ def start(options):
             say(line.rstrip())
         return workshop.wait()
     except KeyboardInterrupt:
-        workshop.wait(20)
+        close(workshop)
         say("\nThe workshop is closed. The same command starts it again.")
         return 0
     finally:
         if workshop.poll() is None:
             workshop.terminate()
+
+
+def close(workshop, seconds=20):
+    """Ctrl+C reaches the workshop as well, and it ends by itself. If it has not ended after a while, it is told to."""
+    try:
+        workshop.wait(seconds)
+    except subprocess.TimeoutExpired:
+        workshop.terminate()
+        workshop.wait(seconds)
 
 
 def main(words, home):

@@ -35,7 +35,8 @@ git --version
 python3 --version
 ```
 
-On Windows the second line is `py --version`. If one of them is missing or older:
+On Windows the second line is `py --version`. A Mac has a `python3` of its own, which answers 3.9: that one is too old, and the
+start says so. If one of them is missing or older:
 
 | | |
 | --- | --- |
@@ -203,7 +204,7 @@ If that does not help, ask your agent: it can read this page, too.
 | | |
 | --- | --- |
 | Linux, 64 bit | all of it, from an empty home folder to a change that was kept as a file, with the game in Chrome. A program played and wrote; nobody has spoken into a real microphone |
-| macOS on Apple silicon | from an empty home folder to the game in Chrome, a wish in the chat and `listen` hearing it. No change was made there yet |
+| macOS on Apple silicon | all of it up to step 6, from an empty home folder and an empty folder for the tools: `start` fetched Godot, Pixelsrc, the web template and the recogniser itself, each checked by its checksum, and the game was ready in 2 minutes. A program played in Chrome without a window and wrote three wishes; one was undone, one was kept as a file, and `git am` took that file into a second fresh copy. In Safari it has not been tried, and nobody has spoken into a real microphone. `scripts/build_game.sh` builds nothing on a Mac: `start` builds the game there |
 | Codex | its line for MCP works in a folder of its own, and the commands in a shell are refused inside its sandbox. Its login could not be renewed, so it has not yet heard a player or changed anything |
 | Windows, Linux on ARM, macOS on Intel | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
 | A pull request from a fork | with a stand-in for GitHub, not with the real one |
