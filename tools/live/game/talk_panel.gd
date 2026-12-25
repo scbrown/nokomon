@@ -211,6 +211,13 @@ func compare(show_side: Callable) -> void:
 	_name_side()
 
 
+## Let the person choose between two. What they choose is said to the workshop.
+func choose(words: String, choices: Array) -> void:
+	var say := func(said: String) -> void:
+		link.tell({"words": said}, await link.looks.moment())
+	_ask(words, choices[0][0], choices[1][0], say.bind(choices[0][1]), say.bind(choices[1][1]))
+
+
 ## Out of the picture for a moment. It stays where it is, because a hidden line loses the keys.
 func step_aside(is_aside: bool) -> void:
 	_all.modulate.a = 0.0 if is_aside else 1.0

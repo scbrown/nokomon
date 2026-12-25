@@ -66,7 +66,7 @@ class WorkshopCase(unittest.TestCase):
         link = self.work / "link"
         link.mkdir()
         (link / "add_to_build.py").write_text(
-            "def files(project, commit):\n    return {'live_link.gd': b'extends Node', 'code.txt': (project / 'src/world/rain.gd').read_bytes()}\n"
+            "def files(project, commit, player, room):\n    return {'live_link.gd': b'extends Node', 'code.txt': (project / 'src/world/rain.gd').read_bytes()}\n"
             "def page(html, names, prefix):\n    return html.replace('<script', ''.join(f'<!--{prefix}{name}-->' for name in names) + '<script')\n")
         self.requests = []
         self.open_room()
@@ -418,7 +418,7 @@ class Games(WorkshopCase):
 
     def test_the_other_commands(self):
         game = self.joined()
-        self.assertEqual(self.door("games")["games"], [{"game": 1, "commit": "abc", "size": [1280, 720], "touch": False}])
+        self.assertEqual(self.door("games")["games"], [{"game": 1, "player": 1, "commit": "abc", "size": [1280, 720], "touch": False}])
         self.assertEqual(len(self.door("see", "--of", "Puddle")["look_at"]), 1)
         self.assertEqual(self.door("state")["state"], {"place": "town", "hour": 9.5})
         self.door("go", "farms", "--hour", "18.5", "--rain")
