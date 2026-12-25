@@ -28,7 +28,10 @@ about 1900: no robots, no modern electronics. The
 Ampust and Srmimilghel sprites are the owner's work and are never redrawn.
 
 **Nothing hides anybody.** What is tall and stands in front of the player or a creature is
-see-through for as long as it covers more than a little of them (`SeeThrough`).
+see-through for as long as it covers more than a little of them (`SeeThrough`). Where several
+stand in front of one another, such as the trees at the edge of the Hollow, each lets more
+through, so that all of them together let through as much as one alone; a tree of the Hollow
+counts twice, for its dark and its lit picture.
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
 Whoever must be seen is in the group `SeeThrough.SEEN`. A node whose tall things stay where
 they are for good joins `SeeThrough.ROOTED`: then they are looked up by their place and cost

@@ -209,7 +209,8 @@ func too_small() -> PackedStringArray:
 	var sizes: Dictionary[Vector2i, PackedStringArray] = {}
 	for button: BaseButton in tree.root.find_children("*", "BaseButton", true, false):
 		if button.is_visible_in_tree() and not button.disabled and button.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-			var size := Vector2(button.size.x, _height_for_finger(button)) * points()
+			# Some are drawn larger than the rest of the interface (LargeLetters).
+			var size := Vector2(button.size.x, _height_for_finger(button)) * points() * button.get_global_transform().get_scale().y
 			if size.x < NARROWEST or size.y < TARGET - 0.5:
 				sizes.get_or_add(Vector2i(size.round()), PackedStringArray()).append(str(button.get(&"text")))
 	for size in sizes:

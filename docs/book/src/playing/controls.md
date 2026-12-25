@@ -38,4 +38,6 @@ They are in the start menu, behind *Settings*, and in the pause menu.
   screen does not shake, no drops fall and nothing flickers. What they mean is still shown.
 
 On a phone the game can be held upright or sideways. Some browsers have no full screen; the
-button is missing there.
+button is missing there. In a small window the words of a talk, the goal and the words of a
+battle are drawn twice as large, and the round buttons at the right let the world show
+through until you touch them.
