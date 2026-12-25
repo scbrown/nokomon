@@ -49,11 +49,12 @@ class Wishes:
     def picture_of(self, said):
         return self._picture(said).read_bytes() if self._picture(said).is_file() else b""
 
-    def add(self, room, player, game, words, state, png=""):
+    def add(self, room, player, game, words, state, png="", news=False):
+        """`news` is only told to the next agent who listens: nothing has to be done about it."""
         with self.talk:
             self._last += 1
             said = {"number": self._last, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "room": room, "player": player,
-                    "game": game, "words": words, "state": state, "status": WAITING}
+                    "game": game, "words": words, "state": state, "status": WAITING, **({"news": True} if news else {})}
             try:
                 if png:
                     self._pictures.mkdir(mode=0o700, exist_ok=True)
@@ -100,7 +101,7 @@ class Wishes:
                     return None
                 said = next(iter(self.waiting(here)), None) or self._heard_for_nothing(here)
                 if said:
-                    said.update(status=OPEN if said.get("promised") else HEARD, heard=time.time(), times=said.get("times", 0) + 1)
+                    said.update(status=OPEN if said.get("promised") else DONE if said.get("news") else HEARD, heard=time.time(), times=said.get("times", 0) + 1)
                     self._write()
                     return said
                 left = end - time.monotonic()

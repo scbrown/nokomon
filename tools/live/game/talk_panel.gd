@@ -13,6 +13,7 @@ const LAYER := 120
 const TALK_KEY := KEY_V
 const CHAT_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER]
 const SWITCH_KEY := KEY_C
+const TAKE_KEY := KEY_T
 const MOST_LINES := 60
 const EDGE := 12.0
 const GAP := 6.0
@@ -115,6 +116,11 @@ var _on_second: Callable
 var _show_side: Callable
 var _side := "after"
 var _is_switching := false
+## Several versions to leaf through: their names, which one is seen, and what shows and takes one.
+var _versions: PackedStringArray = []
+var _version := 0
+var _show_version: Callable
+var _take_version: Callable
 
 var _wants_code := false
 ## The finger, the mouse or the key that holds the button to speak.
@@ -211,6 +217,16 @@ func compare(show_side: Callable) -> void:
 	_name_side()
 
 
+## Let the person leaf through versions. The first is how it is now, and the second is seen already.
+func leaf(names: PackedStringArray, show_version: Callable, take: Callable) -> void:
+	_show_side = Callable()
+	_versions = names
+	_show_version = show_version
+	_take_version = take
+	_version = 1
+	_name_version()
+
+
 ## Let the person choose between two. What they choose is said to the workshop.
 func choose(words: String, choices: Array) -> void:
 	var say := func(said: String) -> void:
@@ -284,6 +300,12 @@ func _on_key(event: InputEventKey) -> void:
 		elif code == SWITCH_KEY and _strip.visible and _is_comparing() and not _somebody_types():
 			get_viewport().set_input_as_handled()
 			_switch_side()
+		elif code in [SWITCH_KEY, TAKE_KEY] and _strip.visible and _is_leafing() and not _somebody_types():
+			get_viewport().set_input_as_handled()
+			if code == SWITCH_KEY:
+				_turn_over()
+			else:
+				_end_leafing()
 
 
 ## In a menu or a talk, Enter means something else.
@@ -612,7 +634,7 @@ func _change_way() -> void:
 
 
 func _ask(words: String, yes: String, no: String, on_yes: Callable, on_no := Callable()) -> void:
-	if _is_comparing():
+	if _is_comparing() or _is_leafing():
 		return
 	_show_strip(words, yes, no, func() -> void:
 		_strip.hide()
@@ -662,6 +684,40 @@ func _end_compare() -> void:
 		await _switch_side()
 	_strip.hide()
 	_show_side = Callable()
+
+
+func _is_leafing() -> bool:
+	return _strip.visible and not _versions.is_empty()
+
+
+func _turn_over() -> void:
+	if _is_switching:
+		return
+	_is_switching = true
+	_version = (_version + 1) % _versions.size()
+	await _show_version.call(_version)
+	_is_switching = false
+	_name_version()
+
+
+func _name_version() -> void:
+	var is_now := _version == 0
+	_show_strip(
+		"This is how it is now." if is_now else "Version %d of %d." % [_version, _versions.size() - 1],
+		"NEXT", "LEAVE IT SO" if is_now else "TAKE THIS", _turn_over, _end_leafing
+	)
+
+
+## Whatever is taken comes from the workshop, so the game first goes back to how it is now.
+func _end_leafing() -> void:
+	if _is_switching:
+		return
+	var taken := _versions[_version] if _version > 0 else ""
+	_strip.hide()
+	_versions = []
+	if not taken.is_empty():
+		await _show_version.call(0)
+		_take_version.call(taken)
 
 
 # How it looks.
