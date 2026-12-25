@@ -507,7 +507,9 @@ def start(options):
         try:
             packages, model = get_ears(tools)
             environment |= {"PYTHONPATH": os.pathsep.join(filter(None, (str(packages), os.environ.get("PYTHONPATH")))),
-                            "NOKOMON_EARS_MODEL": os.environ.get("NOKOMON_EARS_MODEL") or str(model)}
+                            "NOKOMON_EARS_MODEL": os.environ.get("NOKOMON_EARS_MODEL") or str(model),
+                            # A graphics card needs more packages, which voice.md names. Without them it is not even tried.
+                            "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "")}
         except Trouble as trouble:
             say(f"The workshop will not hear you, but everything can be written: {trouble}")
     page = build(project, home, tools, godot, base)

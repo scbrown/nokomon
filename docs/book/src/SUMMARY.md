@@ -76,5 +76,6 @@
   - [How a creature moves in battle](making/battle-animation.md)
 - [Sound](making/sound.md)
 - [Changing the game while it runs](making/live.md)
+  - [With an agent of your own](making/own-agent.md)
 - [Proof](making/proof.md)
 - [The vision against the game](making/vision-check.md)

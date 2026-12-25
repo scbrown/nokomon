@@ -16,6 +16,9 @@ with keys, a gamepad or touch.
 **[Vision](VISION.md)**: the whole idea.
 **[The book](docs/book/src/README.md)**: how it is played, everything that is in it, and how it is made.
 
+**[Change it with an agent of your own](docs/book/src/making/own-agent.md)**: say what you wish for while you play, and see it
+change. For everybody, also without having programmed.
+
 It is built with Godot 4 and typed GDScript, for the desktop and the browser, and uses
 Godot's Compatibility renderer.
 

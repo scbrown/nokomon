@@ -250,17 +250,24 @@ connection, and a test holds that.
 ## With an agent of your own
 
 Nobody needs access to anybody else's computer. Whoever wants to change the game with their own agent
-runs all of it at home:
+runs all of it at home. **[The guide](own-agent.md)** is for somebody who has never programmed; this is what is behind it:
 
-1. get the project, and run `tools/live/nokomon-live start`. It fetches the tools, builds the game once, and opens it in the
-   browser;
-2. give the agent the one line for MCP that `start` prints, or let it use the command line;
-3. play and talk. Without a key for a voice service the browser speaks, and the words are written
-   down by a recogniser on the own computer;
-4. `keep` makes a pull request from a fork. It is a proposal like any other, and a person or an agent of the project
-   reads it before it becomes part of the game.
+1. **`python3 tools/live/nokomon-live start`**, from a fresh copy of the project. It fetches Godot, one export template, Pixelsrc and the
+   recogniser of speech, each compared with a checksum that is in the project, builds the game once in a folder of the
+   workshop, starts the workshop and opens the game. Nothing is installed, no file of the project changes, and there is no key.
+   Of the archive with all export templates it reads only the 10 MB that a page needs, and not all 1.3 GB.
+2. **The lines for the agent** that `start` prints, for Claude Code, for Codex, and a settings file for any other client of MCP.
+   The command line needs none of them.
+3. **Play and talk.** Without a key for a voice service the browser speaks, and the words are written
+   down by a recogniser on the own computer.
+4. **`keep`** opens a pull request: from the project itself for whoever may write to it, from a fork for everybody else, and without an
+   account it writes a patch file. The same changes can become a pull request later. It is a proposal like any other: a person or an
+   agent of the project reads it, the two creatures that were drawn by hand stay as they are, and the checks decide the rest.
 
 The agent works with the rights of the person who runs it, in their own checkout, at their own cost.
+
+When the project has moved on, `start` builds the new version, unless changes are open: then it stays with the one that
+they were made for, and says so.
 
 **From far away** the way in is a private network such as WireGuard: the phone is then at home, as far as
 the workshop can tell. The workshop itself is never put on the open internet.

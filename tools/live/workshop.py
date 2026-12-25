@@ -331,6 +331,10 @@ class Room:
             plan = drawing.Plan(before, now)
             others = [path for path in dirty if path.endswith(".pxl") and path != file]
             more = {"changed_but_not_drawn": others} if others else {}
+            if strange := drawing.strange_colors(before, now, name):
+                more["mind"] = (f"until now this file had only colors of {drawing.ART}/{drawing.WORLD}, and tests hold people and places to them, "
+                                "so `keep` may be refused. Take one of the nearest, unless the player wants exactly this one")
+                more["nearest_colors"] = strange
             if not plan.changed and not plan.images:
                 raise Refusal(f"{file} draws the same as before. Change it in {self.checkout.folder} first"
                               + (f"; {', '.join(others)} is changed, too" if others else ""))
@@ -602,7 +606,7 @@ class Room:
             try:
                 self._keep(wanted, told.get("title"), report)
             except Exception as error:  # It is told by `changes`, whatever it was.
-                report.update(state="failed", why=str(error)[-1500:] or type(error).__name__)
+                report.update(state="failed", why=str(error)[:3000] or type(error).__name__)
             done.set()
 
         threading.Thread(target=work, daemon=True).start()
@@ -642,11 +646,11 @@ class Room:
         if not paths:
             raise Refusal("the main line has all of this already")
         report["step"] = "run the nearest tests"
-        tests = self.run_tests(copy.folder, paths, self.godot)
+        tests = self.run_tests(copy.folder, paths, self.godot, lambda step: report.update(step=step))
         report["tests"] = {name: result for name, result, _ in tests}
         failed = [f"{name}:\n{said}" for name, result, said in tests if result == "failed"]
         if failed:
-            raise Refusal("the tests say no, so there is no pull request.\n" + "\n".join(failed))
+            raise Refusal("the tests say no, so nothing is kept yet. Change what they name, draw it, and keep again.\n" + "\n".join(failed))
         report["step"] = "open the pull request"
         pictures = []
         for path in paths:

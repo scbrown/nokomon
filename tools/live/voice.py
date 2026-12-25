@@ -306,6 +306,7 @@ class Mouth:
         self._convert = convert
         self._buying = threading.Lock()
         self._plan = None  # what is left, and when that was
+        self._told = ""  # why it is silent, as it was said last
 
     def _number(self, name, otherwise=None):
         value = self._environment.get(name, otherwise)
@@ -429,7 +430,10 @@ class Mouth:
                 # What it says may repeat the words.
                 log.warning("no voice: the service answered %s", refused.code)
             except Problem as problem:
-                log.warning("no voice: %s", problem)
+                # The same one stays until somebody does something about it, such as a key that is not there.
+                if str(problem) != self._told:
+                    self._told = str(problem)
+                    log.warning("no voice: %s", problem)
             except Exception as error:
                 log.warning("no voice: %s", type(error).__name__)
 

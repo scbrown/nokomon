@@ -2,7 +2,7 @@
 """`nokomon-live start` and what `keep` does for whoever may not write to the project (standard library only).
 
 Nothing is fetched from anywhere: a small server on this computer stands in for the others, and a small
-program for gh. What it does with the real ones is in design/verification/live/own-agent.md.
+program for gh. What was tried with the real ones is in docs/book/src/making/own-agent.md.
 """
 import contextlib
 import hashlib
@@ -164,8 +164,8 @@ class SmallProject(unittest.TestCase):
     def do(self, name, **told):
         return self.room.do(name, commands.checked(name, told))
 
-    def news(self):
-        (self.project / "news.txt").write_text("news\n")
+    def news(self, what="news"):
+        (self.project / "news.txt").write_text(what + "\n")
         git(self.project, "add", "news.txt")
         git(self.project, "commit", "--quiet", "--message", "news")
         return git(self.project, "rev-parse", "HEAD")
@@ -292,7 +292,8 @@ class KeepForEverybody(SmallProject):
         (tools / "gh").write_text(GH.format(python=sys.executable))
         (tools / "gh").chmod(0o755)
         (tools / "about.json").write_text(json.dumps({"logged_in": True, "may": "READ", "parent": None, "fork": ""} | about))
-        git(self.work, "clone", "--quiet", "--bare", str(self.work / "origin.git"), str(self.work / "fork.git"))
+        if not (self.work / "fork.git").exists():
+            git(self.work, "clone", "--quiet", "--bare", str(self.work / "origin.git"), str(self.work / "fork.git"))
         git(self.project, "checkout", "--quiet", "-b", "live-puddle")
         self.news()
         checkout = Checkout(self.project)
@@ -319,6 +320,17 @@ class KeepForEverybody(SmallProject):
                     self.setUp()
                 self.assertEqual(self.ask_github(fork=fork), ("maker/game", "player:live-puddle"))
                 self.assertEqual((self.has_branch("fork.git"), self.has_branch("origin.git")), (True, False))
+
+    def test_an_old_fork_and_only_the_newest_commit_here(self):
+        old = self.work / "fork.git"
+        git(self.work, "clone", "--quiet", "--bare", str(self.work / "origin.git"), str(old))
+        self.news("first")
+        self.news("second")
+        git(self.project, "push", "--quiet", "origin", "main")
+        shutil.rmtree(self.project)
+        git(self.work, "clone", "--quiet", "--depth", "1", (self.work / "origin.git").as_uri(), str(self.project))
+        self.assertEqual(self.ask_github(fork="player/my-game already exists"), ("maker/game", "player:live-puddle"))
+        self.assertTrue(self.has_branch("fork.git"))
 
     def test_from_the_project_itself(self):
         self.assertEqual(self.ask_github(may="ADMIN"), ("maker/game", "live-puddle"))

@@ -22,6 +22,8 @@ KEY_BEFORE = re.compile(r"""["']?(\w+)["']?\s*:\s*$""")
 KEY = re.compile(r"\s*:")
 # Drawn by their maker, by hand: nothing here changes them.
 HAND_DRAWN = ("ampust", "srmimilghel")
+WORLD = "palettes/earthy.pxl"
+COLOR = re.compile(r"""["'](#[0-9a-fA-F]{6})["']""")
 POINT_FOLDERS = ("creatures/", "accessories/", "characters/familiar.pxl")
 SECONDS = 120
 
@@ -130,6 +132,22 @@ def changed_keys(before, now):
     """The keys of the objects that are new, gone or different. Comments do not count."""
     old, new = ({thing.key: thing.text for thing in sources.things} for sources in (before, now))
     return {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
+
+
+def strange_colors(before, now, file):
+    """People, places and things have only the colors of the world, and a test holds that. What a file that kept
+    to them has now besides: {color: the nearest ones of the world}."""
+
+    def colors(sources, name):
+        return {color.lower() for color in COLOR.findall(sources.texts.get(name, ""))}
+
+    def far(one, other):
+        return sum((int(one[i:i + 2], 16) - int(other[i:i + 2], 16)) ** 2 for i in (1, 3, 5))
+
+    world, was = colors(now, WORLD), colors(before, file)
+    if file.startswith(("palettes/", "creatures/", "accessories/")) or not was or not was <= world:
+        return {}
+    return {color: sorted(world, key=lambda other: far(color, other))[:3] for color in sorted(colors(now, file) - world)}
 
 
 def refuse_hand_drawn(names):

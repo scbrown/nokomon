@@ -43,8 +43,15 @@ def nearest_tests(folder, paths):
     return [name for name in dict.fromkeys([*always, *near]) if (tests / name).is_file()][:MOST_TESTS]
 
 
-def run_tests(folder, paths, godot=None):
-    """[(name, "passed", "failed" or "not run", the last lines)] of the nearest tests, one after the other."""
+def what_failed(said):
+    """Of the output of a test each error once, without the way that led to it."""
+    found = [line.strip() for line in said.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|FAIL|\w*Error\b)", line)]
+    return "\n".join(dict.fromkeys(found))[:1500] or said[-1500:]
+
+
+def run_tests(folder, paths, godot=None, tell=lambda step: None):
+    """[(name, "passed", "failed" or "not run", the last lines)] of the nearest tests, one after the other.
+    `tell` hears how far it is: this can take minutes."""
     folder, result = Path(folder), []
     names = nearest_tests(folder, paths)
     polite = ["nice", "-n", "10"] if shutil.which("nice") else []
@@ -55,15 +62,17 @@ def run_tests(folder, paths, godot=None):
                                   stderr=subprocess.STDOUT, text=True, errors="replace", timeout=seconds)
         except subprocess.TimeoutExpired:
             return False, f"no end after {seconds} seconds"
-        return done.returncode == 0 and not (command[0] == godot and ERRORS.search(done.stdout)), done.stdout[-1500:]
+        return done.returncode == 0 and not (command[0] == godot and ERRORS.search(done.stdout)), what_failed(done.stdout)
 
     godot = godot and shutil.which(godot)
     ready = False
     if godot and any(name.endswith(".gd") for name in names):
+        tell("get the game ready for the tests")
         ready, said = run([godot, "--headless", "--path", ".", "--editor", "--import", "--quit"], 600)
         if not ready:
             result.append(("import of the project", "failed", said))
-    for name in names:
+    for number, name in enumerate(names, 1):
+        tell(f"run the nearest tests, {number} of {len(names)}: {name}")
         if name.endswith(".gd") and not ready:
             result.append((name, "not run", "" if godot else "there is no Godot here"))
             continue
@@ -116,6 +125,9 @@ def open_pull_request(checkout, branch, title, body):
         if not found:
             raise RuntimeError(f"GitHub does not say where the fork is: {(done.stdout + done.stderr).strip()[-200:]}")
         head = f"{found[1]}:{branch}"
+        if checkout.git("rev-parse", "--is-shallow-repository") == "true":
+            # A fork from long ago would refuse a branch of which the older commits are missing here.
+            checkout.git("fetch", "--quiet", "--unshallow", "origin")
         # The password for git is the one of gh, whatever else is set up on this computer.
         push = ("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push",
                 f"https://github.com/{found[1]}/{found[2]}.git", f"HEAD:refs/heads/{branch}")
