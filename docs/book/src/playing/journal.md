@@ -22,6 +22,11 @@ Every creature has two pages, and they fill in different ways:
 Behind the creatures there are pages for places, for what you have decided, for what people say
 about it and for some other things. They say so when there is still nothing in them.
 
+Some things in the world wait for you to decide them. Before you can, you hear who needs what, and
+sometimes a creature shows you its side without a word. Nobody tells you which answer is right, and
+each of them costs somebody something. Some answers have to be kept up. Go back afterwards and look:
+at the place, at the people, and at who is still there. The page of a decision names its price.
+
 ## Asking
 
 ![The last pages of the journal, with questions that fit the moment](https://scbrown.github.io/nokomon/shown/ask.png)

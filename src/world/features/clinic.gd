@@ -288,6 +288,7 @@ func _see_doctor() -> void:
 			lines.append("Your other friends are out at the back. Go to the shelter there to settle who travels with you.")
 			lines.append("And if yours would rather sleep under the sky, there is clean straw beside them.")
 		lines.append_array(_speak_of_the_others())
+		lines.append_array(world.get_node("HollowCaps").doctor_words())
 		lines.append_array(_give_treat())
 		dialogue.say("Doctor", lines)
 		return
@@ -304,6 +305,7 @@ func _see_doctor() -> void:
 	words.append_array(_remembers())
 	words.append_array(_speak_of_letter())
 	words.append_array(_speak_of_the_others())
+	words.append_array(world.get_node("HollowCaps").doctor_words())
 	words.append_array(_give_treat())
 	session.save()
 	await dialogue.say("Doctor", words)

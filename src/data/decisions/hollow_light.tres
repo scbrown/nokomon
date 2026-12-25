@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/hollow_caps_cut.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_light"
+sort_order = 60
+fact = &"hollow_caps"
+value = "light"
+title = "The caps in the Hollow"
+made_for = "For the lamps and the clinic"
+outcome = "Lanterns burn on the roots of the Hollow, and the gatherer fills a basket every day."
+price = "Antlermoth has gone into the dark past the spring, and the young under the caps never woke."
+picture = ExtResource("2")

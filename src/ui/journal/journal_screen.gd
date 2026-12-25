@@ -565,7 +565,7 @@ func _show_old_ones() -> void:
 		if index > OLD_ONES_LEFT:
 			_add_rule(side)
 		var pictures := OldTalk.heard(who, facts)
-		_add(side, &"LargeInkLabel", "?" if pictures.is_empty() else ContentCatalog.creature(who).species_name)
+		_add(side, &"LargeInkLabel", ContentCatalog.creature(who).species_name if OldTalk.is_known(who, facts) else "?")
 		if not pictures.is_empty():
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 6)

@@ -187,6 +187,11 @@ when = "old_path_goes"
 rows = { "The lane is only" = "old_path_goes=lane" }
 columns = { "Open it" = "old_path_goes=through", "Lead them around" = "old_path_goes=around", "A lane between two fields" = "old_path_goes=lane", "The path is open" = "never", "A lane" = "never" }
 
+[parts."secrets/decisions.md#the-caps-in-the-hollow"]
+when = "hollow_caps"
+rows = { "The answer in between" = "hollow_caps=sleep" }
+columns = { "Drive it away with light" = "hollow_caps=light", "Leave the Hollow to it" = "hollow_caps=left", "Gather only while it sleeps" = "hollow_caps=sleep" }
+
 [parts."secrets/decisions.md#who-thinks-what-of-it"]
 when = "water_goes_to & old_path_goes"
 
