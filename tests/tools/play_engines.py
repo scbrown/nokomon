@@ -36,7 +36,7 @@ from pathlib import Path
 from playwright.sync_api import Error, sync_playwright
 
 from play_page import PAGE, PLACES, START_SECONDS, Host, Relay, SMALLEST_BUTTON, unit
-from smoke_build import READ_SAVE, Failure
+from smoke_build import OPENING_LINES, READ_SAVE, Failure
 
 # What the page has of the screen between the bars of the browser: an iPhone 15 in Safari, and a
 # common Android phone in Firefox. A phone held sideways has very little height.
@@ -214,7 +214,7 @@ def play(game, narration, stay):
     game.picture("words")
     state, loudest, started = game.ask("[note.context.state, note.loudest, note.started]")
     game.answer("Sound after it", state == "running" and loudest > LOUD, f"{state}, {len(started)} begun, peak {loudest:.3f}")
-    game.go_on(3)
+    game.go_on(OPENING_LINES)
     middle = (game.width / 2, game.height / 2)
     offset = (108, 97) if game.way == "upright" else (132, 80)
     game.tap(*(center + part for center, part in zip(middle, game.at(*offset))))
