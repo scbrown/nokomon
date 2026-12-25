@@ -30,6 +30,8 @@ ACCESSORY_POINTS = {
     "railway_spectacles": "head",
     "straw_boater": "head",
 }
+# Nobody can befriend it, so it wears nothing and its frames have no points.
+WEARS_NOTHING = "antlermoth_guardian_"
 
 
 def write_json(path, data):
@@ -50,6 +52,8 @@ def atlas(*patterns):
 
 def animation_points(rendered):
     for name, animation in rendered.get("animations", {}).items():
+        if name.startswith(WEARS_NOTHING):
+            continue
         if "points" not in animation:
             sys.exit(f"animation {name} has no attachment points")
         yield name, animation["points"]

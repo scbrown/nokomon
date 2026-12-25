@@ -8,7 +8,7 @@ var pose := &""
 ## a battle keeps its own time: its sparks must not come faster.
 var pace := 1.0
 
-## Only in battle: "stance" or "calm" while it holds no pose, otherwise empty.
+## Only in battle: "stance", "calm" or "waiting" while it holds no pose, otherwise empty.
 var _stance := &""
 ## What it plays now instead of its idle frames: its stance, or the frames of its pose.
 var _motion := &""
@@ -65,13 +65,16 @@ func stand_ready() -> void:
 	_show_frame()
 
 
-## Another way to stand, with its own "idle" animation.
-func take_stance(frames: SpriteFrames) -> void:
-	_idle = frames
-	_elapsed = 0.0
-	_frame = 0
-	set_process(true)
-	_show_frame()
+## Wait for what the other one does, or stand ready again. Only some have frames for it:
+## "lower" once, so that nobody misses it, and then "waiting" again and again. A player who
+## wants less motion sees it wait at once.
+func wait(waits: bool) -> void:
+	if not has_motion(&"waiting"):
+		return
+	_stance = &"waiting" if waits else (&"stance" if Settings.shaking_and_flashes else &"calm")
+	if pose.is_empty():
+		_begin(&"lower" if waits and Settings.shaking_and_flashes else _stance)
+		_show_frame()
 
 
 ## Go into one of the poses and stay in it, or stand as before with "". A `still` pose is
@@ -98,7 +101,11 @@ func _process(delta: float) -> void:
 		return
 	_elapsed += delta * (pace if _motion.is_empty() else 1.0)
 	var before := _frame
-	var goes_on := pose.is_empty() or _definition.battle_motion.get_animation_loop(_motion)
+	if _motion == &"lower" and _frame == frames - 1 and _elapsed >= _seconds_of(_frame):
+		_begin(_stance)
+		_show_frame()
+		return
+	var goes_on := (pose.is_empty() and _motion != &"lower") or _definition.battle_motion.get_animation_loop(_motion)
 	while _elapsed >= _seconds_of(_frame) and (goes_on or _frame < frames - 1):
 		_elapsed -= _seconds_of(_frame)
 		_frame = (_frame + 1) % frames
