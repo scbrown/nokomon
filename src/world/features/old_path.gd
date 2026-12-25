@@ -182,6 +182,10 @@ func _decide() -> void:
 		answers.append(PathDecision.LANE)
 		lines = EXPLANATION.slice(0, 3) + PackedStringArray([LANE_READY, EXPLANATION[3]])
 	await dialogue.say(SPEAKER, lines)
+	# What was proposed for an answer that is not among these, and which comes nearest.
+	var remembered := Proposals.at_deciding(Proposals.PATH, answers, session.world_state)
+	if not remembered.is_empty():
+		await dialogue.say("", remembered)
 	var options := PackedStringArray(answers.map(func(answer: String) -> String: return OPTIONS[answer]))
 	options.append(LEAVE)
 	var picked := await dialogue.choose(QUESTION, options)

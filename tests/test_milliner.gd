@@ -354,6 +354,8 @@ func _start() -> void:
 	_main.session.world_state.set_fact(&"familiar_name", "Wick")  # No opening scene.
 	_main.save_store = SaveStore.new(_path)
 	root.add_child(_main)
+	# What Fernwood proposes for the water is heard already: test_proposals.gd has it.
+	Proposals.note_said(&"milliner", _main.session.world_state)
 	await _settle()
 
 

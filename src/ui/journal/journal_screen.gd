@@ -56,6 +56,11 @@ const DECISIONS_RIGHT := 2
 ## only with their price, so that every one has room.
 const DECISIONS_IN_FULL := 4
 const OLDEST := 2
+## While a question is open, more than this many do not fit onto the left page with their titles
+## apart. Then the oldest of them are written there in one line each, and the newer ones stand on
+## the right page above the question.
+const SHORT_BESIDE_A_QUESTION := 3
+const IN_A_LINE_BESIDE_A_QUESTION := 4
 ## The first of Habitats.ALL are on the left page, below its name.
 const PLACES_LEFT := 2
 const SPIRITS_LEFT := 2
@@ -306,7 +311,7 @@ func _lay_out_again() -> void:
 func _show_tab(index: int) -> void:
 	var is_known: bool
 	if index == _decisions_page():
-		is_known = not session.journal.decisions().is_empty()
+		is_known = not session.journal.decisions().is_empty() or Proposals.has_heard_any(session.world_state)
 	elif index == _places_page():
 		is_known = PlaceNotes.has_been_anywhere(session)
 	elif index == _neighbors_page():
@@ -584,15 +589,29 @@ func _show_decisions() -> void:
 	_add_rule(_left)
 	if decisions.is_empty():
 		_add_inkwell()
-		_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
+		if not Proposals.has_heard_any(session.world_state):
+			_add(_left, &"PencilLabel", "Nothing yet. What you decide for somebody will be written here, and what it cost.")
+		_add_open_questions(_right)
 		return
 	var on_left := maxi(1, decisions.size() - DECISIONS_RIGHT)
 	var is_crowded := decisions.size() > DECISIONS_IN_FULL
+	var oldest := OLDEST
+	# What was decided is told in fewer words, for an open question needs the right page too.
+	var in_a_line := 0
+	if Proposals.has_heard_any(session.world_state):
+		on_left = decisions.size()
+		is_crowded = decisions.size() > 1
+		oldest = decisions.size()
+		if decisions.size() > SHORT_BESIDE_A_QUESTION:
+			on_left = mini(decisions.size(), IN_A_LINE_BESIDE_A_QUESTION)
+			in_a_line = on_left
 	for index in decisions.size():
 		if index > 0 and index != on_left:
 			_add_rule(_left if index < on_left else _right)
 		var side := _left if index < on_left else _right
-		if is_crowded and index < OLDEST:
+		if index < in_a_line:
+			_add(side, &"InkLabel", "%s: %s" % [decisions[index].title, decisions[index].price])
+		elif is_crowded and index < oldest:
 			_add(side, &"LargeInkLabel", decisions[index].title)
 			_add(side, &"InkLabel", "The price: " + decisions[index].price)
 		else:
@@ -600,6 +619,18 @@ func _show_decisions() -> void:
 	if on_left == 1:
 		_add_rule(_left)
 		_add_inkwell()
+	_add_open_questions(_right)
+
+
+## What the groups have proposed for a question that is still open, in pencil, for it may
+## still go any way. Once it is decided only the decision is written here.
+func _add_open_questions(side: Control) -> void:
+	for decision in Proposals.open_questions(session.world_state):
+		if side.get_child_count() > 0:
+			_add_rule(side)
+		_add(side, &"LargeInkLabel", Proposals.QUESTIONS[decision])
+		for line in Proposals.pages(decision, session.world_state):
+			_add(side, &"PencilLabel", line)
 
 
 func _add_inkwell() -> void:

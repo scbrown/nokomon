@@ -276,6 +276,9 @@ func _start() -> void:
 	main.save_store = SaveStore.new(_path)
 	# No opening scene.
 	main.session.world_state.set_fact(&"familiar_name", "Wick")
+	# What the neighbors propose is heard already: test_proposals.gd has it.
+	for who: StringName in Remembrance.NAMES:
+		Proposals.note_said(who, main.session.world_state)
 	root.add_child(main)
 	await _settle()
 
