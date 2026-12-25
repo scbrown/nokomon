@@ -29,3 +29,4 @@ python3 tests/test_book.py        # what CI asks: pages, links, pictures and tab
 A new page needs a line in `SUMMARY.md`. A table that exists as data has a mark
 in its page, and only the script writes between the marks. Pages link to files of the repository as they
 do on GitHub; `scripts/book_links.py` takes care of them in the built book.
+It also gives [Ask the book](../ask.md) its field, with the answers from all pages as they are.

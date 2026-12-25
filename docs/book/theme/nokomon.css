@@ -99,3 +99,10 @@
     vertical-align: top;
     text-align: left;
 }
+
+/* The field of ask.md. */
+#question-field form { display: flex; gap: 0.5em; margin: 1em 0; }
+#question-field input { flex: 1; min-width: 0; font: inherit; padding: 0.5em; color: var(--fg); background: var(--bg); border: 1px solid var(--searchbar-border-color); border-radius: 3px; }
+#question-field button { font: inherit; padding: 0.5em 0.8em; min-height: 44px; text-align: start; color: var(--fg); background: var(--quote-bg); border: 1px solid var(--quote-border); border-radius: 3px; cursor: pointer; }
+#question-field ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5em; }
+#question-field h2 { margin-block-start: 1em; }

@@ -621,6 +621,11 @@ also = "book open field notes"
 at = "playing/journal.md#the-field-journal"
 
 [[ask]]
+ask = "How do I ask a question?"
+also = "book answer search write words here"
+at = "playing/journal.md#asking"
+
+[[ask]]
 ask = "How do I fill the journal?"
 also = "page empty write learn pencil full leaf"
 at = "playing/journal.md#the-field-journal"
