@@ -1879,8 +1879,11 @@ func _hear_town_after(goes: String) -> String:
 		if not await _use_person(town, id, town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
-		# Whoever has something for a friend gives it first, and talks the next time.
-		if not town.PATH_LINES[id][goes] in words and await _use_person(town, id, town.REACH):
+		# Whoever has something for a friend gives it first, and talks the next time. So does
+		# whoever keeps silent the first time, and somebody nearer may answer in between.
+		for attempt in 2:
+			if town.PATH_LINES[id][goes] in words or not await _use_person(town, id, town.REACH):
+				break
 			words = await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]
@@ -1915,11 +1918,15 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	hands.answers = [Rival.ANSWERS[1], "Become a"]
-	if not await hands.use(_person("Rival"), Rival.REACH):
-		return "Corin does not answer"
-	await player.take("meeting")
-	await hands.finish_talking(900.0)
+	# Somebody who comes over to the player may answer first.
+	for attempt in 3:
+		hands.answers = [Rival.ANSWERS[1], "Become a"]
+		if not await hands.use(_person("Rival"), Rival.REACH):
+			return "Corin does not answer"
+		await player.take("meeting")
+		await hands.finish_talking(900.0)
+		if player.battles.size() > count:
+			break
 	if player.battles.size() == count:
 		return "there was no battle"
 	# After a defeat this leads out of the clinic, where the game would save another place.

@@ -5,7 +5,7 @@ Usage: tests/play/summary.py REPORT_FOLDER BUILD PICTURES_FOLDER
 
 Reads REPORT_FOLDER/report.json of tests/play/play_story.py and prints Markdown: the
 steps done of all steps, the time, and the first step that failed, with the name of its
-picture. Copies the pictures that show the lines of the vision, and those of the first
+picture. Copies the pictures that show the lines of the vision, and the last ones of each
 failed step, into PICTURES_FOLDER. Exits with 1 if the report has no run of BUILD.
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from play_story import SHOWN  # noqa: E402
 
-# The pictures of the vision, and so many more of the step that failed first.
+# The pictures of the vision, and at most so many more of each step that failed.
 FAILED_PICTURES = 3
 
 
@@ -37,13 +37,16 @@ def summary(run, report_folder, pictures_folder):
         "",
     ]
     wanted = [name for names in SHOWN.values() for name in names]
-    if failed:
-        first = failed[0]
-        pictures = run["pictures"].get(first["step"], [])[-FAILED_PICTURES:]
+    for number, step in enumerate(failed):
+        pictures = list(dict.fromkeys(run["pictures"].get(step["step"], [])))[-FAILED_PICTURES:]
         wanted += pictures
-        out.append("**First step that failed:** %s (`%s`): %s" % (first["title"], first["step"], first["note"] or "no note"))
-        out.append("")
-        out.append("Its picture: " + (", ".join(f"`{name}.png`" for name in pictures) if pictures else "none was taken"))
+        note = " ".join((step["note"] or "no note").split())
+        if number == 0:
+            out += ["**First step that failed:** %s (`%s`): %s" % (step["title"], step["step"], note), "",
+                    "Its picture: " + (", ".join(f"`{name}.png`" for name in pictures) if pictures else "none was taken"), ""]
+        else:
+            out.append("- Also failed: %s (`%s`): %s" % (step["title"], step["step"], note))
+    if len(failed) > 1:
         out.append("")
     if run["problems"]:
         out.append("**Engine errors and warnings, or trouble in the play:** %d. The first:" % len(run["problems"]))
