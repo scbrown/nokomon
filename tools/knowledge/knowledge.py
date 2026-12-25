@@ -151,8 +151,9 @@ class Knowledge:
         self.root = Path(root)
         self.folder = Path(folder or os.environ.get("NOKOMON_KNOWLEDGE") or self.root / "build/knowledge")
         self.store = self.folder / "store.db"
-        self._index = None
-        self._kept = None
+        self._index = self._index_stamp = None
+        self._kept = self._found = None
+        self._unwritten = False
 
     @contextmanager
     def _alone(self):
@@ -164,10 +165,9 @@ class Knowledge:
     def _look(self):
         """Reads only the files that have changed. Answers with all that was found, and their names."""
         maker_is = hashlib.sha256(b"".join((HERE / name).read_bytes() for name in ("facts.py", "knowledge.py"))).hexdigest()
-        kept_file = self.folder / "read.json"
         if self._kept is None:
             try:
-                self._kept = json.loads(kept_file.read_text())
+                self._kept = json.loads((self.folder / "read.json").read_text())
             except (OSError, ValueError):
                 self._kept = {}
         old = self._kept if self._kept.get("maker") == maker_is else {"files": {}, "names": None}
@@ -191,22 +191,50 @@ class Knowledge:
             changed.append(name)
         same = not changed and names == old["names"]
         if new != old["files"] or not same:
-            self._kept = {"maker": maker_is, "files": new, "names": names}
-            _write(kept_file, json.dumps(self._kept, separators=(",", ":")))
+            self._kept, self._unwritten = {"maker": maker_is, "files": new, "names": names}, True
         return names, {name: entry["found"] for name, entry in new.items()}, changed, same
 
+    def _remember(self):
+        """Comes after the facts are written: whoever is interrupted before reads them again."""
+        if self._unwritten:
+            _write(self.folder / "read.json", json.dumps(self._kept, separators=(",", ":")))
+            self._unwritten = False
+
     def make_facts(self):
-        """facts.nt and the words for find(), which need no Quipu. Answers with what was done."""
+        """facts.nt, which needs no Quipu. Answers with what was done."""
         with self._alone():
             names, read, changed, same = self._look()
+            self._found = None
             target = self.folder / "facts.nt"
-            if same and target.exists() and (self.folder / "index.json").exists():
+            if same and target.exists():
+                self._remember()
                 return {"read": [], "facts": None}
             found = maker.link(names, read)
             _write(target, "\n".join(maker.triples(found)) + "\n")
-            _write(self.folder / "index.json", json.dumps(_index(found), separators=(",", ":")))
-            self._index = None
+            (self.folder / "index.json").unlink(missing_ok=True)
+            self._index, self._found = None, found
+            self._remember()
             return {"read": changed, "facts": len(found)}
+
+    def _words(self):
+        """The words that find() looks through, made when somebody first looks after a change."""
+        self.make_facts()
+        with self._alone():
+            file = self.folder / "index.json"
+            stamp = file.stat().st_mtime_ns if file.exists() else None
+            if self._index is None or stamp != self._index_stamp:
+                if stamp is None:
+                    if self._found is None:
+                        names, read, _, _ = self._look()
+                        self._found = maker.link(names, read)
+                    self._index = _index(self._found)
+                    _write(file, json.dumps(self._index, separators=(",", ":")))
+                    stamp = file.stat().st_mtime_ns
+                else:
+                    self._index = json.loads(file.read_text())
+                self._index_stamp = stamp
+            self._found = None
+            return self._index
 
     def build(self):
         """Makes the store, or corrects it. Answers with what was done."""
@@ -261,28 +289,23 @@ class Knowledge:
     # --- Finding and asking ---------------------------------------------------------------
 
     def find(self, words, limit=8):
-        self.make_facts()
-        if self._index is None:
-            self._index = json.loads((self.folder / "index.json").read_text())
-        return _find(self._index, words, limit)
+        return _find(self._words(), words, limit)
 
     def thing(self, said):
         """The short name of what somebody means: a name, a path, an address or just words."""
         said = said.strip().removeprefix("<").removesuffix(">").removeprefix(maker.BASE).removeprefix("res://")
-        self.make_facts()
-        if self._index is None:
-            self._index = json.loads((self.folder / "index.json").read_text())
-        names = self._index["names"]
+        index = self._words()
+        names = index["names"]
         if said in names:
             return said
         if f"file:{said}" in names:
             return f"file:{said}"
         plain = re.sub(r"^the |[\s_-]+", " ", said.lower()).strip()
         for kind in _FIRST:
-            for name in self._index["called"].get(plain, ()):
+            for name in index["called"].get(plain, ()):
                 if name.startswith(kind + ":"):
                     return name
-        found = _find(self._index, said, 1)
+        found = _find(index, said, 1)
         if not found:
             raise Trouble(f"nothing here is called {said!r}")
         return found[0]["thing"]

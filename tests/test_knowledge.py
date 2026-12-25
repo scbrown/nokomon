@@ -45,7 +45,8 @@ class FactsTest(unittest.TestCase):
 
     def test_same_project_same_bytes(self):
         again = knowledge.Knowledge(ROOT, self.folder / "again")
-        again.make_facts()
+        again.find("Mossling")
+        self.know.find("Mossling")
         for name in ("facts.nt", "index.json"):
             self.assertTrue((self.folder / "know" / name).read_bytes() == (self.folder / "again" / name).read_bytes(), name)
 
@@ -115,7 +116,7 @@ class FindTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.know = knowledge.Knowledge(ROOT, folder.name)
-        cls.know.make_facts()
+        cls.know.find("Mossling")
 
     def test_words_lead_to_the_file(self):
         for words, (best, path, region) in self.WANTED.items():

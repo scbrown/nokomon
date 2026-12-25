@@ -15,7 +15,7 @@ about = ["Creature", "Item", "Move", "Figure", "Place"]
 query = """
 SELECT DISTINCT ?thing ?kind ?name ?where WHERE {
   ?thing rdfs:label ?name ; a ?kind ; n:where ?where .
-  FILTER(LCASE(?name) = LCASE("{words}") && ?kind != n:Word)
+  FILTER(LCASE(?name) = LCASE('{words}') && ?kind != n:Word)
 } ORDER BY ?thing"""
 
 [[question]]
@@ -146,7 +146,7 @@ query = """
 SELECT DISTINCT ?heading ?says ?where ?standing WHERE {
   ?section code:inDocument <urn:nokomon:file:VISION.md> ; code:heading ?heading .
   ?passage n:in ?section ; n:words ?says ; n:where ?where .
-  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE("{words}")))
+  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE('{words}')))
   OPTIONAL { ?section n:standing ?open } BIND(COALESCE(?open, "settled") AS ?standing)
 } ORDER BY ?where"""
 
@@ -163,7 +163,7 @@ SELECT DISTINCT ?heading ?says ?where WHERE {
   UNION { ?section n:standing "proposal" ; code:inDocument ?page . ?passage n:in ?section }
   UNION { ?page n:standing "proposal" . ?section code:inDocument ?page . ?passage n:in ?section }
   ?passage n:words ?says ; n:where ?where . ?section code:heading ?heading .
-  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE("{words}")))
+  FILTER(CONTAINS(LCASE(CONCAT(?heading, " ", ?says)), LCASE('{words}')))
 } ORDER BY ?where"""
 
 [[question]]
@@ -203,9 +203,9 @@ returns = { text = "string", of = "iri", where = "string" }
 about = ["Text"]
 query = """
 SELECT DISTINCT ?text ?of ?where WHERE {
-  { ?said a n:Text ; n:words ?text ; n:where ?where ; n:in ?of . FILTER(CONTAINS(LCASE(?text), LCASE("{words}"))) }
+  { ?said a n:Text ; n:words ?text ; n:where ?where ; n:in ?of . FILTER(CONTAINS(LCASE(?text), LCASE('{words}'))) }
   UNION { VALUES ?how { rdfs:label n:description n:species_text n:habits n:diet n:shelter n:story n:outcome n:price n:made_for n:hint n:whereabouts n:after_words }
-    ?of ?how ?text ; n:in ?file ; n:where ?home . FILTER(CONTAINS(LCASE(STR(?text)), LCASE("{words}")))
+    ?of ?how ?text ; n:in ?file ; n:where ?home . FILTER(CONTAINS(LCASE(STR(?text)), LCASE('{words}')))
     FILTER(STRSTARTS(?home, "src/data/"))
     BIND(IF(?how = rdfs:label, "label ", CONCAT(STRAFTER(STR(?how), ":v:"), " ")) AS ?start)
     OPTIONAL { ?of n:at ?at . FILTER(STRSTARTS(?at, ?start)) }
