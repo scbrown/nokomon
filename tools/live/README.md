@@ -10,7 +10,7 @@ folder is part of the game.
 ```python
 import voice
 
-voice.warm()                                          # once at the start, loads the recogniser
+voice.warm()                                          # once at the start, gets both ready
 words = voice.ears(sound, "audio/webm;codecs=opus")   # "" if nobody spoke
 words = voice.right_names("the muscling is too fast") # "the Mossling is too fast"
 ogg = voice.mouth("The ears are shorter now.")        # None: the browser speaks, or the chat shows it
@@ -97,6 +97,10 @@ the answer of the agent, never for what a person said.
 | `NOKOMON_VOICE` | the number of the voice. If not set, "Maisie", which the service made from licensed recordings. The older default voices of the service end on December 31, 2026 |
 | `NOKOMON_VOICE_MODEL` | `eleven_flash_v2_5` if not set, the fast one |
 | `NOKOMON_VOICE_CACHE` | a folder outside the project, `~/.cache/nokomon-voice` if not set |
+
+Measured with the real service, three answers of 40 to 94 letters: 0.4 to 0.7 seconds, and as many credits as half the
+letters. The ears understood every word of them. The first sentence without `warm()` came too late, because the service is
+asked first what is left of the plan.
 
 `mouth` gives `None`, and the log says why, without the key and without the words:
 

@@ -232,7 +232,8 @@ _one_at_a_time = threading.Lock()
 
 
 def warm():
-    """Load the recogniser now, so that the first sentence does not have to wait for it."""
+    """Get both ready now, so that the first sentence does not have to wait."""
+    threading.Thread(target=_mouth.warm, daemon=True).start()
     with _one_at_a_time:
         _model()
 
@@ -339,10 +340,33 @@ class Mouth:
         with book.open("a") as file:
             file.write(f"{credits}\n")
 
+    def _look(self, service):
+        self._plan = service.left(), time.monotonic()
+
     def _left(self, service):
-        if self._plan is None or time.monotonic() - self._plan[1] > BELIEVED:
-            self._plan = service.left(), time.monotonic()
+        """The question takes seconds. Only the first sentence waits for it, if warm() was not called."""
+        if self._plan is None:
+            self._look(service)
+        elif time.monotonic() - self._plan[1] > BELIEVED:
+            left = self._plan[0]
+            self._plan = left, time.monotonic()
+            threading.Thread(target=self._look_again, args=(service,), daemon=True).start()
         return self._plan[0]
+
+    def _look_again(self, service):
+        with self._buying:
+            try:
+                self._look(service)
+            except make_samples.Problem:
+                log.warning("the service did not say what is left of the plan")
+
+    def warm(self):
+        """Ask now what is left of the plan, so that the first sentence does not have to."""
+        try:
+            service = make_samples.Service(make_samples.read_key(self._environment), self._address)
+        except make_samples.Problem:
+            return
+        self._look_again(service)
 
     def _buy(self, sound, words, folder, until):
         """Ask the service, within every limit, and keep what comes. Late is better than paid twice."""

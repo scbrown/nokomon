@@ -272,6 +272,26 @@ class MouthTests(unittest.TestCase):
         self.server.used -= 1
         self.assertTrue(self.new_mouth().speak("Shorter ears."))
 
+    def test_the_plan_is_looked_up_before_the_first_sentence(self):
+        self.mouth.warm()
+        self.assertEqual(self.mouth._plan[0], 100000)
+        with mock.patch.object(voice.make_samples.Service, "left", side_effect=AssertionError("it was asked again")):
+            self.assertTrue(self.mouth.speak("Shorter ears."))
+
+    def test_nobody_waits_when_the_plan_is_looked_up_again(self):
+        self.mouth.warm()
+        self.server.used, looked = 5000, threading.Event()
+        look = self.mouth._look_again
+        self.mouth._look_again = lambda service: (look(service), looked.set())
+        with mock.patch.object(voice, "BELIEVED", 0):
+            self.assertTrue(self.mouth.speak("Shorter ears."))
+        self.assertTrue(looked.wait(10))
+        self.assertEqual(self.mouth._plan[0], 95000)
+
+    def test_warm_without_a_key_does_nothing(self):
+        del self.environment["SOUND_KEY"]
+        self.new_mouth().warm()
+
     def test_a_refusal_costs_nothing_and_tells_nothing(self):
         self.server.status = 401
         self.silent(reason="answered 401")
