@@ -66,10 +66,42 @@ somebody would make who knows the game but not its files. What counts is how muc
 So for a name or a sentence that stands in the project word for word, `grep` is just as good.
 `nokomon-know` is better where the words differ or where the answer lies one step further.
 
+## Answers for players
+
+```sh
+tools/knowledge/nokomon-know answer how do I heal my friends
+tools/knowledge/nokomon-know answer where does Brackenewt live --save save.json
+```
+
+It answers in the words of the pages for players, a hint first, and gives nothing away that the save
+does not know. Without a save the player counts as new. It needs only Python 3.11.
+
+For the live workshop, or any other program with an agent that talks to a player:
+
+```python
+import players                               # tools/knowledge has to be in sys.path
+answers = players.Answers()                  # reads the pages, about a second; keep it
+told = answers.answer("where is Corin", save)
+```
+
+`save` is a save of the game (a path or the object) or the `state` that the workshop has from the running
+game. That state names the party but not the facts of the save, so with it only the party
+is known and every other secret waits. `told` has `known` ("yes", "later" or "no"), `says`, `hint`, `more`, `page`,
+`address` and `others`, further questions. The agent says `hint`, and `more` only if the player asks for it;
+with "later" and "no" it says `says` and adds nothing. Over MCP this is `know_answer`.
+
+[`players.toml`](players.toml) has the questions, where each answer stands, words that mean the same, and from which
+moment on a part of a page may be told. It holds no answers. After a change of it or of a page:
+
+```sh
+tools/knowledge/nokomon-know answers         # writes assets/book/player_answers.json for the game
+python3 tests/test_player_answers.py         # the right pages, no secrets, and nothing forgotten
+```
+
 ## For programs
 
 - `--json` gives every answer as JSON.
-- `nokomon-know mcp` offers `know_find`, `know_ask` and `know_questions` over MCP.
+- `nokomon-know mcp` offers `know_find`, `know_ask`, `know_answer` and `know_questions` over MCP.
 - In Python: `Knowledge(root, folder)` in [`knowledge.py`](knowledge.py) has `find`, `ask`,
   `build`, `holes` and `pendant`. `open()` gives a session for many questions in a row.
 

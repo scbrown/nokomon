@@ -2,7 +2,7 @@
 
 USE on the Field Journal in the satchel opens it: two pages for each species, two for the
 places, two for what the very old ones have shown, two for what the player has decided, two for
-what people say about it, and two for those who were here before. Learning about creatures is worth something here,
+what people say about it, and two for those who were here before. [Ask](#asking) opens two more. Learning about creatures is worth something here,
 because what a page says helps the next time (all of this is a **Proposal**).
 
 | What the player does | What the journal then knows |
@@ -52,3 +52,23 @@ because what a page says helps the next time (all of this is a **Proposal**).
   journal are only a first proposal for the owner, taken from their `species_text`.
 - **Older saves** know the friendships and the battles with Corin and Antlermoth from
   the facts they already have. Those pages say that they were met earlier.
+
+## Asking
+
+Ask (F or A on a tab, or the button at the lower edge) answers questions in the words of this book.
+`src/ui/journal/ask_page.gd` shows it, and `src/game/asking.gd` has the rules.
+
+- **Every answer is a piece of a page**, cut out by `tools/knowledge/players.py`. Nobody writes an answer. When a
+  page changes, `tools/knowledge/nokomon-know answers` makes `assets/book/player_answers.json` anew; the build does it
+  by itself, and `tests/test_player_answers.py` fails while the file is older than the book.
+- **Every piece has a moment**: facts of the save that have to be there first. It comes from what the piece speaks
+  of, a creature, a spirit, a skill or a decision, and from `tools/knowledge/players.toml` for sections and places.
+  A section of "This gives something away" without a moment is told to nobody, and the test names it.
+- **A hint comes first**, the rest after "Tell me more". For what is too early the journal says only
+  that it does not know it yet, with a hint from an open page, and does not repeat the question in the book's words.
+- **It would rather not know.** Rare words count for more than frequent ones, and those that no page has for most.
+  Below a certain measure it says "I do not know that".
+- **What it offers** fits what is so now: somebody is hurt, a creature is near, it is night, or the player is at the farms.
+  The words under `fits` in `players.toml` are these reasons, and `Asking.reasons` knows when they are true.
+- **One list for all.** `tests/asked.json` has forty questions of a beginner, others that nobody can answer, and three
+  saves. The tool, the game and the [field in the book](../ask.md) are held to it.

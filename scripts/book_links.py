@@ -7,6 +7,9 @@ to that file on GitHub, and a picture is put into the page itself. The pictures 
 scripts/shown.py takes of the game lie beside the book, in shown/. The book then needs
 nothing from another host to be read. A file that does not exist stops the build.
 
+The page ask.md gets its field here, with the answers from all pages as they are now and the
+script that searches them (docs/book/theme/ask.js). Both stand in the page itself.
+
 docs/book/book.toml names this script; nobody has to call it by hand.
 """
 import base64
@@ -18,6 +21,22 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs/book/src"
+ASK = re.compile(r"<!-- ask the book -->.*?<!-- end of asking -->", re.DOTALL)
+FIELD = """<div id="question-field" hidden>
+<form><input type="text" maxlength="200" aria-label="Your question" placeholder="How do I heal my friends?" autocomplete="off"><button>Ask</button></form>
+<div data-answer aria-live="polite"></div>
+<p>You can also ask:</p>
+<ul data-questions></ul>
+</div>
+
+<script type="application/json" id="ask-answers">
+%s
+</script>
+
+<script>
+%s
+</script>
+"""
 GITHUB = "https://github.com/scbrown/nokomon"
 GITHUB_PAGES = "https://scbrown.github.io/nokomon/"
 KINDS = {".png": "png", ".gif": "gif", ".svg": "svg+xml"}
@@ -57,6 +76,19 @@ def corrected(page, text):
     return "".join(part if i % 2 else LINK.sub(link, part) for i, part in enumerate(parts))
 
 
+def with_field(text):
+    """Only for the page that has a place for it."""
+    if not ASK.search(text):
+        return text
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT / "tools/knowledge"))
+    import players
+    # Nothing in the answers can end the script.
+    answers = players.text_of(players.make(ROOT)).replace("<", "\\u003c")
+    field = FIELD % (answers.strip(), (ROOT / "docs/book/theme/ask.js").read_text(encoding="utf-8").strip())
+    return ASK.sub(lambda _: field, text)
+
+
 def chapters(items):
     for item in items:
         chapter = item.get("Chapter") if isinstance(item, dict) else None
@@ -71,5 +103,5 @@ if __name__ == "__main__":
     _, book = json.load(sys.stdin)
     for chapter in chapters(book.get("items", book.get("sections"))):
         if chapter["path"]:
-            chapter["content"] = corrected(chapter["path"], chapter["content"])
+            chapter["content"] = with_field(corrected(chapter["path"], chapter["content"]))
     json.dump(book, sys.stdout)

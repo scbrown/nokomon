@@ -158,7 +158,7 @@ class QuestionTest(WithQuipu):
         )
         answers = {a["id"]: a for a in map(json.loads, done.stdout.splitlines())}
         self.assertEqual(sorted(answers), [1, 2, 3, 4, 5, 6], done.stderr)
-        self.assertEqual([tool["name"] for tool in answers[2]["result"]["tools"]], ["know_find", "know_ask", "know_questions"])
+        self.assertEqual([tool["name"] for tool in answers[2]["result"]["tools"]], ["know_find", "know_ask", "know_answer", "know_questions"])
         self.assertTrue(json.loads(answers[3]["result"]["content"][0]["text"])[0]["where"].startswith("art/pxl/characters/people.pxl:"))
         self.assertIn("creature:mossling", answers[4]["result"]["content"][0]["text"])
         self.assertTrue(answers[5]["result"]["isError"])

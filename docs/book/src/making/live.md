@@ -270,10 +270,11 @@ follow me", "where was the pond".
 - **Nothing is given away.** Every answer knows from which moment on it may be told. The pages under "This gives something
   away" are only used for what the save already knows; for everything else there is a hint, and the player decides whether to
   hear more.
-- **In three places:** in the book on the web as a question field; in the Field Journal of the game as "Ask"; and by
-  voice, when an agent is connected in the workshop.
-- **Without Quipu in the download.** The questions and answers are made from the graph when the game is built, as a small file.
-  Only the workshop and the book ask the graph itself.
+- **In three places:** in the [book on the web](../ask.md) as a question field; in the Field Journal of the game as
+  [Ask](field-journal.md#asking); and by voice, when an agent is connected in the workshop. The first two are there. For the third
+  there is the function that the workshop has to call, `Answers.answer(words, save)` in `tools/knowledge/players.py`.
+- **Without Quipu in the download.** The questions and answers are made from the graph's facts when the game is built, as a
+  small file of less than 100 kB. The book on the web has the same answers in its page and asks nobody else.
 - **Every answer names its page**, so that the book stays the one place where it is written. A question that finds no answer
   says so. It invents nothing.
 

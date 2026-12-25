@@ -14,7 +14,7 @@
 # the project and that folder is read or written, and no window is opened.
 #
 # Runs on Linux, and on Windows in Git Bash with the Windows editor of the same
-# release. There, check the project out with core.autocrlf=false. Needs Python 3.
+# release. There, check the project out with core.autocrlf=false. Needs Python 3.11.
 set -euo pipefail
 
 version=4.7.1
@@ -95,12 +95,15 @@ tools_are_good() {
 	(cd "$tools" && sha256sum --check >/dev/null 2>&1 <<<"$tool_sums")
 }
 
+# On Windows it may only be called python.
+python_here() {
+	if python3 --version >/dev/null 2>&1; then echo python3; else echo python; fi
+}
+
 # unpack ARCHIVE FOLDER FILE... puts files of a zip archive into the folder, without the
 # folders they have in the archive. Git Bash may have no unzip.
 unpack() {
-	local python=python3
-	"$python" --version >/dev/null 2>&1 || python=python
-	"$python" -c '
+	"$(python_here)" -c '
 import pathlib, shutil, sys, zipfile
 archive, folder, *names = sys.argv[1:]
 with zipfile.ZipFile(archive) as files:
@@ -159,6 +162,9 @@ run_godot() {
 	grep '^pack: ' "$log" || true
 	rm -f "$log"
 }
+
+echo "Making the answers of the journal from the book"
+"$(python_here)" tools/knowledge/nokomon-know answers
 
 echo "Importing the project"
 # In a fresh checkout Godot loads scripts and the theme before it has imported the

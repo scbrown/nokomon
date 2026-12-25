@@ -1,6 +1,7 @@
 # The book of the game
 
 [About this book](README.md)
+[Ask the book](ask.md)
 
 # Playing
 

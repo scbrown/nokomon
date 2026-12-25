@@ -22,4 +22,15 @@ Every creature has two pages, and they fill in different ways:
 Behind the creatures there are pages for places, for what you have decided, for what people say
 about it and for some other things. They say so when there is still nothing in them.
 
+## Asking
+
+![The last pages of the journal, with questions that fit the moment](../../../../design/verification/asking/questions-1280x720.png)
+
+*Ask* at the lower edge of the journal opens its last pages. There you find questions that fit the
+place and the moment, and a line for words of your own. You get a hint first, and more only when
+you want it. The answers come from this book. What your journal does not know yet it does not tell,
+and it says so when it knows no answer.
+
+The [same field](../ask.md) is in the book on the web.
+
 *Beyond the vision:* [why there is a journal](../beyond/bonds.md#the-field-journal).
