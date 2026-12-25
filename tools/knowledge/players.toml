@@ -443,10 +443,16 @@ at = "playing/controls.md#settings"
 lead = "On a phone"
 
 [[ask]]
+ask = "How do I sleep until the morning?"
+also = "skip night wait day time pass"
+at = "playing/day.md#the-day"
+lead = "A bed in the clinic"
+fits = ["night"]
+
+[[ask]]
 ask = "How long is a day?"
 also = "clock time minutes hour morning"
 at = "playing/day.md#the-day"
-fits = ["night"]
 
 [[ask]]
 ask = "Where are all the people?"
@@ -468,13 +474,6 @@ also = "often stop"
 at = "playing/day.md#the-day"
 lead = "It rains once a day"
 fits = ["rain"]
-
-[[ask]]
-ask = "How do I sleep until the morning?"
-also = "skip night wait day time pass"
-at = "playing/day.md#the-day"
-lead = "A bed in the clinic"
-fits = ["night"]
 
 [[ask]]
 ask = "What is the familiar?"

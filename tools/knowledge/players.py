@@ -32,6 +32,7 @@ WORTH = (1.0, 0.7, 0.4)
 CLOSE = 0.3
 # Whoever asks where wants to hear where: these words decide between two that are as good.
 KINDS = ("how", "where", "when", "why", "who", "what")
+SAME_KIND = 0.15
 # Below this the best answer is about something else, and nothing is said.
 SURE = 0.6
 NEVER = "never"
@@ -72,7 +73,7 @@ class Save:
         friends = (save.get("party") or []) + (save.get("sanctuary") or [])
         self.facts = {"journal_seen_ampust": "friends", "journal_friend_ampust": True, "journal_watched_ampust": True}
         for friend in friends:
-            for part in ("seen", "friend", "watched"):
+            for part in ("seen", "friend"):
                 self.facts[f"journal_{part}_{friend['species']}"] = True
         self.facts |= (save.get("world") or {}).get("facts") or {}
         self.items = {entry["item"] for entry in save.get("inventory") or [] if entry.get("quantity", 1) > 0}
@@ -334,7 +335,7 @@ def make(root=ROOT, found=None):
         first, *others = line.split()
         same |= {stem(other): stem(first) for other in others}
     return {
-        "say": rules["say"], "sure": SURE, "close": CLOSE, "kinds": list(KINDS), "worth": list(WORTH), "little": " ".join(little), "same": same,
+        "say": rules["say"], "sure": SURE, "close": CLOSE, "kinds": list(KINDS), "same_kind": SAME_KIND, "worth": list(WORTH), "little": " ".join(little), "same": same,
         "pages": titles, "ways": ways, "moments": moments,
         "pieces": pieces, "asks": asks,
     }
@@ -455,7 +456,7 @@ class Answers:
             if sure > 0:
                 title = self.titles[number]
                 close = sum(self.rare(word) for word in title if word in asked) / max(1, sum(map(self.rare, title)))
-                order = sure + self.made["close"] * close + (0.15 if kind and kind == self.kinds[number] else 0)
+                order = sure + self.made["close"] * close + (self.made["same_kind"] if kind and kind == self.kinds[number] else 0)
                 found.append((sure < self.made["sure"], -round(order, 6), number, sure))
         return [(sure, number) for _, _, number, sure in sorted(found)]
 
