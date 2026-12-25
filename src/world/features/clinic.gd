@@ -165,6 +165,27 @@ func _is_through_wall(place: Vector2) -> bool:
 	return ClinicInside.area_at(place) != ClinicInside.area_at(world.player.position)
 
 
+## The doctor, the bed, each guest, each heap of straw, the shelter and the doors each answer
+## for themselves.
+func answerer(player_position: Vector2) -> StringName:
+	match ClinicInside.area_at(player_position):
+		ClinicInside.Area.ROOM:
+			if ClinicInside.is_in(player_position, ClinicInside.DOCTOR_REACH):
+				return &"doctor"
+			if ClinicInside.is_in(player_position, ClinicInside.BED_REACH):
+				return &"bed"
+		ClinicInside.Area.SANCTUARY:
+			var guest := inside.guest_near(player_position)
+			if guest != null:
+				return StringName("guest %d" % guest.get_instance_id())
+			for index in ClinicInside.STRAW_REACH.size():
+				if ClinicInside.is_in(player_position, ClinicInside.STRAW_REACH[index]):
+					return StringName("straw %d" % index)
+			if ClinicInside.is_in(player_position, ClinicInside.SHELTER_REACH):
+				return &"shelter"
+	return &"door"
+
+
 func is_busy() -> bool:
 	return _is_fading
 

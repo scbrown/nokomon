@@ -385,6 +385,8 @@ func _test_other_ways() -> void:
 	await _physics(10)
 	_expect(tarry._rules.state == State.SLEEP and tarry._company == 0.0, "at night it sleeps on the coat")
 	_expect(_ears.sounds.count("world/dog_sigh") == 1, "and is heard to lie down: %s" % [_ears.sounds])
+	# Whoever has just talked answers again a moment later.
+	await _physics(ceili(ExplorationWorld.TALKED_SECONDS * 60))
 	await _press()
 	_expect(main.dialogue._message.text == Tarry.ASLEEP[0], "with its nose to the west")
 	await _talk()

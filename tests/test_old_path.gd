@@ -380,7 +380,7 @@ func _use(inside: Vector2) -> void:
 	main.world.player.position = FarmsLayout.at(inside)
 	await _physics(3)
 	# Whoever was asked last at this place answers again only a moment later.
-	if main.world._rests(main.world._talked_with, main.world._talked_mark):
+	if main.world._rests(main.world._talked_with, main.world._talked_id):
 		await _moment()
 	var has_mark := main.world.mark_place() != WorldFeature.NOBODY
 	await _press(KEY_F)
