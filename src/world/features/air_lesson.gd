@@ -123,7 +123,9 @@ func _physics_process(delta: float) -> void:
 	if int(_seconds * STEPS_PER_SECOND) != _step and WorldArt.is_near_view(self, FarmsLayout.at(SLOPE.get_center()), 300.0):
 		_step = int(_seconds * STEPS_PER_SECOND)
 		_grass.queue_redraw()
-	if not is_open() or not FarmsLayout.is_in(player.position, PLACE):
+	# A jump that has begun ends on the ground, even when the night has come meanwhile.
+	var is_in_the_air := _stage in [Stage.FLYING, Stage.FALLING]
+	if not (is_open() or is_in_the_air) or not FarmsLayout.is_in(player.position, PLACE):
 		_leave_off()
 		return
 	_teach(delta)

@@ -177,6 +177,10 @@ func _right_moments() -> void:
 		await _until(func() -> bool: return _lesson._stage == Lesson.Stage.READY and fposmod(_lesson._seconds, RisingAir.EVERY) < 1.0)
 		await _press(KEY_F)
 		_expect(_lesson._waits, "it waits for the grass")
+		if jump == 0:
+			# Night falls while it is in the air. It lands all the same, and the birds go to sleep.
+			await _until(func() -> bool: return _lesson._stage == Lesson.Stage.FLYING)
+			_at_time(WorldClock.NIGHT_STARTS - 0.1)
 		for step in 600:
 			await physics_frame
 			poses[String(_familiar.companion.animation).get_slice("_", 0)] = true
@@ -184,6 +188,8 @@ func _right_moments() -> void:
 			if _lesson._good > jump:
 				break
 		_expect(_lesson._good == jump + 1, "and is carried: %d" % _lesson._good)
+		if jump == 0:
+			_at_time(DAY)
 	_expect(_ears.heard("world/glide_carries") and not _ears.heard("world/glide_drops"), "one hears that the wind has it: %s" % [_ears.sounds])
 	_expect(poses.has("glide") and highest > 20.0, "it was in the air: %s, %d pixels" % [poses.keys(), highest])
 	_expect(_main.session.familiar.glides() and _saved(Familiar.GLIDE_FACT) == true, "it has learned to glide, and that is saved")
