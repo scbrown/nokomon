@@ -51,7 +51,9 @@ func _test_line() -> void:
 	main._close_inventory()
 	_expect(notice.text == "Satchel closed.", "something newer takes its place")
 	await create_timer(NoticeLine.SECONDS + 1.0).timeout
-	_expect(not notice.visible and notice.text.is_empty(), "it goes away: " + notice.text)
+	_expect(notice.visible and notice.text == hint, "the hint it pushed out comes back: " + notice.text)
+	await create_timer(NoticeLine.SECONDS + 1.0).timeout
+	_expect(not notice.visible and notice.text.is_empty(), "then it goes away: " + notice.text)
 
 	for seconds: float in [0.5, NoticeLine.SEEN_SECONDS + 0.5]:
 		notice.text = "You have won the battle."

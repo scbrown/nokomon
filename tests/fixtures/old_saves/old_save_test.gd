@@ -152,7 +152,7 @@ func _walk_to_town() -> void:
 		walker.hands.let_go()
 	_expect(await walker.hands.walk_to(TOWN, 24.0), "there is a way from %s to the town, not only to %s" % [place, world.player.position])
 	var beginning := Array(FamiliarFeature.FOUND + FamiliarFeature.about_first_friend(_main.session.party[0].nickname))
-	beginning.append(FamiliarFeature.COMES_DOWN)
+	beginning.append_array([FamiliarFeature.COMES_DOWN, FamiliarFeature.with_you(_main.session.party[0].nickname)])
 	_expect(not heard.any(func(line: String) -> bool: return line in beginning), "nobody hears the beginning again: %s" % [heard])
 	walker.free()
 

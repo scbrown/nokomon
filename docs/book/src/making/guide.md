@@ -44,7 +44,10 @@ steps follow [the play-through](story.md):
 
 "Ready" is `Readiness.of(party, world_state, encounter)` (`src/game/readiness.gd`) with
 the `ready_margin` of the encounter; `test_readiness.gd` compares it with real battles.
-The line for more friends tells where the nearest one is.
+The line for more friends tells where the nearest one is, by how it looks in its picture and
+by something that stands near its home: the green one by the signpost, the orange one west of
+the pool. `test_story_guide.gd` holds each line that sends somebody to a creature to a landmark
+near its spawn and to the colors of its picture.
 
 The first one that holds counts, but a calm guardian leads straight to the sluice.
 The pool may be left out (**Proposal**). The burrow, the stump, the moss, the shelter,
@@ -59,13 +62,18 @@ either decision. `test_story_guide.gd` knows act and place of every step.
 **From where one stands** (**Proposal**). At the farms the line at the top speaks only of what
 is there: of the steps in `StoryGuide.AT_THE_FARMS`, of Lambcap on the pasture for whoever
 looks for a friend, and of the hay instead of the clinic for the tired. About everything else it
-is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in the satchel or
-the pause menu, hears the whole goal everywhere.
+is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in the satchel,
+the pause menu or the questions of the field journal ("Where do I go next?", marked `goal` in
+`tools/knowledge/players.toml`), hears the whole goal everywhere.
 
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place, and only then
 the lines of `notice.add()` that wait, one after the other. News that was
-seen for two seconds does not come back after a talk, a hint does (**Proposal**).
+seen for two seconds does not come back after a talk, a hint does (**Proposal**). A hint
+that another line, such as "Satchel closed.", pushes out before its six seconds are over comes
+back after that line. And the same hint comes back once after `REMIND_SECONDS`, a minute of
+walking in which no line was shown: never more often, and never while a talk, the satchel or a
+battle covers the world, because only walking counts (**Proposal**).
 
 **The closing scene** (`src/world/features/closing.gd`) follows once the sluice has
 had its say after `water_goes_to` is set: the town, the pool, then the party by
