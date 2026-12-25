@@ -49,7 +49,7 @@ class Trouble(Exception):
 def quipu():
     program = os.environ.get("QUIPU") or shutil.which("quipu")
     if not program:
-        raise Trouble("the program quipu is missing: https://github.com/intigraph/quipu (or set QUIPU to its path)")
+        raise Trouble("the program quipu is missing: https://github.com/scbrown/quipu (or set QUIPU to its path)")
     return program
 
 
