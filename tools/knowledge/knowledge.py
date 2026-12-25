@@ -12,7 +12,6 @@ build/knowledge, which git leaves out, and is made from the project: never edit 
 """
 from collections import defaultdict
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import math
@@ -27,6 +26,11 @@ import tomllib
 import facts as maker
 
 HERE = Path(__file__).resolve().parent
+try:
+    import fcntl
+except ImportError:  # Windows. Two at once are rare there, and each can make its store anew.
+    fcntl = None
+
 ROOT = HERE.parents[1]
 # The same project gives the same bytes, so no clock may get into the store.
 WHEN = "2026-01-01T00:00:00Z"
@@ -159,7 +163,8 @@ class Knowledge:
     def _alone(self):
         self.folder.mkdir(parents=True, exist_ok=True)
         with open(self.folder / "lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            if fcntl:
+                fcntl.flock(lock, fcntl.LOCK_EX)
             yield
 
     def _look(self):

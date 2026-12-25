@@ -94,7 +94,7 @@ with "later" and "no" it says `says` and adds nothing. Over MCP this is `know_an
 moment on a part of a page may be told. It holds no answers. After a change of it or of a page:
 
 ```sh
-tools/knowledge/nokomon-know answers         # writes assets/gen/player_answers.json for the game
+tools/knowledge/nokomon-know answers         # writes assets/book/player_answers.json for the game
 python3 tests/test_player_answers.py         # the right pages, no secrets, and nothing forgotten
 ```
 

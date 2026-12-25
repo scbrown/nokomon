@@ -9,7 +9,7 @@ extends RefCounted
 
 enum Known { NO, LATER, YES }
 
-const FILE := "res://assets/gen/player_answers.json"
+const FILE := "res://assets/book/player_answers.json"
 ## So many questions are offered for one reason, and altogether.
 const FOR_A_REASON := 3
 const OFFERED := 9

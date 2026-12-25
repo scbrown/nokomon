@@ -1,7 +1,7 @@
 """What players ask, and what the book answers, without giving anything away. See README.md.
 
     make(root)       everything that the game needs to answer by itself
-    write(root)      puts it into assets/gen/player_answers.json
+    write(root)      puts it into assets/book/player_answers.json
     Answers(root)    answers from the pages as they are now
         .answer(words, save)     the words of the book, a hint first, or that it is not known
         .questions(save)         what may be asked with this save
@@ -22,7 +22,7 @@ import facts as maker
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-FILE = "assets/gen/player_answers.json"
+FILE = "assets/book/player_answers.json"
 BOOK = "docs/book/src/"
 # So long may a piece be. The first one is the hint, and a hint is short.
 SHORT = 170
@@ -386,6 +386,7 @@ def write(root=ROOT):
     file, text = Path(root) / FILE, text_of(make(root))
     if file.exists() and file.read_text(encoding="utf-8") == text:
         return False
+    file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(text, encoding="utf-8", newline="\n")
     return True
 
