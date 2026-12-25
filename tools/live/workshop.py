@@ -15,10 +15,10 @@ import base64
 from datetime import datetime, timezone
 import hmac
 import http.server
+import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import secrets
 import select
 import shlex
@@ -26,6 +26,7 @@ import shutil
 import socket
 import socketserver
 import sys
+import tempfile
 import threading
 import time
 from urllib.parse import unquote, urlsplit
@@ -91,11 +92,10 @@ def as_message(path, data):
         return None
     if path.endswith(".png"):
         return {"do": "picture", "path": where, "png": base64.b64encode(data).decode()}
-    if path.endswith(".gd"):
-        return {"do": "code", "path": where, "source": data.decode()}
     if path.startswith("assets/sound/"):
         return {"do": "sound", "path": where, "bytes": base64.b64encode(data).decode()}
-    return {"do": "text", "path": where, "text": data.decode()}
+    # Scripts, and the generated texts: SpriteFrames and the points for hats.
+    return {"do": "code", "path": where, "source": data.decode()}
 
 
 class Game:
@@ -229,8 +229,9 @@ class Room:
             game.take_answer(message)
         elif "trouble" in message:
             self.trouble = [*self.trouble, {"game": game.number, "at": time.time(), **message["trouble"]}][-20:]
-        elif "said" in message:
-            threading.Thread(target=self._heard, args=(game, message["said"]), daemon=True).start()
+        elif isinstance(message.get("said"), dict):
+            # The picture and the state stand beside what was said.
+            threading.Thread(target=self._heard, args=(game, message | message["said"]), daemon=True).start()
 
     def _heard(self, game, said):
         words = str(said.get("words") or "").strip()
@@ -243,7 +244,7 @@ class Room:
             except Exception as error:  # Whatever happens to the ears, the game goes on.
                 print(f"the ears failed: {type(error).__name__}", file=sys.stderr)
                 words = ""
-            game.ask({"do": "heard", "words": words})
+            game.ask({"do": "say", "of": "you", "words": words, "ogg": ""})
         if not words:
             return
         self.spoke_last, self.last_words = game.number, words
@@ -426,9 +427,9 @@ class Room:
             # The game goes back by itself if an error follows, and tells of it.
             while time.time() - since < CODE_SECONDS:
                 for trouble in self.trouble:
-                    if trouble["at"] >= since and trouble.get("path", "").removeprefix("res://") == file:
-                        raise Refusal(f"line {trouble.get('line')}: {trouble.get('text')}. The game went back to the code before; "
-                                      f"your {file} is still in the checkout and is no change yet")
+                    if trouble["at"] >= since and trouble.get("back") and trouble.get("path", "").removeprefix("res://") == file:
+                        raise Refusal(f"line {trouble.get('line')}: {trouble.get('text')} "
+                                      f"Your {file} is still in the checkout and is no change yet")
                 time.sleep(0.1)
             commit = self.checkout.commit([file], f"code: change {Path(file).stem}")
             change = self._add(kind, file, commit, f"`{file}`", shows=[file])
@@ -463,9 +464,10 @@ class Room:
             sides = [[{"do": "set", "path": f"res://{change['file']}", "property": change["property"], "value": change[side]}]
                      for side in ("was", "value")]
         else:
-            sides = [[message for path in change["shows"] if (message := as_message(path, self.checkout.text_at(commit, path)))]
+            sides = [[as_message(path, self.checkout.text_at(commit, path)) for path in change["shows"]]
                      for commit in (f"{change['commit']}^", change["commit"])]
-        self._asked(game, {"do": "compare", "changes": [{"before": sides[0], "after": sides[1]}]})
+        both = [{"before": before, "after": after} for before, after in zip(*sides) if before and after]
+        self._asked(game, {"do": "compare", "changes": both})
         return Answer(f"the player compares change {change['number']}", game=game.number, change=change["number"])
 
     def _add(self, kind, file, commit, about, shows=(), **more):
@@ -714,45 +716,40 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
     def __init__(self, address, room, gate, token, build, link=HERE / "game"):
         self.room, self.gate, self.token = room, gate, token
-        self.build, self.link = Path(build).resolve() if build else None, Path(link)
+        self.build = Path(build).resolve() if build else None
+        self.link = load_part(Path(link) / "add_to_build.py")
+        self.added = {}  # what the page of a game gets besides the build: name -> bytes
         super().__init__(address, Handler)
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):
             super().handle_error(request, client_address)
 
-    def link_files(self):
-        """The files of the link, by the names that the game gets them under."""
-        return {path.relative_to(self.link).as_posix(): path for path in sorted(self.link.rglob("*"))
-                if path.is_file() and not path.name.startswith(".") and path.suffix not in (".md", ".uid", ".import", ".py")}
+    def page(self):
+        """The page of the build with the link added. The build itself is not changed."""
+        html = (self.build / "index.html").read_text(encoding="utf-8")
+        if not self.link:
+            raise Refusal("tools/live/game/add_to_build.py is not there, so the game cannot be linked")
+        # With the code of the checkout, so that a page that is loaded again begins with the open changes.
+        checkout = self.room.checkout
+        with tempfile.TemporaryDirectory(prefix="nokomon-live-") as folder:
+            checkout.copy_of(["src", "project.godot"], folder)  # without what somebody is just writing
+            self.added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", self.room.base))
+        return self.link.page(html, list(self.added), prefix="/live/")
 
 
-# Goes to the top of the page. Every way to start the engine passes here, so the page of the
-# project and the public one both work, and the build stays as it is.
-ADD_LINK = """<script>
-(() => {
-  const files = %s;
-  let engine;
-  Object.defineProperty(window, 'Engine', {
-    configurable: true,
-    get: () => engine,
-    set: (made) => {
-      engine = made;
-      const start = made.prototype.startGame;
-      made.prototype.startGame = async function (...given) {
-        for (const file of files) await this.preloadFile(`live/${file}`, `/${file}`);
-        return start.apply(this, given);
-      };
-    },
-  });
-})();
-</script>
-"""
-
-
-def override(address):
-    """What adds the link to the game from outside. The link reads the address of the workshop from it."""
-    return f'[autoload]\nLiveLink="*/live_link.gd"\n[live]\naddress="{address}"\n'
+def load_part(path):
+    """A Python file beside this one, which another part of the workshop brings, or None."""
+    if not path.is_file():
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        part = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(part)
+        return part
+    except Exception as error:  # Without it everything else still works.
+        print(f"{path.name} cannot be used: {error!r}", file=sys.stderr)
+        return None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -771,22 +768,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _own_address(self):
-        host = self.headers.get("Host", "")
-        return host if re.fullmatch(r"[\w.-]+(:\d+)?|\[[\da-fA-F:]+\](:\d+)?", host) else f"127.0.0.1:{self.server.server_port}"
-
     def do_GET(self):
         path = unquote(urlsplit(self.path).path).lstrip("/")
         if self.headers.get("Upgrade", "").lower() == "websocket":
             self._game()
         elif path in ("", "index.html"):
             self._page()
-        elif path == "live/override.cfg":
-            safe = "wss" if self.headers.get("X-Forwarded-Proto") == "https" else "ws"
-            self._send(override(f"{safe}://{self._own_address()}/").encode(), "text/plain")
         elif path.startswith("live/"):
-            file = self.server.link_files().get(path.removeprefix("live/"))
-            self._send(file.read_bytes(), "text/plain") if file else self.send_error(404)
+            added = self.server.added.get(path.removeprefix("live/"))
+            self._send(added, "application/octet-stream") if added is not None else self.send_error(404)
         else:
             file = (self.server.build / path).resolve() if self.server.build else None
             if not file or not file.is_relative_to(self.server.build) or not file.is_file():
@@ -795,17 +785,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send(file.read_bytes(), "application/wasm" if file.suffix == ".wasm" else self.guess_type(file.name))
 
     def _page(self):
-        page = self.server.build / "index.html" if self.server.build else None
-        if not page or not page.is_file():
+        if not self.server.build:
             self._send(b"The workshop is at work, but it was given no web build.", "text/plain", 404)
             return
-        text = page.read_text(encoding="utf-8")
-        added = ADD_LINK % json.dumps(["override.cfg", *self.server.link_files()])
-        text, count = re.subn(r"<head[^>]*>", lambda head: head[0] + "\n" + added, text, count=1)
-        if not count:
-            self.send_error(500, "index.html has no head")
-            return
-        self._send(text.encode(), "text/html; charset=utf-8")
+        try:
+            self._send(self.server.page().encode(), "text/html; charset=utf-8")
+        except (Refusal, ValueError) as error:
+            self._send(str(error).encode(), "text/plain; charset=utf-8", 500)
 
     # --- Games ---
 
@@ -896,18 +882,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return False
 
 
-def load_voice():
-    """tools/live/voice.py, if it is there: ears(sound, kind) -> words, mouth(words) -> ogg or None."""
-    if not (HERE / "voice.py").is_file():
-        return None
-    try:
-        import voice
-        return voice
-    except Exception as error:  # Without a voice everything else still works.
-        print(f"voice.py cannot be used: {error}", file=sys.stderr)
-        return None
-
-
 def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", **more):
     home = Path(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -938,7 +912,7 @@ def main():
         parser.error(f"there is no index.html in {options.build}; run scripts/build_game.sh web")
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
-    room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_voice(), godot=options.godot)
+    room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
     server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network else "127.0.0.1")
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
     print(f"Code for a device:   {server.gate.code}")

@@ -93,7 +93,7 @@ def make_project(folder, pxl):
     """The small project with everything drawn, in git, with an origin beside it."""
     project = Path(folder) / "project"
     files = {f"art/pxl/{file}": text for file, text in SOURCES.items()} | {
-        "pxl.toml": TOML, "VISION.md": "A small game.\n", "src/data/creature.gd": CREATURE,
+        "pxl.toml": TOML, "project.godot": "[autoload]\n", "VISION.md": "A small game.\n", "src/data/creature.gd": CREATURE,
         "src/data/creatures/puddle.tres": PUDDLE, "src/world/rain.gd": "extends Node\n\n## How many drops fall.\nconst DROPS := 40\n",
         "tests/test_nothing.py": "print('puddle is well')\n",
     }
@@ -215,8 +215,8 @@ class SmallGame:
         return told
 
     def say(self, words):
-        self.send({"said": {"words": words, "png": sockets.base64.b64encode(pixels.write(1, 1, [b"\7\7\7\xff"])).decode(),
-                            "state": {"place": "pool"}}})
+        self.send({"said": {"words": words}, "png": sockets.base64.b64encode(pixels.write(1, 1, [b"\7\7\7\xff"])).decode(),
+                   "state": {"place": "pool"}})
 
     def close(self):
         if self.is_open:

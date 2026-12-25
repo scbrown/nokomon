@@ -63,8 +63,9 @@ class WorkshopCase(unittest.TestCase):
         (build / "index.wasm").write_bytes(b"\0asm")
         link = self.work / "link"
         link.mkdir()
-        (link / "live_link.gd").write_text("extends Node\n")
-        (link / "README.md").write_text("not for the game\n")
+        (link / "add_to_build.py").write_text(
+            "def files(project, commit):\n    return {'live_link.gd': b'extends Node', 'code.txt': (project / 'src/world/rain.gd').read_bytes()}\n"
+            "def page(html, names, prefix):\n    return html.replace('<script', ''.join(f'<!--{prefix}{name}-->' for name in names) + '<script')\n")
         self.requests = []
         self.open_room()
         self.server = workshop.make_server(self.room, build, port=0, link=link)
@@ -383,7 +384,7 @@ class Games(WorkshopCase):
         game.refuses["code"] = "line 4: something is missing"
         self.assertIn("line 4", self.door("code", "rain", code=1)["why"])
         game.refuses.clear()
-        timer = threading.Timer(0.2, lambda: game.send({"trouble": {"text": "Division by zero", "path": f"res://{file}", "line": 9}}))
+        timer = threading.Timer(0.2, lambda: game.send({"trouble": {"text": "Division by zero", "path": f"res://{file}", "line": 9, "back": True}}))
         threading.Thread(target=lambda: (game.wait(lambda told: len(told) > 1), timer.start()), daemon=True).start()
         self.assertIn("line 9: Division by zero", self.door("code", "rain", code=1)["why"])
         self.assertEqual(self.room.changes, [])
@@ -401,7 +402,7 @@ class Games(WorkshopCase):
         self.assertEqual({key: game.told[-2][key] for key in ("do", "place", "hour", "rain")}, {"do": "go", "place": "farms", "hour": 18.5, "rain": True})
         self.do("set", file="puddle", property="attack", value="3")
         self.door("compare")
-        self.assertEqual([side[0]["value"] for side in game.told[-1]["changes"][0].values()], [10, 3])
+        self.assertEqual([side["value"] for side in game.told[-1]["changes"][0].values()], [10, 3])
         game.refuses["go"] = "there is no such place"
         self.assertIn("no such place", self.door("go", "moon", code=1)["why"])
         found = self.door("find", "how", "many", "drops")["found"]
@@ -420,8 +421,8 @@ class Games(WorkshopCase):
                 return b"OggS" + words.encode() if words != "still" else None
 
         self.room.voice, game = Voice, self.joined()
-        game.send({"said": {"sound": base64.b64encode(b"hum").decode(), "kind": "audio/webm", "png": "", "state": {}}})
-        game.send({"said": {"sound": base64.b64encode(b"12345").decode(), "kind": "audio/webm", "png": "", "state": {}}})
+        game.send({"said": {"sound": base64.b64encode(b"hum").decode(), "kind": "audio/webm"}, "png": "", "state": {}})
+        game.send({"said": {"sound": base64.b64encode(b"12345").decode(), "kind": "audio/webm"}, "png": "", "state": {}})
         self.assertEqual(self.do("listen", wait=20).data["said"], "5 bytes of audio/webm")
         game.wait(lambda told: len(told) == 2)
         self.assertEqual({message["words"] for message in game.take()}, {"", "5 bytes of audio/webm"})
@@ -486,15 +487,14 @@ class Server(WorkshopCase):
                 return error.code, error.read().decode()
 
     def test_the_page_has_the_link_and_the_build_does_not(self):
+        self.change("src/world/rain.gd", "40", "broken")
         build = (self.work / "build/index.html").read_text()
         status, page = self.get("/")
         self.assertEqual(status, 200)
-        self.assertIn('["override.cfg", "live_link.gd"]', page)
-        self.assertLess(page.index("'Engine'"), page.index("index.js"), "before the engine is loaded")
+        self.assertEqual(page, build.replace("<script", "<!--/live/live_link.gd--><!--/live/code.txt--><script"))
         self.assertEqual((self.work / "build/index.html").read_text(), build)
-        self.assertIn(f'address="ws://127.0.0.1:{self.port}/"', self.get("/live/override.cfg")[1])
-        self.assertIn('address="wss://game.example/"', self.get("/live/override.cfg", {"Host": "game.example", "X-Forwarded-Proto": "https"})[1])
-        self.assertEqual(self.get("/live/live_link.gd"), (200, "extends Node\n"))
+        self.assertEqual(self.get("/live/live_link.gd"), (200, "extends Node"))
+        self.assertIn("DROPS := 40", self.get("/live/code.txt")[1], "the code comes from the checkout, without what is no change yet")
         self.assertEqual(self.get("/index.wasm")[0], 200)
         for path in ("/live/README.md", "/../home/token", "/%2e%2e/home/token", "/live/../../home/token", "/nothing"):
             self.assertEqual(self.get(path)[0], 404, path)

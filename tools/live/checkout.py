@@ -1,8 +1,10 @@
 """The checkout of the workshop: a git worktree on a branch of its own, one commit for each change."""
+import io
 import os
 from pathlib import Path
 import re
 import subprocess
+import tarfile
 
 GEN = "assets/gen/"
 NOBODY = ("-c", "user.name=Nokomon workshop", "-c", "user.email=workshop@localhost")
@@ -113,6 +115,12 @@ class Checkout:
             raise GitError(f"another change touches the same place in {', '.join(sorted(set(meet)))}")
         paths = self.git("diff", "--name-only", "--no-renames", "-z", "HEAD", tree).split("\0")
         return {path: self.text_at(tree, path) for path in paths if path}
+
+    def copy_of(self, paths, folder):
+        """Write these paths, as they were committed last, into a folder."""
+        packed = self.git("archive", "--format=tar", "HEAD", "--", *paths, raw=True)
+        with tarfile.open(fileobj=io.BytesIO(packed)) as files:
+            files.extractall(folder, filter="data")
 
     def repository(self):
         """"owner/name" on GitHub, or None."""
