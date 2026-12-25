@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"brackenewt"
 species_name = "Brackenewt"
 species_text = "It keeps one pool all its life and knows every stone in it. When the pool chokes, so does the newt."
+first_sight = "It knows every stone in this pool. Your boots are new here, and it watches them."
 habits = "Shy. It dives when you hurry and comes up again when you stand still."
 diet = "Clear water wins it over, not food. It eats water fleas."
 affinity = &"Water"

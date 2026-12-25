@@ -23,6 +23,7 @@ script = ExtResource("1")
 id = &"antlermoth"
 species_name = "Antlermoth"
 species_text = "It drank from the spring before anyone had named it. It feels boots on the roots the way others hear a knock."
+first_sight = "It has felt every one of your steps through the roots, and waited for the last."
 habits = "Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard."
 diet = "Nobody has seen it eat. It drinks from the spring."
 affinity = &"Mystic"

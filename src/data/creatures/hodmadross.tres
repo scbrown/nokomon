@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"hodmadross"
 species_name = "Hodmadross"
 species_text = "It drinks where slag runs into the water, and keeps what it drinks. Each whorl of its shell is a year of that, turned to glass."
+first_sight = "It takes in the foul water and keeps it. You can count the years on its shell."
 habits = "Slow, and shy of quick steps. By day it is shut, unless it is wet out."
 diet = "Foul water. Food does not win it over."
 face = Vector2i(11, 15)

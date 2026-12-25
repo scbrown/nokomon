@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"frazel"
 species_name = "Frazel"
 species_text = "A stoat that hunts under the ice. The needles in its coat keep everything cold that it lies on."
+first_sight = "Frost grows on the floor around it. It looks at your warm hands, and not kindly."
 habits = "Warmth makes it faint. At night it goes about."
 diet = "It eats small fish, frozen ones too. Food does not win it over."
 face = Vector2i(9, 7)

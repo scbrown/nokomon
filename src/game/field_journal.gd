@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Something new was written down, in words for the player.
 signal noted(line: String)
+## One of this species is seen close by for the first time in this game.
+signal sighted(species: StringName)
 
 const ITEM := &"field_journal"
 
@@ -21,6 +23,9 @@ const FOUGHT := "journal_fought_"
 ## Seconds of walking together, at most TRAVEL_SECONDS.
 const TRAVELLED := "journal_travelled_"
 const SHELTERED := "journal_sheltered_"
+## One was seen close by, and the storyteller has said a line about it. A species can be in the
+## journal without that, from a battle or because a friend has grown into it.
+const SIGHTED := "journal_sighted_"
 ## And one of HOURS between the two, such as journal_hours_asleep_mossling.
 const HOURS_SEEN := "journal_hours_%s_"
 
@@ -127,6 +132,10 @@ func _init(world_state: WorldState) -> void:
 
 func has_seen(species: StringName) -> bool:
 	return not str(_fact(SEEN, species, "")).is_empty()
+
+
+func has_sighted(species: StringName) -> bool:
+	return _fact(SIGHTED, species, false) == true
 
 
 func has_met(species: StringName) -> bool:
@@ -299,6 +308,21 @@ func note_seen(species: StringName, place: String) -> void:
 	if not has_seen(species):
 		_facts.set_fact(SEEN + species, place)
 		noted.emit("New in your Field Journal: %s." % _name(species))
+	note_sighted(species)
+
+
+## One is close by, whether the journal knows it already or not.
+func note_sighted(species: StringName) -> void:
+	if not has_sighted(species):
+		_facts.set_fact(SIGHTED + species, true)
+		sighted.emit(species)
+
+
+## For a save from before anything was said about them: whoever is in the journal is known.
+func forget_first_sights() -> void:
+	for species in pages():
+		if has_seen(species.id):
+			_facts.set_fact(SIGHTED + species.id, true)
 
 
 ## `way` is a key of WAYS. Only the first meeting counts.

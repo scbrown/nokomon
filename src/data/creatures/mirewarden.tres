@@ -23,6 +23,7 @@ script = ExtResource("1")
 id = &"mirewarden"
 species_name = "Mirewarden"
 species_text = "It has outlived the maps of its own marsh. Streams bend to pass the place where it lies."
+first_sight = "It has lain here for so long that the reeds lean on it. Some of them are its own."
 habits = "Calm. It lies on the bank for so long that reeds lean on it."
 diet = "It eats leaves and eels, and refuses every treat."
 affinity = &"Water"

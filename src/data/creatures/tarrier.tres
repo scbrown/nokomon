@@ -24,6 +24,7 @@ script = ExtResource("1")
 id = &"tarrier"
 species_name = "Tarrier"
 species_text = "A small rough dog that was told to stay. No enchantment fools its nose."
+first_sight = "It has gone over you with its nose, once, and back to what it was doing."
 habits = "By day it has work. In the evening it sits by the rails. It knows who comes back."
 diet = "It eats rats, and what people put down for it. Food does not win it over."
 face = Vector2i(9, 9)
