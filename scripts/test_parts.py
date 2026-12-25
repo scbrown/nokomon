@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Divide the test files into parts that take about the same time.
 
-    scripts/test_parts.py part 2/6        the files of part 2 of 6, one per line
+    scripts/test_parts.py part 2/8        the files of part 2 of 8, one per line
     scripts/test_parts.py list            every test file
     scripts/test_parts.py record LOG...   write tests/durations.txt from test logs
 
-tests/durations.txt holds the seconds each file took on CI. A Godot test runs
-beside three others, so it costs a quarter of its time; a Python test runs alone.
-The files go from the longest to the shortest, each into the part that has the
-least so far. A file that is not in tests/durations.txt yet costs as much as the
+tests/durations.txt holds the seconds each file took on CI, the average of the
+logs it was recorded from. A Godot test runs beside three others, so it costs a
+quarter of its time; a Python test runs alone. The files go from the longest to
+the shortest, each into the part that has the least so far, and a part lists
+its longest file first, so that it also starts first. A file that is not in tests/durations.txt yet costs as much as the
 average file of its kind, so a new test finds a part by itself; record the times
 again now and then to keep the parts even.
 """
@@ -63,7 +64,7 @@ def parts(files, durations, count):
         least = min(range(count), key=lambda i: (loads[i], i))
         loads[least] += weight
         result[least].append(name)
-    return [sorted(files_of_part) for files_of_part in result]
+    return result
 
 
 def parse_part(text):
@@ -77,12 +78,13 @@ def parse_part(text):
 
 
 def record(logs, path=DURATIONS):
-    durations = {}
+    seen = {}
     for log in logs:
         for line in Path(log).read_text(errors="replace").splitlines():
             match = RESULT.search(line)
             if match:
-                durations[match[1]] = float(match[2])
+                seen.setdefault(match[1], []).append(float(match[2]))
+    durations = {name: sum(times) / len(times) for name, times in seen.items()}
     lines = ["# Seconds each test file took on CI; scripts/test_parts.py record writes it."]
     lines += [f"{durations[name]:.1f} {name}" for name in sorted(durations)]
     path.write_text("\n".join(lines) + "\n")

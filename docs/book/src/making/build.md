@@ -20,8 +20,8 @@ The script imports the project first, so it works on a fresh checkout. Last it r
 `tests/test_*.py`, which need only Python. CI runs
 it on every pull request with the official Godot 4.7.1 Linux build.
 
-CI runs the tests in six parts at the same time: `scripts/run_godot_tests.sh --part 2/6 godot`
-runs the second. `scripts/test_parts.py` divides the files by the seconds each took, which
+CI runs the tests in eight parts at the same time: `scripts/run_godot_tests.sh --part 2/8 godot`
+runs the second. `scripts/test_parts.py` divides the files by the seconds each took on average, which
 `tests/durations.txt` keeps; a new test finds a part by itself. The log gives the seconds of
 every file and the ten slowest at the end; `scripts/test_parts.py record` reads them from
 saved logs into `tests/durations.txt`.

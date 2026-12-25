@@ -4,7 +4,7 @@
 # Usage: scripts/run_godot_tests.sh [--part K/N] [path/to/godot]
 #   GODOT=/path/to/godot scripts/run_godot_tests.sh
 #
-# --part 2/6 runs only the second of six parts; scripts/test_parts.py divides
+# --part 2/8 runs only the second of eight parts; scripts/test_parts.py divides
 # the files by the seconds they took on CI, and all parts together are every
 # test file once. Without it every file runs.
 #

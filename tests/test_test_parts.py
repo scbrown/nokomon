@@ -38,6 +38,13 @@ class Parts(unittest.TestCase):
             self.assertEqual(sorted(listed), files)
             self.assertEqual(len(listed), len(files))
 
+    def test_a_part_starts_with_its_longest_file(self):
+        files = test_parts.test_files()
+        durations = test_parts.read_durations()
+        weights = test_parts.weights(files, durations)
+        for part in test_parts.parts(files, durations, 8):
+            self.assertEqual([weights[n] for n in part], sorted((weights[n] for n in part), reverse=True))
+
     def test_a_new_file_finds_a_part(self):
         files = test_parts.test_files() + ["tests/test_zz_new.gd", "tests/test_zz_new.py"]
         parts = test_parts.parts(files, test_parts.read_durations(), 6)
