@@ -89,6 +89,30 @@ class WhatIsFetched(unittest.TestCase):
             self.assertTrue(folder.is_relative_to(tools), system)
 
 
+    def test_the_build_script_says_at_once_that_a_mac_builds_with_start(self):
+        # Its tools are those of Linux. On a Mac it would fetch 1.3 GB and then could not run them.
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "uname").write_text("#!/bin/sh\necho Darwin\n")
+            (Path(folder) / "uname").chmod(0o755)
+            told = os.environ | {"PATH": folder + os.pathsep + os.environ["PATH"], "NOKOMON_BUILD_TOOLS": folder}
+            done = subprocess.run(["bash", str(ROOT / "scripts/build_game.sh"), "web"], env=told, capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 2, done.stderr)
+            self.assertIn("tools/live/nokomon-live start", done.stderr)
+            self.assertEqual(sorted(os.listdir(folder)), ["uname"])
+
+
+class Stopping(unittest.TestCase):
+    def test_a_workshop_that_does_not_end_after_ctrl_c_is_told_to(self):
+        # A workshop that misses Ctrl+C, as one started in the background does, may not leave a traceback behind.
+        workshop = subprocess.Popen([sys.executable, "-c", "import signal, time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(60)"])
+        try:
+            start.close(workshop, 0.5)
+            self.assertIsNotNone(workshop.poll())
+        finally:
+            workshop.kill()
+            workshop.wait()
+
+
 class Fetching(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
