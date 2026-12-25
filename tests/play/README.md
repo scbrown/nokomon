@@ -102,6 +102,14 @@ Its `log.txt` says at which second of play what was pressed and which words came
 lists of [the first ten minutes](../../design/verification/first-ten-minutes/README.md)
 are examples. The same list gives the same game, so it can be played again after a change.
 
+## On GitHub
+
+After every push to `main` that changes the game, `.github/workflows/story-play.yml`
+plays the whole story in the web and the Linux build, each on a machine of its own.
+[The book](../../docs/book/src/making/proof.md#the-whole-story-played-on-github) says where
+to find the report, the pictures and the summary. `summary.py` writes that summary from
+`report.json`.
+
 ## On Windows
 
 The game needs the desktop for its window, so it is played by itself, and nobody may touch

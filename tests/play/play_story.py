@@ -33,7 +33,8 @@ and looks who stands at the mill. "paths" begins with a save after the story and
 the three answers to the old path at the farms, which "all" plays, too.
 
 --break STEP drops every key during that step. The step has to be reported as
-failed; this shows that the report is not simply always content.
+failed; this shows that the report is not simply always content. A name that is no
+step ends with an error before anything is built or played, and names the steps.
 
 --gamepad plays with the buttons and the stick of a gamepad alone, --touch with taps on
 the screen alone, and --size gives the window another size than 1280x720, such as the
@@ -52,6 +53,7 @@ import base64
 import ctypes
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -126,6 +128,19 @@ TITLES = {
 
 # The answers to the old path, each with where the water went before it.
 ANSWERS = {"through": "town", "around": "town", "lane": "pool"}
+
+
+def step_names():
+    """Every step that story.gd can play, in any way: what --break may name."""
+    text = (PLAYER / "story.gd").read_text(encoding="utf-8")
+    names = set(re.findall(r'_step\("(\w+)"', text))
+    # The steps after the water decision carry the answer in their names, as does the restart.
+    for answer in ANSWERS:
+        names.update("%s_%s" % (answer, name) for name in re.findall(r'_step\(id\.call\("(\w+)"\)', text))
+        names.add("kept_" + answer)
+    names.add("kept")
+    return names
+
 
 # A browser hands out frames at the pace of the display. This hands out the next
 # one as soon as the last is done.
@@ -485,6 +500,8 @@ def main():
     parser.add_argument("--touch", action="store_true", help="play with fingers on the screen instead of the keys")
     parser.add_argument("--size", metavar="WIDTHxHEIGHT", help="of the window, default 1280x720")
     options = parser.parse_args()
+    if options.broken and options.broken not in step_names():
+        parser.error("--break %s is no step; the steps are: %s" % (options.broken, ", ".join(sorted(step_names()))))
     if options.gamepad and options.touch:
         parser.error("either a gamepad or fingers")
     if options.size:

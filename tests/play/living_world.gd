@@ -15,6 +15,8 @@ const AirLesson := preload("res://src/world/features/air_lesson.gd")
 const Boulder := preload("res://src/world/features/boulder.gd")
 const NurseLog := preload("res://src/world/features/nurse_log.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
+## Seconds from the moment the player sees to the key: the wait, and more than a frame.
+const JUMP_LATER := 0.6
 
 const PIECE := &"railway_spectacles"
 const SNAIL_NAME := "Quill"
@@ -281,8 +283,10 @@ func learn_to_glide() -> String:
 
 func _jump(lesson: Node, is_in_time: bool) -> String:
 	var hands = player.hands
+	# The key comes a moment later. By then the gust must not have ended, or begun.
 	var is_the_moment := func() -> bool:
-		return lesson._stage == AirLesson.Stage.READY and RisingAir.carries(lesson._seconds) == is_in_time
+		return lesson._stage == AirLesson.Stage.READY and RisingAir.carries(lesson._seconds) == is_in_time \
+				and RisingAir.carries(lesson._seconds + JUMP_LATER) == is_in_time
 	if not await _wait_there(is_the_moment, 30.0):
 		return "the familiar does not get ready"
 	await hands.wait(0.3)

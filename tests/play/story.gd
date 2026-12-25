@@ -1879,8 +1879,11 @@ func _hear_town_after(goes: String) -> String:
 		if not await _use_person(town, id, town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
-		# Whoever has something for a friend gives it first, and talks the next time.
-		if not town.PATH_LINES[id][goes] in words and await _use_person(town, id, town.REACH):
+		# Whoever has something for a friend gives it first, and talks the next time. So does
+		# whoever keeps silent the first time, and somebody nearer may answer in between.
+		for attempt in 2:
+			if town.PATH_LINES[id][goes] in words or not await _use_person(town, id, town.REACH):
+				break
 			words = await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]
@@ -1915,11 +1918,26 @@ func _battle_corin_again(goes: String) -> String:
 	if not await _rest():
 		return "cannot rest"
 	var count: int = player.battles.size()
-	hands.answers = [Rival.ANSWERS[1], "Become a"]
-	if not await hands.use(_person("Rival"), Rival.REACH):
+	# Below him lies the burrow, which answers from farther away. So from above first.
+	var corin := _person("Rival")
+	var is_met := false
+	for side: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+		hands.answers = [Rival.ANSWERS[1], "Become a"]
+		var spot := corin + side * Rival.REACH * 0.5
+		if hands.finder.is_solid(spot) or not await hands.walk_to(spot, 8.0):
+			continue
+		if not await hands.until(hands.sees_mark, 0.2):
+			continue
+		await hands.press(KEY_F)
+		if not await hands.until(func() -> bool: return not hands.is_free(), 0.5):
+			continue
+		is_met = true
+		await player.take("meeting")
+		await hands.finish_talking(900.0)
+		if player.battles.size() > count:
+			break
+	if not is_met:
 		return "Corin does not answer"
-	await player.take("meeting")
-	await hands.finish_talking(900.0)
 	if player.battles.size() == count:
 		return "there was no battle"
 	# After a defeat this leads out of the clinic, where the game would save another place.

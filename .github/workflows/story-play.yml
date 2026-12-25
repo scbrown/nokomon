@@ -1,0 +1,91 @@
+name: Story play
+
+# Builds the web and the Linux game as scripts/build_game.sh does, without a sound pack,
+# and lets tests/play/play_story.py play the whole story in each, at the same time on two
+# machines. After a push to main that changes the game, and by hand on any branch.
+# A running play of a branch finishes; of the runs waiting behind it only the newest stays.
+#
+# The report, a handful of pictures and the log are kept for seven days, the game is not.
+# The summary of the run says how many steps were done, how long it took, and which step
+# failed first, with the name of its picture. tests/play/README.md says more.
+#
+# The runners have no graphics card and no sound: the game is drawn in software, on a
+# virtual display for Linux and in headless Chrome for the web.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!design/**"
+      - "!art/**"
+      - "!workbench/**"
+      - "!.github/**"
+      - ".github/workflows/story-play.yml"
+      - "!AGENTS.md"
+      - "!CLAUDE.md"
+      - "!README.md"
+      - "!ROADMAP.md"
+  workflow_dispatch:
+    inputs:
+      break:
+        description: A step during which no key arrives, to see the play fail (empty for none)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: story-play-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  play:
+    name: play the ${{ matrix.build }} build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [web, linux]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the virtual display
+        if: matrix.build == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xdotool libgl1-mesa-dri
+      - name: Build the game
+        run: scripts/build_game.sh "${{ matrix.build }}"
+      - name: Play the story
+        env:
+          BUILD: ${{ matrix.build }}
+          BROKEN: ${{ inputs.break }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/story"
+          python3 tests/play/play_story.py "$BUILD" --no-build --report "$RUNNER_TEMP/story" \
+            ${BROKEN:+--break "$BROKEN"} 2>&1 | tee "$RUNNER_TEMP/story/log.txt"
+      - name: Say how it went
+        if: always()
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          python3 tests/play/summary.py "$RUNNER_TEMP/story" "$BUILD" "$RUNNER_TEMP/story/pictures" >> "$GITHUB_STEP_SUMMARY" || true
+      # Only the report, some pictures and the log. The game itself stays on the runner.
+      - name: Keep the report, some pictures and the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: story-${{ matrix.build }}
+          path: |
+            ${{ runner.temp }}/story/pictures/*.png
+            ${{ runner.temp }}/story/report.md
+            ${{ runner.temp }}/story/report.json
+            ${{ runner.temp }}/story/log.txt
+          if-no-files-found: ignore
+          retention-days: 7
