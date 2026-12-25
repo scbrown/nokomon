@@ -99,6 +99,12 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return WorldArt.over_person(_corin.position) if player_position.distance_to(_corin.position) <= REACH else NOBODY
 
 
+## Whether Corin is in reach of this place and nearer than this. Then the key is for him,
+## or for a creature that waits beside the player, and not for what lies beside him.
+func is_nearer(place: Vector2, distance: float) -> bool:
+	return place.distance_to(_corin.position) < minf(distance, REACH)
+
+
 func interact(player_position: Vector2) -> bool:
 	if mark_over(player_position) == NOBODY:
 		return false

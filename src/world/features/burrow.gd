@@ -113,8 +113,12 @@ func setup() -> void:
 	_show_stage()
 
 
+## Corin stands near it once the water is decided. Whoever is nearer gets the key.
 func mark_over(player_position: Vector2) -> Vector2:
-	return PLACE + MARK if player_position.distance_to(PLACE) <= REACH else NOBODY
+	var away := player_position.distance_to(PLACE)
+	if away > REACH or world.get_node("Rival").is_nearer(player_position, away):
+		return NOBODY
+	return PLACE + MARK
 
 
 func interact(player_position: Vector2) -> bool:
