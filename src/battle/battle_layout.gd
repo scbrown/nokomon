@@ -5,6 +5,8 @@ extends RefCounted
 
 ## The size of the backdrops.
 const BACKDROP := Vector2(640, 360)
+## Where every backdrop has the two rings painted, in its own pixels, by side.
+const RINGS: Array[Vector2] = [Vector2(170, 222), Vector2(462, 183)]
 
 static var wide := BattleLayout.new()
 static var upright := _make_upright()
@@ -14,7 +16,7 @@ var view := Vector2(640, 360)
 var field := Rect2(Vector2.ZERO, BACKDROP)
 var cut := 0.0
 ## By side: the feet of the creatures, their cards, and where a tag is thrown from.
-var feet: Array[Vector2] = [Vector2(170, 222), Vector2(462, 183)]
+var feet: Array[Vector2] = RINGS.duplicate()
 var cards: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
 var tag_from: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
 var rival := Rect2(516, 14, 106, 104)
@@ -54,9 +56,9 @@ static func _make_upright() -> BattleLayout:
 	var layout := BattleLayout.new()
 	layout.view = Vector2(360, 640)
 	layout.field = Rect2(0, 42, 360, 338)
-	# The opponent stands on its ring; that of the player's creature is cut off.
-	layout.cut = 200.0
-	layout.feet = [Vector2(94, 288), Vector2(262, 225)]
+	# Both rings are in the picture, and both stand on their own, at its two edges.
+	layout.cut = 136.0
+	layout.feet = [RINGS[0] - Vector2(layout.cut, 0) + layout.field.position, RINGS[1] - Vector2(layout.cut, 0) + layout.field.position]
 	layout.cards = [Rect2(26, 324, 200, 52), Rect2(26, 10, 186, 40)]
 	layout.tag_from = [Vector2(-10, 296), Vector2(330, 140)]
 	layout.rival = Rect2(244, 10, 106, 104)
