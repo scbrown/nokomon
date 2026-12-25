@@ -437,6 +437,28 @@ def _plain(text):
     return re.sub(r"\s+", " ", re.sub(r"\*\*|`|(?<!\w)\*|\*(?!\w)|<!--.*?-->", "", text)).strip(" |")
 
 
+_PICTURE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+# A link that leads out of what a player reads: to how it is made, or to the repository.
+_ELSEWHERE = re.compile(r"\]\((?:\.\./)*(?:(?:making|beyond)/|(?:\.\./){4})")
+_TO_SECRETS = re.compile(r"\]\(\.\./secrets/")
+_SENTENCE = re.compile(r"(?<=[.!?])\**\s+(?=[\[*\"“]*[A-Z])")
+
+
+def cells(row):
+    """The cells of a row of a table, without its pictures."""
+    return [_plain(_PICTURE.sub("", cell)) for cell in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
+
+def _told(path, raw):
+    """What a passage tells somebody who only hears it: no pictures, and no sentence that
+    does nothing but send them somewhere else."""
+    if raw.lstrip().startswith("|"):
+        return " | ".join(cells(raw)).strip()
+    sentences = _SENTENCE.split(re.sub(r"\s+", " ", _PICTURE.sub("", re.sub(r"^\s*(?:[-*]|\d+\.) ", "", raw))).strip())
+    kept = [s for s in sentences if not s.startswith("[") and not _ELSEWHERE.search(s) and not ("/playing/" in path and _TO_SECRETS.search(s))]
+    return "" if kept and kept[0].startswith("*Beyond the vision") else _plain(" ".join(kept))
+
+
 _PROPOSAL = re.compile(r"\*\*Proposals?\b")
 _ALL_PROPOSAL = re.compile(r"\*\*All of (?:this page|them) (?:is|are) (?:a )?proposals?|Everything in this section is a \*\*Proposal")
 
@@ -464,16 +486,26 @@ def _document(path, text, found):
     # a part of the book speaks for all of it.
     section, section_proposal, taken, seen = None, False, defaultdict(int), False
     block, began, code = [], 0, False
+    in_table = False
 
     def finish():
-        nonlocal block, section_proposal, seen
+        nonlocal block, section_proposal, seen, in_table
         raw = "\n".join(block)
         block = []
         words = _plain(raw)
+        form = "" if not raw.startswith("|") else "row" if in_table else "head"
+        in_table = bool(form)
         if not section or not re.search(r"[A-Za-z]{2}", words) or set(words) <= set("-|: "):
             return
         passage = f"passage:{path}:{began}"
         facts.extend([(passage, "a", "n:Passage", began), (passage, "words", words, began), (passage, "in", "@" + section, began)])
+        if path.startswith("docs/book/src/"):
+            told = _told(path, raw)
+            form = form if told.strip("| ") or form == "head" else "silent"
+            if form:
+                facts.append((passage, "form", form, began))
+            if told != words and form != "silent":
+                facts.append((passage, "tells", told, began))
         if _ALL_PROPOSAL.search(raw):
             if "section" in _ALL_PROPOSAL.search(raw)[0]:
                 section_proposal = True
@@ -754,6 +786,16 @@ def _must_be_there(path, named):
 
 def _mentions(facts, kinds):
     """Which things of the game a passage of the book, a heading or a note speaks of."""
+    named = mentioned(facts)
+    return [
+        (subject, "about", "@" + thing, place) for subject, predicate, value, place in facts
+        if (predicate, subject.partition(":")[0]) in (("words", "passage"), ("heading", "section"))
+        for thing in named(value)
+    ]
+
+
+def mentioned(facts):
+    """A function that says which things of the game a text speaks of."""
     names = defaultdict(set)
     for subject, predicate, value, _ in facts:
         kind = subject.partition(":")[0]
@@ -761,7 +803,7 @@ def _mentions(facts, kinds):
             names[value].add(subject)
     exact = sorted(names, key=lambda name: (-len(name), name))
     if not exact:
-        return []
+        return lambda text: set()
     # People have small letters in the middle of a sentence and a capital at its beginning.
     small = {name for name in exact if any(s.startswith("figure:") for s in names[name])}
     pattern = re.compile(r"\b(?:" + "|".join(
@@ -771,14 +813,13 @@ def _mentions(facts, kinds):
     for name in exact:
         for word in (name, name[0].upper() + name[1:]) if name in small else (name,):
             by_word[word] = by_word.get(word, set()) | names[name]
-    result = []
-    for subject, predicate, value, place in facts:
-        if (predicate, subject.partition(":")[0]) not in (("words", "passage"), ("heading", "section")):
-            continue
-        for match in set(pattern.findall(value)):
-            for thing in by_word.get(match) or by_word.get(match.removesuffix("s")) or by_word.get(match.removesuffix("es")) or ():
-                result.append((subject, "about", "@" + thing, place))
-    return result
+
+    def named(text):
+        return {
+            thing for match in set(pattern.findall(text))
+            for thing in by_word.get(match) or by_word.get(match.removesuffix("s")) or by_word.get(match.removesuffix("es")) or ()
+        }
+    return named
 
 
 # --- As RDF -------------------------------------------------------------------------------
