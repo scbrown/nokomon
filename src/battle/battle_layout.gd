@@ -36,8 +36,13 @@ var technique_step := 50.0
 ## The first friend, and from one to the next.
 var friend := Rect2(232, 206, 193, 46)
 var friend_step := Vector2(197, 50)
-## Closes a list, or says why somebody has to be chosen.
+## Closes a list.
 var back := Rect2(18, 305, 206, 47)
+## Asks who comes in after a faint: words, not a box, so that nobody takes them for a
+## button. In an upright window they stand above the list, and the list goes down by
+## `asked_step`: nothing that looks like a button is left under the thumb.
+var question := Rect2(30, 318, 190, 22)
+var asked_step := 0.0
 
 
 static func for_window(window: Vector2) -> BattleLayout:
@@ -73,6 +78,8 @@ static func _make_upright() -> BattleLayout:
 	layout.friend = Rect2(10, 386, 168, 46)
 	layout.friend_step = Vector2(172, 50)
 	layout.back = Rect2(10, 580, 340, 47)
+	layout.question = Rect2(14, 388, 332, 22)
+	layout.asked_step = 26.0
 	return layout
 
 
