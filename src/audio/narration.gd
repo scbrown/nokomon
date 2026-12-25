@@ -8,11 +8,67 @@ extends RefCounted
 ## a line with the name that the player gave the familiar is not found: nobody can
 ## have recorded it. What people in the game say is not the storyteller's either.
 
+##
+## Most of it carries the main story. What is told beside it, of places, creatures and
+## battles, gives way to that: see is_beside() and Sound.
+
 const FOLDER := "narration/"
 const _FEATURES := "res://src/world/features/%s.gd"
+## Beside the main story: the first part of the names, the feature, and what holds the words
+## there. That may be one line, several, or some for each answer. A line in it that needs a
+## name stays silent, and so does one that is on the list already.
+const BESIDE: Array[Array] = [
+	["pool/comes_out", "pool", "COMES_OUT"],
+	["burrow/learned", "burrow", "LEARNED"],
+	["den/opened", "tunnel", "OPENED"],
+	["den/arrived", "tunnel", "ARRIVED"],
+	["den/wall", "tunnel", "MURAL"],
+	["ferns/learned", "familiar", "LIGHT_TO_WALK_BY"],
+	["prints/learned", "footprints", "LEARNED"],
+	["hideout/found", "shelter", "WAY_FOUND"],
+	["hideout/arrived", "shelter", "ASLEEP"],
+	["hideout/seen", "shelter", "ALL_SEEN"],
+	["pond/arrived", "pond", "ARRIVED"],
+	["pond/learned", "pond", "LEARNED"],
+	["pond/stone", "pond", "STONE_LINES"],
+	["pond/ferry", "pond", "FERRY_LINES"],
+	["icehouse/arrived", "icehouse", "ARRIVED"],
+	["icehouse/warm", "icehouse", "ARRIVED_IN_THE_WARM"],
+	["icehouse/cold", "icehouse", "ARRIVED_IN_THE_COLD"],
+	["boulder/heavy", "boulder", "TOO_HEAVY"],
+	["boulder/learned", "boulder", "LEARNED"],
+	["dead_tree/leans", "dead_tree", "LEANS"],
+	["dead_tree/falls", "dead_tree", "FALLS"],
+	["ditch/stone", "ditch_stone", "LIES_IN_IT"],
+	["ditch/runs", "ditch_stone", "RUNS"],
+	["log/looks", "nurse_log", "LOOKED_AT"],
+	["log/breaks", "nurse_log", "BREAKS"],
+	["graves/arrived", "fen", "ARRIVED"],
+	["graves/stones", "fen", "GRAVES_LINES"],
+	["graves/one_too_many", "fen", "ONE_TOO_MANY"],
+	["graves/learned", "fen", "LEARNED"],
+	["graves/laid", "fen", "LAID"],
+	["fen/lead", "fen", "LEAD_WORDS"],
+	["fen/arrived", "fen", "ARRIVED_OVER_THERE"],
+	["fen/stone", "fen", "STONE_LINES"],
+	["birds/learned", "air_lesson", "LEARNED"],
+	["cleft/stone", "cleft_gap", "STONE_LINES"],
+	["horns/learned", "listening", "LEARNED"],
+	["four_stones/looks", "drove", "ROW_LINES"],
+	["four_stones/walked", "old_row", "DONE_FIRST"],
+	["snail/heap", "slag", "HEAP_LINES"],
+	["snail/comes", "slag", "COMES"],
+	["dog/fetched", "tarry", "FETCHED"],
+	["dog/stays", "tarry", "GREETING"],
+	["guardian/calm", "guardian", "CALMING"],
+	["track/ends", "tracking", "ENDS"],
+	["hay/dusk", "farms", "HAY_DUSK"],
+]
 
 static var _words: Dictionary[StringName, String] = {}
 static var _names: Dictionary[String, StringName] = {}
+## The names of all lines that carry the main story.
+static var _story: Dictionary[StringName, bool] = {}
 
 
 ## Name, such as "narration/guide/pool" -> the words, in the order of the story.
@@ -28,8 +84,26 @@ static func name_of(words: String) -> StringName:
 	return _names.get(words, &"")
 
 
+## Whether this line is told beside the main story, and does not cut off one that carries it.
+static func is_beside(line: StringName) -> bool:
+	return lines().has(line) and not _story.has(line)
+
+
+## Where a line belongs, so that it is not spoken twice in a row there. In the main story each
+## line stands for itself.
+static func place_of(line: StringName) -> StringName:
+	return StringName(String(line).get_base_dir()) if is_beside(line) else line
+
+
 ## Loaded and not preloaded, because the features know the dialogue box, which asks here.
 static func _collect() -> void:
+	_collect_story()
+	for line in _words:
+		_story[line] = true
+	_collect_beside()
+
+
+static func _collect_story() -> void:
 	var familiar: GDScript = load(_FEATURES % "familiar")
 	_add_all("opening/", familiar.FOUND + PackedStringArray([familiar.COMES_DOWN]))
 	_add_all("opening/friend_", familiar.about_first_friend(ContentCatalog.creature(&"ampust").species_name))
@@ -75,6 +149,44 @@ static func _collect() -> void:
 		_add("old_path/%s_confirm" % goes, path.CONFIRM[goes][0])
 		_add("old_path/%s_work" % goes, path.WORK[goes])
 		_add_all("old_path/%s_herd_" % goes, herd.SEEN[goes])
+
+
+static func _collect_beside() -> void:
+	for place in Telling.PLACES:
+		_add("arrived/" + place, Telling.PLACES[place])
+	for told in BESIDE:
+		_add_told(told[0], load(_FEATURES % told[1]).get_script_constant_map()[told[2]])
+	var landmarks: GDScript = load(_FEATURES % "landmarks")
+	for place: Dictionary in landmarks.PLACES:
+		_add_told(_landmark(place.fact) + "looks", place.lines)
+	var finds: Dictionary = load(_FEATURES % "milliner").FINDS
+	for item: StringName in finds:
+		_add_told("find/%s/looks" % item, finds[item].lines)
+	for decision in Telling.AFTER:
+		_add_told("after/" + decision, Telling.AFTER[decision])
+	for species in ContentCatalog.creatures():
+		_add("creature/" + species.id, species.first_sight)
+	for what in Telling.BATTLES:
+		_add("battle/" + what, Telling.BATTLES[what])
+
+
+## Each landmark is a place of its own.
+static func _landmark(fact: StringName) -> String:
+	return "landmark/%s/" % fact.trim_prefix("landmark_")
+
+
+## `told` is a line, or many of them in arrays and dictionaries. Each place in there is a part
+## of the name, so a line keeps its name when the one before it is changed.
+static func _add_told(group: String, told: Variant) -> void:
+	if told is String:
+		if not told.contains("{") and not told.contains("%") and not _names.has(told):
+			_add(group, told)
+	elif told is Dictionary:
+		for key in told:
+			_add_told("%s_%s" % [group, key], told[key])
+	else:
+		for index in told.size():
+			_add_told("%s_%d" % [group, index + 1], told[index])
 
 
 static func _add_all(group: String, words: PackedStringArray) -> void:

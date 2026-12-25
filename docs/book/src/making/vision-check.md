@@ -141,7 +141,7 @@ All fourteen affinities have a creature.
 | Godot 4, GDScript, Compatibility renderer, web builds from the start | as written, **test of the renderer new** | [project.godot](../../../../project.godot) · [export_presets.cfg](../../../../export_presets.cfg) | [export_presets](../../../../tests/test_export_presets.gd) · [content_export](../../../../tests/test_content_export.gd) |
 | Rules of battle without chance, apart from screens, animation and the save | as written | [engine/](../../../../src/battle/engine/) | [battle_engine_play](../../../../tests/test_battle_engine_play.gd) |
 | A new creature needs data and pictures, no code | as written | [A new creature](new-creature.md) · [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) · [content](../../../../tests/test_content.gd) |
-| A creature's data names what the vision lists | partly: the battle picture is also the portrait **[10]** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) |
+| A creature's data names what the vision lists | done: the battle picture serves as the portrait **[10]** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) |
 | Affinities, moves, traits, statuses, recruitment and adaptations are data, too | as written | [content_catalog.gd](../../../../src/data/content_catalog.gd) | [content](../../../../tests/test_content.gd) |
 | An editor tool for creatures | later, but there already | [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) |
 
@@ -179,7 +179,7 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 7 | No opponent ever switches, so four techniques promise something that cannot happen | medium | Corin may switch once when he is badly matched, and the shown intent says so. This changes the balance |
 | 8 | No Instinct for priority or for a later switch | medium | A "may" in the vision. Two new effects and one Instinct for each, together with 7 |
 | 9 | All species chose their moves by the same rules | done | Four [tempers](battle-rules.md#tempers) in the data; the Field Journal tells them after three battles |
-| 10 | No portrait of its own | small | Let the owner say whether the battle picture is enough. It serves as the portrait everywhere now |
+| 10 | No portrait of its own | done | The owner has said that the battle picture serves as the portrait. It does so everywhere |
 | 11 | Nothing read the rarity, and the habitat only picked the leaf on a page of the journal | done | The Field Journal says both in words once the player knows how a species lives |
 | 12 | Nobody wondered what the familiar is becoming | done | Three people do, once it has learned three things and once it has learned all eight |
 | 13 | The dangerous guardian is no dilemma | large | An example, not a rule. Keep it for the next region |
