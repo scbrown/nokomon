@@ -103,7 +103,19 @@ a button:
   somebody who has to be seen. A battle drawn at one screen pixel for each of its
   own has the layouts `BattleLayout.wide_large` and `upright_large`, with boxes for
   words twice as large; a line too long for its box is drawn as small as elsewhere.
+  There the name, the level and the HP on the two cards are twice as large too
+  (`BattleCard.arrange()`): the name has a row of its own, wide enough for twelve of the
+  widest letters, and the player's level and HP share the second row, with the bar in the
+  dark strip below. Each card stands above its own creature, and nothing of a card or its
+  tags lies on a creature of any species. Side by side the rival's picture stands between
+  the two creatures and the lesson below the events; upright the player's card goes below
+  its creature's ring. "Who comes in next?" is large as well, above the friends. The tags
+  stay as small as elsewhere: five of them in one row would take 508 pixels of the view.
   `tests/test_phone_words.gd` checks this at four sizes, by keys and by touch.
+- In an upright window the two rings lie further apart than the view is wide. A creature
+  that would be cut off at the edge steps inwards on its ring, as far as
+  `BattleLayout.steps` lets it; only Ampust, the widest, still loses the tip of its tail
+  or head there, at most 8 pixels of the view at 390 x 844 and 23 at 720 x 1280.
 - Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
   usual)` says how many units that is now, and gives the usual height to everybody who
   does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks

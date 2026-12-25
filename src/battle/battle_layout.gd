@@ -23,6 +23,9 @@ var field := Rect2(Vector2.ZERO, BACKDROP)
 var cut := 0.0
 ## By side: the feet of the creatures, their cards, and where a tag is thrown from.
 var feet: Array[Vector2] = RINGS.duplicate()
+## By side: how far a creature may step from the middle of its ring towards the other,
+## where it would be cut off at the edge of the view. It stays on its ring.
+var steps: Array[float] = [0.0, 0.0]
 var cards: Array[Rect2] = [Rect2(26, 247, 200, 52), Rect2(26, 16, 186, 40)]
 var tag_from: Array[Vector2] = [Vector2(20, 236), Vector2(520, 90)]
 ## By side, where a card shows status and stages, and whether its rows go on upwards. Nothing
@@ -33,8 +36,9 @@ var tags_up: Array[bool] = [true, false]
 var rival := Rect2(516, 14, 106, 104)
 ## The events while they are played.
 var message := Rect2(18, 305, 604, 47)
-## Said beside the events in the first battle.
+## Said beside the events in the first battle, and where the events are while it is.
 var lesson := Rect2(232, 247, 390, 52)
+var message_taught := Rect2(18, 305, 604, 47)
 ## What the opponent is about to do and what a command does. The lists cover it.
 var hint := Rect2(232, 247, 390, 52)
 ## Techniques, Instinct, Switch, Offer Food and Withdraw, for a wild creature and for
@@ -79,12 +83,16 @@ static func _make_upright() -> BattleLayout:
 	# Both rings are in the picture, and both stand on their own, at its two edges.
 	layout.cut = 136.0
 	layout.feet = [RINGS[0] - Vector2(layout.cut, 0) + layout.field.position, RINGS[1] - Vector2(layout.cut, 0) + layout.field.position]
+	# The rings are 404 apart from their outer edges, more than the view is wide, and the
+	# widest creatures reach far behind their feet. Each ring has room to step inwards.
+	layout.steps = [44.0, 36.0]
 	layout.cards = [Rect2(26, 324, 200, 52), Rect2(26, 10, 186, 40)]
 	layout.tag_rooms = [Rect2(44, 284, 306, 38), Rect2(44, 52, 198, 38)]
 	layout.tag_from = [Vector2(-10, 296), Vector2(330, 140)]
 	layout.rival = Rect2(244, 10, 106, 104)
 	layout.message = Rect2(10, 386, 340, 94)
 	layout.lesson = Rect2(10, 486, 340, 52)
+	layout.message_taught = layout.message
 	layout.hint = Rect2(10, 386, 340, 66)
 	layout.wild_commands = _pairs(5)
 	layout.commands = _pairs(5)
@@ -99,32 +107,48 @@ static func _make_upright() -> BattleLayout:
 	return layout
 
 
-## The player's card goes up under the opponent's tags, with its own tags beside it, and
-## the words take its place above the commands: two lines for the hint, three for the
-## events. The lesson stands right of the opponent's tags.
+## Each card above its own creature, with the name in a row of its own: the player's at
+## the left with its tags below, the opponent's at the right with its tags in a column
+## under its end. The rival's picture stands between the two creatures, the words take the
+## place of the player's card above the commands, two lines for the hint and three for the
+## events, and the lesson goes below the events. Nothing of a card lies on a creature of
+## any species.
 static func _make_wide_large() -> BattleLayout:
 	var layout := BattleLayout.new()
 	layout.words = 2
-	layout.cards[0] = Rect2(26, 78, 200, 52)
-	layout.tag_rooms = [Rect2(230, 78, 282, 38), Rect2(44, 58, 254, 18)]
+	layout.cards = [Rect2(26, 4, 288, 64), Rect2(396, 4, 236, 44)]
+	layout.tag_rooms = [Rect2(44, 70, 214, 38), Rect2(556, 50, 80, 98)]
 	layout.tags_up = [false, false]
+	layout.tag_from = [Vector2(20, 60), Vector2(620, 40)]
+	layout.rival = Rect2(259, 70, 106, 104)
 	layout.hint = Rect2(18, 236, 604, 66)
 	layout.message = Rect2(18, 236, 604, 116)
-	layout.lesson = Rect2(300, 10, 322, 66)
+	layout.message_taught = Rect2(18, 236, 604, 74)
+	layout.lesson = Rect2(18, 314, 604, 38)
+	layout.question = Rect2(236, 176, 386, 30)
 	return layout
 
 
-## The player's card under the opponent's tags, with its own below it, where the rival's
-## picture ends. Four lines for the hint above the commands, and for the events.
+## The opponent's card as upright, with its tags below. The player's card below its own
+## creature's ring, with its tags above it at the right, then four lines for the hint and
+## the commands a little lower. Nothing of a card lies on a creature of any species.
 static func _make_upright_large() -> BattleLayout:
 	var layout := _make_upright()
 	layout.words = 2
-	layout.cards[0] = Rect2(26, 92, 200, 52)
-	layout.tag_rooms[0] = Rect2(44, 146, 306, 18)
-	layout.tags_up[0] = false
-	layout.hint = Rect2(10, 330, 340, 122)
+	layout.cards = [Rect2(12, 280, 288, 64), Rect2(12, 4, 228, 44)]
+	layout.tag_rooms = [Rect2(150, 240, 206, 38), Rect2(30, 50, 210, 38)]
+	layout.tags_up = [true, false]
+	layout.tag_from = [Vector2(-10, 300), Vector2(330, 30)]
+	layout.hint = Rect2(10, 346, 340, 122)
 	layout.message = Rect2(10, 386, 340, 121)
+	layout.message_taught = layout.message
 	layout.lesson = Rect2(10, 512, 340, 66)
+	layout.wild_commands = _pairs(5, 470)
+	layout.commands = _pairs(5, 470)
+	layout.commands[4] = layout.commands[3]
+	layout.back = Rect2(10, 590, 340, 47)
+	layout.question = Rect2(14, 380, 332, 30)
+	layout.asked_step = 34.0
 	return layout
 
 
@@ -138,9 +162,9 @@ static func _row(widths: Array, gap: float) -> Array[Rect2]:
 
 
 ## Two and two, and a last one alone over the whole width.
-static func _pairs(count: int) -> Array[Rect2]:
+static func _pairs(count: int, top := 460.0) -> Array[Rect2]:
 	var places: Array[Rect2] = []
 	for index in count:
 		var width := 340.0 if index == count - 1 and index % 2 == 0 else 168.0
-		places.append(Rect2(10 + 172 * (index % 2), 460 + 51 * (index / 2), width, 47))
+		places.append(Rect2(10 + 172 * (index % 2), top + 51 * (index / 2), width, 47))
 	return places

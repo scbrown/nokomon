@@ -68,6 +68,10 @@ var _impact_tween: Tween
 var _shine_tween: Tween
 ## The picture that decides how large the creature is.
 var _drawn: Texture2D
+var _definition: CreatureDefinition
+var _species: StringName
+## By species, see reach_behind(). Reading a picture back is slow, so it is done once.
+static var _rightmost: Dictionary[StringName, float] = {}
 ## The part of it that is not empty. Reading a picture back is slow in a browser.
 var _used: Rect2i
 ## Across the picture, the middle of what touches the ground, see ground_middle().
@@ -109,6 +113,8 @@ func _init(side: int, feet: Vector2) -> void:
 ## `is_ready` is how it stands in a battle, otherwise it rests as in the world.
 func stand(creature: CreatureInstance, is_ready := true) -> void:
 	_drawn = creature.definition.battle_texture
+	_definition = creature.definition
+	_species = creature.definition.id
 	var image := _drawn.get_image()
 	_used = image.get_used_rect()
 	_stands_at = ground_middle(image, _used)
@@ -147,6 +153,36 @@ func _measure() -> void:
 	_shift(_offset)
 	# Over the middle of the creature.
 	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
+
+
+## How far it reaches behind its feet, away from the other side, in pixels of the view,
+## in any of its frames: one can reach further than its picture, and a stance can make it
+## wider and lean.
+func reach_behind() -> float:
+	if _drawn == null:
+		return 0.0
+	if not _rightmost.has(_species):
+		_rightmost[_species] = _rightmost_of(_definition, _used)
+	return (_rightmost[_species] - _stands_at) * pixel_scale(_drawn, _used, view_pixel)
+
+
+## The right edge of what is drawn in any of its frames, in pixels of its picture.
+static func _rightmost_of(definition: CreatureDefinition, used: Rect2i) -> float:
+	var right := float(used.end.x)
+	var size := definition.battle_texture.get_size()
+	for frames: SpriteFrames in [definition.battle_idle, definition.battle_motion]:
+		if frames == null:
+			continue
+		for animation in frames.get_animation_names():
+			for frame in frames.get_frame_count(animation):
+				var picture := frames.get_frame_texture(animation, frame)
+				if picture != null and picture.get_size() == size:
+					right = maxf(right, picture.get_image().get_used_rect().end.x)
+	var middle := used.position.x + used.size.x / 2.0
+	for frame: Array in MovedPicture.STANCES.get(definition.id, []):
+		var lean: float = frame[2]
+		right = maxf(right, middle + used.size.x * frame[0] / 2.0 + maxf(0.0, -lean) * used.size.y * frame[1])
+	return right
 
 
 ## Across the picture, the middle of what it stands on: of its lowest rows, an eighth of

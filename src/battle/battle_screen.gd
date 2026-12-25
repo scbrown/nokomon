@@ -141,8 +141,9 @@ func _fit_view() -> void:
 	var corner := (window - _layout.view * pixel) / 2 + _shake * pixel
 	_view.position = PixelView.on_screen_pixels(corner / drawn, get_viewport())
 	_show_field((window.x / pixel - _layout.view.x) / 2)
-	for actor in actors:
-		actor.view_pixel = pixel
+	for side in actors.size():
+		actors[side].view_pixel = pixel
+		_place_actor(side)
 
 
 ## Play a whole battle and return its result, see BattleState.result(). Food for
@@ -248,6 +249,7 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 func _begin_telling() -> void:
 	_message.show()
 	_lesson.visible = teaches_pace
+	_place_message()
 	_skips = false
 	_told_move = null
 
@@ -365,6 +367,7 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 			card.set_fresh(data.get("fresh", false))
 			card.show()
 			actor.stand(creature)
+			_place_actor(side)
 			_bring_in(side, tween)
 		&"left":
 			actor.leave(tween)
@@ -594,6 +597,7 @@ func _open_replacements() -> void:
 	_open_menu(_open_replacements)
 	_add_party(func(index: int) -> bool: return not _parties[PLAYER][index].is_fainted(), _layout.asked_step)
 	var question := BattleArt.text(menu, QUESTION, _layout.question.position, BattleArt.CREAM, _layout.question.size)
+	question.add_theme_font_size_override("font_size", BattleArt.TEXT_SIZE * _layout.words)
 	question.name = "Question"
 
 
@@ -844,14 +848,12 @@ func _arrange(_upright := false) -> void:
 	lesson.position = Vector2(12, 5 if _layout.words > 1 else 15)
 	_backdrop.stand(_layout.feet_in_picture())
 	for side in [PLAYER, OPPONENT]:
-		actors[side].position = _layout.feet[side]
-		cards[side].position = _layout.cards[side].position
+		_place_actor(side)
+		cards[side].arrange(_layout.cards[side], _layout.words)
 		cards[side].place_tags(_layout.tag_rooms[side], _layout.tags_up[side])
 	_rival.position = _layout.rival.position
 	_place_text_box(_hint, _layout.hint)
-	_place_text_box(_message, _layout.message)
-	_label_of(_message).size.x -= SIGN_WIDTH * _layout.words
-	_place_sign()
+	_place_message()
 	_lesson.position = _layout.lesson.position
 	_lesson.size = _layout.lesson.size
 	if _open_again.is_valid():
@@ -871,6 +873,23 @@ func _show_field(room: float) -> void:
 	_field.position = _layout.field.position - Vector2(more, 0)
 	_field.size = _layout.field.size + Vector2(2 * more, 0)
 	_backdrop.position = Vector2(more - _layout.cut, 0)
+
+
+## Beside the lesson the events have less room in some layouts.
+func _place_message() -> void:
+	_place_text_box(_message, _layout.message_taught if _lesson.visible else _layout.message)
+	_label_of(_message).size.x -= SIGN_WIDTH * _layout.words
+	_place_sign()
+
+
+## Where the widest creatures would be cut off at the edge of the view, they step
+## inwards on their ring, as far as the layout lets them.
+func _place_actor(side: int) -> void:
+	var actor := actors[side]
+	var feet := _layout.feet[side]
+	var room := feet.x if side == PLAYER else _layout.view.x - feet.x
+	var step := clampf(actor.reach_behind() - room, 0.0, _layout.steps[side])
+	actor.position = feet + Vector2(step if side == PLAYER else -step, 0)
 
 
 func _place_text_box(box: NinePatchRect, rect: Rect2) -> void:

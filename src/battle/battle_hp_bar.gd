@@ -14,15 +14,24 @@ var max_hp := 1:
 		_show_fill()
 
 var _fill: NinePatchRect
+var _trough: NinePatchRect
 
 
 func _init(rect: Rect2) -> void:
 	position = rect.position
 	size = rect.size
 	mouse_filter = MOUSE_FILTER_IGNORE
-	BattleArt.frame(self, "hp_trough", Rect2(Vector2.ZERO, size))
+	_trough = BattleArt.frame(self, "hp_trough", Rect2(Vector2.ZERO, size))
 	_fill = BattleArt.frame(self, "hp_fill_high", Rect2(2, 2, 4, HEIGHT - 4), "hp_fill")
 	_fill.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	_show_fill()
+
+
+## Another place for the bar, as wide as `rect`.
+func place(rect: Rect2) -> void:
+	position = rect.position
+	size = rect.size
+	_trough.size = size
 	_show_fill()
 
 

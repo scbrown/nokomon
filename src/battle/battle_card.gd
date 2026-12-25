@@ -8,6 +8,13 @@ const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF
 const TAG_HEIGHT := 18.0
 ## Between two tags, and between two rows of them.
 const TAG_GAP := 2.0
+## With larger words: where the first row of words starts, and from one row to the next.
+## A label is higher than its letters, so it starts above the frame's inner edge.
+const LARGE_LEFT := 22.0
+const LARGE_TOP := -2.0
+const LARGE_ROW := 24.0
+## The leaf at the lower right of the player's card, where no words go.
+const LEAF := 28.0
 
 var hp_bar: BattleHpBar
 var status: StringName
@@ -20,10 +27,12 @@ var tag_room := Rect2()
 var tags_up := false
 
 var _is_player: bool
+var _frame: NinePatchRect
 var _name: Label
 var _level: Label
 var _hp_text: Label
 var _affinities: Control
+var _shown: Array[StringName] = []
 var _tags: Control
 
 
@@ -31,22 +40,60 @@ var _tags: Control
 ## stand where the layout has room for them, see place_tags().
 func _init(side: int, rect: Rect2) -> void:
 	_is_player = side == BattleState.PLAYER
-	position = rect.position
-	size = rect.size
 	mouse_filter = MOUSE_FILTER_IGNORE
-	BattleArt.frame(self, "card_player" if _is_player else "card_opponent", Rect2(Vector2.ZERO, size))
+	_frame = BattleArt.frame(self, "card_player" if _is_player else "card_opponent", Rect2(Vector2.ZERO, rect.size))
 	var color := BattleArt.INK if _is_player else BattleArt.CREAM
-	_name = BattleArt.text(self, "", Vector2(22, 4), color)
-	_level = BattleArt.text(self, "", Vector2(110, 4), color)
-	_level.size.x = 56
+	_name = BattleArt.text(self, "", Vector2.ZERO, color)
+	_level = BattleArt.text(self, "", Vector2.ZERO, color)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hp_bar = BattleHpBar.new(Rect2(21, 22, 142 if _is_player else 134, BattleHpBar.HEIGHT))
+	hp_bar = BattleHpBar.new(Rect2(Vector2.ZERO, Vector2(1, BattleHpBar.HEIGHT)))
 	add_child(hp_bar)
 	if _is_player:
-		_hp_text = BattleArt.text(self, "", Vector2(22, 36), BattleArt.CREAM)
+		_hp_text = BattleArt.text(self, "", Vector2.ZERO, BattleArt.CREAM)
 	_affinities = _layer()
 	_tags = _layer()
+	arrange(rect, 1)
 	place_tags(Rect2(position + Vector2(18, -20 if _is_player else 42), Vector2(INF, TAG_HEIGHT)), _is_player)
+
+
+## Where the card stands and how large its words are. With larger words the name has a
+## row of its own; the opponent's level stands beside it and the bar below. The player's
+## level and HP share the second row, and its bar lies in the dark strip at the bottom.
+func arrange(rect: Rect2, words: int) -> void:
+	position = rect.position
+	size = rect.size
+	_frame.size = size
+	for label: Label in [_name, _level, _hp_text]:
+		if label != null:
+			label.add_theme_font_size_override("font_size", BattleArt.TEXT_SIZE * words)
+			label.size = Vector2.ZERO
+	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if words == 1:
+		_name.position = Vector2(22, 4)
+		_level.position = Vector2(110, 4)
+		_level.size.x = 56
+		hp_bar.place(Rect2(21, 22, 142 if _is_player else 134, BattleHpBar.HEIGHT))
+		if _hp_text != null:
+			_hp_text.position = Vector2(22, 36)
+			_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			_hp_text.add_theme_color_override("font_color", BattleArt.CREAM)
+	elif _is_player:
+		_name.position = Vector2(LARGE_LEFT, LARGE_TOP)
+		_level.position = Vector2(LARGE_LEFT, LARGE_TOP + LARGE_ROW)
+		_level.size.x = 0.0
+		_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_hp_text.position = Vector2(LARGE_LEFT, LARGE_TOP + LARGE_ROW)
+		_hp_text.size.x = size.x - LARGE_LEFT - LEAF
+		_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_hp_text.add_theme_color_override("font_color", BattleArt.INK)
+		# In the middle of the dark strip, which is 14 high above the lower edge.
+		hp_bar.place(Rect2(21, size.y - 14, size.x - 21 - LEAF - 4, BattleHpBar.HEIGHT))
+	else:
+		_name.position = Vector2(LARGE_LEFT, LARGE_TOP)
+		_level.position = Vector2(LARGE_LEFT, LARGE_TOP)
+		_level.size.x = size.x - LARGE_LEFT - 12
+		hp_bar.place(Rect2(21, LARGE_TOP + LARGE_ROW + 6, size.x - 52, BattleHpBar.HEIGHT))
+	_show_affinities()
 
 
 ## `room` is in pixels of the view, as the card's position. `up`: the rows go on upwards.
@@ -61,13 +108,8 @@ func show_creature(creature: CreatureInstance, hp: int, new_status: StringName) 
 	_level.text = "Lv. %d" % creature.level
 	hp_bar.max_hp = creature.max_hp()
 	set_hp(hp)
-	_clear(_affinities)
-	var affinities := creature.definition.affinities()
-	for index in affinities.size():
-		# One in the middle of the card's side, two one above the other.
-		var at := Vector2(-12, size.y / 2 - 14 - 12 * (affinities.size() - 1) + 24 * index)
-		BattleArt.picture(_affinities, BattleArt.texture("medallion_player" if _is_player else "medallion_opponent"), at)
-		BattleArt.picture(_affinities, BattleArt.affinity_texture(affinities[index]), at + Vector2(6, 6))
+	_shown = creature.definition.affinities()
+	_show_affinities()
 	stages.clear()
 	is_fresh = false
 	set_status(new_status)
@@ -165,6 +207,17 @@ func _add_tag(at: Vector2, tag: Dictionary) -> float:
 	if not (tag.words as String).is_empty():
 		BattleArt.text(_tags, tag.words, at + Vector2(22.0 if tag.has("icon") else 6.0, 1), tag.color)
 	return width + TAG_GAP
+
+
+func _show_affinities() -> void:
+	if _affinities == null:
+		return
+	_clear(_affinities)
+	for index in _shown.size():
+		# One in the middle of the card's side, two one above the other.
+		var at := Vector2(-12, roundf(size.y / 2) - 14 - 12 * (_shown.size() - 1) + 24 * index)
+		BattleArt.picture(_affinities, BattleArt.texture("medallion_player" if _is_player else "medallion_opponent"), at)
+		BattleArt.picture(_affinities, BattleArt.affinity_texture(_shown[index]), at + Vector2(6, 6))
 
 
 func _layer() -> Control:

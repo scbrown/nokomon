@@ -1,7 +1,7 @@
 extends SceneTree
 ## On a phone the words that are read while playing are large enough: the goal at the top,
-## a talk with the name of who speaks, a choice, the question for a name, and what a battle
-## says. Their letters are at least LEAST screen pixels high, whole pixels of the font, and
+## a talk with the name of who speaks, a choice, the question for a name, what a battle
+## says, and the name, the level and the HP on its cards. Their letters are at least LEAST screen pixels high, whole pixels of the font, and
 ## nothing of them is cut off or outside the window. The round buttons at the right let the
 ## world show through until a finger is on them.
 
@@ -12,6 +12,20 @@ const WINDOWS: Array[Vector2i] = [Vector2i(844, 390), Vector2i(667, 375), Vector
 ## The size of the letters in screen pixels, at the least: about twice the height of a capital.
 const LEAST := 14.0
 const LONG_TALK := "My mother carried water up from the river all summer, and the garden still went brown. Tonight she can stop."
+## In the letters of the battle, a capital starts this many pixels below the top of its line
+## and a g ends at the other.
+## The leaf at the lower right of the player's card, where no words go.
+const LEAF := 28.0
+const LETTER_TOP := 3
+const LETTER_BOTTOM := 13
+## Six friends for a battle; the first gets the widest name a player can give.
+const FRIENDS: Array[StringName] = [&"ampust", &"drovewyrm", &"mirewarden", &"hodmadross", &"srmimilghel", &"levinback"]
+## How many frames of a creature's stance are looked at, and how long each is.
+const STANCE_STEPS := 40
+const STANCE_STEP := 0.07
+## How much of the widest species, Ampust, is cut off at most at the edge of an upright
+## window, in pixels of the view: its rings lie further apart than the view is wide.
+const LEAST_CUT: Dictionary[Vector2i, float] = {Vector2i(390, 844): 8.0, Vector2i(720, 1280): 23.0}
 const OPTIONS: Array[PackedStringArray] = [
 	["Not yet", "Yes, back to the pool"],
 	["Town", "Pool", "Farms", "Not now"],
@@ -23,6 +37,8 @@ var finger: Finger
 var _where := ""
 ## The layouts of a battle that were seen, see _test_tags().
 var _layouts: Array[BattleLayout] = []
+## What is drawn in each picture of a creature, see _drawn_over_stance().
+var _used: Dictionary[Texture2D, Rect2i] = {}
 
 
 func _init() -> void:
@@ -47,6 +63,7 @@ func _run() -> void:
 			if by_touch:
 				await _test_buttons()
 			await _test_battle()
+			await _test_cards(by_touch)
 			main.free()
 	Prompts.use_device(Prompts.Device.KEYS, self)
 	for layout in [BattleLayout.wide, BattleLayout.upright, BattleLayout.wide_large, BattleLayout.upright_large]:
@@ -169,6 +186,8 @@ func _test_battle() -> void:
 func _test_tags(battle: BattleScreen) -> void:
 	if not battle._layout in _layouts:
 		_layouts.append(battle._layout)
+	if battle._layout.words == 1:
+		_test_four_tags(battle)
 	var longest: StatusDefinition
 	for status in ContentCatalog.statuses():
 		if longest == null or BattleArt.text_width(status.display_name.to_upper()) > BattleArt.text_width(longest.display_name.to_upper()):
@@ -186,8 +205,52 @@ func _test_tags(battle: BattleScreen) -> void:
 	battle._open_replacements()
 	await _frames(2)
 	_expect_apart(battle, "who comes in")
+	var question: Label = battle.menu.get_node("Question")
+	if battle._layout.words > 1:
+		_expect_readable(question, "who comes in next")
+	_expect_words_free(battle, question, "who comes in next")
 	battle._open_commands()
 	await _frames(2)
+
+
+## Side by side and upright, four tags: the status and three stages, or fresh, the status and
+## two stages. Where they fit in one row of the room they stand where they stood before the
+## layout said where they go: 20 above the player's card and 42 below the opponent's, from
+## 18 right of its edge. Otherwise they go on in rows in their room.
+func _test_four_tags(battle: BattleScreen) -> void:
+	var status := ContentCatalog.statuses()[0]
+	for status_of in ContentCatalog.statuses():
+		if BattleArt.text_width(status_of.display_name.to_upper()) > BattleArt.text_width(status.display_name.to_upper()):
+			status = status_of
+	for fresh: bool in [false, true]:
+		for card in battle.cards:
+			card.stages.clear()
+			card.is_fresh = fresh
+			card.set_status(status.id)
+			for stat in BattleCard.STAT_NAMES.keys().slice(1 if fresh else 0):
+				card.set_stage(stat, 2 if stat == "defense" else -1)
+			var what := "%s, %s tags of the %s card" % [_where, "fresh and three" if fresh else "four", "player's" if card == battle.cards[0] else "opponent's"]
+			var tags := card._tags_to_show(false)
+			_expect(tags.size() == 4, "%s: four are shown" % what)
+			var old := card.position + Vector2(18, -20 if card == battle.cards[0] else 42)
+			var x := 0.0
+			var expected: Array[Rect2] = []
+			for tag in tags:
+				expected.append(Rect2(old + Vector2(x, 0), Vector2(card._width_of(tag), BattleCard.TAG_HEIGHT)))
+				x += card._width_of(tag) + BattleCard.TAG_GAP
+			var drawn: Array[Rect2] = []
+			for part: Control in card._tags.get_children():
+				if part is NinePatchRect:
+					drawn.append(Rect2(card.position + card._tags.position + part.position, part.size))
+			_expect(drawn.size() == 4, "%s: four are drawn" % what)
+			if x - BattleCard.TAG_GAP <= card.tag_room.size.x:
+				_expect(drawn == expected, "%s: they stand where they stood, %s, not %s" % [what, expected, drawn])
+			else:
+				for rect in drawn:
+					_expect(card.tag_room.grow(0.5).encloses(rect), "%s: %s goes on in the room %s" % [what, rect, card.tag_room])
+	for card in battle.cards:
+		card.stages.clear()
+		card.set_fresh(false)
 
 
 func _expect_apart(battle: BattleScreen, open: String) -> void:
@@ -216,6 +279,187 @@ func _expect_apart(battle: BattleScreen, open: String) -> void:
 				_expect(not part.intersects(other), "%s, %s: %s card %s touches the other side's %s" % [_where, open, what, part, other])
 			for name: String in others:
 				_expect(not part.intersects(others[name]), "%s, %s: %s card %s touches %s %s" % [_where, open, what, part, name, others[name]])
+
+
+## A battle with six friends, the first with the widest name a player can give at level 100,
+## against the species with the longest name. Where the words are large, the name, the level
+## and the HP on both cards are readable and fit their card, as do the names of every species
+## and of everybody who waits in the world. With every tag on both sides nothing lies on the
+## words or on a card. No card lies on a creature of any species on either ring, and in an
+## upright window every species is whole in the picture but for the widest.
+func _test_cards(by_touch: bool) -> void:
+	var party: Array[CreatureInstance] = []
+	for index in FRIENDS.size():
+		party.append(CreatureInstance.new(ContentCatalog.creature(FRIENDS[index]), 100, _widest_name() if index == 0 else ""))
+	main.session.party = party
+	var longest: CreatureDefinition
+	for species in ContentCatalog.creatures():
+		if longest == null or _width(species.species_name, 20) > _width(longest.species_name, 20):
+			longest = species
+	main.world.battle([CreatureInstance.new(longest, 100)] as Array[CreatureInstance], BattleState.Kind.WILD)
+	var battle := main.battle
+	for frame in 600:
+		if battle.menu.get_child_count() > 0:
+			break
+		await process_frame
+	await _frames(5)
+	if battle._layout.words > 1:
+		for card in battle.cards:
+			_expect_card(card, "the %s card" % ("player's" if card == battle.cards[0] else "opponent's"))
+		var names: Array[String] = []
+		for species in ContentCatalog.creatures():
+			names.append(species.species_name)
+		for encounter in ContentCatalog.encounters():
+			for creature in encounter.creatures + encounter.against_full_party:
+				if not creature.given_name.is_empty():
+					names.append(creature.given_name)
+		var shown := battle.state.active(BattleState.OPPONENT)
+		for name in names:
+			var other := CreatureInstance.new(shown.definition, 100, name)
+			battle.cards[1].show_creature(other, other.max_hp(), &"")
+			_expect_fits(battle.cards[1], "the opponent's card with '%s'" % name)
+		battle.cards[1].show_creature(shown, shown.max_hp(), &"")
+	await _test_tags(battle)
+	if not by_touch:
+		await _test_creatures(battle)
+	battle._chosen.emit(BattleAction.withdraw())
+	for frame in 1200:
+		if not battle.visible:
+			break
+		if battle.menu.get_child_count() > 0:
+			battle._chosen.emit(BattleAction.withdraw())
+		battle._skips = true
+		await process_frame
+	await _end_talks()
+	main.session.party = [party[0]] as Array[CreatureInstance]
+
+
+## The name, the level and the HP of a card are readable, and fit it.
+func _expect_card(card: BattleCard, what: String) -> void:
+	for label: Label in [card._name, card._level, card._hp_text]:
+		if label != null:
+			_expect_readable(label, "%s: '%s'" % [what, label.text])
+	_expect_fits(card, what)
+
+
+## Every word of the card lies in its frame, before the leaf of the player's, and no two
+## of them lie on one another.
+func _expect_fits(card: BattleCard, what: String) -> void:
+	var words: Array[Rect2] = []
+	for label: Label in [card._name, card._level, card._hp_text]:
+		if label != null:
+			words.append(_words_of(label))
+	var room := Rect2(Vector2(8, 0), card.size - Vector2(16, 0))
+	if card._hp_text != null:
+		room.size.x = card.size.x - LEAF - room.position.x
+	for index in words.size():
+		_expect(room.grow(0.5).encloses(Rect2(words[index].position.x, 0, words[index].size.x, 1)), "%s: %s lies in the card %s" % [_where, what, words[index]])
+		for other in index:
+			_expect(not words[index].grow(1).intersects(words[other]), "%s: %s, words %s and %s lie apart" % [_where, what, words[index], words[other]])
+
+
+## Where a label of a card draws its letters, in pixels of the card: as wide as they are,
+## and from the top of a capital to the lowest pixel of a g.
+func _words_of(label: Label) -> Rect2:
+	var size := label.get_theme_font_size("font_size")
+	var width := _width(label.text, size)
+	var x := label.position.x
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		x += label.size.x - width
+	var pixel := size / float(BattleArt.TEXT_SIZE)
+	return Rect2(x, label.position.y + LETTER_TOP * pixel, width, (LETTER_BOTTOM - LETTER_TOP) * pixel)
+
+
+func _width(words: String, size: int) -> float:
+	return BattleArt.font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+
+## The letters of the board for a name, the widest of them as often as a name may have.
+func _widest_name() -> String:
+	var widest := "A"
+	for letters in NamingBoard.LETTER_ROWS:
+		for letter in letters + letters.to_lower():
+			if _width(letter, 20) > _width(widest, 20):
+				widest = letter
+	return widest.repeat(DialogueBox.NAME_LENGTH)
+
+
+## Every species on both rings, over its stance: no part of a card lies on it where the words
+## are large, and in an upright window it is whole in the picture, but for Ampust, which is
+## cut off at most by LEAST_CUT.
+func _test_creatures(battle: BattleScreen) -> void:
+	var is_large := battle._layout.words > 1
+	var is_upright := battle._layout.view.x < battle._layout.view.y
+	if not is_large and not is_upright:
+		return
+	var window := root.get_visible_rect()
+	var pixel := battle._view.get_global_transform_with_canvas().get_scale().x
+	var parts: Array[Rect2] = []
+	for card in battle.cards:
+		parts.append(Finger.place_of(card))
+		for layer: Control in [card._tags, card._affinities]:
+			for part: Control in layer.get_children():
+				if part is NinePatchRect or layer == card._affinities:
+					parts.append(Finger.place_of(part))
+	var shown: Array[CreatureInstance] = [battle.state.active(0), battle.state.active(1)]
+	for species in ContentCatalog.creatures():
+		for side in 2:
+			var actor := battle.actors[side]
+			actor.stand(CreatureInstance.new(species, 5))
+			_stand(battle, side)
+			var drawn := _drawn_over_stance(actor)
+			var what := "%s, %s on the %s ring" % [_where, species.id, "player's" if side == 0 else "opponent's"]
+			if is_large:
+				for part in parts:
+					_expect(not part.intersects(drawn), "%s: a card %s lies on it %s" % [what, part, drawn])
+			if is_upright:
+				var cut := (maxf(window.position.x - drawn.position.x, 0.0) + maxf(drawn.end.x - window.end.x, 0.0)) / pixel
+				var least: float = LEAST_CUT.get(Vector2i(root.size), 0.0) if species.id == &"ampust" else 0.0
+				_expect(cut <= least + 0.5, "%s: it is whole in the picture, but %.1f pixels of it are cut off" % [what, cut])
+				if species.id == &"ampust":
+					print("%s: %.1f pixels cut off" % [what, cut])
+	for side in 2:
+		battle.actors[side].stand(shown[side])
+		_stand(battle, side)
+
+
+## Where the battle puts a creature that comes in.
+func _stand(battle: BattleScreen, side: int) -> void:
+	if battle.has_method(&"_place_actor"):
+		battle.call(&"_place_actor", side)
+
+
+## What is drawn of a creature on the screen, in any frame of its stance.
+func _drawn_over_stance(actor: BattleActor) -> Rect2:
+	var result := Rect2()
+	for step in STANCE_STEPS:
+		var portrait := actor.portrait
+		var picture := portrait.texture
+		if not _used.has(picture):
+			_used[picture] = picture.get_image().get_used_rect()
+		var used: Rect2i = _used[picture]
+		var zoom := portrait.size / picture.get_size()
+		var part := portrait.get_global_transform_with_canvas() * Rect2(Vector2(used.position) * zoom, Vector2(used.size) * zoom)
+		result = part if step == 0 else result.merge(part)
+		portrait._process(STANCE_STEP)
+	return result
+
+
+## No list, no box and no card lies on these words.
+func _expect_words_free(battle: BattleScreen, label: Label, what: String) -> void:
+	var words := Finger.place_of(label)
+	words.size.x = _width(label.text, label.get_theme_font_size("font_size")) * label.get_global_transform_with_canvas().get_scale().x
+	var others: Array[Rect2] = [Finger.place_of(battle._rival)]
+	for card in battle.cards:
+		others.append(Finger.place_of(card))
+		for part: Control in card._tags.get_children():
+			if part is NinePatchRect:
+				others.append(Finger.place_of(part))
+	for child: Control in battle.menu.get_children():
+		if child != label:
+			others.append(Finger.place_of(child))
+	for other in others:
+		_expect(not words.intersects(other), "%s: %s %s lies under %s" % [_where, what, words, other])
 
 
 ## Letters of LEAST screen pixels or more, whole pixels of the font, and every line shown.
