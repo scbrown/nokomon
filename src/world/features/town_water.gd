@@ -74,6 +74,24 @@ const PATH_LINES := {
 		PathDecision.LANE: "They carried apple trees to the bank, for props. The leaves were still on.",
 	},
 }
+## What they add once the caps in the Hollow are decided.
+const HOLLOW_LINES := {
+	"elder": {
+		HollowDecision.LIGHT: "The lamps burn caps again, and the Hollow shines like a station at night. I used to watch its crown from my window. Now I watch lanterns.",
+		HollowDecision.LEFT: "Tallow in the lamps, as when I was young. The street is dark at night, and the Hollow glows.",
+		HollowDecision.SLEEP: "Caps in the lamps on the long nights only. On the others we sit in the dark and look over at the Hollow.",
+	},
+	"child": {
+		HollowDecision.LIGHT: "The big moth has gone away. I never saw it. Now I never will.",
+		HollowDecision.LEFT: "The gatherer gave me the little knife before going to the farms. I am not allowed to use it.",
+		HollowDecision.SLEEP: "The gatherer lets me carry the basket. We have to whisper the whole way.",
+	},
+	"porter": {
+		HollowDecision.LIGHT: "A crate of lanterns came up the line for the Hollow, and lamp oil for a year. Somebody paid for it. I do not ask who.",
+		HollowDecision.LEFT: "The gatherer went past with an empty basket, out toward the farms. They need hands there.",
+		HollowDecision.SLEEP: "Twice a week the gatherer goes by at an odd hour, very early, and comes back with half a basket.",
+	},
+}
 const MILL_KEEPER := "Mill keeper"
 const MILL_NEED: PackedStringArray = [
 	"No water, no wheel. No wheel, no flour. It has been like this since spring.",
@@ -189,6 +207,9 @@ func lines_of(id: String) -> PackedStringArray:
 	var goes := PathDecision.made(session.world_state)
 	if goes != PathDecision.UNDECIDED:
 		lines.append(PATH_LINES[id][goes])
+	var caps := HollowDecision.made(session.world_state)
+	if caps != HollowDecision.UNDECIDED:
+		lines.append(HOLLOW_LINES[id][caps])
 	return lines
 
 

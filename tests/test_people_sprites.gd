@@ -3,7 +3,7 @@ extends SceneTree
 ## the shared world palette.
 
 const DIRECTIONS: Array[String] = ["down", "up", "left", "right"]
-const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand", "milliner"]
+const PEOPLE: Array[String] = ["corin", "doctor", "mill_keeper", "ice_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand", "milliner", "gatherer"]
 ## Whoever only ever stands has no walk.
 const WALKERS: Array[String] = ["corin", "mill_keeper", "elder", "porter", "child", "farmer", "orchardist", "farmhand"]
 const PORTRAITS: Array[String] = ["corin", "doctor", "mill_keeper", "milliner"]

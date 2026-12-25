@@ -6,8 +6,8 @@ does. Read in December 2026 at commit `79b80bb4` together with four branches tha
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 75 |
-| **partly** | A part is missing, or no test holds it | 6 |
+| **as written** | The game does it, and a test would fail if it stopped | 76 |
+| **partly** | A part is missing, or no test holds it | 5 |
 | **not there** | The game does not do it | 0 |
 | **later** | Not a rule for the first version | 3 |
 
@@ -39,13 +39,13 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 | Both wear hats, ribbons, scarves, flowers, glasses, badges and collars, for looks only | as written | [wearer.gd](../../../../src/data/wearer.gd) | [cosmetics](../../../../tests/test_cosmetics.gd) · [satchel_art](../../../../tests/test_satchel_art.gd) |
 | Cosmetics follow points on head and neck in every frame, without a picture for each pair | as written | [attachment_points.gd](../../../../src/data/attachment_points.gd) | [attachment_points](../../../../tests/test_attachment_points.gd) · [cosmetics](../../../../tests/test_cosmetics.gd) |
 | Points for face, back and tail | later | | |
-| Human needs are real, kindness to creatures costs something, no meter of good and evil | as written | [water_decision.gd](../../../../src/game/water_decision.gd) · [path_decision.gd](../../../../src/game/path_decision.gd) | [water_decision](../../../../tests/test_water_decision.gd) · [old_path](../../../../tests/test_old_path.gd) |
+| Human needs are real, kindness to creatures costs something, no meter of good and evil | as written | [water_decision.gd](../../../../src/game/water_decision.gd) · [path_decision.gd](../../../../src/game/path_decision.gd) · [hollow_decision.gd](../../../../src/game/hollow_decision.gd) | [water_decision](../../../../tests/test_water_decision.gd) · [old_path](../../../../tests/test_old_path.gd) |
 | Choices change settlements and their services | as written | [town_water.gd](../../../../src/world/features/town_water.gd) | [water_decision](../../../../tests/test_water_decision.gd) · [old_path](../../../../tests/test_old_path.gd) |
 | They change habitats and how many live there | as written | [habitats.gd](../../../../src/game/habitats.gd) | [habitats](../../../../tests/test_habitats.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
 | They change migration, routes, talk and later battles | as written | [old_path.gd](../../../../src/world/features/old_path.gd) | [old_path](../../../../tests/test_old_path.gd) |
 | They change relationships with communities and groups that protect nature | as written, **test new**: four groups, in words and deeds | [remembrance.gd](../../../../src/game/remembrance.gd) · [remembrance.gd](../../../../src/world/features/remembrance.gd) | [remembrance](../../../../tests/test_remembrance.gd) |
 | They change how the familiar behaves and understands the world | as written | [familiar_habits.gd](../../../../src/game/familiar_habits.gd) | [habits](../../../../tests/test_habits.gd) |
-| Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | partly **[13]**: the first two are there, the guardian is no decision of its own | [decisions/](../../../../src/data/decisions/) | [old_path](../../../../tests/test_old_path.gd) · [water_decision](../../../../tests/test_water_decision.gd) |
+| Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian | as written, **test new**: the caps that Antlermoth guards, see [The caps that Antlermoth guards](hollow-caps.md) | [decisions/](../../../../src/data/decisions/) · [hollow_decision.gd](../../../../src/game/hollow_decision.gd) | [old_path](../../../../tests/test_old_path.gd) · [water_decision](../../../../tests/test_water_decision.gd) · [hollow_decision](../../../../tests/test_hollow_decision.gd) |
 
 ## Exploring and befriending
 
@@ -180,7 +180,7 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 10 | No portrait of its own | done | The owner has said that the battle picture serves as the portrait. It does so everywhere |
 | 11 | Nothing read the rarity, and the habitat only picked the leaf on a page of the journal | done | The Field Journal says both in words once the player knows how a species lives |
 | 12 | Nobody wondered what the familiar is becoming | done | Three people do, once it has learned three things and once it has learned all eight |
-| 13 | The dangerous guardian is no dilemma | large | An example, not a rule. Keep it for the next region |
+| 13 | The dangerous guardian was no dilemma | done | A gatherer lives from the caps that Antlermoth guards; the player drives it out with light, leaves the Hollow to it, or gathers by its sleep, see [The caps that Antlermoth guards](hollow-caps.md) |
 | 14 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
 | 15 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |
 

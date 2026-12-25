@@ -68,6 +68,7 @@
 - [The last in the row](making/drovewyrm.md)
 - [The dog that was told to stay](making/tarrier.md)
 - [What the slag leaves behind](making/hodmadross.md)
+- [The caps that Antlermoth guards](making/hollow-caps.md)
 - [Data and code](making/data.md)
   - [Engine, session and facts](making/engine.md)
   - [Saves](making/saves.md)

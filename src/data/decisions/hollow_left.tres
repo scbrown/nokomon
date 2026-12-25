@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecisionDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/decision_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gen/hollow_caps_kept.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_left"
+sort_order = 61
+fact = &"hollow_caps"
+value = "left"
+title = "The caps in the Hollow"
+made_for = "For Antlermoth"
+outcome = "The caps grow in rings under its crown, and nobody picks them."
+price = "the gatherer has gone to the farms, and the doctor's lamp burns tallow."
+picture = ExtResource("2")

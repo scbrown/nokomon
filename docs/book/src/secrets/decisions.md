@@ -1,7 +1,7 @@
 # The decisions
 
-There are two great ones, and nobody in the game says that you chose right. Both name what they cost before
-they ask. Both are for good.
+There are three great ones, and nobody in the game says that you chose right. All of them name what they cost
+before they ask. All of them are for good.
 
 ## The water of the spring
 
@@ -38,6 +38,22 @@ is not the right answer either. [Why](../making/old-path.md).
 
 ![Moving picture: at dusk one deer after the other comes through an arch in the railway bank, and the player looks on](https://scbrown.github.io/nokomon/shown/herd.gif)
 
+## The caps in the Hollow
+
+Once the water is given away, a gatherer with an arm in a sling stands by the clinic. Pale caps grow on the way to the
+spring and burn all night without smoke, in the lamps and over the nests of the clinic. Antlermoth threw the gatherer
+down. Hear the gatherer and the doctor, then go to the caps with a familiar that listens.
+
+| | Drive it away with light | Leave the Hollow to it | Gather only while it sleeps |
+| --- | --- | --- | --- |
+| The Hollow | lanterns, and the caps cut down | the caps grow, and its young sleep under them | half of the caps cut, a sign on the root |
+| Antlermoth | gone for good, and nobody listens to it again | stays | stays |
+| The gatherer | a full basket | gone to the farms | half a basket |
+| The clinic and the lamps | caps every night | tallow | caps on the long nights only |
+
+The answer in between has to be kept up. After three days the sign has faded, and the gatherer goes in alone and is
+hurt again, until you make it again at the caps.
+
 ## Who thinks what of it
 
 Each answer makes some people glad and disappoints others, and there is something to do for those who bear its price:
@@ -61,5 +77,8 @@ somebody lives in. This is what the journal says, from the data of the game.
 | **The old path** | For both, and for neither | The herd passes between two fields at night. In Fernwood it hurries by, and whoever would go last gets up too late. | The old trees of the orchard, less bread, and no rest for the herd. |
 | **The log on the path** | For somebody the size of a thumb | You could have moved it, and walk around it instead. | Four steps, each time. |
 | **The log on the path** | For a straight path | You pushed the old log, and it fell apart. | The small ones in its moss. They have not come back. |
+| **The caps in the Hollow** | For the lamps and the clinic | Lanterns burn on the roots of the Hollow, and the gatherer fills a basket every day. | Antlermoth has gone into the dark past the spring, and the young under the caps never woke. |
+| **The caps in the Hollow** | For Antlermoth | The caps grow in rings under its crown, and nobody picks them. | The gatherer has gone to the farms, and the doctor's lamp burns tallow. |
+| **The caps in the Hollow** | For both, and for neither | The gatherer goes in while its crown is down, by a sign that the familiar knows. | Half a basket for everybody, and the sign has to be made again every few days. |
 
 <!-- end of table -->
