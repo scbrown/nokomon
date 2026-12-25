@@ -127,7 +127,9 @@ class TheWholeWay(WorkshopCase):
         waiting = []
         listener = threading.Thread(target=lambda: waiting.append(self.door("listen", "--wait", "20")))
         listener.start()
-        time.sleep(0.2)
+        end = time.monotonic() + 20
+        while not self.room.wishes._seen and time.monotonic() < end:  # Until the agent is there, nobody hears.
+            time.sleep(0.02)
         game.say("Puddle should be purple")
         listener.join()
         self.assertEqual(waiting[0]["said"], "Puddle should be purple")
@@ -203,6 +205,14 @@ class Drawing(WorkshopCase):
         self.assertIn("unknown token 'oops'", self.door("draw", "puddle", code=1)["why"])
         self.assertEqual(git(self.checkout, "status", "--porcelain"), f"M {PUDDLE}")
         self.assertEqual((game.take(), self.room.changes), ([], []))
+
+    def test_a_color_that_the_world_does_not_have(self):
+        world = {drawing.WORLD: "{colors:{madder:'#c2394f',soil:'#926741'}}", "characters/a.pxl": "{cap:'#926741'}", "creatures/b.pxl": "{b:'#926741'}"}
+        now = {name: text.replace("926741", "C03050") if "colors" not in text else text for name, text in world.items()}
+        before, now = drawing.Sources(world, {}), drawing.Sources(now, {})
+        self.assertEqual(drawing.strange_colors(before, now, "characters/a.pxl"), {"#c03050": ["#c2394f", "#926741"]})
+        self.assertEqual(drawing.strange_colors(before, now, "creatures/b.pxl"), {}, "a creature has colors of its own")
+        self.assertEqual(drawing.strange_colors(now, now, "characters/a.pxl"), {}, "somebody has decided so before")
 
     def test_what_is_never_touched(self):
         vision = (self.checkout / "VISION.md").read_text()
@@ -460,7 +470,7 @@ class Games(WorkshopCase):
 
 class Keep(WorkshopCase):
     def test_no_pull_request_if_a_test_fails(self):
-        self.room.run_tests = lambda folder, paths, godot: [("test_puddle.gd", "failed", "Puddle is not round")]
+        self.room.run_tests = lambda folder, paths, godot, tell: [("test_puddle.gd", "failed", "Puddle is not round")]
         self.do("set", file="puddle", property="attack", value="14")
         kept = self.do("keep").data["keep"]
         self.assertEqual((kept["state"], self.requests), ("failed", []))
@@ -502,9 +512,16 @@ class Keep(WorkshopCase):
         godot.write_text("#!/bin/sh\ncase \"$*\" in *loud*) echo 'SCRIPT ERROR: no water';; *ends*) exit 1;; esac\n")
         godot.chmod(0o755)
         paths = ["src/world/puddle.gd"]
-        self.assertEqual({name: result for name, result, _ in keeping.run_tests(folder, paths, str(godot))},
+        told = []
+        self.assertEqual({name: result for name, result, _ in keeping.run_tests(folder, paths, str(godot), told.append)},
                          {"test_puddle.gd": "passed", "test_puddle_loud.gd": "failed", "test_puddle_ends.gd": "failed", "test_puddle.py": "passed"})
+        self.assertIn("run the nearest tests, 4 of 4: ", told[-1])
         self.assertEqual({result for name, result, _ in keeping.run_tests(folder, paths, "no_godot_here") if name.endswith(".gd")}, {"not run"})
+
+    def test_of_a_long_output_only_the_errors(self):
+        said = "all is well\n" + "ERROR: a red cap\n   at: push_error\n       [0] _expect\n" * 90 + "SCRIPT ERROR: no water\n"
+        self.assertEqual(keeping.what_failed(said), "ERROR: a red cap\nSCRIPT ERROR: no water")
+        self.assertEqual(keeping.what_failed("it ended\n"), "it ended\n")
 
     def test_the_nearest_tests_of_the_real_game(self):
         for path, wanted in (("art/pxl/creatures/tarrier_poses.pxl", "test_tarrier.gd"), ("src/data/creatures/hodmadross.tres", "test_hodmadross.gd"),
