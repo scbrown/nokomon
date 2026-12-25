@@ -15,8 +15,8 @@ rainy night.
 `BattleArt.effect_of(event)` names the effect of an event. A new kind of event needs
 one there or a line in `BattleArt.WITHOUT_EFFECT`. Effects keep their own time, so
 nobody who holds the confirm key waits for them, and a creature brightens gently at
-most twice a second. Antlermoth stands roused and lowers its antlers as soon as its
-intent is a guard, so the player sees it before choosing (`BattleActor.STANCES`).
+most twice a second. Antlermoth lowers its crown as soon as its intent is a guard, so the player
+sees it before choosing ([how it waits](battle-animation.md#the-guardian-waits)).
 Corin is seen when he sends out his first creature and when the battle ends.
 
 **Poses and weight** (all of this is **Proposal**). Every creature has five poses,

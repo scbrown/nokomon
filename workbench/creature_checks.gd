@@ -29,6 +29,8 @@ const MOTIONS: Dictionary[StringName, Array] = {
 	&"stance": [4, 6], &"calm": [2, 2], &"back": [2, 4],
 	&"windup": [2, 4], &"strike": [2, 4], &"hit": [2, 4], &"instinct": [2, 4], &"spent": [2, 4],
 }
+## Only for a creature that waits for a blow: how it goes down, once, and how it stays there.
+const WAITING: Dictionary[StringName, Array] = {&"lower": [2, 4], &"waiting": [2, 4]}
 ## Of the two outlines together, how much only one has: standing ready is seen from the
 ## black shape alone.
 const MIN_STANCE := 0.2
@@ -234,7 +236,10 @@ static func pictures(creature: CreatureDefinition) -> Array[String]:
 static func _motion(creature: CreatureDefinition, rest: Image) -> Array[String]:
 	var result: Array[String] = []
 	var checked := {}
-	for name in MOTIONS:
+	var wanted := MOTIONS.duplicate()
+	if WAITING.keys().any(creature.battle_motion.has_animation):
+		wanted.merge(WAITING)
+	for name in wanted:
 		if not creature.battle_motion.has_animation(name):
 			result.append("battle_motion has no '%s'" % name)
 			continue
@@ -253,15 +258,15 @@ static func _motion(creature: CreatureDefinition, rest: Image) -> Array[String]:
 			if frame == last and THERE_AFTER.has(name) and seconds > THERE_AFTER[name] + 0.001:
 				result.append("'%s' comes to its last frame after %.2f seconds, and has %.2f" % [name, seconds, THERE_AFTER[name]])
 			seconds += creature.battle_motion.get_frame_duration(name, frame) / creature.battle_motion.get_animation_speed(name)
-			if name == &"stance" and outlines_differ(image, rest) < MIN_STANCE:
+			if name in [&"stance", &"waiting"] and outlines_differ(image, rest) < MIN_STANCE:
 				result.append("the outline of %s is too much like the one at rest" % called)
 			if not checked.has(texture):
 				checked[texture] = true
 				result.append_array(_drawn_well(image, rest, called))
 		if OVER_AFTER.has(name) and seconds > OVER_AFTER[name] + 0.001:
 			result.append("'%s' takes %.2f seconds, and has %.2f" % [name, seconds, OVER_AFTER[name]])
-		if pictures_of_it.size() < MOTIONS[name][0] or pictures_of_it.size() > MOTIONS[name][1]:
-			result.append("'%s' has %d frames, and needs %d to %d" % [name, pictures_of_it.size(), MOTIONS[name][0], MOTIONS[name][1]])
+		if pictures_of_it.size() < wanted[name][0] or pictures_of_it.size() > wanted[name][1]:
+			result.append("'%s' has %d frames, and needs %d to %d" % [name, pictures_of_it.size(), wanted[name][0], wanted[name][1]])
 	return result
 
 
