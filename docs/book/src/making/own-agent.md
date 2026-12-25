@@ -201,6 +201,7 @@ If that does not help, ask your agent: it can read this page, too.
 | Windows, macOS, Linux on ARM | **not tried.** The tools exist for all of them, and their checksums are here. The game itself is built and played on Windows by a check, but not the workshop |
 | A pull request from a fork | with a stand-in for GitHub, not with the real one |
 | Somebody who knows only this page | an agent that had read nothing else, on Linux and without an account: 19 minutes from the first line to a change that was kept as a file. It was the player as well, and wrote three wishes. **No person has done it yet.** If you get stuck, that is a mistake of this page: tell us where |
+| A pack | made of one change, and added under *Settings*, *Packs* in a game that did not have the change |
 | Claude Code and Codex by the lines of step 4 | not in that trial: the agent came in by `mcp.json`, like any other |
 
 How it works inside is in [Changing the game while it runs](live.md), and what an agent has to know in
