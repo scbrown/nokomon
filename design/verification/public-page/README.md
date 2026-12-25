@@ -30,5 +30,6 @@ one of the start menu instead of a part of it, so the front page is 25 kB heavie
 shows a place a little further to the right; and a browser that is too old no longer reads how
 to walk.
 
-**Not tried:** a phone in a hand, Safari and Firefox. [What is known about them](engines.md), and
-what to try on a real iPhone.
+**Played in the engines of Safari and Firefox** by touch, upright and sideways: every question
+has its answer [in engines.md](engines.md), with what to try on a real iPhone. **Not tried:** a
+phone in a hand, and Safari itself beyond loading and starting.

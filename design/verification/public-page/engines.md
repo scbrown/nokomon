@@ -1,26 +1,61 @@
 # The page in the engines of Safari and Firefox
 
-**The game has not been played in either engine yet.** The tool for it is written, but the
-computer it was written on had no room for a build or a browser. So the first table has
-questions and no answers, and there are no pictures. What was repaired was found by reading the
-page, Godot 4.7.1 and WebKit.
+Played on 25 December 2026 against the public page as it is now, made from 3f302621, by touch
+alone, in Playwright's WebKit 27.2 and Firefox 162.0.1 on a Mac, one engine at a time. The
+sizes are what the page has of the screen between the bars of the browser: an iPhone 15 in
+Safari (393 x 659 upright, 734 x 343 sideways, three screen pixels to one of the page) and a
+common Android phone in Firefox (412 x 780 and 780 x 340, two).
 
 ## The questions
 
 | | WebKit, upright | WebKit, sideways | Firefox, upright | Firefox, sideways |
 | --- | --- | --- | --- | --- |
-| The page fits, and its button is in view | not played | not played | not played | not played |
-| The game unpacks and starts | not played | not played | not played | not played |
-| Silent before the first tap, sound after it | not played | not played | not played | not played |
-| The storyteller speaks | not played | not played | not played | not played |
-| The game is saved, and goes on after a reload | not played | not played | not played | not played |
-| The ring and the buttons are in view (look at `town`) | not played | not played | not played | not played |
-| A double tap neither zooms nor scrolls | not played | not played | not played | not played |
-| The game follows when the phone is turned | not played | not played | not played | not played |
-| It stands still while the page is hidden, and comes back | not played | not played | not played | not played |
-| The sound comes back after an interruption | not played | not played | not played | not played |
-| Memory | not played | not played | not played | not played |
-| A slow line, 4 Mbit/s | not played | not played | not played | not played |
+| The page fits, and its button is in view | yes | yes | yes | yes |
+| The game unpacks and starts | yes, 1.6 s | yes, 1.3 s | yes, 1.3 s | yes, 1.6 s |
+| Silent before the first tap, sound after it | yes ¹ | yes ¹ | yes ¹ | yes ¹ |
+| The storyteller speaks | yes, 3 lines | yes, 3 lines | yes, 3 lines | yes, 3 lines |
+| The game is saved, and goes on after a reload | yes ² | yes | yes | yes |
+| The ring and the buttons are in view (look at `town`) | yes | yes | yes | yes ³ |
+| A double tap neither zooms nor scrolls | yes | yes | yes | yes |
+| The game follows when the phone is turned | yes | yes | yes | yes |
+| It stands still while the page is hidden, and comes back | yes | yes | yes | yes |
+| The sound comes back after an interruption | yes | yes | yes | yes |
+| Memory, after 45 s in the town | ⁴ | ⁴ | ⁴ | ⁴ |
+| A slow line, 4 Mbit/s | yes, 61 s, news at least every 1.5 s | not played ⁵ | yes, 61 s, every 1.3 s | not played ⁵ |
+| No error and no warning in the log | yes | yes | no ⁶ | no ⁶ |
+
+1. No sound began before the first tap, and the first lines were heard after it (the loudest
+   moment 0.63 in WebKit, 0.15 in Firefox). A browser without a screen lets a page play at
+   once, so the browser's sound was already running before the tap: that Safari would refuse
+   it is not shown here.
+2. The first run said yes here although the tap for Continue fell between two buttons. See
+   below; after the repair Continue is touched and the game itself saves again.
+3. 340 high is little: the four buttons on the right fill the whole edge, and the lowest one
+   ends just above it. Everything can be reached.
+4. The same in all four: the game's own memory is 84 MB; sounds unpacked or copied so far
+   17 MB, of which 4 MB are still held. Before the repairs of the sounds every start was a
+   copy that was never given back.
+5. The slow line was played upright only, as the page is the same sideways.
+6. Once each: Firefox says "The execution of microtasks on this page was reordered to avoid
+   unsafe execution". The game goes on as if nothing were. In the first run Firefox also once
+   ended the two sound worklets with "Script terminated by timeout" in the sideways part, and
+   that did not come again in the next run.
+
+| WebKit, upright, in the town | WebKit, after the reload and Continue | WebKit, on a slow line |
+| --- | --- | --- |
+| <img src="webkit-upright-town.png" width="200" alt="The town with the ring at the lower left and four round buttons on the right"> | <img src="webkit-upright-continued.png" width="200" alt="The same place, with the words: Welcome back. Your journey continues."> | <img src="webkit-upright-slow.png" width="200" alt="The front page with a bar and the words: Loading, 1.9 of 26.9 MB"> |
+
+| Firefox, upright, in the town |
+| --- |
+| <img src="firefox-upright-town.png" width="200" alt="The town as in WebKit, a little larger"> |
+
+Sideways, in WebKit and in Firefox, and Firefox while the page is hidden:
+
+<img src="webkit-sideways-town.png" width="560" alt="The town and the edge of the forest, the ring at the lower left, four buttons on the right">
+
+<img src="firefox-sideways-town.png" width="560" alt="The same in Firefox, 340 high">
+
+<img src="firefox-sideways-hidden.png" width="560" alt="The pause menu over the town: Resume, Sound, Shaking and Flashes, Save and Go to the Start Menu">
 
 This asks all of them, about five minutes for both engines:
 
@@ -32,38 +67,58 @@ uv run --with playwright tests/tools/play_engines.py --stay 45 --pictures /some/
 uv run --with playwright tests/tools/play_engines.py --slow --way upright --pictures /some/other/folder
 ```
 
-With `--url https://scbrown.github.io/nokomon/` the same plays the public page.
+With `--url https://scbrown.github.io/nokomon/` the same plays the public page. The storyteller
+is known by the lengths of the lines in `--narration`, the `list.json` of the sound pack in the
+page. For the public page it is inside its game file.
 
-The tool has run once in both engines, against a public page from before the repairs below, to
-check the tool, not the page. Its taps land where they should, upright and sideways. Three
-faults of the tool were repaired: a still picture alone counted as standing still, so now the
-game also has to lose the focus; `--slow` did nothing with `--url`, and now a relay gives that
-page the same slow line; and WebKit's notice about each WebGL extension that Godot enables
-counted as a warning. The answers in the table wait for a page with the repairs. The
-storyteller is only there in a page with a sound pack, and `--narration` needs the list of that
-pack.
+### What was wrong with the tool
 
-What is known of the engines: Playwright's WebKit 27.2 and Firefox 162 start without a
-screen, and both have WebGL 2, Web Audio and `DecompressionStream`, which the page needs.
+The tool placed its taps by the width of the page alone. The game draws its interface in whole
+screen pixels, so on Safari's 393 x 659 at three pixels the interface is a ninth smaller than
+on the phone that the places were measured on, and the tap for Continue fell between two
+buttons. The check of the reload said yes all the same, because the save is there with or
+without Continue. Now the places follow the scale that `PixelView` chooses, and the check needs
+the game itself to save again after Continue, which the start menu never does.
+`tests/test_play_tools.py` has the scale. Firefox's notices on Godot's old form of WebAssembly
+exceptions and on its drawing do not count as warnings any more: every page of Godot 4.7.1 has
+them.
+
+### In Safari itself
+
+Safari 27.3 on the Mac, driven by `safaridriver`. Remote automation had to be allowed for that,
+and nothing else was changed in Safari; Safari keeps that setting. The Mac's screen was
+locked, and Safari keeps the window of a locked screen hidden: it gets no clicks and draws
+nothing. So of the two minutes only this could be seen:
+
+* The front page, as a computer has it (the words about keys, not the ring):
+
+  <img src="safari-front.png" width="560" alt="The front page in Safari on a Mac: the title, Play, the words on keys, For players 18 and over">
+* With Play pressed by a script, the game loaded and started in 3 s; WebGL 2 and
+  `DecompressionStream` are there. Its sound was `interrupted`, a state that only Safari has,
+  as it is for a hidden page.
+
+Not seen in Safari: sound before and after the first click, full screen, another tab and back,
+a reload and going on. They want a person at a Mac that is not locked: the steps are those of
+the iPhone below, with a click in the place of a touch and the menu entry Full Screen.
 
 ## What was found by reading, and repaired
 
 | Fault | Repair | Shown by |
 | --- | --- | --- |
-| **Memory.** Godot unpacks a sound as a whole, 0.35 MB for each second and 0.38 on a phone with 48 kHz, and [has no call](https://github.com/godotengine/godot/blob/4.7.1-stable/servers/audio/audio_server.cpp#L2113-L2114) that lets go of it again. It [copies it](https://github.com/godotengine/godot/blob/4.7.1-stable/platform/web/js/libs/library_godot_audio.js#L152) for every start and every round of a loop. The pack of the public page has 568 seconds: up to 200 MB once all of it was heard, and more for the copies. | `BrowserSound` lets go of a line, a place and a piece of music when it is over, and all starts share one copy. | `test_sound_pack.gd` for what the game lets go of. The two calls into the engine did what they should with Godot's own class outside of a browser. **Not measured in a browser.** |
+| **Memory.** Godot unpacks a sound as a whole, 0.35 MB for each second and 0.38 on a phone with 48 kHz, and [has no call](https://github.com/godotengine/godot/blob/4.7.1-stable/servers/audio/audio_server.cpp#L2113-L2114) that lets go of it again. It [copies it](https://github.com/godotengine/godot/blob/4.7.1-stable/platform/web/js/libs/library_godot_audio.js#L152) for every start and every round of a loop. The pack of the public page has 568 seconds: up to 200 MB once all of it was heard, and more for the copies. | `BrowserSound` lets go of a line, a place and a piece of music when it is over, and all starts share one copy. | `test_sound_pack.gd` for what the game lets go of. In WebKit and Firefox after 45 s in the town: 17 MB unpacked or copied, 4 MB still held. |
 | **Full screen.** The menus offer it, and on an iPhone nothing would happen. | The line is left out where the browser has none to give. | Nothing yet. |
-| **Zoom.** Safari does not mind `user-scalable=no`, so the front page could be zoomed. The game takes all touches for itself, so it would have stayed zoomed. | `touch-action` on the whole page. | `test_public_page.py`, that it is there. |
-| **Another tab.** The game saves and stands still when it loses the focus. Nothing says that Safari takes the focus from a page that it hides. | The page does it when it is hidden, and gives it back. | Nothing yet. |
+| **Zoom.** Safari does not mind `user-scalable=no`, so the front page could be zoomed. The game takes all touches for itself, so it would have stayed zoomed. | `touch-action` on the whole page. | `test_public_page.py`, that it is there. A double tap in WebKit and Firefox. |
+| **Another tab.** The game saves and stands still when it loses the focus. Nothing says that Safari takes the focus from a page that it hides. | The page does it when it is hidden, and gives it back. | WebKit and Firefox: the pause menu, and no move while hidden. |
 | **Saves.** Safari may delete them after a week. | The page asks to keep them, and says so to whoever holds an iPhone. | `test_public_page.py`, that it asks. |
 | **No sound** with the silent switch looks like a fault. | The front page says why. | |
 
-## What an engine on Linux cannot show
+## What an engine without Apple's phone cannot show
 
-WebKit on Linux is the same engine as Safari's: the same rules for pages, scripts, touch,
+Playwright's WebKit is the same engine as Safari's: the same rules for pages, scripts, touch,
 storage and Web Audio. What Apple builds around it is not there. So a "yes" from it is a promise
 about the engine, not about a phone.
 
-| On a real iPhone | Does WebKit on Linux show it? | What the sources say |
+| On a real iPhone | Does Playwright's WebKit show it? | What the sources say |
 | --- | --- | --- |
 | **Sound begins only with a tap** | Partly: whether the game is silent before the first tap and heard after it. Not that Safari would refuse. | Playing [needs a handler for `touchend`, `click`, `doubleclick` or `keydown`](https://webkit.org/blog/6784/new-video-policies-for-ios/). Godot asks for sound [at the start and at the end of every touch](https://github.com/godotengine/godot/blob/4.7.1-stable/platform/web/display_server_web.cpp#L740), so the end of the first tap is enough. |
 | **The silent switch** | No. | It silences the game. Web Audio alone is ["ambient" sound](https://github.com/WebKit/WebKit/blob/9cab4b8e84a0e38928e996b98cd5423445b28e00/Source/WebCore/platform/audio/cocoa/MediaSessionManagerCocoa.mm#L198), and a WebKit engineer writes that it ["will be muted if the phone is muted"](https://bugs.webkit.org/show_bug.cgi?id=237322). A page may ask for `navigator.audioSession.type = "playback"` instead. This one does not: whoever silences a phone means games, too, and it would stop the player's own music. The front page now says it in words. |

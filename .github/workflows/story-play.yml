@@ -3,7 +3,7 @@ name: Story play
 # Builds the web and the Linux game as scripts/build_game.sh does, without a sound pack,
 # and lets tests/play/play_story.py play the whole story in each, at the same time on two
 # machines. After a push to main that changes the game, and by hand on any branch.
-# Only the newest run of a branch counts: a newer push cancels the run before it.
+# A running play of a branch finishes; of the runs waiting behind it only the newest stays.
 #
 # The report, a handful of pictures and the log are kept for seven days, the game is not.
 # The summary of the run says how many steps were done, how long it took, and which step
@@ -37,7 +37,7 @@ permissions:
 
 concurrency:
   group: story-play-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   play:

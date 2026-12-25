@@ -2,6 +2,7 @@
 """The parts of the tests together are exactly all test files, each once."""
 from collections import Counter
 from pathlib import Path
+import os
 import subprocess
 import sys
 import unittest
@@ -61,6 +62,24 @@ class Parts(unittest.TestCase):
             with self.assertRaises(ValueError, msg=text):
                 test_parts.parse_part(text)
         self.assertEqual(test_parts.parse_part("2/6"), (2, 6))
+
+    def test_a_part_without_a_value_is_refused_before_godot(self):
+        script = ROOT / "scripts/run_godot_tests.sh"
+        env = {**os.environ, "GODOT": "no-such-godot-for-this-test"}
+        for args in (["--part"], ["--part", ""], ["--part", "--next"]):
+            with self.subTest(args=args):
+                run = subprocess.run(["bash", str(script), *args], capture_output=True, text=True, env=env, timeout=60)
+                self.assertEqual(run.returncode, 2)
+                self.assertIn("2/8", run.stderr)
+                self.assertNotIn("Godot executable not found", run.stderr)
+                self.assertEqual(run.stdout, "")
+
+    def test_without_a_part_every_file_runs(self):
+        script = ROOT / "scripts/run_godot_tests.sh"
+        env = {**os.environ, "GODOT": "no-such-godot-for-this-test"}
+        run = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("Godot executable not found", run.stderr)
 
     def test_the_last_check_is_red_unless_every_part_is_green(self):
         text = WORKFLOW.read_text()
