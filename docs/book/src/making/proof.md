@@ -13,8 +13,8 @@ player's real save.
 After every push to `main` that changes the game, a
 [check](../../../../.github/workflows/story-play.yml) builds the web and the Linux game,
 without a sound pack, and lets [the player](../../../../tests/play/README.md) play the whole
-story in each, on two of GitHub's machines at the same time. A newer push cancels the run
-before it, so only the newest `main` counts. Look under **Actions**, **Story play**: the
+story in each, on two of GitHub's machines at the same time. A running play finishes; of the
+runs waiting behind it only the newest stays. Look under **Actions**, **Story play**: the
 summary of a run says for each build how many of the steps were done, how long the play
 took, and which step failed first, with the name of its picture. The artifacts
 `story-web` and `story-linux` hold the report, the log and a handful of pictures, for
