@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/hodmadross_idle_0.png" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_hit.png" id="pose_hit"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_instinct.png" id="pose_instinct"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/hodmadross_spent.png" id="pose_spent"]
+[ext_resource type="SpriteFrames" path="res://assets/gen/battle_motion/hodmadross_frames.tres" id="motion"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -24,6 +25,7 @@ script = ExtResource("1")
 id = &"hodmadross"
 species_name = "Hodmadross"
 species_text = "It drinks where slag runs into the water, and keeps what it drinks. Each whorl of its shell is a year of that, turned to glass."
+first_sight = "It takes in the foul water and keeps it. You can count the years on its shell."
 habits = "Slow, and shy of quick steps. By day it is shut, unless it is wet out."
 diet = "Foul water. Food does not win it over."
 face = Vector2i(11, 15)
@@ -57,3 +59,4 @@ battle_poses = Dictionary[StringName, Texture2D]({
 &"instinct": ExtResource("pose_instinct"),
 &"spent": ExtResource("pose_spent")
 })
+battle_motion = ExtResource("motion")

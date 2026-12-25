@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/gloamoth_idle_0.png" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/gen/poses/gloamoth_hit.png" id="pose_hit"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/gloamoth_instinct.png" id="pose_instinct"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/gloamoth_spent.png" id="pose_spent"]
+[ext_resource type="SpriteFrames" path="res://assets/gen/battle_motion/gloamoth_frames.tres" id="motion"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -25,6 +26,7 @@ script = ExtResource("1")
 id = &"gloamoth"
 species_name = "Gloamoth"
 species_text = "It hunts the edges of lamplight. The glow in its wings is brightest when it believes no one is there."
+first_sight = "It stays at the edge of the light, and is brightest when you turn your back."
 habits = "Fierce. It follows you behind your back, stops, shivers and charges. Step aside then."
 diet = "It drinks nectar. Once worn out, it takes a treat."
 affinity = &"Ghost"
@@ -59,3 +61,4 @@ battle_poses = Dictionary[StringName, Texture2D]({
 &"instinct": ExtResource("pose_instinct"),
 &"spent": ExtResource("pose_spent")
 })
+battle_motion = ExtResource("motion")

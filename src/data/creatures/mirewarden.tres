@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/mirewarden_idle_0.png" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/gen/poses/mirewarden_hit.png" id="pose_hit"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/mirewarden_instinct.png" id="pose_instinct"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/mirewarden_spent.png" id="pose_spent"]
+[ext_resource type="SpriteFrames" path="res://assets/gen/battle_motion/mirewarden_frames.tres" id="motion"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -23,6 +24,7 @@ script = ExtResource("1")
 id = &"mirewarden"
 species_name = "Mirewarden"
 species_text = "It has outlived the maps of its own marsh. Streams bend to pass the place where it lies."
+first_sight = "It has lain here for so long that the reeds lean on it. Some of them are its own."
 habits = "Calm. It lies on the bank for so long that reeds lean on it."
 diet = "It eats leaves and eels, and refuses every treat."
 affinity = &"Water"
@@ -56,3 +58,4 @@ battle_poses = Dictionary[StringName, Texture2D]({
 &"instinct": ExtResource("pose_instinct"),
 &"spent": ExtResource("pose_spent")
 })
+battle_motion = ExtResource("motion")

@@ -67,8 +67,10 @@ var _voice := AudioStreamPlayer.new()
 var _line := &""
 ## Seconds until it begins.
 var _breath := 0.0
-## The line that began last, whether it came to its end or not.
-var _last_line := &""
+## The lines that have begun since the voice was last at another place, whether they came to
+## their end or not. They are not spoken again before it has been elsewhere.
+var _spoken: Dictionary[StringName, bool] = {}
+var _spoken_at := &""
 ## How far the rest has gone down behind the voice, from 0 to 1.
 var _behind_voice := 0.0
 ## The short sounds that were heard, so that each is unpacked only once. Lines, places and
@@ -131,8 +133,9 @@ static func play_music(music: StringName) -> void:
 
 
 ## Call this for every text that takes the place of another. The line before it ends,
-## and after a breath this one is spoken, if the pack has it and it was not the last one
-## spoken. &"" is a text without a name.
+## and after a breath this one is spoken, if the pack has it and it was not spoken last at
+## this place. What is told beside the main story does not end a line that carries the story,
+## and is silent instead. &"" is a text without a name.
 static func speak(line: StringName) -> void:
 	if _node != null:
 		_node._speak(line)
@@ -163,7 +166,7 @@ static func has_voice() -> bool:
 static func use_pack(pack: SoundPack) -> void:
 	_node._pack = pack
 	_node._line = &""
-	_node._last_line = &""
+	_node._spoken.clear()
 
 
 ## Call this right before the game quits. Godot reports whatever still sounds then as
@@ -319,10 +322,10 @@ func _play(stream: AudioStream, sound: String, pitch: float) -> void:
 
 
 func _speak(line: StringName) -> void:
-	if line == _line:
+	if line == _line or (not _line.is_empty() and Narration.is_beside(line) and not Narration.is_beside(_line)):
 		return
 	_line = &""
-	if line.is_empty() or line == _last_line or _pack == null or not _may_sound:
+	if line.is_empty() or _spoken.has(line) or _pack == null or not _may_sound:
 		return
 	# Without a voice to hear, the other sounds stay as loud as they are.
 	if _pack.sound(line) == null or settings.volume(SoundSettings.VOICE) == 0.0:
@@ -349,7 +352,10 @@ func _go_on_speaking(delta: float) -> void:
 		# After a very slow frame the line before may still be fading.
 		_breath = maxf(_breath, 0.001)
 		return
-	_last_line = _line
+	if Narration.place_of(_line) != _spoken_at:
+		_spoken_at = Narration.place_of(_line)
+		_spoken.clear()
+	_spoken[_line] = true
 	_voice.stream = _pack.sound(_line)
 	_voice.volume_linear = 1.0
 	_voice.play()

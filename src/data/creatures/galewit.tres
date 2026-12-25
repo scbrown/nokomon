@@ -25,6 +25,7 @@ script = ExtResource("1")
 id = &"galewit"
 species_name = "Galewit"
 species_text = "It nests on the bare plough, and leads whoever comes near away from there, one wing trailing. The wing is quite sound."
+first_sight = "It runs off with one wing trailing, and looks back to see whether you believe it."
 habits = "Watchful. Stand still, and it comes back to its nest."
 diet = "It eats worms. Food does not win it over."
 face = Vector2i(11, 10)

@@ -130,17 +130,19 @@ func _test_stance() -> void:
 	_begin([_creature(&"brackenewt", 9)], [guardian], BattleState.Kind.GUARDIAN, Vector2(2350, 512))
 	await _until_menu()
 	_expect(_screen.state.enemy_intent() == &"strike", "unhurt, it strikes")
-	_expect(_stance() == "roused", "and stands roused: %s" % _stance())
+	_expect(_stance() == "stance", "and stands ready: %s" % _stance())
 	# Tired out, it lowers its antlers. The player sees that before choosing.
 	guardian.current_hp = int(guardian.max_hp() * 0.45)
 	_screen._open_commands()
-	_expect(_screen.state.enemy_intent() == &"guard" and _stance() == "calmed", "it waits: %s" % _stance())
+	_expect(_screen.state.enemy_intent() == &"guard" and _stance() == "lower", "it lowers its crown: %s" % _stance())
+	await create_timer(1.0).timeout
+	_expect(_stance() == "waiting", "and waits behind it: %s" % _stance())
 	await _choose_technique()
 	while _screen.actors[1].stance == "waiting":
 		await process_frame
 	_expect(_line().contains("will hit harder"), "the blow rouses it: %s" % _line())
 	await _until_menu()
-	_expect(_stance() == "roused" and _screen.state.enemy_intent() == &"strike", "now it hits back: %s" % _stance())
+	_expect(_stance() == "stance" and _screen.state.enemy_intent() == &"strike", "now it hits back: %s" % _stance())
 	_screen.state._finish(&"withdrawn")
 	_screen._chosen.emit(BattleAction.withdraw())
 	await _until_over()
@@ -150,6 +152,11 @@ func _test_rival() -> void:
 	var opponents: Array[CreatureInstance] = [_creature(&"gloamoth", 2, "Lantern")]
 	_begin([_creature(&"brackenewt", 12)], opponents, BattleState.Kind.RIVAL, Vector2(1000, 500))
 	await process_frame
+	_expect(_screen._rival.visible and _line() == Telling.BATTLES.corin, "he is there while he is told of: %s" % _line())
+	for frame in 600:
+		if _line() != Telling.BATTLES.corin:
+			break
+		await process_frame
 	_expect(_screen._rival.visible and _line() == "Corin Vale sends out Lantern first.", "he sends it: %s" % _line())
 	_expect(not _screen.actors[1].visible, "before it comes in")
 	await _until_menu()
@@ -226,10 +233,7 @@ func _test_no_flicker() -> void:
 
 
 func _stance() -> String:
-	for pose: String in ["roused", "calmed"]:
-		if _screen.actors[1].portrait._idle.get_frame_texture(&"idle", 0).resource_path.ends_with(pose + ".png"):
-			return pose
-	return "other"
+	return _screen.actors[1].portrait._motion
 
 
 func _effect(side: int) -> String:

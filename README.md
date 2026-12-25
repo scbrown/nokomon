@@ -48,6 +48,7 @@ clock on the wall. `tests/test_steady_clock.gd` finds a test that forgets it.
 scripts/build_game.sh web linux windows   # or only one of them
 tests/tools/smoke_build.py                # start and play the web and Linux builds
 tests/tools/play_web.py                   # play the web build by touch in Chrome, with keys in Firefox
+tests/tools/live_build.py                 # change both builds while they run, as docs/book/src/making/live.md describes
 ```
 
 The builds go to `build/web/`, `build/linux/` and `build/windows/`, which stay out

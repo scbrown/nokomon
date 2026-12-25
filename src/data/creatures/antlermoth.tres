@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/creature_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/gen/antlermoth_guardian_idle_0.png" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_hit.png" id="pose_hit"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_instinct.png" id="pose_instinct"]
 [ext_resource type="Texture2D" path="res://assets/gen/poses/antlermoth_spent.png" id="pose_spent"]
+[ext_resource type="SpriteFrames" path="res://assets/gen/battle_motion/antlermoth_guardian_frames.tres" id="motion"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
 animations = [{
@@ -23,6 +24,7 @@ script = ExtResource("1")
 id = &"antlermoth"
 species_name = "Antlermoth"
 species_text = "It drank from the spring before anyone had named it. It feels boots on the roots the way others hear a knock."
+first_sight = "It has felt every one of your steps through the roots, and waited for the last."
 habits = "Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard."
 diet = "Nobody has seen it eat. It drinks from the spring."
 affinity = &"Mystic"
@@ -56,3 +58,4 @@ battle_poses = Dictionary[StringName, Texture2D]({
 &"instinct": ExtResource("pose_instinct"),
 &"spent": ExtResource("pose_spent")
 })
+battle_motion = ExtResource("motion")

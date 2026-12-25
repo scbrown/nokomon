@@ -191,7 +191,8 @@ func _test_notices() -> void:
 	var notice := _main.notice
 	notice.show()
 	notice.set_process(false)
-	for text in _texts(["res://src/main", "res://src/game"]):
+	var sights := ContentCatalog.creatures().map(func(species: CreatureDefinition) -> String: return species.first_sight)
+	for text: String in Array(_texts(["res://src/main", "res://src/game"])) + sights:
 		notice.text = text
 		notice._fit()
 		await process_frame
@@ -393,6 +394,10 @@ func _test_battle() -> void:
 	var line := battle._label_of(battle._message)
 	for text in _texts(["res://src/battle/battle_text.gd"], "Mothwickling"):
 		line.text = "The opponent's " + text
+		await process_frame
+		_check_lines(line, text)
+	for text: String in Telling.BATTLES.values():
+		line.text = text
 		await process_frame
 		_check_lines(line, text)
 	battle.hide()

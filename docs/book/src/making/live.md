@@ -18,18 +18,40 @@ game itself.
 
 ## What was tried first
 
-In the release build for Linux, with the link added from outside:
+In the release build, with the link added from outside, on Linux and as the web build in Chrome without a window. Both
+gave the same results:
 
 | | Result |
 | --- | --- |
-| Another picture of the same size | `RenderingServer.texture_replace` on the texture that is there: every place that shows it has the new one, 0.2 ms |
-| Another picture of another size | `take_over_path`: whatever loads it from now on gets the new one. Places that hold the old one have to be found and given the new one |
+| Another picture of the same size | `RenderingServer.texture_replace` on the texture that is there: 0.1 ms on Linux, 0.2 ms in the browser |
+| Another picture of another size | `texture_replace` shows it, but the texture goes on telling its old size. So the link writes the picture as a file of the engine's own kind and lets the **same** texture read it, `CompressedTexture2D.load()`. Everybody who holds it has the new picture and the new size at once, and nobody has to be searched for. It is used for the same size as well |
 | A value in a data file | set on the loaded resource, and everybody who shares it reads the new one |
-| Code | a script compiles at run time, and an object that uses it keeps its values with `reload(true)`. Scripts in the build carry no source, so the workshop sends the whole file |
-| Broken code | refused with an error; the game goes on |
+| Code | a build has its scripts only as tokens, and those win over every new text: a script from the build **cannot** be changed. So the link lays the text of all scripts over the build before the game reads the first one. From then on `reload(true)` works and objects keep their values |
+| A script with other variables than before | ends the game without a word: the engine reads past the end of the objects. The link takes all objects off the script first and puts them back with their values |
+| Static variables, and constants in other scripts | the first are empty after a change, the second stay old. The link brings the first back and makes the scripts anew that use such a constant |
+| Broken code | refused with its line; the game goes on with the old one |
+| A mistake while it runs, such as a call on nothing | a release build says nothing and goes on. Only what the engine itself refuses, `push_error` and scripts that do not compile can be noticed |
+| A script that waits in an `await` while it is replaced | never goes on from there. Go to the place anew |
+| Animations and points for hats | the file as a whole, laid over the one in the build: 2 ms |
 | Drawing one creature with `pxl render` | 1 second |
 
-**Not tried yet:** the browser, a phone, a script that is in the middle of an `await`.
+**Not tried yet:** a real phone and a real microphone. The screen of a phone, touch and the microphone were those that Chrome makes up,
+and what recognises speech in the browser was a stand-in.
+
+## How the link gets into a build
+
+`tools/live/game/add_to_build.py` adds it, and the build stays as it is:
+
+- `files(project, commit=...)` gives everything that the game gets, name by name: the scripts of the link, `live_sources.zip` with the text
+  of all scripts of the project, and an `override.cfg` that makes the link the first autoload;
+- `page(index_html, names, prefix)` gives the page of the web build that hands these files to the engine;
+- `beside(folder, address=...)` writes them beside a copy of a desktop build.
+
+On a page the link finds the workshop by itself, at `/live` on the server that the page came from. It finds the code in the address of
+the page, `#code=1234`, and keeps it for the device once the workshop has accepted it.
+
+`tests/test_live_link.gd` tries every message inside the project. `tests/tools/live_build.py` does it with the
+finished builds, on Linux, in the browser and at the size of a phone, and looks at the screen.
 
 ## What can be changed
 
@@ -83,6 +105,19 @@ without an agent, such as `/set mossling attack 12`.
 An agent answers within a few seconds that it has understood, and only then begins to work.
 One change at a time, small ones first, and it asks only when there are two good ways.
 
+**Who writes the words down.** Phones and browsers can do it themselves, so there are three ways, and the settings of the
+link show which one is in use:
+
+| Way | Good for | To know |
+| --- | --- | --- |
+| **The workshop** (first choice) | the names of the game: it is told them, so "Mossling" does not become "muscling" | needs a computer that can do it, and the sound goes to that computer only |
+| **The browser itself** | a workshop without such a computer, and words that appear while somebody still speaks | where the browser can do it on the device (`processLocally`), it is used without asking. Many can only do it through the service of their maker, and then the sound leaves the house: that is a switch, off at first, and says so |
+| **The microphone key of the phone's keyboard** | always there, needs nothing from us | it writes into the chat field, which must therefore be a real text field of the page and not one that the game draws |
+
+When one way fails or stays silent for three seconds, the next allowed one is offered. Names that were nearly right are put
+right by the workshop, whoever wrote them down: it knows all names of the game. For the spoken answer it is the same: the
+voice of the workshop first, and the voice of the device when there is none.
+
 Recordings are not kept: they are deleted as soon as they are words. The browser gives the microphone
 only to a page with `https`.
 
@@ -98,29 +133,108 @@ checks, the main line, the pages. `drop` throws the branch away.
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own, copied from the other one at the first start.
 
-## Rooms: who may change what
+## Playing together
 
-Everybody plays in a room of their own: an own game, an own save, an own branch with its changes. What one
-person tries out never shows up in the game of another. The device code opens one room, and the room says what is allowed there:
+Whoever is let in has the same rights: pictures, data, words, sounds, code, `undo` and `keep`. There is one kind
+of player. What somebody says reaches the agent as they said it, with the picture and the state.
 
-| | Maker | Player | Child |
-| --- | --- | --- | --- |
-| Pictures, movement, numbers, words | yes | yes | yes |
-| Going to a place, hour, rain | yes | yes | yes |
-| Rules and behaviour in code | yes | no, it becomes a wish | no, it becomes a wish |
-| Commands with `/` | yes | no | no |
-| `keep` | opens a pull request | opens a pull request that a maker looks at | the same |
-| Generated voice of an outside service | if set | if set | never: the voice of the own computer or of the browser |
-| Filter before the agent sees the words, and before the answer goes back | no | no | yes |
+Two can play at the same time, each with a save of their own. They choose at the start whether they share
+their changes, so that both see what either of them asks for, or try things out apart, each on an own branch. The device code
+opens such a **room**.
 
-**A wish** is what cannot be done at once: too large, not allowed in this room, or nobody is there to
-answer. It is written down with the picture and the state, the player is told so, and it is never lost.
-Later they hear what became of it.
+**A wish** is what cannot be done at once: too large, or no agent is there to answer. It is written down with the
+picture and the state, the player is told so, and it is never lost. Later they hear what became of it.
 
-**In the room of a child** a filter stands between the player and the agent, in both directions. It is a program
-that the household names in its settings: it gets the words and says yes or no. Without one, a room for a child does not open. Words that it holds back are
-not stored, not logged and not passed on, and the player gets a kind, fixed answer. The agent speaks about the game and nothing
-else, asks nothing about the person, and answers in short sentences.
+## Isolated workshops, and many agents at once
+
+A room is a closed world: its own worktree and branch, its own save, its own game, its own list of changes and
+its own token. What happens in one cannot reach another, and closing it leaves nothing behind but the changes
+that somebody wanted. So a room is also the place to try something risky, to run a test, or to let several agents work
+at the same time, one in each.
+
+| Command | What it does |
+| --- | --- |
+| `open [--from ROOM] [--count N] [--no-game]` | new rooms, as the main line is or as another room is now, with the open changes of that one. Each has a game without a window, unless it only draws |
+| `rooms` | all of them: whose, since when, how many changes, does the game run |
+| `bring ROOM [N...]` | takes changes of another room into this one, all or some. What does not fit is named, and nothing is half done |
+| `show ROOM ROOM ...` | the versions of several rooms beside each other in one picture; in the game of a player one after the other, by key or tap, and the one that is chosen is brought in |
+| `play STEPS` | lets the game of the room walk by itself with the test player of `tests/play/`, and answers with pictures and errors |
+| `close ROOM` | ends the game and removes the worktree. Changes that nobody took are kept as a patch for a week |
+
+**Many versions of one thing.** "Show me five hats for the porter": the agent opens five rooms, or gives each to an agent
+of its own. They draw side by side, each looks at its own picture in its own game, and the player leafs through
+the five in the running game and keeps one.
+
+**Many agents on many things.** Each gets a room and a token that opens only this room. An agent can break its own
+game as often as it likes. The rooms come together through `bring` or `keep`, one after the other, and the nearest
+tests run after each.
+
+**How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
+number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
+
+## What an agent knows
+
+An agent that has never seen the game must find "the hat of the porter" at once. So the workshop holds what there is to know
+about the project as a graph in [Quipu](https://github.com/intigraph/quipu), and hands it on as a **pendant**: one bundle that any agent
+can load, offline too.
+
+| In it | From |
+| --- | --- |
+| creatures, moves, traits, items, encounters, decisions, with their values | `src/data/` |
+| which picture, sound, script and test belongs to what, and who uses whom | references in the project |
+| which Pixelsrc file and region draws a picture | `art/pxl/`, `pxl.toml` |
+| rules, names, reasons and what is settled | the book and `VISION.md`, each with its place in the file |
+| ready questions: "what draws this", "what changes with it", "which test holds this" | written for this project |
+
+A first try took the data and the references of the scripts: 2,767 facts, loaded in 8 seconds, and a question is answered in 26 to 40
+milliseconds. The commands `find` and `ask` use it. It is made from the project and never edited by hand, so it cannot
+disagree with it: the workshop makes it anew for the files that change.
+
+**What the workshop remembers** goes there as well: each change that was asked for, the picture it changed, whether it was
+kept or dropped and why, and the wishes. So the next agent knows that the ears were too long once before. The words that somebody
+spoke stay in the workshop and go into no bundle. The open changes themselves stay files and commits, because they
+have to be exact and must be undone one by one.
+
+**The save of a player stays a small file.** Measured: 4.5 kB, written in about a millisecond, at every step that matters. In the
+graph the same save took 159 milliseconds through the command, and the reader for the browser would nearly double what a player has to download. But
+the workshop can read a save into the graph for a moment, to answer questions such as "which decisions led here".
+
+### The same knowledge for players
+
+The book teaches the game, and a player who is stuck wants one answer and not a chapter. So the graph also holds the
+part of the book that is for players, and answers questions from it: "how do I calm a creature", "why does it not
+follow me", "where was the pond".
+
+- **Nothing is given away.** Every answer knows from which moment on it may be told. The pages under "This gives something
+  away" are only used for what the save already knows; for everything else there is a hint, and the player decides whether to
+  hear more.
+- **In three places:** in the book on the web as a question field; in the Field Journal of the game as "Ask"; and by
+  voice, when an agent is connected in the workshop.
+- **Without Quipu in the download.** The questions and answers are made from the graph when the game is built, as a small file.
+  Only the workshop and the book ask the graph itself.
+- **Every answer names its page**, so that the book stays the one place where it is written. A question that finds no answer
+  says so. It invents nothing.
+
+## Packs: changes that others can play
+
+Not every good idea belongs in the game itself. Somebody makes a snowed-in Brassleaf, or gives all creatures hats: that is
+a **pack**. `pack NAME` turns the changes of a room into one file, and the finished game can load it, without a workshop
+and without an agent.
+
+- **The same list twice.** The changes of a room are kept as the very messages that the workshop sends to the game. A pack
+  is that list with its files, a picture, a name, whoever made it, and the version of the game it was made for. So there is one
+  format and not two.
+- **What a pack may hold:** pictures, animations, data, words and sounds. **Not code**: code from a stranger runs with
+  all the rights of the player's computer. Code comes into the game through `keep` and a pull request, where it is read.
+- **In the game** a list "Packs" in the settings turns them on and off and sets their order. When two change the same thing, the
+  later one wins, and the list says so. A pack that no longer fits is left out with a word about why, and the
+  game always starts.
+- **Saves** remember which packs were on. What a pack adds is kept by name, so a save opens without it, too.
+- **Sharing** starts with the file itself. A place where players find and rate the packs of others can come later: it needs
+  nothing but this file.
+
+Unlike the link, the reader of packs is a part of the game. It reads files and nothing else: it opens no
+connection, and a test holds that.
 
 ## With an agent of your own
 
@@ -163,22 +277,25 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 
 | From the workshop | |
 | --- | --- |
-| `{"id":1,"do":"picture","path":"res://assets/gen/x.png","png":BASE64}` | show it everywhere |
-| `{"id":2,"do":"set","path":"res://src/data/creatures/x.tres","property":"attack","value":12}` | `"was"` is in the answer |
-| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | |
-| `{"id":4,"do":"sound","path":"res://assets/sound/x.wav","bytes":BASE64}` | |
-| `{"id":5,"do":"see","of":"NAME or empty"}` | `"png"` is in the answer |
-| `{"id":6,"do":"state"}` | |
-| `{"id":7,"do":"go","place":"farms","hour":18.5,"rain":false}` | |
-| `{"id":8,"do":"say","words":TEXT,"ogg":BASE64 or empty}` | |
-| `{"id":9,"do":"compare","changes":[...]}` | the list of messages for "before" and "after" |
+| `{"id":1,"do":"picture","path":"res://assets/gen/x.png","png":BASE64}` | show it everywhere. `"was"` and `"size"` are in the answer |
+| `{"id":2,"do":"set","path":"res://src/data/creatures/x.tres","property":"attack","value":12}` | `"was"` is in the answer. A dot leads on into a list or another resource: `learnset.ivy_snare` |
+| `{"id":3,"do":"code","path":"res://src/x.gd","source":TEXT}` | also for `.tres` and `.json` files as a whole. The answer has `"also"`, the scripts that were made anew with it, and `"lost"` if objects could not be kept. `"late":true`: very many scripts change with it, and it is still at it. If that fails, a `trouble` with `"back"` says so |
+| `{"id":4,"do":"sound","path":"res://assets/sound/x.wav","bytes":BASE64}` | `.wav` or `.ogg`; it is heard once |
+| `{"id":5,"do":"see","of":"NAME or empty"}` | `"png"` is in the answer. A name is that of a creature, a person, a thing or a picture, or `player` |
+| `{"id":6,"do":"state"}` | `"state"` is in the answer |
+| `{"id":7,"do":"go","place":"farms","hour":18.5,"rain":false}` | `"place"` is a name, `"x,y"`, empty for the same spot, `"battle mossling 5"`, or `"back"` to the game from before. `"late":true` in the answer: the game is still on the way and answers the next question when it is there, which takes longest the first time |
+| `{"id":8,"do":"say","words":TEXT,"ogg":BASE64 or empty}` | with `"of":"you"` they are the words that the workshop has understood, and stand on the side of the person |
+| `{"id":9,"do":"compare","changes":[...]}` | each change is `{"before":MESSAGE,"after":MESSAGE}`, two messages of this table without an `id`. It begins with the old and ends with the new |
 
 | From the game | |
 | --- | --- |
-| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all |
+| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code |
 | `{"id":1,"ok":true}` or `{"id":1,"ok":false,"why":TEXT}` | to every question, within five seconds |
-| `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | |
-| `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine |
+| `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | what was typed or spoken. `"way":"device"` or `"way":"service"` beside the words: they were spoken, and the browser has written them down |
+| `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine or of a script. With `"back":true` the script in `"path"` is again as it was before |
+
+A workshop that does not know the code closes the connection with 4001; the game then asks the person for it. After any other
+break it tries again by itself.
 
 A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a resource its path.
 
@@ -188,9 +305,12 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 2. **Voice**, both ways.
 3. **Keep:** from a change to a pull request.
 4. **Pages by themselves.**
-5. **Rooms:** maker, player and child, the filter, and wishes.
-6. **With an agent of your own:** `start`, and a guide that a stranger can follow.
-7. **The rest:** code, sounds, places, `go`, `compare`, `find`.
+5. **Playing together:** rooms, shared changes, and wishes.
+6. **Isolated workshops:** `open`, `bring`, `show`, `play`, and many agents at once.
+7. **With an agent of your own:** `start`, and a guide that a stranger can follow.
+8. **Packs:** `pack`, and the list in the settings.
+9. **What an agent knows:** the pendant, `find` and `ask`. It needs none of the others and can come at any time.
+10. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
 It is done when a person on a phone says something about a creature, sees the change within a
 minute, says "keep it", and finds it on the page of the game later without anybody having done anything by hand.
