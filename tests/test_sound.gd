@@ -215,6 +215,8 @@ func _test_menu() -> void:
 	await _key(KEY_S)
 	_expect(_heard.back() == "menu/choose", "choosing is heard")
 	await _key(KEY_F)
+	_expect(list.has_option(MenuList.SOUND), "the settings are open")
+	await _key(KEY_F)
 	_expect(_heard.back() == "menu/confirm", "and confirming")
 	_expect(list.has_option(SoundSettings.MUSIC) and not list.has_option(StartMenu.NEW_GAME), "the sound settings are open")
 	var bus := AudioServer.get_bus_index(SoundSettings.SOUNDS)
@@ -234,7 +236,7 @@ func _test_menu() -> void:
 	await _key(KEY_F)
 	_expect(not AudioServer.is_bus_mute(bus), "and on again")
 	await _key(KEY_ESCAPE)
-	_expect(list.has_option(StartMenu.NEW_GAME) and list._buttons.keys()[list._selected()] == MenuList.SOUND, "Escape leads back to where the player was")
+	_expect(list.has_option(StartMenu.PACKS) and list.selected_option() == MenuList.SOUND, "Escape leads back to where the player was")
 	menu.free()
 
 

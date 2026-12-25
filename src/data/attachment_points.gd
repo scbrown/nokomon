@@ -174,3 +174,8 @@ static func accessory_texture(accessory_id: StringName) -> Texture2D:
 	if not _accessory_textures.has(accessory_id):
 		_accessory_textures[accessory_id] = load(accessory_texture_path(accessory_id))
 	return _accessory_textures[accessory_id]
+
+
+## There may be pictures now that were not there before.
+static func forget_pictures() -> void:
+	_accessory_textures.clear()

@@ -39,6 +39,7 @@ import commands  # noqa: E402
 import drawing  # noqa: E402
 import finding  # noqa: E402
 import keeping  # noqa: E402
+import packing  # noqa: E402
 import pixels  # noqa: E402
 import resources  # noqa: E402
 import rooms  # noqa: E402
@@ -64,7 +65,7 @@ class Refusal(Exception):
     """Why something is not done, for whoever asked."""
 
 
-REFUSALS = (Refusal, GitError, drawing.DrawError, resources.ValueRefused, commands.Misunderstood, OSError)
+REFUSALS = (Refusal, GitError, drawing.DrawError, resources.ValueRefused, commands.Misunderstood, packing.PackRefused, OSError)
 
 
 class Answer:
@@ -609,6 +610,37 @@ class Room:
             shown = self._show(self.games.values(), list(seen.values()))
             return Answer(f"{len(gone)} taken back" if gone else "there is no open change",
                           dropped=[self._line(change) for change in gone], shown=shown)
+
+    # --- Pack ---
+
+    def do_pack(self, told):
+        """The same messages that a fresh game gets, in one file."""
+        with self.work:
+            name, by, about = told["name"].strip(), told.get("by", "").strip(), told.get("about", "").strip()
+            packing.check_words(name, by, about)
+            wanted = [self._change(number) for number in told.get("only", [])] or [one for one in self.changes if one["state"] != "undone"]
+            if not wanted:
+                raise Refusal("nothing is changed, so there is nothing to pack")
+            code = [change for change in wanted if change["kind"] == "code"]
+            if code:
+                raise Refusal(f"{'; '.join(self._line(change) for change in code)}: this is code, and a pack may hold none. "
+                              "Choose the others with --only; code gets into the game with keep")
+            paths, values = {}, {}
+            for change in sorted(wanted, key=lambda one: one["number"]):
+                paths |= dict.fromkeys(change["shows"])
+                if change["kind"] == "set":
+                    if change["property"] in packing.NEVER:
+                        raise Refusal(f"{self._line(change)}: a save could not be opened without the pack, so it may not hold this")
+                    values[change["file"], change["property"]] = change["value"]
+            messages = [packing.message_of(path, self._bytes(path), self.checkout.text_at(self.base, path)) for path in paths]
+            messages = [message for message in messages if message]
+            messages += [{"do": "set", "path": f"res://{file}", "property": key, "value": value} for (file, key), value in values.items()]
+            data, picture = packing.packed(name, messages, by, about, self.checkout.git("rev-parse", "--short=8", self.base))
+            file = self.home / "packs" / (packing.id_of(name) + packing.ENDING)
+            file.parent.mkdir(exist_ok=True)
+            file.write_bytes(data)
+            return Answer(f"the pack {name} is {file}", [picture], file=str(file), size=len(data), holds=[self._line(change) for change in wanted],
+                          next="In the game: Settings, Packs, and add this file there")
 
     # --- Keep ---
 

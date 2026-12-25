@@ -19,6 +19,8 @@ var inventory: Array[InventoryEntry] = []
 var world := WorldState.new()
 var region: StringName
 var player_position := Vector2.ZERO
+## The packs that were on: ID -> name. Only for the player to know. What a pack changes is not in a save.
+var packs: Dictionary[String, String] = {}
 ## Why decode() failed. The other fields are meaningless unless this is NONE.
 var problem := Problem.NONE
 
@@ -27,7 +29,7 @@ func encode() -> Dictionary:
 	var items := []
 	for entry in inventory:
 		items.append({"item": String(entry.definition.id), "quantity": entry.quantity})
-	return {
+	var result := {
 		"version": VERSION,
 		"party": party.map(_encode_creature),
 		"sanctuary": sanctuary.map(_encode_creature),
@@ -38,6 +40,9 @@ func encode() -> Dictionary:
 		},
 		"world": world.encode(),
 	}
+	if not packs.is_empty():
+		result["packs"] = packs
+	return result
 
 
 static func _encode_creature(creature: CreatureInstance) -> Dictionary:
@@ -101,6 +106,7 @@ func _decode(raw: Variant) -> Problem:
 		if item_problem != Problem.NONE:
 			return item_problem
 	world = WorldState.decode(facts)
+	_decode_packs(data.get("packs"))
 	return _decode_player(player)
 
 
@@ -186,6 +192,14 @@ func _decode_item(value: Variant) -> Problem:
 	if entry.quantity > 0:
 		inventory.append(entry)
 	return Problem.NONE
+
+
+## Not in every save, and no reason to refuse one.
+func _decode_packs(value: Variant) -> void:
+	if value is Dictionary:
+		for id: Variant in value:
+			if id is String and value[id] is String:
+				packs[id] = value[id].left(PackFile.LONGEST_NAME)
 
 
 func _decode_player(value: Dictionary) -> Problem:

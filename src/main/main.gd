@@ -79,6 +79,7 @@ func _ready() -> void:
 	session.store = save_store
 	if save_store != null:
 		Settings.open(save_store.path)
+		Packs.open(save_store.path)
 	session.saving.connect(func() -> void:
 		session.player_position = world.player.position
 		_walked = 0.0
@@ -377,9 +378,19 @@ func _continue_from_save() -> void:
 	if session.continue_game():
 		_show_satchel_contents()
 		world.place_player(session.player_position)
-		notice.text = "Welcome back. Your journey continues." if save_store.notice.is_empty() else save_store.notice
+		notice.text = _welcome() if save_store.notice.is_empty() else save_store.notice
 	elif save_store != null and not save_store.notice.is_empty():
 		notice.text = save_store.notice
+
+
+## Whoever played with a pack hears that it is not there now. The game itself is the same.
+func _welcome() -> String:
+	match session.missing_packs.size():
+		0:
+			return "Welcome back. Your journey continues."
+		1:
+			return "Welcome back. The pack %s is not on now." % session.missing_packs[0]
+	return "Welcome back. %d of your packs are not on now." % session.missing_packs.size()
 
 
 func _on_save_failed(message: String) -> void:

@@ -36,6 +36,8 @@ var journal := FieldJournal.new(world_state)
 var player_position := Vector2.ZERO
 ## Where the game is saved; null keeps nothing.
 var store: SaveStore
+## The names of the packs that were on when the game was saved, and are not now.
+var missing_packs: PackedStringArray = []
 ## A battle is saved only once it is over: save() does nothing until then.
 var in_battle := false
 
@@ -202,6 +204,7 @@ func _make_save() -> SaveData:
 	data.inventory = inventory.entries()
 	data.region = ExplorationWorld.REGION_ID
 	data.player_position = player_position
+	data.packs = Packs.names_on()
 	return data
 
 
@@ -214,6 +217,10 @@ func _read_save(data: SaveData) -> void:
 	journal = FieldJournal.new(world_state)
 	inventory.replace_entries(data.inventory)
 	player_position = data.player_position
+	missing_packs.clear()
+	for id in data.packs:
+		if not Packs.names_on().has(id):
+			missing_packs.append(data.packs[id])
 	_undress_doubles()
 
 
