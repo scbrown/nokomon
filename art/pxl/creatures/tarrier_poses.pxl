@@ -193,8 +193,248 @@ metadata:{points:{head:[12,16],neck:[16,27]}},regions:{
   dark_3_ink:{union:[{from:'dark_3',transform:'translate(1,0)'},{from:'dark_3',transform:'translate(-1,0)'},{from:'dark_3',transform:'translate(0,1)'},{from:'dark_3',transform:'translate(0,-1)'}],z:35},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Stubborn: it was told to stay, and it stays. All four feet are planted wide and never move;
+// only the body leans over them, forward and back. The head is low, the fur on the back stands
+// up and lies down again a moment later, and the tail is stiff and trembles.
+// The first frame and stance_2 are the two of the calm loop.
+// Ready, low over its feet.
+{type:'sprite',name:'tarrier_stance_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_windup',
+metadata:{points:{head:[11,7],neck:[12,20]}},translate:{by:[0,-4],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[12,7],[15,7],[16,10],[13,13],[12,11]],z:54},
+  dark_3:{polygon:[[13,10],[15,4],[17,5],[18,11]],z:28},
+  tan_dark:{line:[[15,7],[16,10]],z:30},
+  far:{polygon:[[21,21],[24,22],[23,26],[24,29],[20,29],[20,28],[21,26]],z:6},
+  far_2:{polygon:[[12,21],[15,21],[13,25],[11,29],[7,29],[7,28],[10,25]],z:8},
+  coat_3:{polygon:[[22,19],[27,18],[29,21],[28,25],[30,28],[30,30],[24,30],[24,29],[25,26],[21,24]],z:18},
+  coat_4:{polygon:[[10,19],[14,21],[11,25],[7,30],[1,30],[1,29],[4,28],[7,25]],z:22},
+  coat_2:{union:[{polygon:[[11,18],[15,16],[20,18],[25,19],[28,20],[28,23],[24,25],[18,24],[13,24],[10,21]]},{polygon:[[16,16],[18,14],[20,11],[21,14],[23,11],[24,15],[26,13],[27,18],[27,20],[25,21],[20,21],[17,20]]}],z:10},
+  dark_2:{polygon:[[16,16],[18,14],[20,11],[21,14],[23,11],[24,15],[26,13],[27,18],[27,20],[25,21],[20,21],[17,20]],z:12},
+  darker:{points:[[19,17],[22,17],[24,18],[21,19],[25,19]],z:14},
+  shade:{line:[[14,24],[18,24],[21,25]],z:16},
+  coat_5:{polygon:[[9,16],[14,14],[17,18],[14,22],[9,21]],z:24},
+  worn:{line:[[10,20],[14,19]],z:26},
+  dark:{polygon:[[26,18],[28,13],[27,8],[28,4],[29,4],[30,12],[29,18]],z:2},
+  coat:{rect:[28,4,2,3],z:4},
+  light:{line:[[23,20],[22,23]],z:20},
+}}
+// Leans on its front legs, and the fur begins to rise.
+{type:'sprite',name:'tarrier_stance_1',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[10,8],neck:[11,21]}},translate:{by:[0,1],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[12,8],[15,8],[16,11],[13,14],[12,12]],z:54},
+  dark_3:{polygon:[[13,11],[15,5],[17,6],[18,12]],z:28},
+  tan_dark:{line:[[15,8],[16,11]],z:30},
+  coat_2:{union:[{polygon:[[10,19],[14,17],[19,19],[24,20],[28,20],[28,23],[24,25],[17,25],[12,25],[9,22]]},{polygon:[[15,17],[17,15],[19,11],[20,15],[22,11],[23,16],[25,13],[26,19],[26,21],[24,22],[19,22],[16,21]]}],z:10},
+  dark_2:{polygon:[[15,17],[17,15],[19,11],[20,15],[22,11],[23,16],[25,13],[26,19],[26,21],[24,22],[19,22],[16,21]],z:12},
+  darker:{points:[[18,18],[21,18],[23,19],[20,20],[24,20]],z:14},
+  shade:{line:[[13,25],[17,25],[20,26]],z:16},
+  coat_5:{polygon:[[8,17],[13,15],[16,19],[13,23],[8,22]],z:24},
+  worn:{line:[[9,21],[13,20]],z:26},
+  dark:{polygon:[[26,18],[28,13],[28,8],[29,4],[30,4],[30,12],[29,18]],z:2},
+  coat:{rect:[29,4,2,3],z:4},
+}}
+// Growls: the ears flat, the head at its lowest, the fur at its highest.
+{type:'sprite',name:'tarrier_stance_2',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[11,9],neck:[12,22]}},translate:{by:[0,2],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[12,9],[16,8],[22,10],[20,13],[14,12]],z:54},
+  dark_3:{polygon:[[14,10],[17,7],[22,7],[18,10]],z:28},
+  tan_dark:{line:[[17,10],[19,11]],z:30},
+  coat_2:{union:[{polygon:[[10,19],[14,17],[19,19],[24,20],[28,20],[28,23],[24,25],[17,25],[12,25],[9,22]]},{polygon:[[15,17],[17,15],[19,10],[20,15],[22,10],[23,16],[25,12],[26,19],[26,21],[24,22],[19,22],[16,21]]}],z:10},
+  dark_2:{polygon:[[15,17],[17,15],[19,10],[20,15],[22,10],[23,16],[25,12],[26,19],[26,21],[24,22],[19,22],[16,21]],z:12},
+  darker:{points:[[18,18],[21,18],[23,19],[20,20],[24,20]],z:14},
+  shade:{line:[[13,25],[17,25],[20,26]],z:16},
+  coat_5:{polygon:[[8,17],[13,15],[16,19],[13,23],[8,22]],z:24},
+  worn:{line:[[9,21],[13,20]],z:26},
+  dark:{polygon:[[26,18],[28,13],[27,8],[28,4],[29,4],[30,12],[29,18]],z:2},
+  coat:{rect:[28,4,2,3],z:4},
+}}
+// Leans back, but the feet stay where they are.
+{type:'sprite',name:'tarrier_stance_3',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[12,6],neck:[13,19]}},translate:{by:[1,-1],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[13,6],[16,6],[17,9],[14,12],[13,10]],z:54},
+  dark_3:{polygon:[[14,9],[16,3],[18,4],[19,10]],z:28},
+  tan_dark:{line:[[16,6],[17,9]],z:30},
+  coat_2:{union:[{polygon:[[12,18],[16,16],[21,18],[26,19],[28,20],[28,23],[24,25],[19,24],[14,24],[11,21]]},{polygon:[[17,16],[19,14],[21,10],[22,14],[24,10],[25,15],[27,12],[28,18],[28,20],[26,21],[21,21],[18,20]]}],z:10},
+  dark_2:{polygon:[[17,16],[19,14],[21,10],[22,14],[24,10],[25,15],[27,12],[28,18],[28,20],[26,21],[21,21],[18,20]],z:12},
+  darker:{points:[[20,17],[23,17],[25,18],[22,19],[26,19]],z:14},
+  shade:{line:[[15,24],[19,24],[22,25]],z:16},
+  coat_5:{polygon:[[10,16],[15,14],[18,18],[15,22],[10,21]],z:24},
+  worn:{line:[[11,20],[15,19]],z:26},
+  dark:{polygon:[[26,18],[28,14],[28,9],[29,5],[30,5],[30,13],[29,18]],z:2},
+  coat:{rect:[29,5,2,3],z:4},
+}}
+
+// --- Between the key frames ---
+// The chest goes down between the front legs.
+{type:'sprite',name:'tarrier_windup_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_windup',
+metadata:{points:{head:[11,9],neck:[12,22]}},translate:{by:[0,-2],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7','coat_5','worn']},regions:{
+  dark_4:{polygon:[[12,9],[15,9],[16,12],[13,15],[12,13]],z:54},
+  dark_3:{polygon:[[13,12],[15,6],[17,7],[18,13]],z:28},
+  tan_dark:{line:[[15,9],[16,12]],z:30},
+  dark:{polygon:[[26,15],[27,10],[27,5],[29,5],[30,10],[29,16]],z:2},
+  coat:{rect:[27,5,3,2],z:4},
+  coat_4:{polygon:[[10,22],[14,23],[12,27],[10,30],[2,30],[2,29],[7,27]],z:22},
+  coat_2:{polygon:[[9,20],[14,17],[20,14],[26,14],[29,17],[29,22],[25,24],[19,25],[14,26],[10,25]],z:10},
+  dark_2:{polygon:[[15,17],[20,14],[26,14],[28,17],[26,20],[20,20],[16,20]],z:12},
+  shade:{line:[[14,26],[19,25],[24,24]],z:16},
+  darker:{points:[[19,17],[22,16],[24,17],[21,18],[26,16]],z:14},
+}}
+// As low as it goes, and the other end wags.
+{type:'sprite',name:'tarrier_windup_2',size:[32,32],palette:'tarrier_poses',extends:'tarrier_windup',
+metadata:{points:{head:[12,13],neck:[13,25]}},translate:{by:[1,1],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[13,12],[17,11],[23,13],[21,16],[15,15]],z:54},
+  dark_3:{polygon:[[15,13],[18,10],[23,10],[19,13]],z:28},
+  tan_dark:{line:[[18,13],[20,14]],z:30},
+  dark:{polygon:[[25,12],[25,7],[25,2],[27,2],[29,8],[28,13]],z:2},
+  coat:{rect:[25,2,3,2],z:4},
+  coat_2:{polygon:[[10,21],[14,18],[20,13],[26,11],[29,15],[29,21],[25,23],[19,24],[14,27],[10,26]],z:10},
+  dark_2:{polygon:[[15,18],[20,13],[26,11],[28,15],[26,19],[20,19],[16,21]],z:12},
+}}
+// Up out of the bow, the teeth already bare.
+{type:'sprite',name:'tarrier_strike_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_strike',
+metadata:{points:{head:[11,6],neck:[12,20]}},translate:{by:[0,5],regions:['tan','tan_light','tan_dark','coat_4','coat_5','light','shade_2','mouth','tongue','light_2','nose','eye','glint','coat_6','dark_3','worn']},regions:{
+  coat:{polygon:[[10,18],[16,14],[25,12],[29,15],[29,20],[25,22],[17,24],[11,25],[9,22]],z:8},
+  dark_2:{polygon:[[16,14],[25,12],[28,15],[27,18],[21,18],[17,19]],z:10},
+  darker:{points:[[19,16],[22,15],[24,14],[21,17],[25,16]],z:12},
+  shade:{line:[[12,25],[17,24],[24,22]],z:14},
+  dark:{polygon:[[26,13],[27,8],[29,5],[30,6],[30,10],[28,15]],z:2},
+  coat_2:{polygon:[[24,17],[28,17],[28,22],[29,27],[30,30],[26,30],[25,25],[23,21]],z:16},
+  far:{polygon:[[21,20],[24,21],[24,25],[26,29],[22,29],[21,25]],z:4},
+  coat_3:{polygon:[[10,22],[14,23],[10,27],[4,29],[2,28],[7,25]],z:18},
+  far_2:{polygon:[[13,23],[16,24],[13,27],[8,29],[7,28],[11,26]],z:6},
+}}
+// Comes down on its hind legs, front paws still in the air.
+{type:'sprite',name:'tarrier_back_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[12,5],neck:[13,18]}},translate:{by:[1,-2],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[13,5],[16,5],[17,8],[14,11],[13,9]],z:54},
+  dark_3:{polygon:[[14,8],[16,2],[18,3],[19,9]],z:28},
+  tan_dark:{line:[[16,5],[17,8]],z:30},
+  coat_2:{union:[{polygon:[[12,17],[16,15],[21,17],[26,18],[28,20],[28,23],[24,25],[19,23],[14,23],[11,20]]},{polygon:[[17,15],[19,13],[21,10],[22,13],[24,10],[25,14],[27,12],[28,17],[28,19],[26,20],[21,20],[18,19]]}],z:10},
+  dark_2:{polygon:[[17,15],[19,13],[21,10],[22,13],[24,10],[25,14],[27,12],[28,17],[28,19],[26,20],[21,20],[18,19]],z:12},
+  darker:{points:[[20,16],[23,16],[25,17],[22,18],[26,18]],z:14},
+  shade:{line:[[15,23],[19,23],[22,24]],z:16},
+  coat_5:{polygon:[[10,15],[15,13],[18,17],[15,21],[10,20]],z:24},
+  worn:{line:[[11,19],[15,18]],z:26},
+  dark:{polygon:[[26,17],[27,12],[26,8],[27,6],[29,7],[30,12],[29,18]],z:2},
+  coat:{rect:[26,6,3,2],z:4},
+  coat_4:{polygon:[[10,18],[14,20],[9,24],[3,26],[1,25],[6,22]],z:22},
+  far_2:{polygon:[[13,21],[16,22],[12,26],[7,28],[6,27],[10,25]],z:8},
+}}
+// All four feet are where they were, and the ears flop after.
+{type:'sprite',name:'tarrier_back_1',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[11,10],neck:[12,23]}},translate:{by:[0,3],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_7']},regions:{
+  dark_4:{polygon:[[12,8],[15,8],[16,11],[13,14],[12,12]],z:54},
+  dark_3:{polygon:[[13,11],[15,5],[17,6],[18,12]],z:28},
+  tan_dark:{line:[[15,8],[16,11]],z:30},
+  coat_2:{union:[{polygon:[[11,20],[15,18],[20,20],[25,21],[28,20],[28,23],[24,25],[18,26],[13,26],[10,23]]},{polygon:[[16,18],[18,16],[20,13],[21,16],[23,13],[24,17],[26,15],[27,20],[27,22],[25,23],[20,23],[17,22]]}],z:10},
+  dark_2:{polygon:[[16,18],[18,16],[20,13],[21,16],[23,13],[24,17],[26,15],[27,20],[27,22],[25,23],[20,23],[17,22]],z:12},
+  darker:{points:[[19,19],[22,19],[24,20],[21,21],[25,21]],z:14},
+  shade:{line:[[14,26],[18,26],[21,27]],z:16},
+  coat_5:{polygon:[[9,18],[14,16],[17,20],[14,24],[9,23]],z:24},
+  worn:{line:[[10,22],[14,21]],z:26},
+  dark:{polygon:[[26,18],[28,15],[27,10],[28,6],[29,6],[30,14],[29,18]],z:2},
+  coat:{rect:[28,6,2,3],z:4},
+}}
+// Its head jerks up, its eyes wide.
+{type:'sprite',name:'tarrier_hit_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[13,5],neck:[14,18]}},translate:{by:[2,-2],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','coat_7']},regions:{
+  eye:{rect:[10,7,2,3],z:48},
+  glint:{points:[[10,7]],z:50},
+  dark_4:{polygon:[[14,5],[17,5],[18,8],[15,11],[14,9]],z:54},
+  dark_3:{polygon:[[15,8],[17,2],[19,3],[20,9]],z:28},
+  tan_dark:{line:[[17,5],[18,8]],z:30},
+  coat_2:{union:[{polygon:[[12,17],[16,15],[21,17],[26,18],[28,20],[28,23],[24,25],[19,23],[14,23],[11,20]]},{polygon:[[17,15],[19,13],[21,8],[22,13],[24,8],[25,14],[27,10],[28,17],[28,19],[26,20],[21,20],[18,19]]}],z:10},
+  dark_2:{polygon:[[17,15],[19,13],[21,8],[22,13],[24,8],[25,14],[27,10],[28,17],[28,19],[26,20],[21,20],[18,19]],z:12},
+  darker:{points:[[20,16],[23,16],[25,17],[22,18],[26,18]],z:14},
+  shade:{line:[[15,23],[19,23],[22,24]],z:16},
+  coat_5:{polygon:[[10,15],[15,13],[18,17],[15,21],[10,20]],z:24},
+  worn:{line:[[11,19],[15,18]],z:26},
+  dark:{polygon:[[26,18],[28,12],[27,7],[28,3],[29,3],[30,11],[29,18]],z:2},
+  coat:{rect:[28,3,2,3],z:4},
+}}
+// Down on its front feet again, right where it stood.
+{type:'sprite',name:'tarrier_hit_2',size:[32,32],palette:'tarrier_poses',extends:'tarrier_hit',
+metadata:{points:{head:[13,5],neck:[14,19]}},translate:{by:[-2,3],regions:['tan','tan_light','tan_dark','coat_5','light','shade_2','tan_dark_2','nose','eye','dark_3','coat_4','worn']},regions:{
+  coat:{polygon:[[12,18],[17,15],[24,15],[28,19],[29,23],[26,26],[21,26],[15,25],[11,21]],z:8},
+  dark_2:{polygon:[[17,15],[24,15],[28,19],[28,22],[24,22],[18,20]],z:10},
+  darker:{points:[[21,17],[23,18],[25,20],[22,20]],z:12},
+  shade:{line:[[15,25],[20,26]],z:14},
+  dark:{polygon:[[26,21],[28,17],[28,12],[30,12],[30,20],[29,24]],z:2},
+  coat_3:{polygon:[[11,20],[15,22],[11,26],[8,30],[2,30],[2,29],[7,26]],z:18},
+  far_2:{polygon:[[13,22],[16,23],[14,26],[12,29],[8,29],[8,28],[11,26]],z:6},
+}}
+// Sits down, the ears not yet up.
+{type:'sprite',name:'tarrier_instinct_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_instinct',
+metadata:{points:{head:[13,7],neck:[13,20]}},translate:{by:[1,2],regions:['tan','tan_light','tan_dark_2','coat_5','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_6','coat_4','worn']},regions:{
+  dark_3:{polygon:[[14,10],[17,5],[19,6],[19,11]],z:24},
+  tan_dark:{line:[[17,7],[17,10]],z:26},
+  dark_4:{polygon:[[11,8],[14,4],[15,5],[15,9]],z:50},
+  dark:{polygon:[[24,29],[27,24],[29,18],[30,19],[30,25],[27,30]],z:2},
+  coat_3:{polygon:[[10,20],[13,21],[12,26],[10,30],[6,30],[6,29],[9,26]],z:18},
+}}
+// Lifts the paw a little higher, tilts an ear, and the tail sweeps the ground.
+{type:'sprite',name:'tarrier_instinct_2',size:[32,32],palette:'tarrier_poses',extends:'tarrier_instinct',
+metadata:{points:{head:[12,5],neck:[12,18]}},regions:{
+  dark_4:{polygon:[[9,6],[7,2],[8,1],[13,5]],z:50},
+  dark:{polygon:[[24,30],[27,30],[30,28],[30,30]],z:2},
+  coat_3:{polygon:[[10,17],[12,19],[8,22],[4,21],[4,19],[8,19]],z:18},
+}}
+// Nods, and the tail comes back.
+{type:'sprite',name:'tarrier_instinct_3',size:[32,32],palette:'tarrier_poses',extends:'tarrier_instinct',
+metadata:{points:{head:[12,6],neck:[12,19]}},translate:{by:[0,1],regions:['tan','tan_light','tan_dark_2','coat_5','light_2','shade_2','tan_dark_3','nose','eye','glint','coat_6','dark_3','tan_dark','dark_4']},regions:{
+  dark:{polygon:[[24,29],[27,25],[28,19],[30,20],[30,25],[27,30]],z:2},
+  coat_3:{polygon:[[10,19],[12,21],[9,24],[6,25],[5,23],[8,22]],z:18},
+}}
+// Its elbows give way.
+{type:'sprite',name:'tarrier_spent_0',size:[32,32],palette:'tarrier_poses',extends:'tarrier_stance_0',
+metadata:{points:{head:[12,12],neck:[13,25]}},translate:{by:[1,5],regions:['tan','tan_light','tan_dark_2','coat_6','light_2','shade_2','tan_dark_3','nose','coat_7']},regions:{
+  eye:{line:[[9,16],[10,16]],z:48},
+  glint:{points:[[9,16]],z:50},
+  dark_4:{polygon:[[13,12],[16,12],[17,15],[14,18],[13,16]],z:54},
+  dark_3:{polygon:[[14,15],[16,9],[18,10],[19,16]],z:28},
+  tan_dark:{line:[[16,12],[17,15]],z:30},
+  dark:{polygon:[[26,20],[28,17],[30,19],[30,25],[29,26],[28,22]],z:2},
+  coat:{rect:[29,24,2,2],z:4},
+  coat_2:{polygon:[[11,22],[16,19],[22,17],[27,18],[29,21],[28,25],[22,27],[13,28],[10,25]],z:10},
+  dark_2:{polygon:[[16,19],[22,17],[27,18],[28,21],[24,23],[17,23]],z:12},
+  darker:{points:[[20,20],[23,19],[25,20],[22,21]],z:14},
+  shade:{line:[[14,28],[21,27]],z:16},
+  coat_5:{polygon:[[10,21],[15,19],[18,23],[15,26],[10,26]],z:24},
+  worn:{line:[[11,26],[15,25]],z:26},
+  coat_4:{polygon:[[10,25],[14,26],[12,30],[2,30],[2,29],[8,28]],z:22},
+  far_2:{polygon:[[12,26],[16,27],[14,29],[6,29],[10,28]],z:8},
+}}
+// Goes down on its belly, and the ears come after.
+{type:'sprite',name:'tarrier_spent_1',size:[32,32],palette:'tarrier_poses',extends:'tarrier_spent',
+metadata:{points:{head:[12,13],neck:[16,24]}},translate:{by:[0,-3],regions:['tan','tan_light','tan_dark','coat_4','light','shade_2','tan_dark_2','nose','eye']},regions:{
+  dark_3:{polygon:[[14,14],[18,14],[22,16],[21,18],[15,18]],z:36},
+  dark:{polygon:[[26,25],[29,22],[30,24],[30,28],[27,29]],z:2},
+  coat:{polygon:[[10,23],[15,18],[22,18],[27,21],[29,27],[27,30],[10,30]],z:4},
+  dark_2:{polygon:[[15,18],[22,18],[27,21],[28,24],[21,24],[16,22]],z:6},
+  darker:{points:[[18,20],[21,21],[24,22],[23,20]],z:8},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'tarrier_windup',frames:['tarrier_windup'],duration:1000,loop:false}
 {type:'animation',name:'tarrier_strike',frames:['tarrier_strike'],duration:1000,loop:false}
 {type:'animation',name:'tarrier_hit',frames:['tarrier_hit'],duration:1000,loop:false}
 {type:'animation',name:'tarrier_instinct',frames:['tarrier_instinct'],duration:1000,loop:false}
 {type:'animation',name:'tarrier_spent',frames:['tarrier_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'tarrier_stance_motion',frames:['tarrier_stance_0','tarrier_stance_1','tarrier_stance_2','tarrier_stance_3'],
+  frame_durations:[190,130,230,150],loop:true}
+{type:'animation',name:'tarrier_calm_motion',frames:['tarrier_stance_0','tarrier_stance_2'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'tarrier_windup_motion',frames:['tarrier_windup_0','tarrier_windup','tarrier_windup_2'],
+  frame_durations:[80,130,400],loop:false}
+{type:'animation',name:'tarrier_strike_motion',frames:['tarrier_strike_0','tarrier_strike'],
+  frame_durations:[60,400],loop:false}
+{type:'animation',name:'tarrier_back_motion',frames:['tarrier_back_0','tarrier_back_1'],
+  frame_durations:[110,90],loop:false}
+{type:'animation',name:'tarrier_hit_motion',frames:['tarrier_hit_0','tarrier_hit','tarrier_hit_2'],
+  frame_durations:[70,130,100],loop:false}
+{type:'animation',name:'tarrier_instinct_motion',frames:['tarrier_instinct_0','tarrier_instinct','tarrier_instinct_2','tarrier_instinct_3','tarrier_instinct','tarrier_instinct_2','tarrier_instinct_3'],
+  frame_durations:[150,240,280,240,240,280,240],loop:false}
+{type:'animation',name:'tarrier_spent_motion',frames:['tarrier_spent_0','tarrier_spent_1','tarrier_spent'],
+  frame_durations:[140,140,400],loop:false}

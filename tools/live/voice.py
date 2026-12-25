@@ -210,7 +210,7 @@ def _model():
         import faster_whisper
         import numpy
     except ImportError:
-        raise Problem("no ears: faster-whisper is not installed, see tools/live/README.md") from None
+        raise Problem("no ears: faster-whisper is not installed, see tools/live/voice.md") from None
     ways = [("cpu", "int8", "base.en")]
     if ctranslate2.get_cuda_device_count():
         ways.insert(0, ("cuda", "float16", "small.en"))
@@ -225,7 +225,7 @@ def _model():
             return model
         except (OSError, RuntimeError, ValueError) as error:
             log.warning("no recogniser %s on %s: %s", name, device, type(error).__name__)
-    raise Problem("no ears: the recogniser is not on this computer, see tools/live/README.md")
+    raise Problem("no ears: the recogniser is not on this computer, see tools/live/voice.md")
 
 
 _one_at_a_time = threading.Lock()

@@ -91,8 +91,228 @@ metadata:{points:{head:[15,15],neck:[15,18]}},regions:{
   band:{union:[{rect:[15,15,2,1]},{rect:[14,17,4,1]},{rect:[15,19,2,1]},{rect:[15,21,2,1]}],z:12},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Fierce: it hangs in the air with its head down at the other one and its feelers out like
+// horns. Its wings beat fast; as they go down they lift the head, and the hind wings come after.
+// The tip of its body hangs down to the ground line in every frame.
+// The first frame and stance_3 are the two of the calm loop.
+// Ready, the wings high.
+{type:'sprite',name:'gloamoth_stance_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_strike',
+metadata:{points:{head:[8,11],neck:[11,14]}},regions:{
+  feeler:{union:[{line:[[5,11],[3,8],[0,7]]},{line:[[4,14],[2,14],[0,16]]}],z:1},
+  feeler_light:{points:[[3,8],[2,14]],z:2},
+  body:{polygon:[[5,12],[8,11],[12,13],[17,16],[21,20],[20,22],[17,21],[12,18],[8,16],[5,15]],z:11},
+  band:{union:[{line:[[6,13],[6,13]]},{line:[[9,12],[8,15]]},{line:[[12,14],[11,17]]},{line:[[15,16],[14,18]]},{line:[[18,18],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[10,12],[8,7],[9,2],[12,1],[15,4],[14,10],[13,13]]},{polygon:[[15,14],[18,8],[23,3],[28,1],[30,3],[29,8],[24,12],[18,16]]}],z:6},
+  dusk:{union:[{polygon:[[11,5],[13,6],[13,9],[11,8]]},{polygon:[[21,8],[25,5],[26,7],[22,10]]}],z:7},
+  pale:{union:[{polygon:[[11,10],[13,9],[13,12]]},{polygon:[[17,13],[20,10],[21,12],[18,14]]},{rect:[22,17,3,2]}],z:8},
+  moon:{union:[{rect:[10,3,3,2]},{rect:[26,3,3,3]},{rect:[26,18,2,1]}],z:9},
+  hind:{polygon:[[16,17],[22,15],[27,16],[28,19],[25,20],[20,20]],z:4},
+}}
+// The wings come down, and the head goes up.
+{type:'sprite',name:'gloamoth_stance_1',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[8,10],neck:[11,13]}},regions:{
+  feeler:{union:[{line:[[5,10],[3,7],[0,6]]},{line:[[4,13],[2,13],[0,15]]}],z:1},
+  feeler_light:{points:[[3,7],[2,13]],z:2},
+  body:{polygon:[[5,11],[8,10],[12,12],[17,16],[21,20],[20,22],[17,21],[12,17],[8,15],[5,14]],z:11},
+  band:{union:[{line:[[6,12],[6,12]]},{line:[[9,11],[8,14]]},{line:[[12,13],[11,16]]},{line:[[15,15],[14,17]]},{line:[[18,18],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[10,12],[6,9],[4,4],[6,2],[9,3],[13,7],[13,12]]},{polygon:[[15,14],[20,9],[26,6],[30,6],[30,9],[26,13],[18,16]]}],z:6},
+  dusk:{union:[{polygon:[[8,5],[11,7],[11,9],[8,8]]},{polygon:[[21,10],[25,8],[26,10],[22,12]]}],z:7},
+  pale:{union:[{polygon:[[10,10],[12,9],[12,11]]},{polygon:[[17,13],[20,11],[21,13],[18,14]]},{rect:[22,17,3,2]}],z:8},
+  moon:{union:[{rect:[6,3,2,3]},{rect:[27,7,3,2]},{rect:[26,17,2,1]}],z:9},
+  hind:{polygon:[[16,17],[22,15],[27,15],[29,18],[26,20],[20,20]],z:4},
+}}
+// At the bottom of the beat it is highest.
+{type:'sprite',name:'gloamoth_stance_2',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[8,9],neck:[11,12]}},regions:{
+  feeler:{union:[{line:[[5,9],[3,6],[0,5]]},{line:[[4,12],[2,12],[0,14]]}],z:1},
+  feeler_light:{points:[[3,6],[2,12]],z:2},
+  body:{polygon:[[5,10],[8,9],[12,11],[17,16],[21,20],[20,22],[17,21],[12,16],[8,14],[5,13]],z:11},
+  band:{union:[{line:[[6,11],[6,11]]},{line:[[9,10],[8,13]]},{line:[[12,12],[11,15]]},{line:[[15,15],[14,17]]},{line:[[18,18],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[11,14],[7,15],[3,18],[2,21],[5,22],[9,20],[13,17]]},{polygon:[[15,13],[21,12],[27,14],[30,18],[30,21],[26,20],[19,17]]}],z:6},
+  dusk:{union:[{polygon:[[5,18],[8,17],[8,19],[5,20]]},{polygon:[[22,14],[26,15],[26,17],[22,16]]}],z:7},
+  pale:{union:[{polygon:[[9,16],[11,15],[11,17]]},{polygon:[[17,14],[20,13],[21,15],[18,15]]},{rect:[22,19,2,2]}],z:8},
+  moon:{union:[{rect:[3,19,2,2]},{rect:[27,17,3,2]}],z:9},
+  hind:{polygon:[[16,17],[21,17],[26,20],[26,22],[22,22],[18,20]],z:4},
+}}
+// The wings fold on their way up, and it drops onto its prey.
+{type:'sprite',name:'gloamoth_stance_3',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[7,11],neck:[10,14]}},regions:{
+  feeler:{union:[{line:[[4,11],[2,9],[0,8]]},{line:[[3,14],[1,14],[0,17]]}],z:1},
+  feeler_light:{points:[[2,9],[1,14]],z:2},
+  body:{polygon:[[4,12],[7,11],[11,13],[17,16],[21,20],[20,22],[17,21],[11,18],[7,16],[4,15]],z:11},
+  band:{union:[{line:[[5,13],[5,13]]},{line:[[8,12],[7,15]]},{line:[[11,14],[10,17]]},{line:[[15,16],[14,18]]},{line:[[18,18],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[10,12],[5,10],[3,6],[5,5],[9,6],[13,9],[13,13]]},{polygon:[[15,14],[18,10],[23,7],[27,7],[28,10],[24,13],[18,16]]}],z:6},
+  dusk:{union:[{polygon:[[6,7],[10,8],[10,10],[7,9]]},{polygon:[[20,10],[24,8],[25,10],[21,12]]}],z:7},
+  pale:{union:[{polygon:[[10,10],[12,9],[12,12]]},{polygon:[[17,13],[19,11],[20,13],[18,14]]},{rect:[20,19,3,2]}],z:8},
+  moon:{union:[{rect:[5,6,2,2]},{rect:[25,8,2,2]},{rect:[24,20,2,1]}],z:9},
+  hind:{polygon:[[15,17],[20,17],[25,18],[27,21],[23,22],[18,20]],z:4},
+}}
+
+// --- Between the key frames ---
+// Pulls its head up and back.
+{type:'sprite',name:'gloamoth_windup_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[12,9],neck:[14,13]}},regions:{
+  feeler:{union:[{line:[[8,10],[6,8],[5,5]]},{line:[[8,13],[5,12],[3,13]]}],z:1},
+  feeler_light:{points:[[6,8],[5,12]],z:2},
+  body:{polygon:[[9,10],[12,9],[16,12],[18,16],[20,21],[18,22],[15,20],[12,16],[9,14]],z:11},
+  band:{union:[{line:[[10,11],[10,11]]},{line:[[13,10],[11,13]]},{line:[[15,13],[13,16]]},{line:[[17,16],[15,18]]},{line:[[18,19],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[12,10],[9,6],[9,2],[11,1],[14,2],[16,6],[15,11]]},{polygon:[[18,13],[20,8],[24,3],[28,2],[29,5],[26,10],[21,15]]}],z:6},
+  dusk:{union:[{polygon:[[12,5],[14,6],[14,9],[12,8]]},{polygon:[[22,8],[25,5],[26,7],[23,10]]}],z:7},
+  pale:{union:[{polygon:[[13,9],[14,8],[15,10]]},{polygon:[[19,13],[21,10],[22,12]]},{rect:[22,17,3,2]}],z:8},
+  moon:{union:[{rect:[11,2,2,3]},{rect:[26,3,2,3]},{rect:[25,18,1,1]}],z:9},
+  hind:{polygon:[[19,16],[24,15],[27,18],[26,21],[22,20]],z:4},
+}}
+// Shuts its wings, and shivers before it charges.
+{type:'sprite',name:'gloamoth_windup_2',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_windup',
+metadata:{points:{head:[17,9],neck:[17,13]}},regions:{
+  feeler:{union:[{line:[[16,7],[13,8],[11,7]]},{line:[[16,8],[13,10],[11,10]]}],z:1},
+  feeler_light:{points:[[13,8],[13,10]],z:2},
+  wing:{union:[{polygon:[[15,13],[13,8],[13,3],[15,1],[17,2],[17,7],[17,12]]},{polygon:[[20,13],[20,8],[21,3],[24,1],[26,3],[25,8],[22,14]]}],z:6},
+  dusk:{union:[{polygon:[[15,5],[16,6],[16,9],[15,8]]},{polygon:[[22,6],[24,5],[23,9],[22,9]]}],z:7},
+  pale:{union:[{polygon:[[15,9],[16,10],[16,12]]},{polygon:[[21,12],[22,10],[22,12]]},{rect:[10,17,3,2]},{rect:[22,17,2,2]}],z:8},
+  moon:{union:[{rect:[14,2,2,2]},{rect:[23,3,2,2]},{rect:[9,18,2,1]},{rect:[23,19,1,1]}],z:9},
+  hind:{union:[{polygon:[[14,15],[11,14],[8,17],[9,20],[12,21],[14,18]]},{polygon:[[20,15],[23,14],[25,17],[24,20],[21,21]]}],z:4},
+}}
+// Tips over, the wings still up.
+{type:'sprite',name:'gloamoth_strike_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_strike',
+metadata:{points:{head:[9,13],neck:[12,15]}},regions:{
+  feeler:{union:[{line:[[5,14],[3,12],[2,9]]},{line:[[5,17],[3,18],[1,17]]}],z:1},
+  feeler_light:{points:[[3,12],[3,18]],z:2},
+  body:{polygon:[[6,15],[9,12],[15,12],[21,14],[25,16],[25,18],[21,18],[15,18],[9,18],[6,17]],z:11},
+  band:{union:[{line:[[7,16],[7,16]]},{line:[[9,13],[9,17]]},{line:[[12,13],[12,17]]},{line:[[15,13],[15,17]]},{line:[[18,14],[18,17]]},{line:[[21,15],[21,17]]},{line:[[24,17],[24,17]]}],z:12},
+  wing:{polygon:[[11,13],[12,7],[16,2],[21,1],[24,2],[23,7],[18,13]],z:6},
+  dusk:{polygon:[[15,8],[18,5],[21,6],[17,10]],z:7},
+  pale:{union:[{polygon:[[13,12],[14,9],[17,11],[16,12]]},{polygon:[[16,19],[20,19],[21,20],[18,20]]}],z:8},
+  moon:{union:[{polygon:[[19,3],[22,2],[22,5],[20,5]]},{rect:[22,20,3,1]}],z:9},
+  hind:{polygon:[[12,18],[18,17],[24,19],[27,21],[25,22],[20,22],[15,20]],z:4},
+}}
+// Throws the wings forward to stop.
+{type:'sprite',name:'gloamoth_back_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[10,8],neck:[13,12]}},regions:{
+  feeler:{union:[{line:[[7,10],[5,11],[2,13]]},{line:[[8,13],[6,15],[4,18]]}],z:1},
+  feeler_light:{points:[[5,11],[6,15]],z:2},
+  body:{polygon:[[8,9],[11,8],[15,11],[18,15],[20,21],[18,22],[15,19],[12,15],[8,13]],z:11},
+  band:{union:[{line:[[9,10],[9,10]]},{line:[[12,9],[10,13]]},{line:[[14,12],[12,14]]},{line:[[16,15],[14,17]]},{line:[[18,18],[16,20]]}],z:12},
+  wing:{union:[{polygon:[[11,10],[6,9],[1,6],[1,3],[5,2],[10,4],[14,9]]},{polygon:[[15,11],[16,6],[20,2],[23,1],[25,4],[22,9],[18,14]]}],z:6},
+  dusk:{union:[{polygon:[[5,5],[8,5],[10,7],[7,7]]},{polygon:[[19,6],[21,4],[22,6],[19,9]]}],z:7},
+  pale:{union:[{polygon:[[10,7],[12,8],[11,9]]},{polygon:[[16,11],[18,9],[19,11]]},{rect:[21,17,3,2]}],z:8},
+  moon:{union:[{rect:[2,4,3,2]},{rect:[21,2,2,2]},{rect:[23,19,1,1]}],z:9},
+  hind:{polygon:[[17,16],[22,15],[25,17],[25,20],[21,20]],z:4},
+}}
+// Hangs in its place again, and the wings go up.
+{type:'sprite',name:'gloamoth_back_1',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[8,12],neck:[11,15]}},regions:{
+  feeler:{union:[{line:[[5,12],[3,9],[0,8]]},{line:[[4,15],[2,15],[0,17]]}],z:1},
+  feeler_light:{points:[[3,9],[2,15]],z:2},
+  body:{polygon:[[5,13],[8,12],[12,14],[17,16],[21,20],[20,22],[17,21],[12,19],[8,17],[5,16]],z:11},
+  band:{union:[{line:[[6,14],[6,14]]},{line:[[9,13],[8,16]]},{line:[[12,15],[11,18]]},{line:[[15,16],[14,18]]},{line:[[18,18],[17,20]]}],z:12},
+  wing:{union:[{polygon:[[10,13],[6,9],[6,4],[8,2],[11,3],[14,8],[13,13]]},{polygon:[[15,14],[19,8],[24,4],[29,3],[30,5],[28,9],[19,16]]}],z:6},
+  dusk:{union:[{polygon:[[9,6],[11,7],[12,10],[9,9]]},{polygon:[[21,9],[25,6],[26,8],[22,11]]}],z:7},
+  pale:{union:[{polygon:[[11,11],[12,10],[13,12]]},{polygon:[[17,13],[20,11],[21,13],[18,14]]},{rect:[21,18,3,2]}],z:8},
+  moon:{union:[{rect:[7,4,3,2]},{rect:[27,4,2,3]},{rect:[25,19,2,1]}],z:9},
+  hind:{polygon:[[16,17],[22,16],[26,17],[27,20],[24,21],[20,20]],z:4},
+}}
+// Flinches, and the wings snap shut.
+{type:'sprite',name:'gloamoth_hit_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_stance_0',
+metadata:{points:{head:[11,9],neck:[14,13]}},regions:{
+  feeler:{union:[{line:[[8,9],[7,6],[8,3]]},{line:[[8,12],[5,11],[3,9]]}],z:1},
+  feeler_light:{points:[[7,6],[5,11]],z:2},
+  body:{polygon:[[9,9],[12,8],[16,11],[18,15],[20,20],[18,22],[15,19],[12,15],[9,13]],z:11},
+  band:{union:[{line:[[10,10],[10,10]]},{line:[[13,9],[11,12]]},{line:[[15,12],[13,14]]},{line:[[17,15],[14,17]]},{line:[[18,18],[16,20]]}],z:12},
+  wing:{union:[{polygon:[[13,9],[11,6],[12,2],[14,1],[16,2],[17,6],[16,11]]},{polygon:[[18,13],[19,7],[22,2],[25,1],[26,4],[24,9],[20,15]]}],z:6},
+  dusk:{union:[{polygon:[[14,4],[15,5],[15,8],[14,7]]},{polygon:[[21,7],[23,4],[24,6],[21,10]]}],z:7},
+  pale:{union:[{polygon:[[14,8],[15,9],[15,10]]},{polygon:[[19,12],[21,10],[21,12]]},{rect:[21,18,3,2]}],z:8},
+  moon:{union:[{rect:[13,2,2,2]},{rect:[23,2,2,3]},{rect:[24,19,1,1]}],z:9},
+  hind:{polygon:[[18,17],[22,16],[25,18],[25,20],[21,21]],z:4},
+}}
+// Catches itself on spread wings.
+{type:'sprite',name:'gloamoth_hit_2',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_hit',
+metadata:{points:{head:[14,8],neck:[15,12]}},regions:{
+  feeler:{union:[{line:[[13,6],[10,4],[7,5]]},{line:[[15,6],[15,3],[17,1]]}],z:1},
+  feeler_light:{points:[[10,4],[15,3]],z:2},
+  body:{polygon:[[13,7],[16,7],[18,10],[18,14],[19,18],[21,21],[19,22],[16,20],[14,16],[13,12]],z:11},
+  band:{union:[{line:[[14,8],[14,8]]},{line:[[14,10],[17,9]]},{line:[[14,12],[17,12]]},{line:[[15,15],[17,14]]},{line:[[16,17],[18,17]]},{line:[[17,19],[19,19]]},{line:[[19,21],[20,21]]}],z:12},
+  wing:{union:[{polygon:[[13,13],[8,13],[3,10],[2,6],[5,5],[10,7],[14,10]]},{polygon:[[18,12],[21,7],[26,4],[29,5],[28,9],[22,14]]}],z:6},
+  dusk:{union:[{polygon:[[6,8],[9,9],[10,11],[7,10]]},{polygon:[[23,8],[26,7],[25,9],[23,10]]}],z:7},
+  pale:{union:[{polygon:[[10,10],[12,10],[12,12],[11,12]]},{polygon:[[19,12],[21,10],[22,12]]},{rect:[9,17,3,2]},{rect:[21,17,3,2]}],z:8},
+  moon:{union:[{rect:[4,6,2,3]},{rect:[26,5,2,2]},{rect:[8,19,2,1]}],z:9},
+  hind:{union:[{polygon:[[14,15],[10,15],[7,18],[8,21],[12,20],[15,18]]},{polygon:[[19,15],[23,15],[26,18],[24,20],[20,19]]}],z:4},
+}}
+// Hangs upright, and the wings begin to open.
+{type:'sprite',name:'gloamoth_instinct_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_instinct',
+metadata:{points:{head:[15,8],neck:[15,12]}},regions:{
+  wing:{union:[{polygon:[[13,12],[9,10],[5,6],[5,2],[8,1],[12,5],[14,10]]},{polygon:[[18,12],[22,10],[26,6],[26,2],[23,1],[19,5],[17,10]]}],z:6},
+  hind:{union:[{polygon:[[13,14],[9,15],[6,18],[7,21],[10,22],[13,18]]},{polygon:[[18,14],[22,15],[25,18],[24,21],[21,22],[18,18]]}],z:4},
+  dusk:{union:[{ellipse:[8,5,2,3]},{ellipse:[23,5,2,3]}],z:7},
+  pale:{union:[{polygon:[[10,9],[12,9],[12,11]]},{polygon:[[21,9],[19,9],[19,11]]},{ellipse:[9,18,2,2]},{ellipse:[22,18,2,2]},{ellipse:[8,4,1,2]},{ellipse:[23,4,1,2]}],z:8},
+  moon:{union:[{rect:[7,4,2,1]},{rect:[23,4,2,1]},{rect:[7,19,2,1]},{rect:[23,19,2,1]}],z:9},
+}}
+// The wings sink, wide open, and the moons on them are full.
+{type:'sprite',name:'gloamoth_instinct_2',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_instinct',
+metadata:{points:{head:[15,8],neck:[15,12]}},regions:{
+  wing:{union:[{polygon:[[13,13],[8,14],[3,12],[1,8],[1,5],[5,4],[10,7],[13,10]]},{polygon:[[18,13],[23,14],[28,12],[30,8],[30,5],[26,4],[21,7],[18,10]]}],z:6},
+  hind:{union:[{polygon:[[13,14],[9,16],[5,19],[6,22],[10,22],[13,18]]},{polygon:[[18,14],[22,16],[26,19],[25,22],[21,22],[18,18]]}],z:4},
+  dusk:{union:[{ellipse:[6,8,3,3]},{ellipse:[25,8,3,3]}],z:7},
+  pale:{union:[{polygon:[[9,11],[12,11],[12,12],[9,12]]},{polygon:[[22,11],[19,11],[19,12],[22,12]]},{ellipse:[8,19,2,2]},{ellipse:[23,19,2,2]},{ellipse:[6,8,2,2]},{ellipse:[25,8,2,2]}],z:8},
+  moon:{union:[{rect:[5,7,3,3]},{rect:[24,7,3,3]},{rect:[6,20,2,1]},{rect:[24,20,2,1]}],z:9},
+  feeler:{union:[{line:[[14,6],[11,4],[8,3]]},{line:[[17,6],[20,4],[23,3]]}],z:1},
+  feeler_light:{points:[[12,5],[19,5]],z:2},
+}}
+// And they rise again.
+{type:'sprite',name:'gloamoth_instinct_3',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_instinct',
+metadata:{points:{head:[15,8],neck:[15,12]}},regions:{
+  wing:{union:[{polygon:[[13,13],[8,11],[4,8],[2,4],[3,1],[7,1],[11,5],[13,9]]},{polygon:[[18,13],[23,11],[27,8],[29,4],[28,1],[24,1],[20,5],[18,9]]}],z:6},
+  hind:{union:[{polygon:[[13,14],[8,14],[4,17],[5,20],[8,22],[13,18]]},{polygon:[[18,14],[23,14],[27,17],[26,20],[23,22],[18,18]]}],z:4},
+  dusk:{union:[{ellipse:[6,5,3,3]},{ellipse:[25,5,3,3]}],z:7},
+  pale:{union:[{polygon:[[9,8],[12,9],[12,11],[9,10]]},{polygon:[[22,8],[19,9],[19,11],[22,10]]},{ellipse:[8,17,2,2]},{ellipse:[23,17,2,2]},{ellipse:[6,5,2,2]},{ellipse:[25,5,2,2]}],z:8},
+  moon:{union:[{rect:[5,4,2,2]},{rect:[25,4,2,2]},{rect:[5,18,2,1]},{rect:[25,18,2,1]}],z:9},
+}}
+// The wings no longer carry it.
+{type:'sprite',name:'gloamoth_spent_0',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_hit',
+metadata:{points:{head:[16,9],neck:[16,13]}},regions:{
+  feeler:{union:[{line:[[14,8],[11,6],[8,8]]},{line:[[17,8],[20,6],[23,8]]}],z:1},
+  feeler_light:{points:[[11,6],[20,6]],z:2},
+  body:{polygon:[[14,9],[17,9],[18,13],[17,18],[17,22],[14,22],[14,18],[13,13]],z:11},
+  band:{union:[{line:[[15,10],[16,10]]},{line:[[14,12],[17,12]]},{line:[[14,14],[17,14]]},{line:[[14,16],[17,16]]},{line:[[15,18],[16,18]]},{line:[[15,20],[16,20]]}],z:12},
+  wing:{union:[{polygon:[[13,14],[9,11],[4,11],[1,15],[3,18],[8,18],[13,17]]},{polygon:[[18,14],[22,11],[27,11],[30,15],[28,18],[23,18],[18,17]]}],z:6},
+  hind:{union:[{polygon:[[13,17],[9,18],[7,21],[10,22],[13,20]]},{polygon:[[18,17],[22,18],[24,21],[21,22],[18,20]]}],z:4},
+  dusk:{union:[{polygon:[[6,13],[9,13],[9,15],[5,15]]},{polygon:[[25,13],[22,13],[22,15],[26,15]]}],z:7},
+  pale:{union:[{polygon:[[10,14],[12,14],[12,16],[9,16]]},{polygon:[[21,14],[19,14],[19,16],[22,16]]},{rect:[9,19,3,2]},{rect:[20,19,3,2]}],z:8},
+  moon:{union:[{rect:[3,14,2,3]},{rect:[27,14,2,3]}],z:9},
+}}
+// Settles, and the wings come down after it.
+{type:'sprite',name:'gloamoth_spent_1',size:[32,32],palette:'gloamoth_poses',extends:'gloamoth_spent',
+metadata:{points:{head:[15,13],neck:[15,16]}},translate:{by:[0,-2],regions:['feeler','feeler_light']},regions:{
+  body:{rect:[14,13,4,10],round:1,z:11},
+  band:{union:[{rect:[15,13,2,1]},{rect:[14,15,4,1]},{rect:[15,17,2,1]},{rect:[15,19,2,1]},{rect:[15,21,2,1]}],z:12},
+  wing:{union:[{polygon:[[13,16],[9,13],[4,13],[1,17],[1,20],[5,21],[11,19]]},{polygon:[[18,16],[22,13],[27,13],[30,17],[30,20],[26,21],[20,19]]}],z:6},
+  dusk:{union:[{polygon:[[6,15],[9,15],[8,17],[5,17]]},{polygon:[[25,15],[22,15],[23,17],[26,17]]}],z:7},
+  pale:{union:[{polygon:[[9,16],[12,17],[11,18],[8,18]]},{polygon:[[22,16],[19,17],[20,18],[23,18]]}],z:8},
+  moon:{union:[{rect:[2,17,3,2]},{rect:[27,17,3,2]}],z:9},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'gloamoth_windup',frames:['gloamoth_windup'],duration:1000,loop:false}
 {type:'animation',name:'gloamoth_strike',frames:['gloamoth_strike'],duration:1000,loop:false}
 {type:'animation',name:'gloamoth_hit',frames:['gloamoth_hit'],duration:1000,loop:false}
 {type:'animation',name:'gloamoth_instinct',frames:['gloamoth_instinct'],duration:1000,loop:false}
 {type:'animation',name:'gloamoth_spent',frames:['gloamoth_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'gloamoth_stance_motion',frames:['gloamoth_stance_0','gloamoth_stance_1','gloamoth_stance_2','gloamoth_stance_3'],
+  frame_durations:[130,90,130,110],loop:true}
+{type:'animation',name:'gloamoth_calm_motion',frames:['gloamoth_stance_0','gloamoth_stance_3'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'gloamoth_windup_motion',frames:['gloamoth_windup_0','gloamoth_windup','gloamoth_windup_2'],
+  frame_durations:[80,120,400],loop:false}
+{type:'animation',name:'gloamoth_strike_motion',frames:['gloamoth_strike_0','gloamoth_strike'],
+  frame_durations:[50,400],loop:false}
+{type:'animation',name:'gloamoth_back_motion',frames:['gloamoth_back_0','gloamoth_back_1'],
+  frame_durations:[110,90],loop:false}
+{type:'animation',name:'gloamoth_hit_motion',frames:['gloamoth_hit_0','gloamoth_hit','gloamoth_hit_2'],
+  frame_durations:[60,130,110],loop:false}
+{type:'animation',name:'gloamoth_instinct_motion',frames:['gloamoth_instinct_0','gloamoth_instinct','gloamoth_instinct_2','gloamoth_instinct_3','gloamoth_instinct','gloamoth_instinct_2','gloamoth_instinct_3'],
+  frame_durations:[140,240,280,240,240,280,240],loop:false}
+{type:'animation',name:'gloamoth_spent_motion',frames:['gloamoth_spent_0','gloamoth_spent_1','gloamoth_spent'],
+  frame_durations:[130,150,400],loop:false}

@@ -10,7 +10,9 @@ func _init() -> void:
 func _run() -> void:
 	var actor := BattleActor.new(BattleState.OPPONENT, Vector2(400, 200))
 	root.add_child(actor)
-	var definition := ContentCatalog.creature(&"gloamoth")
+	# As a new creature is at first, without a stance that is drawn for a battle.
+	var definition: CreatureDefinition = ContentCatalog.creature(&"gloamoth").duplicate()
+	definition.battle_motion = null
 	actor.stand(CreatureInstance.new(definition, 4))
 	_expect(definition.battle_idle.get_frame_count(&"idle") == 2, "two idle frames")
 	var portrait := actor.portrait

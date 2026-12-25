@@ -144,8 +144,286 @@ metadata:{points:{head:[8,16],neck:[13,25]}},regions:{
   cap_spot:{union:[{rect:[8,18,2,2]},{rect:[12,20,1,1]},{rect:[4,20,1,1]}],z:20},
 }}
 
+// --- The stance: how it stands while a battle goes on ---
+// Playful: a lamb that asks for a game of butting. Its front is low and its back end high, the cap
+// comes first like a helmet, and it skips from its front hooves to its hind ones and back. The
+// cap is loose and nods a moment after the head.
+// The first frame and stance_2 are the two of the calm loop.
+// Ready, down in front and up behind.
+{type:'sprite',name:'lambcap_stance_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_windup',
+metadata:{points:{head:[9,8],neck:[12,24]}},regions:{
+  fleece:{union:[{ellipse:[13,17,3,4]},{ellipse:[15,20,5,4]},{ellipse:[18,16,4,4]},{ellipse:[24,12,5,5]},{ellipse:[27,16,3,4]},{ellipse:[21,18,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,22,5,2]},{rect:[18,21,8,1]},{rect:[27,14,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,13,3,2]},{rect:[22,8,4,2]},{rect:[18,18,3,2]}],z:8},
+  fold:{union:[{line:[[21,11],[21,13],[19,14]]},{line:[[23,16],[25,17],[27,16]]},{line:[[16,20],[18,21],[20,20]]}],z:9},
+  tail:{ellipse:[29,9,1,2],z:5},
+  face:{union:[{ellipse:[10,20,4,4]},{rect:[7,21,6,4]}],z:13},
+  face_light:{rect:[10,17,3,1],z:14},
+  muzzle:{rect:[7,23,4,2],z:14},
+  nose:{rect:[6,22,2,1],z:15},
+  eye:{union:[{rect:[9,19,2,2]},{points:[[11,18]]}],z:15},
+  eye_glint:{points:[[9,19]],z:16},
+  ear:{polygon:[[13,17],[17,15],[19,17],[15,19]],z:11},
+  cap:{polygon:[[1,20],[1,15],[3,12],[6,9],[10,9],[14,9],[16,11]],z:18},
+  gill:{line:[[2,20],[9,17],[15,13]],z:19},
+  cap_light:{union:[{line:[[3,12],[6,10],[9,9]]},{rect:[2,13,1,2]}],z:19},
+  cap_spot:{union:[{rect:[6,12,2,2]},{rect:[11,11,1,1]},{rect:[4,16,1,1]}],z:20},
+  leg:{union:[{polygon:[[11,23],[13,24],[8,28],[5,28],[5,27]]},{polygon:[[15,23],[17,23],[15,28],[13,28]]},{polygon:[[26,20],[28,20],[29,24],[29,28],[27,28],[27,24]]},{polygon:[[22,21],[24,21],[23,25],[23,28],[21,28],[22,24]]}],z:4},
+}}
+// Skips: the hind legs fly up, and the cap nods forward.
+{type:'sprite',name:'lambcap_stance_1',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[7,10],neck:[12,25]}},regions:{
+  fleece:{union:[{ellipse:[13,18,3,4]},{ellipse:[15,21,5,4]},{ellipse:[18,14,4,4]},{ellipse:[24,8,5,5]},{ellipse:[27,12,3,4]},{ellipse:[21,16,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,23,5,2]},{rect:[18,19,8,1]},{rect:[27,10,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,11,3,2]},{rect:[22,4,4,2]},{rect:[18,16,3,2]}],z:8},
+  fold:{union:[{line:[[21,7],[21,9],[19,10]]},{line:[[23,12],[25,13],[27,12]]},{line:[[16,18],[18,19],[20,18]]}],z:9},
+  tail:{ellipse:[29,5,1,2],z:5},
+  face:{union:[{ellipse:[10,21,4,4]},{rect:[7,22,6,4]}],z:13},
+  face_light:{rect:[10,18,3,1],z:14},
+  muzzle:{rect:[7,24,4,2],z:14},
+  nose:{rect:[6,23,2,1],z:15},
+  eye:{union:[{rect:[9,20,2,2]},{points:[[11,19]]}],z:15},
+  eye_glint:{points:[[9,20]],z:16},
+  ear:{polygon:[[13,18],[17,16],[19,18],[15,20]],z:11},
+  cap:{polygon:[[4,23],[2,21],[1,17],[2,13],[5,10],[9,10],[12,12]],z:18},
+  gill:{line:[[5,23],[8,18],[12,13]],z:19},
+  cap_light:{union:[{line:[[2,15],[4,12],[7,11]]},{rect:[2,16,1,2]}],z:19},
+  cap_spot:{union:[{rect:[5,14,2,2]},{rect:[9,12,1,1]},{rect:[4,19,1,1]}],z:20},
+  leg:{union:[{polygon:[[11,24],[13,25],[8,28],[5,28],[5,27]]},{polygon:[[15,24],[17,24],[15,28],[13,28]]},{polygon:[[27,16],[28,16],[30,20],[30,24],[28,23],[28,20]]},{polygon:[[23,18],[25,19],[27,22],[26,25],[25,24],[24,22]]}],z:4},
+}}
+// Comes down on its hind legs, and the front hooves fly up.
+{type:'sprite',name:'lambcap_stance_2',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[10,3],neck:[14,18]}},regions:{
+  fleece:{union:[{ellipse:[16,14,4,5]},{ellipse:[20,13,5,5]},{ellipse:[25,17,5,5]},{ellipse:[20,18,6,5]}],z:7},
+  fleece_shadow:{union:[{rect:[17,21,8,2]},{rect:[27,17,2,4]}],z:8},
+  fleece_light:{union:[{rect:[18,9,4,2]},{rect:[24,13,3,2]},{rect:[18,16,3,2]}],z:8},
+  fold:{union:[{line:[[22,11],[22,13],[20,14]]},{line:[[23,17],[25,18],[27,17]]},{line:[[18,19],[20,20],[22,19]]}],z:9},
+  tail:{ellipse:[29,18,1,2],z:5},
+  face:{union:[{ellipse:[11,14,4,4]},{rect:[8,15,6,4]}],z:13},
+  face_light:{rect:[11,11,3,1],z:14},
+  muzzle:{rect:[8,17,4,2],z:14},
+  nose:{rect:[7,16,2,1],z:15},
+  eye:{union:[{rect:[10,13,2,2]},{points:[[12,12]]}],z:15},
+  eye_glint:{points:[[10,13]],z:16},
+  ear:{polygon:[[14,11],[18,9],[20,11],[16,13]],z:11},
+  cap:{polygon:[[5,17],[3,15],[2,11],[3,7],[6,4],[10,4],[13,6]],z:18},
+  gill:{line:[[6,17],[9,12],[13,7]],z:19},
+  cap_light:{union:[{line:[[3,9],[5,6],[8,5]]},{rect:[3,10,1,2]}],z:19},
+  cap_spot:{union:[{rect:[6,8,2,2]},{rect:[10,6,1,1]},{rect:[5,13,1,1]}],z:20},
+  leg:{union:[{polygon:[[12,18],[13,20],[8,21],[4,23],[3,21],[7,19]]},{polygon:[[15,21],[16,23],[12,25],[9,27],[8,25],[11,23]]},{polygon:[[26,21],[28,21],[28,25],[29,28],[27,28],[26,25]]},{polygon:[[20,22],[22,22],[21,25],[22,28],[20,28],[19,25]]}],z:4},
+}}
+// The front hooves land, and the cap still flies.
+{type:'sprite',name:'lambcap_stance_3',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[11,5],neck:[12,23]}},regions:{
+  fleece:{union:[{ellipse:[13,16,3,4]},{ellipse:[15,19,5,4]},{ellipse:[18,16,4,4]},{ellipse:[24,13,5,5]},{ellipse:[27,17,3,4]},{ellipse:[21,18,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,21,5,2]},{rect:[18,21,8,1]},{rect:[27,15,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,13,3,2]},{rect:[22,9,4,2]},{rect:[18,18,3,2]}],z:8},
+  fold:{union:[{line:[[21,12],[21,14],[19,15]]},{line:[[23,17],[25,18],[27,17]]},{line:[[16,20],[18,21],[20,20]]}],z:9},
+  tail:{ellipse:[29,10,1,2],z:5},
+  face:{union:[{ellipse:[10,19,4,4]},{rect:[7,20,6,4]}],z:13},
+  face_light:{rect:[10,16,3,1],z:14},
+  muzzle:{rect:[7,22,4,2],z:14},
+  nose:{rect:[6,21,2,1],z:15},
+  eye:{union:[{rect:[9,18,2,2]},{points:[[11,17]]}],z:15},
+  eye_glint:{points:[[9,18]],z:16},
+  ear:{polygon:[[13,16],[17,14],[19,16],[15,18]],z:11},
+  cap:{polygon:[[2,17],[2,12],[4,9],[7,6],[11,6],[15,6],[17,8]],z:18},
+  gill:{line:[[3,17],[10,14],[16,10]],z:19},
+  cap_light:{union:[{line:[[4,9],[7,7],[10,6]]},{rect:[3,10,1,2]}],z:19},
+  cap_spot:{union:[{rect:[7,9,2,2]},{rect:[12,8,1,1]},{rect:[5,13,1,1]}],z:20},
+  leg:{union:[{polygon:[[11,22],[13,23],[7,28],[4,28],[4,27]]},{polygon:[[15,22],[17,22],[16,28],[14,28]]},{polygon:[[26,21],[28,21],[29,25],[29,28],[27,28],[27,25]]},{polygon:[[22,22],[24,22],[23,25],[23,28],[21,28],[22,25]]}],z:4},
+}}
+
+// --- Between the key frames ---
+// Draws back, hooves dug in.
+{type:'sprite',name:'lambcap_windup_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[12,9],neck:[13,23]}},regions:{
+  fleece:{union:[{ellipse:[13,17,3,4]},{ellipse:[15,20,5,4]},{ellipse:[18,17,4,4]},{ellipse:[24,15,5,5]},{ellipse:[27,19,3,4]},{ellipse:[21,19,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,22,5,2]},{rect:[18,22,8,1]},{rect:[27,17,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,14,3,2]},{rect:[22,11,4,2]},{rect:[18,19,3,2]}],z:8},
+  fold:{union:[{line:[[21,14],[21,16],[19,17]]},{line:[[23,19],[25,20],[27,19]]},{line:[[16,21],[18,22],[20,21]]}],z:9},
+  tail:{ellipse:[29,12,1,2],z:5},
+  face:{union:[{ellipse:[12,20,4,4]},{rect:[9,21,6,4]}],z:13},
+  face_light:{rect:[12,17,3,1],z:14},
+  muzzle:{rect:[9,23,4,2],z:14},
+  nose:{rect:[8,22,2,1],z:15},
+  eye:{union:[{rect:[11,19,2,2]},{points:[[13,18]]}],z:15},
+  eye_glint:{points:[[11,19]],z:16},
+  ear:{polygon:[[15,17],[19,15],[21,17],[17,19]],z:11},
+  cap:{polygon:[[3,20],[3,15],[5,12],[8,9],[12,9],[16,9],[18,11]],z:18},
+  gill:{line:[[4,20],[11,17],[17,13]],z:19},
+  cap_light:{union:[{line:[[5,12],[8,10],[11,9]]},{rect:[4,13,1,2]}],z:19},
+  cap_spot:{union:[{rect:[8,12,2,2]},{rect:[13,11,1,1]},{rect:[6,16,1,1]}],z:20},
+  leg:{union:[{polygon:[[13,24],[15,24],[12,28],[9,28]]},{polygon:[[17,24],[19,24],[18,28],[16,28]]},{polygon:[[26,22],[28,22],[30,28],[28,28],[26,25]]},{polygon:[[22,23],[24,23],[25,28],[22,28]]}],z:4},
+}}
+// Pressed together like a spring, only the cap looks out.
+{type:'sprite',name:'lambcap_windup_2',size:[32,32],palette:'lambcap_poses',extends:'lambcap_windup',
+metadata:{points:{head:[13,11],neck:[13,25]}},translate:{by:[1,1],regions:['ear','face','face_light','muzzle','nose','eye','eye_glint','gill','cap','cap_light','cap_spot','fleece_light','fold']},regions:{
+  fleece:{union:[{ellipse:[15,22,5,5]},{ellipse:[18,18,5,4]},{ellipse:[24,18,5,4]},{ellipse:[26,23,4,4]},{ellipse:[20,23,7,4]}],z:7},
+  fleece_shadow:{union:[{rect:[15,25,13,2]},{rect:[27,21,2,4]}],z:8},
+  tail:{ellipse:[29,18,1,2],z:5},
+}}
+// Off it goes, all four hooves still on the ground.
+{type:'sprite',name:'lambcap_strike_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_strike',
+metadata:{points:{head:[9,14],neck:[14,25]}},translate:{by:[1,1],regions:['ear','face','face_light','muzzle','nose','eye','eye_glint','gill','cap','cap_light','cap_spot','fleece_shadow','fleece_light','fold']},regions:{
+  fleece:{union:[{ellipse:[15,19,5,5]},{ellipse:[19,15,5,4]},{ellipse:[25,14,5,4]},{ellipse:[26,19,4,4]},{ellipse:[20,20,6,4]}],z:7},
+  tail:{ellipse:[29,11,1,2],z:5},
+  leg:{union:[{polygon:[[13,23],[15,24],[11,28],[8,28]]},{polygon:[[17,24],[19,24],[17,28],[15,28]]},{polygon:[[26,21],[28,21],[30,28],[28,28],[27,25]]},{polygon:[[22,22],[24,22],[25,28],[23,28]]}],z:4},
+}}
+// Bounces off, and the cap flies up.
+{type:'sprite',name:'lambcap_back_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_2',
+metadata:{points:{head:[13,2],neck:[15,18]}},translate:{by:[1,0],regions:['ear','face','face_light','muzzle','nose','eye','eye_glint']},regions:{
+  cap:{polygon:[[3,12],[3,7],[5,4],[8,1],[12,1],[16,1],[18,3]],z:18},
+  gill:{line:[[4,12],[11,9],[17,5]],z:19},
+  cap_light:{union:[{line:[[5,4],[8,2],[11,1]]},{rect:[4,5,1,2]}],z:19},
+  cap_spot:{union:[{rect:[8,4,2,2]},{rect:[13,3,1,1]},{rect:[6,8,1,1]}],z:20},
+}}
+// Lands on all fours, and the cap comes down on its nose.
+{type:'sprite',name:'lambcap_back_1',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[7,10],neck:[12,25]}},regions:{
+  fleece:{union:[{ellipse:[13,18,3,4]},{ellipse:[15,21,5,4]},{ellipse:[18,17,4,4]},{ellipse:[24,14,5,5]},{ellipse:[27,18,3,4]},{ellipse:[21,19,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,23,5,2]},{rect:[18,22,8,1]},{rect:[27,16,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,14,3,2]},{rect:[22,10,4,2]},{rect:[18,19,3,2]}],z:8},
+  fold:{union:[{line:[[21,13],[21,15],[19,16]]},{line:[[23,18],[25,19],[27,18]]},{line:[[16,21],[18,22],[20,21]]}],z:9},
+  tail:{ellipse:[29,11,1,2],z:5},
+  face:{union:[{ellipse:[10,21,4,4]},{rect:[7,22,6,4]}],z:13},
+  face_light:{rect:[10,18,3,1],z:14},
+  muzzle:{rect:[7,24,4,2],z:14},
+  nose:{rect:[6,23,2,1],z:15},
+  eye:{union:[{rect:[9,20,2,2]},{points:[[11,19]]}],z:15},
+  eye_glint:{points:[[9,20]],z:16},
+  ear:{polygon:[[13,18],[17,16],[19,18],[15,20]],z:11},
+  cap:{polygon:[[4,23],[2,21],[1,17],[2,13],[5,10],[9,10],[12,12]],z:18},
+  gill:{line:[[5,23],[8,18],[12,13]],z:19},
+  cap_light:{union:[{line:[[2,15],[4,12],[7,11]]},{rect:[2,16,1,2]}],z:19},
+  cap_spot:{union:[{rect:[5,14,2,2]},{rect:[9,12,1,1]},{rect:[4,19,1,1]}],z:20},
+  leg:{union:[{polygon:[[11,24],[13,25],[8,28],[4,28],[4,27]]},{polygon:[[15,24],[17,24],[16,28],[14,28]]},{polygon:[[26,22],[28,22],[30,26],[30,28],[28,28],[27,25]]},{polygon:[[22,23],[24,23],[22,28],[20,28],[21,25]]}],z:4},
+}}
+// Jumps with all four legs stiff.
+{type:'sprite',name:'lambcap_hit_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[13,3],neck:[14,20]}},regions:{
+  fleece:{union:[{ellipse:[13,15,3,4]},{ellipse:[15,18,5,4]},{ellipse:[18,15,4,4]},{ellipse:[24,12,5,5]},{ellipse:[27,16,3,4]},{ellipse:[21,17,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,20,5,2]},{rect:[18,20,8,1]},{rect:[27,14,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,12,3,2]},{rect:[22,8,4,2]},{rect:[18,17,3,2]}],z:8},
+  fold:{union:[{line:[[21,11],[21,13],[19,14]]},{line:[[23,16],[25,17],[27,16]]},{line:[[16,19],[18,20],[20,19]]}],z:9},
+  tail:{ellipse:[29,9,1,2],z:5},
+  face:{union:[{ellipse:[12,17,4,4]},{rect:[9,18,6,4]}],z:13},
+  face_light:{rect:[12,14,3,1],z:14},
+  muzzle:{rect:[9,20,4,2],z:14},
+  nose:{rect:[8,19,2,1],z:15},
+  eye:{rect:[11,15,2,3],z:15},
+  eye_glint:{points:[[11,15]],z:16},
+  ear:{polygon:[[15,14],[19,12],[21,14],[17,16]],z:11},
+  cap:{polygon:[[3,15],[3,10],[5,7],[8,4],[12,4],[16,4],[18,6]],z:18},
+  gill:{line:[[4,15],[11,12],[17,8]],z:19},
+  cap_light:{union:[{line:[[5,7],[8,5],[11,4]]},{rect:[4,8,1,2]}],z:19},
+  cap_spot:{union:[{rect:[8,7,2,2]},{rect:[13,6,1,1]},{rect:[6,11,1,1]}],z:20},
+  leg:{union:[{polygon:[[13,21],[15,22],[12,28],[10,28]]},{polygon:[[17,22],[19,22],[17,28],[15,28]]},{polygon:[[26,20],[28,20],[30,28],[28,28]]},{polygon:[[22,21],[24,21],[25,28],[23,28]]}],z:4},
+}}
+// Shakes its head until the cap sits right.
+{type:'sprite',name:'lambcap_hit_2',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[12,8],neck:[14,22]}},regions:{
+  fleece:{union:[{ellipse:[13,17,3,4]},{ellipse:[15,20,5,4]},{ellipse:[18,17,4,4]},{ellipse:[24,14,5,5]},{ellipse:[27,18,3,4]},{ellipse:[21,19,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,22,5,2]},{rect:[18,22,8,1]},{rect:[27,16,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,14,3,2]},{rect:[22,10,4,2]},{rect:[18,19,3,2]}],z:8},
+  fold:{union:[{line:[[21,13],[21,15],[19,16]]},{line:[[23,18],[25,19],[27,18]]},{line:[[16,21],[18,22],[20,21]]}],z:9},
+  tail:{ellipse:[29,11,1,2],z:5},
+  face:{union:[{ellipse:[12,19,4,4]},{rect:[9,20,6,4]}],z:13},
+  face_light:{rect:[12,16,3,1],z:14},
+  muzzle:{rect:[9,22,4,2],z:14},
+  nose:{rect:[8,21,2,1],z:15},
+  eye:{points:[[13,18],[14,19],[13,20]],z:15},
+  eye_glint:{points:[[8,14]],z:16},
+  ear:{polygon:[[15,16],[19,14],[21,16],[17,18]],z:11},
+  cap:{polygon:[[7,21],[5,19],[4,15],[5,11],[8,8],[12,8],[15,10]],z:18},
+  gill:{line:[[8,21],[11,16],[15,11]],z:19},
+  cap_light:{union:[{line:[[5,13],[7,10],[10,9]]},{rect:[5,14,1,2]}],z:19},
+  cap_spot:{union:[{rect:[8,12,2,2]},{rect:[12,10,1,1]},{rect:[7,17,1,1]}],z:20},
+  leg:{union:[{polygon:[[13,23],[15,24],[11,28],[8,28],[8,27]]},{polygon:[[17,23],[19,23],[18,28],[16,28]]},{polygon:[[26,22],[28,22],[29,28],[27,28]]},{polygon:[[22,22],[24,22],[23,28],[21,28]]}],z:4},
+}}
+// Lets its head sink, shuts its eyes, and the fleece begins to swell.
+{type:'sprite',name:'lambcap_instinct_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_windup',
+metadata:{points:{head:[9,9],neck:[11,24]}},translate:{by:[-2,0],regions:['ear','face','face_light','muzzle','nose','gill','cap','cap_light','cap_spot']},regions:{
+  eye:{points:[[7,19],[8,20],[9,20],[10,19]],z:15},
+  eye_glint:{points:[[9,13]],z:16},
+  fleece:{union:[{ellipse:[14,20,6,5]},{ellipse:[17,14,5,5]},{ellipse:[23,13,5,5]},{ellipse:[25,20,4,5]},{ellipse:[25,16,4,5]},{ellipse:[19,21,7,5]},{rect:[16,13,10,8]}],z:7},
+  fleece_shadow:{union:[{rect:[14,24,14,2]},{rect:[26,18,3,6]}],z:8},
+  fleece_light:{union:[{rect:[16,10,3,2]},{rect:[21,9,4,2]},{rect:[17,17,4,2]}],z:8},
+  tail:{ellipse:[28,16,1,2],z:5},
+  leg:{union:[{rect:[13,25,3,4]},{rect:[19,26,2,2]},{rect:[25,25,3,4]}],z:4},
+}}
+// As round as it gets, and the first spores float away.
+{type:'sprite',name:'lambcap_instinct_2',size:[32,32],palette:'lambcap_poses',extends:'lambcap_instinct',
+metadata:{points:{head:[8,6],neck:[11,22]}},translate:{by:[0,-1],regions:['ear','face','face_light','muzzle','nose','eye','eye_glint','gill','cap','cap_light','cap_spot']},regions:{
+  fleece:{union:[{ellipse:[14,18,6,6]},{ellipse:[17,11,5,5]},{ellipse:[22,10,6,5]},{ellipse:[26,19,4,5]},{ellipse:[26,13,4,5]},{ellipse:[19,20,7,5]},{rect:[16,10,11,9]}],z:7},
+  fleece_light:{union:[{rect:[16,7,3,2]},{rect:[21,6,4,2]},{rect:[17,14,4,2]}],z:8},
+  fold:{union:[{line:[[20,7],[20,10],[18,11]]},{line:[[24,12],[26,13],[28,12]]},{line:[[17,18],[19,19],[21,18]]}],z:9},
+  tail:{ellipse:[29,13,1,2],z:10},
+  spore:{union:[{rect:[5,1,1,1]},{rect:[11,3,2,2]},{rect:[1,3,1,1]}],z:3},
+}}
+// Breathes out over the grass, and new ones rise.
+{type:'sprite',name:'lambcap_instinct_3',size:[32,32],palette:'lambcap_poses',extends:'lambcap_instinct',
+metadata:{points:{head:[8,8],neck:[11,24]}},translate:{by:[0,1],regions:['ear','face','face_light','muzzle','nose','eye','eye_glint','gill','cap','cap_light','cap_spot','fleece_light','fold']},regions:{
+  fleece:{union:[{ellipse:[14,20,6,5]},{ellipse:[17,13,5,5]},{ellipse:[22,12,6,5]},{ellipse:[25,20,4,5]},{ellipse:[25,15,4,5]},{ellipse:[19,21,7,5]},{rect:[16,12,10,8]}],z:7},
+  tail:{ellipse:[29,15,1,2],z:10},
+  spore:{union:[{rect:[3,2,1,1]},{rect:[7,4,2,2]},{rect:[12,1,2,2]}],z:3},
+}}
+// Its legs slide apart.
+{type:'sprite',name:'lambcap_spent_0',size:[32,32],palette:'lambcap_poses',extends:'lambcap_stance_0',
+metadata:{points:{head:[9,12],neck:[12,26]}},regions:{
+  fleece:{union:[{ellipse:[13,20,3,4]},{ellipse:[15,23,5,4]},{ellipse:[18,20,4,4]},{ellipse:[24,18,5,5]},{ellipse:[27,22,3,4]},{ellipse:[21,22,6,4]}],z:7},
+  fleece_shadow:{union:[{rect:[14,25,5,2]},{rect:[18,25,8,1]},{rect:[27,20,2,6]}],z:8},
+  fleece_light:{union:[{rect:[16,17,3,2]},{rect:[22,14,4,2]},{rect:[18,22,3,2]}],z:8},
+  fold:{union:[{line:[[21,17],[21,19],[19,20]]},{line:[[23,22],[25,23],[27,22]]},{line:[[16,24],[18,25],[20,24]]}],z:9},
+  tail:{ellipse:[29,15,1,2],z:5},
+  face:{union:[{ellipse:[10,23,4,4]},{rect:[7,24,6,4]}],z:13},
+  face_light:{rect:[10,20,3,1],z:14},
+  muzzle:{rect:[7,26,4,2],z:14},
+  nose:{rect:[6,25,2,1],z:15},
+  eye:{line:[[9,23],[11,23]],z:15},
+  eye_glint:{points:[[9,18]],z:16},
+  ear:{polygon:[[13,20],[17,18],[19,20],[15,22]],z:11},
+  cap:{polygon:[[1,23],[1,18],[3,15],[6,12],[10,12],[14,12],[16,14]],z:18},
+  gill:{line:[[2,23],[9,20],[15,16]],z:19},
+  cap_light:{union:[{line:[[3,15],[6,13],[9,12]]},{rect:[2,16,1,2]}],z:19},
+  cap_spot:{union:[{rect:[6,15,2,2]},{rect:[11,14,1,1]},{rect:[4,19,1,1]}],z:20},
+  leg:{union:[{polygon:[[10,26],[13,26],[8,28],[3,28],[3,27]]},{polygon:[[16,26],[18,26],[17,28],[14,28]]},{polygon:[[26,25],[28,25],[30,27],[30,28],[27,28]]},{polygon:[[22,26],[24,26],[22,28],[19,28]]}],z:4},
+}}
+// Lies down, and the cap comes down last.
+{type:'sprite',name:'lambcap_spent_1',size:[32,32],palette:'lambcap_poses',extends:'lambcap_spent',
+metadata:{points:{head:[8,13],neck:[13,24]}},translate:{by:[0,-1],regions:['ear','face','muzzle','nose']},regions:{
+  fleece:{union:[{ellipse:[15,23,5,4]},{ellipse:[18,19,5,3]},{ellipse:[24,19,4,3]},{ellipse:[25,23,4,4]},{rect:[14,21,14,6]}],z:7},
+  fleece_shadow:{union:[{rect:[14,25,14,2]},{rect:[27,21,2,3]}],z:8},
+  fleece_light:{union:[{rect:[16,17,4,1]},{rect:[22,17,4,1]}],z:8},
+  fold:{union:[{line:[[21,18],[21,20],[19,21]]},{line:[[23,21],[25,22],[27,21]]}],z:9},
+  tail:{ellipse:[29,22,1,2],z:10},
+  cap:{polygon:[[1,19],[3,15],[6,13],[10,13],[13,15],[15,19]],z:18},
+  gill:{rect:[4,20,8,1],z:19},
+  cap_light:{union:[{rect:[5,14,4,1]},{rect:[4,15,2,1]}],z:19},
+  cap_spot:{union:[{rect:[8,15,2,2]},{rect:[12,17,1,1]},{rect:[4,17,1,1]}],z:20},
+}}
+
+// --- The key frame of each pose by itself ---
 {type:'animation',name:'lambcap_windup',frames:['lambcap_windup'],duration:1000,loop:false}
 {type:'animation',name:'lambcap_strike',frames:['lambcap_strike'],duration:1000,loop:false}
 {type:'animation',name:'lambcap_hit',frames:['lambcap_hit'],duration:1000,loop:false}
 {type:'animation',name:'lambcap_instinct',frames:['lambcap_instinct'],duration:1000,loop:false}
 {type:'animation',name:'lambcap_spent',frames:['lambcap_spent'],duration:1000,loop:false}
+
+// --- What is played, and for how many milliseconds ---
+{type:'animation',name:'lambcap_stance_motion',frames:['lambcap_stance_0','lambcap_stance_1','lambcap_stance_2','lambcap_stance_3'],
+  frame_durations:[150,120,170,110],loop:true}
+{type:'animation',name:'lambcap_calm_motion',frames:['lambcap_stance_0','lambcap_stance_2'],
+  frame_durations:[900,900],loop:true}
+{type:'animation',name:'lambcap_windup_motion',frames:['lambcap_windup_0','lambcap_windup','lambcap_windup_2'],
+  frame_durations:[90,120,400],loop:false}
+{type:'animation',name:'lambcap_strike_motion',frames:['lambcap_strike_0','lambcap_strike'],
+  frame_durations:[60,400],loop:false}
+{type:'animation',name:'lambcap_back_motion',frames:['lambcap_back_0','lambcap_back_1'],
+  frame_durations:[110,90],loop:false}
+{type:'animation',name:'lambcap_hit_motion',frames:['lambcap_hit_0','lambcap_hit','lambcap_hit_2'],
+  frame_durations:[70,130,100],loop:false}
+{type:'animation',name:'lambcap_instinct_motion',frames:['lambcap_instinct_0','lambcap_instinct','lambcap_instinct_2','lambcap_instinct_3','lambcap_instinct','lambcap_instinct_2','lambcap_instinct_3'],
+  frame_durations:[160,260,300,260,260,300,260],loop:false}
+{type:'animation',name:'lambcap_spent_motion',frames:['lambcap_spent_0','lambcap_spent_1','lambcap_spent'],
+  frame_durations:[140,140,400],loop:false}
