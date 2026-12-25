@@ -1,0 +1,11 @@
+# What `nokomon-live start` fetches to write down what somebody says. uv.lock has the checksum of
+# every package. After a change here: uv lock --project tools/live/ears
+[project]
+name = "nokomon-ears"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["faster-whisper==1.2.1"]
+
+[tool.uv]
+package = false
+no-build = true
