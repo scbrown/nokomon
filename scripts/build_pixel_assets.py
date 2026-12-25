@@ -93,8 +93,9 @@ def creature_points():
     return {"accessories": accessories, "creatures": creatures, "familiar": familiar, "neck_areas": neck_areas}
 
 
-subprocess.run(["pxl", "build", *sys.argv[1:]], check=True)
-export_battle.export()
-write_json(Path("assets/gen/creature_points.json"), creature_points())
-for path in Path("assets/gen").glob("*.json"):
-    write_json(path, json.loads(path.read_text()))
+if __name__ == "__main__":
+    subprocess.run(["pxl", "build", *sys.argv[1:]], check=True)
+    export_battle.export()
+    write_json(Path("assets/gen/creature_points.json"), creature_points())
+    for path in Path("assets/gen").glob("*.json"):
+        write_json(path, json.loads(path.read_text()))

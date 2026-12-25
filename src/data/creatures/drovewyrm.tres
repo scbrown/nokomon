@@ -25,6 +25,7 @@ script = ExtResource("1")
 id = &"drovewyrm"
 species_name = "Drovewyrm"
 species_text = "It walks last, so that nobody is left behind. Its belly has pressed the old paths smooth. Where no herd comes any more, it waits."
+first_sight = "It has let everybody else go first. Where its belly has been, the path is smooth."
 habits = "Patient. It goes behind whoever walks ahead."
 diet = "It licks dew from stones. Food does not win it over."
 face = Vector2i(11, 11)

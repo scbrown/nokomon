@@ -40,7 +40,10 @@ func _run() -> void:
 		_expect(idle.get_animation_loop(&"idle"), "idle loops")
 		_expect(idle.get_animation_speed(&"idle") == 2.0, "half-second poses")
 		var portrait = battle.actors[1].portrait
-		battle.actors[1].stand(newt)
+		# Its quiet frames, as in the world: for a battle it has a stance of its own.
+		var quiet := CreatureInstance.new(definition.duplicate(), 4)
+		quiet.definition.battle_motion = null
+		battle.actors[1].stand(quiet)
 		portrait.set_process(false)
 		var first = portrait.texture
 		_expect(first.get_size() == Vector2(32, 32), "32 px resting art")
@@ -53,7 +56,7 @@ func _run() -> void:
 		portrait._process(0.5 / portrait.pace)
 		_expect(portrait.texture == first, "hidden battle pauses")
 		battle.show()
-		battle.actors[1].stand(newt)
+		battle.actors[1].stand(quiet)
 		portrait.set_process(false)
 		_expect(portrait.texture == first, "new battle resets idle")
 		if "--screenshots" in OS.get_cmdline_user_args():
