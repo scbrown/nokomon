@@ -1879,8 +1879,11 @@ func _hear_town_after(goes: String) -> String:
 		if not await _use_person(town, id, town.REACH):
 			return "the %s does not answer" % id
 		var words := await _read_to_the_end(id)
-		# Whoever has something for a friend gives it first, and talks the next time.
-		if not town.PATH_LINES[id][goes] in words and await _use_person(town, id, town.REACH):
+		# Whoever is disappointed says nothing at first, see Remembrance, and whoever has
+		# something for a friend gives it first. Each talks the next time.
+		for again in 2:
+			if town.PATH_LINES[id][goes] in words or not await _use_person(town, id, town.REACH):
+				break
 			words = await _read_to_the_end(id)
 		if not town.PATH_LINES[id][goes] in words:
 			return "the %s says nothing about it: %s" % [id, words]

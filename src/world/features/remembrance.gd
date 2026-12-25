@@ -169,15 +169,20 @@ func _look(id: StringName, place: Vector2) -> void:
 ## The player has spoken to somebody who says nothing, and that is told. The next time on the
 ## same day they answer.
 func keeps_silent(id: StringName) -> bool:
-	if not _knows_player(id) or Remembrance.of(id, session).is_empty():
+	if not will_keep_silent(id):
 		return false
 	var silence := Remembrance.silence_of(id, session)
-	if silence.is_empty() or _was_silent.get(_key(id), 0) == session.clock.day:
-		return false
 	_was_silent[_key(id)] = session.clock.day
 	_look(id, 2 * _place_of(id) - world.player.position)
 	dialogue.say("", [silence])
 	return true
+
+
+## Whether this one would say nothing if spoken to now. Asking changes nothing.
+func will_keep_silent(id: StringName) -> bool:
+	if not _knows_player(id) or Remembrance.of(id, session).is_empty():
+		return false
+	return not Remembrance.silence_of(id, session).is_empty() and _was_silent.get(_key(id), 0) != session.clock.day
 
 
 ## What this one says before everything else, once a day, with something small if there is
