@@ -29,8 +29,10 @@ shows what *kind* of move comes next, and it keeps to that:
 
 ## Changing places
 
-Against more than one opponent, a row of marks on each card shows how many of that side can
-still battle: a bright one for each, a dim one for each who has fainted.
+Against more than one opponent, a row of small marks on the rim of each card shows how many of
+that side can still battle: a bright one for each, a dim one for each who has fainted. They
+stand on the top rim of your card and on the bottom rim of the opponent's, so no status or
+stage ever covers them.
 
 Whoever you send in is **fresh**: it is hurt much less in that turn, and its first technique
 hits harder. The tag FRESH on its card says so until then. So a change is worth its turn when

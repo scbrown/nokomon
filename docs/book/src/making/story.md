@@ -66,14 +66,20 @@ once, and friends in the sanctuary look towards the shelter where they are chose
   that he says is who he is, and to somebody with a single friend that four or five would be
   wise. The story of his family comes once it matters: when the player could win, or says yes. After
   the water is given away there is nothing left to battle about (**Proposal**).
-- **The full match:** after all three decisions Corin asks once in a day for all of his
-  against all of the player's, four to six at the level of the player's party and never
-  below 10; see [the full match](../secrets/corin-and-antlermoth.md#the-full-match).
-  `test_full_match.gd` plays six against six at the same level, 20 times for each of the
-  eighteen ways the story can go, with levels 10, 12 and 14: sensible play wins about 54
-  in a hundred, every answer to the old path between 30 and 75, and pressing anything
-  almost never. Such a match takes about 80 turns. Played by the story player, one took
-  67 turns and about six minutes of play, with reading (**Proposal**).
+- **The full match:** after all three decisions Corin asks for all of his against all of
+  the player's, four to six at the level of the player's party and never below 10, the two
+  who joined him last one level lower; see
+  [the full match](../secrets/corin-and-antlermoth.md#the-full-match). Measured with
+  3600 matches, 200 for each of the eighteen ways the story can go, each way with parties
+  of its own at levels 10, 12 and 14, on seeds that were not used to choose his six:
+  sensible play wins about 50 in a hundred, 45 to 54 by the answer to the old path and 39
+  to 57 by the way (before, 39 in a hundred, 21 to 56 by the way). Such a match takes
+  about 88 turns; about 3 in a hundred reach 200 turns without an end, because the
+  simulated player lets a Srmimilghel rest and miss while drowsy against a Mirewarden,
+  where a person would change places. `test_full_match_balance.gd` plays 60 for each way
+  with fixed seeds and asks for 42 to 60 in a hundred, and 35 to 65 for each answer to the
+  old path; pressing anything almost never wins. Played by the story player, one took 67
+  turns and about six minutes of play, with reading (**Proposal**).
 - **Guardian:** Antlermoth, from the existing concept art. It cannot be
   befriended in the prototype. After it is calmed it stays in the Hollow.
 - **Antlermoth in battle:** Mystic and Bug, level 13. It only strikes until half
