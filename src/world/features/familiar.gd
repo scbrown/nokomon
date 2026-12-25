@@ -50,8 +50,12 @@ const SNIFF_SPEED := 150.0
 const STROLL_SPEED := 120.0
 const REACH := 100.0
 
-## The ferns to watch from, within sight of the grove and out of Gloamoth's reach.
-const FERNS := Rect2(1518, 426, 276, 117)
+## The ferns to watch from, within sight of the grove and out of Gloamoth's reach: where the
+## feet of somebody among them are, down to the pool, and a little wider than they are drawn.
+const FERNS := Rect2(1452, 384, 408, 168)
+## About one step of the player. Whoever stands so near the ferns is among them as they are
+## drawn, up to the tips of the tallest, and the lesson begins.
+const STEP := 24.0
 const GROVE := Vector2(1670, 330)
 const WATCH_TIME := 4.0
 const LIGHT_FROM_MOTH := "The moth folds its wings, and the light stays behind on %s's ears."
@@ -70,6 +74,9 @@ const FOUND: PackedStringArray = [
 ## Here it still thinks of the firebox. The player begins at its edge.
 const BY_THE_ENGINE := Rect2(120, 400, 320, 200)
 const COMES_DOWN := "It hops down, sniffs your hand and decides to stay."
+## Said in the same scene of the friend who battles for the player, so that nobody hears its
+## name first when it is given EXP.
+const WITH_YOU := "Your friend %s has walked with you from the start."
 
 ## Sprite in the world, with its feet at its position.
 var companion: AnimatedSprite2D
@@ -347,6 +354,15 @@ func _line_at_farms(place: Vector2) -> String:
 	return "{name} rolls in the grass until its ears are green. Somewhere in the hedge something crackles."
 
 
+static func is_among_ferns(place: Vector2) -> bool:
+	# Below them is the pool.
+	return FERNS.grow_individual(STEP, STEP, STEP, 0.0).has_point(place)
+
+
+static func with_you(friend_name: String) -> String:
+	return WITH_YOU % friend_name
+
+
 static func about_first_friend(friend_name: String) -> PackedStringArray:
 	return [FIRST_FRIEND[0] % friend_name, FIRST_FRIEND[1], FIRST_FRIEND[2] % friend_name]
 
@@ -366,7 +382,7 @@ func _meet() -> void:
 	hop.tween_callback(WorldArt.play.bind(companion, &"idle_right"))
 	# So the key that it is about to teach means the familiar, whoever tries it at once.
 	hop.tween_callback(world.player.face.bind("left"))
-	await dialogue.say("", [COMES_DOWN])
+	await dialogue.say("", [COMES_DOWN, with_you(session.party[0].nickname)])
 	world.set_player_input_enabled(false)
 	var naming := NamingBox.new()
 	dialogue.get_parent().add_child(naming)
@@ -529,7 +545,7 @@ func _watch(delta: float) -> void:
 	var had_signs := _watched > 0.0 or _broken_off > 0.0
 	_broken_off = maxf(_broken_off - delta, 0.0)
 	var player := world.player
-	if not FERNS.has_point(player.position) or player.velocity != Vector2.ZERO:
+	if not is_among_ferns(player.position) or player.velocity != Vector2.ZERO:
 		if _watched > 0.6:
 			_broken_off = 2.0
 		_watched = 0.0

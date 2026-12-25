@@ -29,6 +29,9 @@ const WAYS := {
 	&"move_up": Vector2.UP, &"move_down": Vector2.DOWN, &"move_left": Vector2.LEFT, &"move_right": Vector2.RIGHT,
 }
 
+## So many lines has the opening scene before the familiar is named.
+const OPENING := 4
+
 var failures := 0
 ## The line after the name; what the doctor says at first.
 const AFTER_NAME := 1
@@ -66,7 +69,7 @@ func _run() -> void:
 func _play_with_keys() -> void:
 	await _start(true)
 	_expect_text(main.dialogue._hint, "F  CONTINUE")
-	for line in 3:
+	for line in OPENING:
 		await _key(KEY_F)
 	_expect(_naming() != null, "keys: the familiar is named")
 	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
@@ -105,8 +108,8 @@ func _play_with_gamepad() -> void:
 	await _start(true)
 	await _button(JOY_BUTTON_A)
 	_expect_text(main.dialogue._hint, "A  CONTINUE")
-	await _button(JOY_BUTTON_A)
-	await _button(JOY_BUTTON_A)
+	for line in OPENING - 1:
+		await _button(JOY_BUTTON_A)
 	_expect_text(_naming()._hint, "LEFT STICK  MOVE    A  PICK    B  DELETE    START  DONE")
 	await _settle_name()
 	await _button(JOY_BUTTON_START)
@@ -152,8 +155,8 @@ func _play_by_touch() -> void:
 	await _tap(Vector2(640, 200))
 	_expect_text(main.dialogue._hint, "TAP  CONTINUE")
 	_expect(not touch.visible, "touch: no controls over a talk")
-	await _tap(Vector2(640, 200))
-	await _tap(Vector2(640, 200))
+	for line in OPENING - 1:
+		await _tap(Vector2(640, 200))
 	_expect_text(_naming()._hint, "TAP THE LETTERS, THEN DONE")
 	for letter: int in [0, 1]:
 		await _tap(_middle(_naming()._letters[letter]))

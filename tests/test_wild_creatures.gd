@@ -183,7 +183,7 @@ func _test_watching_from_the_ferns() -> void:
 	var moth := _creature("Gloamoth")
 	var familiar = main.world.get_children().filter(func(node: Node) -> bool: return node.get("FERNS") != null)[0]
 	var ferns: Rect2 = familiar.FERNS
-	_expect(not moth.spawn.home.intersects(ferns), "Gloamoth does not live in the ferns")
+	_expect(not moth.spawn.home.intersects(ferns.grow_individual(familiar.STEP, familiar.STEP, familiar.STEP, 0.0)), "Gloamoth does not live in the ferns, nor a step from them")
 	moth.behavior_rules.reset()
 	wild._safe_seconds = 0.0
 	main.world.place_player(Vector2(ferns.get_center().x, ferns.position.y + 9))

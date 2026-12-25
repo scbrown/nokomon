@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_no_secrets()
 	_test_moments()
 	_test_what_fits()
+	_test_where_next()
 	await _test_keys()
 	await _test_gamepad()
 	await _test_mouse()
@@ -123,6 +124,24 @@ func _test_what_fits() -> void:
 	_expect(not _fitting(asking, Vector2(1300, 500)).has("What is there in Fernwood?"), "nothing is offered that is not told yet")
 	session.world_state.set_fact(&"adaptation_glow", true)
 	_expect(_fitting(asking, Vector2(1300, 500)).has("What is there in Fernwood?"), "and then it is")
+
+
+## Whoever asks where to go hears the goal itself, the same as at the top and in the pause menu.
+func _test_where_next() -> void:
+	for save: String in asked.saves:
+		var session := _session(save)
+		var asking := Asking.new(session)
+		var place := Vector2(1300, 500)
+		asking.standing_at = place
+		var answer := asking.answer("Where do I go next?")
+		var goal := StoryGuide.line(session.party, session.world_state, place)
+		_expect(answer.question == "Where do I go next?", "%s: the question is known: %s" % [save, answer.question])
+		_expect(answer.hint == goal, "%s: the answer is the goal: '%s', not '%s'" % [save, goal, answer.hint])
+		_expect(not answer.more.is_empty() and answer.more[0].contains("line at the top"), "%s: and where it stands: %s" % [save, answer.more])
+	var session := _session("new")
+	var asking := Asking.new(session)
+	asking.standing_at = FarmsLayout.at(Vector2(600, 600))
+	_expect(asking.answer("where should i go now").hint == StoryGuide.line(session.party, session.world_state, FarmsLayout.at(Vector2(600, 600))), "at the farms too")
 
 
 func _fitting(asking: Asking, place: Vector2, near: Array[StringName] = []) -> Array:

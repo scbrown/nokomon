@@ -99,7 +99,7 @@ of their pixels four times as wide and high.
 |  |  |
 | --- | --- |
 | Affinity | Fire |
-| Where | In south Fernwood (level 4 to 7) |
+| Where | West of the pool (level 4 to 7) |
 | How it lives | Shy. It runs when you come close. Stand still for a moment, and it lets you walk up. |
 | What it eats | It eats charred bark. Once tired, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 70 % of its health or less |
@@ -352,7 +352,7 @@ of their pixels four times as wide and high.
 |  |  |
 | --- | --- |
 | Affinity | Earth |
-| Where | In mid Fernwood (level 4 to 6) |
+| Where | In the clearing (level 4 to 6) |
 | How it lives | Shy. It leaves when you hurry. Stand still for a moment, and it lets you walk up. |
 | What it eats | It eats roots. Once tired, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 70 % of its health or less |

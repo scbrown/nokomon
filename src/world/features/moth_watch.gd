@@ -56,7 +56,7 @@ func can_be_watched() -> bool:
 
 
 func _is_among_ferns() -> bool:
-	return FamiliarFeature.FERNS.has_point(world.player.position)
+	return FamiliarFeature.is_among_ferns(world.player.position)
 
 
 func _can_begin() -> bool:

@@ -58,8 +58,8 @@ func _test_treats() -> void:
 		_expect(answers[-1].length() <= LONGEST, "one row: '%s'" % answers[-1])
 	_expect(answers.slice(0, 7) == [
 		"Hold it out to the Mossling just east of town.",
-		"Tire the Cindervole in south Fernwood first, then offer it.",
-		"Tire the Srmimilghel in mid Fernwood first, then offer it.",
+		"Tire the Cindervole west of the pool first, then offer it.",
+		"Tire the Srmimilghel in the clearing first, then offer it.",
 		"Tire the Gloamoth north of the pool first, then offer it.",
 		"Hold it out to the Lambcap on the farm pasture.",
 		"Tire the Sparchin at the farm hedge first, then offer it.",
