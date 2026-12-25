@@ -2,17 +2,19 @@
 
 Every sentence of [VISION.md](../../../../VISION.md) that says how something works, and what the game
 does. Read in December 2026 at commit `79b80bb4` together with four branches that are in the main line since
-[#104](https://github.com/scbrown/nokomon/pull/104).
+[#104](https://github.com/scbrown/nokomon/pull/104). Checked again at commit `1e7164c9`, by somebody who had not
+built it: the story was played from a new game to the save at the end, and every line was looked for in the
+code and the data before this page was read. Where this page said more than was found, it says so now.
 
 | Verdict | Meaning | Rules and lines |
 | --- | --- | --- |
-| **as written** | The game does it, and a test would fail if it stopped | 76 |
-| **partly** | A part is missing, or no test holds it | 5 |
+| **as written** | The game does it, and a test would fail if it stopped | 75 |
+| **partly** | A part is missing, or no test holds it | 6 |
 | **not there** | The game does not do it | 0 |
 | **later** | Not a rule for the first version | 3 |
 
 **In short:** all twelve lines of the first playable prototype are there; one of them lacks a person who has
-played the Windows build. Of the mechanics none is missing. The rest is small, or is a "may" in the vision.
+played the Windows build. Of the mechanics none is missing; the data of a creature lacks its own growth **[16]**. The rest is small, or is a "may" in the vision.
 
 How it was checked: the tests were read, not only their names. In the tables a test stands
 after the code. The longer table, with the rules of [Making it](README.md), is in
@@ -23,7 +25,7 @@ A number such as **[3]** leads to the [list of what is not as written](#not-as-w
 
 | Rule | Verdict | Code | Test |
 | --- | --- | --- | --- |
-| A few connected regions, no endless made-up map | as written | [exploration_world.gd](../../../../src/world/exploration_world.gd) · [farms_layout.gd](../../../../src/world/scenery/farms_layout.gd) | [world_walks](../../../../tests/test_world_walks.gd) · [farms](../../../../tests/test_farms.gd) |
+| A few connected regions, no endless made-up map | as written, and small: one map whose parts are the town, Fernwood, the farms, the ice pond, the fen and the Hollow, with rooms to go into | [exploration_world.gd](../../../../src/world/exploration_world.gd) · [farms_layout.gd](../../../../src/world/scenery/farms_layout.gd) | [world_walks](../../../../tests/test_world_walks.gd) · [farms](../../../../tests/test_farms.gd) |
 | Creatures are seen where they live | as written | [wild_creatures.gd](../../../../src/world/behavior/wild_creatures.gd) | [wild_creatures](../../../../tests/test_wild_creatures.gd) |
 | They behave by species, place, weather and hour | as written | [spawn_definition.gd](../../../../src/data/spawn_definition.gd) | [time_and_weather](../../../../tests/test_time_and_weather.gd) · [farm_hours](../../../../tests/test_farm_hours.gd) |
 | Pixel art with crisp edges and one pixel size, tiles of 32 x 32, a player of 24 x 24 | as written | [pixel_view.gd](../../../../src/view/pixel_view.gd) | [view](../../../../tests/test_view.gd) · [world_pixel_size](../../../../tests/test_world_pixel_size.gd) · [player_animation](../../../../tests/test_player_animation.gd) · [guardian_art](../../../../tests/test_guardian_art.gd) |
@@ -139,7 +141,7 @@ All fourteen affinities have a creature.
 | Godot 4, GDScript, Compatibility renderer, web builds from the start | as written, **test of the renderer new** | [project.godot](../../../../project.godot) · [export_presets.cfg](../../../../export_presets.cfg) | [export_presets](../../../../tests/test_export_presets.gd) · [content_export](../../../../tests/test_content_export.gd) |
 | Rules of battle without chance, apart from screens, animation and the save | as written | [engine/](../../../../src/battle/engine/) | [battle_engine_play](../../../../tests/test_battle_engine_play.gd) |
 | A new creature needs data and pictures, no code | as written | [A new creature](new-creature.md) · [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) · [content](../../../../tests/test_content.gd) |
-| A creature's data names what the vision lists | done: the battle picture serves as the portrait **[10]** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) |
+| A creature's data names what the vision lists | partly **[16]**: no growth of its own, and the points for cosmetics are not named in it; the battle picture serves as the portrait **[10]** | [creature_definition.gd](../../../../src/data/creature_definition.gd) | [content](../../../../tests/test_content.gd) · [tempers](../../../../tests/test_tempers.gd) |
 | Affinities, moves, traits, statuses, recruitment and adaptations are data, too | as written | [content_catalog.gd](../../../../src/data/content_catalog.gd) | [content](../../../../tests/test_content.gd) |
 | An editor tool for creatures | later, but there already | [workbench/](../../../../workbench/) | [workbench](../../../../tests/test_workbench.gd) |
 
@@ -149,8 +151,8 @@ All fourteen affinities have a creature.
 | --- | --- | --- |
 | One settlement with a working clinic | as written: Brassleaf | [clinic](../../../../tests/test_clinic.gd) · [clinic_inside](../../../../tests/test_clinic_inside.gd) |
 | One nearby biome | as written: Fernwood | [world_scenery](../../../../tests/test_world_scenery.gd) · [world_walks](../../../../tests/test_world_walks.gd) |
-| About six creatures for battle | as written: 18 | [content](../../../../tests/test_content.gd) · [reach](../../../../tests/test_reach.gd) |
-| A part of the affinities | as written: 13 of 14 | [battle_rules](../../../../tests/test_battle_rules.gd) · [content](../../../../tests/test_content.gd) |
+| About six creatures for battle | as written: 19 species | [content](../../../../tests/test_content.gd) · [reach](../../../../tests/test_reach.gd) |
+| A part of the affinities | as written: all 14 | [battle_rules](../../../../tests/test_battle_rules.gd) · [content](../../../../tests/test_content.gd) |
 | A party of up to six, one active | as written | [game_session](../../../../tests/test_game_session.gd) · [battle_engine](../../../../tests/test_battle_engine.gd) |
 | Four moves, with Instincts and healing by creatures | as written | [content](../../../../tests/test_content.gd) · [battle_engine](../../../../tests/test_battle_engine.gd) |
 | One friend without a battle that means something | as written: Brackenewt at the choked pool | [pool](../../../../tests/test_pool.gd) |
@@ -183,6 +185,7 @@ The question behind it, whether all this is a *satisfying* loop, no test can ans
 | 13 | The dangerous guardian was no dilemma | done | A gatherer lives from the caps that Antlermoth guards; the player drives it out with light, leaves the Hollow to it, or gathers by its sleep, see [The caps that Antlermoth guards](hollow-caps.md) |
 | 14 | Look, time and mood are judged by eye only | small | The owner looks once at pictures of all places and says yes or no |
 | 15 | No person has played the Windows build, and no stranger the whole story | small | One evening with one or two people and a list of questions |
+| 16 | Every species grows by the same rule: a level gives 2 HP and 1 attack, defense and speed. The points where cosmetics sit come from the pixel sources by the creature's ID, not from its data | medium | A growth for each statistic in the creature's data, read wherever the level is used now |
 
 ## More than the vision
 
