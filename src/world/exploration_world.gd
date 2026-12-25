@@ -30,6 +30,8 @@ const FEATURES_FOLDER := "res://src/world/features/"
 const CLINIC_DOOR := Vector2(634, 800)
 ## Brassleaf's ground is everything to the left of here, with all its buildings.
 const SETTLEMENT_RIGHT := 864
+## About half of what the window shows.
+const SIGHT := 420.0
 ## No wild creature comes this near to the clinic, or attacks there.
 const CLINIC_PEACE := 400.0
 ## Up to here a battle still has the town behind it: the rival's place on the path
@@ -338,6 +340,19 @@ func _add_player_collision() -> void:
 ## The plain ground of the Hollow. Its own scenery comes from world features.
 func _draw() -> void:
 	draw_rect(Rect2(HOLLOW_X, 0, WORLD_SIZE.x - HOLLOW_X, WORLD_SIZE.y), HOLLOW_GROUND)
+
+
+## Who can be seen from here, the nearest first.
+func species_near(place: Vector2, reach := SIGHT) -> Array[StringName]:
+	var near := _creatures.filter(func(creature: VisibleCreature) -> bool:
+		return creature.is_visible_in_tree() and not creature.is_away and creature.feet().distance_to(place) <= reach)
+	near.sort_custom(func(left: VisibleCreature, right: VisibleCreature) -> bool:
+		return left.feet().distance_to(place) < right.feet().distance_to(place))
+	var species: Array[StringName] = []
+	for creature in near:
+		if not species.has(creature.creature_id()):
+			species.append(creature.creature_id())
+	return species
 
 
 func creature_named(creature_name: String) -> VisibleCreature:

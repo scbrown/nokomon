@@ -338,6 +338,8 @@ func _on_item_action_requested(item_id: StringName) -> void:
 	if item_id == FieldJournal.ITEM:
 		inventory.hide()
 		Sound.play(&"world/satchel", 1.15)
+		journal.place = world.player.position
+		journal.near = world.species_near(world.player.position)
 		journal.open()
 		return
 	if item_id == ItemUse.LETTER:

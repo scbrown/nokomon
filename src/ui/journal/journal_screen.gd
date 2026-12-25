@@ -8,6 +8,10 @@ extends Control
 
 signal close_requested
 
+## Where the player stands, and the species around them, for the questions that fit there.
+var place := Vector2.INF
+var near: Array[StringName] = []
+
 const PIXEL := InventoryScreen.PIXEL
 const UNSEEN: Shader = preload("res://src/ui/journal/unseen.gdshader")
 const PICTURE_ROOM := Vector2(300, 192)
@@ -115,6 +119,8 @@ var _turning: PanelContainer
 var _turn: Tween
 var _status: Label
 var _back: Button
+var _ask_button: Button
+var _ask: AskPage
 var _name: Label
 var _swiped := 0.0
 var _has_swiped := false
@@ -127,6 +133,7 @@ func _ready() -> void:
 
 ## At the page where it was closed.
 func open() -> void:
+	_ask.hide()
 	show()
 	_show_page()
 	_tabs[_page].grab_focus()
@@ -167,7 +174,7 @@ func turn_to(page: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or _ask.visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -181,6 +188,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The tab with the focus gets everything first. Without this a stick that is held
 ## would count once for every small move.
 func _on_tab_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		accept_event()
+		_open_ask()
+		return
 	for action in STEPS:
 		if not event.is_action_pressed(action, true):
 			continue
@@ -189,6 +200,11 @@ func _on_tab_input(event: InputEvent) -> void:
 		else:
 			accept_event()
 		return
+
+
+## The last pages are for questions. Whoever comes back is where they were.
+func _open_ask() -> void:
+	_ask.open(Asking.new(session), place, near)
 
 
 func _on_book_input(event: InputEvent) -> void:
@@ -729,6 +745,9 @@ func _build_interface() -> void:
 	_build_footer()
 	Upright.follow(self, _arrange)
 	resized.connect(_fit_tabs)
+	_ask = AskPage.new()
+	_ask.closed.connect(func() -> void: _tabs[_page].grab_focus())
+	add_child(_ask)
 
 
 ## A finger needs larger tabs than a mouse, and how they lie depends on the window.
@@ -931,6 +950,13 @@ func _build_footer() -> void:
 	_back.focus_mode = Control.FOCUS_NONE
 	_back.pressed.connect(close_requested.emit)
 	_footer_row.add_child(_back)
+	_ask_button = FingerButton.new()
+	_ask_button.custom_minimum_size = Vector2(132, 48)
+	_ask_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_ask_button.focus_mode = Control.FOCUS_NONE
+	_ask_button.pressed.connect(_open_ask)
+	_footer_row.add_child(_ask_button)
+	_footer_row.move_child(_ask_button, _back.get_index())
 	add_to_group(Prompts.GROUP)
 	refresh_prompts()
 
@@ -938,6 +964,7 @@ func _build_footer() -> void:
 func refresh_prompts() -> void:
 	_fit_tabs()
 	_back.text = Prompts.fill("{ui_cancel}  BACK", "", "BACK")
+	_ask_button.text = Prompts.fill("{interact}  ASK", "", "ASK")
 
 
 func _add(parent: Control, look: StringName, text: String) -> Label:

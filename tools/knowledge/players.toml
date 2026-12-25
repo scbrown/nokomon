@@ -1,0 +1,788 @@
+# What a player may ask, and from when on it may be told. players.py makes the small file of it
+# that the game reads. An answer is never written here: it is always what the page says today.
+#
+# A moment is made of facts of the save: "a" is set, "a=b" has this value, "a>=3" is at least
+# that, "item:x" is in the satchel, "move:x" is known by a friend. "|" is or, "&" is and, and
+# "|" binds closer. "never" is told to nobody.
+
+# --- What is said when there is no answer -----------------------------------------------------
+
+[say]
+unknown = "I do not know that. The book has no answer to it."
+later = "Your journal does not know that yet."
+secret = "The book has an answer, but it gives something away."
+
+# --- Words ------------------------------------------------------------------------------------
+
+[words]
+# These say nothing about what is asked.
+little = """a about above actually again all also always am an and any anybody anyone anything are as at be been being but by can cant
+come could creature critter monster animal beastie nokomon pokemon did didnt do does doesnt doing done dont else ever for from get gets give got had has have having he
+hello help her here hers hey hi him his how i if im in into is isnt it its just know let like make makes many maybe me mean means more most
+much must my need no not now of off ok on one or our out please play playing player game really say says she should so some somebody someone something
+stuff supposed tell than that the their them then there these they thing things this those to too up us use very want was way we
+well were what whats when where which who whom whos whose why will with wont work works would yes you your work working without with somewhere way back possible automatically know turn
+everyone everybody find finding found pick picking use using came happen reach each other others another"""
+# Each line is one meaning. The first word stands for all of them.
+same = [
+    "friend befriend tame catch capture recruit buddy mate",
+    "battle fight duel combat",
+    "hurt wounded injured sick",
+    "heal cure mend restore recover hospital healing",
+    "clinic doctor nurse vet",
+    "satchel bag inventory backpack pocket",
+    "treat food snack feed biscuit eat",
+    "familiar pet wick companion",
+    "journal notebook diary",
+    "wear dress hat scarf clothes outfit cosmetic costume",
+    "affinity type element effective",
+    "technique attack move moveset",
+    "faint die dead died knocked",
+    "lose lost defeat beaten",
+    "win won beat",
+    "sleep bed rest",
+    "gamepad controller joystick xbox playstation nintendo pad",
+    "keys keyboard button key",
+    "touch phone tablet finger mobile",
+    "switch swap change exchange",
+    "skill ability",
+    "withdraw flee escape run",
+    "level experience exp xp stronger",
+    "evolve evolution grow grows form",
+    "rename name nickname",
+    "money buy shop sell coins",
+    "sound music volume noise loud mute quiet",
+    "setting option",
+    "save saving saved progress",
+    "delete lose_save erase",
+    "night evening dark",
+    "people townspeople villager person",
+    "stay kept stored",
+    "rain weather raining",
+    "stuck next objective quest goal task mission",
+    "begin start beginning",
+    "opponent enemy foe",
+    "sign icon symbol",
+    "talk speak interact",
+    "party team group squad",
+    "maximum limit number most",
+    "go went gone going",
+    "status condition",
+]
+
+# --- Names that give something away -----------------------------------------------------------
+
+# Creatures, spirits, skills and decisions have their moment in the graph. These are told from
+# the moment at which a player has been there, or at which the game itself speaks of it.
+[names]
+"Corin" = "adaptation_glow|rival_beaten|corin_vale_lost_with"
+"(?:the|The) Hollow" = "rival_beaten|journal_seen_antlermoth|guardian_calmed"
+"sluice" = "guardian_calmed"
+"[Ii]cehouse" = "journal_place_icehouse|journal_seen_frazel"
+"[Ii]ce pond|raft|jetty" = "pond_found"
+"\\b[Ff]en\\b|[Gg]raves?\\b|seventh stone" = "graves_found"
+"\\b[Ff]arms?\\b|[Ff]armer|[Ff]armhand|orchard|barley|railway bank|sand pit|windmill" = "farms_found"
+"\\bherd\\b|old path\\b|tied gate" = "old_path_herd_seen|old_path_goes"
+"slag" = "journal_seen_hodmadross"
+"\\bden\\b" = "den_found"
+"glade" = "adaptation_move"
+
+# --- Parts of the pages ------------------------------------------------------------------------
+
+# What the familiar has not learned is not said, although this page shows it to whoever reads on.
+[parts."playing/familiar.md#the-familiar"]
+each = true
+
+[parts."playing/day.md#the-day"]
+rows = { "Night" = "never" }
+
+[parts."playing/controls.md#settings"]
+rows = { "Full Screen." = "never" }
+
+[parts."playing/satchel.md#in-a-new-satchel"]
+columns = { "How many" = "never" }
+
+# Every section of the pages that give something away needs a moment, or nobody is told what it says. "rows" are passages by
+# their first words, "columns" those of a table by their heads. "hint" is an open section that
+# helps whoever asks too early.
+
+[parts."secrets/README.md#before-you-read-on"]
+when = "never"
+
+[parts."secrets/places.md#the-places"]
+when = "farms_found"
+
+[parts."secrets/places.md#brassleaf"]
+when = ""
+rows = { "The mill keeper" = "guardian_calmed" }
+
+[parts."secrets/places.md#the-icehouse"]
+when = "journal_place_icehouse|journal_seen_frazel"
+
+[parts."secrets/places.md#the-ice-pond"]
+when = "pond_found"
+
+[parts."secrets/places.md#fernwood"]
+when = "adaptation_glow"
+rows = { "A burrow" = "adaptation_burrow|burrow_stones_cleared", "An old stump" = "den_found", "A boulder" = "adaptation_move", "Thick bushes" = "shelter_open", "Four stones" = "journal_seen_drovewyrm|old_path_goes" }
+
+[parts."secrets/places.md#the-old-graves-and-the-fen"]
+when = "graves_found"
+
+[parts."secrets/places.md#the-hollow"]
+when = "rival_beaten|journal_seen_antlermoth|guardian_calmed"
+
+[parts."secrets/places.md#the-farms"]
+when = "farms_found"
+rows = { "Four landmarks" = "landmark_mill & landmark_old_path & landmark_split_oak & landmark_ring" }
+
+[parts."secrets/places.md#where-the-familiar-learns"]
+when = "row"
+
+[parts."secrets/creatures.md#the-creatures-one-by-one"]
+when = "never"
+
+[parts."secrets/techniques.md#techniques-instincts-and-traits"]
+when = "never"
+
+[parts."secrets/techniques.md#techniques"]
+when = "row"
+columns = { "Who learns it" = "never" }
+
+[parts."secrets/techniques.md#instincts"]
+when = "row"
+columns = { "Who learns it" = "never" }
+
+[parts."secrets/techniques.md#traits"]
+when = "never"
+
+[parts."secrets/found.md#what-there-is-to-find"]
+when = "row"
+
+[parts."secrets/found.md#where"]
+when = "row"
+rows = { "The other four" = "milliner_met", "A familiar that digs" = "adaptation_burrow & landmark_split_oak & landmark_ring & glided_sand" }
+
+[parts."secrets/corin-and-antlermoth.md#corin-and-antlermoth"]
+when = "rival_beaten_again"
+rows = { "Corin Vale, where the path leaves the town" = "rival_beaten|corin_vale_lost_with", "Antlermoth, in the Hollow" = "guardian_calmed|hollow_guardian_lost_with", "Corin again, when the old path is open" = "rival_beaten_again & old_path_goes=through", "Corin again, when the herd is led around" = "rival_beaten_again & old_path_goes=around", "Corin again, when there is a lane" = "rival_beaten_again & old_path_goes=lane" }
+
+[parts."secrets/corin-and-antlermoth.md#corin-vale"]
+when = "adaptation_glow|rival_beaten|corin_vale_lost_with"
+rows = { "Once in a battle" = "rival_beaten|corin_vale_lost_with", "What Corin wants" = "rival_beaten_again" }
+
+[parts."secrets/corin-and-antlermoth.md#antlermoth"]
+when = "journal_watched_antlermoth|hollow_guardian_lost_with|guardian_calmed"
+rows = { "It cannot be befriended" = "guardian_calmed" }
+
+[parts."secrets/decisions.md#the-decisions"]
+when = "water_goes_to & old_path_goes"
+
+[parts."secrets/decisions.md#the-water-of-the-spring"]
+when = "water_goes_to"
+columns = { "To Brassleaf" = "water_goes_to=town", "To the pool in Fernwood" = "water_goes_to=pool", "Water for the town" = "never", "Water for the pool" = "never" }
+
+[parts."secrets/decisions.md#the-old-path"]
+when = "old_path_goes"
+rows = { "The lane is only" = "old_path_goes=lane" }
+columns = { "Open it" = "old_path_goes=through", "Lead them around" = "old_path_goes=around", "A lane between two fields" = "old_path_goes=lane", "The path is open" = "never", "A lane" = "never" }
+
+[parts."secrets/decisions.md#who-thinks-what-of-it"]
+when = "water_goes_to & old_path_goes"
+
+[parts."secrets/decisions.md#what-the-journal-writes-down"]
+when = "row"
+
+[parts."secrets/spirits.md#those-who-were-here-before"]
+when = "row"
+rows = { "Once the familiar has learned" = "adaptation_reveal", "At the graves" = "graves_stone_laid & fen_crossed" }
+columns = { "Added by a later decision" = "never" }
+
+[parts."secrets/old-ones.md#the-very-old-ones"]
+when = "adaptation_listen"
+rows = { "Antlermoth asks" = "old_heard_antlermoth", "Hodmadross has" = "old_heard_hodmadross", "Drovewyrm as" = "old_heard_drovewyrm" }
+
+# What the page of a creature says, by the first cell of each row. The journal knows as much.
+[creature]
+page = "secrets/creatures.md"
+"*" = "journal_friend_{id}"
+"Affinity" = "journal_battled_{id}|journal_travelled_{id}>=180"
+"Where" = "journal_seen_{id}"
+"How it lives" = "journal_watched_{id}"
+"What it eats" = "journal_watched_{id}"
+"Friendship" = "journal_friend_{id}"
+"Grows into" = "journal_friend_{id}"
+"At level 1" = "never"
+"Trait" = "journal_friend_{id}"
+"Learns" = "never"
+"Teaches the familiar" = "row"
+
+[[creature.ask]]
+whole = true
+fits = ["near_it"]
+ask = "Where does {name} live?"
+also = "where find is found meet look for level location"
+rows = ["Where", "How it lives"]
+hint = "playing/friends.md#making-friends"
+
+[[creature.ask]]
+whole = true
+fits = ["near_it"]
+ask = "What does {name} eat, and how does it live?"
+also = "behave behavior habits like"
+rows = ["How it lives", "What it eats"]
+hint = "playing/friends.md#making-friends"
+
+[[creature.ask]]
+whole = true
+fits = ["near_it"]
+ask = "How does {name} become a friend?"
+also = "win over follow join trust calm"
+rows = ["How it lives", "What it eats", "Friendship"]
+hint = "playing/friends.md#ways-to-win-somebody-over"
+
+[[creature.ask]]
+whole = true
+fits = ["near_it"]
+ask = "What is {name} like as a friend?"
+also = "trait evolve level grow into story affinity type"
+rows = ["*", "Affinity", "Trait", "Grows into", "Teaches the familiar"]
+hint = "playing/journal.md#the-field-journal > Become its friend"
+
+# --- One question for each row of a table -----------------------------------------------------
+
+# With "whole" somebody has to say the whole name: these are made of ordinary words.
+
+[[row]]
+at = "playing/battles.md#statuses"
+ask = "What does {name} do?"
+also = "status"
+
+[[row]]
+at = "playing/battles.md#battles"
+ask = "What does {name} do in a battle?"
+also = "command"
+
+[[row]]
+at = "playing/battles.md#affinities"
+ask = "What is {name} good against?"
+also = "affinity strong weak resist double half damage beat"
+
+[[row]]
+at = "playing/familiar.md#the-familiar"
+ask = "What can my familiar do with {name}?"
+also = "skill learned mark"
+hint = "playing/familiar.md#how-it-learns > Watch where it runs."
+
+[[row]]
+at = "playing/satchel.md#in-a-new-satchel"
+ask = "What is the {name} for?"
+also = "item satchel use read"
+
+[[row]]
+at = "secrets/found.md#what-there-is-to-find"
+ask = "What is the {name}?"
+also = "item satchel"
+hint = "playing/satchel.md#dressing-somebody > There are more pieces"
+
+[[row]]
+at = "secrets/spirits.md#those-who-were-here-before"
+ask = "Who is {name}?"
+also = "spirit ghost here before"
+hint = "playing/journal.md#the-field-journal"
+
+[[row]]
+at = "secrets/techniques.md#techniques"
+ask = "What does {name} do in a battle?"
+whole = true
+also = "technique"
+hint = "playing/battles.md#battles"
+
+[[row]]
+at = "secrets/techniques.md#instincts"
+ask = "What does {name} do in a battle?"
+whole = true
+also = "instinct"
+hint = "playing/battles.md#battles"
+
+# --- Questions --------------------------------------------------------------------------------
+
+# "at" is where the answer stands, "lead" the first words of the passage that comes first, and
+# "also" what else somebody may say. "fits" says when the journal offers it by itself: any of
+# these words is true now, see src/game/asking.gd. The order here is the order there.
+
+[[ask]]
+ask = "How do I heal my friends?"
+also = "hurt health lost low medicine potion hp tired"
+at = "playing/party.md#who-is-hurt"
+lead = "The clinic."
+fits = ["hurt"]
+
+[[ask]]
+ask = "Where is the clinic?"
+also = "doctor town healed brassleaf nurse fainted dead"
+at = "playing/party.md#who-is-hurt"
+lead = "The clinic."
+fits = ["fainted"]
+
+[[ask]]
+ask = "What do I do when I lose a battle?"
+also = "party everybody all happens game over punish"
+at = "playing/battles.md#if-you-lose"
+fits = ["fainted"]
+
+[[ask]]
+ask = "Where do I go next?"
+also = "do stuck story line hint should now lost help"
+at = "playing/begin.md#when-you-do-not-know-where-to-go"
+fits = ["always"]
+
+[[ask]]
+ask = "How do I begin?"
+also = "new game first minutes start do"
+at = "playing/begin.md#the-first-minutes"
+lead = "Walk east."
+fits = ["new"]
+
+[[ask]]
+ask = "How do I make friends with a creature?"
+also = "battle first approach win over follow trust join offer treat calm wild get more"
+at = "playing/friends.md#ways-to-win-somebody-over"
+fits = ["new", "near"]
+
+[[ask]]
+ask = "Why does it run away from me?"
+also = "off approach creature wary shy scared runs leaves near close approach follow"
+at = "playing/friends.md#making-friends"
+lead = "Wary"
+fits = ["near"]
+
+[[ask]]
+ask = "Why does a creature follow me and charge?"
+also = "chasing hunting aggressive angry chases hunts attacks"
+at = "playing/friends.md#making-friends"
+lead = "Aggressive"
+fits = ["night"]
+
+[[ask]]
+ask = "Why does it not take my treat?"
+also = "refuse offer worn down tired"
+at = "playing/friends.md#ways-to-win-somebody-over"
+lead = "Food in a battle."
+fits = ["near"]
+
+[[ask]]
+ask = "Where do I get more treats?"
+also = "new gone none left ran out empty seed honeyed moss"
+at = "playing/friends.md#ways-to-win-somebody-over"
+lead = "Treats do not heal"
+fits = ["no_treats"]
+
+[[ask]]
+ask = "What does the heart over a head mean?"
+also = "heart waits beside curious"
+at = "playing/friends.md#ways-to-win-somebody-over"
+lead = "Food from the hand."
+
+[[ask]]
+ask = "What is the small gold mark?"
+also = "yellow golden over head door exclamation"
+at = "playing/begin.md#the-first-minutes"
+lead = "A small gold mark"
+fits = ["new"]
+
+[[ask]]
+ask = "Can I lose anything?"
+also = "risk punish mistake wrong afraid"
+at = "playing/begin.md#what-you-can-lose"
+
+[[ask]]
+ask = "How long does the game take?"
+also = "hours minutes length story finish end"
+at = "playing/begin.md#when-you-do-not-know-where-to-go"
+lead = "The first story takes"
+
+[[ask]]
+ask = "Which keys are there?"
+also = "controls walk move press gamepad touch"
+at = "playing/controls.md#keys-gamepad-and-touch"
+fits = ["new"]
+
+[[ask]]
+ask = "How do I talk to somebody?"
+also = "people look choose press"
+at = "playing/controls.md#keys-gamepad-and-touch"
+lead = "Talk, look, choose"
+
+[[ask]]
+ask = "How do I open the satchel?"
+also = "press"
+at = "playing/controls.md#keys-gamepad-and-touch"
+lead = "Satchel"
+
+[[ask]]
+ask = "How do I open the party?"
+also = "press team screen see"
+at = "playing/controls.md#keys-gamepad-and-touch"
+lead = "Party"
+
+[[ask]]
+ask = "How do I pause the game?"
+also = "stop menu press"
+at = "playing/controls.md#keys-gamepad-and-touch"
+lead = "Pause"
+
+[[ask]]
+ask = "How do I turn the sound off?"
+also = "setting louder places"
+at = "playing/controls.md#settings"
+lead = "Sound:"
+
+[[ask]]
+ask = "What is a pack?"
+also = "packs mod mods addon install"
+at = "playing/controls.md#settings"
+lead = "Packs (start menu)"
+
+[[ask]]
+ask = "How do I stop the screen from shaking?"
+also = "turn off light flash flicker flashes setting effects dizzy hurts eyes"
+at = "playing/controls.md#settings"
+lead = "Shaking and Flashes"
+
+[[ask]]
+ask = "Can I hold the phone upright or sideways?"
+also = "full screen turn fullscreen portrait landscape"
+at = "playing/controls.md#settings"
+lead = "On a phone"
+
+[[ask]]
+ask = "How do I sleep until the morning?"
+also = "can skip night wait day time pass"
+at = "playing/day.md#the-day"
+lead = "A bed in the clinic"
+fits = ["night"]
+
+[[ask]]
+ask = "What is different at night?"
+also = "evening happens dark creatures come"
+at = "playing/day.md#the-day"
+lead = "Creatures have their own hours."
+fits = ["night"]
+
+[[ask]]
+ask = "How long is a day?"
+also = "clock time minutes hour morning"
+at = "playing/day.md#the-day"
+
+[[ask]]
+ask = "Where are all the people?"
+also = "inside town empty nobody home window knock door night rain"
+at = "playing/day.md#the-day"
+lead = "People go home"
+fits = ["night", "rain"]
+
+[[ask]]
+ask = "Why is a creature not there any more?"
+also = "gone disappeared hours night sleeps rain asleep"
+at = "playing/day.md#the-day"
+lead = "Creatures have their own hours."
+fits = ["night", "rain"]
+
+[[ask]]
+ask = "When does it rain?"
+also = "often stop"
+at = "playing/day.md#the-day"
+lead = "It rains once a day"
+fits = ["rain"]
+
+[[ask]]
+ask = "What is the familiar?"
+also = "fox ears little beside me fight party long"
+at = "playing/familiar.md#the-familiar"
+
+[[ask]]
+ask = "How does the familiar learn a skill?"
+also = "teach new lesson teacher unlock"
+at = "playing/familiar.md#how-it-learns"
+fits = ["unlearned"]
+
+[[ask]]
+ask = "How do I tell the familiar to do something?"
+also = "call command order helps skill glow"
+at = "playing/familiar.md#how-it-helps"
+
+[[ask]]
+ask = "Where does the familiar learn each skill?"
+also = "place teacher lesson learned from whom"
+at = "secrets/places.md#where-the-familiar-learns"
+hint = "playing/familiar.md#how-it-learns > Watch where it runs."
+
+[[ask]]
+ask = "What can I do in a battle?"
+also = "commands choose menu turn"
+at = "playing/battles.md#battles"
+fits = ["new"]
+
+[[ask]]
+ask = "What is the sign beside the opponent?"
+also = "shows next strike guard hinder arrows intent chance miss hit luck random"
+at = "playing/battles.md#nothing-is-left-to-chance"
+
+[[ask]]
+ask = "How do I get away from a battle?"
+also = "leave run flee escape withdraw stop"
+at = "playing/battles.md#battles"
+lead = "Withdraw"
+
+[[ask]]
+ask = "What is an Instinct?"
+also = "never strikes guard"
+at = "playing/battles.md#battles"
+lead = "Instinct"
+
+[[ask]]
+ask = "When is it good to switch in a battle?"
+also = "fresh places send swap turn arrows"
+at = "playing/battles.md#changing-places"
+
+[[ask]]
+ask = "Which affinity is strong against which?"
+also = "weak double half damage table resists beat"
+at = "playing/battles.md#affinities"
+
+[[ask]]
+ask = "What are the statuses?"
+also = "poisoned scorched rooted dazed drowsy soaked"
+at = "playing/battles.md#statuses"
+fits = ["status"]
+
+[[ask]]
+ask = "How do my friends get stronger?"
+also = "next level up experience train learn new technique"
+at = "playing/battles.md#experience"
+lead = "New levels bring"
+fits = ["new_friend"]
+
+[[ask]]
+ask = "When does a friend evolve?"
+also = "refuse stop no grow into another form change level"
+at = "playing/battles.md#experience"
+lead = "Some creatures grow"
+
+[[ask]]
+ask = "How many friends can I have in my party?"
+also = "six seven maximum carry team take along full limit"
+at = "playing/party.md#party-clinic-and-sanctuary"
+fits = ["full"]
+
+[[ask]]
+ask = "How do I choose the techniques of a friend?"
+also = "which moves instinct equip forget three change swap replace teach"
+at = "playing/party.md#party-clinic-and-sanctuary"
+lead = "Moves:"
+
+[[ask]]
+ask = "How do I change who goes first?"
+also = "reorder send order lead party"
+at = "playing/party.md#party-clinic-and-sanctuary"
+lead = "Order:"
+
+[[ask]]
+ask = "How do I give somebody another name?"
+also = "call"
+at = "playing/party.md#party-clinic-and-sanctuary"
+lead = "Name:"
+
+[[ask]]
+ask = "Where are my other friends?"
+also = "green door sanctuary meadow seventh stay gone full party"
+at = "playing/party.md#the-sanctuary"
+fits = ["full"]
+
+[[ask]]
+ask = "How can a friend heal another one?"
+also = "tend tending between battles"
+at = "playing/party.md#who-is-hurt"
+lead = "Tending."
+fits = ["hurt"]
+
+[[ask]]
+ask = "How do I put on a hat?"
+also = "head neck looks take off"
+at = "playing/satchel.md#dressing-somebody"
+fits = ["new_friend"]
+
+[[ask]]
+ask = "Where do I find more hats and scarves?"
+also = "pieces new other milliner"
+at = "playing/satchel.md#dressing-somebody"
+lead = "There are more pieces"
+
+[[ask]]
+ask = "Where are the pieces that nobody has given me?"
+also = "hats scarves found hidden buried milliner material"
+at = "secrets/found.md#where"
+hint = "playing/satchel.md#dressing-somebody > There are more pieces"
+
+[[ask]]
+ask = "Is there money or a shop?"
+also = "pay cost price"
+at = "playing/satchel.md#the-satchel-and-what-one-wears"
+lead = "There is no money"
+
+[[ask]]
+ask = "What is in the satchel?"
+also = "things carry pockets have"
+at = "playing/satchel.md#in-a-new-satchel"
+
+[[ask]]
+ask = "What is the journal for?"
+also = "book open field notes"
+at = "playing/journal.md#the-field-journal"
+
+[[ask]]
+ask = "How do I learn what hurts a creature, or what it eats?"
+also = "weak likes resist about page"
+at = "playing/journal.md#the-field-journal"
+lead = "Battle it, or walk"
+
+[[ask]]
+ask = "How do I ask a question?"
+also = "book answer search write words here"
+at = "playing/journal.md#asking"
+
+[[ask]]
+ask = "How do I fill the journal?"
+also = "gold page empty write learn pencil full leaf"
+at = "playing/journal.md#the-field-journal"
+fits = ["always"]
+
+[[ask]]
+ask = "What is the notebook over my head?"
+also = "small picture standing still writing"
+at = "playing/journal.md#the-field-journal"
+lead = "A small notebook"
+
+[[ask]]
+ask = "How do I save?"
+also = "game itself autosave continue keep close quit leave"
+at = "playing/saving.md#saving"
+fits = ["always"]
+
+[[ask]]
+ask = "Can I start over, or have two games?"
+also = "new game second save slot sister brother old over again restart"
+at = "playing/saving.md#saving"
+lead = "One game at a time."
+
+[[ask]]
+ask = "Where is my save?"
+also = "browser file device lost private window computer folder disappeared stored kept"
+at = "playing/saving.md#saving"
+lead = "In the browser"
+
+[[ask]]
+ask = "What is there in Brassleaf?"
+also = "town people place around who"
+at = "secrets/places.md#brassleaf"
+fits = ["town"]
+
+[[ask]]
+ask = "What is there in Fernwood?"
+also = "forest wood east place around"
+at = "secrets/places.md#fernwood"
+fits = ["fernwood"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What is there in the Hollow?"
+also = "dark cave place east around"
+at = "secrets/places.md#the-hollow"
+fits = ["hollow"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What is there at the farms?"
+also = "west place around barley"
+at = "secrets/places.md#the-farms"
+fits = ["farms"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What is there at the ice pond?"
+also = "south water place around raft"
+at = "secrets/places.md#the-ice-pond"
+fits = ["pond"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What is there at the old graves?"
+also = "north stones fen place around"
+at = "secrets/places.md#the-old-graves-and-the-fen"
+fits = ["graves"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What is the icehouse?"
+also = "south turf mound cold place"
+at = "secrets/places.md#the-icehouse"
+fits = ["icehouse"]
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "How do I win against Corin?"
+also = "rival beat surveyor apprentice vale strong party"
+at = "secrets/corin-and-antlermoth.md#corin-vale"
+lead = "You can walk around"
+fits = ["lost_corin"]
+hint = "playing/battles.md#changing-places"
+
+[[ask]]
+ask = "Who is Corin?"
+also = "vale rival apprentice surveyor wants"
+at = "secrets/corin-and-antlermoth.md#corin-vale"
+
+[[ask]]
+ask = "Who battles for Corin?"
+also = "rival party creatures sent team"
+at = "secrets/corin-and-antlermoth.md#corin-and-antlermoth"
+hint = "playing/battles.md#battles"
+
+[[ask]]
+ask = "How do I win against Antlermoth?"
+also = "guardian beat boss spring calm crown strong moth"
+at = "secrets/corin-and-antlermoth.md#antlermoth"
+lead = "Until half"
+fits = ["lost_guardian"]
+hint = "playing/battles.md#nothing-is-left-to-chance > Guard:"
+
+[[ask]]
+ask = "What came of my decision about the water?"
+also = "spring mill pool town sluice choose choice right happens"
+at = "secrets/decisions.md#the-water-of-the-spring"
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What came of my decision about the old path?"
+also = "herd farms gate lane choose choice right fields"
+at = "secrets/decisions.md#the-old-path"
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "What have I decided so far?"
+also = "decisions price cost choices consequence"
+at = "secrets/decisions.md#what-the-journal-writes-down"
+hint = "playing/begin.md#when-you-do-not-know-where-to-go"
+
+[[ask]]
+ask = "Who was here before?"
+also = "spirits ghosts reveal nobody sits beside"
+at = "secrets/spirits.md#those-who-were-here-before"
+hint = "playing/familiar.md#how-it-learns > Watch where it runs."
+
+[[ask]]
+ask = "What do the very old ones show?"
+also = "listen pictures word antlermoth hodmadross drovewyrm"
+at = "secrets/old-ones.md#the-very-old-ones"
+hint = "playing/familiar.md#how-it-learns > Watch where it runs."

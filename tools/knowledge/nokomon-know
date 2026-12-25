@@ -4,6 +4,8 @@
     nokomon-know find the hat of the porter
     nokomon-know ask what-draws porter
     nokomon-know ask                          (the ready questions)
+    nokomon-know answer WORDS [--save FILE]   (for a player: the words of the book, and no secrets)
+    nokomon-know answers                      (writes the file with which the game answers)
     nokomon-know build                        (find and ask do it by themselves)
     nokomon-know holes
     nokomon-know pendant FOLDER [--private FILE]...
@@ -19,6 +21,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import knowledge
+import players
 from knowledge import Knowledge, Trouble
 
 
@@ -46,6 +49,14 @@ def show_answer(answer):
     return "\n".join(lines)
 
 
+def show_told(told):
+    lines = [f"{told['question']}  [{told['page']}]"] if told["question"] else [told["says"]]
+    lines += [told["hint"]] if told["hint"] else []
+    lines += [f"More:\n    " + "\n    ".join(told["more"])] if told["more"] else []
+    lines += ["You can also ask:\n    " + "\n    ".join(told["others"])] if told["others"] else []
+    return "\n".join(lines)
+
+
 def show_questions():
     width = max(map(len, knowledge.questions()))
     return "\n".join(f"{name:{width}}  {q['takes'].upper() or '-':5}  {q['ask']}" for name, q in knowledge.questions().items())
@@ -56,8 +67,15 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"words": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["words"]}},
     {"name": "know_ask", "description": "Asks a ready question about a thing of the game or a file. know_questions lists them.",
      "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}, "about": {"type": "string", "description": "A thing (creature:mossling, a path, or its name) or words, as the question takes it"}}, "required": ["name"]}},
+    {"name": "know_answer", "description": "Answers a player of the game in the words of its book, and gives nothing away. Say the hint first, and \"more\" only if the player wants more. If \"known\" is \"no\" or \"later\", say what \"says\" says and add nothing of your own.",
+     "inputSchema": {"type": "object", "properties": {"words": {"type": "string", "description": "The question of the player"}, "save": {"description": "What the player knows: a save of the game (the object, or the path of the file) or the state of the running game. Without it the player counts as new."}}, "required": ["words"]}},
     {"name": "know_questions", "description": "The ready questions, and what each of them takes.", "inputSchema": {"type": "object", "properties": {}}},
 ]
+
+
+def answers():
+    """From the pages as they are now."""
+    return players.Answers()
 
 
 def serve(know):
@@ -67,6 +85,8 @@ def serve(know):
             return know.find(given["words"], given.get("limit", 8))
         if name == "know_ask":
             return know.ask(given["name"], given.get("about", ""))
+        if name == "know_answer":
+            return answers().answer(given["words"], given.get("save"))
         if name == "know_questions":
             return [{"name": n, "takes": q["takes"], "ask": q["ask"]} for n, q in knowledge.questions().items()]
         raise Trouble(f"there is no tool {name!r}")
@@ -94,7 +114,7 @@ def serve(know):
                 text, wrong = json.dumps(call(given.get("name"), given.get("arguments") or {}), ensure_ascii=False), False
             except KeyError as missing:
                 text, wrong = f"{missing} is missing", True
-            except (Trouble, OSError) as trouble:
+            except (Trouble, OSError, ValueError) as trouble:
                 text, wrong = str(trouble), True
             answer["result"] = {"content": [{"type": "text", "text": text}], "isError": wrong}
         else:
@@ -112,6 +132,13 @@ def main(arguments):
             raise Trouble("--private needs a file")
         private.append(arguments[at + 1])
         del arguments[at:at + 2]
+    save = None
+    if "--save" in arguments:
+        at = arguments.index("--save")
+        if at + 1 == len(arguments):
+            raise Trouble("--save needs a file")
+        save = arguments[at + 1]
+        del arguments[at:at + 2]
     command, *rest = arguments or ["help"]
     know = Knowledge()
     if command == "find" and rest:
@@ -120,6 +147,11 @@ def main(arguments):
         answer, show = know.ask(rest[0], " ".join(rest[1:])), show_answer
     elif command == "ask":
         answer, show = knowledge.questions(), lambda _: show_questions()
+    elif command == "answer" and rest:
+        answer, show = answers().answer(" ".join(rest), save), show_told
+    elif command == "answers" and not rest:
+        answer = {"file": players.FILE, "changed": players.write()}
+        show = lambda done: f"{done['file']}: {'written' if done['changed'] else 'as the book says'}"
     elif command == "build":
         answer = know.build()
         show = lambda done: f"{len(done['read'])} files read anew; the store: {done['store']}"
