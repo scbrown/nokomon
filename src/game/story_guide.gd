@@ -57,7 +57,7 @@ const COMPANY := 5
 
 const LINES: Dictionary[StringName, String] = {
 	MEET_FAMILIAR: "Look into the cold locomotive on the tracks in Brassleaf.",
-	FIRST_FRIEND: "Offer a treat to the small green creature east of town.",
+	FIRST_FRIEND: "Offer a treat to the green one by the signpost east of town.",
 	TWO_FIT: "Rest at the town clinic. Two fit friends are safer than one.",
 	POOL: "Clear the choked pool in east Fernwood. Two gold eyes wait.",
 	LESSON: "Stand still with {name} in the ferns north of the pool.",
@@ -76,7 +76,7 @@ const LINES: Dictionary[StringName, String] = {
 	FERRY: "In the evening, look out over the ice pond south of town.",
 	BOULDER: "Lean on the boulder with the Mossbarrow, north of the path.",
 	DEAD_TREE: "Push the leaning tree with {name}, south in the Hollow.",
-	GRAVES: "Stand still with the one who counts, in north Fernwood.",
+	GRAVES: "Stand still with the one who counts, at the graves up north.",
 	SEVENTH: "Look for a seventh stone at the graves in north Fernwood.",
 	AT_THE_MILL: "After dusk, stand still before the mill wheel in Brassleaf.",
 	AT_THE_POOL: "After dusk, stand still beside the pool in east Fernwood.",
@@ -97,11 +97,12 @@ const LINES: Dictionary[StringName, String] = {
 ## These have to be done at the farms. While the player is there, the line at the top is
 ## quiet about every other.
 const AT_THE_FARMS: Array[StringName] = [HAY, FARM_FOLK, OLD_PATH, GATE, LANDMARKS, DITCH, GLIDE, SAND_PIT]
-## Where the next friend can be found, by species.
+## Where the next friend can be found, by species: how it looks in its picture, and what
+## stands near its home.
 const FRIEND_LINES: Dictionary[StringName, String] = {
-	&"mossling": "Offer a treat to the small green creature east of town.",
-	&"srmimilghel": "Tire the wide one in mid Fernwood, then offer it a treat.",
-	&"cindervole": "Tire the sooty one in south Fernwood, then offer it a treat.",
+	&"mossling": "Offer a treat to the green one by the signpost east of town.",
+	&"srmimilghel": "Tire the wide one in the clearing, then offer it a treat.",
+	&"cindervole": "Tire the orange one west of the pool, then offer it a treat.",
 	&"gloamoth": "Tire the pale moth north of the pool, then offer it a treat.",
 	&"lambcap": "Offer a treat to the woolly one on the farm pasture.",
 }
