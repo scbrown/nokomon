@@ -202,6 +202,7 @@ func _make_save() -> SaveData:
 	data.inventory = inventory.entries()
 	data.region = ExplorationWorld.REGION_ID
 	data.player_position = player_position
+	data.packs = Packs.names_on()
 	return data
 
 

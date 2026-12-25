@@ -133,6 +133,11 @@ static func items() -> Array[InventoryItemDefinition]:
 	return result
 
 
+## Everything in this folder of src/data/, by ID.
+static func folder(name: String) -> Dictionary:
+	return _folder(name)
+
+
 ## The content of one folder in file name order.
 static func _folder(folder: String) -> Dictionary:
 	if _folders.has(folder):

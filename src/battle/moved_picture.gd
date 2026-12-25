@@ -94,3 +94,8 @@ func moved(point: Vector2) -> Vector2:
 
 func _feet() -> Vector2i:
 	return Vector2i(_used.position.x + _used.size.x / 2, _used.end.y)
+
+
+## The pictures are others now, so make all of these anew.
+static func forget() -> void:
+	_made.clear()
