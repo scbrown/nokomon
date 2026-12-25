@@ -198,21 +198,21 @@ func _work() -> void:
 	var id: Variant = message.id
 	if id is float and id == floorf(id):
 		id = int(id)
-	var is_done := [false]
+	var is_answered := [false]
 	var finish := func(answer: Dictionary) -> void:
-		if is_done[0]:
-			return
-		is_done[0] = true
-		answer["id"] = id
-		send(answer)
-		_is_busy = false
-		_work.call_deferred()
+		if not is_answered[0]:
+			is_answered[0] = true
+			answer["id"] = id
+			send(answer)
 	get_tree().create_timer(ANSWER_SECONDS, true, false, true).timeout.connect(func() -> void:
-		finish.call(no("It took too long."))
+		# A slow computer needs its time to build a place, and is still at it.
+		finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
 	)
 	var answer: Variant = await carry_out(message)
 	# In a release build a mistake in here ends in null and not in an error.
 	finish.call(answer if answer is Dictionary else no("The game could not do that."))
+	_is_busy = false
+	_work.call_deferred()
 
 
 ## Do what a message asks, and return the answer to it.

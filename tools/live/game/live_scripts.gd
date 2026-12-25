@@ -17,6 +17,13 @@ const CODE := "res://src/"
 ## So long a changed script must run without a new error, or it goes back.
 const TRIAL_MSEC := 5000
 
+## Functions that the engine calls by itself, and what lets it.
+const BY_THEMSELVES: Dictionary[String, String] = {
+	"_process": "set_process", "_physics_process": "set_physics_process", "_input": "set_process_input",
+	"_shortcut_input": "set_process_shortcut_input", "_unhandled_input": "set_process_unhandled_input",
+	"_unhandled_key_input": "set_process_unhandled_key_input",
+}
+
 var link: Node
 ## The scripts of the game that are loaded, by path. Found anew for each change.
 var _scripts: Dictionary[String, GDScript] = {}
@@ -75,8 +82,12 @@ func _go_back(trouble: Dictionary) -> void:
 	var path: String = trouble.path if _watched.has(trouble.path) else _watched.keys()[-1]
 	var before: String = _watched[path].source
 	_watched.erase(path)
+	# The same error once more, from the frames in between, is not the fault of another change.
+	link.ears.take()
 	_change_script(path, before)
 	_watched.erase(path)
+	link.ears.take()
+	_bad = {}
 	link.send({"trouble": {
 		"text": "It is as it was before, because of this error: " + trouble.text,
 		"path": path, "line": trouble.line, "back": true,
@@ -142,8 +153,11 @@ func _put(script: GDScript, source: String, is_other_layout: bool) -> int:
 	var objects := _objects_of(family)
 	var values: Array[Dictionary] = []
 	var scripts: Array[Script] = []
+	var had: Dictionary[Script, PackedStringArray] = {}
 	for object in objects:
 		var own: Script = object.get_script()
+		if not had.has(own):
+			had[own] = _run_by_themselves(own)
 		var mine := {}
 		for name in _names(own):
 			mine[name] = object.get(name)
@@ -174,24 +188,28 @@ func _put(script: GDScript, source: String, is_other_layout: bool) -> int:
 		member.source_code = texts[member]
 		member.reload(true)
 	_bring_statics(kept)
-	for object in objects:
-		_let_it_run(object)
+	for index in objects.size():
+		_start_new(objects[index], had[scripts[index]])
 	return lost
 
 
-## A function such as _process() that was not there before runs only for who asks for it.
-func _let_it_run(object: Object) -> void:
+## A function such as _process() runs by itself, if the object had it from the beginning. Those that
+## the game has switched off stay so.
+func _start_new(object: Object, had: PackedStringArray) -> void:
 	var node := object as Node
-	if node == null or not node.is_node_ready():
+	if node == null or not node.is_node_ready() or node.get_script() == null:
 		return
-	var own := node.get_script() as Script
-	if own == null:
-		return
-	var functions := own.get_script_method_list().map(func(method: Dictionary) -> String: return method.name)
-	for function: String in ["_process", "_physics_process", "_input", "_unhandled_input"]:
-		if function in functions and not node.has_meta("live_ran" + function):
-			node.set_meta("live_ran" + function, true)
-			node.call("set" + function, true)
+	for function in _run_by_themselves(node.get_script()):
+		if not function in had:
+			node.call(BY_THEMSELVES[function], true)
+
+
+func _run_by_themselves(script: Script) -> PackedStringArray:
+	var functions: PackedStringArray = []
+	for method in script.get_script_method_list():
+		if BY_THEMSELVES.has(method.name):
+			functions.append(method.name)
+	return functions
 
 
 ## The same text in which no class has a constructor.
@@ -228,10 +246,11 @@ func _inner_classes(script: GDScript) -> Array[GDScript]:
 	var found: Array[GDScript] = []
 	var constants := script.get_script_constant_map()
 	for name: StringName in constants:
-		var inner := constants[name] as GDScript
-		# A preloaded script is a constant as well, and has a file of its own.
-		if inner != null and inner.resource_path.get_extension() != "gd":
-			found.append(inner)
+		var value: Variant = constants[name]
+		# Not with `as`: a release build lets a number through. A preloaded script is a constant
+		# as well, and has a file of its own.
+		if value is GDScript and value.resource_path.get_extension() != "gd":
+			found.append(value)
 	return found
 
 

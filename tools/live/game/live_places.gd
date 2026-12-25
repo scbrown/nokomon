@@ -105,6 +105,10 @@ func go(message: Dictionary) -> Dictionary:
 		return link.no(store.notice)
 	_is_looking = true
 	await _enter(_new_main(store))
+	if _main().world.player.position != to:
+		# The game wakes nobody behind a door that is still shut. For a look that does not matter.
+		_main().world.player.position = to
+		_main().world._camera.reset_smoothing()
 	if foe != null:
 		var level := int(words[2]) if words.size() > 2 else 5
 		_main().world.battle([CreatureInstance.new(foe, clampi(level, 1, 99))] as Array[CreatureInstance], BattleState.Kind.WILD)

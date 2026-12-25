@@ -115,6 +115,8 @@ var _moment := {}
 ## Who had the keys before, and whoever hears nothing now: [node, its four switches].
 var _focus_before: Control
 var _deaf: Array[Array] = []
+## The player who stands still meanwhile.
+var _held: WeakRef
 
 
 func _ready() -> void:
@@ -336,6 +338,7 @@ func _is_mine(at: Vector2) -> bool:
 ## Nobody else hears of a key from now on. Whatever has come into the tree since the last time
 ## is among them. This comes first, see _process(), so it is in time for this very key.
 func _deafen() -> void:
+	_hold_player()
 	for node: Node in link.scripts.all_nodes():
 		if node == self or node == link or is_ancestor_of(node):
 			continue
@@ -348,7 +351,20 @@ func _deafen() -> void:
 			node.set_process_unhandled_key_input(false)
 
 
+## As in a menu: nobody walks, nothing begins, and the game does not pause when the keyboard of a
+## phone takes the focus of the page.
+func _hold_player() -> void:
+	if _may_walk():
+		var player: PlayerController = (get_tree().current_scene as Main).world.player
+		player.input_enabled = false
+		_held = weakref(player)
+
+
 func _let_hear() -> void:
+	var player: PlayerController = _held.get_ref() if _held != null else null
+	if player != null:
+		player.input_enabled = true
+	_held = null
 	for entry in _deaf:
 		var node: Node = entry[0].get_ref()
 		if node == null:
@@ -409,6 +425,9 @@ func _stop_typing() -> void:
 	if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
 		_focus_before.grab_focus()
 	_focus_before = null
+	if OS.has_feature("web"):
+		# The keyboard of a phone had it, and without it the game stays silent.
+		JavaScriptBridge.eval("document.querySelector('canvas').focus()", true)
 	if _speaker == NO_FINGER:
 		_let_hear()
 
@@ -416,6 +435,9 @@ func _stop_typing() -> void:
 func _on_submitted(words: String) -> void:
 	words = words.strip_edges()
 	_line.clear()
+	if Prompts.device == Prompts.Device.TOUCH:
+		# It covers what is about to change.
+		_stop_typing()
 	if words.is_empty():
 		return
 	if _wants_code:
