@@ -23,6 +23,8 @@ KEY_BEFORE = re.compile(r"""["']?(\w+)["']?\s*:\s*$""")
 KEY = re.compile(r"\s*:")
 # Drawn by their maker, by hand: nothing here changes them.
 HAND_DRAWN = ("ampust", "srmimilghel")
+WORLD = "palettes/earthy.pxl"
+COLOR = re.compile(r"""["'](#[0-9a-fA-F]{6})["']""")
 POINT_FOLDERS = ("creatures/", "accessories/", "characters/familiar.pxl")
 SECONDS = 120
 # Up to so many pictures are drawn at once. Of more, those that the player sees come first.
@@ -181,6 +183,22 @@ def same_elsewhere(before, now, file):
     changed = {(name, were[palette, name]): color for palette, name, color, _ in colors_of(now, file) if were.get((palette, name), color) != color}
     return [{"file": f"{ART}/{other}", "line": line, "color": name, "is": color, "here": changed[name, color]}
             for _, name, color, line in colors_of(now, other) if (name, color) in changed]
+
+
+def strange_colors(before, now, file):
+    """People, places and things have only the colors of the world, and a test holds that. What a file that kept
+    to them has now besides: {color: the nearest ones of the world}."""
+
+    def colors(sources, name):
+        return {color.lower() for color in COLOR.findall(sources.texts.get(name, ""))}
+
+    def far(one, other):
+        return sum((int(one[i:i + 2], 16) - int(other[i:i + 2], 16)) ** 2 for i in (1, 3, 5))
+
+    world, was = colors(now, WORLD), colors(before, file)
+    if file.startswith(("palettes/", "creatures/", "accessories/")) or not was or not was <= world:
+        return {}
+    return {color: sorted(world, key=lambda other: far(color, other))[:3] for color in sorted(colors(now, file) - world)}
 
 
 def refuse_hand_drawn(names):

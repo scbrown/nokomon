@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """The door for agents to the running game, as a command line and as an MCP server.
 
-Usage: nokomon-live COMMAND ...          one command; the answer is JSON, and pictures are files
+Usage: nokomon-live start                from a fresh copy of the project to the running game; start --help has more
+       nokomon-live COMMAND ...          one command; the answer is JSON, and pictures are files
        nokomon-live help [COMMAND]
        nokomon-live mcp                  an MCP server on stdin and stdout, with a tool live_COMMAND for each
 
-The workshop has to be running: tools/live/workshop.py. tools/live/README.md tells the rest.
-Needs only Python.
+For the commands the workshop has to be running, which `start` does. tools/live/README.md tells the rest.
+Needs only Python, 3.12 or newer.
 """
 import base64
 import http.client
@@ -31,9 +32,12 @@ change a file of the project, and live_draw, live_set or live_code brings it int
 4. Change ONE THING AT A TIME, small things first. Pictures: edit the .pxl file in the folder `checkout` that live_games names, \
 with your own tools for files, and call live_draw. Numbers and words: live_set. Look at before and after yourself.
 5. Say in a sentence what is different now, and listen again. Ask only when there are two good ways.
-6. live_undo takes back all that was changed for the last wish, and with a number one change. live_keep makes a pull request: only when the player says that it is good.
+6. live_undo takes back all that was changed for the last wish, and with a number one change. live_keep makes a pull request, or a file for somebody without an account: only when the player says \
+that it is good. It takes minutes; ask live_changes how far it is. If a test says no, nothing is lost: repair what it names, and keep again. \
+Tell the player what came of it.
 7. What cannot be done at once, because it is too large or needs somebody else, is a wish: live_later writes it down and tells the player. \
 live_wishes shows what waits. When nobody speaks, take one of them, and tell with live_answer what became of it.
+8. Never commit, push or change a branch yourself, whatever AGENTS.md says about other work: the workshop does all of it.
 
 Several people may play. live_listen says who spoke: `player`, `game`, `room`, and the `checkout` of that room. Change files only there, \
 and give `room` to every command as soon as there is more than one.
@@ -67,8 +71,8 @@ def ask(name, told, on_line=lambda line: None):
         line.request("POST", f"/agent/{name}", json.dumps(told), {"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
         return json.loads(line.getresponse().read())
     except (OSError, http.client.HTTPException, ValueError) as error:
-        raise NoWorkshop("The workshop is not running, or it is gone. Start it with tools/live/workshop.py --build build/web "
-                         f"in the project ({type(error).__name__})") from error
+        raise NoWorkshop("The workshop is not running, or it is gone. Somebody has to start it in a window of its own: "
+                         f"{sys.executable} {Path(__file__).resolve()} start ({type(error).__name__})") from error
 
 
 def command_line(words):
@@ -196,6 +200,11 @@ class McpServer:
 
 def main():
     words = sys.argv[1:] or ["help"]
+    if words[0] == "start":
+        if sys.version_info < (3, 12):
+            sys.exit(f"This needs Python 3.12 or newer, and this one is {sys.version.split()[0]}. https://www.python.org/downloads/ has it.")
+        import start
+        return start.main(words[1:], home_folder())
     if words == ["mcp"]:
         McpServer(sys.stdin.buffer, sys.stdout.buffer).serve()
         return 0
