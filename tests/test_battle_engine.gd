@@ -211,7 +211,7 @@ func _test_soaked() -> void:
 		var target := _creature(&"brackenewt", 5)
 		target.status = status
 		battle = BattleState.create([target], [_creature(&"sparchin", 5, [&"rail_spark", &"stump_bump", &"bristle"])], RIVAL)
-		_expect_equal(battle._opponent_move(), &"rail_spark" if status == &"soaked" else &"stump_bump", "the opponent against '%s'" % status)
+		_expect_equal(battle._opponent_action().move_id, &"rail_spark" if status == &"soaked" else &"stump_bump", "the opponent against '%s'" % status)
 
 
 func _test_rooted() -> void:

@@ -7,7 +7,8 @@ extends RefCounted
 ## It works on the creatures it is given, so HP and lasting statuses are already
 ## theirs when the battle ends.
 ##
-## A turn: the player withdraws, offers food or switches; then the moves, by
+## A turn: the player withdraws, offers food or switches; then a trained opponent may
+## be called back for another, once in a battle; then the moves, by
 ## priority and speed; then the end of the turn, the player's creature first:
 ## healing, then what the status takes. A fainted opponent is replaced at once,
 ## the player chooses with replace_fainted().
@@ -23,6 +24,11 @@ var _parties: Array[Array] = [[], []]
 ## For each side the place of the creature on the field.
 var _active: Array[int] = [0, 0]
 var _result: StringName
+## The rival has called somebody back, which happens once.
+var _has_called_back := false
+## For each side what waits for whoever comes in next, as a WELCOME left it: amount and
+## cause, or nothing.
+var _welcomes: Array[Dictionary] = [{}, {}]
 ## The events of the turn that is being resolved.
 var _events: Array[BattleEvent] = []
 var _opening: Array[BattleEvent] = []
@@ -57,8 +63,8 @@ func active(side: int) -> CreatureInstance:
 
 
 ## What this side may choose now: nothing once the battle is over or while a
-## replacement is needed. The opponent only has moves: it never switches or
-## leaves by choice.
+## replacement is needed. The opponent only has moves here: whether it is called back is
+## not its own choice, see _opponent_action().
 func available_actions(side: int) -> Array[BattleAction]:
 	var actions: Array[BattleAction] = []
 	if not _result.is_empty() or needs_replacement():
@@ -67,8 +73,7 @@ func available_actions(side: int) -> Array[BattleAction]:
 		actions.append(BattleAction.use_move(id))
 	if side != PLAYER:
 		return actions
-	var status := _fighter(side).status_definition()
-	var is_held := status != null and status.blocks_switch
+	var is_held := _is_held(side)
 	if not is_held:
 		for index in _parties[side].size():
 			if _can_enter(side, index):
@@ -81,11 +86,14 @@ func available_actions(side: int) -> Array[BattleAction]:
 
 
 ## The kind of move the opponent makes this turn: strike, guard, hinder or
-## recover. Empty when it will make none, because its status makes it miss the
-## turn, the battle is over or a replacement is needed.
+## recover, or switch when it is called back. Empty when it will do nothing, because its
+## status makes it miss the turn, the battle is over or a replacement is needed.
 func enemy_intent() -> StringName:
+	var action := _opponent_action()
+	if action != null and action.kind == BattleAction.Kind.SWITCH:
+		return OpponentChoice.SWITCH
 	var status := _fighter(OPPONENT).status_definition()
-	var move := ContentCatalog.move(_opponent_move())
+	var move := ContentCatalog.move(action.move_id) if action != null else null
 	if move == null or (status != null and status.misses_turn):
 		return &""
 	return OpponentChoice.kind_of(move)
@@ -97,7 +105,8 @@ func submit(player_action: BattleAction) -> Array[BattleEvent]:
 	if not available_actions(PLAYER).any(player_action.equals):
 		return []
 	# Chosen before anything happens, so that it is what enemy_intent() showed.
-	var moves: Array[StringName] = [&"", _opponent_move()]
+	var answer := _opponent_action()
+	var moves: Array[StringName] = [&"", answer.move_id]
 	for side in [PLAYER, OPPONENT]:
 		_fighter(side).status_turn_counts = true
 	match player_action.kind:
@@ -106,9 +115,12 @@ func submit(player_action: BattleAction) -> Array[BattleEvent]:
 		BattleAction.Kind.OFFER:
 			_offer_food()
 		BattleAction.Kind.SWITCH:
-			_switch(player_action.party_index, moves)
+			_switch(PLAYER, player_action.party_index, moves)
 		BattleAction.Kind.MOVE:
 			moves[PLAYER] = player_action.move_id
+	if answer.kind == BattleAction.Kind.SWITCH:
+		_has_called_back = true
+		_switch(OPPONENT, answer.party_index, moves)
 	if _result.is_empty():
 		for side in _move_order(moves):
 			if not moves[side].is_empty() and _fighter(side).can_fight():
@@ -150,10 +162,15 @@ func to_dict() -> Dictionary:
 	var fighters := _parties.map(func(party: Array) -> Array:
 		return party.map(func(fighter: BattleFighter) -> Dictionary: return fighter.to_dict())
 	)
+	var welcomes := _welcomes.map(func(welcome: Dictionary) -> Dictionary:
+		return {} if welcome.is_empty() else {"amount": welcome.amount, "cause": String(welcome.cause)}
+	)
 	return {
 		"kind": _kind,
 		"active": _active.duplicate(),
 		"result": String(_result),
+		"has_called_back": _has_called_back,
+		"welcomes": welcomes,
 		"creatures": creatures.encode(),
 		"fighters": fighters,
 	}
@@ -168,9 +185,13 @@ static func from_dict(data: Dictionary) -> BattleState:
 	var state := BattleState.new()
 	state._kind = int(data["kind"]) as Kind
 	state._result = StringName(data["result"])
+	state._has_called_back = data["has_called_back"]
 	state._set_parties(creatures.party, creatures.sanctuary)
 	for side in [PLAYER, OPPONENT]:
 		state._active[side] = int(data["active"][side])
+		var welcome: Dictionary = data["welcomes"][side]
+		if not welcome.is_empty():
+			state._welcomes[side] = {"amount": float(welcome["amount"]), "cause": StringName(welcome["cause"])}
 		var party := state._parties[side]
 		for index in party.size():
 			party[index] = BattleFighter.from_dict(data["fighters"][side][index], party[index].creature)
@@ -208,12 +229,29 @@ func _next_able(side: int) -> int:
 	return _parties[side].find_custom(func(fighter: BattleFighter) -> bool: return fighter.can_fight())
 
 
-func _enter(side: int, index: int) -> void:
+## Its status lets it neither switch nor withdraw.
+func _is_held(side: int) -> bool:
+	var status := _fighter(side).status_definition()
+	return status != null and status.blocks_switch
+
+
+## Who comes in by choice `is_fresh`: blows hurt it less this turn, and its first technique
+## hits harder. Nobody is who comes in for one that fell.
+func _enter(side: int, index: int, is_fresh := false) -> void:
 	_fighter(side).leave_field()
 	_active[side] = index
 	var fighter := _fighter(side)
 	fighter.is_new = true
-	_add(&"entered", side, {"index": index, "hp": fighter.creature.current_hp, "status": fighter.creature.status})
+	if is_fresh:
+		fighter.guard = BattleRules.FRESH_GUARD
+		fighter.charge = BattleRules.FRESH_CHARGE
+	_add(&"entered", side, {
+		"index": index, "hp": fighter.creature.current_hp, "status": fighter.creature.status, "fresh": is_fresh,
+	})
+	var welcome := _welcomes[side]
+	_welcomes[side] = {}
+	if not welcome.is_empty() and fighter.creature.current_hp < fighter.creature.max_hp():
+		_heal(side, welcome.amount, welcome.cause)
 
 
 ## Traits that work on entering. They wait until both sides have a creature
@@ -232,15 +270,16 @@ func _look_at_each_other() -> void:
 			_change_stage(target, enter_trait.stat, int(enter_trait.amount), enter_trait.id)
 
 
-## The player's creature changes places. If the opponent has chosen a move that
+## A creature of this side changes places. If the other side has chosen a move that
 ## punishes this, it strikes the one that leaves and has then used its move.
-func _switch(index: int, moves: Array[StringName]) -> void:
-	var move := ContentCatalog.move(moves[OPPONENT])
+func _switch(side: int, index: int, moves: Array[StringName]) -> void:
+	var other := 1 - side
+	var move := ContentCatalog.move(moves[other])
 	if move != null and move.has_effect(MoveEffect.Kind.PUNISH_SWITCH):
-		moves[OPPONENT] = &""
-		_use_move(OPPONENT, move, true)
-	_add(&"left", PLAYER, {"index": _active[PLAYER]})
-	_enter(PLAYER, index)
+		moves[other] = &""
+		_use_move(other, move, true)
+	_add(&"left", side, {"index": _active[side]})
+	_enter(side, index, true)
 	_look_at_each_other()
 
 
@@ -264,11 +303,18 @@ func _usable_moves(side: int) -> Array[StringName]:
 	return result
 
 
-## Depends only on the state between turns, so it stays the same until submit().
-func _opponent_move() -> StringName:
+## A move, or whom the rival sends in instead. Depends only on the state between turns, so
+## it stays the same until submit(). Null when nothing is to be chosen.
+func _opponent_action() -> BattleAction:
 	if not _result.is_empty() or needs_replacement():
-		return &""
-	return OpponentChoice.choose(_fighter(OPPONENT), _fighter(PLAYER), _usable_moves(OPPONENT), _kind == Kind.WILD)
+		return null
+	if _kind == Kind.RIVAL and not _has_called_back and not _is_held(OPPONENT):
+		var better := OpponentChoice.better_partner(_parties[OPPONENT], _active[OPPONENT], _fighter(PLAYER))
+		if better >= 0:
+			return BattleAction.switch_to(better)
+	return BattleAction.use_move(
+		OpponentChoice.choose(_fighter(OPPONENT), _fighter(PLAYER), _usable_moves(OPPONENT), _kind == Kind.WILD)
+	)
 
 
 ## The sides, first to move first. On an exact tie the player's.
@@ -277,8 +323,11 @@ func _move_order(moves: Array[StringName]) -> Array[int]:
 	var opponent_move := ContentCatalog.move(moves[OPPONENT])
 	var opponent_first := false
 	if player_move != null and opponent_move != null:
-		if player_move.priority != opponent_move.priority:
-			opponent_first = opponent_move.priority > player_move.priority
+		var haste: Array[int] = [
+			_fighter(PLAYER).priority_of(player_move), _fighter(OPPONENT).priority_of(opponent_move),
+		]
+		if haste[PLAYER] != haste[OPPONENT]:
+			opponent_first = haste[OPPONENT] > haste[PLAYER]
 		else:
 			opponent_first = _fighter(OPPONENT).speed() > _fighter(PLAYER).speed()
 	return [OPPONENT, PLAYER] if opponent_first else [PLAYER, OPPONENT]
@@ -289,6 +338,8 @@ func _use_move(side: int, move: MoveDefinition, is_punishing := false) -> void:
 	user.last_move = move.id
 	if move.is_instinct:
 		user.instincts_used += 1
+	else:
+		user.is_hurrying = false
 	var status := user.status_definition()
 	if status != null and (status.misses_turn or (status.blocks_instinct and move.is_instinct)):
 		# It has cost a move, so the turn counts even if the status is new.
@@ -327,7 +378,7 @@ func _strike(side: int, move: MoveDefinition, is_punishing: bool) -> void:
 	)
 	_lose_hp(1 - side, damage, move.id, effectiveness, target.creature.status if is_weakened else &"")
 	if target.can_fight() and target.counter > 0.0:
-		target.charge = target.counter
+		target.charge = maxf(target.charge, target.counter)
 		target.counter = 0.0
 		_add(&"counter_charged", 1 - side, {"factor": target.charge})
 
@@ -358,6 +409,12 @@ func _apply(effect: MoveEffect, side: int, cause: StringName) -> void:
 			_add(&"counter_ready", side, {"factor": effect.amount})
 		MoveEffect.Kind.PUNISH_SWITCH:
 			pass # _switch() and _strike() have seen to it.
+		MoveEffect.Kind.HURRY:
+			fighter.is_hurrying = true
+			_add(&"hurrying", side)
+		MoveEffect.Kind.WELCOME:
+			_welcomes[side] = {"amount": effect.amount, "cause": cause}
+			_add(&"welcome_ready", side)
 
 
 func _change_stage(side: int, stat: String, amount: int, cause: StringName) -> void:

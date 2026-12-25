@@ -42,7 +42,8 @@ learnset = Dictionary[StringName, int]({
 &"hold_fast": 1,
 &"dig_out": 1,
 &"stay_put": 1,
-&"whole_heart": 8
+&"whole_heart": 8,
+&"warm_place": 11
 })
 behavior = "wary"
 recruitment = ExtResource("9")

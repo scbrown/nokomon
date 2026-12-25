@@ -18,8 +18,9 @@ given_name = "Clinker"
 [sub_resource type="Resource" id="creature_3"]
 script = ExtResource("2")
 species = &"srmimilghel"
-level = 6
+level = 7
 given_name = "Datum"
+moves = Array[StringName]([&"loam_shove", &"gravel_spit", &"sinkhole_grip", &"settle_in"])
 
 [sub_resource type="Resource" id="creature_4"]
 script = ExtResource("2")
