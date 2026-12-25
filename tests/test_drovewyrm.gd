@@ -255,6 +255,8 @@ func _see_the_wall() -> bool:
 	if not await hands.until(func() -> bool: return _fact(Tunnel.OPEN), 60.0):
 		return false
 	await hands.finish_talking()
+	# Whoever has just talked answers the same player again only a moment later.
+	await hands.wait(ExplorationWorld.TALKED_SECONDS + 0.1)
 	await hands.press(KEY_F)
 	await hands.until(func() -> bool: return _fact(Tunnel.FOUND), 10.0)
 	await hands.wait(0.5)

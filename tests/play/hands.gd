@@ -473,9 +473,12 @@ func use(place: Vector2, reach: float) -> bool:
 			continue
 		if not await walk_to(spot, reach * 0.25):
 			continue
-		# Whoever has just talked answers again a moment later, unless the player has moved.
+		# Whoever has just talked answers again a moment later, unless the player has moved;
+		# until then somebody else beside them would.
 		var rest := ExplorationWorld.TALKED_SECONDS - (frames - _talk_over_at) * FRAME
-		if not await until(sees_mark, maxf(0.2, rest + 0.1)):
+		if rest > 0.0:
+			await wait(rest + 0.1)
+		if not await until(sees_mark, 0.2):
 			# Nobody would answer from here, unless the game has forgotten a mark.
 			await press(KEY_F)
 			if await until(func() -> bool: return not is_free(), 0.5):

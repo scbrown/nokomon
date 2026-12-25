@@ -79,7 +79,7 @@ var _talked_at := Vector2.INF
 
 
 ## Somebody who would take the interact key: a feature or a wild creature, the place it was
-## asked for, the mark over it and where it is measured from the player.
+## asked for, the mark over it and where it stands.
 class Answer:
 	extends RefCounted
 	var who: Object
@@ -168,7 +168,7 @@ func who_talks() -> Array[Rect2]:
 
 
 func try_interact() -> bool:
-	var answer := _answer()
+	var answer := _answer(false)
 	if answer != null:
 		_talked_with = answer.who
 		_talked_mark = answer.mark
@@ -185,7 +185,13 @@ func try_interact() -> bool:
 		var place := player.position + player.ahead() * reach
 		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
 			return true
-	return _features.any(func(feature: WorldFeature) -> bool: return feature.answers_last() and feature.interact(player.position))
+	var last := _answer()
+	if last != null:
+		_talked_with = last.who
+		_talked_mark = last.mark
+		_talked_left = 0.0
+		return (last.who as WorldFeature).interact(last.place)
+	return false
 
 
 ## Where the mark hangs over whoever would answer the interact key now, or
@@ -198,7 +204,8 @@ func mark_place() -> Vector2:
 ## Whoever answers the key now, or null: the nearest of all, features and creatures alike.
 ## Of two about equally near, the one the player looks at. Those who answer last are asked
 ## only when nobody else answers, and whoever has just talked is left out for a moment.
-func _answer() -> Answer:
+## Without `with_last` those who answer last are not asked at all.
+func _answer(with_last := true) -> Answer:
 	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
 	var creatures := _wild.close_to(player.position, REACHES[-1])
 	var found: Array[Answer] = []
@@ -211,7 +218,7 @@ func _answer() -> Answer:
 		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
 			_add_answer(found, creature, place, creature.mark_place(), creature.feet())
-	if found.is_empty():
+	if found.is_empty() and with_last:
 		for feature in _features:
 			var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
 			if mark != WorldFeature.NOBODY:
@@ -345,6 +352,8 @@ func set_player_input_enabled(enabled: bool) -> void:
 
 ## Move the player at once, without the camera gliding after them.
 func place_player(position_value: Vector2) -> void:
+	# Somewhere else everybody answers at once again.
+	_talked_left = 0.0
 	_wild.show_all()
 	if FORMER_LANE.has_point(position_value):
 		position_value = FarmsLayout.at(FarmsLayout.BY_ROAD_END)

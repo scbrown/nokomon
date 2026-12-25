@@ -319,6 +319,7 @@ func _test_corin(goes: String) -> void:
 	await _choose(Rival.ANSWERS[0])
 	_expect(not main.battle.visible, "nobody has to battle him")
 	await _finish_talking()
+	await _moment()
 	await _press(KEY_F)
 	await _choose(Rival.ANSWERS[1])
 	await _until(func() -> bool: return main.battle.visible, 3.0, "but whoever wants to can")
@@ -377,6 +378,9 @@ func _use(inside: Vector2) -> void:
 		creature.leave(1000.0)
 	main.world.player.position = FarmsLayout.at(inside)
 	await _physics(3)
+	# Whoever was asked last at this place answers again only a moment later.
+	if main.world._rests(main.world._talked_with, main.world._talked_mark):
+		await _moment()
 	var has_mark := main.world.mark_place() != WorldFeature.NOBODY
 	await _press(KEY_F)
 	_expect(has_mark == main.dialogue.visible, "a mark says whether anybody answers at %s" % inside)
@@ -473,3 +477,8 @@ func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error("FAIL: " + label)
+
+## Whoever has just talked answers the same player again only a moment later.
+func _moment() -> void:
+	for frame in ceili(ExplorationWorld.TALKED_SECONDS * 60) + 1:
+		await process_frame
