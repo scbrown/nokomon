@@ -1,0 +1,158 @@
+"""The commands of the workshop, once for the command line, for MCP and for a line with / in the chat."""
+import argparse
+from dataclasses import dataclass
+import json
+
+
+@dataclass(frozen=True)
+class Word:
+    """One thing that a command is told. `kind` is text, number, whole, flag, texts or wholes."""
+    name: str
+    kind: str
+    about: str
+    needed: bool = False
+    option: bool = False
+
+
+@dataclass(frozen=True)
+class Command:
+    name: str
+    about: str
+    words: tuple = ()
+    only_agents: bool = False
+
+
+GAME = Word("game", "whole", "the number of the game, from `games`; left out, the one that spoke or joined last", option=True)
+
+COMMANDS = {command.name: command for command in (
+    Command("games", "Who is connected: number, commit, size of the window. Also where the checkout is in which you change files."),
+    Command("see", "A picture of the screen of the player, or of one thing on it, large.",
+            (Word("of", "text", "the name of one thing on the screen, such as Mossling", option=True), GAME)),
+    Command("state", "Place, hour, weather, screen, party, who is near, what was said last, and the open changes.", (GAME,)),
+    Command("find", "Files and data that make what is seen. Say it in words, such as: the hat of the porter.",
+            (Word("words", "texts", "what is looked for", needed=True),)),
+    Command("draw", "Draw a .pxl file after you have changed it in the checkout, and show it in the running game. "
+            "Answers with before (left) and after (right) in one picture. Refuses the hand-drawn Ampust and Srmimilghel.",
+            (Word("file", "text", "the file, such as art/pxl/creatures/mossling.pxl or only mossling", needed=True),)),
+    Command("set", "Change one number, word, color or place in a .tres file of src/data/, in the file and in the game. "
+            "Answers with the old and the new value.",
+            (Word("file", "text", "the file, such as src/data/creatures/mossling.tres", needed=True),
+             Word("property", "text", "the name of the property, such as attack", needed=True),
+             Word("value", "text", 'the new value as JSON: 12, true, "#aabbcc", [14, 15]; a text needs no quotes', needed=True))),
+    Command("code", "Take over a .gd file of src/ after you have changed it in the checkout. The game compiles it, keeps "
+            "its values, and goes back by itself if an error follows within five seconds. Then it is no change.",
+            (Word("file", "text", "the file, such as src/world/folk.gd", needed=True),)),
+    Command("sound", "Take over a sound file of assets/sound/ after you have changed it in the checkout, and play it once.",
+            (Word("file", "text", "the file, such as assets/sound/calls/mossling.wav", needed=True),)),
+    Command("go", "Bring the player to a place, for looking only. Answers with a picture from there.",
+            (Word("place", "text", "the name of the place, such as farms", needed=True),
+             Word("hour", "number", "the hour of the day, such as 18.5", option=True),
+             Word("rain", "flag", "let it rain", option=True), GAME)),
+    Command("compare", "The player sees the old and the new in turn, with a key or a tap.",
+            (Word("change", "whole", "the number of the change; left out, the last one"), GAME)),
+    Command("undo", "Take one change back, in the checkout and in the game.",
+            (Word("change", "whole", "the number of the change; left out, the last open one"),)),
+    Command("changes", "The list of the changes: open, undone and kept, and how far `keep` is."),
+    Command("keep", "Make a pull request of the open changes: runs the nearest tests and makes the generated files anew. "
+            "Only when the player has said that it is good. It may take minutes; `changes` tells how it went.",
+            (Word("changes", "wholes", "the numbers of the changes; left out, all open ones"),
+             Word("title", "text", "what it is about, such as: feat(art): give the Mossling shorter ears", option=True),
+             Word("wait", "number", "how many seconds to wait for the end; 45 unless told otherwise", option=True))),
+    Command("drop", "Take all open changes back, in the checkout and in the game."),
+    Command("listen", "Wait until the player says something, and get the words with a picture and the state of that moment. "
+            "If nobody speaks for a while the answer is empty: then call it again.",
+            (Word("wait", "number", "how many seconds to wait; 45 unless told otherwise", option=True),), only_agents=True),
+    Command("say", "Speak to the player. The words stand in the chat, too. One or two short sentences.",
+            (Word("words", "texts", "what to say", needed=True), GAME)),
+)}
+
+
+class Misunderstood(Exception):
+    pass
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Misunderstood(message)
+
+
+KINDS = {"text": {}, "number": {"type": float}, "whole": {"type": int}, "flag": {"action": "store_true"},
+         "texts": {"nargs": "*"}, "wholes": {"type": int, "nargs": "*"}}
+
+
+def parse(name, words):
+    """What a command is told on a command line, as {name: value}."""
+    if name not in COMMANDS:
+        raise Misunderstood(f"there is no command {name}. There are: {', '.join(COMMANDS)}")
+    parser = Parser(prog=name, add_help=False, allow_abbrev=False)
+    for word in COMMANDS[name].words:
+        kind = dict(KINDS[word.kind])
+        if word.option:
+            parser.add_argument(f"--{word.name}", **kind)
+        else:
+            if not word.needed and "nargs" not in kind:
+                kind["nargs"] = "?"
+            parser.add_argument(word.name, **kind)
+    try:
+        # A negative number is a value here, never an option.
+        told, rest = parser.parse_known_args(words)
+    except argparse.ArgumentError as error:
+        raise Misunderstood(str(error)) from error
+    if rest:
+        raise Misunderstood(f"{name} does not know {' '.join(rest)}")
+    return checked(name, {key: value for key, value in vars(told).items() if value not in (None, [], False)})
+
+
+def checked(name, told):
+    """What a command is told, with the right kinds, or Misunderstood. From MCP as well."""
+    if name not in COMMANDS:
+        raise Misunderstood(f"there is no command {name}. There are: {', '.join(COMMANDS)}")
+    if not isinstance(told, dict):
+        raise Misunderstood(f"{name} is told an object with names")
+    known, result = {word.name: word for word in COMMANDS[name].words}, {}
+    for key, value in told.items():
+        if key not in known:
+            raise Misunderstood(f"{name} does not know {key}")
+        if value is None:
+            continue
+        kind = known[key].kind
+        try:
+            if kind in ("texts", "wholes"):
+                value = value if isinstance(value, list) else [value]
+                result[key] = " ".join(map(str, value)) if kind == "texts" else [int(one) for one in value]
+            elif kind == "flag":
+                if not isinstance(value, bool):
+                    raise ValueError
+                result[key] = value
+            elif kind == "text":
+                result[key] = value if isinstance(value, str) else json.dumps(value)
+            else:
+                result[key] = {"number": float, "whole": int}[kind](value)
+        except (TypeError, ValueError):
+            raise Misunderstood(f"{name}: {key} is {known[key].about}, not {json.dumps(value)}") from None
+    for word in COMMANDS[name].words:
+        if word.needed and not result.get(word.name, "").strip():
+            raise Misunderstood(f"{name} needs {word.name}: {word.about}")
+    return result
+
+
+def usage(command):
+    parts = [command.name]
+    for word in command.words:
+        shown = word.name.upper() + (" ..." if word.kind in ("texts", "wholes") else "")
+        if word.option:
+            shown = f"--{word.name}" + ("" if word.kind == "flag" else f" {word.name.upper()}")
+        parts.append(shown if word.needed else f"[{shown}]")
+    return " ".join(parts)
+
+
+def schema(command):
+    """The same for MCP, as a JSON schema."""
+    kinds = {"text": {"type": "string"}, "texts": {"type": "string"}, "number": {"type": "number"}, "whole": {"type": "integer"},
+             "flag": {"type": "boolean"}, "wholes": {"type": "array", "items": {"type": "integer"}}}
+    return {
+        "type": "object",
+        "properties": {word.name: {**kinds[word.kind], "description": word.about} for word in command.words},
+        "required": [word.name for word in command.words if word.needed],
+        "additionalProperties": False,
+    }
