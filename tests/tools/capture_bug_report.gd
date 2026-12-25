@@ -7,6 +7,7 @@ extends SceneTree
 
 const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(390, 844)]
+const BLOCKED_REPLY := "These words cannot be kept: they seem to name a person. Nothing was written down. You can send the report again without your words; it helps all the same."
 
 var _folder: String
 var _main: Main
@@ -53,6 +54,7 @@ func _run() -> void:
 	await _press(KEY_ESCAPE)
 	await _save("pause-menu-390x844")
 	await _press(KEY_ESCAPE)
+	await _capture_blocked()
 	root.size = SIZES[0]
 	await create_timer(0.3).timeout
 	Engine.time_scale = 4.0
@@ -74,6 +76,24 @@ func _run() -> void:
 	_main.free()
 	_temporary = null
 	quit()
+
+
+## A page that kept nothing and says why: its reply, whole, with Send without the Words. No
+## request leaves; the answer is the test's own.
+func _capture_blocked() -> void:
+	var sending := BugReporter.current.sending
+	sending.address = "https://play.example.org/reports"
+	sending.post = func(_url: String, _text: String) -> Dictionary:
+		return {"status": 200, "body": JSON.stringify({"status": "blocked", "reply": BLOCKED_REPLY})}
+	for size in SIZES:
+		root.size = size
+		await create_timer(0.3).timeout
+		await _press(KEY_F8)
+		BugReporter.current.form.send_button.pressed.emit()
+		await create_timer(0.3).timeout
+		await _save("blocked-%dx%d" % [size.x, size.y])
+		await _press(KEY_ESCAPE)
+	sending.address = ""
 
 
 func _keep_taken_picture(name: String) -> void:

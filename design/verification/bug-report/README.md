@@ -10,3 +10,6 @@ Taken from the running game with `tests/tools/capture_bug_report.gd`, wide (1280
 - `taken-at-the-press-*`, `taken-in-battle-1280x720`: the picture the report carries, decoded from it.
   It is taken at the press, before the window is drawn, so the window is not in it.
 - `pause-menu-*`: *Something Is Wrong* in the pause menu, all six rows above the keys.
+- `report-in-world-390x844`: the hint above the field is whole on an upright phone.
+- `blocked-*`: the page kept nothing and says why: its reply in full, with *Send without the Words*
+  beside *Back to the Game*.

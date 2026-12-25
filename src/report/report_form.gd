@@ -79,14 +79,13 @@ func tell(words: String) -> void:
 ## The window as it opens for a report that waited and was answered at this start.
 func open_answer(outcome: ReportSending.Outcome, words: String) -> void:
 	open(false, false)
-	_along.hide()
 	show_answer(outcome, words)
 
 
 ## The page kept nothing: BLOCKED shows its reply and offers to send without the words,
 ## REFUSED offers the file.
 func show_answer(outcome: ReportSending.Outcome, words: String) -> void:
-	for control: Control in [field, hint, send_button]:
+	for control: Control in [field, hint, send_button, _along]:
 		control.hide()
 	if outcome == ReportSending.Outcome.BLOCKED:
 		save_button.hide()
