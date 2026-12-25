@@ -244,7 +244,7 @@ func _test_full_match() -> void:
 	_main.session.save()
 	# Closed while the question is open, even with a save in that moment: asked again at once.
 	await _meet(aside, false, func() -> bool: return _main.dialogue._message.text.begins_with("A full match"))
-	_expect(_heard.contains("Lantern, Datum, Offset, Plumb and Nod") and _heard.contains("Corin's five against your five"), "on another day, five against five: " + _heard)
+	_expect(_heard.contains("Lantern, Datum, Offset, Clinker and Plumb") and _heard.contains("Corin's five against your five"), "on another day, five against five: " + _heard)
 	_main.session.save()
 	_main.free()
 	await _start()

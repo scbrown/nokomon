@@ -2,9 +2,9 @@ class_name FullMatch
 extends RefCounted
 ## Once the water, the old path and the caps in the Hollow are decided, Corin comes back from his
 ## travels and asks for a full match: as many as the player has, at least four and at most six.
-## His party is what the story made of him. The old path brought him a new friend; the water
-## decided which of his two old friends has grown; the Hollow sent him one more. Rules without
-## nodes; rival.gd says it all.
+## His party is what the story made of him. The old path brought him a new friend; his two old
+## friends have both grown on his travels, and the one who grew with the water comes later; the
+## Hollow sent him one more. Rules without nodes; rival.gd says it all.
 ##
 ## "Not today" is a good answer: he asks again on another day, and so he does after a loss.
 ## Until the player has answered, or while the match is not over, nothing is noted: whoever
@@ -18,20 +18,24 @@ const GIFT := &"railway_spectacles"
 
 const FEWEST := 4
 const MOST := SaveData.MAX_PARTY_SIZE
-## He has travelled meanwhile, so none of his comes below this level, and none below the
-## player's own, see level_against().
+## He has travelled meanwhile, so none of his comes below this level, and but for NEWER none
+## below the player's own, see level_against().
 const LOWEST_LEVEL := 10
+## The two who joined him last, by the old path and by the Hollow, have had less time to grow
+## with him: so many levels below the others, but never below LOWEST_LEVEL.
+const NEWER := 1
 
-## Who comes after the three whom the old path brought: by the water, first the one who grew
-## with it, last the one who did not.
+## Who comes after the three whom the old path brought: by the water, first the one who did not
+## grow with it, then the one who did.
 const BY_WATER := {
-	WaterDecision.TOWN: [[&"kilnvole", "Clinker"], [&"mirewarden", "Plumb"]],
-	WaterDecision.POOL: [[&"mirewarden", "Plumb"], [&"kilnvole", "Clinker"]],
+	WaterDecision.TOWN: [[&"mirewarden", "Plumb"], [&"kilnvole", "Clinker"]],
+	WaterDecision.POOL: [[&"kilnvole", "Clinker"], [&"mirewarden", "Plumb"]],
 }
-## And between them, whom the Hollow sent him.
+## And last, whom the Hollow sent him. Where nobody picks, the young moths under the caps grow
+## up, and one of them followed him.
 const BY_HOLLOW := {
 	HollowDecision.LIGHT: [&"tarrier", "Tallow"],
-	HollowDecision.LEFT: [&"mossbarrow", "Bramble"],
+	HollowDecision.LEFT: [&"gloamoth", "Thimble"],
 	HollowDecision.SLEEP: [&"lambcap", "Nod"],
 }
 
@@ -124,12 +128,16 @@ static func lineup(world_state: WorldState) -> Array[EncounterCreature]:
 	# Those who were with him before lead; the one whom the old path brought comes after them.
 	for creature in path.creatures.slice(1) + path.creatures.slice(0, 1):
 		creatures.append(_creature(creature.species, creature.given_name))
-	var by_water: Array = BY_WATER[WaterDecision.made(world_state)]
-	creatures.append(_creature(by_water[0][0], by_water[0][1]))
+	for by_water: Array in BY_WATER[WaterDecision.made(world_state)]:
+		creatures.append(_creature(by_water[0], by_water[1]))
 	var by_hollow: Array = BY_HOLLOW[HollowDecision.made(world_state)]
 	creatures.append(_creature(by_hollow[0], by_hollow[1]))
-	creatures.append(_creature(by_water[1][0], by_water[1][1]))
 	return creatures
+
+
+## Whether this one of `lineup()` joined him last: by the old path or by the Hollow.
+static func is_newer(index: int) -> bool:
+	return index == 2 or index == MOST - 1
 
 
 ## The battle against this party, as he brings it today: an EncounterDefinition of its own, so
@@ -142,7 +150,7 @@ static func encounter(world_state: WorldState, party: Array[CreatureInstance]) -
 	var level := level_against(party)
 	var all := lineup(world_state)
 	for index in mini(size_against(fit), all.size()):
-		all[index].level = level
+		all[index].level = maxi(LOWEST_LEVEL, level - NEWER) if is_newer(index) else level
 		match_encounter.creatures.append(all[index])
 	return match_encounter
 

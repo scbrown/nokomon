@@ -23,7 +23,7 @@ const Pond := preload("res://src/world/features/pond.gd")
 const Fen := preload("res://src/world/features/fen.gd")
 
 const NOT_YET := "not in the game yet: "
-## A full match may take this long, see tests/test_full_match.gd.
+## A full match may take this long, see tests/test_full_match_balance.gd.
 const FULL_MATCH_TURNS := 240
 ## Lines that have a picture of their own when they are said.
 const PICTURED_WORDS := {
