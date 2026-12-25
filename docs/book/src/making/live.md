@@ -235,18 +235,55 @@ and without an agent.
 
 - **The same list twice.** The changes of a room are kept as the very messages that the workshop sends to the game. A pack
   is that list with its files, a picture, a name, whoever made it, and the version of the game it was made for. So there is one
-  format and not two.
+  format and not two, but for [two messages](#the-file) that only a pack has.
 - **What a pack may hold:** pictures, animations, data, words and sounds. **Not code**: code from a stranger runs with
   all the rights of the player's computer. Code comes into the game through `keep` and a pull request, where it is read.
-- **In the game** a list "Packs" in the settings turns them on and off and sets their order. When two change the same thing, the
-  later one wins, and the list says so. A pack that no longer fits is left out with a word about why, and the
-  game always starts.
-- **Saves** remember which packs were on. What a pack adds is kept by name, so a save opens without it, too.
+- **In the game** a list "Packs" in the settings of the start menu turns them on and off and sets their order. When two change the
+  same thing, the later one wins, and the list says so. A pack that no longer fits is left out with a word about why, and the
+  game always starts. If it ends before it has drawn its first pictures, the next start is without packs, and says so.
+- **Turned off, a pack leaves nothing behind.** After every choice all packs are taken back, and those that are on go in again
+  from the first to the last. That is why the list is in the start menu alone: there no world is open that could be torn.
+- **Saves** remember which packs were on, and open without them: a pack can change creatures, moves and things, but adds
+  none and gives none another ID. Whoever goes on without one is told its name.
 - **Sharing** starts with the file itself. A place where players find and rate the packs of others can come later: it needs
   nothing but this file.
 
-Unlike the link, the reader of packs is a part of the game. It reads files and nothing else: it opens no
+Unlike the link, the reader of packs is a part of the game (`src/packs/`). It reads files and nothing else: it opens no
 connection, and a test holds that.
+
+![A pack in the settings: its picture and words, on or off, earlier or later, and removing it](../../../../design/verification/packs/one-1280x720.png)
+
+### The file
+
+It ends in `.nokopack` and is JSON:
+
+```json
+{"nokopack": 1, "id": "blue-roofs", "name": "Blue Roofs", "by": "Somebody", "about": "The roofs are blue.",
+ "made_for": "1a2b3c4d", "picture": "BASE64", "changes": [{"do": "set", "path": "res://src/data/creatures/mossling.tres", "property": "attack", "value": 12}]}
+```
+
+`changes` holds the messages `picture`, `set` and `sound` from [the table below](#messages-between-workshop-and-game), without
+an `id`. `code` is refused. The workshop sends the generated text files with it, too, and a `.tres` file can carry a script. So a
+pack has two messages of its own, which are plain lists:
+
+| | |
+| --- | --- |
+| `{"do":"animation","path":"res://assets/gen/x_frames.tres","animations":{"idle":{"speed":4,"loop":true,"frames":[{"picture":"res://assets/gen/x.png","part":[0,0,32,32],"long":2}]}}}` | all animations of the file. `part` and `long` may be missing |
+| `{"do":"points","path":"res://assets/gen/creature_points.json","points":{"creatures":{"x":...}}}` | where hats sit, only for those that differ |
+
+A pack comes from a stranger, so nothing in it is ever given to a loader of the engine that could make an object of it.
+Each value has to fit the property that the game has, and one change that is refused refuses the whole pack. A file has at most
+8 MB, a picture at most 2048 pixels on each side, and all of them together at most 16 million.
+
+### Where the files are
+
+- **Adding:** in a browser *Add a Pack* opens its choice of a file. On a computer the list opens the folder for packs. There, a file can
+  also be dropped on the window of the game.
+- They lie in `packs/` beside the save. Beside a finished game on a computer a folder `packs/` counts as well; what lies there is
+  not removed by the game.
+- `packs.cfg` beside the save keeps what is on, and the order.
+
+`tests/test_packs.gd` has the packs that deceive, and `tests/tools/pack_build.py` tries one from the workshop in the finished builds.
 
 ## With an agent of your own
 

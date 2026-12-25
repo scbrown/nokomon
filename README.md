@@ -554,9 +554,10 @@ The game starts in `src/ui/start/start_menu.tscn`, over a picture of Brassleaf i
 the evening made from the scenery art. It opens `Main` with the save. `Main` also
 runs on its own, as in most tests. Escape or Start opens the pause menu while the
 player can walk, and it opens by itself when the window loses the focus. Both menus
-are a `MenuList`, which takes keys, gamepad, mouse and touch. The pause menu can turn
-off shaking and flashes. Such choices, the volume and the full screen are kept beside
-the save, for every game.
+are a `MenuList`, which takes keys, gamepad, mouse and touch. Shaking and flashes can be
+turned off in both. Such choices, the volume and the full screen are kept beside
+the save, for every game. *Settings* in the start menu also has the list of packs, changes that
+others have made, see `src/packs/` and [the chapter in the book](docs/book/src/making/live.md#packs-changes-that-others-can-play).
 
 `StoryGuide` turns the party and the facts of the world into one hint for the next
 step: what to do, and where. It shows for six seconds when it changes, and in the
@@ -567,6 +568,8 @@ the town and the pool and thanks the party; then play goes on.
 
 ```sh
 godot --headless --path . --script tests/test_menus.gd
+godot --headless --path . --script tests/test_packs.gd           # changes from a file, and files that deceive
+godot --headless --path . --script tests/test_packs_menu.gd
 godot --headless --path . --script tests/test_story_guide.gd
 godot --headless --path . --script tests/test_closing.gd
 godot --headless --path . --script tests/test_handheld.gd        # letters, focus and settings at 1280 x 800
