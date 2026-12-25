@@ -36,7 +36,9 @@ may come to the caps first. The lanterns end that talk too. So while the questio
 not answered, the caps add one more line after the cost of the light: "It has asked you something. It
 will not be here to hear the answer." After the lanterns the journal closes the talk in ink: "It asked
 something. Nobody answered, and it is gone." No stone comes up, and nothing leads back to it. Whoever
-chose the light before it asked anything finds no question in the journal at all. An answer given
+chose the light before it asked anything finds no question in the journal at all, and whoever never
+listened to it at all finds its name there in ink, and only that it went into the dark and showed
+nobody anything. An answer given
 before stays, and so does its stone. Leaving the Hollow to it, or gathering while it sleeps, changes
 nothing about the talk: it still asks. Nothing else in the game needs the answer or the stone.
 

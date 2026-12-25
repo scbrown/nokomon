@@ -45,6 +45,8 @@ const _NOT_HEARD := "Nobody has listened to this one yet."
 const _ASKED := "It has asked something, and it can wait."
 ## The lanterns drove it away while its question was open. The talk is closed for good.
 const UNANSWERED := "It asked something. Nobody answered, and it is gone."
+## The lanterns came before anybody had listened to it.
+const _GONE_UNHEARD := "It went into the dark past the spring, and showed nobody anything."
 ## The lanterns came before it asked anything.
 const _GONE := "It showed where the water could go. Then it went into the dark past the spring."
 const _ANSWERED: Dictionary[String, String] = {
@@ -166,6 +168,11 @@ static func heard(who: StringName, facts: WorldState) -> Array[StringName]:
 	return result
 
 
+## Whether its page in the journal has its name, or only a question mark.
+static func is_known(who: StringName, facts: WorldState) -> bool:
+	return not heard(who, facts).is_empty() or (who == ANTLERMOTH and is_gone(facts))
+
+
 static func has_heard_any(facts: WorldState) -> bool:
 	return ALL.any(func(who: StringName) -> bool: return not heard(who, facts).is_empty())
 
@@ -174,8 +181,8 @@ static func has_heard_any(facts: WorldState) -> bool:
 static func is_understood(who: StringName, facts: WorldState) -> bool:
 	match who:
 		ANTLERMOTH:
-			# An answer, or a question that nobody can answer any more: either is for good.
-			return not answer(facts).is_empty() or (is_gone(facts) and was_asked(facts))
+			# An answer, or a talk that nobody can have any more: either is for good.
+			return not answer(facts).is_empty() or is_gone(facts)
 		HODMADROSS:
 			return is_line_found(facts)
 	return bool(facts.get_fact(RowWalk.WALKED))
@@ -183,14 +190,17 @@ static func is_understood(who: StringName, facts: WorldState) -> bool:
 
 ## For the journal. It never tells what a talk means before the player has shown that they know.
 static func line(who: StringName, facts: WorldState) -> String:
+	# Gone before anybody answered it: closed for good, heard or not. Nothing sends anybody to it.
+	if who == ANTLERMOTH and is_gone(facts) and answer(facts).is_empty():
+		if was_asked(facts):
+			return UNANSWERED
+		return _GONE_UNHEARD if heard(who, facts).is_empty() else _GONE
 	if heard(who, facts).is_empty():
 		return _NOT_HEARD
 	match who:
 		ANTLERMOTH:
 			if not answer(facts).is_empty():
 				return _ANSWERED[answer(facts)]
-			if is_gone(facts):
-				return UNANSWERED if was_asked(facts) else _GONE
 			return "It has shown where the water could go." if WaterDecision.made(facts) == WaterDecision.UNDECIDED else _ASKED
 		HODMADROSS:
 			if is_understood(who, facts):

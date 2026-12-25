@@ -16,6 +16,8 @@ const OLD_SAVE := "res://tests/fixtures/old_saves/ef2a50cc/farms_done.json"
 const ASKED := "asked"
 const NOT_ASKED := "not asked"
 const ANSWERED := "answered"
+## The listening lesson was learned, but nobody ever listened to Antlermoth itself.
+const NEVER_HEARD := "never heard"
 ## Where the player would stand to listen to it.
 const BESIDE_IT := Guardian.ASIDE + Vector2(0, 60)
 
@@ -52,6 +54,7 @@ func _run() -> void:
 	await _test_talk(HollowDecision.LIGHT, ASKED)
 	await _test_talk(HollowDecision.LIGHT, NOT_ASKED)
 	await _test_talk(HollowDecision.LIGHT, ANSWERED)
+	await _test_talk(HollowDecision.LIGHT, NEVER_HEARD)
 	await _test_talk(HollowDecision.LEFT, ASKED)
 	await _test_talk(HollowDecision.SLEEP, ASKED)
 	await _test_old_save()
@@ -268,6 +271,8 @@ func _test_talk(goes: String, talk: String) -> void:
 		ANSWERED:
 			OldTalk.note_heard(OldTalk.ANTLERMOTH, facts, OldTalk.pictures(OldTalk.ANTLERMOTH, main.session))
 			OldTalk.keep_answer(facts, &"both")
+		NEVER_HEARD:
+			pass
 	for fact: StringName in [HollowDecision.GATHERER_HEARD, HollowDecision.DOCTOR_HEARD, HollowDecision.CROWN_SEEN]:
 		facts.set_fact(fact, true)
 	main.session.save()
@@ -321,6 +326,12 @@ func _test_what_is_left(goes: String, talk: String, line_before: String, label: 
 		ANSWERED:
 			_expect(line == line_before and OldTalk.answer(facts) == "both", "%s: the answer is kept: %s" % [label, line])
 			_expect(listening._stone.visible, "%s: and so is the stone" % label)
+		NEVER_HEARD:
+			# Nothing in the journal may still send the player to a creature that is gone.
+			_expect(line != line_before and not line.contains("asked") and not line.contains("listen"), "%s: the journal sends nobody to it: %s" % [label, line])
+			_expect(OldTalk.is_known(OldTalk.ANTLERMOTH, facts), "%s: its page has its name, not a question mark" % label)
+			_expect(OldTalk.is_understood(OldTalk.ANTLERMOTH, facts), "%s: in ink, for good" % label)
+			_expect(OldTalk.heard(OldTalk.ANTLERMOTH, facts).is_empty() and not listening._stone.visible, "%s: nothing heard, and no stone" % label)
 
 
 # --- An older game ----------------------------------------------------------------
