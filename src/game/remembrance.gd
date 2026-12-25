@@ -367,7 +367,10 @@ const MEMORIES: Dictionary[StringName, Array] = {
 			"id": "log", "if": ["log_broken"], "unless": ["log_tended"], "act": Act.SILENT,
 			"calls": "The milliner bends low over the table.",
 			"silence": "The milliner threads a needle that has a thread in it already.",
-			"words": ["I once sewed whole birds onto hats, so I will not preach about a log. But I came past it, and I know what grew there. Moss likes shade, and a little water."],
+			"words": [
+				"I once sewed whole birds onto hats, so I will not preach about a log. But I came past it, and I know what grew there.",
+				"Moss likes shade, and a little water. I am only talking to my needle.",
+			],
 			"page": "I know what grew there.",
 		},
 		{
