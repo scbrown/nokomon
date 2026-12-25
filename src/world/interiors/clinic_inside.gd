@@ -96,7 +96,12 @@ const BED_REACH := Rect2(106, 206, 34, 40)
 const SHELTER_REACH := Rect2(30, 0, 80, 34)
 ## Beside the two heaps of straw.
 const STRAW_REACH: Array[Rect2] = [Rect2(168, 36, 56, 42), Rect2(92, 82, 56, 42)]
-## Where the mark hangs over them.
+## Where the mark hangs over them, and over the turned-back bed and the doors seen from
+## inside.
+const BED_MARK := Vector2(90, 186)
+const FRONT_DOOR_MARK := Vector2(176, 290)
+const BACK_DOOR_MARK := Vector2(302, 176)
+const BACK_STEP_MARK := Vector2(303, 116)
 const SHELTER_MARK := Vector2(70, -34)
 const STRAW_MARKS: Array[Vector2] = [Vector2(196, 34), Vector2(120, 80)]
 ## The room that each one takes who lies down in the sanctuary, and the rows and

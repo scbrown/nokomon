@@ -134,6 +134,10 @@ func _is_load_known(part: StringName) -> bool:
 	return facts.get_fact(PathDecision.LANE_IDEA) and (facts.get_fact(part) or PathDecision.made(facts) == PathDecision.UNDECIDED)
 
 
+func is_busy() -> bool:
+	return _is_busy
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_busy:
 		return true

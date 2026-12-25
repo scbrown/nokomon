@@ -71,6 +71,10 @@ func _is_at_town_sign(player_position: Vector2) -> bool:
 	return away <= REACH and not world.get_node("TownWater").has_somebody_nearer(player_position, away)
 
 
+func is_busy() -> bool:
+	return _is_fading
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_fading:
 		return true

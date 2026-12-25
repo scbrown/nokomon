@@ -162,6 +162,11 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return mark
 
 
+## Each of the people answers for themselves; the note on the door is the feature itself.
+func answerer(player_position: Vector2) -> StringName:
+	return _folk.nearest(player_position, REACH)
+
+
 ## Whoever is inside comes to the door.
 func interact(player_position: Vector2) -> bool:
 	var id := _folk.nearest(player_position, REACH)

@@ -190,6 +190,10 @@ func answers_from(player_position: Vector2, place: Vector2, mark: Vector2) -> Ve
 	return super(player_position, place, mark)
 
 
+func is_busy() -> bool:
+	return _is_busy
+
+
 func interact(player_position: Vector2) -> bool:
 	if _is_busy:
 		return true

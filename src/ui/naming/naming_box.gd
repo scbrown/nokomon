@@ -35,8 +35,9 @@ var _letters: Array[Button] = []
 var _done: Button
 ## Which way the stick was last pushed.
 var _stick := Vector2i.ZERO
-## Seconds until it takes a confirming key, see HeldKeys.
+## Seconds until it takes a confirming key, and since it opened, see HeldKeys.
 var _settling := 0.0
+var _open_for := 0.0
 
 
 func _ready() -> void:
@@ -56,6 +57,7 @@ func ask(question: String, suggestion := "", portrait: Texture2D = null) -> Stri
 	_untouched = not _name.is_empty()
 	_stick = _stick_direction()
 	_settling = HeldKeys.SETTLE_SECONDS
+	_open_for = 0.0
 	HeldKeys.let_go_first()
 	_show_name()
 	show()
@@ -67,6 +69,7 @@ func ask(question: String, suggestion := "", portrait: Texture2D = null) -> Stri
 
 func _process(delta: float) -> void:
 	_settling = maxf(0.0, _settling - delta)
+	_open_for += delta
 
 
 func _type(text: String) -> void:
@@ -114,7 +117,7 @@ func _show_name(warning := "") -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if _settling > 0.0 and (HeldKeys.is_confirming(event) or HeldKeys.is_tap(event)):
+	if HeldKeys.is_too_early(event, _settling, _open_for):
 		# Only a press after a pause is meant for what is shown now: pressing on waits longer.
 		_settling = HeldKeys.SETTLE_SECONDS
 		HeldKeys.let_go_first()

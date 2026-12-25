@@ -85,6 +85,26 @@ func _run() -> void:
 		await _key(KEY_ENTER)
 		_expect(_given == "Wick", "%s on: then it is kept: %s" % [way, _given])
 
+	# A press every 0.2 seconds, as by a gamepad that presses by itself, writes nothing for
+	# about three seconds, and is not kept out for good: then the next new press counts.
+	_given = ""
+	_wait_for_name("Wick")
+	await _settle()
+	var opened := Engine.get_process_frames()
+	var through := -1.0
+	var pressed_for := 0.0
+	while through < 0.0 and pressed_for < 6.0:
+		pressed_for = (Engine.get_process_frames() - opened) / 60.0
+		_send_key(KEY_F, "f", true)
+		_send_key(KEY_F, "f", false)
+		await _settle()
+		if _box._name != "Wick":
+			through = pressed_for
+		await create_timer(0.2).timeout
+	_expect(through >= HeldKeys.PRESSING_ON_SECONDS - 0.25, "pressing on writes no letter before about three seconds: %s" % through)
+	_expect(through > 0.0 and through <= HeldKeys.PRESSING_ON_SECONDS + 0.5, "and then a new press gets through: %s" % through)
+	await _key(KEY_ENTER)
+
 	# Letters picked with the arrow keys: from Done up to the last row.
 	await _ask("")
 	await _key(KEY_UP)

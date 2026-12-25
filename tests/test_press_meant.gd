@@ -3,12 +3,17 @@ extends SceneTree
 ## creatures alike, and of two about as near the one the player looks at; the mark hangs
 ## over that one. The press after the last line of a talk does not begin it again, while
 ## somebody else answers at once. At the pool the snag in turn answers before the reeds and
-## the stones beside it.
+## the stones beside it. Whoever has the mark answers, and nobody else: not when the marked one
+## says no, and not somebody without a mark. Who has just talked is known by who they are, not
+## by where their mark hangs.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Pool := preload("res://src/world/features/pool.gd")
+const MadeUp := preload("res://tests/fixtures/made_up_answerer.gd")
 const CORIN := Vector2(1014, 501)
 const SPEAKER := "Corin Vale"
+## Out in the forest, where nobody else stands.
+const QUIET := Vector2(1500, 300)
 
 var failures := 0
 var main: Main
@@ -33,6 +38,12 @@ func _run() -> void:
 	main.free()
 	await _start()
 	await _test_same_talk()
+	main.free()
+	await _start()
+	await _test_only_the_marked()
+	main.free()
+	await _start()
+	await _test_known_by_who()
 	main.free()
 	for stage in Pool.SNAGS.size():
 		DirAccess.remove_absolute(_path)
@@ -95,6 +106,82 @@ func _test_same_talk() -> void:
 	_expect(not _is_corin_talking() and (main.dialogue.visible or main.battle.visible), "and answers at once")
 
 
+## The marked one says no: then nobody else answers that press, neither Corin, who has just
+## talked, nor somebody beside him without a mark. Nor does anybody without a mark answer where
+## nobody has one.
+func _test_only_the_marked() -> void:
+	world.place_player(CORIN + Vector2(40, 0))
+	world.player.face("left")
+	await _frames(2)
+	await _press(KEY_F)
+	_expect(_is_corin_talking(), "Corin speaks")
+	await _talk()
+	var says_no := _made_up({&"no": world.player.position + Vector2(0, 8)})
+	says_no.takes = false
+	var unmarked := _made_up({})
+	await _frames(2)
+	_expect(world.mark_place() == WorldArt.over_person(says_no.people[&"no"]), "the mark is over the one who says no: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(says_no.asked == 1, "the marked one is asked: %d" % says_no.asked)
+	_expect(not main.dialogue.visible and not main.battle.visible, "and when it says no, nobody else answers: Corin %s" % _is_corin_talking())
+	_expect(unmarked.asked == 0, "nobody without a mark is asked: %d" % unmarked.asked)
+	_forget(says_no)
+	# Where nobody has a mark.
+	world.place_player(QUIET)
+	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
+	var mark := world.mark_place()
+	await _press(KEY_F)
+	_expect(unmarked.asked == 0, "where %s has the mark, nobody without one is asked: %d" % [mark, unmarked.asked])
+	_forget(unmarked)
+
+
+## Somebody who walks on while the talk closes does not begin it again, nor does one who
+## answers last and follows the player; and the one beside them in the same feature answers
+## at once.
+func _test_known_by_who() -> void:
+	world.place_player(QUIET)
+	world.player.face("down")
+	var walker := _made_up({&"walker": QUIET + Vector2(0, 10)})
+	await _frames(2)
+	await _press(KEY_F)
+	_expect(walker.talked == [&"walker"], "the walker speaks: %s" % [walker.talked])
+	await _talk()
+	walker.people[&"walker"] += Vector2(12, 0)
+	await _frames(2)
+	_expect(world.mark_place() == WorldFeature.NOBODY, "when the walker has walked on, there is no mark over them: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(walker.talked.size() == 1 and not main.dialogue.visible, "and the press does not begin the talk again: %s" % [walker.talked])
+	_expect(main.notice.text != Main.NOTHING_NEAR, "nor tells of nobody near")
+	# A neighbour of the same feature, a little ahead.
+	walker.people[&"neighbour"] = QUIET + world.player.ahead() * ExplorationWorld.REACHES[-1]
+	await _frames(2)
+	_expect(world.mark_place() == WorldArt.over_person(walker.people[&"neighbour"]), "the neighbour has the mark at once: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(walker.talked == [&"walker", &"neighbour"], "and answers at once: %s" % [walker.talked])
+	await _talk()
+	_forget(walker)
+	# Somebody who answers last and follows.
+	world.place_player(QUIET + Vector2(0, 60))
+	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
+	var follower := _made_up({&"follower": world.player.position + Vector2(-20, 0)})
+	follower.last = true
+	await _frames(2)
+	if world.mark_place() != WorldArt.over_person(follower.people[&"follower"]):
+		_expect(false, "the follower has the mark where nobody else has: %s" % world.mark_place())
+		return
+	await _press(KEY_F)
+	_expect(follower.talked == [&"follower"], "the follower speaks: %s" % [follower.talked])
+	await _talk()
+	follower.people[&"follower"] += Vector2(0, 5)
+	await _frames(2)
+	_expect(world.mark_place() == WorldFeature.NOBODY, "when it has followed a little, there is no mark over it: %s" % world.mark_place())
+	await _press(KEY_F)
+	_expect(follower.talked.size() == 1 and not main.dialogue.visible, "and the press does not begin the talk again: %s" % [follower.talked])
+	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
+	_expect(world.mark_place() == WorldArt.over_person(follower.people[&"follower"]), "a moment later it has the mark again")
+	_forget(follower)
+
+
 ## From every bank from which the snag in turn is within reach, it answers, not the reeds
 ## and not the stones.
 func _test_pool(stage: int) -> void:
@@ -142,6 +229,24 @@ func _start(snags := 0) -> void:
 	world._wild.set_physics_process(false)
 	moss = world.creature_named("Mossling")
 	(moss.behavior_rules as CuriousBehavior).is_left_be = true
+
+
+## Somebody made up who stands at these places, asked after every feature of the game.
+func _made_up(people: Dictionary[StringName, Vector2]) -> MadeUp:
+	var made_up: MadeUp = MadeUp.new()
+	made_up.name = "MadeUp%d" % world._features.size()
+	made_up.people = people
+	made_up.session = main.session
+	made_up.world = world
+	made_up.dialogue = main.dialogue
+	world._features.append(made_up)
+	world.add_child(made_up)
+	return made_up
+
+
+func _forget(made_up: MadeUp) -> void:
+	world._features.erase(made_up)
+	made_up.queue_free()
 
 
 func _put_moss(feet: Vector2) -> void:

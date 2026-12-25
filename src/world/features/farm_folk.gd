@@ -160,6 +160,11 @@ func mark_over(player_position: Vector2) -> Vector2:
 	return _folk.mark_over(player_position, REACH)
 
 
+## Each of the people answers for themselves.
+func answerer(player_position: Vector2) -> StringName:
+	return _folk.nearest(player_position, REACH)
+
+
 func interact(player_position: Vector2) -> bool:
 	var id := _folk.nearest(player_position, REACH)
 	if id.is_empty():

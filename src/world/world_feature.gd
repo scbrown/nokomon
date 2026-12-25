@@ -53,6 +53,20 @@ func answers_from(_player_position: Vector2, _place: Vector2, mark: Vector2) -> 
 	return mark - WorldArt.over_person(Vector2.ZERO)
 
 
+## Which one of this feature answers at `place`, where one feature holds several who talk,
+## such as the people of the farms. Whoever has just talked is known by it and keeps quiet for
+## a moment, while a neighbour in the same feature still answers at once. Empty means the
+## feature itself.
+func answerer(_place: Vector2) -> StringName:
+	return &""
+
+
+## True while this feature is in the middle of something, such as a fade through a door, and
+## takes every press that nobody with a mark takes. It has no mark meanwhile.
+func is_busy() -> bool:
+	return false
+
+
 ## True for somebody who may stand within reach of another feature, and is meant then.
 func answers_first() -> bool:
 	return false

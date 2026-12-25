@@ -14,6 +14,9 @@ const MOUSE := &"mouse"
 ## that must not be made in passing, take no confirming key and no tap for so long after
 ## they have opened, and for so long again after each press that came too early.
 const SETTLE_SECONDS := 0.4
+## Nobody is kept out for good, not by a gamepad that presses by itself nor by very fast taps:
+## once a box has been open for so long, the next new press counts, pause or not.
+const PRESSING_ON_SECONDS := 3.0
 
 ## Physical keys pressed since something opened last.
 static var _fresh: Dictionary[int, bool] = {}
@@ -45,6 +48,13 @@ static func is_tap(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	return event is InputEventScreenTouch and event.pressed
+
+
+## Whether a box that still settles for `settling` seconds, and has been open for `open_for`,
+## lets this press go by: a confirming key or a tap that came too early. Then the box waits
+## SETTLE_SECONDS again.
+static func is_too_early(event: InputEvent, settling: float, open_for: float) -> bool:
+	return settling > 0.0 and open_for < PRESSING_ON_SECONDS and (is_confirming(event) or is_tap(event))
 
 
 static func is_mouse_held() -> bool:

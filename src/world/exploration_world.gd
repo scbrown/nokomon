@@ -70,19 +70,21 @@ var _creatures: Array[VisibleCreature]:
 		return _wild.creatures
 var _features: Array[WorldFeature] = []
 var _scenery := WorldScenery.new()
-## Who answered the key last, and where the mark hung over them.
+## Who answered the key last: a feature or a creature, and of the feature which one.
 var _talked_with: Object
-var _talked_mark := WorldFeature.NOBODY
+var _talked_id := &""
 ## Seconds until they answer again, and where the player stood when the talk was over.
 var _talked_left := 0.0
 var _talked_at := Vector2.INF
 
 
-## Somebody who would take the interact key: a feature or a wild creature, the place it was
-## asked for, the mark over it and where it stands.
+## Somebody who would take the interact key: a feature or a wild creature, which one of the
+## feature (see WorldFeature.answerer()), the place it was asked for, the mark over it and
+## where it stands. Without `who` nobody answers, because whoever has just talked keeps quiet.
 class Answer:
 	extends RefCounted
 	var who: Object
+	var id: StringName
 	var place: Vector2
 	var mark: Vector2
 	var at: Vector2
@@ -167,77 +169,84 @@ func who_talks() -> Array[Rect2]:
 	return bodies
 
 
+## The interact key was pressed. Whoever has the mark answers, and nobody else: the same
+## _answer() decides for both. Without a mark only a feature in the middle of something takes
+## the key (WorldFeature.is_busy()), so that the press does not tell of nobody near.
 func try_interact() -> bool:
-	var answer := _answer(false)
-	if answer != null:
-		_talked_with = answer.who
-		_talked_mark = answer.mark
-		_talked_left = 0.0
-		if answer.who is VisibleCreature:
-			meet(answer.who)
-			return true
-		if (answer.who as WorldFeature).interact(answer.place):
-			return true
-	# Whoever has just talked keeps the key for a moment, so that nobody behind them takes it.
-	if _rests(_talked_with, _talked_mark):
+	var answer := _answer()
+	if answer == null:
+		return _features.any(func(feature: WorldFeature) -> bool: return feature.is_busy())
+	if answer.who == null:
+		# Whoever has just talked keeps the key for a moment, so that nobody behind them takes it.
 		return true
-	for reach in REACHES:
-		var place := player.position + player.ahead() * reach
-		if _in_turn().any(func(feature: WorldFeature) -> bool: return feature.interact(place)) or _wild.try_interact(place):
-			return true
-	var last := _answer()
-	if last != null:
-		_talked_with = last.who
-		_talked_mark = last.mark
+	var took := true
+	if answer.who is VisibleCreature:
+		meet(answer.who)
+	else:
+		took = (answer.who as WorldFeature).interact(answer.place)
+	if took:
+		_talked_with = answer.who
+		_talked_id = answer.id
 		_talked_left = 0.0
-		return (last.who as WorldFeature).interact(last.place)
-	return false
+	return took
 
 
 ## Where the mark hangs over whoever would answer the interact key now, or
 ## WorldFeature.NOBODY. It is the one try_interact() asks.
 func mark_place() -> Vector2:
-	var answer := _answer(false)
-	if answer == null and not _rests(_talked_with, _talked_mark):
-		answer = _answer()
+	var answer := _answer()
 	return answer.mark if answer != null else WorldFeature.NOBODY
 
 
 ## Whoever answers the key now, or null: the nearest of all, features and creatures alike.
 ## Of two about equally near, the one the player looks at. Those who answer last are asked
-## only when nobody else answers, and whoever has just talked is left out for a moment.
-## Without `with_last` those who answer last are not asked at all.
-func _answer(with_last := true) -> Answer:
+## only when nobody else answers. Whoever has just talked is left out for a moment, and
+## while they would have answered, those who answer last are not asked either: then the
+## answer has nobody in it.
+func _answer() -> Answer:
 	var in_turn := _in_turn(Rect2(player.position, Vector2.ZERO).grow(REACHES[-1] + 1.0))
 	var creatures := _wild.close_to(player.position, REACHES[-1])
 	var found: Array[Answer] = []
+	var rests := false
 	for reach in REACHES:
 		var place := player.position + player.ahead() * reach
 		for feature in in_turn:
 			var mark := feature.mark_over(place)
 			if mark != WorldFeature.NOBODY:
-				_add_answer(found, feature, place, mark, feature.answers_from(player.position, place, mark))
+				rests = _add_answer(found, feature, feature.answerer(place), place, mark, feature.answers_from(player.position, place, mark)) or rests
 		var creature := _wild.who_answers(place, creatures)
 		if creature != null:
-			_add_answer(found, creature, place, creature.mark_place(), creature.feet())
-	if found.is_empty() and with_last:
+			rests = _add_answer(found, creature, &"", place, creature.mark_place(), creature.feet()) or rests
+	if found.is_empty() and not rests:
 		for feature in _features:
 			var mark := feature.mark_over(player.position) if feature.answers_last() else WorldFeature.NOBODY
 			if mark != WorldFeature.NOBODY:
-				_add_answer(found, feature, player.position, mark, player.position)
+				rests = _add_answer(found, feature, feature.answerer(player.position), player.position, mark, player.position) or rests
+	if found.is_empty() and rests:
+		var quiet := Answer.new()
+		quiet.mark = WorldFeature.NOBODY
+		return quiet
 	return _nearest(found, player.position, player.ahead())
 
 
-## Each one once, where they are first asked, and not whoever has just talked.
-func _add_answer(found: Array[Answer], who: Object, place: Vector2, mark: Vector2, at: Vector2) -> void:
-	if _rests(who, mark) or found.any(func(other: Answer) -> bool: return other.who == who and other.mark == mark):
-		return
+## Each one under each mark once, where they are first asked, and not whoever has just
+## talked: one feature may have a mark for each thing in it, such as the reeds and the snag
+## of the pool. True when
+## this one was left out because they have just talked.
+func _add_answer(found: Array[Answer], who: Object, id: StringName, place: Vector2, mark: Vector2, at: Vector2) -> bool:
+	if _rests(who, id):
+		return true
+	for other in found:
+		if other.who == who and other.id == id and other.mark == mark:
+			return false
 	var answer := Answer.new()
 	answer.who = who
+	answer.id = id
 	answer.place = place
 	answer.mark = mark
 	answer.at = at
 	found.append(answer)
+	return false
 
 
 ## The nearest, or of those about as near as that one the one most straight ahead. The
@@ -259,13 +268,12 @@ static func _nearest(found: Array[Answer], from: Vector2, ahead: Vector2) -> Ans
 	return best
 
 
-## Whether whoever has this mark has just talked, and the player has not moved since.
-func _rests(who: Object, mark: Vector2) -> bool:
-	if who == null or not is_instance_valid(_talked_with) or who != _talked_with or _talked_left <= 0.0:
+## Whether this one has just talked, and the player has not moved since. They are known by
+## who they are, not by where their mark hangs, which moves when they walk.
+func _rests(who: Object, id: StringName) -> bool:
+	if _talked_left <= 0.0 or not is_instance_valid(_talked_with) or who != _talked_with or id != _talked_id:
 		return false
-	if player.position.distance_to(_talked_at) > STEP:
-		return false
-	return who is VisibleCreature or mark.distance_to(_talked_mark) < 1.0
+	return player.position.distance_to(_talked_at) <= STEP
 
 
 func _end_talk() -> void:

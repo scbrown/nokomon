@@ -141,6 +141,8 @@ func mark_over(player_position: Vector2) -> Vector2:
 		ClinicInside.Area.ROOM:
 			if ClinicInside.is_in(player_position, ClinicInside.DOCTOR_REACH):
 				return WorldArt.over_person(ClinicInside.at(ClinicInside.DOCTOR))
+			if ClinicInside.is_in(player_position, ClinicInside.BED_REACH):
+				return ClinicInside.at(ClinicInside.BED_MARK)
 		ClinicInside.Area.SANCTUARY:
 			var guest := inside.guest_near(player_position)
 			if guest != null:
@@ -153,12 +155,18 @@ func mark_over(player_position: Vector2) -> Vector2:
 		_:
 			if player_position.distance_to(DOOR) <= REACH:
 				return DOOR + DOOR_MARK
-	return NOBODY
+	# The doors from the inside, as interact() goes through them.
+	var way := _way_at(player_position)
+	return NOBODY if way.is_empty() else way.mark
 
 
 ## The place ahead of the player may be in the next room.
 func _is_through_wall(place: Vector2) -> bool:
 	return ClinicInside.area_at(place) != ClinicInside.area_at(world.player.position)
+
+
+func is_busy() -> bool:
+	return _is_fading
 
 
 func interact(player_position: Vector2) -> bool:
@@ -208,17 +216,17 @@ func _physics_process(delta: float) -> void:
 		_go(way)
 
 
-## The door the player stands at: which way to walk through it, where it leads and
-## which way they look then. Empty when there is none.
+## The door the player stands at: which way to walk through it, where it leads, which
+## way they look then and where its mark hangs. Empty when there is none.
 func _way_at(place: Vector2) -> Dictionary:
 	if DOORWAY.has_point(place):
-		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_FRONT_DOOR), "facing": "up"}
+		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_FRONT_DOOR), "facing": "up", "mark": DOOR + DOOR_MARK}
 	if ClinicInside.is_in(place, ClinicInside.FRONT_MAT):
-		return {"walk": Vector2.DOWN, "to": DOOR, "facing": "down"}
+		return {"walk": Vector2.DOWN, "to": DOOR, "facing": "down", "mark": ClinicInside.at(ClinicInside.FRONT_DOOR_MARK)}
 	if ClinicInside.is_in(place, ClinicInside.BACK_DOORWAY):
-		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_BACK_STEP), "facing": "up"}
+		return {"walk": Vector2.UP, "to": ClinicInside.at(ClinicInside.BY_BACK_STEP), "facing": "up", "mark": ClinicInside.at(ClinicInside.BACK_DOOR_MARK)}
 	if ClinicInside.is_in(place, ClinicInside.BACK_STEP):
-		return {"walk": Vector2.DOWN, "to": ClinicInside.at(ClinicInside.BY_BACK_DOOR), "facing": "down"}
+		return {"walk": Vector2.DOWN, "to": ClinicInside.at(ClinicInside.BY_BACK_DOOR), "facing": "down", "mark": ClinicInside.at(ClinicInside.BACK_STEP_MARK)}
 	return {}
 
 
