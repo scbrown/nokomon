@@ -137,6 +137,33 @@ tests run after each.
 **How many** depends on the computer. The workshop measures what a game takes and opens no more than fit: the
 number of games that run is a setting, the others wait in a line. Rooms without a game cost almost nothing.
 
+## What an agent knows
+
+An agent that has never seen the game must find "the hat of the porter" at once. So the workshop holds what there is to know
+about the project as a graph in [Quipu](https://github.com/intigraph/quipu), and hands it on as a **pendant**: one bundle that any agent
+can load, offline too.
+
+| In it | From |
+| --- | --- |
+| creatures, moves, traits, items, encounters, decisions, with their values | `src/data/` |
+| which picture, sound, script and test belongs to what, and who uses whom | references in the project |
+| which Pixelsrc file and region draws a picture | `art/pxl/`, `pxl.toml` |
+| rules, names, reasons and what is settled | the book and `VISION.md`, each with its place in the file |
+| ready questions: "what draws this", "what changes with it", "which test holds this" | written for this project |
+
+A first try took the data and the references of the scripts: 2,767 facts, loaded in 8 seconds, and a question is answered in 26 to 40
+milliseconds. The commands `find` and `ask` use it. It is made from the project and never edited by hand, so it cannot
+disagree with it: the workshop makes it anew for the files that change.
+
+**What the workshop remembers** goes there as well: each change that was asked for, the picture it changed, whether it was
+kept or dropped and why, and the wishes. So the next agent knows that the ears were too long once before. The words that somebody
+spoke stay in the workshop and go into no bundle. The open changes themselves stay files and commits, because they
+have to be exact and must be undone one by one.
+
+**The save of a player stays a small file.** Measured: 4.5 kB, written in about a millisecond, at every step that matters. In the
+graph the same save took 159 milliseconds through the command, and the reader for the browser would nearly double what a player has to download. But
+the workshop can read a save into the graph for a moment, to answer questions such as "which decisions led here".
+
 ## Packs: changes that others can play
 
 Not every good idea belongs in the game itself. Somebody makes a snowed-in Brassleaf, or gives all creatures hats: that is
@@ -228,7 +255,8 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 6. **Isolated workshops:** `open`, `bring`, `show`, `play`, and many agents at once.
 7. **With an agent of your own:** `start`, and a guide that a stranger can follow.
 8. **Packs:** `pack`, and the list in the settings.
-9. **The rest:** code, sounds, places, `go`, `compare`, `find`.
+9. **What an agent knows:** the pendant, `find` and `ask`. It needs none of the others and can come at any time.
+10. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
 It is done when a person on a phone says something about a creature, sees the change within a
 minute, says "keep it", and finds it on the page of the game later without anybody having done anything by hand.
