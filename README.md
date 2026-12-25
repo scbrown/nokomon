@@ -79,7 +79,8 @@ tools/knowledge/nokomon-know ask what-draws porter            # needs quipu
 It also speaks MCP, for Claude Code, Codex and others. [What one can ask](tools/knowledge/README.md)
 
 With the **live workshop** an agent changes the game while you play it: say that Mossling's leaves are too
-small, and they grow in front of you. [Changing the game while it runs](https://scbrown.github.io/nokomon/book/making/live.html)
+small, and they grow in front of you. [Changing the game while it runs](https://scbrown.github.io/nokomon/book/making/live.html).
+**[With an agent of your own](https://scbrown.github.io/nokomon/book/making/own-agent.html)** goes through it step by step, also for somebody who has never programmed.
 
 ## Run it from the source
 
