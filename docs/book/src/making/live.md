@@ -98,29 +98,17 @@ checks, the main line, the pages. `drop` throws the branch away.
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own, copied from the other one at the first start.
 
-## Rooms: who may change what
+## Playing together
 
-Everybody plays in a room of their own: an own game, an own save, an own branch with its changes. What one
-person tries out never shows up in the game of another. The device code opens one room, and the room says what is allowed there:
+Whoever is let in has the same rights: pictures, data, words, sounds, code, `undo` and `keep`. There is one kind
+of player. What somebody says reaches the agent as they said it, with the picture and the state.
 
-| | Maker | Player | Child |
-| --- | --- | --- | --- |
-| Pictures, movement, numbers, words | yes | yes | yes |
-| Going to a place, hour, rain | yes | yes | yes |
-| Rules and behaviour in code | yes | no, it becomes a wish | no, it becomes a wish |
-| Commands with `/` | yes | no | no |
-| `keep` | opens a pull request | opens a pull request that a maker looks at | the same |
-| Generated voice of an outside service | if set | if set | never: the voice of the own computer or of the browser |
-| Filter before the agent sees the words, and before the answer goes back | no | no | yes |
+Two can play at the same time, each with a save of their own. They choose at the start whether they share
+their changes, so that both see what either of them asks for, or try things out apart, each on an own branch. The device code
+opens such a **room**.
 
-**A wish** is what cannot be done at once: too large, not allowed in this room, or nobody is there to
-answer. It is written down with the picture and the state, the player is told so, and it is never lost.
-Later they hear what became of it.
-
-**In the room of a child** a filter stands between the player and the agent, in both directions. It is a program
-that the household names in its settings: it gets the words and says yes or no. Without one, a room for a child does not open. Words that it holds back are
-not stored, not logged and not passed on, and the player gets a kind, fixed answer. The agent speaks about the game and nothing
-else, asks nothing about the person, and answers in short sentences.
+**A wish** is what cannot be done at once: too large, or no agent is there to answer. It is written down with the
+picture and the state, the player is told so, and it is never lost. Later they hear what became of it.
 
 ## With an agent of your own
 
@@ -188,7 +176,7 @@ A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a reso
 2. **Voice**, both ways.
 3. **Keep:** from a change to a pull request.
 4. **Pages by themselves.**
-5. **Rooms:** maker, player and child, the filter, and wishes.
+5. **Playing together:** rooms, shared changes, and wishes.
 6. **With an agent of your own:** `start`, and a guide that a stranger can follow.
 7. **The rest:** code, sounds, places, `go`, `compare`, `find`.
 
