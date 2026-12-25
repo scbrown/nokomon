@@ -4,13 +4,22 @@ extends SceneTree
 ## three answers what it changes in the Hollow, in Brassleaf, at the clinic, for the people and
 ## for Antlermoth. The sign of the answer in between fades, and costs more, until it is made
 ## again. All of it is still so after a restart, and a game saved by an older version is asked,
-## too, and loses nothing until it goes back.
+## too, and loses nothing until it goes back. The lanterns may end a talk with Antlermoth that is
+## still open: the player is told before, and the journal closes it; no other answer changes it.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const Caps := preload("res://src/world/features/hollow_caps.gd")
 const Guardian := preload("res://src/world/features/guardian.gd")
 const TOWN_PEOPLE: Array[String] = ["elder", "child", "porter"]
 const OLD_SAVE := "res://tests/fixtures/old_saves/ef2a50cc/farms_done.json"
+## How far the talk with Antlermoth had come when the caps were decided.
+const ASKED := "asked"
+const NOT_ASKED := "not asked"
+const ANSWERED := "answered"
+## The listening lesson was learned, but nobody ever listened to Antlermoth itself.
+const NEVER_HEARD := "never heard"
+## Where the player would stand to listen to it.
+const BESIDE_IT := Guardian.ASIDE + Vector2(0, 60)
 
 var failures := 0
 var main: Main
@@ -42,6 +51,12 @@ func _run() -> void:
 			await _test_sign()
 		await _test_restart(goes)
 		main.free()
+	await _test_talk(HollowDecision.LIGHT, ASKED)
+	await _test_talk(HollowDecision.LIGHT, NOT_ASKED)
+	await _test_talk(HollowDecision.LIGHT, ANSWERED)
+	await _test_talk(HollowDecision.LIGHT, NEVER_HEARD)
+	await _test_talk(HollowDecision.LEFT, ASKED)
+	await _test_talk(HollowDecision.SLEEP, ASKED)
 	await _test_old_save()
 	_folder = null
 	print("hollow decision: %d failure(s)" % failures)
@@ -234,6 +249,89 @@ func _test_restart(goes: String) -> void:
 	var now := _what_is_said()
 	for what: String in said:
 		_expect(now[what] == said[what], "'%s' after a restart: %s" % [goes, what])
+
+
+# --- The talk with Antlermoth ----------------------------------------------------
+
+
+## The caps are decided with the talk at `talk`: what the caps say before, and what is left of the
+## talk after, also after a restart.
+func _test_talk(goes: String, talk: String) -> void:
+	if FileAccess.file_exists(_path):
+		DirAccess.remove_absolute(_path)
+	await _start()
+	var facts := main.session.world_state
+	match talk:
+		ASKED:
+			# It asked, and the player showed it nothing yet.
+			OldTalk.note_heard(OldTalk.ANTLERMOTH, facts, OldTalk.pictures(OldTalk.ANTLERMOTH, main.session))
+		NOT_ASKED:
+			# Heard only before the water was given away, when it asks nothing.
+			OldTalk.note_heard(OldTalk.ANTLERMOTH, facts, [&"water_both", &"crown"] as Array[StringName])
+		ANSWERED:
+			OldTalk.note_heard(OldTalk.ANTLERMOTH, facts, OldTalk.pictures(OldTalk.ANTLERMOTH, main.session))
+			OldTalk.keep_answer(facts, &"both")
+		NEVER_HEARD:
+			pass
+	for fact: StringName in [HollowDecision.GATHERER_HEARD, HollowDecision.DOCTOR_HEARD, HollowDecision.CROWN_SEEN]:
+		facts.set_fact(fact, true)
+	main.session.save()
+	var label := "'%s' with the question %s" % [goes, talk]
+	var line_before := OldTalk.line(OldTalk.ANTLERMOTH, facts)
+	_expect((OldTalk.is_asked(facts)) == (talk == ASKED), "%s: the question is open only if it was asked and not answered" % label)
+	await _use_patch(false)
+	var explained := await _read_until_options()
+	var warned := Caps.UNANSWERED in explained
+	_expect(warned == (talk == ASKED), "%s: the caps say before that it will not hear the answer: %s" % [label, explained])
+	if warned:
+		_expect(explained.find(Caps.UNANSWERED) == explained.find(Caps.EXPLANATION[1]) + 1, "%s: right after what the light costs" % label)
+	await _choose(Caps.OPTIONS[goes])
+	await _choose(Caps.CONFIRM[goes][1])
+	await _seconds(1.0)
+	await _finish_talking()
+	_expect(HollowDecision.made(facts) == goes, "%s is decided" % label)
+	_test_what_is_left(goes, talk, line_before, label)
+	main.free()
+	await _start()
+	_expect(HollowDecision.made(main.session.world_state) == goes, "%s is still so after a restart" % label)
+	_test_what_is_left(goes, talk, line_before, label + " after a restart")
+	main.free()
+
+
+func _test_what_is_left(goes: String, talk: String, line_before: String, label: String) -> void:
+	var facts := main.session.world_state
+	var listening := main.world.get_node("Listening")
+	var line := OldTalk.line(OldTalk.ANTLERMOTH, facts)
+	var replies := OldTalk.replies(OldTalk.ANTLERMOTH, facts)
+	_expect(StoryGuide.step(main.session.party, facts) != StoryGuide.LISTEN, "%s: the guide does not lead to it" % label)
+	if goes != HollowDecision.LIGHT:
+		# Leaving the Hollow to it, or gathering while it sleeps, changes nothing about the talk.
+		_expect(line == line_before, "%s: the journal says what it said before: %s" % [label, line])
+		_expect(replies == OldTalk.REPLIES, "%s: it still asks" % label)
+		_expect(listening._who_is_at(BESIDE_IT) == OldTalk.ANTLERMOTH, "%s: and can be listened to" % label)
+		_expect(not listening._stone.visible, "%s: no stone before an answer" % label)
+		return
+	_expect(not line.contains("wait"), "%s: nothing says that it can wait: %s" % [label, line])
+	_expect(replies.is_empty(), "%s: nobody can answer it any more" % label)
+	_expect(listening._who_is_at(BESIDE_IT) == &"" and listening.mark_over(BESIDE_IT) == WorldFeature.NOBODY, "%s: no mark where it rested" % label)
+	match talk:
+		ASKED:
+			_expect(line == OldTalk.UNANSWERED, "%s: the journal closes the talk: %s" % [label, line])
+			_expect(OldTalk.is_understood(OldTalk.ANTLERMOTH, facts), "%s: in ink, for good" % label)
+			_expect(not OldTalk.is_asked(facts), "%s: no question is open" % label)
+			_expect(not listening._stone.visible, "%s: and no stone" % label)
+		NOT_ASKED:
+			_expect(not line.contains("asked") and line != line_before, "%s: the journal speaks of no question: %s" % [label, line])
+			_expect(not OldTalk.is_asked(facts) and not listening._stone.visible, "%s: and there is no stone" % label)
+		ANSWERED:
+			_expect(line == line_before and OldTalk.answer(facts) == "both", "%s: the answer is kept: %s" % [label, line])
+			_expect(listening._stone.visible, "%s: and so is the stone" % label)
+		NEVER_HEARD:
+			# Nothing in the journal may still send the player to a creature that is gone.
+			_expect(line != line_before and not line.contains("asked") and not line.contains("listen"), "%s: the journal sends nobody to it: %s" % [label, line])
+			_expect(OldTalk.is_known(OldTalk.ANTLERMOTH, facts), "%s: its page has its name, not a question mark" % label)
+			_expect(OldTalk.is_understood(OldTalk.ANTLERMOTH, facts), "%s: in ink, for good" % label)
+			_expect(OldTalk.heard(OldTalk.ANTLERMOTH, facts).is_empty() and not listening._stone.visible, "%s: nothing heard, and no stone" % label)
 
 
 # --- An older game ----------------------------------------------------------------

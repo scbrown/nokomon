@@ -17,7 +17,7 @@ It turns to ink once the player has *done* something that shows they understood.
 
 | Who | What it shows | What it is for |
 | --- | --- | --- |
-| Antlermoth | where the water went, its crown, snow, and an empty place under the spring. *After?* | **A question.** Who shall be there after it? People, creatures, both or nobody; or silence, and it asks again another time. The answer is kept for good, in the journal and on a stone that comes up beside its roots. Nothing else hangs on it, and nobody calls it right or wrong |
+| Antlermoth | where the water went, its crown, snow, and an empty place under the spring. *After?* | **A question.** Who shall be there after it? People, creatures, both or nobody; or silence, and it asks again another time. The answer is kept for good, in the journal and on a stone that comes up beside its roots. Only the lanterns at [the caps](hollow-caps.md) end the talk without one: the caps say so before, and then the journal says that nobody answered. Nothing else hangs on it, and nobody calls it right or wrong |
 | Hodmadross | five lines of its shell: a lake, hooves, walls, barley, and one that is still open. *Again.* | **An earlier decision looks different.** One of these years was like the player's own answer on the old path. Whoever points at it sees what came after it, finds what is left of it in the ground at the farms, and has the picture of that year on the page of the decision |
 | Drovewyrm | as a friend: a fern, four stones, a low sun, somebody ahead, and a row. *Ahead.* | **Something that can now be done:** the old row, below |
 

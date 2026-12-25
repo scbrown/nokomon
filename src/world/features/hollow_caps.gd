@@ -42,6 +42,8 @@ const EXPLANATION: PackedStringArray = [
 	"To gather only while it sleeps: {name} knows when its crown is down. A sign on the root, and half a basket. Somebody must come back to make the sign every few days, or the gatherer goes in alone.",
 	"Whatever is done here, a moth does not forget it. This is for good.",
 ]
+## After what the light costs, while Antlermoth's question is open.
+const UNANSWERED := "It has asked you something. It will not be here to hear the answer."
 const QUESTION := "What becomes of the caps in the Hollow?"
 const OPTIONS := {
 	HollowDecision.LIGHT: "Drive it away with light",
@@ -264,6 +266,14 @@ func _at_patch() -> void:
 		dialogue.say(PATCH_NAME, PATCH_LINES + PackedStringArray([_named(what_is_missing(facts))]))
 
 
+## Every price before the question. While Antlermoth's question is open, the light ends it too.
+static func explanation(facts: WorldState) -> PackedStringArray:
+	var lines := EXPLANATION.duplicate()
+	if OldTalk.is_asked(facts):
+		lines.insert(2, UNANSWERED)
+	return lines
+
+
 ## One line about whoever has not been heard yet, or about what the familiar cannot do yet.
 static func what_is_missing(facts: WorldState) -> String:
 	if not facts.get_fact(HollowDecision.GATHERER_HEARD):
@@ -284,7 +294,7 @@ func _see_crown() -> void:
 
 func _decide() -> void:
 	_is_busy = true
-	await dialogue.say(PATCH_NAME, _all_named(EXPLANATION))
+	await dialogue.say(PATCH_NAME, _all_named(explanation(session.world_state)))
 	var answers: Array[String] = HollowDecision.ANSWERS
 	var options := PackedStringArray(answers.map(func(answer: String) -> String: return OPTIONS[answer]))
 	options.append(LEAVE)

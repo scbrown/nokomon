@@ -47,7 +47,7 @@ down. Hear the gatherer and the doctor, then go to the caps with a familiar that
 | | Drive it away with light | Leave the Hollow to it | Gather only while it sleeps |
 | --- | --- | --- | --- |
 | The Hollow | lanterns, and the caps cut down | the caps grow, and its young sleep under them | half of the caps cut, a sign on the root |
-| Antlermoth | gone for good, and nobody listens to it again | stays | stays |
+| Antlermoth | gone for good, and nobody listens to it again; a question it asked stays unanswered | stays | stays |
 | The gatherer | a full basket | gone to the farms | half a basket |
 | The clinic and the lamps | caps every night | tallow | caps on the long nights only |
 
