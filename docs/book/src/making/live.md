@@ -180,6 +180,9 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 | `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | |
 | `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine |
 
+The sound of `say` is Ogg Vorbis, not Opus: `AudioStreamOggVorbis` plays it from its bytes. If it is empty, the game has
+the browser speak, or only shows the words. How speaking and listening work, and how well, is in `tools/live/README.md`.
+
 A value is written as in JSON; a color is `"#aabbcc"`, a vector `[x, y]`, a resource its path.
 
 ## In this order
