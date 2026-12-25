@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Adds the link to a finished build, from outside. The build itself is not changed.
+
+    files(project, ...)       the files that the game gets: name -> bytes
+    page(index_html, names)   for the web: a page that hands them to the engine
+    beside(folder, ...)       for a desktop: writes them beside a copy of the build
+
+The workshop uses the first two. From a shell, for a copy of the Linux build:
+
+    tools/live/game/add_to_build.py FOLDER ws://127.0.0.1:8765/live [CODE]
+
+live_sources.zip holds the code of the project as text, because a build has it only in a form
+that cannot be changed while the game runs. Take the project at the commit that was built, or
+with the changes that shall be there from the beginning. Whatever is in there runs in the game.
+"""
+
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[2]
+SOURCES = "live_sources.zip"
+OVERRIDE = "override.cfg"
+LINK = "live_link.gd"
+# Where the live game keeps its own save, beside the one of the ordinary game.
+USER_FOLDER = "Nokomon live"
+
+
+def sources(project=PROJECT):
+    """The text of every script, each with a note that leads the engine to it and not to
+    what the build has in its place."""
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as files:
+        for path in sorted((Path(project) / "src").rglob("*.gd")):
+            name = path.relative_to(project).as_posix()
+            files.writestr(name, path.read_bytes())
+            files.writestr(name + ".remap", f'[remap]\n\npath="res://{name}"\n')
+    return packed.getvalue()
+
+
+def autoloads(project=PROJECT):
+    """The game's own, as they stand in project.godot: [(name, value), ...]."""
+    text = (Path(project) / "project.godot").read_text(encoding="utf-8")
+    section = text.split("\n[autoload]\n", 1)[1].split("\n[", 1)[0]
+    return re.findall(r'^(\w+)=(".*")$', section, re.M)
+
+
+def override(project=PROJECT, code="", address="", commit="", folder="/"):
+    """The settings that add the link. It has to come before the autoloads of the game, so those
+    are taken away and added again after it."""
+    own = autoloads(project)
+    lines = ["[autoload]", *(f"{name}=null" for name, _ in own)]
+    lines.append(f"LiveLink={json.dumps('*' + folder + LINK)}")
+    lines += [f"{name}={value}" for name, value in own]
+    lines += [
+        "[live]", *(f"{name}={json.dumps(value)}" for name, value in (("address", address), ("code", code), ("commit", commit))),
+        "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(USER_FOLDER)}",
+        "[audio]", "driver/enable_input=true",
+        # So that an error says where in the game it came from.
+        "[debug]", "settings/gdscript/always_track_call_stacks=true",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def files(project=PROJECT, code="", address="", commit="", folder="/"):
+    """All that the game gets. `address` is that of the WebSocket; on a page nothing means the
+    page's own server, with the path /live. `folder` is where the files will be."""
+    added = {path.name: path.read_bytes() for path in sorted(HERE.glob("*.gd"))}
+    added[SOURCES] = sources(project)
+    added[OVERRIDE] = override(project, code, address, commit, folder).encode()
+    return added
+
+
+def page(index_html, names, prefix="/"):
+    """The index.html of the build, but the engine also gets the files with these names, which the
+    server has under `prefix`. On a phone the keyboard of the device comes up for the chat."""
+    start = "const engine = new Engine(GODOT_CONFIG);"
+    if index_html.count(start) != 1:
+        raise ValueError("this page does not start the engine as expected")
+    added = "".join(f"\nengine.preloadFile({json.dumps(prefix + name)}, {json.dumps('/' + name)});" for name in names)
+    return index_html.replace(start, start + added).replace('"experimentalVK":false', '"experimentalVK":true')
+
+
+def beside(folder, **settings):
+    """Write the files into a copy of a desktop build."""
+    folder = Path(folder).resolve()
+    if any((folder / name).exists() for name in (".git", "project.godot")):
+        raise ValueError("this is the project, not a copy of a build")
+    for name, content in files(folder=folder.as_posix() + "/", **settings).items():
+        (folder / name).write_bytes(content)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (3, 4):
+        sys.exit(__doc__)
+    beside(sys.argv[1], address=sys.argv[2], code=sys.argv[3] if len(sys.argv) > 3 else "")
