@@ -104,9 +104,9 @@ a button:
 
 ## Shaking and flashes
 
-**Shaking and Flashes** is an option of the pause menu (`src/game/settings.gd`). It is not
-in the start menu, which has no room for a sixth entry; nobody gets into a battle before
-the pause menu can be opened. Off means that the view never shakes, nobody brightens and the
+**Shaking and Flashes** is an option of the pause menu and of the settings in the
+start menu (`src/game/settings.gd`). The start menu has no room for a sixth entry, so *Sound*,
+*Packs* and this one share the page *Settings* there. Off means that the view never shakes, nobody brightens and the
 bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
 lost that a player has to know. Until the player chooses, it follows the system's wish
 for less motion, where the system tells. It is kept in `settings.cfg` beside the save and

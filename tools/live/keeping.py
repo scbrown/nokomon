@@ -1,10 +1,14 @@
 """From changes made while playing to a pull request: the nearest tests, the generated files anew."""
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+import time
+
+from checkout import GitError
 
 MOST_TESTS = 8
 TEST_SECONDS = 180
@@ -39,8 +43,15 @@ def nearest_tests(folder, paths):
     return [name for name in dict.fromkeys([*always, *near]) if (tests / name).is_file()][:MOST_TESTS]
 
 
-def run_tests(folder, paths, godot=None):
-    """[(name, "passed", "failed" or "not run", the last lines)] of the nearest tests, one after the other."""
+def what_failed(said):
+    """Of the output of a test each error once, without the way that led to it."""
+    found = [line.strip() for line in said.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|FAIL|\w*Error\b)", line)]
+    return "\n".join(dict.fromkeys(found))[:1500] or said[-1500:]
+
+
+def run_tests(folder, paths, godot=None, tell=lambda step: None):
+    """[(name, "passed", "failed" or "not run", the last lines)] of the nearest tests, one after the other.
+    `tell` hears how far it is: this can take minutes."""
     folder, result = Path(folder), []
     names = nearest_tests(folder, paths)
     polite = ["nice", "-n", "10"] if shutil.which("nice") else []
@@ -51,15 +62,17 @@ def run_tests(folder, paths, godot=None):
                                   stderr=subprocess.STDOUT, text=True, errors="replace", timeout=seconds)
         except subprocess.TimeoutExpired:
             return False, f"no end after {seconds} seconds"
-        return done.returncode == 0 and not (command[0] == godot and ERRORS.search(done.stdout)), done.stdout[-1500:]
+        return done.returncode == 0 and not (command[0] == godot and ERRORS.search(done.stdout)), what_failed(done.stdout)
 
     godot = godot and shutil.which(godot)
     ready = False
     if godot and any(name.endswith(".gd") for name in names):
+        tell("get the game ready for the tests")
         ready, said = run([godot, "--headless", "--path", ".", "--editor", "--import", "--quit"], 600)
         if not ready:
             result.append(("import of the project", "failed", said))
-    for name in names:
+    for number, name in enumerate(names, 1):
+        tell(f"run the nearest tests, {number} of {len(names)}: {name}")
         if name.endswith(".gd") and not ready:
             result.append((name, "not run", "" if godot else "there is no Godot here"))
             continue
@@ -70,14 +83,80 @@ def run_tests(folder, paths, godot=None):
     return result
 
 
-def open_pull_request(checkout, branch, title, body):
-    """Push the branch and open the pull request. Returns its address. Tests put another function here."""
-    checkout.git("push", "--set-upstream", "origin", branch)
-    done = subprocess.run(["gh", "pr", "create", "--head", branch, "--title", title, "--body-file", "-"], cwd=checkout.folder,
-                          input=body, capture_output=True, text=True, env=os.environ | {"GH_PROMPT_DISABLED": "1"})
+NEEDS_LOGIN = 4  # What gh ends with when a command needs an account.
+
+
+class NoAccount(Exception):
+    """Nobody is known to GitHub here, so there is no pull request. Says what is missing."""
+
+
+def _gh(folder, *words, given=None):
+    return subprocess.run(["gh", *words], cwd=folder, input=given or "", capture_output=True, text=True,
+                          env=os.environ | {"GH_PROMPT_DISABLED": "1"})
+
+
+def _asked(folder, what, *words, given=None):
+    done = _gh(folder, *words, given=given)
     if done.returncode:
-        raise RuntimeError(f"the branch {branch} is pushed, but there is no pull request: {done.stderr.strip()[-400:]}")
+        raise RuntimeError(f"{what}: {(done.stderr or done.stdout).strip()[-400:]}")
+    return done
+
+
+def open_pull_request(checkout, branch, title, body):
+    """Push the branch and open the pull request. Returns its address. Tests put another function here.
+
+    Whoever may not write to the project gets a copy of it under their own name, a fork, and the
+    branch goes there. Raises NoAccount if there is no way at all."""
+    folder, project = checkout.folder, checkout.repository()
+    if not project:
+        raise NoAccount("this copy of the project does not come from GitHub")
+    if not shutil.which("gh"):
+        raise NoAccount("the program gh of GitHub is not here (https://cli.github.com)")
+    # `gh auth token` is no answer: it may find an old one in the keyring that the other commands do not use.
+    seen = _gh(folder, "repo", "view", project, "--json", "viewerPermission,parent")
+    if seen.returncode == NEEDS_LOGIN or "gh auth login" in seen.stderr:
+        raise NoAccount("nobody is logged in to GitHub here (gh auth login)")
+    if seen.returncode:
+        raise RuntimeError(f"{project} cannot be read: {seen.stderr.strip()[-400:]}")
+    about = json.loads(seen.stdout)
+    head, parent = branch, about.get("parent")
+    if about["viewerPermission"] in ("ADMIN", "MAINTAIN", "WRITE"):
+        checkout.git("push", "--set-upstream", "origin", branch)
+        if parent:  # The copy came from their own fork.
+            head = f"{project.partition('/')[0]}:{branch}"
+            project = f"{parent['owner']['login']}/{parent['name']}"
+    else:
+        # If they have one already, it is named, and it may be called otherwise.
+        done = _asked(folder, "there is no fork", "repo", "fork", project, "--clone=false")
+        found = re.search(r"([\w.-]+)/([\w.-]+?)(?: already exists|(?:\.git)?\s*$)", (done.stdout.strip() or done.stderr.strip()))
+        if not found:
+            raise RuntimeError(f"GitHub does not say where the fork is: {(done.stdout + done.stderr).strip()[-200:]}")
+        head = f"{found[1]}:{branch}"
+        if checkout.git("rev-parse", "--is-shallow-repository") == "true":
+            # A fork from long ago would refuse a branch of which the older commits are missing here.
+            checkout.git("fetch", "--quiet", "--unshallow", "origin")
+        # The password for git is the one of gh, whatever else is set up on this computer.
+        push = ("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push",
+                f"https://github.com/{found[1]}/{found[2]}.git", f"HEAD:refs/heads/{branch}")
+        for wait in (3, 6, 12, None):  # A new fork takes a moment.
+            try:
+                checkout.git(*push)
+                break
+            except GitError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    done = _asked(folder, f"the branch {head} is pushed, but there is no pull request",
+                  "pr", "create", "--repo", project, "--base", "main", "--head", head, "--title", title, "--body-file", "-", given=body)
     return done.stdout.strip().splitlines()[-1]
+
+
+def write_patch(checkout, main, file, title, body):
+    """The same as a file that can be sent to somebody. What it is about stands beside it."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(checkout.git("format-patch", "--stdout", "--binary", f"{main}..HEAD", raw=True))
+    file.with_suffix(".md").write_text(f"# {title}\n\n{body}", encoding="utf-8")
+    return file
 
 
 def body_of(changes, pictures, tests, repository, before, after):

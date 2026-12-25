@@ -59,10 +59,17 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
             (Word("change", "whole", "the number of the change; left out, the last open one"),)),
     Command("changes", "The list of the changes: open, undone and kept, and how far `keep` is."),
     Command("keep", "Make a pull request of the open changes: runs the nearest tests and makes the generated files anew. "
-            "Only when the player has said that it is good. It may take minutes; `changes` tells how it went.",
+            "Only when the player has said that it is good. It may take minutes; `changes` tells how it went. "
+            "Without an account of GitHub the changes go into a file, and the answer says where it is.",
             (Word("changes", "wholes", "the numbers of the changes; left out, all open ones"),
              Word("title", "text", "what it is about, such as: feat(art): give the Mossling shorter ears", option=True),
              Word("wait", "number", "how many seconds to wait for the end; 45 unless told otherwise", option=True))),
+    Command("pack", "Make one file of the changes, which the finished game loads without a workshop: pictures, animations, "
+            "data, words and sounds, but no code. Answers with the place of the file.",
+            (Word("name", "texts", "what the pack is called, such as: Snowed-In Town", needed=True),
+             Word("by", "text", "who made it", option=True),
+             Word("about", "text", "what it does, in one or two short sentences", option=True),
+             Word("only", "wholes", "the numbers of the changes; left out, all that are not undone", option=True))),
     Command("drop", "Take all open changes back, in the checkout and in the game."),
     Command("listen", "Wait until the player says something, and get the words with a picture and the state of that moment. "
             "If nobody speaks for a while the answer is empty: then call it again.",

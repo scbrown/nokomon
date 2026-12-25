@@ -107,7 +107,7 @@ func _load(name: String) -> AudioStream:
 	if stream == null:
 		push_warning("%s in the sound pack is damaged and is left out." % name)
 		return null
-	_set_loop(stream, name.begins_with("places/"))
+	set_loop(stream, name.begins_with("places/"))
 	return stream
 
 
@@ -135,7 +135,7 @@ static func decode(bytes: PackedByteArray, ending: String) -> AudioStream:
 
 
 ## Places go on for as long as the player is there, and nothing else does.
-static func _set_loop(stream: AudioStream, loops: bool) -> void:
+static func set_loop(stream: AudioStream, loops: bool) -> void:
 	if stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD if loops else AudioStreamWAV.LOOP_DISABLED
 		if loops and stream.loop_end == 0:
