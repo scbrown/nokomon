@@ -89,3 +89,24 @@ One hand drew it all, so these hold for every new picture in the world:
 
 Each art set is one `.pxl` file and one marked block in `pxl.toml`. Add images
 only under your own mark, so that sets can be made at the same time.
+
+## One more animation
+
+The game asks for every animation by its name, such as `walk_right`, and nothing outside
+the exporters counts frames on a sheet. The sheets of the player, the familiar with its
+marks, and the creatures in battle are laid out by `scripts/export_player.py`,
+`export_familiar.py` and `export_battle.py`. Each keeps the order of its frames in
+`<sheet>_order.txt` beside the sheet in `assets/gen/`: a new frame goes to the end, and
+those there stay where they are. Taking a frame out is a step of its own: write `- `
+before its name, and its place stays empty.
+
+To add one, draw its frames and the animation in the source, run its exporter and commit
+the sheet, its `_frames.tres` and the longer order. Python reads a frame by name with
+`scripts/sprite_frames.py`. Then run:
+
+    python3 tests/test_animation_growth.py
+    python3 tests/test_animation_names.py
+
+The first grows every such sheet with three animations, first, in the middle and last in
+the alphabet, and holds every old one to the same frames, places, pixels and speed; with
+Pixelsrc it draws them too. The second holds that every name the code asks for is there.
