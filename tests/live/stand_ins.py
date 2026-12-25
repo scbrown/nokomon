@@ -155,7 +155,7 @@ def pretend_to_be_pxl(words):
 class SmallGame:
     """Speaks with the workshop as the link in the game does, and notes what it is told."""
 
-    def __init__(self, port, code, commit="abc", origin=None, path="/"):
+    def __init__(self, port, code, commit="abc", origin=None, path="/", **more):
         self.connection = socket.create_connection(("127.0.0.1", port), timeout=30)
         reader = self.connection.makefile("rb")
         lines = [f"GET {path} HTTP/1.1", f"Host: 127.0.0.1:{port}", "Upgrade: websocket", "Connection: Upgrade",
@@ -172,7 +172,7 @@ class SmallGame:
         if not self.is_open:
             return
         self.line = sockets.Socket(self.connection, reader, masks=True)
-        self.send({"hello": {"code": code, "commit": commit, "size": [1280, 720], "touch": False}})
+        self.send({"hello": {"code": code, "commit": commit, "size": [1280, 720], "touch": False, **more}})
         self.thread = threading.Thread(target=self._listen, daemon=True)
         self.thread.start()
 

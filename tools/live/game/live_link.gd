@@ -27,6 +27,10 @@ const FIRST_PAUSE := 0.5
 const LONGEST_PAUSE := 8.0
 ## The workshop does not know the code.
 const WRONG_CODE := 4001
+## The code is that of another player, or the player is in another room now. The reason is the player's number.
+const ANOTHER_PAGE := 4002
+## So long the last save has to reach the storage of the browser.
+const LAST_SECONDS := 1.5
 ## A picture of a large screen and half a minute of speech have room in it.
 const BUFFER := 1 << 24
 ## The same trouble is told again only after so long.
@@ -44,6 +48,10 @@ var panel: Node
 
 var address := ""
 var code := ""
+## Whose game this is and in which room, as the workshop calls it. What another room has changed is not in here.
+var room := ""
+## Tests put another function here.
+var begin_anew := _begin_anew
 ## The paths that the workshop has changed since the start, in order.
 var changed: Array[String] = []
 ## Why the game goes on with the scripts of the build, see _init().
@@ -118,6 +126,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	address = _find_address()
 	code = _find_code()
+	room = _setting("room")
 
 
 func _exit_tree() -> void:
@@ -163,7 +172,7 @@ func _process(delta: float) -> void:
 			while _socket != null and _socket.get_available_packet_count() > 0:
 				_take(_socket.get_packet().get_string_from_utf8())
 		WebSocketPeer.STATE_CLOSED:
-			_on_closed(_socket.get_close_code())
+			_on_closed(_socket.get_close_code(), _socket.get_close_reason())
 
 
 func _connect() -> void:
@@ -181,14 +190,14 @@ func _say_hello() -> void:
 	is_linked = true
 	var window := get_window().size
 	send({"hello": {
-		"code": code, "commit": _setting("commit"), "size": [window.x, window.y],
+		"code": code, "room": room, "commit": _setting("commit"), "size": [window.x, window.y],
 		"touch": DisplayServer.is_touchscreen_available(),
 		# Whether scripts can be changed, and whether every error in them is noticed.
 		"sources": scripts.has_sources(), "debug": OS.is_debug_build(),
 	}})
 
 
-func _on_closed(reason: int) -> void:
+func _on_closed(reason: int, words := "") -> void:
 	var was_linked := is_linked
 	is_linked = false
 	_socket = null
@@ -197,10 +206,32 @@ func _on_closed(reason: int) -> void:
 		_asks_for_code = true
 		panel.ask_for_code()
 		return
+	if reason == ANOTHER_PAGE:
+		# There is no way back from here: the next connection is that of the new beginning.
+		address = ""
+		panel.note("One moment, the game begins anew.")
+		begin_anew.call(words.to_int())
+		return
 	_pause = _next_pause
 	_next_pause = minf(_next_pause * 2.0, LONGEST_PAUSE)
 	if was_linked:
 		panel.note("The workshop is gone. The game looks for it again.")
+
+
+## Another player has another save, and another room other changes. Only a new beginning is without the old ones.
+func _begin_anew(player: int) -> void:
+	await get_tree().create_timer(LAST_SECONDS, true, false, true).timeout
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("""(() => {
+			const place = new URL(location.href);
+			place.searchParams.set("player", "%d");
+			place.hash = "code=" + encodeURIComponent(%s);
+			history.replaceState(null, "", place);
+			location.reload();
+		})()""" % [player, JSON.stringify(code)], true)
+		return
+	OS.set_restart_on_exit(true, Array(OS.get_cmdline_args()) + ["--", "--code=" + code])
+	get_tree().quit()
 
 
 func _take(text: String) -> void:
@@ -278,6 +309,11 @@ func carry_out(message: Dictionary) -> Dictionary:
 			return await places.go(message)
 		"say":
 			return _hear_workshop(message)
+		"room":
+			room = String(message.get("room", ""))
+			return yes()
+		"choose":
+			return _choose(message)
 		"compare":
 			return await _compare(message.get("changes", []))
 	return no("This game does not know '%s'." % message.get("do"))
@@ -301,6 +337,15 @@ func _hear_workshop(message: Dictionary) -> Dictionary:
 	panel.show_answer(words)
 	var sound := Marshalls.base64_to_raw(String(message.get("ogg", "")))
 	sounds.speak(words, sound)
+	return yes()
+
+
+## Two buttons. Each choice is [what stands on it, what the player says with it].
+func _choose(message: Dictionary) -> Dictionary:
+	var choices: Variant = message.get("choices")
+	if not choices is Array or choices.size() != 2 or not choices.all(func(one: Variant) -> bool: return one is Array and one.size() == 2):
+		return no("There have to be two choices.")
+	panel.choose(String(message.get("words", "")), choices)
 	return yes()
 
 
