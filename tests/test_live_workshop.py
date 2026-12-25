@@ -472,6 +472,23 @@ class Games(WorkshopCase):
         self.server.proxy = "127.0.0.2"
         self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, None])
 
+    def test_commands_from_the_chat_keep_their_order(self):
+        game, begun, slow = self.joined(), [], self.room._from_chat
+
+        def from_chat(line, player):
+            begun.append(line)
+            time.sleep(0.4 if line.startswith("set") else 0)
+            return slow(line, player)
+
+        with unittest.mock.patch.object(self.room, "_from_chat", from_chat):
+            game.say("/set puddle attack 40")
+            game.say("/undo")
+            game.say("hello")
+            self.until(lambda: self.room.said)
+            self.assertEqual(begun, ["set puddle attack 40"], "words do not wait")
+            game.wait(lambda told: any("change 1" in message.get("words", "") and "undone" in message["words"] for message in told))
+        self.assertEqual(begun, ["set puddle attack 40", "undo"])
+
     def test_one_wish_one_undo(self):
         game = self.joined()
 
