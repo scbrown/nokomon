@@ -70,6 +70,15 @@ func show_too(part: Rect2) -> void:
 	_asked = ASKED_FOR
 
 
+## Whether somebody asks for a part of the world to be seen now, and which one.
+func is_asked() -> bool:
+	return _asked > 0.0
+
+
+func asked_part() -> Rect2:
+	return _also_seen
+
+
 func _go_aside(delta: float) -> void:
 	_asked = maxf(0.0, _asked - delta)
 	var goal := _way_aside() if _asked > 0.0 and Prompts.device == Prompts.Device.TOUCH else Vector2.ZERO
@@ -99,15 +108,22 @@ func _way_aside() -> Vector2:
 		var under := place.position[axis] - (plain[axis] + edge)
 		way[axis] = over if over > 0.0 else minf(under, 0.0)
 	# Out from under the controls, to the middle of the window. There may be another beside it.
+	# The lines with words, such as the goal at the top, lie across the window: from under
+	# them the view goes up or down.
 	for time in 2:
 		for control: Control in get_tree().get_nodes_in_group(WorldWords.COVERS):
-			if not control is TextureRect:
+			if not control.is_visible_in_tree():
 				continue
 			var seen := Rect2((place.position - plain - way) * zoom, place.size * zoom)
 			var cover := control.get_global_rect().grow(FROM_CONTROL)
-			if cover.intersects(seen):
+			if not cover.intersects(seen):
+				continue
+			if control is TextureRect:
 				var is_left := cover.get_center().x < shown.x * zoom.x / 2.0
 				way.x += (seen.position.x - cover.end.x if is_left else seen.end.x - cover.position.x) / zoom.x
+			else:
+				var is_above := cover.get_center().y < shown.y * zoom.y / 2.0
+				way.y += (seen.position.y - cover.end.y if is_above else seen.end.y - cover.position.y) / zoom.y
 	var here := global_position - plain
 	way = way.clamp(here - shown + Vector2.ONE * FROM_PLAYER, here - Vector2.ONE * FROM_PLAYER)
 	return way.clamp(first - plain, last - plain)

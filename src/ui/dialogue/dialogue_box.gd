@@ -20,6 +20,9 @@ const STICK_THRESHOLD := 0.5
 const NAME_LENGTH := 12
 const OPTION_HEIGHT := 56
 const OPTION_GAP := 8
+const ENTRY_HEIGHT := 56
+## The words take at least so many lines.
+const MESSAGE_HEIGHT := 84
 ## What the frame, the question and the hint need of the window.
 const AROUND_OPTIONS := 300.0
 ## The box is in this group while it is open.
@@ -28,6 +31,8 @@ const TALKING := &"talks"
 const ABOVE := &"talks_above"
 ## Between the box and the edge of the window at which it stands.
 const FROM_EDGE := 24.0
+## Of a window that is higher than wide, it takes so much at most while drawn larger.
+const UPRIGHT_SHARE := 2.0 / 3.0
 ## So many frames after it was opened it has the size that its words need.
 const SIZED_AFTER := 2
 ## Left and right of the box.
@@ -64,7 +69,8 @@ var _portrait: TextureRect
 var _portrait_frame: PanelContainer
 var _speaker: Label
 var _message: Label
-var _options: VBoxContainer
+## One answer under the other, or two side by side where the box is drawn larger in a wide window.
+var _options: GridContainer
 var _entry: LineEdit
 var _board: NamingBoard
 var _hint: PromptLabel
@@ -72,10 +78,14 @@ var _hint: PromptLabel
 var _stick := 0
 ## Seconds until it takes a confirming key, see HeldKeys.
 var _settling := 0.0
+## What does not fit into the window drawn larger, such as the letters for a name on a phone,
+## is drawn as large as the rest of the interface until the box closes.
+var _fits_larger := true
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	get_viewport().size_changed.connect(_fill_window)
+	_fill_window()
 	_build_interface()
 	Upright.follow(self, _arrange)
 	hide()
@@ -108,9 +118,10 @@ func portrait_of(speaker: String) -> Texture2D:
 	return session.familiar.portrait()
 
 
+## On a phone held upright, with large words, there is no room for it above them.
 func _show_portrait(portrait: Texture2D) -> void:
 	InventoryScreen.set_picture(_portrait, portrait)
-	_portrait_frame.visible = portrait != null
+	_portrait_frame.visible = portrait != null and not (scale.y > 1.0 and Upright.is_upright(size))
 
 
 ## Returns the index of the option the player picked. There is no way to cancel,
@@ -126,6 +137,7 @@ func choose(question: String, options: PackedStringArray, settles := false) -> i
 	_hint.show_prompt(
 		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
 	)
+	_options.columns = 2 if options.size() > 2 and scale.y > 1.0 and not Upright.is_upright(size) else 1
 	for index in options.size():
 		_add_option(options[index], index, options.size())
 	(_options.get_child(0) as Button).grab_focus()
@@ -182,6 +194,9 @@ func _open() -> void:
 
 func _close() -> void:
 	hide()
+	if not _fits_larger:
+		_fits_larger = true
+		_fill_window()
 	tells_beside = false
 	remove_from_group(TALKING)
 	if is_in_group(ABOVE):
@@ -194,8 +209,21 @@ func _close() -> void:
 func _process(delta: float) -> void:
 	_settling = maxf(0.0, _settling - delta)
 	if visible:
+		_fit_or_shrink()
 		# The view may still be on its way.
 		_clear_the_way()
+
+
+## Words that wrap know how high they are only once they have their width.
+func _fit_or_shrink() -> void:
+	if scale.y <= 1.0 or Engine.get_process_frames() - _opened_at < SIZED_AFTER:
+		return
+	var is_cut := _board.visible and not _board.shows_all_letters()
+	# On a phone held upright a third of the world stays above it.
+	is_cut = is_cut or Upright.is_upright(size) and _panel.size.y + _from_edge() > size.y * UPRIGHT_SHARE
+	if is_cut or _panel.size.x + 2.0 * _panel.offset_left > size.x + 0.5 or _panel.size.y + 2.0 * _from_edge() > size.y + 0.5:
+		_fits_larger = false
+		_fill_window()
 
 
 ## Goes up, if less of those who talk is covered there. As soon as it has the size for its
@@ -204,9 +232,11 @@ func _clear_the_way() -> void:
 	var is_new := Engine.get_process_frames() - _opened_at <= SIZED_AFTER
 	if _is_moving or not visible or not who_talks.is_valid() or (_is_above and not is_new):
 		return
-	var box := _panel.get_global_rect()
-	var above := Rect2(Vector2(box.position.x, FROM_EDGE), box.size)
-	var below := Rect2(Vector2(box.position.x, size.y - FROM_EDGE - box.size.y), box.size)
+	# Those who talk are in places of the window, the box in its own, which may be drawn larger.
+	var to_window := get_global_transform()
+	var box := Rect2(_panel.position, _panel.size)
+	var above := to_window * Rect2(Vector2(box.position.x, _from_edge()), box.size)
+	var below := to_window * Rect2(Vector2(box.position.x, size.y - _from_edge() - box.size.y), box.size)
 	var covered_below := 0.0
 	var covered_above := 0.0
 	for body: Rect2 in who_talks.call():
@@ -225,7 +255,7 @@ func _stand_above(is_above: bool) -> void:
 	_panel.anchor_top = 0.0 if is_above else 1.0
 	_panel.anchor_bottom = _panel.anchor_top
 	_panel.grow_vertical = Control.GROW_DIRECTION_END if is_above else Control.GROW_DIRECTION_BEGIN
-	_panel.offset_top = FROM_EDGE if is_above else -FROM_EDGE
+	_panel.offset_top = _from_edge() if is_above else -_from_edge()
 	_panel.offset_bottom = _panel.offset_top
 	_is_moving = false
 	if is_above:
@@ -310,6 +340,7 @@ func _build_interface() -> void:
 	panel.resized.connect(_clear_the_way)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.theme_type_variation = &"MenuFrame"
+	panel.add_to_group(NoticeLine.BOXES)
 	add_child(panel)
 
 	var row := BoxContainer.new()
@@ -336,17 +367,18 @@ func _build_interface() -> void:
 	_message = _add_label(column, &"LargeLabel")
 	_message.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_message.custom_minimum_size.y = 84
-	_options = VBoxContainer.new()
+	_message.custom_minimum_size.y = MESSAGE_HEIGHT
+	_options = GridContainer.new()
 	_options.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_options.add_theme_constant_override("separation", OPTION_GAP)
+	_options.add_theme_constant_override("h_separation", OPTION_GAP)
+	_options.add_theme_constant_override("v_separation", OPTION_GAP)
 	column.add_child(_options)
 	_entry = LineEdit.new()
 	_entry.max_length = NAME_LENGTH
 	_entry.context_menu_enabled = false
 	# On a touch screen the letters below are enough.
 	_entry.virtual_keyboard_enabled = false
-	_entry.custom_minimum_size.y = 56
+	_entry.custom_minimum_size.y = ENTRY_HEIGHT
 	_entry.hide()
 	column.add_child(_entry)
 	_board = NamingBoard.new()
@@ -356,11 +388,32 @@ func _build_interface() -> void:
 	column.add_child(_board)
 	_hint = _add_label(column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fill_window()
+
+
+## Between the box and the edge, in units of the rest of the interface.
+func _from_edge() -> float:
+	return FROM_EDGE / scale.y
+
+
+## Heights that are not of words are kept in units of the rest of the interface.
+func _fill_window() -> void:
+	LargeLetters.fill_window(self, LargeLetters.LARGER if _fits_larger else 1.0)
+	if _message != null:
+		_message.custom_minimum_size.y = MESSAGE_HEIGHT / scale.y
+		_entry.custom_minimum_size.y = ENTRY_HEIGHT / scale.y
+		_arrange(Upright.is_upright(size))
+		_stand_above(_is_above)
+		for button: Button in _options.get_children():
+			_size_option(button, _options.get_child_count())
+		if _board.visible:
+			_board.fit_keys()
 
 
 func _arrange(upright: bool) -> void:
 	_row.vertical = upright
-	_panel.offset_left = MARGIN_UPRIGHT if upright else MARGIN
+	# Drawn larger, it has the whole width of a phone.
+	_panel.offset_left = (MARGIN_UPRIGHT if upright or scale.x > 1.0 else MARGIN) / scale.x
 	_panel.offset_right = -_panel.offset_left
 
 
@@ -372,12 +425,21 @@ func _add_label(parent: Control, look: StringName) -> PromptLabel:
 
 
 ## Large enough for a finger, unless there are so many that they would not fit.
+func _size_option(button: Button, count: int) -> void:
+	var rows := ceili(float(count) / _options.columns)
+	var room := floorf((size.y - AROUND_OPTIONS / scale.y) / rows) - OPTION_GAP
+	var usual := OPTION_HEIGHT / scale.y
+	button.custom_minimum_size.y = maxf(usual, minf(FingerSize.least(self, OPTION_HEIGHT), room))
+
+
 func _add_option(text: String, index: int, count: int) -> void:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var room := floorf((size.y - AROUND_OPTIONS) / count) - OPTION_GAP
-	button.custom_minimum_size.y = maxf(OPTION_HEIGHT, minf(FingerSize.least(self, OPTION_HEIGHT), room))
+	# Drawn larger in a narrow window, a long answer takes two lines.
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.theme_type_variation = &"ChoiceButton"
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(_answered.emit.bind(index))
 	_options.add_child(button)
+	_size_option(button, count)

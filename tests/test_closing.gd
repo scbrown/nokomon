@@ -43,7 +43,8 @@ func _test_line() -> void:
 	var notice := main.notice
 	var hint: String = StoryGuide.LINES[StoryGuide.FIRST_FRIEND]
 	_expect(notice.visible and notice.text == hint, "a new game shows the first hint: " + notice.text)
-	_expect(notice.size.y < 60.0, "one row: %s" % notice.size)
+	# In a small window its letters are twice as large, and it may take two rows.
+	_expect(notice.get_line_count() <= (1 if notice.scale.y == 1.0 else 2), "one row: %s" % notice.size)
 	main._open_inventory()
 	await create_timer(NoticeLine.SECONDS + 1.0).timeout
 	_expect(notice.text == hint, "the time stands still while the world is covered")

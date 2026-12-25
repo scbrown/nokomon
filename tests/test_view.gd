@@ -92,7 +92,9 @@ func _test_world() -> void:
 		await process_frame
 		_expect_whole(_main.world.player.get_node("Sprite"), "world")
 		var seen := _on_screen(_main.world).affine_inverse() * Rect2(Vector2.ZERO, _size)
-		var world := Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE)
+		# Below the lower edge the forest goes on, so far that the player can stand above what
+		# lies over the lower edge of the window.
+		var world := Rect2(Vector2.ZERO, ExplorationWorld.WORLD_SIZE).grow_side(SIDE_BOTTOM, WorldCamera.BEYOND)
 		# Less than one screen pixel, from putting the view on whole ones.
 		_expect(world.grow(1.0).encloses(seen), "only the world is seen from %s: %s" % [place, seen])
 		_expect(seen.has_point(place), "the player at %s is seen" % place)
