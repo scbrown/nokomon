@@ -298,7 +298,7 @@ func carry_out(message: Dictionary) -> Dictionary:
 		"set":
 			return looks.set_value(path, String(message.get("property", "")), message.get("value"))
 		"code":
-			return await scripts.change(path, String(message.get("source", "")))
+			return await scripts.change(path, String(message.get("source", "")), message.get("stated", {}))
 		"sound":
 			return sounds.replace(path, Marshalls.base64_to_raw(String(message.get("bytes", ""))))
 		"see":

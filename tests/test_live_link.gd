@@ -114,6 +114,35 @@ func _check_code() -> void:
 	await _do({"do": "code", "path": SCRIPT, "source": source})
 	_expect(player.get("live_added") == null, "the old script is back")
 
+	# A new starting value reaches whoever still holds the old one, and nobody else.
+	var speed := "var movement_speed := 220.0"
+	var faster := source.replace(speed, "var movement_speed := 440.0")
+	var slow: PlayerController = _another_player(130.0)
+	var fast: PlayerController = _another_player(440.0)
+	answer = await _do({"do": "code", "path": SCRIPT, "source": faster})
+	_expect([player.movement_speed, slow.movement_speed, fast.movement_speed] == [440.0, 130.0, 440.0], "the new starting value: %s" % [answer])
+	_expect(answer.get("starts") == [{"name": "movement_speed", "was": 220.0, "value": 440.0, "changed": 1.0, "kept": 2.0}], "and how many have it: %s" % [answer])
+	answer = await _do({"do": "code", "path": SCRIPT, "source": source})
+	_expect([player.movement_speed, slow.movement_speed, fast.movement_speed] == [220.0, 130.0, 440.0], "the way back leaves alone what somebody had before: %s" % [answer])
+	slow.free()
+	fast.free()
+
+	# The same for data: an attack that no file says, one that a file says, and a constant behind it.
+	var data := "res://src/data/creature_definition.gd"
+	var data_source := FileAccess.get_file_as_string(data)
+	var silent: CreatureDefinition = load(CREATURE)
+	var stated: CreatureDefinition = load("res://src/data/creatures/drovewyrm.tres")
+	var own := silent.attack
+	silent.attack = 12
+	_expect("var attack := 12" in data_source and stated.attack == 12, "the data is as this test knows it")
+	var by_constant := data_source.replace("var attack := 12", "var attack := STRONG").replace("\nenum ", "\nconst STRONG := 12\nenum ")
+	await _do({"do": "code", "path": data, "source": by_constant})
+	answer = await _do({"do": "code", "path": data, "source": by_constant.replace("STRONG := 12", "STRONG := 15"), "stated": {"attack": [stated.resource_path]}})
+	_expect(silent.attack == 15 and stated.attack == 12, "a constant that is a starting value: %s" % [answer])
+	await _do({"do": "code", "path": data, "source": data_source, "stated": {"attack": [stated.resource_path]}})
+	_expect(silent.attack == 12 and stated.attack == 12, "and back")
+	silent.attack = own
+
 	# While objects are put back, every script rests without a constructor and setters. Each one of
 	# the game has to compile that way.
 	_link.scripts._find_scripts()
@@ -134,6 +163,14 @@ func _check_code() -> void:
 			back = trouble.trouble
 	_expect(back.get("path") == SCRIPT, "it goes back and says so: %s" % [back])
 	_expect((load(SCRIPT) as GDScript).source_code == source, "with the text from before")
+
+
+func _another_player(speed: float) -> PlayerController:
+	var other := PlayerController.new()
+	other.movement_speed = speed
+	other.process_mode = Node.PROCESS_MODE_DISABLED
+	(current_scene as Main).add_child(other)
+	return other
 
 
 func _check_talk() -> void:

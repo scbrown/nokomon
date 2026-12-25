@@ -127,7 +127,7 @@ class TheWholeWay(WorkshopCase):
         waiting = []
         listener = threading.Thread(target=lambda: waiting.append(self.door("listen", "--wait", "20")))
         listener.start()
-        time.sleep(0.2)
+        self.until(lambda: self.room.wishes._seen)  # Before that nobody is there to hear it.
         game.say("Puddle should be purple")
         listener.join()
         self.assertEqual(waiting[0]["said"], "Puddle should be purple")
@@ -411,6 +411,17 @@ class Games(WorkshopCase):
         self.assertEqual(self.room.changes, [])
         self.assertEqual(self.do("code", file="rain").data["change"], 1)
         self.assertIn("80", game.take()[-1]["source"])
+        game.more = {"starts": [{"name": "speed", "was": 220.0, "value": 440.0, "changed": 1, "kept": 2}]}
+        self.change(file, "80", "90")
+        self.assertRegex(self.door("code", "rain")["shown"][0]["values"][0], "speed from 220.0 to 440.0: 1 changed, 2 not")
+        self.assertRegex(self.do("undo").data["shown"][0]["values"][0], "1 changed")
+        # A build no longer knows which files say just the starting value.
+        self.change("src/data/creature.gd", "attack := 12", "attack := 13")
+        self.do("code", file="creature")
+        stated = game.take()[-1]["stated"]
+        self.assertEqual(stated["attack"], ["res://src/data/creatures/puddle.tres"])
+        self.assertNotIn("defense", stated)
+        self.do("undo")
         self.do("undo")
         self.assertIn("40", game.take()[-1]["source"])
 

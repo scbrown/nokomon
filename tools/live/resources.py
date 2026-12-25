@@ -26,6 +26,22 @@ def types_of(script):
     return result
 
 
+def stated(project, file, script):
+    """{property: [res:// paths]}: which files of data say it themselves, of those that this script or one that extends it is for."""
+    names, base = types_of(script), re.search(r"^class_name (\w+)", script, re.MULTILINE)
+    kin, result = {f"res://{file}"}, {}
+    for other in sorted((project / "src/data").rglob("*.gd")) if names and base else ():
+        if re.search(rf"^extends {base[1]}\b", other.read_text(encoding="utf-8"), re.MULTILINE):
+            kin.add(f"res://{other.relative_to(project).as_posix()}")
+    for path in sorted((project / "src/data").rglob("*.tres")) if names else ():
+        text = path.read_text(encoding="utf-8")
+        if any(f'path="{script}"' in text for script in kin):
+            for name in re.findall(r"^(\w+) = ", text.partition("\n[resource]\n")[2], re.MULTILINE):
+                if name in names:
+                    result.setdefault(name, []).append(f"res://{path.relative_to(project).as_posix()}")
+    return result
+
+
 def type_of_literal(text):
     if text in ("true", "false"):
         return "bool"

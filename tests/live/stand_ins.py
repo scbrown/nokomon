@@ -166,7 +166,8 @@ class SmallGame:
         self.status = int(reader.readline().split()[1])
         while reader.readline().strip():
             pass
-        self.told, self.refuses = [], {}
+        # What it refuses and why, and what it says about new code besides that all is well.
+        self.told, self.refuses, self.more = [], {}, {}
         self.came = threading.Condition()
         self.is_open = self.status == 101
         if not self.is_open:
@@ -192,6 +193,8 @@ class SmallGame:
                     answer["state"] = {"place": "town", "hour": 9.5}
                 elif message["do"] == "set":
                     answer["was"] = "what the game had"
+                elif message["do"] == "code":
+                    answer |= self.more
                 with self.came:
                     self.told.append(message)
                     self.came.notify_all()

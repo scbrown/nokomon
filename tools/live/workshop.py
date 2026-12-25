@@ -197,9 +197,17 @@ class Room:
                 paths |= dict.fromkeys(change["shows"])
                 if change["kind"] == "set":
                     values[change["file"], change["property"]] = change["value"]
-        messages = [as_message(path, self._bytes(path)) for path in paths]
+        messages = [self._message(path, self._bytes(path)) for path in paths]
         return messages + [{"do": "set", "path": f"res://{file}", "property": name, "value": value}
                            for (file, name), value in values.items()]
+
+    def _message(self, path, data):
+        """As as_message(), and for a script of data which files say a value themselves: a build no longer
+        knows it of those that say just the starting value."""
+        message = as_message(path, data)
+        if message and path.startswith("src/data/") and path.endswith(".gd"):
+            message["stated"] = resources.stated(self.checkout.folder, path, message["source"])
+        return message
 
     def _bytes(self, path):
         file = self.checkout.folder / path
@@ -213,8 +221,16 @@ class Room:
             answers = game.ask_all(messages)
             refused = [{"path": message["path"], "why": answer.get("why", "")}
                        for message, answer in zip(messages, answers) if not answer["ok"]]
-            result.append({"game": game.number, "took": len(messages) - len(refused)} | ({"refused": refused} if refused else {}))
+            values = [line for answer in answers for line in self._starts(answer)]
+            result.append({"game": game.number, "took": len(messages) - len(refused)} | ({"refused": refused} if refused else {})
+                          | ({"values": values} if values else {}))
         return result or "no game is connected; it gets the change when it connects"
+
+    @staticmethod
+    def _starts(answer):
+        """What a game says about new starting values, for whoever reads it."""
+        return [f"{one['name']} from {json.dumps(one['was'], ensure_ascii=False)} to {json.dumps(one['value'], ensure_ascii=False)}: "
+                f"{one['changed']} changed, {one['kept']} not, because they hold a value of their own" for one in answer.get("starts", [])]
 
     def _game(self, told):
         if "game" in told:
@@ -451,7 +467,7 @@ class Room:
         with self.work:
             file, data, kind = self._take_file(told, "src", ".gd", "code")
             game, since = self._game(told), time.time()
-            self._asked(game, as_message(file, data))
+            values = self._starts(self._asked(game, self._message(file, data)))
             # The game goes back by itself if an error follows, and tells of it.
             while time.time() - since < CODE_SECONDS:
                 for trouble in self.trouble:
@@ -463,7 +479,8 @@ class Room:
             change = self._add(kind, file, commit, f"`{file}`", shows=[file])
             others = [other for other in self.games.values() if other is not game]
             return Answer(f"change {change['number']}: {file}", change=change["number"], file=file,
-                          shown=[{"game": game.number, "took": 1}, *(self._show(others, [as_message(file, data)]) if others else [])])
+                          shown=[{"game": game.number, "took": 1} | ({"values": values} if values else {}),
+                                 *(self._show(others, [self._message(file, data)]) if others else [])])
 
     def do_sound(self, told):
         with self.work:
@@ -492,7 +509,7 @@ class Room:
             sides = [[{"do": "set", "path": f"res://{change['file']}", "property": change["property"], "value": change[side]}]
                      for side in ("was", "value")]
         else:
-            sides = [[as_message(path, self.checkout.text_at(commit, path)) for path in change["shows"]]
+            sides = [[self._message(path, self.checkout.text_at(commit, path)) for path in change["shows"]]
                      for commit in (f"{change['commit']}^", change["commit"])]
         both = [{"before": before, "after": after} for before, after in zip(*sides) if before and after]
         self._asked(game, {"do": "compare", "changes": both})
@@ -575,7 +592,7 @@ class Room:
             value = self._value(*self._data_file(change["file"]), change["property"])
             return [{"do": "set", "path": f"res://{change['file']}", "property": change["property"],
                      "value": change["was"] if value is resources.NO_VALUE else value}]
-        return [as_message(path, now) for path, (_, now) in both.items() if not path.startswith("art/")]
+        return [self._message(path, now) for path, (_, now) in both.items() if not path.startswith("art/")]
 
     def do_undo(self, told):
         with self.work:
