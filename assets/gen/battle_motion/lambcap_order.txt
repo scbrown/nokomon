@@ -1,0 +1,23 @@
+# The frames of lambcap.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+lambcap_stance_0
+lambcap_stance_1
+lambcap_stance_2
+lambcap_stance_3
+lambcap_windup_0
+lambcap_windup
+lambcap_windup_2
+lambcap_strike_0
+lambcap_strike
+lambcap_back_0
+lambcap_back_1
+lambcap_hit_0
+lambcap_hit
+lambcap_hit_2
+lambcap_instinct_0
+lambcap_instinct
+lambcap_instinct_2
+lambcap_instinct_3
+lambcap_spent_0
+lambcap_spent_1
+lambcap_spent

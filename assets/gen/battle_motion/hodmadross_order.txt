@@ -1,0 +1,24 @@
+# The frames of hodmadross.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+hodmadross_stance_0
+hodmadross_stance_1
+hodmadross_stance_2
+hodmadross_stance_3
+hodmadross_stance_4
+hodmadross_windup_0
+hodmadross_windup
+hodmadross_windup_2
+hodmadross_strike_0
+hodmadross_strike
+hodmadross_back_0
+hodmadross_back_1
+hodmadross_hit_0
+hodmadross_hit
+hodmadross_hit_2
+hodmadross_instinct_0
+hodmadross_instinct
+hodmadross_instinct_2
+hodmadross_instinct_3
+hodmadross_spent_0
+hodmadross_spent_1
+hodmadross_spent

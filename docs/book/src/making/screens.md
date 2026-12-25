@@ -116,6 +116,21 @@ a button:
   A screen that covers the world therefore stops the player, and needs buttons of
   its own for touch. The party screen has no way back by touch, so the controls add a
   BACK button to it. A control under which the player stands lets them show through.
+  The round buttons at the right are half see-through while no finger is on one, and
+  quite there while one is (`TouchControls.RESTING`).
+- Where the interface is drawn at half its size, as in a window of 844 x 390, 667 x 375
+  or 390 x 844, its letters would be ten screen pixels high. There the line at the top
+  and the box of a talk, with the name, the answers and the letters for a name, are
+  drawn twice as large (`LargeLetters`), two whole screen pixels for each pixel of a
+  letter, so that they stay sharp. A box that would not fit like that, such as the
+  letters for a name upright, or a talk that would take more than two thirds of an
+  upright window, is drawn as before. Upright and large the talk leaves out the
+  portrait. More than two answers stand in two columns. The line at the top waits
+  while a box would lie on it, and lets the world show through where it lies over
+  somebody who has to be seen. A battle drawn at one screen pixel for each of its
+  own has the layouts `BattleLayout.wide_large` and `upright_large`, with boxes for
+  words twice as large; a line too long for its box is drawn as small as elsewhere.
+  `tests/test_phone_words.gd` checks this at four sizes, by keys and by touch.
 - Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
   usual)` says how many units that is now, and gives the usual height to everybody who
   does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks

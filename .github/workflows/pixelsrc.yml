@@ -29,6 +29,10 @@ jobs:
         run: scripts/check_art_sources.sh
       - name: Build pixel assets
         run: python3 scripts/build_pixel_assets.py
+      - name: One more animation moves no frame
+        env:
+          NOKOMON_PXL_DRILL: "1"
+        run: python3 tests/test_animation_growth.py
       - name: Check committed assets are current
         shell: bash
         run: |

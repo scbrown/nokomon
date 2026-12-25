@@ -62,7 +62,7 @@ func _ready() -> void:
 	hide()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if session == null:
 		return
 	if world.player.input_enabled and not world.player.velocity.is_zero_approx():
@@ -72,6 +72,16 @@ func _process(_delta: float) -> void:
 	visible = world.player.input_enabled and not text.is_empty()
 	if visible:
 		_fit()
+		_let_show_through(delta)
+
+
+## The view goes on over the lower edge of town and forest, but not everywhere. Where it
+## cannot, the player shows through, as through the controls on the screen.
+func _let_show_through(delta: float) -> void:
+	var player := world.player
+	var body := player.get_canvas_transform() * Rect2(player.global_position + TouchControls.BODY.position, TouchControls.BODY.size)
+	var wanted := TouchControls.FADED if get_global_rect().intersects(body) else 1.0
+	modulate.a = move_toward(modulate.a, wanted, TouchControls.FADES_PER_SECOND * delta)
 
 
 func _used() -> int:

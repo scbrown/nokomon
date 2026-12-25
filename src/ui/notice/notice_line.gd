@@ -16,6 +16,9 @@ const SEEN_SECONDS := 2.0
 const MAX_WIDTH := 800.0
 ## The room at its right for the pause button on the screen.
 const BUTTON_ROOM := 186.0
+## Boxes over the world, such as a talk or the pictures of a familiar. Where the line would
+## meet one, it waits.
+const BOXES := &"boxes_over_the_world"
 
 var session: GameSession
 var world: ExplorationWorld
@@ -105,7 +108,29 @@ func _process(delta: float) -> void:
 			_shown = ""
 	# It would look out from behind a box that stands at the top.
 	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null and not _gives_way(text)
-	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
+	visible = visible and not _meets_a_box()
+	var seen_through := TouchControls.FADED if visible and scale.y > 1.0 and _covers_somebody() else 1.0
+	modulate.a = minf(clampf(_left / FADE_SECONDS, 0.0, 1.0), seen_through)
+
+
+func _meets_a_box() -> bool:
+	var place := get_global_rect()
+	for box: Control in get_tree().get_nodes_in_group(BOXES):
+		if box.is_visible_in_tree() and box.get_global_rect().intersects(place):
+			return true
+	return false
+
+
+## Large on a phone, it lets the world show through where it lies over somebody who has to
+## be seen, or over what the view has been asked to show.
+func _covers_somebody() -> bool:
+	var place := get_global_rect()
+	var to_screen := world.get_canvas_transform()
+	for who: Node2D in get_tree().get_nodes_in_group(SeeThrough.SEEN):
+		if who.is_visible_in_tree() and place.intersects(to_screen * SeeThrough._body_of(who)):
+			return true
+	var camera := world._camera as WorldCamera
+	return camera != null and camera.is_asked() and place.intersects(to_screen * camera.asked_part())
 
 
 ## What is told beside the main story has time, and does not cover the other side of a gap. A
@@ -126,10 +151,13 @@ func _goal() -> String:
 	return StoryGuide.line_at(world.player.position, session.party, session.world_state)
 
 
-## As wide as the words, up to a limit, and then a second line.
+## As wide as the words, up to a limit, and then a second line. In a small window it is drawn
+## twice as large as the rest of the interface (LargeLetters).
 func _fit() -> void:
+	var larger := LargeLetters.factor(get_viewport())
+	scale = Vector2.ONE * larger
 	var words := get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size"))
-	var most := minf(MAX_WIDTH, get_viewport_rect().size.x - position.x - BUTTON_ROOM)
+	var most := minf(MAX_WIDTH, (get_viewport_rect().size.x - position.x - BUTTON_ROOM) / larger)
 	var is_long := words.x + get_theme_stylebox("normal").get_minimum_size().x > most
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_long else TextServer.AUTOWRAP_OFF
 	custom_minimum_size.x = most if is_long else 0.0

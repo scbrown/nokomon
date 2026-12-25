@@ -81,8 +81,11 @@ name. It is played once and not saved; whoever quits during it goes on in the op
 world (**Proposal**). What the words speak of can be seen while they stand there: Corin
 walks in before he speaks at the sluice, the familiar runs along the wet stones (or
 drinks), and the view of the pool lies so low that the bank is clear of the text. That view
-goes over the lower edge of the world. There the forest goes on for as long as the scene
-lasts, with ground, trees and the edge of the Hollow (`WorldScenery.forest_beyond()`).
+goes over the lower edge of the world. There the forest goes on, with ground, trees and the
+edge of the Hollow (`WorldScenery.forest_beyond()`). It is always there: at the lower edge
+the view of the player goes on over it too, so far that the player stands above the line with
+the keys and the controls on the glass (`WorldCamera`). Where the view cannot go on, at the
+lower edge of the farms, the line with the keys lets the player show through, as the controls do.
 
 A new game is one without a save: the familiar feature then plays the opening
 scene and sets `familiar_name`. A save without that fact gets the default name.

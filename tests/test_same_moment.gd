@@ -118,10 +118,11 @@ func _test_tree() -> void:
 	await _physics(1)
 	_expect(is_equal_approx(tree.modulate.a, 1.0 - step), "it lets the player be seen from the first step on: %f" % tree.modulate.a)
 	await _physics(20)
-	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY), "and stays so")
+	var low: float = _plain_hiding().get(tree.global_position, 1.0)
+	_expect(low <= SeeThrough.OPACITY + 0.001 and is_equal_approx(tree.modulate.a, low), "and stays so: %f" % tree.modulate.a)
 	world.player.position = tree.global_position + Vector2(0, 60)
 	await _physics(1)
-	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY + step), "and comes back as soon: %f" % tree.modulate.a)
+	_expect(is_equal_approx(tree.modulate.a, low + step), "and comes back as soon: %f" % tree.modulate.a)
 	await _physics(20)
 	var creature := world.creature_named("Mossling")
 	var home := creature.position
@@ -155,12 +156,14 @@ func _test_whatever_changes() -> void:
 	await _physics(1)
 	_expect(tree.modulate.a < 1.0, "nor one that comes")
 	await _physics(20)
+	var low: float = _plain_hiding().get(tree.global_position, 1.0)
+	_expect(low <= SeeThrough.OPACITY + 0.001 and is_equal_approx(tree.modulate.a, low), "it lets the player through: %f" % tree.modulate.a)
 	world.player.z_index = 1
 	await _physics(1)
-	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY + SeeThrough.FADE_SPEED / 60.0), "whoever is drawn over it is in front of it: %f" % tree.modulate.a)
+	_expect(is_equal_approx(tree.modulate.a, low + SeeThrough.FADE_SPEED / 60.0), "whoever is drawn over it is in front of it: %f" % tree.modulate.a)
 	world.player.z_index = 0
 	await _physics(1)
-	_expect(is_equal_approx(tree.modulate.a, SeeThrough.OPACITY), "until they are down again")
+	_expect(is_equal_approx(tree.modulate.a, low), "until they are down again")
 	tree.hide()
 	await _physics(20)
 	_expect(tree.modulate.a == 1.0, "what is not there hides nobody")
@@ -239,17 +242,33 @@ func _plain_mark() -> Vector2:
 	return best[1]
 
 
-## The places of all tall things that hide somebody.
+## By the places of all tall things that hide somebody, how much of each may still be drawn:
+## all that stands over the same point of somebody lets through together as much as one alone.
 func _plain_hiding() -> Dictionary:
 	var hiding := {}
 	var near := Rect2(world.player.global_position - SeeThrough.SIGHT, SeeThrough.SIGHT * 2)
 	for who: Node2D in get_nodes_in_group(SeeThrough.SEEN):
 		if not near.has_point(who.global_position) or not who.is_visible_in_tree() or who.self_modulate.a == 0.0:
 			continue
+		var body := SeeThrough._body_of(who)
+		var over := {}
 		for thing: Node2D in get_nodes_in_group(SeeThrough.TALL):
 			if near.has_point(thing.global_position) and who.global_position.y < thing.global_position.y and who.z_index <= thing.z_index:
-				if see_through.hides(thing, SeeThrough._body_of(who)):
-					hiding[thing.global_position] = true
+				var points := see_through.covered_points(thing, body)
+				if not points.is_empty():
+					over[thing] = points
+		var depth := {}
+		for thing: Node2D in over:
+			for point: int in over[thing]:
+				depth[point] = depth.get(point, 0) + SeeThrough.layers(thing)
+		if depth.size() <= SeeThrough.COVERED_AT_MOST:
+			continue
+		for thing: Node2D in over:
+			var deepest := 1
+			for point: int in over[thing]:
+				deepest = maxi(deepest, depth[point])
+			var opacity := 1.0 - pow(1.0 - SeeThrough.OPACITY, 1.0 / deepest)
+			hiding[thing.global_position] = minf(hiding.get(thing.global_position, 1.0), opacity)
 	return hiding
 
 
@@ -262,7 +281,7 @@ func _opacities() -> Dictionary:
 
 func _all_go_to(hiding: Dictionary, before: Dictionary) -> bool:
 	for thing: Node2D in before:
-		var goal := SeeThrough.OPACITY if hiding.has(thing.global_position) else 1.0
+		var goal: float = hiding.get(thing.global_position, 1.0)
 		var wanted := move_toward(before[thing], goal, SeeThrough.FADE_SPEED / 60.0)
 		if not is_equal_approx(thing.modulate.a, wanted):
 			_expect(false, "%s: opacity %f, not %f" % [thing.global_position, thing.modulate.a, wanted])

@@ -1,0 +1,24 @@
+# The frames of ringram.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+ringram_stance_0
+ringram_stance_1
+ringram_stance_2
+ringram_stance_3
+ringram_stance_4
+ringram_windup_0
+ringram_windup
+ringram_windup_2
+ringram_strike_0
+ringram_strike
+ringram_back_0
+ringram_back_1
+ringram_hit_0
+ringram_hit
+ringram_hit_2
+ringram_instinct_0
+ringram_instinct
+ringram_instinct_2
+ringram_instinct_3
+ringram_spent_0
+ringram_spent_1
+ringram_spent

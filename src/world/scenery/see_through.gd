@@ -1,7 +1,7 @@
 class_name SeeThrough
 extends Node
 ## Nobody is hidden behind something tall: it becomes see-through while the player or
-## a creature stands behind it. WorldArt.stand() puts everything tall into TALL. Who
+## a creature stands behind it, and so does everything else in front of them there. WorldArt.stand() puts everything tall into TALL. Who
 ## must be seen is in SEEN. Whoever is not as large as a person has a `body()`, the area
 ## of its picture in the world.
 ##
@@ -60,22 +60,25 @@ func _physics_process(delta: float) -> void:
 		if near.has_point(one.place):
 			one.area = _area(one.thing)
 			loose.append(one)
-	var hiding: Dictionary[Vector2, bool] = {}
+	# By the places of what hides somebody: how much of it may still be drawn.
+	var hiding: Dictionary[Vector2, float] = {}
 	for who: Node2D in get_tree().get_nodes_in_group(SEEN):
 		if near.has_point(who.global_position) and who.is_visible_in_tree() and who.self_modulate.a > 0.0:
 			var feet := who.global_position.y
 			var layer := who.z_index
 			var body := _body_of(who)
-			_find_hiding(loose, feet, layer, body, near, hiding)
+			var over: Dictionary[Node2D, PackedInt32Array] = {}
+			_find_over(loose, feet, layer, body, near, over)
 			for square in _squares_of(body):
 				if _in_square.has(square):
-					_find_hiding(_in_square[square], feet, layer, body, near, hiding)
+					_find_over(_in_square[square], feet, layer, body, near, over)
+			_fade_over(over, hiding)
 	for place in hiding:
 		for one: Tall in _at_place.get(place, []) + loose:
 			if one.place == place:
 				_faded[one.thing] = true
 	for thing: Node2D in _faded.keys():
-		var wanted := OPACITY if hiding.has(thing.global_position) else 1.0
+		var wanted: float = hiding.get(thing.global_position, 1.0)
 		if not is_equal_approx(thing.modulate.a, wanted):
 			thing.modulate.a = move_toward(thing.modulate.a, wanted, FADE_SPEED * delta)
 		elif wanted == 1.0:
@@ -114,13 +117,44 @@ static func _squares_of(area: Rect2) -> Array[Vector2i]:
 	return squares
 
 
-## Adds the places of all `near` things among these that hide this body, whose feet are at `feet`
-## and which is drawn in `layer`.
-func _find_hiding(things: Array, feet: float, layer: int, body: Rect2, near: Rect2, hiding: Dictionary[Vector2, bool]) -> void:
+## Adds all `near` things among these that are drawn over a part of this body, whose feet are
+## at `feet` and which is drawn in `layer`: each with the points of the body that it covers.
+func _find_over(things: Array, feet: float, layer: int, body: Rect2, near: Rect2, over: Dictionary[Node2D, PackedInt32Array]) -> void:
 	for one: Tall in things:
 		if feet < one.place.y and one.area.intersects(body) and near.has_point(one.place):
-			if not hiding.has(one.place) and layer <= one.thing.z_index and hides(one.thing, body):
-				hiding[one.place] = true
+			if not over.has(one.thing) and layer <= one.thing.z_index:
+				var points := covered_points(one.thing, body)
+				if not points.is_empty():
+					over[one.thing] = points
+
+
+## Things in front of one another add up: where several cover the same point, each lets
+## more through, so that all of them together let through as much as one alone. Only a
+## body that too much is covered of, by whatever, makes them see-through.
+func _fade_over(over: Dictionary[Node2D, PackedInt32Array], hiding: Dictionary[Vector2, float]) -> void:
+	var depth := PackedInt32Array()
+	depth.resize(POINTS.x * POINTS.y)
+	for thing in over:
+		for point in over[thing]:
+			depth[point] += layers(thing)
+	if depth.count(0) >= depth.size() - COVERED_AT_MOST:
+		return
+	for thing in over:
+		var deepest := 1
+		for point in over[thing]:
+			deepest = maxi(deepest, depth[point])
+		var opacity := 1.0 - pow(1.0 - OPACITY, 1.0 / deepest)
+		hiding[thing.global_position] = minf(hiding.get(thing.global_position, 1.0), opacity)
+
+
+## A thing with pictures of its own inside, such as the lit trees over the dark ones of the
+## Hollow, draws each of them over whoever stands behind.
+static func layers(thing: Node2D) -> int:
+	var count := 1
+	for child in thing.get_children():
+		if (child is TileMapLayer or child is Sprite2D) and child.visible:
+			count += 1
+	return count
 
 
 static func _body_of(who: Node2D) -> Rect2:
@@ -132,23 +166,26 @@ static func _body_of(who: Node2D) -> Rect2:
 
 ## Whether too much of this body is under the picture of a thing in front of it.
 func hides(thing: Node2D, body: Rect2) -> bool:
+	return covered_points(thing, body).size() > COVERED_AT_MOST
+
+
+## Which of the points of this body the picture of a thing covers, by their numbers.
+func covered_points(thing: Node2D, body: Rect2) -> PackedInt32Array:
+	var points := PackedInt32Array()
 	# What lies flat on the ground is under everybody.
 	if thing.z_index < 0 or not thing.is_visible_in_tree():
-		return false
+		return points
 	var area := _area(thing)
 	if not area.intersects(body):
-		return false
+		return points
 	var image: Image = null if thing is TileMapLayer else _image(_texture(thing))
 	var to_picture := thing.global_transform.affine_inverse()
-	var covered := 0
 	for y in POINTS.y:
 		for x in POINTS.x:
 			var place := body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(POINTS)
 			if area.has_point(place) if image == null else _is_drawn(image, to_picture * place - Vector2(thing.offset)):
-				covered += 1
-				if covered > COVERED_AT_MOST:
-					return true
-	return false
+				points.append(y * POINTS.x + x)
+	return points
 
 
 func _area(thing: Node2D) -> Rect2:

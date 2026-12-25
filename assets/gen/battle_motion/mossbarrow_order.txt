@@ -1,0 +1,24 @@
+# The frames of mossbarrow.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+mossbarrow_stance_0
+mossbarrow_stance_1
+mossbarrow_stance_2
+mossbarrow_stance_3
+mossbarrow_stance_4
+mossbarrow_windup_0
+mossbarrow_windup
+mossbarrow_windup_2
+mossbarrow_strike_0
+mossbarrow_strike
+mossbarrow_back_0
+mossbarrow_back_1
+mossbarrow_hit_0
+mossbarrow_hit
+mossbarrow_hit_2
+mossbarrow_instinct_0
+mossbarrow_instinct
+mossbarrow_instinct_2
+mossbarrow_instinct_3
+mossbarrow_spent_0
+mossbarrow_spent_1
+mossbarrow_spent

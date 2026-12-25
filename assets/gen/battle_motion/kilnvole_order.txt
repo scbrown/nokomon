@@ -1,0 +1,23 @@
+# The frames of kilnvole.png, one place each, from the first to the last. The exporter adds a
+# new frame at the end and moves none. '- name' is a frame taken out; its place stays empty.
+kilnvole_stance_0
+kilnvole_stance_1
+kilnvole_stance_2
+kilnvole_stance_3
+kilnvole_windup_0
+kilnvole_windup
+kilnvole_windup_2
+kilnvole_strike_0
+kilnvole_strike
+kilnvole_back_0
+kilnvole_back_1
+kilnvole_hit_0
+kilnvole_hit
+kilnvole_hit_2
+kilnvole_instinct_0
+kilnvole_instinct
+kilnvole_instinct_2
+kilnvole_instinct_3
+kilnvole_spent_0
+kilnvole_spent_1
+kilnvole_spent

@@ -150,7 +150,9 @@ func _test_talks() -> void:
 	await _settle()
 	_check(box, "talk")
 	_expect(not _main.prompt.visible, "the line with the keys is not behind it")
-	_expect(box.get_child(0).get_global_rect().position.y > root.get_visible_rect().size.y / 2, "the talk leaves the upper half free")
+	# Large letters on a phone need more room, and there is a third of it at least above them.
+	var free := 0.5 if box.scale.y == 1.0 else 1.0 / 3.0
+	_expect(box.get_child(0).get_global_rect().position.y > root.get_visible_rect().size.y * free, "the talk leaves the upper part free")
 	box._answered.emit(-1)
 	box.choose("Send the water back to the pool? The mill will stand still for good.", ["Not yet", "Yes, back to the pool"])
 	await _settle()
@@ -424,10 +426,10 @@ func _test_turning() -> void:
 	await _until_choice()
 	(battle.menu.get_node("Switch") as Button).grab_focus()
 	await _resize(Vector2i(1280, 720))
-	_expect(battle._layout == BattleLayout.wide and root.gui_get_focus_owner().name == "Switch", "the commands, turned")
+	_expect(battle._layout.view == BattleLayout.wide.view and root.gui_get_focus_owner().name == "Switch", "the commands, turned")
 	battle._open_party()
 	await _resize(Vector2i(390, 800))
-	_expect(battle._layout == BattleLayout.upright and battle.menu.has_node("Party5"), "the list, turned back")
+	_expect(battle._layout.view == BattleLayout.upright.view and battle.menu.has_node("Party5"), "the list, turned back")
 	battle._go_back.call()
 	battle._chosen.emit(BattleAction.withdraw())
 	while battle.visible:
@@ -465,8 +467,15 @@ func _check(screen: Node, what: String) -> void:
 			_expect(words <= control.size.x + 1, "%s: '%s' takes %d of %d" % [what, control.text, words, control.size.x])
 		else:
 			var style: StyleBox = control.get_theme_stylebox("normal")
+			var room := control.size.x - style.content_margin_left - style.content_margin_right
+			if (control as Button).autowrap_mode != TextServer.AUTOWRAP_OFF:
+				# An answer in large letters may take two lines, if the button is high enough for them.
+				var lines := font.get_multiline_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, room, size).y
+				var height := control.size.y - style.content_margin_top - style.content_margin_bottom
+				_expect(lines <= height + 1, "%s: button '%s' needs %d of %d high" % [what, control.text, lines, height])
+				continue
 			var words := font.get_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			_expect(words <= control.size.x - style.content_margin_left - style.content_margin_right + 1, "%s: button '%s' takes %d of %d" % [what, control.text, words, control.size.x])
+			_expect(words <= room + 1, "%s: button '%s' takes %d of %d" % [what, control.text, words, control.size.x])
 	for panel: PanelContainer in screen.find_children("*", "PanelContainer", true, false):
 		if panel.is_visible_in_tree() and not _in_list(panel):
 			_expect(window.encloses(panel.get_global_rect()), "%s: a frame at %s of %s" % [what, panel.get_global_rect(), window.size])

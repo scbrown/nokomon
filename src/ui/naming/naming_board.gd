@@ -44,11 +44,15 @@ func open() -> void:
 	_held = Vector2i.ZERO
 	_set_upper(true)
 	_show_cursor()
-	# As narrow as ten in a row have to be on a phone, but high enough for a finger.
+	fit_keys()
+	show()
+
+
+## As narrow as ten in a row have to be on a phone, but high enough for a finger.
+func fit_keys() -> void:
 	for row in _rows:
 		for key: Button in row:
 			key.custom_minimum_size.y = FingerSize.least(self, KEY_HEIGHT)
-	show()
 
 
 ## Takes everything a gamepad sends. Returns false for all other input.
@@ -179,6 +183,17 @@ func _show_cursor() -> void:
 	for y in _rows.size():
 		for x in _rows[y].size():
 			InventoryScreen.mark(_rows[y][x], Vector2i(x, y) == _cursor)
+
+
+## Whether every key is wide enough for its letters. In a narrow window they are clipped otherwise.
+func shows_all_letters() -> bool:
+	for row in _rows:
+		for key: Button in row:
+			var letters := key.get_theme_font("font").get_string_size(key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, key.get_theme_font_size("font_size"))
+			var style := key.get_theme_stylebox("normal")
+			if letters.x > key.size.x - style.content_margin_left - style.content_margin_right:
+				return false
+	return true
 
 
 func _add_row(texts: PackedStringArray) -> void:
