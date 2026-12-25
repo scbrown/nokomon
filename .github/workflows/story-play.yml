@@ -13,7 +13,7 @@ name: Story play
 # virtual display for Linux and in headless Chrome for the web.
 on:
   push:
-    branches: [main, wt/eph-task-db7de4]
+    branches: [main]
     paths:
       - "**"
       - "!design/**"
@@ -65,7 +65,7 @@ jobs:
       - name: Play the story
         env:
           BUILD: ${{ matrix.build }}
-          BROKEN: ${{ inputs.break || 'heal' }}
+          BROKEN: ${{ inputs.break }}
         run: |
           mkdir -p "$RUNNER_TEMP/story"
           python3 tests/play/play_story.py "$BUILD" --no-build --report "$RUNNER_TEMP/story" \
