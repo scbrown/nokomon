@@ -57,6 +57,8 @@ var _asks_for_code := false
 ## Questions that wait for their turn.
 var _waiting: Array[Dictionary] = []
 var _is_busy := false
+## Answers the question that is being worked on. Once only, later answers go nowhere.
+var _finish: Callable
 ## Text of a trouble -> when it was told.
 var _told: Dictionary[String, int] = {}
 
@@ -206,24 +208,30 @@ func _work() -> void:
 	if id is float and id == floorf(id):
 		id = int(id)
 	var is_answered := [false]
-	var finish := func(answer: Dictionary) -> void:
+	_finish = func(answer: Dictionary) -> void:
 		if not is_answered[0]:
 			is_answered[0] = true
 			answer["id"] = id
 			send(answer)
 	get_tree().create_timer(ANSWER_SECONDS, true, false, true).timeout.connect(func() -> void:
-		finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
+		if not is_answered[0]:
+			_finish.call(yes({"late": true}) if message.get("do") == "go" else no("It took too long."))
 	)
 	if message.get("do") == "go" and places.is_first_time() and places.problem(message).is_empty():
-		# Nothing else happens while the game reads its world, not even a timer. So say it before.
-		finish.call(yes({"late": true}))
-		await get_tree().process_frame
-		await get_tree().process_frame
+		await answer_early()
 	var answer: Variant = await carry_out(message)
 	# In a release build a mistake in here ends in null and not in an error.
-	finish.call(answer if answer is Dictionary else no("The game could not do that."))
+	_finish.call(answer if answer is Dictionary else no("The game could not do that."))
 	_is_busy = false
 	_work.call_deferred()
+
+
+## Nothing else happens while the game reads its world or many scripts, not even a timer. So
+## answer before it begins. The next question waits until it is done.
+func answer_early() -> void:
+	_finish.call(yes({"late": true}))
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 ## Do what a message asks, and return the answer to it.

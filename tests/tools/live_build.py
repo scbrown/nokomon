@@ -444,7 +444,11 @@ class Tour:
         return self.shop.do("code", path="res://" + path, source=text.replace(old, new, 1)), text
 
     def undo(self, path, text):
+        # The change before may still be on its way.
+        self.shop.patience = 60
         answer = self.shop.do("code", path="res://" + path, source=text)
+        self.shop.do("state")
+        self.shop.patience = ANSWER_SECONDS
         expect(not answer.get("lost"), f"objects were lost: {answer}")
         return answer
 
@@ -469,7 +473,7 @@ class Tour:
             line = line or next(line for line in text.splitlines(True) if line.startswith("var "))
             answer, text = self.change(path, line, "var live_added := [41]\n" + line)
             expect(not answer.get("lost"), f"objects were lost: {answer}")
-            self.tell("another variable in", path, answer["seconds"], answer["also"])
+            self.tell("another variable in", path, answer["seconds"], "late" if answer.get("late") else answer["also"])
             self.undo(path, text)
         time.sleep(0.5)
         after = self.shop.do("state")["state"]
@@ -568,13 +572,15 @@ class Tour:
     def places(self):
         """Where the buttons are, in pixels of the window. See _place() in talk_panel.gd."""
         width, height = getattr(self.game, "size", smoke_build.SIZE)
-        scale = 720 / width if height > width else 1
+        # A small window gets two units of the interface for each of its pixels. See pixel_view.gd.
+        scale = 2 if height > width else 1
+        width = round(width * scale)
         height = round(height * scale)
         button = 84 if height > 720 else 54
         bottom = height - 294
         found = {"speak": (button / 2, bottom - button / 2), "chat": (button / 2, bottom - button * 1.5 - 6)}
         if height > 720:
-            found.update(line=(280, 142), send=(640, 142), close=(654, 68), change=(545, 68), first=(468, bottom - 235), second=(618, bottom - 235))
+            found.update(line=(300, 154), send=(694, 154), close=(708, 72), change=(606, 72), first=(width - 252, bottom - 237), second=(width - 105, bottom - 237))
         else:
             found.update(line=(280, 138), send=(566, 138), close=(566, 72), change=(460, 72), first=(1028, 74), second=(1178, 74))
         return {name: (at[0] / scale, at[1] / scale) for name, at in found.items()}

@@ -16,6 +16,8 @@ extends RefCounted
 const CODE := "res://src/"
 ## So long a changed script must run without a new error, or it goes back.
 const TRIAL_MSEC := 5000
+## So many scripts are too many to change before an answer is due.
+const MANY := 8
 
 ## Functions that the engine calls by itself, and what lets it.
 const BY_THEMSELVES: Dictionary[String, String] = {
@@ -50,7 +52,7 @@ func change(path: String, source: String) -> Dictionary:
 		return link.no("There is nothing in it.")
 	match path.get_extension():
 		"gd":
-			return _change_script(path, source)
+			return await _change_script(path, source, true)
 		"tres":
 			return _change_resource(path, source)
 		"json":
@@ -88,13 +90,17 @@ func _go_back(trouble: Dictionary) -> void:
 	_watched.erase(path)
 	link.ears.take()
 	_bad = {}
+	_tell_back(path, trouble.line, trouble.text)
+
+
+func _tell_back(path: String, line: int, text: String) -> void:
 	link.send({"trouble": {
-		"text": "It is as it was before, because of this error: " + trouble.text,
-		"path": path, "line": trouble.line, "back": true,
+		"text": "It is as it was before, because of this error: " + text, "path": path, "line": line, "back": true,
 	}})
 
 
-func _change_script(path: String, source: String) -> Dictionary:
+## With `is_asked` the workshop waits for an answer, and this may take more than one frame.
+func _change_script(path: String, source: String, is_asked := false) -> Dictionary:
 	if not ResourceLoader.exists(path):
 		if not link.lay_over({path: source.to_utf8_buffer()} as Dictionary[String, PackedByteArray]) or load(path) == null:
 			return link.no(_what_was_wrong("It does not compile."))
@@ -112,11 +118,17 @@ func _change_script(path: String, source: String) -> Dictionary:
 	_find_scripts()
 	var before := script.source_code
 	var constants := _other_constants(script, trial)
-	var lost := _put(script, source, _layout(script) != _layout(trial))
+	var is_other_layout := _layout(script) != _layout(trial)
+	var is_late := is_asked and is_other_layout and _family(script).size() > MANY
+	if is_late:
+		await link.answer_early()
+	var lost := _put(script, source, is_other_layout)
 	if not script.can_instantiate():
 		var why := _what_was_wrong("It does not work in the place of the old one.")
 		_put(script, before, true)
 		link.ears.take()
+		if is_late:
+			_tell_back(path, 0, why)
 		return link.no(why)
 	link.lay_over({path: source.to_utf8_buffer()} as Dictionary[String, PackedByteArray])
 	var also := _renew_users(script, constants)
