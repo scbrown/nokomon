@@ -46,15 +46,6 @@ const LAND_SECONDS := 0.16
 const LEAVE_SECONDS := 0.3
 const SINK_SECONDS := 0.45
 
-## Creatures that show what they are about to do. "ready" is how they stand
-## otherwise. Each is a list of pictures and how many seconds they last.
-const STANCES: Dictionary[StringName, Dictionary] = {
-	&"antlermoth": {
-		"ready": {"antlermoth_guardian_roused": 1.2, "antlermoth_guardian_idle_0": 0.6},
-		"waiting": {"antlermoth_guardian_calmed": 1.0},
-	},
-}
-
 var portrait := CreaturePortrait.new()
 ## How far the creature reaches up from its feet and to the sides.
 var reach := Vector2.ZERO
@@ -64,8 +55,8 @@ var view_pixel := VIEW_SCALE:
 		if value != view_pixel:
 			view_pixel = value
 			_measure()
-## The stance of a creature in STANCES, otherwise empty.
-var stance := ""
+## Whether it waits for what the other one does: "ready" or "waiting".
+var stance := "ready"
 
 var _shadow: TextureRect
 var _effect: TextureRect
@@ -75,7 +66,6 @@ var _impact: TextureRect
 var _effect_tween: Tween
 var _impact_tween: Tween
 var _shine_tween: Tween
-var _species: StringName
 ## The picture that decides how large the creature is.
 var _drawn: Texture2D
 ## The part of it that is not empty. Reading a picture back is slow in a browser.
@@ -132,9 +122,7 @@ func stand(creature: CreatureInstance, is_ready := true) -> void:
 		if tween != null:
 			tween.kill()
 	portrait.modulate = Color.WHITE
-	_species = creature.definition.id
-	stance = ""
-	take_stance("ready")
+	stance = "ready"
 	_shadow.show()
 	show()
 
@@ -157,18 +145,11 @@ func _measure() -> void:
 	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
 
 
-## "ready" or "waiting"; only creatures in STANCES look different.
+## "ready" or "waiting"; only a creature with frames for waiting looks different.
 func take_stance(next: String) -> void:
-	if not STANCES.has(_species) or stance == next:
-		return
-	stance = next
-	var frames := SpriteFrames.new()
-	frames.add_animation(&"idle")
-	frames.set_animation_speed(&"idle", 1.0)
-	var pictures: Dictionary = STANCES[_species][next]
-	for id: String in pictures:
-		frames.add_frame(&"idle", load("res://assets/gen/%s.png" % id), pictures[id])
-	portrait.take_stance(frames)
+	if stance != next:
+		stance = next
+		portrait.wait(next == "waiting")
 
 
 ## The player-authored sprites have a finer grain. They take the whole number
