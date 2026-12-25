@@ -273,6 +273,9 @@ func _win_over_mossling() -> void:
 		await _physics(10)
 		if _main.session.party.size() > 1 and _main.world.player.input_enabled and not _main.dialogue.visible:
 			break
+		if _main.dialogue._entry.visible:
+			# A name is taken only after a pause, see HeldKeys.
+			await create_timer(HeldKeys.SETTLE_SECONDS + 0.05).timeout
 		await _key(KEY_ENTER if _main.dialogue._entry.visible else KEY_F)
 	_expect(_main.session.party.size() == 2, "Mossling has joined")
 

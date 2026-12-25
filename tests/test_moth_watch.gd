@@ -126,6 +126,9 @@ func _test_it_joins() -> void:
 	for press in 12:
 		if main.session.party.size() > 1:
 			break
+		if main.dialogue._entry.visible:
+			# A name is taken only after a pause, see HeldKeys.
+			await _seconds(HeldKeys.SETTLE_SECONDS + 0.05)
 		await _press(KEY_ENTER)
 		await _seconds(0.1)
 	_expect(main.session.party.size() == 2, "it joins")
