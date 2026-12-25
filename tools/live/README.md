@@ -149,6 +149,9 @@ tool_timeout_sec = 180
 writable_roots = ["/home/you/.local/state/nokomon-live/checkout"]
 ```
 
+Inside the sandbox of Codex the command line cannot reach the workshop, not even on this computer: there it has to be MCP, whose server
+Codex starts outside the sandbox. `codex mcp add` writes into `~/.codex/config.toml`; with `CODEX_HOME` set to another folder it writes there.
+
 If the workshop has another `--home`, both need it as `NOKOMON_LIVE_HOME` in the environment of the server:
 `claude mcp add nokomon-live -e NOKOMON_LIVE_HOME=/that/folder -- ...`, or `env = { NOKOMON_LIVE_HOME = "/that/folder" }`.
 
