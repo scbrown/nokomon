@@ -6,6 +6,8 @@ const RIVAL := BattleState.Kind.RIVAL
 const GUARDIAN := BattleState.Kind.GUARDIAN
 
 var failures := 0
+## Species ID -> a copy of it that grows evenly, see _creature().
+var _even: Dictionary[StringName, CreatureDefinition] = {}
 
 
 func _init() -> void:
@@ -744,8 +746,15 @@ func _test_wild_ones_do_not_recover() -> void:
 
 
 ## A creature that knows and has equipped exactly these moves, or its own.
+## The species as if it grew evenly, two HP and one of each other a level, so that the sums here
+## stay those of the engine; test_growth.gd holds how each species really grows.
 func _creature(id: StringName, level: int, moves: Array[StringName] = []) -> CreatureInstance:
-	var creature := CreatureInstance.new(ContentCatalog.creature(id), level)
+	if not _even.has(id):
+		var even := ContentCatalog.creature(id).duplicate() as CreatureDefinition
+		for index in CreatureDefinition.GROWTHS.size():
+			even.set(CreatureDefinition.GROWTHS[index], CreatureDefinition.EVEN_GROWTH[index])
+		_even[id] = even
+	var creature := CreatureInstance.new(_even[id], level)
 	if not moves.is_empty():
 		for move in moves:
 			creature.learn(move)

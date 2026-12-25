@@ -1,7 +1,7 @@
 # The creatures, one by one
 
 This page is written from the data of the game. Levels, food and places are those that hold
-today. "At level 1" is what a creature starts from; every level adds to it.
+today. "At level 1" is what a creature starts from; every level adds to it, as "Grows" says.
 
 ![Moving picture: Drovewyrm, long and low with four stones on its back, comes along behind the player on a forest path, and waits whenever they stop](https://scbrown.github.io/nokomon/shown/along.gif)
 
@@ -49,7 +49,8 @@ of their pixels four times as wide and high.
 | How it lives | Curious. It sits in your shadow and seems to count. |
 | What it eats | It eats dry grass, when nobody is watching. |
 | Friendship | The first friend; it is there from the beginning |
-| At level 1 | health 30, attack 12, defense 10, speed 15 |
+| At level 1 | health 32, attack 13, defense 11, speed 16 |
+| Grows | It grows quick rather than hardy. In ten levels: health 19, attack 10, defense 10, speed 11. |
 | Trait | **Tomb Vigil.** Keeps watch without rest, so it is never Drowsy. |
 | Learns | level 1: Wraith Pounce, Locust Rasp, Tomb Dust, Shed Husk; level 6: Swarm Descent; level 10: Weighing Gaze |
 | Teaches the familiar | Reveal |
@@ -67,7 +68,8 @@ of their pixels four times as wide and high.
 | How it lives | Once it is hurt it lowers its antlers and waits. Do not strike then: it gives the blow back three times as hard. |
 | What it eats | Nobody has seen it eat. It drinks from the spring. |
 | Friendship | It does not join anybody |
-| At level 1 | health 106, attack 13, defense 8, speed 7 |
+| At level 1 | health 108, attack 14, defense 9, speed 8 |
+| Grows | It grows hardy rather than quick. In ten levels: health 24, attack 10, defense 10, speed 6. |
 | Trait | **Spring-Fed.** It has drunk clean water all its life, so it is never Poisoned. |
 | Learns | level 1: Antler Sweep, Spiral Stare, Needle Clasp, Lowered Crown; level 14: Night Draught |
 | Teaches the familiar | Listen |
@@ -86,7 +88,8 @@ of their pixels four times as wide and high.
 | What it eats | Clear water wins it over, not food. It eats water fleas. |
 | Friendship | Clear its [choked pool](../making/progress.md) by standing still at each snag |
 | Grows into | [Mirewarden](#mirewarden) at level 8 |
-| At level 1 | health 34, attack 11, defense 12, speed 7 |
+| At level 1 | health 36, attack 12, defense 13, speed 8 |
+| Grows | It grows hardy rather than quick. In ten levels: health 23, attack 10, defense 11, speed 6. |
 | Trait | **Slick Hide.** A wet hide never catches fire, so it is never Scorched. |
 | Learns | level 1: Pond Slap, Reed Lash, Brook Spout, Still Pool; level 6: Undertow; level 8: Spring Sip |
 
@@ -104,7 +107,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats charred bark. Once tired, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 70 % of its health or less |
 | Grows into | [Kilnvole](#kilnvole) at level 8 |
-| At level 1 | health 28, attack 10, defense 9, speed 8 |
+| At level 1 | health 30, attack 11, defense 10, speed 9 |
+| Grows | It grows strong rather than hardy. In ten levels: health 19, attack 11, defense 10, speed 10. |
 | Trait | **Last Ember.** Its Fire techniques burn hotter when little health is left. |
 | Learns | level 1: Ember Nip, Soot Kick, Scamper, Stoke; level 6: Firebox Breath; level 8: Flue Gust |
 | Teaches the familiar | Burrow |
@@ -122,7 +126,8 @@ of their pixels four times as wide and high.
 | How it lives | Patient. It goes behind whoever walks ahead. |
 | What it eats | It licks dew from stones. Food does not win it over. |
 | Friendship | [Read three signs, then walk ahead of it](../making/drovewyrm.md) |
-| At level 1 | health 38, attack 12, defense 12, speed 5 |
+| At level 1 | health 40, attack 13, defense 13, speed 6 |
+| Grows | It grows hardy rather than quick. In ten levels: health 24, attack 10, defense 11, speed 5. |
 | Trait | **Keeps Walking.** Whatever takes hold of it is simply dragged along, so it is never Rooted. |
 | Learns | level 1: Path Press, Gravel Spit, Herd Back, Long Look; level 10: Wear Smooth; level 12: Cast Skin |
 
@@ -139,7 +144,8 @@ of their pixels four times as wide and high.
 | How it lives | Warmth makes it faint. At night it goes about. |
 | What it eats | It eats small fish, frozen ones too. Food does not win it over. |
 | Friendship | [Shut the door and stand still](../making/icehouse.md) |
-| At level 1 | health 29, attack 13, defense 8, speed 13 |
+| At level 1 | health 31, attack 14, defense 9, speed 14 |
+| Grows | It grows strong and quick rather than sturdy. In ten levels: health 19, attack 11, defense 9, speed 11. |
 | Trait | **Rime Coat.** Water freezes on its needles, so it takes less damage from Water techniques. |
 | Learns | level 1: Needle Coat, Hoar Bite, Under the Ice, Black Ice; level 7: Ice Drift; level 11: Breathing Hole |
 
@@ -156,7 +162,8 @@ of their pixels four times as wide and high.
 | How it lives | Watchful. Stand still, and it comes back to its nest. |
 | What it eats | It eats worms. Food does not win it over. |
 | Friendship | [Stand still by its nest](../making/farm-creatures.md) until it comes back |
-| At level 1 | health 30, attack 13, defense 9, speed 14 |
+| At level 1 | health 32, attack 14, defense 10, speed 15 |
+| Grows | It grows quick rather than hardy. In ten levels: health 16, attack 11, defense 10, speed 13. |
 | Trait | **Light Feet.** It is in the air before the ground shakes, and takes less damage from Earth techniques. |
 | Learns | level 1: Tumbling Dive, Headwind, Furrow Flick, Broken Wing; level 7: Gale Stoop |
 | Teaches the familiar | Glide |
@@ -174,7 +181,8 @@ of their pixels four times as wide and high.
 | How it lives | Fierce. It follows you behind your back, stops, shivers and charges. Step aside then. |
 | What it eats | It drinks nectar. Once worn out, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 40 % of its health or less, or [stand still among the ferns](../making/progress.md) once the familiar glows |
-| At level 1 | health 28, attack 13, defense 9, speed 8 |
+| At level 1 | health 30, attack 14, defense 10, speed 9 |
+| Grows | It grows strong and quick rather than sturdy. In ten levels: health 18, attack 12, defense 8, speed 12. |
 | Trait | **Staring Wings.** The eyes on its wings lower the attack of the creature it faces when it enters. |
 | Learns | level 1: Dusk Wing, Scale Dust, Lamp Rush, Lullwing; level 6: Stalking Shade; level 9: Night Draught |
 | Teaches the familiar | Glow |
@@ -192,7 +200,8 @@ of their pixels four times as wide and high.
 | How it lives | Slow, and shy of quick steps. By day it is shut, unless it is wet out. |
 | What it eats | Foul water. Food does not win it over. |
 | Friendship | [Open the lime](../making/hodmadross.md), let it drink twice, then ask it |
-| At level 1 | health 35, attack 11, defense 14, speed 6 |
+| At level 1 | health 37, attack 12, defense 15, speed 7 |
+| Grows | It grows sturdy rather than strong and quick. In ten levels: health 20, attack 9, defense 12, speed 9. |
 | Trait | **Locked Away.** What would make others ill goes into its shell and stays there, so it is never Poisoned. |
 | Learns | level 1: Slag Glass, Slick Trail, Shell Roll, Take It In; level 8: Let It Out; level 11: Glass Lid |
 
@@ -210,7 +219,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats charcoal, and roots that a fire has dried. |
 | Friendship | Grows out of Cindervole at level 8; no food wins it over |
 | Grows out of | [Cindervole](#cindervole) |
-| At level 1 | health 36, attack 15, defense 11, speed 12 |
+| At level 1 | health 38, attack 16, defense 12, speed 13 |
+| Grows | It grows strong rather than hardy. In ten levels: health 18, attack 12, defense 10, speed 10. |
 | Trait | **Last Ember.** Its Fire techniques burn hotter when little health is left. |
 | Learns | level 1: Ember Nip, Soot Kick, Firebox Breath, Stoke; level 9: Kiln Burst; level 12: Bank the Fire |
 
@@ -228,7 +238,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats grass and clover, and is glad of any treat. |
 | Friendship | Takes a treat at any time |
 | Grows into | [Ringram](#ringram) at level 7 |
-| At level 1 | health 33, attack 11, defense 11, speed 6 |
+| At level 1 | health 35, attack 12, defense 12, speed 7 |
+| Grows | It grows hardy rather than quick. In ten levels: health 21, attack 10, defense 10, speed 9. |
 | Trait | **Oiled Fleece.** Rain runs off its fleece, so it is never Soaked. |
 | Learns | level 1: Puffball, Stump Bump, Bitter Cap, Quiet Grazing; level 6: Fairy Ring |
 
@@ -246,7 +257,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats beetles and fallen barley. |
 | Friendship | Grows out of Sparchin at level 8; no food wins it over |
 | Grows out of | [Sparchin](#sparchin) |
-| At level 1 | health 34, attack 15, defense 10, speed 15 |
+| At level 1 | health 36, attack 16, defense 11, speed 16 |
+| Grows | It grows strong and quick rather than sturdy. In ten levels: health 18, attack 12, defense 8, speed 12. |
 | Trait | **Storm Coat.** Worn down, it lets go of every spark. Its Electric techniques hit harder when little health is left. |
 | Learns | level 1: Static Prick, Burr Toss, Near Thunder, Bristle; level 9: Levin Bolt; level 12: Earthing |
 
@@ -264,7 +276,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats leaves and eels, and refuses every treat. |
 | Friendship | Grows out of Brackenewt at level 8; no food wins it over |
 | Grows out of | [Brackenewt](#brackenewt) |
-| At level 1 | health 44, attack 14, defense 15, speed 8 |
+| At level 1 | health 46, attack 15, defense 16, speed 9 |
+| Grows | It grows sturdy rather than quick. In ten levels: health 23, attack 10, defense 12, speed 5. |
 | Trait | **Slick Hide.** A wet hide never catches fire, so it is never Scorched. |
 | Learns | level 1: Pond Slap, Reed Lash, Brook Spout, Still Pool; level 9: Mire Heave; level 12: Clear Water |
 | Teaches the familiar | Swim |
@@ -283,7 +296,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats leaf mould and whatever its birds drop. |
 | Friendship | Grows out of Mossling at level 7; no food wins it over |
 | Grows out of | [Mossling](#mossling) |
-| At level 1 | health 38, attack 13, defense 14, speed 7 |
+| At level 1 | health 40, attack 14, defense 15, speed 8 |
+| Grows | It grows strong rather than quick. In ten levels: health 20, attack 12, defense 10, speed 8. |
 | Trait | **Dew Drinker.** Drinks from the air and recovers a little health at the end of each turn. |
 | Learns | level 1: Leaf Flick, Burr Toss, Ivy Snare, Dew Rest; level 8: Barrow Slam; level 11: Old Growth |
 | Teaches the familiar | Move |
@@ -302,7 +316,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats moss and seed, and is glad of any treat. |
 | Friendship | Takes a treat at any time |
 | Grows into | [Mossbarrow](#mossbarrow) at level 7 |
-| At level 1 | health 28, attack 10, defense 9, speed 8 |
+| At level 1 | health 30, attack 11, defense 10, speed 9 |
+| Grows | It grows strong rather than quick. In ten levels: health 20, attack 11, defense 10, speed 9. |
 | Trait | **Dew Drinker.** Drinks from the air and recovers a little health at the end of each turn. |
 | Learns | level 1: Leaf Flick, Burr Toss, Stump Bump, Dew Rest; level 6: Ivy Snare; level 7: Moss Poultice |
 | Teaches the familiar | Follow a Track |
@@ -321,7 +336,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats grass, and never the mushrooms. |
 | Friendship | Grows out of Lambcap at level 7; no food wins it over |
 | Grows out of | [Lambcap](#lambcap) |
-| At level 1 | health 42, attack 13, defense 14, speed 7 |
+| At level 1 | health 44, attack 14, defense 15, speed 8 |
+| Grows | It grows hardy rather than quick. In ten levels: health 22, attack 10, defense 10, speed 8. |
 | Trait | **Oiled Fleece.** Rain runs off its fleece, so it is never Soaked. |
 | Learns | level 1: Puffball, Stump Bump, Fairy Ring, Quiet Grazing; level 9: Shelf Charge; level 12: Night Growth |
 
@@ -339,7 +355,8 @@ of their pixels four times as wide and high.
 | What it eats | It eats beetles. Once tired, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 70 % of its health or less |
 | Grows into | [Levinback](#levinback) at level 8 |
-| At level 1 | health 28, attack 12, defense 9, speed 12 |
+| At level 1 | health 30, attack 13, defense 10, speed 13 |
+| Grows | It grows strong and quick rather than sturdy. In ten levels: health 19, attack 11, defense 9, speed 11. |
 | Trait | **Storm Coat.** Worn down, it lets go of every spark. Its Electric techniques hit harder when little health is left. |
 | Learns | level 1: Static Prick, Burr Toss, Rail Spark, Bristle; level 6: Near Thunder |
 
@@ -356,7 +373,8 @@ of their pixels four times as wide and high.
 | How it lives | Shy. It leaves when you hurry. Stand still for a moment, and it lets you walk up. |
 | What it eats | It eats roots. Once tired, it takes a treat. |
 | Friendship | Takes a treat once it is tired, at 70 % of its health or less |
-| At level 1 | health 36, attack 11, defense 14, speed 7 |
+| At level 1 | health 38, attack 12, defense 15, speed 8 |
+| Grows | It grows hardy rather than quick. In ten levels: health 24, attack 10, defense 10, speed 6. |
 | Trait | **Packed Loam.** When badly worn down it packs itself tight and takes less damage. |
 | Learns | level 1: Loam Shove, Gravel Spit, Sinkhole Grip, Settle In; level 7: Quarry Fall; level 9: Deep Rest |
 
@@ -373,7 +391,8 @@ of their pixels four times as wide and high.
 | How it lives | By day it has work. In the evening it sits by the rails. It knows who comes back. |
 | What it eats | It eats rats, and what people put down for it. Food does not win it over. |
 | Friendship | [Keep it company](../making/tarrier.md) on more than one evening |
-| At level 1 | health 31, attack 11, defense 10, speed 11 |
+| At level 1 | health 33, attack 12, defense 11, speed 12 |
+| Grows | It grows strong rather than quick. In ten levels: health 20, attack 11, defense 10, speed 9. |
 | Trait | **Glad to Be Called.** Somebody has called it, and its joy raises its attack when it enters. |
 | Learns | level 1: Rat Shake, Hold Fast, Dig Out, Stay Put; level 8: Whole Heart; level 11: Warm Place |
 

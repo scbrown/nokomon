@@ -6,7 +6,7 @@ extends RefCounted
 
 enum Problem { NONE, UNREADABLE, NEWER_VERSION, UNKNOWN_ID }
 
-const VERSION := 2
+const VERSION := 3
 const MAX_PARTY_SIZE := 6
 ## JSON numbers are doubles; whole numbers are exact only up to here.
 const MAX_WHOLE_NUMBER := 9007199254740992.0

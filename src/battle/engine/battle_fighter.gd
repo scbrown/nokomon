@@ -103,7 +103,7 @@ func priority_of(move: MoveDefinition) -> int:
 func speed() -> float:
 	var status := status_definition()
 	var factor := status.speed_factor if status != null else 1.0
-	return (creature.definition.speed + creature.level) * BattleRules.stage_factor(stage("speed")) * factor
+	return creature.speed() * BattleRules.stage_factor(stage("speed")) * factor
 
 
 func set_status(status: StatusDefinition, turns: int) -> void:

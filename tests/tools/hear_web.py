@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy
 
 import smoke_build
-from smoke_build import WebGame, expect_clean_log, leave_start_menu, wait_for
+from smoke_build import OPENING_LINES, WebGame, expect_clean_log, leave_start_menu, wait_for
 
 # As in tone_pack.py.
 VOICE_HERTZ = 3100
@@ -191,10 +191,9 @@ def play(game):
     game.key("f")
     game.wait_for_voice()
     marks["next line"] = game.now()
-    game.key("f")
-    game.pause(0.5)
-    game.key("f")
-    game.pause(0.5)
+    for _line in range(OPENING_LINES - 1):
+        game.key("f")
+        game.pause(0.5)
     game.key("Return")
     wait_for("the save with the familiar's name", game.save, 15)
     game.pause(1.0)

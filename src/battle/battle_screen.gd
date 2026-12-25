@@ -474,6 +474,7 @@ func _shake_by(progress: float) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_fit_view()
+		_keep_marked()
 	_settling = maxf(0.0, _settling - delta)
 	if _tween != null and _tween.is_valid():
 		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
@@ -727,6 +728,7 @@ func _input(event: InputEvent) -> void:
 	if _settling > 0.0 and _is_skip(event):
 		get_viewport().set_input_as_handled()
 		return
+	_keep_marked()
 	var focused := get_viewport().gui_get_focus_owner() as BattleButton
 	if event.is_action_pressed("ui_cancel") and _go_back.is_valid():
 		_go_back.call()
@@ -744,6 +746,21 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## While a choice is open, one of its buttons always has the focus. Whatever else takes it,
+## or a button that is taken away, gives it back to the first that can be chosen, so keys
+## and the pad never press nothing.
+func _keep_marked() -> void:
+	if menu.get_child_count() == 0:
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused is BattleButton and focused.get_parent() == menu and focused.focus_mode != FOCUS_NONE:
+		return
+	for child in menu.get_children():
+		if child is BattleButton and not child.disabled and not child.is_queued_for_deletion():
+			child.grab_focus()
+			return
 
 
 ## A new press while events are played. A finger arrives as a mouse button.

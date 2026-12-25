@@ -1,6 +1,7 @@
 """The hosts of the tools that play the page in browsers (standard library only): the page in
 build/page/, and a page at another address over the same slow line."""
 from pathlib import Path
+import re
 import sys
 import tempfile
 import time
@@ -11,6 +12,7 @@ from urllib.request import urlopen
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 import play_page  # noqa: E402
+import smoke_build  # noqa: E402
 
 SPEED = 2_000_000  # Bits per second.
 
@@ -23,6 +25,18 @@ def stop(server):
 def fetch(url):
     with urlopen(url, timeout=30) as answer:
         return answer.read(), answer.headers["Content-Type"]
+
+
+class Opening(unittest.TestCase):
+    def test_the_tools_press_through_every_line(self):
+        """Another line before the name, and the tools would confirm a line and not the name."""
+        scene = (Path(__file__).resolve().parents[1] / "src/world/features/familiar.gd").read_text()
+        found = re.search(r"^const FOUND: PackedStringArray = \[\n(.*?)^\]", scene, re.S | re.M)[1]
+        before_name = scene.split("func _meet()")[1].split("naming.ask(")[0]
+        said = re.findall(r'await dialogue\.say\("", (.*)\)\n', before_name)
+        self.assertEqual(said, ["FOUND", "[COMES_DOWN, with_you(session.party[0].nickname)]"],
+                         "the opening scene has changed: count its lines anew here and in OPENING_LINES")
+        self.assertEqual(smoke_build.OPENING_LINES, len(found.strip().splitlines()) + 2)
 
 
 class Hosts(unittest.TestCase):

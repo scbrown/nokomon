@@ -70,6 +70,8 @@ var _shine_tween: Tween
 var _drawn: Texture2D
 ## The part of it that is not empty. Reading a picture back is slow in a browser.
 var _used: Rect2i
+## Across the picture, the middle of what touches the ground, see ground_middle().
+var _stands_at := 0
 ## Where the portrait stands, and how far it is from there now.
 var _rest := Vector2.ZERO
 var _offset := Vector2.ZERO
@@ -107,7 +109,9 @@ func _init(side: int, feet: Vector2) -> void:
 ## `is_ready` is how it stands in a battle, otherwise it rests as in the world.
 func stand(creature: CreatureInstance, is_ready := true) -> void:
 	_drawn = creature.definition.battle_texture
-	_used = _drawn.get_image().get_used_rect()
+	var image := _drawn.get_image()
+	_used = image.get_used_rect()
+	_stands_at = ground_middle(image, _used)
 	_offset = Vector2.ZERO
 	portrait.display(creature.definition, creature.cosmetics)
 	portrait.pace = OpponentChoice.temper_of(creature).idle_pace
@@ -135,7 +139,7 @@ func _measure() -> void:
 	# A moved picture has an empty edge.
 	var moved := portrait.cosmetic_layer.moved_picture
 	var edge := moved.margin if moved != null else 0
-	_rest = -Vector2(edge + _used.position.x + floorf(_used.size.x / 2.0), edge + _used.end.y) * zoom
+	_rest = -Vector2(edge + _stands_at, edge + _used.end.y) * zoom
 	if _is_mirrored:
 		portrait.scale.x = -1.0
 		_rest.x = -_rest.x
@@ -143,6 +147,23 @@ func _measure() -> void:
 	_shift(_offset)
 	# Over the middle of the creature.
 	_effect.position = (Vector2(0, -reach.y) - _effect.scale * EFFECT_SIZE).round() / 2.0
+
+
+## Across the picture, the middle of what it stands on: of its lowest rows, an eighth of
+## its height. A tail, wings or feelers that reach far behind it stand on no ring, so it is
+## not the middle of the whole picture.
+static func ground_middle(image: Image, used: Rect2i) -> int:
+	var rows := maxi(2, ceili(used.size.y / 8.0))
+	var left := used.end.x
+	var right := used.position.x - 1
+	for y in range(used.end.y - rows, used.end.y):
+		for x in range(used.position.x, used.end.x):
+			if image.get_pixel(x, y).a > 0.0:
+				left = mini(left, x)
+				right = maxi(right, x)
+	if right < left:
+		return used.position.x + used.size.x / 2
+	return (left + right + 1) / 2
 
 
 ## "ready" or "waiting"; only a creature with frames for waiting looks different.
