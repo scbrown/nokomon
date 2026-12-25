@@ -166,6 +166,8 @@ func fight(
 	state = BattleState.create(party, opponents, kind)
 	if not words_to_begin.is_empty():
 		_begin_telling()
+		if kind == BattleState.Kind.RIVAL:
+			_show_rival(create_tween())
 		await _tell_beside(words_to_begin)
 		words_to_begin = ""
 	if kind == BattleState.Kind.RIVAL:
@@ -307,7 +309,8 @@ func _tell_beside(words: String) -> void:
 func _introduce_rival() -> void:
 	_begin_telling()
 	_tween = create_tween().set_parallel()
-	_show_rival(_tween)
+	if not _rival.visible:
+		_show_rival(_tween)
 	var line := "%s sends out %s first." % [RIVAL_NAME, state.active(OPPONENT).nickname]
 	await _tell(line, RIVAL_SECONDS + _reading_seconds(line))
 
