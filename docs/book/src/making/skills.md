@@ -1,7 +1,8 @@
 # How the familiar learns
 
 - **Glow lesson:** the player stands still for 4 seconds in the ferns south of
-  the Gloamoth grove. Light drifts from the moth to the familiar meanwhile.
+  the Gloamoth grove. "Keep still" comes as soon as the player is a step from them, and the
+  place is a little larger than the ferns are drawn; the moth hunts only above it. Light drifts from the moth to the familiar meanwhile.
   Walking starts it over; the satchel or a battle only holds it.
 - **Digging lesson:** two stones have rolled off a ballast cart onto a burrow in the
   meadow by the town. The familiar runs ahead to it whenever the player comes into the

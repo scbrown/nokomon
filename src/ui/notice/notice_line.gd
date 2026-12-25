@@ -2,10 +2,13 @@ class_name NoticeLine
 extends Label
 ## The line at the top of the world: what just happened, and the guide's hint
 ## whenever that changes. Whatever is put into `text` shows for a few seconds of
-## play and then goes away. A line that is spoken stays until the voice has ended, and
+## play and then goes away. The hint comes back after a line that pushed it out before its
+## time, and once after a minute of walking in which no line was shown. A line that is spoken stays until the voice has ended, and
 ## the voice ends when something covers the line, unless that is told beside the main story.
 
 const SECONDS := 6.0
+## After so many seconds of walking without a new line the goal comes back once.
+const REMIND_SECONDS := 60.0
 const FADE_SECONDS := 0.5
 ## What has been seen for so long is old news after a talk, and does not come back.
 const SEEN_SECONDS := 2.0
@@ -25,6 +28,10 @@ var _line := &""
 var _waiting: PackedStringArray = []
 var _was_covered := false
 var _was_at_farms := false
+## Seconds of walking since a line began to show.
+var _quiet := 0.0
+## The hint was pushed out by another line before it could be read.
+var _owed := false
 
 
 func setup(game_session: GameSession, exploration_world: ExplorationWorld) -> void:
@@ -60,18 +67,28 @@ func _process(delta: float) -> void:
 		# Asked anew each time: the party does not tell when someone faints. A new hint
 		# goes before the lines that wait, or many of them keep it back for a minute.
 		var hint := _goal()
-		if hint != _hint:
+		if hint != _hint or (_owed and not hint.is_empty()):
 			_hint = hint
 			text = hint
 		elif not _waiting.is_empty() and not _gives_way(_waiting[0]):
 			text = _waiting[0]
 			_waiting.remove_at(0)
+		elif not hint.is_empty() and _quiet >= REMIND_SECONDS:
+			text = hint
+		_owed = false
+	if walking:
+		_quiet += delta
 	var is_spoken := not _line.is_empty() and Sound.spoken_line() == _line
 	if not walking and not _is_told_beside():
 		if is_spoken:
 			Sound.stop_speaking()
 		get_tree().call_group(WorldWords.SAYING, &"hush")
 	if text != _shown:
+		# Whatever pushes the hint out before its time, it comes back after that.
+		if _shown == _hint and not _hint.is_empty() and _left > 0.0 and not text.is_empty() and text != _hint:
+			_owed = true
+		if not text.is_empty():
+			_quiet = 0.0
 		_shown = text
 		_left = SECONDS
 		_fit()
