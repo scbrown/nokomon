@@ -167,7 +167,7 @@ def stills(godot, run):
 
 
 def sheets():
-    subprocess.run([sys.executable, str(ROOT / "tests/tools/roadmap_pictures.py"), str(SHOWN)], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(ROOT / "tests/tools/roadmap_pictures.py"), str(SHOWN)], check=True)
     return [f"{name}.png" for name in SHEETS]
 
 
