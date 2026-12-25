@@ -43,6 +43,7 @@ func _run() -> void:
 	await _check_code()
 	await _check_talk()
 	await _check_comes_back()
+	await _check_rooms()
 
 	_link.panel.queue_free()
 	_link.queue_free()
@@ -184,6 +185,31 @@ func _check_comes_back() -> void:
 	_heard.clear()
 	_expect(not (await _hear("hello")).is_empty(), "it comes back after a break")
 	await _do({"do": "state"})
+
+
+func _check_rooms() -> void:
+	await _do({"do": "room", "room": "2.home"})
+	_expect((await _ask({"do": "choose", "words": "?", "choices": ["one"]})).ok == false, "a choice is between two")
+	await _do({"do": "choose", "words": "Together or alone?", "choices": [["TOGETHER", "/together"], ["ALONE", "/apart"]]})
+	var panel: Node = _link.panel
+	_expect(panel._strip.visible and panel._second.text == "ALONE", "two buttons to choose from")
+	_heard.clear()
+	panel._on_second.call()
+	var said := await _hear("said")
+	_expect(said.get("said") == {"words": "/apart"} and not panel._strip.visible, "the choice is said: %s" % [said.get("said")])
+	_peer.close()
+	_heard.clear()
+	_expect((await _hear("hello")).get("hello", {}).get("room") == "2.home", "it comes back as the player in the room")
+	# Another room: this game holds the changes of the old one, and does not connect again.
+	var begun := []
+	_link.begin_anew = func(player: int) -> void: begun.append(player)
+	_heard.clear()
+	_peer.close(4002, "2")
+	var start := Time.get_ticks_msec()
+	while begun.is_empty() and Time.get_ticks_msec() - start < BACK_MSEC:
+		_listen()
+		await process_frame
+	_expect(begun == [2] and not _link.is_linked, "it begins anew as player 2: %s" % [begun])
 
 
 func _do(message: Dictionary) -> Dictionary:
