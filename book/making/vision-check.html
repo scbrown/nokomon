@@ -1,0 +1,484 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The vision against the game - Nokomon: the book of the game</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="How to play Nokomon, what it does beyond its vision, and how it is made.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="shortcut icon" href="../favicon-169c6725.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/nokomon-4eef67c8.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-6cb0f6c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-3c679dae.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Nokomon: the book of the game</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/scbrown/nokomon" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/scbrown/nokomon/edit/main/docs/book/src/making/vision-check.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="the-vision-against-the-game-rule-by-rule"><a class="header" href="#the-vision-against-the-game-rule-by-rule">The vision against the game, rule by rule</a></h1>
+<p>Every sentence of <a href="https://github.com/scbrown/nokomon/blob/main/VISION.md">VISION.md</a> that says how something works, and what the game
+does. Read in December 2026 at commit <code>79b80bb4</code> together with four branches that are in the main line since
+<a href="https://github.com/scbrown/nokomon/pull/104">#104</a>. Checked again at commit <code>1e7164c9</code>, by somebody who had not
+built it: the story was played from a new game to the save at the end, and every line was looked for in the
+code and the data before this page was read. Where this page said more than was found, it says so now.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Verdict</th><th>Meaning</th><th>Rules and lines</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>as written</strong></td><td>The game does it, and a test would fail if it stopped</td><td>76</td></tr>
+<tr><td><strong>partly</strong></td><td>A part is missing, or no test holds it</td><td>6</td></tr>
+<tr><td><strong>not there</strong></td><td>The game does not do it</td><td>0</td></tr>
+<tr><td><strong>later</strong></td><td>Not a rule for the first version</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>In short:</strong> all twelve lines of the first playable prototype are there; one of them lacks a person who has
+played the Windows build. Of the mechanics none is missing; the data of a creature does not name the points where cosmetics sit <strong>[16]</strong>. The rest is small, or is a “may” in the vision.</p>
+<p>How it was checked: the tests were read, not only their names. In the tables a test stands
+after the code. The longer table, with the rules of <a href="index.html">Making it</a>, is in
+<a href="https://github.com/scbrown/nokomon/blob/main/design/verification/rules/README.md">design/verification/rules</a>.
+A number such as <strong>[3]</strong> leads to the <a href="#not-as-written">list of what is not as written</a>.</p>
+<h2 id="world-and-look"><a class="header" href="#world-and-look">World and look</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>A few connected regions, no endless made-up map</td><td>as written, and small: one map whose parts are the town, Fernwood, the farms, the ice pond, the fen and the Hollow, with rooms to go into</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/exploration_world.gd">exploration_world.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/world/scenery/farms_layout.gd">farms_layout.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_world_walks.gd">world_walks</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_farms.gd">farms</a></td></tr>
+<tr><td>Creatures are seen where they live</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/behavior/wild_creatures.gd">wild_creatures.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_wild_creatures.gd">wild_creatures</a></td></tr>
+<tr><td>They behave by species, place, weather and hour</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/spawn_definition.gd">spawn_definition.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_time_and_weather.gd">time_and_weather</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_farm_hours.gd">farm_hours</a></td></tr>
+<tr><td>Pixel art with crisp edges and one pixel size, tiles of 32 x 32, a player of 24 x 24</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/view/pixel_view.gd">pixel_view.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_view.gd">view</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_world_pixel_size.gd">world_pixel_size</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_player_animation.gd">player_animation</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_guardian_art.gd">guardian_art</a></td></tr>
+<tr><td>Earthy colors, layered dark greens in the forest, warm towns</td><td>partly <strong>[14]</strong>: tests hold the palette, only eyes can judge the mood</td><td><a href="https://github.com/scbrown/nokomon/tree/main/art/pxl/palettes">palettes/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_palettes.py">palettes</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_art_style.gd">art_style</a></td></tr>
+<tr><td>About 1900: steam, mills, rails, no robots and no electronics; quick movement, clean outlines, clear poses</td><td>partly <strong>[14]</strong>: outlines, steps and poses have tests, the rest is by eye</td><td><a href="https://github.com/scbrown/nokomon/tree/main/assets/gen">gen/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_art_style.gd">art_style</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_poses.gd">battle_poses</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_player_animation.gd">player_animation</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="bonds-and-choices"><a class="header" href="#bonds-and-choices">Bonds and choices</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Creatures and the familiar have given names, used in party, clinic, talk and battle</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/creature_instance.gd">creature_instance.gd</a> · <a href="https://github.com/scbrown/nokomon/tree/main/src/ui/naming">naming/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_party_screen.gd">party_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_clinic_inside.gd">clinic_inside</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_screen.gd">battle_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a></td></tr>
+<tr><td>The species name stays visible where one looks things up</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/ui/party/party_card.gd">party_card.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/ui/journal/journal_screen.gd">journal_screen.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_party_screen.gd">party_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_field_journal.gd">field_journal</a></td></tr>
+<tr><td>Both wear hats, ribbons, scarves, flowers, glasses, badges and collars, for looks only</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/wearer.gd">wearer.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_cosmetics.gd">cosmetics</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_satchel_art.gd">satchel_art</a></td></tr>
+<tr><td>Cosmetics follow points on head and neck in every frame, without a picture for each pair</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/attachment_points.gd">attachment_points.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_attachment_points.gd">attachment_points</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_cosmetics.gd">cosmetics</a></td></tr>
+<tr><td>Points for face, back and tail</td><td>later</td><td></td><td></td></tr>
+<tr><td>Human needs are real, kindness to creatures costs something, no meter of good and evil</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/water_decision.gd">water_decision.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/game/path_decision.gd">path_decision.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/game/hollow_decision.gd">hollow_decision.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_water_decision.gd">water_decision</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a></td></tr>
+<tr><td>Choices change settlements and their services</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/town_water.gd">town_water.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_water_decision.gd">water_decision</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a></td></tr>
+<tr><td>They change habitats and how many live there</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/habitats.gd">habitats.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_habitats.gd">habitats</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_water_decision.gd">water_decision</a></td></tr>
+<tr><td>They change migration, routes, talk and later battles</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/old_path.gd">old_path.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a></td></tr>
+<tr><td>They change relationships with communities and groups that protect nature</td><td>as written, <strong>test new</strong>: four groups, in words and deeds</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/remembrance.gd">remembrance.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/remembrance.gd">remembrance.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_remembrance.gd">remembrance</a></td></tr>
+<tr><td>They change how the familiar behaves and understands the world</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/familiar_habits.gd">familiar_habits.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_habits.gd">habits</a></td></tr>
+<tr><td>Examples of dilemmas: a migration route, water for town or pool, a dangerous guardian</td><td>as written, <strong>test new</strong>: the caps that Antlermoth guards, see <a href="hollow-caps.html">The caps that Antlermoth guards</a></td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/decisions">decisions/</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/game/hollow_decision.gd">hollow_decision.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_water_decision.gd">water_decision</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_hollow_decision.gd">hollow_decision</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploring-and-befriending"><a class="header" href="#exploring-and-befriending">Exploring and befriending</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Some run away, some come, some stalk and attack; an attack starts an encounter</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/world/behavior">behavior/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_creature_behavior.gd">creature_behavior</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_wild_creatures.gd">wild_creatures</a></td></tr>
+<tr><td>Befriending by battle, or by watching, helping, feeding or answering its habits</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/recruitment">recruitment/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_moth_watch.gd">moth_watch</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_pool.gd">pool</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_hand_feeding.gd">hand_feeding</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_drovewyrm.gd">drovewyrm</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_hodmadross.gd">hodmadross</a></td></tr>
+<tr><td>Treats come out of the satchel and are used up</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_screen.gd">battle_screen.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_screen.gd">battle_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_hand_feeding.gd">hand_feeding</a></td></tr>
+<tr><td>Food does not win everybody; the wary and the aggressive have to be calmed first</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/battle_state.gd">battle_state.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Treats never restore HP, and a friend does not count as beaten</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/battle_state.gd">battle_state.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Rare creatures are memorable to find, not a matter of luck</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/drove.gd">drove.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/slag.gd">slag.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_drovewyrm.gd">drovewyrm</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_hodmadross.gd">hodmadross</a></td></tr>
+<tr><td>The loop of seven steps, from the town and back to it</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/story_guide.gd">story_guide.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_gamepad_story.gd">gamepad_story</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-familiar"><a class="header" href="#the-familiar">The familiar</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Has a name, goes along, takes no place in the party, never battles</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/familiar.gd">familiar.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_game_session.gd">game_session</a></td></tr>
+<tr><td>What it has learned stays, and is never equipped</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/adaptations">adaptations/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_burrow.gd">burrow</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_tracking.gd">tracking</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_swimming.gd">swimming</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_gliding.gd">gliding</a></td></tr>
+<tr><td>One can see what it has learned</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/familiar.gd">familiar.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar_sprites.gd">familiar_sprites</a></td></tr>
+<tr><td>Lights dark places</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/hollow_dark.gd">hollow_dark.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a></td></tr>
+<tr><td>Digs into tunnels and turns up buried things</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/burrow.gd">burrow.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_burrow.gd">burrow</a></td></tr>
+<tr><td>Follows creatures by scent and signs</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/tracking.gd">tracking.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_tracking.gd">tracking</a></td></tr>
+<tr><td>Swims through deep water</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/pond.gd">pond.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_swimming.gd">swimming</a></td></tr>
+<tr><td>Glides across gaps</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/gap_feature.gd">gap_feature.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_gliding.gd">gliding</a></td></tr>
+<tr><td>Moves natural obstacles</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/heavy_feature.gd">heavy_feature.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_moving.gd">moving</a></td></tr>
+<tr><td>Reveals spirits and hidden paths</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/spirits.gd">spirits.gd</a>, <a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/fen.gd">fen.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_spirits.gd">spirits</a>, <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_fen.gd">fen</a></td></tr>
+<tr><td>Speaks with ancient creatures</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/listening.gd">listening.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_listening.gd">listening</a></td></tr>
+<tr><td>What it becomes <em>may</em> make people ask where creatures end</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/wondering.gd">wondering.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_wondering.gd">wondering</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="affinities"><a class="header" href="#affinities">Affinities</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>The whole table: 2x, half, both at once, else neutral</td><td>as written; also compared with the table in the vision, line by line</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/affinities">affinities/</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_rules.gd">battle_rules.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_rules.gd">battle_rules</a></td></tr>
+<tr><td>14 affinities, Nature is called Plant</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/affinities">affinities/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_rules.gd">battle_rules</a></td></tr>
+<tr><td>New ones need no new battle code; a creature may have two</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_rules.gd">battle_rules.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_rules.gd">battle_rules</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_workbench.gd">workbench</a></td></tr>
+<tr><td>An advantage matters, but does not decide a battle alone</td><td>as written, <strong>test new</strong>: the better affinity wins about four of five duels at the same level</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_rules.gd">battle_rules.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounter_balance.gd">encounter_balance</a></td></tr>
+<tr><td>Ampust is Ghost and Bug, Srmimilghel is Earth and lives in its clearing; the owner’s pictures stay as they are</td><td>as written, <strong>test new</strong></td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/creatures">creatures/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_world_scenery.gd">world_scenery</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_attachment_points.gd">attachment_points</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>All fourteen affinities have a creature.</p>
+<h2 id="battles"><a class="header" href="#battles">Battles</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Turns only; statistics, moves, affinities, statuses and choices decide, never dodging</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/battle_state.gd">battle_state.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine_play.gd">battle_engine_play</a></td></tr>
+<tr><td>Up to six in the party, one on the field; the player sends one out</td><td>as written; the first in the party goes, and the player sets that order before</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/game_session.gd">game_session.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_game_session.gd">game_session</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Name, level, HP and status of the opponent stay visible</td><td>as written, <strong>test of the level new</strong></td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_card.gd">battle_card.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_screen.gd">battle_screen</a></td></tr>
+<tr><td>Large commands for mouse, controller and touch; green, mint, teal and cream</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_button.gd">battle_button.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/battle/battle_layout.gd">battle_layout.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_screen.gd">battle_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_ui_art.gd">battle_ui_art</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_upright.gd">upright</a></td></tr>
+<tr><td>Three techniques and one Instinct that does no damage; several Instincts are known, one is equipped</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/creature_instance.gd">creature_instance.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_creature_instance.gd">creature_instance</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>Instincts protect, change statistics, heal, cleanse, prepare a counter</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/move_effect.gd">move_effect.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>Instincts <em>may</em> change priority or help a later switch</td><td>as written: Breathing Hole and Warm Place</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/move_effect.gd">move_effect.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>A turn is a move, a switch or withdrawing where that is allowed; priority, then speed</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/battle_state.gd">battle_state.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Switching matters</td><td>as written: a player who switches when it is better wins clearly more often, and one who does it all the time hardly ever</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/battle_state.gd">battle_state.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_switching.gd">switching</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_switching_screen.gd">switching_screen</a></td></tr>
+<tr><td>Some techniques punish a switch</td><td>as written: the opponent’s do, and the player’s when Corin calls somebody back</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/battle/engine/opponent_choice.gd">opponent_choice.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_switching_screen.gd">switching_screen</a></td></tr>
+<tr><td>Wild battles have fewer than six opponents, large ones are for the rival and the story</td><td>as written, <strong>test new</strong>: wild ones are alone, Corin has three, or four against six</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/encounters">encounters/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_screen.gd">battle_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_reach.gd">reach</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounters.gd">encounters</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="experience-and-recovery"><a class="header" href="#experience-and-recovery">Experience and recovery</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>EXP for beating and for befriending</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/progress/progress_rules.gd">progress_rules.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_progress_rules.gd">progress_rules</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_progress.gd">progress</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_pool.gd">pool</a></td></tr>
+<tr><td>420 to 800 for the first level, by species, then 250 more each time</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/creature_instance.gd">creature_instance.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_creature_instance.gd">creature_instance</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>Evolution and new moves at levels that each species sets in its data</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/data/creatures">creatures/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_progress.gd">progress</a></td></tr>
+<tr><td>No potions, no item heals</td><td>as written, <strong>test new</strong></td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/item_use.gd">item_use.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_item_use.gd">item_use</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Moves heal, protect and cleanse, in battle and between battles</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/tending.gd">tending.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_tending.gd">tending</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_move_balance.gd">move_balance</a></td></tr>
+<tr><td>Doctors heal in town; rest heals in safe places</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/clinic.gd">clinic.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_clinic.gd">clinic</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_clinic_inside.gd">clinic_inside</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_farms.gd">farms</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_burrow.gd">burrow</a></td></tr>
+<tr><td>Ways are made for this, not for a bag of potions</td><td>as written, by simulation</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/readiness.gd">readiness.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_route_balance.gd">route_balance</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounter_balance.gd">encounter_balance</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="satchel"><a class="header" href="#satchel">Satchel</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>A slim choice of pockets left, the list in the middle, picture, words and action right</td><td>as written, <strong>test new</strong>; in an upright window they stand one below the other</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/ui/inventory/inventory_screen.gd">inventory_screen.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_satchel_art.gd">satchel_art</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_item_use.gd">item_use</a></td></tr>
+<tr><td>Pockets for tools, key items, treats, cosmetics and materials</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/inventory_item_definition.gd">inventory_item_definition.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_inventory_model.gd">inventory_model</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_satchel_art.gd">satchel_art</a></td></tr>
+<tr><td>Brass, iron, leather, parchment; clarity first</td><td>partly <strong>[14]</strong>: tests hold palette and size, the rest is by eye</td><td><a href="https://github.com/scbrown/nokomon/tree/main/assets/gen">gen/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_satchel_art.gd">satchel_art</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="story"><a class="header" href="#story">Story</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Railway, mill and farms close the old ways; the player meets those who try to understand them</td><td>as written, in a small part</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/rival.gd">rival.gd</a> · <a href="https://github.com/scbrown/nokomon/blob/main/src/world/features/farm_folk.gd">farm_folk.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounters.gd">encounters</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a></td></tr>
+<tr><td>No answer is obviously the perfect one</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/path_decision.gd">path_decision.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_old_path.gd">old_path</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounter_balance.gd">encounter_balance</a></td></tr>
+<tr><td>Different <em>communities</em> want to preserve, adapt, move, manage, exploit or control</td><td>as written, <strong>test new</strong>: before each of the three decisions three or four of the four groups propose an answer of their own, every stance at least once, control by those who need the fields and the rails safe; see <a href="proposals.html">The neighbors propose</a>. The groups are those of one valley, not of more settlements</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/game/proposals.gd">proposals.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_proposals.gd">proposals</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="technical-direction"><a class="header" href="#technical-direction">Technical direction</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Verdict</th><th>Code</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>Godot 4, GDScript, Compatibility renderer, web builds from the start</td><td>as written, <strong>test of the renderer new</strong></td><td><a href="https://github.com/scbrown/nokomon/blob/main/project.godot">project.godot</a> · <a href="https://github.com/scbrown/nokomon/blob/main/export_presets.cfg">export_presets.cfg</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_export_presets.gd">export_presets</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content_export.gd">content_export</a></td></tr>
+<tr><td>Rules of battle without chance, apart from screens, animation and the save</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/tree/main/src/battle/engine">engine/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine_play.gd">battle_engine_play</a></td></tr>
+<tr><td>A new creature needs data and pictures, no code</td><td>as written</td><td><a href="new-creature.html">A new creature</a> · <a href="https://github.com/scbrown/nokomon/tree/main/workbench">workbench/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_workbench.gd">workbench</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>A creature’s data names what the vision lists</td><td>partly <strong>[16]</strong>: the points for cosmetics are not named in it; the battle picture serves as the portrait <strong>[10]</strong>. Each species has a growth of its own, <strong>test new</strong></td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/creature_definition.gd">creature_definition.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_tempers.gd">tempers</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_growth.gd">growth</a></td></tr>
+<tr><td>Affinities, moves, traits, statuses, recruitment and adaptations are data, too</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/src/data/content_catalog.gd">content_catalog.gd</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>An editor tool for creatures</td><td>later, but there already</td><td><a href="https://github.com/scbrown/nokomon/tree/main/workbench">workbench/</a></td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_workbench.gd">workbench</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="first-playable-prototype"><a class="header" href="#first-playable-prototype">First playable prototype</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Line</th><th>Verdict</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>One settlement with a working clinic</td><td>as written: Brassleaf</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_clinic.gd">clinic</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_clinic_inside.gd">clinic_inside</a></td></tr>
+<tr><td>One nearby biome</td><td>as written: Fernwood</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_world_scenery.gd">world_scenery</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_world_walks.gd">world_walks</a></td></tr>
+<tr><td>About six creatures for battle</td><td>as written: 19 species</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_reach.gd">reach</a></td></tr>
+<tr><td>A part of the affinities</td><td>as written: all 14</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_rules.gd">battle_rules</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a></td></tr>
+<tr><td>A party of up to six, one active</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_game_session.gd">game_session</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>Four moves, with Instincts and healing by creatures</td><td>as written</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content.gd">content</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_battle_engine.gd">battle_engine</a></td></tr>
+<tr><td>One friend without a battle that means something</td><td>as written: Brackenewt at the choked pool</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_pool.gd">pool</a></td></tr>
+<tr><td>The named familiar and one lasting adaptation</td><td>as written: the glow</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_familiar.gd">familiar</a></td></tr>
+<tr><td>Names, and a few cosmetics for head or neck</td><td>as written: ten</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_party_screen.gd">party_screen</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_cosmetics.gd">cosmetics</a></td></tr>
+<tr><td>One rival and one guardian</td><td>as written: Corin and Antlermoth</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_encounters.gd">encounters</a></td></tr>
+<tr><td>One decision that changes town and nature visibly</td><td>as written: the spring</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_water_decision.gd">water_decision</a></td></tr>
+<tr><td>Desktop and browser builds</td><td>partly <strong>[15]</strong>: programs have played all of them, no person the one for Windows</td><td><a href="https://github.com/scbrown/nokomon/blob/main/tests/test_export_presets.gd">export_presets</a> · <a href="https://github.com/scbrown/nokomon/blob/main/tests/test_content_export.gd">content_export</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The question behind it, whether all this is a <em>satisfying</em> loop, no test can answer <strong>[15]</strong>.</p>
+<h2 id="not-as-written"><a class="header" href="#not-as-written">Not as written</a></h2>
+<p><strong>Small</strong> is some data or one test, <strong>medium</strong> one pull request, <strong>large</strong> several.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>What</th><th>Size</th><th>Proposal</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>No relationships with communities or groups</td><td>done</td><td>Four groups remember what the player did, and greet, help, fall silent or go aside, without a number, see <a href="remembrance.html">People remember</a>. A proposal for the owner</td></tr>
+<tr><td>2</td><td>Obstacles, spirits and ancient creatures were on branches only</td><td>done</td><td>In the main line since <a href="https://github.com/scbrown/nokomon/pull/104">#104</a></td></tr>
+<tr><td>3</td><td>The first of Beast was on a branch only</td><td>done</td><td>In the main line since <a href="https://github.com/scbrown/nokomon/pull/104">#104</a></td></tr>
+<tr><td>4</td><td>The familiar only had words for a decision</td><td>done</td><td>One lasting habit for each of the five answers, see <a href="features.html#what-a-decision-leaves-with-the-familiar">Features of the world</a></td></tr>
+<tr><td>5</td><td>Hour and rain meant nothing to most creatures at the farms</td><td>done</td><td>One habit for each species there, see <a href="time-and-weather.html">Time and weather</a></td></tr>
+<tr><td>6</td><td>Switching was hardly worth it: whoever did it when it was better won no more battles than whoever never did</td><td>done</td><td>Whoever is sent in is fresh, see <a href="battle-rules.html#changing-places">Changing places</a></td></tr>
+<tr><td>7</td><td>No opponent ever switched, so four techniques promised something that could not happen</td><td>done</td><td>Corin calls somebody back once in a battle, and the shown intent says so</td></tr>
+<tr><td>8</td><td>No Instinct for priority or for a later switch</td><td>done</td><td>Breathing Hole and Warm Place, each with an effect of its own</td></tr>
+<tr><td>9</td><td>All species chose their moves by the same rules</td><td>done</td><td>Four <a href="battle-rules.html#tempers">tempers</a> in the data; the Field Journal tells them after three battles</td></tr>
+<tr><td>10</td><td>No portrait of its own</td><td>done</td><td>The owner has said that the battle picture serves as the portrait. It does so everywhere</td></tr>
+<tr><td>11</td><td>Nothing read the rarity, and the habitat only picked the leaf on a page of the journal</td><td>done</td><td>The Field Journal says both in words once the player knows how a species lives</td></tr>
+<tr><td>12</td><td>Nobody wondered what the familiar is becoming</td><td>done</td><td>Three people do, once it has learned three things and once it has learned all eight</td></tr>
+<tr><td>13</td><td>The dangerous guardian was no dilemma</td><td>done</td><td>A gatherer lives from the caps that Antlermoth guards; the player drives it out with light, leaves the Hollow to it, or gathers by its sleep, see <a href="hollow-caps.html">The caps that Antlermoth guards</a></td></tr>
+<tr><td>14</td><td>Look, time and mood are judged by eye only</td><td>small</td><td>The owner looks once at pictures of all places and says yes or no</td></tr>
+<tr><td>15</td><td>No person has played the Windows build, and no stranger the whole story</td><td>small</td><td>One evening with one or two people and a list of questions</td></tr>
+<tr><td>16</td><td>The points where cosmetics sit come from the pixel sources by the creature’s ID, not from its data. Growth is in the data now: each species grows in its own way, by the same sum</td><td>small</td><td>The points in the creature’s data</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="more-than-the-vision"><a class="header" href="#more-than-the-vision">More than the vision</a></h2>
+<p><a href="../beyond/index.html">What the game does beyond the vision</a> has all of it, with the reasons.</p>
+<h2 id="left-out-on-purpose"><a class="header" href="#left-out-on-purpose">Left out on purpose</a></h2>
+<p>Multiplayer, trading, more regions and creatures than the prototype needs, Shadow and Void, and other
+later affinities such as Light, Storm, Dream or Sound. Nothing in the game hints at them, and the rules of
+battle could carry turn-based play between two people without a rewrite.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../making/proof.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../making/proof.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

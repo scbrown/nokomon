@@ -1,0 +1,465 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>What a voice may speak - Nokomon: the book of the game</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="How to play Nokomon, what it does beyond its vision, and how it is made.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="shortcut icon" href="../favicon-169c6725.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/nokomon-4eef67c8.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-6cb0f6c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-3c679dae.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Nokomon: the book of the game</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/scbrown/nokomon" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/scbrown/nokomon/edit/main/docs/book/src/making/narration.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="what-a-voice-may-speak"><a class="header" href="#what-a-voice-may-speak">What a voice may speak</a></h1>
+<p>Written by <code>scripts/sound_pack.gd</code>. A recording has the name of its line, such as
+<code>narration/opening/1.ogg</code>; <code>.mp3</code> and <code>.wav</code> work too. The seconds are an estimate for calm reading.</p>
+<p>216 lines, 18195 letters, about 22 minutes.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Letters</th><th>Seconds</th><th>Words</th></tr>
+</thead>
+<tbody>
+<tr><td><code>narration/opening/1</code></td><td>66</td><td>5</td><td>The old locomotive at the end of the line has been cold for years.</td></tr>
+<tr><td><code>narration/opening/2</code></td><td>83</td><td>6</td><td>Something stirs in its firebox. Two long ears, grey with soot, and two bright eyes.</td></tr>
+<tr><td><code>narration/opening/3</code></td><td>51</td><td>4</td><td>It hops down, sniffs your hand and decides to stay.</td></tr>
+<tr><td><code>narration/opening/4</code></td><td>54</td><td>4</td><td>Your friend Ampust has walked with you from the start.</td></tr>
+<tr><td><code>narration/opening/friend_1</code></td><td>90</td><td>7</td><td>Ampust waits on your other side: a locust with a jackal’s patience, and your first friend.</td></tr>
+<tr><td><code>narration/opening/friend_2</code></td><td>115</td><td>9</td><td>It sat by the old graves when you came past, and began to count your steps. It has not finished, so it comes along.</td></tr>
+<tr><td><code>narration/opening/friend_3</code></td><td>81</td><td>6</td><td>When a wild creature wants a battle, Ampust is the one who steps in front of you.</td></tr>
+<tr><td><code>narration/guide/first_friend</code></td><td>60</td><td>5</td><td>Offer a treat to the green one by the signpost east of town.</td></tr>
+<tr><td><code>narration/guide/two_fit</code></td><td>60</td><td>5</td><td>Rest at the town clinic. Two fit friends are safer than one.</td></tr>
+<tr><td><code>narration/guide/pool</code></td><td>59</td><td>5</td><td>Clear the choked pool in east Fernwood. Two gold eyes wait.</td></tr>
+<tr><td><code>narration/guide/more_friends</code></td><td>47</td><td>4</td><td>Make one more friend in Fernwood, east of town.</td></tr>
+<tr><td><code>narration/guide/practice</code></td><td>59</td><td>5</td><td>Practice with the wild creatures in Fernwood, east of town.</td></tr>
+<tr><td><code>narration/guide/rest</code></td><td>47</td><td>4</td><td>Let your tired friends rest at the town clinic.</td></tr>
+<tr><td><code>narration/guide/rival</code></td><td>58</td><td>5</td><td>Talk to Corin Vale where the path leaves town to the east.</td></tr>
+<tr><td><code>narration/guide/sluice</code></td><td>60</td><td>5</td><td>The roots have let go. Walk on to the far end of the Hollow.</td></tr>
+<tr><td><code>narration/guide/moss</code></td><td>61</td><td>5</td><td>Keep still on the moss in south Fernwood, beside your prints.</td></tr>
+<tr><td><code>narration/guide/shelter</code></td><td>60</td><td>5</td><td>In the morning, stand still by the prints before the Hollow.</td></tr>
+<tr><td><code>narration/guide/swim</code></td><td>60</td><td>5</td><td>Stand still on the jetty at the ice pond, south of the town.</td></tr>
+<tr><td><code>narration/guide/ferry</code></td><td>57</td><td>5</td><td>In the evening, look out over the ice pond south of town.</td></tr>
+<tr><td><code>narration/guide/boulder</code></td><td>59</td><td>5</td><td>Lean on the boulder with the Mossbarrow, north of the path.</td></tr>
+<tr><td><code>narration/guide/graves</code></td><td>60</td><td>5</td><td>Stand still with the one who counts, at the graves up north.</td></tr>
+<tr><td><code>narration/guide/seventh</code></td><td>57</td><td>5</td><td>Look for a seventh stone at the graves in north Fernwood.</td></tr>
+<tr><td><code>narration/guide/at_the_mill</code></td><td>59</td><td>5</td><td>After dusk, stand still before the mill wheel in Brassleaf.</td></tr>
+<tr><td><code>narration/guide/at_the_pool</code></td><td>57</td><td>5</td><td>After dusk, stand still beside the pool in east Fernwood.</td></tr>
+<tr><td><code>narration/guide/fen</code></td><td>58</td><td>5</td><td>After dusk, wait at the fen behind the graves, and follow.</td></tr>
+<tr><td><code>narration/guide/farms</code></td><td>60</td><td>5</td><td>Walk west out of Brassleaf, past the signpost, to the farms.</td></tr>
+<tr><td><code>narration/guide/farm_folk</code></td><td>58</td><td>5</td><td>Ask at the farms about the old path: farmyard and orchard.</td></tr>
+<tr><td><code>narration/guide/old_path</code></td><td>58</td><td>5</td><td>Wait for dusk in the hay at the farms. Watch the old path.</td></tr>
+<tr><td><code>narration/guide/gate</code></td><td>60</td><td>5</td><td>Go to the tied gate at the farms, south of the railway bank.</td></tr>
+<tr><td><code>narration/guide/landmarks</code></td><td>59</td><td>5</td><td>Look closely at what stands out at the farms, west of town.</td></tr>
+<tr><td><code>narration/guide/ditch</code></td><td>60</td><td>5</td><td>Push the stone out of the ditch at the farms, by the barley.</td></tr>
+<tr><td><code>narration/guide/glide</code></td><td>57</td><td>5</td><td>By day, watch the birds on the railway bank at the farms.</td></tr>
+<tr><td><code>narration/guide/cleft</code></td><td>59</td><td>5</td><td>In the evening, cross the cleft in the north of the Hollow.</td></tr>
+<tr><td><code>narration/guide/listen</code></td><td>60</td><td>5</td><td>Stand still beside Antlermoth in the Hollow, and take turns.</td></tr>
+<tr><td><code>narration/guide/free_play</code></td><td>61</td><td>5</td><td>Look around Brassleaf and Fernwood, and see what has changed.</td></tr>
+<tr><td><code>narration/guide/hay</code></td><td>56</td><td>4</td><td>Let your tired friends rest in the hay by the farm barn.</td></tr>
+<tr><td><code>narration/guide/friend_srmimilghel</code></td><td>57</td><td>5</td><td>Tire the wide one in the clearing, then offer it a treat.</td></tr>
+<tr><td><code>narration/guide/friend_cindervole</code></td><td>60</td><td>5</td><td>Tire the orange one west of the pool, then offer it a treat.</td></tr>
+<tr><td><code>narration/guide/friend_gloamoth</code></td><td>60</td><td>5</td><td>Tire the pale moth north of the pool, then offer it a treat.</td></tr>
+<tr><td><code>narration/guide/friend_lambcap</code></td><td>52</td><td>4</td><td>Offer a treat to the woolly one on the farm pasture.</td></tr>
+<tr><td><code>narration/pool/1</code></td><td>75</td><td>6</td><td>Two gold eyes watch from the reeds. They follow your boots, not your hands.</td></tr>
+<tr><td><code>narration/pool/2</code></td><td>75</td><td>6</td><td>It looks at the brush by the near shore, then at the still water behind it.</td></tr>
+<tr><td><code>narration/farms/1</code></td><td>99</td><td>8</td><td>The road leaves the last lamp behind. Barley, a long low roof, and sails that turn against the sky.</td></tr>
+<tr><td><code>narration/hollow/1</code></td><td>90</td><td>7</td><td>Past these trees it is black as a tunnel. You cannot see your own boots, so you turn back.</td></tr>
+<tr><td><code>narration/hollow/2</code></td><td>116</td><td>9</td><td>You would need a light that walks beside you. There is one in the ferns north of the pool, for whoever stands still.</td></tr>
+<tr><td><code>narration/roots/1</code></td><td>80</td><td>6</td><td>Roots have closed the way, too thick to climb. Water runs somewhere behind them.</td></tr>
+<tr><td><code>narration/roots/2</code></td><td>71</td><td>6</td><td>They tighten when you touch them. Whoever keeps this place is not calm.</td></tr>
+<tr><td><code>narration/guardian/1</code></td><td>55</td><td>4</td><td>Four eyes open, one after the other. It was not asleep.</td></tr>
+<tr><td><code>narration/guardian/2</code></td><td>80</td><td>6</td><td>Behind it, roots have closed a channel that people once cut. The channel is dry.</td></tr>
+<tr><td><code>narration/guardian/3</code></td><td>51</td><td>4</td><td>It has seen the water leave this place once before.</td></tr>
+<tr><td><code>narration/sluice/1</code></td><td>99</td><td>8</td><td>One spring, two dry channels. One sign shows a house, the other a reed leaf. The lever still moves.</td></tr>
+<tr><td><code>narration/sluice/2</code></td><td>104</td><td>8</td><td>To the town: the mill turns and the garden lives. The pool dries out, and its wild Brackenewts are gone.</td></tr>
+<tr><td><code>narration/sluice/3</code></td><td>120</td><td>9</td><td>To the pool: it has water again, and what lives there can stay. The mill stands still, and the mill keeper has to leave.</td></tr>
+<tr><td><code>narration/sluice/4</code></td><td>87</td><td>7</td><td>There is not enough water for both. Once a gate is open, the lever will not move again.</td></tr>
+<tr><td><code>narration/sluice/question</code></td><td>26</td><td>2</td><td>Where should the water go?</td></tr>
+<tr><td><code>narration/sluice/to_the_town</code></td><td>59</td><td>5</td><td>Send the water to the town? The pool will dry out for good.</td></tr>
+<tr><td><code>narration/sluice/to_the_pool</code></td><td>68</td><td>5</td><td>Send the water back to the pool? The mill will stand still for good.</td></tr>
+<tr><td><code>narration/sluice/went_to_the_town</code></td><td>59</td><td>5</td><td>The lever has rusted fast. The water runs down to the town.</td></tr>
+<tr><td><code>narration/sluice/went_to_the_pool</code></td><td>59</td><td>5</td><td>The lever has rusted fast. The water runs back to the pool.</td></tr>
+<tr><td><code>narration/ending/to_the_town_brassleaf</code></td><td>77</td><td>6</td><td>The wheel turns again, and the garden drinks for the first time since spring.</td></tr>
+<tr><td><code>narration/ending/to_the_town_pool</code></td><td>82</td><td>6</td><td>The last of the water has gone into the mud. The reeds will stand for a while yet.</td></tr>
+<tr><td><code>narration/ending/to_the_pool_brassleaf</code></td><td>79</td><td>6</td><td>The wheel stands still. Buckets go from door to door, and one house stays dark.</td></tr>
+<tr><td><code>narration/ending/to_the_pool_pool</code></td><td>81</td><td>6</td><td>Water climbs over the old stones, and something wide has come to sit on the bank.</td></tr>
+<tr><td><code>narration/ending/farewell</code></td><td>80</td><td>6</td><td>Thank you for playing. Brassleaf and Fernwood stay open for as long as you like.</td></tr>
+<tr><td><code>narration/old_path/herd_1</code></td><td>107</td><td>8</td><td>Antlers come down the old path, one pair behind the other. Something glows in them, like lamps carried low.</td></tr>
+<tr><td><code>narration/old_path/herd_2</code></td><td>106</td><td>8</td><td>The first one lays its forehead against the bank and stands there. Then it turns, and all of them go back.</td></tr>
+<tr><td><code>narration/old_path/gate_1</code></td><td>78</td><td>6</td><td>On this side the bank, on the other the barley. A knife would do for the rope.</td></tr>
+<tr><td><code>narration/old_path/gate_2</code></td><td>130</td><td>10</td><td>To open the path: an arch through the bank, and no barley here again. Bread gets dear, and whoever came for the harvest has to go.</td></tr>
+<tr><td><code>narration/old_path/gate_3</code></td><td>142</td><td>11</td><td>To lead them around: cloth on stakes, up to the hill road. The field stays. That way is two days longer, and the young ones do not all arrive.</td></tr>
+<tr><td><code>narration/old_path/gate_4</code></td><td>88</td><td>7</td><td>A herd does not learn a way twice, and nobody sows on a trodden field. This is for good.</td></tr>
+<tr><td><code>narration/old_path/gate_lane</code></td><td>145</td><td>11</td><td>Or a lane: props, stone and stakes are ready. Bread gets a little dearer, the herd finds no rest here, and the last row of the orchard is felled.</td></tr>
+<tr><td><code>narration/old_path/question</code></td><td>29</td><td>3</td><td>What becomes of the old path?</td></tr>
+<tr><td><code>narration/old_path/through_confirm</code></td><td>53</td><td>4</td><td>Open the old path? There will be no field here again.</td></tr>
+<tr><td><code>narration/old_path/through_work</code></td><td>112</td><td>8</td><td>It takes nine days. The farmer cuts the last of the barley alone, and nobody helps, because nobody dares to ask.</td></tr>
+<tr><td><code>narration/old_path/through_herd_1</code></td><td>110</td><td>8</td><td>They stopped in front of the arch, all of them. Then a small one walked through, and the others came after it.</td></tr>
+<tr><td><code>narration/old_path/through_herd_2</code></td><td>86</td><td>7</td><td>In the stubble they put their heads down and eat, as if they had done so every autumn.</td></tr>
+<tr><td><code>narration/old_path/around_confirm</code></td><td>55</td><td>4</td><td>Lead them around? They will not come back to this path.</td></tr>
+<tr><td><code>narration/old_path/around_work</code></td><td>123</td><td>9</td><td>It takes four evenings. You set the stakes, and the farmhand ties the cloth. On the fifth evening the wind moves all of it.</td></tr>
+<tr><td><code>narration/old_path/around_herd_1</code></td><td>98</td><td>7</td><td>They come down the path as far as the first cloth. The one in front looks past it for a long time.</td></tr>
+<tr><td><code>narration/old_path/around_herd_2</code></td><td>107</td><td>8</td><td>Then they turn west, toward the hill road. You count them, and there are fewer. The young one is not there.</td></tr>
+<tr><td><code>narration/old_path/lane_confirm</code></td><td>56</td><td>4</td><td>Cut the lane? The three old trees will be felled for it.</td></tr>
+<tr><td><code>narration/old_path/lane_work</code></td><td>103</td><td>8</td><td>It takes twelve days. The farm digs, the orchard holds the rope, and each of them looks past the other.</td></tr>
+<tr><td><code>narration/old_path/lane_herd_1</code></td><td>105</td><td>8</td><td>They come out of the arch one behind the other and go down the lane, close together. Nobody stops to eat.</td></tr>
+<tr><td><code>narration/old_path/lane_herd_2</code></td><td>93</td><td>7</td><td>The last one looks across to the orchard, where the old trees were. Then it runs to catch up.</td></tr>
+<tr><td><code>narration/arrived/fernwood</code></td><td>74</td><td>6</td><td>The last lamp is behind you. Something in the ferns has stopped to listen.</td></tr>
+<tr><td><code>narration/arrived/clinic</code></td><td>74</td><td>6</td><td>It smells of soap and clean straw. Nobody in here has ever been sent away.</td></tr>
+<tr><td><code>narration/arrived/sanctuary</code></td><td>62</td><td>5</td><td>Behind the clinic the grass is long, and nobody has to get up.</td></tr>
+<tr><td><code>narration/arrived/hollow</code></td><td>78</td><td>6</td><td>Under these trees it is evening all day. The small light beside you has to do.</td></tr>
+<tr><td><code>narration/pool/comes_out_1</code></td><td>64</td><td>5</td><td>The newt climbs out on the bank and sits down beside your boots.</td></tr>
+<tr><td><code>narration/pool/comes_out_2</code></td><td>66</td><td>5</td><td>It looks at the pool, and at the path, and then it stays with you.</td></tr>
+<tr><td><code>narration/burrow/learned_1</code></td><td>77</td><td>6</td><td>The last earth falls in, and warm air comes up. The Cindervole is home again.</td></tr>
+<tr><td><code>narration/burrow/learned_3</code></td><td>97</td><td>7</td><td>Then it lifts its nose. The wind comes from the north, where an old stump stands among the trees.</td></tr>
+<tr><td><code>narration/den/opened_1</code></td><td>84</td><td>6</td><td>Roots and earth give way. Behind them a passage goes down, just high enough for you.</td></tr>
+<tr><td><code>narration/den/arrived_1</code></td><td>88</td><td>7</td><td>The passage opens into a warm, round room. Many paws have dug it, over a very long time.</td></tr>
+<tr><td><code>narration/den/arrived_2</code></td><td>68</td><td>5</td><td>It smells of ash and dry moss. Nobody would mind if you rested here.</td></tr>
+<tr><td><code>narration/den/wall_1</code></td><td>78</td><td>6</td><td>Creatures walk along the wall in a long row, rubbed into the earth with ochre.</td></tr>
+<tr><td><code>narration/den/wall_2</code></td><td>99</td><td>8</td><td>All of them go the same way. There is no road under their feet. When this was made, there was none.</td></tr>
+<tr><td><code>narration/den/wall_3</code></td><td>122</td><td>9</td><td>The last in the row is long and low, with four stones on its back. It looks at the others. Behind it the ground is smooth.</td></tr>
+<tr><td><code>narration/ferns/learned</code></td><td>61</td><td>5</td><td>It is not much light. It is about as much as two of you need.</td></tr>
+<tr><td><code>narration/prints/learned_1</code></td><td>102</td><td>8</td><td>The Mossling reads your steps from the first to the last. Where it has been, the moss stands up again.</td></tr>
+<tr><td><code>narration/prints/learned_3</code></td><td>139</td><td>10</td><td>Stand still beside a track, and it goes ahead of you. Some walk only at night, and in the morning their prints still lie before the Hollow.</td></tr>
+<tr><td><code>narration/hideout/found_2</code></td><td>90</td><td>7</td><td>There is a way through here, worn smooth by heavy feet. From the path nobody would see it.</td></tr>
+<tr><td><code>narration/hideout/arrived_1</code></td><td>87</td><td>7</td><td>Behind the leaves it smells of old smoke. Somebody breathes here, slowly and very deep.</td></tr>
+<tr><td><code>narration/hideout/seen_1</code></td><td>99</td><td>8</td><td>All night it wanders along the edge of the dark, and by day it is a warm wall for whoever is small.</td></tr>
+<tr><td><code>narration/pond/arrived_1</code></td><td>111</td><td>8</td><td>The track of the ice sledges ends at a pond, long and dark, with reeds on every side. A raft lies at the jetty.</td></tr>
+<tr><td><code>narration/pond/learned_3</code></td><td>97</td><td>7</td><td>The water closes, and the reeds stand there as if nothing had happened. One of them shuts an eye.</td></tr>
+<tr><td><code>narration/pond/stone_1</code></td><td>136</td><td>10</td><td>Somebody very wide lies in the water, with reeds on their head. A row of others stands on their back: antlers first, two long ears last.</td></tr>
+<tr><td><code>narration/pond/stone_2</code></td><td>109</td><td>8</td><td>So the old route did not end at the pond. The big ones swam, and one who lived here took the small ones over.</td></tr>
+<tr><td><code>narration/pond/stone_3</code></td><td>94</td><td>7</td><td>Over the waves a low sun is cut into the stone. Whoever comes back in the evening may see why.</td></tr>
+<tr><td><code>narration/pond/ferry_1</code></td><td>112</td><td>8</td><td>It goes across without a wave, low in the water, and somebody small stands on its head and looks straight ahead.</td></tr>
+<tr><td><code>narration/pond/ferry_2</code></td><td>95</td><td>7</td><td>No line goes this way on any map, and no train ever stopped here. It has never stopped, either.</td></tr>
+<tr><td><code>narration/icehouse/arrived_1</code></td><td>75</td><td>6</td><td>Cold stands in the room like water in a well. Your breath hangs in the air.</td></tr>
+<tr><td><code>narration/icehouse/warm</code></td><td>119</td><td>9</td><td>Behind you the door stands open, and a warm draught goes in past your knees. At the back lies something long and white.</td></tr>
+<tr><td><code>narration/icehouse/cold</code></td><td>69</td><td>5</td><td>Something long and white lifts its head at the back and looks at you.</td></tr>
+<tr><td><code>narration/boulder/heavy_1</code></td><td>98</td><td>7</td><td>A boulder, as round as a loaf, sits in the only gap between the trees. Something chirps behind it.</td></tr>
+<tr><td><code>narration/boulder/heavy_3</code></td><td>92</td><td>7</td><td>High up on the right the moss is rubbed off. Somebody wide has leaned there, more than once.</td></tr>
+<tr><td><code>narration/boulder/learned_1</code></td><td>116</td><td>9</td><td>The boulder rolls out of the gap and lies still. Three pairs of eyes open on the Mossbarrow’s back, and close again.</td></tr>
+<tr><td><code>narration/boulder/learned_3</code></td><td>123</td><td>9</td><td>It is no stronger than before. It only knows now when to push. You have both walked past things that were waiting for that.</td></tr>
+<tr><td><code>narration/dead_tree/leans_1</code></td><td>99</td><td>8</td><td>A dead tree leans over the Hollow. Half its roots are out of the earth, and still it does not fall.</td></tr>
+<tr><td><code>narration/dead_tree/leans_2</code></td><td>97</td><td>7</td><td>Its bare crown hangs in the only hole in the leaves, and old leaves have caught in it like a lid.</td></tr>
+<tr><td><code>narration/dead_tree/falls_1</code></td><td>90</td><td>7</td><td>The tree goes over slowly, and then all at once. The lid of old leaves comes down with it.</td></tr>
+<tr><td><code>narration/ditch/stone_1</code></td><td>90</td><td>7</td><td>A stone as big as a calf has slid off the bank into the ditch, and sits there like a cork.</td></tr>
+<tr><td><code>narration/ditch/stone_2</code></td><td>116</td><td>9</td><td>Above it the water stands up to the brim. Below it there is mud with cracks in it, all the way down past the barley.</td></tr>
+<tr><td><code>narration/ditch/runs_1</code></td><td>97</td><td>7</td><td>The stone rolls up onto the bank. For a moment nothing happens. Then the water remembers the way.</td></tr>
+<tr><td><code>narration/log/looks_1</code></td><td>121</td><td>9</td><td>A log lies across the path, as soft as cake and full of moss. In the moss sit very small Mosslings, with two leaves each.</td></tr>
+<tr><td><code>narration/log/looks_2</code></td><td>108</td><td>8</td><td>They have never seen a boot before. It is eight steps around the log, and four over the place where it lies.</td></tr>
+<tr><td><code>narration/log/breaks_1</code></td><td>108</td><td>8</td><td>It does not roll. It comes apart under your hands, because there was only moss and patience left to hold it.</td></tr>
+<tr><td><code>narration/log/breaks_3</code></td><td>50</td><td>4</td><td>The path is straight now. It saves you four steps.</td></tr>
+<tr><td><code>narration/graves/arrived_1</code></td><td>141</td><td>11</td><td>Six low stones stand in a row at the edge of a fen, from the tallest to the smallest. Behind them the moss is wet and goes on for a long way.</td></tr>
+<tr><td><code>narration/graves/stones_1</code></td><td>98</td><td>7</td><td>A hoof, a paw, a boot, a wing, a fish and a tail, each cut by another hand. Nobody has cut a name.</td></tr>
+<tr><td><code>narration/graves/stones_2</code></td><td>104</td><td>8</td><td>These are the ones who did not get any farther. Somebody else stopped each time, and looked for a stone.</td></tr>
+<tr><td><code>narration/graves/one_too_many</code></td><td>81</td><td>6</td><td>Six stones, and seven who are counted. At the end of the row there is only grass.</td></tr>
+<tr><td><code>narration/graves/learned_4</code></td><td>86</td><td>7</td><td>The wind goes over the stones. It is the same wind as before, but there is more in it.</td></tr>
+<tr><td><code>narration/graves/laid_1</code></td><td>97</td><td>7</td><td>It has no sign, and it is not straight. The small one smells at it, and then puts its chin on it.</td></tr>
+<tr><td><code>narration/graves/laid_3</code></td><td>109</td><td>8</td><td>Out on the fen the moss moves, though there is no wind. Somebody may come for the small one, once it is dusk.</td></tr>
+<tr><td><code>narration/fen/lead_1</code></td><td>142</td><td>11</td><td>Somebody stands at the edge of the fen, with more on her head than any of the herd has now. The small one gets up, stretches, and goes to her.</td></tr>
+<tr><td><code>narration/fen/lead_2</code></td><td>99</td><td>8</td><td>She does not look at you. She sets one foot on the moss, where there is no way, and the moss holds.</td></tr>
+<tr><td><code>narration/fen/arrived_1</code></td><td>99</td><td>8</td><td>She lies down in a hollow that has her shape, and the small one in the one beside it. It fits, too.</td></tr>
+<tr><td><code>narration/fen/arrived_2</code></td><td>135</td><td>10</td><td>Behind you the moss goes under, one step after the other. When you want to go back, walk to the edge. She will not let you stay behind.</td></tr>
+<tr><td><code>narration/fen/stone_1</code></td><td>134</td><td>10</td><td>Antlers, worn almost flat by many hands. Under them are notches, four rows of ten: each time that she went in front, somebody cut one.</td></tr>
+<tr><td><code>narration/fen/stone_2</code></td><td>117</td><td>9</td><td>Then there is a long bar across the whole stone, as the railway bank lies across the path. Under it there is nothing.</td></tr>
+<tr><td><code>narration/birds/learned_3</code></td><td>115</td><td>9</td><td>There is one in the grass, coiled up. The surveyors of the railway forgot it, and their red and white rods as well.</td></tr>
+<tr><td><code>narration/birds/learned_4</code></td><td>78</td><td>6</td><td>The birds have seen enough. They fly off along the line, to where the sand is.</td></tr>
+<tr><td><code>narration/cleft/stone_1</code></td><td>110</td><td>8</td><td>Pale grooves run over the stone and into each other. Only when you stand up straight do you see what they are.</td></tr>
+<tr><td><code>narration/cleft/stone_2</code></td><td>106</td><td>8</td><td>It is the valley from above: the farms, the den, the pond, this wood. One groove runs through all of them.</td></tr>
+<tr><td><code>narration/cleft/stone_3</code></td><td>112</td><td>8</td><td>So the old way was never in pieces. One only had to be high enough. In the corner somebody has cut a small wing.</td></tr>
+<tr><td><code>narration/horns/learned_3</code></td><td>74</td><td>6</td><td>Nobody has said a word. The wood is as quiet as before, only not as empty.</td></tr>
+<tr><td><code>narration/four_stones/looks_1</code></td><td>82</td><td>6</td><td>Four stones in a row. The first is the tallest, the last no longer than your hand.</td></tr>
+<tr><td><code>narration/four_stones/looks_2</code></td><td>58</td><td>5</td><td>The moss between them has had about three summers to grow.</td></tr>
+<tr><td><code>narration/four_stones/walked</code></td><td>71</td><td>6</td><td>They have gone past you, one behind the other, and nobody had to hurry.</td></tr>
+<tr><td><code>narration/snail/heap_1</code></td><td>84</td><td>6</td><td>Slag from the engines, tipped down here for years. Where it cooled fast it is glass.</td></tr>
+<tr><td><code>narration/snail/heap_2</code></td><td>94</td><td>7</td><td>Two trickles come out from under it, one on each side of the ditch. Both have the same colors.</td></tr>
+<tr><td><code>narration/snail/comes_1</code></td><td>89</td><td>7</td><td>It looks at the pond, and at the heap. Then it draws one long wet line around your boots.</td></tr>
+<tr><td><code>narration/snail/comes_2</code></td><td>40</td><td>3</td><td>Nobody will drink here while it is away.</td></tr>
+<tr><td><code>narration/dog/fetched_1</code></td><td>47</td><td>4</td><td>It hears you before it sees you, and stands up.</td></tr>
+<tr><td><code>narration/dog/fetched_2</code></td><td>136</td><td>10</td><td>It smells at your left boot, at your right boot, and at the left one again. Nobody has come back for it before, and it wants to be sure.</td></tr>
+<tr><td><code>narration/dog/fetched_3</code></td><td>88</td><td>7</td><td>Then it walks past you, over the edge of the town, and looks round to see where you are.</td></tr>
+<tr><td><code>narration/dog/stays_1</code></td><td>81</td><td>6</td><td>It has seen you first, and comes running with everything behind its ears wagging.</td></tr>
+<tr><td><code>narration/dog/stays_2</code></td><td>120</td><td>9</td><td>In its mouth is a brass button from a guard’s coat. It puts it down on your boot, looks at you, and takes it back again.</td></tr>
+<tr><td><code>narration/dog/stays_3</code></td><td>106</td><td>8</td><td>The coat lies beside the porter’s crate now. The dog has carried it there by itself, one sleeve at a time.</td></tr>
+<tr><td><code>narration/dog/stays_4</code></td><td>111</td><td>8</td><td>It is not coming with you, and it is not waiting for a train. It lives here. But it will always know your step.</td></tr>
+<tr><td><code>narration/guardian/calm_1</code></td><td>100</td><td>8</td><td>It lifts its antlers and looks at you for a long time. You are still here, and you have cut nothing.</td></tr>
+<tr><td><code>narration/guardian/calm_2</code></td><td>107</td><td>8</td><td>The four eyes sink half shut. It steps aside. Behind it the roots let go of each other, and you hear water.</td></tr>
+<tr><td><code>narration/track/ends_here</code></td><td>20</td><td>2</td><td>The track ends here.</td></tr>
+<tr><td><code>narration/track/ends_rain</code></td><td>35</td><td>3</td><td>The rain has washed the track away.</td></tr>
+<tr><td><code>narration/track/ends_old</code></td><td>41</td><td>3</td><td>The scent is gone. The track was too old.</td></tr>
+<tr><td><code>narration/hay/dusk</code></td><td>79</td><td>6</td><td>The light has gone red. Somewhere in the north a twig breaks, and then another.</td></tr>
+<tr><td><code>narration/landmark/mill/looks_1</code></td><td>104</td><td>8</td><td>The door is on the latch. From the top step you can see all of it: the road, the line, the orchard wall.</td></tr>
+<tr><td><code>narration/landmark/mill/looks_2</code></td><td>103</td><td>8</td><td>A paler strip runs through the grass from the north, as wide as a cart. It meets the railway and stops.</td></tr>
+<tr><td><code>narration/landmark/mill/looks_3</code></td><td>94</td><td>7</td><td>It goes on behind the bank as if nothing had happened, through the hedge and under the barley.</td></tr>
+<tr><td><code>narration/landmark/old_path/looks_1</code></td><td>108</td><td>8</td><td>Antlers are cut into the stone, each year’s a little higher than the last. The newest are three summers old.</td></tr>
+<tr><td><code>narration/landmark/old_path/looks_2</code></td><td>104</td><td>8</td><td>The ground before the bank is trodden to mud. Hooves come up to it, turn, and go back the way they came.</td></tr>
+<tr><td><code>narration/landmark/split_oak/looks_1</code></td><td>101</td><td>8</td><td>Lightning went down the middle of this oak and left half of it alive. Bees have moved into the crack.</td></tr>
+<tr><td><code>narration/landmark/split_oak/looks_2</code></td><td>83</td><td>6</td><td>They have dropped more than they need. You pick two honeyed seeds out of the grass.</td></tr>
+<tr><td><code>narration/landmark/ring/looks_1</code></td><td>102</td><td>8</td><td>A ring of mushrooms, nearly round. Inside it the grass is pressed flat, as if a flock had slept there.</td></tr>
+<tr><td><code>narration/landmark/ring/looks_2</code></td><td>94</td><td>7</td><td>One of them glows a little when your shadow falls on it. You take a pinch of its spores along.</td></tr>
+<tr><td><code>narration/find/bottle_glass/looks_1</code></td><td>101</td><td>8</td><td>Green bottles, where the rails end. One is broken. “Doctor Wagstaff’s Water of Life”, says the label.</td></tr>
+<tr><td><code>narration/find/bottle_glass/looks_2</code></td><td>48</td><td>4</td><td>You pick up every shard, before a paw finds one.</td></tr>
+<tr><td><code>narration/find/marsh_marigold/looks_1</code></td><td>114</td><td>9</td><td>Marsh marigolds, on dry ground. Two bees go from one flower to the next. There are not many flowers left for them.</td></tr>
+<tr><td><code>narration/find/empty_cocoon/looks_1</code></td><td>86</td><td>7</td><td>Two cocoons hang from a twig, and both are open at the end. The moths have long flown.</td></tr>
+<tr><td><code>narration/find/empty_cocoon/looks_2</code></td><td>62</td><td>5</td><td>In one of them an earwig has made its bed. You take the other.</td></tr>
+<tr><td><code>narration/find/shed_antler/looks_1</code></td><td>104</td><td>8</td><td>A pair of antlers lies in the moss. Nobody was hurt for them: they were put down, like a coat in spring.</td></tr>
+<tr><td><code>narration/find/shed_antler/looks_2</code></td><td>114</td><td>9</td><td>Small teeth have been at them. Mice need the lime for their bones. You break off one tine and leave them the rest.</td></tr>
+<tr><td><code>narration/after/water_town_evening</code></td><td>93</td><td>7</td><td>Evening. The mill wheel goes on turning in the dark, and nobody in Brassleaf minds the noise.</td></tr>
+<tr><td><code>narration/after/water_town_morning</code></td><td>83</td><td>6</td><td>Morning. In Brassleaf they water the beans. At the pool the mud has begun to crack.</td></tr>
+<tr><td><code>narration/after/water_pool_evening</code></td><td>79</td><td>6</td><td>Evening. Something sings at the pool again. In Brassleaf one window stays dark.</td></tr>
+<tr><td><code>narration/after/water_pool_morning</code></td><td>81</td><td>6</td><td>Morning. The reeds stand in water. In Brassleaf the buckets go from door to door.</td></tr>
+<tr><td><code>narration/after/path_through_evening</code></td><td>84</td><td>6</td><td>Evening. The arch in the bank stands open, and the stubble behind it is still empty.</td></tr>
+<tr><td><code>narration/after/path_through_morning</code></td><td>93</td><td>7</td><td>Morning. There are prints in the stubble, large and small. At the farm the table is too long.</td></tr>
+<tr><td><code>narration/after/path_around_evening</code></td><td>72</td><td>6</td><td>Evening. The cloth moves on its stakes, all the way up to the hill road.</td></tr>
+<tr><td><code>narration/after/path_around_morning</code></td><td>94</td><td>7</td><td>Morning. The barley stands. Up on the hill road the prints go on, and there are fewer of them.</td></tr>
+<tr><td><code>narration/after/path_lane_evening</code></td><td>78</td><td>6</td><td>Evening. Somebody walks along the ropes with a lamp, and stops at every stake.</td></tr>
+<tr><td><code>narration/after/path_lane_morning</code></td><td>96</td><td>7</td><td>Morning. The ropes have held. Between them the ground is trodden, and nobody has stopped to eat.</td></tr>
+<tr><td><code>narration/creature/ampust</code></td><td>80</td><td>6</td><td>It folds its legs, looks at something that you cannot see, and goes on counting.</td></tr>
+<tr><td><code>narration/creature/antlermoth</code></td><td>79</td><td>6</td><td>It has felt every one of your steps through the roots, and waited for the last.</td></tr>
+<tr><td><code>narration/creature/brackenewt</code></td><td>80</td><td>6</td><td>It knows every stone in this pool. Your boots are new here, and it watches them.</td></tr>
+<tr><td><code>narration/creature/cindervole</code></td><td>84</td><td>6</td><td>There is ash in its fur, and one ear is on you. One quick step, and it will be gone.</td></tr>
+<tr><td><code>narration/creature/drovewyrm</code></td><td>81</td><td>6</td><td>It has let everybody else go first. Where its belly has been, the path is smooth.</td></tr>
+<tr><td><code>narration/creature/frazel</code></td><td>80</td><td>6</td><td>Frost grows on the floor around it. It looks at your warm hands, and not kindly.</td></tr>
+<tr><td><code>narration/creature/galewit</code></td><td>81</td><td>6</td><td>It runs off with one wing trailing, and looks back to see whether you believe it.</td></tr>
+<tr><td><code>narration/creature/gloamoth</code></td><td>76</td><td>6</td><td>It stays at the edge of the light, and is brightest when you turn your back.</td></tr>
+<tr><td><code>narration/creature/hodmadross</code></td><td>78</td><td>6</td><td>It takes in the foul water and keeps it. You can count the years on its shell.</td></tr>
+<tr><td><code>narration/creature/kilnvole</code></td><td>79</td><td>6</td><td>Its fur is as hard as brick, and as warm. The small ones know where to find it.</td></tr>
+<tr><td><code>narration/creature/lambcap</code></td><td>80</td><td>6</td><td>It comes over to look at you. Mushrooms come up where it has just been standing.</td></tr>
+<tr><td><code>narration/creature/levinback</code></td><td>81</td><td>6</td><td>When everybody else runs from the rain, it climbs the bank and waits for thunder.</td></tr>
+<tr><td><code>narration/creature/mirewarden</code></td><td>81</td><td>6</td><td>It has lain here for so long that the reeds lean on it. Some of them are its own.</td></tr>
+<tr><td><code>narration/creature/mossbarrow</code></td><td>80</td><td>6</td><td>It walks as if it carried somebody asleep. It does: there are birds on its back.</td></tr>
+<tr><td><code>narration/creature/mossling</code></td><td>83</td><td>6</td><td>It sets up the moss again that you have trodden down. Then it comes to look at you.</td></tr>
+<tr><td><code>narration/creature/ringram</code></td><td>68</td><td>5</td><td>It walks the same ring every evening, and the sheep lie down inside.</td></tr>
+<tr><td><code>narration/creature/sparchin</code></td><td>75</td><td>6</td><td>It brushes along the barley until it crackles, and seems to like the sound.</td></tr>
+<tr><td><code>narration/creature/srmimilghel</code></td><td>76</td><td>6</td><td>What you took for the ground has opened an eye. It was here before the path.</td></tr>
+<tr><td><code>narration/creature/tarrier</code></td><td>72</td><td>6</td><td>It has gone over you with its nose, once, and back to what it was doing.</td></tr>
+<tr><td><code>narration/battle/corin</code></td><td>76</td><td>6</td><td>Corin folds the map, puts a stone on it, and counts the creatures once more.</td></tr>
+<tr><td><code>narration/battle/guardian</code></td><td>80</td><td>6</td><td>Four eyes are on you, and none of them blinks. Nothing else in the Hollow moves.</td></tr>
+<tr><td><code>narration/battle/wild</code></td><td>83</td><td>6</td><td>Something wild has come near enough to count your boots. Neither of you steps back.</td></tr>
+<tr><td><code>narration/battle/spent</code></td><td>77</td><td>6</td><td>It is not badly hurt. It only cannot go on, and wants to lie somewhere quiet.</td></tr>
+</tbody>
+</table>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../making/guide.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../making/battle-rules.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../making/guide.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../making/battle-rules.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

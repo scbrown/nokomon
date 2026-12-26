@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nokomon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="description" content="A pixel art game about making friends with creatures, in a town of the steam age and the forest beside it. Play it in the browser, with keys, a gamepad or touch. For players 18 and over.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nokomon">
+<meta property="og:description" content="Make friends with creatures, and decide what becomes of the forest. Plays in the browser.">
+<meta property="og:url" content="https://scbrown.github.io/nokomon/">
+<meta property="og:image" content="https://scbrown.github.io/nokomon/town-09a82a5afd4c.png">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADYklEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1a/y34vKfy8q/8GuffhDDXDvU54m/mUEL6JrH/5QX/vwh5oX4tqHP9Q/+JMfyg/+5Idy7cMfav5lBC+Cax/+UP/gT34oP/iTH8q1D3+oeT6uffhD/YM/+aHc7wd/8kO59uEPNS8cwb/SD/7kh3Ltwx9qHuDahz/UP/iTH8r9fvbP/oR3fdtv5N6nPE28cAQvgnuf8jS969t+I/f7wZ/8UK59+EMNcO3DH+of/MkP5X4/+2d/wg9/0V9w71OeJv5liH+Fax/+UP/gT34oAD/7Z3/CD3/RX/DOn/Jy3O+Hv+gvuPcpTxMvOsS/0rUPf6jf+VNejgf64S/6C+59ytPEvx7iRXDtwx9q/hXufcrTxIuGygtx7cMfaoB3/pSXA+AtX+GVeH5+9s/+hAf64S/CAPc+5WnihUO8ANc+/KF+5095OQDe8hVeiRfFz/7Zn/BAP/xFf8G9T3maeMEIno9rH/5Qv/OnvBwAb/kKr8SL6i1f4ZV4oHf+lJfj2oc/1LxgVJ7LtQ9/qN/5U14OgLd8hVfiPxnBf7C3fIVX4l+BygNc+/CH+p0/5eUAeMtXeCUe6F3f9hu53w/+5IfyQO/6tt/I/X7wJz+UfwWCf4Wn/O638YI85Xe/jX8DKv8KD3/ND+AFefhrfgD/BlReRD/4kx/KC/KDP/mh/BtR+Re8rp8GwG/qobwwr+unAfDRf36WfwWCB7j3KU/TD3/RXwDws3/2JwD8ph7Kb+qhPNC7vu038q5v+4080G/qofymHsoD/crvNv4FiOdy7cMf6nf+lJfjgd7yFV6Jf8nP/tmfcL9f+d0GwMU/+GvufcrTxAuGeD6uffhD/c6f8nL8a/3K7zbud/EP/pp7n/I08cIRPB/3PuVp+uEv+gv+NX7ldxv3u/gHf829T3ma+JchXohrH/5Qn3i1l+Zf4+If/DX3PuVp4kVD5V/h4h/8Nc/PiVd7af6NqLwA1z78oX7nT3k57vfDX/QX3PuUp4nnz+/8KS/HZa/5cvzwF+F7n/I08S9DvADXPvyh5rnc+5Sniefj2oc/1DyXe5/yNPEvQ/z3ovLfi8p/Lyr/vfhHAMPaCps+VGQAAAAASUVORK5CYII=">
+<!-- On the Home Screen of an iPhone the game has no bars around it. That is all the full screen there is. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root { color-scheme: dark; --edge: 24px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Safari zooms whatever the viewport says. A page that is zoomed when the game begins would stay so. */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #21343a; color: #eadbb5; font: 17px/1.45 system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; display: block; outline: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#front { position: fixed; inset: 0; overflow: auto; background: #21343a; }
+#picture { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; image-rendering: pixelated; }
+#menu { position: relative; width: min(468px, 48vw); margin: 57px 0 24px 66px; }
+h1 { margin: 0 0 20px; color: #f0be5d; font: 700 62px/1 Rockwell, "Roboto Slab", ui-serif, Georgia, serif; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 3px #b9803d, 0 6px #2b211b, 3px 3px #2b211b, -3px 3px #2b211b; }
+#plate { padding: 9px; border: var(--edge) solid transparent; border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAADWklEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1a/yANc+/KHmKu59ytPEFVSuemGoXPXCoGsf/lDzTH/yDW/Kf4RP/fI/5r/DF378K/Mf4ZU+7Bd5JipXvTBUrnphqLwAT/jbZ/Cv8aSnHHC/x929z3+HJ/ztM/i3etJTDng+qFz1wlC56oWh8iJ4r2/5B+73PR/0YvxLtqcV/1O917f8A/f7ng96Mf4FVK56Yahc9cJQeRF8zwe9GPd70lMO+Jds18p/hyc95YDn55EP3+J+3/NBL8a/ApWrXhgqV70wVP4dfvkPbuNf421e8hTPz0/97Xmen7d5yVM8Pz/1t+d5fn75D27j+XnLt30T7veEv30G/wpUrnphqFz1wlB5AZ70lAP+o/3U357nX+On/vY8/9Ge9JQD/hWoXPXCULnqhUHXPvyh5ple7yEnud/j7t7nftvTivtt18r/FXdReX7uXo08E5WrXhgqV70wVK56Yahc9cJQueqFofLv8DYveYr7/dTfnud/krd5yVPc76f+9jz/RlSuemGoXPXCULnqhaFy1QtD5aoXhsq/w0/97Xn+p/qpvz3PfwAqV70wVK56Yahc9cJQueqFoXLVC0Pl3+FtXvIU9/upvz3P/yRv85KnuN9P/e15/o2oXPXCULnqhaFy1QtD5aoXhspVLwyVf4ef+tvz/E/1U397nv8AVK56Yahc9cJQueqFoXLVC0PlqheGygN84ce/Mvd7wt8+g+fnSU854H6//Ae38b/BN37Fm3C/J/ztM3h+nvSUA+73Bb/xDJ6JylUvDJWrXhgq/4Xe5iVP8fz81N+e5/l5m5c8xfPzU397nv8iVK56Yahc9cJQ+Vd65MO3uN9bvu2b8Px86Mf9Es/PT/3tef41fupvz/Ov8Y1f8SY8P0/422fwb0TlqheGylUvDJUXwXt9yz9wv+/5oBfjfk/422dwvyc95YD/bk/422fwL3mvb/kH7vc9H/Ri/AuoXPXCULnqhaHyIvieD3ox/jXuovI/1fd80Ivxr0DlqheGylUvDJUX4ElPOeB/myc95YD/YFSuemGoXPXCIB7g2oc/1FzFvU95mriCylUvDJWrXhj+Eb4Sn7752v/YAAAAAElFTkSuQmCC") 24 fill / var(--edge) repeat; image-rendering: pixelated; }
+p { margin: 0 0 12px; }
+button { display: block; width: 100%; min-height: 54px; margin: 0 0 14px; padding: 0 12px; border: 15px solid transparent; border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAABeklEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1a/yAlz78Iea/wXufcrTxPOi8n8Tlf+bEA9w7cMfap7pT77hTfnf4JU+7Be5371PeZq4gsr/TVT+b0LXPvyh5pn+5BvelPs94W+fwf8GT3rKAff7gt94Bs9E5f8mKv83UXkRfM5TN/mf5F18L/8CKv83Ufm/icqL4OJy4H+UOf8SKv83Ufm/icr/TVT+b6LyfxOV/5uo/N9E5f8mKv83Ufm/icr/TVT+b6LyfxOV/5uo/N9E5f8mKv83Ufm/icr/TVT+b6LyfxOV/5uo/N9E5f8mKv83Ufm/icr/TVT+b6LyfxOVF8HFW+/mf5RHz/kXUPm/icr/TVReBJ/26Dn/y1D5v4nK/02IB7j24Q81z/Rpr/cg/jf4gt94Bve79ylPE1dQ+b+Jyv9NiBfg2oc/1PwvcO9TniaeF5X/m6j838Q/Aj3TK0xiN0PZAAAAAElFTkSuQmCC") 15 fill / 15px repeat; background: none; color: #eadbb5; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; image-rendering: pixelated; }
+button:hover, button:focus-visible { border-image-source: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAABd0lEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1a/yAlz78Iea/wXufcrTxPOi8n8Tlf+bEA9w7cMfap7pnp94Y/43uO7tfpn73fuUp4krqPzfROX/JnTtwx9qnumen3hj7veMe4L/DZ7wt8/gfu/1Lf/AM1H5v4nK/01UXgRfdce9/E/yJhdW/Auo/N9E5f8mKi+CP/2zwv8kb/Iw/iVU/m+i8n8Tlf+bqPzfROX/Jir/N1H5v4nK/01U/m+i8n8Tlf+bqPzfROX/Jir/N1H5v4nK/01U/m+i8n8Tlf+bqPzfROX/Jir/N1H5v4nK/01U/m+i8n8Tlf+bqPzfROX/JiovgovLgf9lqPzfROX/Jiovgq9+8ZH/Zaj830Tl/ybEA1z78IeaZ/qeD3ox/jd4r2/5B+5371OeJq6g8n8Tlf+bEC/AtQ9/qPlf4N6nPE08Lyr/N1H5v4l/BKwYK091cyL8AAAAAElFTkSuQmCC"); color: #fff; outline: 0; }
+progress { display: block; width: 100%; height: 15px; margin: 0 0 14px; border: 3px solid #2b211b; background: #2b211b; appearance: none; }
+progress::-webkit-progress-bar { background: #2b211b; }
+progress::-webkit-progress-value { background: #f0c86d; }
+progress::-moz-progress-bar { background: #f0c86d; }
+a { color: #f0c86d; }
+#age { color: #f0c86d; font-weight: 700; }
+#small { margin: 0; font-size: 15px; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } .keys { display: none; } }
+/* A phone held sideways. */
+@media (max-width: 1000px), (max-height: 600px) {
+  :root { --edge: 12px; }
+  html, body { font-size: 15px; }
+  #menu { width: min(400px, 50vw); margin: 14px 0 14px 20px; }
+  h1 { margin-bottom: 14px; font-size: 38px; }
+  p { margin-bottom: 8px; }
+  #small { font-size: 14px; }
+}
+/* Upright, the picture stands above the words. */
+@media (max-aspect-ratio: 1/1) {
+  #front { display: flex; flex-direction: column; }
+  #picture { position: static; flex: 1 1 0; min-height: 30vh; object-position: 87% 50%; }
+  #menu { width: min(100%, 720px); margin: 0 auto; padding: 14px; }
+  html, body { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="front">
+<img id="picture" src="town-09a82a5afd4c.png" alt="The edge of a town at dusk: two houses with lit windows, street lamps, a traveler, and a steam locomotive with two eyes in its cab.">
+<div id="menu">
+<h1>Nokomon</h1>
+<div id="plate">
+<!-- Shown until the script below has found that all is well. So it is also seen where that script does not run. -->
+<p id="old">This browser cannot show the game. It needs JavaScript, WebGL 2 and a browser from 2023 or later: Chrome, Edge, Firefox, or Safari 16.4.</p>
+<button id="play" type="button" hidden>Play</button>
+<p id="say" role="status" hidden></p>
+<progress id="bar" max="1" value="0" hidden></progress>
+<button id="again" type="button" hidden>Load Again</button>
+<p id="how" hidden><span class="keys">Walk with WASD or the arrow keys, talk and choose with F. A gamepad works, too.</span><span class="touch">Walk with the ring on the left. The buttons on the right do the rest.</span> The game saves by itself, in this browser.</p>
+<p id="apple" hidden>No sound? The silent mode of an iPhone also silences this page. Safari may forget a game that was not played for a week. On the Home Screen (Share, Add to Home Screen) it is kept, begins anew, and has the whole screen.</p>
+<p id="age">For players 18 and over</p>
+<p id="small">A preview of an unfinished game, 27 MB to load. The storyteller and some of the sounds are made with ElevenLabs. Made from <a href="https://github.com/scbrown/nokomon/commit/2cd4efd67d1fe9225de5f71bf76c8fda9848fa79">2cd4efd6</a>.<br><a href="book/">The book</a> · <a href="licences-09a82a5afd4c.txt">Licences</a> · <a href="https://github.com/scbrown/nokomon">Source</a> · <a href="https://github.com/scbrown/nokomon/issues">Report a problem</a></p>
+</div>
+</div>
+</main>
+<script>
+{
+  'use strict';
+  const config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "game-09a82a5afd4c", "experimentalVK": false, "fileSizes": {"game-09a82a5afd4c.pck": 18450700, "game-09a82a5afd4c.wasm": 39513091}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+  // What the engine asks for -> the file that holds it, compressed.
+  // The host would send these two as large as they are.
+  const packed = {"game-09a82a5afd4c.wasm": "game-09a82a5afd4c-wasm.bin", "game-09a82a5afd4c.pck": "game-09a82a5afd4c-pck.bin"};
+  const total = 27076470;
+  const element = (id) => document.getElementById(id);
+  const loaded = {};
+  // Only Safari's engine has this, and so every browser on an iPhone. The words are for phones.
+  const isApple = 'standalone' in navigator;
+  let reason = '';
+
+  const fail = (error) => {
+    console.error(error);
+    element('front').hidden = false;
+    element('bar').hidden = true;
+    element('say').hidden = false;
+    element('say').textContent = reason || `The game did not start. ${error?.message ?? error}`;
+    element('again').hidden = false;
+  };
+
+  const show = () => {
+    const now = Object.values(loaded).reduce((sum, size) => sum + size, 0);
+    element('bar').value = now / total;
+    element('say').textContent = now < total
+      ? `Loading, ${(now / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB` : 'Starting';
+  };
+
+  const own = window.fetch.bind(window);
+  window.fetch = async (what, how) => {
+    const name = String(what.url ?? what).split('/').pop();
+    if (!(name in packed)) return own(what, how);
+    let answer;
+    try {
+      answer = await own(packed[name]);
+    } catch (error) {
+      reason = 'The game could not be loaded. Is there a connection?';
+      throw error;
+    }
+    if (!answer.ok) {
+      reason = answer.status === 404 ? 'There is a newer version of the game. Load this page again.' : '';
+      throw new Error(`${packed[name]}: ${answer.status}`);
+    }
+    // The engine asks again when a connection breaks off, and then all of it comes anew.
+    loaded[name] = 0;
+    const count = new TransformStream({
+      transform(chunk, to) {
+        loaded[name] += chunk.length;
+        show();
+        to.enqueue(chunk);
+      },
+    });
+    const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+    return new Response(answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+  };
+
+  // Some browsers hide a page and do not take the focus from it. The game saves and stands
+  // still when it loses the focus.
+  document.addEventListener('visibilitychange', () => {
+    if (!element('front').hidden) return;
+    if (document.hidden) element('canvas').blur();
+    else element('canvas').focus();
+  });
+
+  const start = () => {
+    const missing = Engine.getMissingFeatures({ threads: false });
+    if (missing.length) {
+      fail(missing.join(', '));
+      return;
+    }
+    new Engine(config).startGame().then(() => {
+      element('front').hidden = true;
+      element('canvas').focus();
+    }, fail);
+  };
+
+  element('play').addEventListener('click', () => {
+    element('play').hidden = true;
+    // Asks Safari to keep the saved games. Firefox would put a question before the player.
+    if (isApple) navigator.storage?.persist?.().catch(() => {});
+    element('say').hidden = element('bar').hidden = false;
+    show();
+    const engine = document.createElement('script');
+    engine.src = config.executable + '.js';
+    engine.onload = start;
+    engine.onerror = () => {
+      reason = 'The game could not be loaded. There may be a newer version of it, or no connection.';
+      fail(engine.src);
+    };
+    document.body.append(engine);
+  });
+  element('again').addEventListener('click', () => location.reload());
+
+  if (window.DecompressionStream && window.TransformStream && window.WebAssembly && document.createElement('canvas').getContext('webgl2')) {
+    element('old').hidden = true;
+    element('play').hidden = element('how').hidden = false;
+    element('apple').hidden = !isApple || navigator.standalone || !matchMedia('(pointer: coarse)').matches;
+  }
+}
+</script>
+</body>
+</html>

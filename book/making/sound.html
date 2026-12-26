@@ -1,0 +1,471 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Sound - Nokomon: the book of the game</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="How to play Nokomon, what it does beyond its vision, and how it is made.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="shortcut icon" href="../favicon-169c6725.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/nokomon-4eef67c8.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-6cb0f6c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-3c679dae.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Nokomon: the book of the game</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/scbrown/nokomon" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/scbrown/nokomon/edit/main/docs/book/src/making/sound.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="sound"><a class="header" href="#sound">Sound</a></h1>
+<p><code>scripts/make_sounds.py</code> makes every file in <code>assets/sound/</code> from a few notes and
+filtered noise, the same bytes on every run. Nothing is recorded or downloaded, and
+CI compares the files with the script (<code>tests/test_sounds.py</code>), which also fails for any
+other audio file in the repository. The tone is 1900:
+wood, brass, reeds, water, leaves; soft and short, nothing electronic or shrill.</p>
+<ul>
+<li><strong>Nothing is told by sound alone.</strong> Whatever is heard is also written or seen.</li>
+<li><strong>Calls:</strong> <code>voice</code> in the creature’s data. An evolved creature has the call of its
+first form two pitches (whole tones) lower, a third longer, and with the same call an
+octave below for a body (<strong>Proposal</strong>). It calls when it enters a battle, when it
+notices the player in the world, in the sanctuary, and after evolving.</li>
+<li><strong>Strikes:</strong> <code>strike</code> in the affinity’s data. Ghost and Mystic share one, as do Bug
+and Poison, and Beast and Dragon; the other eight have their own (<strong>Proposal</strong>).</li>
+<li><strong>Battle events:</strong> <code>BattleSound.of(event, creature)</code>. A new kind of event needs a
+sound there or a line in <code>BattleSound.WITHOUT_SOUND</code>.</li>
+<li><strong>Places:</strong> <code>src/world/features/hearing.gd</code> decides from the place in view and the
+facts, and hears steps, creatures and great moments, so no other feature has to know
+of it. Town and pool each have three loops of ten seconds:</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>Before the decision</th><th>Water to the town</th><th>Water to the pool</th></tr>
+</thead>
+<tbody>
+<tr><td>Town</td><td><code>town</code>: wind, somebody hammers</td><td><code>town_water</code>: brook and mill wheel</td><td><code>town_still</code>: more wind, a loose shutter</td></tr>
+<tr><td>Pool</td><td><code>pool_low</code>: a slow drip; cleared, <code>pool_full</code></td><td><code>pool_dry</code>: dry reeds, cracking mud</td><td><code>pool_full</code>: water, bubbles, croaks</td></tr>
+</tbody>
+</table>
+</div>
+<p>Fernwood and the sanctuary share one, and the Hollow, the clinic and the farms
+(<code>farmland</code>: open wind, a lark) have their own. The first steps at the farms and each
+landmark there are heard as <code>world/landmark</code>, and the herd, when it is watched and when
+its way is decided, as <code>world/herd</code>. The nose that finds a track is <code>world/sniff</code>, and
+whoever goes through the bushes to Kilnvole hears <code>world/leaves</code>.
+At the ice pond the full pool is heard, planks sound like the clinic’s floor, and whoever
+goes into the water is heard as <code>world/snag</code>, a little higher.
+The familiar’s skills share <code>battle/friend</code>, because each of them means the same; only the
+glow has its own, and to see who was here before is that glow, a little lower. At the old
+graves it is the slow drip of the choked pool.
+One place fades out while the next fades in, for 1.5 seconds.</p>
+<ul>
+<li><strong>With closed eyes</strong> (all of it <strong>Proposal</strong>): what the newer pieces of the world want the
+player to know has a sound of its own in <code>world/</code>. What comes or bears rises, and what goes
+or lets go sinks, so that the two are not taken for each other
+(<a href="https://github.com/scbrown/nokomon/blob/main/design/verification/new-sounds/README.md">all of them, and what was heard before</a>):</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What</th><th>Sounds</th></tr>
+</thead>
+<tbody>
+<tr><td>The dog</td><td><code>dog_bark</code> when it gets up to come along; <code>dog_sniff</code> when it has its nose under something beside the player, or smells at their hand; <code>dog_sigh</code> when it lies down for the night. When it notices somebody it has its call</td></tr>
+<tr><td>Those who once were</td><td><code>spirit_comes</code> and <code>spirit_goes</code>, each time</td></tr>
+<tr><td>The fen</td><td><code>moss_bears</code> when the moss comes up, <code>moss_sinks</code> when it goes under; <code>stone_laid</code> for the seventh stone</td></tr>
+<tr><td>Heavy things</td><td><code>push_moves</code> for the boulder and the stone in the ditch, <code>tree_falls</code>, <code>log_breaks</code>. <code>push_holds</code> once for each push that moves nothing, after half a second: nobody helps, or it is the wrong side or the wrong moment. While both lean in time nothing is heard until it gives</td></tr>
+<tr><td>The very old ones</td><td>in the lesson <code>crown_down</code> for “stand still” and <code>crown_up</code> for “your turn”; <code>old_asks</code> whenever one waits for a picture, <code>old_answers</code> when it has understood the answer, the year or the row. After any other picture it asks again</td></tr>
+<tr><td>The old row</td><td><code>row_comes</code> when they set out behind the player. When the last one falls too far behind, Drovewyrm calls</td></tr>
+<tr><td>Gaps</td><td><code>glide_carries</code> or <code>glide_drops</code> when the familiar jumps, in its lesson as well, and <code>line_holds</code> when the player steps on the line</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Rain and night</strong> lie over the place, each as loud as the clock says (<code>heard_in()</code> in
+<code>hearing.gd</code>, all of it <strong>Proposal</strong>): <code>rain_light</code>, and <code>rain_strong</code> on top of it while
+it pours; <code>drops</code> from the leaves of Fernwood, the pool and the lane until the puddles
+are dry; <code>night_town</code> and <code>night_fernwood</code> with crickets, and an owl in the forest. Birds
+and people are silent meanwhile, water and a loose shutter are not. In the clinic and
+in the Hollow the rain is a fifth as loud, and the night is not heard.</li>
+<li><strong>Evening and morning</strong> come with a short sound each, <code>world/evening</code> and
+<code>world/morning</code>. Like the places, all of this goes down behind a voice, follows the
+volume of the places, and can be replaced by a sound pack.</li>
+<li><strong>Music:</strong> one melody in the start menu and one in the closing scene, each played once
+(<strong>Proposal</strong>). The world and battles have none.</li>
+<li><strong>Menus:</strong> every button confirms, and moving between buttons is heard, without any
+code of the menu: <code>Sound</code> listens to the tree and to the focus.</li>
+<li><strong>Volume:</strong> <em>Sound</em> in the start and pause menus opens a page for sounds, places and
+music, six steps each, and all off. With a voice in the game it has a fourth volume.
+It is kept in <code>user://sound.json</code>, apart from the save, so it holds for every game
+(<strong>Proposal</strong>). The choice of the full screen is kept the same way, in
+<code>user://screen.json</code>. Before the first choice the game has a window, but fills a
+screen that is hardly larger than one, such as a handheld’s (<strong>Proposal</strong>). A browser
+always begins with the page, and one that has no full screen to give, such as Safari on
+an iPhone, gets no line for it in the menus.</li>
+<li><strong>In a browser</strong> nothing sounds before the first key, click or touch.</li>
+</ul>
+<pre><code class="language-gdscript">Sound.play(&amp;"battle/heal")          # a file in assets/sound/, by its name
+Sound.play_stream(creature.voice)   # one that content names
+Sound.stay_in(&amp;"fernwood")          # the place that is heard; &amp;"" for none
+Sound.stay_among({&amp;"fernwood": 1.0, &amp;"rain_light": 0.4})  # several, each with its loudness
+Sound.play_far(&amp;"world/evening")    # once, as loud as the places are set
+Sound.play_music(&amp;"ending")         # &amp;"" lets it fade
+Sound.speak(&amp;"narration/guide/pool")  # a line of Narration; &amp;"" ends the one before
+</code></pre>
+<p>A new sound is a function and a line in <code>SOUNDS</code> in the script, then
+<code>python3 scripts/make_sounds.py</code>.</p>
+<h2 id="how-much-room-sounds-have"><a class="header" href="#how-much-room-sounds-have">How much room sounds have</a></h2>
+<ul>
+<li><strong>Two kinds of files.</strong> Short sounds are <code>.wav</code>. Places and music are long, and are kept
+as <code>.tres</code>: the script packs them (QOA) into the same bytes that Godot’s import makes of
+a <code>.wav</code>, a fifth of the size, or a quarter as text. The game plays the same samples
+either way. <code>Sound.path_of(name)</code> knows the ending, so code only names the sound. What is
+longer than about 2.4 seconds belongs in <code>PACKED</code>, in the script and in <code>Sound</code>.</li>
+<li><strong>The end of a loop:</strong> Godot 4.7 plays one sample from behind it, and in a packed sound
+that is a wrong one, which clicks. So the script puts the first sample there once more.
+<code>tests/test_sound.gd</code> listens to the seam as the engine plays it. A loop therefore has to
+be among <code>PACKED</code>.</li>
+<li><strong>The limit</strong> is 6.2 MB for all files in <code>assets/sound/</code> (<code>tests/test_sounds.py</code>). It is for
+the repository, which keeps every version of every file for ever. A short sound is about
+24 kB there, a place 65 kB.</li>
+<li><strong>The game file</strong> holds every sound packed, so there a short sound costs about 5 kB and a
+place 49 kB, whichever file it comes from.</li>
+<li><strong>No lower rate for the places.</strong> They have rustling up to their highest pitch. At 8000
+instead of 12000 samples a second, what lies around 8000 Hz gets 26 dB weaker as the
+engine plays it (<a href="https://github.com/scbrown/nokomon/blob/main/design/verification/sound-room/README.md">what was measured</a>).</li>
+<li><strong>With a new Godot,</strong> <code>tests/test_sound.gd</code> asks the engine whether it still packs in
+this way.</li>
+<li><strong>In the memory of a browser</strong> a sound is not packed: 0.4 MB for each second, and Godot 4.7
+keeps it until the page is closed. So <code>Sound</code> lets go of a line, a place and a piece of
+music when it is over (<code>BrowserSound</code>), and keeps only the short sounds. Whoever adds
+another player for something long has to end it with <code>_end()</code>.</li>
+</ul>
+<h2 id="a-sound-pack"><a class="header" href="#a-sound-pack">A sound pack</a></h2>
+<p>The game is complete with its own sounds. A pack may take their place, name by name, and
+is the only thing that can speak. It is never in this repository.</p>
+<ul>
+<li><strong>What it is:</strong> a folder with the names of <code>assets/sound/</code>, such as
+<code>calls/mossling.ogg</code> or <code>places/fernwood.mp3</code>, and <code>narration/...</code> for spoken lines;
+<code>.ogg</code>, <code>.mp3</code> or <code>.wav</code>. Or a <code>.pck</code> file that holds this folder as <code>res://sound_pack/</code>.</li>
+<li><strong>What it lacks</strong> is heard as before. So is what is damaged, and a damaged line is
+silent. <code>list.json</code> in the pack has the length and fingerprint of every file, so that a
+file which was cut off is noticed.</li>
+<li><strong>Building with it:</strong> <code>NOKOMON_SOUND_PACK=/a/folder scripts/build_game.sh web linux</code>
+puts the files into the game file as they are. A name that the game does not know, or a
+file that is no sound, stops the build.</li>
+<li><strong>Trying it:</strong> the same variable, naming a folder or a <code>.pck</code>, works for the running
+game too. A finished desktop game also looks for <code>sound_pack/</code> and <code>sound_pack.pck</code>
+beside itself (<strong>Proposal</strong>).</li>
+<li><strong>In the repository</strong> is only <code>scripts/sound_pack.json</code>: names, lengths and fingerprints
+of the pack that was chosen. It is empty, because none is chosen yet. The build says how
+many files differ from it.</li>
+</ul>
+<pre><code class="language-sh">godot --headless --path . --script res://scripts/sound_pack.gd -- list /a/folder
+godot --headless --path . --script res://scripts/sound_pack.gd -- lines docs/book/src/making/narration.md
+</code></pre>
+<h2 id="the-voice-of-the-story"><a class="header" href="#the-voice-of-the-story">The voice of the story</a></h2>
+<p>One storyteller speaks lines that are on the screen anyway: the opening, the guide’s
+hints, the first sight of the pool, the dark Hollow, the roots and the guardian, the
+sluice and the closing scene. <code>Narration</code> names them and takes the words from where the
+game shows them; <a href="narration.html">What a voice may speak</a> lists them for whoever records them.
+Beside the main story they tell of places, creatures and battles, see
+<a href="#beside-the-main-story">below</a>.</p>
+<ul>
+<li><strong>Silent</strong> stay lines with the name that the player gave the familiar, and what people
+say, such as Corin at the sluice (<strong>Proposal</strong>).</li>
+<li>Moving on ends the voice. In the world, where the guide’s hint is spoken while the
+player walks, the interact key, button or hand does when nothing else wants it.</li>
+<li>A new line ends the one before, recorded or not. So does whatever covers the hint, like
+the pause menu, and the window losing the focus. No line is spoken twice in a row.
+What is told beside the main story keeps out of its way, as said below.</li>
+<li>A line begins a quarter of a second after its words, so whoever taps on quickly hears no
+scraps. One that is cut short fades for a tenth of a second first, because a browser ends
+a sound within one sample, which clicks. Two lines never sound at once (<strong>Proposal</strong>).</li>
+<li>Behind another tab, or on a locked phone, a browser stops the game but not its sounds. So
+the page tells <code>Sound</code> when it is hidden, and all of it is silent until the player is back.</li>
+<li>A hint stays on the screen for as long as it is spoken.</li>
+<li>Places and music go down to a third meanwhile, and calls, steps and all other sounds to
+half, because a call is as loud as the voice (<strong>Proposal</strong>).</li>
+</ul>
+<h3 id="beside-the-main-story"><a class="header" href="#beside-the-main-story">Beside the main story</a></h3>
+<p>All of this is <strong>Proposal</strong>. <code>Narration.BESIDE</code> names the words that a feature shows
+anyway; <code>Telling</code> has the few that were missing, and <code>first_sight</code> in the data of a creature
+is its line.</p>
+<ul>
+<li><strong>It gives way.</strong> While a line of the main story is spoken, nothing beside it begins: it is
+only read. The other way round the story ends it. A talk whose first line is told beside
+the story lets the hint go on, and whoever moves on hears the next line.</li>
+<li><strong>Never twice in a row at one place.</strong> Whoever looks at the same thing again only reads,
+until something else was told in between. <code>Narration.place_of()</code> says what one place is: all
+lines with the same first part of the name.</li>
+<li><strong>Nothing waits for it.</strong> Words in a battle stand for as long as they take to read, and one
+can choose while the voice goes on. Words over the world and at the top stay until the
+voice has ended.</li>
+<li><strong>Without a pack</strong> only the new words on the screen are new. The volume of the voice is for
+all of it.</li>
+<li><strong>A game from before</strong> knows its places, its creatures and its first battle already, so it
+is not told of them all at once.</li>
+</ul>
+<p>Everything that is told by nobody in the world, and what becomes of it. “In part” means that
+the lines with a name that the player gave stay silent:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>Words</th><th>Spoken</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Opening, sluice, closing scene, the guide’s hints</td><td>the main story</td><td>yes</td><td>As before</td></tr>
+<tr><td>Fernwood, clinic, sanctuary, the Hollow with a light</td><td>one new line each, the first time</td><td>yes</td><td>The first time at a place</td></tr>
+<tr><td>Farms</td><td>the first look at them</td><td>yes, in part</td><td>As before</td></tr>
+<tr><td>Icehouse, ice pond, old graves, den, hiding place of Kilnvole</td><td>the first look inside</td><td>yes</td><td>The first time at a place</td></tr>
+<tr><td>Pool</td><td>the first look, and how the newt comes along</td><td>yes, in part</td><td>A friendship begins. The words about brush, log and stump are only read: the hands are busy</td></tr>
+<tr><td>Mill, old path, split oak, ring of mushrooms</td><td>the first look</td><td>yes, in part</td><td>Landmarks. What is seen on a later visit, and what a decision has changed there, is only read</td></tr>
+<tr><td>Small carved stones by the way</td><td>what is cut into them</td><td>no</td><td>One passes them often, and no story hangs on them</td></tr>
+<tr><td>Signposts, boards, letters, labels</td><td>what is written there</td><td>no</td><td>Somebody in the world wrote it</td></tr>
+<tr><td>Things that Milliner can use</td><td>where they are found</td><td>yes</td><td>Each is found once</td></tr>
+<tr><td>Glow, digging, tracks, swimming, pushing, gliding, spirits, listening</td><td>the end of the lesson</td><td>yes, in part</td><td>The familiar learns something. For glow, swimming, spirits and listening the last line is new, because all others have its name</td></tr>
+<tr><td>The same lessons</td><td>“keep still”, “once more”, what went wrong</td><td>no</td><td>They come many times, and in the middle of something</td></tr>
+<tr><td>Ice pond</td><td>the stone, the ferry</td><td>yes</td><td>Moments. The hollows in the bank are only read</td></tr>
+<tr><td>Old graves and fen</td><td>the stones, the seventh, the one who leads, the other side, the last stone</td><td>yes, in part</td><td>Moments. The edge of the fen, and what a decision adds to the last stone, are only read</td></tr>
+<tr><td>Heavy things: boulder, dead tree, stone in the ditch</td><td>what they are, and how they give way</td><td>yes, in part</td><td>Moments. The steps between two pushes are only read</td></tr>
+<tr><td>The log with the small Mosslings</td><td>what it is, and how it breaks</td><td>yes</td><td>It can be decided once</td></tr>
+<tr><td>The snail at the slag heap</td><td>the heap, and how it comes along</td><td>yes</td><td>A moment. Its waters are only read, because they change from day to day</td></tr>
+<tr><td>The dog in the town</td><td>how it is fetched, or stays</td><td>yes, in part</td><td>A moment. What it does by day, asleep or in the evening is only read</td></tr>
+<tr><td>Four stones and the old row</td><td>what they are, and that all have gone past</td><td>yes, in part</td><td>A moment. Most of it depends on who walks where</td></tr>
+<tr><td>The guardian</td><td>how it calms down</td><td>yes</td><td>Its meeting is in the main story</td></tr>
+<tr><td>The end of a track</td><td>that it ends, was washed away, or was too old</td><td>yes</td><td>What was followed is over</td></tr>
+<tr><td>Words over the world on the way</td><td>“It lifts its nose”, counting, creeping</td><td>no</td><td>They are gone in two seconds, and a voice would lag behind</td></tr>
+<tr><td>Hay at the farms</td><td>dusk</td><td>yes</td><td>A moment. The rest is a question</td></tr>
+<tr><td>After a decision</td><td>the first evening and the first morning, new</td><td>yes</td><td>One hears what it has changed. Whoever sleeps through the evening is told of the morning only</td></tr>
+<tr><td>Creatures</td><td>one new line for each species, at the first sight close by</td><td>yes</td><td>Once in a game</td></tr>
+<tr><td>Battle</td><td>Corin begins, the guardian begins, the first wild one, the first friend who can go on no longer; new</td><td>yes</td><td>Never for a single blow</td></tr>
+<tr><td>Battle</td><td>what happens in it</td><td>no</td><td>It has its own sounds, and goes too fast</td></tr>
+<tr><td>Field Journal, party, satchel</td><td>notes, numbers</td><td>no</td><td>They are read in one’s own time</td></tr>
+<tr><td>“New in your Field Journal”, “It is saved”, new friends, EXP</td><td>messages</td><td>no</td><td>They tell of the game and not of the valley</td></tr>
+<tr><td>People, and what the familiar feels</td><td>what they say</td><td>no</td><td>People keep their own words</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>tools/sound/</code> asks a service for samples to compare with these sounds. It is run by
+hand, and nothing that it made is in the repository. <code>tools/sound/new_pieces.json</code> is a plan
+for it: the sounds of the newer pieces, each with its name, its length in the game and one
+sentence of what is heard. A pack replaces them by these names, like all others. When a line gets other words, its
+recording in a pack still says the old ones and has to be made again.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../making/battle-animation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../making/live.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../making/battle-animation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../making/live.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

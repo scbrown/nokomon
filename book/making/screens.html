@@ -1,0 +1,388 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Screens, input and prompts - Nokomon: the book of the game</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="How to play Nokomon, what it does beyond its vision, and how it is made.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="shortcut icon" href="../favicon-169c6725.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/nokomon-4eef67c8.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-6cb0f6c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-3c679dae.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Nokomon: the book of the game</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/scbrown/nokomon" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/scbrown/nokomon/edit/main/docs/book/src/making/screens.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="screens-input-and-prompts"><a class="header" href="#screens-input-and-prompts">Screens, input and prompts</a></h1>
+<p><strong>Start and pause</strong> (<code>src/ui/start/</code>, <code>src/ui/pause/</code>): the game starts in
+<code>start_menu.tscn</code>, which gives <code>Main</code> its <code>save_store</code>. New Game over an existing
+save asks once more and first calls <code>SaveStore.keep_backup()</code>, which renames the
+save to <code>save.backup-1.json</code> and so on. The pause menu opens only while
+<code>world.player.input_enabled</code>, so a feature or screen that stops the player also
+keeps it shut. Leaving saves; if that fails, the menu says so and offers to leave
+without saving (<strong>Proposal</strong>). <code>Main</code> started directly has no menu, and without a
+<code>save_store</code> its pause menu has no way out to one.</p>
+<h2 id="talking-naming-and-input"><a class="header" href="#talking-naming-and-input">Talking, naming and input</a></h2>
+<p>Talking and choosing go through one box, <code>src/ui/dialogue/dialogue_box.gd</code>:
+<code>await dialogue.say(speaker, lines)</code> and <code>await dialogue.choose(question, options)</code>,
+which returns the index of the option. <code>await dialogue.ask(question, suggestion)</code>
+returns a name of at most 12 letters, never an empty one. It is typed, or written on
+the board of letters below (<code>src/ui/naming/naming_board.gd</code>) with a gamepad, the
+mouse or a finger. The player stands still while the box is open. <code>say</code> shows the
+portrait of the doctor, the mill keeper, the milliner, Corin Vale and the familiar beside their lines;
+<code>portrait_of(speaker)</code> knows whose there are.
+The box stands at the lower edge of the window, or at the upper one where less of those who
+talk is under it there: in the south, where the world ends and the view goes no further down.</p>
+<p>The party screen (<code>src/ui/party/party_screen.gd</code>) opens with P or X, from USE on a
+cosmetic in the satchel, at the sanctuary, where a feature sends
+<code>world.sanctuary_requested</code>, and when somebody in the world has something to wear and sends
+<code>world.outfit_requested(item_id)</code>. All menus accept with A and go back with B; <code>project.godot</code> adds
+these to <code>ui_accept</code> and <code>ui_cancel</code>, which have no gamepad button of their own.
+What the familiar has learned stands there as small signs with names, and only the chosen one is
+explained. There is room for eight, and upright for nine. A sign is the picture <code>skill_&lt;id&gt;</code> in
+<code>art/pxl/ui/skills.pxl</code>, 12 x 12, in the color of the mark that the skill leaves on the familiar.</p>
+<p><code>src/ui/naming/naming_box.gd</code> is a larger box with a portrait, for the familiar and
+any creature: <code>await naming.ask(question, suggestion, portrait)</code> returns a name of 1 to 12 letters. The caller adds the box beside the
+dialogue box and keeps the player from walking meanwhile.</p>
+<p><strong>Input and prompts.</strong> Everything works with keyboard and mouse, with a gamepad
+alone and by touch alone. Code reads the actions of the input map, never a key or
+a button:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th>Keys</th><th>Gamepad</th><th>Touch</th></tr>
+</thead>
+<tbody>
+<tr><td><code>move_up</code>, <code>_left</code>, <code>_down</code>, <code>_right</code></td><td>W A S D</td><td>left stick, cross</td><td>ring</td></tr>
+<tr><td><code>interact</code></td><td>F</td><td>A</td><td>hand</td></tr>
+<tr><td><code>open_inventory</code></td><td>Tab, Backspace</td><td>Y</td><td>bag</td></tr>
+<tr><td><code>open_party</code></td><td>P</td><td>X</td><td>paw</td></tr>
+<tr><td><code>pause</code></td><td>Escape</td><td>Start</td><td>two bars</td></tr>
+<tr><td><code>ui_accept</code>, <code>ui_cancel</code></td><td>Enter, Escape</td><td>A, B</td><td>tap, a BACK button</td></tr>
+<tr><td><code>page_previous</code>, <code>page_next</code></td><td>Q, E</td><td>LB, RB</td><td>tap the page</td></tr>
+<tr><td><code>sort_items</code></td><td>S</td><td>Start</td><td>a SORT button</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>No text names a key itself. <code>Prompts.text(&amp;"interact")</code> gives <code>F</code>, <code>A</code> or <code>HAND</code>
+for the device used last, and <code>Prompts.fill("{interact}  CONTINUE")</code> puts it in
+a text. A <code>PromptLabel</code> with <code>show_prompt(...)</code> also changes when the player
+picks up another device. Both take other words for a gamepad and for touch:
+<code>show_prompt("{interact}  CONTINUE", "", "TAP  CONTINUE")</code>. The last line of a talk says
+<code>CLOSE</code> instead, because the press after it is for the world again.</li>
+<li>The line at the bottom of the world (<code>KeyLine</code>) has a dark plate and names each key until
+the player has used it once in this game; in the end it is gone. It never shows beside
+a box or a screen. The pause menu names all of them (<strong>Proposal</strong>).</li>
+<li><code>interact</code> reaches what is under the player, and up to 48 units farther in the direction
+they look. Of all who could answer there, features and wild creatures alike, the nearest
+does: each is measured from where it stands, a creature by its feet and a feature by
+<code>answers_from()</code>, which is below its mark as below a person’s unless the feature says
+otherwise. Of two about as near (16 units), the one the player looks at answers. Whoever
+would answer has a small gold mark overhead (<code>InteractMark</code>), and <code>world.try_interact()</code>
+and the mark are decided by the same function: whoever has the mark answers, and nobody
+else. When the marked one’s <code>interact()</code> returns false, nobody else answers that press, and
+a feature without a mark is never asked, so a feature with an <code>interact(place)</code> needs a
+<code>mark_over(place)</code> for the same places: a point over what answers, or <code>NOBODY</code>. A feature
+in the middle of something, such as a fade through a door, keeps a press that nobody with a
+mark takes by saying so in <code>is_busy()</code>. A feature
+that answers only when nothing else does, such as the familiar, says so in
+<code>answers_last()</code>. Whoever <code>answers_first()</code>, such as Corin, is not asked at all while a
+creature that has come over waits in reach, and wins where two are equally near. The mark
+asks in every frame, so a feature that is found in one part of the world only may name that
+in <code>marks_in</code>, with all of its reach. A feature whose script has no <code>mark_over()</code> of its own
+is not asked at all.</li>
+<li>Whoever has just talked answers the same player again only after they have taken a step or
+1.5 seconds have passed, and has no mark meanwhile, so that the press after the last line
+does not begin the same talk again. Somebody else beside them answers at once. Who has
+just talked is known by who they are, not by where their mark hangs, which moves when they
+walk: a feature that holds several people, such as the farm folk, names the one at a place
+in <code>answerer(place)</code>, so that a neighbour of the same feature answers at once. Without it the
+feature itself is the one, so the reeds and the snag of the pool rest together. Only the
+end of the talk that the press began starts that moment, not a talk that the game begins
+by itself afterwards (the familiar learning to swim on the jetty), and any change in the
+world’s facts ends it, because then they may have something new to say. Whoever keeps
+silent at first and talks the next time (see <code>Remembrance.keeps_silent()</code>) has no such
+moment: <code>ExplorationWorld.has_more_to_say()</code>.</li>
+<li>The player stays 60 units below the upper edge of the world and of the farms, so that
+their head stays in the picture. At the sides they may walk to the edge, where the ways
+out are.</li>
+<li>“There is nothing close enough” goes away as soon as anything opens.</li>
+<li>A key that was already down when a menu, a battle, a talk or a box for a name opened
+does nothing there until it was let go (<code>HeldKeys</code>). Whatever opens and stops the
+player gets this by itself, through <code>world.set_player_input_enabled(false)</code>; anything
+else calls <code>HeldKeys.let_go_first()</code>.</li>
+<li>One press too many chooses nothing: a box for a name, the question whether to give food
+and every choice after a battle (a new move, a new form) take no confirming key and no
+tap for 0.4 seconds, and for 0.4 seconds again after each press that came too early, so
+that whoever presses on writes no letter and chooses nothing until they stop for a moment.
+The suggested name stays. A gamepad that presses by itself, or taps faster than about
+two and a half a second, would wait for ever, so once the box has been open for 3 seconds
+(<code>HeldKeys.PRESSING_ON_SECONDS</code>) the next new press counts, pause or not; a key that is
+held and its repeats never do. A menu in a battle takes none for 0.25 seconds after the text.</li>
+<li>A gamepad’s buttons are named as printed on the one in use: <code>CROSS</code> on a PlayStation
+gamepad, <code>B</code> for the same lowest button on a Nintendo one, <code>L1</code> and <code>MENU</code> on a
+handheld’s own controls. <code>Prompts.gamepad_kind</code> tells them apart by the numbers of
+the maker or by the name; any other gamepad has A, B, X, Y as in the table. The place
+of a button decides what it does, never its letter (<strong>Proposal</strong>).</li>
+<li>The ring and the four buttons (<code>src/ui/controls/touch_controls.gd</code>) show after
+a touch, until a key or button is pressed, and only while the player may walk.
+A screen that covers the world therefore stops the player, and needs buttons of
+its own for touch. The party screen has no way back by touch, so the controls add a
+BACK button to it. A control under which the player stands lets them show through.
+The round buttons at the right are half see-through while no finger is on one, and
+quite there while one is (<code>TouchControls.RESTING</code>).</li>
+<li>Where the interface is drawn at half its size, as in a window of 844 x 390, 667 x 375
+or 390 x 844, its letters would be ten screen pixels high. There the line at the top
+and the box of a talk, with the name, the answers and the letters for a name, are
+drawn twice as large (<code>LargeLetters</code>), two whole screen pixels for each pixel of a
+letter, so that they stay sharp. A box that would not fit like that, such as the
+letters for a name upright, or a talk that would take more than two thirds of an
+upright window, is drawn as before. Upright and large the talk leaves out the
+portrait. More than two answers stand in two columns. The line at the top waits
+while a box would lie on it, and lets the world show through where it lies over
+somebody who has to be seen. A battle drawn at one screen pixel for each of its
+own has the layouts <code>BattleLayout.wide_large</code> and <code>upright_large</code>, with boxes for
+words twice as large; a line too long for its box is drawn as small as elsewhere.
+<code>tests/test_phone_words.gd</code> checks this at four sizes, by keys and by touch.</li>
+<li>Whatever is touched is at least 44 points of the phone high. <code>FingerSize.least(control, usual)</code> says how many units that is now, and gives the usual height to everybody who
+does not play by touch. A button in a strap that is lower is a <code>FingerButton</code>: it looks
+the same and takes a finger a little above and below as well (<strong>Proposal</strong>).</li>
+<li>On a phone the player may not see what the words are about. A feature calls
+<code>world._camera.show_too(part of the world)</code> in every step in which it has to be seen,
+and by touch the view goes aside for it, out from under the controls (<strong>Proposal</strong>).</li>
+<li><code>InputGuard</code> lets go of what is held when the window or browser tab loses the
+focus and when a gamepad is unplugged. Without the focus the whole game stands still
+(<code>get_tree().paused</code>), also a talk or a battle, and a walking player comes back into
+the pause menu. The start menu has one too, so that the
+game begins with the prompts of the device used there.</li>
+</ul>
+<h2 id="shaking-and-flashes"><a class="header" href="#shaking-and-flashes">Shaking and flashes</a></h2>
+<p><strong>Shaking and Flashes</strong> is an option of the pause menu and of the settings in the
+start menu (<code>src/game/settings.gd</code>). The start menu has no room for a sixth entry, so <em>Sound</em>,
+<em>Packs</em> and this one share the page <em>Settings</em> there. Off means that the view never shakes, nobody brightens and the
+bright middle of a strong hit is left out; poses, recoil and rays stay, so nothing is
+lost that a player has to know. Until the player chooses, it follows the system’s wish
+for less motion, where the system tells. It is kept in <code>settings.cfg</code> beside the save and
+not in it, because it belongs to the device and not to the story (<strong>Proposal</strong>).</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../making/features.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../making/map.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../making/features.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../making/map.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
