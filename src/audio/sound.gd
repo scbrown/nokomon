@@ -208,7 +208,9 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	for kind in SoundSettings.KINDS:
 		if AudioServer.get_bus_index(kind) < 0:
-			AudioServer.add_bus()
+			# In Godot 4.7.1 on Web, add_bus() reorders the sample buses,
+			# putting Master in the last slot. Growing the count appends in order.
+			AudioServer.bus_count += 1
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, kind)
 	for index in VOICES:
 		var voice := AudioStreamPlayer.new()
