@@ -89,7 +89,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for bus: StringName in [VOICE, EARS]:
 		if AudioServer.get_bus_index(bus) < 0:
-			AudioServer.add_bus()
+			# Append as in Sound so muted LiveEars cannot become the Web output.
+			AudioServer.bus_count += 1
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	var ears := AudioServer.get_bus_index(EARS)
 	AudioServer.add_bus_effect(ears, _record)
