@@ -1,5 +1,6 @@
 """The commands of the workshop, once for the command line, for MCP and for a line with / in the chat."""
 import argparse
+import base64
 from dataclasses import dataclass, replace
 import json
 
@@ -23,6 +24,8 @@ class Command:
     in_a_room: bool = True
 
 
+MAX_FILE = 512 * 1024
+FILE = Word("file", "text", "full path relative to the room checkout, such as src/world/player_controller.gd", needed=True)
 GAME = Word("game", "whole", "the number of the game, from `games`; left out, the one that was heard or joined last", option=True)
 
 ROOM = Word("room", "text", "the name of the room, from `listen` or `rooms`; needed only when there are several", option=True)
@@ -36,7 +39,13 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
     Command("state", "Place, hour, weather, screen, party, who is near, what was said last, and the open changes.", (GAME,)),
     Command("find", "Files and data that make what is seen. Say it in words, such as: the hat of the porter.",
             (Word("words", "texts", "what is looked for", needed=True),)),
-    Command("draw", "Draw a .pxl file after you have changed it in the checkout, and show it in the running game. "
+    Command("get", "Read an existing workshop source (up to 512 KiB) as text, or base64 for sounds. Edit a local copy and use put.",
+            (FILE,), only_agents=True),
+    Command("put", "Replace an existing file (up to 512 KiB) before draw, code or sound. With MCP supply exactly one of text or base64. "
+            "For a data property use set directly.",
+            (FILE, Word("text", "text", "complete UTF-8 source", option=True),
+             Word("base64", "text", "complete file encoded in base64", option=True)), only_agents=True),
+    Command("draw", "Draw a .pxl file after put or a direct edit in the checkout, and show it in the running game. "
             "Answers with before (left) and after (right) in one picture. Refuses the hand-drawn Ampust and Srmimilghel.",
             (Word("file", "text", "the file, such as art/pxl/creatures/mossling.pxl or only mossling", needed=True),)),
     Command("set", "Change one number, word, color or place in a .tres file of src/data/, in the file and in the game. "
@@ -44,10 +53,10 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
             (Word("file", "text", "the file, such as src/data/creatures/mossling.tres", needed=True),
              Word("property", "text", "the name of the property, such as attack", needed=True),
              Word("value", "text", 'the new value as JSON: 12, true, "#aabbcc", [14, 15]; a text needs no quotes', needed=True))),
-    Command("code", "Take over a .gd file of src/ after you have changed it in the checkout. The game compiles it, keeps "
+    Command("code", "Take over a .gd file of src/ after put or a direct edit in the checkout. The game compiles it, keeps "
             "its values, and goes back by itself if an error follows within five seconds. Then it is no change.",
             (Word("file", "text", "the file, such as src/world/folk.gd", needed=True),)),
-    Command("sound", "Take over a sound file of assets/sound/ after you have changed it in the checkout, and play it once.",
+    Command("sound", "Take over a sound file of assets/sound/ after put or a direct edit in the checkout, and play it once.",
             (Word("file", "text", "the file, such as assets/sound/calls/mossling.wav", needed=True),)),
     Command("go", "Bring the player to a place, for looking only. Answers with a picture from there.",
             (Word("place", "text", "the name of the place, such as farms", needed=True),
@@ -136,15 +145,21 @@ KINDS = {"text": {}, "number": {"type": float}, "whole": {"type": int}, "flag": 
          "texts": {"nargs": "*"}, "wholes": {"type": int, "nargs": "*"}}
 
 
+def cli_words(command):
+    if command.name == "put":
+        return (FILE, Word("from", "text", "the local copy you edited", needed=True, option=True), ROOM)
+    return command.words
+
+
 def parse(name, words):
     """What a command is told on a command line, as {name: value}."""
     if name not in COMMANDS:
         raise Misunderstood(f"there is no command {name}. There are: {', '.join(COMMANDS)}")
     parser = Parser(prog=name, add_help=False, allow_abbrev=False)
-    for word in COMMANDS[name].words:
+    for word in cli_words(COMMANDS[name]):
         kind = dict(KINDS[word.kind])
         if word.option:
-            parser.add_argument(f"--{word.name}", dest=word.name, **kind)
+            parser.add_argument(f"--{word.name}", dest=word.name, required=word.needed, **kind)
         else:
             if not word.needed and "nargs" not in kind:
                 kind["nargs"] = "?"
@@ -156,6 +171,15 @@ def parse(name, words):
         raise Misunderstood(str(error)) from error
     if rest:
         raise Misunderstood(f"{name} does not know {' '.join(rest)}")
+    if name == "put":
+        try:
+            with open(vars(told).pop("from"), "rb") as source:
+                data = source.read(MAX_FILE + 1)
+        except OSError as error:
+            raise Misunderstood(str(error)) from error
+        if len(data) > MAX_FILE:
+            raise Misunderstood("file exceeds 512 KiB")
+        told.base64 = base64.b64encode(data).decode()
     return checked(name, {key: value for key, value in vars(told).items() if value is not None and value is not False and value != []})  # 0 is a value
 
 
@@ -194,10 +218,12 @@ def checked(name, told):
 
 def usage(command):
     parts = [command.name]
-    for word in command.words:
+    for word in cli_words(command):
         shown = word.name.upper() + (" ..." if word.kind in ("texts", "wholes") else "")
+        if command.name == "put" and word.name == "from":
+            shown = "LOCAL_FILE"
         if word.option:
-            shown = f"--{word.name}" + ("" if word.kind == "flag" else f" {word.name.upper()}")
+            shown = f"--{word.name}" + ("" if word.kind == "flag" else f" {shown}")
         parts.append(shown if word.needed else f"[{shown}]")
     return " ".join(parts)
 

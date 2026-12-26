@@ -63,7 +63,8 @@ SEEN_SECONDS = 1  # So long a game may take to say what it shows. Then the pictu
 # What the properties of a creature are called that show it.
 ART_PROPERTIES = {"battle_texture", "battle_idle", "battle_poses", "battle_motion", "face"}
 # An agent that only looks has not yet done anything about what the player said.
-LOOKS = {"games", "see", "state", "find", "changes", "listen", "walk", "value"}
+LOOKS = {"games", "see", "state", "find", "get", "changes", "listen", "walk", "value"}
+LOCAL = "127.0.0.1"
 COOKIE = "nokomon_player"
 
 
@@ -382,6 +383,53 @@ class Room:
     def do_find(self, told):
         found = finding.find_all(self.checkout.folder, drawing.read_sources(self.checkout.folder), told["words"], self.knowledge)
         return Answer("\n".join(f"{one['file']}:{one['line']} {one['name']}" for one in found[:5]) or "nothing found", found=found)
+
+    def _transfer_path(self, file):
+        parts = file.split("/")
+        if any(part in ("", ".", "..") or part.lower() == ".git" or part.endswith((" ", ".")) for part in parts) or any(
+                char in file for char in ("\\", ":", "\0")):
+            raise Refusal("give a path relative to the checkout")
+        if file.startswith(drawing.ART + "/") and file.endswith(".pxl"):
+            drawing.refuse_hand_drawn([file])
+        elif not (file.startswith("src/") and file.endswith(".gd")
+                  or file.startswith("src/data/") and file.endswith(".tres")
+                  or file.startswith("assets/sound/") and file.endswith((".wav", ".ogg", ".mp3"))):
+            raise Refusal("only drawing, code, data and sound files of the workshop")
+        path = self.checkout.folder / file
+        if path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1:
+            raise Refusal("use an existing file without links in this checkout")
+        return path
+
+    def do_get(self, told):
+        file = told["file"]
+        with self.work:
+            with self._transfer_path(file).open("rb") as source:
+                data = source.read(commands.MAX_FILE + 1)
+        if len(data) > commands.MAX_FILE:
+            raise Refusal("file exceeds 512 KiB")
+        if file.startswith("assets/sound/"):
+            return Answer(file, file=file, base64=base64.b64encode(data).decode())
+        return Answer(file, file=file, text=data.decode())
+
+    def do_put(self, told):
+        file = told["file"]
+        if ("text" in told) == ("base64" in told):
+            raise Refusal("give exactly one of text or base64")
+        try:
+            data = told["text"].encode() if "text" in told else base64.b64decode(told["base64"], validate=True)
+        except ValueError as error:
+            raise Refusal("invalid file encoding") from error
+        if len(data) > commands.MAX_FILE:
+            raise Refusal("file exceeds 512 KiB")
+        with self.work:
+            path = self._transfer_path(file)
+            if not file.startswith("assets/sound/"):
+                data.decode()  # Reject broken UTF-8 before replacing a source.
+            with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+                copy = Path(folder) / "upload"
+                copy.write_bytes(data)
+                copy.replace(path)
+        return Answer(file, file=file, size=len(data))
 
     def warm(self):
         """Reads what the first `find` and the first `draw` would have to read, and starts Pixelsrc once."""
@@ -1094,7 +1142,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         self.rooms.is_at(self.server_port)
 
     def verify_request(self, _request, client_address):
-        return not self.proxy or client_address[0] in ("127.0.0.1", self.proxy)
+        return not self.proxy or client_address[0] in (LOCAL, self.proxy)
 
     def asks_no_code(self, client_address):
         """What comes past the proxy, from this computer, still needs the code: nobody has looked at who it is."""
@@ -1291,6 +1339,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # --- Agents ---
 
     def do_POST(self):
+        if self.client_address[0] != LOCAL:
+            self.close_connection = True
+            self.send_error(404)
+            return
         name = urlsplit(self.path).path.removeprefix("/agent/")
         size = int(self.headers.get("Content-Length") or 0)
         given = self.headers.get("Authorization", "").removeprefix("Bearer ")
@@ -1299,7 +1351,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
             self._send(b'{"ok": false, "why": "this needs the token of the workshop"}', status=403)
             return
-        if size > 1 << 20:
+        if not 0 <= size <= 1 << 20:
             self.close_connection = True
             self._send(b'{"ok": false, "why": "too large"}', status=413)
             return
