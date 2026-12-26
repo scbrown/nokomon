@@ -215,20 +215,17 @@ func _charge() -> void:
 	await _wait(2.0)
 
 
-## The familiar has its nose on prints from the night before.
+## The familiar has its nose on prints from the night before, and is followed for a part of the way.
 func _track() -> void:
 	await _start(3, 6, Vector2(1836, 800), {Familiar.TRACK_FACT: true})
 	await _hold("move_up", 0.2)
 	await _wait(0.5)
 	_records = true
 	await _until(func() -> bool: return _main.world.get_node("Tracking").is_following())
-	for step in int(7.4 * 60):
-		if _main.dialogue.visible:
-			break
+	for step in int(2.6 * 60):
 		_go_towards(_main.world.get_node("Familiar").companion.position, 75.0)
 		await physics_frame
 	_let_go()
-	await _wait(2.0)
 
 
 ## Friends for whom the party has no room walk about behind the clinic. One is greeted.
@@ -370,7 +367,7 @@ func _herd() -> void:
 	await _wait(8.5)
 
 
-## Behind the first in the row, over the fen at night.
+## Behind the first in the row, over the fen at night. It ends before they are on the other bank.
 func _fen() -> void:
 	await _start(1, 610, FenInside.DOOR + Vector2(0, 12), {
 		Fen.FOUND: true, Familiar.REVEAL_FACT: true, &"spirit_seen_young": true, Fen.STONE_LAID: true, Familiar.GLOW_FACT: true,
@@ -386,7 +383,7 @@ func _fen() -> void:
 	var walk: FenWalk = fen._fen.walk
 	await _follow(walk, func() -> bool: return walk.walked >= 300.0)
 	_records = true
-	var ends := Engine.get_physics_frames() + int(8.0 * 60)
+	var ends := Engine.get_physics_frames() + int(4.2 * 60)
 	await _follow(walk, func() -> bool: return Engine.get_physics_frames() >= ends)
 
 
