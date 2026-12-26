@@ -49,6 +49,9 @@ const SINK_SECONDS := 0.45
 var portrait := CreaturePortrait.new()
 ## How far the creature reaches up from its feet and to the sides.
 var reach := Vector2.ZERO
+## From the feet to the back edge of the original frame, before mirroring.
+## Use the same space through the whole stance, without the padding of a moved picture.
+var behind := 0.0
 ## Screen pixels for one pixel of the view, see PixelView.battle_pixel().
 var view_pixel := VIEW_SCALE:
 	set(value):
@@ -143,6 +146,7 @@ func _measure() -> void:
 	if _is_mirrored:
 		portrait.scale.x = -1.0
 		_rest.x = -_rest.x
+	behind = ceilf((_drawn.get_width() - _stands_at) * zoom)
 	reach = Vector2(_used.size.x / 2.0, _used.size.y) * zoom
 	_shift(_offset)
 	# Over the middle of the creature.

@@ -143,9 +143,14 @@ func _fit_view() -> void:
 	_view.texture_filter = PixelView.filter_at(pixel)
 	var corner := (window - _layout.view * pixel) / 2 + _shake * pixel
 	_view.position = PixelView.on_screen_pixels(corner / drawn, get_viewport())
-	_show_field((window.x / pixel - _layout.view.x) / 2)
-	for actor in actors:
+	var room := (window.x / pixel - _layout.view.x) / 2
+	_show_field(room)
+	for side in actors.size():
+		var actor := actors[side]
 		actor.view_pixel = pixel
+		if Upright.is_upright(window):
+			var inset := actor.behind + SHAKE - floorf(room)
+			actor.position.x = clampf(_layout.feet[side].x, inset, _layout.view.x - inset)
 
 
 ## Play a whole battle and return its result, see BattleState.result(). Food for
@@ -439,7 +444,7 @@ func _bring_in(side: int, tween: Tween) -> void:
 
 ## It turns twice on its way.
 func _throw_tag(progress: float, side: int) -> void:
-	var at := _layout.tag_from[side].lerp(_layout.feet[side] - Vector2(0, 8), progress) - Vector2(0, TAG_HEIGHT * sin(PI * progress))
+	var at := _layout.tag_from[side].lerp(actors[side].position - Vector2(0, 8), progress) - Vector2(0, TAG_HEIGHT * sin(PI * progress))
 	_tag.position = (at - _tag.scale * TAG_SIZE / 2).round()
 	(_tag.texture as AtlasTexture).region = Rect2(TAG_SIZE * (int(progress * 8) % 4), 0, TAG_SIZE, TAG_SIZE)
 
