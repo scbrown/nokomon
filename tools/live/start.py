@@ -484,7 +484,7 @@ Your agent. Open a second window like this one, and copy the lines for the one t
 
   Any other agent with MCP
     its settings are in {settings}
-    it has to be allowed to change files in {checkout}
+    use live_get and live_put to edit from your own folder, or edit directly in {checkout} if allowed
 """
 
 

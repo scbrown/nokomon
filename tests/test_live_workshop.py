@@ -189,11 +189,16 @@ class Transfers(WorkshopCase):
             with self.assertRaises(workshop.REFUSALS):
                 self.do("put", file=file, **args)
         self.assertEqual(path.read_bytes(), b"\0\xff")
+        game = self.joined()
+        self.do("sound", file=file)
+        self.assertEqual(game.take()[-1]["bytes"], "AP8=")
         path.write_bytes(bytes(524289))
         with self.assertRaises(workshop.REFUSALS):
             self.do("get", file=file)
         data = "src/data/creatures/puddle.tres"
-        self.assertIn("attack", self.do("get", file=data).data["text"])
+        text = self.do("get", file=data).data["text"]
+        self.do("put", file=data, text=text.replace("attack = 10", "attack = 12"))
+        self.assertIn("attack = 12", self.do("get", file=data).data["text"])
 
 
 class TheWholeWay(WorkshopCase):
@@ -546,6 +551,12 @@ class Games(WorkshopCase):
         self.server.proxy = "127.0.0.2"
         self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, None])
 
+        for path in ("/agent/get", "/agent/put"):
+            line = http.client.HTTPConnection(*self.server.server_address, source_address=(self.server.proxy, 0))
+            self.addCleanup(line.close)
+            line.request("POST", path, "{}", {"Authorization": "Bearer " + self.server.token})
+            self.assertEqual(line.getresponse().status, 404)
+
     def test_commands_from_the_chat_keep_their_order(self):
         game, begun, slow = self.joined(), [], self.room._from_chat
 
@@ -867,15 +878,11 @@ class Server(WorkshopCase):
             self.assertEqual(self.get(path)[0], 404, path)
 
     def test_transfers_are_local_and_authenticated(self):
-        self.server.proxy = "127.0.0.2"
         for name in ("get", "put"):
             self.assertTrue(commands.COMMANDS[name].only_agents)
             path = "/agent/" + name
             self.assertEqual(self.get(path, data=b"{}")[0], 403)
-            line = http.client.HTTPConnection(*self.server.server_address, source_address=(self.server.proxy, 0))
-            self.addCleanup(line.close)
-            line.request("POST", path, "{}", {"Authorization": "Bearer " + self.server.token})
-            self.assertEqual(line.getresponse().status, 404)
+            self.assertEqual(self.get(path, {"Authorization": "Bearer wrong"}, b"{}")[0], 403)
 
     def test_the_token_is_private_and_needed(self):
         home = self.work / "home"
@@ -929,6 +936,9 @@ class Mcp(WorkshopCase):
         send(method="notifications/initialized")
         tools = ask(2, "tools/list")["result"]["tools"]
         self.assertEqual({tool["name"] for tool in tools}, {f"live_{name}" for name in commands.COMMANDS})
+        hints = {tool["name"]: tool["annotations"] for tool in tools}
+        self.assertTrue(hints["live_get"]["readOnlyHint"])
+        self.assertTrue(hints["live_put"]["destructiveHint"])
         for number, name, args in [(9, "live_put", {"text": "changed"}), (10, "live_get", {})]:
             result = ask(number, "tools/call", name=name, arguments={"file": PUDDLE, **args})["result"]
             self.assertFalse(result["isError"], result)

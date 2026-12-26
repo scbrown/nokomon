@@ -164,10 +164,10 @@ class McpServer:
         if method == "ping":
             return {"result": {}}
         if method == "tools/list":
-            looks = ("games", "see", "state", "find", "changes", "listen", "wishes", "value")
+            looks = ("games", "see", "state", "find", "get", "changes", "listen", "wishes", "value")
             return {"result": {"tools": [
                 {"name": f"live_{command.name}", "description": command.about, "inputSchema": schema(command),
-                 "annotations": {"readOnlyHint": command.name in looks, "destructiveHint": command.name == "drop",
+                 "annotations": {"readOnlyHint": command.name in looks, "destructiveHint": command.name in ("put", "drop"),
                                  "openWorldHint": command.name == "keep"}}
                 for command in COMMANDS.values()
             ]}}

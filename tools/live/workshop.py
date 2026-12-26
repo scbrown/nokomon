@@ -64,7 +64,7 @@ SEEN_SECONDS = 1  # So long a game may take to say what it shows. Then the pictu
 ART_PROPERTIES = {"battle_texture", "battle_idle", "battle_poses", "battle_motion", "face"}
 # An agent that only looks has not yet done anything about what the player said.
 LOOKS = {"games", "see", "state", "find", "get", "changes", "listen", "walk", "value"}
-LOCAL = "127.0.0.1"
+LOCAL = str(ipaddress.IPv4Address(socket.INADDR_LOOPBACK))
 COOKIE = "nokomon_player"
 
 
@@ -1344,13 +1344,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404)
             return
         name = urlsplit(self.path).path.removeprefix("/agent/")
-        size = int(self.headers.get("Content-Length") or 0)
         given = self.headers.get("Authorization", "").removeprefix("Bearer ")
         door = None if self.headers.get("Origin") else self.server.door_of(given)
         if not door:
             self.close_connection = True
             self._send(b'{"ok": false, "why": "this needs the token of the workshop"}', status=403)
             return
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            size = -1
         if not 0 <= size <= 1 << 20:
             self.close_connection = True
             self._send(b'{"ok": false, "why": "too large"}', status=413)
