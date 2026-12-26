@@ -83,7 +83,13 @@ func _check(label: String, silent: Array) -> void:
 			peak = JavaScriptBridge.eval("window.soundPeak()")
 		else:
 			capture.clear_buffer()
-			await get_tree().create_timer(0.06).timeout
+			# The headless driver can mix in bursts. Never count an empty buffer as silence.
+			var deadline := Time.get_ticks_msec() + 2000
+			while capture.get_frames_available() < 2048 and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+			if capture.get_frames_available() == 0:
+				push_error("No audio frames captured")
+				failures += 1
 			for frame in capture.get_buffer(capture.get_frames_available()):
 				peak = maxf(peak, frame.abs().x)
 		player.stop()
