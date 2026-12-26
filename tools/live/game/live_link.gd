@@ -192,7 +192,7 @@ func _say_hello() -> void:
 	is_linked = true
 	var window := get_window().size
 	send({"hello": {
-		"code": code, "room": room, "commit": _setting("commit"), "size": [window.x, window.y],
+		"code": code, "device": _name_of_device(), "room": room, "commit": _setting("commit"), "size": [window.x, window.y],
 		"touch": DisplayServer.is_touchscreen_available(),
 		# Whether scripts can be changed, and whether every error in them is noticed.
 		"sources": scripts.has_sources(), "debug": OS.is_debug_build(),
@@ -227,7 +227,8 @@ func _begin_anew(player: int) -> void:
 		JavaScriptBridge.eval("""(() => {
 			const place = new URL(location.href);
 			place.searchParams.set("player", "%d");
-			place.hash = "code=" + encodeURIComponent(%s);
+			const code = %s;
+			place.hash = code && "code=" + encodeURIComponent(code);
 			history.replaceState(null, "", place);
 			location.reload();
 		})()""" % [player, JSON.stringify(code)], true)
@@ -426,6 +427,17 @@ func _find_address() -> String:
 	if given.is_empty() and OS.has_feature("web"):
 		return JavaScriptBridge.eval("location.protocol.replace('http', 'ws') + '//' + location.host + '/live'", true)
 	return given
+
+
+## By this name a workshop that asks for no code knows the game again. On a page the browser says who it is, with a cookie.
+func _name_of_device() -> String:
+	if OS.has_feature("web"):
+		return ""
+	var name := str(kept("device", ""))
+	if name.is_empty():
+		name = Crypto.new().generate_random_bytes(16).hex_encode()
+		keep("device", name)
+	return name
 
 
 ## From the address of the page (#code=1234), from the start (-- --code=1234), from the settings, or as

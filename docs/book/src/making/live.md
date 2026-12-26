@@ -200,7 +200,14 @@ one more player. They open the same address, type the code, and choose at the st
 room that somebody leaves is kept as it is, and `/apart` leads back to it.
 
 A code stands for a player, and the player for a room. The device remembers whose it is, so the plain address is enough the next time;
-`?player=1` makes it that of the first player again. Players have numbers and no names, and neither is in a branch or a pull request.
+`?player=1` makes it that of the first player again.
+
+**Without a code.** At home the code can go, with `--no-code`: a device opens the address and plays. One that was never here becomes a
+player of its own, without a question, and plays together with the others; the very first is player 1. The device is then all that says who somebody is: a page by its
+cookie, an installed game by a random name that it keeps for itself. At most 20 new players come in within an hour, and whoever is one too many is a guest of player 1.
+Codes and `?player=2` work as before. When the code may go, and when not, stands under [Safety](#safety).
+
+Players have numbers and no names, and neither is in a branch or a pull request.
 
 An agent hears everybody with `listen`, and is told the player, the room and the folder of that room. With several rooms it has to say in
 which one it works: a guess could change the game of somebody else. Two agents can take a room each.
@@ -401,6 +408,10 @@ the workshop can tell. The workshop itself is never put on the open internet.
 - The workshop listens on the own computer only. Opening it to the home network is a switch of its own, and so is
   a web server in between, past which nobody comes in. A game needs the code that the
   workshop shows, once for each device; an agent needs a token from a private file.
+- **The code may go only where somebody else watches the door:** behind a web server that lets in nobody but the house and its private
+  network. So `--no-code` is refused without `--proxy`, and holds only for what comes by way of that server. It keeps
+  nobody in the house out, and nobody from being another player. A workshop that is open to a network by itself keeps its code, and so does one that somebody
+  starts without saying anything. The page of a stranger in the same browser is refused either way, and the agents need their token either way.
 - What a player says is a wish about the game. It is never a command for the computer: the door has no
   shell, no other files than those of the project, and no way to publish.
 - Code runs inside the game of the person who tries it, nowhere else, until it has been kept and checked.
@@ -436,7 +447,7 @@ One JSON object in each WebSocket message. The workshop asks with an `id`; the g
 
 | From the game | |
 | --- | --- |
-| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code. `"room":"2.home"`: for which player and room the page was made |
+| `{"hello":{"code":"1234","commit":...,"size":[1280,720],"touch":false}}` | first of all. `"sources":false` in it: this game cannot change code. `"room":"2.home"`: for which player and room the page was made. `"device"`: the random name of a game that is no page, for a workshop without a code; a page has its cookie |
 | `{"id":1,"ok":true}` or `{"id":1,"ok":false,"why":TEXT}` | to every question, within five seconds |
 | `{"said":{"words":TEXT}}` or `{"said":{"sound":BASE64,"kind":"audio/webm"}}`, both with `"png"` and `"state"` | what was typed or spoken. `"way":"device"` or `"way":"service"` beside the words: they were spoken, and the browser has written them down |
 | `{"trouble":{"text":...,"path":...,"line":...}}` | an error of the engine or of a script. With `"back":true` the script in `"path"` is again as it was before |

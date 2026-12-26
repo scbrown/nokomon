@@ -51,7 +51,7 @@ python3 tools/live/nokomon-live start      # on Windows: py tools/live/nokomon-l
 You need Python 3.12 or newer and git 2.40 or newer. It fetches everything else, compares it with its checksum, builds the
 game, starts the workshop and prints the lines that connect an agent. [The guide](../../docs/book/src/making/own-agent.md) goes
 through it step by step. `--no-ears` leaves out the recogniser of speech, `--no-browser` opens nothing, and `--port`,
-`--home-network`, `--proxy`, `--agent-comes` and `--home` are those of the table below.
+`--home-network`, `--proxy`, `--no-code`, `--agent-comes` and `--home` are those of the table below.
 
 ### Or each part by itself
 
@@ -71,6 +71,7 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--port 8765` | the game page, the games and the agents all use this one |
 | `--home-network` | let other devices of the home network in. Without it only this computer gets an answer |
 | `--proxy ADDRESS` | let in nobody but this computer and the web server with this address, see below |
+| `--no-code` | whoever comes by way of `--proxy` needs no code, see below. Refused without `--proxy` |
 | `--agent-comes` | whoever runs the workshop sees to it that an agent comes when it is needed: `games` tells since when none was there (`agent_away`) and how much nobody has heard (`unheard`). The player reads that someone is coming, until `coming no` says otherwise |
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
@@ -82,9 +83,15 @@ A browser gives the microphone only to a page with `https`. For a phone put a pr
 front, one that passes on `Host` and WebSockets, and start the workshop with `--proxy` and its address: then no
 device comes in past it. Keep `/agent/` back in the proxy; agents work on the computer of the workshop. Never put the workshop on the open internet.
 
+**When the code may go.** With `--no-code` a device in the house opens the address, touches *New Game* and plays: no code and no question.
+That is right only if the web server in front lets in nobody but the devices of the house and those that come home over a private network such as
+WireGuard, because whoever reaches it may do everything that a player may, also as another player with `?player=2`. In every other case leave the code
+as it is: with `--home-network` it always stays, and so it does on the computer of the workshop itself, where a page comes past the web server.
+The token of the agents and the check of the origin have nothing to do with it and stay.
+
 In the folder of the workshop are `token` (for agents, mode 600, never printed), `code` (for devices), `changes.json` (the list,
 with the words that led to each change; they go nowhere else), `checkout/` (a git worktree on a branch of its own) and `keep/` (another,
-in which pull requests are made). `players.json` has the codes, `said.json` and `said/` what was said, with its pictures, and `rooms/` the same again for each
+in which pull requests are made). `players.json` has the codes and the names of the devices, `said.json` and `said/` what was said, with its pictures, and `rooms/` the same again for each
 room of a player who tries things out alone. `isolated/` has the closed rooms, and `left/` what nobody took from them. To begin from nothing, stop the workshop, run `git worktree remove --force` for every checkout, and delete the folder.
 
 ### Several players
@@ -92,6 +99,11 @@ room of a player who tries things out alone. `isolated/` has the closed rooms, a
 `/invite` in the chat, or `nokomon-live invite`, gives the code for one more player. They open the same address on their device, type the code, and have
 a save of their own. At the start they choose with a button whether they share the changes of the first player, or try things out alone
 in a room of their own. `/apart` and `/together` change it later; the game begins anew then. Everybody may do everything.
+
+With `--no-code` nobody has to be invited: a device that was never here is a new player with a save of its own, and shares the changes of the first
+one. The very first is player 1. A page is known again by its cookie, an installed game by a random name that it keeps. After 20 new players in an
+hour the next devices are guests of player 1, so that a browser without cookies does not fill the folder. A code of `/invite` still
+works, as `#code=1234` behind the address.
 
 The device remembers whose it is. `?player=1` behind the address makes it that of the first player again. For a desktop build
 `add_to_build.py FOLDER ADDRESS CODE PLAYER` gives each player a folder and a save.

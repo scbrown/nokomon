@@ -3,32 +3,45 @@
 A room is a checkout with its changes, its games and its talk. All players begin in the room "home", so that
 everybody sees what one of them asks for. Whoever wants to try things out alone gets a room of their own.
 Every player has the same rights in the room where they are.
+
+A workshop that asks for no code tells its players apart by their devices: each has a name that nobody sees, 32
+random letters, and whoever comes with a new one is a new player.
 """
 import json
+import re
 import secrets
 import sys
 import threading
+import time
 
 from wishes import DONE, OPEN, write_private
 
 HOME = "home"
 ANOTHER_PAGE = 4002  # closes a connection: the game has to begin anew, as the player that the reason names
 COMING = "Someone is coming. I keep what you say until then, with the picture."
+DEVICE = re.compile(r"[0-9a-f]{32}")  # the name of a device; the number of a player is shorter
+NEW_PLAYERS, NEW_SECONDS = 20, 3600  # So many come in without a code in that time. Whoever is one too many is a guest of player 1.
 NOBODY = "Nobody is here to change the game right now. I have written it down as wish {}, with the picture. You will hear what became of it."
 
 
 class House:
     """All rooms and players of one workshop."""
 
-    def __init__(self, home, code, answer, refusal):
-        # `home` is the first room; `answer` and `refusal` are the classes with which a room speaks.
+    def __init__(self, home, code, answer, refusal, is_new=False):
+        # `home` is the first room; `answer` and `refusal` are the classes with which a room speaks. In a new house
+        # nobody is player 1 yet.
         self.home, self.rooms, self.wishes = home, {home.name: home}, home.wishes
         self.answer, self.refusal = answer, refusal
         self.closed = None  # the rooms of isolated.py, in which nobody plays
+        self.no_code = False
+        self._came = []  # when the last new players came without a code
         self.lock = threading.RLock()
         self._list = home.home / "players.json"
         self.players = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else [self._new(1, code, HOME, asked=True)]
         self.players[0]["code"] = code
+        if is_new and not self._list.exists():
+            self.players[0]["free"] = True
+            self._write()
         home.house = self
         folder = home.home / "rooms"
         for name in sorted(path.name for path in folder.iterdir()) if folder.is_dir() else ():
@@ -51,7 +64,48 @@ class House:
         write_private(self._list, json.dumps(self.players, indent=1, ensure_ascii=False).encode())
 
     def codes(self):
-        return {player["player"]: player["code"] for player in self.players}
+        """Without those who came in without one."""
+        return {player["player"]: player["code"] for player in self.players if player["code"]}
+
+    # --- Without a code ---
+
+    def player_of(self, known):
+        """The number of the player whom a device means by its name or by a number, or None."""
+        return next((player["player"] for player in self.players if known and (known == str(player["player"]) or known in player.get("devices", ()))), None)
+
+    def next_number(self):
+        """Who the next new device will be."""
+        return 1 if self.players[0].get("free") else 1 + max(player["player"] for player in self.players)
+
+    def is_full(self):
+        self._came = [at for at in self._came if time.monotonic() - at < NEW_SECONDS]
+        return len(self._came) >= NEW_PLAYERS
+
+    def come(self, device, page):
+        """The number of the player who comes without a code. `page` is what the page was made for."""
+        with self.lock:
+            known, shown = self.player_of(device), self.player_of(str(page).partition(".")[0])
+            # The page of a device that is new was made before its player was there, so somebody else may have that number now.
+            if (known or not DEVICE.fullmatch(device)) and (shown or known):
+                return shown or known
+            if self.is_full():
+                return 1
+            number = self.next_number()
+            self._came.append(time.monotonic())
+            if number == 1:
+                del self.players[0]["free"]
+            else:
+                self.players.append(self._new(number, None, HOME, asked=True))
+            self._write()
+            self.remember(number, device)
+            return number
+
+    def remember(self, number, device):
+        """This device is that player from now on, unless it is somebody already."""
+        with self.lock:
+            if DEVICE.fullmatch(device) and not self.player_of(device):
+                self.player(number).setdefault("devices", []).append(device)
+                self._write()
 
     def _open(self, name):
         with self.lock:
@@ -67,12 +121,16 @@ class House:
                 return player
         raise self.refusal(f"there is no player {number}. There are: {', '.join(str(one['player']) for one in self.players)}")
 
+    def _room_name(self, number):
+        """That of a new player is known before they are there."""
+        return next((player["room"] for player in self.players if player["player"] == number), HOME)
+
     def room_of(self, number):
-        return self.rooms[self.player(number)["room"]]
+        return self.rooms[self._room_name(number)]
 
     def page_of(self, number):
         """What a page is made for. A game from another one has other changes in it and has to begin anew."""
-        return f"{number}.{self.player(number)['room']}"
+        return f"{number}.{self._room_name(number)}"
 
     def games_of(self, number):
         return [game for room in list(self.rooms.values()) for game in list(room.games.values()) if game.player == number]
@@ -92,7 +150,10 @@ class House:
             return
         self._tell_news(game.player)
         player = self.player(game.player)
-        if not player["asked"]:
+        with self.lock:
+            if player.pop("free", False):
+                self._write()
+        if not player["asked"] and not self.no_code:
             asked = game.ask({"do": "choose", "words": "Shall both games show what you change?",
                               "choices": [["TOGETHER", "/together"], ["ALONE", "/apart"]]})
             if not asked["ok"]:
@@ -177,8 +238,9 @@ class House:
             self.players.append(self._new(number, code, room, asked=alone))
             self._write()
         how = "tries things out alone" if alone else "shares the changes of the room home"
-        return self.answer(f"The code {code} lets player {number} in, who has a save of their own and {how}. "
-                           "Open the same address on their device and type it there.", player=number, code=code, room=room)
+        way = (f"Open the same address on their device with #code={code} behind it. Without it their device is a new player as well."
+               if self.no_code else "Open the same address on their device and type it there.")
+        return self.answer(f"The code {code} lets player {number} in, who has a save of their own and {how}. {way}", player=number, code=code, room=room)
 
     def do_apart(self, told, by):
         number = self._who(told, by)

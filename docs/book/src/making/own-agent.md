@@ -197,7 +197,8 @@ If that does not help, ask your agent: it can read this page, too.
 - **What you say stays with you.** Your voice is written down on your own computer and not kept. The agent gets the words and a
   picture of the game, and with it the maker of the agent. Your words are in no pull request.
 - **Nobody else gets in.** The workshop answers only your own computer. With `--home-network` the devices in your house can come in as
-  well, with the code. It never belongs on the open internet; from far away the way in is a private network such as WireGuard.
+  well, with the code. Leave the code as it is: it may go (`--no-code`) only behind a web server of your own that lets in nobody but your
+  house, and [the page about the workshop](live.md#safety) says when. It never belongs on the open internet; from far away the way in is a private network such as WireGuard.
 
 ## What has been tried
 

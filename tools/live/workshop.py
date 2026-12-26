@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The workshop: change the running game live.
 
-Usage: tools/live/workshop.py --build FOLDER [--port 8765] [--home-network | --proxy ADDRESS] [--base COMMIT]
+Usage: tools/live/workshop.py --build FOLDER [--port 8765] [--home-network | --proxy ADDRESS [--no-code]] [--base COMMIT]
                               [--home FOLDER] [--pxl PATH] [--godot PATH] [--linux-build FOLDER] [--games N]
 
 Serves the web build in FOLDER with the link of tools/live/game/ added to its page, and talks
-with every game that has the code. The build itself is not changed. Agents come in by
+with every game that has the code, or with --no-code every game that comes by way of the proxy. The build itself is not changed. Agents come in by
 tools/live/nokomon-live. tools/live/README.md tells the rest.
 
 Needs Python 3.12 or newer, git and Pixelsrc 0.14.1 (pxl), and no package.
@@ -1079,8 +1079,11 @@ class Gate:
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, house, gate, token, build, link=HERE / "game", linux_build=None, places=None, proxy=None):
+    def __init__(self, address, house, gate, token, build, link=HERE / "game", linux_build=None, places=None, proxy=None, no_code=False):
         self.proxy = proxy  # the only other computer that is heard, or None for all that reach the address
+        if no_code and not proxy:
+            raise ValueError("without a proxy every game needs the code")
+        house.no_code = no_code
         self.house, self.room, self.gate, self.token = house, house.home, gate, token
         self.build = Path(build).resolve() if build else None
         self.link = load_part(Path(link) / "add_to_build.py")
@@ -1092,6 +1095,10 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
     def verify_request(self, _request, client_address):
         return not self.proxy or client_address[0] in ("127.0.0.1", self.proxy)
+
+    def asks_no_code(self, client_address):
+        """What comes past the proxy, from this computer, still needs the code: nobody has looked at who it is."""
+        return self.house.no_code and client_address[0] == self.proxy
 
     def door_of(self, token):
         """What a token opens: everything, one closed room, or nothing."""
@@ -1176,22 +1183,38 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not self.server.build:
             self._send(b"The workshop is at work, but it was given no web build.", "text/plain", 404)
             return
-        player = self._player()
-        # The device remembers whose it is, so that the plain address is enough the next time.
-        remember = ("Set-Cookie", f"{COOKIE}={player}; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly")
+        player, known = self._player()
+        # The device remembers whose it is, so that the plain address is enough the next time. Where that is all there is,
+        # it has to be so for whoever follows a link, too.
+        same_site = "Lax" if self.server.asks_no_code(self.client_address) else "Strict"
+        remember = ("Set-Cookie", f"{COOKIE}={known}; Path=/; Max-Age=31536000; SameSite={same_site}; HttpOnly")
         try:
             self._send(self.server.page(player).encode(), "text/html; charset=utf-8", more=[remember])
         except (Refusal, ValueError) as error:
             self._send(str(error).encode(), "text/plain; charset=utf-8", 500)
 
     def _player(self):
-        """Whose page it is: ?player=2, or as it was the last time on this device. It opens nothing, the code does."""
+        """Whose page it is, ?player=2 or as it was the last time on this device, and what the device shall remember.
+        It opens nothing: the code does, or the way by which the device came."""
+        house, device = self.server.house, self._device()
         given = parse_qs(urlsplit(self.path).query).get("player", [])
+        if not self.server.asks_no_code(self.client_address):
+            number = house.player_of((given or [device])[0]) or 1
+            return number, number
+        known = house.player_of(device)
+        if number := given and house.player_of(given[0]) or known:
+            return number, device if number == known else number
+        if house.is_full():
+            return 1, 1
+        # The player is there only when the game says hello. Whoever only looks at the page makes none.
+        return house.next_number(), device if rooms.DEVICE.fullmatch(device) else secrets.token_hex(16)
+
+    def _device(self):
+        """What the page has told this device to remember."""
         try:
-            given += [cookie.value for name, cookie in SimpleCookie(self.headers.get("Cookie", "")).items() if name == COOKIE]
+            return next((cookie.value for name, cookie in SimpleCookie(self.headers.get("Cookie", "")).items() if name == COOKIE), "")
         except CookieError:
-            pass
-        return next((number for number in self.server.house.codes() if str(number) in given[:1]), 1)
+            return ""
 
     # --- Games ---
 
@@ -1215,12 +1238,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not isinstance(hello, dict):
                 line.close(4000, "say hello first")
                 return
-            code = hello.pop("code", "")
+            code, device = hello.pop("code", ""), hello.pop("device", "")
             if closed := self.server.rooms.room_of_game(code):
                 game.patience = unseen.PATIENCE
                 self._talk(game, closed, closed.join, hello)
                 return
-            player, why = self.server.gate.let_in(code)
+            asks_no_code = self.server.asks_no_code(self.client_address)
+            player, why = self.server.gate.let_in(code) if code or not asks_no_code else (None, None)
+            # A game that is no page has no cookie, but a name of its own.
+            device = self._device() or str(device)
+            if player and asks_no_code:
+                house.remember(player, device)
+            elif asks_no_code and (origin or not code):  # A page may still hold a code from long ago.
+                player, why = house.come(device, hello.get("room") or ""), None
             if why:
                 line.close(4001, why)
                 return
@@ -1323,8 +1353,9 @@ def closed_room(folder, checkout, base, first):
 
 def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game", **more):
     token = private_text(room.home / "token", lambda: secrets.token_urlsafe(32))
+    is_new = not (room.home / "code").exists()
     code = private_text(room.home / "code", lambda: f"{secrets.randbelow(10000):04}")
-    house = rooms.House(room, code, Answer, Refusal)
+    house = rooms.House(room, code, Answer, Refusal, is_new)
     server = Server((address, port), house, Gate(code, house.codes), token, build, link, **more)
     (room.home / "port").write_text(f"{server.server_port}\n")
     return server
@@ -1345,6 +1376,8 @@ def main():
     parser.add_argument("--home-network", action="store_true", help="let the devices of the home network in; without it only this computer")
     parser.add_argument("--proxy", metavar="ADDRESS", type=ipaddress.IPv4Address,
                         help="let in only the web server with this address, which passes the devices of the home network on")
+    parser.add_argument("--no-code", action="store_true", help="let every device in that comes by way of --proxy, without a code: only where "
+                        "that web server lets in nobody but the devices of the house")
     parser.add_argument("--agent-comes", action="store_true", help="somebody sees to it that an agent comes when a player speaks, so the player is told that")
     parser.add_argument("--base", default="HEAD", help="the commit that the build was made of; the checkout begins there")
     parser.add_argument("--home", type=Path, default=home_folder(), help="where the checkout, the token and the changes are")
@@ -1354,6 +1387,8 @@ def main():
                         "own has a game without a window")
     parser.add_argument("--games", type=int, help="how many games without a window run at the same time; as many as fit unless told otherwise")
     options = parser.parse_args()
+    if options.no_code and not options.proxy:
+        parser.error("--no-code needs --proxy: a workshop that is open to a network by itself keeps its code")
     if options.build and not (options.build / "index.html").is_file():
         parser.error(f"there is no index.html in {options.build}; run scripts/build_game.sh web")
     if options.linux_build and not (options.linux_build / unseen.PROGRAM).is_file():
@@ -1367,11 +1402,13 @@ def main():
     threading.Thread(target=room.warm, daemon=True).start()
     try:
         server = make_server(room, options.build, options.port, "0.0.0.0" if options.home_network or options.proxy else "127.0.0.1",
-                             proxy=options.proxy and str(options.proxy), linux_build=options.linux_build, places=options.games)
+                             proxy=options.proxy and str(options.proxy), no_code=options.no_code, linux_build=options.linux_build, places=options.games)
     except OSError as error:
         parser.error(f"port {options.port} cannot be used ({error.strerror}); is another workshop running?")
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
     print(f"Code for a device:   {server.gate.code}")
+    if options.no_code:
+        print(f"Without a code:      whoever comes by way of {options.proxy}")
     print(f"Change files in:     {room.checkout.folder}")
     print(f"Agents come in by:   {HERE / 'nokomon-live'}", flush=True)
     try:
