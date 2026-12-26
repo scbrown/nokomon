@@ -39,6 +39,8 @@ var switches := 0
 var used: Dictionary[StringName, int] = {}
 var _style: Style
 var _random: RandomNumberGenerator
+## What _hardest() came to in this battle, by everything that it depends on and that changes in one.
+var _blows: Dictionary[Array, float] = {}
 
 
 func _init(style: Style, random: RandomNumberGenerator) -> void:
@@ -55,6 +57,7 @@ func play(
 	turns = 0
 	events = battle.opening_events().size()
 	fought.clear()
+	_blows.clear()
 	switches = 0
 	while battle.result().is_empty() and turns < MOST_TURNS:
 		if battle.needs_replacement():
@@ -123,7 +126,7 @@ func _is_worth_it(battle: BattleState, theirs: float, intent: StringName) -> boo
 
 ## How many of the opponent's hardest blows this one of the party can take, for each of its own
 ## hardest that the opponent can. Whoever would come in now has to take the first one already.
-static func prospects(battle: BattleState, index: int, intent: StringName) -> float:
+func prospects(battle: BattleState, index: int, intent: StringName) -> float:
 	var one: BattleFighter = battle._parties[BattleState.PLAYER][index]
 	var foe := battle._fighter(BattleState.OPPONENT)
 	var takes := _hardest(foe, one)
@@ -133,12 +136,19 @@ static func prospects(battle: BattleState, index: int, intent: StringName) -> fl
 	return hp / takes / (foe.creature.current_hp / _hardest(one, foe))
 
 
-static func _hardest(user: BattleFighter, target: BattleFighter) -> float:
+func _hardest(user: BattleFighter, target: BattleFighter) -> float:
+	var pair := [
+		user.creature, user.creature.status, user.stage("attack"),
+		target.creature, target.creature.status, target.stage("defense"),
+	]
+	if _blows.has(pair):
+		return _blows[pair]
 	var hardest := 1.0
 	for id in user.creature.equipped_moves:
 		var move := ContentCatalog.move(id)
 		if not move.is_instinct:
 			hardest = maxf(hardest, damage(move, user, target))
+	_blows[pair] = hardest
 	return hardest
 
 
