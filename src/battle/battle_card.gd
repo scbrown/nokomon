@@ -8,6 +8,14 @@ const STAT_NAMES: Dictionary[String, String] = {"attack": "ATK", "defense": "DEF
 const TAG_HEIGHT := 18.0
 ## Between two tags, and between two rows of them.
 const TAG_GAP := 2.0
+## The marks for how many are left, and the room between them. They stand on the card's rim:
+## the player's on the top one at the right, above the level, and the opponent's on the
+## bottom one under the bar. Old and larger cards both keep these places free, so no tag,
+## status or stage can push them away.
+const LEFT_MARK := 5
+const LEFT_GAP := 2
+## The leaf at the right of the card, where no mark goes.
+const LEAF := 30.0
 
 var hp_bar: BattleHpBar
 var status: StringName
@@ -18,6 +26,9 @@ var is_fresh := false
 ## BattleLayout.tag_rooms. A row that is wider goes on in the next one, away from the card.
 var tag_room := Rect2()
 var tags_up := false
+## How many of its side can still battle, of how many. Shown when there are more than one.
+var left := 0
+var all := 0
 
 var _is_player: bool
 var _name: Label
@@ -25,6 +36,7 @@ var _level: Label
 var _hp_text: Label
 var _affinities: Control
 var _tags: Control
+var _marks: Control
 
 
 ## `rect` is the frame. The affinities stick out to its left; status and stages
@@ -46,6 +58,8 @@ func _init(side: int, rect: Rect2) -> void:
 		_hp_text = BattleArt.text(self, "", Vector2(22, 36), BattleArt.CREAM)
 	_affinities = _layer()
 	_tags = _layer()
+	_marks = _layer()
+	_marks.name = "Left"
 	place_tags(Rect2(position + Vector2(18, -20 if _is_player else 42), Vector2(INF, TAG_HEIGHT)), _is_player)
 
 
@@ -92,6 +106,37 @@ func set_stage(stat: String, stage: int) -> void:
 func set_fresh(fresh: bool) -> void:
 	is_fresh = fresh
 	_show_tags()
+
+
+## How many of its side can still battle, of `of_all`: a mark for each, bright while it can.
+func set_left(still: int, of_all: int) -> void:
+	left = still
+	all = of_all
+	_show_marks()
+
+
+## A mark for each of its side, bright for those who can still battle. None for one alone.
+func _show_marks() -> void:
+	_clear(_marks)
+	if all <= 1:
+		return
+	var width := all * (LEFT_MARK + LEFT_GAP) - LEFT_GAP
+	var at := Vector2(size.x - LEAF - width, 0) if _is_player else Vector2(22, size.y - LEFT_MARK)
+	for index in all:
+		var mark := ColorRect.new()
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.color = BattleArt.INK
+		mark.position = at + Vector2(index * (LEFT_MARK + LEFT_GAP), 0)
+		mark.size = Vector2.ONE * LEFT_MARK
+		var inside := ColorRect.new()
+		inside.mouse_filter = MOUSE_FILTER_IGNORE
+		inside.color = BattleArt.BRASS if _is_player else BattleArt.CREAM
+		inside.position = Vector2.ONE
+		inside.size = Vector2.ONE * (LEFT_MARK - 2)
+		mark.add_child(inside)
+		# Those who cannot battle any more are only a shadow of a mark.
+		mark.modulate.a = 1.0 if index < left else 0.35
+		_marks.add_child(mark)
 
 
 ## Left to right in rows as wide as the room. Where they would need more rows than the room

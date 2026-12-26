@@ -120,6 +120,7 @@ TITLES = {
     "hints": "A play-through that only follows the hints",
     "badly": "A play-through that only follows the hints, and plays badly",
     "paths": "The three answers to the old path at the farms",
+    "full": "Corin's full match after the three decisions",
     "farms": "A walk to the farms and back from a new game",
     "tracks": "From a new game to the end of a track",
     "water": "From a new game over the ice pond and back",
@@ -399,6 +400,8 @@ def play_build(run, options):
                 end = run.play(game, {**order, "until": [CLOSED_AFTER, *order.get("until", [])]}, just_close=True)
                 if run.result(CLOSED_AFTER) == "done" and options.until != CLOSED_AFTER:
                     end = run.play(game, {**order, "from": REOPENED, "state": end["state"], "carry": end["carry"]})
+            elif options.way == "full":
+                run.play(game, {**order, "part": "full"})
             elif options.way != "paths":
                 end = run.play(game, order)
             if not options.until and end:
@@ -416,6 +419,9 @@ def play_build(run, options):
                     if not options.until:
                         run.play(game, {**order, "part": "restart", "answer": answer, "state": last["state"],
                                         "is_saved": run.result(answer + "_save") == "done"})
+                # After the last answer all three are decided, and Corin asks for all against all.
+                if not options.until:
+                    run.play(game, {**order, "part": "full", "save": last["save"]})
         except (Failure, OSError, subprocess.SubprocessError) as problem:
             run.problems.append(str(problem))
         finally:

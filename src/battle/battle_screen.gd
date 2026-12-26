@@ -69,6 +69,9 @@ var state: BattleState
 var fought: Array[CreatureInstance] = []
 ## The opponents that have stood there.
 var faced: Array[CreatureInstance] = []
+## Whether the cards show how many are left, and how many each side has.
+var _shows_left := false
+var _left: Array[int] = [0, 0]
 ## Card and creature of each side.
 var cards: Array[BattleCard] = []
 var actors: Array[BattleActor] = []
@@ -158,6 +161,9 @@ func fight(
 	HeldKeys.let_go_first()
 	_kind = kind
 	_parties = [party.duplicate(), opponents.duplicate()]
+	# Against more than one, each card shows how many of its side are left.
+	_shows_left = opponents.size() > 1
+	_left = [_able(party), _able(opponents)]
 	_satchel = satchel
 	fought.clear()
 	faced.clear()
@@ -363,6 +369,7 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 				stood.append(creature)
 			card.show_creature(creature, data.hp, data.status)
 			card.set_fresh(data.get("fresh", false))
+			_show_left(side)
 			card.show()
 			actor.stand(creature)
 			_bring_in(side, tween)
@@ -395,12 +402,23 @@ func _show_event(event: BattleEvent, tween: Tween, seconds: float) -> void:
 			actor.take_stance("ready")
 		&"fainted":
 			actor.faint(tween, seconds)
+			_left[side] -= 1
+			_show_left(side)
 		&"offered":
 			if data.accepted:
 				actor.hop(tween)
 		&"ended":
 			if _kind == BattleState.Kind.RIVAL:
 				_show_rival(tween)
+
+
+## Against one alone nobody counts, also when the card counted in the battle before.
+func _show_left(side: int) -> void:
+	cards[side].set_left(_left[side], _parties[side].size() if _shows_left else 0)
+
+
+static func _able(creatures: Array[CreatureInstance]) -> int:
+	return creatures.filter(func(creature: CreatureInstance) -> bool: return not creature.is_fainted()).size()
 
 
 ## A friend knows its tag and leaps to where it lands. Nobody calls a wild creature.

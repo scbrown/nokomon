@@ -28,6 +28,24 @@ or Herd Back (Drovewyrm). [Changing places](../playing/battles.md#changing-place
 What Corin wants is not wrong. After the decision about the water there is nothing left to battle about.
 After the one about the old path Corin offers one more battle, with a new friend whom your answer has brought.
 
+## The full match
+
+Once the water, the old path and the caps in the Hollow are decided, Corin is back from his travels and asks for
+all of his against all of yours: as many as you have fit, four to six, at the level of your party and never below 10.
+Each card marks how many of its side can still battle.
+
+Lantern and Datum lead. Then come the friend whom the old path brought him, Clinker and Plumb, both grown, the one
+who grew with the water last, and at the end somebody whom the Hollow sent him: where nobody picks the caps, a young
+moth from under them. The two who joined him last are a level lower than the others, but never below 10.
+
+He always says how many against how many before you answer, also when you have fewer fit than his four: "A full
+match, Corin's four against your three?". "Not today" is a good answer, and he asks again on another day; so he
+does after a loss, which costs nothing but the way to the clinic. If you close the game while he asks, or in the
+middle of the match, he asks again at once. After a win he says what the two of you did to the valley and gives you
+his spare Railway Spectacles, to wear; with two pairs, two can wear them at once. Six sensible friends of the same
+level win about half of the time, whichever way the story went;
+[the numbers](../making/story.md#rival-guardian-and-pace).
+
 ## Antlermoth
 
 ![Moving picture: Antlermoth waits with its crown lowered. Brackenewt strikes it all the same, and the text says that Antlermoth will hit harder next](https://scbrown.github.io/nokomon/shown/crown.gif)

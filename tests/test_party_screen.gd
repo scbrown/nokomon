@@ -278,6 +278,21 @@ func _test_outfit() -> void:
 	await _press("back")
 	await _press("back")
 	_expect(_screen.visible and _focused() == _screen._cards[1], "back to the card")
+	# With two pairs in the satchel, two wear them and nobody gives one up.
+	var goggles := ContentCatalog.item(&"copper_goggles")
+	var pairs := _session.inventory.find_entry(&"copper_goggles").quantity
+	_session.inventory.add_item(goggles, 2 - pairs)
+	_session.dress(kilnvole, &"copper_goggles")
+	var message := _screen._change_accessory(pip, goggles)
+	_expect(not message.contains("gave it up") and kilnvole.cosmetics.has(&"head") and pip.cosmetics.has(&"head"), "two pairs, two wearers: " + message)
+	message = _screen._change_accessory(ampust, goggles)
+	_expect(message.contains("gave it up") and _session.wearers_of(&"copper_goggles").size() == 2, "a third takes one from somebody: " + message)
+	message = _screen._change_accessory(ampust, goggles)
+	_expect(message.contains("takes off") and _session.wearers_of(&"copper_goggles").size() == 1, "and gives it back: " + message)
+	_expect(_saved().party.filter(func(creature: CreatureInstance) -> bool: return creature.cosmetics.has(&"head")).size() == 1, "saved")
+	_session.inventory.remove_item(&"copper_goggles", 1)
+	for creature in _session.party:
+		_session.undress(creature, &"head")
 	await _press("back")
 	_expect(not _screen.visible and _main.world.player.input_enabled, "and out")
 

@@ -80,6 +80,8 @@ var _explained := false
 var _has_asked := false
 ## He has won against the player since the game was started.
 var _has_won := false
+## He has come back from his travels and said so, since the game was started.
+var _has_asked_full := false
 ## While he talks, battles or walks, the key does nothing else here.
 var _busy := false
 
@@ -122,10 +124,17 @@ func _meet(player_position: Vector2) -> void:
 	_busy = true
 	WorldArt.play(_corin, "idle_" + _direction_to(player_position))
 	if _is_done():
-		await dialogue.say(SPEAKER, _later_lines())
-		await _offer_again()
+		var is_full := FullMatch.is_open(session.world_state)
+		var again := _is_open_again()
+		if again or not is_full:
+			await dialogue.say(SPEAKER, _later_lines())
+		# The one that was open first comes first, and only one of the two in a talk. Whoever
+		# does not want it, or cannot win it, still gets to the full match.
+		var has_battled := again and await _offer_again()
+		if is_full and not has_battled:
+			await _full_match()
 	elif _fit_creatures() < FIT_NEEDED:
-		await dialogue.say(SPEAKER, _name() + PackedStringArray([NOT_READY if session.party.size() < FIT_NEEDED else TIRED_OUT]))
+		await dialogue.say(SPEAKER, _name() + PackedStringArray([_unfit_words()]))
 	else:
 		await _challenge()
 	_busy = false
@@ -179,20 +188,64 @@ func _explain() -> void:
 	await dialogue.say(SPEAKER, _name() + EXPLANATION)
 
 
-## Only for whoever wants it. Nothing depends on it.
-func _offer_again() -> void:
+## The old path is decided, that battle is not won yet, and the player could battle now.
+func _is_open_again() -> bool:
+	var facts := session.world_state
+	return PathDecision.made(facts) != PathDecision.UNDECIDED and not facts.get_fact(BEATEN_AGAIN) and _fit_creatures() >= FIT_NEEDED
+
+
+## Only for whoever wants it. Nothing depends on it. Whether there was a battle.
+func _offer_again() -> bool:
 	var goes := PathDecision.made(session.world_state)
-	if goes == PathDecision.UNDECIDED or session.world_state.get_fact(BEATEN_AGAIN) or _fit_creatures() < FIT_NEEDED:
-		return
 	await dialogue.say(SPEAKER, [NEW_FRIEND[goes]])
 	if await dialogue.choose(QUESTION_AGAIN, ANSWERS) == 0:
-		return
+		return false
 	var encounter := ContentCatalog.encounter(ENCOUNTERS_AGAIN[goes])
+	if await wins_against(encounter, encounter.create_party(_fit_creatures())):
+		session.world_state.set_fact(BEATEN_AGAIN, true)
+		session.save()
+		await dialogue.say(SPEAKER, WON_AGAIN)
+	return true
+
+
+## After all three decisions, all of his against all of the player's, once in a day until it
+## is won. See FullMatch.
+func _full_match() -> void:
+	var facts := session.world_state
+	if FullMatch.is_won(facts):
+		await dialogue.say(SPEAKER, FullMatch.WON_LINES)
+		return
+	if _fit_creatures() < FIT_NEEDED:
+		await dialogue.say(SPEAKER, [_unfit_words()])
+		return
+	var day := session.clock.day
+	if not FullMatch.asks_today(facts, day):
+		await dialogue.say(SPEAKER, FullMatch.TODAY)
+		return
+	var encounter := FullMatch.encounter(facts, session.party)
+	var words: PackedStringArray = [FullMatch.ASK % FullMatch.names(encounter)]
+	if not _has_asked_full:
+		words.insert(0, FullMatch.BACK)
+	_has_asked_full = true
+	await dialogue.say(SPEAKER, words)
+	var question := FullMatch.question(encounter.creatures.size(), _fit_creatures())
+	if await dialogue.choose(question, FullMatch.ANSWERS) == 0:
+		FullMatch.note_asked(facts, day)
+		session.save()
+		await dialogue.say(SPEAKER, FullMatch.NOT_TODAY)
+		return
+	# Noted now, but a battle is saved only once it is over, and a rival's cannot be left: a
+	# loss is saved together with the day, and whoever closes the game in the match is asked
+	# again at once.
+	FullMatch.note_asked(facts, day)
 	if not await wins_against(encounter, encounter.create_party(_fit_creatures())):
 		return
-	session.world_state.set_fact(BEATEN_AGAIN, true)
+	facts.set_fact(FullMatch.WON, true)
+	session.inventory.add_item(ContentCatalog.item(FullMatch.GIFT))
 	session.save()
-	await dialogue.say(SPEAKER, WON_AGAIN)
+	await dialogue.say(SPEAKER, [FullMatch.valley_line(facts)])
+	await dialogue.say("", [FullMatch.GIVES])
+	await dialogue.say(SPEAKER, FullMatch.AFTER)
 
 
 ## How many friends it takes, or that they are not strong enough yet.
@@ -225,6 +278,11 @@ func _later_lines() -> PackedStringArray:
 	if goes_to != WaterDecision.UNDECIDED:
 		return WaterDecision.rival_lines(goes_to)
 	return CALMED_LINES if session.world_state.get_fact(&"guardian_calmed") else BEATEN_LINES
+
+
+## To somebody with fewer than FIT_NEEDED who could battle now.
+func _unfit_words() -> String:
+	return NOT_READY if session.party.size() < FIT_NEEDED else TIRED_OUT
 
 
 func _fit_creatures() -> int:

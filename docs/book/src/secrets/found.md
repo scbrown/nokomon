@@ -30,6 +30,7 @@ These things are not in a new satchel.
 - **The other four pieces** are made by the milliner in Brassleaf, one in a night. The things for them lie where the
   rails end, on dry ground west of the pool, east of the moth's grove and in the Hollow.
   [What each is made of, and what it costs the place](../making/milliner.md).
+- **Railway Spectacles,** a second pair: Corin gives his spare one to whoever wins [the full match](corin-and-antlermoth.md#the-full-match). With two pairs in the satchel, two can wear them at once.
 
 A familiar that digs turns up five buried things in Fernwood. A split oak and a ring of mushrooms at the farms hide
 something, and so does the shelf above the sand pit, which only a line leads to.

@@ -51,8 +51,12 @@ func _ready() -> void:
 	order = JSON.parse_string(ProjectSettings.get_setting("play/order"))
 	if order.get("way", "") == Story.PATHS and order.part == "path":
 		_begin_after_the_story()
+	elif order.get("way", "") == Story.FULL and order.part == "full":
+		_begin_after_the_decisions()
 	elif order.has("save"):
 		FileAccess.open(save_path, FileAccess.WRITE).store_string(order.save)
+	if order.part == "full":
+		_decide_the_hollow()
 	_play.call_deferred()
 
 
@@ -67,6 +71,32 @@ func _begin_after_the_story() -> void:
 		session.party.append(CreatureInstance.new(ContentCatalog.creature(species), 10))
 	session.player_position = Vector2(430, 500)
 	SaveStore.new(save_path).write(session._make_save())
+
+
+## The play does not go to the caps in the Hollow yet. So whoever comes to the full match has
+## decided them as the save says, or by their sleep.
+func _decide_the_hollow() -> void:
+	var store := SaveStore.new(save_path)
+	var save := store.load_save()
+	if save == null or HollowDecision.made(save.world) != HollowDecision.UNDECIDED:
+		return
+	var day := int(save.world.get_fact(WorldClock.DAY_FACT, 1))
+	HollowDecision.make(save.world, HollowDecision.SLEEP, day)
+	for fact: StringName in [HollowDecision.GATHERER_HEARD, HollowDecision.DOCTOR_HEARD, HollowDecision.CROWN_SEEN]:
+		save.world.set_fact(fact, true)
+	store.write(save)
+
+
+## A save after all three decisions, with six friends at the level that they have by then.
+func _begin_after_the_decisions() -> void:
+	order.water = WaterDecision.POOL
+	_begin_after_the_story()
+	var store := SaveStore.new(save_path)
+	var save := store.load_save()
+	PathDecision.make(save.world, PathDecision.LANE)
+	for species: StringName in [&"ampust", &"gloamoth", &"srmimilghel"]:
+		save.party.append(CreatureInstance.new(ContentCatalog.creature(species), 10))
+	store.write(save)
 
 
 func _play() -> void:
@@ -191,6 +221,12 @@ func find(what: String) -> void:
 func take(moment := "") -> void:
 	_pictures += 1
 	await _take_as(_step + ("-" + moment if not moment.is_empty() else ""))
+
+
+## A picture that was seen earlier in this step.
+func show_picture(moment: String, image: Image) -> void:
+	_pictures += 1
+	report({"picture": _step + "-" + moment, "step": _step, "png": Marshalls.raw_to_base64(image.save_png_to_buffer())})
 
 
 func _take_as(name: String) -> void:

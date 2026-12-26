@@ -88,23 +88,27 @@ func _choose(battle: BattleState, party: Array[CreatureInstance], wants_friend: 
 				return action.kind == BattleAction.Kind.MOVE and not ContentCatalog.move(action.move_id).is_instinct
 			)
 			return strikes[_random.randi_range(0, strikes.size() - 1)]
-	var me := battle.active(BattleState.PLAYER)
+	# Nothing changes until the turn is played, so each of these is worked out once.
+	var intent := battle.enemy_intent()
 	if _style != Style.STEADY:
 		var change: BattleAction
+		var best := 0.0
 		for action in actions:
 			if action.kind == BattleAction.Kind.SWITCH:
-				if change == null or prospects(battle, action.party_index) > prospects(battle, change.party_index):
+				var worth := prospects(battle, action.party_index, intent)
+				if change == null or worth > best:
 					change = action
-		if change != null and _is_worth_it(battle, change):
+					best = worth
+		if change != null and _is_worth_it(battle, best, intent):
 			return change
-	return BattleAction.use_move(_best_move(battle, actions, wants_friend))
+	return BattleAction.use_move(_best_move(battle, actions, wants_friend, intent))
 
 
-## Whether to change places now. A sensible player does when the other one has clearly the
-## better prospects. While the opponent does not strike, the turn costs little, so it is
-## enough that they are no worse. Whoever can end it with one blow stays, and so does
-## whoever is spent.
-func _is_worth_it(battle: BattleState, change: BattleAction) -> bool:
+## Whether to change places now, for the other one with the prospects `theirs`. A sensible
+## player does when those are clearly better. While the opponent does not strike, the turn
+## costs little, so it is enough that they are no worse. Whoever can end it with one blow
+## stays, and so does whoever is spent.
+func _is_worth_it(battle: BattleState, theirs: float, intent: StringName) -> bool:
 	if _style == Style.RESTLESS or (_style == Style.FIDGETING and turns % 2 == 1):
 		return true
 	if turns >= LONG and turns % TRY_FOR == 0:
@@ -113,19 +117,18 @@ func _is_worth_it(battle: BattleState, change: BattleAction) -> bool:
 	var foe := battle._fighter(BattleState.OPPONENT)
 	if me.is_hp_at_most(SPENT_HP) or _hardest(me, foe) * me.charge >= foe.creature.current_hp:
 		return false
-	var enough := CLEARLY_BETTER if battle.enemy_intent() == OpponentChoice.STRIKE else 1.0
-	var mine := prospects(battle, battle._active[BattleState.PLAYER])
-	return prospects(battle, change.party_index) >= enough * mine
+	var enough := CLEARLY_BETTER if intent == OpponentChoice.STRIKE else 1.0
+	return theirs >= enough * prospects(battle, battle._active[BattleState.PLAYER], intent)
 
 
 ## How many of the opponent's hardest blows this one of the party can take, for each of its own
 ## hardest that the opponent can. Whoever would come in now has to take the first one already.
-static func prospects(battle: BattleState, index: int) -> float:
+static func prospects(battle: BattleState, index: int, intent: StringName) -> float:
 	var one: BattleFighter = battle._parties[BattleState.PLAYER][index]
 	var foe := battle._fighter(BattleState.OPPONENT)
 	var takes := _hardest(foe, one)
 	var hp := float(one.creature.current_hp)
-	if index != battle._active[BattleState.PLAYER] and battle.enemy_intent() == OpponentChoice.STRIKE:
+	if index != battle._active[BattleState.PLAYER] and intent == OpponentChoice.STRIKE:
 		hp = maxf(0.0, hp - takes * BattleRules.FRESH_GUARD)
 	return hp / takes / (foe.creature.current_hp / _hardest(one, foe))
 
@@ -156,7 +159,7 @@ func _would_eat(battle: BattleState) -> bool:
 ## Strikes with whatever takes the most HP, or with what punishes a change of places when one
 ## is announced, and uses the Instinct when that helps,
 ## but not twice in a row. Whoever wants a friend avoids the last blow.
-func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend: bool) -> StringName:
+func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend: bool, intent: StringName) -> StringName:
 	var me := battle._fighter(BattleState.PLAYER)
 	var foe := battle._fighter(BattleState.OPPONENT)
 	var best: StringName
@@ -170,7 +173,7 @@ func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend:
 			instinct = move.id
 			continue
 		var worth := float(damage(move, me, foe))
-		if battle.enemy_intent() == OpponentChoice.SWITCH:
+		if intent == OpponentChoice.SWITCH:
 			worth *= 2.0 if move.has_effect(MoveEffect.Kind.PUNISH_SWITCH) else BattleRules.FRESH_GUARD
 		if worth < foe.creature.current_hp:
 			for effect in move.effects:
@@ -182,7 +185,7 @@ func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend:
 			best_worth = worth
 	if instinct.is_empty() or best_worth >= foe.creature.current_hp:
 		return best
-	var waits := foe.creature.definition.id == &"antlermoth" and battle.enemy_intent() == OpponentChoice.GUARD
+	var waits := foe.creature.definition.id == &"antlermoth" and intent == OpponentChoice.GUARD
 	if waits:
 		return best if _style == Style.HEEDLESS else instinct
 	if me.last_move != instinct and _instinct_helps(ContentCatalog.move(instinct), me, foe):

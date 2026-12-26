@@ -4,6 +4,7 @@ extends SceneTree
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const TREATS := [&"moss_biscuit", &"honeyed_seed"]
+const OPPONENT_SIDE := BattleState.OPPONENT
 
 var failures := 0
 var _main: Main
@@ -31,7 +32,11 @@ func _run() -> void:
 	await _test_wild_battle()
 	await _test_withdrawing()
 	await _test_losing()
-	await _test_six_against_three()
+	await _test_six_against([_creature(&"gloamoth", 7), _creature(&"mossbarrow", 8), _creature(&"ampust", 7)])
+	await _test_six_against([
+		_creature(&"galewit", 7), _creature(&"gloamoth", 7), _creature(&"srmimilghel", 7),
+		_creature(&"mirewarden", 7), _creature(&"lambcap", 7), _creature(&"kilnvole", 7),
+	])
 	await _test_hurry()
 	_main.free()
 	print("battle screen: %d failure(s)" % failures)
@@ -200,12 +205,13 @@ func _test_losing() -> void:
 
 
 ## Whatever happens, the cards agree with the engine whenever the player chooses.
-func _test_six_against_three() -> void:
+## A full party against a rival's three, and against a full party: every card says how many
+## of its side are left.
+func _test_six_against(rivals: Array[CreatureInstance]) -> void:
 	var party: Array[CreatureInstance] = [
 		_creature(&"brackenewt", 6), _creature(&"cindervole", 6), _creature(&"gloamoth", 6),
 		_creature(&"srmimilghel", 6), _creature(&"ampust", 6), _creature(&"mossling", 6),
 	]
-	var rivals: Array[CreatureInstance] = [_creature(&"gloamoth", 7), _creature(&"mossbarrow", 8), _creature(&"ampust", 7)]
 	_main.session.party.assign(party)
 	var results: Array[StringName] = []
 	_start(func() -> void: results.append(await _main.world.battle(rivals, BattleState.Kind.RIVAL)))
@@ -233,14 +239,14 @@ func _test_six_against_three() -> void:
 	while _main.progress.visible or _main.dialogue.visible:
 		await _key(KEY_F)
 	await process_frame
-	_expect(results.size() == 1 and results[0] in [&"won", &"lost"], "six against three ends: %s in %d turns" % [results, turns])
+	_expect(results.size() == 1 and results[0] in [&"won", &"lost"], "six against %d ends: %s in %d turns" % [rivals.size(), results, turns])
 	_expect(replacements > 0, "with replacements")
 	var came_in := rivals.filter(func(creature: CreatureInstance) -> bool:
 		return ["The opponent's %s comes in.", "The opponent's %s comes in fresh."].any(func(line: String) -> bool:
 			return _lines.has(line % creature.nickname)
 		)
 	)
-	_expect(came_in.size() == 3 or results[0] == &"lost", "every rival creature came in: %s" % _lines)
+	_expect(came_in.size() == rivals.size() or results[0] == &"lost", "every rival creature came in: %s" % _lines)
 	while _main.dialogue.visible:
 		await _key(KEY_F)
 
@@ -287,6 +293,14 @@ func _check_cards(turn: int) -> void:
 		for stat: String in ["attack", "defense", "speed"]:
 			var stage := _screen.state._fighter(side).stage(stat)
 			_expect(card.stages.get(stat, 0) == stage, "turn %d: %s of side %d" % [turn, stat, side])
+		var party: Array = _screen.state._parties[side]
+		var able := party.filter(func(fighter: BattleFighter) -> bool: return fighter.can_fight()).size()
+		if _screen._parties[OPPONENT_SIDE].size() > 1:
+			_expect(card.all == party.size() and card.left == able, "turn %d: side %d has %d of %d left, the card says %d of %d" % [turn, side, able, party.size(), card.left, card.all])
+			var bright := card._marks.get_children().filter(func(mark: Control) -> bool: return mark.modulate.a > 0.9).size()
+			_expect(card._marks.get_child_count() == party.size() and bright == able, "turn %d: side %d shows it on the card" % [turn, side])
+		else:
+			_expect(card._marks.get_child_count() == 0, "turn %d: against one alone nobody counts" % turn)
 
 
 func _shown_hp(side: int) -> int:
