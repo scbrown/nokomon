@@ -646,7 +646,7 @@ class WebGame:
         self.url = "http://127.0.0.1:%d/" % self.server.server_port
         self.chrome = None
 
-    def _launch(self):
+    def _launch(self, *extra_flags):
         to_chrome, self.commands = os.pipe()
         self.answers, from_chrome = os.pipe()
 
@@ -663,6 +663,8 @@ class WebGame:
 
         self.chrome = subprocess.Popen(
             [os.environ.get("CHROME", "google-chrome"), "--headless=new", "--remote-debugging-pipe",
+             # The disposable profile must never wait for a desktop keyring unlock.
+             "--password-store=basic", *extra_flags,
              f"--user-data-dir={self.profile}", "--no-first-run", "--no-default-browser-check",
              "--disable-background-networking", "--mute-audio", "--autoplay-policy=document-user-activation-required", "--window-size=%d,%d" % SIZE,
              "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"],
@@ -671,6 +673,7 @@ class WebGame:
         )
         os.close(to_chrome)
         os.close(from_chrome)
+        self.last_network_event = None
         self.results = queue.Queue()
         self.next_id = 0
         self.session = None
@@ -697,7 +700,9 @@ class WebGame:
             self.results.put(message)
             return
         params = message["params"]
-        if message["method"] == "Runtime.consoleAPICalled":
+        if message["method"].startswith("Network."):
+            self.last_network_event = message["method"]
+        elif message["method"] == "Runtime.consoleAPICalled":
             text = " ".join(str(arg.get("value", arg.get("description"))) for arg in params["args"])
             level = {"error": "ERROR: ", "warning": "WARNING: "}.get(params["type"], "")
             self.log.extend((level + text).splitlines())
@@ -713,11 +718,18 @@ class WebGame:
         message = {"id": self.next_id, "method": method, "params": params}
         if self.session:
             message["sessionId"] = self.session
+        if method == "Page.navigate":
+            self.last_network_event = None
         os.write(self.commands, json.dumps(message).encode() + b"\0")
         try:
             answer = self.results.get(timeout=TIMEOUT)
         except queue.Empty:
-            raise Failure(f"Chrome did not answer {method}") from None
+            detail = ""
+            if self.last_network_event:
+                detail = f" (last network event: {self.last_network_event})"
+            elif method == "Page.navigate":
+                detail = " (no network event; check whether the password store did not answer)"
+            raise Failure(f"Chrome did not answer {method}{detail}") from None
         if "error" in answer:
             raise Failure(f"{method}: {answer['error']['message']}")
         return answer["result"]

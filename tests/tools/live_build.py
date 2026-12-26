@@ -256,18 +256,11 @@ class WebLive(smoke_build.WebGame):
     by_touch = False
 
     def begin(self, work, shop):
-        chrome = work / "chrome"
-        chrome.write_text(
-            f'#!/bin/sh\nexec "{shutil.which(os.environ.get("CHROME", "google-chrome"))}" '
-            '--use-fake-device-for-media-stream --use-fake-ui-for-media-stream "$@"\n'
-        )
-        chrome.chmod(0o755)
-        os.environ["CHROME"] = str(chrome)
         added = add_to_build.files(project, address=shop.address, code=CODE, commit="test")
         # As the workshop will do it: the page comes from add_to_build.py.
         page = add_to_build.page((ROOT / "build/web/index.html").read_text(), added)
         smoke_build.BuildHandler.added = {**added, "live.html": page.encode()}
-        self._launch()
+        self._launch("--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream")
         self._send("Emulation.setDeviceMetricsOverride", width=self.size[0], height=self.size[1], deviceScaleFactor=1, mobile=self.by_touch)
         if self.by_touch:
             self._send("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)

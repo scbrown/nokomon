@@ -335,7 +335,9 @@ def main():
     failed = False
     with sync_playwright() as playwright:
         for name in options.engines or ("webkit", "firefox"):
-            browser = getattr(playwright, name).launch()
+            browser = getattr(playwright, name).launch(
+                args=["--password-store=basic"] if name == "chromium" else []
+            )
             for way in [options.way] if options.way else ("upright", "sideways"):
                 print(f"{name} {browser.version}, {way}:", flush=True)
                 width, height = SIZES.get(name, SIZES["firefox"])[way]
