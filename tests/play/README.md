@@ -23,11 +23,13 @@ it brings the milliner something, sees the ground after many battles, learns to 
 ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on
 the line that the familiar has learned to carry. At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on the evening after and at
 the pool and the field on the next morning, saves after each and starts again. In the middle it closes the window or the tab without
-saving and opens the game again; at the end it saves in the pause menu.
+saving and opens the game again; at the end it saves in the pause menu. Both times it
+compares everything. Then it plays on once more from the decision with the other answer.
+
 After the last answer to the old path it decides the caps in the Hollow in the save (the play does not go
 to them yet), hears Corin ask for a full match, says not today, is not asked again that day, and plays
-it on the next morning, with a picture of the first and the last change of places. Both times it
-compares everything. Then it plays on once more from the decision with the other answer.
+it on the next morning, with a picture of the first and the last change of places.
+
 The report,
 `build/play/report.md`, has for every step the result, the time, the battles, the levels,
 the game's own hint and pictures, and says for every line of "First playable prototype"
