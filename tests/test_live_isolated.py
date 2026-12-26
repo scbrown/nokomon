@@ -103,6 +103,14 @@ class RoomsCase(WorkshopCase):
 
 
 class ClosedToEachOther(RoomsCase):
+    def test_transfer_stays_in_one_room(self):
+        one, two = self.opened(2)
+        self.assertTrue(self.ask(one, "put", file=PUDDLE, text="mine")["ok"])
+        self.assertEqual(self.ask(one, "get", file=PUDDLE)["text"], "mine")
+        for name, args in (("get", {}), ("put", {"text": "changed"})):
+            self.assertFalse(self.ask(one, name, file=PUDDLE, room=two.name, **args)["ok"])
+        self.assertIn("#55aa66", self.ask(two, "get", file=PUDDLE)["text"])
+
     def test_two_rooms_change_the_same_creature(self):
         player = self.joined()
         one, two = self.opened(2)

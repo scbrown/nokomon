@@ -126,6 +126,95 @@ class WorkshopCase(unittest.TestCase):
         return {message["path"].removeprefix("res://"): base64.b64decode(message["png"]) for message in told if message["do"] == "picture"}
 
 
+class Transfers(WorkshopCase):
+    def test_edit_from_an_agent_folder(self):
+        game = self.joined()
+        folder = self.work / "agent"
+        folder.mkdir()
+        prefix = []
+        if sys.platform == "linux" and shutil.which("setpriv") and "landlock" in subprocess.check_output(["setpriv", "--help"], text=True):
+            prefix = ["setpriv", "--no-new-privs", "--landlock-access", "fs:write-file", "--landlock-rule", "path-beneath:write-file:."]
+            probe = subprocess.run([*prefix, sys.executable, "-c", "import sys; open(sys.argv[1], 'ab')", self.checkout / PUDDLE],
+                                   cwd=folder, capture_output=True, text=True)
+            self.assertIn("PermissionError", probe.stderr)
+
+        def agent(*args):
+            return json.loads(subprocess.check_output([*prefix, sys.executable, DOOR, *args], cwd=folder,
+                              env=os.environ | {"NOKOMON_LIVE_HOME": str(self.work / "home"), "TMPDIR": str(folder)}))
+
+        for number, (file, old, new, apply) in enumerate(((PUDDLE, "#55aa66", "#aa55aa", "draw"),
+                                                        ("src/world/rain.gd", "40", "80", "code")), 1):
+            text = agent("get", file)["text"]
+            (folder / "copy").write_text(text.replace(old, new))
+            agent("put", file, "--from", "copy")
+            self.assertEqual(len(agent("changes")["changes"]), number - 1)
+            self.assertEqual(agent(apply, file)["change"], number)
+        messages = game.take()
+        self.assertTrue(self.pictures(messages))
+        self.assertIn("80", messages[-1]["source"])
+        agent("undo", "2")
+        agent("drop")
+        self.assertEqual(git(self.checkout, "diff", self.room.base), "")
+
+    def test_only_room_sources(self):
+        outside = self.work / "outside.gd"
+        outside.write_text("private")
+        (self.checkout / "src/link.gd").symlink_to(outside)
+        (self.checkout / "src/link").symlink_to(self.work)
+        for file in ("VISION.md", "src/wrong.tres", "src/song.wav", "art/pxl/code.gd", "src/a.pxl",
+                     "src/.git/file.gd", "assets/sound/file.txt", "art/pxl/Ampust.pxl", "art/pxl/srmimilghel_poses.pxl"):
+            path = self.checkout / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("private")
+            self.refuse_both(file)
+            self.assertEqual(path.read_text(), "private")
+        for file in (str(self.checkout / PUDDLE), "src/../" + PUDDLE, ".git/config", "src/link.gd", "src/link/outside.gd"):
+            self.refuse_both(file)
+        self.assertEqual(outside.read_text(), "private")
+
+    def refuse_both(self, file):
+        for name, args in (("get", {}), ("put", {"text": "changed"})):
+            with self.subTest(file=file, name=name), self.assertRaises((workshop.Refusal, drawing.DrawError, OSError)):
+                self.do(name, file=file, **args)
+
+    def test_chat_refuses_put_before_parsing_and_parser_never_opens_files(self):
+        words = [PUDDLE, "--from", "copy"]
+        with unittest.mock.patch("builtins.open", unittest.mock.mock_open(read_data=b"local")) as opened:
+            with unittest.mock.patch.object(commands, "parse", wraps=commands.parse) as parse:
+                self.assertEqual(self.room._from_chat("put " + " ".join(words), None), ("/put is for agents", False))
+                parse.assert_not_called()
+            opened.assert_not_called()
+            told = commands.parse("put", words)
+            opened.assert_not_called()
+            self.assertEqual(told, {"file": PUDDLE, "from": "copy"})
+
+    def test_limits_and_binary(self):
+        file = "assets/sound/call.wav"
+        path = self.checkout / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"old")
+        self.do("put", file=file, base64="AP8=")
+        self.assertEqual(path.read_bytes(), b"\0\xff")
+        self.assertEqual(self.do("get", file=file).data["base64"], "AP8=")
+        for args in ({"text": "x" * 524289}, {"base64": "!"}, {"text": "x", "base64": "YQ=="}):
+            with self.assertRaises(workshop.REFUSALS):
+                self.do("put", file=file, **args)
+        self.assertEqual(path.read_bytes(), b"\0\xff")
+        game = self.joined()
+        self.do("sound", file=file)
+        self.assertEqual(game.take()[-1]["bytes"], "AP8=")
+        path.write_bytes(bytes(524289))
+        with self.assertRaises(workshop.REFUSALS):
+            self.do("get", file=file)
+        with self.assertRaisesRegex(workshop.Refusal, "512 KiB"):
+            self.do("put", file=file, text="x")
+        self.assertEqual(path.read_bytes(), bytes(524289))
+        data = "src/data/creatures/puddle.tres"
+        text = self.do("get", file=data).data["text"]
+        self.do("put", file=data, text=text.replace("attack = 10", "attack = 12"))
+        self.assertIn("attack = 12", self.do("get", file=data).data["text"])
+
+
 class TheWholeWay(WorkshopCase):
     def test_from_a_wish_to_a_pull_request(self):
         game = self.joined()
@@ -164,7 +253,9 @@ class TheWholeWay(WorkshopCase):
                                                       if path.relative_to(self.checkout).as_posix() in wanted})
         self.assertEqual(git(self.checkout, "diff", "--stat", self.room.base, "HEAD"), "")
 
-        self.change(new="#8855aa")
+        local = self.work / "edited.pxl"
+        local.write_text(self.door("get", PUDDLE)["text"].replace("#55aa66", "#8855aa"))
+        self.door("put", PUDDLE, "--from", local)
         self.door("draw", PUDDLE)
         self.door("set", "puddle", "attack", "14")
         main = git(self.project, "rev-parse", "main")
@@ -473,6 +564,12 @@ class Games(WorkshopCase):
         self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, 200])
         self.server.proxy = "127.0.0.2"
         self.assertEqual([page_for(f"127.0.0.{number}") for number in (1, 2, 3)], [200, 200, None])
+
+        for path in ("/agent/get", "/agent/put"):
+            line = http.client.HTTPConnection(*self.server.server_address, source_address=(self.server.proxy, 0))
+            self.addCleanup(line.close)
+            line.request("POST", path, "{}", {"Authorization": "Bearer " + self.server.token})
+            self.assertEqual(line.getresponse().status, 404)
 
     def test_commands_from_the_chat_keep_their_order(self):
         game, begun, slow = self.joined(), [], self.room._from_chat
@@ -794,6 +891,13 @@ class Server(WorkshopCase):
         for path in ("/live/README.md", "/../home/token", "/%2e%2e/home/token", "/live/../../home/token", "/nothing"):
             self.assertEqual(self.get(path)[0], 404, path)
 
+    def test_transfers_are_local_and_authenticated(self):
+        for name in ("get", "put"):
+            self.assertTrue(commands.COMMANDS[name].only_agents)
+            path = "/agent/" + name
+            self.assertEqual(self.get(path, data=b"{}")[0], 403)
+            self.assertEqual(self.get(path, {"Authorization": "Bearer wrong"}, b"{}")[0], 403)
+
     def test_the_token_is_private_and_needed(self):
         home = self.work / "home"
         self.assertEqual(oct((home / "token").stat().st_mode & 0o777), "0o600")
@@ -846,6 +950,13 @@ class Mcp(WorkshopCase):
         send(method="notifications/initialized")
         tools = ask(2, "tools/list")["result"]["tools"]
         self.assertEqual({tool["name"] for tool in tools}, {f"live_{name}" for name in commands.COMMANDS})
+        hints = {tool["name"]: tool["annotations"] for tool in tools}
+        self.assertTrue(hints["live_get"]["readOnlyHint"])
+        self.assertTrue(hints["live_put"]["destructiveHint"])
+        for number, name, args in [(9, "live_put", {"text": "changed"}), (10, "live_get", {})]:
+            result = ask(number, "tools/call", name=name, arguments={"file": PUDDLE, **args})["result"]
+            self.assertFalse(result["isError"], result)
+        self.assertEqual(json.loads(result["content"][0]["text"])["text"], "changed")
         # A call that waits holds nothing else up, and what is said after it was cancelled is kept for the next.
         send(id=3, method="tools/call", params={"name": "live_listen", "arguments": {"wait": 30}})
         self.assertEqual(ask(4, "ping")["result"], {})
