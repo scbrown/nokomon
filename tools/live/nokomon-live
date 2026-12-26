@@ -21,7 +21,7 @@ import threading
 
 sys.dont_write_bytecode = True  # keep the import below from leaving a cache folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from commands import COMMANDS, Misunderstood, checked, cli_words, parse, schema, usage  # noqa: E402
+from commands import COMMANDS, MAX_FILE, Misunderstood, checked, cli_words, parse, schema, usage  # noqa: E402
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 INSTRUCTIONS = """You change the game Nokomon while somebody plays it. The player speaks or writes; you hear it with live_listen, \
@@ -100,7 +100,17 @@ def command_line(words):
                 print(f"  {usage(command)}\n      {command.about}")
         return 0
     try:
-        answer = ask(name, parse(name, words[1:]))
+        told = parse(name, words[1:])
+        if name == "put":
+            try:
+                with open(told.pop("from"), "rb") as source:
+                    data = source.read(MAX_FILE + 1)
+            except OSError as error:
+                raise Misunderstood(str(error)) from error
+            if len(data) > MAX_FILE:
+                raise Misunderstood("file exceeds 512 KiB")
+            told["base64"] = base64.b64encode(data).decode()
+        answer = ask(name, told)
     except (Misunderstood, NoWorkshop) as error:
         print(error, file=sys.stderr)
         return 2

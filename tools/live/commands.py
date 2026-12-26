@@ -1,6 +1,5 @@
 """The commands of the workshop, once for the command line, for MCP and for a line with / in the chat."""
 import argparse
-import base64
 from dataclasses import dataclass, replace
 import json
 
@@ -171,25 +170,18 @@ def parse(name, words):
         raise Misunderstood(str(error)) from error
     if rest:
         raise Misunderstood(f"{name} does not know {' '.join(rest)}")
-    if name == "put":
-        try:
-            with open(vars(told).pop("from"), "rb") as source:
-                data = source.read(MAX_FILE + 1)
-        except OSError as error:
-            raise Misunderstood(str(error)) from error
-        if len(data) > MAX_FILE:
-            raise Misunderstood("file exceeds 512 KiB")
-        told.base64 = base64.b64encode(data).decode()
-    return checked(name, {key: value for key, value in vars(told).items() if value is not None and value is not False and value != []})  # 0 is a value
+    values = {key: value for key, value in vars(told).items() if value is not None and value is not False and value != []}  # 0 is a value
+    return checked(name, values, cli=True)
 
 
-def checked(name, told):
+def checked(name, told, *, cli=False):
     """What a command is told, with the right kinds, or Misunderstood. From MCP as well."""
     if name not in COMMANDS:
         raise Misunderstood(f"there is no command {name}. There are: {', '.join(COMMANDS)}")
     if not isinstance(told, dict):
         raise Misunderstood(f"{name} is told an object with names")
-    known, result = {word.name: word for word in COMMANDS[name].words}, {}
+    words = cli_words(COMMANDS[name]) if cli else COMMANDS[name].words
+    known, result = {word.name: word for word in words}, {}
     for key, value in told.items():
         if key not in known:
             raise Misunderstood(f"{name} does not know {key}")
@@ -210,7 +202,7 @@ def checked(name, told):
                 result[key] = {"number": float, "whole": int}[kind](value)
         except (TypeError, ValueError):
             raise Misunderstood(f"{name}: {key} is {known[key].about}, not {json.dumps(value)}") from None
-    for word in COMMANDS[name].words:
+    for word in words:
         if word.needed and not str(result.get(word.name, "")).strip():
             raise Misunderstood(f"{name} needs {word.name}: {word.about}")
     return result

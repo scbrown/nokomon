@@ -423,6 +423,8 @@ class Room:
             raise Refusal("file exceeds 512 KiB")
         with self.work:
             path = self._transfer_path(file)
+            if path.stat().st_size > commands.MAX_FILE:
+                raise Refusal("file exceeds 512 KiB")
             if not file.startswith("assets/sound/"):
                 data.decode()  # Reject broken UTF-8 before replacing a source.
             with tempfile.TemporaryDirectory(dir=path.parent) as folder:

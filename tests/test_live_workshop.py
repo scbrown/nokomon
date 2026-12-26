@@ -177,6 +177,17 @@ class Transfers(WorkshopCase):
             with self.subTest(file=file, name=name), self.assertRaises((workshop.Refusal, drawing.DrawError, OSError)):
                 self.do(name, file=file, **args)
 
+    def test_chat_refuses_put_before_parsing_and_parser_never_opens_files(self):
+        words = [PUDDLE, "--from", "copy"]
+        with unittest.mock.patch("builtins.open", unittest.mock.mock_open(read_data=b"local")) as opened:
+            with unittest.mock.patch.object(commands, "parse", wraps=commands.parse) as parse:
+                self.assertEqual(self.room._from_chat("put " + " ".join(words), None), ("/put is for agents", False))
+                parse.assert_not_called()
+            opened.assert_not_called()
+            told = commands.parse("put", words)
+            opened.assert_not_called()
+            self.assertEqual(told, {"file": PUDDLE, "from": "copy"})
+
     def test_limits_and_binary(self):
         file = "assets/sound/call.wav"
         path = self.checkout / file
@@ -195,6 +206,9 @@ class Transfers(WorkshopCase):
         path.write_bytes(bytes(524289))
         with self.assertRaises(workshop.REFUSALS):
             self.do("get", file=file)
+        with self.assertRaisesRegex(workshop.Refusal, "512 KiB"):
+            self.do("put", file=file, text="x")
+        self.assertEqual(path.read_bytes(), bytes(524289))
         data = "src/data/creatures/puddle.tres"
         text = self.do("get", file=data).data["text"]
         self.do("put", file=data, text=text.replace("attack = 10", "attack = 12"))
