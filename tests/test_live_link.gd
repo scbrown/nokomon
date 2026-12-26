@@ -36,6 +36,8 @@ func _run() -> void:
 	root.add_child(_link)
 	var hello := await _hear("hello")
 	_expect(hello.get("hello", {}).get("code") == "4711" and hello.get("hello", {}).get("sources") == true, "it says hello first: %s" % [hello])
+	var device: String = hello.get("hello", {}).get("device", "")
+	_expect(device.length() == 32 and device.is_valid_hex_number(), "it has a name of its own: %s" % device)
 
 	await _check_answers()
 	await _check_world()
@@ -303,7 +305,10 @@ func _check_rooms() -> void:
 	_expect(said.get("said") == {"words": "/apart"} and not panel._strip.visible, "the choice is said: %s" % [said.get("said")])
 	_peer.close()
 	_heard.clear()
-	_expect((await _hear("hello")).get("hello", {}).get("room") == "2.home", "it comes back as the player in the room")
+	var device: String = _link.kept("device", "")
+	var hello: Dictionary = (await _hear("hello")).get("hello", {})
+	_expect(hello.get("room") == "2.home", "it comes back as the player in the room")
+	_expect(not device.is_empty() and hello.get("device") == device, "and by the same name")
 	# Another room: this game holds the changes of the old one, and does not connect again.
 	var begun := []
 	_link.begin_anew = func(player: int) -> void: begun.append(player)

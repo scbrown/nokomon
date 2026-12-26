@@ -156,13 +156,15 @@ def pretend_to_be_pxl(words):
 class SmallGame:
     """Speaks with the workshop as the link in the game does, and notes what it is told."""
 
-    def __init__(self, port, code, commit="abc", origin=None, path="/", **more):
+    def __init__(self, port, code, commit="abc", origin=None, path="/", cookie=None, **more):
         self.connection = socket.create_connection(("127.0.0.1", port), timeout=30)
         reader = self.connection.makefile("rb")
         lines = [f"GET {path} HTTP/1.1", f"Host: 127.0.0.1:{port}", "Upgrade: websocket", "Connection: Upgrade",
                  "Sec-WebSocket-Version: 13", "Sec-WebSocket-Key: " + sockets.base64.b64encode(os.urandom(16)).decode()]
         if origin:
             lines.append(f"Origin: {origin}")
+        if cookie:
+            lines.append(f"Cookie: {cookie}")
         self.connection.sendall(("\r\n".join(lines) + "\r\n\r\n").encode())
         self.status = int(reader.readline().split()[1])
         while reader.readline().strip():

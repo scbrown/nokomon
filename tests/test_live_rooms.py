@@ -3,10 +3,12 @@
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import threading
 import time
 import unittest
+import unittest.mock
 import urllib.request
 
 sys.dont_write_bytecode = True
@@ -251,6 +253,167 @@ class Pages(RoomsCase):
         for _ in range(workshop.WRONG_CODES):
             self.assertEqual(self.server.gate.let_in(wrong), (None, "wrong code"))
         self.assertIn("wait a minute", self.server.gate.let_in(self.house.codes()[2])[1])
+
+
+class Device:
+    """A browser: it remembers its cookie, and its game says hello as its page was made."""
+
+    def __init__(self, case, keeps_cookies=True):
+        self.case, self.cookie, self.keeps_cookies = case, None, keeps_cookies
+
+    def load(self, path="/"):
+        page, remember = self.case.page(path, self.cookie)
+        if self.keeps_cookies:
+            self.cookie = remember.split(";")[0]
+        self.number = int(re.search(r"<!--/live/(?:(\d+)/)?live_link", page)[1] or 1)
+        return self
+
+    def play(self, code="", room=None, **more):
+        """The number of the player who is let in, and how the game was closed if it was."""
+        room = room or self.case.house.page_of(self.number)
+        before = {id(game) for number in range(50) for game in self.case.house.games_of(number)}
+        self.game = self.case.game(code, room=room, cookie=self.cookie, origin=f"http://127.0.0.1:{self.case.port}", **more)
+        new = lambda: [game for number in range(50) for game in self.case.house.games_of(number) if id(game) not in before]
+        self.case.until(lambda: new() or not self.game.is_open)
+        return new()[0].player if new() else self.game.line.closed_with
+
+
+class WithoutACode(RoomsCase):
+    def setUp(self):
+        super().setUp()
+        self.server.proxy, self.house.no_code = "127.0.0.1", True
+
+    def numbers(self):
+        return [player["player"] for player in self.house.players]
+
+    def test_every_new_device_is_a_player_of_its_own_and_is_asked_nothing(self):
+        first, second = Device(self).load(), Device(self).load()
+        self.assertEqual((first.play(), second.play()), (1, (rooms.ANOTHER_PAGE, "2")), "both pages were made for the first one")
+        second.load("/?player=2")
+        self.assertEqual((second.number, second.play()), (2, 2))
+        third = Device(self).load()
+        self.assertEqual((third.number, third.play()), (3, 3), "nobody has to begin anew if they come one after the other")
+        self.ask("set", "puddle", "attack", "14")
+        for device in (first, second, third):
+            device.game.wait(lambda told: any(message["do"] == "set" for message in told))
+            self.assertNotIn("choose", [message["do"] for message in device.game.told])
+            self.assertEqual(self.house.room_of(device.number).name, "home", "they play together")
+        self.assertEqual(self.numbers(), [1, 2, 3])
+        second.game.say("/apart")
+        second.game.wait(lambda _: not second.game.is_open)
+        self.assertEqual(second.load("/?player=2").play(), 2)
+        self.assertEqual(self.house.room_of(2).name, "room-2")
+
+    def test_a_device_is_the_same_player_later_and_after_a_new_start(self):
+        devices = [Device(self).load() for _ in range(2)]
+        devices[0].play()
+        devices[1].load()
+        self.assertEqual(devices[1].play(), 2)
+        for device, number in zip(devices, (1, 2)):
+            self.assertEqual((device.load().number, device.play()), (number, number))
+        again = rooms.House(self.open_room(), self.server.gate.code, workshop.Answer, workshop.Refusal)
+        self.assertEqual([again.player_of(device.cookie.split("=")[1]) for device in devices], [1, 2])
+        self.server.house = self.house = again
+        self.house.no_code = True
+        self.assertEqual([device.load().play() for device in devices], [1, 2])
+        self.assertEqual(self.numbers(), [1, 2])
+
+    def test_whoever_was_here_before_stays_who_they_are(self):
+        # As it is in a workshop that asked for the code until now.
+        del self.house.players[0]["free"]
+        old, new = Device(self), Device(self)
+        old.cookie = "nokomon_player=1"
+        self.assertEqual((old.load().play(), new.load().play()), (1, 2))
+
+    def test_looking_at_the_page_makes_no_player(self):
+        for _ in range(3):
+            self.assertEqual(Device(self).load().number, 1)
+        self.assertEqual((self.numbers(), self.house.players[0]["free"]), ([1], True))
+
+    def test_a_number_behind_the_address_goes_on_working(self):
+        first, second = Device(self).load(), Device(self)
+        first.play()
+        second.load().play()
+        own = second.cookie
+        self.assertEqual(second.load("/?player=2").cookie, own, "that is who it is")
+        # Two pages of different players in one browser: each stays with its own.
+        tab = second.number
+        self.assertEqual((second.load("/?player=1").number, second.play()), (1, 1))
+        second.number = tab
+        self.assertEqual(second.play(), 2)
+        self.assertEqual(second.load("/?player=9").number, 1, "who does not exist is nobody")
+
+    def test_codes_go_on_working(self):
+        answer = self.house.do("invite", {"apart": True})
+        invited = answer.data
+        self.assertIn(f"#code={invited['code']} behind it", answer.short)
+        device = Device(self).load()
+        self.assertEqual(device.play(invited["code"]), (rooms.ANOTHER_PAGE, "2"))
+        self.assertEqual(device.load("/?player=2").play(invited["code"]), 2)
+        self.assertEqual((device.load().number, device.play()), (2, 2), "and the device is known from then on")
+        # A page still holds the code of long ago. Nobody is asked for a new one.
+        wrong = next(f"{number:04}" for number in range(10) if f"{number:04}" not in self.house.codes().values())
+        self.assertEqual(device.play(wrong), 2)
+        self.assertNotIn(None, self.house.codes().values())
+        self.assertEqual(self.server.gate.let_in("None"), (None, "wrong code"))
+
+    def test_there_are_only_so_many_new_players_in_an_hour(self):
+        with unittest.mock.patch.object(rooms, "NEW_PLAYERS", 2):
+            devices = [Device(self, keeps_cookies=False) for _ in range(4)]
+            self.assertEqual([device.load().play() for device in devices], [1, 2, 3, 1], "then they are guests of the first")
+            self.assertEqual(devices[1].play(), 2, "one that looks for the workshop again is no new one")
+            late = Device(self).load()
+            self.assertEqual((late.cookie, late.play()), ("nokomon_player=1", 1))
+            self.assertEqual(self.numbers(), [1, 2, 3])
+            with unittest.mock.patch.object(rooms, "NEW_SECONDS", 0):
+                self.assertEqual(Device(self).load().play(), 4)
+            self.assertEqual(late.load().play(), 1, "a guest does not lose the save an hour later")
+
+    def test_a_game_that_is_no_page_has_a_name_of_its_own(self):
+        name, other = "a" * 32, "b" * 32
+        for device, number in ((name, 1), (other, 2), (name, 1)):
+            game = self.game("", room="", device=device)
+            game.wait(lambda told: told)
+            self.assertEqual(game.told[0]["room"], f"{number}.home")
+        wrong = next(f"{number:04}" for number in range(10) if f"{number:04}" not in self.house.codes().values())
+        game = self.game(wrong, room="", device=name)
+        game.wait(lambda _: not game.is_open)
+        self.assertEqual(game.line.closed_with, (4001, "wrong code"))
+        self.assertNotIn(name, str(self.house.do("games", {}).data))
+
+    def test_what_is_guarded_stays_guarded(self):
+        self.assertEqual(self.game("", origin="https://example.com").status, 403)
+        with self.assertRaises(urllib.request.HTTPError) as refused:
+            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{self.port}/agent/games", data=b"{}"), timeout=20)
+        self.addCleanup(refused.exception.close)
+        self.assertEqual(refused.exception.code, 403)
+        # From the computer itself, past the proxy, the code is needed as ever.
+        self.server.proxy = "127.0.0.2"
+        device = Device(self).load()
+        self.assertEqual((device.cookie, device.play()), ("nokomon_player=1", (4001, "wrong code")))
+        self.assertEqual(device.play(self.server.gate.code), 1)
+
+    def test_the_cookie_comes_along_when_somebody_follows_a_link(self):
+        self.assertRegex(self.page()[1], r"^nokomon_player=[0-9a-f]{32}; .*SameSite=Lax; HttpOnly")
+
+    def test_with_the_option_off_everything_is_as_before(self):
+        self.house.no_code = False
+        device = Device(self).load()
+        self.assertEqual((device.cookie, device.play()), ("nokomon_player=1", (4001, "wrong code")))
+        self.assertEqual(device.play(self.server.gate.code), 1)
+
+    def test_only_behind_a_proxy(self):
+        for program in (["tools/live/workshop.py"], ["tools/live/nokomon-live", "start"]):
+            for more in ([], ["--home-network"]):
+                done = subprocess.run([sys.executable, *program, "--no-code", *more, "--home", str(self.work / "none")], cwd=ROOT, capture_output=True, text=True, timeout=60)
+                self.assertEqual(done.returncode, 2, done.stdout)
+                self.assertIn("--no-code needs --proxy", done.stderr)
+        self.assertFalse((self.work / "none").exists())
+        with self.assertRaises(ValueError):
+            workshop.make_server(self.room, port=0, no_code=True)
+        server = workshop.make_server(self.room, port=0, no_code=True, proxy="127.0.0.1")
+        self.addCleanup(server.server_close)
+        self.assertTrue(server.asks_no_code(("127.0.0.1", 1)))
 
 
 class Wishes(RoomsCase):
