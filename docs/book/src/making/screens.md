@@ -130,7 +130,14 @@ a button:
   somebody who has to be seen. A battle drawn at one screen pixel for each of its
   own has the layouts `BattleLayout.wide_large` and `upright_large`, with boxes for
   words twice as large; a line too long for its box is drawn as small as elsewhere.
-  `tests/test_phone_words.gd` checks this at four sizes, by keys and by touch.
+  On these cards `BattleCard.arrange()` doubles the name, level and HP too. The player's
+  name has a row wide enough for twelve of the widest letters. Level and HP share the
+  next row, with the bar in the dark strip below. Six party marks fit on each rim.
+  Sideways each card stands above its creature and the replacement question has a dark
+  ground below the player's ring. Upright the player's card goes below the ring and the
+  question stands above the list. Tags keep their usual size because five double-sized
+  tags in one row would take 508 pixels.
+  `tests/test_phone_words.gd` checks five sizes, by keys and by touch.
 - Whatever is touched is at least 44 points of the phone high. `FingerSize.least(control,
   usual)` says how many units that is now, and gives the usual height to everybody who
   does not play by touch. A button in a strap that is lower is a `FingerButton`: it looks
