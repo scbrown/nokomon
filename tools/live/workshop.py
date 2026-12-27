@@ -1191,6 +1191,8 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
             checkout.copy_of(["src", "project.godot"], folder)  # without what somebody is just writing
             added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", room.base), player=player, room=page)
         if entry:
+            if not all(added.get(name) for name in ("override.cfg", "live_link.gd", "live_sources.zip")):
+                raise Refusal("incomplete private build")
             html = self.link.page(html, list(added), prefix=entry.prefix + "live/", private=True)
             with self.house.lock:
                 if not self.house._valid(entry):
@@ -1380,7 +1382,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             self.connection.settimeout(10)
-            hello = json.loads(line.receive() or "{}").get("hello")
+            message = json.loads(line.receive() or "{}")
+            hello = message.get("hello") if isinstance(message, dict) else None
             if not isinstance(hello, dict):
                 line.close(4000, "say hello first")
                 return
@@ -1420,9 +1423,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except ValueError:
             line.close(1007, "this is no JSON")
         finally:
-            if game.room:
-                game.room.leave(game)
-            house.departed(game)
+            try:
+                if game.room:
+                    game.room.leave(game)
+            finally:
+                house.departed(game)
 
     def _talk(self, game, room, join, hello):
         game.room = room

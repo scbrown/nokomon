@@ -264,6 +264,31 @@ class PrivateEntry(unittest.TestCase):
         self.assertEqual(list(self.house.rooms), ["home"])
         self.assertFalse(self.house._came)
 
+    def test_incomplete_overlay_cannot_start_engine(self):
+        prefix = self.reserve()
+        with patch.object(self.server.link, "files", return_value={"live_link.gd": b"partial"}):
+            status, body, _ = self.request(prefix)
+        self.assertEqual(status, 403)
+        self.assertNotIn(b"Engine", body)
+        self.assertTrue(self.house.idle())
+        self.assertFalse(self.house._list.exists())
+
+    def test_upgrade_blocks_entry_before_hello_and_releases_on_disconnect(self):
+        self.request("/private/")
+
+        def disconnect():
+            self.assertFalse(self.house.idle())
+            self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+            raise ConnectionError()
+
+        self.line = Mock()
+        self.line.receive.side_effect = disconnect
+        self.talk = Mock()
+        self.request("/live", Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+        self.talk.assert_not_called()
+        self.assertTrue(self.house.idle())
+        self.assertFalse(self.house._list.exists())
+
     def test_full_at_hello_never_becomes_guest(self):
         prefix = self.reserve()
         self.request(prefix)
