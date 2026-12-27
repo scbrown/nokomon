@@ -236,14 +236,21 @@ class House:
             return False
         return entry.room is not None and entry.room.name == entry.name
 
+    def _owned_entry(self, device, ticket, gateway):
+        entry = self._entry
+        if entry and device == entry.device and ticket == entry.ticket and gateway == entry.gateway:
+            return entry
+        return None
+
     def bound(self, device, ticket, gateway):
         with self.lock:
-            entry = self._entry
-            # Pending upgrades block access without invalidating an existing ticket.
-            if (self._quiet() and self._valid(entry) and entry.gateway == gateway and device == entry.device
-                    and ticket == entry.ticket):
-                return entry
-            return None
+            entry = self._owned_entry(device, ticket, gateway)
+            return entry if self._quiet() and self._valid(entry) else None
+
+    def cancel_owned(self, device, ticket, gateway):
+        # Pending upgrades block access, but the owner can still revoke the ticket.
+        with self.lock:
+            self.cancel(self._owned_entry(device, ticket, gateway))
 
     def cancel(self, entry):
         with self.lock:

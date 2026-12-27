@@ -1268,9 +1268,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         self._send(file.read_bytes(), "application/wasm" if file.suffix == ".wasm" else self.guess_type(file.name))
 
+    def _private_credentials(self):
+        return (self._device(PRIVATE_DEVICE), self._device(TICKET),
+                self.server.asks_no_code(self.client_address))
+
     def _bound(self):
-        return self.server.house.bound(self._device(PRIVATE_DEVICE), self._device(TICKET),
-                                       self.server.asks_no_code(self.client_address))
+        return self.server.house.bound(*self._private_credentials())
 
     def _unavailable(self):
         self._send(b"Private entry unavailable.", "text/plain", status=403)
@@ -1316,7 +1319,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     or not 0 <= size <= 512 or not self.server.build):
                 return self._unavailable()
             if path == "/private/cancel":
-                house.cancel(self._bound())
+                house.cancel_owned(*self._private_credentials())
                 self._send(b"", status=204)
                 return
             if path != "/private/reserve":

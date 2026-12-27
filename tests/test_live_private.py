@@ -242,6 +242,44 @@ class PrivateEntry(unittest.TestCase):
         self.hello(prefix + "live", room="2.private-1")
         self.talk.assert_called_once()
 
+    def test_cancel_during_pending_upgrade_survives_disconnect(self):
+        prefix = self.reserve()
+        self.assertEqual(self.request(prefix)[0], 200)
+
+        def disconnect():
+            self.assertEqual(self.request(prefix)[0], 403)
+            self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+            raise ConnectionError()
+
+        self.line, self.talk = Mock(), Mock()
+        self.line.receive.side_effect = disconnect
+        self.request("/live", Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+        self.line.receive.assert_called_once()
+        self.talk.assert_not_called()
+        self.assertEqual(self.request(prefix)[0], 403)
+        self.assertEqual(self.request(prefix + "live/override.cfg")[0], 403)
+        denied = self.hello(prefix + "live", room="2.private-1")
+        denied.send_response.assert_not_called()
+        self.talk.assert_not_called()
+        self.assertFalse(self.house._list.exists())
+        self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        self.assertTrue(self.house.idle())
+        self.reserve()
+
+    def test_cancel_requires_current_device_ticket_and_gateway(self):
+        self.reserve()
+        old_ticket = self.cookies[workshop.TICKET]
+        self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        prefix = self.reserve()
+        with patch.dict(self.cookies, {workshop.TICKET: old_ticket}):
+            self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        with patch.dict(self.cookies, {workshop.PRIVATE_DEVICE: "f" * 32}):
+            self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        self.assertEqual(self.request("/private/cancel", b"", client="other")[0], 204)
+        self.assertEqual(self.request(prefix)[0], 200)
+        self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_called_once()
+
     def test_upgrade_during_page_build_blocks_only_while_pending(self):
         prefix = self.reserve()
         files = self.server.link.files
