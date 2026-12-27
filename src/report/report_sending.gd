@@ -28,6 +28,7 @@ const KEPT := 5
 const SENT := "Thank you, it is written down."
 const NOT_SENT := "It could not be sent now. It is kept and goes at the next start, or save it as a file."
 const NOT_KEPT := "The report could not be kept."
+const NO_SPACE := "The report could not be queued. Save it as a file instead."
 const BLOCKED_TELL := "Nothing was written down."
 const REFUSED_TELL := "The page does not take this report. Save it as a file instead."
 ## Statuses that will never take the report, however often it is sent.
@@ -140,27 +141,24 @@ func send(text: String, id: String) -> Dictionary:
 		return {}
 	var path := keep_waiting(text, id)
 	if path.is_empty():
-		return {"outcome": Outcome.WAITS, "tell": NOT_KEPT}
+		return {"outcome": Outcome.WAITS, "tell": NO_SPACE}
 	return await _deliver(path, text)
 
 
 func _deliver(path: String, text: String) -> Dictionary:
 	var answered: Dictionary = await post.call(address, text)
 	var meant := answer(int(answered.get("status", 0)), String(answered.get("body", "")))
+	if meant.outcome != Outcome.WAITS:
+		# Retire the words before trying to store a reply, even when storage is full.
+		_retire(path)
 	match meant.outcome:
 		Outcome.KEPT:
 			meant["tell"] = SENT
-			DirAccess.remove_absolute(path)
 		Outcome.BLOCKED, Outcome.REFUSED:
 			# Only .json files are posted. Keep the reply with its exact report until shown.
 			meant["text"] = text
 			var saved := path.get_basename() + ".answer"
-			if _write(saved, JSON.stringify(meant)):
-				meant["path"] = saved
-				DirAccess.remove_absolute(path)
-			else:
-				# Leave the original for a retry if the game closes before display.
-				meant["path"] = path
+			meant["path"] = saved if _write(saved, JSON.stringify(meant)) else ""
 			meant["tell"] = BLOCKED_TELL if meant.outcome == Outcome.BLOCKED else REFUSED_TELL
 		_:
 			meant["tell"] = NOT_SENT
@@ -170,14 +168,12 @@ func _deliver(path: String, text: String) -> Dictionary:
 ## Restore replies even if the page no longer takes reports.
 func saved_answers() -> Array:
 	var answers := []
-	if not DirAccess.dir_exists_absolute(waiting):
-		return answers
-	for file in DirAccess.get_files_at(waiting):
+	for file in _files():
 		if not file.ends_with(".answer"):
 			continue
 		var path := waiting.path_join(file)
 		var json := JSON.new()
-		if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		if json.parse(_read(path)) != OK:
 			continue
 		var saved: Variant = json.data
 		if not saved is Dictionary or not saved.get("text") is String or not saved.get("reply") is String:
@@ -188,7 +184,8 @@ func saved_answers() -> Array:
 
 
 func shown(answered: Dictionary) -> void:
-	DirAccess.remove_absolute(answered.path)
+	if not answered.path.is_empty():
+		_retire(answered.path)
 
 
 func send_waiting() -> void:
@@ -196,12 +193,70 @@ func send_waiting() -> void:
 		return
 	for file in _waiting_files():
 		var path := waiting.path_join(file)
-		var meant := await _deliver(path, FileAccess.get_file_as_string(path))
+		var text := _read(path)
+		if text.is_empty():
+			continue
+		var meant := await _deliver(path, text)
 		if meant.outcome in [Outcome.BLOCKED, Outcome.REFUSED]:
 			answer_ready.emit(meant)
 
 
+## Web file writes can still be waiting for IndexedDB when the page reloads.
+## Use synchronous, origin-local storage for the outbox. Pass data separately
+## from the script, and treat denied storage and quota errors as failed writes.
+func _browser(operation: String, path := "", text := "") -> Variant:
+	var window := JavaScriptBridge.get_interface("window")
+	window.nokomonOutbox = JavaScriptBridge.create_object("Array", operation, path, text)
+	return JavaScriptBridge.eval("""(function(){
+		const [op, path, text] = window.nokomonOutbox;
+		delete window.nokomonOutbox;
+		try {
+			const store = window.localStorage;
+			const prefix = 'nokomon:reports:';
+			const key = prefix + path;
+			switch (op) {
+				case 'list': return JSON.stringify(Object.keys(store)
+					.filter(k => k.startsWith(prefix + path))
+					.map(k => k.slice(prefix.length + path.length)));
+				case 'read': return store.getItem(key);
+				case 'remove': store.removeItem(key); return store.getItem(key) === null;
+				case 'write': store.setItem(key, text); return store.getItem(key) === text;
+			}
+		} catch (_) { return null; }
+	})()""", true)
+
+
+func _files() -> PackedStringArray:
+	if OS.has_feature("web"):
+		var names: Variant = _browser("list", waiting + "/")
+		return PackedStringArray(JSON.parse_string(names)) if names is String else PackedStringArray()
+	return DirAccess.get_files_at(waiting) if DirAccess.dir_exists_absolute(waiting) else PackedStringArray()
+
+
+func _read(path: String) -> String:
+	if OS.has_feature("web"):
+		var value: Variant = _browser("read", path)
+		return value if value is String else ""
+	return FileAccess.get_file_as_string(path)
+
+
+func _remove(path: String) -> bool:
+	if OS.has_feature("web"):
+		return true if _browser("remove", path) else false
+	return DirAccess.remove_absolute(path) == OK
+
+
+func _retire(path: String) -> void:
+	if _remove(path):
+		return
+	# A failed unlink must not leave a sendable report or a second notification.
+	if not _write(path, "") and not OS.has_feature("web"):
+		DirAccess.rename_absolute(path, path + ".retired")
+
+
 func _write(path: String, text: String) -> bool:
+	if OS.has_feature("web"):
+		return true if _browser("write", path, text) else false
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -213,20 +268,18 @@ func _write(path: String, text: String) -> bool:
 
 
 func keep_waiting(text: String, id: String) -> String:
-	DirAccess.make_dir_recursive_absolute(waiting)
+	if not OS.has_feature("web") and DirAccess.make_dir_recursive_absolute(waiting) != OK:
+		return ""
 	var files := _waiting_files()
 	var suffix := "-%s.json" % id
 	for name in files:
 		if name.ends_with(suffix):
 			var existing := waiting.path_join(name)
-			return existing if _write(existing, text) else ""
-	var path := waiting.path_join(str(int(Time.get_unix_time_from_system() * 1000)) + suffix)
-	if not _write(path, text):
+			return existing if _read(existing) == text else ""
+	if files.size() >= KEPT:
 		return ""
-	while files.size() >= KEPT:
-		DirAccess.remove_absolute(waiting.path_join(files[0]))
-		files.remove_at(0)
-	return path
+	var path := waiting.path_join(str(int(Time.get_unix_time_from_system() * 1000)) + suffix)
+	return path if _write(path, text) else ""
 
 
 func waiting_count() -> int:
@@ -235,10 +288,12 @@ func waiting_count() -> int:
 
 ## Oldest first: the names begin with the time.
 func _waiting_files() -> PackedStringArray:
-	var files := DirAccess.get_files_at(waiting) if DirAccess.dir_exists_absolute(waiting) else PackedStringArray()
-	var reports := Array(files).filter(func(name: String) -> bool: return name.ends_with(".json"))
+	var reports := PackedStringArray()
+	for name in _files():
+		if name.ends_with(".json") and not _read(waiting.path_join(name)).is_empty():
+			reports.append(name)
 	reports.sort()
-	return PackedStringArray(reports)
+	return reports
 
 
 ## The report as a file the player has: a download, or the share sheet where there is

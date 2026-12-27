@@ -99,14 +99,24 @@ The game reads the answer, at most 4096 bytes of JSON, as plain text and never a
 
 These are the answers of the receiving side, in one place; `ReportSending` names the same pairs.
 
-Before sending, the game keeps the report in the browser. If the page closes mid-send, the game
+Before sending, the game writes the report to the page’s local storage. If storage is unavailable
+or five reports are already waiting, including any on their way, the game leaves them alone and
+offers to save the new report as a file. If the page closes mid-send, the game
 tries the same report with the same `id` at the next start. The page counts it once. A definite
 answer takes it out of the waiting list.
 
 If the player has closed the form, a thank-you opens nothing. A blocked reply or an offer to save
 the file stays in the browser with the original report until shown, even across a restart. The
 window opens once the player can walk in the world again, after any battle, talk or name entry.
-The same goes for replies to reports sent at startup.
+The same goes for replies to reports sent at startup. The game removes the report from the
+retry queue before saving the reply. If there is no room for the reply, it can only be shown
+during this session. Clearing site data also clears waiting reports and replies.
+
+To check reloads, serve a Web export on loopback with a fresh browser profile and a local
+test receiver. Send only synthetic words. Hold the first POST open and reload as soon as
+it arrives. Check that the second POST has the identical body and ID. Answer it with
+`201 {"status":"received"}`, reload again and check that no third request arrives.
+Deny site storage, try a new report and check that the game offers a file without a POST.
 
 ## Replay
 

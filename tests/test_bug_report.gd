@@ -34,6 +34,9 @@ func _run() -> void:
 	_test_log_hides_homes()
 	await _test_nothing_leaves_without_the_line()
 	await _test_waiting_reports()
+	await _test_capacity()
+	await _test_terminal_storage_failures()
+	await _test_unavailable_storage()
 	_test_answers()
 	await _test_answers_when_sent()
 	await _test_a_repeat_lets_the_report_go()
@@ -171,6 +174,74 @@ func _test_waiting_reports() -> void:
 	_expect(requests.size() == ReportSending.KEPT and sending.waiting_count() == 0, "they go at the next start")
 	_expect(requests.all(func(request: Array) -> bool: return request[0] == sending.address), "to the page's own address")
 	_expect((await sending.send('{"a":2}', "cccccccc")).tell == ReportSending.SENT, "a 201 that says received thanks the player")
+	sending.free()
+
+
+func _test_capacity() -> void:
+	var requests := []
+	var sending := _sending_with([], requests, "capacity")
+	sending.post = func(_url: String, text: String) -> Dictionary:
+		requests.append(text)
+		await process_frame
+		return {"status": 503}
+	sending.send("first", "first")
+	for id in ["second", "third", "fourth", "fifth"]:
+		sending.keep_waiting(id, id)
+	sending.post = func(_url: String, text: String) -> Dictionary:
+		requests.append(text)
+		return {"status": 201, "body": KEPT_ANSWER}
+	var result := await sending.send("sixth", "sixth")
+	_expect(result.tell == ReportSending.NO_SPACE and requests == ["first"], "no sixth POST at capacity")
+	await _settle()
+	requests.clear()
+	await sending.send_waiting()
+	requests.sort()
+	_expect(requests == ["fifth", "first", "fourth", "second", "third"], "all five survive, including the in-flight report")
+	_expect((await sending.send("sixth", "sixth")).tell == ReportSending.SENT, "send again once there is room")
+	sending.free()
+
+
+class FaultyStorage extends ReportSending:
+	var fail_write := false
+
+	func _write(path: String, text: String) -> bool:
+		if fail_write and path.ends_with(".answer"):
+			return false
+		return super(path, text)
+
+	func _remove(_path: String) -> bool:
+		return false
+
+
+func _test_terminal_storage_failures() -> void:
+	for status in [200, 413]:
+		for fail_write in [false, true]:
+			var name := "fault-%d-%s" % [status, fail_write]
+			var sending := FaultyStorage.new()
+			root.add_child(sending)
+			sending.waiting = _folder.get_current_dir().path_join(name)
+			sending.fail_write = fail_write
+			sending.address = "https://play.example.org/reports"
+			sending.post = func(_url: String, _text: String) -> Dictionary:
+				return {"status": status, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}
+			var result := await sending.send("synthetic words", "first")
+			_expect(result.text == "synthetic words", "answer still available in memory")
+			sending.free()
+			var requests := []
+			var next := _sending_with([], requests, name)
+			await next.send_waiting()
+			_expect(requests.is_empty(), "%s never retries terminal words after restart" % name)
+			_expect(next.saved_answers().size() == int(not fail_write), "restore only a saved answer")
+			next.free()
+
+
+func _test_unavailable_storage() -> void:
+	var requests := []
+	var sending := _sending_with([], requests, "unavailable")
+	var file := FileAccess.open(sending.waiting, FileAccess.WRITE)
+	file.close()
+	var result := await sending.send("synthetic", "first")
+	_expect(requests.is_empty() and result.tell == ReportSending.NO_SPACE, "no POST when storage is unavailable")
 	sending.free()
 
 
