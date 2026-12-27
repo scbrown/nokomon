@@ -1,6 +1,9 @@
-"""Synthetic workshop requests. No listener, browser or running game."""
+"""Synthetic workshop requests. No listener, browser or game world."""
 import io
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -217,6 +220,82 @@ class PrivateEntry(unittest.TestCase):
             worker.join(3)
         self.assertEqual(answers, [403])
         self.assertTrue(self.house.idle())
+
+    def test_failed_ordinary_handshakes_preserve_reservation(self):
+        prefix = self.reserve()
+        self.assertEqual(self.request(prefix)[0], 200)
+
+        def disconnect():
+            self.assertEqual(self.request(prefix)[0], 403)
+            raise ConnectionError()
+
+        self.line, self.talk = Mock(), Mock()
+        self.line.receive.side_effect = disconnect
+        self.request("/live", Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+        self.talk.assert_not_called()
+        self.assertEqual(self.request(prefix)[0], 200)
+        self.line.receive.side_effect = None
+        self.line.receive.return_value = json.dumps({"hello": {"code": "0000"}})
+        self.request("/live", client="other", Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+        self.line.close.assert_called_once_with(4001, "wrong code")
+        self.talk.assert_not_called()
+        self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_called_once()
+
+    def test_upgrade_during_page_build_blocks_only_while_pending(self):
+        prefix = self.reserve()
+        files = self.server.link.files
+
+        def arriving(**settings):
+            self.house.arriving("pending")
+            return files(**settings)
+
+        with patch.object(self.server.link, "files", arriving):
+            self.assertEqual(self.request(prefix)[0], 403)
+        self.house.departed("pending")
+        self.assertEqual(self.request(prefix)[0], 200)
+
+    def test_private_client_hello_and_save(self):
+        godot = os.environ.get("GODOT") or shutil.which("godot")
+        if not godot or not sys.platform.startswith("linux"):
+            self.skipTest("requires Godot and isolated XDG directories")
+        prefix = self.reserve()
+        self.assertEqual(self.request(prefix)[0], 200)
+        root = self.server.build
+        for script in ("live_link.gd", "live_ears.gd"):
+            shutil.copy(workshop.HERE / "game" / script, root)
+        # Stand in for tools that depend on the full game and its imported classes.
+        for part in ("pictures", "scripts", "looks", "places", "hands"):
+            (root / f"live_{part}.gd").write_text(
+                "extends RefCounted\nfunc _init(link): pass\nfunc has_sources(): return false\n")
+        for script in ("live_sounds.gd", "live_speech.gd", "talk_panel.gd"):
+            (root / script).write_text("extends Node\nvar link\n")
+        shutil.copy(Path(__file__).parent / "live/private_client.gd.txt", root / "private_client.gd")
+        shared = root / "godot/app_userdata/Synthetic"
+        shared.mkdir(parents=True)
+        (shared / "save.json").write_text("shared")
+        # Use the served room and save directory, without starting the game's autoloads.
+        settings = self.request(prefix + "live/override.cfg")[1].decode()
+        (root / "project.godot").write_text(
+            'config_version=5\n[application]\nconfig/name="Synthetic"\n[live]\n'
+            + settings.split("[live]\n", 1)[1])
+        env = dict(os.environ, HOME=str(root), XDG_DATA_HOME=str(root),
+                   XDG_CACHE_HOME=str(root), XDG_CONFIG_HOME=str(root))
+        result = subprocess.run([godot, "--headless", "--path", root, "--script", "private_client.gd", "--", "--code=1234"],
+                                capture_output=True, text=True, env=env, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        packets = [json.loads(line[7:]) for line in result.stdout.splitlines() if line.startswith("packet=")]
+        self.assertEqual(len(packets), 1, result.stderr)
+        isolated = root / "Nokomon live 2.private-1"
+        self.assertTrue(isolated.is_dir())
+        self.assertFalse((isolated / "save.json").exists())
+        hello = packets[0]["hello"]
+        self.assertFalse(hello.get("code"))
+        self.assertFalse(hello.get("device"))
+        self.line, self.talk = Mock(), Mock()
+        self.line.receive.return_value = json.dumps(packets[0])
+        self.request(prefix + "live", Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+        self.talk.assert_called_once()
 
     def test_ordinary_join_wins_after_private_load(self):
         prefix = self.reserve()

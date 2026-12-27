@@ -442,7 +442,7 @@ func _find_address() -> String:
 
 ## By this name a workshop that asks for no code knows the game again. On a page the browser says who it is, with a cookie.
 func _name_of_device() -> String:
-	if OS.has_feature("web"):
+	if _private_entry() or OS.has_feature("web"):
 		return ""
 	var name := str(kept("device", ""))
 	if name.is_empty():

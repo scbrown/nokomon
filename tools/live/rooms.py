@@ -118,7 +118,6 @@ class House:
     def come(self, device, page):
         """The number of the player who comes without a code. `page` is what the page was made for."""
         with self.lock:
-            self.cancel(self._entry)
             known, shown = self.player_of(device), self.player_of(str(page).partition(".")[0])
             # The page of a device that is new was made before its player was there, so somebody else may have that number now.
             if (known or not DEVICE.fullmatch(device)) and (shown or known):
@@ -184,8 +183,11 @@ class House:
 
     def arriving(self, game):
         with self.lock:
-            self.cancel(self._entry)  # Ordinary games take precedence, even during a slow checkout.
             self._connections.add(game)
+
+    def ordinary_joined(self):
+        with self.lock:
+            self.cancel(self._entry)
 
     def departed(self, game):
         with self.lock:
@@ -228,7 +230,7 @@ class House:
     def _valid(self, entry):
         if entry is None or entry is not self._entry:
             return False
-        if (time.monotonic() >= entry.expires or not self._quiet() or self.is_full()
+        if (time.monotonic() >= entry.expires or self.is_full()
                 or entry.player != 1 + max(p["player"] for p in self.players)):
             self.cancel(entry)
             return False
@@ -237,7 +239,8 @@ class House:
     def bound(self, device, ticket, gateway):
         with self.lock:
             entry = self._entry
-            if (self._valid(entry) and entry.gateway == gateway and device == entry.device
+            # Pending upgrades block access without invalidating an existing ticket.
+            if (self._quiet() and self._valid(entry) and entry.gateway == gateway and device == entry.device
                     and ticket == entry.ticket):
                 return entry
             return None
@@ -251,7 +254,7 @@ class House:
 
     def admit(self, entry, game, page):
         with self.lock:
-            if not self._valid(entry) or page != entry.page or not entry.files:
+            if not self._quiet() or not self._valid(entry) or page != entry.page or not entry.files:
                 return False
             self.cancel(entry)
             player = self._new(entry.player, None, entry.name, asked=True)

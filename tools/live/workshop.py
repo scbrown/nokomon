@@ -1206,6 +1206,8 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
             with self.house.lock:
                 if not self.house._valid(entry):
                     raise Refusal("private entry unavailable")
+                if not self.house._quiet():
+                    return None  # An ordinary hello is pending. Keep the ticket for a retry.
                 entry.files = added
             return html
         self.added[player] = added
@@ -1290,6 +1292,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 html = self.server.page(entry.player, entry)
             except Exception:
                 self.server.house.cancel(entry)
+                return self._unavailable()
+            if html is None:
                 return self._unavailable()
             self._send(html.encode(), "text/html; charset=utf-8")
         elif entry.files and name.startswith("live/"):
@@ -1407,6 +1411,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 line.close(4003, "private entry unavailable")
                 return
             if closed := self.server.rooms.room_of_game(code):
+                house.ordinary_joined()
                 game.patience = unseen.PATIENCE
                 self._talk(game, closed, closed.join, hello)
                 return
@@ -1426,6 +1431,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 line.close(rooms.ANOTHER_PAGE, str(player))
                 return
             game.player = player
+            house.ordinary_joined()
             self._talk(game, house.room_of(player), house.join, hello)
         except (ConnectionError, TimeoutError, OSError):
             pass

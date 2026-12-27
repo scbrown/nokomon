@@ -112,8 +112,9 @@ empty if the trusted proxy admits devices without one. A code authorizes a fresh
 as an invited player, use the ordinary address instead. Keep codes out of private links.
 
 The workshop reserves one room for two minutes only when no game is connected or joining.
-An ordinary connection takes priority and cancels a pending reservation. Use the form to cancel
-early. A refusal, stale page or lost cookie means starting again at the form. The numbered path
+An ordinary handshake pauses private access. A successful join cancels the reservation.
+If the handshake fails or closes, the same private page can retry until expiry. Use the form
+to cancel early. A refusal, stale page or lost cookie means starting again at the form. The numbered path
 selects a page generation. Both HttpOnly cookies and the same gateway mode are required for the
 page, its files and its WebSocket. The proxy must forward the whole private path and preserve Host,
 Origin and cookies. Use HTTPS.

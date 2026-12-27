@@ -1,0 +1,20 @@
+extends SceneTree
+## Run in a disposable project with a synthetic shared save. Capture the first
+## message before the link can open a socket.
+
+class Client extends "res://live_link.gd":
+	func send(message: Dictionary) -> bool:
+		print("packet=", JSON.stringify(message))
+		return true
+
+
+func _initialize() -> void:
+	_start.call_deferred()
+
+
+func _start() -> void:
+	var link := Client.new()
+	root.add_child(link)
+	link.set_process(false)
+	link._say_hello()
+	quit()
