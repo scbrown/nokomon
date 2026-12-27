@@ -233,7 +233,7 @@ be from. The same goes for everything else that comes out of the game.
 | `compare [N]` | the player sees the old and the new in turn |
 | `undo [N]` | all changes of the last wish, or only the one with this number. A command that the player types in the chat stands for itself |
 | `changes` | the list, by wish, and how far `keep` is |
-| `keep [N ...] [--title WORDS]` | a pull request, or a file for whoever has no account. It may take minutes; the answer comes after 45 seconds at the latest, and `changes` tells the rest |
+| `keep [N ...] [--title WORDS] [--file-only]` | a pull request, or a file for whoever has no account. It may take minutes; the answer comes after 45 seconds at the latest, and `changes` tells the rest |
 | `pack NAME [--by WHO] [--about WORDS] [--only N ...]` | one file of all changes that are not undone, for the finished game: *Settings*, *Packs*. The answer has its place. Code is refused; choose the others with `--only` |
 | `drop` | takes all open changes back |
 | `say WORDS` | spoken if there is a voice, and always in the chat |
@@ -296,6 +296,12 @@ runs at most eight tests that are nearest to the changed files, and opens the pu
 request says which tests were not run. Whoever may not write to the project gets a fork, and the branch goes there. Without `gh`, or when
 nobody is logged in, the commits go into `patches/` in the folder of the workshop, for `git am`, with a text about them beside it. `keep N` makes a pull request of
 them later.
+
+Use `tools/live/nokomon-live keep --file-only` to save all open changes as a patch even when signed in.
+For selected changes, use `tools/live/nokomon-live keep 2 4 --file-only`, `/keep 2 4 --file-only` in chat,
+or `live_keep` with `{"changes":[2,4],"file-only":true}` over MCP. This uses the workshop’s local base,
+regenerates files and runs the same checks. It skips fetching, account lookup and publishing, even if writing
+fails. The answer gives the patch path. You can still undo a change with `undo N` or submit it later with `keep N`.
 
 ```sh
 python3 tests/test_live_start.py                 # start, and keep for everybody, with stand-ins for all that is far away
