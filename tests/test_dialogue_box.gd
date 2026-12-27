@@ -152,6 +152,9 @@ func _test_naming_board() -> void:
 	_ask()
 	await _open_entry()
 	_expect(root.get_visible_rect().encloses(_box._message.get_parent().get_parent().get_global_rect()), "the letters fit the smallest window")
+	_pad(JOY_BUTTON_B)
+	_pad(JOY_BUTTON_B)
+	_expect(_box._entry.text == "Wick", "B on empty restores the suggested name")
 	# From DONE up to the Z, in the third row.
 	_pad(JOY_BUTTON_DPAD_UP)
 	_expect(_letter() == ".", "straight above DONE: %s" % _letter())
@@ -192,6 +195,10 @@ func _test_naming_board() -> void:
 	for press: Callable in [_click, _touch]:
 		_ask()
 		await _open_entry()
+		for twice in 2:
+			press.call(_key_at(Vector2i(2, 3)))
+			await _settle()
+		_expect(_box._entry.text == "Wick", "Delete becomes Restore when empty")
 		for place: Vector2i in [Vector2i(5, 0), Vector2i(8, 0), Vector2i(1, 3), Vector2i(0, 0), Vector2i(2, 3), Vector2i(4, 0)]:
 			press.call(_key_at(place))
 			await _settle()

@@ -127,6 +127,9 @@ func _run() -> void:
 
 	# Gamepad: cross and stick move, A picks, B deletes, Start finishes.
 	await _ask("Wick")
+	await _pad(JOY_BUTTON_B)
+	await _pad(JOY_BUTTON_B)
+	_expect(_box._name == "Wick", "B on empty restores Wick")
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
 	picked = _box._name
