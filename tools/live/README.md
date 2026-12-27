@@ -105,6 +105,31 @@ with the words that led to each change; they go nowhere else), `checkout/` (a gi
 in which pull requests are made). `players.json` has the codes and the names of the devices, `said.json` and `said/` what was said, with its pictures, and `rooms/` the same again for each
 room of a player who tries things out alone. `isolated/` has the closed rooms, and `left/` what nobody took from them. To begin from nothing, stop the workshop, run `git worktree remove --force` for every checkout, and delete the folder.
 
+### Private first entry
+
+Open `/private/` directly. The first page is just a form. Enter a valid workshop code there, or leave it
+empty if the trusted proxy admits devices without one. A code authorizes a fresh session here. To play
+as an invited player, use the ordinary address instead. Keep codes out of private links.
+
+The workshop reserves one room for two minutes only when no game is connected or joining.
+An ordinary connection takes priority and cancels a pending reservation. Use the form to cancel
+early. A refusal, stale page or lost cookie means starting again at the form. The numbered path
+selects a page generation. Both HttpOnly cookies and the same gateway mode are required for the
+page, its files and its WebSocket. The proxy must forward the whole private path and preserve Host,
+Origin and cookies. Use HTTPS.
+
+The room starts at the build revision. A successful hello counts against the usual new-player
+limit and retains the room and its changes. Abandoned entries leave no player and reuse at most
+one unclaimed checkout. Private play uses an in-memory browser save without importing an old one.
+Closing the game loses that save. There is no reconnect or move to a shared room. Other players can
+still join normally after admission. This separates games within one trusted workshop process.
+It provides neither exclusive use of the server nor isolation from workshop agents or other scripts
+on the same origin.
+
+A local agent with the workshop token can POST an empty body to `/agent/idle` without an Origin
+header for a single `idle` boolean. This observation writes no presence and reserves nothing.
+Only the private form can request admission. A missing or failed response gives no assurance of idleness.
+
 ### Several players
 
 `/invite` in the chat, or `nokomon-live invite`, gives the code for one more player. They open the same address on their device, type the code, and have

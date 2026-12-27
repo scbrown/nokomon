@@ -1,0 +1,277 @@
+"""Synthetic workshop requests. No listener, browser, checkout or running game."""
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import Mock, patch
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/live"))
+import workshop
+import rooms
+
+
+class PrivateEntry(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        (root / "index.html").write_text("const engine = new Engine(GODOT_CONFIG);")
+        (root / "index.js").write_text("game")
+        self.home = Mock(home=root, games={})
+        self.home.name = rooms.HOME
+        self.home.checkout.copy_of.side_effect = AssertionError("shared checkout")
+        self.house = rooms.House(self.home, "1234", workshop.Answer, workshop.Refusal)
+        self.house.no_code = True
+        self.addCleanup(lambda: self.house.cancel(self.house._entry))
+        self.server = object.__new__(workshop.Server)
+        self.server.house = self.house
+        self.server.proxy = "proxy"
+        self.server.gate = workshop.Gate("1234", self.house.codes)
+        self.server.build = root
+        self.server.added = {}
+        self.server.link = workshop.load_part(workshop.HERE / "game/add_to_build.py")
+        self.server.rooms = Mock()
+        self.server.rooms.room_of_game.return_value = None
+        self.server.token = "local"
+        self.cookies = {}
+        self.home.another.side_effect = self.allocate
+
+    def allocate(self, name):
+        room = Mock(games={})
+        room.name = name
+        room.checkout.git.return_value = "base"
+
+        def copy(paths, folder):
+            (Path(folder) / "project.godot").write_text("\n[autoload]\nGame=\"*res://game.gd\"\n")
+
+        room.checkout.copy_of.side_effect = copy
+        return room
+
+    def request(self, path, post=None, client="proxy", origin="https://example.test", **headers):
+        h = object.__new__(workshop.Handler)
+        h.path, h.server, h.client_address = path, self.server, (client, 1)
+        h.headers = {"Host": "example.test", "Origin": origin, "Content-Length": str(len(post or b"")),
+                     "Cookie": "; ".join(f"{k}={v}" for k, v in self.cookies.items()), **headers}
+        h.rfile = io.BytesIO(post or b"")
+        h.connection = Mock()
+        h._send, h.send_error = Mock(), Mock()
+        if "Upgrade" in headers:
+            h.send_response, h.send_header, h.end_headers = Mock(), Mock(), Mock()
+            h._talk = self.talk
+            with patch.object(workshop.sockets, "Socket", return_value=self.line):
+                h.do_GET()
+            return h
+        (h.do_GET if post is None else h.do_POST)()
+        if h.send_error.called:
+            return h.send_error.call_args.args[0], b"", {}
+        args, kwargs = h._send.call_args
+        more = kwargs.get("more", ())
+        for key, value in more:
+            if key == "Set-Cookie":
+                name, content = value.split(";")[0].split("=", 1)
+                self.cookies[name] = content
+        return kwargs.get("status", 200), args[0], dict(more)
+
+    def test_neutral_first_page(self):
+        status, body, _ = self.request("/private/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"method=post", body)
+        self.assertNotIn(b"Engine", body)
+        self.assertNotIn(workshop.COOKIE, self.cookies)
+        self.assertFalse(self.house._list.exists())
+        self.assertFalse(self.server.added)
+
+    def reserve(self, **more):
+        self.request("/private/")
+        status, _, headers = self.request("/private/reserve", b"", **more)
+        self.assertEqual(status, 303)
+        prefix = headers["Location"]
+        self.assertNotIn(self.cookies[workshop.TICKET], prefix)
+        self.assertNotIn(self.cookies[workshop.PRIVATE_DEVICE], prefix)
+        return prefix
+
+    def hello(self, path, **hello):
+        self.line = Mock()
+        self.line.receive.return_value = json.dumps({"hello": hello})
+        self.talk = Mock(side_effect=lambda *args: self.assertFalse(self.house.idle()))
+        return self.request(path, Upgrade="websocket", **{"Sec-WebSocket-Key": "test"})
+
+    def test_private_load_and_one_hello(self):
+        prefix = self.reserve()
+        status, html, _ = self.request(prefix)
+        self.assertEqual(status, 200)
+        self.assertIn(b"persistentPaths = []", html)
+        self.assertIn((prefix + "live/override.cfg").encode(), html)
+        self.assertNotIn(b".home", html)
+        self.assertEqual(self.request(prefix + "index.js")[1], b"game")
+        settings = self.request(prefix + "live/override.cfg")[1]
+        self.assertIn(b'room="2.private-1"', settings)
+        self.assertIn(b'Nokomon live 2.private-1', settings)
+        self.assertFalse(self.server.added)
+        self.assertFalse(self.house._list.exists())
+        self.hello(prefix + "live", room="1.home")
+        self.talk.assert_not_called()
+        self.line.close.assert_called_once_with(4003, "private entry unavailable")
+        self.assertFalse(self.house._list.exists())
+        self.hello(prefix + "live", room="2.private-1")
+        self.assertEqual(self.talk.call_args.args[1].name, "private-1")
+        self.assertEqual(self.house.page_of(2), "2.private-1")
+        self.assertIsNone(self.house.player_of("2"))
+        self.assertEqual(len(self.house._came), 1)
+        self.assertEqual(self.request(prefix)[0], 403)
+        self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_not_called()
+        self.assertTrue(self.house.idle())
+
+    def test_wrong_device_ticket_gateway_and_route(self):
+        prefix = self.reserve()
+        self.request(prefix)
+        for key in (workshop.PRIVATE_DEVICE, workshop.TICKET):
+            value = self.cookies.pop(key)
+            self.assertEqual(self.request(prefix + "live/override.cfg")[0], 403)
+            self.hello(prefix + "live", room="2.private-1")
+            self.talk.assert_not_called()
+            self.cookies[key] = value
+        self.assertEqual(self.request(prefix, client="other")[0], 403)
+        self.hello("/live", room="2.private-1")
+        self.talk.assert_not_called()
+        self.assertFalse(self.house._list.exists())
+
+    def test_code_and_origin(self):
+        self.request("/private/")
+        for code in (b"", b"code=0000"):
+            self.assertEqual(self.request("/private/reserve", code, client="other")[0], 403)
+        self.assertEqual(self.request("/private/reserve", b"code=1234", origin="https://other.test")[0], 403)
+        self.assertEqual(self.request("/private/reserve", b"code=0000")[0], 403)
+        status, _, headers = self.request("/private/reserve", b"code=1234", client="other")
+        self.assertEqual(status, 303)
+        self.assertRegex(headers["Location"], r"^/private/[0-9]+/$")
+        self.assertEqual(self.request(headers["Location"], client="other")[0], 200)
+
+    def test_expiry_cancel_capacity_and_failure(self):
+        prefix = self.reserve()
+        with patch.object(rooms.time, "monotonic", return_value=self.house._entry.expires):
+            self.assertTrue(self.house.idle())
+            self.assertEqual(self.request(prefix)[0], 403)
+        new = self.reserve()
+        self.assertEqual(self.request(prefix)[0], 403)
+        self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        self.assertEqual(self.request(new)[0], 403)
+        with patch.object(rooms, "NEW_PLAYERS", 0):
+            self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        self.home.another.side_effect = OSError()
+        self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        self.assertTrue(self.house.idle())
+        self.assertFalse(self.house._list.exists())
+        self.assertFalse(self.server.added)
+
+    def test_local_idle_and_busy(self):
+        self.request("/private/")
+        def idle(client=workshop.LOCAL, token="local", origin=""):
+            return self.request("/agent/idle", b"", client, origin, Authorization="Bearer " + token)
+        self.assertEqual(idle("proxy")[0], 404)
+        self.assertEqual(idle(origin="https://example.test")[0], 403)
+        self.server.rooms.door_of.return_value = None
+        self.assertEqual(idle(token="wrong")[0], 403)
+        self.assertEqual(json.loads(idle()[1]), {"idle": True})
+        for games in ({1: object()}, None):
+            self.home.games = games
+            self.assertEqual(json.loads(idle()[1]), {"idle": False})
+            self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        self.home.games = {}
+        self.house.arriving("pending")
+        self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        self.house.departed("pending")
+        self.reserve()
+        self.assertEqual(json.loads(idle()[1]), {"idle": False})
+        self.assertFalse(self.house._list.exists())
+
+    def test_racing_requests_and_ordinary_priority(self):
+        self.request("/private/")
+        allocating, resume = threading.Event(), threading.Event()
+
+        def slow(name):
+            allocating.set()
+            resume.wait(3)
+            return self.allocate(name)
+
+        self.home.another.side_effect = slow
+        answers = []
+        worker = threading.Thread(target=lambda: answers.append(self.request("/private/reserve", b"")[0]))
+        worker.start()
+        try:
+            self.assertTrue(allocating.wait(2))
+            self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+            self.hello("/live", code="1234", room="1.home")
+            self.talk.assert_called_once()
+        finally:
+            resume.set()
+            worker.join(3)
+        self.assertEqual(answers, [403])
+        self.assertTrue(self.house.idle())
+
+    def test_ordinary_join_wins_after_private_load(self):
+        prefix = self.reserve()
+        self.request(prefix)
+        self.hello("/live", code="1234", room="1.home")
+        self.talk.assert_called_once()
+        self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_not_called()
+        self.assertEqual(len(self.house.players), 1)
+
+    def test_two_contenders_have_one_winner(self):
+        barrier = threading.Barrier(2)
+        winners = []
+
+        def compete(device):
+            barrier.wait(3)
+            entry = self.house.reserve(device, True)
+            if entry:
+                winners.append(entry)
+
+        thread = threading.Thread(target=compete, args=("a" * 32,))
+        thread.start()
+        compete("b" * 32)
+        thread.join(3)
+        self.assertEqual(len(winners), 1)
+        self.home.another.assert_called_once()
+        self.assertFalse(self.house._list.exists())
+
+    def test_normal_invite_and_guest_still_work(self):
+        invite = self.house.do_invite({"apart": True}, None).data
+        self.hello("/live", code=invite["code"], room="2.room-2")
+        self.assertEqual(self.talk.call_args.args[1].name, "room-2")
+        with patch.object(rooms, "NEW_PLAYERS", 0):
+            self.hello("/live", device="a" * 32)
+            self.assertIs(self.talk.call_args.args[1], self.home)
+
+    def test_failed_page_and_registration_release_entry(self):
+        prefix = self.reserve()
+        with patch.object(self.server.link, "files", side_effect=ValueError()):
+            self.assertEqual(self.request(prefix)[0], 403)
+        self.assertTrue(self.house.idle())
+        prefix = self.reserve()
+        self.request(prefix)
+        with patch.object(self.house, "_write", side_effect=OSError()):
+            self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_not_called()
+        self.assertTrue(self.house.idle())
+        self.assertEqual(len(self.house.players), 1)
+        self.assertEqual(list(self.house.rooms), ["home"])
+        self.assertFalse(self.house._came)
+
+    def test_full_at_hello_never_becomes_guest(self):
+        prefix = self.reserve()
+        self.request(prefix)
+        with patch.object(rooms, "NEW_PLAYERS", 0):
+            self.hello(prefix + "live", room="2.private-1")
+        self.talk.assert_not_called()
+        self.assertFalse(self.house._list.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
