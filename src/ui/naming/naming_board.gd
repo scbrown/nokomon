@@ -41,15 +41,19 @@ func _init() -> void:
 	_add_row(CONTROLS)
 
 
-static func show_name_hint(hint: PromptLabel, suggested: bool, restore: bool) -> void:
-	var keys := "TYPE OR PICK LETTERS    {ui_accept}  DONE"
+static func show_name_hint(hint: PromptLabel, suggested: bool, restore: bool, pick := "") -> void:
+	var keys := "TYPE OR PICK LETTERS"
+	var accept := "DONE"
 	var pad := "{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE"
 	if suggested:
-		keys = "BACKSPACE  EDIT    {ui_accept}  KEEP NAME"
+		keys = "BACKSPACE  EDIT"
+		accept = "KEEP NAME"
 	elif restore:
-		keys = "TYPE    BACKSPACE  RESTORE NAME    {ui_accept}  DONE"
+		keys = "TYPE    BACKSPACE  RESTORE NAME"
 		pad = "{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  RESTORE    {pause}  DONE"
-	hint.show_prompt(keys, pad, "TAP THE LETTERS, THEN DONE")
+	if not pick.is_empty():
+		accept = pick
+	hint.show_prompt(keys + "    {ui_accept}  " + accept, pad, "TAP THE LETTERS, THEN DONE")
 
 
 ## A suggested name stays read-only until Backspace or a deliberate board pick.

@@ -51,6 +51,9 @@ func _run() -> void:
 	await _write("Abcdefghijklmnop")
 	_expect(_box._name == "Abcdefghijkl", "twelve letters at most: %s" % _box._name)
 	_expect(_box._hint.text.contains("12"), "and the box says so")
+	await _key(KEY_UP)
+	_expect(_box._hint.text.contains("12"), "moving focus preserves the length warning")
+	await _key(KEY_DOWN)
 	for count in 12:
 		await _key(KEY_BACKSPACE)
 	for way: Array in [["nothing", ""], ["a space", " "]]:
@@ -115,6 +118,19 @@ func _run() -> void:
 	_expect(through > 0.0 and through <= HeldKeys.PRESSING_ON_SECONDS + 0.5, "and then a new press gets through: %s" % through)
 	_expect(_given == "Wick", "pressing on keeps the suggestion")
 
+	# Moving off Done changes what Enter will do, even before editing Wick.
+	await _ask("Wick")
+	await _key(KEY_UP)
+	_expect(root.gui_get_focus_owner() in _box._letters, "Up selects a letter")
+	_expect(_box._hint.text.contains("PICK") and not _box._hint.text.contains("KEEP NAME"), "Enter picks")
+	await _key(KEY_DOWN)
+	await _key(KEY_LEFT)
+	_expect(_box._erase.has_focus() and _box._hint.text.contains("DELETE"), "Enter deletes")
+	await _key(KEY_RIGHT)
+	_expect(_box._done.has_focus() and _box._hint.text.contains("KEEP NAME"), "Enter keeps Wick")
+	await _key(KEY_ENTER)
+	_expect(_given == "Wick", "moving through the board leaves Wick intact")
+
 	# Letters picked with the arrow keys: from Done up to the last row.
 	await _ask("")
 	await _key(KEY_UP)
@@ -130,7 +146,13 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_B)
 	await _pad(JOY_BUTTON_B)
 	_expect(_box._name == "Wick", "B on empty restores Wick")
+	Prompts.device = Prompts.Device.GAMEPAD
+	_box._hint.refresh_prompts()
 	await _pad(JOY_BUTTON_DPAD_UP)
+	_expect(_box._hint.text.contains("PICK"), "A picks the focused letter")
+	Prompts.device = Prompts.Device.KEYS
+	_box._hint.refresh_prompts()
+	_expect(_box._hint.text.contains("PICK"), "Enter follows gamepad focus")
 	await _pad(JOY_BUTTON_A)
 	picked = _box._name
 	_expect(picked.length() == 1, "A picks a letter: %s" % picked)

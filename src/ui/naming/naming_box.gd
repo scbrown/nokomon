@@ -28,6 +28,7 @@ var _portrait: TextureRect
 var _portrait_frame: PanelContainer
 var _field: Label
 var _hint: PromptLabel
+var _warning := ""
 var _letters: Array[Button] = []
 var _done: Button
 ## Which way the stick was last pushed.
@@ -107,15 +108,25 @@ func _show_name(warning := "") -> void:
 	_field.text = _name if _untouched or _name.length() >= MAX_LENGTH else _name + "_"
 	var restore := _name.is_empty() and not _suggestion.is_empty()
 	_erase.text = "Restore" if restore else "Delete"
-	if warning.is_empty():
-		NamingBoard.show_name_hint(_hint, _untouched, restore)
-	else:
-		_hint.show_text(warning)
-	_hint.theme_type_variation = &"BrassLabel" if warning.is_empty() else &"Label"
+	_warning = warning
+	_update_hint()
 	# Capitals only where a word starts, as names are written.
 	var capital := _untouched or _name.is_empty() or _name[-1] in " -"
 	for index in _letters.size():
 		_letters[index].text = LETTERS[index] if capital else LETTERS[index].to_lower()
+
+
+func _update_hint() -> void:
+	_hint.theme_type_variation = &"BrassLabel" if _warning.is_empty() else &"Label"
+	if not _warning.is_empty():
+		_hint.show_text(_warning)
+		return
+	var pick := ""
+	if _erase.has_focus():
+		pick = _erase.text.to_upper()
+	elif not _done.has_focus():
+		pick = "PICK"
+	NamingBoard.show_name_hint(_hint, _untouched, _name.is_empty() and not _suggestion.is_empty(), pick)
 
 
 ## Handled before anything else in the game sees it, so that F types a letter
@@ -297,6 +308,7 @@ func _add_label(parent: Control, look: StringName) -> PromptLabel:
 
 func _add_button(parent: Control, text: String) -> Button:
 	var button := Button.new()
+	button.focus_entered.connect(_update_hint)
 	button.text = text
 	button.custom_minimum_size = KEY_SIZE
 	button.theme_type_variation = &"ChoiceButton"
