@@ -122,13 +122,17 @@ static func _game_problem(report: Dictionary) -> String:
 	return ""
 
 
+static func _window_side(value: Variant) -> bool:
+	var length: Variant = _whole(value)
+	return length != null and length >= 1 and length <= LARGEST_WINDOW
+
+
 static func _window_problem(report: Dictionary) -> String:
 	var window: Variant = report.get("window")
 	if not window is Dictionary:
 		return "it says nothing of the window"
 	for side in ["width", "height"]:
-		var length: Variant = _whole(window.get(side))
-		if length == null or length < 1 or length > LARGEST_WINDOW:
+		if not _window_side(window.get(side)):
 			return "its window %s is not a size" % side
 	if not window.get("touch") is bool:
 		return "it does not say whether the window takes touch"
@@ -223,8 +227,8 @@ static func _step_problem(step: Variant) -> String:
 			if _whole(step[2]) == null or not _is_point(step.slice(3)):
 				return "has no button or finger and place"
 		"size":
-			if not _is_point(step.slice(2)):
-				return "has no size"
+			if not _window_side(step[2]) or not _window_side(step[3]):
+				return "has a window size outside 1 to %d pixels" % LARGEST_WINDOW
 		"pause", "focus":
 			if not (step[2] is float or step[2] is int):
 				return "is neither on nor off"

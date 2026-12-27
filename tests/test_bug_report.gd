@@ -54,6 +54,8 @@ func _run() -> void:
 	await _test_blocked_in_the_window()
 	await _test_blocked_at_the_next_start()
 	await _test_refused_at_the_next_start()
+	await _test_reload_during_send()
+	await _test_late_answers()
 	await _test_ring_let_go_on_open()
 	await _test_two_thumbs_do_not_open()
 	_main.free()
@@ -453,7 +455,9 @@ func _test_answers_when_sent() -> void:
 		{"status": 413, "body": ""},
 		{"status": 429, "body": ""},
 	])
-	var to_see: Array = await sending.send_waiting()
+	var to_see := []
+	sending.answer_ready.connect(to_see.append)
+	await sending.send_waiting()
 	_expect(requests.size() == 4, "every waiting report is tried: %d" % requests.size())
 	_expect(sending.waiting_count() == 1, "only the one that may still go waits: %d" % sending.waiting_count())
 	_expect(to_see.size() == 2, "the player sees two answers: %s" % [to_see])
@@ -626,6 +630,82 @@ func _test_refused_at_the_next_start() -> void:
 	_expect(saved.size() == 1 and FileAccess.get_file_as_string(files.path_join(saved[0])) == requests[0][1], "the file is that report")
 	await _key(KEY_ESCAPE)
 	_without_address()
+
+
+## Read the files with a fresh sender while the first request is still in flight.
+func _test_reload_during_send() -> void:
+	var requests := []
+	var first := _sending_with([], [], "reload")
+	var next := _sending_with([{"status": 201, "body": KEPT_ANSWER}], requests, "reload")
+	first.post = func(_url: String, _text: String) -> Dictionary:
+		await process_frame
+		return {"status": 0, "body": ""}
+	var text := '{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
+	first.send(text, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+	await next.send_waiting()
+	_expect(requests == [[next.address, text]], "a restart during the request finds the exact report")
+	await _settle()
+	_expect(next.waiting_count() == 0, "a confirmed retry is gone")
+	first.free()
+	next.free()
+
+
+## Close before the page answers. Forget the in-memory queue as a reload would.
+func _test_late_answers() -> void:
+	var reporter := BugReporter.current
+	var form := reporter.form
+	for status in [200, 413, 201, 0]:
+		var requests := []
+		_with_address([], requests)
+		var sending := reporter.sending
+		sending.waiting = _folder.get_current_dir().path_join("late-%d" % status)
+		sending.post = func(_url: String, text: String) -> Dictionary:
+			requests.append(text)
+			await process_frame
+			var body := JSON.stringify({"status": "blocked", "reply": REPLY}) if status == 200 else KEPT_ANSWER
+			return {"status": status, "body": body}
+		BugReporter.open_report()
+		form.send_button.pressed.emit()
+		form.close()
+		_expect(sending.waiting_count() == 1, "%d waits before the page answers" % status)
+		_main.dialogue.say("Somebody", ["One line."])
+		await _settle()
+		_expect(not form.visible, "a late answer leaves a talk alone")
+		_expect(sending.waiting_count() == int(status == 0), "only an unanswered report waits")
+		_expect(reporter._answers.size() == int(status in [200, 413]), "only a refusal or reply needs a window")
+		reporter._answers.clear()
+		sending.post = func(_url: String, text: String) -> Dictionary:
+			requests.append(text)
+			return {"status": 201, "body": KEPT_ANSWER}
+		await reporter.send_waiting()
+		_expect(requests.size() == (2 if status == 0 else 1), "only an unanswered report goes again")
+		if requests.size() == 2:
+			_expect(requests[0] == requests[1], "the same report goes with the same id")
+		_expect(not form.visible, "a restored reply leaves a talk alone")
+		_main.dialogue._close()
+		_main.battle.show()
+		await _settle()
+		_expect(not form.visible, "no answer over a battle")
+		var name_field := LineEdit.new()
+		root.add_child(name_field)
+		name_field.grab_focus()
+		_main.battle.hide()
+		await _settle()
+		_expect(not form.visible, "no answer over a name")
+		name_field.free()
+		await _settle()
+		_expect(form.visible == (status in [200, 413]), "only a reply or refusal opens in the world")
+		if form.visible:
+			_expect(reporter._last_text == requests[0], "the original report is offered")
+			if status == 200:
+				_expect(form.reply.text == REPLY and form.without_words_button.visible, "the reply survives a restart")
+			else:
+				_expect(form.save_button.visible and not form.send_button.visible, "a refused report can be saved")
+			form.close()
+		await reporter.send_waiting()
+		await _settle()
+		_expect(not form.visible, "a shown answer never opens again")
+		_without_address()
 
 
 # --- By touch ---

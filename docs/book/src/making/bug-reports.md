@@ -99,8 +99,14 @@ The game reads the answer, at most 4096 bytes of JSON, as plain text and never a
 
 These are the answers of the receiving side, in one place; `ReportSending` names the same pairs.
 
-A report that waited gets its answer at that next start, and the player sees a blocked reply or
-the offer of the file then, in the same window.
+Before sending, the game keeps the report in the browser. If the page closes mid-send, the game
+tries the same report with the same `id` at the next start. The page counts it once. A definite
+answer takes it out of the waiting list.
+
+If the player has closed the form, a thank-you opens nothing. A blocked reply or an offer to save
+the file stays in the browser with the original report until shown, even across a restart. The
+window opens once the player can walk in the world again, after any battle, talk or name entry.
+The same goes for replies to reports sent at startup.
 
 ## Replay
 
@@ -110,7 +116,8 @@ tools/replay/nokomon-replay report.json out --window
 ```
 
 See `tools/replay/README.md`. The replay checks the report as data from outside (`ReportFormat.check`:
-type, size and known IDs; the picture's size from its PNG header before it is unpacked, at most 4096 ×
+type, size and known IDs, including whole sides of 1 to 16384 pixels for the first window and every
+resize step; the picture's size from its PNG header before it is unpacked, at most 4096 ×
 4096 pixels; ticks of at most a year, and steps at most a day of play after the start; nothing in it is
 loaded as code, a path or a resource). Letters in it that would steer a terminal are written as escapes
 such as `\u001b`, and of the files in the folder for the results only its own are replaced. It says whether its

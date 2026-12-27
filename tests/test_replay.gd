@@ -175,6 +175,10 @@ func _test_hostile() -> void:
 	var refused := {
 		"huge_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(60000, 60000))),
 		"wide_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(ReportFormat.LARGEST_WINDOW + 1, 1))),
+		"wide_step": _with(good, "steps", [[1, "size", ReportFormat.LARGEST_WINDOW + 1, 1]]),
+		"tall_step": _with(good, "steps", [[1, "size", 1, 999999999]]),
+		"empty_step": _with(good, "steps", [[1, "size", 0, 1]]),
+		"fractional_step": _with(good, "steps", [[1, "size", 1, 2.5]]),
 		"far_tick": _with(good, "steps", [[9007199254740991, "press", "move_right"]]),
 		"far_start": _with_start_tick(good, 9007199254740991),
 	}

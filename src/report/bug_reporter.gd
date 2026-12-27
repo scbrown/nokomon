@@ -30,6 +30,8 @@ const SHRINKS := 4
 static var current: BugReporter
 ## Returns what the game knows of this moment: {"place", "now", "screen"}, see Main.
 static var describe := Callable()
+## Main knows whether the player has the world to themselves.
+static var can_show_answer := Callable()
 ## Returns the place of the touch pause button, which the small button stands below, or an
 ## empty Rect2 where there is none.
 static var touch_pause := Callable()
@@ -65,6 +67,7 @@ var _two_since := -1
 var _last_text := ""
 ## Answers of the page to reports that waited, for the player to see one after another.
 var _answers := []
+var _form_generation := 0
 
 
 func _ready() -> void:
@@ -74,6 +77,7 @@ func _ready() -> void:
 	OS.add_logger(engine_log)
 	sending = ReportSending.new()
 	add_child(sending)
+	sending.answer_ready.connect(_queue_answer)
 	form = ReportForm.new()
 	form.send_requested.connect(_on_send)
 	form.save_requested.connect(_on_save)
@@ -150,6 +154,8 @@ func _process(_delta: float) -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if not (focus is LineEdit or focus is TextEdit):
 		_typing_noted = false
+		if not _answers.is_empty():
+			_show_next_answer()
 	if form.visible:
 		return
 	var is_paused := get_tree().paused
@@ -360,8 +366,11 @@ func _send(text: String, id: String) -> void:
 	form.send_button.disabled = true
 	form.without_words_button.disabled = true
 	form.tell("Sending...")
+	var generation := _form_generation
 	var told: Dictionary = await sending.send(text, id)
-	if not form.visible:
+	if generation != _form_generation or not form.visible:
+		if told.get("outcome") in [ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED]:
+			_queue_answer(told)
 		return
 	form.send_button.disabled = false
 	form.without_words_button.disabled = false
@@ -370,6 +379,7 @@ func _send(text: String, id: String) -> void:
 			form.show_kept()
 		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED:
 			form.show_answer(told.outcome, told.reply)
+			sending.shown(told)
 		_:
 			form.tell(told.get("tell", ""))
 
@@ -391,18 +401,26 @@ static func _id_of(text: String) -> String:
 ## Sends the reports that wait from before. Those the page blocked or will never take open the
 ## window with its answer, one after another.
 func send_waiting() -> void:
-	_answers.append_array(await sending.send_waiting())
-	_show_next_answer()
+	_answers = sending.saved_answers()
+	await sending.send_waiting()
+
+
+func _queue_answer(answered: Dictionary) -> void:
+	_answers.append(answered)
 
 
 func _show_next_answer() -> void:
-	if _answers.is_empty() or form.visible or is_replaying:
+	if form.visible or is_replaying or get_tree().paused:
+		return
+	if not can_show_answer.is_valid() or not can_show_answer.call():
 		return
 	var answered: Dictionary = _answers.pop_front()
 	_taken = {}
 	_last_text = answered.text
 	_stand_still()
 	form.open_answer(answered.outcome, answered.reply)
+	form.without_words_button.visible = answered.outcome == ReportSending.Outcome.BLOCKED and not sending.address.is_empty()
+	sending.shown(answered)
 
 
 func _taken_id() -> String:
@@ -412,6 +430,7 @@ func _taken_id() -> String:
 
 
 func _on_closed() -> void:
+	_form_generation += 1
 	_taken = {}
 	_last_text = ""
 	get_tree().paused = _was_paused
@@ -420,7 +439,6 @@ func _on_closed() -> void:
 	_focus_before = null
 	# The key that closed the window does nothing in the game.
 	HeldKeys.let_go_first()
-	_show_next_answer.call_deferred()
 
 
 # --- By touch ---

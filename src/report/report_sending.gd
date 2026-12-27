@@ -14,6 +14,9 @@ extends Node
 ## Any other pair, a redirect or an answer that cannot be understood keeps it waiting in the
 ## browser, at most KEPT of them, and it goes at the next start.
 
+## Each retry can finish while the next one is still waiting.
+signal answer_ready(answered: Dictionary)
+
 ## KEPT: thanked for. BLOCKED: refused with a reply, nothing kept. REFUSED: never taken.
 ## WAITS: not confirmed, tried again at the next start.
 enum Outcome { KEPT, BLOCKED, REFUSED, WAITS }
@@ -132,53 +135,90 @@ static func plain(text: String) -> String:
 func send(text: String, id: String) -> Dictionary:
 	if address.is_empty():
 		return {}
+	var path := keep_waiting(text, id)
+	if path.is_empty():
+		return {"outcome": Outcome.WAITS, "tell": NOT_KEPT}
+	return await _deliver(path, text)
+
+
+func _deliver(path: String, text: String) -> Dictionary:
 	var answered: Dictionary = await post.call(address, text)
 	var meant := answer(int(answered.get("status", 0)), String(answered.get("body", "")))
 	match meant.outcome:
 		Outcome.KEPT:
 			meant["tell"] = SENT
-		Outcome.BLOCKED:
-			meant["tell"] = BLOCKED_TELL
-		Outcome.REFUSED:
-			meant["tell"] = REFUSED_TELL
+		Outcome.BLOCKED, Outcome.REFUSED:
+			# Only .json files are posted. Keep the reply with its exact report until shown.
+			meant["text"] = text
+			var saved := path.get_basename() + ".answer"
+			if _write(saved, JSON.stringify(meant)):
+				meant["path"] = saved
+			else:
+				# Leave the original for a retry if the game closes before display.
+				meant["path"] = path
+			meant["tell"] = BLOCKED_TELL if meant.outcome == Outcome.BLOCKED else REFUSED_TELL
 		_:
-			keep_waiting(text, id)
 			meant["tell"] = NOT_SENT
+			return meant
+	if meant.get("path") != path:
+		DirAccess.remove_absolute(path)
 	return meant
 
 
-## Sends whatever waits from before. Nothing happens without an address. Returns the answers
-## the player has to see, {"outcome", "reply", "text"}: those blocked and those never taken.
-## Neither waits any longer.
-func send_waiting() -> Array:
-	var to_see := []
+## Restore replies even if the page no longer takes reports.
+func saved_answers() -> Array:
+	var answers := []
+	if not DirAccess.dir_exists_absolute(waiting):
+		return answers
+	for file in DirAccess.get_files_at(waiting):
+		if not file.ends_with(".answer"):
+			continue
+		var path := waiting.path_join(file)
+		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not saved is Dictionary or not saved.get("text") is String or not saved.get("reply") is String:
+			continue
+		if saved.get("outcome") in [Outcome.BLOCKED, Outcome.REFUSED]:
+			answers.append({"outcome": int(saved.outcome), "reply": plain(saved.reply), "text": saved.text, "path": path})
+	return answers
+
+
+func shown(answered: Dictionary) -> void:
+	DirAccess.remove_absolute(answered.path)
+
+
+func send_waiting() -> void:
 	if address.is_empty():
-		return to_see
+		return
 	for file in _waiting_files():
 		var path := waiting.path_join(file)
-		var text := FileAccess.get_file_as_string(path)
-		var answered: Dictionary = await post.call(address, text)
-		var meant := answer(int(answered.get("status", 0)), String(answered.get("body", "")))
-		if meant.outcome == Outcome.WAITS:
-			continue
-		DirAccess.remove_absolute(path)
-		if meant.outcome != Outcome.KEPT:
-			meant["text"] = text
-			to_see.append(meant)
-	return to_see
+		var meant := await _deliver(path, FileAccess.get_file_as_string(path))
+		if meant.outcome in [Outcome.BLOCKED, Outcome.REFUSED]:
+			answer_ready.emit(meant)
 
 
-func keep_waiting(text: String, id: String) -> void:
-	DirAccess.make_dir_recursive_absolute(waiting)
-	var file := FileAccess.open(waiting.path_join("%d-%s.json" % [Time.get_unix_time_from_system(), id.left(8)]), FileAccess.WRITE)
+func _write(path: String, text: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		return
-	file.store_string(text)
+		return false
+	var stored := file.store_string(text)
 	file.close()
+	return stored
+
+
+func keep_waiting(text: String, id: String) -> String:
+	DirAccess.make_dir_recursive_absolute(waiting)
 	var files := _waiting_files()
-	while files.size() > KEPT:
+	var suffix := "-%s.json" % id
+	for name in files:
+		if name.ends_with(suffix):
+			return waiting.path_join(name)
+	var path := waiting.path_join(str(int(Time.get_unix_time_from_system() * 1000)) + suffix)
+	if not _write(path, text):
+		return ""
+	while files.size() >= KEPT:
 		DirAccess.remove_absolute(waiting.path_join(files[0]))
 		files.remove_at(0)
+	return path
 
 
 func waiting_count() -> int:
