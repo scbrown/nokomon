@@ -83,7 +83,7 @@ func open_answer(outcome: ReportSending.Outcome, words: String) -> void:
 
 
 ## The page kept nothing: BLOCKED shows its reply and offers to send without the words,
-## REFUSED offers the file.
+## REFUSED, UNKNOWN and UNSENT offer the file.
 func show_answer(outcome: ReportSending.Outcome, words: String) -> void:
 	for control: Control in [field, hint, send_button, _along]:
 		control.hide()
@@ -101,7 +101,13 @@ func show_answer(outcome: ReportSending.Outcome, words: String) -> void:
 		without_words_button.hide()
 		save_button.show()
 		save_button.disabled = false
-		tell(ReportSending.UNCERTAIN if outcome == ReportSending.Outcome.UNKNOWN else ReportSending.REFUSED_TELL)
+		match outcome:
+			ReportSending.Outcome.UNSENT:
+				tell(ReportSending.NO_SPACE)
+			ReportSending.Outcome.UNKNOWN:
+				tell(ReportSending.UNCERTAIN)
+			_:
+				tell(ReportSending.REFUSED_TELL)
 		save_button.grab_focus()
 
 

@@ -18,8 +18,8 @@ extends Node
 signal answer_ready(answered: Dictionary)
 
 ## KEPT: thanked for. BLOCKED: refused with a reply, nothing kept. REFUSED: never taken.
-## WAITS: unconfirmed. UNKNOWN: offer a file, never resend.
-enum Outcome { KEPT, BLOCKED, REFUSED, WAITS, UNKNOWN }
+## WAITS: queued for retry. UNKNOWN: delivery uncertain. UNSENT: no slot, no POST.
+enum Outcome { KEPT, BLOCKED, REFUSED, WAITS, UNKNOWN, UNSENT }
 
 const META := "nokomon-reports"
 const FOLDER := "user://reports"
@@ -140,7 +140,7 @@ static func plain(text: String) -> String:
 func send(text: String, id: String) -> Dictionary:
 	if address.is_empty():
 		return {}
-	var declined := {"outcome": Outcome.WAITS, "tell": NO_SPACE}
+	var declined := {"outcome": Outcome.UNSENT, "tell": NO_SPACE, "text": text, "reply": "", "path": ""}
 	var release := await _lock("id:" + id)
 	if not release.is_valid():
 		return declined

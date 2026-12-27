@@ -62,7 +62,8 @@ func _run() -> void:
 	await _test_overlapping_retries()
 	await _test_stale_claim()
 	await _test_late_answers()
-	await _test_reopened_form()
+	await _test_send_outcomes()
+	await _test_unsent_report()
 	await _test_ring_let_go_on_open()
 	await _test_two_thumbs_do_not_open()
 	_main.free()
@@ -879,26 +880,103 @@ func _test_late_answers() -> void:
 		_without_address()
 
 
-func _test_reopened_form() -> void:
-	_with_address([], [])
+func _test_send_outcomes() -> void:
 	var reporter := BugReporter.current
 	var form := reporter.form
-	reporter.sending.post = func(_url: String, _text: String) -> Dictionary:
-		await process_frame
-		return {"status": 413, "body": ""}
-	BugReporter.open_report()
-	form.send_button.pressed.emit()
-	form.close()
-	BugReporter.open_report()
-	form.field.text = "A different report"
-	await _settle()
-	_expect(form.field.visible and form.field.text == "A different report", "a late refusal leaves the new form alone")
-	form.close()
-	await _settle()
-	_expect(form.visible and form.status.text == ReportSending.REFUSED_TELL, "the refusal follows the new form")
-	if form.visible:
-		form.close()
-	_without_address()
+	var messages := {
+		200: ReportSending.BLOCKED_TELL, 413: ReportSending.REFUSED_TELL,
+		201: ReportSending.SENT, 0: ReportSending.UNCERTAIN, 503: ReportSending.NOT_SENT,
+	}
+	for status: int in messages:
+		for state in ["open", "closed", "reopened"]:
+			var label := "%d-%s" % [status, state]
+			var requests := []
+			_with_address([], requests)
+			var sending := reporter.sending
+			sending.waiting = _folder.get_current_dir().path_join(label)
+			sending.post = func(_url: String, text: String) -> Dictionary:
+				requests.append(text)
+				await process_frame
+				var body := JSON.stringify({"status": "blocked", "reply": REPLY}) if status == 200 else KEPT_ANSWER
+				return {"status": status, "body": body}
+			BugReporter.open_report()
+			form.send_button.pressed.emit()
+			if state != "open":
+				form.close()
+			if state == "reopened":
+				BugReporter.open_report()
+				form.field.text = "A different report"
+			await _settle()
+			if state == "reopened":
+				_expect(form.field.visible and form.field.text == "A different report" and form.status.text.is_empty(), label + " leaves the new form alone")
+				form.close()
+				await _settle()
+			var expected := state == "open" or status in [200, 413, 0]
+			_expect(form.visible == expected and (not expected or form.status.text == messages[status]), label + " shows the expected response")
+			if form.visible:
+				form.close()
+			await _settle()
+			_expect(requests.size() == 1 and not form.visible and sending.waiting_count() == int(status == 503), label + " only a temporary failure stays queued")
+			_without_address()
+
+
+class DelayedReservation extends DelayedClaim:
+	var deny_write := false
+
+	func _write(path: String, text: String) -> bool:
+		return false if deny_write else super(path, text)
+
+
+func _test_unsent_report() -> void:
+	var reporter := BugReporter.current
+	var form := reporter.form
+	var original := reporter.sending
+	var sending := DelayedReservation.new()
+	root.add_child(sending)
+	reporter.sending = sending
+	for fault in ["full", "locked", "write"]:
+		for state in ["open", "closed", "reopened"]:
+			var label := "%s-%s" % [fault, state]
+			var requests := []
+			_with_address([], requests)
+			sending.waiting = _folder.get_current_dir().path_join(label)
+			sending.folder = sending.waiting.path_join("saved")
+			var release := Callable()
+			if fault == "full":
+				for index in ReportSending.KEPT:
+					await sending.keep_waiting("pending", str(index))
+			elif fault == "locked":
+				release = await sending._lock("slots")
+			sending.deny_write = fault == "write"
+			BugReporter.open_report()
+			form.field.text = "Original words — 雨"
+			form.send_button.pressed.emit()
+			var text := reporter._last_text
+			var id := BugReporter._id_of(text)
+			_expect(id != "report" and text.contains("Original words"), label + " captures the submitted draft")
+			if state != "open":
+				form.close()
+			if state == "reopened":
+				BugReporter.open_report()
+				form.field.text = "New draft"
+			await _settle()
+			if release.is_valid():
+				release.call()
+			if state == "reopened":
+				_expect(form.field.visible and form.field.text == "New draft", label + " preserves the new draft")
+				form.close()
+				await _settle()
+			_expect(form.visible and form.status.text == ReportSending.NO_SPACE and form.save_button.visible, label + " offers a file")
+			if form.visible:
+				form.save_button.pressed.emit()
+				var files := DirAccess.get_files_at(sending.folder)
+				_expect(files.size() == 1 and files[0].ends_with(id.left(8) + ".json") and FileAccess.get_file_as_bytes(sending.folder.path_join(files[0])) == text.to_utf8_buffer(), label + " saves the exact report and ID")
+				form.close()
+			await _settle()
+			_expect(not form.visible and reporter._answers.is_empty() and reporter._last_text.is_empty(), label + " dismisses once")
+			_expect(requests.is_empty() and sending.waiting_count() == (ReportSending.KEPT if fault == "full" else 0), label + " neither posts nor queues")
+	reporter.sending = original
+	sending.free()
 
 
 # --- By touch ---
