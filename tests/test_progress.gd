@@ -161,6 +161,13 @@ func _test_befriending() -> void:
 	await _pick(1)
 	_same(moss.equipped_moves[3], &"moss_poultice", "the new Instinct is ready")
 	_same(_saved().party[0].equipped_moves[3], &"moss_poultice", "and saved")
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
+	_press(KEY_F, "f")
+	await process_frame
+	_same(_main.dialogue._entry.text, "Mossling", "continuing after a move keeps the suggested name")
+	_press(KEY_ENTER)
+	await process_frame
+	_same(_saved().party[2].nickname, "Mossling", "Enter keeps the suggestion")
 	_reset()
 
 
@@ -261,10 +268,12 @@ func _pick(index: int) -> void:
 	await process_frame
 
 
-func _press(code: Key) -> void:
+func _press(code: Key, letter := "") -> void:
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.physical_keycode = code
+		event.keycode = code
+		event.unicode = letter.unicode_at(0) if pressed and not letter.is_empty() else 0
 		event.pressed = pressed
 		root.push_input(event)
 

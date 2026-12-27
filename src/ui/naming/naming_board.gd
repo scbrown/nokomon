@@ -22,6 +22,9 @@ var entry: LineEdit:
 	set(value):
 		entry = value
 		entry.text_changed.connect(_begin_word.unbind(1))
+var _erase: Button
+var _suggestion := ""
+var _hint: PromptLabel
 var _rows: Array[Array] = []
 ## Column and row.
 var _cursor := DONE_PLACE
@@ -36,6 +39,44 @@ func _init() -> void:
 	for letters in LETTER_ROWS:
 		_add_row(letters.split(""))
 	_add_row(CONTROLS)
+
+
+static func show_name_hint(hint: PromptLabel, suggested: bool, restore: bool) -> void:
+	var keys := "TYPE OR PICK LETTERS    {ui_accept}  DONE"
+	var pad := "{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE"
+	if suggested:
+		keys = "BACKSPACE  EDIT    {ui_accept}  KEEP NAME"
+	elif restore:
+		keys = "TYPE    BACKSPACE  RESTORE NAME    {ui_accept}  DONE"
+		pad = "{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  RESTORE    {pause}  DONE"
+	hint.show_prompt(keys, pad, "TAP THE LETTERS, THEN DONE")
+
+
+## A suggested name stays read-only until Backspace or a deliberate board pick.
+## The journal also uses this board, with its own editable line and prompts.
+func suggest(name_hint: PromptLabel) -> void:
+	_hint = name_hint
+	_suggestion = entry.text
+	entry.editable = _suggestion.is_empty()
+	entry.grab_focus()
+	if entry.editable:
+		entry.edit()
+	_update_hint()
+
+
+func _update_hint() -> void:
+	if _hint == null:
+		return
+	var restore := entry.text.is_empty() and not _suggestion.is_empty()
+	_erase.text = "RESTORE" if restore else "DELETE"
+	show_name_hint(_hint, not entry.editable, restore)
+
+
+func _start_typing() -> void:
+	entry.editable = true
+	entry.text = ""
+	entry.grab_focus()
+	entry.edit()
 
 
 func open() -> void:
@@ -55,8 +96,15 @@ func fit_keys() -> void:
 			key.custom_minimum_size.y = FingerSize.least(self, KEY_HEIGHT)
 
 
-## Takes everything a gamepad sends. Returns false for all other input.
+## Handles the gamepad and protects a suggested name until editing starts.
 func handle(event: InputEvent) -> bool:
+	if event is InputEventKey and _hint != null:
+		var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+		if key in [KEY_BACKSPACE, KEY_DELETE] and (not entry.editable or entry.text.is_empty()):
+			if event.pressed and not event.echo:
+				_delete()
+			return true
+		return not entry.editable and not event.is_action_pressed("ui_text_submit")
 	if event is InputEventJoypadMotion:
 		_push_stick()
 		return true
@@ -148,19 +196,30 @@ func _press(place: Vector2i) -> void:
 
 
 func _write(letter: String) -> void:
+	if not entry.editable:
+		_start_typing()
 	_delete_selection()
 	entry.insert_text_at_caret(letter)
 	_begin_word()
 
 
 func _delete() -> void:
-	if not _delete_selection():
+	if not entry.editable:
+		_start_typing()
+	elif entry.text.is_empty() and not _suggestion.is_empty():
+		entry.text = _suggestion
+		entry.editable = false
+		open()
+		_update_hint()
+		return
+	elif not _delete_selection():
 		entry.delete_char_at_caret()
 	_begin_word()
 
 
 ## Every word begins with a capital unless the player chooses otherwise.
 func _begin_word() -> void:
+	_update_hint()
 	_set_upper(entry.text.is_empty() or entry.text.ends_with(" "))
 
 
@@ -206,6 +265,8 @@ func _add_row(texts: PackedStringArray) -> void:
 		button.text = text
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if text == "DELETE":
+			_erase = button
 		if text == CONTROLS[0]:
 			button.size_flags_stretch_ratio = 1.35  # The longest words.
 		button.custom_minimum_size = Vector2(0, KEY_HEIGHT)

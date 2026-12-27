@@ -21,11 +21,20 @@ func _run() -> void:
 	root.add_child(_box)
 	_expect(not _box.visible, "the box starts closed")
 
-	# Keyboard. The first letter replaces the suggestion; F and Space are letters.
+	# Keyboard. Backspace starts editing; F and Space are letters.
 	await _ask("Mossling")
 	await _key(KEY_ENTER)
 	_expect(_given == "Mossling", "the suggestion can be kept: %s" % _given)
 	await _ask("Mossling")
+	await _write("dfx")
+	_expect(_box._name == "Mossling", "typing alone leaves the suggestion intact")
+	await _key(KEY_BACKSPACE)
+	await _write("D")
+	_expect(_box._name == "D", "D can start a name")
+	await _key(KEY_BACKSPACE)
+	await _key(KEY_BACKSPACE)
+	_expect(_box._name == "Mossling", "Backspace on empty restores the suggestion")
+	await _key(KEY_BACKSPACE)
 	await _write("Fern F")
 	await _key(KEY_ENTER)
 	_expect(_given == "Fern F", "typed: %s" % _given)
@@ -38,6 +47,7 @@ func _run() -> void:
 
 	# Length and emptiness.
 	await _ask("Wick")
+	await _key(KEY_BACKSPACE)
 	await _write("Abcdefghijklmnop")
 	_expect(_box._name == "Abcdefghijkl", "twelve letters at most: %s" % _box._name)
 	_expect(_box._hint.text.contains("12"), "and the box says so")
@@ -95,15 +105,15 @@ func _run() -> void:
 	var pressed_for := 0.0
 	while through < 0.0 and pressed_for < 6.0:
 		pressed_for = (Engine.get_process_frames() - opened) / 60.0
-		_send_key(KEY_F, "f", true)
-		_send_key(KEY_F, "f", false)
+		_send_key(KEY_ENTER, "", true)
+		_send_key(KEY_ENTER, "", false)
 		await _settle()
-		if _box._name != "Wick":
+		if not _box.visible:
 			through = pressed_for
 		await create_timer(0.2).timeout
-	_expect(through >= HeldKeys.PRESSING_ON_SECONDS - 0.25, "pressing on writes no letter before about three seconds: %s" % through)
+	_expect(through >= HeldKeys.PRESSING_ON_SECONDS - 0.25, "pressing on does not finish before about three seconds: %s" % through)
 	_expect(through > 0.0 and through <= HeldKeys.PRESSING_ON_SECONDS + 0.5, "and then a new press gets through: %s" % through)
-	await _key(KEY_ENTER)
+	_expect(_given == "Wick", "pressing on keeps the suggestion")
 
 	# Letters picked with the arrow keys: from Done up to the last row.
 	await _ask("")
