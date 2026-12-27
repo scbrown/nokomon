@@ -102,6 +102,11 @@ Before each POST the game marks the report as in flight in the page’s local st
 room for a reply. If storage is unavailable or five reports are already waiting, including those
 on their way, the game offers a file without sending the new report.
 
+Tabs share the outbox. Each send holds a Web Lock for that report until the request
+finishes. A second tab skips a busy report. It can dismiss an answer only if the saved
+record still matches the one it showed. A separate lock protects the five-slot count.
+If Web Locks are unavailable, the game offers a file and leaves saved reports alone.
+
 An interruption could hide a refusal. A repeated ID prevents a duplicate of a stored report,
 but it cannot tell the game whether the page blocked the words. The game offers the original
 as a file on restart, including for old reports without a delivery state. Safe automatic recovery
@@ -121,6 +126,11 @@ offer and no second POST. Repeat with blocked and refused answers, denying write
 after the POST and restoring access on reload. Deny just the separate answer write or just
 replacement and check that the exact reply survives a reload, then disappears after it is
 shown. Deny storage before sending and check for a file offer without a POST.
+
+In two tabs, start the same waiting report together. Hold the single POST open while
+the second tab reads the file offer. Return a blocked reply before dismissing that old
+offer. Reload and check that the exact reply remains and no POST follows. Repeat with
+Web Locks disabled and check that neither sending nor dismissal changes the outbox.
 
 ## Replay
 

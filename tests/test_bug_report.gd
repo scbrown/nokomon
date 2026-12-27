@@ -59,6 +59,8 @@ func _run() -> void:
 	await _test_blocked_at_the_next_start()
 	await _test_refused_at_the_next_start()
 	await _test_reload_during_send()
+	await _test_overlapping_retries()
+	await _test_stale_claim()
 	await _test_late_answers()
 	await _test_reopened_form()
 	await _test_ring_let_go_on_open()
@@ -231,7 +233,7 @@ func _test_terminal_storage_failures() -> void:
 			var result := await sending.send("synthetic words", "first")
 			_expect(result.text == "synthetic words", "answer still available in memory")
 			if fault == "all":
-				_expect(not sending.shown(result), "failed dismissal is observable")
+				_expect(not await sending.shown(result), "failed dismissal is observable")
 				_expect(result.get("persisted") == false, "a session-only answer is observable")
 			sending.post = Callable()
 			sending.free()
@@ -246,7 +248,7 @@ func _test_terminal_storage_failures() -> void:
 				_expect(record.text == result.text, "recover the original for saving")
 				if fault != "all":
 					_expect(record.outcome == result.outcome and record.reply == result.reply, "recover the exact answer")
-				_expect(next.shown(record), "dismiss after storage returns")
+				_expect(await next.shown(record), "dismiss after storage returns")
 				await next.send_waiting()
 				_expect(next.saved_answers().is_empty() and requests.is_empty(), "dismissed once without replay")
 			next.free()
@@ -750,7 +752,7 @@ func _test_reload_during_send() -> void:
 	var next := _sending_with([{"status": 201, "body": KEPT_ANSWER}], requests, "reload")
 	first.post = func(_url: String, _text: String) -> Dictionary:
 		await process_frame
-		return {"status": 0, "body": ""}
+		return {"status": 200, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}
 	var text := '{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
 	first.send(text, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 	await next.send_waiting()
@@ -758,9 +760,67 @@ func _test_reload_during_send() -> void:
 	var held := next.saved_answers()
 	_expect(held.size() == 1 and held[0].text == text, "interrupted report available for saving")
 	await _settle()
+	if held.size() == 1:
+		_expect(not await next.shown(held[0]), "an old file offer cannot dismiss a later reply")
+	var restart := _sending_with([], requests, "reload")
+	await restart.send_waiting()
+	var restored := restart.saved_answers()
+	_expect(requests.is_empty() and restored.size() == 1 and restored[0].reply == REPLY, "exact delayed reply survives without another POST")
+	restart.free()
 
 	first.free()
 	next.free()
+
+
+class DelayedClaim extends ReportSending:
+	func _lock(key: String) -> Callable:
+		await get_tree().process_frame
+		return await super(key)
+
+
+func _test_stale_claim() -> void:
+	var requests := []
+	var first := _sending_with([{"status": 503}], requests, "stale")
+	await first.keep_waiting("synthetic", "same")
+	var delayed := DelayedClaim.new()
+	root.add_child(delayed)
+	delayed.address = first.address
+	delayed.waiting = first.waiting
+	delayed.post = first.post
+	delayed.send_waiting()
+	await first.send_waiting()
+	await _settle()
+	_expect(requests.size() == 1 and first.waiting_count() == 1, "a stale claim cannot retry a newer 503")
+	delayed.free()
+	first.free()
+
+
+func _test_overlapping_retries() -> void:
+	var requests := []
+	var first := _sending_with([], [], "overlap")
+	var other := _sending_with([{"status": 503}], requests, "overlap")
+	var path := await first.keep_waiting("synthetic", "same")
+	first.post = func(_url: String, text: String) -> Dictionary:
+		requests.append(text)
+		await process_frame
+		return {"status": 503}
+	first.send_waiting()
+	await other.send_waiting()
+	var held := other.saved_answers()
+	if held.size() == 1:
+		_expect(not await other.shown(held[0]), "a live delivery owns its record")
+	await other.send("synthetic", "same")
+	_expect(requests == ["synthetic"], "only one sender claims the report")
+	# Simulate a terminal completion arriving before an older temporary failure.
+	other._write(path, JSON.stringify({"outcome": ReportSending.Outcome.BLOCKED, "text": "synthetic", "reply": REPLY}))
+	await _settle()
+	var restart := _sending_with([{"status": 201, "body": KEPT_ANSWER}], requests, "overlap")
+	await restart.send_waiting()
+	var restored := restart.saved_answers()
+	_expect(requests == ["synthetic"] and restored.size() == 1 and restored[0].reply == REPLY, "late 503 cannot rearm a blocked report")
+	restart.free()
+	first.free()
+	other.free()
 
 
 ## Close before the page answers. Forget the in-memory queue as a reload would.

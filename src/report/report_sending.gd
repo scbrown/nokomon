@@ -140,51 +140,113 @@ static func plain(text: String) -> String:
 func send(text: String, id: String) -> Dictionary:
 	if address.is_empty():
 		return {}
-	var path := keep_waiting(text, id)
-	if path.is_empty():
-		return {"outcome": Outcome.WAITS, "tell": NO_SPACE}
-	return await _deliver(path, text)
+	var declined := {"outcome": Outcome.WAITS, "tell": NO_SPACE}
+	var release := await _lock("id:" + id)
+	if not release.is_valid():
+		return declined
+	var claim := _pending(text, false)
+	var path := await _reserve(claim, id)
+	var result := declined
+	if not path.is_empty():
+		result = await _deliver(path, text, claim)
+	release.call()
+	return result
+
+
+## Hold the ID until the POST settles. A second tab must skip a busy report,
+## including when it tries to dismiss a file offer during delivery. Only new
+## reservations also need the short lock covering the five-slot count.
+static var _local_locks := {}
+
+
+func _lock(key: String) -> Callable:
+	if not OS.has_feature("web"):
+		var name := waiting + "/" + key
+		if _local_locks.has(name):
+			return Callable()
+		_local_locks[name] = true
+		return func() -> void: _local_locks.erase(name)
+	var window := JavaScriptBridge.get_interface("window")
+	window.nokomonLockKey = key
+	JavaScriptBridge.eval("""(() => {
+		const key = window.nokomonLockKey;
+		delete window.nokomonLockKey;
+		const ticket = {state: 'waiting'};
+		const fail = () => { ticket.state = 'failed'; };
+		try {
+			navigator.locks.request('nokomon:reports:' + key,
+				{ifAvailable: key !== 'slots'}, lock => {
+					if (!lock) return fail();
+					return new Promise(resolve => {
+						ticket.release = resolve;
+						ticket.state = 'held';
+					});
+				}).catch(fail);
+		} catch (_) { fail(); }
+		window.nokomonTicket = ticket;
+	})()""", true)
+	var ticket: JavaScriptObject = window.nokomonTicket
+	window.nokomonTicket = null
+	if ticket == null:
+		return Callable()
+	while ticket.state == "waiting":
+		await get_tree().process_frame
+	if ticket.state != "held":
+		return Callable()
+	return func() -> void: ticket.release()
+
+
+func _id(path: String) -> String:
+	return path.get_file().get_basename().get_slice("-", 1)
 
 
 ## Reserve room for the reply in the same storage slot. Only a ready record
 ## may leave the browser. Old bare reports could already have been posted.
 func _pending(text: String, ready: bool) -> String:
-	return JSON.stringify({"ready": ready, "text": text, "reserve": " ".repeat(MOST_ANSWER_BYTES + 128)})
+	return JSON.stringify({"attempt": ReportFormat.new_id(), "ready": ready, "text": text, "reserve": " ".repeat(MOST_ANSWER_BYTES + 128)})
 
 
-func _deliver(path: String, text: String) -> Dictionary:
-	if not _write(path, _pending(text, false)):
-		return {"outcome": Outcome.WAITS, "tell": NOT_SENT}
+func _deliver(path: String, text: String, claim: String) -> Dictionary:
 	var answered: Dictionary = await post.call(address, text)
+	var current := _matches(path, claim)
 	var status := int(answered.get("status", 0))
 	var meant := answer(status, String(answered.get("body", "")))
 	match meant.outcome:
 		Outcome.KEPT:
-			meant["persisted"] = _retire(path)
+			meant["persisted"] = current and _retire(path)
 			meant["tell"] = SENT
 		Outcome.BLOCKED, Outcome.REFUSED:
 			meant["text"] = text
+			meant["attempt"] = ReportFormat.new_id()
 			var record := JSON.stringify(meant)
-			var saved := path
+			var saved := path if current else ""
 			# Replace atomically. If replacement is denied, keep a separate
 			# answer alongside the inert original until acknowledgment.
-			if not _write(path, record):
+			if current and not _write(path, record):
 				saved = path.get_basename() + ".answer"
 				if not _write(saved, record):
 					saved = ""
 			meant["persisted"] = not saved.is_empty()
 			meant["path"] = saved
+			meant["snapshot"] = record
+			meant["original"] = claim
 			meant["tell"] = BLOCKED_TELL if meant.outcome == Outcome.BLOCKED else REFUSED_TELL
 		_:
-			if status in [409, 429, 503] and _write(path, _pending(text, true)):
+			if current and status in [409, 429, 503] and _write(path, _pending(text, true)):
 				meant["tell"] = NOT_SENT
 			else:
-				return _unknown(path, text)
+				return _unknown(path, text, claim)
 	return meant
 
 
-func _unknown(path: String, text: String) -> Dictionary:
-	return {"outcome": Outcome.UNKNOWN, "reply": "", "tell": UNCERTAIN, "text": text, "path": path}
+func _matches(path: String, snapshot: String) -> bool:
+	if snapshot.is_empty() or _read(path) != snapshot:
+		return false
+	return not path.ends_with(".json") or (path.get_file().get_basename() + ".answer") not in _files()
+
+
+func _unknown(path: String, text: String, snapshot: String) -> Dictionary:
+	return {"outcome": Outcome.UNKNOWN, "reply": "", "tell": UNCERTAIN, "snapshot": snapshot, "text": text, "path": path}
 
 
 func _record(path: String) -> Dictionary:
@@ -196,11 +258,15 @@ func _record(path: String) -> Dictionary:
 		var saved: Dictionary = json.data
 		if saved.get("text") is String:
 			if path.ends_with(".json") and saved.get("ready") is bool and saved.has("reserve"):
-				return saved if saved.ready else _unknown(path, saved.text)
+				saved["snapshot"] = raw
+				return saved if saved.ready else _unknown(path, saved.text, raw)
 			var outcome: Variant = saved.get("outcome")
 			if (outcome == Outcome.BLOCKED or outcome == Outcome.REFUSED) and saved.get("reply") is String:
-				return {"outcome": int(saved.outcome), "reply": plain(saved.reply), "text": saved.text, "path": path}
-	return _unknown(path, raw) if path.ends_with(".json") else {}
+				var result := {"snapshot": raw, "outcome": int(saved.outcome), "reply": plain(saved.reply), "text": saved.text, "path": path}
+				if path.ends_with(".answer"):
+					result["original"] = _read(path.get_basename() + ".json")
+				return result
+	return _unknown(path, raw, raw) if path.ends_with(".json") else {}
 
 
 ## A separate answer from an earlier version or a failed replacement
@@ -232,23 +298,41 @@ func shown(answered: Dictionary) -> bool:
 	var path: String = answered.path
 	if path.is_empty():
 		return false
+	var release := await _lock("id:" + _id(path))
+	if not release.is_valid():
+		return false
+	var retired := _matches(path, answered.snapshot) and _dismiss(answered)
+	release.call()
+	return retired
+
+
+func _dismiss(answered: Dictionary) -> bool:
+	var path: String = answered.path
 	if path.ends_with(".answer"):
 		var original := path.get_basename() + ".json"
-		if original.get_file() in _files() and not _retire(original):
-			return false
+		if original.get_file() in _files() and not _read(original).is_empty():
+			if _read(original) != answered.original or not _retire(original):
+				return false
 	return _retire(path)
 
 
 func send_waiting() -> void:
 	if address.is_empty():
 		return
-	for path: String in _records():
-		# Recheck after each await. Another delivery may have claimed it.
-		var record := _record(path)
-		if not record.get("ready", false) or path.get_basename().get_file() + ".answer" in _files():
+	var records := _records()
+	for path: String in records:
+		var record: Dictionary = records[path]
+		if not record.get("ready", false):
 			continue
-		var meant := await _deliver(path, record.text)
-		if meant.outcome in [Outcome.BLOCKED, Outcome.REFUSED, Outcome.UNKNOWN]:
+		var release := await _lock("id:" + _id(path))
+		if not release.is_valid():
+			continue
+		var claim := _pending(record.text, false)
+		var meant := {}
+		if _matches(path, record.snapshot) and _write(path, claim):
+			meant = await _deliver(path, record.text, claim)
+		release.call()
+		if meant.get("outcome") in [Outcome.BLOCKED, Outcome.REFUSED, Outcome.UNKNOWN]:
 			answer_ready.emit(meant)
 
 
@@ -288,7 +372,7 @@ func _read(path: String) -> String:
 	if OS.has_feature("web"):
 		var value: Variant = _browser("read", path)
 		return value if value is String else ""
-	return FileAccess.get_file_as_string(path)
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 
 func _remove(path: String) -> bool:
@@ -316,18 +400,34 @@ func _write(path: String, text: String) -> bool:
 
 
 func keep_waiting(text: String, id: String) -> String:
+	var release := await _lock("id:" + id)
+	if not release.is_valid():
+		return ""
+	var path := await _reserve(_pending(text, true), id)
+	release.call()
+	return path
+
+
+func _reserve(record: String, id: String) -> String:
+	var release := await _lock("slots")
+	if not release.is_valid():
+		return ""
+	var path := _insert(record, id)
+	release.call()
+	return path
+
+
+func _insert(record: String, id: String) -> String:
 	if not OS.has_feature("web") and DirAccess.make_dir_recursive_absolute(waiting) != OK:
 		return ""
 	var records := _records()
-	var suffix := "-%s.json" % id
 	for existing: String in records:
-		if existing.ends_with(suffix):
-			var record: Dictionary = records[existing]
-			return existing if record.get("ready", false) and record.text == text else ""
+		if _id(existing) == id:
+			return ""
 	if _waiting_count(records) >= KEPT:
 		return ""
-	var path := waiting.path_join(str(int(Time.get_unix_time_from_system() * 1000)) + suffix)
-	return path if _write(path, _pending(text, true)) else ""
+	var path := waiting.path_join("%d-%s.json" % [int(Time.get_unix_time_from_system() * 1000), id])
+	return path if _write(path, record) else ""
 
 
 func waiting_count() -> int:
