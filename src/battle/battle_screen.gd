@@ -797,12 +797,13 @@ func _keep_marked() -> void:
 			return
 
 
-## A new press while events are played. A finger arrives as a mouse button.
+## A new press while events are played. Touch can also send an emulated mouse press.
 func _is_skip(event: InputEvent) -> bool:
 	return (
 		event.is_action_pressed("interact")
 		or event.is_action_pressed("ui_accept")
 		or event.is_action_pressed("ui_cancel")
+		or (event is InputEventScreenTouch and event.pressed)
 		or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
 	)
 
