@@ -106,7 +106,10 @@ static func answer(status: int, body: String) -> Dictionary:
 		return {"outcome": Outcome.REFUSED, "reply": ""}
 	if status < 200 or status >= 300 or body.to_utf8_buffer().size() > MOST_ANSWER_BYTES:
 		return {"outcome": Outcome.WAITS, "reply": ""}
-	var said: Variant = JSON.parse_string(body)
+	var json := JSON.new()
+	if json.parse(body) != OK:
+		return {"outcome": Outcome.WAITS, "reply": ""}
+	var said: Variant = json.data
 	if not said is Dictionary or not said.get("status") is String:
 		return {"outcome": Outcome.WAITS, "reply": ""}
 	if status == STORED_STATUS and said.status == STORED_WORD:
@@ -147,21 +150,20 @@ func _deliver(path: String, text: String) -> Dictionary:
 	match meant.outcome:
 		Outcome.KEPT:
 			meant["tell"] = SENT
+			DirAccess.remove_absolute(path)
 		Outcome.BLOCKED, Outcome.REFUSED:
 			# Only .json files are posted. Keep the reply with its exact report until shown.
 			meant["text"] = text
 			var saved := path.get_basename() + ".answer"
 			if _write(saved, JSON.stringify(meant)):
 				meant["path"] = saved
+				DirAccess.remove_absolute(path)
 			else:
 				# Leave the original for a retry if the game closes before display.
 				meant["path"] = path
 			meant["tell"] = BLOCKED_TELL if meant.outcome == Outcome.BLOCKED else REFUSED_TELL
 		_:
 			meant["tell"] = NOT_SENT
-			return meant
-	if meant.get("path") != path:
-		DirAccess.remove_absolute(path)
 	return meant
 
 
@@ -174,10 +176,13 @@ func saved_answers() -> Array:
 		if not file.ends_with(".answer"):
 			continue
 		var path := waiting.path_join(file)
-		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(path)) != OK:
+			continue
+		var saved: Variant = json.data
 		if not saved is Dictionary or not saved.get("text") is String or not saved.get("reply") is String:
 			continue
-		if saved.get("outcome") in [Outcome.BLOCKED, Outcome.REFUSED]:
+		if saved.get("outcome") == Outcome.BLOCKED or saved.get("outcome") == Outcome.REFUSED:
 			answers.append({"outcome": int(saved.outcome), "reply": plain(saved.reply), "text": saved.text, "path": path})
 	return answers
 
@@ -202,6 +207,8 @@ func _write(path: String, text: String) -> bool:
 		return false
 	var stored := file.store_string(text)
 	file.close()
+	if not stored:
+		DirAccess.remove_absolute(path)
 	return stored
 
 
@@ -211,7 +218,8 @@ func keep_waiting(text: String, id: String) -> String:
 	var suffix := "-%s.json" % id
 	for name in files:
 		if name.ends_with(suffix):
-			return waiting.path_join(name)
+			var existing := waiting.path_join(name)
+			return existing if _write(existing, text) else ""
 	var path := waiting.path_join(str(int(Time.get_unix_time_from_system() * 1000)) + suffix)
 	if not _write(path, text):
 		return ""

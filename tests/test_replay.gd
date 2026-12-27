@@ -172,6 +172,8 @@ func _test_refused() -> void:
 ## the results with other files in it.
 func _test_hostile() -> void:
 	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path("asking")))
+	var limit := _with(good, "steps", [[1, "size", 1, ReportFormat.LARGEST_WINDOW]])
+	_expect(not ReportFormat.check(JSON.stringify(limit)).has("problem"), "both window size limits are allowed")
 	var refused := {
 		"huge_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(60000, 60000))),
 		"wide_picture": _with(good, "picture", Marshalls.raw_to_base64(_png_header(ReportFormat.LARGEST_WINDOW + 1, 1))),

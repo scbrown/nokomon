@@ -56,6 +56,7 @@ func _run() -> void:
 	await _test_refused_at_the_next_start()
 	await _test_reload_during_send()
 	await _test_late_answers()
+	await _test_reopened_form()
 	await _test_ring_let_go_on_open()
 	await _test_two_thumbs_do_not_open()
 	_main.free()
@@ -706,6 +707,28 @@ func _test_late_answers() -> void:
 		await _settle()
 		_expect(not form.visible, "a shown answer never opens again")
 		_without_address()
+
+
+func _test_reopened_form() -> void:
+	_with_address([], [])
+	var reporter := BugReporter.current
+	var form := reporter.form
+	reporter.sending.post = func(_url: String, _text: String) -> Dictionary:
+		await process_frame
+		return {"status": 413, "body": ""}
+	BugReporter.open_report()
+	form.send_button.pressed.emit()
+	form.close()
+	BugReporter.open_report()
+	form.field.text = "A different report"
+	await _settle()
+	_expect(form.field.visible and form.field.text == "A different report", "a late refusal leaves the new form alone")
+	form.close()
+	await _settle()
+	_expect(form.visible and form.status.text == ReportSending.REFUSED_TELL, "the refusal follows the new form")
+	if form.visible:
+		form.close()
+	_without_address()
 
 
 # --- By touch ---
