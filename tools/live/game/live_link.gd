@@ -105,7 +105,8 @@ func here(file: String) -> String:
 
 func _enter_tree() -> void:
 	_empty_work()
-	_bring_save()
+	if not _private_entry():
+		_bring_save()
 	ears = load(here("live_ears.gd")).new()
 	OS.add_logger(ears)
 	pictures = load(here("live_pictures.gd")).new(self)
@@ -127,7 +128,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	address = _find_address()
-	code = _find_code()
+	code = "" if _private_entry() else _find_code()
 	room = _setting("room")
 
 
@@ -204,6 +205,10 @@ func _on_closed(reason: int, words := "") -> void:
 	is_linked = false
 	_socket = null
 	_waiting.clear()
+	if _private_entry():
+		address = ""
+		panel.note("Private session closed. Start again from the private entry page.")
+		return
 	if reason == WRONG_CODE:
 		_asks_for_code = true
 		panel.ask_for_code()
@@ -421,17 +426,23 @@ func _setting(name: String) -> String:
 	return str(ProjectSettings.get_setting(SETTING % name, ""))
 
 
+func _private_entry() -> bool:
+	return _setting("room").contains(".private-")
+
+
 ## On a page without an address it is the page's own server.
 func _find_address() -> String:
 	var given := _setting("address")
 	if given.is_empty() and OS.has_feature("web"):
+		if _private_entry():
+			return JavaScriptBridge.eval("location.protocol.replace('http', 'ws') + '//' + location.host + location.pathname + 'live'", true)
 		return JavaScriptBridge.eval("location.protocol.replace('http', 'ws') + '//' + location.host + '/live'", true)
 	return given
 
 
 ## By this name a workshop that asks for no code knows the game again. On a page the browser says who it is, with a cookie.
 func _name_of_device() -> String:
-	if OS.has_feature("web"):
+	if _private_entry() or OS.has_feature("web"):
 		return ""
 	var name := str(kept("device", ""))
 	if name.is_empty():

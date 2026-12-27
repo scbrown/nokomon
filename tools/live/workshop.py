@@ -66,6 +66,14 @@ ART_PROPERTIES = {"battle_texture", "battle_idle", "battle_poses", "battle_motio
 LOOKS = {"games", "see", "state", "find", "get", "changes", "listen", "walk", "value"}
 LOCAL = str(ipaddress.IPv4Address(socket.INADDR_LOOPBACK))
 COOKIE = "nokomon_player"
+PRIVATE_DEVICE = "nokomon_private_device"
+TICKET = "nokomon_entry"
+FORM = b"""<!doctype html><meta charset=utf-8><title>Private workshop</title>
+<link rel=icon href="data:,"><form method=post action="/private/reserve">
+<label>Workshop code (leave blank behind the trusted gateway)
+<input type=password name=code autocomplete=off></label>
+<button>Start a private session</button></form>
+<form method=post action="/private/cancel"><button>Cancel pending entry</button></form>"""
 
 
 class Refusal(Exception):
@@ -1174,17 +1182,34 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):
             super().handle_error(request, client_address)
 
-    def page(self, player=1):
+    def page(self, player=1, entry=None):
         """The page of the build with the link added, for one player. The build itself is not changed."""
         html = (self.build / "index.html").read_text(encoding="utf-8")
         if not self.link:
             raise Refusal("tools/live/game/add_to_build.py is not there, so the game cannot be linked")
         # With the code of the checkout, so that a page that is loaded again begins with the open changes.
-        room, page = self.house.room_of(player), self.house.page_of(player)
+        if entry:
+            room, page = entry.room, entry.page
+        else:
+            with self.house.lock:
+                room, page = self.house.room_of(player), self.house.page_of(player)
+                if room.name.startswith("private-"):
+                    raise Refusal("private entry required")
         checkout = room.checkout
         with tempfile.TemporaryDirectory(prefix="nokomon-live-") as folder:
             checkout.copy_of(["src", "project.godot"], folder)  # without what somebody is just writing
             added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", room.base), player=player, room=page)
+        if entry:
+            if not all(added.get(name) for name in self.link.REQUIRED_FILES):
+                raise Refusal("incomplete private build")
+            html = self.link.page(html, list(added), prefix=entry.prefix + "live/", private=True)
+            with self.house.lock:
+                if not self.house._valid(entry):
+                    raise Refusal("private entry unavailable")
+                if not self.house._quiet():
+                    return None  # An ordinary hello is pending. Keep the ticket for a retry.
+                entry.files = added
+            return html
         self.added[player] = added
         return self.link.page(html, list(added), prefix="/live/" if player == 1 else f"/live/{player}/")
 
@@ -1224,7 +1249,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = unquote(urlsplit(self.path).path).lstrip("/")
         if self.headers.get("Upgrade", "").lower() == "websocket":
-            self._game()
+            self._game("/" + path)
+        elif path == "private" or path.startswith("private/"):
+            self._private_get("/" + path)
         elif path in ("", "index.html"):
             self._page()
         elif path.startswith("live/"):
@@ -1232,11 +1259,82 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             added = self.server.added.get(int(player) if player.isdecimal() else 1, {}).get(name)
             self._send(added, "application/octet-stream") if added is not None else self.send_error(404)
         else:
-            file = (self.server.build / path).resolve() if self.server.build else None
-            if not file or not file.is_relative_to(self.server.build) or not file.is_file():
-                self.send_error(404)
+            self._build_file(path)
+
+    def _build_file(self, path):
+        file = (self.server.build / path).resolve() if self.server.build else None
+        if not file or not file.is_relative_to(self.server.build) or not file.is_file():
+            self.send_error(404)
+            return
+        self._send(file.read_bytes(), "application/wasm" if file.suffix == ".wasm" else self.guess_type(file.name))
+
+    def _private_credentials(self):
+        return (self._device(PRIVATE_DEVICE), self._device(TICKET),
+                self.server.asks_no_code(self.client_address))
+
+    def _bound(self):
+        return self.server.house.bound(*self._private_credentials())
+
+    def _unavailable(self):
+        self._send(b"Private entry unavailable.", "text/plain", status=403)
+
+    def _private_get(self, path):
+        if path in ("/private", "/private/"):
+            device = self._device(PRIVATE_DEVICE)
+            if not rooms.DEVICE.fullmatch(device):
+                device = secrets.token_hex(16)
+            cookie = f"{PRIVATE_DEVICE}={device}; Path=/private; SameSite=Strict; HttpOnly"
+            self._send(FORM, "text/html", more=[("Set-Cookie", cookie)])
+            return
+        entry = self._bound()
+        if not entry or not path.startswith(entry.prefix):
+            return self._unavailable()
+        name = path.removeprefix(entry.prefix)
+        if not name:
+            try:
+                html = self.server.page(entry.player, entry)
+            except Exception:
+                self.server.house.cancel(entry)
+                return self._unavailable()
+            if html is None:
+                return self._unavailable()
+            self._send(html.encode(), "text/html; charset=utf-8")
+        elif entry.files and name.startswith("live/"):
+            data = entry.files.get(name.removeprefix("live/"))
+            if data is None:
+                return self._unavailable()
+            self._send(data, "application/octet-stream")
+        elif entry.files and "/" not in name and not name.endswith(".html"):
+            self._build_file(name)
+        else:
+            self._unavailable()
+
+    def _private_post(self, path):
+        self.close_connection = True
+        house = self.server.house
+        try:
+            origin = urlsplit(self.headers.get("Origin", ""))
+            size = int(self.headers.get("Content-Length", "0"))
+            if (origin.scheme not in ("http", "https") or origin.netloc != self.headers.get("Host")
+                    or not 0 <= size <= 512 or not self.server.build):
+                return self._unavailable()
+            if path == "/private/cancel":
+                house.cancel_owned(*self._private_credentials())
+                self._send(b"", status=204)
                 return
-            self._send(file.read_bytes(), "application/wasm" if file.suffix == ".wasm" else self.guess_type(file.name))
+            if path != "/private/reserve":
+                return self._unavailable()
+            code = parse_qs(self.rfile.read(size).decode()).get("code", [""])[0]
+            gateway = self.server.asks_no_code(self.client_address)
+            if (code or not gateway) and not self.server.gate.let_in(code)[0]:
+                return self._unavailable()
+            entry = house.reserve(self._device(PRIVATE_DEVICE), gateway)
+        except Exception:
+            return self._unavailable()
+        if not entry:
+            return self._unavailable()
+        cookie = f"{TICKET}={entry.ticket}; Path=/private; Max-Age={rooms.PRIVATE_SECONDS}; SameSite=Strict; HttpOnly"
+        self._send(b"", status=303, more=[("Location", entry.prefix), ("Set-Cookie", cookie)])
 
     def _page(self):
         if not self.server.build:
@@ -1268,37 +1366,55 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # The player is there only when the game says hello. Whoever only looks at the page makes none.
         return house.next_number(), device if rooms.DEVICE.fullmatch(device) else secrets.token_hex(16)
 
-    def _device(self):
+    def _device(self, wanted=COOKIE):
         """What the page has told this device to remember."""
         try:
-            return next((cookie.value for name, cookie in SimpleCookie(self.headers.get("Cookie", "")).items() if name == COOKIE), "")
+            return next((cookie.value for name, cookie in SimpleCookie(self.headers.get("Cookie", "")).items() if name == wanted), "")
         except CookieError:
             return ""
 
     # --- Games ---
 
-    def _game(self):
+    def _game(self, path):
         origin, key = self.headers.get("Origin"), self.headers.get("Sec-WebSocket-Key")
         # Another page in the same browser must not reach the workshop. A game that is no page sends no origin.
         if not key or origin and urlsplit(origin).netloc != self.headers.get("Host"):
             self.send_error(403)
             return
-        self.send_response(101)
-        self.send_header("Upgrade", "websocket")
-        self.send_header("Connection", "Upgrade")
-        self.send_header("Sec-WebSocket-Accept", sockets.answer_to(key))
-        self.end_headers()
-        self.close_connection = True
+        house = self.server.house
+        private = path == "/private" or path.startswith("/private/")
+        entry = self._bound() if private else None
+        if private and (not origin or not entry or path != entry.prefix + "live"):
+            return self._unavailable()
         line = sockets.Socket(self.connection, self.rfile)
-        self.connection.settimeout(10)
-        game, house = Game(line), self.server.house
+        game = Game(line)
+        if not private:
+            house.arriving(game)
         try:
-            hello = json.loads(line.receive() or "{}").get("hello")
+            self.send_response(101)
+            self.send_header("Upgrade", "websocket")
+            self.send_header("Connection", "Upgrade")
+            self.send_header("Sec-WebSocket-Accept", sockets.answer_to(key))
+            self.end_headers()
+            self.close_connection = True
+            self.connection.settimeout(10)
+            message = json.loads(line.receive() or "{}")
+            hello = message.get("hello") if isinstance(message, dict) else None
             if not isinstance(hello, dict):
                 line.close(4000, "say hello first")
                 return
             code, device = hello.pop("code", ""), hello.pop("device", "")
+            if private:
+                if code or device or not house.admit(entry, game, hello.get("room")):
+                    line.close(4003, "private entry unavailable")
+                    return
+                self._talk(game, entry.room, house.join, hello)
+                return
+            if ".private-" in str(hello.get("room", "")):
+                line.close(4003, "private entry unavailable")
+                return
             if closed := self.server.rooms.room_of_game(code):
+                house.ordinary_joined()
                 game.patience = unseen.PATIENCE
                 self._talk(game, closed, closed.join, hello)
                 return
@@ -1318,14 +1434,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 line.close(rooms.ANOTHER_PAGE, str(player))
                 return
             game.player = player
+            house.ordinary_joined()
             self._talk(game, house.room_of(player), house.join, hello)
         except (ConnectionError, TimeoutError, OSError):
             pass
         except ValueError:
             line.close(1007, "this is no JSON")
         finally:
-            if game.room:
-                game.room.leave(game)
+            try:
+                if game.room:
+                    game.room.leave(game)
+            finally:
+                house.departed(game)
 
     def _talk(self, game, room, join, hello):
         game.room = room
@@ -1350,6 +1470,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # --- Agents ---
 
     def do_POST(self):
+        path = urlsplit(self.path).path
+        if path.startswith("/private/"):
+            return self._private_post(path)
         if self.client_address[0] != LOCAL:
             self.close_connection = True
             self.send_error(404)
@@ -1368,6 +1491,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not 0 <= size <= 1 << 20:
             self.close_connection = True
             self._send(b'{"ok": false, "why": "too large"}', status=413)
+            return
+        if path == "/agent/idle" and door is self.server.house:
+            self.close_connection = True
+            self._send(json.dumps({"idle": door.idle()}).encode())
             return
         answer = None
         try:

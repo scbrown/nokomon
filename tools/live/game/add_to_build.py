@@ -29,6 +29,12 @@ SOURCES = "live_sources.zip"
 CLASSES = "live_classes.txt"
 OVERRIDE = "override.cfg"
 LINK = "live_link.gd"
+# The glob in files() cannot tell us when a script loaded by LiveLink or its panel is missing.
+REQUIRED_FILES = (
+    OVERRIDE, SOURCES, LINK, "live_ears.gd", "live_pictures.gd", "live_scripts.gd",
+    "live_looks.gd", "live_places.gd", "live_hands.gd", "live_sounds.gd",
+    "live_speech.gd", "talk_panel.gd", "live_field.gd",
+)
 # Where the live game keeps its own save, beside the one of the ordinary game.
 USER_FOLDER = "Nokomon live"
 
@@ -58,13 +64,16 @@ def autoloads(project=PROJECT):
 def override(project=PROJECT, code="", address="", commit="", folder="/", player=1, room=""):
     """The settings that add the link. It has to come before the autoloads of the game, so those
     are taken away and added again after it. Each player has a save of their own."""
+    save = USER_FOLDER + (f" {player}" if player != 1 else "")
+    if ".private-" in room:
+        save = USER_FOLDER + " " + room
     own = autoloads(project)
     lines = ["[autoload]", *(f"{name}=null" for name, _ in own)]
     lines.append(f"LiveLink={json.dumps('*' + folder + LINK)}")
     lines += [f"{name}={value}" for name, value in own]
     lines += [
         "[live]", *(f"{name}={json.dumps(value)}" for name, value in (("address", address), ("code", code), ("commit", commit), ("room", room))),
-        "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(USER_FOLDER + (f' {player}' if player != 1 else ''))}",
+        "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(save)}",
         "[audio]", "driver/enable_input=true",
         # So that an error says where in the game it came from.
         "[debug]", "settings/gdscript/always_track_call_stacks=true",
@@ -82,14 +91,25 @@ def files(project=PROJECT, code="", address="", commit="", folder="/", player=1,
     return added
 
 
-def page(index_html, names, prefix="/"):
+def page(index_html, names, prefix="/", private=False):
     """The index.html of the build, but the engine also gets the files with these names, which the
     server has under `prefix`."""
     start = "const engine = new Engine(GODOT_CONFIG);"
     if index_html.count(start) != 1:
         raise ValueError("this page does not start the engine as expected")
-    added = "".join(f"\nengine.preloadFile({json.dumps(prefix + name)}, {json.dumps('/' + name)});" for name in names)
-    return index_html.replace(start, start + added)
+    loads = [f"engine.preloadFile({json.dumps(prefix + name)}, {json.dumps('/' + name)})" for name in names]
+    if private:
+        # Keep the browser's existing user filesystem out of this game. Wait for every
+        # overlay (especially override.cfg) before letting Godot start.
+        added = """
+const readyPrivate = Promise.all([
+%s
+]);
+const startPrivate = engine.startGame.bind(engine);
+engine.startGame = (...args) => readyPrivate.then(() => startPrivate(...args));
+""" % ",\n".join(loads)
+        return index_html.replace(start, "GODOT_CONFIG.persistentPaths = [];\n" + start + added)
+    return index_html.replace(start, start + "".join(f"\n{load};" for load in loads))
 
 
 def beside(folder, **settings):

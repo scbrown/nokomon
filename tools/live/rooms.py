@@ -7,6 +7,7 @@ Every player has the same rights in the room where they are.
 A workshop that asks for no code tells its players apart by their devices: each has a name that nobody sees, 32
 random letters, and whoever comes with a new one is a new player.
 """
+from dataclasses import dataclass
 import json
 import re
 import secrets
@@ -24,6 +25,30 @@ NEW_PLAYERS, NEW_SECONDS = 20, 3600  # So many come in without a code in that ti
 NOBODY = "Nobody is here to change the game right now. I have written it down as wish {}, with the picture. You will hear what became of it."
 
 
+PRIVATE_SECONDS = 120
+
+
+@dataclass
+class Entry:
+    device: str
+    ticket: str
+    expires: float
+    player: int
+    name: str
+    gateway: bool
+    generation: int
+    room: object = None
+    files: dict | None = None
+
+    @property
+    def page(self):
+        return f"{self.player}.{self.name}"
+
+    @property
+    def prefix(self):
+        return f"/private/{self.generation}/"
+
+
 class House:
     """All rooms and players of one workshop."""
 
@@ -36,6 +61,10 @@ class House:
         self.no_code = False
         self._came = []  # when the last new players came without a code
         self.lock = threading.RLock()
+        self._connections = set()  # From upgrade through leave, including the wait for hello.
+        self._entry = None
+        self._expiry = None
+        self._building = False
         self._list = home.home / "players.json"
         self.players = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else [self._new(1, code, HOME, asked=True)]
         self.players[0]["code"] = code
@@ -45,6 +74,9 @@ class House:
         home.house = self
         folder = home.home / "rooms"
         for name in sorted(path.name for path in folder.iterdir()) if folder.is_dir() else ():
+            # One unclaimed checkout can be waiting for a first hello across restarts.
+            if name.startswith("private-") and not any(p["room"] == name for p in self.players):
+                continue
             try:
                 self._open(name)
             except Exception as error:  # The others can be used all the same.
@@ -71,15 +103,17 @@ class House:
 
     def player_of(self, known):
         """The number of the player whom a device means by its name or by a number, or None."""
-        return next((player["player"] for player in self.players if known and (known == str(player["player"]) or known in player.get("devices", ()))), None)
+        return next((player["player"] for player in self.players if not player.get("private") and known
+                     and (known == str(player["player"]) or known in player.get("devices", ()))), None)
 
     def next_number(self):
         """Who the next new device will be."""
         return 1 if self.players[0].get("free") else 1 + max(player["player"] for player in self.players)
 
     def is_full(self):
-        self._came = [at for at in self._came if time.monotonic() - at < NEW_SECONDS]
-        return len(self._came) >= NEW_PLAYERS
+        with self.lock:
+            self._came = [at for at in self._came if time.monotonic() - at < NEW_SECONDS]
+            return len(self._came) >= NEW_PLAYERS
 
     def come(self, device, page):
         """The number of the player who comes without a code. `page` is what the page was made for."""
@@ -134,6 +168,115 @@ class House:
 
     def games_of(self, number):
         return [game for room in list(self.rooms.values()) for game in list(room.games.values()) if game.player == number]
+
+    # --- Private first entry ---
+
+    def _quiet(self):
+        return (self.rooms.get(HOME) is self.home and not self._connections
+                and all(getattr(room, "games", None) == {} for room in self.rooms.values()))
+
+    def idle(self):
+        """Local observation only. An expired entry never counts, even before the next request."""
+        with self.lock:
+            return (not self._building and self._quiet()
+                    and (self._entry is None or time.monotonic() >= self._entry.expires))
+
+    def arriving(self, game):
+        with self.lock:
+            self._connections.add(game)
+
+    def ordinary_joined(self):
+        with self.lock:
+            self.cancel(self._entry)
+
+    def departed(self, game):
+        with self.lock:
+            self._connections.discard(game)
+
+    def reserve(self, device, gateway):
+        with self.lock:
+            if not DEVICE.fullmatch(device) or not self.idle() or self.is_full():
+                return None
+            number = 1 + max(p["player"] for p in self.players)
+            # Reuse only the unclaimed checkout. It is never exposed to commands until hello.
+            name = f"private-{1 + sum(bool(p.get('private')) for p in self.players)}"
+            if name in self.rooms:
+                return None
+            entry = Entry(device, secrets.token_hex(32), time.monotonic() + PRIVATE_SECONDS,
+                          number, name, gateway, time.time_ns())
+            self.cancel(self._entry)
+            self._entry = entry
+            self._expiry = threading.Timer(PRIVATE_SECONDS, self.cancel, (entry,))
+            self._expiry.daemon = True
+            self._expiry.start()
+            self._building = True
+        try:
+            room = self.home.another(name)
+            if room is self.home or room.name != name or room.games != {}:
+                raise self.refusal("private room unavailable")
+            # A restart can leave the previous build's worktree at the same path.
+            if room.checkout.head != room.base or room.checkout.dirty():
+                raise self.refusal("private checkout unavailable")
+            room.house = self
+            entry.room = room
+        finally:
+            with self.lock:
+                self._building = False
+                if entry.room is None:
+                    self.cancel(entry)
+        with self.lock:
+            return entry if self._valid(entry) else None
+
+    def _valid(self, entry):
+        if entry is None or entry is not self._entry:
+            return False
+        if (time.monotonic() >= entry.expires or self.is_full()
+                or entry.player != 1 + max(p["player"] for p in self.players)):
+            self.cancel(entry)
+            return False
+        return entry.room is not None and entry.room.name == entry.name
+
+    def _owned_entry(self, device, ticket, gateway):
+        entry = self._entry
+        if entry and device == entry.device and ticket == entry.ticket and gateway == entry.gateway:
+            return entry
+        return None
+
+    def bound(self, device, ticket, gateway):
+        with self.lock:
+            entry = self._owned_entry(device, ticket, gateway)
+            return entry if self._quiet() and self._valid(entry) else None
+
+    def cancel_owned(self, device, ticket, gateway):
+        # Pending upgrades block access, but the owner can still revoke the ticket.
+        with self.lock:
+            self.cancel(self._owned_entry(device, ticket, gateway))
+
+    def cancel(self, entry):
+        with self.lock:
+            if entry is not None and self._entry is entry:
+                self._expiry.cancel()
+                self._expiry = None
+                self._entry = None
+
+    def admit(self, entry, game, page):
+        with self.lock:
+            if not self._quiet() or not self._valid(entry) or page != entry.page or not entry.files:
+                return False
+            self.cancel(entry)
+            player = self._new(entry.player, None, entry.name, asked=True)
+            player["private"] = True
+            self.players.append(player)
+            try:
+                self._write()
+            except Exception:
+                self.players.pop()
+                raise
+            self._came.append(time.monotonic())
+            self.rooms[entry.name] = entry.room
+            self._connections.add(game)
+            game.player = entry.player
+            return True
 
     # --- Games ---
 
@@ -259,6 +402,8 @@ class House:
     def _move(self, number, name, words):
         with self.lock:
             player = self.player(number)
+            if player.get("private"):
+                raise self.refusal("a private session stays in its own room")
             player["asked"] = True
             if player["room"] == name:
                 self._write()
