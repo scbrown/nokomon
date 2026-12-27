@@ -69,6 +69,7 @@ func _test_a_friend() -> void:
 	_expect(moss.feet().distance_to(familiar.position) > 50.0, "and the familiar does not hide it")
 	_expect(_treats() == treats, "nothing is lost if the game is closed now")
 	await _until_asked()
+	await _key(KEY_BACKSPACE)
 	await _type("Fern")
 	await _key(KEY_ENTER)
 	_expect(_treats() == treats - 1, "one treat is eaten")

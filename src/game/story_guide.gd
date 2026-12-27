@@ -109,13 +109,27 @@ const FRIEND_LINES: Dictionary[StringName, String] = {
 
 
 ## What to do next, for a player who stands at `place`.
-static func line(party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF) -> String:
+## Pause can also check the selected spawn against the creatures in the world.
+static func line(
+	party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF, can_battle := Callable()
+) -> String:
 	var present := step(party, world_state, place)
 	var text := LINES[present]
 	if _finds_farm_friend(present, world_state, place):
 		text = FRIEND_LINES[FarmsLayout.FRIEND]
 	elif present == MORE_FRIENDS:
-		text = FRIEND_LINES.get(next_friend(world_state).creature, text)
+		var friend := next_friend(world_state)
+		if can_battle.is_valid():
+			var species := ContentCatalog.creature(friend.creature)
+			if not can_battle.call(friend):
+				return "Practice in Fernwood while %s rests." % species.species_name
+			if species.recruitment != null:
+				match species.recruitment.kind:
+					RecruitmentCondition.Kind.CALM_THEN_TREAT:
+						return "Tire %s %s, then offer it a treat." % [species.species_name, friend.whereabouts]
+					RecruitmentCondition.Kind.TREAT:
+						return "Offer a treat to %s %s." % [species.species_name, friend.whereabouts]
+		text = FRIEND_LINES.get(friend.creature, text)
 	return text.replace("{name}", WaterDecision.familiar_name(world_state))
 
 

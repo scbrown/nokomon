@@ -21,6 +21,7 @@ func _run() -> void:
 	await _test_win_to_evolution()
 	await _test_decline_then_accept()
 	await _test_befriending()
+	await _test_name_after_replacement()
 	await _test_long_news()
 	await _test_no_progress_without_a_win()
 	_folder = null
@@ -162,6 +163,43 @@ func _test_befriending() -> void:
 	_same(moss.equipped_moves[3], &"moss_poultice", "the new Instinct is ready")
 	_same(_saved().party[0].equipped_moves[3], &"moss_poultice", "and saved")
 	_reset()
+
+
+func _test_name_after_replacement() -> void:
+	await _start()
+	var lead := _main.session.party[0]
+	lead.experience = 1619  # One point short of learning Swarm Descent.
+	_main.world.start_encounter(_main.world.creature_named("Mossling"))
+	await _choose("Offer Food")
+	await _main.battle.hidden
+	await process_frame
+	_press(KEY_F)
+	_press(KEY_F)
+	await process_frame
+	await _pick(2)
+	_same(lead.equipped_moves[1], &"swarm_descent", "replaced Locust Rasp")
+	_expect(_main.dialogue._entry.visible, "the recruit's name follows the move choice")
+	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
+	await _name_key(KEY_F, "f")
+	_expect(_main.dialogue._entry.visible, "the recruit is still being named")
+	_same(_main.dialogue._entry.text, "Mossling", "continuing after a move keeps the suggested name")
+	await _name_key(KEY_ENTER)
+	_expect(not _main.dialogue._entry.visible, "Enter finishes naming")
+	_same(_saved().party[1].nickname, "Mossling", "Enter keeps the suggestion")
+	_reset()
+
+
+func _name_key(code: Key, letter := "") -> void:
+	# Send a printable key through Input so the focused LineEdit receives text.
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.unicode = letter.unicode_at(0) if pressed and not letter.is_empty() else 0
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await process_frame
+	await process_frame
 
 
 ## With a full party the rows stand side by side, and two new moves at once are long.

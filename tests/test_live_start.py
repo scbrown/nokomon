@@ -363,6 +363,49 @@ class KeepForEverybody(SmallProject):
             raise keeping.NoAccount("nobody is logged in")
         return nobody
 
+    @contextlib.contextmanager
+    def local_keep(self):
+        publish = mock.Mock(return_value="https://example.com/pull/1")
+        self.open_room(open_pull_request=publish)
+        self.do("set", file="puddle", property="attack", value="14")
+        with mock.patch.object(keeping, "_gh") as gh, mock.patch.object(Checkout, "git", autospec=True, side_effect=Checkout.git) as calls:
+            yield publish
+        publish.assert_not_called()
+        gh.assert_not_called()
+        for call in calls.call_args_list:
+            self.assertFalse({"fetch", "push"} & set(call.args[1:]), call)
+
+    def test_file_only_even_when_signed_in(self):
+        with self.local_keep() as publish:
+            told = commands.parse("keep", ["1", "--file-only"])
+            self.assertEqual(commands.schema(commands.COMMANDS["keep"])["properties"]["file-only"]["type"], "boolean")
+            kept = self.do("keep", **told).data["keep"]
+        self.assertEqual(kept["state"], "done", kept)
+        self.assertNotIn("pull_request", kept)
+        other = self.work / "other"
+        git(self.work, "clone", "--quiet", str(self.work / "origin.git"), str(other))
+        git(other, "am", "--quiet", kept["file"])
+        self.assertIn("attack = 14", (other / "src/data/creatures/puddle.tres").read_text())
+        self.assertIn("Nearest tests", Path(kept["file"]).with_suffix(".md").read_text())
+        change, = self.do("changes").data["changes"]
+        self.assertEqual((change["state"], change["kept_in"]), ("kept", kept["file"]))
+        self.assertTrue(self.room.changes[0]["only_file"])
+        self.assertEqual(self.do("keep", changes=[1]).data["keep"]["pull_request"], publish.return_value)
+        publish.assert_called_once()
+        self.assertIn("kept", str(self.refused("undo", change=1)))
+
+    def test_file_only_can_be_undone(self):
+        with self.local_keep():
+            self.assertEqual(self.do("keep", **{"file-only": True}).data["keep"]["state"], "done")
+        self.do("undo", change=1)
+        self.assertIn("attack = 10", (self.room.checkout.folder / "src/data/creatures/puddle.tres").read_text())
+
+    def test_file_only_write_failure_leaves_change_open(self):
+        with self.local_keep(), mock.patch.object(keeping, "write_patch", side_effect=OSError("disk full")):
+            kept = self.do("keep", **{"file-only": True}).data["keep"]
+        self.assertEqual((kept["state"], kept["why"]), ("failed", "disk full"))
+        self.assertEqual(self.room.changes[0]["state"], "open")
+
     def test_a_file_that_anybody_can_take_over(self):
         self.open_room(open_pull_request=self.without_account())
         path = self.room.checkout.folder / "art/pxl/creatures/puddle.pxl"

@@ -99,6 +99,7 @@ func _ready() -> void:
 	pause.setup(session, world)
 	world.add_features(session, dialogue)
 	BugReporter.describe = _describe_for_report
+	BugReporter.can_show_answer = _can_show_answer
 	BugReporter.touch_pause = touch_controls.button_rect.bind(&"pause")
 	BugReporter.on_touch_control = touch_controls.is_on_control
 	battle._chosen.connect(BugReporter.note_battle)
@@ -435,6 +436,10 @@ func _describe_for_report() -> Dictionary:
 		"place": {"region": String(ExplorationWorld.REGION_ID), "position": [at.x, at.y], "screen": _screen_for_report()},
 		"now": now,
 	}
+
+
+func _can_show_answer() -> bool:
+	return world.player.input_enabled and not pause.visible and not _is_covered()
 
 
 func _screen_for_report() -> String:

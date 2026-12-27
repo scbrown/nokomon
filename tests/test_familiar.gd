@@ -58,6 +58,8 @@ func _opening() -> void:
 	# At first it takes no confirming key, see tests/test_reader_pace.gd.
 	await create_timer(HeldKeys.SETTLE_SECONDS + 0.1).timeout
 	_expect(not FileAccess.file_exists(_path), "nothing is saved before it has a name")
+	await _press(KEY_D, "d")
+	_expect(naming._name == "Wick", "walking right after the train keeps Wick")
 	await _press(KEY_TAB)
 	await _press(KEY_BACKSPACE)
 	_expect(not main.inventory.visible, "the satchel stays closed")

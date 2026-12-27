@@ -163,18 +163,11 @@ func ask(question: String, suggestion: String) -> String:
 	_speaker.hide()
 	_message.text = question
 	Sound.speak(&"")
-	_hint.show_prompt(
-		"TYPE, OR PICK LETTERS    {ui_accept}  DONE",
-		"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE",
-		"TAP THE LETTERS, THEN DONE"
-	)
 	_entry.text = suggestion
 	_settling = HeldKeys.SETTLE_SECONDS
 	_entry.show()
 	_board.open()
-	_entry.grab_focus()
-	_entry.edit()
-	_entry.select_all()
+	_board.suggest(_hint)
 	await _answered
 	var answer := _entry.text.strip_edges()
 	_entry.hide()
@@ -311,9 +304,11 @@ func _input(event: InputEvent) -> void:
 		(_options.get_child(index) as Button).grab_focus()
 
 
-## Every key writes, apart from these. A gamepad moves on the board of letters.
+## The board handles the suggestion and gamepad. Once editing, the line takes text.
 func _input_while_typing(event: InputEvent) -> void:
 	if _board.handle(event):
+		if _entry.editable:
+			_settling = 0.0
 		get_viewport().set_input_as_handled()
 		return
 	var is_done := event.is_action_pressed("ui_text_submit")

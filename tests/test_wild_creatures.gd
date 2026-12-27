@@ -41,6 +41,10 @@ func _run() -> void:
 	await _start()
 	_test_after_restart()
 	main.free()
+	_path = _folder.get_current_dir().path_join("guide.json")
+	await _start()
+	await _test_next_friend()
+	main.free()
 	_folder = null
 	print("wild creatures: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -237,14 +241,7 @@ func _test_approach_and_befriend() -> void:
 	_expect(main.session.party.size() == 2, "Mossling joins")
 	_expect(main.progress.visible, "the battle is summed up")
 	_expect(SaveStore.new(_path).load_save().world.get_fact(&"befriended_mossling") == true, "its leaving is saved with the new friend")
-	for press in 20:
-		if main.world.player.input_enabled:
-			break
-		# F goes on, ENTER accepts the name of the new friend or a choice, after a pause.
-		if main.dialogue.visible:
-			await _seconds(HeldKeys.SETTLE_SECONDS + 0.05)
-		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
-	_expect(main.world.player.input_enabled, "the player may walk again")
+	await _finish_join()
 	_expect(mossling.is_away, "and Mossling has left its place")
 	main.world.place_player(Vector2(1500, 480))
 	mossling.away_seconds = 0.1
@@ -299,6 +296,114 @@ func _test_levels_and_successors() -> void:
 
 func _same_level(creature: VisibleCreature, level: int, moment: String) -> void:
 	_expect(creature.level == level, "%s has level %d, not %d, %s" % [creature.name, level, creature.level, moment])
+
+
+## A loss to the visitor in the rain must not put the clearing's friend on hold.
+func _test_next_friend() -> void:
+	seed(39)
+	var session := main.session
+	session.party.clear()
+	for species: StringName in [&"mossling", &"cindervole", &"brackenewt", &"gloamoth"]:
+		session.party.append(CreatureInstance.new(ContentCatalog.creature(species), 3))
+		if species != &"brackenewt":
+			session.world_state.set_fact(ContentCatalog.spawn(species).fact(), true)
+	session.world_state.set_fact(&"brackenewt_joined", true)
+	session.world_state.set_fact(&"adaptation_glow", true)
+	# At dusk and in rain the farm creatures leave home for bed or shelter.
+	_homes_count = false
+	session.clock.day = 1
+	session.clock.seconds = 450
+	session.clock.turned.emit()
+	wild.set_physics_process(false)
+	wild._physics_process(1.0)
+	var visitor := _creature("MossbarrowRain")
+	var friend := _creature("Srmimilghel")
+	_expect(visitor.can_battle() and friend.can_battle(), "both are here in the rain")
+	_expect(StoryGuide.next_friend(session.world_state) == friend.spawn, "the clearing is next")
+	session.world_state.set_fact(&"befriended_cindervole", false)
+	main.pause.open()
+	_expect(main.pause._hint.text.contains("Cindervole west of the pool"), "the name follows the selected spawn")
+	main.pause._resume()
+	session.world_state.set_fact(&"befriended_cindervole", true)
+	_expect_hint(false, "before either battle")
+	visitor.level = 9
+	var biscuits := session.inventory.find_entry(&"moss_biscuit")
+	biscuits.quantity = 6
+	for creature in [visitor, friend]:
+		main.world.place_player(creature.feet())
+		# Leave just enough fighters to lose after two refusals or one attack.
+		for index in session.party.size():
+			session.party[index].current_hp = 1 if index == 0 or (creature == visitor and index == 1) else 0
+		creature.start_encounter()
+		if creature == visitor:
+			main.battle.state.active(1).current_hp = 34
+			for left in [5, 4]:
+				await _until(func() -> bool: return main.battle.menu.get_child_count() > 0, 15, "another turn")
+				if main.battle.state.needs_replacement():
+					main.battle._chosen.emit(BattleAction.switch_to(1))
+				await _choose("Offer Food")
+				await _until(func() -> bool: return main.battle._sign.text.contains("GO ON"), 5, "refusal")
+				_expect(biscuits.quantity == left, "a refusal leaves %d biscuits" % left)
+				await _press(KEY_F)
+		while main.battle.visible:
+			if main.battle.menu.get_child_count() > 0:
+				main.battle._chosen.emit(main.battle.state.available_actions(0)[0])
+			await process_frame
+		while main.dialogue.visible:
+			await _press(KEY_F)
+		_expect(not session.needs_care() and main.world.is_safe_ground(main.world.player.position), "healed at the clinic")
+		_expect(creature.is_tired(), "the loser wakes far enough away for the wild creature to return")
+		_expect_hint(creature == friend, "clinic after meeting " + creature.name)
+		main.world.place_player(creature.feet())
+		_expect_hint(creature == friend, "return to " + creature.name)
+		main.pause.open()
+		wild._physics_process(60.0)
+		main.pause._resume()
+		_expect(creature.behavior_rules.tired_seconds == 54.0, "Pause freezes rest")
+		# Small, exactly representable steps to reach the two sides of the boundary.
+		for tick in 53 * 64:
+			wild._physics_process(1.0 / 64)
+		_expect(not creature.can_battle(), "still resting at 53 seconds")
+		_expect_hint(creature == friend, "53 seconds after " + creature.name)
+		for tick in 64:
+			wild._physics_process(1.0 / 64)
+		_expect(creature.can_battle(), "ready at 54 seconds")
+		_expect_hint(false, "54 seconds after " + creature.name)
+	main.world.meet(friend)
+	main.battle.state.active(1).current_hp = 1
+	await _choose("Offer Food")
+	await main.battle.hidden
+	await _settle()
+	_expect(session.party.size() == 5 and session.party.back().definition.id == friend.spawn.creature, "the fifth friend joins")
+	_expect(main.progress.visible and biscuits.quantity == 3, "one biscuit wins a friend and the party earns EXP")
+	await _finish_join()
+	_expect(session.world_state.get_fact(friend.spawn.fact()), "back with five friends")
+	main.pause.open()
+	_expect(main.pause._hint.text == StoryGuide.LINES[StoryGuide.PRACTICE], "now practice")
+	main.pause._resume()
+	_homes_count = true
+
+
+func _finish_join() -> void:
+	for press in 20:
+		if main.world.player.input_enabled:
+			break
+		# F goes on, ENTER accepts the name of the new friend or a choice, after a pause.
+		if main.dialogue.visible:
+			await _seconds(HeldKeys.SETTLE_SECONDS + 0.05)
+		await _press(KEY_ENTER if main.dialogue.visible else KEY_F)
+	_expect(main.world.player.input_enabled, "the player may walk again")
+
+
+func _expect_hint(resting: bool, where: String) -> void:
+	main.pause.open()
+	var hint := main.pause._hint.text
+	main.pause._resume()
+	_expect(hint.contains("Srmimilghel") and not hint.contains("Mossbarrow"), "%s names the right friend: %s" % [where, hint])
+	if resting:
+		_expect(hint.contains("Practice") and hint.contains("rests") and not hint.contains("treat"), "%s suggests practice: %s" % [where, hint])
+	else:
+		_expect(hint.contains("Tire") and hint.contains("in the clearing") and hint.contains("offer it a treat"), "%s explains how to make a friend: %s" % [where, hint])
 
 
 func _expect_rest(reason: String) -> void:

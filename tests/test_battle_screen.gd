@@ -38,6 +38,12 @@ func _run() -> void:
 		_creature(&"mirewarden", 7), _creature(&"lambcap", 7), _creature(&"kilnvole", 7),
 	])
 	await _test_hurry()
+	Engine.time_scale = 1.0
+	root.min_size = Vector2i.ZERO
+	for size in [Vector2i(844, 390), Vector2i(390, 844)]:
+		root.size = size
+		await process_frame
+		await _test_settling()
 	_main.free()
 	print("battle screen: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -277,6 +283,45 @@ func _test_hurry() -> void:
 	_expect(seconds[1] < seconds[0] * 0.6, "holding the key hurries: %s" % [seconds])
 
 
+## A tap to hurry the last line must not choose the command that appears under it.
+func _test_settling() -> void:
+	var results: Array[StringName] = []
+	_start(func() -> void: results.append(await _main.world.start_encounter(_main.world.creature_named("Mossling"))))
+	while _screen.menu.get_child_count() == 0:
+		if _screen._message.visible:
+			_touch(Vector2(root.size) * 0.8, true)
+			_touch(Vector2(root.size) * 0.8, false)
+		for frame in 6:
+			await process_frame
+	await _tap("Withdraw")
+	if not _ids().has("Withdraw"):
+		_expect(false, "%s: rapid taps withdrew during settling" % root.size)
+		await _until_over()
+		return
+
+	var at := _button_center("Withdraw")
+	_expect(_screen._settling > 0.0, "press before the menu settles")
+	_touch(at, true)
+	await _until_menu()
+	_touch(at, false)
+	await process_frame
+	if not _ids().has("Withdraw"):
+		_expect(false, "%s: releasing after settling withdrew" % root.size)
+		await _until_over()
+		return
+
+	await _tap("Techniques")
+	_expect(_ids().has("Back"), "a fresh tap opens techniques")
+	await _key(KEY_ESCAPE)
+	await _click("Techniques")
+	_expect(_ids().has("Back"), "a click opens techniques")
+	await _pad(JOY_BUTTON_B)
+	_expect(_focused() == "Techniques", "the pad returns to commands")
+	await _tap("Withdraw")
+	await _until_over()
+	_expect(results == ([&"withdrawn"] as Array[StringName]), "a fresh tap withdraws once")
+
+
 # --- What the screen shows ---
 
 
@@ -404,25 +449,34 @@ func _stick(value: float) -> void:
 
 
 func _click(id: String) -> void:
-	var at := _button(id).get_global_transform_with_canvas() * (_button(id).size / 2)
+	var at := _button_center(id)
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
-		event.position = root.get_final_transform() * at
+		event.position = at
 		event.global_position = event.position
 		Input.parse_input_event(event)
 		await process_frame
 
 
+func _button_center(id: String) -> Vector2:
+	var button := _button(id)
+	return root.get_final_transform() * button.get_global_transform_with_canvas() * (button.size / 2)
+
+
 func _tap(id: String) -> void:
-	var at := _button(id).get_global_transform_with_canvas() * (_button(id).size / 2)
+	var at := _button_center(id)
 	for pressed in [true, false]:
-		var event := InputEventScreenTouch.new()
-		event.pressed = pressed
-		event.position = root.get_final_transform() * at
-		Input.parse_input_event(event)
+		_touch(at, pressed)
 		await process_frame
+
+
+func _touch(at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.pressed = pressed
+	event.position = at
+	Input.parse_input_event(event)
 
 
 func _expect(condition: bool, label: String) -> void:

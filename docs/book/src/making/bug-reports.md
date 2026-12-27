@@ -95,12 +95,42 @@ The game reads the answer, at most 4096 bytes of JSON, as plain text and never a
 | 201 `{"status": "received"}`, also for a repeat of an `id` that is stored | "Thank you, it is written down." | stored by the page |
 | 200 `{"status": "blocked", "reply": "..."}` | the reply in full, *Send without the Words* beside *Back to the Game* | nothing was stored; sent again only without the words, with a new `id` |
 | 400, 411, 413, 415 `{"error": "..."}` | that the page does not take it, and *Save as a File* | never sent again |
-| any other pair: 409, 429, 503 `{"error": "..."}`, a redirect, no answer, `received` with another status than 201, `blocked` with another than 200, a body that cannot be understood | that it goes at the next start | waits in the browser, at most five, and goes at the next start |
+| 409, 429, 503 | that it goes at the next start if queued | tries again with the same `id` if the game can record the temporary failure |
+| interrupted request, redirect, missing or unrecognized answer | delivery is uncertain, with *Save as a File* | never retried automatically |
 
-These are the answers of the receiving side, in one place; `ReportSending` names the same pairs.
+Before each POST the game marks the report as in flight in the page’s local storage and reserves
+room for a reply. If storage is unavailable or five reports are already waiting, including those
+on their way, the game offers a file without sending the new report.
 
-A report that waited gets its answer at that next start, and the player sees a blocked reply or
-the offer of the file then, in the same window.
+Tabs share the outbox. Each send holds a Web Lock for that report until the request
+finishes. A second tab skips a busy report. It can dismiss an answer only if the saved
+record still matches the one it showed. A separate lock protects the five-slot count.
+If Web Locks are unavailable, the game offers a file and leaves saved reports alone.
+
+An interruption could hide a refusal. A repeated ID prevents a duplicate of a stored report,
+but it cannot tell the game whether the page blocked the words. The game offers the original
+as a file on restart, including for old reports without a delivery state. Safe automatic recovery
+would need a way to check the result by ID alone. The page provides no such check.
+
+If the player has closed the form, a thank-you opens nothing. Other answers wait until the
+player can walk in the world again, after any battle, talk or name entry. A blocked reply or
+refusal replaces the in-flight record in one write. If replacement fails, the game tries to
+save the answer separately. That answer takes precedence over the original until shown.
+If all writes fail, only this session can show the reply. When storage returns the original
+may still appear as an uncertain delivery. If cleanup fails a notice may appear again.
+Clearing site data clears waiting reports and replies.
+
+To check a Web export on loopback, use a fresh browser profile and a local test receiver.
+Use synthetic words only. Hold a POST open and reload as soon as it arrives. Check for a file
+offer and no second POST. Repeat with blocked and refused answers, denying writes and removals
+after the POST and restoring access on reload. Deny just the separate answer write or just
+replacement and check that the exact reply survives a reload, then disappears after it is
+shown. Deny storage before sending and check for a file offer without a POST.
+
+In two tabs, start the same waiting report together. Hold the single POST open while
+the second tab reads the file offer. Return a blocked reply before dismissing that old
+offer. Reload and check that the exact reply remains and no POST follows. Repeat with
+Web Locks disabled and check that neither sending nor dismissal changes the outbox.
 
 ## Replay
 
@@ -110,7 +140,8 @@ tools/replay/nokomon-replay report.json out --window
 ```
 
 See `tools/replay/README.md`. The replay checks the report as data from outside (`ReportFormat.check`:
-type, size and known IDs; the picture's size from its PNG header before it is unpacked, at most 4096 ×
+type, size and known IDs, including whole sides of 1 to 16384 pixels for the first window and every
+resize step; the picture's size from its PNG header before it is unpacked, at most 4096 ×
 4096 pixels; ticks of at most a year, and steps at most a day of play after the start; nothing in it is
 loaded as code, a path or a resource). Letters in it that would steer a terminal are written as escapes
 such as `\u001b`, and of the files in the folder for the results only its own are replaced. It says whether its
