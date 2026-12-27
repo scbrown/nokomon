@@ -120,7 +120,11 @@ Origin and cookies. Use HTTPS.
 
 The room starts at the build revision. A successful hello counts against the usual new-player
 limit and retains the room and its changes. Abandoned entries leave no player and reuse at most
-one unclaimed checkout. Private play uses an in-memory browser save without importing an old one.
+one unclaimed checkout. If that checkout has local changes or points to another revision, private
+entry stays unavailable until the checkout is clean and matches the build. The workshop leaves
+the files alone. A missing link script also cancels admission before the game starts.
+
+Private play uses an in-memory browser save without importing an old one.
 Closing the game loses that save. There is no reconnect or move to a shared room. Other players can
 still join normally after admission. This separates games within one trusted workshop process.
 It provides neither exclusive use of the server nor isolation from workshop agents or other scripts

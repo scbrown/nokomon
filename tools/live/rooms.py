@@ -74,7 +74,7 @@ class House:
         home.house = self
         folder = home.home / "rooms"
         for name in sorted(path.name for path in folder.iterdir()) if folder.is_dir() else ():
-            # One pristine checkout can be waiting for a first hello across restarts.
+            # One unclaimed checkout can be waiting for a first hello across restarts.
             if name.startswith("private-") and not any(p["room"] == name for p in self.players):
                 continue
             try:
@@ -212,6 +212,9 @@ class House:
             room = self.home.another(name)
             if room is self.home or room.name != name or room.games != {}:
                 raise self.refusal("private room unavailable")
+            # A restart can leave the previous build's worktree at the same path.
+            if room.checkout.head != room.base or room.checkout.dirty():
+                raise self.refusal("private checkout unavailable")
             room.house = self
             entry.room = room
         finally:

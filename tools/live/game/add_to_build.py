@@ -29,6 +29,12 @@ SOURCES = "live_sources.zip"
 CLASSES = "live_classes.txt"
 OVERRIDE = "override.cfg"
 LINK = "live_link.gd"
+# The glob in files() cannot tell us when a script loaded by LiveLink or its panel is missing.
+REQUIRED_FILES = (
+    OVERRIDE, SOURCES, LINK, "live_ears.gd", "live_pictures.gd", "live_scripts.gd",
+    "live_looks.gd", "live_places.gd", "live_hands.gd", "live_sounds.gd",
+    "live_speech.gd", "talk_panel.gd", "live_field.gd",
+)
 # Where the live game keeps its own save, beside the one of the ordinary game.
 USER_FOLDER = "Nokomon live"
 

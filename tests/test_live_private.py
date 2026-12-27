@@ -1,4 +1,4 @@
-"""Synthetic workshop requests. No listener, browser, checkout or running game."""
+"""Synthetic workshop requests. No listener, browser or running game."""
 import io
 import json
 from pathlib import Path
@@ -10,6 +10,8 @@ from unittest.mock import Mock, patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/live"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "live"))
+from stand_ins import git
 import workshop
 import rooms
 
@@ -43,6 +45,8 @@ class PrivateEntry(unittest.TestCase):
     def allocate(self, name):
         room = Mock(games={})
         room.name = name
+        room.base = room.checkout.head = "base"
+        room.checkout.dirty.return_value = []
         room.checkout.git.return_value = "base"
 
         def copy(paths, folder):
@@ -263,6 +267,63 @@ class PrivateEntry(unittest.TestCase):
         self.assertEqual(len(self.house.players), 1)
         self.assertEqual(list(self.house.rooms), ["home"])
         self.assertFalse(self.house._came)
+
+    def test_abandoned_checkout_after_restart(self):
+        project = self.server.build / "project"
+        for folder in ("scripts", "src"):
+            (project / folder).mkdir(parents=True)
+            (project / folder / "example.gd").write_text("extends Node")
+        settings = project / "project.godot"
+        settings.write_text('\n[autoload]\nFirst="*res://src/example.gd"\n')
+        git(project, "init", "--quiet", "--initial-branch", "main")
+        git(project, "add", ".")
+        git(project, "commit", "-qm", "first build")
+
+        def restart():
+            home = workshop.make_room(self.server.build / "house", project)
+            self.house = self.server.house = rooms.House(home, "1234", workshop.Answer, workshop.Refusal)
+            self.house.no_code = True
+            self.server.gate = workshop.Gate("1234", self.house.codes)
+
+        restart()
+        self.reserve()
+        checkout = self.house._entry.room.checkout
+        self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        restart()
+        self.assertEqual(self.request(self.reserve())[0], 200)
+        self.assertEqual(self.request("/private/cancel", b"")[0], 204)
+        settings.write_text('\n[autoload]\nSecond="*res://src/example.gd"\n')
+        git(project, "commit", "-qam", "second build")
+        restart()
+        self.assertNotEqual(checkout.head, self.house.home.base)
+        self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        self.assertTrue(self.house.idle())
+        self.assertFalse(self.house._list.exists())
+
+    def test_dirty_unclaimed_checkout_is_preserved(self):
+        room = self.allocate("private-1")
+        room.checkout.dirty.return_value = ["project.godot"]
+        self.home.another.side_effect = lambda name: room
+        self.request("/private/")
+        self.assertEqual(self.request("/private/reserve", b"")[0], 403)
+        room.checkout.copy_of.assert_not_called()
+        self.assertTrue(self.house.idle())
+
+    def test_missing_link_helper_releases_reservation(self):
+        prefix = self.reserve()
+        link = self.server.link
+        overlay = self.server.build / "overlay"
+        overlay.mkdir()
+        for script in link.HERE.glob("*.gd"):
+            if script.name != "live_ears.gd":
+                (overlay / script.name).write_bytes(script.read_bytes())
+        with patch.object(link, "HERE", overlay):
+            status, body, _ = self.request(prefix)
+        self.assertEqual(status, 403)
+        self.assertNotIn(b"Engine", body)
+        self.assertTrue(self.house.idle())
+        self.assertEqual(self.request(prefix + "live/override.cfg")[0], 403)
+        self.assertFalse(self.house._list.exists())
 
     def test_incomplete_overlay_cannot_start_engine(self):
         prefix = self.reserve()
