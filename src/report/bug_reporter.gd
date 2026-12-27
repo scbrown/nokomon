@@ -368,7 +368,7 @@ func _send(text: String, id: String) -> void:
 	form.tell("Sending...")
 	var generation := _form_generation
 	var told: Dictionary = await sending.send(text, id)
-	var needs_answer := told.get("outcome") in [
+	var needs_answer: bool = told.get("outcome") in [
 		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED,
 		ReportSending.Outcome.UNKNOWN, ReportSending.Outcome.UNSENT,
 	]

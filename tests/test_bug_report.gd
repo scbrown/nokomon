@@ -911,7 +911,7 @@ func _test_send_outcomes() -> void:
 				_expect(form.field.visible and form.field.text == "A different report" and form.status.text.is_empty(), label + " leaves the new form alone")
 				form.close()
 				await _settle()
-			var expected := state == "open" or status in [200, 413, 0]
+			var expected: bool = state == "open" or status in [200, 413, 0]
 			_expect(form.visible == expected and (not expected or form.status.text == messages[status]), label + " shows the expected response")
 			if form.visible:
 				form.close()
