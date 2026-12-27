@@ -236,8 +236,9 @@ func _test_names() -> void:
 	await _key(KEY_ENTER)
 	_expect(_main.dialogue._entry.text == "Moss" and _main.dialogue.visible, "nor does one press too many: %s" % _main.dialogue._entry.text)
 	await _wait(0.5)
+	await _key(KEY_BACKSPACE)
 	await _key(KEY_F, "f")
-	_expect(_main.dialogue._entry.text == "f", "after a moment F is a letter: %s" % _main.dialogue._entry.text)
+	_expect(_main.dialogue._entry.text == "f", "after editing starts F is a letter: %s" % _main.dialogue._entry.text)
 	await _key(KEY_ENTER)
 	_expect(not _main.dialogue.visible, "and Enter is done")
 
@@ -248,8 +249,9 @@ func _test_names() -> void:
 	await _key(KEY_ENTER)
 	_expect(naming.visible and naming._name == "Wick", "the same for the familiar: %s" % naming._name)
 	await _wait(0.5)
+	await _key(KEY_BACKSPACE)
 	await _key(KEY_F, "f")
-	_expect(naming._name.to_lower() == "f", "after a moment F is a letter there, too: %s" % naming._name)
+	_expect(naming._name.to_lower() == "f", "after editing starts F is a letter there, too: %s" % naming._name)
 	await _key(KEY_ENTER)
 	naming.queue_free()
 

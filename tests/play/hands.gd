@@ -124,6 +124,8 @@ func press(key: Key, letter := 0) -> void:
 
 
 func type(text: String) -> void:
+	if screen() in [&"naming", &"asking"]:
+		await press(KEY_BACKSPACE)
 	for letter in text:
 		await press(OS.find_keycode_from_string(letter.to_upper()), letter.unicode_at(0))
 

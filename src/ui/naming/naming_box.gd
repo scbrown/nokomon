@@ -6,8 +6,8 @@ extends Control
 ##
 ## Names can be typed, or put together from the letters on the screen with the
 ## arrow keys, a gamepad, the mouse or touch. The suggestion is replaced by the
-## first letter. While the box is open nothing else gets a key; the caller keeps
-## the player from walking.
+## first picked letter or cleared with Backspace before typing.
+## While the box is open the caller keeps the player from walking.
 
 signal _answered(given: String)
 
@@ -17,12 +17,9 @@ const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ'"
 const KEY_SIZE := Vector2(80, 60)
 const KEY_SIZE_UPRIGHT := Vector2(64, 72)
 const STICK_THRESHOLD := 0.5
-const HINTS: Array[String] = [
-	"TYPE, OR PICK LETTERS WITH THE ARROWS AND {ui_accept}",
-	"{move}  MOVE    {ui_accept}  PICK    {ui_cancel}  DELETE    {pause}  DONE",
-	"TAP THE LETTERS, THEN DONE",
-]
 
+var _suggestion := ""
+var _erase: Button
 var _name := ""
 ## The suggestion still stands and the next letter replaces it.
 var _untouched := false
@@ -31,6 +28,7 @@ var _portrait: TextureRect
 var _portrait_frame: PanelContainer
 var _field: Label
 var _hint: PromptLabel
+var _warning := ""
 var _letters: Array[Button] = []
 var _done: Button
 ## Which way the stick was last pushed.
@@ -53,7 +51,8 @@ func ask(question: String, suggestion := "", portrait: Texture2D = null) -> Stri
 	_question.text = question
 	InventoryScreen.set_picture(_portrait, portrait)
 	_portrait_frame.visible = portrait != null
-	_name = suggestion.left(MAX_LENGTH)
+	_suggestion = suggestion.left(MAX_LENGTH)
+	_name = _suggestion
 	_untouched = not _name.is_empty()
 	_stick = _stick_direction()
 	_settling = HeldKeys.SETTLE_SECONDS
@@ -86,8 +85,14 @@ func _type(text: String) -> void:
 
 
 func _delete() -> void:
-	_name = "" if _untouched else _name.left(-1)
-	_untouched = false
+	if _name.is_empty() and not _suggestion.is_empty():
+		_name = _suggestion
+		_untouched = true
+		_done.grab_focus()
+	else:
+		_name = "" if _untouched else _name.left(-1)
+		_untouched = false
+		_settling = 0.0
 	_show_name()
 
 
@@ -101,15 +106,27 @@ func _finish() -> void:
 
 func _show_name(warning := "") -> void:
 	_field.text = _name if _untouched or _name.length() >= MAX_LENGTH else _name + "_"
-	if warning.is_empty():
-		_hint.show_prompt(HINTS[0], HINTS[1], HINTS[2])
-	else:
-		_hint.show_text(warning)
-	_hint.theme_type_variation = &"BrassLabel" if warning.is_empty() else &"Label"
+	var restore := _name.is_empty() and not _suggestion.is_empty()
+	_erase.text = "Restore" if restore else "Delete"
+	_warning = warning
+	_update_hint()
 	# Capitals only where a word starts, as names are written.
 	var capital := _untouched or _name.is_empty() or _name[-1] in " -"
 	for index in _letters.size():
 		_letters[index].text = LETTERS[index] if capital else LETTERS[index].to_lower()
+
+
+func _update_hint() -> void:
+	_hint.theme_type_variation = &"BrassLabel" if _warning.is_empty() else &"Label"
+	if not _warning.is_empty():
+		_hint.show_text(_warning)
+		return
+	var pick := ""
+	if _erase.has_focus():
+		pick = _erase.text.to_upper()
+	elif not _done.has_focus():
+		pick = "PICK"
+	NamingBoard.show_name_hint(_hint, _untouched, _name.is_empty() and not _suggestion.is_empty(), pick)
 
 
 ## Handled before anything else in the game sees it, so that F types a letter
@@ -150,7 +167,8 @@ func _on_key(event: InputEventKey) -> void:
 		KEY_DOWN:
 			_move_focus(Vector2i.DOWN)
 		KEY_BACKSPACE, KEY_DELETE:
-			_delete()
+			if not event.echo or (not _untouched and not _name.is_empty()):
+				_delete()
 		KEY_ENTER, KEY_KP_ENTER:
 			# The key that closed a talk may still be held down.
 			if not event.echo:
@@ -158,7 +176,7 @@ func _on_key(event: InputEventKey) -> void:
 		_:
 			var shortcut := event.meta_pressed or (event.ctrl_pressed and not event.alt_pressed)
 			if event.unicode > 32 and event.unicode != 127 or event.unicode == KEY_SPACE:
-				if not event.echo and not shortcut:
+				if not _untouched and not event.echo and not shortcut:
 					_type(String.chr(event.unicode))
 					# Enter then finishes, also after a walk through the letters.
 					_done.grab_focus()
@@ -266,7 +284,8 @@ func _build_interface() -> void:
 	row.add_theme_constant_override("separation", 8)
 	column.add_child(row)
 	_add_button(row, "Space").pressed.connect(_type.bind(" "))
-	_add_button(row, "Delete").pressed.connect(_delete)
+	_erase = _add_button(row, "Delete")
+	_erase.pressed.connect(_delete)
 	_done = _add_button(row, "Done")
 	_done.pressed.connect(_finish)
 	for button: Button in row.get_children():
@@ -289,6 +308,7 @@ func _add_label(parent: Control, look: StringName) -> PromptLabel:
 
 func _add_button(parent: Control, text: String) -> Button:
 	var button := Button.new()
+	button.focus_entered.connect(_update_hint)
 	button.text = text
 	button.custom_minimum_size = KEY_SIZE
 	button.theme_type_variation = &"ChoiceButton"

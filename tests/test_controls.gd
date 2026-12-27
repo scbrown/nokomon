@@ -73,7 +73,7 @@ func _play_with_keys() -> void:
 	for line in OPENING:
 		await _key(KEY_F)
 	_expect(_naming() != null, "keys: the familiar is named")
-	_expect_text(_naming()._hint, "TYPE, OR PICK LETTERS WITH THE ARROWS AND ENTER")
+	_expect_text(_naming()._hint, "BACKSPACE  EDIT    ENTER  KEEP NAME")
 	await _settle_name()
 	await _key(KEY_ENTER)
 	for line in AFTER_NAME:
