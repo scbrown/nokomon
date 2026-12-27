@@ -101,7 +101,7 @@ func show_answer(outcome: ReportSending.Outcome, words: String) -> void:
 		without_words_button.hide()
 		save_button.show()
 		save_button.disabled = false
-		tell(ReportSending.REFUSED_TELL)
+		tell(ReportSending.UNCERTAIN if outcome == ReportSending.Outcome.UNKNOWN else ReportSending.REFUSED_TELL)
 		save_button.grab_focus()
 
 

@@ -369,7 +369,7 @@ func _send(text: String, id: String) -> void:
 	var generation := _form_generation
 	var told: Dictionary = await sending.send(text, id)
 	if generation != _form_generation or not form.visible:
-		if told.get("outcome") in [ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED]:
+		if told.get("outcome") in [ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED, ReportSending.Outcome.UNKNOWN]:
 			_queue_answer(told)
 		return
 	form.send_button.disabled = false
@@ -377,7 +377,7 @@ func _send(text: String, id: String) -> void:
 	match told.get("outcome"):
 		ReportSending.Outcome.KEPT:
 			form.show_kept()
-		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED:
+		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED, ReportSending.Outcome.UNKNOWN:
 			form.show_answer(told.outcome, told.reply)
 			sending.shown(told)
 		_:

@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_waiting_reports()
 	await _test_capacity()
 	await _test_terminal_storage_failures()
+	await _test_legacy_reports()
 	await _test_unavailable_storage()
 	_test_answers()
 	await _test_answers_when_sent()
@@ -63,6 +64,7 @@ func _run() -> void:
 	await _test_ring_let_go_on_open()
 	await _test_two_thumbs_do_not_open()
 	_main.free()
+	await _settle()
 	_folder = null
 	print("bug report: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -202,10 +204,12 @@ func _test_capacity() -> void:
 
 
 class FaultyStorage extends ReportSending:
-	var fail_write := false
+	var fault := ""
 
 	func _write(path: String, text: String) -> bool:
-		if fail_write and path.ends_with(".answer"):
+		if fault == "all" or (fault == "answer" and path.ends_with(".answer")):
+			return false
+		if fault == "replace" and path.ends_with(".json"):
 			return false
 		return super(path, text)
 
@@ -215,24 +219,58 @@ class FaultyStorage extends ReportSending:
 
 func _test_terminal_storage_failures() -> void:
 	for status in [200, 413]:
-		for fail_write in [false, true]:
-			var name := "fault-%d-%s" % [status, fail_write]
+		for fault in ["answer", "replace", "all"]:
+			var name := "fault-%d-%s" % [status, fault]
 			var sending := FaultyStorage.new()
 			root.add_child(sending)
 			sending.waiting = _folder.get_current_dir().path_join(name)
-			sending.fail_write = fail_write
 			sending.address = "https://play.example.org/reports"
 			sending.post = func(_url: String, _text: String) -> Dictionary:
+				sending.fault = fault
 				return {"status": status, "body": JSON.stringify({"status": "blocked", "reply": REPLY})}
 			var result := await sending.send("synthetic words", "first")
 			_expect(result.text == "synthetic words", "answer still available in memory")
+			if fault == "all":
+				_expect(not sending.shown(result), "failed dismissal is observable")
+				_expect(result.get("persisted") == false, "a session-only answer is observable")
+			sending.post = Callable()
 			sending.free()
 			var requests := []
 			var next := _sending_with([], requests, name)
 			await next.send_waiting()
 			_expect(requests.is_empty(), "%s never retries terminal words after restart" % name)
-			_expect(next.saved_answers().size() == int(not fail_write), "restore only a saved answer")
+			var restored := next.saved_answers()
+			_expect(restored.size() == 1, "recover exactly one record after " + name)
+			if restored.size() == 1:
+				var record: Dictionary = restored[0]
+				_expect(record.text == result.text, "recover the original for saving")
+				if fault != "all":
+					_expect(record.outcome == result.outcome and record.reply == result.reply, "recover the exact answer")
+				_expect(next.shown(record), "dismiss after storage returns")
+				await next.send_waiting()
+				_expect(next.saved_answers().is_empty() and requests.is_empty(), "dismissed once without replay")
 			next.free()
+
+
+func _test_legacy_reports() -> void:
+	var requests := []
+	var sending := _sending_with([], requests, "legacy")
+	DirAccess.make_dir_recursive_absolute(sending.waiting)
+	var text := '{"words":"synthetic"}'
+	var path := sending.waiting.path_join("old")
+	sending._write(path + ".json", text)
+	await sending.send_waiting()
+	var held := sending.saved_answers()
+	_expect(requests.is_empty() and held.size() == 1 and held[0].text == text, "old reports are ambiguous")
+	var reply := {"outcome": ReportSending.Outcome.BLOCKED, "text": text, "reply": REPLY}
+	sending._write(path + ".answer", JSON.stringify(reply))
+	await sending.send_waiting()
+	var answers := sending.saved_answers()
+	_expect(requests.is_empty() and answers.size() == 1 and answers[0].reply == REPLY, "the answer wins")
+	if answers.size() == 1:
+		sending.shown(answers[0])
+		_expect(sending.saved_answers().is_empty(), "both old records retired together")
+	sending.free()
 
 
 func _test_unavailable_storage() -> void:
@@ -245,14 +283,13 @@ func _test_unavailable_storage() -> void:
 	sending.free()
 
 
-## A report that was stored but whose answer was lost waits and goes again; the page answers a
-## repeat of a stored id with 201 received too, and that lets the report go.
+## A temporary refusal permits a repeat with the same ID.
 func _test_a_repeat_lets_the_report_go() -> void:
 	var requests := []
-	var answers := [{"status": 201, "body": ""}, {"status": 201, "body": KEPT_ANSWER}]
+	var answers := [{"status": 503, "body": ""}, {"status": 201, "body": KEPT_ANSWER}]
 	var sending := _sending_with(answers, requests, "repeat")
 	var told: Dictionary = await sending.send('{"a":1}', "eeeeeeee")
-	_expect(told.outcome == ReportSending.Outcome.WAITS and told.tell == ReportSending.NOT_SENT, "a 201 with an empty body is not confirmed: %s" % [told])
+	_expect(told.outcome == ReportSending.Outcome.WAITS and told.tell == ReportSending.NOT_SENT, "a temporary refusal may retry: %s" % [told])
 	_expect(sending.waiting_count() == 1, "and the report waits")
 	await sending.send_waiting()
 	_expect(requests.size() == 2 and requests[1][1] == requests[0][1], "the same report goes again: %d" % requests.size())
@@ -509,16 +546,18 @@ func _test_answers_when_sent() -> void:
 	_expect(told.outcome == ReportSending.Outcome.BLOCKED and told.reply == REPLY, "blocked: the reply comes back: %s" % [told])
 	_expect(told.tell != ReportSending.SENT, "and no thank-you")
 	_expect(sending.waiting_count() == 0, "nothing waits: the same words would be blocked again")
+	sending.shown(told)
 	for status: int in [400, 411, 413, 415]:
 		answers.append({"status": status, "body": ""})
 		told = await sending.send('{"a":1}', "bbbbbbbb")
 		_expect(told.outcome == ReportSending.Outcome.REFUSED and told.tell == ReportSending.REFUSED_TELL, "%d: the player is offered the file: %s" % [status, told.tell])
 		_expect(sending.waiting_count() == 0, "%d: it does not wait" % status)
-	for status: int in [409, 429, 503, 0]:
+		sending.shown(told)
+	for status: int in [409, 429, 503, 503]:
 		answers.append({"status": status, "body": ""})
-		told = await sending.send('{"a":1}', "c%07d" % status)
+		told = await sending.send('{"a":1}', "c%07d" % requests.size())
 		_expect(told.outcome == ReportSending.Outcome.WAITS and told.tell == ReportSending.NOT_SENT, "%d: it waits" % status)
-	_expect(sending.waiting_count() == 4, "409, 429, 503 and no answer wait: %d" % sending.waiting_count())
+	_expect(sending.waiting_count() == 4, "temporary responses wait: %d" % sending.waiting_count())
 	# At the next start: one is kept, one blocked, one never taken, one waits on.
 	requests.clear()
 	answers.append_array([
@@ -715,9 +754,11 @@ func _test_reload_during_send() -> void:
 	var text := '{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
 	first.send(text, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 	await next.send_waiting()
-	_expect(requests == [[next.address, text]], "a restart during the request finds the exact report")
+	_expect(requests.is_empty(), "a restart during POST cannot safely resend")
+	var held := next.saved_answers()
+	_expect(held.size() == 1 and held[0].text == text, "interrupted report available for saving")
 	await _settle()
-	_expect(next.waiting_count() == 0, "a confirmed retry is gone")
+
 	first.free()
 	next.free()
 
@@ -744,15 +785,13 @@ func _test_late_answers() -> void:
 		await _settle()
 		_expect(not form.visible, "a late answer leaves a talk alone")
 		_expect(sending.waiting_count() == int(status == 0), "only an unanswered report waits")
-		_expect(reporter._answers.size() == int(status in [200, 413]), "only a refusal or reply needs a window")
+		_expect(reporter._answers.size() == int(status != 201), "only a thank-you needs no window")
 		reporter._answers.clear()
 		sending.post = func(_url: String, text: String) -> Dictionary:
 			requests.append(text)
 			return {"status": 201, "body": KEPT_ANSWER}
 		await reporter.send_waiting()
-		_expect(requests.size() == (2 if status == 0 else 1), "only an unanswered report goes again")
-		if requests.size() == 2:
-			_expect(requests[0] == requests[1], "the same report goes with the same id")
+		_expect(requests.size() == 1, "no automatic replay after a lost or terminal answer")
 		_expect(not form.visible, "a restored reply leaves a talk alone")
 		_main.dialogue._close()
 		_main.battle.show()
@@ -766,7 +805,7 @@ func _test_late_answers() -> void:
 		_expect(not form.visible, "no answer over a name")
 		name_field.free()
 		await _settle()
-		_expect(form.visible == (status in [200, 413]), "only a reply or refusal opens in the world")
+		_expect(form.visible == (status != 201), "a reply or file offer opens in the world")
 		if form.visible:
 			_expect(reporter._last_text == requests[0], "the original report is offered")
 			if status == 200:

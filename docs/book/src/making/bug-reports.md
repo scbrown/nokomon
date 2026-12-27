@@ -95,28 +95,32 @@ The game reads the answer, at most 4096 bytes of JSON, as plain text and never a
 | 201 `{"status": "received"}`, also for a repeat of an `id` that is stored | "Thank you, it is written down." | stored by the page |
 | 200 `{"status": "blocked", "reply": "..."}` | the reply in full, *Send without the Words* beside *Back to the Game* | nothing was stored; sent again only without the words, with a new `id` |
 | 400, 411, 413, 415 `{"error": "..."}` | that the page does not take it, and *Save as a File* | never sent again |
-| any other pair: 409, 429, 503 `{"error": "..."}`, a redirect, no answer, `received` with another status than 201, `blocked` with another than 200, a body that cannot be understood | that it goes at the next start | waits in the browser, at most five, and goes at the next start |
+| 409, 429, 503 | that it goes at the next start if queued | tries again with the same `id` if the game can record the temporary failure |
+| interrupted request, redirect, missing or unrecognized answer | delivery is uncertain, with *Save as a File* | never retried automatically |
 
-These are the answers of the receiving side, in one place; `ReportSending` names the same pairs.
+Before each POST the game marks the report as in flight in the page’s local storage and reserves
+room for a reply. If storage is unavailable or five reports are already waiting, including those
+on their way, the game offers a file without sending the new report.
 
-Before sending, the game writes the report to the page’s local storage. If storage is unavailable
-or five reports are already waiting, including any on their way, the game leaves them alone and
-offers to save the new report as a file. If the page closes mid-send, the game
-tries the same report with the same `id` at the next start. The page counts it once. A definite
-answer takes it out of the waiting list.
+An interruption could hide a refusal. A repeated ID prevents a duplicate of a stored report,
+but it cannot tell the game whether the page blocked the words. The game offers the original
+as a file on restart, including for old reports without a delivery state. Safe automatic recovery
+would need a way to check the result by ID alone. The page provides no such check.
 
-If the player has closed the form, a thank-you opens nothing. A blocked reply or an offer to save
-the file stays in the browser with the original report until shown, even across a restart. The
-window opens once the player can walk in the world again, after any battle, talk or name entry.
-The same goes for replies to reports sent at startup. The game removes the report from the
-retry queue before saving the reply. If there is no room for the reply, it can only be shown
-during this session. Clearing site data also clears waiting reports and replies.
+If the player has closed the form, a thank-you opens nothing. Other answers wait until the
+player can walk in the world again, after any battle, talk or name entry. A blocked reply or
+refusal replaces the in-flight record in one write. If replacement fails, the game tries to
+save the answer separately. That answer takes precedence over the original until shown.
+If all writes fail, only this session can show the reply. When storage returns the original
+may still appear as an uncertain delivery. If cleanup fails a notice may appear again.
+Clearing site data clears waiting reports and replies.
 
-To check reloads, serve a Web export on loopback with a fresh browser profile and a local
-test receiver. Send only synthetic words. Hold the first POST open and reload as soon as
-it arrives. Check that the second POST has the identical body and ID. Answer it with
-`201 {"status":"received"}`, reload again and check that no third request arrives.
-Deny site storage, try a new report and check that the game offers a file without a POST.
+To check a Web export on loopback, use a fresh browser profile and a local test receiver.
+Use synthetic words only. Hold a POST open and reload as soon as it arrives. Check for a file
+offer and no second POST. Repeat with blocked and refused answers, denying writes and removals
+after the POST and restoring access on reload. Deny just the separate answer write or just
+replacement and check that the exact reply survives a reload, then disappears after it is
+shown. Deny storage before sending and check for a file offer without a POST.
 
 ## Replay
 
