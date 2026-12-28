@@ -61,9 +61,15 @@ class Rooms:
         self.folder, self.left = self.home.home / FOLDER, self.home.home / LEFT
         self.lock = threading.RLock()  # Rooms come and go one after the other.
         self.rooms = {}
+        self.replays = set()  # Count temporary rooms without exposing a door or checkout.
         for folder in sorted(self.folder.iterdir()) if self.folder.is_dir() else ():
             try:
-                self._take_up(folder, json.loads((folder / "room.json").read_text(encoding="utf-8")))
+                about = json.loads((folder / "room.json").read_text(encoding="utf-8"))
+                if about.get("temporary"):
+                    # A replay interrupted by shutdown must never reopen as an ordinary room.
+                    self._remove(folder, about["branch"])
+                else:
+                    self._take_up(folder, about)
             except Exception as error:  # The others can be used all the same.
                 print(f"the room {folder.name} cannot be opened: {error}", file=sys.stderr)
         self._throw_old_away()
@@ -137,7 +143,8 @@ class Rooms:
         room.unseen = unseen.Unseen(room, self)
         if self.port:
             (folder / "port").write_text(f"{self.port}\n")
-        self.rooms[room.name] = room
+        if not about.get("temporary"):
+            self.rooms[room.name] = room
         return room
 
     def _next_name(self):
@@ -147,7 +154,7 @@ class Rooms:
         self.last = 1 + max([getattr(self, "last", 0), *numbers])
         return f"try-{self.last}"
 
-    def _open_one(self, source, whose):
+    def _open_one(self, source, whose, *, temporary=False):
         name = self._next_name()
         folder = self.folder / name
         folder.mkdir(parents=True, mode=0o700)
@@ -156,6 +163,8 @@ class Rooms:
                 begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
             about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
+            if temporary:
+                about["temporary"] = True
             for file, data in (("changes.json", changes), ("room.json", about)):
                 (folder / file).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
             return self._take_up(folder, about)
@@ -173,26 +182,32 @@ class Rooms:
             raise self.refusal("no such report here")
         file = source.wishes.report_of(said).resolve()
         with self.lock:
-            if len(self.rooms) >= MOST_ROOMS:
+            if file in self.replays:
+                raise self.refusal("this report is already replaying")
+            if len(self.rooms) + len(self.replays) >= MOST_ROOMS:
                 raise self.refusal("close a room first")
-            room = self._open_one(source, "")
+            room = self._open_one(source, "", temporary=True)
+            self.replays.add(file)
         try:
             with room.unseen.lock:
-                self.line.take(room.unseen)
+                self.line.take(room.unseen, seconds=20)
                 try:
                     folder = room.home.resolve()
                     if not reports.run(source.godot, file, folder):
                         raise self.refusal("the report could not be replayed")
                     out = file.parent / "results"
-                    shutil.rmtree(out, ignore_errors=True)
-                    (folder / "results").rename(out)
+                    out.mkdir(mode=0o700, exist_ok=True)
+                    for result in (folder / "results").iterdir():
+                        result.replace(out / result.name)
                     return self.answer("report replayed", results=str(out), report=str(file))
                 finally:
                     self.line.leave(room.unseen)
         except (OSError, subprocess.TimeoutExpired):
             raise self.refusal("the report could not be replayed") from None
         finally:
-            self._close_one(room)
+            with self.lock:
+                self.replays.remove(file)
+                self._remove(room.home, room.about["branch"])
 
     def do_open(self, told, by):
         source, count = self.named(told["from"]) if "from" in told else by.room if by else self.home, told.get("count", 1)
@@ -202,7 +217,7 @@ class Rooms:
         if wants_game:
             unseen.check(self.linux_build, self.refusal)
         with self.lock:
-            if len(self.rooms) + count > MOST_ROOMS:
+            if len(self.rooms) + len(self.replays) + count > MOST_ROOMS:
                 raise self.refusal(f"{len(self.rooms)} rooms are open, and more than {MOST_ROOMS} cannot be. Close some first")
             begun, opened = time.monotonic(), []
             try:

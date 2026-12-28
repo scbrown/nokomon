@@ -23,7 +23,7 @@ def run(godot, file, folder, *, check=False):
     with tempfile.TemporaryFile(dir=folder) as log:
         result = subprocess.run([REPLAY, file, out, *(["--check-only"] if check else [])],
                                 cwd=folder, env=env, stdin=subprocess.DEVNULL, stdout=log,
-                                stderr=subprocess.DEVNULL, timeout=25 if check else 120)
+                                stderr=subprocess.DEVNULL, timeout=25 if check else 100)
         if result.returncode:
             return False
         log.seek(0)

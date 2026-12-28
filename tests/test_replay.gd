@@ -150,6 +150,13 @@ func _test_old_save_replays() -> void:
 
 func _test_refused() -> void:
 	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path("asking")))
+	var output := []
+	var check := [ProjectSettings.globalize_path("res://" + REPLAY), "--check-only", _path("asking"), _out("check")]
+	_expect(OS.execute("bash", check, output, true) == 0 and "".join(output).contains("Report accepted."), "check accepts a report")
+	_expect(not FileAccess.file_exists(_out("check").path_join("summary.txt")), "a check never plays the report")
+	check[2] = _path("broken")
+	_write("broken", "{")
+	_expect(OS.execute("bash", check) == 2, "a check refuses malformed JSON")
 	var bad := {
 		"broken": "{\"format\": \"nokomon-report\", ",
 		"huge": JSON.stringify(_with(good, "words", "x".repeat(ReportFormat.MOST_BYTES + 10))),

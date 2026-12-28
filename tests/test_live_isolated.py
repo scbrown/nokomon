@@ -116,7 +116,9 @@ class ClosedToEachOther(RoomsCase):
             if check:
                 return file.read_text() == text
             self.assertEqual(file.read_text(), text)
-            self.assertIn(folder, [one.home for one in self.rooms.rooms.values()])
+            self.assertEqual(folder.parent, self.rooms.folder)
+            self.assertNotIn(folder.name, self.rooms.rooms)
+            self.assertIn(file, self.rooms.replays)
             self.assertEqual(len(self.rooms.line.taken), 1)
             (folder / "results").mkdir()
             (folder / "results/summary.txt").write_text("replayed")
@@ -131,6 +133,9 @@ class ClosedToEachOther(RoomsCase):
             submit("é" * (1024 * 1024 + 1), -7)
             run.assert_not_called()
             submit("{", -7)
+            with mock.patch.object(room.wishes, "_write", side_effect=OSError):
+                submit(text, -7)
+            self.assertFalse(list(room.home.rglob("report.json")))
             self.assertFalse(room.said)
             submit(text, 7)
             self.assertIsNone(self.do("listen", room=other.name, wait=0).data["said"])
@@ -141,6 +146,7 @@ class ClosedToEachOther(RoomsCase):
             self.assertEqual(file.read_text(), text)
             self.assertEqual(file.stat().st_mode & 0o777, 0o600)
             self.assertNotIn("/undo", room.wishes._list.read_text())
+            self.assertEqual(room._from_chat("replay 1", game), ("/replay is for agents", False))
             self.refused("no such report", "replay", room=other.name, report=heard["wish"])
             with mock.patch.object(isolated, "MOST_ROOMS", 0):
                 self.refused("close a room", "replay", room=room.name, report=heard["wish"])
@@ -148,6 +154,12 @@ class ClosedToEachOther(RoomsCase):
             self.assertEqual((Path(result.data["results"]) / "summary.txt").read_text(), "replayed")
             self.assertFalse(self.rooms.rooms)
             self.assertFalse(self.rooms.line.taken)
+            run.side_effect = subprocess.TimeoutExpired("replay", 100)
+            self.refused("could not be replayed", "replay", room=room.name, report=heard["wish"])
+            self.assertFalse(self.rooms.replays)
+            self.assertFalse(self.rooms.line.taken)
+            self.assertFalse(list(self.rooms.folder.iterdir()))
+            self.assertEqual(file.read_text(), text)
 
     def test_transfer_stays_in_one_room(self):
         one, two = self.opened(2)

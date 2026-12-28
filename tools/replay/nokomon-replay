@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replays a bug report that the game made. See tools/replay/README.md.
 #
-# Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]
+# Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]
 #   GODOT=/path/to/godot tools/replay/nokomon-replay report.json
 #
 # Without OUT_FOLDER the results go beside the report, into REPORT-replay/.
@@ -23,7 +23,7 @@ for word in "$@"; do
 	esac
 done
 if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 ]]; then
-	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]" >&2
+	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]" >&2
 	exit 2
 fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

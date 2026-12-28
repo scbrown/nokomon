@@ -94,6 +94,7 @@ Not live: a new version of the engine, project settings, the shape of the save.
 | `undo [N]`, `changes` | all changes of the last wish back, or the one with this number; the list, by wish |
 | `keep [N...]`, `drop` | see below |
 | `pack NAME [--by WHO] [--about WORDS] [--only N...]` | the place of the file, see [Packs](#packs-changes-that-others-can-play) |
+| `replay NUMBER --room ROOM` | replays [a report](bug-reports.md#in-the-workshop) from `listen` in a temporary closed room |
 | `listen` | waits until the person says something, and answers with the words, a picture and `state` |
 | `say WORDS` | speaks and shows them in the game |
 | `later [WISH] [--why WORDS]`, `wishes [WISH]`, `answer WISH WORDS` | see "Playing together" |
