@@ -63,6 +63,9 @@ var _opened_at := 0
 var _is_moving := false
 ## The frame in which it was last closed.
 var _closed_at := -1
+## Larger letters in a shallow window leave less room for the frame and portrait.
+var _compact := false
+var _column: VBoxContainer
 ## The portrait beside the words, or above them in an upright window.
 var _row: BoxContainer
 var _portrait: TextureRect
@@ -96,6 +99,7 @@ func say(speaker: String, lines: PackedStringArray) -> void:
 	await _open()
 	_speaker.text = speaker
 	_speaker.show()
+	_fit_words()
 	_show_portrait(portrait_of(speaker))
 	for index in lines.size():
 		var line := lines[index]
@@ -128,6 +132,8 @@ func portrait_of(speaker: String) -> Texture2D:
 ## On a phone held upright, with large words, there is no room for it above them.
 func _show_portrait(portrait: Texture2D) -> void:
 	InventoryScreen.set_picture(_portrait, portrait)
+	if _compact and portrait != null:
+		_portrait.custom_minimum_size = portrait.get_size() * 2
 	_portrait_frame.visible = portrait != null and not (scale.y > 1.0 and Upright.is_upright(size))
 
 
@@ -139,12 +145,13 @@ func choose(question: String, options: PackedStringArray, settles := false) -> i
 	if settles:
 		_settling = HeldKeys.SETTLE_SECONDS
 	_speaker.hide()
+	_fit_words()
 	_message.text = question
 	Sound.speak(Narration.name_of(question))
 	_hint.show_prompt(
 		"{move_up} / {move_down}  SELECT    {interact}  CHOOSE", "{move}  SELECT    {interact}  CHOOSE", "TAP  CHOOSE"
 	)
-	_options.columns = 2 if options.size() > 2 and scale.y > 1.0 and not Upright.is_upright(size) else 1
+	_options.columns = 2 if _compact and options.size() > 2 else 1
 	for index in options.size():
 		_add_option(options[index], index, options.size())
 	(_options.get_child(0) as Button).grab_focus()
@@ -167,6 +174,7 @@ func ask(question: String, suggestion: String) -> String:
 	_settling = HeldKeys.SETTLE_SECONDS
 	_entry.show()
 	_board.open()
+	_fit_words()
 	_board.suggest(_hint)
 	await _answered
 	var answer := _entry.text.strip_edges()
@@ -365,6 +373,7 @@ func _build_interface() -> void:
 	_portrait_frame.add_child(_portrait)
 
 	var column := VBoxContainer.new()
+	_column = column
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 10)
@@ -399,14 +408,22 @@ func _build_interface() -> void:
 
 ## Between the box and the edge, in units of the rest of the interface.
 func _from_edge() -> float:
-	return FROM_EDGE / scale.y
+	return 1.0 if _compact else FROM_EDGE / scale.y
 
 
 ## Heights that are not of words are kept in units of the rest of the interface.
 func _fill_window() -> void:
 	LargeLetters.fill_window(self, LargeLetters.LARGER if _fits_larger else 1.0)
 	if _message != null:
-		_message.custom_minimum_size.y = MESSAGE_HEIGHT / scale.y
+		_compact = scale.y > 1.0 and not Upright.is_upright(size)
+		_panel.theme_type_variation = &"LeatherFrame" if _compact else &"MenuFrame"
+		_column.add_theme_constant_override("separation", 3 if _compact else 10)
+		_row.add_theme_constant_override("separation", 6 if _compact else 21)
+		_message.custom_minimum_size.y = 0.0 if _compact else MESSAGE_HEIGHT / scale.y
+		_fit_words()
+		_options.columns = 2 if _compact and _options.get_child_count() > 2 else 1
+		_board.compact = _compact
+		_show_portrait(_portrait.texture)
 		_entry.custom_minimum_size.y = ENTRY_HEIGHT / scale.y
 		_arrange(Upright.is_upright(size))
 		_stand_above(_is_above)
@@ -416,10 +433,16 @@ func _fill_window() -> void:
 			_board.fit_keys()
 
 
+func _fit_words() -> void:
+	var small := _compact and (_board.visible or _speaker.visible)
+	_message.theme_type_variation = &"SmallLabel" if small else &"LargeLabel"
+	_hint.theme_type_variation = &"SmallLabel" if _compact and _board.visible else &"BrassLabel"
+
+
 func _arrange(upright: bool) -> void:
 	_row.vertical = upright
 	# Drawn larger, it has the whole width of a phone.
-	_panel.offset_left = (MARGIN_UPRIGHT if upright or scale.x > 1.0 else MARGIN) / scale.x
+	_panel.offset_left = 3.0 if _compact else (MARGIN_UPRIGHT if upright else MARGIN) / scale.x
 	_panel.offset_right = -_panel.offset_left
 
 
@@ -432,6 +455,10 @@ func _add_label(parent: Control, look: StringName) -> PromptLabel:
 
 ## Large enough for a finger, unless there are so many that they would not fit.
 func _size_option(button: Button, count: int) -> void:
+	button.theme_type_variation = &"CompactChoice" if _compact else &"ChoiceButton"
+	if _compact:
+		button.custom_minimum_size.y = 48
+		return
 	var rows := ceili(float(count) / _options.columns)
 	var room := floorf((size.y - AROUND_OPTIONS / scale.y) / rows) - OPTION_GAP
 	var usual := OPTION_HEIGHT / scale.y
@@ -444,7 +471,6 @@ func _add_option(text: String, index: int, count: int) -> void:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# Drawn larger in a narrow window, a long answer takes two lines.
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.theme_type_variation = &"ChoiceButton"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(_answered.emit.bind(index))
 	_options.add_child(button)

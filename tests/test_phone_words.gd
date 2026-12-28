@@ -33,6 +33,7 @@ var failures := 0
 var main: Main
 var finger: Finger
 var _where := ""
+var _sideways := false
 ## The layouts of a battle that were seen, see _test_tags().
 var _layouts: Array[BattleLayout] = []
 ## What is drawn in each picture of a creature, see _drawn_over_stance().
@@ -50,6 +51,7 @@ func _run() -> void:
 	for window in WINDOWS:
 		for by_touch: bool in [false, true]:
 			root.size = window
+			_sideways = window.x > window.y and window.y <= 390
 			_where = "%d x %d%s" % [window.x, window.y, ", by touch" if by_touch else ""]
 			await _start()
 			Prompts.use_device(Prompts.Device.TOUCH if by_touch else Prompts.Device.KEYS, self)
@@ -58,6 +60,8 @@ func _run() -> void:
 			await _test_talk()
 			await _test_choices()
 			await _test_name()
+			if _sideways:
+				await _test_first_name()
 			if by_touch:
 				await _test_buttons()
 			await _test_battle()
@@ -86,6 +90,12 @@ func _test_goal() -> void:
 
 func _test_talk() -> void:
 	main.world.place_player(Vector2(1014, 570))
+	if _sideways:
+		main.dialogue.say("Corin Vale", ["Good morning."])
+		await _frames(8)
+		_expect(main.dialogue._panel.size.y + main.dialogue._from_edge() <= main.dialogue.size.y / 2, _where + " a short greeting leaves the middle clear")
+		main.dialogue._answered.emit(-1)
+		await _frames(3)
 	main.dialogue.say("Corin Vale", [LONG_TALK])
 	await _frames(6)
 	for label: Label in [main.dialogue._speaker, main.dialogue._message, main.dialogue._hint]:
@@ -96,7 +106,10 @@ func _test_talk() -> void:
 
 
 func _test_choices() -> void:
-	for options in OPTIONS:
+	var cases := OPTIONS.duplicate()
+	if _sideways:
+		cases.append(PackedStringArray(["Send the water back to the pool", "Leave the water with the town", "Ask the keeper about the mill", "Leave it for now"]))
+	for options in cases:
 		main.dialogue.choose("Send the water back to the pool? The mill will stand still for good.", options)
 		await _frames(6)
 		_expect_readable(main.dialogue._message, "the question")
@@ -108,13 +121,18 @@ func _test_choices() -> void:
 		await _frames(3)
 
 
-## The letters for a name are many and must be large enough for a finger: they are drawn as
-## large as the rest of the interface where they would not fit larger. Nothing is cut off.
+## The longest question wraps on the smaller phone. Keep the name and DONE together.
 func _test_name() -> void:
-	main.dialogue.ask("Mossling is your friend now. What will you call it?", "Mossling")
+	main.dialogue.ask("Drovewyrm goes where you go, behind the last of you. What will you call it?", "Drovewyrm")
 	await _frames(12)
 	_expect_inside(main.dialogue._panel, "the name")
+	if _sideways:
+		main.dialogue._board._press(Vector2i(2, 0))
+		await _frames(4)
+		_expect_readable(main.dialogue._entry, "the name being written")
 	for key: Button in main.dialogue._board.find_children("*", "Button", true, false):
+		if _sideways:
+			_expect_readable(key, "name key " + key.text)
 		var font := key.get_theme_font("font")
 		var needed := font.get_string_size(key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, key.get_theme_font_size("font_size")).x
 		var room := key.size.x
@@ -123,6 +141,22 @@ func _test_name() -> void:
 		_expect_readable(main.dialogue._message, "the question for a name")
 	main.dialogue._answered.emit(-1)
 	await _frames(3)
+
+
+func _test_first_name() -> void:
+	var naming := NamingBox.new()
+	main.dialogue.get_parent().add_child(naming)
+	main.world.set_player_input_enabled(false)
+	naming.ask("What will you call it?", "Wick", Familiar.portrait_of(""))
+	await _frames(8)
+	_expect_readable(naming._letters[0], "the first letter")
+	_expect_readable(naming._done, "Done")
+	naming._type("W")
+	await _frames(4)
+	_expect_readable(naming._field, "the familiar's new name")
+	naming._answered.emit("W")
+	naming.free()
+	main.world.set_player_input_enabled(true)
 
 
 func _test_buttons() -> void:

@@ -100,7 +100,7 @@ func _test_portraits() -> void:
 	for speaker: String in ["Doctor", "Mill keeper", "Milliner", "Corin Vale", LONGEST_NAME]:
 		box.say(speaker, ["Hello."])
 		await _settle()
-		_expect(box._portrait_frame.visible and box._portrait.size == Vector2(144, 144), "%s has a portrait, at three times its size" % speaker)
+		_expect(box._portrait_frame.visible and box._portrait.size == Vector2(96, 96), "%s has a portrait at twice its size on a small screen" % speaker)
 		_answer()
 	var plain := box.portrait_of(LONGEST_NAME)
 	_main.session.world_state.set_fact(&"adaptation_glow", true)

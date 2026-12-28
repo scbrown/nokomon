@@ -23,6 +23,10 @@ var _erase: Button
 var _name := ""
 ## The suggestion still stands and the next letter replaces it.
 var _untouched := false
+var _panel: PanelContainer
+var _column: VBoxContainer
+var _grid: GridContainer
+var _controls: HBoxContainer
 var _question: Label
 var _portrait: TextureRect
 var _portrait_frame: PanelContainer
@@ -41,7 +45,8 @@ var _open_for := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_interface()
-	Upright.follow(self, _arrange)
+	get_viewport().size_changed.connect(_arrange)
+	_arrange()
 	hide()
 
 
@@ -49,7 +54,8 @@ func _ready() -> void:
 func ask(question: String, suggestion := "", portrait: Texture2D = null) -> String:
 	assert(not visible)
 	_question.text = question
-	InventoryScreen.set_picture(_portrait, portrait)
+	_portrait.texture = portrait
+	_arrange()
 	_portrait_frame.visible = portrait != null
 	_suggestion = suggestion.left(MAX_LENGTH)
 	_name = _suggestion
@@ -118,6 +124,8 @@ func _show_name(warning := "") -> void:
 
 func _update_hint() -> void:
 	_hint.theme_type_variation = &"BrassLabel" if _warning.is_empty() else &"Label"
+	if scale.y > 1.0:
+		_hint.theme_type_variation = &"SmallLabel"
 	if not _warning.is_empty():
 		_hint.show_text(_warning)
 		return
@@ -244,16 +252,14 @@ func _build_interface() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"MenuFrame"
-	center.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	panel.add_child(column)
+	_panel = PanelContainer.new()
+	center.add_child(_panel)
+	_column = VBoxContainer.new()
+	_panel.add_child(_column)
 
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 24)
-	column.add_child(top)
+	_column.add_child(top)
 	_portrait_frame = PanelContainer.new()
 	_portrait_frame.theme_type_variation = &"WindowFrame"
 	top.add_child(_portrait_frame)
@@ -270,33 +276,47 @@ func _build_interface() -> void:
 	words.add_child(line)
 	_field = _add_label(line, &"HugeInkLabel")
 
-	var letters := GridContainer.new()
-	letters.columns = COLUMNS
-	letters.add_theme_constant_override("h_separation", 8)
-	letters.add_theme_constant_override("v_separation", 8)
-	column.add_child(letters)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", 8)
+	_column.add_child(_grid)
 	for letter in LETTERS:
-		var button := _add_button(letters, letter)
+		var button := _add_button(_grid, letter)
 		button.pressed.connect(func() -> void: _type(button.text))
 		_letters.append(button)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	column.add_child(row)
-	_add_button(row, "Space").pressed.connect(_type.bind(" "))
-	_erase = _add_button(row, "Delete")
+	_controls = HBoxContainer.new()
+	_controls.add_theme_constant_override("separation", 8)
+	_column.add_child(_controls)
+	_add_button(_controls, "Space").pressed.connect(_type.bind(" "))
+	_erase = _add_button(_controls, "Delete")
 	_erase.pressed.connect(_delete)
-	_done = _add_button(row, "Done")
+	_done = _add_button(_controls, "Done")
 	_done.pressed.connect(_finish)
-	for button: Button in row.get_children():
+	for button: Button in _controls.get_children():
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint = _add_label(column, &"BrassLabel")
+	_hint = _add_label(_column, &"BrassLabel")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _arrange(upright: bool) -> void:
-	for button in _letters:
-		button.custom_minimum_size = KEY_SIZE_UPRIGHT if upright else KEY_SIZE
+func _arrange() -> void:
+	var upright := Upright.is_upright(get_viewport_rect().size)
+	LargeLetters.fill_window(self, 1.0 if upright else LargeLetters.LARGER)
+	var compact := scale.y > 1.0
+	_update_hint()
+	_panel.theme_type_variation = &"LeatherFrame" if compact else &"MenuFrame"
+	_column.add_theme_constant_override("separation", 3 if compact else 14)
+	_grid.add_theme_constant_override("v_separation", 4 if compact else 8)
+	_field.theme_type_variation = &"InkLabel" if compact else &"HugeInkLabel"
+	_question.theme_type_variation = &"SmallLabel" if compact else &"LargeBrassLabel"
+	InventoryScreen.set_picture(_portrait, _portrait.texture)
+	if compact and _portrait.texture != null:
+		_portrait.custom_minimum_size = _portrait.texture.get_size()
+	for button: Button in _letters + _controls.get_children():
+		button.theme_type_variation = &"CompactKey" if compact else &"ChoiceButton"
+		button.custom_minimum_size = Vector2(56, FingerSize.POINTS) if compact else KEY_SIZE
+		if upright and button in _letters:
+			button.custom_minimum_size = KEY_SIZE_UPRIGHT
 
 
 func _add_label(parent: Control, look: StringName) -> PromptLabel:
