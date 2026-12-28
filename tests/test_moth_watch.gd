@@ -86,21 +86,40 @@ func _test_lesson_first() -> void:
 
 
 func _test_edges() -> void:
-	var companion: Node2D = main.world.get_node("Familiar").companion
-	for x: float in [1428.0, 1883.0]:
-		var player := CreatureBehavior.PlayerView.new()
-		player.place = Vector2(x, 480)
-		main.world.player.position = player.place
-		companion.position = IN_FERNS
-		_watch._begin()
-		var rules := _moth.behavior_rules as DrawnBehavior
-		var place := _moth.feet()
-		const STEP := 1.0 / 60.0
-		for frame in 900:
-			var velocity := rules.step(STEP, place, player)
-			place = main.world.limit_creature_step(place, place + velocity * STEP, rules.bounds())
-		_expect(rules.state == State.WAIT, "the moth settles at the edge %s, from %s" % [player.place, place])
-		_watch._stop()
+	for edge: float in [1428.0, 1883.0]:
+		_check_edge(edge, 0)
+		_check_edge(edge, 72)
+
+
+func _check_edge(edge: float, steps: int) -> void:
+	var direction := signf(edge - IN_FERNS.x)
+	var x := edge - direction * steps
+	var player := CreatureBehavior.PlayerView.new()
+	player.place = Vector2(x, 480)
+	main.world.player.position = player.place
+	main.world.get_node("Familiar").companion.position = IN_FERNS
+	_watch._begin()
+	var rules := _moth.behavior_rules as DrawnBehavior
+	var place := _moth.feet()
+	const STEP := 1.0 / 60.0
+	if steps > 0:
+		_expect(rules.beside.x * direction > 0, "the first landing fits toward the edge")
+		place += rules.step(STEP, place, player) * STEP
+		var calm := rules.calm
+		for frame in steps:
+			player.place.x += direction
+			main.world.player.position = player.place
+			_watch._go_on()
+			place += rules.step(STEP, place, player) * STEP
+		_expect(rules.state == State.WATCH and rules.calm == calm, "slow steps pause the watch")
+	for frame in 900:
+		_watch._go_on()
+		var velocity := rules.step(STEP, place, player)
+		place = main.world.limit_creature_step(place, place + velocity * STEP, rules.bounds())
+		if rules.state == State.WAIT:
+			break
+	_expect(rules.state == State.WAIT, "the moth settles at the edge %s, from %s" % [player.place, place])
+	_watch._stop()
 
 
 func _test_quick_steps() -> void:

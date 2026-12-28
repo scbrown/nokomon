@@ -248,8 +248,12 @@ func _test_decided_today() -> void:
 	var after: String = town.after[WaterDecision.TOWN]
 	var decided: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
 	_expect(decided.has(after), "the porter remembers the decision even on the day of the proposal")
+	var day := main.session.clock.day
 	main.free()
 	await _start({})
+	var facts := main.session.world_state
+	_expect(facts.get_fact(WaterDecision.FACT, "") == WaterDecision.TOWN, "the town decision survived restart")
+	_expect(facts.get_fact(Proposals.after_said(&"porter"), 0) == day, "the response day survived restart")
 	var restarted: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
 	_expect(not restarted.has(after), "the decision line stays heard across a restart")
 	main.free()

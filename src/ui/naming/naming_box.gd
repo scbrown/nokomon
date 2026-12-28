@@ -283,6 +283,11 @@ func _build_interface() -> void:
 	for letter in LETTERS:
 		var button := _add_button(_grid, letter)
 		button.pressed.connect(func() -> void: _type(button.text))
+		# In the compact layout Done can be closer than the letter to the left.
+		if _letters.size() % COLUMNS != 0:
+			var previous := _letters.back() as Button
+			button.focus_neighbor_left = button.get_path_to(previous)
+			previous.focus_neighbor_right = previous.get_path_to(button)
 		_letters.append(button)
 
 	_controls = HBoxContainer.new()
@@ -314,7 +319,7 @@ func _arrange() -> void:
 		_portrait.custom_minimum_size = _portrait.texture.get_size()
 	for button: Button in _letters + _controls.get_children():
 		button.theme_type_variation = &"CompactKey" if compact else &"ChoiceButton"
-		button.custom_minimum_size = Vector2(56, FingerSize.POINTS) if compact else KEY_SIZE
+		button.custom_minimum_size = Vector2(56, 48) if compact else KEY_SIZE
 		if upright and button in _letters:
 			button.custom_minimum_size = KEY_SIZE_UPRIGHT
 
