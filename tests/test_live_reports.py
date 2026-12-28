@@ -142,6 +142,91 @@ time.sleep(3)
                 self.room.wishes._list.write_text(json.dumps([entry | change]))
                 wishes.Wishes(self.home)
 
+    def test_invalid_hearing_on_reload(self):
+        _, file = self.replay_fixture()
+        queue = self.room.wishes
+        entry = queue.find(1)
+        heard = dict(status=wishes.HEARD, times=1, heard=10)
+        changes = [dict(times="bad"), dict(times=2, heard=10), dict(heard=True),
+                   dict(status=wishes.HEARD), dict(status=wishes.HEARD, times=1),
+                   dict(status=wishes.HEARD, heard=10)]
+        changes.extend(heard | dict(times=value) for value in (True, -1, 0, 1.5, 3, 2**64, "bad", None))
+        changes.extend(heard | dict(heard=value) for value in
+                       (False, -1, "bad", None, float("nan"), float("inf"), -float("inf"), 10**400, 1e300))
+        for change in changes:
+            with self.subTest(change=change):
+                queue._list.write_text(json.dumps([entry | change]))
+                with self.assertRaises(OSError):
+                    wishes.Wishes(self.home)
+                self.assertEqual(file.read_bytes(), b"{}")
+
+    def test_invalid_hearing_before_listen(self):
+        self.replay_fixture()
+        queue = self.room.wishes
+        entry = queue.find(1)
+        for change in (dict(times="bad"), dict(status=wishes.HEARD, times=1, heard="bad")):
+            entry.update(change)
+            before = entry.copy(), queue._list.read_bytes()
+            with self.subTest(change=change), self.assertRaises(OSError):
+                queue.take(lambda: ["home"], 0)
+            self.assertEqual((entry, queue._list.read_bytes()), before)
+
+    def test_invalid_done_stops_all_expiry(self):
+        queue = self.room.wishes
+        attachments = {}
+        with mock.patch.object(reports, "run", return_value=True):
+            for number in (1, 2, 3):
+                self.assertTrue(reports.receive(self.room, self.game, str(number)))
+                entry = queue.find(number)
+                queue.end(entry, wishes.DONE)
+                file = queue.report_of(entry)
+                result = file.parent / "results" / "summary.txt"
+                result.parent.mkdir()
+                result.write_text(f"result {number}")
+                attachments[number] = (file, result)
+        queue.find(2)["times"] = "bad"
+        queue._list.write_text(json.dumps(queue.all))
+        paths = [queue._list] + [path for pair in attachments.values() for path in pair]
+        before = {path: path.read_bytes() for path in paths}
+        with mock.patch.object(wishes, "MOST_DONE", 1):
+            with self.subTest("add"), self.assertRaises(OSError):
+                queue.add("home", 1, 1, "other", {})
+            with self.subTest("expiry"), self.assertRaises(OSError):
+                queue._write()
+            for path, data in before.items():
+                with self.subTest(path=path):
+                    self.assertTrue(path.exists())
+                    self.assertEqual(path.read_bytes(), data)
+            with self.subTest("reload"), self.assertRaises(OSError):
+                wishes.Wishes(self.home)
+            del queue.find(2)["times"]
+            queue.active.add(1)
+            queue.add("home", 1, 1, "other", {})
+            self.assertEqual([one["number"] for one in queue.all], [1, 3, 4])
+            for path in paths[1:]:
+                if path in attachments[2]:
+                    self.assertFalse(path.exists())
+                else:
+                    self.assertEqual(path.read_bytes(), before[path])
+
+    def test_return_retry_and_completion(self):
+        self.replay_fixture()
+        queue = wishes.Wishes(self.home)
+        entry = queue.take(lambda: ["home"], 0)
+        queue.give_back(entry)
+        queue = wishes.Wishes(self.home)
+        self.assertEqual(queue.find(1)["times"], 0)
+        with mock.patch.object(wishes.time, "time", return_value=10):
+            queue.take(lambda: ["home"], 0)
+        queue = wishes.Wishes(self.home)
+        retry = queue.take(lambda: ["home"], 0)
+        self.assertEqual(retry["times"], 2)
+        queue.give_back(retry)
+        queue = wishes.Wishes(self.home)
+        self.assertEqual(queue.take(lambda: ["home"], 0)["times"], 2)
+        queue.acted("home")
+        self.assertEqual(wishes.Wishes(self.home).find(1)["status"], wishes.DONE)
+
     def test_no_startup_removal(self):
         folder = self.home / "isolated/try-1"
         folder.mkdir(parents=True)

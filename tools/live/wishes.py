@@ -47,6 +47,20 @@ def result_files(folder):
     return files
 
 
+def validate_hearing(one):
+    # A first delivery and one retry. Giving either back keeps the timestamp.
+    if "times" not in one and "heard" not in one and one["status"] != HEARD:
+        return
+    times, heard = one.get("times"), one.get("heard")
+    minimum = 1 if one["status"] == HEARD else 0
+    maximum = 1 if one["status"] == WAITING else 2
+    if type(times) is not int or not minimum <= times <= maximum:
+        raise OSError("invalid hearing count")
+    # Unix epoch through year 9999. Compare directly so even huge integers are safe.
+    if type(heard) not in (int, float) or not 0 <= heard < 253402300800:
+        raise OSError("invalid hearing time")
+
+
 def validate(one):
     if (not isinstance(one, dict) or not isinstance(one.get("room"), str)
             or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", one["room"])
@@ -57,6 +71,7 @@ def validate(one):
             or not isinstance(one.get("at"), str)
             or "report" in one and (one["report"] is not True or one["words"] != "a report")):
         raise OSError("invalid wish")
+    validate_hearing(one)
 
 
 class Wishes:
@@ -81,6 +96,10 @@ class Wishes:
         self._seen = {}  # room -> when an agent was there last
         self.agent_comes = False  # whether somebody brings an agent when a player speaks
         self._last = max((one["number"] for one in self.all), default=0)
+
+    def _check_hearings(self):
+        for one in self.all:
+            validate_hearing(one)
 
     def _write(self):
         expired = [one for one in self.all if one["status"] == DONE][:-MOST_DONE]
@@ -135,6 +154,7 @@ class Wishes:
     def add(self, room, player, game, words, state, png="", news=False, *, report=None):
         """`news` is only told to the next agent who listens: nothing has to be done about it."""
         with self.talk:
+            self._check_hearings()
             private_home(self.home)
             private(self._list)
             self._last += 1
@@ -187,6 +207,7 @@ class Wishes:
             while said["status"] == WAITING:
                 if time.monotonic() - self._seen.get(said["room"], float("-inf")) > AWAY_SECONDS:
                     if not self.agent_comes:
+                        self._check_hearings()
                         said["promised"] = True
                         self._write()
                     return True
@@ -204,6 +225,7 @@ class Wishes:
         end = time.monotonic() + seconds
         with self.talk:
             while True:
+                self._check_hearings()
                 here = rooms()
                 self.agent_is_in(here)
                 if not is_there():
@@ -230,6 +252,10 @@ class Wishes:
 
     def give_back(self, said):
         with self.talk:
+            self._check_hearings()
+            validate_hearing(said)
+            if not said.get("times"):
+                raise OSError("wish was not heard")
             said.update(status=WAITING, times=said["times"] - 1)
             self._write()
             self.talk.notify_all()
@@ -237,6 +263,7 @@ class Wishes:
     def acted(self, room):
         """An agent has said or changed something there."""
         with self.talk:
+            self._check_hearings()
             heard = [one for one in self.all if one["status"] == HEARD and one["room"] == room]
             for one in heard:
                 one["status"] = DONE
@@ -252,9 +279,12 @@ class Wishes:
         return next((one for one in self.all if one["number"] == number), None)
 
     def last_heard(self):
+        self._check_hearings()
         return max((one for one in self.all if "heard" in one), key=lambda one: one["heard"], default=None)
 
     def end(self, said, status, **more):
         with self.talk:
+            self._check_hearings()
+            validate(said | dict(status=status, **more))
             said.update(status=status, **more)
             self._write()
