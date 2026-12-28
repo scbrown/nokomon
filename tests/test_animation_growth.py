@@ -108,12 +108,29 @@ class Places(unittest.TestCase):
         for key, source, sheet in sheets():
             with self.subTest(sheet=sheet), tempfile.TemporaryDirectory() as work:
                 order = GEN / f"{sheet}_order.txt"
-                self.assertTrue(order.exists(), f"{order.relative_to(ROOT)} is missing: run the exporter and commit it")
+                self.assertTrue(order.exists(), f"{order.relative_to(ROOT)} is missing: restore it from version control")
                 copy = Path(work) / order.name
                 shutil.copy(order, copy)
                 text = (ROOT / "art/pxl" / source).read_text()
                 self.assertEqual(frames_text(key, source, text, copy), (GEN / f"{sheet}_frames.tres").read_text())
                 self.assertEqual(copy.read_text(), order.read_text(), "the order is current: nothing new to add")
+
+    def test_existing_sheet_requires_its_order(self):
+        with tempfile.TemporaryDirectory() as work:
+            order = Path(work) / "x_order.txt"
+            (Path(work) / "x.png").touch()
+            with self.assertRaisesRegex(SystemExit, r"x_order\.txt.*missing.*restore.*version control"):
+                sheet_order.places(order, ["b", "a"], "x.png")
+            self.assertFalse(order.exists())
+
+    def test_duplicate_frame_reports_its_line_before_appending(self):
+        with tempfile.TemporaryDirectory() as work:
+            order = Path(work) / "x_order.txt"
+            original = "# frames\na\n\n- b\n  a  \n"
+            order.write_text(original)
+            with self.assertRaisesRegex(SystemExit, r"x_order\.txt:5: duplicate frame 'a'"):
+                sheet_order.places(order, ["a", "c"], "x.png")
+            self.assertEqual(order.read_text(), original)
 
     def test_new_frames_go_to_the_end(self):
         with tempfile.TemporaryDirectory() as work:
