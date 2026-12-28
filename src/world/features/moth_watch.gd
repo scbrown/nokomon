@@ -70,8 +70,12 @@ func _begin() -> void:
 	_own_rules = _moth.behavior_rules
 	var companion: Node2D = world.get_node("Familiar").companion
 	var side := -1.0 if companion.position.x > world.player.position.x else 1.0
+	var area := _own_rules.home.merge(FamiliarFeature.fern_area())
+	# At the very edge the preferred side can be beyond even the last fern.
+	if not area.has_point(world.player.position + BESIDE * Vector2(side, 1)):
+		side = -side
 	_moth.behavior_rules = DrawnBehavior.new(
-		_own_rules.home.merge(FamiliarFeature.FERNS), _moth.feet(),
+		area, _moth.feet(),
 		_moth_definition().observation.seconds, BESIDE * Vector2(side, 1)
 	)
 	_say("The moth has seen the light on %s's ears." % session.familiar.called())

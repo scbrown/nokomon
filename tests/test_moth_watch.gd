@@ -26,6 +26,7 @@ func _run() -> void:
 	_test_rules()
 	await _start()
 	await _test_lesson_first()
+	_test_edges()
 	await _test_quick_steps()
 	await _test_battle()
 	await _test_it_joins()
@@ -82,6 +83,24 @@ func _test_lesson_first() -> void:
 	_expect(_watch._own_rules == null, "whoever just stays on after the lesson is not watching the moth")
 	var hint: String = main.world.get_node("Familiar").line_at(IN_FERNS)
 	_expect(hint == ContentCatalog.creature(&"gloamoth").observation.hint, "the familiar gives the hint")
+
+
+func _test_edges() -> void:
+	var companion: Node2D = main.world.get_node("Familiar").companion
+	for x: float in [1428.0, 1883.0]:
+		var player := CreatureBehavior.PlayerView.new()
+		player.place = Vector2(x, 480)
+		main.world.player.position = player.place
+		companion.position = IN_FERNS
+		_watch._begin()
+		var rules := _moth.behavior_rules as DrawnBehavior
+		var place := _moth.feet()
+		const STEP := 1.0 / 60.0
+		for frame in 900:
+			var velocity := rules.step(STEP, place, player)
+			place = main.world.limit_creature_step(place, place + velocity * STEP, rules.bounds())
+		_expect(rules.state == State.WAIT, "the moth settles at the edge %s, from %s" % [player.place, place])
+		_watch._stop()
 
 
 func _test_quick_steps() -> void:

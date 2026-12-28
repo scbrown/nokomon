@@ -38,6 +38,7 @@ func _run() -> void:
 	_path = _folder.get_current_dir().path_join("save.json")
 	await _test_journal_and_restart()
 	await _test_said_once_then_remembered()
+	await _test_decided_today()
 	await _test_after_once_a_day()
 	_folder = null
 	print("proposals: %d failure(s)" % failures)
@@ -234,6 +235,23 @@ func _test_said_once_then_remembered() -> void:
 	var milliner := await _speak_to(&"milliner")
 	var after: String = Proposals.ALL[Proposals.WATER][&"fernwood"].after[WaterDecision.POOL]
 	_expect(milliner.has(after), "the milliner remembers what Fernwood asked for: %s" % milliner)
+	main.free()
+
+
+func _test_decided_today() -> void:
+	DirAccess.remove_absolute(_path)
+	await _start({&"doctor_met": true})
+	var town: Dictionary = Proposals.ALL[Proposals.WATER][&"town"]
+	var first: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(first.has(town.words[0]), "the porter proposes before the decision")
+	main.session.world_state.set_fact(WaterDecision.FACT, WaterDecision.TOWN)
+	var after: String = town.after[WaterDecision.TOWN]
+	var decided: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(decided.has(after), "the porter remembers the decision even on the day of the proposal")
+	main.free()
+	await _start({})
+	var restarted: PackedStringArray = main.world.get_node("Remembrance").words_for(&"porter")
+	_expect(not restarted.has(after), "the decision line stays heard across a restart")
 	main.free()
 
 
