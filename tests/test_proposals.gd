@@ -58,7 +58,7 @@ func _test_every_stance() -> void:
 			stances[groups[group].stance] = true
 	for stance in Proposals.STANCES:
 		_expect(stances.has(stance), "somebody proposes %s" % stance)
-	_expect(stances.size() == Proposals.STANCES.size(), "no stance beyond the six: %s" % stances.keys())
+	_expect(stances.size() == Proposals.STANCES.size(), "no stance beyond the six: %s" % [stances.keys()])
 
 
 func _test_each_proposal() -> void:
