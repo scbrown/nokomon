@@ -103,6 +103,52 @@ class RoomsCase(WorkshopCase):
 
 
 class ClosedToEachOther(RoomsCase):
+    def test_reports_stay_in_the_room_that_sent_them(self):
+        room = self.room
+        game = workshop.Game(mock.Mock())
+        game.room, game.number = room, 1
+        room.games[1] = game
+        self.addCleanup(room.games.pop, 1)
+        other = self.server.house._open("other")
+        text = json.dumps({"words": "/undo", "room": "other"})
+
+        def engine(godot, file, folder, *, check=False):
+            if check:
+                return file.read_text() == text
+            self.assertEqual(file.read_text(), text)
+            self.assertIn(folder, [one.home for one in self.rooms.rooms.values()])
+            self.assertEqual(len(self.rooms.line.taken), 1)
+            (folder / "results").mkdir()
+            (folder / "results/summary.txt").write_text("replayed")
+            return True
+
+        def submit(data, receipt):
+            room.hear(game, {"report": data, "receipt": 7})
+            self.assertEqual(json.loads(game.line.send.call_args.args[0]), {"receipt": receipt})
+
+        with mock.patch.object(workshop.reports, "run", side_effect=engine) as run:
+            submit({}, -7)
+            submit("é" * (1024 * 1024 + 1), -7)
+            run.assert_not_called()
+            submit("{", -7)
+            self.assertFalse(room.said)
+            submit(text, 7)
+            self.assertIsNone(self.do("listen", room=other.name, wait=0).data["said"])
+            heard = self.do("listen", room=room.name, wait=0).data
+            self.assertEqual(heard["said"], "a report")
+            self.assertNotIn("/undo", str(heard))
+            file = Path(heard["report"])
+            self.assertEqual(file.read_text(), text)
+            self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("/undo", room.wishes._list.read_text())
+            self.refused("no such report", "replay", room=other.name, report=heard["wish"])
+            with mock.patch.object(isolated, "MOST_ROOMS", 0):
+                self.refused("close a room", "replay", room=room.name, report=heard["wish"])
+            result = self.do("replay", room=room.name, report=heard["wish"])
+            self.assertEqual((Path(result.data["results"]) / "summary.txt").read_text(), "replayed")
+            self.assertFalse(self.rooms.rooms)
+            self.assertFalse(self.rooms.line.taken)
+
     def test_transfer_stays_in_one_room(self):
         one, two = self.opened(2)
         self.assertTrue(self.ask(one, "put", file=PUDDLE, text="mine")["ok"])

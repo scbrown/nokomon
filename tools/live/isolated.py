@@ -12,12 +12,14 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 import threading
 import time
 
 from checkout import Checkout, GitError
 import pixels
+import reports
 import resources
 import unseen
 
@@ -26,7 +28,7 @@ DAYS = 7  # so long a patch of it is kept
 MOST_ROOMS = 24
 NOT_NEEDED = ["design"]  # four fifths of the project, and nothing of it is in the game
 NEEDS_GAME = {"see", "state", "go", "compare", "code", "say"}
-BEYOND = {"open", "rooms", "bring", "show", "close"}
+BEYOND = {"replay", "open", "rooms", "bring", "show", "close"}
 WAYS = ("farms", "tracks", "water", "spirits", "hints", "badly")
 MOST_PICTURES = 6
 
@@ -161,6 +163,36 @@ class Rooms:
             self.rooms.pop(name, None)
             self._remove(folder, None)
             raise
+
+    def do_replay(self, told, by):
+        if by:
+            raise self.refusal("replay is for agents")
+        source = self.house._room(told.get("room"))
+        said = source.wishes.find(told["report"])
+        if not said or said["room"] != source.name or not said.get("report"):
+            raise self.refusal("no such report here")
+        file = source.wishes.report_of(said).resolve()
+        with self.lock:
+            if len(self.rooms) >= MOST_ROOMS:
+                raise self.refusal("close a room first")
+            room = self._open_one(source, "")
+        try:
+            with room.unseen.lock:
+                self.line.take(room.unseen)
+                try:
+                    folder = room.home.resolve()
+                    if not reports.run(source.godot, file, folder):
+                        raise self.refusal("the report could not be replayed")
+                    out = file.parent / "results"
+                    shutil.rmtree(out, ignore_errors=True)
+                    (folder / "results").rename(out)
+                    return self.answer("report replayed", results=str(out), report=str(file))
+                finally:
+                    self.line.leave(room.unseen)
+        except (OSError, subprocess.TimeoutExpired):
+            raise self.refusal("the report could not be replayed") from None
+        finally:
+            self._close_one(room)
 
     def do_open(self, told, by):
         source, count = self.named(told["from"]) if "from" in told else by.room if by else self.home, told.get("count", 1)

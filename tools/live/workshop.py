@@ -28,6 +28,7 @@ import shlex
 import shutil
 import socket
 import socketserver
+import subprocess
 import sys
 import tempfile
 import threading
@@ -43,6 +44,7 @@ import isolated  # noqa: E402
 import keeping  # noqa: E402
 import packing  # noqa: E402
 import pixels  # noqa: E402
+import reports  # noqa: E402
 import resources  # noqa: E402
 import rooms  # noqa: E402
 import sockets  # noqa: E402
@@ -287,7 +289,17 @@ class Room:
 
     def hear(self, game, message):
         """Everything that a game says by itself."""
-        if "id" in message:
+        if "report" in message:
+            number = message.get("receipt")
+            if type(number) is not int or not 0 < number <= 2**31:
+                return
+            try:
+                kept = (self.house and self.games.get(game.number) is game
+                        and reports.receive(self, game, message["report"]))
+            except (OSError, UnicodeError, subprocess.TimeoutExpired):
+                kept = False
+            game.line.send(json.dumps({"receipt": number if kept else -number}))
+        elif "id" in message:
             game.take_answer(message)
         elif "trouble" in message:
             trouble = {"game": game.number, "at": time.time(), **message["trouble"]}
@@ -1092,6 +1104,9 @@ class Room:
         answer = Answer(said["words"], [self.wishes.picture_of(said)], said=said["words"], wish=said["number"], at=said["at"],
                         player=said["player"], game=said["game"], room=self.name, checkout=str(self.checkout.folder), state=said["state"],
                         open_changes=[self._line(change) for change in self._open()])
+        if said.get("report"):
+            answer.data.update(report=str(self.wishes.report_of(said)),
+                               next=f"replay {said['number']} --room {self.name}")
         if said.get("promised"):
             answer.data["next"] = (f"The player was told that this is written down. When it is done, or cannot be, call answer {said['number']}: "
                                    "they hear it even if their game comes back only later")

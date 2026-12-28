@@ -9,10 +9,12 @@
 set -euo pipefail
 
 window=""
+check=()
 words=()
 for word in "$@"; do
 	case $word in
 	--window) window=1 ;;
+	--check-only) check=(--check-only) ;;
 	-h | --help)
 		sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
 		exit 0
@@ -46,4 +48,4 @@ if [[ ! -d $root/.godot/imported ]]; then
 fi
 display=(--headless)
 [[ -n $window ]] && display=()
-exec "$godot" "${display[@]}" --fixed-fps 60 --path "$root" --script "$root/tools/replay/replay.gd" -- "$report" "$out"
+exec "$godot" "${display[@]}" --fixed-fps 60 --path "$root" --script "$root/tools/replay/replay.gd" -- "$report" "$out" "${check[@]}"

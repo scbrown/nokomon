@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import threading
 import time
@@ -42,6 +43,8 @@ class Wishes:
         for one in [one for one in self.all if one["status"] == DONE][:-MOST_DONE]:
             self.all.remove(one)
             self._picture(one).unlink(missing_ok=True)
+            if one.get("report"):
+                shutil.rmtree(self.report_of(one).parent, ignore_errors=True)
         write_private(self._list, json.dumps(self.all, indent=1, ensure_ascii=False).encode())
 
     def _picture(self, said):
@@ -50,7 +53,10 @@ class Wishes:
     def picture_of(self, said):
         return self._picture(said).read_bytes() if self._picture(said).is_file() else b""
 
-    def add(self, room, player, game, words, state, png="", news=False):
+    def report_of(self, said):
+        return self._list.parent / "reports" / said["room"] / str(said["number"]) / "report.json"
+
+    def add(self, room, player, game, words, state, png="", news=False, *, report=None):
         """`news` is only told to the next agent who listens: nothing has to be done about it."""
         with self.talk:
             self._last += 1
@@ -62,8 +68,21 @@ class Wishes:
                     write_private(self._picture(said), base64.b64decode(png))
             except (OSError, ValueError) as error:  # The words are worth more than the picture.
                 print(f"a picture is lost: {type(error).__name__}", file=sys.stderr)
+            if report:
+                if sum(bool(one.get("report")) and one["status"] != DONE for one in self.all) >= MOST_DONE:
+                    raise OSError("too many waiting reports")
+                path = self.report_of(said)
+                path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+                report.replace(path)
+                said["report"] = True
             self.all.append(said)
-            self._write()
+            try:
+                self._write()
+            except OSError:
+                self.all.remove(said)
+                if report:
+                    path.unlink(missing_ok=True)
+                raise
             self.talk.notify_all()
         return said
 
