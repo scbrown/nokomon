@@ -21,11 +21,8 @@ const WON := Vector2(0.42, 0.60)
 const WON_BY_PATH := Vector2(0.35, 0.65)
 ## A full match is long, but not for its own sake: so many turns at most, on the whole.
 const MOST_TURNS := 90
-## So many of the battles may have no end after BattlePlayer.MOST_TURNS. The aim is one in a
-## hundred; what keeps it higher is the simulated player, not the game: its Srmimilghel rests
-## when it is low, misses while it is drowsy, and rests again, while a Mirewarden takes a little
-## less from it than the rest gives back. A person changes places then.
-const MOST_UNENDING := 0.04
+## At most this share may still be going after BattlePlayer.MOST_TURNS.
+const MOST_UNENDING := 0.03
 
 var failures := 0
 

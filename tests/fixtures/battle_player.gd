@@ -37,6 +37,7 @@ var fought: Array[CreatureInstance] = []
 var switches := 0
 ## How often each move of the player's side was used.
 var used: Dictionary[StringName, int] = {}
+var _last_faint_turn := 0
 var _style: Style
 var _random: RandomNumberGenerator
 
@@ -53,6 +54,7 @@ func play(
 ) -> StringName:
 	var battle := BattleState.create(party, opponents, kind)
 	turns = 0
+	_last_faint_turn = 0
 	events = battle.opening_events().size()
 	fought.clear()
 	switches = 0
@@ -65,8 +67,12 @@ func play(
 		switches += int(action.kind == BattleAction.Kind.SWITCH)
 		if action.kind == BattleAction.Kind.MOVE:
 			used[action.move_id] = used.get(action.move_id, 0) + 1
-		events += battle.submit(action).size()
+		var played := battle.submit(action)
+		events += played.size()
 		turns += 1
+		for event in played:
+			if event.kind == &"fainted":
+				_last_faint_turn = turns
 		_note_fighter(battle)
 	return battle.result()
 
@@ -183,6 +189,10 @@ func _best_move(battle: BattleState, actions: Array[BattleAction], wants_friend:
 		if worth > best_worth:
 			best = move.id
 			best_worth = worth
+	# Rest can give back just as much as the opponent takes. Keep striking
+	# until somebody on either side faints and the odds change.
+	if _style == Style.SENSIBLE and turns - _last_faint_turn >= LONG:
+		return best
 	if instinct.is_empty() or best_worth >= foe.creature.current_hp:
 		return best
 	var waits := foe.creature.definition.id == &"antlermoth" and intent == OpponentChoice.GUARD
