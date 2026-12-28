@@ -33,6 +33,7 @@ import webbrowser
 import zipfile
 
 from checkout import Checkout, GitError
+from private_paths import private, private_home, separate
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
@@ -348,7 +349,9 @@ def folder_for_builds(project, home, commit):
 
 def build(project, home, tools, godot, commit):
     """The web build of this commit. It is made once."""
-    made = home / "game" / commit[:12]
+    made = private(home.with_name(home.name + "-web")) / commit[:12]
+    separate(home, made)
+    private(made / "index.html")
     if (made / "index.html").is_file():
         return made
     say("Build the game. This happens once and takes a few minutes")
@@ -382,8 +385,9 @@ def build(project, home, tools, godot, commit):
     (folder / "build/.gdignore").touch()
     if not (good and run("--export-release", "Web", "build/web/index.html") and (new / "index.pck").is_file()):
         raise Trouble(f"the game could not be built. {log} says why; whoever helps you needs that file")
-    shutil.rmtree(made.parent, ignore_errors=True)  # An older one is of no use any more.
-    made.parent.mkdir(parents=True)
+    made.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if made.exists():
+        raise Trouble("incomplete cached web build")
     shutil.move(new, made)
     return made
 
@@ -516,7 +520,7 @@ def check_computer():
 
 
 def start(options):
-    home, browser = options.home.expanduser().resolve(), not options.no_browser
+    home, browser = private_home(options.home.expanduser()).resolve(), not options.no_browser
     if is_running(home):
         say("The workshop is running already.")
         tell(home, browser)

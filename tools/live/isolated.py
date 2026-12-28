@@ -14,10 +14,13 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
 from checkout import Checkout, GitError
+from private_paths import private
+import wishes
 import pixels
 import reports
 import resources
@@ -58,18 +61,21 @@ class Rooms:
         self.house, self.home, self.make_room, self.answer, self.refusal = house, house.home, make_room, house.answer, house.refusal
         self.line = unseen.Line(places, self.refusal)
         self.linux_build, self.link, self.port = linux_build and Path(linux_build).resolve(), link, None
-        self.folder, self.left = self.home.home / FOLDER, self.home.home / LEFT
+        self.folder, self.left = private(self.home.home / FOLDER), private(self.home.home / LEFT)
         self.lock = threading.RLock()  # Rooms come and go one after the other.
         self.rooms = {}
         self.replays = set()  # Count temporary rooms without exposing a door or checkout.
         for folder in sorted(self.folder.iterdir()) if self.folder.is_dir() else ():
             try:
-                about = json.loads((folder / "room.json").read_text(encoding="utf-8"))
-                if about.get("temporary"):
-                    # A replay interrupted by shutdown must never reopen as an ordinary room.
-                    self._remove(folder, about["branch"])
-                else:
-                    self._take_up(folder, about)
+                if not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
+                    continue
+                about = json.loads(private(private(folder) / "room.json").read_text(encoding="utf-8"))
+                # Old interrupted replays have no live owner. Leave them for inspection.
+                if "temporary" in about or not self._branch_of(folder, about["branch"]):
+                    continue
+                if not private(folder / "checkout/.git").is_file():
+                    continue
+                self._take_up(folder, about)
             except Exception as error:  # The others can be used all the same.
                 print(f"the room {folder.name} cannot be opened: {error}", file=sys.stderr)
         self._throw_old_away()
@@ -134,17 +140,22 @@ class Rooms:
 
     # --- Open and close ---
 
+    @staticmethod
+    def _branch_of(folder, branch):
+        return re.fullmatch(rf"live/{re.escape(folder.name)}-[0-9]{{8}}-[0-9]{{6}}-[a-f0-9]{{4}}", branch)
+
     def _take_up(self, folder, about):
         """The room in a folder that is there."""
         base = about["base"]
         checkout = Checkout.beside(self.home.checkout, folder / "checkout", about["branch"], about["begins"], without=NOT_NEEDED)
+        if checkout.branch != about["branch"]:
+            raise GitError("checkout does not belong to this room")
         room = self.make_room(folder, checkout, base, self.home)
         room.about = about
         room.unseen = unseen.Unseen(room, self)
         if self.port:
             (folder / "port").write_text(f"{self.port}\n")
-        if not about.get("temporary"):
-            self.rooms[room.name] = room
+        self.rooms[room.name] = room
         return room
 
     def _next_name(self):
@@ -154,17 +165,15 @@ class Rooms:
         self.last = 1 + max([getattr(self, "last", 0), *numbers])
         return f"try-{self.last}"
 
-    def _open_one(self, source, whose, *, temporary=False):
+    def _open_one(self, source, whose):
         name = self._next_name()
-        folder = self.folder / name
+        folder = private(self.folder / name)
         folder.mkdir(parents=True, mode=0o700)
         try:
             with source.work:  # not between two changes
                 begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
             about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
-            if temporary:
-                about["temporary"] = True
             for file, data in (("changes.json", changes), ("room.json", about)):
                 (folder / file).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
             return self._take_up(folder, about)
@@ -177,37 +186,55 @@ class Rooms:
         if by:
             raise self.refusal("replay is for agents")
         source = self.house._room(told.get("room"))
-        said = source.wishes.find(told["report"])
-        if not said or said["room"] != source.name or not said.get("report"):
-            raise self.refusal("no such report here")
-        file = source.wishes.report_of(said).resolve()
-        with self.lock:
+        queue = source.wishes
+        with self.lock, queue.talk:
+            number = told.get("report")
+            said = queue.find(number) if type(number) is int else None
+            if not said or said["room"] != source.name or not said.get("report"):
+                raise self.refusal("no such report here")
+            try:
+                file = queue.report_of(said)
+                private(self.folder).mkdir(mode=0o700, exist_ok=True)
+            except OSError:
+                raise self.refusal("unsafe report storage") from None
             if file in self.replays:
                 raise self.refusal("this report is already replaying")
             if len(self.rooms) + len(self.replays) >= MOST_ROOMS:
                 raise self.refusal("close a room first")
-            room = self._open_one(source, "", temporary=True)
             self.replays.add(file)
+            queue.active.add(number)
+        # A closed replay only needs a private directory and a game place.
+        # It never creates a Git branch, editable checkout or door.
+        slot = unseen.Unseen(source, self)
+        safe, folder = True, None
         try:
-            with room.unseen.lock:
-                self.line.take(room.unseen, seconds=20)
-                try:
-                    folder = room.home.resolve()
-                    if not reports.run(source.godot, file, folder):
-                        raise self.refusal("the report could not be replayed")
-                    out = file.parent / "results"
-                    out.mkdir(mode=0o700, exist_ok=True)
-                    for result in (folder / "results").iterdir():
-                        result.replace(out / result.name)
-                    return self.answer("report replayed", results=str(out), report=str(file))
-                finally:
-                    self.line.leave(room.unseen)
+            self.line.take(slot, seconds=20)
+            folder = Path(tempfile.mkdtemp(dir=private(self.folder)))
+            if not reports.run(source.godot, file, folder):
+                raise self.refusal("the report could not be replayed")
+            out = queue.report_of(said).parent / "results"
+            files = wishes.result_files(folder / "results")
+            if not any(path.name == "summary.txt" for path in files):
+                raise self.refusal("missing replay summary")
+            out.mkdir(mode=0o700, exist_ok=True)
+            for old in wishes.result_files(out):
+                old.unlink()
+            for result in files:
+                result.replace(private(out / result.name))
+            return self.answer("report replayed", results=str(out), report=str(file))
+        except reports.engine_process.Uncertain:
+            safe = False
+            raise self.refusal("cannot confirm engine exit; replay place retained") from None
         except (OSError, subprocess.TimeoutExpired):
             raise self.refusal("the report could not be replayed") from None
         finally:
-            with self.lock:
-                self.replays.remove(file)
-                self._remove(room.home, room.about["branch"])
+            if safe:
+                if folder:
+                    shutil.rmtree(private(folder))
+                self.line.leave(slot)
+                with self.lock, queue.talk:
+                    self.replays.remove(file)
+                    queue.active.remove(number)
 
     def do_open(self, told, by):
         source, count = self.named(told["from"]) if "from" in told else by.room if by else self.home, told.get("count", 1)
@@ -272,20 +299,31 @@ class Rooms:
             room.unseen.close()
             with room.work:
                 patch = self._what_is_left(room)
-                self._remove(room.home, room.about["branch"])
+                self._remove(room.home, room.checkout)
         return patch
 
-    def _remove(self, folder, branch):
+    def _remove(self, folder, checkout):
         git = self.home.checkout.git
+        if private(folder).parent != self.folder or not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
+            raise GitError("unexpected room folder")
+        path = private(folder / "checkout")
+        if checkout:
+            branch, head = checkout.branch, checkout.head
+            if checkout.folder != path or not self._branch_of(folder, branch):
+                raise GitError("unexpected room checkout")
+            expected = f"worktree {path.as_posix()}\0HEAD {head}\0branch refs/heads/{branch}"
+            records = git("worktree", "list", "--porcelain", "-z").split("\0\0")
+            if expected not in (record.rstrip("\0") for record in records):
+                raise GitError("room worktree changed")
         if (folder / "checkout").exists():
             try:
                 git("worktree", "remove", "--force", "--force", str(folder / "checkout"))
             except GitError:
                 pass  # An agent has broken it. The folder goes, and git forgets it below.
-        shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(private(folder))
         git("worktree", "prune")
-        if branch:
-            git("branch", "--quiet", "-D", branch, ok=(0, 1))
+        if checkout:
+            git("update-ref", "-d", f"refs/heads/{branch}", head)
 
     def _what_is_left(self, room):
         """A patch of what nobody took, or None. `git am` takes it, but for what was never drawn or tried."""

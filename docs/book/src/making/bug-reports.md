@@ -84,7 +84,7 @@ git; else it is empty.
 
 The [live workshop](live.md) adds a delivery function to the same form. **Send** goes over the game's existing connection.
 The room comes from that connection. No part of a report is chat, even a line beginning with a slash. The workshop
-checks the 2 MiB limit before starting Godot, then uses `nokomon-replay --check-only` to run the same
+checks the 2 MiB limit before starting Godot, then calls Godot directly with `replay.gd` and `--check-only` for the same
 `ReportFormat.check` as a replay. Only one check runs at a time, for up to 25 seconds. Only after the file and the
 notice are written does the game get a receipt for this send and show its thanks. A busy workshop, a broken connection
 or no receipt within 30 seconds leaves the player a file option. Nothing goes into the page's outbox.
@@ -93,8 +93,11 @@ or no receipt within 30 seconds leaves the player a file option. Nothing goes in
 7 in `home` takes one command to replay, `tools/live/nokomon-live replay 7 --room home`. Another room cannot replay
 that number. The temporary closed room counts towards the room and game limits. It waits up to 20 seconds for a
 place and allows 100 seconds for the replay. The workshop uses its own replay code with fresh user data, so edits
-in the player's checkout do not run. The results stay beside the report when the room closes. At most 200 reports
-can be outstanding. Files and results go away when the workshop forgets the corresponding completed wishes.
+in the player's checkout do not run. The time limits include any first import. On Windows and Linux the workshop
+checks that the engine and its children have exited before returning the place. If supervision is unavailable,
+save the report as a file. Keep the workshop home and the served build in separate trees. The results stay
+beside the report when the room closes. At most 200 reports can be outstanding.
+Files and results go away when the workshop forgets the corresponding completed wishes.
 
 ## Where it goes outside the workshop
 
