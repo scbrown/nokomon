@@ -192,7 +192,9 @@ func _test_new_game_replays() -> void:
 	# Without its first steps it cannot end the same, and says why.
 	var lost := named.duplicate(true)
 	lost.start.steps_lost = true
-	lost.steps = lost.steps.slice(lost.steps.size() / 2)
+	# A report holds steps from before its start as well, which no replay presses.
+	var since: Array = lost.steps.filter(func(step: Array) -> bool: return step[0] >= lost.start.tick)
+	lost.steps = since.slice(since.size() / 2)
 	_write("lost", JSON.stringify(lost))
 	var cut := _replay("lost")
 	_expect(cut.output.contains("STEPS ARE MISSING"), "lost steps are told: %s" % cut.output)
