@@ -33,7 +33,7 @@ def private(path):
 def private_home(path):
     path = private(path)
     if path.exists() and os.name == "posix" and path.stat().st_mode & 0o077:
-        raise OSError("workshop home must be private (mode 0700)")
+        raise OSError("The workshop home must be private. Run chmod 700 on the workshop folder and try again.")
     return path
 
 

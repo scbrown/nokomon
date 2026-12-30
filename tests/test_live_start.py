@@ -308,7 +308,41 @@ class WhereItBegins(SmallProject):
                 break
         return begun, said
 
+    @unittest.skipUnless(os.name == "posix", "POSIX home permissions")
+    def test_readable_home_explains_how_to_fix_it(self):
+        self.home.mkdir()
+        self.home.chmod(0o755)
+        with contextlib.redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(start.main(["--home", str(self.home)], None), 1)
+        self.assertIn("chmod 700", error.getvalue())
+
+    def test_checked_build_replaced_for_the_same_commit(self):
+        self.home.mkdir(mode=0o700)
+        commit = git(self.project, "rev-parse", "HEAD")
+        source = self.home / "game" / commit[:12]
+        godot = self.work / "godot"
+        godot.write_text("#!/bin/sh\necho called >> asked-engine\nexit 1\n")
+        godot.chmod(0o755)
+        secret = self.home / "token"
+        secret.write_text("private")
+        for version in ("quiet", "sound"):
+            source.mkdir(parents=True)
+            for suffix in ("html", "js", "wasm", "pck"):
+                (source / f"index.{suffix}").write_text(version)
+            (source / version).touch()
+            made = start.build(Checkout(self.project), self.home, self.home / "tools", godot, commit)
+            self.assertFalse(made.resolve().is_relative_to(self.home))
+            self.assertEqual(set(made.iterdir()), {made / f.name for f in source.iterdir()})
+            self.assertEqual((made / "index.pck").read_text(), version)
+            self.assertFalse((self.home / "keep/asked-engine").exists())
+            source.rename(source.with_name(version))
+        source.with_name("sound").rename(source)
+        (source / "extra").symlink_to(secret)
+        with self.assertRaises(OSError):
+            start.build(Checkout(self.project), self.home, self.home / "tools", godot, commit)
+
     def test_start_go_on_and_stop(self):
+        self.home.mkdir(mode=0o700)
         self.small_godot()
         shutil.copytree(ROOT / "tools/live", self.project / "tools/live", ignore=shutil.ignore_patterns("__pycache__", "voice.py"))
         git(self.project, "add", "--all")

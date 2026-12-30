@@ -348,9 +348,24 @@ def folder_for_builds(project, home, commit):
 
 
 def build(project, home, tools, godot, commit):
-    """The web build of this commit. It is made once."""
+    """Prefer a checked build supplied for this start, otherwise export once."""
     made = private(home.with_name(home.name + "-web")) / commit[:12]
     separate(home, made)
+    supplied = home / "game" / commit[:12]
+    if all(private(supplied / name).is_file() for name in ("index.html", "index.pck", "index.js", "index.wasm")):
+        # A new export can replace the same commit. Refresh a separate copy, never
+        # serve from the private home or mix old files into the caller's build.
+        page = private(made.with_name("checked-" + made.name))
+        made.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+        def check_entries(folder, names):
+            for name in names:
+                private(Path(folder) / name)
+            return []
+
+        if page.exists():
+            shutil.rmtree(page)
+        return shutil.copytree(supplied, page, symlinks=True, ignore=check_entries)
     private(made / "index.html")
     if (made / "index.html").is_file():
         return made
@@ -593,7 +608,7 @@ def main(words, home):
         parser.error("--no-code needs --proxy: a workshop that is open to a network by itself keeps its code")
     try:
         return start(options)
-    except (Trouble, GitError) as trouble:
+    except (Trouble, GitError, OSError) as trouble:
         print(f"\n{trouble}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
