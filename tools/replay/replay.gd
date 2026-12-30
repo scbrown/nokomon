@@ -290,16 +290,24 @@ static func first_difference(a: Variant, b: Variant, path: String) -> String:
 
 
 ## The text with every letter that steers a terminal or turns the text written as an escape,
-## \u001b for ESC: words and names of a report are data from outside.
-static func tame(text: String) -> String:
+## \u001b for ESC: words and names of a report are data from outside. Letters in `kept` stay.
+static func tame(text: String, kept := "") -> String:
 	var result := ""
 	for letter in text:
 		var code := letter.unicode_at(0)
-		if code < 32 or (code >= 127 and code < 160) or (code >= 0x202a and code <= 0x202e) or (code >= 0x2066 and code <= 0x2069):
+		if kept.contains(letter):
+			result += letter
+		elif code < 32 or (code >= 127 and code < 160) or (code >= 0x202a and code <= 0x202e) or (code >= 0x2066 and code <= 0x2069):
 			result += "\\u%04x" % code
 		else:
 			result += letter
 	return result
+
+
+## The value as JSON that is tame too, and reads back the same. JSON.stringify() leaves most of
+## those letters as they are; the new lines and tabs still raw after it are only its layout.
+static func tame_json(value: Variant) -> String:
+	return tame(JSON.stringify(value, "\t", false), "\n\t")
 
 
 func _say(line: String) -> void:
@@ -309,7 +317,7 @@ func _say(line: String) -> void:
 
 
 func _write_json(name: String, value: Variant) -> void:
-	_write_text(name, JSON.stringify(value, "\t", false))
+	_write_text(name, tame_json(value))
 
 
 func _write_text(name: String, text: String, appends := false) -> void:

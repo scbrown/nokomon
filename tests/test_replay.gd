@@ -34,6 +34,8 @@ func _run() -> void:
 	await _test_old_save_replays()
 	_test_refused()
 	_test_hostile()
+	_test_reused_folder()
+	_test_refusal_keeps_results()
 	_temporary = null
 	print("replay: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -218,6 +220,52 @@ func _test_hostile() -> void:
 	_expect(FileAccess.file_exists(_out("steering").path_join("mine.txt")), "a file the replay did not write stays in its folder")
 
 
+## Another report replayed into the folder of an earlier one: a report without a picture,
+## replayed without a window, leaves no picture there that looks like its own.
+func _test_reused_folder() -> void:
+	var first: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path("asking")))
+	var second := _with(_with(first, "picture", ""), "words", "the second report")
+	second.id = "0123456789abcdef0123456789abcdef"
+	_write("second", JSON.stringify(second))
+	var out := _out("reused")
+	DirAccess.make_dir_recursive_absolute(out)
+	for stale: String in ["picture.png", "replay.png"]:
+		_store(out.path_join(stale), _png_header(1, 1))
+	_store(out.path_join("summary.txt"), "the first report".to_utf8_buffer())
+	_store(out.path_join("mine.txt"), "mine".to_utf8_buffer())
+	var replayed := _replay("second", out)
+	_expect(replayed.status == 0, "a second report replays into the same folder: %s" % replayed.output.right(200))
+	for stale: String in ["picture.png", "replay.png"]:
+		_expect(not FileAccess.file_exists(out.path_join(stale)), "the earlier %s is gone" % stale)
+	var summary := FileAccess.get_file_as_string(out.path_join("summary.txt"))
+	_expect(summary.contains("Report %s," % second.id), "the summary names the second report: %s" % summary)
+	_expect(summary.contains("The player wrote: the second report"), "with its words: %s" % summary)
+	_expect(summary.contains("The report has no picture."), "and that it has no picture: %s" % summary)
+	_expect(not summary.contains("the first report"), "nothing of the earlier summary is left: %s" % summary)
+	_expect(FileAccess.get_file_as_string(out.path_join("mine.txt")) == "mine", "a file the replay did not write keeps its content")
+
+
+## After that a report that is refused, into the same folder: the results of the report before
+## it stay as they were, and nothing of the refused one is written there.
+func _test_refusal_keeps_results() -> void:
+	var out := _out("reused")
+	var before := _contents(out)
+	_expect(before.has("summary.txt") and before.has("mine.txt"), "the folder holds results and a file of its own: %s" % [before.keys()])
+	var second: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path("second")))
+	var refused := _with(_with(second, "words", "the refused report"), "steps", [[1, "press", "fly_away"]])
+	refused.id = "fedcba9876543210fedcba9876543210"
+	_write("refused", JSON.stringify(refused))
+	var replayed := _replay("refused", out)
+	_expect(replayed.status == 2 and replayed.output.contains("refused"), "the third report is refused: %s" % replayed.output.right(200))
+	var after := _contents(out)
+	_expect(after.keys() == before.keys(), "a refusal adds and removes no file: %s, before %s" % [after.keys(), before.keys()])
+	for file: String in before:
+		_expect(after.get(file) == before[file], "a refusal leaves %s as it was" % file)
+	for file: String in after:
+		var text: String = after[file].get_string_from_utf8()
+		_expect(not text.contains(refused.id) and not text.contains(refused.words), "%s holds nothing of the refused report" % file)
+
+
 ## Only new lines and tabs, and no letter of the C0 and C1 controls or one that turns the text.
 func _is_tame(text: String) -> bool:
 	for letter in text:
@@ -262,10 +310,11 @@ func _report_now(name: String) -> Dictionary:
 	return ReportFormat.check(text).get("report", {})
 
 
-func _replay(name: String) -> Dictionary:
+## Replays the report of that name, into its own folder or into `out`.
+func _replay(name: String, out := _out(name)) -> Dictionary:
 	var output := []
-	var status := OS.execute("bash", [ProjectSettings.globalize_path("res://" + REPLAY), _path(name), _out(name)], output, true)
-	var compare := _out(name).path_join("compare.txt")
+	var status := OS.execute("bash", [ProjectSettings.globalize_path("res://" + REPLAY), _path(name), out], output, true)
+	var compare := out.path_join("compare.txt")
 	return {
 		"status": status, "output": "".join(output),
 		"compare": FileAccess.get_file_as_string(compare) if FileAccess.file_exists(compare) else "",
@@ -284,6 +333,20 @@ func _write(name: String, text: String) -> void:
 	var file := FileAccess.open(_path(name), FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+func _store(path: String, bytes: PackedByteArray) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
+
+
+## The bytes of every file in the folder, by name.
+func _contents(folder: String) -> Dictionary:
+	var result := {}
+	for file in DirAccess.get_files_at(folder):
+		result[file] = FileAccess.get_file_as_bytes(folder.path_join(file))
+	return result
 
 
 func _with(report: Dictionary, key: String, value: Variant) -> Dictionary:

@@ -7,7 +7,8 @@ and whatever receives reports keep to it, and `tests/test_bug_report.gd` holds t
 
 ## The report
 
-One JSON object, UTF-8, at most 2 MB with the picture. A reader ignores fields that it does not
+One JSON object, UTF-8, at most 2 MB with the picture
+([in exact bytes](#how-large-a-report-may-be)). A reader ignores fields that it does not
 know. No name, address, account or browser string goes into it; the names in it are those the
 player gave in the game, as they stand in the save.
 
@@ -41,6 +42,38 @@ player gave in the game, as they stand in the save.
 - `tick` and the first number of every step are physics ticks, 60 a second, counted since the game
   started. The places of `click`, `touch` and `drag` are on the picture, in the pixels of the canvas;
   `width` and `height` are the window's.
+
+### How large a report may be
+
+Three limits hold at once, and each counts something else. `ReportFormat.check` refuses a report
+that is over any of them.
+
+| What is counted | At most | In `ReportFormat` |
+| --- | --- | --- |
+| the whole report: every byte of the JSON text in UTF-8, with its whitespace and the picture in base64 | 2,097,152 bytes (2 MiB) | `MOST_BYTES` |
+| the picture alone: the bytes of the PNG file, decoded from base64 | 1,048,576 bytes (1 MiB) | `MOST_PICTURE_BYTES` |
+| the picture unpacked: width × height, as its PNG header gives them | 16,777,216 pixels (4096 × 4096), and no side over 16384 | `MOST_PICTURE_PIXELS`, `LARGEST_WINDOW` |
+
+Exactly the limit is accepted and one more is refused; `tests/test_report_total_size.gd` holds the
+first and `tests/test_report_picture_size.gd` the second. The limits of the words, the steps and the
+log apply as well.
+
+A tool that writes reports counts once, at the end: make the JSON text, encode it, and take the
+length of those bytes. The count of characters is too low, since `é` is one character and two bytes.
+The picture is in the text already, so do not add its size again. Base64 makes it a third larger:
+the largest picture takes 1,398,104 bytes of the text and leaves 699,048 for everything else.
+
+```python
+import base64, json
+
+report["picture"] = base64.b64encode(png).decode("ascii")  # png: at most 1,048,576 bytes
+body = json.dumps(report, ensure_ascii=False).encode("utf-8")
+if len(body) > 2_097_152:  # the picture is counted in here
+    raise ValueError(f"the report has {len(body)} bytes")
+```
+
+Write or send `body` as it is. To serialize again with other whitespace or escapes changes the
+count: `\u00e9` for `é` is six bytes instead of two.
 
 ### Steps
 

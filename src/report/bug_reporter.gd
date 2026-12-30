@@ -336,9 +336,11 @@ static func commit() -> String:
 	return _hash_or_empty(output[0] if not output.is_empty() else "")
 
 
+## The hash in `text` as ReportFormat.check() takes it, or empty: a commit that cannot be read
+## must not make the whole report refused.
 static func _hash_or_empty(text: String) -> String:
-	text = text.strip_edges()
-	return text if text.length() == 40 and text.is_valid_hex_number() else ""
+	text = text.strip_edges().to_lower()
+	return text if ReportFormat._is_hex(text, 40) else ""
 
 
 ## The save of a game that has just begun, for a report from the start menu.
