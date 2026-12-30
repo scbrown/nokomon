@@ -282,6 +282,8 @@ static func _picture_problem(report: Dictionary) -> String:
 	if picture.length() > (MOST_PICTURE_BYTES + 2) / 3 * 4:
 		return "its picture is larger than %d bytes" % MOST_PICTURE_BYTES
 	var bytes := Marshalls.base64_to_raw(picture)
+	if bytes.size() > MOST_PICTURE_BYTES:
+		return "its picture is larger than %d bytes" % MOST_PICTURE_BYTES
 	if bytes.size() < PNG_SIGNATURE.size() or Array(bytes.slice(0, PNG_SIGNATURE.size())) != PNG_SIGNATURE:
 		return "its picture is not a PNG"
 	# The first chunk of a PNG is its header, with the width and the height: read before
