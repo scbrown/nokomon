@@ -1,8 +1,10 @@
 """Offline inventory checks using only synthetic tracked files."""
 import hashlib
+import json
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -32,6 +34,7 @@ exclude_filter="design/*"
 """)
         self.write("pxl.toml", """
 [project]
+src = "art/pxl"
 out = "assets"
 [[images]]
 sprite = "bud"
@@ -104,6 +107,29 @@ sources = ["tree.pxl"]
         self.assertEqual(errors, [])
         self.assertEqual(list(origins.differences(before, after)), [
             "art.svg: changed sha256", "assets/bud.png: changed source", "design/a.PNG: removed",
+        ])
+
+    def test_cli_compares_saved_report_and_source_directory(self):
+        script = self.root / "scripts/asset_origins.py"
+        script.write_bytes(SCRIPT.read_bytes())
+
+        def run(*args):
+            return subprocess.run([sys.executable, script, *args], cwd=self.root,
+                                  text=True, capture_output=True)
+
+        first = run()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(json.loads(first.stdout), origins.inventory(self.root)[0])
+        self.write("origins.json", first.stdout)
+        same = run("--check", "origins.json")
+        self.assertEqual(same.returncode, 0, same.stderr)
+        self.assertEqual(first.stdout, same.stdout)
+        config = (self.root / "pxl.toml").read_text()
+        self.write("pxl.toml", config.replace("art/pxl", "art/new"))
+        changed = run("--check", "origins.json")
+        self.assertEqual(changed.returncode, 1)
+        self.assertEqual(changed.stderr.splitlines(), [
+            "assets/bud.png: changed source", "assets/leaves.png: changed source",
         ])
 
     def test_unavailable_font_source_and_script(self):

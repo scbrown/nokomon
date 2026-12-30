@@ -54,8 +54,8 @@ def exclusions(text):
 
 def inventory(root):
     paths = set(subprocess.check_output(
-        ["git", "ls-files", "-z"], cwd=root, encoding="utf-8"
-    ).split("\0")) - {""}
+        ["git", "ls-files", "-z"], cwd=root
+    ).decode("utf-8").split("\0")) - {""}
     errors = []
 
     def present(path):
@@ -75,10 +75,11 @@ def inventory(root):
     config = tomllib.loads(metadata("pxl.toml"))
     fonts = metadata("assets/fonts/README.md")
     origins = defaultdict(list)
+    source_dir = config["project"].get("src", "unknown")
     for image in config["images"]:
-        origins[image["out"]].append({"pxl.toml": image})
+        origins[image["out"]].append({"pxl.toml": image, "src": source_dir})
     for name, atlas in config.get("atlases", {}).items():
-        origins[f"{config['project']['out']}/{name}.png"].append({"atlas": atlas})
+        origins[f"{config['project']['out']}/{name}.png"].append({"atlas": atlas, "src": source_dir})
     for path, reason in drawings.items():
         origins[path].append({"drawing": reason})
 
@@ -129,6 +130,10 @@ def inventory(root):
 
 
 def differences(previous, current):
+    if not isinstance(previous, list) or not all(
+        isinstance(row, dict) and isinstance(row.get("path"), str) for row in previous
+    ):
+        raise ValueError("expected a JSON array of inventory rows")
     old = {row["path"]: row for row in previous}
     if len(old) != len(previous):
         raise ValueError("duplicate path in reference inventory")
@@ -139,7 +144,7 @@ def differences(previous, current):
             continue
         before = old.pop(path)
         for field in sorted(before.keys() | row.keys()):
-            if before.get(field) != row.get(field):
+            if field not in before or field not in row or before[field] != row[field]:
                 yield f"{path}: changed {field}"
     for path in sorted(old):
         yield f"{path}: removed"
