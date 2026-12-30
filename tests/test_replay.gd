@@ -5,6 +5,7 @@ extends SceneTree
 ## refused. The battle itself has no chance in it: the same choices give the same battle.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Replay := preload("res://tools/replay/replay.gd")
 const REPLAY := "tools/replay/nokomon-replay"
 const POSITION := Vector2(1400, 610)
 ## Where a search for chance in the rules of battles and of the game looks.
@@ -138,18 +139,21 @@ func _test_old_save_replays() -> void:
 	_expect(BugReporter.current.start.kind == "load", "a load is a start point")
 	for code: Key in [KEY_D, KEY_S]:
 		_send_key(code, true)
-		for frame in 20:
-			await physics_frame
+		# physics_frame fires before the player moves. Release after the twentieth
+		# step, so the recorded tick counts every step the player actually took.
+		await _physics(20)
+		await process_frame
 		_send_key(code, false)
-		await _settle()
+		if code == KEY_D:
+			await _settle()
+	# Let the clock advance as far past the last input as it does in replay.
+	await _physics(Replay.SETTLE_TICKS)
+	await process_frame
 	var report := await _report_now("old")
 	_expect(report.start.save.version == SaveData.VERSION, "the old save comes as version %d" % SaveData.VERSION)
 	_main.free()
 	await _settle()
-	var replayed := _replay("old")
-	_expect(replayed.status == 0, "a game from an old save replays: %s" % replayed.output)
-	_expect(replayed.compare.begins_with("SAME") or replayed.compare.begins_with("DIFFERS"), "and is compared: %s" % replayed.compare)
-	print("replay of a walk from an old save: %s" % replayed.compare.strip_edges())
+	_expect_same("old")
 
 
 ## A new game with its opening scene, in which the familiar gets a name written with the
@@ -252,7 +256,7 @@ func _naming_box() -> NamingBox:
 func _expect_same(name: String) -> void:
 	var replayed := _replay(name)
 	_expect(replayed.status == 0, "%s: the replay runs: %s" % [name, replayed.output])
-	_expect(not replayed.compare.contains("DIFFERS"), "%s: nothing differs: %s" % [name, replayed.compare])
+	_expect(replayed.compare.begins_with("SAME") and not replayed.compare.contains("DIFFERS"), "%s: nothing differs: %s" % [name, replayed.compare])
 	_expect(replayed.compare.contains("(save)") and replayed.compare.contains("(screen)"), "%s: the save and the screen are the same: %s" % [name, replayed.compare])
 
 
