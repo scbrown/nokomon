@@ -1,4 +1,4 @@
-"""Offline inventory checks using only synthetic tracked files."""
+"""Offline inventory checks on synthetic tracked files, and one on this repository itself."""
 import hashlib
 import json
 import importlib.util
@@ -202,6 +202,14 @@ name="Web"
         self.assertIn("assets/fonts/tiny.fnt: unknown source", errors)
         self.assertIn("assets/fonts/tiny.png: unknown source", errors)
         self.assertIn("scripts/make.py: missing tracked regular file", errors)
+
+
+class RepositoryTests(unittest.TestCase):
+    def test_every_exported_image_and_font_has_one_origin(self):
+        rows, errors = origins.inventory(origins.ROOT)
+        self.assertEqual(errors, [])
+        # An inventory that sees almost nothing must not pass.
+        self.assertGreater(sum(row["exported"] for row in rows), 400)
 
 
 if __name__ == "__main__":
