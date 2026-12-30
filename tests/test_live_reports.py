@@ -1,4 +1,5 @@
 """Offline report tests. No workshop listener, checkout, or real engine."""
+import io
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,38 @@ class Reports(unittest.TestCase):
     def fake(self, body):
         self.engine.write_text(f"#!{sys.executable}\nimport os, sys, subprocess, time\nfrom pathlib import Path\n" + body)
         self.engine.chmod(0o700)
+
+    @unittest.skipUnless(os.name == "posix", "executable fixture")
+    def test_workshop_requires_git_before_opening_reports(self):
+        _, report = self.replay_fixture()
+        index = self.home / "said.json"
+        before = report.read_bytes(), index.read_bytes()
+        args = ["workshop.py", "--home", str(self.home), "--pxl", sys.executable]
+        with (mock.patch.object(sys, "argv", args), mock.patch.dict(os.environ, PATH=""),
+              mock.patch.object(sys, "stderr", new_callable=io.StringIO) as errors,
+              mock.patch.object(workshop, "load_part", return_value=None),
+              mock.patch.object(workshop, "make_server") as server,
+              mock.patch.object(workshop.threading, "Thread"),
+              mock.patch.object(workshop.Checkout, "beside", return_value=workshop.Checkout(self.root)) as beside,
+              mock.patch.object(workshop.Checkout, "copy_of")):
+            with self.assertRaises(SystemExit) as refused:
+                workshop.main()
+            self.assertEqual(refused.exception.code, 2)
+            self.assertIn("git", errors.getvalue().lower())
+            beside.assert_not_called()
+            server.assert_not_called()
+            self.assertEqual((report.read_bytes(), index.read_bytes()), before)
+
+            git = self.root / "git"
+            git.write_text("#!/bin/sh\n[ \"$3\" = rev-parse ] || exit 1\necho stub-base\n")
+            git.chmod(0o700)
+            os.environ["PATH"] = str(self.root)
+            with mock.patch.object(sys, "stdout", new_callable=io.StringIO):
+                workshop.main()
+            room = server.call_args.args[0]
+            self.assertEqual(room.base, "stub-base")
+            self.assertEqual(room.wishes.report_of(room.wishes.find(1)), report)
+            self.assertEqual((report.read_bytes(), index.read_bytes()), before)
 
     @unittest.skipUnless(sys.platform == "linux", "executable fixture")
     def test_native_engine(self):

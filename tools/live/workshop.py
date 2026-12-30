@@ -1611,6 +1611,8 @@ def main():
         parser.error(f"there is no index.html in {options.build}; run scripts/build_game.sh web")
     if options.linux_build and not (options.linux_build / unseen.PROGRAM).is_file():
         parser.error(f"there is no {unseen.PROGRAM} in {options.linux_build}; run scripts/build_game.sh linux")
+    if not shutil.which("git"):
+        parser.error("Git is required to start the workshop. Install Git and make sure git is on PATH.")
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
     room = make_room(options.home, base=options.base, pxl=shutil.which(options.pxl), voice=load_part(HERE / "voice.py"), godot=options.godot)
