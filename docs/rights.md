@@ -22,6 +22,10 @@ The web, Linux and Windows builds hold the same files (`tests/test_export_preset
 
 There are no plug-ins (`addons/`) and no voices in the game.
 
+`python3 scripts/asset_origins.py > origins.json` lists every tracked picture and font with its
+declared origin and whether it is exported; it ends with an error if an exported one has no origin
+or more than one. Stage new files first, and compare with an earlier list with `--check origins.json`.
+
 ## Not in the game
 
 Pixelsrc 0.14.1 (`pxl`), which draws `art/pxl/`, is MIT and only a tool. The Python tools of the
