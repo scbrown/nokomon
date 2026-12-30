@@ -351,6 +351,7 @@ def build(project, home, tools, godot, commit):
     """Prefer a checked build supplied for this start, otherwise export once."""
     made = private(home.with_name(home.name + "-web")) / commit[:12]
     separate(home, made)
+    home.mkdir(mode=0o700, parents=True, exist_ok=True)
     supplied = home / "game" / commit[:12]
     if all(private(supplied / name).is_file() for name in ("index.html", "index.pck", "index.js", "index.wasm")):
         # A new export can replace the same commit. Refresh a separate copy, never
