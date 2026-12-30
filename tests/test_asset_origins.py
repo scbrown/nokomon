@@ -153,24 +153,43 @@ exclude_filter="{last_filter}"
             "art.svg: changed sha256", "assets/bud.png: changed source", "design/a.PNG: removed",
         ])
 
-    def test_cli_compares_saved_report_and_source_directory(self):
+    def run_cli(self, *args):
         script = self.root / "scripts/asset_origins.py"
         script.write_bytes(SCRIPT.read_bytes())
+        return subprocess.run([sys.executable, script, *args], cwd=self.root,
+                              text=True, capture_output=True)
 
-        def run(*args):
-            return subprocess.run([sys.executable, script, *args], cwd=self.root,
-                                  text=True, capture_output=True)
+    def test_missing_filter_is_an_error_but_empty_filter_exports(self):
+        config = (self.root / "export_presets.cfg").read_text() + """
+[preset.1.options]
+[preset.2]
+name="Web"
+"""
+        self.write("export_presets.cfg", config)
+        missing = self.run_cli()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("preset.2", missing.stderr)
+        self.assertIn("exclude_filter", missing.stderr)
+        self.assertEqual(missing.stdout, "")
 
-        first = run()
+        self.write("export_presets.cfg", config + 'exclude_filter=""\n')
+        empty = self.run_cli()
+        self.assertEqual(empty.returncode, 1)
+        self.assertEqual(empty.stderr.splitlines(), ["design/a.PNG: unknown source"])
+        rows = {row["path"]: row for row in json.loads(empty.stdout)}
+        self.assertTrue(rows["design/a.PNG"]["exported"])
+
+    def test_cli_compares_saved_report_and_source_directory(self):
+        first = self.run_cli()
         self.assertEqual(first.returncode, 0, first.stderr)
         self.assertEqual(json.loads(first.stdout), origins.inventory(self.root)[0])
         self.write("origins.json", first.stdout)
-        same = run("--check", "origins.json")
+        same = self.run_cli("--check", "origins.json")
         self.assertEqual(same.returncode, 0, same.stderr)
         self.assertEqual(first.stdout, same.stdout)
         config = (self.root / "pxl.toml").read_text()
         self.write("pxl.toml", config.replace("art/pxl", "art/new"))
-        changed = run("--check", "origins.json")
+        changed = self.run_cli("--check", "origins.json")
         self.assertEqual(changed.returncode, 1)
         self.assertEqual(changed.stderr.splitlines(), [
             "assets/bud.png: changed source", "assets/leaves.png: changed source",

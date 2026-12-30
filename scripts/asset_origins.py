@@ -41,12 +41,16 @@ def picture_rules(text):
 
 
 def exclusions(text):
-    presets = configparser.ConfigParser(interpolation=None)
+    presets = configparser.ConfigParser(interpolation=None, default_section="")
     presets.read_string(text)
-    filters = [
-        {p.strip() for p in presets[name]["exclude_filter"].strip('"').split(",")}
-        for name in presets.sections() if "exclude_filter" in presets[name]
-    ]
+    filters = []
+    for name in presets.sections():
+        if not re.fullmatch(r"preset\.[0-9]+", name):
+            continue
+        if "exclude_filter" not in presets[name]:
+            raise ValueError(f"export_presets.cfg [{name}] missing exclude_filter")
+        patterns = presets[name]["exclude_filter"].strip('"').split(",")
+        filters.append({p.strip() for p in patterns if p.strip()})
     if not filters:
         raise ValueError("no preset exclusion filters")
     return set.intersection(*filters)
