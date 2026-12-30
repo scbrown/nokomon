@@ -244,7 +244,7 @@ time.sleep(3)
                 queue.take(lambda: ["home"], 0)
             self.assertEqual((entry, queue._list.read_bytes()), before)
 
-    def test_invalid_done_stops_all_expiry(self):
+    def completed_reports(self):
         queue = self.room.wishes
         attachments = {}
         with mock.patch.object(reports, "run", return_value=True):
@@ -257,6 +257,11 @@ time.sleep(3)
                 result.parent.mkdir()
                 result.write_text(f"result {number}")
                 attachments[number] = (file, result)
+        return attachments
+
+    def test_invalid_done_stops_all_expiry(self):
+        queue = self.room.wishes
+        attachments = self.completed_reports()
         queue.find(2)["times"] = "bad"
         queue._list.write_text(json.dumps(queue.all))
         paths = [queue._list] + [path for pair in attachments.values() for path in pair]
@@ -323,6 +328,46 @@ time.sleep(3)
         server.server_port = 4567
         server.rooms = isolated.Rooms(house, make_room)
         return server
+
+    def test_linked_port_restore_and_invalid_hearing_stop_report_loss(self):
+        queue = self.room.wishes
+        attachments = self.completed_reports()
+        unsafe, _ = self.isolated_folder("try-1")
+        safe, _ = self.isolated_folder("try-2")
+        # A port write through the link would overwrite the surviving result.
+        link = unsafe / "port"
+        link.symlink_to(attachments[3][1])
+        queue.find(2).update(times="bad", heard=10)
+        queue._list.write_text(json.dumps(queue.all))
+        paths = [queue._list, unsafe / "room.json"]
+        paths.extend(path for pair in attachments.values() for path in pair)
+        before = {path: path.read_bytes() for path in paths}
+
+        with mock.patch.object(sys, "stderr", new_callable=io.StringIO):
+            server = self.restored_rooms()
+        server.rooms.is_at(server.server_port)
+        self.assertEqual(list(server.rooms.rooms), ["try-2"])
+        self.assertEqual((safe / "port").read_bytes(), b"4567\n")
+        self.assertEqual(link.readlink(), attachments[3][1])
+
+        with mock.patch.object(wishes, "MOST_DONE", 1):
+            # The first report is eligible before the second fails validation.
+            with self.assertRaisesRegex(OSError, "invalid hearing count"):
+                queue._write()
+            with self.assertRaisesRegex(OSError, "invalid hearing count"):
+                wishes.Wishes(self.home)
+            for path, data in before.items():
+                self.assertEqual(path.read_bytes(), data, path)
+
+            queue.find(2)["times"] = 1
+            queue._write()
+        restored = wishes.Wishes(self.home)
+        self.assertEqual([one["number"] for one in restored.all], [3])
+        for number in (1, 2):
+            for path in attachments[number]:
+                self.assertFalse(path.exists(), path)
+        for path in attachments[3]:
+            self.assertEqual(path.read_bytes(), before[path], path)
 
     def test_isolated_port_restore(self):
         unsafe, _ = self.isolated_folder("try-1")
