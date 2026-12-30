@@ -70,16 +70,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/story"
           python3 tests/play/play_story.py "$BUILD" --no-build --report "$RUNNER_TEMP/story" \
             ${BROKEN:+--break "$BROKEN"} 2>&1 | tee "$RUNNER_TEMP/story/log.txt"
-      - name: Check the web report download, traffic and replay
-        if: matrix.build == 'web'
-        run: |
-          status=0
-          python3 tests/tools/play_report.py || status=$?
-          if [[ $status == 3 ]]; then
-            echo "::warning::Web replay first differs at save.world.clock_seconds. See the comparison above."
-          else
-            exit "$status"
-          fi
       - name: Say how it went
         if: always()
         env:

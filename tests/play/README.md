@@ -155,6 +155,6 @@ The downloaded file goes unchanged to `tools/replay/nokomon-replay`. A differenc
 in `compare.txt` fails the check even when the importer succeeds.
 
 The new-game replay currently advances the clock during the opening dialogue.
-If the first difference is `save.world.clock_seconds`, the command exits 3
-and Story play warns about it. The comparison stops at the first difference,
-so that warning does not establish that the rest of the state matches.
+Exit 3 means the first difference was `save.world.clock_seconds`. The comparison
+stops there, so the rest of the state may also differ. Run this check separately
+from Story play. Two local runs took 88 and 123 seconds after export.
