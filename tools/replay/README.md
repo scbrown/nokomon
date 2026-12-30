@@ -41,7 +41,11 @@ checkout; check out that commit (`git checkout <hash>`) and replay again before 
 what the battle began with, choice by choice: it must end with the same HP, the same creatures on the
 field and the same question. Any other report loads its start into the game and presses what the
 player pressed, tick by tick; that comes close, and `compare.txt` names the first place where it
-does not.
+does not. A report from a new game begins without a save, so that the opening scene comes as it did;
+`A NEW GAME BEGINS OTHERWISE HERE` means that this checkout starts a new game with something else than
+the report did. The letters typed for the familiar's name are not in the steps, so the replay takes
+the name from the report's `now`, and says so. `STEPS ARE MISSING` means that the game had to let go
+of the first steps after the start: such a replay cannot be trusted to end the same.
 
 **A report is data from outside.** It is checked for type, size (2 MB, the picture 1 MB) and known
 IDs of creatures, moves, items and actions before anything happens, and nothing in it is loaded as
