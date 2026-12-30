@@ -16,7 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = "tools/replay/nokomon-replay"
-USAGE = "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]"
+USAGE = "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]"
 # Every start is one line of the record. The import and the replay end with a status of their own.
 GODOT = """#!/usr/bin/env bash
 echo "$*" >> "$RECORD"
@@ -95,6 +95,23 @@ class ReplayLauncherFailures(unittest.TestCase):
         for words in ([], ["--window"], ["report.json", "out", "more"], ["report.json", "--window", "out", "more"]):
             with self.subTest(words=words):
                 self.assert_refused(*words, says=USAGE)
+
+    def test_window_and_check_only_together_are_refused(self):
+        shutil.rmtree(self.imported)
+        for words in (["report.json", "--window", "--check-only"], ["--check-only", "report.json", "out", "--window"]):
+            with self.subTest(words=words):
+                self.assert_refused(*words, says=USAGE)
+
+    def test_check_only_ends_as_the_check_ends(self):
+        # The check ends with 0 for a good report and with 2 for a broken one.
+        for status in (0, 2):
+            for words in (["report.json", "--check-only"], ["--check-only", "report.json"]):
+                with self.subTest(status=status, words=words):
+                    done = self.launch(*words, replay_status=status)
+                    self.assertEqual(done.returncode, status, done.stdout + done.stderr)
+                    self.assertEqual(len(self.starts), 1, self.starts)
+                    self.assertIn("--headless", self.starts[0].split())
+                    self.assertEqual(self.starts[0].split()[-1], "--check-only")
 
     def test_a_missing_godot_is_named_with_what_to_do(self):
         shutil.rmtree(self.imported)

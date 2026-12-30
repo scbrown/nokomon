@@ -22,7 +22,7 @@ for word in "$@"; do
 	*) words+=("$word") ;;
 	esac
 done
-if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 ]]; then
+if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 || ( -n $window && ${#check[@]} -gt 0 ) ]]; then
 	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]" >&2
 	exit 2
 fi
