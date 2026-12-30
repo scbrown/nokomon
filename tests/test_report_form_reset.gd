@@ -3,6 +3,7 @@ extends SceneTree
 ## there, the next one says exactly what goes along and offers the right buttons. Only the
 ## window is made here; nothing can send or save a report.
 
+const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const WORDS := "Old fixture words"
 const REPLY := "Old fixture reply"
 const OUTCOMES: Array[ReportSending.Outcome] = [ReportSending.Outcome.BLOCKED, ReportSending.Outcome.UNSENT]
@@ -17,6 +18,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if SteadyClock.start_again(self):
+		return
 	Prompts.device = Prompts.Device.KEYS
 	_form = ReportForm.new()
 	root.add_child(_form)
