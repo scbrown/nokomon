@@ -46,7 +46,8 @@ and what recognises speech in the browser was a stand-in.
 - `files(project, commit=...)` gives everything that the game gets, name by name: the scripts of the link, `live_sources.zip` with the text
   of all scripts of the project, and an `override.cfg` that makes the link the first autoload;
 - `page(index_html, names, prefix)` gives the page of the web build that hands these files to the engine;
-- `beside(folder, address=...)` writes them beside a copy of a desktop build.
+- `beside(folder, address=...)` writes them beside a copy of a desktop build. Without an address the game
+  [looks for the workshop in the house](#finding-the-workshop-in-the-house).
 
 The project has to be the one that was built. A build learns the names of classes only when it is made, so with a new
 `class_name` in the project the game starts with its own scripts, says `"sources":false` in its hello and refuses `code` until
@@ -57,6 +58,63 @@ the page, `#code=1234`, and keeps it for the device once the workshop has accept
 
 `tests/test_live_link.gd` tries every message inside the project. `tests/tools/live_build.py` does it with the
 finished builds, on Linux, in the browser and at the size of a phone, and looks at the screen.
+
+## Finding the workshop in the house
+
+A desktop build with the link and without an address looks for a workshop when it starts, and asks:
+
+![A frame above the game: Workshop found. Connect? A workshop can change this game while you play. Connect only to one that you know. No. Yes, Attic, workshop.example.home](../../../../design/verification/live/workshop-found.png)
+
+- It asks the local network **once**, by multicast DNS, and listens for three seconds at most. When nobody answers, nothing is
+  shown and the game goes on as always.
+- **The player says yes first, at every start.** "No" is what is chosen at the beginning, and for the first 0.7 seconds no key counts, because
+  somebody may be pressing keys already. Keys, gamepad, mouse and touch work as in the menus.
+- When several answer, all are in the list, four at most.
+- A build that was given an address never looks, and a page never does: a browser cannot. The public game has nothing of it.
+
+`tools/live/game/live_finder.gd` does all of it, and hands nothing but an address to the link.
+
+### What the computer of the workshop announces
+
+One service, for example with Avahi or any other program for DNS-SD. The names here are made up:
+
+| | | |
+| --- | --- | --- |
+| Type | `_nokomon-live._tcp`, in `local` | |
+| Name | `Attic` | what the player reads: at most 24 letters `A-Z`, `a-z`, digits, and single spaces, `-` and `'` between them |
+| Port | `443` | where the web server answers with `https`; the link asks it for `/live` |
+| TXT `v` | `v=1` | the version of this announcement. The game passes over any other |
+| TXT `host` | `host=workshop.example.home` | the name in the certificate, at most 40 letters, with a dot in it and never an address. The devices of the house have to be able to look it up |
+| A | one or more | the addresses of the computer. All have to be private: `10.*`, `172.16.*` to `172.31.*`, `192.168.*` |
+
+```xml
+<service-group>
+  <name>Attic</name>
+  <service>
+    <type>_nokomon-live._tcp</type>
+    <port>443</port>
+    <txt-record>v=1</txt-record>
+    <txt-record>host=workshop.example.home</txt-record>
+  </service>
+</service-group>
+```
+
+PTR, SRV, TXT and A have to come in the same answer, of at most 1500 bytes. **Never put a code or anything secret in there**: everybody
+in the network can read it, and the game takes nothing from it but the name, `host` and the port.
+
+### What the game does not believe
+
+Anybody in the network can answer, so an answer is only a proposal.
+
+- Whatever is cut off, too large, points in a circle or breaks a rule of the table is thrown away.
+- After the yes the game looks `host` up. If that leads to any address outside of the house, it does not connect.
+- The connection is always `wss`, and the certificate has to be good for `host`, as with every address of the link. A certificate of
+  the house's own has to be known to the computer of the player.
+- What is left to the player: somebody in the same network can announce a workshop of their own under a name of their own, with a good certificate for it. After a yes it hears
+  the code and the device name that this game has kept, and could change the code of the game. That is why the question shows the name of the certificate, and says to connect only to a workshop that one knows.
+
+`tests/test_live_finder.gd` tries all of this without leaving the computer. **Not tried yet:** a real network, a real announcement, and Windows
+with its firewall.
 
 ## What can be changed
 
@@ -405,6 +463,7 @@ the workshop can tell. The workshop itself is never put on the open internet.
 
 - **The public game holds nothing of it.** No code, no address, no switch. `tests/test_live_is_outside.gd`
   fails if a release build contains the link.
+- An installed game that finds a workshop by itself [asks first, and believes little](#what-the-game-does-not-believe).
 - The workshop listens on the own computer only. Opening it to the home network is a switch of its own, and so is
   a web server in between, past which nobody comes in. A game needs the code that the
   workshop shows, once for each device; an agent needs a token from a private file.
