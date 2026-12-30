@@ -41,6 +41,7 @@ func _run() -> void:
 
 	await _check_answers()
 	await _check_world()
+	await _check_report()
 	await _check_picture()
 	await _check_values()
 	await _check_hands()
@@ -78,6 +79,27 @@ func _check_world() -> void:
 	state = (await _do({"do": "state"})).state
 	_expect(state.place == "farms" and state.rain, "at the farms in the rain: %s" % [state])
 	await _do({"do": "go", "place": "town", "hour": 12, "rain": false})
+
+
+func _check_report() -> void:
+	var form := BugReporter.current.form
+	for accepted in [false, true]:
+		BugReporter.open_report()
+		_expect(form.send_button.visible, "Send is there in the workshop")
+		form.send_requested.emit("/undo")
+		var sent := await _hear("report")
+		var checked := ReportFormat.check(sent.get("report", ""))
+		_expect(checked.get("report", {}).get("words") == "/undo", "the same report, never chat")
+		_expect(form.status.text != ReportSending.SENT, "no thanks before the receipt")
+		_peer.send_text(JSON.stringify({"receipt": int(sent.get("receipt", 0)) * (1 if accepted else -1)}))
+		for frame in 120:
+			_listen()
+			await process_frame
+			if form.status.text != "Sending...":
+				break
+		_expect(form.status.text == (ReportSending.SENT if accepted else ReportSending.UNCERTAIN), "the receipt reaches the form")
+		form.close()
+		await process_frame
 
 
 func _check_picture() -> void:

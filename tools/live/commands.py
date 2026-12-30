@@ -91,6 +91,8 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
     Command("listen", "Wait until the player says something, and get the words with a picture and the state of that moment. "
             "If nobody speaks for a while the answer is empty: then call it again.",
             (Word("wait", "number", "how many seconds to wait; 45 unless told otherwise", option=True),), only_agents=True),
+    Command("replay", "Replay a report from listen in a fresh closed room. Returns the folder of results.",
+            (Word("report", "whole", "the wish number of the report in this room", needed=True),), only_agents=True),
     Command("say", "Speak to the player. The words stand in the chat, too. One or two short sentences.",
             (Word("words", "texts", "what to say", needed=True), GAME)),
     Command("open", "Open new rooms: each has a checkout, a list of changes, a token and a game without a window of its own, and nothing in "

@@ -41,6 +41,10 @@ func _run() -> void:
 	if report.is_empty():
 		quit(2)
 		return
+	if words.size() == 3 and words[2] == "--check-only":
+		print("Report accepted.")
+		quit(0)
+		return
 	DirAccess.make_dir_recursive_absolute(_out)
 	for old in WRITTEN:
 		if FileAccess.file_exists(_out.path_join(old)):

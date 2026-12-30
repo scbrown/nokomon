@@ -16,6 +16,9 @@ stands in your save.
 
 Write what happened if you like, up to 1000 letters, or leave it empty. Then:
 
+- **Send** in the live workshop sends the report to the workshop room you are playing in.
+  The game thanks you once it arrives. If delivery is uncertain, you can save a file.
+  The workshop does not send it again.
 - **Send**, where the page that serves the game takes reports. It thanks you when the report
   has arrived. When it cannot be sent, the game keeps it and tries again the next time you
   start it. When the page does not keep your words, it says why; then **Send without the
