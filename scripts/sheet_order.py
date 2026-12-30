@@ -18,17 +18,38 @@ def read(path):
     path = Path(path)
     if not path.exists():
         return []
-    lines = [line.strip() for line in path.read_text().splitlines()]
-    return [None if line.startswith(TAKEN_OUT) else line for line in lines if line and not line.startswith("#")]
+    return _parse(path, path.read_text())
+
+
+def _parse(path, text):
+    written = []
+    seen = set()
+    for number, line in enumerate(text.splitlines(), 1):
+        name = line.strip()
+        if not name or name.startswith("#"):
+            continue
+        if name.startswith(TAKEN_OUT):
+            written.append(None)
+            continue
+        if name in seen:
+            raise SystemExit(f"{path}:{number}: duplicate frame '{name}'")
+        seen.add(name)
+        written.append(name)
+    return written
 
 
 def places(path, drawn, sheet):
-    """The frames of the sheet in their places, the new ones of `drawn` at the end, in its order.
+    """Keep existing places and append new frames in the order drawn.
 
-    Writes the file when something is new. `sheet` names the sheet in what is said."""
+    Only a new sheet can start without an order file beside it."""
     path, drawn = Path(path), list(drawn)
-    text = path.read_text() if path.exists() else ""
-    written = read(path)
+    if path.exists():
+        text = path.read_text()
+    elif (path.parent / sheet).exists():
+        raise SystemExit(f"{path} is missing for existing sheet {sheet}. Please restore it from version control.")
+    else:
+        text = ""
+    written = _parse(path, text)
     gone = [name for name in written if name is not None and name not in drawn]
     if gone:
         raise SystemExit(
