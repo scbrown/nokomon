@@ -79,6 +79,50 @@ sources = ["tree.pxl"]
         self.assertEqual(page["source"]["script"], "scripts/make.py")
         self.assertIn("Test 1", by_path[page["descriptor"]]["source"]["font"])
 
+    def test_one_preset_exports_an_unmapped_picture(self):
+        def presets(last_filter):
+            self.write("export_presets.cfg", f"""
+[preset.0]
+exclude_filter="design/*,build/*"
+[preset.1]
+exclude_filter="design/*,build/*"
+[preset.2]
+exclude_filter="{last_filter}"
+""")
+
+        presets("design/*,build/*")
+        before, errors = origins.inventory(self.root)
+        self.assertEqual(errors, [])
+        presets("build/*")
+        after, errors = origins.inventory(self.root)
+        self.assertEqual(errors, ["design/a.PNG: unknown source"])
+        self.assertEqual(list(origins.differences(before, after)), [
+            "design/a.PNG: changed exported",
+        ])
+        picture = next(row for row in after if row["path"] == "design/a.PNG")
+        self.assertTrue(picture["exported"])
+        self.assertEqual(picture["source"], "unknown")
+
+    def test_new_nested_ignore_only_excludes_its_subtree(self):
+        self.write("assets/drafts/sub/a.png", "draft")
+        self.write("assets/live/a.png", "live")
+        self.git("add", "-f", "assets")
+        before, errors = origins.inventory(self.root)
+        self.assertEqual(errors, [
+            "assets/drafts/sub/a.png: unknown source", "assets/live/a.png: unknown source",
+        ])
+
+        self.write("assets/drafts/.gdignore", "")
+        self.git("add", "-f", "assets/drafts/.gdignore")
+        after, errors = origins.inventory(self.root)
+        self.assertEqual(errors, ["assets/live/a.png: unknown source"])
+        self.assertEqual(list(origins.differences(before, after)), [
+            "assets/drafts/sub/a.png: changed exported",
+        ])
+        by_path = {row["path"]: row for row in after}
+        self.assertFalse(by_path["assets/drafts/sub/a.png"]["exported"])
+        self.assertTrue(by_path["assets/live/a.png"]["exported"])
+
     def test_unknown_ambiguous_and_missing(self):
         self.write("new.png", "new")
         self.git("add", "-f", "new.png")
