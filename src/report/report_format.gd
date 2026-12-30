@@ -77,7 +77,8 @@ static func check(text: String) -> Dictionary:
 		return _refused("it is larger than %d bytes" % MOST_BYTES)
 	var json := JSON.new()
 	if json.parse(text) != OK:
-		return _refused("it is not JSON: %s" % json.get_error_message())
+		# Not the engine's own message: that quotes words of the report.
+		return _refused("it is not JSON at line %d" % (json.get_error_line() + 1))
 	var report: Variant = json.data
 	if not report is Dictionary:
 		return _refused("it is not one JSON object")
