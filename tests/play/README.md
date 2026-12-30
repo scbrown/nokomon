@@ -140,3 +140,21 @@ Add a line to `steps()` in `story.gd` and a function that plays it and returns w
 went wrong, or nothing. A step that only looks around goes into `LEFT_OUT` of
 `tests/test_gamepad_story.gd` as well, which has less time. If it shows a line of the vision, add it to `PROTOTYPE` in
 `play_story.py`.
+
+## A bug report from the web game
+
+Run `scripts/build_game.sh web` once, then `python3 tests/tools/play_report.py`
+from the same checkout on Linux. It uses Chrome and the build's Godot editor.
+Set `CHROME` or `GODOT` to choose another executable.
+
+The check serves only on loopback. It starts a new game, walks, writes a report
+with F8 and checks the download, requests and outbox through a reload and a
+browser restart. Chrome also logs reads of in-memory blobs. The control adds
+the reporting meta tag and must trip the same traffic check with one POST.
+The downloaded file goes unchanged to `tools/replay/nokomon-replay`. A difference
+in `compare.txt` fails the check even when the importer succeeds.
+
+The new-game replay currently advances the clock during the opening dialogue.
+Exit 3 means the first difference was `save.world.clock_seconds`. The comparison
+stops there, so the rest of the state may also differ. Run this check separately
+from Story play. Two local runs took 88 and 123 seconds after export.

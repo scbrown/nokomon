@@ -12,6 +12,7 @@ from urllib.request import urlopen
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 import play_page  # noqa: E402
+import play_report  # noqa: E402
 import smoke_build  # noqa: E402
 
 SPEED = 2_000_000  # Bits per second.
@@ -37,6 +38,19 @@ class Opening(unittest.TestCase):
         self.assertEqual(said, ["FOUND", "[COMES_DOWN, with_you(session.party[0].nickname)]"],
                          "the opening scene has changed: count its lines anew here and in OPENING_LINES")
         self.assertEqual(smoke_build.OPENING_LINES, len(found.strip().splitlines()) + 2)
+
+
+class ReportTraffic(unittest.TestCase):
+    def test_only_build_files_and_local_blob_reads_pass(self):
+        origin = "http://127.0.0.1:8000/"
+        other = "http://127.0.0.1:8001/"
+        allowed = [("GET", origin), ("GET", origin + "index.js"), ("GET", "blob:" + origin + "id")]
+        denied = [
+            ("POST", origin + "reports"), ("GET", other + "index.js"),
+            ("GET", origin + "index.js?words=fern"), ("GET", origin + "reports"),
+            ("GET", "blob:" + other + "id"), ("WebSocket", "ws://127.0.0.1:8000/"),
+        ]
+        self.assertEqual(play_report.unexpected(allowed + denied, origin, ["index.js"]), denied)
 
 
 class Hosts(unittest.TestCase):
