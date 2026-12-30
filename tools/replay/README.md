@@ -26,6 +26,11 @@ No window opens; add `--window` to replay in one and get a picture of the end. T
 
 It ends with 0 when the report was replayed, whether the same or not, and with 2 when it was refused.
 
+**A refusal leaves the results folder as it was.** Results of an earlier replay in it stay, and are
+not those of the refused report. Do not read them as current: look at the exit code first, then
+check that the first line of `summary.txt` names the `id` of your report. Or give every report a
+folder of its own, as happens without the second word.
+
 **Read the first lines.** `THE COMMIT DIFFERS` means the game that made the report is not this
 checkout; check out that commit (`git checkout <hash>`) and replay again before you trust a difference.
 
