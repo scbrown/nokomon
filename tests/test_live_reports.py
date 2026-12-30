@@ -66,8 +66,48 @@ class Reports(unittest.TestCase):
                 workshop.main()
             room = server.call_args.args[0]
             self.assertEqual(room.base, "stub-base")
+            server.return_value.server_close.assert_called_once_with()
             self.assertEqual(room.wishes.report_of(room.wishes.find(1)), report)
             self.assertEqual((report.read_bytes(), index.read_bytes()), before)
+
+    def test_inherited_port_link_refused_before_startup(self):
+        _, report = self.replay_fixture()
+        index = self.home / "said.json"
+        before = report.read_bytes(), index.read_bytes()
+        port = self.home / "port"
+        port.symlink_to(self.save)
+        with (mock.patch.object(workshop, "Server") as server,
+              mock.patch.object(workshop, "make_room") as make_room,
+              mock.patch.object(sys, "argv", ["workshop.py", "--home", str(self.home)]),
+              mock.patch.object(sys, "stderr", new_callable=io.StringIO) as errors):
+            with self.assertRaises(SystemExit):
+                workshop.main()
+            self.assertIn("linked workshop path", errors.getvalue())
+            make_room.assert_not_called()
+            with self.assertRaises(OSError):
+                workshop.make_server(self.room)
+            server.assert_not_called()
+        self.assertEqual(port.readlink(), self.save)
+        self.assertEqual(self.save.read_text(), "original")
+        self.assertEqual((report.read_bytes(), index.read_bytes()), before)
+
+    def test_private_port_creation_and_failed_restart(self):
+        port = self.home / "port"
+        with mock.patch.object(workshop, "Server") as factory:
+            first, second = mock.Mock(server_port=4567), mock.Mock(server_port=4568)
+            factory.side_effect = [first, second]
+            self.assertIs(workshop.make_server(self.room), first)
+            self.assertEqual(port.read_bytes(), b"4567\n")
+            if os.name == "posix":
+                self.assertEqual(port.stat().st_mode & 0o077, 0)
+            first.server_close.assert_not_called()
+            first.server_close()
+            before = set(self.home.iterdir())
+            with mock.patch.object(os, "replace", side_effect=OSError), self.assertRaises(OSError):
+                workshop.make_server(self.room)
+            second.server_close.assert_called_once_with()
+            self.assertEqual(port.read_bytes(), b"4567\n")
+            self.assertEqual(set(self.home.iterdir()), before)
 
     @unittest.skipUnless(sys.platform == "linux", "executable fixture")
     def test_native_engine(self):

@@ -44,7 +44,7 @@ import isolated  # noqa: E402
 import keeping  # noqa: E402
 import packing  # noqa: E402
 import pixels  # noqa: E402
-from private_paths import checked, private_home, separate  # noqa: E402
+from private_paths import checked, private, private_home, separate  # noqa: E402
 import reports  # noqa: E402
 import resources  # noqa: E402
 import rooms  # noqa: E402
@@ -1566,12 +1566,17 @@ def closed_room(folder, checkout, base, first):
 
 def make_server(room, build=None, port=PORT, address="127.0.0.1", link=HERE / "game", **more):
     separate(room.home, build)
+    port_file = private(room.home / "port")
     token = private_text(room.home / "token", lambda: secrets.token_urlsafe(32))
     is_new = not (room.home / "code").exists()
     code = private_text(room.home / "code", lambda: f"{secrets.randbelow(10000):04}")
     house = rooms.House(room, code, Answer, Refusal, is_new)
     server = Server((address, port), house, Gate(code, house.codes), token, build, link, **more)
-    (room.home / "port").write_text(f"{server.server_port}\n")
+    try:
+        wishes.write_private(port_file, f"{server.server_port}\n".encode())
+    except OSError:
+        server.server_close()
+        raise
     return server
 
 
@@ -1605,6 +1610,7 @@ def main():
         parser.error("--no-code needs --proxy: a workshop that is open to a network by itself keeps its code")
     try:
         separate(options.home, options.build)
+        private(options.home / "port")
     except OSError as error:
         parser.error(str(error))
     if options.build and not (options.build / "index.html").is_file():
