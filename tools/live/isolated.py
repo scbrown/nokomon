@@ -86,7 +86,7 @@ class Rooms:
         """From now on rooms and their games find the workshop here."""
         self.port = port
         for room in self.rooms.values():
-            (room.home / "port").write_text(f"{port}\n")
+            wishes.write_private(room.home / "port", f"{port}\n".encode())
 
     def door_of(self, token):
         """The room that a token opens, or None."""
@@ -146,6 +146,7 @@ class Rooms:
 
     def _take_up(self, folder, about):
         """The room in a folder that is there."""
+        port_file = private(folder / "port")
         base = about["base"]
         checkout = Checkout.beside(self.home.checkout, folder / "checkout", about["branch"], about["begins"], without=NOT_NEEDED)
         if checkout.branch != about["branch"]:
@@ -154,7 +155,7 @@ class Rooms:
         room.about = about
         room.unseen = unseen.Unseen(room, self)
         if self.port:
-            (folder / "port").write_text(f"{self.port}\n")
+            wishes.write_private(port_file, f"{self.port}\n".encode())
         self.rooms[room.name] = room
         return room
 

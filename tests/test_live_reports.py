@@ -300,6 +300,85 @@ time.sleep(3)
         queue.acted("home")
         self.assertEqual(wishes.Wishes(self.home).find(1)["status"], wishes.DONE)
 
+    def isolated_folder(self, name):
+        folder = self.home / isolated.FOLDER / name
+        (folder / "checkout").mkdir(parents=True)
+        (folder / "checkout/.git").write_text("stub")
+        about = dict(branch=f"live/{name}-20260101-120000-abcd", base="base", begins="start")
+        (folder / "room.json").write_text(json.dumps(about))
+        return folder, about
+
+    def restored_rooms(self):
+        self.room.checkout = mock.Mock()
+        house = SimpleNamespace(home=self.room, answer=mock.Mock(), refusal=ValueError)
+
+        def make_room(folder, checkout, base, home):
+            return SimpleNamespace(home=folder, name=folder.name)
+
+        beside = self.enterContext(mock.patch.object(isolated.Checkout, "beside"))
+        beside.side_effect = lambda home, path, branch, begins, without: SimpleNamespace(branch=branch)
+        self.enterContext(mock.patch.object(isolated.unseen, "Line"))
+        self.enterContext(mock.patch.object(isolated.unseen, "Unseen"))
+        server = self.enterContext(mock.patch.object(workshop, "Server")).return_value
+        server.server_port = 4567
+        server.rooms = isolated.Rooms(house, make_room)
+        return server
+
+    def test_isolated_port_restore(self):
+        unsafe, _ = self.isolated_folder("try-1")
+        safe, _ = self.isolated_folder("try-2")
+        (unsafe / "port").symlink_to(self.save)
+        before = (unsafe / "room.json").read_bytes()
+        with mock.patch.object(sys, "stderr", new_callable=io.StringIO):
+            server = self.restored_rooms()
+        server.rooms.is_at(server.server_port)
+        self.assertEqual(self.save.read_text(), "original")
+        self.assertTrue((unsafe / "port").is_symlink())
+        self.assertEqual((unsafe / "room.json").read_bytes(), before)
+        self.assertEqual(list(server.rooms.rooms), ["try-2"])
+        port = safe / "port"
+        self.assertEqual(port.read_bytes(), b"4567\n")
+        if os.name == "posix":
+            self.assertEqual(port.stat().st_mode & 0o077, 0)
+        files = set(safe.iterdir())
+        with mock.patch.object(os, "replace", side_effect=OSError), self.assertRaises(OSError):
+            server.rooms.is_at(4568)
+        self.assertEqual(port.read_bytes(), b"4567\n")
+        self.assertEqual(set(safe.iterdir()), files)
+        port.unlink()
+        port.symlink_to(self.save)
+        with self.assertRaises(OSError):
+            server.rooms.is_at(4568)
+        self.assertEqual(self.save.read_text(), "original")
+
+    def test_isolated_port_registration(self):
+        server = self.restored_rooms()
+        rooms = server.rooms
+        rooms.is_at(server.server_port)
+        folder, about = self.isolated_folder("try-1")
+        port = folder / "port"
+        port.symlink_to(self.save)
+        before = (folder / "room.json").read_bytes()
+        with self.assertRaises(OSError):
+            rooms._take_up(folder, about)
+        self.assertEqual(self.save.read_text(), "original")
+        self.assertTrue(port.is_symlink())
+        self.assertEqual((folder / "room.json").read_bytes(), before)
+        self.assertFalse(rooms.rooms)
+        port.unlink()
+        port.hardlink_to(self.save)
+        with self.assertRaises(OSError):
+            rooms._take_up(folder, about)
+        self.assertEqual(self.save.read_text(), "original")
+        self.assertTrue(port.samefile(self.save))
+        self.assertFalse(rooms.rooms)
+        port.unlink()
+        room = rooms._take_up(folder, about)
+        self.assertIs(rooms.rooms["try-1"], room)
+        self.assertEqual(port.read_bytes(), b"4567\n")
+        if os.name == "posix":
+            self.assertEqual(port.stat().st_mode & 0o077, 0)
+
     def test_no_startup_removal(self):
         folder = self.home / "isolated/try-1"
         folder.mkdir(parents=True)
