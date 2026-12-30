@@ -14,15 +14,24 @@ picture of the screen as it was when you pressed. Nothing else goes along: no na
 no address, no account. Whatever you type into a name box is not kept, only the name as it
 stands in your save.
 
-Write what happened if you like, up to 1000 letters, or leave it empty. Then:
+Write what happened if you like, up to 1000 letters, or leave it empty.
 
-- **Send**, where the page that serves the game takes reports. It thanks you when the report
-  has arrived. When it cannot be sent, the game keeps it and tries again the next time you
-  start it. When the page does not keep your words, it says why; then **Send without the
-  Words** sends the report with nothing you wrote. A report the page cannot take at all you
-  can save as a file.
-- **Save as a File** everywhere: a download in a browser, or the share sheet on a phone that
-  has one; elsewhere a file in a folder, and the game names that folder.
+Choose **Send** if the page takes reports. A thank-you means your report arrived.
+Otherwise, check the message.
+
+- **“It is kept and goes at the next start”** means the game queued your report
+  after a temporary problem. Only then will it try again the next time you start the game.
+- **“We could not confirm delivery”** means your report may have arrived. The game
+  won’t send it again. Choose **Save as a File** if you want a copy.
+- **“The report could not be queued”** means the game couldn’t send or store it.
+  This can happen when storage is full. Choose **Save as a File** to keep it.
+- If the page refuses your words, it tells you why. Choose **Send without the Words**
+  to send just the game details. If the page refuses the whole report, choose
+  **Save as a File** to keep it.
+
+You can also choose **Save as a File** instead of sending. Your browser downloads
+the file. On a phone with a share sheet, the game opens it. Elsewhere, the game
+tells you which folder holds the file.
 
 **Back to the Game** goes on exactly where you were.
 
