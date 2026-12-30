@@ -1,0 +1,119 @@
+"""Offline inventory checks using only synthetic tracked files."""
+import hashlib
+import importlib.util
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/asset_origins.py"
+spec = importlib.util.spec_from_file_location("asset_origins", SCRIPT)
+origins = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(origins)
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.git("init", "-q")
+        self.write("tests/test_picture_sources.py", """
+raise AssertionError("metadata must never execute")
+PICTURES = {".png", ".svg"}
+MADE_BY_SCRIPTS = {"scripts/make.py": "assets/fonts/*.png"}
+DRAWN_BY_HAND = {"art.svg": "sketch"}
+""")
+        self.write("export_presets.cfg", """
+[preset.0]
+exclude_filter="design/*,assets/*"
+[preset.1]
+exclude_filter="design/*"
+""")
+        self.write("pxl.toml", """
+[project]
+out = "assets"
+[[images]]
+sprite = "bud"
+out = "assets/bud.png"
+[atlases.leaves]
+sources = ["tree.pxl"]
+""")
+        self.write("assets/fonts/README.md", """Test 1 by Author, from <https://example.invalid/test>,
+| `tiny.fnt` | 4 |
+""")
+        for path in ["assets/bud.png", "assets/leaves.png", "art.svg", "scripts/make.py",
+                     "assets/fonts/tiny.fnt", "assets/fonts/tiny.png", "design/a.PNG",
+                     ".hidden/a.png", "docs/.gdignore", "docs/sub/a.png"]:
+            self.write(path, "sample")
+        self.git("add", "-f", ".")
+        self.write("loose.png", "untracked")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True)
+
+    def write(self, path, text):
+        file = self.root / path
+        file.parent.mkdir(exist_ok=True, parents=True)
+        file.write_text(text, encoding="utf-8")
+
+    def test_stable_tracked_rows(self):
+        rows, errors = origins.inventory(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(origins.inventory(self.root)[0], rows)
+        by_path = {row["path"]: row for row in rows}
+        self.assertEqual([r["path"] for r in rows], sorted(by_path))
+        self.assertEqual(len(rows), 8)
+        self.assertNotIn("loose.png", by_path)
+        for path in ["design/a.PNG", ".hidden/a.png", "docs/sub/a.png"]:
+            self.assertFalse(by_path[path]["exported"])
+            self.assertEqual(by_path[path]["source"], "unknown")
+        self.assertTrue(by_path["assets/bud.png"]["exported"])
+        self.assertEqual(by_path["art.svg"]["sha256"], hashlib.sha256(b"sample").hexdigest())
+        self.assertEqual(by_path["art.svg"]["source"], {"drawing": "sketch"})
+        self.assertIn("atlas", by_path["assets/leaves.png"]["source"])
+        page = by_path["assets/fonts/tiny.png"]
+        self.assertEqual(page["source"]["script"], "scripts/make.py")
+        self.assertIn("Test 1", by_path[page["descriptor"]]["source"]["font"])
+
+    def test_unknown_ambiguous_and_missing(self):
+        self.write("new.png", "new")
+        self.git("add", "-f", "new.png")
+        (self.root / "art.svg").unlink()
+        with (self.root / "pxl.toml").open("a") as file:
+            file.write('[[images]]\nsprite="other"\nout="assets/bud.png"\n')
+        rows, errors = origins.inventory(self.root)
+        self.assertEqual(errors, [
+            "art.svg: missing tracked regular file",
+            "assets/bud.png: ambiguous source",
+            "new.png: unknown source",
+        ])
+        by_path = {r["path"]: r for r in rows}
+        self.assertEqual(by_path["new.png"]["source"], "unknown")
+        self.assertEqual(len(by_path["assets/bud.png"]["source"]["ambiguous"]), 2)
+        self.assertEqual(by_path["art.svg"]["sha256"], "unknown")
+
+    def test_mapping_and_bytes_change_independently(self):
+        before, _ = origins.inventory(self.root)
+        self.assertEqual(list(origins.differences(before, before)), [])
+        config = (self.root / "pxl.toml").read_text()
+        self.write("pxl.toml", config.replace('"bud"', '"flower"'))
+        self.write("art.svg", "different")
+        self.git("rm", "--cached", "-q", "design/a.PNG")
+        after, errors = origins.inventory(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(list(origins.differences(before, after)), [
+            "art.svg: changed sha256", "assets/bud.png: changed source", "design/a.PNG: removed",
+        ])
+
+    def test_unavailable_font_source_and_script(self):
+        self.write("assets/fonts/README.md", "")
+        (self.root / "scripts/make.py").unlink()
+        _, errors = origins.inventory(self.root)
+        self.assertIn("assets/fonts/tiny.fnt: unknown source", errors)
+        self.assertIn("assets/fonts/tiny.png: unknown source", errors)
+        self.assertIn("scripts/make.py: missing tracked regular file", errors)
+
+
+if __name__ == "__main__":
+    unittest.main()
