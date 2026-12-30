@@ -314,7 +314,12 @@ class Rooms:
                 raise GitError("unexpected room checkout")
             expected = f"worktree {path.as_posix()}\0HEAD {head}\0branch refs/heads/{branch}"
             records = git("worktree", "list", "--porcelain", "-z").split("\0\0")
-            if expected not in (record.rstrip("\0") for record in records):
+            # Git marks the same worktree prunable if the room lost its .git file.
+            for record in records:
+                identity, _, reason = record.rstrip("\0").partition("\0prunable ")
+                if identity == expected and (not reason or not (path / ".git").exists()):
+                    break
+            else:
                 raise GitError("room worktree changed")
         if (folder / "checkout").exists():
             try:
