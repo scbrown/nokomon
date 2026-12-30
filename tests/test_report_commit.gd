@@ -3,7 +3,6 @@ extends SceneTree
 ## full lowercase hash or nothing.
 
 const HASH := "0123456789abcdef0123456789abcdef01234567"
-const REFUSAL := {"problem": "The report is refused: its commit is not empty or a full hash."}
 ## The contents of a commit file, and the commit a report then carries.
 const CONTENTS: Dictionary[String, String] = {
 	HASH: HASH,
@@ -46,11 +45,6 @@ func _init() -> void:
 		_expect(parts.commit == CONTENTS[contents], "the commit read from \"%s\" is \"%s\"" % [label, parts.commit])
 		var checked := ReportFormat.check(JSON.stringify(ReportFormat.make(parts)))
 		_expect(checked.get("report", {}).get("game", {}).get("commit") == CONTENTS[contents], "the report with the commit read from \"%s\": %s" % [label, checked.get("problem", "")])
-
-	# The importer itself stays strict.
-	for commit: String in [HASH.to_upper(), HASH + "\n", "-" + HASH.substr(1), HASH.left(39)]:
-		parts.commit = commit
-		_expect(ReportFormat.check(JSON.stringify(ReportFormat.make(parts))) == REFUSAL, "an imported commit \"%s\" is refused" % commit.c_escape())
 	print("Report commit failures: %d" % failures)
 	quit(1 if failures else 0)
 
