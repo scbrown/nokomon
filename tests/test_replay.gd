@@ -32,6 +32,8 @@ func _run() -> void:
 	_test_same_battle_twice()
 	await _test_battle_replays()
 	await _test_old_save_replays()
+	await _test_new_game_replays()
+	await _test_load_replays()
 	_test_refused()
 	_test_hostile()
 	_test_reused_folder()
@@ -148,6 +150,122 @@ func _test_old_save_replays() -> void:
 	_expect(replayed.status == 0, "a game from an old save replays: %s" % replayed.output)
 	_expect(replayed.compare.begins_with("SAME") or replayed.compare.begins_with("DIFFERS"), "and is compared: %s" % replayed.compare)
 	print("replay of a walk from an old save: %s" % replayed.compare.strip_edges())
+
+
+## A new game with its opening scene, in which the familiar gets a name written with the
+## keyboard. Some of its letters are keys of the game as well: P opens the party, W and D walk.
+func _test_new_game_replays() -> void:
+	await _start_game("new_game.json")
+	_expect(BugReporter.current.start.kind == "new_game", "without a save a new game begins")
+	var opening := await _report_now("opening")
+	_expect(opening.place.screen == "talk", "the first report is made in the opening scene")
+	var naming: NamingBox
+	for press in 10:
+		naming = _naming_box()
+		if naming != null:
+			break
+		await _tap(KEY_F)
+		await _physics(60)
+	_expect(naming != null, "the opening scene asks for a name")
+	await _physics(40)
+	await _tap(KEY_BACKSPACE)
+	# So quick that a key comes and goes within one step.
+	for letter in "Pip Wend":
+		var code := OS.find_keycode_from_string(letter.to_upper()) if letter != " " else KEY_SPACE
+		_send_key(code, true, letter)
+		_send_key(code, false)
+		await _physics(5)
+	await _tap(KEY_ENTER)
+	_expect(_main.session.familiar.called() == "Pip Wend", "the name is written: %s" % _main.session.familiar.called())
+	await _physics(30)
+	await _tap(KEY_F)
+	await _walk_and_talk()
+	_expect(_main.session.clock.seconds > 0.0, "time goes by once the player walks")
+	var named := await _report_now("named")
+	_expect(named.start.kind == "new_game" and not named.start.has("steps_lost"), "it begins with the new game")
+	_expect(named.place.screen == "talk", "and ends in a talk")
+	_expect(not JSON.stringify(named.steps).contains("Wend"), "no step holds the name")
+	await _end_game()
+	for name: String in ["opening", "named"]:
+		_expect_same(name)
+	_expect(_replay("named").output.contains("the name in the report's now is used"), "it says where the name comes from")
+	# Without its first steps it cannot end the same, and says why.
+	var lost := named.duplicate(true)
+	lost.start.steps_lost = true
+	# A report holds steps from before its start as well, which no replay presses.
+	var since: Array = lost.steps.filter(func(step: Array) -> bool: return step[0] >= lost.start.tick)
+	lost.steps = since.slice(since.size() / 2)
+	_write("lost", JSON.stringify(lost))
+	var cut := _replay("lost")
+	_expect(cut.output.contains("STEPS ARE MISSING"), "lost steps are told: %s" % cut.output)
+	_expect(cut.compare.contains("DIFFERS"), "and it does not end the same: %s" % cut.compare)
+	# A new game that began otherwise than this checkout's is told as well.
+	var other := named.duplicate(true)
+	other.start.save.party[0].level = 6
+	_write("other_start", JSON.stringify(other))
+	_expect(_replay("other_start").output.contains("A NEW GAME BEGINS OTHERWISE HERE"), "another beginning is told")
+
+
+## The control: the same walk and talk from a save.
+func _test_load_replays() -> void:
+	DirAccess.copy_absolute(_folder.path_join("new_game.json"), _folder.path_join("loaded.json"))
+	await _start_game("loaded.json")
+	_expect(BugReporter.current.start.kind == "load", "with a save it is a load")
+	await _walk_and_talk()
+	var loaded := await _report_now("loaded_report")
+	_expect(loaded.place.screen == "talk", "it ends in a talk")
+	await _end_game()
+	_expect_same("loaded_report")
+
+
+func _start_game(save: String) -> void:
+	_main = load("res://src/main/main.tscn").instantiate()
+	_main.save_store = SaveStore.new(_folder.path_join(save))
+	root.add_child(_main)
+	await _physics(4)
+
+
+func _end_game() -> void:
+	_main.free()
+	await _settle()
+
+
+func _walk_and_talk() -> void:
+	for code: Key in [KEY_D, KEY_A]:
+		_send_key(code, true)
+		await _physics(100)
+		_send_key(code, false)
+		await _physics(100)
+	# The familiar has come after the player: turn to it.
+	await _tap(KEY_D)
+	await _tap(KEY_F)
+	await _physics(10)
+
+
+func _naming_box() -> NamingBox:
+	for child in _main.dialogue.get_parent().get_children():
+		if child is NamingBox and child.visible:
+			return child
+	return null
+
+
+func _expect_same(name: String) -> void:
+	var replayed := _replay(name)
+	_expect(replayed.status == 0, "%s: the replay runs: %s" % [name, replayed.output])
+	_expect(not replayed.compare.contains("DIFFERS"), "%s: nothing differs: %s" % [name, replayed.compare])
+	_expect(replayed.compare.contains("(save)") and replayed.compare.contains("(screen)"), "%s: the save and the screen are the same: %s" % [name, replayed.compare])
+
+
+## A key as a keyboard sends it, held for a few steps.
+func _tap(code: Key) -> void:
+	for pressed in [true, false]:
+		_send_key(code, pressed)
+		await _physics(5)
+
+
+func _physics(count: int) -> void:
+	for step in count:
+		await physics_frame
 
 
 func _test_refused() -> void:
@@ -387,8 +505,9 @@ func _key(code: Key) -> void:
 		await process_frame
 
 
-func _send_key(code: Key, pressed: bool) -> void:
+func _send_key(code: Key, pressed: bool, letter := "") -> void:
 	var event := InputEventKey.new()
+	event.unicode = letter.unicode_at(0) if pressed and not letter.is_empty() else 0
 	event.physical_keycode = code
 	event.keycode = code
 	event.pressed = pressed
