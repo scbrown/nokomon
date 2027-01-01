@@ -23,6 +23,11 @@ const WRITTEN: Array[String] = [
 var _out := ""
 var _lines := PackedStringArray()
 var _errors := ReportLog.new()
+## The key or button that a press was sent as, for each of its actions, until it is let go.
+var _sent: Dictionary[StringName, InputEvent] = {}
+## The familiar's name in the report's now, and whether the replay had to use it.
+var _told_name := ""
+var _used_name := false
 
 
 func _initialize() -> void:
@@ -57,6 +62,9 @@ func _run() -> void:
 	_say("Screen at the press: %s; window %dx%d, last input %s." % [
 		report.place.screen, report.window.width, report.window.height, report.window.last_input,
 	])
+	var lost: Variant = report.start.get("steps_lost")
+	if lost is bool and lost:
+		_say("STEPS ARE MISSING: the game had to let go of the first steps after the start. The replay cannot be trusted to end the same.")
 	_write_json("before.json", report.start)
 	_write_json("now.json", report.now)
 	_write_text("steps.txt", "\n".join(_step_lines(report)))
@@ -165,31 +173,43 @@ func _action_of(step: Array) -> BattleAction:
 # --- The world ---
 
 
-## Loads the start into the game and presses what the player pressed, tick by tick.
+## Loads the start into the game and presses what the player pressed, tick by tick. A new game
+## begins without a save, as it did for the player: only then does the opening scene come.
 func _replay_world(report: Dictionary) -> Dictionary:
 	BugReporter.is_replaying = true
 	var folder := DirAccess.create_temp("nokomon_replay")
 	var save_path := folder.get_current_dir().path_join("save.json")
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
-	file.store_string(JSON.stringify(report.start.save))
-	file.close()
+	var is_new: bool = report.start.get("kind") == "new_game"
+	if not is_new:
+		var file := FileAccess.open(save_path, FileAccess.WRITE)
+		file.store_string(JSON.stringify(report.start.save))
+		file.close()
+	_told_name = str(report.now.save.world.get("familiar_name", ""))
 	root.size = Vector2i(int(report.window.width), int(report.window.height))
 	var main: Main = load(MAIN).instantiate()
 	main.save_store = SaveStore.new(save_path)
 	root.add_child(main)
 	var base := Engine.get_physics_frames()
+	if is_new:
+		var otherwise := first_difference(report.start.save, main.session.snapshot(main.world.player.position), "start.save")
+		if not otherwise.is_empty():
+			_say("A NEW GAME BEGINS OTHERWISE HERE than in the report: " + otherwise)
 	var start_tick: int = int(report.start.tick)
 	var steps: Array = report.steps.filter(func(step: Array) -> bool: return int(step[0]) >= start_tick)
 	var last: int = int(steps[-1][0]) - start_tick if not steps.is_empty() else 0
 	var next := 0
 	while Engine.get_physics_frames() - base <= last + SETTLE_TICKS:
 		var at := Engine.get_physics_frames() - base
+		var due := []
 		while next < steps.size() and int(steps[next][0]) - start_tick <= at:
-			_push(steps[next])
+			due.append(steps[next])
 			next += 1
+		_push_all(due, _naming_box(main))
 		await physics_frame
 	await process_frame
 	_say("Replayed %d step(s) in the world, %.1f seconds of play, without a window." % [steps.size(), (last + SETTLE_TICKS) / 60.0] if DisplayServer.get_name() == "headless" else "Replayed %d step(s) in the world." % steps.size())
+	if _used_name:
+		_say("Letters typed for a name are never kept: the name in the report's now is used.")
 	var after := {"save": main.session.snapshot(main.world.player.position), "screen": main._screen_for_report(), "battle": null}
 	if main.battle.visible and main.battle.state != null:
 		after.battle = ReportFormat.battle_summary(main.battle.state)
@@ -203,6 +223,91 @@ func _replay_world(report: Dictionary) -> Dictionary:
 	main.queue_free()
 	folder = null
 	return after
+
+
+func _naming_box(main: Main) -> NamingBox:
+	for child in main.dialogue.get_parent().get_children():
+		if child is NamingBox and child.visible:
+			return child
+	return null
+
+
+## The steps of one tick, in their order. The box for a name takes keys and buttons and no
+## actions, which would go past it and open the satchel behind it, so there a press is sent
+## as its key.
+func _push_all(steps: Array, naming: NamingBox) -> void:
+	var pressed: Array[StringName] = []
+	for step: Array in steps:
+		if naming != null and step[1] == "press":
+			pressed.append(StringName(step[2]))
+			continue
+		_press_keys(pressed, naming)
+		_tell_name(naming)
+		if step[1] == "release" and _sent.has(StringName(step[2])):
+			_let_go(StringName(step[2]))
+		else:
+			_push(step)
+	_press_keys(pressed, naming)
+
+
+## Presses the keys that mean these actions, and takes the actions out.
+func _press_keys(actions: Array[StringName], naming: NamingBox) -> void:
+	while not actions.is_empty():
+		_tell_name(naming)
+		var event := _event_of(actions)
+		if event == null:
+			_push([0, "press", String(actions.pop_front())])
+			continue
+		for action in _actions_of(event):
+			actions.erase(action)
+			_sent[action] = event
+		Input.parse_input_event(event)
+
+
+## Which letters were typed is not in a report. Once the player has begun to change the
+## suggested name, the box holds the one that they gave in the end.
+func _tell_name(naming: NamingBox) -> void:
+	if naming != null and not naming._untouched and not _told_name.is_empty() and naming._name != _told_name:
+		naming._name = _told_name
+		_used_name = true
+
+
+## The key or button that means the most of these actions and no other, or null.
+func _event_of(actions: Array[StringName]) -> InputEvent:
+	var best: InputEvent = null
+	var most := 0
+	for action in actions:
+		for known in InputMap.action_get_events(action):
+			if not (known is InputEventKey or known is InputEventJoypadButton):
+				continue
+			var event: InputEvent = known.duplicate()
+			event.pressed = true
+			if event is InputEventKey:
+				# The input map names a key by one of the two; a keyboard sends both.
+				event.keycode = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+				event.physical_keycode = event.keycode
+			else:
+				event.device = 0
+			var means := _actions_of(event)
+			if means.size() > most and means.all(func(one: StringName) -> bool: return actions.has(one)):
+				best = event
+				most = means.size()
+	return best
+
+
+## As BugReporter keeps them.
+func _actions_of(event: InputEvent) -> Array[StringName]:
+	return InputMap.get_actions().filter(func(action: StringName) -> bool: return action != BugReporter.ACTION and event.is_action_pressed(action, true))
+
+
+func _let_go(action: StringName) -> void:
+	var event: InputEvent = _sent[action].duplicate()
+	for other: StringName in _sent.keys():
+		if _sent[other] == _sent[action] and other != action:
+			_sent.erase(other)
+	_sent.erase(action)
+	event.pressed = false
+	Input.parse_input_event(event)
 
 
 func _push(step: Array) -> void:
