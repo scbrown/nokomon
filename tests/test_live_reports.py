@@ -169,11 +169,11 @@ else:
         home = self.home / "import"
         self.fake("""
 assert '--import' in sys.argv
-child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(2)'], start_new_session=True)
+child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(20)'], start_new_session=True)
 Path('pids').write_text(f'{os.getpid()} {child.pid}')
-time.sleep(2)
+time.sleep(20)
 """)
-        with (mock.patch.object(reports, "IMPORT_SECONDS", 0.5), mock.patch.object(reports.shutil, "rmtree") as kept,
+        with (mock.patch.object(reports, "IMPORT_SECONDS", 2), mock.patch.object(reports.shutil, "rmtree") as kept,
               mock.patch.object(sys, "stderr", new_callable=io.StringIO) as said):
             self.assertFalse(reports.prepare(self.engine, self.home))
         kept.assert_called_once_with(home, ignore_errors=True)
@@ -656,7 +656,7 @@ else:
         for way in ("slow", "error", "fails"):
             with self.subTest(way=way):
                 self.goes(way)
-                with mock.patch.object(reports, "IMPORT_SECONDS", 0.7):
+                with mock.patch.object(reports, "IMPORT_SECONDS", 3):
                     self.assertFalse(self.send())
                 self.assertTrue((self.project / ".godot/imported").is_dir(), "it looks as if it were there")
                 self.assertIn("import", self.asked())
