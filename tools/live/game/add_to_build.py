@@ -7,7 +7,9 @@
 
 The workshop uses the first two. From a shell, for a copy of the Linux build:
 
-    tools/live/game/add_to_build.py FOLDER ws://127.0.0.1:8765/live [CODE [PLAYER]]
+    tools/live/game/add_to_build.py FOLDER [ws://127.0.0.1:8765/live [CODE [PLAYER]]]
+
+Without an address the game looks for a workshop in the house when it starts, and asks the player.
 
 live_sources.zip holds the code of the project as text, because a build has it only in a form
 that cannot be changed while the game runs. Take the project at the commit that was built, or
@@ -33,7 +35,7 @@ LINK = "live_link.gd"
 REQUIRED_FILES = (
     OVERRIDE, SOURCES, LINK, "live_ears.gd", "live_pictures.gd", "live_scripts.gd",
     "live_looks.gd", "live_places.gd", "live_hands.gd", "live_sounds.gd",
-    "live_speech.gd", "talk_panel.gd", "live_field.gd",
+    "live_speech.gd", "talk_panel.gd", "live_field.gd", "live_finder.gd",
 )
 # Where the live game keeps its own save, beside the one of the ordinary game.
 USER_FOLDER = "Nokomon live"
@@ -83,10 +85,10 @@ def override(project=PROJECT, code="", address="", commit="", folder="/", player
 
 
 def files(project=PROJECT, code="", address="", commit="", folder="/", player=1, room="", reports=False):
-    """All that the game gets. `address` is that of the WebSocket; on a page nothing means the
-    page's own server, with the path /live. `folder` is where the files will be, `player` the number of
-    the player, and `room` what the workshop calls the room of whom the page is made for. With `reports` the form for
-    bug reports sends to the workshop."""
+    """All that the game gets. `address` is that of the WebSocket. Nothing means on a page its own
+    server, with the path /live, and in a desktop build that the game looks for a workshop in the house.
+    `folder` is where the files will be, `player` the number of the player, and `room` what the workshop
+    calls the room of whom the page is made for. With `reports` the form for bug reports sends to the workshop."""
     added = {path.name: path.read_bytes() for path in sorted(HERE.glob("*.gd"))}
     added[SOURCES] = sources(project)
     added[OVERRIDE] = override(project, code, address, commit, folder, player, room, reports).encode()
@@ -124,6 +126,6 @@ def beside(folder, **settings):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4, 5):
+    if len(sys.argv) not in (2, 3, 4, 5):
         sys.exit(__doc__)
-    beside(sys.argv[1], address=sys.argv[2], code=sys.argv[3] if len(sys.argv) > 3 else "", player=int(sys.argv[4]) if len(sys.argv) > 4 else 1)
+    beside(sys.argv[1], address=sys.argv[2] if len(sys.argv) > 2 else "", code=sys.argv[3] if len(sys.argv) > 3 else "", player=int(sys.argv[4]) if len(sys.argv) > 4 else 1)

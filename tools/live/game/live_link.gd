@@ -138,6 +138,11 @@ func _ready() -> void:
 	address = _find_address()
 	code = "" if _private_entry() else _find_code()
 	room = _setting("room")
+	# On a page the workshop is the server of the page.
+	if address.is_empty() and not OS.has_feature("web") and not _private_entry():
+		var finder: Node = load(here("live_finder.gd")).new()
+		finder.link = self
+		add_child(finder)
 
 
 func _exit_tree() -> void:
