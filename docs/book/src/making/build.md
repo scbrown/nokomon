@@ -31,6 +31,9 @@ A test that lets the game run begins with `SteadyClock.start_again(self)`, from
 a second for each frame, so a busy computer changes nothing, and nothing waits for the
 clock on the wall. `tests/test_steady_clock.gd` finds a test that forgets it.
 
+`tests/test_scripts_load.gd` loads every script under `src/`, `tests/` and `tools/` once, also those
+that no other test runs. It finds a script that does not load, or that has a function twice.
+
 ## Build the game
 
 ```sh

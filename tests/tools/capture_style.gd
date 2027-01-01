@@ -229,7 +229,7 @@ func _lay_ground(sheet: Node2D, ground: String, area: Rect2i) -> void:
 		layer.tile_set.add_source(source)
 	else:
 		layer.tile_set = WorldScenery.GROUND
-		cell = WorldScenery._tiles_by_corners()[ground.repeat(4)][0]
+		cell = WorldScenery.tiles_by_corners()[ground.repeat(4)][0]
 	for y in ceili(area.size.y / 32.0):
 		for x in ceili(area.size.x / 32.0):
 			layer.set_cell(Vector2i(x, y), 0, cell)
