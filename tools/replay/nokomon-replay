@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replays a bug report that the game made. See tools/replay/README.md.
 #
-# Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]
+# Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]
 #   GODOT=/path/to/godot tools/replay/nokomon-replay report.json
 #
 # Without OUT_FOLDER the results go beside the report, into REPORT-replay/.
@@ -9,10 +9,12 @@
 set -euo pipefail
 
 window=""
+check=()
 words=()
 for word in "$@"; do
 	case $word in
 	--window) window=1 ;;
+	--check-only) check=(--check-only) ;;
 	-h | --help)
 		sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
 		exit 0
@@ -20,8 +22,8 @@ for word in "$@"; do
 	*) words+=("$word") ;;
 	esac
 done
-if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 ]]; then
-	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]" >&2
+if [[ ${#words[@]} -lt 1 || ${#words[@]} -gt 2 || ( -n $window && ${#check[@]} -gt 0 ) ]]; then
+	echo "Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]" >&2
 	exit 2
 fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -46,4 +48,4 @@ if [[ ! -d $root/.godot/imported ]]; then
 fi
 display=(--headless)
 [[ -n $window ]] && display=()
-exec "$godot" "${display[@]}" --fixed-fps 60 --path "$root" --script "$root/tools/replay/replay.gd" -- "$report" "$out"
+exec "$godot" "${display[@]}" --fixed-fps 60 --path "$root" --script "$root/tools/replay/replay.gd" -- "$report" "$out" "${check[@]}"

@@ -29,9 +29,11 @@ func _initialize() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	await _check_no_reports()
 	_expect(_server.listen(0, "127.0.0.1") == OK, "the stand-in listens")
 	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:%d/live" % _server.get_local_port())
 	ProjectSettings.set_setting("live/code", "4711")
+	ProjectSettings.set_setting("live/reports", true)
 	_link = (load(LINK) as GDScript).new()
 	root.add_child(_link)
 	var hello := await _hear("hello")
@@ -41,6 +43,7 @@ func _run() -> void:
 
 	await _check_answers()
 	await _check_world()
+	await _check_report()
 	await _check_picture()
 	await _check_values()
 	await _check_hands()
@@ -55,6 +58,20 @@ func _run() -> void:
 		DirAccess.remove_absolute("user://" + file)
 	print("live link: %d failure(s)" % failures)
 	quit(mini(failures, 1))
+
+
+## A workshop that takes no reports says nothing of them, and the form is the one of every other game.
+func _check_no_reports() -> void:
+	var link: Node = (load(LINK) as GDScript).new()
+	root.add_child(link)
+	await process_frame
+	_expect(not BugReporter.current.deliver.is_valid(), "the form does not send to this workshop")
+	BugReporter.open_report()
+	_expect(not BugReporter.current.form.send_button.visible, "no Send without the switch")
+	BugReporter.current.form.close()
+	link.panel.queue_free()
+	link.queue_free()
+	await process_frame
 
 
 func _check_answers() -> void:
@@ -78,6 +95,27 @@ func _check_world() -> void:
 	state = (await _do({"do": "state"})).state
 	_expect(state.place == "farms" and state.rain, "at the farms in the rain: %s" % [state])
 	await _do({"do": "go", "place": "town", "hour": 12, "rain": false})
+
+
+func _check_report() -> void:
+	var form := BugReporter.current.form
+	for accepted in [false, true]:
+		BugReporter.open_report()
+		_expect(form.send_button.visible, "Send is there in the workshop")
+		form.send_requested.emit("/undo")
+		var sent := await _hear("report")
+		var checked := ReportFormat.check(sent.get("report", ""))
+		_expect(checked.get("report", {}).get("words") == "/undo", "the same report, never chat")
+		_expect(form.status.text != ReportSending.SENT, "no thanks before the receipt")
+		_peer.send_text(JSON.stringify({"receipt": int(sent.get("receipt", 0)) * (1 if accepted else -1)}))
+		for frame in 120:
+			_listen()
+			await process_frame
+			if form.status.text != "Sending...":
+				break
+		_expect(form.status.text == (ReportSending.SENT if accepted else ReportSending.UNCERTAIN), "the receipt reaches the form")
+		form.close()
+		await process_frame
 
 
 func _check_picture() -> void:

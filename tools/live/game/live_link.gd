@@ -63,6 +63,8 @@ var is_linked := false
 var _socket: WebSocketPeer
 var _pause := 0.0
 var _next_pause := FIRST_PAUSE
+var _report_number := 0
+var _receipt := 0
 var _said_hello := false
 var _is_accepted := false
 var _asks_for_code := false
@@ -127,6 +129,12 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if _setting("reports") == "true":  # Only if the workshop takes them. Else the form stays as it is in every game.
+		var reports := get_node_or_null("/root/Reports")
+		if reports != null:
+			_offer_delivery(reports)
+		else:
+			get_tree().root.child_entered_tree.connect(_offer_delivery)
 	address = _find_address()
 	code = "" if _private_entry() else _find_code()
 	room = _setting("room")
@@ -148,6 +156,31 @@ func send(message: Dictionary) -> bool:
 	if not is_linked:
 		return false
 	return _socket.send_text(JSON.stringify(message)) == OK
+
+
+## In a build this autoload comes first. In a running game Reports is already there.
+func _offer_delivery(node: Node) -> void:
+	if node.name != "Reports":
+		return
+	if get_tree().root.child_entered_tree.is_connected(_offer_delivery):
+		get_tree().root.child_entered_tree.disconnect(_offer_delivery)
+	if "deliver" in node:
+		node.set("deliver", _deliver_report)
+
+
+## A receipt belongs to one send on one connection. Never resend on reconnect.
+func _deliver_report(text: String) -> bool:
+	_report_number += 1
+	var number := _report_number
+	var connection := _socket
+	if not send({"report": text, "receipt": number}):
+		return false
+	var until := Time.get_ticks_msec() + 30000
+	while connection == _socket and number == _report_number and Time.get_ticks_msec() < until:
+		if absi(_receipt) == number:
+			return _receipt == number
+		await get_tree().process_frame
+	return false
 
 
 ## The player has typed the code that the workshop shows.
@@ -251,6 +284,9 @@ func _take(text: String) -> void:
 		_is_accepted = true
 		keep("code", code)
 	_next_pause = FIRST_PAUSE
+	if json.data.has("receipt"):
+		_receipt = int(json.data.receipt)
+		return
 	if json.data.has("id"):
 		_waiting.append(json.data)
 		_work()

@@ -12,12 +12,18 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 
 from checkout import Checkout, GitError
+import private_paths
+from private_paths import private
+import wishes
 import pixels
+import reports
 import resources
 import unseen
 
@@ -26,7 +32,7 @@ DAYS = 7  # so long a patch of it is kept
 MOST_ROOMS = 24
 NOT_NEEDED = ["design"]  # four fifths of the project, and nothing of it is in the game
 NEEDS_GAME = {"see", "state", "go", "compare", "code", "say"}
-BEYOND = {"open", "rooms", "bring", "show", "close"}
+BEYOND = {"replay", "open", "rooms", "bring", "show", "close"}
 WAYS = ("farms", "tracks", "water", "spirits", "hints", "badly")
 MOST_PICTURES = 6
 
@@ -56,12 +62,21 @@ class Rooms:
         self.house, self.home, self.make_room, self.answer, self.refusal = house, house.home, make_room, house.answer, house.refusal
         self.line = unseen.Line(places, self.refusal)
         self.linux_build, self.link, self.port = linux_build and Path(linux_build).resolve(), link, None
-        self.folder, self.left = self.home.home / FOLDER, self.home.home / LEFT
+        self.folder, self.left = private(self.home.home / FOLDER), private(self.home.home / LEFT)
         self.lock = threading.RLock()  # Rooms come and go one after the other.
         self.rooms = {}
+        self.replays = set()  # Count temporary rooms without exposing a door or checkout.
         for folder in sorted(self.folder.iterdir()) if self.folder.is_dir() else ():
             try:
-                self._take_up(folder, json.loads((folder / "room.json").read_text(encoding="utf-8")))
+                if not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
+                    continue
+                about = json.loads(private(private(folder) / "room.json").read_text(encoding="utf-8"))
+                # Old interrupted replays have no live owner. Leave them for inspection.
+                if "temporary" in about or not self._branch_of(folder, about["branch"]):
+                    continue
+                if not private(folder / "checkout/.git").is_file():
+                    continue
+                self._take_up(folder, about)
             except Exception as error:  # The others can be used all the same.
                 print(f"the room {folder.name} cannot be opened: {error}", file=sys.stderr)
         self._throw_old_away()
@@ -72,7 +87,7 @@ class Rooms:
         """From now on rooms and their games find the workshop here."""
         self.port = port
         for room in self.rooms.values():
-            (room.home / "port").write_text(f"{port}\n")
+            wishes.write_private(room.home / "port", f"{port}\n".encode())
 
     def door_of(self, token):
         """The room that a token opens, or None."""
@@ -126,15 +141,38 @@ class Rooms:
 
     # --- Open and close ---
 
+    @staticmethod
+    def _branch_of(folder, branch):
+        return re.fullmatch(rf"live/{re.escape(folder.name)}-[0-9]{{8}}-[0-9]{{6}}-[a-f0-9]{{4}}", branch)
+
+    def _check_ours(self, folder, checkout):
+        """Refuse a folder that holds something else than the worktree made for it. Which branch that is on says nothing:
+        a person may go to one of their own. Without reports nothing is refused here."""
+        if not private_paths.takes_reports:
+            return
+        path = private(folder / "checkout").resolve()
+        link = path / ".git"
+        try:
+            place = (checkout.store / "gitdir").read_text(encoding="utf-8").strip()  # where git knows it to be
+            ours = checkout.folder == path and (checkout.store / place).resolve() == link
+            if ours and link.exists():  # An agent may have broken it. Then there is nothing of anybody else either.
+                ours = (path / link.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")).resolve() == checkout.store
+        except (OSError, ValueError):
+            ours = False
+        if not ours:
+            raise GitError("its folder does not hold the checkout that was made for it")
+
     def _take_up(self, folder, about):
         """The room in a folder that is there."""
+        port_file = private(folder / "port")
         base = about["base"]
         checkout = Checkout.beside(self.home.checkout, folder / "checkout", about["branch"], about["begins"], without=NOT_NEEDED)
+        self._check_ours(folder, checkout)
         room = self.make_room(folder, checkout, base, self.home)
         room.about = about
         room.unseen = unseen.Unseen(room, self)
         if self.port:
-            (folder / "port").write_text(f"{self.port}\n")
+            wishes.write_private(port_file, f"{self.port}\n".encode())
         self.rooms[room.name] = room
         return room
 
@@ -147,7 +185,7 @@ class Rooms:
 
     def _open_one(self, source, whose):
         name = self._next_name()
-        folder = self.folder / name
+        folder = private(self.folder / name)
         folder.mkdir(parents=True, mode=0o700)
         try:
             with source.work:  # not between two changes
@@ -162,6 +200,65 @@ class Rooms:
             self._remove(folder, None)
             raise
 
+    def do_replay(self, told, by):
+        if not private_paths.takes_reports:
+            raise self.refusal("this workshop takes no reports: it was started without --reports")
+        if by:
+            raise self.refusal("replay is for agents")
+        source = self.house._room(told.get("room"))
+        queue = source.wishes
+        with self.lock, queue.talk:
+            number = told.get("report")
+            said = queue.find(number) if type(number) is int else None
+            if not said or said["room"] != source.name or not said.get("report"):
+                raise self.refusal("no such report here")
+            try:
+                file = queue.report_of(said)
+                private(self.folder).mkdir(mode=0o700, exist_ok=True)
+            except OSError:
+                raise self.refusal("unsafe report storage") from None
+            if file in self.replays:
+                raise self.refusal("this report is already replaying")
+            if len(self.rooms) + len(self.replays) >= MOST_ROOMS:
+                raise self.refusal("close a room first")
+            self.replays.add(file)
+            queue.active.add(number)
+        # A closed replay only needs a private directory and a game place.
+        # It never creates a Git branch, editable checkout or door.
+        slot = unseen.Unseen(source, self)
+        safe, folder = True, None
+        try:
+            self.line.take(slot, seconds=20)
+            folder = Path(tempfile.mkdtemp(dir=private(self.folder)))
+            if not reports.run(source.godot, file, folder):
+                raise self.refusal("the report could not be replayed")
+            out = queue.report_of(said).parent / "results"
+            files = wishes.result_files(folder / "results")
+            if not any(path.name == "summary.txt" for path in files):
+                raise self.refusal("missing replay summary")
+            out.mkdir(mode=0o700, exist_ok=True)
+            for old in wishes.result_files(out):
+                old.unlink()
+            for result in files:
+                result.replace(private(out / result.name))
+            return self.answer("report replayed", results=str(out), report=str(file))
+        except reports.engine_process.Uncertain:
+            safe = False
+            raise self.refusal("cannot confirm engine exit; replay place retained") from None
+        except reports.NotImported:
+            reports.prepare_soon(source.godot, queue.home)
+            raise self.refusal("this version of the project is still being imported for replays; ask again in a few minutes") from None
+        except (OSError, subprocess.TimeoutExpired):
+            raise self.refusal("the report could not be replayed") from None
+        finally:
+            if safe:
+                if folder:
+                    shutil.rmtree(private(folder))
+                self.line.leave(slot)
+                with self.lock, queue.talk:
+                    self.replays.remove(file)
+                    queue.active.remove(number)
+
     def do_open(self, told, by):
         source, count = self.named(told["from"]) if "from" in told else by.room if by else self.home, told.get("count", 1)
         if count < 1:
@@ -170,7 +267,7 @@ class Rooms:
         if wants_game:
             unseen.check(self.linux_build, self.refusal)
         with self.lock:
-            if len(self.rooms) + count > MOST_ROOMS:
+            if len(self.rooms) + len(self.replays) + count > MOST_ROOMS:
                 raise self.refusal(f"{len(self.rooms)} rooms are open, and more than {MOST_ROOMS} cannot be. Close some first")
             begun, opened = time.monotonic(), []
             try:
@@ -212,6 +309,10 @@ class Rooms:
         for room in rooms:
             if room.keeping and room.keeping["state"] == "at work":
                 raise self.refusal(f"keep is still at work in {room.name}; changes tells how far it is")
+            try:
+                self._check_ours(room.home, room.checkout)
+            except (GitError, OSError) as error:
+                raise self.refusal(f"{room.name}: {error}. No room is closed") from None
         self._throw_old_away()
         patches = {room.name: self._close_one(room) for room in rooms}
         left = {name: str(path) for name, path in patches.items() if path}
@@ -225,20 +326,27 @@ class Rooms:
             room.unseen.close()
             with room.work:
                 patch = self._what_is_left(room)
-                self._remove(room.home, room.about["branch"])
+                self._remove(room.home, room)
         return patch
 
-    def _remove(self, folder, branch):
+    def _remove(self, folder, room):
+        """The folder and the branch that were made for a room. A branch that a person made there stays."""
         git = self.home.checkout.git
+        if private(folder).parent != self.folder or not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
+            raise GitError("unexpected room folder")
+        if room:
+            if not self._branch_of(folder, room.about["branch"]):
+                raise GitError("unexpected room branch")
+            self._check_ours(folder, room.checkout)
         if (folder / "checkout").exists():
             try:
                 git("worktree", "remove", "--force", "--force", str(folder / "checkout"))
             except GitError:
                 pass  # An agent has broken it. The folder goes, and git forgets it below.
-        shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(private(folder), ignore_errors=True)  # What cannot be removed keeps no other room open.
         git("worktree", "prune")
-        if branch:
-            git("branch", "--quiet", "-D", branch, ok=(0, 1))
+        if room:
+            git("branch", "--quiet", "-D", room.about["branch"], ok=(0, 1))
 
     def _what_is_left(self, room):
         """A patch of what nobody took, or None. `git am` takes it, but for what was never drawn or tried."""

@@ -48,6 +48,8 @@ static var is_replaying := false
 
 var ring := ReportRing.new()
 var engine_log := ReportLog.new()
+## An enclosing application can take the same JSON directly, without the page outbox.
+var deliver: Callable
 var sending: ReportSending
 var form: ReportForm
 var touch_button: Button
@@ -92,7 +94,7 @@ func _ready() -> void:
 	_add_touch_button()
 	get_tree().node_added.connect(_on_node_added)
 	get_viewport().size_changed.connect(_on_size_changed)
-	if not is_replaying:
+	if not is_replaying and not deliver.is_valid():
 		send_waiting.call_deferred()
 
 
@@ -263,7 +265,7 @@ func _on_node_added(node: Node) -> void:
 func _open() -> void:
 	_taken = _take()
 	_stand_still()
-	form.open(not sending.address.is_empty(), not _taken.picture.is_empty())
+	form.open(deliver.is_valid() or not sending.address.is_empty(), not _taken.picture.is_empty())
 
 
 ## The tree stands still, and no finger holds anything down: a thumb on the ring would
@@ -374,7 +376,13 @@ func _send(text: String, id: String) -> void:
 	form.without_words_button.disabled = true
 	form.tell("Sending...")
 	var generation := _form_generation
-	var told: Dictionary = await sending.send(text, id)
+	var told: Dictionary
+	if deliver.is_valid():
+		var received: bool = await deliver.call(text)
+		told = {"outcome": ReportSending.Outcome.KEPT if received else ReportSending.Outcome.UNKNOWN,
+			"text": text, "reply": "", "path": ""}
+	else:
+		told = await sending.send(text, id)
 	var needs_answer: bool = told.get("outcome") in [
 		ReportSending.Outcome.BLOCKED, ReportSending.Outcome.REFUSED,
 		ReportSending.Outcome.UNKNOWN, ReportSending.Outcome.UNSENT,
