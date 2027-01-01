@@ -149,7 +149,7 @@ works, as `#code=1234` behind the address.
 
 The device remembers whose it is. `?player=1` behind the address makes it that of the first player again. For a desktop build
 `add_to_build.py FOLDER ADDRESS CODE PLAYER` gives each player a folder and a save.
-Without an address the game [looks for the workshop in the house](../../docs/book/src/making/live.md#finding-the-workshop-in-the-house) and asks the player.
+With the name in the certificate of the workshop in place of ADDRESS, such as `workshop.example.home`, the game [looks for the workshop in the house](../../docs/book/src/making/live.md#finding-the-workshop-in-the-house) and asks the player.
 
 ### Closed rooms, for tries and for many agents
 

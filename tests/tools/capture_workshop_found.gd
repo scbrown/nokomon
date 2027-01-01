@@ -6,7 +6,7 @@ extends SceneTree
 
 const Finder := preload("res://tools/live/game/live_finder.gd")
 const ATTIC := {"name": "Attic", "host": "workshop.example.home", "port": 443}
-const BARN := {"name": "Barn", "host": "barn.example.home", "port": 443}
+const BARN := {"name": "Barn", "host": "workshop.example.home", "port": 8443}
 
 
 func _initialize() -> void:

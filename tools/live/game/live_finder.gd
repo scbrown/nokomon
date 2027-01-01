@@ -1,12 +1,13 @@
 extends Node
-## Finds the workshop in the house, for an installed game that was given no address, see
+## Finds the workshop in the house, for an installed game that was told its name and no address, see
 ## docs/book/src/making/live.md. It asks the local network once, by multicast DNS, listens for
 ## three seconds at most, and asks the player. Only after a yes does the link get an address.
 ## When nobody answers, nothing is shown.
 ##
 ## Anybody in the network can answer, so nothing in an answer is trusted: read() takes only what
-## is short, plain and in the house, and the connection is always encrypted, with a certificate for
-## the name that the player has seen. A workshop can change code, so "No" is what is chosen at first.
+## is short, plain, in the house and for the one name that add_to_build.py has given to this game.
+## The connection is always encrypted, with a certificate for that name, so a stranger who announces
+## it gets nothing. A workshop can change code, so "No" is what is chosen at first.
 
 const SERVICE := "_nokomon-live._tcp.local"
 ## The version of the announcement.
@@ -33,6 +34,8 @@ static var port := 5353
 static var asks_from: PackedStringArray = []
 
 var link: Node
+## The only name that is offered, in small letters.
+var host := ""
 ## Name -> addresses. Tests put another function here.
 var resolve := _resolve
 ## So long after the yes the player hears that nobody is there.
@@ -239,7 +242,7 @@ func _listen() -> void:
 			var bytes := socket.get_packet()
 			var sender := socket.get_packet_ip()
 			if is_private(sender) or sender.begins_with("127."):
-				_add(read(bytes, _id))
+				_add(read(bytes, _id, host))
 	if Time.get_ticks_msec() >= _until or _packets >= MOST_PACKETS:
 		_sockets.clear()
 
@@ -253,9 +256,9 @@ func _add(workshops: Array[Dictionary]) -> void:
 				_until = mini(_until, Time.get_ticks_msec() + MORE_MSEC)
 
 
-## The workshops in an answer to the question `id`: {name, host, port}. An answer with a mistake
-## in it has none.
-static func read(bytes: PackedByteArray, id: int) -> Array[Dictionary]:
+## The workshops called `expected` in an answer to the question `id`: {name, host, port}. An answer
+## with a mistake in it has none.
+static func read(bytes: PackedByteArray, id: int, expected: String) -> Array[Dictionary]:
 	var nothing: Array[Dictionary] = []
 	if bytes.size() > MOST_BYTES:
 		return nothing
@@ -306,10 +309,10 @@ static func read(bytes: PackedByteArray, id: int) -> Array[Dictionary]:
 		var told: Dictionary = texts.get(name.to_lower(), {})
 		var at: Array = addresses.get(place.get("computer", ""), [])
 		var short := name.left(-SERVICE.length() - 1)
-		var host := String(told.get("host", "")).to_lower()
-		if name.to_lower().ends_with("." + SERVICE) and told.get("v") == VERSION and _is_name(short) and _is_host(host) \
+		var announced := String(told.get("host", "")).to_lower()
+		if name.to_lower().ends_with("." + SERVICE) and told.get("v") == VERSION and _is_name(short) and _is_host(announced) and announced == expected \
 				and place.get("port", 0) > 0 and not at.is_empty() and at.all(is_private):
-			nothing.append({"name": short, "host": host, "port": place.port})
+			nothing.append({"name": short, "host": expected, "port": place.port})
 	return nothing
 
 

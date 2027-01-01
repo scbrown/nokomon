@@ -53,6 +53,8 @@ var code := ""
 var room := ""
 ## Tests put another function here.
 var begin_anew := _begin_anew
+## Which certificates are good. Nothing means those that this computer trusts, and only for the name in the address.
+var certificates: TLSOptions
 ## The paths that the workshop has changed since the start, in order.
 var changed: Array[String] = []
 ## Why the game goes on with the scripts of the build, see _init().
@@ -138,10 +140,12 @@ func _ready() -> void:
 	address = _find_address()
 	code = "" if _private_entry() else _find_code()
 	room = _setting("room")
-	# On a page the workshop is the server of the page.
-	if address.is_empty() and not OS.has_feature("web") and not _private_entry():
+	# Only a game that was told the name of its workshop looks for it. On a page the workshop is the server of the page.
+	var host := _setting("host").to_lower()
+	if address.is_empty() and not host.is_empty() and not OS.has_feature("web") and not _private_entry():
 		var finder: Node = load(here("live_finder.gd")).new()
 		finder.link = self
+		finder.host = host
 		add_child(finder)
 
 
@@ -221,7 +225,7 @@ func _connect() -> void:
 	_socket.inbound_buffer_size = BUFFER
 	_socket.outbound_buffer_size = BUFFER
 	_said_hello = false
-	if _socket.connect_to_url(address) != OK:
+	if _socket.connect_to_url(address, certificates) != OK:
 		_on_closed(-1)
 
 

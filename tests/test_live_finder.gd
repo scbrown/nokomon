@@ -12,7 +12,10 @@ const ID := 0x1234
 const IN_THE_HOUSE: Array[int] = [172, 20, 0, 5]
 const WAIT_MSEC := 15_000
 const ATTIC := {"name": "Attic", "host": "attic.example.home", "port": 443}
-const BARN := {"name": "Barn 2", "host": "barn.example.home", "port": 8443}
+## Another one on the same computer.
+const BARN := {"name": "Barn 2", "host": "attic.example.home", "port": 8443}
+## Nothing is wrong with its announcement, and it could have a good certificate for its name. It is only not ours.
+const STRANGER := {"name": "Attic", "host": "attic.example.com", "port": 443}
 
 var failures := 0
 var _network := PacketPeerUDP.new()
@@ -29,6 +32,7 @@ func _run() -> void:
 	_check_read()
 	_check_broken()
 	_check_wrong_words()
+	_check_foreign_names()
 	_check_addresses()
 
 	_expect(_network.bind(0, LOCAL) == OK, "the stand-in listens")
@@ -38,9 +42,12 @@ func _run() -> void:
 	change_scene_to_file("res://src/main/main.tscn")
 	while current_scene == null or not current_scene.is_node_ready():
 		await process_frame
+	ProjectSettings.set_setting("live/host", ATTIC.host)
 	await _check_given_address()
+	await _check_no_name()
 	await _check_not_found()
 	await _check_only_nonsense()
+	await _check_stranger()
 	await _check_no()
 	await _check_yes()
 	await _check_two()
@@ -61,8 +68,8 @@ func _check_read() -> void:
 	_expect(_read(_answer([ATTIC, BARN])) == [ATTIC, BARN], "two in one answer")
 	_expect(_read(_answer([ATTIC.merged({"more": ["code=4711", "token=abc", "address=wss://elsewhere.example.com"]})])) == [ATTIC], "nothing else is taken from it, and no code")
 	_expect(Finder.address_of(ATTIC) == "wss://attic.example.home/live", "always encrypted")
-	_expect(Finder.address_of(BARN) == "wss://barn.example.home:8443/live", "with another port")
-	_expect(Finder.read(_answer([ATTIC]), ID + 1).is_empty(), "an answer to another question")
+	_expect(Finder.address_of(BARN) == "wss://attic.example.home:8443/live", "with another port")
+	_expect(Finder.read(_answer([ATTIC]), ID + 1, ATTIC.host).is_empty(), "an answer to another question")
 	var question: PackedByteArray = Finder._question(ID)
 	_expect(question.slice(12) == _name("_nokomon-live._tcp.local") + PackedByteArray([0, 12, 0, 1]), "it asks for the service")
 	_expect(_read(question).is_empty(), "a question is no answer")
@@ -119,6 +126,18 @@ func _check_wrong_words() -> void:
 	_expect(_read(_answer([ATTIC.merged({"host": "ATTIC.example.home"}, true)])) == [ATTIC], "a name is the same in large letters")
 
 
+## Each of them is a workshop for a game that knows it by this name, and none for any other game.
+func _check_foreign_names() -> void:
+	for foreign: String in [STRANGER.host, "barn.example.home", "example.home", "attic.example.home.example.com", "an.attic.example.home",
+			"attic.example.hom", "attic.example.homes", "attic-example.home", "att1c.example.home"]:
+		var workshop := ATTIC.merged({"host": foreign}, true)
+		_expect(Finder.read(_answer([workshop]), ID, foreign) == [workshop], "%s is well announced" % foreign)
+		_expect(_read(_answer([workshop])).is_empty(), "%s is not ours" % foreign)
+		var other := workshop.merged({"name": "Shed"}, true)
+		_expect(_read(_answer([other, ATTIC])) == [ATTIC] and _read(_answer([ATTIC, other])) == [ATTIC], "only ours beside %s" % foreign)
+	_expect(Finder.read(_answer([ATTIC]), ID, "").is_empty(), "without a name nobody is ours")
+
+
 func _check_addresses() -> void:
 	# The networks at home, by their first two numbers.
 	for network: Array in [[10, 0], [10, 255], [172, 16], [172, 31], [192, 168]]:
@@ -138,6 +157,17 @@ func _check_given_address() -> void:
 	_expect(_finder() == null and _link.address == "ws://127.0.0.1:1/live", "a game that was given an address does not look")
 	await _end()
 	ProjectSettings.set_setting("live/address", "")
+
+
+func _check_no_name() -> void:
+	ProjectSettings.set_setting("live/host", "")
+	await _begin()
+	_expect(_finder() == null, "a game that was told no name does not look")
+	await create_timer(0.3, true, false, true).timeout
+	_expect(_network.get_available_packet_count() == 0 and _link.address.is_empty(), "and asks nobody")
+	await _end()
+	# As it stands in a certificate, in whatever letters.
+	ProjectSettings.set_setting("live/host", "Attic.example.home")
 
 
 func _check_not_found() -> void:
@@ -164,6 +194,30 @@ func _check_only_nonsense() -> void:
 	while _finder() != null and _question() == null and Time.get_ticks_msec() - start < WAIT_MSEC:
 		await process_frame
 	_expect(_finder() == null and _question() == null and _link.address.is_empty(), "nonsense is as nobody, and nothing is shown")
+	await _end()
+
+
+## More of them than are ever offered, and they come first.
+func _check_stranger() -> void:
+	await _begin()
+	var id := await _asked()
+	var strangers := range(Finder.MOST_WORKSHOPS + 1).map(func(index: int) -> Dictionary: return STRANGER.merged({"port": 443 + index}, true))
+	for stranger: Dictionary in strangers:
+		_network.put_packet(id + _answer([stranger]).slice(2))
+	var start := Time.get_ticks_msec()
+	while _finder() != null and _question() == null and Time.get_ticks_msec() - start < WAIT_MSEC:
+		await process_frame
+	_expect(_finder() == null and _question() == null and _link.address.is_empty(), "a stranger is never offered")
+	await _end()
+
+	await _begin()
+	id = await _asked()
+	for workshop: Dictionary in strangers + [ATTIC]:
+		_network.put_packet(id + _answer([workshop]).slice(2))
+	var question := await _wait_for_question()
+	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home"], "strangers do not hide ours: %s" % [_words(question)])
+	await _wait_until_it_hears(question)
+	await _press(KEY_ESCAPE)
 	await _end()
 
 
@@ -218,16 +272,16 @@ func _check_two() -> void:
 	await _begin()
 	_finder().resolve = func(_host: String) -> PackedStringArray: return PackedStringArray(["fd00::7", "fd00::8"])
 	var id := await _asked()
-	# From two computers, and one of them in two networks.
+	# One of them in two networks.
 	for workshop: Dictionary in [ATTIC, BARN, ATTIC]:
 		_network.put_packet(id + _answer([workshop]).slice(2))
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", "Attic\nattic.example.home", "Barn 2\nbarn.example.home"], "both can be chosen: %s" % [_words(question)])
+	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", "Attic\nattic.example.home", "Barn 2\nattic.example.home"], "both can be chosen: %s" % [_words(question)])
 	await _wait_until_it_hears(question)
 	await _tap(Vector2(4, 4))
 	_expect(_question() != null, "a finger beside it does nothing")
 	await _tap((question._list.get_child(2) as Button).get_global_rect().get_center())
-	_expect(_question() == null and _link.address == "wss://barn.example.home:8443/live", "a finger chooses the second: %s" % _link.address)
+	_expect(_question() == null and _link.address == "wss://attic.example.home:8443/live", "a finger chooses the second: %s" % _link.address)
 	await _end()
 
 
@@ -244,31 +298,44 @@ func _check_outside() -> void:
 		await _end()
 
 
-## A certificate that nobody vouches for: the link never says hello, and its code stays here.
+## The link speaks only to somebody with a good certificate for the very name in the address. To anybody
+## else it never says hello, and its code stays here.
 func _check_certificate() -> void:
+	_expect(await _speaks_to("localhost", true), "a good certificate for this name")
+	_expect(not await _speaks_to("localhost", false), "a certificate that nobody vouches for is refused")
+	_expect(not await _speaks_to(STRANGER.host, true), "a good certificate for another name is refused")
+
+
+## Whether the link says anything to a server at localhost whose certificate is for `name`.
+func _speaks_to(name: String, is_vouched_for: bool) -> bool:
 	var crypto := Crypto.new()
 	var key := crypto.generate_rsa(2048)
-	var options := TLSOptions.server(key, crypto.generate_self_signed_certificate(key, "CN=localhost"))
+	var certificate := crypto.generate_self_signed_certificate(key, "CN=" + name)
+	var options := TLSOptions.server(key, certificate)
 	var server := TCPServer.new()
-	_expect(server.listen(0, LOCAL) == OK, "a server with a certificate of its own")
+	_expect(server.listen(0, LOCAL) == OK, "a server with a certificate for " + name)
 	await _begin()
+	if is_vouched_for:
+		_link.certificates = TLSOptions.client(certificate)
 	_link.address = "wss://localhost:%d/live" % server.get_local_port()
 	_link.set_process(true)
 	var streams: Array[StreamPeerTLS] = []
 	var was_refused := false
+	var has_spoken := false
 	var start := Time.get_ticks_msec()
-	while not was_refused and Time.get_ticks_msec() - start < WAIT_MSEC:
+	while not was_refused and not has_spoken and Time.get_ticks_msec() - start < WAIT_MSEC:
 		if server.is_connection_available():
 			var stream := StreamPeerTLS.new()
 			stream.accept_stream(server.take_connection(), options)
 			streams.append(stream)
 		for stream in streams:
 			stream.poll()
-			_expect(stream.get_status() != StreamPeerTLS.STATUS_CONNECTED or stream.get_available_bytes() == 0, "nothing is said to it")
+			has_spoken = has_spoken or stream.get_status() == StreamPeerTLS.STATUS_CONNECTED and stream.get_available_bytes() > 0
 		was_refused = not streams.is_empty() and _link._socket == null
 		await process_frame
-	_expect(was_refused and not _link.is_linked, "a certificate that nobody vouches for is refused")
+	_expect(was_refused != has_spoken and not _link.is_linked, "it is decided for " + name)
 	await _end()
+	return has_spoken
 
 
 # The parts of an answer.
@@ -319,7 +386,7 @@ static func _name(text: String) -> PackedByteArray:
 
 
 func _read(bytes: PackedByteArray) -> Array:
-	return Finder.read(bytes, ID)
+	return Finder.read(bytes, ID, ATTIC.host)
 
 
 # The game.
