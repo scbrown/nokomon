@@ -16,6 +16,8 @@ const SEEN_SECONDS := 2.0
 const MAX_WIDTH := 800.0
 ## The room at its right for the pause button on the screen.
 const BUTTON_ROOM := 186.0
+## In a wide window the report button stands left of it, see BugReporter.
+const WIDE_BUTTON_ROOM := 312.0
 ## Boxes over the world, such as a talk or the pictures of a familiar. Where the line would
 ## meet one, it waits.
 const BOXES := &"boxes_over_the_world"
@@ -157,7 +159,9 @@ func _fit() -> void:
 	var larger := LargeLetters.factor(get_viewport())
 	scale = Vector2.ONE * larger
 	var words := get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size"))
-	var most := minf(MAX_WIDTH, (get_viewport_rect().size.x - position.x - BUTTON_ROOM) / larger)
+	var window := get_viewport_rect().size
+	var room := BUTTON_ROOM if Upright.is_upright(window) else WIDE_BUTTON_ROOM
+	var most := minf(MAX_WIDTH, (window.x - position.x - room) / larger)
 	var is_long := words.x + get_theme_stylebox("normal").get_minimum_size().x > most
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_long else TextServer.AUTOWRAP_OFF
 	custom_minimum_size.x = most if is_long else 0.0
