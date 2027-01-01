@@ -5,6 +5,7 @@ With the small project of tests/live/stand_ins.py, whose game is a program of it
 tests/tools/live_rooms.py does the same with the finished Linux build.
 """
 import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -376,6 +377,143 @@ class OpenAndClose(RoomsCase):
         two, = self.opened(no_game=True)
         self.do("undo", room=two.name)
         self.assertEqual([change["state"] for change in self.room.changes], ["open", "undone"])
+
+
+class ABranchOfOnesOwn(RoomsCase):
+    """A person may go to another branch in a room, and it stays a room of ours."""
+
+    reports = False
+    WAYS = {"a new branch": ("switch", "--quiet", "-c", "my-idea"), "no branch": ("switch", "--quiet", "--detach"),
+            "another name": ("branch", "-m", "my-idea")}
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", self.reports))
+        super().setUp()
+
+    def branches(self):
+        return git(self.project, "branch", "--list", "--format=%(refname:short)").split("\n")
+
+    def go_elsewhere(self, room, way):
+        """A change of the workshop, then a person goes to another branch, commits there by hand, and leaves something half done."""
+        self.do("set", file="puddle", property="attack", value="14", room=room.name)
+        folder = room.checkout.folder
+        git(folder, *self.WAYS[way])
+        (folder / "mine.txt").write_text("committed by hand\n")
+        git(folder, "add", "mine.txt")
+        git(folder, "commit", "--quiet", "--message", "mine")
+        (folder / "half.txt").write_text("not finished\n")
+        return git(folder, "rev-parse", "HEAD")
+
+    def close_both(self, one, two):
+        closed = self.do("close", rooms=f"{one.name} {two.name}").data
+        self.assertEqual(closed["closed"], [one.name, two.name])
+        self.assertEqual((self.rooms.rooms, one.home.exists(), two.home.exists()), ({}, False, False))
+        self.assertNotIn("isolated", git(self.project, "worktree", "list"))
+        return closed.get("left", {})
+
+    def test_both_rooms_close(self):
+        before = self.branches()
+        for way in self.WAYS:
+            with self.subTest(way=way):
+                one, two = self.opened(2, no_game=True)
+                mine = self.go_elsewhere(one, way)
+                left = self.close_both(one, two)
+                self.assertEqual(list(left), [one.name])
+                text = Path(left[one.name]).read_text()
+                self.assertTrue("attack = 14" in text and "not finished" in text)
+                if way == "no branch":
+                    self.assertEqual(self.branches(), before)
+                else:
+                    self.assertEqual(set(self.branches()) ^ set(before), {"my-idea"}, "the branch of the person stays")
+                    self.assertEqual(git(self.project, "rev-parse", "my-idea"), mine)
+                    git(self.project, "branch", "-D", "my-idea")
+
+    def test_it_is_there_after_a_new_start(self):
+        for way in self.WAYS:
+            with self.subTest(way=way):
+                one, two = self.opened(2, no_game=True)
+                mine = self.go_elsewhere(one, way)
+                self.begin_again()
+                self.assertEqual(list(self.rooms.rooms), [one.name, two.name])
+                again = self.rooms.rooms[one.name]
+                self.assertEqual((again.checkout.head, (again.checkout.folder / "half.txt").read_text()), (mine, "not finished\n"))
+                self.assertEqual(self.ask(again, "changes")["changes"][0]["number"], 1)
+                self.assertIn("not finished", Path(self.close_both(again, self.rooms.rooms[two.name])[one.name]).read_text())
+                if way != "no branch":
+                    self.assertEqual(git(self.project, "rev-parse", "my-idea"), mine)
+                    git(self.project, "branch", "-D", "my-idea")
+
+    @unittest.skipUnless(os.name == "posix" and os.getuid(), "a folder in which its owner may not write")
+    def test_what_cannot_be_removed_keeps_no_other_room_open(self):
+        one, two = self.opened(2, no_game=True)
+        stuck = one.checkout.folder / "stuck"
+        stuck.mkdir()
+        (stuck / "file").write_text("here\n")
+        stuck.chmod(0o500)
+        self.addCleanup(stuck.chmod, 0o700)
+        self.assertEqual(self.do("close", rooms=f"{one.name} {two.name}").data["closed"], [one.name, two.name])
+        self.assertFalse(two.home.exists())
+        self.assertNotIn("isolated", git(self.project, "worktree", "list"))
+
+    # --- A folder that is no room of ours ---
+
+    def strange(self):
+        """A worktree that a person made, with something in it that is nowhere else."""
+        folder = self.work / "strange"
+        git(self.project, "worktree", "add", "--quiet", "--detach", str(folder))
+        (folder / "only-here.txt").write_text("only here\n")
+        return folder
+
+    def leads_elsewhere(self):
+        """After a new start the first of three rooms leads to the worktree of a person, and then to that of the second."""
+        one, two, _ = self.opened(3, no_game=True)
+        strange, link = self.strange(), one.checkout.folder / ".git"
+        for other in (strange, two.checkout.folder):
+            link.write_text((other / ".git").read_text())
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as said:
+                self.begin_again()
+            yield said.getvalue()
+            self.assertEqual((strange / "only-here.txt").read_text(), "only here\n")
+            self.assertTrue((two.checkout.folder / PUDDLE).is_file())
+            self.assertIn(str(strange), git(self.project, "worktree", "list"))
+
+    def test_a_room_that_leads_to_another_worktree(self):
+        # As it always was: it opens, and if it is closed only its own folder goes.
+        for _ in self.leads_elsewhere():
+            self.assertEqual(list(self.rooms.rooms), ["try-1", "try-2", "try-3"])
+        self.do("close", rooms="try-1")
+        self.assertFalse((self.rooms.folder / "try-1").exists())
+        self.assertTrue((self.rooms.folder / "try-2/checkout" / PUDDLE).is_file())
+
+
+class ABranchOfOnesOwnWithReports(ABranchOfOnesOwn):
+    """With the switch on. What a room holds that was not made for it is left alone."""
+
+    reports = True
+
+    def test_a_room_that_leads_to_another_worktree(self):
+        for said in self.leads_elsewhere():
+            self.assertEqual(list(self.rooms.rooms), ["try-2", "try-3"], "the others can be used all the same")
+            self.assertIn("the room try-1 cannot be opened: its folder does not hold the checkout that was made for it", said)
+            self.assertTrue((self.rooms.folder / "try-1/checkout/.git").is_file(), "nothing in it is touched")
+        self.assertEqual(self.do("close", rooms="try-2 try-3").data["closed"], ["try-2", "try-3"])
+
+    def test_a_room_that_lost_its_link_closes(self):
+        one, two = self.opened(2, no_game=True)
+        self.go_elsewhere(one, "a new branch")
+        (one.checkout.folder / ".git").unlink()
+        self.assertEqual(list(self.close_both(one, two)), [one.name])
+
+    def test_another_worktree_in_the_place_of_a_room(self):
+        one, two = self.opened(2, no_game=True)
+        strange, place = self.strange(), two.checkout.folder
+        git(self.project, "worktree", "remove", "--force", str(place))
+        git(self.project, "worktree", "move", str(strange), str(place))
+        self.refused("try-2: its folder does not hold the checkout", "close", rooms=f"{one.name} {two.name}")
+        self.assertEqual((list(self.rooms.rooms), one.home.exists()), ([one.name, two.name], True), "nothing is half done")
+        self.assertEqual((place / "only-here.txt").read_text(), "only here\n")
+        self.assertIn(str(place), git(self.project, "worktree", "list"))
+        self.assertEqual(self.do("close", rooms=one.name).data["closed"], [one.name])
 
 
 class TheLine(RoomsCase):

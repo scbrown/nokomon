@@ -145,13 +145,29 @@ class Rooms:
     def _branch_of(folder, branch):
         return re.fullmatch(rf"live/{re.escape(folder.name)}-[0-9]{{8}}-[0-9]{{6}}-[a-f0-9]{{4}}", branch)
 
+    def _check_ours(self, folder, checkout):
+        """Refuse a folder that holds something else than the worktree made for it. Which branch that is on says nothing:
+        a person may go to one of their own. Without reports nothing is refused here."""
+        if not private_paths.takes_reports:
+            return
+        path = private(folder / "checkout").resolve()
+        link = path / ".git"
+        try:
+            place = (checkout.store / "gitdir").read_text(encoding="utf-8").strip()  # where git knows it to be
+            ours = checkout.folder == path and (checkout.store / place).resolve() == link
+            if ours and link.exists():  # An agent may have broken it. Then there is nothing of anybody else either.
+                ours = (path / link.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")).resolve() == checkout.store
+        except (OSError, ValueError):
+            ours = False
+        if not ours:
+            raise GitError("its folder does not hold the checkout that was made for it")
+
     def _take_up(self, folder, about):
         """The room in a folder that is there."""
         port_file = private(folder / "port")
         base = about["base"]
         checkout = Checkout.beside(self.home.checkout, folder / "checkout", about["branch"], about["begins"], without=NOT_NEEDED)
-        if checkout.branch != about["branch"]:
-            raise GitError("checkout does not belong to this room")
+        self._check_ours(folder, checkout)
         room = self.make_room(folder, checkout, base, self.home)
         room.about = about
         room.unseen = unseen.Unseen(room, self)
@@ -293,6 +309,10 @@ class Rooms:
         for room in rooms:
             if room.keeping and room.keeping["state"] == "at work":
                 raise self.refusal(f"keep is still at work in {room.name}; changes tells how far it is")
+            try:
+                self._check_ours(room.home, room.checkout)
+            except (GitError, OSError) as error:
+                raise self.refusal(f"{room.name}: {error}. No room is closed") from None
         self._throw_old_away()
         patches = {room.name: self._close_one(room) for room in rooms}
         left = {name: str(path) for name, path in patches.items() if path}
@@ -306,36 +326,27 @@ class Rooms:
             room.unseen.close()
             with room.work:
                 patch = self._what_is_left(room)
-                self._remove(room.home, room.checkout)
+                self._remove(room.home, room)
         return patch
 
-    def _remove(self, folder, checkout):
+    def _remove(self, folder, room):
+        """The folder and the branch that were made for a room. A branch that a person made there stays."""
         git = self.home.checkout.git
         if private(folder).parent != self.folder or not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
             raise GitError("unexpected room folder")
-        path = private(folder / "checkout").resolve()
-        if checkout:
-            branch, head = checkout.branch, checkout.head
-            if checkout.folder != path or not self._branch_of(folder, branch):
-                raise GitError("unexpected room checkout")
-            expected = f"worktree {path.as_posix()}\0HEAD {head}\0branch refs/heads/{branch}"
-            records = git("worktree", "list", "--porcelain", "-z").split("\0\0")
-            # Git marks the same worktree prunable if the room lost its .git file.
-            for record in records:
-                identity, _, reason = record.rstrip("\0").partition("\0prunable ")
-                if identity == expected and (not reason or not (path / ".git").exists()):
-                    break
-            else:
-                raise GitError("room worktree changed")
+        if room:
+            if not self._branch_of(folder, room.about["branch"]):
+                raise GitError("unexpected room branch")
+            self._check_ours(folder, room.checkout)
         if (folder / "checkout").exists():
             try:
                 git("worktree", "remove", "--force", "--force", str(folder / "checkout"))
             except GitError:
                 pass  # An agent has broken it. The folder goes, and git forgets it below.
-        shutil.rmtree(private(folder))
+        shutil.rmtree(private(folder), ignore_errors=True)  # What cannot be removed keeps no other room open.
         git("worktree", "prune")
-        if checkout:
-            git("update-ref", "-d", f"refs/heads/{branch}", head)
+        if room:
+            git("branch", "--quiet", "-D", room.about["branch"], ok=(0, 1))
 
     def _what_is_left(self, room):
         """A patch of what nobody took, or None. `git am` takes it, but for what was never drawn or tried."""

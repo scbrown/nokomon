@@ -169,6 +169,9 @@ tools/live/nokomon-live play mossling    # the game plays by itself, up to this 
 
 Whoever has the token of the workshop puts them together: `show try-1 try-2 try-3 --of porter`, `bring try-2`, `close try-1 try-2 try-3`.
 
+You may go to a branch of your own in a room (`git switch -c my-idea`). The room opens and closes as before, and your branch stays when it
+closes. Commits that you make by hand while on no branch, or on the one of the room, go with the room.
+
 The games need Linux and Xvfb. Without them, and without `--linux-build`, a room can still draw, set, bring and show. No game is left running
 when the workshop ends, however it ends. The rooms are still there the next time. To give the workshop less of the computer, start it with `nice` and `taskset`: the games
 get the same.

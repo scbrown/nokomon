@@ -137,7 +137,8 @@ or no receipt within 30 seconds leaves the player a file option. Nothing goes in
 7 in `home` takes one command to replay, `tools/live/nokomon-live replay 7 --room home`. Another room cannot replay
 that number. The temporary closed room counts towards the room and game limits. It waits up to 20 seconds for a
 place and allows 100 seconds for the replay. The workshop uses its own replay code with fresh user data, so edits
-in the player's checkout do not run. On Windows and Linux the workshop
+in the player's checkout do not run. Nor does the commit that a report names: it is only printed, and nothing
+checks it out, builds it or runs it. On Windows and Linux the workshop
 checks that the engine and its children have exited before returning the place. If supervision is unavailable,
 save the report as a file. Keep the workshop home and the served build in separate trees. The results stay
 beside the report when the room closes. At most 200 reports can be outstanding.

@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -342,10 +343,16 @@ time.sleep(3)
         queue.acted("home")
         self.assertEqual(wishes.Wishes(self.home).find(1)["status"], wishes.DONE)
 
+    def store_of(self, checkout):
+        return self.root / "store" / checkout.parent.name
+
     def isolated_folder(self, name):
         folder = self.home / isolated.FOLDER / name
         (folder / "checkout").mkdir(parents=True)
-        (folder / "checkout/.git").write_text("stub")
+        store = self.store_of(folder / "checkout")
+        store.mkdir(parents=True)
+        (store / "gitdir").write_text(f"{folder}/checkout/.git\n")
+        (folder / "checkout/.git").write_text(f"gitdir: {store}\n")
         about = dict(branch=f"live/{name}-20260101-120000-abcd", base="base", begins="start")
         (folder / "room.json").write_text(json.dumps(about))
         return folder, about
@@ -358,7 +365,7 @@ time.sleep(3)
             return SimpleNamespace(home=folder, name=folder.name)
 
         beside = self.enterContext(mock.patch.object(isolated.Checkout, "beside"))
-        beside.side_effect = lambda home, path, branch, begins, without: SimpleNamespace(branch=branch)
+        beside.side_effect = lambda home, path, branch, begins, without: SimpleNamespace(folder=path, store=self.store_of(path))
         self.enterContext(mock.patch.object(isolated.unseen, "Line"))
         self.enterContext(mock.patch.object(isolated.unseen, "Unseen"))
         server = self.enterContext(mock.patch.object(workshop, "Server")).return_value
@@ -583,9 +590,9 @@ time.sleep(3)
         self.room.checkout = mock.Mock()
         folder = rooms.folder / "try-1"
         folder.mkdir(parents=True)
-        checkout = SimpleNamespace(folder=folder / "checkout", branch="other", head="unknown")
-        with self.assertRaises(isolated.GitError):
-            rooms._remove(folder, checkout)
+        room = SimpleNamespace(about={"branch": "other"}, checkout=mock.Mock())
+        with self.assertRaisesRegex(isolated.GitError, "branch"):
+            rooms._remove(folder, room)
         self.room.checkout.git.assert_not_called()
         self.assertTrue(folder.exists())
 
@@ -687,6 +694,74 @@ else:
         self.goes("well")
         self.assertTrue(reports.prepare(self.engine, self.home))
         self.assertTrue(self.send())
+
+    def test_the_commit_that_a_report_names_is_never_used(self):
+        """Another one of the project, one that somebody made up, and one of a fork: what runs is the workshop's own."""
+        ran, code = self.root / "ran", self.project / "tools/replay/replay.gd"
+        code.parent.mkdir(parents=True)
+        code.write_text("older")
+        older = self.news()
+        code.write_text("of the workshop")
+        own = self.news()
+        fork = self.root / "fork"
+        git(self.root, "clone", "--quiet", str(self.project), str(fork))
+        (fork / "tools/replay/replay.gd").write_text("of a fork")
+        git(fork, "-c", "user.name=Somebody", "-c", "user.email=somebody@localhost", "commit", "--quiet", "--all", "--message", "fork")
+        foreign = git(fork, "rev-parse", "HEAD")
+        git(self.project, "fetch", "--quiet", str(fork), "HEAD:refs/pull/1/head")  # As near as it can get.
+        # An engine that runs what it is given, as far as this can be seen: its words, and the code that lies there.
+        self.fake(f"""
+import json
+root, words = Path(sys.argv[sys.argv.index('--path')+1]), sys.argv[1:]
+with open({str(ran)!r}, 'a') as file:
+    print(json.dumps([words, os.getcwd(), (root / 'tools/replay/replay.gd').read_text()]), file=file)
+if '--import' in words:
+    (root / '.godot/imported').mkdir(parents=True, exist_ok=True)
+elif '--check-only' in words:
+    print('Report accepted.')
+else:
+    Path(words[-1], 'summary.txt').write_text('replayed')
+""")
+        house = SimpleNamespace(home=self.room, answer=workshop.Answer, refusal=workshop.Refusal, _room=lambda name: self.room)
+        self.enterContext(mock.patch.object(isolated.unseen, "Line"))
+        rooms = isolated.Rooms(house, mock.Mock())
+        before = [git(self.project, *words) for words in (("rev-parse", "HEAD"), ("for-each-ref",), ("worktree", "list"), ("status", "--porcelain"))]
+        begun, begin = [], subprocess.Popen
+
+        def popen(command, *more, **options):
+            begun.append([str(word) for word in command])
+            return begin(command, *more, **options)
+
+        self.assertTrue(reports.prepare(self.engine, self.home))
+        for number, commit in enumerate((older, "0123456789abcdef" * 2 + "01234567", foreign), 1):
+            with self.subTest(commit=commit), mock.patch.object(subprocess, "Popen", popen):
+                # From the import on, so that every step could have seen the report before.
+                reports._note().unlink()
+                text = json.dumps({"game": {"commit": commit, "system": "linux"}})
+                self.assertTrue(reports.prepare(self.engine, self.home))
+                self.assertTrue(reports.receive(self.room, self.game, text))
+                self.assertEqual(self.room.wishes.report_of(self.room.wishes.find(number)).read_text(), text)
+                answer = rooms.do_replay({"report": number}, None)
+                self.assertEqual((Path(answer.data["results"]) / "summary.txt").read_text(), "replayed")
+        said = [json.loads(line) for line in ran.read_text().splitlines()]
+        self.assertEqual(len(said), 2 + 3 * 4, "an import is two, then a check and a replay")
+        for words, folder, what in said:
+            self.assertEqual((words[words.index("--path") + 1], what), (str(self.project), "of the workshop"))
+            self.assertEqual(words[words.index("--script") + 1] if "--script" in words else str(code), str(code))
+            self.assertTrue(Path(folder).is_relative_to(self.home))
+        self.assertTrue(begun)
+        for commit in (older, "0123456789abcdef", foreign):
+            self.assertNotIn(commit[:7], json.dumps(begun), "no program is told of it")
+        git_words = {command[3] for command in begun if command[0] == "git"}
+        self.assertEqual(git_words, {"rev-parse"}, "git is only asked where the project is")
+        self.assertEqual([git(self.project, *words) for words in (("rev-parse", "HEAD"), ("for-each-ref",), ("worktree", "list"), ("status", "--porcelain"))], before)
+        self.assertEqual(before[0], own)
+        rooms.make_room.assert_not_called()
+
+    def test_nobody_is_told_to_check_out_the_commit_of_a_report(self):
+        for file in ("tools/replay/README.md", "tools/replay/replay.gd", "tools/replay/nokomon-replay", "tools/live/README.md",
+                     "docs/book/src/making/bug-reports.md"):
+            self.assertEqual(re.findall(r"git [^`\n]*<(?:hash|commit)>", (ROOT / file).read_text(encoding="utf-8")), [], file)
 
     def test_the_time_of_a_check_does_not_count_for_the_import(self):
         self.fake("time.sleep(0.6)\n(Path(sys.argv[sys.argv.index('--path')+1]) / '.godot/imported').mkdir(parents=True, exist_ok=True)")
