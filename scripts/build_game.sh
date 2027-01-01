@@ -189,7 +189,8 @@ first_import() {
 	timeout 600 "$tools/$editor" --headless --path . --editor --import --quit >"$log" 2>&1 || status=$?
 	if [[ $status -ne 0 ]]; then
 		echo "The first import did not finish (exit $status). Its last lines:" >&2
-		tail -n 20 "$log" >&2
+		# Enough for the report of a crash, about 30 lines, and the steps before it.
+		tail -n 60 "$log" >&2
 	fi
 	rm -f "$log"
 	return "$status"

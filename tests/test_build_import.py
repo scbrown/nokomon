@@ -38,6 +38,9 @@ if [[ -n $import ]]; then
 	[[ -e .godot/imported/picture ]] || echo "ERROR: Failed loading resource: picture"
 	[[ ! -e $here/fault ]] || echo "ERROR: a real fault"
 	if [[ ${end:-good} != good ]]; then
+		for step in {1..200}; do echo "step $step"; done
+		echo "Program crashed"
+		for frame in {1..30}; do echo "frame $frame"; done
 		echo "the last words of import $number"
 		exit "$end"
 	fi
@@ -114,6 +117,9 @@ class FirstImport(unittest.TestCase):
                 self.assertIn(f"exit {code}", said[0])
                 self.assertIn("the last words of import 1", done.stderr)
                 self.assertNotIn("import 2", done.stderr)
+                # The report of a crash is there whole, and the long way to it is not.
+                self.assertIn("step 200\nProgram crashed\nframe 1\n", done.stderr)
+                self.assertNotIn("step 1\n", done.stderr)
 
     def test_one_that_finishes_is_passed_over_in_silence(self):
         done, imports = self.build()
