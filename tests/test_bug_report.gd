@@ -10,6 +10,9 @@ const UPRIGHT := Vector2i(720, 1280)
 const WIDE := Vector2i(1280, 720)
 ## A phone held upright.
 const PHONE := Vector2i(390, 844)
+## The same phone held sideways.
+const PHONE_WIDE := Vector2i(844, 390)
+const LONG_LINE := "Somebody at the far end of the long road past the clinic has asked for help with the herd before the evening comes."
 ## What a step of the ring may cost, here and in the book.
 const MOST_MICROSECONDS := 25
 ## What the page answers when it stored a report, also for a repeat of an id it has stored.
@@ -501,6 +504,79 @@ func _test_upright_and_wide() -> void:
 		_expect(view.encloses(panel), "%s: the window fits: %s in %s" % [size, panel, view])
 		await _key(KEY_ESCAPE)
 		await _key(KEY_D)
+	for size: Vector2i in [PHONE, PHONE_WIDE]:
+		await _test_top_buttons_by_finger(size)
+	root.size = WIDE
+	await _settle()
+
+
+## The report button and the pause button, side by side on a phone: each does its own thing
+## under a finger, says what it is, and Back out of the report leaves nothing behind.
+func _test_top_buttons_by_finger(size: Vector2i) -> void:
+	var reporter := BugReporter.current
+	var sending := reporter.sending
+	var name := "%dx%d" % [size.x, size.y]
+	var old_folder := sending.folder
+	var old_waiting := sending.waiting
+	var old_address := sending.address
+	var old_post := sending.post
+	var requests := []
+	sending.folder = _folder.get_current_dir().path_join("finger-files-" + name)
+	sending.waiting = _folder.get_current_dir().path_join("finger-waiting-" + name)
+	sending.address = "https://play.example.org/reports"
+	sending.post = func(url: String, text: String) -> Dictionary:
+		requests.append([url, text])
+		return {"status": 0, "body": ""}
+	root.size = size
+	await _settle()
+	await _touch(root.get_final_transform() * (root.get_visible_rect().size / 2.0))
+
+	var button := reporter.touch_button
+	var pause: TextureRect = _main.touch_controls._buttons[&"pause"]
+	_expect(button.is_visible_in_tree() and pause.is_visible_in_tree(), "%s: both buttons show" % name)
+	_expect(button.accessibility_name == ReportForm.TITLE, "%s: the report button has a name for a screen reader: '%s'" % [name, button.accessibility_name])
+	_expect(pause.accessibility_name == "Pause", "%s: and so has the pause button: '%s'" % [name, pause.accessibility_name])
+	_expect(not button.text.contains("!"), "%s: the report button is no quest mark: '%s'" % [name, button.text])
+	var area := button.get_global_rect()
+	var drawn := (root.get_final_transform() * area).size
+	_expect(minf(drawn.x, drawn.y) >= FingerSize.POINTS, "%s: a finger finds it: %s" % [name, drawn])
+	var letters := button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size"))
+	_expect(letters.x <= area.size.x and letters.y <= area.size.y, "%s: its word is whole: %s in %s" % [name, letters, area.size])
+	_expect(root.get_visible_rect().encloses(area), "%s: it is inside: %s" % [name, area])
+	_expect(not area.intersects(pause.get_global_rect()), "%s: it does not lie on the pause button" % name)
+	var guide := _main.notice.text
+	_main.notice.text = LONG_LINE
+	await _settle()
+	_expect(_main.notice.visible and _main.notice.get_line_count() > 1, "%s: a long line takes its whole room" % name)
+	_expect(not area.intersects(_main.notice.get_global_rect()), "%s: nor on the longest line of the guide: %s on %s" % [name, area, _main.notice.get_global_rect()])
+	_main.notice.text = guide
+	await _settle()
+
+	# The walk saves by itself every few seconds. It has just done so, and any save is the report's.
+	var store := SaveStore.new(_folder.get_current_dir().path_join("finger-save-%s.json" % name))
+	var old_store := _main.session.store
+	_main.session.store = store
+	_main._walked = 0.0
+	await _open_by(_touch.bind(root.get_final_transform() * area.get_center()), "%s: a finger on the report button" % name)
+	_expect(not _main.pause.visible, "%s: and not the pause menu" % name)
+	await _touch(root.get_final_transform() * reporter.form.back_button.get_global_rect().get_center())
+	_expect(not BugReporter.is_open(), "%s: a finger on Back closes it" % name)
+	_expect(not _main.pause.visible and not paused, "%s: and the game goes on" % name)
+	_expect(not FileAccess.file_exists(store.path), "%s: nothing is saved" % name)
+	_expect(not DirAccess.dir_exists_absolute(sending.folder), "%s: no file is written" % name)
+	_expect(sending.waiting_count() == 0 and requests.is_empty(), "%s: nothing waits and nothing is sent" % name)
+
+	await _touch(root.get_final_transform() * pause.get_global_rect().get_center())
+	_expect(_main.pause.visible, "%s: a finger on Pause opens the pause menu" % name)
+	_expect(not BugReporter.is_open(), "%s: and no report" % name)
+	await _key(KEY_ESCAPE)
+	_expect(not _main.pause.visible, "%s: which closes as before" % name)
+
+	_main.session.store = old_store
+	sending.folder = old_folder
+	sending.waiting = old_waiting
+	sending.address = old_address
+	sending.post = old_post
 
 
 # --- The answer of the page ---
