@@ -32,7 +32,8 @@ see-through for as long as it covers more than a little of them (`SeeThrough`). 
 stand in front of one another, such as the trees at the edge of the Hollow, each lets more
 through, so that all of them together let through as much as one alone; a tree of the Hollow
 counts twice, for its dark and its lit picture. A creature in front of the player is see-through
-in the same way, but creatures in front of one another stay whole.
+in the same way, but creatures in front of one another stay whole. That is its `modulate`; a
+creature that comes, goes or is faint for a reason of its own sets its `self_modulate`.
 `WorldArt.stand()` takes care of that for every picture of 24 source pixels or more.
 Whoever must be seen is in the group `SeeThrough.SEEN`. A node whose tall things stay where
 they are for good joins `SeeThrough.ROOTED`: then they are looked up by their place and cost
