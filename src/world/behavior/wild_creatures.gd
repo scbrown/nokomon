@@ -38,6 +38,7 @@ func _ready() -> void:
 ## Creatures that joined the player before are gone, and their successors here.
 func use_session(game_session: GameSession) -> void:
 	session = game_session
+	session.is_resting = is_resting
 	# So that the fact is in the first save after the new friend has joined.
 	session.saving.connect(_note_friendship)
 	for creature in creatures:
@@ -45,6 +46,11 @@ func use_session(game_session: GameSession) -> void:
 			creature.leave(0.0)
 		elif creature.is_away and _may_return(creature.spawn):
 			creature.come_back()
+
+
+## Whether the creature of this spawn is tired after a battle.
+func is_resting(spawn: SpawnDefinition) -> bool:
+	return creatures.any(func(creature: VisibleCreature) -> bool: return creature.spawn.id == spawn.id and creature.is_resting())
 
 
 ## Meet the nearest creature in reach of this place.

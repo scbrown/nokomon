@@ -326,6 +326,14 @@ func _test_next_friend() -> void:
 	main.pause._resume()
 	session.world_state.set_fact(&"befriended_cindervole", true)
 	_expect_hint(false, "before either battle")
+	friend.leave(WildCreatures.HIDE_SECONDS)
+	_expect_hint(false, "out of sight, but not tired")
+	friend.leave(WildCreatures.HIDE_SECONDS, 1.0)
+	_expect_hint(true, "out of sight after a battle")
+	friend.come_back()
+	_expect_hint(true, "back, but tired")
+	friend.behavior_rules.tired_seconds = 0.0
+	_expect_hint(false, "no longer tired")
 	visitor.level = 9
 	var biscuits := session.inventory.find_entry(&"moss_biscuit")
 	biscuits.quantity = 6
@@ -395,6 +403,8 @@ func _finish_join() -> void:
 	_expect(main.world.player.input_enabled, "the player may walk again")
 
 
+## All who are asked for the goal say the same: the pause menu, the line at the top, the
+## satchel and the journal.
 func _expect_hint(resting: bool, where: String) -> void:
 	main.pause.open()
 	var hint := main.pause._hint.text
@@ -404,6 +414,19 @@ func _expect_hint(resting: bool, where: String) -> void:
 		_expect(hint.contains("Practice") and hint.contains("rests") and not hint.contains("treat"), "%s suggests practice: %s" % [where, hint])
 	else:
 		_expect(hint.contains("Tire") and hint.contains("in the clearing") and hint.contains("offer it a treat"), "%s explains how to make a friend: %s" % [where, hint])
+	var notice := main.notice
+	notice.text = ""
+	notice._hint = ""
+	notice._process(0.0)
+	_expect(notice.text == hint, "%s, the line at the top says '%s', not '%s'" % [where, hint, notice.text])
+	main._open_inventory()
+	var status := main.inventory._status_label.text
+	main._close_inventory()
+	_expect(status == hint, "%s, the satchel says '%s', not '%s'" % [where, hint, status])
+	var asking := Asking.new(main.journal.session)
+	asking.standing_at = main.world.player.position
+	var answer := asking.answer("Where do I go next?").hint
+	_expect(answer == hint, "%s, the journal says '%s', not '%s'" % [where, hint, answer])
 
 
 func _expect_rest(reason: String) -> void:

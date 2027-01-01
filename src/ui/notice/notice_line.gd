@@ -150,7 +150,7 @@ func _is_told_beside() -> bool:
 
 
 func _goal() -> String:
-	return StoryGuide.line_at(world.player.position, session.party, session.world_state)
+	return session.goal_at_top(world.player.position)
 
 
 ## As wide as the words, up to a limit, and then a second line. In a small window it is drawn

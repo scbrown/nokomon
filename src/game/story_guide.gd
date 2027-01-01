@@ -109,9 +109,10 @@ const FRIEND_LINES: Dictionary[StringName, String] = {
 
 
 ## What to do next, for a player who stands at `place`.
-## Pause can also check the selected spawn against the creatures in the world.
+## `is_resting` tells of a spawn whether its creature is tired after a battle. The screens ask
+## GameSession.goal(), which has it from the world, so that all of them say the same.
 static func line(
-	party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF, can_battle := Callable()
+	party: Array[CreatureInstance], world_state: WorldState, place := Vector2.INF, is_resting := Callable()
 ) -> String:
 	var present := step(party, world_state, place)
 	var text := LINES[present]
@@ -119,9 +120,9 @@ static func line(
 		text = FRIEND_LINES[FarmsLayout.FRIEND]
 	elif present == MORE_FRIENDS:
 		var friend := next_friend(world_state)
-		if can_battle.is_valid():
+		if is_resting.is_valid():
 			var species := ContentCatalog.creature(friend.creature)
-			if not can_battle.call(friend):
+			if is_resting.call(friend):
 				return "Practice in Fernwood while %s rests." % species.species_name
 			if species.recruitment != null:
 				match species.recruitment.kind:
@@ -136,11 +137,13 @@ static func line(
 ## The same for the line at the top, which speaks without being asked. It is empty while the
 ## player looks around at the farms and the next step is elsewhere. Whoever wants to know it
 ## there opens the satchel.
-static func line_at(place: Vector2, party: Array[CreatureInstance], world_state: WorldState) -> String:
+static func line_at(
+	place: Vector2, party: Array[CreatureInstance], world_state: WorldState, is_resting := Callable()
+) -> String:
 	var present := step(party, world_state, place)
 	if ExplorationWorld.is_at_farms(place) and not present in AT_THE_FARMS and not _finds_farm_friend(present, world_state, place):
 		return ""
-	return line(party, world_state, place)
+	return line(party, world_state, place, is_resting)
 
 
 static func _finds_farm_friend(present: StringName, world_state: WorldState, place: Vector2) -> bool:
