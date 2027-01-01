@@ -36,6 +36,7 @@ data use live_set directly. If allowed you can also edit in the checkout named b
 5. Say in a sentence what is different now, and listen again. Ask only when there are two good ways.
 6. live_undo takes back all that was changed for the last wish, and with a number one change. live_keep makes a pull request, or a file for somebody without an account: only when the player says \
 that it is good. It takes minutes; ask live_changes how far it is. If a test says no, nothing is lost: repair what it names, and keep again. \
+A pull request is public. What was made in a private room live_keep refuses at first: ask the player, and only if they say yes, keep again with `public`. \
 Tell the player what came of it.
 7. What cannot be done at once, because it is too large or needs somebody else, is a wish: live_later writes it down and tells the player. \
 live_wishes shows what waits. When nobody speaks, take one of them, and tell with live_answer what became of it.

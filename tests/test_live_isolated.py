@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -26,6 +27,7 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tests/live"), str(ROOT / "tools
 from stand_ins import git, small_build  # noqa: E402
 from test_live_workshop import DOOR, PUDDLE, WorkshopCase  # noqa: E402
 import commands  # noqa: E402
+from checkout import Checkout  # noqa: E402
 import isolated  # noqa: E402
 import pixels  # noqa: E402
 import private_paths  # noqa: E402
@@ -359,6 +361,78 @@ class OpenAndClose(RoomsCase):
         self.assertEqual((again.home / "token").read_text(), token)
         self.assertEqual(self.ask(again, "changes")["changes"][0]["number"], 1)
         self.assertEqual(self.state(again)["place"], "start")
+
+    def test_after_the_folder_of_the_workshop_was_moved(self):
+        for reports in (False, True):
+            with self.subTest(reports=reports), mock.patch.object(private_paths, "takes_reports", reports):
+                before, self.where = self.work / self.where, f"moved-{reports}"
+                self.server.house.do("invite", {"apart": True})
+                one, two = self.opened(2, no_game=True)
+                first = self.do("set", file="puddle", property="attack", value="14", room="home").data["change"]
+                self.assertEqual(self.do("keep", file_only=True, room="home").data["keep"]["state"], "done")
+                before.rename(self.work / self.where)
+                self.begin_again()
+                self.assertEqual(list(self.rooms.rooms), [one.name, two.name])
+                self.do("close", rooms=one.name)
+                # Nobody else has lost anything by it.
+                for room in (*self.server.house.rooms.values(), self.rooms.rooms[two.name]):
+                    change = self.do("set", file="puddle", property="defense", value="21", room=room.name).data["change"]
+                    kept = self.do("keep", file_only=True, room=room.name).data["keep"]
+                    self.assertEqual(kept["state"], "done", kept)
+                    self.do("undo", change=change, room=room.name)
+                self.do("close", rooms=two.name)
+                self.do("undo", change=first, room="home")
+                self.assertNotIn("prunable", git(self.project, "worktree", "list"))
+                self.assertEqual(self.room.checkout.dirty(), [])
+
+    def test_a_moved_folder_changes_nothing_outside_of_it(self):
+        def all_of(folder):
+            return {str(path.relative_to(folder)): path.read_bytes() for path in sorted(folder.rglob("*")) if path.is_file()}
+
+        # Places where git knows a worktree of somebody, and where by now is something else.
+        places = {name: self.work / f"mine/{name}" for name in ("plain", "clone", "other", "gone")}
+        for place in places.values():
+            git(self.project, "worktree", "add", "--quiet", "--detach", str(place))
+            shutil.rmtree(place)
+        places["plain"].mkdir()
+        (places["plain"] / "notes.txt").write_text("mine")
+        git(self.work, "clone", "--quiet", str(self.work / "origin.git"), str(places["clone"]))
+        another = self.work / "another"
+        git(self.work, "clone", "--quiet", str(self.work / "origin.git"), str(another))
+        git(another, "worktree", "add", "--quiet", "--detach", str(places["other"]))
+        self.opened(2, no_game=True)
+        before, self.where = self.work / self.where, "moved"
+        before.rename(self.work / self.where)
+        # And the same at the place where the checkout of the workshop was.
+        git(self.work, "clone", "--quiet", str(self.work / "origin.git"), str(before / "checkout"))
+        # What a person has in the folder of the workshop is not the workshop's either, nor what an agent lets lead to it.
+        theirs = self.work / "moved/theirs"
+        git(self.project, "worktree", "add", "--quiet", "--detach", str(self.work / "theirs"))
+        (self.work / "theirs").rename(theirs)
+        room = self.work / "moved/rooms/room-9/checkout"
+        room.mkdir(parents=True)
+        shutil.copy(theirs / ".git", room / ".git")
+        worktrees = self.project / ".git/worktrees"
+        outside = {name: all_of(self.work / name) for name in ("mine", "another", "home")}
+        known = {file: file.read_text() for file in worktrees.glob("*/gitdir")}
+        Checkout(self.project).take_along(self.work / "moved")
+        self.assertEqual({name: all_of(self.work / name) for name in outside}, outside)
+        self.assertEqual({file.read_text() for file in known if file.read_text() != known[file]},
+                         {f"{(self.work / 'moved').resolve() / place}/.git\n" for place in ("checkout", "isolated/try-1/checkout", "isolated/try-2/checkout")})
+        shutil.rmtree(room.parent)
+        self.begin_again()
+        self.assertEqual(list(self.rooms.rooms), ["try-1", "try-2"])
+        self.do("close", rooms="try-1 try-2")
+        self.assertEqual(self.room.checkout.dirty(), [])
+        self.assertEqual({name: all_of(self.work / name) for name in outside}, outside)
+
+    def test_a_copy_of_the_folder_takes_nothing_from_the_first(self):
+        place = self.room.checkout.store / "gitdir"
+        known = place.read_text()
+        shutil.copytree(self.work / self.where, self.work / "copy", symlinks=True)
+        self.where = "copy"
+        self.begin_again()
+        self.assertEqual(place.read_text(), known)
 
     def test_it_begins_where_another_room_is(self):
         self.change()

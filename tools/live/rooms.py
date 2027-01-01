@@ -343,6 +343,12 @@ class House:
             if name not in self.rooms:
                 raise self.refusal(f"there is no room {name}. There are: {', '.join([*self.rooms, *(self.closed.rooms if self.closed else ())])}")
             return self.rooms[name]
+        entry = self._entry
+        if entry and time.monotonic() < entry.expires:
+            # Whoever means the private room would change or keep what all others share.
+            raise self.refusal(f"somebody is about to enter the private room {entry.name}, and it opens only when their game is there. "
+                               f"Say which room is meant: --room {HOME} is the one that the others share. For {entry.name} wait until "
+                               "`rooms` names it")
         if len(self.rooms) == 1:
             return self.home
         for room in self.rooms.values():

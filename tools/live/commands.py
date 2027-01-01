@@ -76,9 +76,11 @@ COMMANDS = {command.name: replace(command, words=(*command.words, ROOM)) if comm
     Command("changes", "The list of the changes, by the wish they belong to: open, undone and kept, and how far `keep` is."),
     Command("keep", "Make a pull request of the open changes: runs the nearest tests and makes the generated files anew. "
             "Only when the player has said that it is good. It may take minutes; `changes` tells how it went. "
+            "A pull request is public: what was made in a private room is refused until the player says yes. "
             "Without an account of GitHub the changes go into a file, and the answer says where it is.",
             (Word("changes", "wholes", "the numbers of the changes; left out, all open ones"),
              Word("file-only", "flag", "write a local patch without fetching or publishing, even when signed in", option=True),
+             Word("public", "flag", "yes, private changes may become public. Only when the player has said so after they were asked", option=True),
              Word("title", "text", "what it is about, such as: feat(art): give the Mossling shorter ears", option=True),
              Word("wait", "number", "how many seconds to wait for the end; 45 unless told otherwise", option=True))),
     Command("pack", "Make one file of the changes, which the finished game loads without a workshop: pictures, animations, "

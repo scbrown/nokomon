@@ -122,9 +122,15 @@ Origin and cookies. Use HTTPS.
 
 The room starts at the build revision. A successful hello counts against the usual new-player
 limit and retains the room and its changes. Abandoned entries leave no player and reuse at most
-one unclaimed checkout. If that checkout has local changes or points to another revision, private
+one unclaimed checkout. Until the hello, a command of an agent that names no room is refused: `--room home` is the
+shared one. If that checkout has local changes or points to another revision, private
 entry stays unavailable until the checkout is clean and matches the build. The workshop leaves
 the files alone. A missing link script also cancels admission before the game starts.
+
+A private change goes public only after a yes. `keep` in this room asks before it makes a pull request, and
+so it does in every room that took the change over or began with it. `keep N --public` is the yes, and `keep N --file-only` needs none.
+Changes from before the workshop noted this are looked at once, at the start. If its files do not tell in which room one was made,
+it counts as private and `keep` asks. In a workshop that never had a private room nothing is asked.
 
 Private play uses an in-memory browser save without importing an old one.
 Closing the game loses that save. There is no reconnect or move to a shared room. Other players can
@@ -149,6 +155,7 @@ works, as `#code=1234` behind the address.
 
 The device remembers whose it is. `?player=1` behind the address makes it that of the first player again. For a desktop build
 `add_to_build.py FOLDER ADDRESS CODE PLAYER` gives each player a folder and a save.
+With the name in the certificate of the workshop in place of ADDRESS, such as `workshop.example.home`, the game [looks for the workshop in the house](../../docs/book/src/making/live.md#finding-the-workshop-in-the-house) and asks the player.
 
 ### Closed rooms, for tries and for many agents
 
@@ -300,7 +307,7 @@ be from. The same goes for everything else that comes out of the game.
 | `compare [N]` | the player sees the old and the new in turn |
 | `undo [N]` | all changes of the last wish, or only the one with this number. A command that the player types in the chat stands for itself |
 | `changes` | the list, by wish, and how far `keep` is |
-| `keep [N ...] [--title WORDS] [--file-only]` | a pull request, or a file for whoever has no account. It may take minutes; the answer comes after 45 seconds at the latest, and `changes` tells the rest |
+| `keep [N ...] [--title WORDS] [--file-only] [--public]` | a pull request, or a file for whoever has no account. What was made in a private room is refused without `--public`. It may take minutes; the answer comes after 45 seconds at the latest, and `changes` tells the rest |
 | `pack NAME [--by WHO] [--about WORDS] [--only N ...]` | one file of all changes that are not undone, for the finished game: *Settings*, *Packs*. The answer has its place. Code is refused; choose the others with `--only` |
 | `drop` | takes all open changes back |
 | `say WORDS` | spoken if there is a voice, and always in the chat |
@@ -338,6 +345,7 @@ The player can use the same commands in the chat, with a `/`: `/set mossling att
 | `checkout.py`, `keeping.py` | one commit for each change; from there to a pull request |
 | `packing.py` | the changes as one file, a pack, that the finished game loads |
 | `rooms.py`, `wishes.py` | the players and their rooms; what they said, until it is answered |
+| `private_changes.py` | which changes from an older workshop are private |
 | `isolated.py` | the closed rooms: who may do what, `open`, `bring`, `show`, `close` |
 | `unseen.py`, `windowless.py` | their games and the line in which they wait; one game on a display of its own, which ends with whoever started it |
 | `finding.py`, `pixels.py`, `sockets.py` | the words of a search; before and after in one PNG; WebSockets |
@@ -370,6 +378,14 @@ For selected changes, use `tools/live/nokomon-live keep 2 4 --file-only`, `/keep
 or `live_keep` with `{"changes":[2,4],"file-only":true}` over MCP. This uses the workshop’s local base,
 regenerates files and runs the same checks. It skips fetching, account lookup and publishing, even if writing
 fails. The answer gives the patch path. You can still undo a change with `undo N` or submit it later with `keep N`.
+
+**git** is told nothing about whoever runs the workshop. Every commit and every patch is by "Nokomon workshop", no hook runs, and
+the configuration of the computer and of its owner is not read, nor are their lists of ignored files and of attributes.
+Only `fetch` and `push` of `keep`, and the question where `origin` is, read the configuration, because passwords, proxies and short names of addresses are there. `gh` has its own login, as always.
+If git refuses something during `keep`, the answer says so and has the line for a second try; the changes stay as they were.
+
+The folder of the workshop may be moved while it is stopped. At the next start git is told where its checkouts are now.
+Only what git has noted about these checkouts is changed, and no other worktree or folder.
 
 ```sh
 python3 tests/test_live_start.py                 # start, and keep for everybody, with stand-ins for all that is far away
