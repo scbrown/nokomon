@@ -36,9 +36,10 @@ did not exercise the relevant case. These are observations of the public preview
 
 ## Repairs to try, in priority order
 
-The last column says what is true on main at `f5bddbc5`, on 1 January 2027. The preview
+The last column says what is true on main at `da55d086`, on 1 January 2027. The preview
 that was played is older. Each test named here passed on that commit; the pictures and
-times were made on it, with made-up saves.
+times were made one commit earlier, which differs only in the workshop tool, with
+made-up saves.
 
 | | What to repair | On main, 1 January 2027 |
 | --- | --- | --- |
