@@ -52,6 +52,7 @@
 17.8 tests/test_field_journal.gd
 18.6 tests/test_finger_story.gd
 7.7 tests/test_first_minutes.gd
+65.3 tests/test_full_match_balance.gd
 1.7 tests/test_game_session.gd
 84.3 tests/test_gamepad_story.gd
 18.6 tests/test_gliding.gd
