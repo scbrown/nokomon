@@ -131,8 +131,9 @@ a button:
   letters for a name upright, or a talk that would take more than two thirds of an
   upright window, is drawn as before. Upright and large the talk leaves out the
   portrait. More than two answers stand in two columns. The line at the top waits
-  while a box would lie on it, and lets the world show through where it lies over
-  somebody who has to be seen. A battle drawn at one screen pixel for each of its
+  while a box would lie on it. Where it lies over somebody who has to be seen, its plate
+  lets the world show through, and the letters stay whole and get a dark edge
+  (**Proposal**; `tests/test_goal_over_somebody.gd`). A battle drawn at one screen pixel for each of its
   own has the layouts `BattleLayout.wide_large` and `upright_large`, with boxes for
   words twice as large; a line too long for its box is drawn as small as elsewhere.
   On these cards `BattleCard.arrange()` doubles the name, level and HP too. The player's
