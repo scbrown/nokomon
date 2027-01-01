@@ -122,14 +122,19 @@ class Question extends CanvasLayer:
 	const NEVER := -2
 	const WIDTH := 700.0
 	const EDGE := 12.0
-	## Close enough that even the most workshops, and both ways to say no, stand in a wide window.
+	## Between two answers, and above the first yes as a part of their height. A finger that
+	## misses a no comes down in there.
 	const ROW_GAP := 5
+	const GAP_ABOVE_YES := 0.5
 	## Whoever was pressing keys in the start menu has not read the question yet.
 	const DEAF_MSEC := 700
 
 	var _found: Array[Dictionary]
 	var _list := MenuList.new()
 	var _frame := PanelContainer.new()
+	var _room := ScrollContainer.new()
+	var _column := VBoxContainer.new()
+	var _gap := Control.new()
 	var _hears_from := 0
 	var _focus_before: Control
 	@onready var _panel := get_parent()
@@ -147,15 +152,34 @@ class Question extends CanvasLayer:
 
 	func _process(_delta: float) -> void:
 		_panel._let_go_of_keys()
-		_frame.custom_minimum_size.x = minf(WIDTH, get_viewport().get_visible_rect().size.x - 2 * EDGE)
+		_fit()
 		if Time.get_ticks_msec() >= _hears_from:
 			_list.set_process_input(true)
 
 	## The list hears of every event first, and keeps those of keys and gamepads.
 	func _input(event: InputEvent) -> void:
-		var is_outside: bool = "position" in event and not _frame.get_global_rect().has_point(event.position)
+		# Whoever has pulled the list may let go of it anywhere.
+		var is_outside: bool = "position" in event and event.is_pressed() and not _frame.get_global_rect().has_point(event.position)
 		if is_outside or not _list.is_processing_input():
 			get_viewport().set_input_as_handled()
+
+	## Every answer is high enough for a finger, and the frame stays in the window: what has no room
+	## in it is scrolled to.
+	func _fit() -> void:
+		var window := get_viewport().get_visible_rect().size
+		_frame.custom_minimum_size.x = minf(WIDTH, window.x - 2 * EDGE)
+		var height := _answer_height()
+		for button: Button in _list._buttons.values():
+			button.custom_minimum_size.y = height
+		_gap.custom_minimum_size.y = height * GAP_ABOVE_YES
+		var most := window.y - 2 * EDGE - _frame.get_theme_stylebox(&"panel").get_minimum_size().y
+		_room.custom_minimum_size.y = minf(_column.get_combined_minimum_size().y, most)
+
+	## FingerSize asks for this only once somebody has touched the game. This question can be the
+	## first thing that they touch, so here it counts from the beginning.
+	func _answer_height() -> float:
+		var pixels := FingerSize.POINTS * maxf(1.0, DisplayServer.screen_get_scale())
+		return maxf(FingerSize.least(_list, MenuList.ROW_HEIGHT), ceilf(pixels / PixelView.drawn_scale(get_viewport()).y))
 
 	func _build() -> void:
 		var shade := ColorRect.new()
@@ -166,9 +190,12 @@ class Question extends CanvasLayer:
 			add_child(whole)
 		_frame.theme_type_variation = &"MenuFrame"
 		center.add_child(_frame)
-		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", int(EDGE))
-		_frame.add_child(column)
+		_room.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_room.follow_focus = true
+		_frame.add_child(_room)
+		_column.add_theme_constant_override("separation", int(EDGE))
+		_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_room.add_child(_column)
 		var is_one := _found.size() == 1
 		for line: Array in [
 			[&"LargeBrassLabel", "Workshop found. Connect?" if is_one else "%d workshops found. Connect to one?" % _found.size()],
@@ -178,17 +205,21 @@ class Question extends CanvasLayer:
 			label.theme_type_variation = line[0]
 			label.text = line[1]
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			column.add_child(label)
-		column.add_child(_list)
+			_column.add_child(label)
+		_column.add_child(_list)
 		_list.add_theme_constant_override("separation", ROW_GAP)
 		# The first one is also what MenuList takes when something else has the focus.
-		var options: Dictionary[StringName, String] = {&"no": "No"}
+		var options: Dictionary[StringName, String] = {&"no": "No", &"never": "No, do not ask again"}
 		for index in _found.size():
 			options[StringName(str(index))] = "%s%s\n%s" % ["Yes, " if is_one else "", _found[index].name, _found[index].host]
-		options[&"never"] = "No, do not ask again"
 		_list.show_options(options)
-		for button: Button in _list.get_children():
+		for button: Button in _list._buttons.values():
 			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			# So that a finger on it can pull the list.
+			button.mouse_filter = Control.MOUSE_FILTER_PASS
+		_gap.mouse_filter = Control.MOUSE_FILTER_PASS
+		_list.add_child(_gap)
+		_list.move_child(_gap, _list._buttons[&"never"].get_index() + 1)
 		_list.picked.connect(func(id: StringName) -> void:
 			_end({&"no": NO, &"never": NEVER}.get(id, String(id).to_int()))
 		)

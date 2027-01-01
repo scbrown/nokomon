@@ -4,6 +4,7 @@ extends SceneTree
 ## computer: the stand-in for the network listens on 127.0.0.1, and no name is looked up.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
+const Finger := preload("res://tests/fixtures/finger.gd")
 const Finder := preload("res://tools/live/game/live_finder.gd")
 const LINK := "res://tools/live/game/live_link.gd"
 const LOCAL := "127.0.0.1"
@@ -11,6 +12,11 @@ const ID := 0x1234
 ## An address as it stands in an answer.
 const IN_THE_HOUSE: Array[int] = [172, 20, 0, 5]
 const WAIT_MSEC := 15_000
+## A phone held sideways and upright. Their points are as large as the pixels of the window.
+const PHONES: Array[Vector2i] = [Vector2i(844, 390), Vector2i(390, 844)]
+const WIDE := Vector2i(1280, 720)
+## So far beside what it aims at a finger can come down, in points.
+const ASTRAY := 11.0
 const ATTIC := {"name": "Attic", "host": "attic.example.home", "port": 443}
 ## Another one on the same computer.
 const BARN := {"name": "Barn 2", "host": "attic.example.home", "port": 8443}
@@ -23,6 +29,8 @@ const STRANGER := {"name": "Attic", "host": "attic.example.com", "port": 443}
 var failures := 0
 var _network := PacketPeerUDP.new()
 var _link: Node
+## What was answered to the question of _ask().
+var _given: Array[int] = []
 
 
 func _initialize() -> void:
@@ -57,6 +65,10 @@ func _run() -> void:
 	await _check_never()
 	await _check_way_back()
 	await _check_room()
+	for size in PHONES:
+		await _check_fingers(size)
+		await _check_large_letters(size)
+	await _check_order()
 	await _check_two()
 	await _check_outside()
 	await _check_certificate()
@@ -231,7 +243,7 @@ func _check_stranger() -> void:
 	for workshop: Dictionary in strangers + [ATTIC]:
 		_network.put_packet(id + _answer([workshop]).slice(2))
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home", NEVER], "strangers do not hide ours: %s" % [_words(question)])
+	_expect(_words(question) == ["Workshop found. Connect?", "No", NEVER, "Yes, Attic\nattic.example.home"], "strangers do not hide ours: %s" % [_words(question)])
 	await _wait_until_it_hears(question)
 	await _press(KEY_ESCAPE)
 	await _end()
@@ -241,7 +253,7 @@ func _check_no() -> void:
 	await _begin()
 	await _tell([ATTIC])
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home", NEVER], "the question: %s" % [_words(question)])
+	_expect(_words(question) == ["Workshop found. Connect?", "No", NEVER, "Yes, Attic\nattic.example.home"], "the question: %s" % [_words(question)])
 	_expect(_link.address.is_empty(), "nothing happens before a yes")
 	# Somebody was pressing keys already.
 	await create_timer(0.2, true, false, true).timeout
@@ -275,7 +287,8 @@ func _check_yes() -> void:
 	var question := await _wait_for_question()
 	_expect(looked_up.is_empty(), "no name is looked up before a yes")
 	await _wait_until_it_hears(question)
-	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	for time in 2:
+		await _press_button(JOY_BUTTON_DPAD_DOWN)
 	await _press_button(JOY_BUTTON_A)
 	_expect(_question() == null and looked_up == ["attic.example.home"] and _link.address == "wss://attic.example.home/live", "a yes with the gamepad: %s" % _link.address)
 	while _finder() != null:
@@ -330,7 +343,7 @@ func _check_never() -> void:
 	var question := await _wait_for_question()
 	_expect(question._list.selected_option() == &"no", "the plain no is chosen at first")
 	await _wait_until_it_hears(question)
-	await _press(KEY_UP)
+	await _press(KEY_DOWN)
 	await _press(KEY_ENTER)
 	_expect(_question() == null and _link.address.is_empty(), "no for good is a no")
 	_expect("Settings" in _link.panel._toast_words.text, "the player hears where the way back is: %s" % _link.panel._toast_words.text)
@@ -423,19 +436,119 @@ func _check_way_back() -> void:
 	await _settle()
 
 
-## The most that are ever offered, in the lowest window there is.
+## The most that are ever offered, in the lowest window there is. What has no room is scrolled to.
 func _check_room() -> void:
 	await _begin()
-	var most: Array[Dictionary] = []
-	for index in Finder.MOST_WORKSHOPS:
-		most.append(ATTIC.merged({"port": 443 + index}, true))
-	var question := Finder.Question.new(most)
-	_link.panel.add_child(question)
-	for frame in 5:
+	for size in [WIDE] + PHONES:
+		root.size = size
+		var question := await _ask(Finder.MOST_WORKSHOPS)
+		_expect_in_window(question, "%s, the most workshops" % size)
+		_list_hears(question)
+		for index in _answers(question).size():
+			await process_frame
+			var button: Button = _answers(question)[index]
+			_expect(button.has_focus(), "%s: the keys go from the top to the bottom" % size)
+			_expect(_scroll(question).get_global_rect().grow(1).encloses(button.get_global_rect()), "%s: answer %d comes into view" % [size, index])
+			await _press(KEY_DOWN)
+		question._end(Finder.Question.NO)
 		await process_frame
-	var frame: Rect2 = question._frame.get_global_rect()
-	_expect(root.get_visible_rect().encloses(frame), "all of it is in the window: %s in %s" % [frame, root.get_visible_rect()])
-	question._end(Finder.Question.NO)
+	root.size = WIDE
+	await _end()
+
+
+## Yes lets a workshop change the game. Whoever aims at a no must not get it, even before the game
+## has noticed that it is played by touch.
+func _check_fingers(size: Vector2i) -> void:
+	await _begin()
+	root.size = size
+	for count: int in [1, 2]:
+		var which := "%s, %d of them" % [size, count]
+		Prompts.device = Prompts.Device.KEYS
+		var question := await _ask(count)
+		_expect_in_window(question, which)
+		var points := root.get_final_transform().get_scale().y
+		var places := _answers(question).map(func(button: Button) -> Rect2: return button.get_global_rect())
+		for place: Rect2 in places:
+			_expect(place.size.y * points >= FingerSize.POINTS, "%s: %.1f points high" % [which, place.size.y * points])
+		var between_no: float = (places[1].position.y - places[0].end.y) * points
+		var above_yes: float = (places[2].position.y - places[1].end.y) * points
+		_expect(above_yes >= 2 * ASTRAY and above_yes >= 3 * between_no, "%s: %.1f points above yes, %.1f between the two no" % [which, above_yes, between_no])
+		await _touch(question, places[2].get_center(), places[2].get_center())
+		_expect(_given == [0], "%s: a finger on yes: %s" % [which, _given])
+
+		# All along the edges of each no, on them and a little astray.
+		for index in 2:
+			var expected := [Finder.Question.NO, Finder.Question.NEVER][index] as int
+			for across: float in [0.02, 0.5, 0.98]:
+				for astray: float in [-ASTRAY, -1.0, 1.0, ASTRAY]:
+					for from_below: bool in [false, true]:
+						question = await _ask(count)
+						var place := _answers(question)[index].get_global_rect() as Rect2
+						var edge := place.end.y + astray / points if from_below else place.position.y - astray / points
+						var at := Vector2(place.position.x + place.size.x * across, edge)
+						await _touch(question, at, at)
+						_expect(_given.all(func(answer: int) -> bool: return answer < 0), "%s: at %s, beside %s, it says yes: %s" % [which, at, place, _given])
+						_expect(astray > 0 or _given == [expected], "%s: at %s, on %s, it says %s" % [which, at, place, _given])
+						_close(question)
+			# Nor does a finger that slips from there to the yes.
+			question = await _ask(count)
+			await _touch(question, _answers(question)[index].get_global_rect().get_center(), _answers(question)[2].get_global_rect().get_center())
+			_expect(not 0 in _given, "%s: a finger that slips does not say yes: %s" % [which, _given])
+			_close(question)
+	# The phone is turned while the question is there.
+	var turned := await _ask(1)
+	root.size = Vector2i(size.y, size.x)
+	await _wait_for_places()
+	_expect_in_window(turned, "%s, turned" % size)
+	for button: Button in _answers(turned):
+		_expect(button.size.y * root.get_final_transform().get_scale().y >= FingerSize.POINTS, "%s, turned: %s" % [size, button.size])
+	_close(turned)
+	root.size = WIDE
+	await _end()
+
+
+## As large as the words of a talk are on a phone, with the longest names.
+func _check_large_letters(size: Vector2i) -> void:
+	await _begin()
+	root.size = size
+	var question := await _ask(2, {"name": "W".repeat(Finder.LONGEST_NAME), "host": "m".repeat(Finder.LONGEST_HOST - 5) + ".home"}, LargeLetters.LARGER)
+	_expect_in_window(question, "%s, large letters" % size)
+	var shown := _scroll(question).get_global_rect()
+	_expect(shown.grow(1).encloses(_answers(question)[0].get_global_rect()), "%s, large letters: no is there at once: %s in %s" % [size, _answers(question)[0].get_global_rect(), shown])
+	# A finger pulls the rest into view, and says nothing with it.
+	var last: Button = _answers(question)[3]
+	_expect(not shown.encloses(last.get_global_rect()), "%s, large letters: there is something to pull" % size)
+	_list_hears(question)
+	var finger := Finger.new(self)
+	# This computer may have no touchscreen, and then the engine lets no finger pull a list.
+	Input.emulate_touch_from_mouse = true
+	for time in 12:
+		if shown.grow(1).encloses(last.get_global_rect()):
+			break
+		await finger.swipe(shown.get_center(), Vector2(0, -150))
+	_expect(shown.grow(1).encloses(last.get_global_rect()), "%s, large letters: the last one comes into view: %s in %s" % [size, last.get_global_rect(), shown])
+	_expect(_given.is_empty(), "%s, large letters: pulling is no answer: %s" % [size, _given])
+	await _touch(question, last.get_global_rect().get_center(), last.get_global_rect().get_center())
+	Input.emulate_touch_from_mouse = false
+	_expect(_given == [1], "%s, large letters: and there it can be chosen: %s" % [size, _given])
+	root.size = WIDE
+	await _end()
+
+
+## Keys and gamepad go in the order in which the answers stand, and begin at the plain no.
+func _check_order() -> void:
+	await _begin()
+	var presses: Array[Callable] = [_press.bind(KEY_DOWN), _press_button.bind(JOY_BUTTON_DPAD_DOWN)]
+	for press in presses:
+		var question := await _ask(2)
+		_list_hears(question)
+		var order: Array[StringName] = []
+		for answer in 4:
+			order.append(question._list.selected_option())
+			await press.call()
+		_expect(order == [&"no", &"never", &"0", &"1"], "one after the other: %s" % [order])
+		question._end(Finder.Question.NO)
+		await process_frame
 	await _end()
 
 
@@ -455,7 +568,8 @@ func _say_yes() -> void:
 	await _tell([ATTIC])
 	var question := await _wait_for_question()
 	await _wait_until_it_hears(question)
-	await _press(KEY_DOWN)
+	for time in 2:
+		await _press(KEY_DOWN)
 	await _press(KEY_ENTER)
 	_expect(not _link.address.is_empty(), "the link has an address")
 
@@ -477,11 +591,11 @@ func _check_two() -> void:
 	for workshop: Dictionary in [ATTIC, BARN, ATTIC]:
 		_network.put_packet(id + _answer([workshop]).slice(2))
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", "Attic\nattic.example.home", "Barn 2\nattic.example.home", NEVER], "both can be chosen: %s" % [_words(question)])
+	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", NEVER, "Attic\nattic.example.home", "Barn 2\nattic.example.home"], "both can be chosen: %s" % [_words(question)])
 	await _wait_until_it_hears(question)
 	await _tap(Vector2(4, 4))
 	_expect(_question() != null, "a finger beside it does nothing")
-	await _tap((question._list.get_child(2) as Button).get_global_rect().get_center())
+	await _tap(_answers(question)[3].get_global_rect().get_center())
 	_expect(_question() == null and _link.address == "wss://attic.example.home:8443/live", "a finger chooses the second: %s" % _link.address)
 	await _end()
 
@@ -493,7 +607,8 @@ func _check_outside() -> void:
 		await _tell([ATTIC])
 		var question := await _wait_for_question()
 		await _wait_until_it_hears(question)
-		await _press(KEY_DOWN)
+		for time in 2:
+			await _press(KEY_DOWN)
 		await _press(KEY_ENTER)
 		_expect(_link.address.is_empty(), "the name leads to %s, and nobody goes there" % [addresses])
 		await _end()
@@ -681,6 +796,66 @@ func _wait_for_question() -> CanvasLayer:
 	return _question()
 
 
+## The question as the game would ask it, with `count` workshops. What is answered stands in _given.
+func _ask(count: int, more := {}, larger := 1.0) -> CanvasLayer:
+	_given.clear()
+	var workshops: Array[Dictionary] = []
+	for index in count:
+		workshops.append(ATTIC.merged({"port": 443 + index}, true).merged(more, true))
+	var question := Finder.Question.new(workshops)
+	question.answered.connect(func(answer: int) -> void: _given.append(answer))
+	_link.panel.add_child(question)
+	if larger > 1.0:
+		for part: Control in question._frame.find_children("*", "Label", true, false) + _answers(question):
+			part.add_theme_font_size_override("font_size", roundi(part.get_theme_font_size("font_size") * larger))
+	await _wait_for_places()
+	return question
+
+
+## If the finger has not done so.
+func _close(question: Variant) -> void:
+	if is_instance_valid(question):
+		question._end(Finder.Question.NO)
+
+
+## Lines break anew, and then the frame around them fits itself.
+func _wait_for_places() -> void:
+	for frame in 6:
+		await process_frame
+
+
+func _list_hears(question: CanvasLayer) -> void:
+	question._hears_from = 0
+	question._list.set_process_input(true)
+
+
+func _scroll(question: CanvasLayer) -> Control:
+	var part: Control = question._list
+	while not part is ScrollContainer and part != question._frame:
+		part = part.get_parent()
+	return part
+
+
+func _expect_in_window(question: CanvasLayer, which: String) -> void:
+	var frame: Rect2 = question._frame.get_global_rect()
+	_expect(root.get_visible_rect().encloses(frame), "%s: all of it is in the window: %s in %s" % [which, frame, root.get_visible_rect()])
+
+
+## A finger comes down here and goes up there.
+func _touch(question: CanvasLayer, down: Vector2, up: Vector2) -> void:
+	_list_hears(question)
+	for is_down: bool in [true, false]:
+		if not is_down and up != down:
+			var drag := InputEventScreenDrag.new()
+			drag.position = root.get_final_transform() * up
+			drag.relative = root.get_final_transform().basis_xform(up - down)
+			await _send(drag)
+		var event := InputEventScreenTouch.new()
+		event.position = root.get_final_transform() * (down if is_down else up)
+		event.pressed = is_down
+		await _send(event)
+
+
 func _wait_until_it_hears(question: CanvasLayer) -> void:
 	while not question._list.is_processing_input():
 		await process_frame
@@ -689,7 +864,12 @@ func _wait_until_it_hears(question: CanvasLayer) -> void:
 ## The first words, and what can be chosen.
 func _words(question: CanvasLayer) -> Array:
 	var title: Label = question._list.get_parent().get_child(0)
-	return [title.text] + question._list.get_children().map(func(button: Button) -> String: return button.text)
+	return [title.text] + _answers(question).map(func(button: Button) -> String: return button.text)
+
+
+## Its buttons, from the top.
+func _answers(question: CanvasLayer) -> Array:
+	return question._list.get_children().filter(func(child: Node) -> bool: return child is Button)
 
 
 func _press(key: Key) -> void:

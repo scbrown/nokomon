@@ -63,7 +63,7 @@ finished builds, on Linux, in the browser and at the size of a phone, and looks 
 
 A desktop build can be told the name of its workshop instead of an address. Then it looks for it when it starts, and asks:
 
-![A frame above the game: Workshop found. Connect? A workshop can change this game while you play. Connect only to one that you know. No. Yes, Attic, workshop.example.home. No, do not ask again](../../../../design/verification/live/workshop-found.png)
+![A frame above the game: Workshop found. Connect? A workshop can change this game while you play. Connect only to one that you know. No. No, do not ask again. Below a gap: Yes, Attic, workshop.example.home](../../../../design/verification/live/workshop-found.png)
 
 - The name is the one in the certificate of the workshop: `add_to_build.py FOLDER workshop.example.home`. **Only a workshop with exactly
   this name is offered.** Without a name the game does not look at all.
@@ -71,6 +71,8 @@ A desktop build can be told the name of its workshop instead of an address. Then
   shown and the game goes on as always.
 - **The player says yes first, at every start.** "No" is what is chosen at the beginning, and for the first 0.7 seconds no key counts, because
   somebody may be pressing keys already. Keys, gamepad, mouse and touch work as in the menus.
+- **A finger that just misses a no does not say yes.** Every answer is at least 44 points high, even before the first touch. Both ways to say no come
+  first, and below them is a gap of half an answer. What has no room in the window is scrolled to.
 - **"No, do not ask again" is a no for good.** From then on the game does not look at all, so nothing goes over the network. It is kept for this
   device and for this one name: a game that was told another name asks. The way back is one line in the start menu, under Settings:
   "Find the Workshop: Off". Turned on, the game looks at once, and at every start again. Only a game that was told a name has this line.
