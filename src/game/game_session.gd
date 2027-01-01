@@ -38,8 +38,22 @@ var player_position := Vector2.ZERO
 var store: SaveStore
 ## The names of the packs that were on when the game was saved, and are not now.
 var missing_packs: PackedStringArray = []
+## Whether the creature of a spawn is tired after a battle. The world sets it, see
+## WildCreatures; without a world nobody is asked.
+var is_resting := Callable()
 ## A battle is saved only once it is over: save() does nothing until then.
 var in_battle := false
+
+
+## What to do next, for whoever stands at `place`: the same in the satchel, the pause menu and
+## the questions of the field journal.
+func goal(place := Vector2.INF) -> String:
+	return StoryGuide.line(party, world_state, place, is_resting)
+
+
+## The same for the line at the top, which is empty where the goal is not meant.
+func goal_at_top(place: Vector2) -> String:
+	return StoryGuide.line_at(place, party, world_state, is_resting)
 
 
 ## Take up the saved game. False means there is none to use, and nothing changed.

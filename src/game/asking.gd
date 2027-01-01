@@ -139,7 +139,7 @@ func of(number: int) -> Answer:
 	var rest := told.slice(1)
 	# Whoever asks where to go hears it, and then where it always stands.
 	if _made.asks[number].get("goal", 0):
-		answer.hint = StoryGuide.line(session.party, session.world_state, standing_at)
+		answer.hint = session.goal(standing_at)
 		rest = told
 	for piece in rest:
 		if piece[1] and not answer.more.is_empty():

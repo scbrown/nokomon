@@ -119,6 +119,11 @@ func is_tired() -> bool:
 	return behavior_rules != null and behavior_rules.tired_seconds > 0.0
 
 
+## It is tired, or will be when it is seen again. One that only ran away is not.
+func is_resting() -> bool:
+	return is_tired() or (is_away and _tired_seconds > 0.0)
+
+
 ## Whether the player could find it and battle it now.
 func can_battle() -> bool:
 	return not is_away and not is_tired()

@@ -50,16 +50,9 @@ func _notification(what: int) -> void:
 
 func open() -> void:
 	world.set_player_input_enabled(false)
-	_hint.text = StoryGuide.line(session.party, session.world_state, world.player.position, _can_battle)
+	_hint.text = session.goal(world.player.position)
 	show()
 	_show_options(LEAVE, "Save and Go to the Start Menu")
-
-
-func _can_battle(spawn: SpawnDefinition) -> bool:
-	for creature in world._creatures:
-		if creature.spawn.id == spawn.id:
-			return creature.can_battle()
-	return false
 
 
 func _show_options(leave: StringName, leave_text: String) -> void:
