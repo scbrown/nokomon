@@ -100,7 +100,7 @@ every press before anything else, whatever has the focus. F8, Back on a gamepad,
 Wrong* in the pause menu, and for touch a small **REPORT** button and two fingers held still for 90 ticks open it.
 A finger on the ring or on a button of touch does not count as held still: a thumb that walks and
 another that presses or rests open nothing, however long.
-The **!** shows only beside the pause button of touch, so only while the player may walk, and there it
+The **REPORT** button shows only beside the pause button of touch, so only while the player may walk, and there it
 covers nothing (left of it when wide, below it upright; at least 44 points for a finger). Every other
 screen fills the window, so there the two fingers do it. At the press it
 takes the state and the picture, before its own window is drawn; then the tree stands still

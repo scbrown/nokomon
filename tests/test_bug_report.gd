@@ -536,6 +536,11 @@ func _test_top_buttons_by_finger(size: Vector2i) -> void:
 	_expect(button.is_visible_in_tree() and pause.is_visible_in_tree(), "%s: both buttons show" % name)
 	_expect(button.accessibility_name == ReportForm.TITLE, "%s: the report button has a name for a screen reader: '%s'" % [name, button.accessibility_name])
 	_expect(pause.accessibility_name == "Pause", "%s: and so has the pause button: '%s'" % [name, pause.accessibility_name])
+	# The word that the line at the bottom has for the same button.
+	for key: Array in KeyLine.KEYS:
+		if key[0] != Prompts.MOVE:
+			var spoken: String = _main.touch_controls._buttons[key[0]].accessibility_name
+			_expect(spoken == key[1].capitalize(), "%s: a screen reader says %s: '%s'" % [name, key[1], spoken])
 	_expect(not button.text.contains("!"), "%s: the report button is no quest mark: '%s'" % [name, button.text])
 	var area := button.get_global_rect()
 	var drawn := (root.get_final_transform() * area).size
