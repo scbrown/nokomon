@@ -6,7 +6,7 @@ extends SceneTree
 ##     godot --path . --script res://tests/tools/capture_bug_report.gd -- design/verification/bug-report
 
 const DrawSeldom := preload("res://tests/tools/draw_seldom.gd")
-const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(390, 844)]
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(390, 844), Vector2i(844, 390)]
 const BLOCKED_REPLY := "These words cannot be kept: they seem to name a person. Nothing was written down. You can send the report again without your words; it helps all the same."
 
 var _folder: String

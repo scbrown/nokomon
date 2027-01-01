@@ -20,10 +20,15 @@ const HOLD_SLACK := 40.0
 ## So many ticks before the start point are kept as well: two minutes.
 const KEPT_SECONDS := 120
 const LAYER := 120
-const BUTTON_SIZE := Vector2(40, 40)
+## The word on the small button. A lone "!" beside the goal looks like the mark of a quest.
+const BUTTON_WORD := "REPORT"
+const BUTTON_LETTERS: Font = preload("res://assets/fonts/galmuri11-bold.fnt")
+## Two units to a pixel of a letter, so the word stays whole on a phone, at half the size.
+const BUTTON_LETTER_SIZE := 24
+const BUTTON_SIZE := Vector2(120, 70)
 const BUTTON_MARGIN := 6.0
 ## However small the window, the button stays beside the pause button and not over the world.
-const LARGEST_BUTTON := 96.0
+const HIGHEST_BUTTON := 96.0
 ## The picture is made smaller until its PNG fits.
 const SHRINKS := 4
 
@@ -455,21 +460,23 @@ func _on_closed() -> void:
 ## one, where the guide's line reaches further.
 func _place_touch_button(pause: Rect2) -> void:
 	# Large enough for a finger, on every screen.
-	var side := minf(FingerSize.least(touch_button, BUTTON_SIZE.y), LARGEST_BUTTON)
-	touch_button.size = Vector2(side, side)
+	var size := Vector2(BUTTON_SIZE.x, minf(FingerSize.least(touch_button, BUTTON_SIZE.y), HIGHEST_BUTTON))
+	touch_button.size = size
 	if Upright.is_upright(get_viewport().get_visible_rect().size):
-		touch_button.position = Vector2(pause.get_center().x - side / 2.0, pause.end.y + BUTTON_MARGIN).round()
+		touch_button.position = Vector2(pause.get_center().x - size.x / 2.0, pause.end.y + BUTTON_MARGIN).round()
 	else:
-		touch_button.position = Vector2(pause.position.x - side - BUTTON_MARGIN, pause.get_center().y - side / 2.0).round()
+		touch_button.position = Vector2(pause.position.x - size.x - BUTTON_MARGIN, pause.get_center().y - size.y / 2.0).round()
 
 
 ## Small, and only after a touch.
 func _add_touch_button() -> void:
 	touch_button = Button.new()
 	touch_button.name = "SomethingIsWrong"
-	touch_button.text = "!"
-	touch_button.add_theme_font_size_override("font_size", 36)
+	touch_button.text = BUTTON_WORD
+	touch_button.add_theme_font_override("font", BUTTON_LETTERS)
+	touch_button.add_theme_font_size_override("font_size", BUTTON_LETTER_SIZE)
 	touch_button.tooltip_text = ReportForm.TITLE
+	touch_button.accessibility_name = ReportForm.TITLE
 	touch_button.focus_mode = Control.FOCUS_NONE
 	touch_button.modulate.a = 0.85
 	touch_button.size = BUTTON_SIZE

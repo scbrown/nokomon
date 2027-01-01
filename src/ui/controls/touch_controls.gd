@@ -17,6 +17,8 @@ const HAND: Texture2D = preload("res://assets/gen/controls_hand.png")
 const SATCHEL: Texture2D = preload("res://assets/gen/satchel_badge.png")
 const BARS: Texture2D = preload("res://assets/gen/controls_pause.png")
 const PAW: Texture2D = preload("res://assets/gen/controls_paw.png")
+## What a screen reader says for the two bars.
+const PAUSE_NAME := "Pause"
 ## Screen pixels to one source pixel, as in the rest of the interface.
 const PIXEL := 3
 ## From the edges, and between the buttons.
@@ -71,6 +73,7 @@ func _ready() -> void:
 	_add_button(&"open_inventory", SATCHEL, PIXEL)
 	_add_button(&"open_party", PAW, 1)
 	_add_button(&"pause", BARS, 1)
+	_buttons[&"pause"].accessibility_name = PAUSE_NAME
 	_add_back()
 	for control: Control in [_ring, _buttons[&"interact"], _buttons[&"open_inventory"], _buttons[&"open_party"], _buttons[&"pause"]]:
 		control.add_to_group(WorldWords.COVERS)
