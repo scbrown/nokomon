@@ -21,6 +21,8 @@ const WIDE_BUTTON_ROOM := 312.0
 ## Boxes over the world, such as a talk or the pictures of a familiar. Where the line would
 ## meet one, it waits.
 const BOXES := &"boxes_over_the_world"
+## The same letters with a dark edge, for when the plate behind them is thin.
+const EDGED: LabelSettings = preload("res://src/ui/theme/notice_letters.tres")
 
 var session: GameSession
 var world: ExplorationWorld
@@ -111,8 +113,23 @@ func _process(delta: float) -> void:
 	# It would look out from behind a box that stands at the top.
 	visible = not text.is_empty() and get_tree().get_first_node_in_group(DialogueBox.ABOVE) == null and not _gives_way(text)
 	visible = visible and not _meets_a_box()
-	var seen_through := TouchControls.FADED if visible and scale.y > 1.0 and _covers_somebody() else 1.0
-	modulate.a = minf(clampf(_left / FADE_SECONDS, 0.0, 1.0), seen_through)
+	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
+	_let_show_through(visible and scale.y > 1.0 and _covers_somebody())
+
+
+## Only the plate fades. The letters keep their strength and get a dark edge, like the words
+## that stand on the world, so that they can be read over anything, by day and by night.
+func _let_show_through(is_over_somebody: bool) -> void:
+	if is_over_somebody == has_theme_stylebox_override("normal"):
+		return
+	if not is_over_somebody:
+		remove_theme_stylebox_override("normal")
+		label_settings = null
+		return
+	var plate: StyleBoxTexture = get_theme_stylebox("normal").duplicate()
+	plate.modulate_color.a = TouchControls.FADED
+	add_theme_stylebox_override("normal", plate)
+	label_settings = EDGED
 
 
 func _meets_a_box() -> bool:
@@ -123,8 +140,8 @@ func _meets_a_box() -> bool:
 	return false
 
 
-## Large on a phone, it lets the world show through where it lies over somebody who has to
-## be seen, or over what the view has been asked to show.
+## Large on a phone, its plate lets the world show through where it lies over somebody who has
+## to be seen, or over what the view has been asked to show.
 func _covers_somebody() -> bool:
 	var place := get_global_rect()
 	var to_screen := world.get_canvas_transform()
