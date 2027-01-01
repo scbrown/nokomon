@@ -53,6 +53,8 @@ var code := ""
 var room := ""
 ## Tests put another function here.
 var begin_anew := _begin_anew
+## Which certificates are good. Nothing means those that this computer trusts, and only for the name in the address.
+var certificates: TLSOptions
 ## The paths that the workshop has changed since the start, in order.
 var changed: Array[String] = []
 ## Why the game goes on with the scripts of the build, see _init().
@@ -138,6 +140,11 @@ func _ready() -> void:
 	address = _find_address()
 	code = "" if _private_entry() else _find_code()
 	room = _setting("room")
+	# Only a game that was told the name of its workshop looks for it. On a page the workshop is the server of the page.
+	var host := _setting("host").to_lower()
+	if address.is_empty() and not host.is_empty() and not OS.has_feature("web") and not _private_entry():
+		var finder: Variant = load(here("live_finder.gd"))
+		add_child(finder.Switch.new(self, host))
 
 
 func _exit_tree() -> void:
@@ -190,10 +197,16 @@ func use_code(typed: String) -> void:
 	_pause = 0.0
 
 
+## Whether it has a workshop, or goes on trying to reach one. Not while it waits for a code, and not
+## when there is no way back.
+func is_trying() -> bool:
+	return not address.is_empty() and not _asks_for_code
+
+
 func _process(delta: float) -> void:
 	scripts.watch()
 	_tell_trouble()
-	if address.is_empty() or _asks_for_code:
+	if not is_trying():
 		return
 	if _socket == null:
 		_pause -= delta
@@ -216,7 +229,7 @@ func _connect() -> void:
 	_socket.inbound_buffer_size = BUFFER
 	_socket.outbound_buffer_size = BUFFER
 	_said_hello = false
-	if _socket.connect_to_url(address) != OK:
+	if _socket.connect_to_url(address, certificates) != OK:
 		_on_closed(-1)
 
 
