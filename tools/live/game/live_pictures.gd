@@ -48,7 +48,7 @@ func show_picture(path: String, png: PackedByteArray) -> Dictionary:
 ## The engine reads a picture into a texture that is there only from a file of its own kind. This
 ## writes one, with plain pixels in it.
 func _load_into(texture: CompressedTexture2D, image: Image) -> bool:
-	var place: String = link.WORK + "picture.ctex"
+	var place: String = link.work + "picture.ctex"
 	var file := FileAccess.open(place, FileAccess.WRITE)
 	if file == null:
 		return false

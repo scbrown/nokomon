@@ -1,6 +1,7 @@
 extends SceneTree
 ## Tests give the same answer on a busy computer: a slow frame carries one step of
-## the game like any other, and every test that lets the game run asks for that.
+## the game like any other, and every test that lets the game run asks for that. So
+## they can also run side by side: each has a user folder of its own.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 const STEP := 1.0 / 60.0
@@ -21,6 +22,7 @@ func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
 	_test_everybody_asks()
+	_test_own_folder()
 	await _test_slow_frames()
 	print("steady clock: %d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -41,6 +43,15 @@ func _test_everybody_asks() -> void:
 		asking += 1
 		_expect(code.contains(ASKS), "%s lets the game run, so it needs the steady clock" % file_name)
 	_expect(asking > 20, "the tests are found: %d" % asking)
+
+
+func _test_own_folder() -> void:
+	var folder := OS.get_user_data_dir()
+	_expect("/nokomon_user_" in folder, "the user folder is this test's own: " + folder)
+	_expect(DirAccess.dir_exists_absolute(folder), "it is there")
+	for file: String in ["save.json", "live.cfg", "sound.json", "screen.json"]:
+		_expect(not FileAccess.file_exists("user://" + file), "no %s of the player or of another test" % file)
+	_expect(FileAccess.open("user://own.txt", FileAccess.WRITE) != null, "a test can write there")
 
 
 func _test_slow_frames() -> void:

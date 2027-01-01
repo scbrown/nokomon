@@ -228,6 +228,10 @@ checks, the main line, the pages. `drop` takes all open changes back.
 When the game is loaded again, the workshop sends the open changes once more, so the player goes on
 where they were. The live game has a save of its own for each player, copied from the other one at the first start.
 
+A player can have two live games open on one computer. What the workshop has changed lies in a folder for each of them,
+`user://live/<time>_<random>/`, which goes when the game ends. One that was closed by force leaves its folder behind; a later
+start removes it when nothing in it has changed for 30 days. In a browser that happens at the next start.
+
 ## What the first real try showed
 
 Somebody played, an agent changed the game, and this was in the way. All of it is repaired:
