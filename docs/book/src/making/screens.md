@@ -106,6 +106,11 @@ a button:
   two and a half a second, would wait for ever, so once the box has been open for 3 seconds
   (`HeldKeys.PRESSING_ON_SECONDS`) the next new press counts, pause or not; a key that is
   held and its repeats never do. A menu in a battle takes none for 0.25 seconds after the text.
+- Tapping on through the text of a battle chooses nothing: a place where the
+  text was tapped only marks the command that opens under it, until the menu has been left
+  alone for 2 seconds (`BattleScreen.READ_SECONDS`). Any other place counts at once, and so
+  does a mouse that has gone elsewhere. The arrow that is tapped stands above the commands.
+  Keys do not wait for it. `tests/test_tapping_on.gd` holds this.
 - A gamepad's buttons are named as printed on the one in use: `CROSS` on a PlayStation
   gamepad, `B` for the same lowest button on a Nintendo one, `L1` and `MENU` on a
   handheld's own controls. `Prompts.gamepad_kind` tells them apart by the numbers of

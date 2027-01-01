@@ -51,11 +51,17 @@ const READING_SPEED := 30.0
 ## One press too many while the text plays chooses nothing: a menu that opens after it
 ## takes no confirming press for so long.
 const SETTLE_SECONDS := 0.25
+## Whoever taps the text away taps on without looking, and the commands open right under
+## the finger. So the places that were tapped during the text choose nothing until the menu
+## has been left alone for so long, which is time to read it. Anywhere else a tap counts.
+const READ_SECONDS := 2.0
+## A tap belongs to such a place when it is no further from it, in pixels of the view.
+const SAME_PLACE := 36.0
 ## Asked when one of the player's own has fainted.
 const QUESTION := "Who comes in next?"
-## In the lower right corner of the lines: which key goes on.
+## In the upper right corner of the lines, above where the commands open: which key goes on.
 const SIGN_WIDTH := 48.0
-## The frame has a leaf in that corner.
+## The frame has a leaf below it, and nothing is written over that.
 const LEAF := 24.0
 ## The stick and the arrows move the focus by themselves.
 const WALK_KEYS: Dictionary[StringName, Side] = {
@@ -118,6 +124,9 @@ var _told_seconds := 0.0
 var _spoken := &""
 ## Seconds until a menu takes the confirm key.
 var _settling := 0.0
+## Where the text was tapped, in the view, and the seconds until those places choose.
+var _tapped: Array[Vector2] = []
+var _unread := 0.0
 ## Reopens the commands from a list; empty when there is no way back.
 var _go_back := Callable()
 ## Opens the present choice again, when the window has got another shape.
@@ -172,6 +181,7 @@ func fight(
 	_satchel = satchel
 	fought.clear()
 	faced.clear()
+	_tapped.clear()
 	for side in [PLAYER, OPPONENT]:
 		cards[side].hide()
 		actors[side].hide()
@@ -254,6 +264,7 @@ func _play(events: Array[BattleEvent], treat: String) -> void:
 	_lesson.hide()
 	_told_move = null
 	_settling = SETTLE_SECONDS
+	_unread = READ_SECONDS
 
 
 func _begin_telling() -> void:
@@ -502,6 +513,7 @@ func _process(delta: float) -> void:
 		_fit_view()
 		_keep_marked()
 	_settling = maxf(0.0, _settling - delta)
+	_unread = maxf(0.0, _unread - delta)
 	if _tween != null and _tween.is_valid():
 		_tween.set_speed_scale(HURRY if _is_hurried() else 1.0)
 		if _skips:
@@ -754,12 +766,14 @@ func _input(event: InputEvent) -> void:
 	if menu.get_child_count() == 0:
 		if _is_skip(event):
 			_skips = true
+			if HeldKeys.is_tap(event):
+				_note_tap(_place_of(event))
 			if not _spoken.is_empty() and Narration.name_of(_label_of(_message).text) == _spoken:
 				Sound.stop_speaking()
 			# Whoever has gone on by themselves knows it now.
 			teaches_pace = false
 		return
-	if _settling > 0.0 and _is_skip(event):
+	if _taps_on(event) or (_settling > 0.0 and _is_skip(event)):
 		get_viewport().set_input_as_handled()
 		return
 	_keep_marked()
@@ -780,6 +794,42 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Whether this tap still goes on through the text that was there before the menu: it is where
+## the text was tapped, and nobody has had the time to read. It only marks the command that
+## lies there, which says what it does. A tap or the mouse anywhere else ends this.
+func _taps_on(event: InputEvent) -> bool:
+	var is_mouse_moving := event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION
+	if not HeldKeys.is_tap(event) and not is_mouse_moving:
+		return false
+	var place := _place_of(event)
+	var is_same := _unread > 0.0 and _tapped.any(_is_near.bind(place))
+	if is_mouse_moving or not is_same:
+		# One finger too many in the first moment says nothing about the others.
+		if not is_same and (is_mouse_moving or _settling == 0.0):
+			_tapped.clear()
+		return false
+	_unread = READ_SECONDS
+	_note_tap(place)
+	for child in menu.get_children():
+		if child is BattleButton and not child.disabled and child.get_rect().has_point(place):
+			child.grab_focus()
+	return true
+
+
+## The newest tap stands for those beside it, so the place goes along with the finger.
+func _note_tap(place: Vector2) -> void:
+	_tapped = _tapped.filter(func(other: Vector2) -> bool: return not _is_near(other, place))
+	_tapped.append(place)
+
+
+static func _is_near(one: Vector2, other: Vector2) -> bool:
+	return one.distance_to(other) <= SAME_PLACE
+
+
+func _place_of(event: InputEvent) -> Vector2:
+	return _view.make_input_local(event).position
 
 
 ## While a choice is open, one of its buttons always has the focus. Whatever else takes it,
@@ -950,9 +1000,12 @@ func _show_sign() -> void:
 	_place_sign()
 
 
+## At the top, where no command opens under the finger that follows the arrow. A sign wider
+## than its room would cover the first line there, so it goes beside the last one.
 func _place_sign() -> void:
 	_sign.reset_size()
-	_sign.position = _message.size - _sign.size - Vector2(LEAF, 6)
+	var top := 6.0 if _sign.size.x <= SIGN_WIDTH * _layout.words else _message.size.y - _sign.size.y - 6
+	_sign.position = Vector2(_message.size.x - _sign.size.x - LEAF, top)
 
 
 func _label_of(box: NinePatchRect) -> Label:
