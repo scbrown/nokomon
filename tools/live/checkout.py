@@ -15,6 +15,10 @@ NOBODY = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
 # Nothing of the computer or of its owner is read, and no program of theirs runs.
 NO_CONFIGURATION = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 NO_PROGRAMS = {"core.hooksPath": "/dev/null", "commit.gpgsign": "false"}
+# Git reads these two of the owner without any configuration, and a third one of the computer.
+NO_HABITS = {"core.excludesFile": "/dev/null", "core.attributesFile": "/dev/null"}
+# Where the workshop has its checkouts, in its own folder.
+OWN = ("checkout", "keep", "rooms/*/checkout", "rooms/*/keep", "isolated/*/checkout")
 
 
 class GitError(Exception):
@@ -35,13 +39,13 @@ class Checkout:
     def git(self, *arguments, ok=(0,), raw=False, index=None, given=None, far=False):
         """`far` is for what reaches the project on another computer. Only that reads the configuration of whoever runs the
         workshop: their passwords, proxies and short names of addresses are there."""
-        environment = os.environ | NOBODY | ({} if far else NO_CONFIGURATION) | ({"GIT_INDEX_FILE": str(index)} if index else {})
+        environment = os.environ | NOBODY | {"GIT_ATTR_NOSYSTEM": "1"} | ({} if far else NO_CONFIGURATION) | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
         if self.store:
             environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
         # That the project may belong to another user stands in the configuration, too. The workshop itself comes from there.
-        settings, count = NO_PROGRAMS | {"safe.directory": self.folder.as_posix()}, int(environment.get("GIT_CONFIG_COUNT") or 0)
+        settings, count = NO_PROGRAMS | NO_HABITS | {"safe.directory": self.folder.as_posix()}, int(environment.get("GIT_CONFIG_COUNT") or 0)
         for number, (name, value) in enumerate(settings.items(), count):
             environment |= {f"GIT_CONFIG_KEY_{number}": name, f"GIT_CONFIG_VALUE_{number}": value}
         environment["GIT_CONFIG_COUNT"] = str(count + len(settings))
@@ -75,17 +79,37 @@ class Checkout:
 
     def take_along(self, home):
         """Once the folder of the workshop was moved, git takes the checkouts in it for gone, and forgets all of them as soon as
-        one room is closed. So it is told where they are now. One that is still where git knows it to be is left alone."""
-        worktrees, moved = Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve() / "worktrees", []
-        for link in (link for folders in ("*", "rooms/*/*", "isolated/*/checkout") for link in sorted(Path(home).glob(f"{folders}/.git"))):
+        one room is closed. So it is told where they are now. Only the note of git on such a checkout is written: `git worktree
+        repair` would change every other worktree of the project as well, and what is now in the place of one."""
+        home = Path(home).resolve()
+        worktrees = Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve() / "worktrees"
+        for link in (link for own in OWN for link in sorted(home.glob(f"{own}/.git"))):
             try:
-                store = Path(link.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")).resolve()
-                if store.parent == worktrees and not (store / (store / "gitdir").read_text(encoding="utf-8").strip()).exists():
-                    moved.append(str(link.parent))
+                store = self._store_of(link)
+                if link.resolve() != link or store.parent != worktrees:
+                    continue
+                inside, note = link.relative_to(home).parts, store / "gitdir"
+                known = store / note.read_text(encoding="utf-8").strip()
+                # It has the same place in the folder as before, or it is not the one that git means.
+                if known.parts[-len(inside):] != inside or self._is_at(known, store):
+                    continue
+                new = store / "gitdir.new"
+                new.write_text(f"{link.as_posix()}\n", encoding="utf-8")
+                new.replace(note)
             except (OSError, ValueError):
                 pass  # Whoever opens it says what is wrong with it.
-        if moved:
-            self.git("worktree", "repair", *moved)
+
+    @staticmethod
+    def _store_of(link):
+        return (link.parent / link.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")).resolve()
+
+    @classmethod
+    def _is_at(cls, link, store):
+        """Whether the worktree that belongs to this store is still there. Something else may be in its place by now."""
+        try:
+            return cls._store_of(link) == store
+        except (FileNotFoundError, NotADirectoryError, IsADirectoryError, ValueError):
+            return False
 
     def new_branch(self, name, commit):
         """A branch that nobody has yet, with this name or a number behind it: two rooms may ask in the same second."""

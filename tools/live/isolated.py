@@ -170,7 +170,7 @@ class Rooms:
         self._check_ours(folder, checkout)
         room = self.make_room(folder, checkout, base, self.home)
         room.about = about
-        room.private = about.get("private", about.get("from", "").startswith("private-"))
+        room.private = about.get("private", True)
         room.unseen = unseen.Unseen(room, self)
         if self.port:
             wishes.write_private(port_file, f"{self.port}\n".encode())
@@ -190,7 +190,7 @@ class Rooms:
         folder.mkdir(parents=True, mode=0o700)
         try:
             with source.work:  # not between two changes
-                begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
+                begins, changes = source.checkout.head, [self._as_it_leaves(change, source) for change in source.changes]
             about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose, "private": source.private,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
             for file, data in (("changes.json", changes), ("room.json", about)):
@@ -382,6 +382,10 @@ class Rooms:
         """By what a change is known in every room: the commit in which it was made first."""
         return change.get("origin", change["commit"])
 
+    def _as_it_leaves(self, change, room):
+        """A change of a room with what another room has to know of it."""
+        return change | {"origin": self.origin(change), "private": room.is_private(change)}
+
     def untaken(self, room):
         """What this room has and no other one has now."""
         elsewhere = {self.origin(change) for other in (*self.house.rooms.values(), *self.rooms.values()) if other is not room
@@ -404,6 +408,7 @@ class Rooms:
                 raise self.refusal(f"change {change['number']} of {told['source']} is here already")
         if not wanted:
             raise self.refusal(f"there is nothing new in {told['source']}")
+        wanted = [self._as_it_leaves(change, source) for change in wanted]
         needs_game = any(change["kind"] == "code" for change in wanted)
         if needs_game and not target.house:
             with target.unseen.at_work():

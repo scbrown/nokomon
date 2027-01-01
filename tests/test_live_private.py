@@ -603,6 +603,18 @@ class RealRooms(WorkshopCase):
             self.assert_names_nobody(Path(left).read_text())
         self.assertNotIn(NAME, git(self.project, "log", "--all", "--format=%an %ae %cn %ce"))
 
+    def test_what_the_owner_ignores_and_how_they_see_files_changes_no_patch(self):
+        for folder in (self.owner / "config/git", self.owner / ".config/git"):
+            folder.mkdir(parents=True)
+            (folder / "ignore").write_text("*.gd\n*.tres\n")
+            (folder / "attributes").write_text("*.tres binary\n")
+        self.do("set", file="puddle", property="attack", value="14")
+        new = self.checkout / "src/new.gd"
+        new.write_text("extends Node\n")
+        self.assertEqual(self.room.checkout.dirty(), ["src/new.gd"])
+        self.assertEqual(self.do("keep", **{"file-only": True}).data["keep"]["state"], "done")
+        self.assertIn("+attack = 14", self.patch_of(self.room))
+
     def test_what_reaches_the_project_still_has_the_configuration(self):
         # How to get there and with which password is in the configuration of whoever runs the workshop. Here it is another address.
         self.configure(f'[url "{self.work / "origin.git"}"]\n\tinsteadOf = https://git.example/game.git\n'
@@ -676,6 +688,145 @@ class RealRooms(WorkshopCase):
         self.house.do("set", {"file": "puddle", "property": "defense", "value": "8", "room": "home"})
         self.assertEqual(self.house.do("keep", {"room": "home", "changes": [2]}).data["keep"]["state"], "done")
         self.assertEqual(len(self.requests), 1)
+
+    # --- Changes from before a change said that it is private ---
+
+    def lists(self):
+        home = self.work / "home"
+        return [file for folders in ("", "rooms/*/", "isolated/*/") for file in home.glob(f"{folders}changes.json")]
+
+    def from_before(self):
+        """The workshop ends. An older one has left its files: no change and no room in them says whether it is private."""
+        self.server.shutdown()
+        self.server.server_close()
+        for file in self.lists():
+            if "private" in file.read_text():
+                file.write_text(json.dumps([{key: value for key, value in change.items() if key != "private"} for change in json.loads(file.read_text())]))
+        for file in (self.work / "home/isolated").glob("*/room.json"):
+            file.write_text(json.dumps({key: value for key, value in json.loads(file.read_text()).items() if key != "private"}))
+        self.go_on()
+
+    def go_on(self):
+        build, link = self.server.build, self.server.link
+        self.open_room()
+        self.server = workshop.make_server(self.room, build, port=0)
+        self.server.link, self.house, self.port = link, self.server.house, self.server.server_port
+        threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def set(self, name, value, room):
+        return self.house.do("set", {"file": "puddle", "property": name, "value": str(value), "room": room}).data["change"]
+
+    def bring(self, source, room="home"):
+        return self.house.do("bring", {"source": source, "room": room}).data["changes"]
+
+    def assert_asked(self, room, *changes):
+        before = len(self.requests)
+        for told in ({"changes": list(changes)}, {}):
+            with self.assertRaisesRegex(workshop.Refusal, "--public"):
+                self.house.do("keep", {"room": room} | told)
+        self.assertEqual(len(self.requests), before)
+
+    def assert_kept(self, room, *changes, **more):
+        before = len(self.requests)
+        kept = self.house.do("keep", {"room": room, "changes": list(changes)} | more).data["keep"]
+        self.assertEqual((kept["state"], len(self.requests)), ("done", before + 1), kept)
+
+    def test_an_old_private_change_in_the_shared_room(self):
+        game, _ = self.enter()
+        self.chat(game, "/set puddle attack 14")
+        change, = self.bring("private-1")
+        self.from_before()
+        self.assert_asked("home", change)
+        self.assert_asked("private-1", 1)
+        # Once, and a new start changes nothing about it.
+        self.go_on()
+        self.assert_asked("home", change)
+        self.assert_kept("home", change, public=True)
+
+    def test_an_old_private_change_by_way_of_closed_rooms(self):
+        game, room = self.enter()
+        self.chat(game, "/set puddle attack 14")
+        for change in room.changes:
+            change.pop("private", None)
+        self.house.do("open", {"from": "private-1", "no-game": True})
+        self.house.do("open", {"from": "try-1", "no-game": True})
+        change, = self.bring("try-1")
+        self.assert_asked("home", change)
+        made = self.set("defense", 9, "try-2")
+        self.house.do("close", {"rooms": "try-1"})
+        self.from_before()
+        self.assert_asked("home", change)
+        # That try-2 came from a private room stood only in try-1.
+        self.assert_asked("try-2", made)
+        brought = self.bring("try-2")
+        self.assert_asked("home", *brought)
+
+    def test_an_old_private_change_that_went_round(self):
+        game, _ = self.enter()
+        self.chat(game, "/set puddle attack 14")
+        self.bring("private-1")
+        self.house.do("open", {"from": "home", "no-game": True})
+        self.house.do("invite", {"apart": True})
+        change, = self.bring("home", "room-3")
+        self.from_before()
+        self.assert_asked("try-1", 1)
+        self.assert_asked("room-3", change)
+        made = self.set("defense", 9, "try-1")
+        self.assert_kept("try-1", made)
+
+    def test_an_old_change_of_which_nobody_knows_the_origin(self):
+        self.enter()
+        self.house.do("open", {"from": "home", "no-game": True})
+        self.set("attack", 14, "try-1")
+        change, = self.bring("try-1")
+        self.house.do("close", {"rooms": "try-1"})
+        mine = self.set("defense", 9, "home")
+        self.from_before()
+        self.assert_asked("home", change)
+        self.assert_kept("home", mine)
+
+    def test_an_old_change_that_is_clearly_shared_needs_no_question(self):
+        self.enter()
+        self.house.do("open", {"from": "home", "no-game": True})
+        self.house.do("invite", {"apart": True})
+        mine = self.set("attack", 14, "home")
+        self.set("defense", 9, "try-1")
+        self.set("rarity", 2, "room-3")
+        brought = [*self.bring("try-1"), *self.bring("room-3")]
+        self.from_before()
+        for change in (mine, *brought):
+            self.assert_kept("home", change)
+
+    def test_an_old_home_without_a_private_room_needs_no_question(self):
+        self.house.do("open", {"from": "home", "no-game": True})
+        self.house.do("open", {"from": "try-1", "no-game": True})
+        self.set("attack", 14, "try-2")
+        change, = self.bring("try-2")
+        self.house.do("close", {"rooms": "try-1 try-2"})
+        mine = self.set("defense", 9, "home")
+        self.from_before()
+        self.assert_kept("home", change, mine)
+        # Nor is its list written anew at each start.
+        file, = self.lists()
+        before = file.stat().st_mtime_ns, file.read_bytes()
+        self.go_on()
+        self.assertEqual((file.stat().st_mtime_ns, file.read_bytes()), before)
+
+    def test_an_old_list_that_cannot_be_read_makes_nothing_public(self):
+        self.enter()
+        self.house.do("open", {"from": "home", "no-game": True})
+        mine = self.set("defense", 9, "home")
+        self.set("attack", 14, "try-1")
+        change, = self.bring("try-1")
+        broken = self.work / "home/isolated/try-1/changes.json"
+        for text in ("[{", "{}", "[1]", '[{"number": 1}]'):
+            with self.subTest(text=text), contextlib.redirect_stderr(io.StringIO()):
+                broken.write_text(text)
+                self.from_before()
+                self.assert_asked("home", change)
+        self.assert_kept("home", mine)
 
     # --- Which room is meant ---
 

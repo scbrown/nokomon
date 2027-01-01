@@ -44,6 +44,7 @@ import isolated  # noqa: E402
 import keeping  # noqa: E402
 import packing  # noqa: E402
 import pixels  # noqa: E402
+import private_changes  # noqa: E402
 import private_paths  # noqa: E402
 from private_paths import checked, private, private_home, separate  # noqa: E402
 import reports  # noqa: E402
@@ -747,8 +748,7 @@ class Room:
         # What the player has typed as a command stands for itself.
         if self.wish and not getattr(self.asked, "by", None):
             more["wish"], words = self.wish
-        if self.private:
-            more["private"] = True
+        more["private"] = self.private or more.get("private", False)
         # The words that led to it stay here, and are in no commit.
         self.changes.append({"number": number, "kind": kind, "file": file, "commit": commit, "about": about, "state": "open",
                              "shows": list(shows), "words": words, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **more})
@@ -763,6 +763,10 @@ class Room:
 
     def _open(self):
         return [change for change in self.changes if change["state"] == "open"]
+
+    def is_private(self, change):
+        """Whether nobody has said yet that this may go public. A change that does not say it counts as private."""
+        return self.private or change.get("private", True)
 
     @staticmethod
     def _line(change):
@@ -939,10 +943,8 @@ class Room:
             raise Refusal("all of it is here already")
         commit = self.checkout.commit(list(files), self.checkout.git("log", "-1", "--format=%s", change["commit"]))
         shows = [path for path in files if path.startswith(GEN)] if change["kind"] == "draw" else change["shows"]
-        if change.get("private") or name.startswith("private-"):
-            more["private"] = True
         return {"kind": change["kind"], "file": change["file"], "commit": commit, "about": change["about"], "shows": sorted(shows),
-                "origin": change.get("origin", change["commit"]), "brought_from": name, **more}
+                "origin": change.get("origin", change["commit"]), "brought_from": name, "private": change["private"], **more}
 
     def _write_noted(self, files, touched):
         for path in files:
@@ -1005,11 +1007,12 @@ class Room:
                     raise Refusal(f"change {change['number']} is kept already")
             wanted.sort(key=lambda change: change["number"])
             file_only, public = told.get("file-only", False), told.get("public", False)
-            secret = [str(change["number"]) for change in wanted if self.private or change.get("private")]
+            secret = [str(change["number"]) for change in wanted if self.is_private(change)]
             if secret and not file_only and not public:
                 by = getattr(self.asked, "by", None)
-                raise Refusal(f"Private until now: change {', '.join(secret)}. A pull request is public: everybody can read it on GitHub, and it "
-                              f"cannot be taken back. {'Do you want that?' if by else 'Ask the player whether they want that.'} "
+                raise Refusal(f"Private until now, or nobody can tell any more in which room it was made: change {', '.join(secret)}. "
+                              "A pull request is public: everybody can read it on GitHub, and it cannot be taken back. "
+                              f"{'Do you want that?' if by else 'Ask the player whether they want that.'} "
                               f"If yes: {self._keep_again(wanted, told.get('title'), '--public')}\n"
                               f"If no, nothing has to be done. Only as a file: {self._keep_again(wanted, told.get('title'), '--file-only')}")
             again = self._keep_again(wanted, told.get("title"), *(["--file-only"] if file_only else []), *(["--public"] if public else []))
@@ -1573,6 +1576,7 @@ def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", name=rooms.HOME, fi
     project = Checkout(project)
     if not first:
         project.take_along(home)
+        private_changes.note(home)
     base = project.git("rev-parse", "--verify", f"{base}^{{commit}}")
     checkout = Checkout.beside(project, home / "checkout", f"live/{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}", base)
     shutil.rmtree(home / "build_scripts", ignore_errors=True)
