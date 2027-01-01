@@ -89,8 +89,7 @@ func _letters() -> float:
 
 
 func _plate() -> float:
-	var plate := main.notice.get_theme_stylebox("normal") as StyleBoxTexture
-	return plate.modulate_color.a * main.notice.modulate.a * main.notice.self_modulate.a
+	return main.notice.plate_strength()
 
 
 ## Between the letters and the edge that is drawn on every side of them, whatever the world

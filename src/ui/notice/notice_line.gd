@@ -132,6 +132,12 @@ func _let_show_through(is_over_somebody: bool) -> void:
 	label_settings = EDGED
 
 
+## How strongly the plate is drawn now, and so how much it covers: 1 is whole.
+func plate_strength() -> float:
+	var plate: StyleBoxTexture = get_theme_stylebox("normal")
+	return plate.modulate_color.a * modulate.a * self_modulate.a
+
+
 func _meets_a_box() -> bool:
 	var place := get_global_rect()
 	for box: Control in get_tree().get_nodes_in_group(BOXES):
