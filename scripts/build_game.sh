@@ -182,15 +182,30 @@ run_godot() {
 	rm -f "$log"
 }
 
+# The errors of a first import are normal, so only its exit code tells whether it finished.
+first_import() {
+	local log status=0
+	log="$(mktemp -p "$tools")"
+	timeout 600 "$tools/$editor" --headless --path . --editor --import --quit >"$log" 2>&1 || status=$?
+	if [[ $status -ne 0 ]]; then
+		echo "The first import did not finish (exit $status). Its last lines:" >&2
+		# Enough for the report of a crash, about 30 lines, and the steps before it.
+		tail -n 60 "$log" >&2
+	fi
+	rm -f "$log"
+	return "$status"
+}
+
 echo "Making the answers of the journal from the book"
 "$(python_here)" tools/knowledge/nokomon-know answers
 
 echo "Importing the project"
 # In a fresh checkout Godot loads scripts and the theme before it has imported the
-# pictures they use, and reports each as an error. Only the second import counts:
-# everything is there by then, so what it still reports is a real fault.
+# pictures they use, and reports each as an error. Only the import after it counts:
+# everything is there by then, so what it still reports is a real fault. A first import
+# that ended early, as in a crash, left that work undone, so it is made once more.
 if [[ ! -d .godot/imported ]]; then
-	timeout 600 "$tools/$editor" --headless --path . --editor --import --quit >/dev/null 2>&1 || true
+	first_import || first_import || true
 fi
 run_godot --editor --import --quit
 if [[ -n $sound_pack ]]; then
