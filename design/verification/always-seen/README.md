@@ -23,6 +23,8 @@ The names say the window and the device: `-touch` by touch, `-keys` by keys.
 | `lower-edge-hollow-*` | The same in the Hollow. | The same: the forest beyond is now below the Hollow too. |
 | `behind-the-trunk-*` | Behind the great trunk at the edge of the dark wood, two trees that stand in front of one another each faded to 0.3. Together they covered more than 80 %, and the player was hardly there. | Things in front of one another fade together, so that the player is seen through them as through one. |
 | `behind-the-sluice-*` | Another tall thing, for comparison. | Unchanged where a single thing covers the player. |
+| `behind-mossbarrow-*` | In the rain, 40 north of a wide creature: only a bit of the hat and the mark over it were left. | The creature is see-through while it covers the player, as a tree is. |
+| `behind-mossling-*` | 20 north of a narrow creature: the head was left. | The same. |
 
 **Causes.** At the lower edge the camera stopped at the edge of the world, where the line with
 the keys lies over the lowest part of the world. `see_through.gd` faded every tall thing over
@@ -31,6 +33,12 @@ stood in front of each other four layers lay over the player. Both were proven w
 `tests/test_always_seen.gd` before they were repaired. It walks behind every tall thing in the
 world, at nine places behind each, and to the lower edge of the town, the forest, the Hollow and
 the farms, by keys, gamepad and touch, in four windows.
+
+The two creatures came later. `see_through.gd` looked only at tall things, and creatures are not
+among them. The test now also stands behind every wild creature and a friend with a hat, each
+where it lives and on open ground, looking left and right. A creature lets only the player
+through: two creatures in front of one another stay whole. The familiar, people, the herd of the
+old path, spirits and small animals do not fade.
 
 At the lower edge of the farms the world does not go on: there the line with the keys lets the
 world show through while the player is behind it.
