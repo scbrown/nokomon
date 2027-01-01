@@ -121,7 +121,7 @@ def open_pull_request(checkout, branch, title, body):
     about = json.loads(seen.stdout)
     head, parent = branch, about.get("parent")
     if about["viewerPermission"] in ("ADMIN", "MAINTAIN", "WRITE"):
-        checkout.git("push", "--set-upstream", "origin", branch)
+        checkout.git("push", "--set-upstream", "origin", branch, far=True)
         if parent:  # The copy came from their own fork.
             head = f"{project.partition('/')[0]}:{branch}"
             project = f"{parent['owner']['login']}/{parent['name']}"
@@ -134,13 +134,13 @@ def open_pull_request(checkout, branch, title, body):
         head = f"{found[1]}:{branch}"
         if checkout.git("rev-parse", "--is-shallow-repository") == "true":
             # A fork from long ago would refuse a branch of which the older commits are missing here.
-            checkout.git("fetch", "--quiet", "--unshallow", "origin")
+            checkout.git("fetch", "--quiet", "--unshallow", "origin", far=True)
         # The password for git is the one of gh, whatever else is set up on this computer.
         push = ("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push",
                 f"https://github.com/{found[1]}/{found[2]}.git", f"HEAD:refs/heads/{branch}")
         for wait in (3, 6, 12, None):  # A new fork takes a moment.
             try:
-                checkout.git(*push)
+                checkout.git(*push, far=True)
                 break
             except GitError:
                 if wait is None:

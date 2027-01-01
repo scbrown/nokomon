@@ -141,8 +141,8 @@ What comes out depends on whether you have an account on GitHub, the place where
   makes a copy of the project under your name, a *fork*, and sends your change from there. A pull request is
   public, and your name on GitHub stands beside it.
 
-If git on your computer knows your name and your e-mail address, both stand in the file and in the pull request.
-`git config user.name` and `git config user.email` show them. If they show nothing, the file names nobody.
+The file names nobody: as its author stands "Nokomon workshop", also if git on your computer knows your name and your
+e-mail address.
 
 You can begin without an account and get one later. Say "keep number 1 again", and the file becomes a pull request. This works until you
 [get the newest version](#stop-go-on-and-be-rid-of-it) of the game.

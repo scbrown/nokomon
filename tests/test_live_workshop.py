@@ -44,6 +44,8 @@ PUDDLE = "art/pxl/creatures/puddle.pxl"
 
 
 class WorkshopCase(unittest.TestCase):
+    where = "home"  # the folder of the workshop
+
     @classmethod
     def setUpClass(cls):
         cls.shelf = tempfile.TemporaryDirectory()
@@ -81,7 +83,7 @@ class WorkshopCase(unittest.TestCase):
         self.checkout = self.room.checkout.folder
 
     def open_room(self, **more):
-        self.room = workshop.make_room(self.work / "home", self.project, pxl=self.pxl, open_pull_request=self.open_pull_request, **more)
+        self.room = workshop.make_room(self.work / self.where, self.project, pxl=self.pxl, open_pull_request=self.open_pull_request, **more)
         return self.room
 
     def open_pull_request(self, checkout, branch, title, body):
