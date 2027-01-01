@@ -97,7 +97,7 @@ both and allows at most 25 µs a step, room for a slow phone or a busy machine.
 
 `BugReporter` is an autoload: a layer above all others and the last node under the root, so it hears
 every press before anything else, whatever has the focus. F8, Back on a gamepad, *Something Is
-Wrong* in the pause menu, and for touch a small **!** and two fingers held still for 90 ticks open it.
+Wrong* in the pause menu, and for touch a small **REPORT** button and two fingers held still for 90 ticks open it.
 A finger on the ring or on a button of touch does not count as held still: a thumb that walks and
 another that presses or rests open nothing, however long.
 The **!** shows only beside the pause button of touch, so only while the player may walk, and there it
