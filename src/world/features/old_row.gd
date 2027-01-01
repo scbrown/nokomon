@@ -94,7 +94,7 @@ func _begin() -> void:
 	_seconds = 0.0
 	for index in _walk.row.size():
 		var walker := _walker(_walk.row[index])
-		walker.modulate.a = 0.0
+		_set_opacity(walker, 0.0)
 		add_child(walker)
 		_walkers.append(walker)
 		_before.append(_walk.place_of(index))
@@ -148,20 +148,31 @@ func _show_walkers() -> void:
 		var is_walking := not place.is_equal_approx(_before[index])
 		var facing := HerdWalk.facing_along(place - _before[index]) if is_walking else "left"
 		_before[index] = place
-		walker.modulate.a = _walk.opacity_of(index)
 		if walker is HerdAnimal:
 			var step := HerdWalk.Step.new()
 			step.is_there = true
 			step.is_walking = is_walking
 			step.facing = facing
-			var opacity := walker.modulate.a
 			walker.show_step(step, place, true, session.clock)
-			walker.modulate.a = opacity
 		elif walker is VisibleCreature:
 			walker.position = place.round() - Vector2(0, VisibleCreature.GROUND)
 			var hops := is_walking and fmod(_seconds + index * 0.11, HOP_SECONDS) > HOP_SECONDS / 2.0
 			# Its belly never leaves the ground.
 			walker._pose(false, Vector2i(0, -1 if hops and _walk.row[index] != OldTalk.DROVEWYRM else 0), 1 if is_walking else 0)
+		_set_opacity(walker, _walk.opacity_of(index))
+
+
+## SeeThrough sets the `modulate` of a creature that hides the player, so the row leaves that
+## alone and sets `self_modulate`.
+func _set_opacity(walker: Node2D, opacity: float) -> void:
+	if walker is VisibleCreature:
+		walker.self_modulate.a = opacity
+	else:
+		walker.modulate.a = opacity
+
+
+func _opacity(walker: Node2D) -> float:
+	return walker.self_modulate.a if walker is VisibleCreature else walker.modulate.a
 
 
 func _finish() -> void:
@@ -191,7 +202,7 @@ func _fade(delta: float) -> void:
 	_familiar.call_back(self)
 	_fading -= delta
 	for walker in _walkers:
-		walker.modulate.a = minf(walker.modulate.a, maxf(0.0, _fading / FADE_SECONDS))
+		_set_opacity(walker, minf(_opacity(walker), maxf(0.0, _fading / FADE_SECONDS)))
 	if _fading > 0.0:
 		return
 	for walker in _walkers:

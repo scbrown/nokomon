@@ -1,9 +1,12 @@
 extends SceneTree
 ## Pictures of the player where the view or something tall could hide them: at the lower
-## edge of the world under the line with the keys, and behind the trees at the edge of the
-## Hollow. Needs a display:
+## edge of the world under the line with the keys, behind the trees at the edge of the
+## Hollow, and in the rain behind a wide creature and behind a narrow one. Needs a display:
 ##
 ##     godot --path . --fixed-fps 60 --script res://tests/tools/capture_always_seen.gd -- <folder> [844x390] [--touch]
+
+## Seconds of the first day, in its evening.
+const RAIN := 450.0
 
 var _folder := ""
 var _main: Main
@@ -29,8 +32,22 @@ func _run() -> void:
 	await _show("lower-edge-hollow-%s" % size, Vector2(2300, 1076), "down")
 	await _show("behind-the-trunk-%s" % size, Vector2(1912, 890), "right")
 	await _show("behind-the-sluice-%s" % size, Vector2(2640, 866), "up")
+	_main.session.clock.seconds = RAIN
+	_main.session.clock.turned.emit()
+	await _behind("Mossbarrow", "behind-mossbarrow-%s" % size, 40.0)
+	await _behind("Mossling", "behind-mossling-%s" % size, 20.0)
 	_main.free()
 	quit()
+
+
+## The creature stands still where it lives, and the player so far north of it.
+func _behind(creature_name: String, picture: String, north: float) -> void:
+	var creature := _main.world.creature_named(creature_name)
+	_main.world._wild.set_physics_process(false)
+	creature.come_back()
+	creature.self_modulate.a = 1.0
+	await _show(picture, creature.position - Vector2(0, north), "down")
+	_main.world._wild.set_physics_process(true)
 
 
 func _show(picture: String, place: Vector2, facing: String) -> void:
