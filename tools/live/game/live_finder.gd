@@ -128,6 +128,11 @@ class Question extends CanvasLayer:
 	const GAP_ABOVE_YES := 0.5
 	## Whoever was pressing keys in the start menu has not read the question yet.
 	const DEAF_MSEC := 700
+	## A stick is let go when it is nearer to its middle than this. It is less than what moves the
+	## choice, because a held stick trembles.
+	const STICK_AT_REST := MenuList.STICK_THRESHOLD / 2.0
+	## As many as the engine knows.
+	const MOST_PADS := 16
 
 	var _found: Array[Dictionary]
 	var _list := MenuList.new()
@@ -136,6 +141,8 @@ class Question extends CanvasLayer:
 	var _column := VBoxContainer.new()
 	var _gap := Control.new()
 	var _hears_from := 0
+	## Whether everything that was held when the question began to hear has been let go since.
+	var _is_let_go := false
 	var _focus_before: Control
 	@onready var _panel := get_parent()
 
@@ -146,22 +153,43 @@ class Question extends CanvasLayer:
 		layer = _panel.LAYER + 1
 		_focus_before = get_viewport().gui_get_focus_owner()
 		_panel._deafen()
+		# The chat would take the clicks on whatever lies above it. Nor does it hear of a finger that
+		# lets go of it now.
+		_panel.set_process_input(false)
+		_panel._dragging = _panel.NO_FINGER
 		_build()
+		# It gets its events from here, see _input().
 		_list.set_process_input(false)
 		_hears_from = Time.get_ticks_msec() + DEAF_MSEC
 
 	func _process(_delta: float) -> void:
 		_panel._let_go_of_keys()
 		_fit()
-		if Time.get_ticks_msec() >= _hears_from:
-			_list.set_process_input(true)
+		if _hears() and not _is_let_go and not _is_something_held():
+			_is_let_go = true
+			# The list may have missed that the stick went back.
+			_list._stick = 0
 
-	## The list hears of every event first, and keeps those of keys and gamepads.
+	func _hears() -> bool:
+		return Time.get_ticks_msec() >= _hears_from
+
+	## Actions are let go in each frame, so what counts here is the keys, the buttons and the sticks themselves.
+	static func _is_something_held() -> bool:
+		return Input.is_anything_pressed() or range(MOST_PADS).any(func(pad: int) -> bool:
+			return absf(Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y)) > STICK_AT_REST
+		)
+
+	## Whoever walks while the question comes still holds a key or the stick. Until all of that is let
+	## go, no key repeats itself here and no stick counts, so the choice stays at "No". A new press counts.
 	func _input(event: InputEvent) -> void:
+		var is_from_before := not _is_let_go and (event.is_echo() or event is InputEventJoypadMotion)
 		# Whoever has pulled the list may let go of it anywhere.
 		var is_outside: bool = "position" in event and event.is_pressed() and not _frame.get_global_rect().has_point(event.position)
-		if is_outside or not _list.is_processing_input():
+		if is_outside or is_from_before or not _hears():
 			get_viewport().set_input_as_handled()
+		else:
+			# It keeps those of keys and gamepads.
+			_list._input(event)
 
 	## Every answer is high enough for a finger, and the frame stays in the window: what has no room
 	## in it is scrolled to.
@@ -229,6 +257,7 @@ class Question extends CanvasLayer:
 		if is_queued_for_deletion():
 			return
 		queue_free()
+		_panel.set_process_input(true)
 		_panel._let_hear()
 		if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
 			_focus_before.grab_focus()
