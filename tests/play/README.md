@@ -21,10 +21,14 @@ It plays the route of `docs/book/src/making/story.md` from the start menu to the
 decision, and then to the farms. On the way it does what somebody would who looks around:
 it brings the milliner something, sees the ground after many battles, learns to swim at the
 ice pond, watches the people go home, lets Hodmadross drink, and goes over the railway bank on
-the line that the familiar has learned to carry. At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on the evening after and at
-the pool and the field on the next morning, saves after each and starts again. In the middle it closes the window or the tab without
-saving and opens the game again; at the end it saves in the pause menu. Both times it
-compares everything. Then it plays on once more from the decision with the other answer.
+the line that the familiar has learned to carry. In the middle it closes the window or the tab
+without saving and opens the game again; at the end it saves in the pause menu and starts
+again. Both times it compares everything. Then it plays on once more from the decision with
+the other answer.
+
+At the farms it plays each of the answers to the old path, looks for the herd in Fernwood on
+the evening after and at the pool and the field on the next morning, saves after each, starts
+again and compares there too.
 
 After the last answer to the old path it decides the caps in the Hollow in the save (the play does not go
 to them yet), hears Corin ask for a full match, says not today, is not asked again that day, and plays

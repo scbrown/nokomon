@@ -5,6 +5,7 @@ Every screen takes both from the project's theme,
 frame of its own: `label.theme_type_variation = &"BrassLabel"`, or
 `InventoryScreen.make_label(&"BrassLabel")`. Words that stand on the world itself use
 `prompt_letters.tres` and `sign_letters.tres` beside it, which have an edge of ink.
+`notice_letters.tres` is the same for the line at the top while its plate is thin.
 
 The font is Galmuri, a free pixel font (SIL OFL 1.1; `assets/fonts/README.md`). The
 battle had Open Sans without smoothing, which was never drawn for so few pixels: its

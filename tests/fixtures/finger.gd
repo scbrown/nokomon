@@ -178,8 +178,9 @@ func covers() -> Dictionary[String, Rect2]:
 		"the pictures": main.world.get_node("Listening")._box._panel,
 	}
 	for part in parts:
-		# A control that has faded lets everything show through.
-		if parts[part].is_visible_in_tree() and parts[part].modulate.a > 0.5:
+		# A control that has faded lets everything show through. Of the notice only the plate fades.
+		var strength := main.notice.plate_strength() if parts[part] == main.notice else parts[part].modulate.a
+		if parts[part].is_visible_in_tree() and strength > 0.5:
 			result[part] = place_of(parts[part])
 	for words in _words_in_the_world():
 		result["'%s'" % words.text] = place_of(words)

@@ -63,7 +63,7 @@ func _come_along() -> void:
 	var way := (world.player.position - _guest.feet()).limit_length(BESIDE.length()) * PART_OF_THE_WAY
 	var step := create_tween().set_parallel()
 	step.tween_property(_guest, "position", _guest.position + way, STEP_SECONDS)
-	step.tween_property(_guest, "modulate:a", 0.0, STEP_SECONDS)
+	step.tween_property(_guest, "self_modulate:a", 0.0, STEP_SECONDS)
 	await step.finished
 	_guest.queue_free()
 	_guest = null

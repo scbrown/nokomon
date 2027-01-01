@@ -244,6 +244,7 @@ func _plain_mark() -> Vector2:
 
 ## By the places of all tall things that hide somebody, how much of each may still be drawn:
 ## all that stands over the same point of somebody lets through together as much as one alone.
+## A creature hides only the player.
 func _plain_hiding() -> Dictionary:
 	var hiding := {}
 	var near := Rect2(world.player.global_position - SeeThrough.SIGHT, SeeThrough.SIGHT * 2)
@@ -252,7 +253,7 @@ func _plain_hiding() -> Dictionary:
 			continue
 		var body := SeeThrough._body_of(who)
 		var over := {}
-		for thing: Node2D in get_nodes_in_group(SeeThrough.TALL):
+		for thing: Node2D in get_nodes_in_group(SeeThrough.TALL) + (_creatures() if who == world.player else []):
 			if near.has_point(thing.global_position) and who.global_position.y < thing.global_position.y and who.z_index <= thing.z_index:
 				var points := see_through.covered_points(thing, body)
 				if not points.is_empty():
@@ -276,12 +277,21 @@ func _opacities() -> Dictionary:
 	var result := {}
 	for thing: Node2D in get_nodes_in_group(SeeThrough.TALL):
 		result[thing] = thing.modulate.a
+	for creature in _creatures():
+		result[creature] = creature.modulate.a
 	return result
+
+
+func _creatures() -> Array[Node]:
+	return get_nodes_in_group(SeeThrough.SEEN).filter(func(who: Node) -> bool: return who is VisibleCreature and who.self_modulate.a > 0.0)
 
 
 func _all_go_to(hiding: Dictionary, before: Dictionary) -> bool:
 	for thing: Node2D in before:
 		var goal: float = hiding.get(thing.global_position, 1.0)
+		if thing is VisibleCreature:
+			# Whoever is faint by itself needs to fade less.
+			goal = minf(1.0, goal / thing.self_modulate.a)
 		var wanted := move_toward(before[thing], goal, SeeThrough.FADE_SPEED / 60.0)
 		if not is_equal_approx(thing.modulate.a, wanted):
 			_expect(false, "%s: opacity %f, not %f" % [thing.global_position, thing.modulate.a, wanted])

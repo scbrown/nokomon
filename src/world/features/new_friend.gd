@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		Stage.LEAVES:
 			# Along with the player, or ahead to the clinic.
 			_walk_to(player.position if _in_party else ExplorationWorld.CLINIC_DOOR, delta)
-			_guest.modulate.a = 1.0 - _seconds / LEAVING_SECONDS
+			_guest.self_modulate.a = 1.0 - _seconds / LEAVING_SECONDS
 			if _seconds >= LEAVING_SECONDS:
 				_end()
 

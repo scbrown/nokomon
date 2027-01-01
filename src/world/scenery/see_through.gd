@@ -5,6 +5,9 @@ extends Node
 ## must be seen is in SEEN. Whoever is not as large as a person has a `body()`, the area
 ## of its picture in the world.
 ##
+## A creature in front of the player becomes see-through in the same way, but only for the
+## player: creatures that stand in front of one another stay as they are.
+##
 ## Whoever is drawn over the thing, in the air or on a line, is in front of it.
 ##
 ## Several parts that stand on the same place, like a tree of the Hollow, are one thing.
@@ -40,6 +43,8 @@ var _at_place: Dictionary[Vector2, Array] = {}
 var _loose: Array[Tall] = []
 ## Whatever is not quite opaque now.
 var _faded: Dictionary[Node2D, bool] = {}
+## The same of the creatures, by their instance ids, since any of them may be gone at any time.
+var _faded_creatures: Dictionary[int, bool] = {}
 
 
 ## A tall thing, where it stands, and the part of the world that its picture covers.
@@ -62,13 +67,18 @@ func _physics_process(delta: float) -> void:
 			loose.append(one)
 	# By the places of what hides somebody: how much of it may still be drawn.
 	var hiding: Dictionary[Vector2, float] = {}
-	for who: Node2D in get_tree().get_nodes_in_group(SEEN):
+	var seen := get_tree().get_nodes_in_group(SEEN)
+	var creatures: Array[Tall] = []
+	for who: Node2D in seen:
 		if near.has_point(who.global_position) and who.is_visible_in_tree() and who.self_modulate.a > 0.0:
 			var feet := who.global_position.y
 			var layer := who.z_index
 			var body := _body_of(who)
 			var over: Dictionary[Node2D, PackedInt32Array] = {}
 			_find_over(loose, feet, layer, body, near, over)
+			if who == world.player:
+				creatures = _creatures_at(body, seen)
+				_find_over(creatures, feet, layer, body, near, over)
 			for square in _squares_of(body):
 				if _in_square.has(square):
 					_find_over(_in_square[square], feet, layer, body, near, over)
@@ -77,12 +87,46 @@ func _physics_process(delta: float) -> void:
 		for one: Tall in _at_place.get(place, []) + loose:
 			if one.place == place:
 				_faded[one.thing] = true
+	for one in creatures:
+		if hiding.has(one.place):
+			_faded_creatures[one.thing.get_instance_id()] = true
 	for thing: Node2D in _faded.keys():
-		var wanted: float = hiding.get(thing.global_position, 1.0)
-		if not is_equal_approx(thing.modulate.a, wanted):
-			thing.modulate.a = move_toward(thing.modulate.a, wanted, FADE_SPEED * delta)
-		elif wanted == 1.0:
+		if _fade(thing, hiding.get(thing.global_position, 1.0), delta):
 			_faded.erase(thing)
+	for id: int in _faded_creatures.keys():
+		var creature := instance_from_id(id) as VisibleCreature
+		if creature == null or _fade(creature, _wanted_of(creature, hiding), delta):
+			_faded_creatures.erase(id)
+
+
+## One step towards this opacity. True once the thing is whole again.
+static func _fade(thing: Node2D, wanted: float, delta: float) -> bool:
+	if is_equal_approx(thing.modulate.a, wanted):
+		return wanted == 1.0
+	thing.modulate.a = move_toward(thing.modulate.a, wanted, FADE_SPEED * delta)
+	return false
+
+
+## Whoever is faint by itself, such as one that stalks the player, needs to fade less.
+static func _wanted_of(creature: VisibleCreature, hiding: Dictionary[Vector2, float]) -> float:
+	var opacity: float = hiding.get(creature.global_position, 1.0)
+	return minf(1.0, opacity / maxf(creature.self_modulate.a, 0.01))
+
+
+## The creatures whose picture touches this body.
+func _creatures_at(body: Rect2, seen: Array[Node]) -> Array[Tall]:
+	var creatures: Array[Tall] = []
+	for who in seen:
+		var creature := who as VisibleCreature
+		if creature == null or not creature.is_visible_in_tree() or creature.self_modulate.a == 0.0:
+			continue
+		var one := Tall.new()
+		one.area = _area(creature)
+		if one.area.intersects(body):
+			one.thing = creature
+			one.place = creature.global_position
+			creatures.append(one)
+	return creatures
 
 
 ## Something tall has come or gone.
@@ -148,8 +192,10 @@ func _fade_over(over: Dictionary[Node2D, PackedInt32Array], hiding: Dictionary[V
 
 
 ## A thing with pictures of its own inside, such as the lit trees over the dark ones of the
-## Hollow, draws each of them over whoever stands behind.
+## Hollow, draws each of them over whoever stands behind. So does a creature with its hat.
 static func layers(thing: Node2D) -> int:
+	if thing is VisibleCreature:
+		return 1 if thing.cosmetics.is_empty() else 2
 	var count := 1
 	for child in thing.get_children():
 		if (child is TileMapLayer or child is Sprite2D) and child.visible:
@@ -179,16 +225,29 @@ func covered_points(thing: Node2D, body: Rect2) -> PackedInt32Array:
 	if not area.intersects(body):
 		return points
 	var image: Image = null if thing is TileMapLayer else _image(_texture(thing))
-	var to_picture := thing.global_transform.affine_inverse()
+	var to_picture := _to_picture(thing)
 	for y in POINTS.y:
 		for x in POINTS.x:
 			var place := body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(POINTS)
-			if area.has_point(place) if image == null else _is_drawn(image, to_picture * place - Vector2(thing.offset)):
+			if area.has_point(place) if image == null else _is_drawn(image, to_picture * place):
 				points.append(y * POINTS.x + x)
 	return points
 
 
+## From the world to the pixels of the picture of a thing.
+static func _to_picture(thing: Node2D) -> Transform2D:
+	var to_thing := thing.global_transform.affine_inverse()
+	if thing is TileMapLayer:
+		return to_thing
+	if thing is VisibleCreature:
+		return thing.to_picture() * to_thing
+	return to_thing.translated(-thing.offset)
+
+
 func _area(thing: Node2D) -> Rect2:
+	if thing is VisibleCreature:
+		# All of its picture, which is the same whichever way it looks.
+		return thing.global_transform * thing.texture_rect()
 	if thing is TileMapLayer:
 		var cells := Rect2((thing as TileMapLayer).get_used_rect())
 		var size := Vector2((thing as TileMapLayer).tile_set.tile_size)
@@ -209,6 +268,8 @@ static func _is_drawn(image: Image, place: Vector2) -> bool:
 
 
 func _texture(thing: Node2D) -> Texture2D:
+	if thing is VisibleCreature:
+		return thing.creature_texture
 	if thing is AnimatedSprite2D:
 		return thing.sprite_frames.get_frame_texture(thing.animation, thing.frame)
 	return (thing as Sprite2D).texture
