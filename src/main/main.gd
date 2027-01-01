@@ -206,7 +206,7 @@ func _close_journal() -> void:
 func _open_inventory() -> void:
 	inventory.show()
 	Sound.play(&"world/satchel")
-	inventory.show_status(StoryGuide.line(session.party, session.world_state, world.player.position))
+	inventory.show_status(session.goal(world.player.position))
 	world.set_player_input_enabled(false)
 
 

@@ -66,6 +66,12 @@ is quiet (`StoryGuide.line_at()`), and comes again in the town. Whoever asks, in
 the pause menu or the questions of the field journal ("Where do I go next?", marked `goal` in
 `tools/knowledge/players.toml`), hears the whole goal everywhere.
 
+All four ask the session: `GameSession.goal()`, and `goal_at_top()` for the line at the top. It
+adds what only the world knows, whether the next friend is tired after a battle
+(`WildCreatures.is_resting()`). While it is, the goal is to practice in Fernwood; otherwise it
+names the creature, because more than one may look like that. Nobody has recorded those words, so
+the voice is silent there. `test_wild_creatures.gd` holds the four to the same words.
+
 `notice.text` in `Main` (`src/ui/notice/notice_line.gd`) shows whatever is put there
 for six seconds of play; when it is empty, a changed hint takes its place, and only then
 the lines of `notice.add()` that wait, one after the other. News that was
