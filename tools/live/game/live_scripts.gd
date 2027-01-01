@@ -587,7 +587,7 @@ func _bring_statics(kept: Dictionary[GDScript, Dictionary]) -> void:
 ## holds that has the new one.
 func _change_resource(path: String, source: String) -> Dictionary:
 	link._tell_trouble()
-	var trial: String = link.WORK + "trial.tres"
+	var trial: String = link.work + "trial.tres"
 	FileAccess.open(trial, FileAccess.WRITE).store_string(source)
 	var fresh := ResourceLoader.load(trial, "", ResourceLoader.CACHE_MODE_IGNORE)
 	DirAccess.remove_absolute(trial)

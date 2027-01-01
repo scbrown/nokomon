@@ -3,7 +3,7 @@ extends RefCounted
 ## from a copy of the save that is thrown away. The real one is left alone, and
 ## `go back` returns to it.
 
-const COPY := "user://look.json"
+const COPY := "look.json"
 const MAIN := "res://src/main/main.tscn"
 const START_MENU := "res://src/ui/start/start_menu.tscn"
 const BACK := "back"
@@ -124,7 +124,7 @@ func go(message: Dictionary) -> Dictionary:
 	if data.world.get_fact(Familiar.NAME_FACT, "") == "":
 		data.world.set_fact(Familiar.NAME_FACT, NAME)
 	_set_clock(data.world, message.get("hour"), message.get("rain"))
-	var store := SaveStore.new(COPY)
+	var store := SaveStore.new(link.work + COPY)
 	if not store.write(data):
 		return link.no(store.notice)
 	_is_looking = true
@@ -182,7 +182,7 @@ func _go_back() -> Dictionary:
 		var store: SaveStore = _home.store
 		# A game that a test has started may have none.
 		if store == null:
-			store = SaveStore.new(COPY)
+			store = SaveStore.new(link.work + COPY)
 		if not store.write(SaveData.decode(JSON.parse_string(JSON.stringify(_home.save)))):
 			return link.no(store.notice)
 		await _enter(_new_main(store))

@@ -79,8 +79,6 @@ func _run() -> void:
 	await _check_outside()
 	await _check_certificate()
 
-	for file: String in ["live.cfg", "look.json"]:
-		DirAccess.remove_absolute("user://" + file)
 	print("live finder: %d failure(s)" % failures)
 	quit(mini(failures, 1))
 

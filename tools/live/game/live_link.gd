@@ -19,8 +19,11 @@ const CLASSES := "live_classes.txt"
 const SETTING := "live/%s"
 ## The code of the workshop and who writes the words down, kept for this device.
 const KEPT := "user://live.cfg"
-## Where everything lies that is laid over the files of the game. Emptied at every start.
+## Here every link has a folder of its own, see `work`.
 const WORK := "user://live/"
+## A game that was closed by force leaves its folder behind. Nobody can tell it from that of a game that still
+## runs, so it goes only when nothing in it has changed for so long.
+const LEFT_SECONDS := 30 * 24 * 60 * 60
 const ANSWER_SECONDS := 4.5
 ## Between two tries. It grows, so that a workshop that is gone is not called all the time.
 const FIRST_PAUSE := 0.5
@@ -47,6 +50,9 @@ var sounds: Node
 var speech: Node
 var panel: Node
 
+## Where everything lies that is laid over the files of the game. The engine reads it there again and again, so
+## it is for this link alone: a player can have two games open that share all their other files.
+var work := ""
 var address := ""
 var code := ""
 ## Whose game this is and in which room, as the workshop calls it. What another room has changed is not in here.
@@ -108,7 +114,7 @@ func here(file: String) -> String:
 
 
 func _enter_tree() -> void:
-	_empty_work()
+	_make_work()
 	if not _private_entry():
 		_bring_save()
 	ears = load(here("live_ears.gd")).new()
@@ -151,6 +157,12 @@ func _exit_tree() -> void:
 	OS.remove_logger(ears)
 	if _socket != null:
 		_socket.close()
+
+
+## Not before: what leaves the game after the link may still read a file from there.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and not work.is_empty():
+		_remove_work(work)
 
 
 ## Something the player says to the workshop, with what was on the screen: `moment` comes from
@@ -530,10 +542,38 @@ func keep(name: String, value: Variant) -> void:
 	file.save(KEPT)
 
 
-func _empty_work() -> void:
+func _make_work() -> void:
 	DirAccess.make_dir_recursive_absolute(WORK)
+	_remove_left_work()
+	work = WORK + "%d_%s/" % [_now(), Crypto.new().generate_random_bytes(8).hex_encode()]
+	DirAccess.make_dir_absolute(work)
+
+
+## Each page has its own copy of the storage of the browser, so there everything was left behind.
+func _remove_left_work() -> void:
+	var is_page := OS.has_feature("web")
+	var is_left := func(path: String) -> bool: return is_page or FileAccess.get_modified_time(path) < _now() - LEFT_SECONDS
+	# Older builds had no folders in here.
 	for file in DirAccess.get_files_at(WORK):
-		DirAccess.remove_absolute(WORK + file)
+		if is_left.call(WORK + file):
+			DirAccess.remove_absolute(WORK + file)
+	for name in DirAccess.get_directories_at(WORK):
+		var folder := WORK + name + "/"
+		# An empty one has only the time in its name.
+		var is_new := name.get_slice("_", 0).to_int() >= _now() - LEFT_SECONDS
+		if is_page or not is_new and Array(DirAccess.get_files_at(folder)).all(func(file: String) -> bool: return is_left.call(folder + file)):
+			_remove_work(folder)
+
+
+## Windows keeps the files that are still open. They go at a later start.
+func _remove_work(folder: String) -> void:
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder + file)
+	DirAccess.remove_absolute(folder)
+
+
+func _now() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 ## This game has a save of its own. The first time it begins with a copy of the other one.
@@ -552,11 +592,11 @@ func _bring_save() -> void:
 
 ## Lay files over those of the game: path -> content. From now on whoever reads one gets it.
 func lay_over(files: Dictionary[String, PackedByteArray]) -> bool:
-	var number := DirAccess.get_files_at(WORK).size()
-	while FileAccess.file_exists(WORK + "%d.zip" % number):
+	var number := DirAccess.get_files_at(work).size()
+	while FileAccess.file_exists(work + "%d.zip" % number):
 		number += 1
 	# It stays open for reading, so each change is a file of its own.
-	var place := WORK + "%d.zip" % number
+	var place := work + "%d.zip" % number
 	var zip := ZIPPacker.new()
 	if zip.open(place) != OK:
 		return false

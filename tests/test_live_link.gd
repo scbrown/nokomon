@@ -9,6 +9,7 @@ const LINK := "res://tools/live/game/live_link.gd"
 const CREATURE := "res://src/data/creatures/mossling.tres"
 const SCRIPT := "res://src/world/player_controller.gd"
 const PICTURE := "res://assets/gen/mossling_idle_0.png"
+const LEFT := "user://live/"
 const UNUSED := "res://assets/gen/kilnvole_asleep.png"
 const WAIT_MSEC := 60_000
 ## A script that is new goes back when an error comes so soon. See live_scripts.gd.
@@ -30,6 +31,7 @@ func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
 	await _check_no_reports()
+	await _check_two_games()
 	_expect(_server.listen(0, "127.0.0.1") == OK, "the stand-in listens")
 	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:%d/live" % _server.get_local_port())
 	ProjectSettings.set_setting("live/code", "4711")
@@ -54,10 +56,45 @@ func _run() -> void:
 
 	_link.panel.queue_free()
 	_link.queue_free()
-	for file: String in ["live.cfg", "look.json"]:
-		DirAccess.remove_absolute("user://" + file)
 	print("live link: %d failure(s)" % failures)
 	quit(mini(failures, 1))
+
+
+## A player can have two games open at once, and both have the same user folder.
+func _check_two_games() -> void:
+	var old := int(Time.get_unix_time_from_system()) - 31 * 24 * 60 * 60
+	var left := LEFT + "%d_left/" % old
+	var unused := LEFT + "%d_unused/" % (old + 2 * 24 * 60 * 60)
+	for folder: String in [left, unused]:
+		DirAccess.make_dir_recursive_absolute(folder)
+	# What is in there is new, so the game it belongs to still runs.
+	var long_open := LEFT + "%d_open/" % old
+	DirAccess.make_dir_recursive_absolute(long_open)
+	FileAccess.open(long_open + "0.zip", FileAccess.WRITE).store_string("open")
+	FileAccess.open(LEFT + "0.zip", FileAccess.WRITE).store_string("an older build")
+
+	var games: Array[Node] = []
+	for index in 2:
+		games.append((load(LINK) as GDScript).new())
+		root.add_child(games[index])
+		_expect(games[index].lay_over({"res://game_%d.txt" % index: "words".to_utf8_buffer()} as Dictionary[String, PackedByteArray]), "game %d lays a file over" % index)
+	for index in 2:
+		_expect(FileAccess.get_file_as_string("res://game_%d.txt" % index) == "words", "game %d still reads its file" % index)
+	_expect(games[0].work != games[1].work, "each has a folder of its own")
+	_expect(not DirAccess.dir_exists_absolute(left), "what was left behind long ago is gone")
+	_expect(DirAccess.dir_exists_absolute(unused), "an empty folder is kept for a while")
+	_expect(FileAccess.file_exists(long_open + "0.zip") and FileAccess.file_exists(LEFT + "0.zip"), "files that are not old are kept")
+
+	var second: String = games[1].work
+	_expect(DirAccess.dir_exists_absolute(second), "the second has its folder")
+	games[1].panel.queue_free()
+	games[1].queue_free()
+	await process_frame
+	_expect(not DirAccess.dir_exists_absolute(second), "a game that ends takes its folder along")
+	_expect(FileAccess.get_file_as_string("res://game_0.txt") == "words", "and the other one goes on")
+	games[0].panel.queue_free()
+	games[0].queue_free()
+	await process_frame
 
 
 ## A workshop that takes no reports says nothing of them, and the form is the one of every other game.
