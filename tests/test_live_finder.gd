@@ -69,6 +69,12 @@ func _run() -> void:
 		await _check_fingers(size)
 		await _check_large_letters(size)
 	await _check_order()
+	await _check_held_keys()
+	await _check_held_stick()
+	# Upright the chat ends above the answers.
+	for size: Vector2i in [WIDE, PHONES[0]]:
+		await _check_above_chat(size)
+	await _check_chat_afterwards()
 	await _check_two()
 	await _check_outside()
 	await _check_certificate()
@@ -443,7 +449,7 @@ func _check_room() -> void:
 		root.size = size
 		var question := await _ask(Finder.MOST_WORKSHOPS)
 		_expect_in_window(question, "%s, the most workshops" % size)
-		_list_hears(question)
+		await _list_hears(question)
 		for index in _answers(question).size():
 			await process_frame
 			var button: Button = _answers(question)[index]
@@ -518,7 +524,7 @@ func _check_large_letters(size: Vector2i) -> void:
 	# A finger pulls the rest into view, and says nothing with it.
 	var last: Button = _answers(question)[3]
 	_expect(not shown.encloses(last.get_global_rect()), "%s, large letters: there is something to pull" % size)
-	_list_hears(question)
+	await _list_hears(question)
 	var finger := Finger.new(self)
 	# This computer may have no touchscreen, and then the engine lets no finger pull a list.
 	Input.emulate_touch_from_mouse = true
@@ -541,7 +547,7 @@ func _check_order() -> void:
 	var presses: Array[Callable] = [_press.bind(KEY_DOWN), _press_button.bind(JOY_BUTTON_DPAD_DOWN)]
 	for press in presses:
 		var question := await _ask(2)
-		_list_hears(question)
+		await _list_hears(question)
 		var order: Array[StringName] = []
 		for answer in 4:
 			order.append(question._list.selected_option())
@@ -549,6 +555,138 @@ func _check_order() -> void:
 		_expect(order == [&"no", &"never", &"0", &"1"], "one after the other: %s" % [order])
 		question._end(Finder.Question.NO)
 		await process_frame
+	await _end()
+
+
+## Somebody still walks when the question comes, or begins to before it hears. What repeats itself from then
+## moves nothing, so the next F does not say yes.
+func _check_held_keys() -> void:
+	await _begin()
+	for key: Key in [KEY_S, KEY_DOWN, KEY_W, KEY_UP]:
+		for is_before: bool in [true, false]:
+			var which := "%s, held since %s" % [OS.get_keycode_string(key), "before the question" if is_before else "it came"]
+			if is_before:
+				await _key(key, true)
+			var question := await _ask(1)
+			if not is_before:
+				await _key(key, true)
+			await _wait_until_it_hears(question)
+			# So many that they would end on the yes.
+			for time in 8 if key in [KEY_S, KEY_DOWN] else 7:
+				await _key(key, true, true)
+				_expect(question._list.selected_option() == &"no", "%s: after %d repeats %s is chosen" % [which, time + 1, question._list.selected_option()])
+			await _press(KEY_F)
+			_expect(_given == [Finder.Question.NO], "%s: F says no: %s" % [which, _given])
+			_close(question)
+			await _key(key, false)
+
+	# Two are held, and only one is let go.
+	for key: Key in [KEY_S, KEY_DOWN]:
+		await _key(key, true)
+	var question := await _ask(1)
+	await _wait_until_it_hears(question)
+	await _key(KEY_S, false)
+	await _key(KEY_DOWN, true, true)
+	_expect(question._list.selected_option() == &"no", "the other one is still held")
+	await _key(KEY_DOWN, false)
+	# From here on a key works as in the menus, and repeats itself.
+	await _key(KEY_S, true)
+	_expect(question._list.selected_option() == &"never", "a new press moves the choice")
+	await _key(KEY_S, true, true)
+	_expect(question._list.selected_option() == &"0", "and so does holding it")
+	await _key(KEY_S, false)
+	_close(question)
+
+	# Nobody has to let go to say no.
+	await _key(KEY_S, true)
+	question = await _ask(1)
+	await _wait_until_it_hears(question)
+	await _press(KEY_ESCAPE)
+	_expect(_given == [Finder.Question.NO], "Escape says no while another key is held: %s" % [_given])
+	_close(question)
+	await _key(KEY_S, false)
+	await _end()
+
+
+## A stick that is held never stands quite still, so it goes on telling where it is.
+func _check_held_stick() -> void:
+	await _begin()
+	for pad: int in [0, 1]:
+		for way: float in [1.0, -1.0]:
+			for is_before: bool in [true, false]:
+				var which := "stick %d at %d, held since %s" % [pad, way, "before the question" if is_before else "it came"]
+				if is_before:
+					await _push(pad, way)
+				var question := await _ask(1)
+				if not is_before:
+					await _push(pad, way)
+				await _wait_until_it_hears(question)
+				# The last ones are on their way back, and around the place where a push begins.
+				for value: float in [0.97, 1.0, 0.96, 0.45, 0.55, 0.45, 0.55]:
+					await _push(pad, way * value)
+					_expect(question._list.selected_option() == &"no", "%s: at %.2f %s is chosen" % [which, value, question._list.selected_option()])
+				await _press_button(JOY_BUTTON_A)
+				_expect(_given == [Finder.Question.NO], "%s: the button says no: %s" % [which, _given])
+				_close(question)
+				await _push(pad, 0.0)
+
+	# Let go before the question hears, or after: the next push moves the choice once.
+	for is_early: bool in [true, false]:
+		await _push(0, 1.0)
+		var question := await _ask(1)
+		if is_early:
+			await _push(0, 0.0)
+		await _wait_until_it_hears(question)
+		await _push(0, 0.0)
+		for value: float in [1.0, 0.97]:
+			await _push(0, value)
+			_expect(question._list.selected_option() == &"never", "let go %s: a new push moves the choice once: %s" % ["early" if is_early else "late", question._list.selected_option()])
+		await _push(0, 0.0)
+		_close(question)
+	await _end()
+
+
+## The question lies above the open chat, for the mouse and for a finger as for the eye.
+func _check_above_chat(size: Vector2i) -> void:
+	await _begin()
+	root.size = size
+	_link.panel.open(false)
+	for index in 2:
+		var expected := [Finder.Question.NO, Finder.Question.NEVER][index] as int
+		for press: Callable in [_click, _tap]:
+			for across: float in [0.1, 0.5, 0.9]:
+				var question := await _ask(1)
+				await _list_hears(question)
+				var both: Rect2 = _answers(question)[index].get_global_rect().intersection(_link.panel._panel.get_global_rect())
+				_expect(both.has_area(), "%s: the chat lies under no %d" % [size, index])
+				await press.call(both.position + both.size * Vector2(across, 0.5))
+				_expect(_given == [expected], "%s: %s on no %d, above the chat: %s" % [size, press.get_method(), index, _given])
+				_close(question)
+	root.size = WIDE
+	await _end()
+
+
+func _check_chat_afterwards() -> void:
+	await _begin()
+	var panel: CanvasLayer = _link.panel
+	panel.open(false)
+	await _wait_for_places()
+	# Somebody pulls at the chat just then, and lets go while the question is there.
+	var inside: Vector2 = panel._scroll.get_global_rect().get_center()
+	await _mouse(inside, true)
+	_expect(panel._dragging == panel.MOUSE, "the mouse has the chat")
+	var question := await _ask(1)
+	await _list_hears(question)
+	await _mouse(inside, false)
+	_expect(panel._dragging == panel.NO_FINGER, "and has let go of it")
+	var close: Vector2 = panel._close.get_global_rect().get_center()
+	_expect(not question._frame.get_global_rect().has_point(close), "the cross of the chat is beside the question")
+	await _click(close)
+	_expect(panel.is_open and _given.is_empty(), "the chat hears nothing while the question is there")
+	_close(question)
+	await process_frame
+	await _click(close)
+	_expect(not panel.is_open, "and hears again after it")
 	await _end()
 
 
@@ -824,9 +962,11 @@ func _wait_for_places() -> void:
 		await process_frame
 
 
+## Without the wait in which it hears nothing.
 func _list_hears(question: CanvasLayer) -> void:
 	question._hears_from = 0
-	question._list.set_process_input(true)
+	await process_frame
+	await process_frame
 
 
 func _scroll(question: CanvasLayer) -> Control:
@@ -843,7 +983,7 @@ func _expect_in_window(question: CanvasLayer, which: String) -> void:
 
 ## A finger comes down here and goes up there.
 func _touch(question: CanvasLayer, down: Vector2, up: Vector2) -> void:
-	_list_hears(question)
+	await _list_hears(question)
 	for is_down: bool in [true, false]:
 		if not is_down and up != down:
 			var drag := InputEventScreenDrag.new()
@@ -857,8 +997,10 @@ func _touch(question: CanvasLayer, down: Vector2, up: Vector2) -> void:
 
 
 func _wait_until_it_hears(question: CanvasLayer) -> void:
-	while not question._list.is_processing_input():
+	while Time.get_ticks_msec() < question._hears_from:
 		await process_frame
+	await process_frame
+	await process_frame
 
 
 ## The first words, and what can be chosen.
@@ -874,11 +1016,24 @@ func _answers(question: CanvasLayer) -> Array:
 
 func _press(key: Key) -> void:
 	for is_down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.keycode = key
-		event.physical_keycode = key
-		event.pressed = is_down
-		await _send(event)
+		await _key(key, is_down)
+
+
+func _key(key: Key, is_down: bool, is_repeated := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = is_down
+	event.echo = is_repeated
+	await _send(event)
+
+
+func _push(pad: int, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = pad
+	event.axis = JOY_AXIS_LEFT_Y
+	event.axis_value = value
+	await _send(event)
 
 
 func _press_button(button: JoyButton) -> void:
@@ -887,6 +1042,20 @@ func _press_button(button: JoyButton) -> void:
 		event.button_index = button
 		event.pressed = is_down
 		await _send(event)
+
+
+func _click(at: Vector2) -> void:
+	for is_down: bool in [true, false]:
+		await _mouse(at, is_down)
+
+
+func _mouse(at: Vector2, is_down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if is_down else 0
+	event.position = root.get_final_transform() * at
+	event.pressed = is_down
+	await _send(event)
 
 
 func _tap(at: Vector2) -> void:

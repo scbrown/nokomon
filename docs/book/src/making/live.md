@@ -70,7 +70,9 @@ A desktop build can be told the name of its workshop instead of an address. Then
 - It asks the local network **once**, by multicast DNS, and listens for three seconds at most. When nobody answers, nothing is
   shown and the game goes on as always.
 - **The player says yes first, at every start.** "No" is what is chosen at the beginning, and for the first 0.7 seconds no key counts, because
-  somebody may be pressing keys already. Keys, gamepad, mouse and touch work as in the menus.
+  somebody may be pressing keys already. Whoever still holds a key or the stick then does not move the choice with it: until all of them are
+  let go, no key repeats itself and no stick counts. Apart from that, keys, gamepad, mouse and touch work as in the menus.
+- **It lies above the open chat**, for clicks and fingers too. The chat hears nothing until there is an answer.
 - **A finger that just misses a no does not say yes.** Every answer is at least 44 points high, even before the first touch. Both ways to say no come
   first, and below them is a gap of half an answer. What has no room in the window is scrolled to.
 - **"No, do not ask again" is a no for good.** From then on the game does not look at all, so nothing goes over the network. It is kept for this
