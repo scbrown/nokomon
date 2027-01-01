@@ -1,8 +1,8 @@
 extends SceneTree
 ## The player is always seen: at the lower edge of the world the view goes on over it, so
 ## that the line with the keys and the controls on the glass lie below the player, and behind
-## every tall thing of the world, however many stand in front of one another, enough of the
-## player shows through.
+## every tall thing of the world and every creature, however many stand in front of one
+## another, enough of the player shows through.
 
 const SteadyClock := preload("res://tests/fixtures/steady_clock.gd")
 ## Windows: wide, two phones held sideways, and one held upright.
@@ -12,6 +12,8 @@ const DEVICES := {"keys": Prompts.Device.KEYS, "gamepad": Prompts.Device.GAMEPAD
 const ALONG := 120
 ## What still shows through all that stands in front of a point of the player, at most.
 const COVERED := 0.5
+## Open ground, where nothing but a creature stands in front of the player.
+const MEADOW := Vector2(1380, 540)
 
 var failures := 0
 var main: Main
@@ -36,6 +38,8 @@ func _run() -> void:
 	root.size = WINDOWS[0]
 	await _start()
 	await _test_behind_tall_things()
+	await _test_behind_creatures()
+	await _test_creature_comes_and_goes()
 	main.free()
 	Prompts.use_device(Prompts.Device.KEYS, self)
 	print("always seen: %d failure(s)" % failures)
@@ -110,6 +114,130 @@ func _test_behind_tall_things() -> void:
 	world._wild.set_physics_process(true)
 
 
+## Behind each creature, where it lives and on open ground, whichever way it looks: the same
+## as behind a tall thing. What stands there too is counted with it.
+func _test_behind_creatures() -> void:
+	world._wild.set_physics_process(false)
+	var see_through: SeeThrough = world.get_node("SeeThrough")
+	var guest := _guest_with_hat()
+	var covers := {}
+	var with_tall := 0
+	for creature: VisibleCreature in world._creatures + [guest]:
+		creature.show()
+		creature.is_in_sight = true
+		creature.self_modulate.a = 1.0
+		covers[creature.name] = 0
+		var home := creature.position
+		for place: Vector2 in [home, MEADOW]:
+			creature.position = place
+			for right: bool in [false, true]:
+				creature.look_to(right)
+				var area := creature.body()
+				for across: float in [0.3, 0.5, 0.7]:
+					for up: float in [2.0, 20.0, 40.0]:
+						var feet := Vector2(area.position.x + area.size.x * across, creature.global_position.y - up).round()
+						world.player.position = feet
+						see_through._physics_process(1.0)
+						see_through._physics_process(1.0)
+						var all := _tall_things()
+						var tall := _covered_points(see_through, all, feet)
+						all.append(creature)
+						var covered := _covered_points(see_through, all, feet)
+						with_tall += int(tall[1] > 0 and covered[1] > tall[1])
+						covers[creature.name] += int(_points_under(creature) > SeeThrough.COVERED_AT_MOST)
+						_expect(covered[0] <= SeeThrough.COVERED_AT_MOST, "behind %s at %s, %s: %d points of the player are covered" % [
+							creature.name, place, feet, covered[0]
+						])
+		creature.position = home
+		creature.hide()
+	for creature: String in covers:
+		_expect(covers[creature] > 0, "%s would hide the player somewhere" % creature)
+	_expect(covers.size() > 15, "all creatures are tried: %d" % covers.size())
+	_expect(with_tall > 5, "some of them together with something tall: %d" % with_tall)
+	guest.free()
+	world._wild.show_all()
+	world._wild.set_physics_process(true)
+
+
+## Only whoever hides the player is see-through, only for so long, and one that is faint by
+## itself does not vanish.
+func _test_creature_comes_and_goes() -> void:
+	world._wild.set_physics_process(false)
+	var step := SeeThrough.FADE_SPEED / 60.0
+	var wide := world.creature_named("Mossbarrow")
+	var other := world.creature_named("Mossling")
+	for creature: VisibleCreature in [wide, other]:
+		creature.show()
+		creature.self_modulate.a = 1.0
+	wide.position = MEADOW
+	other.position = MEADOW + Vector2(0, 12)
+	world.player.position = MEADOW + Vector2(0, 90)
+	await _physics(30)
+	_expect(wide.modulate.a == 1.0 and other.modulate.a == 1.0, "creatures in front of one another stay whole")
+	other.hide()
+	world.player.position = MEADOW - Vector2(0, 20)
+	await _physics(1)
+	_expect(is_equal_approx(wide.modulate.a, 1.0 - step), "it lets the player be seen from the first step on: %f" % wide.modulate.a)
+	await _physics(30)
+	_expect(is_equal_approx(wide.modulate.a, SeeThrough.OPACITY), "and stays so: %f" % wide.modulate.a)
+	_expect(wide.self_modulate.a == 1.0, "it can be met as before")
+	wide.is_up = true
+	await _physics(30)
+	_expect(is_equal_approx(wide.modulate.a, SeeThrough.OPACITY), "the same for one that has climbed something")
+	wide.is_up = false
+	wide.self_modulate.a = AggressiveBehavior.STALK_OPACITY
+	await _physics(30)
+	_expect(is_equal_approx(wide.modulate.a * wide.self_modulate.a, SeeThrough.OPACITY), "one that stalks the player does not vanish: %f" % wide.modulate.a)
+	wide.self_modulate.a = 1.0
+	world.player.position = MEADOW + Vector2(0, 90)
+	await _physics(30)
+	_expect(wide.modulate.a == 1.0, "whole again once the player has gone: %f" % wide.modulate.a)
+	# One that goes away for good while it is see-through.
+	var guest := _guest_with_hat()
+	guest.position = MEADOW
+	wide.hide()
+	world.player.position = MEADOW - Vector2(0, 20)
+	await _physics(30)
+	_expect(guest.modulate.a < 1.0, "a friend with a hat lets the player be seen too: %f" % guest.modulate.a)
+	guest.free()
+	await _physics(2)
+	world._wild.set_physics_process(true)
+
+
+func _guest_with_hat() -> ClinicGuest:
+	var friend := CreatureInstance.new(ContentCatalog.creature(&"mossling"), 6)
+	friend.cosmetics = {&"head": &"bowler_hat"}
+	var guest := ClinicGuest.new(friend)
+	guest.name = "Guest"
+	guest.position = MEADOW
+	world.add_child(guest)
+	return guest
+
+
+## How many points of the player the picture of this creature alone covers.
+func _points_under(creature: VisibleCreature) -> int:
+	var body := SeeThrough._body_of(world.player)
+	var points := 0
+	for y in SeeThrough.POINTS.y:
+		for x in SeeThrough.POINTS.x:
+			points += int(_creature_draws_at(creature, _point(body, x, y)))
+	return points
+
+
+func _point(body: Rect2, x: int, y: int) -> Vector2:
+	return body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(SeeThrough.POINTS)
+
+
+## Worked out from the picture itself, as VisibleCreature draws it.
+func _creature_draws_at(creature: VisibleCreature, point: Vector2) -> bool:
+	var place := creature.global_transform.affine_inverse() * point
+	if creature._faces_right:
+		place.x = -place.x
+	var rect := creature.texture_rect()
+	var image := creature.creature_texture.get_image()
+	return SeeThrough._is_drawn(image, (place - rect.position) * Vector2(image.get_size()) / rect.size)
+
+
 ## How many points of the player are covered by more than COVERED, and by how many
 ## things in front of them the most covered point is.
 func _covered_points(see_through: SeeThrough, tall: Array[Node], feet: Vector2) -> Array[int]:
@@ -118,13 +246,13 @@ func _covered_points(see_through: SeeThrough, tall: Array[Node], feet: Vector2) 
 	var most := 0
 	for y in SeeThrough.POINTS.y:
 		for x in SeeThrough.POINTS.x:
-			var point := body.position + body.size * (Vector2(x, y) + Vector2.ONE / 2) / Vector2(SeeThrough.POINTS)
+			var point := _point(body, x, y)
 			var shows := 1.0
 			var over := 0
 			for thing: Node2D in tall:
 				if thing.global_position.y <= feet.y or thing.z_index < world.player.z_index or thing.z_index < 0:
 					continue
-				if not see_through._area(thing).has_point(point) or not _draws_at(see_through, thing, point):
+				if not _draws_at(see_through, thing, point):
 					continue
 				over += 1
 				# A thing with pictures of its own in it draws each of them over the point.
@@ -137,6 +265,10 @@ func _covered_points(see_through: SeeThrough, tall: Array[Node], feet: Vector2) 
 
 
 func _draws_at(see_through: SeeThrough, thing: Node2D, point: Vector2) -> bool:
+	if thing is VisibleCreature:
+		return _creature_draws_at(thing, point)
+	if not see_through._area(thing).has_point(point):
+		return false
 	if thing is TileMapLayer:
 		return true
 	var image: Image = see_through._image(see_through._texture(thing))
@@ -144,6 +276,8 @@ func _draws_at(see_through: SeeThrough, thing: Node2D, point: Vector2) -> bool:
 
 
 func _layers(thing: Node2D) -> int:
+	if thing is VisibleCreature and not thing.cosmetics.is_empty():
+		return 2
 	var layers := 1
 	for child in thing.get_children():
 		if (child is TileMapLayer or child is Sprite2D) and child.visible:

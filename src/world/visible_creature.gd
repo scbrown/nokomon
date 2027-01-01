@@ -138,6 +138,16 @@ func body() -> Rect2:
 	return global_transform * Rect2(texture_rect().position + used.position * _pixel_scale(), used.size * _pixel_scale())
 
 
+## From places around its position to the pixels of its texture, as it is turned now. The
+## one pixel by which it hops, leans or shivers is left out.
+func to_picture() -> Transform2D:
+	var size := Vector2.ONE * _pixel_scale()
+	var drawn := Transform2D(0.0, size, 0.0, texture_rect().position)
+	if _faces_right:
+		drawn = Transform2D(0.0, Vector2(-1, 1), 0.0, Vector2.ZERO) * drawn
+	return drawn.affine_inverse()
+
+
 func _top() -> float:
 	if creature_texture == null:
 		return -GROUND
