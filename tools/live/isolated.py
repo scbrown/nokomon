@@ -170,6 +170,7 @@ class Rooms:
         self._check_ours(folder, checkout)
         room = self.make_room(folder, checkout, base, self.home)
         room.about = about
+        room.private = about.get("private", about.get("from", "").startswith("private-"))
         room.unseen = unseen.Unseen(room, self)
         if self.port:
             wishes.write_private(port_file, f"{self.port}\n".encode())
@@ -190,7 +191,7 @@ class Rooms:
         try:
             with source.work:  # not between two changes
                 begins, changes = source.checkout.head, [change | {"origin": self.origin(change)} for change in source.changes]
-            about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose,
+            about = {"since": datetime.now(timezone.utc).isoformat(timespec="seconds"), "from": source.name, "whose": whose, "private": source.private,
                      "base": source.base, "begins": begins, "branch": f"live/{name}-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"}
             for file, data in (("changes.json", changes), ("room.json", about)):
                 (folder / file).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")

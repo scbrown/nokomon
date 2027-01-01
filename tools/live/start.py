@@ -463,6 +463,7 @@ def open_work(home, checkout):
 
 def choose_base(project, home):
     """The commit that the game is built of: the present one, or that of the open changes from before."""
+    project.take_along(home)
     present, folder = project.git("rev-parse", "HEAD"), home / "checkout"
     if not (folder / ".git").exists():
         return present

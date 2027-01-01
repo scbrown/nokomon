@@ -52,7 +52,7 @@ import rooms  # noqa: E402
 import sockets  # noqa: E402
 import unseen  # noqa: E402
 import wishes  # noqa: E402
-from checkout import GEN, Checkout, GitError  # noqa: E402
+from checkout import GEN, Checkout, GitError, GitFailed  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
@@ -186,6 +186,7 @@ class Room:
                  run_tests=keeping.run_tests, name=rooms.HOME, first=None):
         # `first` is the room home, with which another one shares the numbers of the games and what is said.
         self.name, self.house = name, None
+        self.private = name.startswith("private-")  # what is changed here is nobody else's business until the player says so
         self.home, self.checkout, self.base, self.drawer = Path(home), checkout, base, drawer
         self.voice, self.godot = voice, godot
         self.open_pull_request, self.run_tests = open_pull_request, run_tests
@@ -746,6 +747,8 @@ class Room:
         # What the player has typed as a command stands for itself.
         if self.wish and not getattr(self.asked, "by", None):
             more["wish"], words = self.wish
+        if self.private:
+            more["private"] = True
         # The words that led to it stay here, and are in no commit.
         self.changes.append({"number": number, "kind": kind, "file": file, "commit": commit, "about": about, "state": "open",
                              "shows": list(shows), "words": words, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **more})
@@ -936,6 +939,8 @@ class Room:
             raise Refusal("all of it is here already")
         commit = self.checkout.commit(list(files), self.checkout.git("log", "-1", "--format=%s", change["commit"]))
         shows = [path for path in files if path.startswith(GEN)] if change["kind"] == "draw" else change["shows"]
+        if change.get("private") or name.startswith("private-"):
+            more["private"] = True
         return {"kind": change["kind"], "file": change["file"], "commit": commit, "about": change["about"], "shows": sorted(shows),
                 "origin": change.get("origin", change["commit"]), "brought_from": name, **more}
 
@@ -999,13 +1004,25 @@ class Room:
                 if change["state"] != "open" and not change.get("only_file"):
                     raise Refusal(f"change {change['number']} is kept already")
             wanted.sort(key=lambda change: change["number"])
+            file_only, public = told.get("file-only", False), told.get("public", False)
+            secret = [str(change["number"]) for change in wanted if self.private or change.get("private")]
+            if secret and not file_only and not public:
+                by = getattr(self.asked, "by", None)
+                raise Refusal(f"Private until now: change {', '.join(secret)}. A pull request is public: everybody can read it on GitHub, and it "
+                              f"cannot be taken back. {'Do you want that?' if by else 'Ask the player whether they want that.'} "
+                              f"If yes: {self._keep_again(wanted, told.get('title'), '--public')}\n"
+                              f"If no, nothing has to be done. Only as a file: {self._keep_again(wanted, told.get('title'), '--file-only')}")
+            again = self._keep_again(wanted, told.get("title"), *(["--file-only"] if file_only else []), *(["--public"] if public else []))
             self.keeping = report = {"state": "at work", "step": "collect the changes", "changes": [change["number"] for change in wanted]}
         done = threading.Event()
 
         def work():
             try:
                 with self.one_keep:
-                    self._keep(wanted, told.get("title"), report, file_only=told.get("file-only", False))
+                    self._keep(wanted, told.get("title"), report, file_only=file_only)
+            except GitFailed as error:
+                report.update(state="failed", why=f"git could not do it just now. Perhaps another room keeps something at the same moment. Nothing is lost, "
+                                                  f"and every change is as it was. Try it again: {again}\n{error}"[:3000])
             except Exception as error:  # It is told by `changes`, whatever it was.
                 report.update(state="failed", why=str(error)[:3000] or type(error).__name__)
             done.set()
@@ -1015,16 +1032,23 @@ class Room:
         short = {"at work": f"at work: {report['step']}. changes tells how it went", "failed": f"not kept: {report.get('why')}"}
         return Answer(short.get(report["state"], f"kept: {report.get('pull_request') or report.get('next')}"), keep=dict(report))
 
+    def _keep_again(self, wanted, title, *flags):
+        """The line with which whoever asked says `keep` for these changes, in the chat or as an agent."""
+        by = getattr(self.asked, "by", None)
+        words = ["keep", *(str(change["number"]) for change in wanted), *flags, *(["--title", title] if title else [])]
+        return "/" * bool(by) + shlex.join(words if by else [*words, "--room", self.name])
+
     def _keep(self, wanted, title, report, *, file_only):
         main = self.base
         if not file_only and "origin" in self.checkout.git("remote").split():
-            self.checkout.git("fetch", "--quiet", "origin", "main")
+            self.checkout.git("fetch", "--quiet", "origin", "main", far=True)
             main = self.checkout.git("rev-parse", "FETCH_HEAD")
         stems = list(dict.fromkeys(Path(change["file"]).stem.removesuffix("_poses") for change in wanted))
         branch = f"live-{'-'.join(stems[:3])}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}".replace("_", "-")
+        branch = self.checkout.new_branch(branch, main)
         # A folder of its own that stays, so that the engine imports only what is new.
-        copy = Checkout.beside(self.checkout, self.keep_home / "keep", branch, main)
-        copy.git("checkout", "--quiet", "--force", "-B", branch, main)
+        copy = Checkout.beside(self.checkout, self.keep_home / "keep", None, main)
+        copy.git("checkout", "--quiet", "--force", branch, "--")
         copy.git("clean", "--quiet", "-fd")
         first = drawing.read_sources(copy.folder)
         for change in wanted:
@@ -1033,7 +1057,7 @@ class Room:
                 copy.write(files)
                 # Whoever gets the file of a single change reads its title nowhere else.
                 message = title if title and len(wanted) == 1 else self.checkout.git("log", "-1", "--format=%s", change["commit"])
-                copy.commit(list(files), message, hooks=True)
+                copy.commit(list(files), message)
         report["step"] = "make the generated files anew"
         now = drawing.read_sources(copy.folder)
         plan = drawing.Plan(first, now)
@@ -1043,7 +1067,7 @@ class Room:
         if (copy.folder / "scripts/build_book.py").is_file():
             drawing.run([sys.executable, "scripts/build_book.py"], copy.folder, self.drawer.pxl)
         if copy.dirty():
-            copy.commit(copy.dirty(), "chore: make the generated files anew", hooks=True)
+            copy.commit(copy.dirty(), "chore: make the generated files anew")
         paths = [path for path in copy.git("diff", "--name-only", "--no-renames", "-z", main, "HEAD").split("\0") if path]
         if not paths:
             raise Refusal("the main line has all of this already")
@@ -1547,6 +1571,8 @@ def make_room(home, project=PROJECT, base="HEAD", pxl="pxl", name=rooms.HOME, fi
     home = private_home(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     project = Checkout(project)
+    if not first:
+        project.take_along(home)
     base = project.git("rev-parse", "--verify", f"{base}^{{commit}}")
     checkout = Checkout.beside(project, home / "checkout", f"live/{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}", base)
     shutil.rmtree(home / "build_scripts", ignore_errors=True)

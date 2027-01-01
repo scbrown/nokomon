@@ -1,6 +1,6 @@
 """The checkout of the workshop: a git worktree on a branch of its own, one commit for each change."""
-import functools
 import io
+import itertools
 import os
 from pathlib import Path
 import re
@@ -8,11 +8,21 @@ import subprocess
 import tarfile
 
 GEN = "assets/gen/"
-NOBODY = ("-c", "user.name=Nokomon workshop", "-c", "user.email=workshop@localhost")
+# Whoever has the workshop may pass its patches on, so these name nobody. The environment wins over every configuration,
+# also over that of the project.
+NOBODY = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
+          for what, value in (("NAME", "Nokomon workshop"), ("EMAIL", "workshop@localhost"))}
+# Nothing of the computer or of its owner is read, and no program of theirs runs.
+NO_CONFIGURATION = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
+NO_PROGRAMS = {"core.hooksPath": "/dev/null", "commit.gpgsign": "false"}
 
 
 class GitError(Exception):
     pass
+
+
+class GitFailed(GitError):
+    """What git itself says when it does not do something."""
 
 
 class Checkout:
@@ -22,28 +32,35 @@ class Checkout:
         # `store` is where git keeps what belongs to the folder. It is not looked up in the folder again.
         self.folder, self.store = Path(folder).resolve(), store
 
-    def git(self, *arguments, ok=(0,), raw=False, index=None, given=None):
-        environment = os.environ | ({"GIT_INDEX_FILE": str(index)} if index else {})
+    def git(self, *arguments, ok=(0,), raw=False, index=None, given=None, far=False):
+        """`far` is for what reaches the project on another computer. Only that reads the configuration of whoever runs the
+        workshop: their passwords, proxies and short names of addresses are there."""
+        environment = os.environ | NOBODY | ({} if far else NO_CONFIGURATION) | ({"GIT_INDEX_FILE": str(index)} if index else {})
         for name in ("GIT_DIR", "GIT_WORK_TREE", *(() if index else ("GIT_INDEX_FILE",))):
             environment.pop(name, None)
         if self.store:
             environment |= {"GIT_DIR": str(self.store), "GIT_WORK_TREE": str(self.folder)}
+        # That the project may belong to another user stands in the configuration, too. The workshop itself comes from there.
+        settings, count = NO_PROGRAMS | {"safe.directory": self.folder.as_posix()}, int(environment.get("GIT_CONFIG_COUNT") or 0)
+        for number, (name, value) in enumerate(settings.items(), count):
+            environment |= {f"GIT_CONFIG_KEY_{number}": name, f"GIT_CONFIG_VALUE_{number}": value}
+        environment["GIT_CONFIG_COUNT"] = str(count + len(settings))
         done = subprocess.run(["git", "-C", str(self.folder), *arguments], capture_output=True, env=environment,
                               **({"stdin": subprocess.DEVNULL} if given is None else {"input": given}))
         if done.returncode not in ok:
             said = (done.stderr or done.stdout).decode(errors="replace").strip()
-            raise GitError(f"git {arguments[0]}: {said[-600:]}")
+            raise GitFailed(f"git {arguments[0]}: {said[-600:]}")
         return done.stdout if raw else done.stdout.decode().strip()
 
     @classmethod
     def beside(cls, project, folder, branch, base, without=()):
         """The worktree in this folder. It is made anew only if there is none, and then without the files of the
-        folders in `without`: git knows of them, but they take neither time nor room."""
+        folders in `without`: git knows of them, but they take neither time nor room. `branch` is a new one, or None."""
         folder = Path(folder)
         if not (folder / ".git").exists():
             project.git("worktree", "prune")
             folder.parent.mkdir(parents=True, exist_ok=True)
-            project.git("worktree", "add", *(["--no-checkout"] if without else []), "-b", branch, str(folder), base)
+            project.git("worktree", "add", *(["--no-checkout"] if without else []), *(["-b", branch] if branch else ["--detach"]), str(folder), base)
         store = Path((folder / ".git").read_text().strip().removeprefix("gitdir: ")).resolve()
         shared = Path(project.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
         if store.parent != shared / "worktrees":
@@ -55,6 +72,31 @@ class Checkout:
                 checkout.git("update-index", "--skip-worktree", "-z", "--stdin", given="\0".join(left_out).encode())
             checkout.git("checkout-index", "--all", "--quiet")
         return checkout
+
+    def take_along(self, home):
+        """Once the folder of the workshop was moved, git takes the checkouts in it for gone, and forgets all of them as soon as
+        one room is closed. So it is told where they are now. One that is still where git knows it to be is left alone."""
+        worktrees, moved = Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve() / "worktrees", []
+        for link in (link for folders in ("*", "rooms/*/*", "isolated/*/checkout") for link in sorted(Path(home).glob(f"{folders}/.git"))):
+            try:
+                store = Path(link.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")).resolve()
+                if store.parent == worktrees and not (store / (store / "gitdir").read_text(encoding="utf-8").strip()).exists():
+                    moved.append(str(link.parent))
+            except (OSError, ValueError):
+                pass  # Whoever opens it says what is wrong with it.
+        if moved:
+            self.git("worktree", "repair", *moved)
+
+    def new_branch(self, name, commit):
+        """A branch that nobody has yet, with this name or a number behind it: two rooms may ask in the same second."""
+        for number in itertools.count(1):
+            branch = name if number == 1 else f"{name}-{number}"
+            try:
+                self.git("branch", "--no-track", branch, commit)
+                return branch
+            except GitError:
+                if not self.git("branch", "--list", branch):
+                    raise
 
     @property
     def head(self):
@@ -125,16 +167,10 @@ class Checkout:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
 
-    @functools.cached_property
-    def _who(self):
-        return () if self.git("config", "user.email", ok=(0, 1)) else NOBODY
-
-    def commit(self, paths, message, hooks=False):
+    def commit(self, paths, message):
         """Commit these paths and nothing else that lies changed in the folder."""
-        # Hooks are for what somebody is going to see. They run in `keep`.
-        quick = () if hooks else ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
         self.git("add", "--all", "--", *paths)
-        self.git(*self._who, *quick, "commit", "--quiet", "--message", message, "--only", "--", *paths)
+        self.git("commit", "--quiet", "--message", message, "--only", "--", *paths)
         return self.head
 
     def with_change(self, commit, back=False):
@@ -160,6 +196,6 @@ class Checkout:
 
     def repository(self):
         """"owner/name" on GitHub, or None."""
-        address = self.git("remote", "get-url", "origin", ok=(0, 2, 128))
+        address = self.git("remote", "get-url", "origin", ok=(0, 2, 128), far=True)
         found = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?$", address)
         return found[1] if found else None
