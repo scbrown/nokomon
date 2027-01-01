@@ -96,6 +96,9 @@ class ReplayLauncherFailures(unittest.TestCase):
             with self.subTest(words=words):
                 self.assert_refused(*words, says=USAGE)
 
+    def test_the_replay_itself_says_the_same_usage(self):
+        self.assertIn(f'print("{USAGE}")', (ROOT / "tools/replay/replay.gd").read_text(encoding="utf-8"))
+
     def test_window_and_check_only_together_are_refused(self):
         shutil.rmtree(self.imported)
         for words in (["report.json", "--window", "--check-only"], ["--check-only", "report.json", "out", "--window"]):
