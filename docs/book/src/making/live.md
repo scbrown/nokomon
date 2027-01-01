@@ -63,7 +63,7 @@ finished builds, on Linux, in the browser and at the size of a phone, and looks 
 
 A desktop build can be told the name of its workshop instead of an address. Then it looks for it when it starts, and asks:
 
-![A frame above the game: Workshop found. Connect? A workshop can change this game while you play. Connect only to one that you know. No. Yes, Attic, workshop.example.home](../../../../design/verification/live/workshop-found.png)
+![A frame above the game: Workshop found. Connect? A workshop can change this game while you play. Connect only to one that you know. No. Yes, Attic, workshop.example.home. No, do not ask again](../../../../design/verification/live/workshop-found.png)
 
 - The name is the one in the certificate of the workshop: `add_to_build.py FOLDER workshop.example.home`. **Only a workshop with exactly
   this name is offered.** Without a name the game does not look at all.
@@ -71,10 +71,18 @@ A desktop build can be told the name of its workshop instead of an address. Then
   shown and the game goes on as always.
 - **The player says yes first, at every start.** "No" is what is chosen at the beginning, and for the first 0.7 seconds no key counts, because
   somebody may be pressing keys already. Keys, gamepad, mouse and touch work as in the menus.
+- **"No, do not ask again" is a no for good.** From then on the game does not look at all, so nothing goes over the network. It is kept for this
+  device and for this one name: a game that was told another name asks. The way back is one line in the start menu, under Settings:
+  "Find the Workshop: Off". Turned on, the game looks at once, and at every start again. Only a game that was told a name has this line.
+- After a yes the game says so if nobody is there within ten seconds and it goes on trying. If the workshop asks for its code, or the game has to
+  begin anew, it has stopped trying, and says only that.
 - When several with this name answer, for example at two ports, all are in the list, four at most.
 - A build that was given an address never looks, and a page never does: a browser cannot. The public game has nothing of it.
 
-`tools/live/game/live_finder.gd` does all of it, and hands nothing but an address to the link.
+![The settings in the start menu: Sound, Packs, Shaking and Flashes: On, Credits, Find the Workshop: Off, Back](../../../../design/verification/live/workshop-settings.png)
+
+`tools/live/game/live_finder.gd` does all of it, the line in the settings included, and hands nothing but an address to the link. The choice stands
+in `live.cfg`, beside the other settings of this device.
 
 ### What the computer of the workshop announces
 

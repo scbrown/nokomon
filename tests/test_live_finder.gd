@@ -14,6 +14,9 @@ const WAIT_MSEC := 15_000
 const ATTIC := {"name": "Attic", "host": "attic.example.home", "port": 443}
 ## Another one on the same computer.
 const BARN := {"name": "Barn 2", "host": "attic.example.home", "port": 8443}
+const NEVER := "No, do not ask again"
+## The way back from there, in the settings.
+const LINE: StringName = Finder.Switch.LINE
 ## Nothing is wrong with its announcement, and it could have a good certificate for its name. It is only not ours.
 const STRANGER := {"name": "Attic", "host": "attic.example.com", "port": 443}
 
@@ -50,6 +53,10 @@ func _run() -> void:
 	await _check_stranger()
 	await _check_no()
 	await _check_yes()
+	await _check_stopped_for_good()
+	await _check_never()
+	await _check_way_back()
+	await _check_room()
 	await _check_two()
 	await _check_outside()
 	await _check_certificate()
@@ -154,9 +161,17 @@ func _check_addresses() -> void:
 func _check_given_address() -> void:
 	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:1/live")
 	await _begin()
+	await _expect_no_line("a game that was given an address")
 	_expect(_finder() == null and _link.address == "ws://127.0.0.1:1/live", "a game that was given an address does not look")
 	await _end()
 	ProjectSettings.set_setting("live/address", "")
+
+
+func _expect_no_line(which: String) -> void:
+	var list: MenuList = (await _open_settings())._list
+	_expect(list._buttons.keys() == [MenuList.SOUND, StartMenu.PACKS, MenuList.SHAKING, StartMenu.CREDITS, StartMenu.BACK], "%s has no line in the settings: %s" % [which, list._buttons.keys()])
+	change_scene_to_file("res://src/main/main.tscn")
+	await _settle()
 
 
 func _check_no_name() -> void:
@@ -165,6 +180,7 @@ func _check_no_name() -> void:
 	_expect(_finder() == null, "a game that was told no name does not look")
 	await create_timer(0.3, true, false, true).timeout
 	_expect(_network.get_available_packet_count() == 0 and _link.address.is_empty(), "and asks nobody")
+	await _expect_no_line("a game that was told no name")
 	await _end()
 	# As it stands in a certificate, in whatever letters.
 	ProjectSettings.set_setting("live/host", "Attic.example.home")
@@ -215,7 +231,7 @@ func _check_stranger() -> void:
 	for workshop: Dictionary in strangers + [ATTIC]:
 		_network.put_packet(id + _answer([workshop]).slice(2))
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home"], "strangers do not hide ours: %s" % [_words(question)])
+	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home", NEVER], "strangers do not hide ours: %s" % [_words(question)])
 	await _wait_until_it_hears(question)
 	await _press(KEY_ESCAPE)
 	await _end()
@@ -225,7 +241,7 @@ func _check_no() -> void:
 	await _begin()
 	await _tell([ATTIC])
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home"], "the question: %s" % [_words(question)])
+	_expect(_words(question) == ["Workshop found. Connect?", "No", "Yes, Attic\nattic.example.home", NEVER], "the question: %s" % [_words(question)])
 	_expect(_link.address.is_empty(), "nothing happens before a yes")
 	# Somebody was pressing keys already.
 	await create_timer(0.2, true, false, true).timeout
@@ -268,6 +284,191 @@ func _check_yes() -> void:
 	await _end()
 
 
+## After a yes the workshop can close the door for good. Then the game does not go on trying, and does not say so.
+func _check_stopped_for_good() -> void:
+	# The code is missing: the panel asks for it, and that stays what the player reads.
+	await _say_yes()
+	_link._on_closed(4001, "wrong code")
+	await _wait_until_it_has_ended()
+	_expect(_link._asks_for_code and "asks for its code" in _link.panel._toast_words.text, "the workshop wants a code: %s" % _link.panel._toast_words.text)
+	await _end()
+
+	# The chat is open already.
+	await _say_yes()
+	_link.panel.open(false)
+	_link._on_closed(4001, "wrong code")
+	await _wait_until_it_has_ended()
+	_expect(_notes() == ["Which code does the workshop show? Type it here."], "nor in the open chat: %s" % [_notes()])
+	await _end()
+
+	# The code is that of another player.
+	await _say_yes()
+	var begun: Array[int] = []
+	_link.begin_anew = func(player: int) -> void: begun.append(player)
+	_link._on_closed(4002, "2")
+	await _wait_until_it_has_ended()
+	_expect(begun == [2] and _link.panel._toast_words.text.is_empty() and _notes() == ["One moment, the game begins anew."], "the game begins anew: %s" % [_notes()])
+	await _end()
+
+	# These do go on trying: the line was cut, and the player has typed the code but nobody is there any more.
+	await _say_yes()
+	_link._on_closed(1006)
+	await _wait_until_it_has_ended()
+	_expect("goes on trying" in _link.panel._toast_words.text, "a line that was cut is tried again")
+	await _end()
+	await _say_yes()
+	_link._on_closed(4001, "wrong code")
+	_link.use_code("4711")
+	await _wait_until_it_has_ended()
+	_expect("goes on trying" in _link.panel._toast_words.text, "with a new code it is tried again")
+	await _end()
+
+
+func _check_never() -> void:
+	await _begin()
+	await _tell([ATTIC, BARN])
+	var question := await _wait_for_question()
+	_expect(question._list.selected_option() == &"no", "the plain no is chosen at first")
+	await _wait_until_it_hears(question)
+	await _press(KEY_UP)
+	await _press(KEY_ENTER)
+	_expect(_question() == null and _link.address.is_empty(), "no for good is a no")
+	_expect("Settings" in _link.panel._toast_words.text, "the player hears where the way back is: %s" % _link.panel._toast_words.text)
+	await _end()
+
+	await _expect_silence("the next start")
+	# It counts for this name alone, in whatever letters.
+	ProjectSettings.set_setting("live/host", "ATTIC.EXAMPLE.HOME")
+	await _expect_silence("the same name in large letters")
+	ProjectSettings.set_setting("live/host", "barn.example.home")
+	await _begin()
+	_expect(not (await _asked()).is_empty(), "a game with another name looks for it")
+	await _end()
+	ProjectSettings.set_setting("live/host", ATTIC.host)
+
+	# Whatever else is remembered is still there, and nonsense in the file counts as never asked.
+	await _begin()
+	_link.keep("code", "4711")
+	await _end()
+	await _expect_silence("another thing is kept beside it")
+	_expect(_link_kept("code") == "4711", "and that one is there, too")
+	for nonsense: Variant in ["attic.example.home", 7, {"attic.example.home": true}, [7, null]]:
+		_keep(Finder.Switch.KEPT, nonsense)
+		await _begin()
+		_expect(not (await _asked()).is_empty(), "nonsense in the file: %s" % [nonsense])
+		await _end()
+	_keep(Finder.Switch.KEPT, [ATTIC.host])
+
+
+## One line in the settings of the start menu, in a game that was told a name, and in no other.
+func _check_way_back() -> void:
+	await _begin()
+	var menu := await _open_settings()
+	var list: MenuList = menu._list
+	_expect(list._buttons.keys() == [MenuList.SOUND, StartMenu.PACKS, MenuList.SHAKING, StartMenu.CREDITS, LINE, StartMenu.BACK], "one line more: %s" % [list._buttons.keys()])
+	_expect(list.option_text(LINE) == "Find the Workshop: Off", "it says how it is: %s" % list.option_text(LINE))
+	# Said with a sound pack, and it has to stay readable.
+	menu._for_adults.show()
+	await process_frame
+	var frame: Rect2 = (list.get_parent().get_parent() as Control).get_global_rect()
+	_expect(not frame.intersects(menu._for_adults.get_global_rect()) and is_equal_approx(frame.size.x, StartMenu.WIDTH), "it has room: %s, %s" % [frame, menu._for_adults.get_global_rect()])
+	_expect(list.selected_option() == MenuList.SOUND, "and the first line is still the chosen one")
+	# It is there again after the other pages that the same list shows.
+	await _press(KEY_ENTER)
+	_expect(list.has_option(MenuList.SOUND_BACK) and not list.has_option(LINE), "not among the sounds")
+	await _press(KEY_ESCAPE)
+	_expect(list.has_option(LINE) and list._buttons.size() == 6, "once only after the sounds")
+	menu._on_picked(StartMenu.PACKS)
+	await process_frame
+	_expect(not list.has_option(LINE), "not among the packs")
+	await _press(KEY_ESCAPE)
+	_expect(list.has_option(LINE) and list.selected_option() == StartMenu.PACKS, "and the player is where they were")
+
+	list.focus(LINE)
+	_network_is_empty()
+	await _press(KEY_ENTER)
+	_expect(list.option_text(LINE) == "Find the Workshop: On" and list.selected_option() == LINE, "the way back")
+	await _tell([ATTIC])
+	var question := await _wait_for_question()
+	_expect(_words(question)[0] == "Workshop found. Connect?" and _link.address.is_empty(), "it looks at once, and asks")
+	await _wait_until_it_hears(question)
+	await _press(KEY_ENTER)
+	_expect(_question() == null and list.selected_option() == LINE, "and then the player is back at the line")
+	await _press(KEY_ESCAPE)
+	_expect(not list.has_option(LINE) and list.has_option(StartMenu.NEW_GAME), "not on the first page")
+	await _end()
+
+	await _begin()
+	_expect(not (await _asked()).is_empty(), "it looks at the next start, too")
+	# The player says so before anybody has answered.
+	menu = await _open_settings()
+	(menu._list._buttons[LINE] as Button).pressed.emit()
+	await process_frame
+	_expect(_finder() == null and menu._list.option_text(LINE) == "Find the Workshop: Off", "and off in the middle of it")
+	await _end()
+	await _expect_silence("off in the settings")
+	_keep(Finder.Switch.KEPT, [])
+
+	# Connected already: nobody is looked for.
+	await _begin()
+	await _asked()
+	_link.address = "wss://attic.example.home/live"
+	menu = await _open_settings()
+	for time in 2:
+		(menu._list._buttons[LINE] as Button).pressed.emit()
+	await process_frame
+	_expect(_finder() == null and menu._list.option_text(LINE) == "Find the Workshop: On", "it does not look while it has a workshop")
+	await _end()
+	change_scene_to_file("res://src/main/main.tscn")
+	await _settle()
+
+
+## The most that are ever offered, in the lowest window there is.
+func _check_room() -> void:
+	await _begin()
+	var most: Array[Dictionary] = []
+	for index in Finder.MOST_WORKSHOPS:
+		most.append(ATTIC.merged({"port": 443 + index}, true))
+	var question := Finder.Question.new(most)
+	_link.panel.add_child(question)
+	for frame in 5:
+		await process_frame
+	var frame: Rect2 = question._frame.get_global_rect()
+	_expect(root.get_visible_rect().encloses(frame), "all of it is in the window: %s in %s" % [frame, root.get_visible_rect()])
+	question._end(Finder.Question.NO)
+	await _end()
+
+
+func _expect_silence(when: String) -> void:
+	await _begin()
+	_expect(_finder() == null, "%s: no search" % when)
+	await create_timer(0.3, true, false, true).timeout
+	_expect(_network.get_available_packet_count() == 0 and _question() == null and _link.address.is_empty(), "%s: no question" % when)
+	await _end()
+
+
+## A yes, for a workshop that the link then goes to.
+func _say_yes() -> void:
+	await _begin()
+	_finder().resolve = func(_host: String) -> PackedStringArray: return PackedStringArray(["fd00::5"])
+	_finder().patience = 0.2
+	await _tell([ATTIC])
+	var question := await _wait_for_question()
+	await _wait_until_it_hears(question)
+	await _press(KEY_DOWN)
+	await _press(KEY_ENTER)
+	_expect(not _link.address.is_empty(), "the link has an address")
+
+
+func _wait_until_it_has_ended() -> void:
+	while _finder() != null:
+		await process_frame
+
+
+func _notes() -> Array:
+	return _link.panel._lines.get_children().map(func(line: Label) -> String: return line.text)
+
+
 func _check_two() -> void:
 	await _begin()
 	_finder().resolve = func(_host: String) -> PackedStringArray: return PackedStringArray(["fd00::7", "fd00::8"])
@@ -276,7 +477,7 @@ func _check_two() -> void:
 	for workshop: Dictionary in [ATTIC, BARN, ATTIC]:
 		_network.put_packet(id + _answer([workshop]).slice(2))
 	var question := await _wait_for_question()
-	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", "Attic\nattic.example.home", "Barn 2\nattic.example.home"], "both can be chosen: %s" % [_words(question)])
+	_expect(_words(question) == ["2 workshops found. Connect to one?", "No", "Attic\nattic.example.home", "Barn 2\nattic.example.home", NEVER], "both can be chosen: %s" % [_words(question)])
 	await _wait_until_it_hears(question)
 	await _tap(Vector2(4, 4))
 	_expect(_question() != null, "a finger beside it does nothing")
@@ -394,8 +595,7 @@ func _read(bytes: PackedByteArray) -> Array:
 
 ## The link as in a build. It does not run by itself, so that it never looks up a made-up name.
 func _begin() -> void:
-	while _network.get_available_packet_count() > 0:
-		_network.get_packet()
+	_network_is_empty()
 	_link = (load(LINK) as GDScript).new()
 	root.add_child(_link)
 	_link.set_process(false)
@@ -408,11 +608,48 @@ func _end() -> void:
 	await process_frame
 
 
+## Wherever in the link it is.
 func _finder() -> Node:
-	for child in _link.get_children():
+	for child in _link.find_children("*", "", true, false):
 		if child.get_script() == Finder and not child.is_queued_for_deletion():
 			return child
 	return null
+
+
+func _settle() -> void:
+	while current_scene == null or not current_scene.is_node_ready():
+		await process_frame
+	await process_frame
+
+
+## The start menu, on the page with the settings. Its save is none of the player's.
+func _open_settings() -> StartMenu:
+	var menu: StartMenu = load("res://src/ui/start/start_menu.tscn").instantiate()
+	menu.store = SaveStore.new("user://live_finder_test/save.json")
+	change_scene_to_node(menu)
+	await _settle()
+	menu._on_picked(StartMenu.SETTINGS)
+	await process_frame
+	return menu
+
+
+func _network_is_empty() -> void:
+	while _network.get_available_packet_count() > 0:
+		_network.get_packet()
+
+
+## What stands in the file, without a link.
+func _link_kept(what: String) -> Variant:
+	var file := ConfigFile.new()
+	file.load("user://live.cfg")
+	return file.get_value("live", what, null)
+
+
+func _keep(what: String, value: Variant) -> void:
+	var file := ConfigFile.new()
+	file.load("user://live.cfg")
+	file.set_value("live", what, value)
+	file.save("user://live.cfg")
 
 
 func _question() -> CanvasLayer:

@@ -8,6 +8,11 @@ extends Node
 ## is short, plain, in the house and for the one name that add_to_build.py has given to this game.
 ## The connection is always encrypted, with a certificate for that name, so a stranger who announces
 ## it gets nothing. A workshop can change code, so "No" is what is chosen at first.
+##
+## The player can also say no for good. Switch keeps that, and has the way back.
+
+## "No, do not ask again".
+signal refused
 
 const SERVICE := "_nokomon-live._tcp.local"
 ## The version of the announcement.
@@ -110,12 +115,15 @@ class Packet:
 ## "Workshop found. Connect?", above everything else. Keys, gamepad, mouse and touch work as in
 ## the menus of the game, and the game hears nothing meanwhile.
 class Question extends CanvasLayer:
-	## Which of them, or NO.
+	## Which of them, or NO, or NEVER.
 	signal answered(index: int)
 
 	const NO := -1
-	const WIDTH := 660.0
+	const NEVER := -2
+	const WIDTH := 700.0
 	const EDGE := 12.0
+	## Close enough that even the most workshops, and both ways to say no, stand in a wide window.
+	const ROW_GAP := 5
 	## Whoever was pressing keys in the start menu has not read the question yet.
 	const DEAF_MSEC := 700
 
@@ -172,14 +180,18 @@ class Question extends CanvasLayer:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			column.add_child(label)
 		column.add_child(_list)
+		_list.add_theme_constant_override("separation", ROW_GAP)
 		# The first one is also what MenuList takes when something else has the focus.
 		var options: Dictionary[StringName, String] = {&"no": "No"}
 		for index in _found.size():
 			options[StringName(str(index))] = "%s%s\n%s" % ["Yes, " if is_one else "", _found[index].name, _found[index].host]
+		options[&"never"] = "No, do not ask again"
 		_list.show_options(options)
 		for button: Button in _list.get_children():
 			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_list.picked.connect(func(id: StringName) -> void: _end(NO if id == &"no" else String(id).to_int()))
+		_list.picked.connect(func(id: StringName) -> void:
+			_end({&"no": NO, &"never": NEVER}.get(id, String(id).to_int()))
+		)
 		_list.cancelled.connect(_end.bind(NO))
 
 	func _end(index: int) -> void:
@@ -190,6 +202,85 @@ class Question extends CanvasLayer:
 		if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
 			_focus_before.grab_focus()
 		answered.emit(index)
+
+
+## Whether this game looks for its workshop at all. That is kept for this device and for this one
+## name, and stands as one line in the settings of the start menu. Only a game that was told a name
+## has it, and the game itself knows nothing of the line.
+class Switch extends Node:
+	const LINE := &"look_for_workshop"
+	## The names that nobody is to be asked about.
+	const KEPT := "do_not_look_for"
+
+	var _link: Node
+	var _host: String
+	var _is_on: bool
+	var _finder: Node
+
+	func _init(link: Node, host: String) -> void:
+		_link = link
+		_host = host
+		_is_on = not host in _refused()
+
+	func _ready() -> void:
+		if _is_on:
+			_look()
+
+	## The menu makes its lines anew for each page, so this one is added again each time.
+	func _process(_delta: float) -> void:
+		var menu := get_tree().current_scene as StartMenu
+		if menu == null or not menu.is_node_ready():
+			return
+		var list: MenuList = menu._list
+		if list.has_option(StartMenu.CREDITS) and not list.has_option(LINE):
+			_add_line(list)
+
+	func _add_line(list: MenuList) -> void:
+		var options: Dictionary[StringName, String] = {}
+		for id: StringName in list._buttons:
+			if id == StartMenu.BACK:
+				options[LINE] = _words()
+			options[id] = list.option_text(id)
+		list.show_options(options, list.selected_option())
+		if not list.picked.is_connected(_on_picked):
+			list.picked.connect(_on_picked.bind(list))
+
+	func _words() -> String:
+		return "Find the Workshop: %s" % ("On" if _is_on else "Off")
+
+	func _on_picked(id: StringName, list: MenuList) -> void:
+		if id == LINE:
+			_turn(not _is_on)
+			list._buttons[LINE].text = _words()
+
+	func _turn(on: bool) -> void:
+		_is_on = on
+		var names := _refused()
+		names.erase(_host)
+		if not on:
+			names.append(_host)
+		_link.keep(KEPT, names)
+		if is_instance_valid(_finder):
+			_finder.queue_free()
+		if on:
+			_look()
+
+	func _look() -> void:
+		if not _link.address.is_empty():
+			return
+		_finder = load(_link.here("live_finder.gd")).new()
+		_finder.link = _link
+		_finder.host = _host
+		_finder.refused.connect(_on_refused)
+		add_child(_finder)
+
+	func _on_refused() -> void:
+		_turn(false)
+		_link.panel._tell_here("The game does not ask again. In the start menu, under Settings, you can change that.")
+
+	func _refused() -> Array:
+		var names: Variant = _link.kept(KEPT, [])
+		return names if names is Array else []
 
 
 func _ready() -> void:
@@ -360,7 +451,9 @@ func _may_ask() -> bool:
 
 
 func _on_answered(index: int) -> void:
-	if index != Question.NO:
+	if index == Question.NEVER:
+		refused.emit()
+	elif index != Question.NO:
 		await _connect_to(found[index])
 	queue_free()
 
@@ -374,7 +467,8 @@ func _connect_to(workshop: Dictionary) -> void:
 		return
 	link.address = address_of(workshop)
 	await get_tree().create_timer(patience, true, false, true).timeout
-	if not link.is_linked:
+	# If it wants a code, or the game begins anew, the link has stopped and the player has heard why.
+	if link.is_trying() and not link.is_linked:
 		link.panel._tell_here("The workshop does not answer. The game goes on trying.")
 
 

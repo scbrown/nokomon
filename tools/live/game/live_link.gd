@@ -143,10 +143,8 @@ func _ready() -> void:
 	# Only a game that was told the name of its workshop looks for it. On a page the workshop is the server of the page.
 	var host := _setting("host").to_lower()
 	if address.is_empty() and not host.is_empty() and not OS.has_feature("web") and not _private_entry():
-		var finder: Node = load(here("live_finder.gd")).new()
-		finder.link = self
-		finder.host = host
-		add_child(finder)
+		var finder: Variant = load(here("live_finder.gd"))
+		add_child(finder.Switch.new(self, host))
 
 
 func _exit_tree() -> void:
@@ -199,10 +197,16 @@ func use_code(typed: String) -> void:
 	_pause = 0.0
 
 
+## Whether it has a workshop, or goes on trying to reach one. Not while it waits for a code, and not
+## when there is no way back.
+func is_trying() -> bool:
+	return not address.is_empty() and not _asks_for_code
+
+
 func _process(delta: float) -> void:
 	scripts.watch()
 	_tell_trouble()
-	if address.is_empty() or _asks_for_code:
+	if not is_trying():
 		return
 	if _socket == null:
 		_pause -= delta
