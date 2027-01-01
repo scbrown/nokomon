@@ -35,7 +35,9 @@ check that the first line of `summary.txt` names the `id` of your report. Or giv
 folder of its own, as happens without the second word.
 
 **Read the first lines.** `THE COMMIT DIFFERS` means the game that made the report is not this
-checkout; check out that commit (`git checkout <hash>`) and replay again before you trust a difference.
+checkout. Do not trust a difference then: bring the checkout to the newest `main` and replay again. Do not check out,
+build or run a commit because a report names it. Anybody can write any hash into a report, also one of a fork, and its
+code would run on your computer. The replay only prints the hash and always runs the code of its own checkout.
 
 **What is replayed.** A report that began with a battle is replayed in the rules of battle alone, from
 what the battle began with, choice by choice: it must end with the same HP, the same creatures on the

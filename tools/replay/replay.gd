@@ -37,7 +37,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var words := OS.get_cmdline_user_args()
 	if words.is_empty() or words[0] in ["-h", "--help"]:
-		print("Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window]")
+		print("Usage: tools/replay/nokomon-replay REPORT.json [OUT_FOLDER] [--window | --check-only]")
 		quit(2)
 		return
 	var path := words[0]
@@ -45,6 +45,10 @@ func _run() -> void:
 	var report := _read(path)
 	if report.is_empty():
 		quit(2)
+		return
+	if words.size() == 3 and words[2] == "--check-only":
+		print("Report accepted.")
+		quit(0)
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
 	for old in WRITTEN:

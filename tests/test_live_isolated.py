@@ -5,6 +5,7 @@ With the small project of tests/live/stand_ins.py, whose game is a program of it
 tests/tools/live_rooms.py does the same with the finished Linux build.
 """
 import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ from test_live_workshop import DOOR, PUDDLE, WorkshopCase  # noqa: E402
 import commands  # noqa: E402
 import isolated  # noqa: E402
 import pixels  # noqa: E402
+import private_paths  # noqa: E402
 import unseen  # noqa: E402
 import workshop  # noqa: E402
 
@@ -103,6 +105,65 @@ class RoomsCase(WorkshopCase):
 
 
 class ClosedToEachOther(RoomsCase):
+    def test_reports_stay_in_the_room_that_sent_them(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", True))
+        room = self.room
+        game = workshop.Game(mock.Mock())
+        game.room, game.number = room, 1
+        room.games[1] = game
+        self.addCleanup(room.games.pop, 1)
+        other = self.server.house._open("other")
+        text = json.dumps({"words": "/undo", "room": "other"})
+
+        def engine(godot, file, folder, *, check=False):
+            if check:
+                return file.read_text() == text
+            self.assertEqual(file.read_text(), text)
+            self.assertEqual(folder.parent, self.rooms.folder)
+            self.assertNotIn(folder.name, self.rooms.rooms)
+            self.assertIn(file, self.rooms.replays)
+            self.assertEqual(len(self.rooms.line.taken), 1)
+            (folder / "results").mkdir()
+            (folder / "results/summary.txt").write_text("replayed")
+            return True
+
+        def submit(data, receipt):
+            room.hear(game, {"report": data, "receipt": 7})
+            self.assertEqual(json.loads(game.line.send.call_args.args[0]), {"receipt": receipt})
+
+        with mock.patch.object(workshop.reports, "run", side_effect=engine) as run:
+            submit({}, -7)
+            submit("é" * (1024 * 1024 + 1), -7)
+            run.assert_not_called()
+            submit("{", -7)
+            with mock.patch.object(room.wishes, "_write", side_effect=OSError):
+                submit(text, -7)
+            self.assertFalse(list(room.home.rglob("report.json")))
+            self.assertFalse(room.said)
+            submit(text, 7)
+            self.assertIsNone(self.do("listen", room=other.name, wait=0).data["said"])
+            heard = self.do("listen", room=room.name, wait=0).data
+            self.assertEqual(heard["said"], "a report")
+            self.assertNotIn("/undo", str(heard))
+            file = Path(heard["report"])
+            self.assertEqual(file.read_text(), text)
+            self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("/undo", room.wishes._list.read_text())
+            self.assertEqual(room._from_chat("replay 1", game), ("/replay is for agents", False))
+            self.refused("no such report", "replay", room=other.name, report=heard["wish"])
+            with mock.patch.object(isolated, "MOST_ROOMS", 0):
+                self.refused("close a room", "replay", room=room.name, report=heard["wish"])
+            result = self.do("replay", room=room.name, report=heard["wish"])
+            self.assertEqual((Path(result.data["results"]) / "summary.txt").read_text(), "replayed")
+            self.assertFalse(self.rooms.rooms)
+            self.assertFalse(self.rooms.line.taken)
+            run.side_effect = subprocess.TimeoutExpired("replay", 100)
+            self.refused("could not be replayed", "replay", room=room.name, report=heard["wish"])
+            self.assertFalse(self.rooms.replays)
+            self.assertFalse(self.rooms.line.taken)
+            self.assertFalse(list(self.rooms.folder.iterdir()))
+            self.assertEqual(file.read_text(), text)
+
     def test_transfer_stays_in_one_room(self):
         one, two = self.opened(2)
         self.assertTrue(self.ask(one, "put", file=PUDDLE, text="mine")["ok"])
@@ -316,6 +377,143 @@ class OpenAndClose(RoomsCase):
         two, = self.opened(no_game=True)
         self.do("undo", room=two.name)
         self.assertEqual([change["state"] for change in self.room.changes], ["open", "undone"])
+
+
+class ABranchOfOnesOwn(RoomsCase):
+    """A person may go to another branch in a room, and it stays a room of ours."""
+
+    reports = False
+    WAYS = {"a new branch": ("switch", "--quiet", "-c", "my-idea"), "no branch": ("switch", "--quiet", "--detach"),
+            "another name": ("branch", "-m", "my-idea")}
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", self.reports))
+        super().setUp()
+
+    def branches(self):
+        return git(self.project, "branch", "--list", "--format=%(refname:short)").split("\n")
+
+    def go_elsewhere(self, room, way):
+        """A change of the workshop, then a person goes to another branch, commits there by hand, and leaves something half done."""
+        self.do("set", file="puddle", property="attack", value="14", room=room.name)
+        folder = room.checkout.folder
+        git(folder, *self.WAYS[way])
+        (folder / "mine.txt").write_text("committed by hand\n")
+        git(folder, "add", "mine.txt")
+        git(folder, "commit", "--quiet", "--message", "mine")
+        (folder / "half.txt").write_text("not finished\n")
+        return git(folder, "rev-parse", "HEAD")
+
+    def close_both(self, one, two):
+        closed = self.do("close", rooms=f"{one.name} {two.name}").data
+        self.assertEqual(closed["closed"], [one.name, two.name])
+        self.assertEqual((self.rooms.rooms, one.home.exists(), two.home.exists()), ({}, False, False))
+        self.assertNotIn("isolated", git(self.project, "worktree", "list"))
+        return closed.get("left", {})
+
+    def test_both_rooms_close(self):
+        before = self.branches()
+        for way in self.WAYS:
+            with self.subTest(way=way):
+                one, two = self.opened(2, no_game=True)
+                mine = self.go_elsewhere(one, way)
+                left = self.close_both(one, two)
+                self.assertEqual(list(left), [one.name])
+                text = Path(left[one.name]).read_text()
+                self.assertTrue("attack = 14" in text and "not finished" in text)
+                if way == "no branch":
+                    self.assertEqual(self.branches(), before)
+                else:
+                    self.assertEqual(set(self.branches()) ^ set(before), {"my-idea"}, "the branch of the person stays")
+                    self.assertEqual(git(self.project, "rev-parse", "my-idea"), mine)
+                    git(self.project, "branch", "-D", "my-idea")
+
+    def test_it_is_there_after_a_new_start(self):
+        for way in self.WAYS:
+            with self.subTest(way=way):
+                one, two = self.opened(2, no_game=True)
+                mine = self.go_elsewhere(one, way)
+                self.begin_again()
+                self.assertEqual(list(self.rooms.rooms), [one.name, two.name])
+                again = self.rooms.rooms[one.name]
+                self.assertEqual((again.checkout.head, (again.checkout.folder / "half.txt").read_text()), (mine, "not finished\n"))
+                self.assertEqual(self.ask(again, "changes")["changes"][0]["number"], 1)
+                self.assertIn("not finished", Path(self.close_both(again, self.rooms.rooms[two.name])[one.name]).read_text())
+                if way != "no branch":
+                    self.assertEqual(git(self.project, "rev-parse", "my-idea"), mine)
+                    git(self.project, "branch", "-D", "my-idea")
+
+    @unittest.skipUnless(os.name == "posix" and os.getuid(), "a folder in which its owner may not write")
+    def test_what_cannot_be_removed_keeps_no_other_room_open(self):
+        one, two = self.opened(2, no_game=True)
+        stuck = one.checkout.folder / "stuck"
+        stuck.mkdir()
+        (stuck / "file").write_text("here\n")
+        stuck.chmod(0o500)
+        self.addCleanup(stuck.chmod, 0o700)
+        self.assertEqual(self.do("close", rooms=f"{one.name} {two.name}").data["closed"], [one.name, two.name])
+        self.assertFalse(two.home.exists())
+        self.assertNotIn("isolated", git(self.project, "worktree", "list"))
+
+    # --- A folder that is no room of ours ---
+
+    def strange(self):
+        """A worktree that a person made, with something in it that is nowhere else."""
+        folder = self.work / "strange"
+        git(self.project, "worktree", "add", "--quiet", "--detach", str(folder))
+        (folder / "only-here.txt").write_text("only here\n")
+        return folder
+
+    def leads_elsewhere(self):
+        """After a new start the first of three rooms leads to the worktree of a person, and then to that of the second."""
+        one, two, _ = self.opened(3, no_game=True)
+        strange, link = self.strange(), one.checkout.folder / ".git"
+        for other in (strange, two.checkout.folder):
+            link.write_text((other / ".git").read_text())
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as said:
+                self.begin_again()
+            yield said.getvalue()
+            self.assertEqual((strange / "only-here.txt").read_text(), "only here\n")
+            self.assertTrue((two.checkout.folder / PUDDLE).is_file())
+            self.assertIn(str(strange), git(self.project, "worktree", "list"))
+
+    def test_a_room_that_leads_to_another_worktree(self):
+        # As it always was: it opens, and if it is closed only its own folder goes.
+        for _ in self.leads_elsewhere():
+            self.assertEqual(list(self.rooms.rooms), ["try-1", "try-2", "try-3"])
+        self.do("close", rooms="try-1")
+        self.assertFalse((self.rooms.folder / "try-1").exists())
+        self.assertTrue((self.rooms.folder / "try-2/checkout" / PUDDLE).is_file())
+
+
+class ABranchOfOnesOwnWithReports(ABranchOfOnesOwn):
+    """With the switch on. What a room holds that was not made for it is left alone."""
+
+    reports = True
+
+    def test_a_room_that_leads_to_another_worktree(self):
+        for said in self.leads_elsewhere():
+            self.assertEqual(list(self.rooms.rooms), ["try-2", "try-3"], "the others can be used all the same")
+            self.assertIn("the room try-1 cannot be opened: its folder does not hold the checkout that was made for it", said)
+            self.assertTrue((self.rooms.folder / "try-1/checkout/.git").is_file(), "nothing in it is touched")
+        self.assertEqual(self.do("close", rooms="try-2 try-3").data["closed"], ["try-2", "try-3"])
+
+    def test_a_room_that_lost_its_link_closes(self):
+        one, two = self.opened(2, no_game=True)
+        self.go_elsewhere(one, "a new branch")
+        (one.checkout.folder / ".git").unlink()
+        self.assertEqual(list(self.close_both(one, two)), [one.name])
+
+    def test_another_worktree_in_the_place_of_a_room(self):
+        one, two = self.opened(2, no_game=True)
+        strange, place = self.strange(), two.checkout.folder
+        git(self.project, "worktree", "remove", "--force", str(place))
+        git(self.project, "worktree", "move", str(strange), str(place))
+        self.refused("try-2: its folder does not hold the checkout", "close", rooms=f"{one.name} {two.name}")
+        self.assertEqual((list(self.rooms.rooms), one.home.exists()), ([one.name, two.name], True), "nothing is half done")
+        self.assertEqual((place / "only-here.txt").read_text(), "only here\n")
+        self.assertIn(str(place), git(self.project, "worktree", "list"))
+        self.assertEqual(self.do("close", rooms=one.name).data["closed"], [one.name])
 
 
 class TheLine(RoomsCase):
