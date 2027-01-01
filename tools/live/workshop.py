@@ -44,6 +44,7 @@ import isolated  # noqa: E402
 import keeping  # noqa: E402
 import packing  # noqa: E402
 import pixels  # noqa: E402
+import private_paths  # noqa: E402
 from private_paths import checked, private, private_home, separate  # noqa: E402
 import reports  # noqa: E402
 import resources  # noqa: E402
@@ -290,7 +291,7 @@ class Room:
 
     def hear(self, game, message):
         """Everything that a game says by itself."""
-        if "report" in message:
+        if "report" in message and private_paths.takes_reports:
             number = message.get("receipt")
             if type(number) is not int or not 0 < number <= 2**31:
                 return
@@ -1105,7 +1106,7 @@ class Room:
         answer = Answer(said["words"], [self.wishes.picture_of(said)], said=said["words"], wish=said["number"], at=said["at"],
                         player=said["player"], game=said["game"], room=self.name, checkout=str(self.checkout.folder), state=said["state"],
                         open_changes=[self._line(change) for change in self._open()])
-        if said.get("report"):
+        if said.get("report") and private_paths.takes_reports:
             answer.data.update(report=str(self.wishes.report_of(said)),
                                next=f"replay {said['number']} --room {self.name}")
         if said.get("promised"):
@@ -1215,7 +1216,8 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         checkout = room.checkout
         with tempfile.TemporaryDirectory(prefix="nokomon-live-") as folder:
             checkout.copy_of(["src", "project.godot"], folder)  # without what somebody is just writing
-            added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", room.base), player=player, room=page)
+            added = self.link.files(project=Path(folder), commit=checkout.git("rev-parse", "--short=8", room.base), player=player, room=page,
+                                    **({"reports": True} if private_paths.takes_reports else {}))
         if entry:
             if not all(added.get(name) for name in self.link.REQUIRED_FILES):
                 raise Refusal("incomplete private build")
@@ -1598,6 +1600,7 @@ def main():
     parser.add_argument("--no-code", action="store_true", help="let every device in that comes by way of --proxy, without a code: only where "
                         "that web server lets in nobody but the devices of the house")
     parser.add_argument("--agent-comes", action="store_true", help="somebody sees to it that an agent comes when a player speaks, so the player is told that")
+    parser.add_argument("--reports", action="store_true", help="take bug reports from the game and replay them; needs a private --home apart from --build")
     parser.add_argument("--base", default="HEAD", help="the commit that the build was made of; the checkout begins there")
     parser.add_argument("--home", type=Path, default=home_folder(), help="where the checkout, the token and the changes are")
     parser.add_argument("--pxl", default=os.environ.get("PXL") or shutil.which("pxl") or "pxl")
@@ -1608,6 +1611,7 @@ def main():
     options = parser.parse_args()
     if options.no_code and not options.proxy:
         parser.error("--no-code needs --proxy: a workshop that is open to a network by itself keeps its code")
+    private_paths.takes_reports = options.reports
     try:
         separate(options.home, options.build)
         private(options.home / "port")
@@ -1617,7 +1621,7 @@ def main():
         parser.error(f"there is no index.html in {options.build}; run scripts/build_game.sh web")
     if options.linux_build and not (options.linux_build / unseen.PROGRAM).is_file():
         parser.error(f"there is no {unseen.PROGRAM} in {options.linux_build}; run scripts/build_game.sh linux")
-    if not shutil.which("git"):
+    if options.reports and not shutil.which("git"):
         parser.error("Git is required to start the workshop. Install Git and make sure git is on PATH.")
     if not shutil.which(options.pxl):
         parser.error("Pixelsrc 0.14.1 (pxl) is not there; tools/live/README.md says where it is from")
@@ -1631,6 +1635,8 @@ def main():
                              proxy=options.proxy and str(options.proxy), no_code=options.no_code, linux_build=options.linux_build, places=options.games)
     except OSError as error:
         parser.error(f"port {options.port} cannot be used ({error.strerror}); is another workshop running?")
+    if options.reports:
+        reports.prepare_soon(room.godot, room.home)
     print(f"The game:            http://127.0.0.1:{server.server_port}/")
     print(f"Code for a device:   {server.gate.code}")
     if options.no_code:

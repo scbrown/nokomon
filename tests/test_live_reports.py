@@ -3,23 +3,33 @@ import io
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools/live"))
+sys.path[:0] = [str(ROOT / "tools/live"), str(ROOT / "tests/live")]
+from stand_ins import git  # noqa: E402
 import isolated  # noqa: E402
+import private_paths  # noqa: E402
 import reports  # noqa: E402
 import wishes  # noqa: E402
 import workshop  # noqa: E402
 
+AS_IT_COMES = private_paths.takes_reports
 
-class Reports(unittest.TestCase):
+
+class ReportsCase(unittest.TestCase):
+    """With the switch on, and with a small project in the place of this one: nothing here may touch its import."""
+
     def setUp(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", True))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
@@ -32,17 +42,39 @@ class Reports(unittest.TestCase):
         self.engine = self.root / "fake engine"
         self.file = self.home / "report.json"
         self.file.write_text("{}")
+        self.project = self.root / "project"
+        self.project.mkdir()
+        git(self.project, "init", "--quiet")
+        (self.project / ".gitignore").write_text(".godot/\n")
+        self.news()
+        self.enterContext(mock.patch.object(reports, "ROOT", self.project))
+        self.enterContext(mock.patch.object(reports, "importing", threading.Lock()))
+
+    def news(self):
+        """One more commit of the project."""
+        with open(self.project / "picture", "a") as file:
+            file.write("more\n")
+        git(self.project, "add", "--all")
+        git(self.project, "-c", "user.name=Somebody", "-c", "user.email=somebody@localhost", "commit", "--quiet", "--message", "news")
+        return git(self.project, "rev-parse", "HEAD")
+
+    def imported(self):
+        """As if an import of this commit had finished."""
+        (self.project / ".godot/imported").mkdir(parents=True, exist_ok=True)
+        reports._note().write_text(git(self.project, "rev-parse", "HEAD"))
 
     def fake(self, body):
         self.engine.write_text(f"#!{sys.executable}\nimport os, sys, subprocess, time\nfrom pathlib import Path\n" + body)
         self.engine.chmod(0o700)
 
+
+class Reports(ReportsCase):
     @unittest.skipUnless(os.name == "posix", "executable fixture")
     def test_workshop_requires_git_before_opening_reports(self):
         _, report = self.replay_fixture()
         index = self.home / "said.json"
         before = report.read_bytes(), index.read_bytes()
-        args = ["workshop.py", "--home", str(self.home), "--pxl", sys.executable]
+        args = ["workshop.py", "--reports", "--home", str(self.home), "--pxl", sys.executable]
         with (mock.patch.object(sys, "argv", args), mock.patch.dict(os.environ, PATH=""),
               mock.patch.object(sys, "stderr", new_callable=io.StringIO) as errors,
               mock.patch.object(workshop, "load_part", return_value=None),
@@ -78,7 +110,7 @@ class Reports(unittest.TestCase):
         port.symlink_to(self.save)
         with (mock.patch.object(workshop, "Server") as server,
               mock.patch.object(workshop, "make_room") as make_room,
-              mock.patch.object(sys, "argv", ["workshop.py", "--home", str(self.home)]),
+              mock.patch.object(sys, "argv", ["workshop.py", "--reports", "--home", str(self.home)]),
               mock.patch.object(sys, "stderr", new_callable=io.StringIO) as errors):
             with self.assertRaises(SystemExit):
                 workshop.main()
@@ -116,16 +148,17 @@ for key in ('APPDATA', 'LOCALAPPDATA', 'HOME', 'USERPROFILE', 'XDG_DATA_HOME', '
     path = Path(os.environ[key])
     (path / 'save').write_text('private')
     assert path.is_relative_to(Path.cwd())
-if '--import' not in sys.argv:
-    file, out = sys.argv[sys.argv.index('--')+1:][:2]
-    assert Path(file).read_text() == '{}'
-    assert Path(sys.argv[sys.argv.index('--script')+1]).name == 'replay.gd'
-    if '--check-only' in sys.argv:
-        print('Report accepted.')
-    else:
-        (Path(out) / 'summary.txt').write_text('ok')
+assert '--import' not in sys.argv
+file, out = sys.argv[sys.argv.index('--')+1:][:2]
+assert Path(file).read_text() == '{}'
+assert Path(sys.argv[sys.argv.index('--script')+1]).name == 'replay.gd'
+if '--check-only' in sys.argv:
+    print('Report accepted.')
+else:
+    (Path(out) / 'summary.txt').write_text('ok')
 """)
-        with mock.patch.dict(os.environ, PATH="", APPDATA=str(self.root), LOCALAPPDATA=str(self.root)):
+        self.imported()
+        with mock.patch.dict(os.environ, APPDATA=str(self.root), LOCALAPPDATA=str(self.root)):
             accepted = reports.run(self.engine, self.file, self.home, check=True)
             self.assertEqual(self.save.read_text(), "original")
             self.assertTrue(accepted)
@@ -133,22 +166,26 @@ if '--import' not in sys.argv:
 
     @unittest.skipUnless(sys.platform == "linux", "executable fixture")
     def test_import_timeout(self):
+        home = self.home / "import"
         self.fake("""
 assert '--import' in sys.argv
 child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(2)'], start_new_session=True)
 Path('pids').write_text(f'{os.getpid()} {child.pid}')
 time.sleep(2)
 """)
-        with mock.patch.object(reports, "CHECK_SECONDS", 0.5, create=True), mock.patch.object(
-                reports, "ROOT", self.root, create=True):
-            with self.assertRaises(subprocess.TimeoutExpired):
-                reports.run(self.engine, self.file, self.home, check=True)
-        for pid in (self.home / "pids").read_text().split():
+        with (mock.patch.object(reports, "IMPORT_SECONDS", 0.5), mock.patch.object(reports.shutil, "rmtree") as kept,
+              mock.patch.object(sys, "stderr", new_callable=io.StringIO) as said):
+            self.assertFalse(reports.prepare(self.engine, self.home))
+        kept.assert_called_once_with(home, ignore_errors=True)
+        self.assertIn("did not finish", said.getvalue())
+        for pid in (home / "pids").read_text().split():
             self.assertFalse(Path("/proc", pid).exists())
+        self.assertFalse(reports.importing.locked())
 
     @unittest.skipUnless(sys.platform == "linux", "executable fixture")
     def test_reap_before_releasing_game_place(self):
         rooms, file = self.replay_fixture()
+        self.imported()
         self.room.godot = self.engine
         self.fake("""
 child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'])
@@ -552,10 +589,242 @@ time.sleep(3)
         self.room.checkout.git.assert_not_called()
         self.assertTrue(folder.exists())
 
+    def test_a_replay_waits_for_the_import(self):
+        rooms, file = self.replay_fixture()
+        with mock.patch.object(reports, "prepare") as prepare, self.assertRaisesRegex(workshop.Refusal, "still being imported"):
+            rooms.do_replay({"report": 1}, None)
+        prepare.assert_called_once_with(None, self.home)
+        rooms.line.leave.assert_called_once()
+        self.assertFalse(rooms.replays or self.room.wishes.active or list(rooms.folder.iterdir()))
+        self.assertEqual(file.read_text(), "{}")
+
     def test_ordinary_sender_fallback(self):
         source = (ROOT / "src/report/bug_reporter.gd").read_text()
         self.assertIn("if deliver.is_valid():", source)
         self.assertIn("else:\n\t\ttold = await sending.send(text, id)", source)
+
+
+@unittest.skipUnless(sys.platform == "linux", "executable fixture")
+class Import(ReportsCase):
+    """An engine that writes down what it was asked, and imports as far as it is let."""
+
+    def setUp(self):
+        super().setUp()
+        self.room.godot = self.engine
+        self.way = self.root / "way"
+        self.fake(f"""
+root = Path(sys.argv[sys.argv.index('--path')+1])
+way = Path({str(self.way)!r}).read_text()
+with open({str(self.root / 'asked')!r}, 'a') as asked:
+    asked.write('import\\n' if '--import' in sys.argv else 'check\\n')
+if '--import' in sys.argv:
+    (root / '.godot/imported').mkdir(parents=True, exist_ok=True)
+    (root / '.godot/imported/picture').write_text('half')
+    if way == 'slow':
+        time.sleep(30)
+    if way == 'error':
+        print('ERROR: no paint')
+    if way == 'fails':
+        sys.exit(1)
+    (root / '.godot/imported/picture').write_text((root / 'picture').read_text())
+else:
+    assert (root / '.godot/imported/picture').read_text() == (root / 'picture').read_text(), 'half or old pictures'
+    print('Report accepted.')
+""")
+        self.goes("well")
+
+    def goes(self, way):
+        self.way.write_text(way)
+
+    def asked(self):
+        """What the engine was asked since the last time."""
+        file = self.root / "asked"
+        words = file.read_text().split() if file.exists() else []
+        file.unlink(missing_ok=True)
+        return words
+
+    def send(self):
+        """A report, and the import that it may have begun."""
+        before = set(threading.enumerate())
+        with mock.patch.object(sys, "stderr", new_callable=io.StringIO):
+            kept = reports.receive(self.room, self.game, "{}")
+            for thread in set(threading.enumerate()) - before:
+                thread.join(20)
+        return kept
+
+    def test_an_import_that_was_cut_off_is_done_again(self):
+        for way in ("slow", "error", "fails"):
+            with self.subTest(way=way):
+                self.goes(way)
+                with mock.patch.object(reports, "IMPORT_SECONDS", 0.7):
+                    self.assertFalse(self.send())
+                self.assertTrue((self.project / ".godot/imported").is_dir(), "it looks as if it were there")
+                self.assertIn("import", self.asked())
+                self.assertFalse(reports.is_imported())
+        self.goes("well")
+        self.assertFalse(self.send())
+        self.assertEqual(self.asked(), ["import", "import"])
+        self.assertTrue(self.send())
+        self.assertTrue(self.send())
+        self.assertEqual(self.asked(), ["check", "check"], "once for a commit")
+        self.assertFalse((self.home / "import").exists())
+
+    def test_another_commit_is_imported_again(self):
+        self.assertTrue(reports.prepare(self.engine, self.home))
+        self.assertTrue(self.send())
+        self.asked()
+        first = git(self.project, "rev-parse", "HEAD")
+        self.news()
+        self.assertFalse(self.send())
+        self.assertTrue(self.send())
+        self.assertEqual(self.asked(), ["import", "import", "check"])
+        # Back again, after the import for the newer one was cut off: nothing says any more that the first is there.
+        self.news()
+        self.goes("fails")
+        self.assertFalse(self.send())
+        git(self.project, "checkout", "--quiet", "--detach", first)
+        self.assertFalse(reports.is_imported())
+        self.goes("well")
+        self.assertTrue(reports.prepare(self.engine, self.home))
+        self.assertTrue(self.send())
+
+    def test_the_time_of_a_check_does_not_count_for_the_import(self):
+        self.fake("time.sleep(0.6)\n(Path(sys.argv[sys.argv.index('--path')+1]) / '.godot/imported').mkdir(parents=True, exist_ok=True)")
+        with mock.patch.object(reports, "CHECK_SECONDS", 0.2), mock.patch.object(reports, "REPLAY_SECONDS", 0.2):
+            self.assertFalse(self.send())
+        self.assertTrue(reports.is_imported())
+
+    def test_one_import_at_a_time_and_nobody_waits_for_it(self):
+        self.goes("slow")
+        with mock.patch.object(reports, "IMPORT_SECONDS", 3), mock.patch.object(sys, "stderr", new_callable=io.StringIO):
+            first = threading.Thread(target=reports.prepare, args=(self.engine, self.home))
+            first.start()
+            while not (self.root / "asked").exists():
+                time.sleep(0.01)
+            begun = time.monotonic()
+            self.assertFalse(reports.prepare(self.engine, self.home))
+            self.assertFalse(reports.receive(self.room, self.game, "{}"))
+            self.assertLess(time.monotonic() - begun, 2)
+            self.assertTrue(first.is_alive())
+            first.join(20)
+        self.assertEqual(self.asked(), ["import"])
+
+    def test_a_commit_that_changes_meanwhile(self):
+        head = reports.Checkout.head
+        with (mock.patch.object(reports.Checkout, "head", new_callable=mock.PropertyMock, side_effect=["one", "two"]),
+              mock.patch.object(sys, "stderr", new_callable=io.StringIO)):
+            self.assertFalse(reports.prepare(self.engine, self.home))
+        self.assertIs(reports.Checkout.head, head)
+        self.assertFalse(reports.is_imported())
+
+    def test_an_engine_that_may_still_run_keeps_its_place(self):
+        with (mock.patch.object(reports.engine_process, "run", side_effect=reports.engine_process.Uncertain) as run,
+              mock.patch.object(sys, "stderr", new_callable=io.StringIO)):
+            self.assertFalse(reports.prepare(self.engine, self.home))
+            self.assertFalse(reports.prepare(self.engine, self.home))
+        run.assert_called_once()
+        self.assertTrue((self.home / "import").is_dir())
+
+    def test_the_import_ends_with_a_workshop_that_is_killed(self):
+        self.fake(f"Path({str(self.root / 'pid')!r}).write_text(str(os.getpid()))\ntime.sleep(60)")
+        workshop_ = subprocess.Popen([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(ROOT / 'tools/live')!r}); import engine_process\n"
+                                      f"engine_process.run([{str(self.engine)!r}], 60)"])
+        self.addCleanup(workshop_.wait)
+        self.addCleanup(workshop_.kill)
+        pid, end = self.root / "pid", time.monotonic() + 10
+        while not (pid.exists() and pid.read_text()) and time.monotonic() < end:
+            time.sleep(0.05)
+        workshop_.send_signal(signal.SIGKILL)
+        workshop_.wait()
+        end = time.monotonic() + 10
+        while Path("/proc", pid.read_text()).exists() and time.monotonic() < end:
+            time.sleep(0.05)
+        self.assertFalse(Path("/proc", pid.read_text()).exists())
+
+
+class SwitchedOff(ReportsCase):
+    """Without --reports the workshop is what it was before there were reports."""
+
+    def setUp(self):
+        super().setUp()
+        private_paths.takes_reports = False
+
+    def test_it_is_off_unless_told_otherwise(self):
+        self.assertIs(AS_IT_COMES, False)
+
+    def test_no_way_for_a_report(self):
+        game = workshop.Game(mock.Mock())
+        game.number = 1
+        self.room.house, self.room.games = True, {1: game}
+        with mock.patch.object(reports, "receive") as receive, mock.patch.object(reports, "prepare") as prepare:
+            workshop.Room.hear(self.room, game, {"report": "{}", "receipt": 7})
+            house = SimpleNamespace(home=self.room, answer=workshop.Answer, refusal=workshop.Refusal)
+            with mock.patch.object(isolated.unseen, "Line"):
+                rooms = isolated.Rooms(house, mock.Mock())
+            with self.assertRaisesRegex(workshop.Refusal, "without --reports"):
+                rooms.do_replay({"report": 1}, None)
+        receive.assert_not_called()
+        prepare.assert_not_called()
+        game.line.send.assert_not_called()
+        self.assertEqual([path.name for path in self.home.iterdir()], ["report.json"], "no folder")
+
+    def test_nothing_is_offered_in_the_game(self):
+        link = workshop.load_part(ROOT / "tools/live/game/add_to_build.py")
+        self.assertNotIn("reports=", link.override())
+        self.assertIn("\nreports=true\n[application]", link.override(reports=True))
+
+    def begin(self, *words):
+        """main() without a port, a voice or Pixelsrc. Says what the server was made with."""
+        args = ["workshop.py", "--home", str(self.home), "--pxl", sys.executable, *words]
+        with (mock.patch.object(sys, "argv", args), mock.patch.object(workshop, "load_part", return_value=None),
+              mock.patch.object(workshop, "make_room", return_value=mock.Mock(voice=None, home=self.home, godot="engine")) as make_room,
+              mock.patch.object(workshop, "make_server"), mock.patch.object(reports, "prepare_soon") as prepare,
+              mock.patch.object(sys, "stdout", new_callable=io.StringIO)):
+            workshop.main()
+        make_room.assert_called_once()
+        return prepare
+
+    @unittest.skipUnless(os.name == "posix", "POSIX modes and links")
+    def test_no_check_stops_the_start(self):
+        build = self.home / "game/abc"
+        build.mkdir(parents=True)
+        (build / "index.html").write_text("page")
+        self.home.chmod(0o755)
+        (self.home / "port").symlink_to(self.save)
+        linked = self.root / "linked"
+        linked.symlink_to(self.home, target_is_directory=True)
+        for home in (self.home, linked):
+            self.begin("--build", str(build), "--home", str(home)).assert_not_called()
+            wishes.Wishes(home)
+        (self.home / "said.json").write_text(json.dumps([{"number": 3, "words": "from long ago", "status": "done"}] * 2))
+        self.assertEqual(wishes.Wishes(linked)._last, 3)
+
+    def test_the_switch_turns_all_of_it_on(self):
+        self.begin("--reports").assert_called_once_with("engine", self.home)
+        self.assertTrue(private_paths.takes_reports)
+        self.home.chmod(0o755)
+        with mock.patch.object(sys, "stderr", new_callable=io.StringIO) as said, self.assertRaises(SystemExit):
+            self.begin("--reports")
+        self.assertIn("chmod 700", said.getvalue())
+        self.begin()
+        self.assertFalse(private_paths.takes_reports)
+
+    def test_reports_from_before_stay_as_they_are(self):
+        private_paths.takes_reports = True
+        with mock.patch.object(reports, "run", return_value=True):
+            self.assertTrue(reports.receive(self.room, self.game, "{}"))
+        private_paths.takes_reports = False
+        queue = wishes.Wishes(self.home)
+        file = self.home / "reports/home/1/report.json"
+        with mock.patch.object(wishes, "MOST_DONE", 1):
+            queue.end(queue.find(1), wishes.DONE)
+            for _ in range(3):
+                queue.end(queue.add("home", 1, 1, "hello", {}), wishes.DONE)
+            self.assertEqual([one["number"] for one in queue.all], [1, 4])
+            self.assertEqual(file.read_text(), "{}")
+            private_paths.takes_reports = True
+            wishes.Wishes(self.home)._write()
+        self.assertFalse(file.exists())
 
 
 if __name__ == "__main__":

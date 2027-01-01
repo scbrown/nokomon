@@ -129,11 +129,12 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	var reports := get_node_or_null("/root/Reports")
-	if reports != null:
-		_offer_delivery(reports)
-	else:
-		get_tree().root.child_entered_tree.connect(_offer_delivery)
+	if _setting("reports") == "true":  # Only if the workshop takes them. Else the form stays as it is in every game.
+		var reports := get_node_or_null("/root/Reports")
+		if reports != null:
+			_offer_delivery(reports)
+		else:
+			get_tree().root.child_entered_tree.connect(_offer_delivery)
 	address = _find_address()
 	code = "" if _private_entry() else _find_code()
 	room = _setting("room")

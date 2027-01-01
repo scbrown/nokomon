@@ -26,12 +26,16 @@ def linux_child(command, deadline):
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL)
     except OSError:
         return FAILED
-    try:
-        outcome = FAILED if process.wait(max(0, deadline - time.monotonic())) else OK
-    except subprocess.TimeoutExpired:
-        outcome = EXPIRED
-        process.kill()
-        process.wait(2)
+    workshop, outcome = os.getppid(), None
+    while outcome is None:
+        try:
+            outcome = FAILED if process.wait(min(1, max(0, deadline - time.monotonic()))) else OK
+        except subprocess.TimeoutExpired:
+            # An import may take long. It ends with the workshop that wanted it, even if that was killed.
+            if time.monotonic() >= deadline or os.getppid() != workshop:
+                outcome = EXPIRED
+                process.kill()
+                process.wait(2)
     # A child cannot be recycled until we reap it. Each generation becomes
     # our direct children as its parents exit, including detached processes.
     deadline = time.monotonic() + 3

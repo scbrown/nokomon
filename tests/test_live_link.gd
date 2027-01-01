@@ -29,9 +29,11 @@ func _initialize() -> void:
 func _run() -> void:
 	if SteadyClock.start_again(self):
 		return
+	await _check_no_reports()
 	_expect(_server.listen(0, "127.0.0.1") == OK, "the stand-in listens")
 	ProjectSettings.set_setting("live/address", "ws://127.0.0.1:%d/live" % _server.get_local_port())
 	ProjectSettings.set_setting("live/code", "4711")
+	ProjectSettings.set_setting("live/reports", true)
 	_link = (load(LINK) as GDScript).new()
 	root.add_child(_link)
 	var hello := await _hear("hello")
@@ -56,6 +58,20 @@ func _run() -> void:
 		DirAccess.remove_absolute("user://" + file)
 	print("live link: %d failure(s)" % failures)
 	quit(mini(failures, 1))
+
+
+## A workshop that takes no reports says nothing of them, and the form is the one of every other game.
+func _check_no_reports() -> void:
+	var link: Node = (load(LINK) as GDScript).new()
+	root.add_child(link)
+	await process_frame
+	_expect(not BugReporter.current.deliver.is_valid(), "the form does not send to this workshop")
+	BugReporter.open_report()
+	_expect(not BugReporter.current.form.send_button.visible, "no Send without the switch")
+	BugReporter.current.form.close()
+	link.panel.queue_free()
+	link.queue_free()
+	await process_frame
 
 
 func _check_answers() -> void:

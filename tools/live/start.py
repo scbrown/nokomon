@@ -1,6 +1,6 @@
 """From a fresh copy of the project to the running game: `nokomon-live start`.
 
-Usage: nokomon-live start [--no-ears] [--no-browser] [--home-network | --proxy ADDRESS [--no-code]] [--port 8765] [--home FOLDER]
+Usage: nokomon-live start [--no-ears] [--no-browser] [--home-network | --proxy ADDRESS [--no-code]] [--reports] [--port 8765] [--home FOLDER]
 
 Fetches what is needed, builds the game once, starts the workshop, opens the game in the browser and
 says how an agent is connected. The next time everything is there, and it takes a few seconds.
@@ -33,6 +33,7 @@ import webbrowser
 import zipfile
 
 from checkout import Checkout, GitError
+import private_paths
 from private_paths import private, private_home, separate
 
 HERE = Path(__file__).resolve().parent
@@ -347,13 +348,54 @@ def folder_for_builds(project, home, commit):
     return copy.folder
 
 
+# Lies in every build that was made here, with the name of its folder. What has none is somebody else's.
+OURS = ".made-by-nokomon-live"
+
+
+def is_ours(folder):
+    try:
+        return not folder.is_symlink() and not folder.is_junction() and (folder / OURS).read_text(encoding="utf-8") == folder.name
+    except (OSError, ValueError):
+        return False
+
+
+def throw_away(folder):
+    """A build that was made here. If this is cut off, what is left cannot be taken for a build and is still ours."""
+    for one in sorted(folder.iterdir(), key=lambda one: (one.name == OURS, one.name != "index.html")):
+        if one.is_dir() and not one.is_symlink():
+            shutil.rmtree(one)
+        else:
+            one.unlink()
+    folder.rmdir()
+
+
+def make_way(folder):
+    """Nothing lies where a build is going to be. What was not made here is put aside and not thrown away."""
+    if is_ours(folder):
+        throw_away(folder)
+    elif folder.exists():
+        folder.replace(folder.with_name(f"{folder.name}-{datetime.now():%Y%m%d-%H%M%S-%f}"))
+
+
+def only(page):
+    """The build that is used from now on. The others that were made here are of no use any more, at 42 MB each."""
+    for folder in list(page.parent.iterdir()):
+        if folder != page and is_ours(folder):
+            try:
+                throw_away(folder)
+            except OSError as error:  # The game can be played all the same, and the next start tries again.
+                say(f"  an older build is still there: {error}")
+    return page
+
+
 def build(project, home, tools, godot, commit):
     """Prefer a checked build supplied for this start, otherwise export once."""
-    made = private(home.with_name(home.name + "-web")) / commit[:12]
+    supplied = home / "game" / commit[:12]
+    # With reports there are private files in the home. Then nothing in it is served, and the builds lie beside it.
+    made = private(home.with_name(home.name + "-web")) / commit[:12] if private_paths.takes_reports else supplied
     separate(home, made)
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
-    supplied = home / "game" / commit[:12]
-    if all(private(supplied / name).is_file() for name in ("index.html", "index.pck", "index.js", "index.wasm")):
+    if made != supplied and all(private(supplied / name).is_file() for name in ("index.html", "index.pck", "index.js", "index.wasm")):
         # A new export can replace the same commit. Refresh a separate copy, never
         # serve from the private home or mix old files into the caller's build.
         page = private(made.with_name("checked-" + made.name))
@@ -362,14 +404,15 @@ def build(project, home, tools, godot, commit):
         def check_entries(folder, names):
             for name in names:
                 private(Path(folder) / name)
-            return []
+            return [OURS]
 
-        if page.exists():
-            shutil.rmtree(page)
-        return shutil.copytree(supplied, page, symlinks=True, ignore=check_entries)
+        make_way(page)
+        page.mkdir(mode=0o700)
+        (page / OURS).write_text(page.name, encoding="utf-8")  # First, so that a copy that is cut off is known as ours.
+        return only(shutil.copytree(supplied, page, symlinks=True, ignore=check_entries, dirs_exist_ok=True))
     private(made / "index.html")
     if (made / "index.html").is_file():
-        return made
+        return only(made)
     say("Build the game. This happens once and takes a few minutes")
     folder, log = folder_for_builds(project, home, commit), home / "build.log"
     environment = os.environ | engine_data(tools)[0]
@@ -402,10 +445,10 @@ def build(project, home, tools, godot, commit):
     if not (good and run("--export-release", "Web", "build/web/index.html") and (new / "index.pck").is_file()):
         raise Trouble(f"the game could not be built. {log} says why; whoever helps you needs that file")
     made.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if made.exists():
-        raise Trouble("incomplete cached web build")
+    make_way(made)
+    (new / OURS).write_text(made.name, encoding="utf-8")
     shutil.move(new, made)
-    return made
+    return only(made)
 
 
 def changes_in(home):
@@ -536,6 +579,7 @@ def check_computer():
 
 
 def start(options):
+    private_paths.takes_reports = options.reports
     home, browser = private_home(options.home.expanduser()).resolve(), not options.no_browser
     if is_running(home):
         say("The workshop is running already.")
@@ -564,7 +608,8 @@ def start(options):
                "--pxl", str(pxl), "--godot", str(godot), "--port", str(options.port)]
     workshop = subprocess.Popen([*command, *(["--home-network"] if options.home_network else []), *(["--proxy", options.proxy] if options.proxy else []),
                                  *(["--no-code"] if options.no_code else []),
-                                 *(["--agent-comes"] if options.agent_comes else [])], env=environment, stdout=subprocess.PIPE, text=True)
+                                 *(["--agent-comes"] if options.agent_comes else []),
+                                 *(["--reports"] if options.reports else [])], env=environment, stdout=subprocess.PIPE, text=True)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # Then the workshop ends, too.
     try:
         # It says where it is once it listens. If it cannot, it has said why.
@@ -602,6 +647,7 @@ def main(words, home):
     parser.add_argument("--proxy", metavar="ADDRESS", help="let in only the web server with this address, which passes the devices of the home network on")
     parser.add_argument("--no-code", action="store_true", help="let every device in that comes by way of --proxy, without a code")
     parser.add_argument("--agent-comes", action="store_true", help="somebody sees to it that an agent comes when a player speaks, so the player is told that")
+    parser.add_argument("--reports", action="store_true", help="take bug reports from the game for the agent; without it the workshop has nothing to do with them")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--home", type=Path, default=home, help="where everything is kept")
     options = parser.parse_args(words)

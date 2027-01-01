@@ -16,11 +16,11 @@ stands in your save.
 
 Write what happened if you like, up to 1000 letters, or leave it empty.
 
-In the live workshop, **Send** goes to the room you are playing in. If delivery is
+In a live workshop that takes reports, **Send** goes to the room you are playing in. If delivery is
 uncertain, the workshop won’t retry. Choose **Save as a File** to keep a copy.
 
-Outside the workshop, choose **Send** if the page takes reports. A thank-you means your report arrived.
-Otherwise, check the message.
+Otherwise, choose **Send** if the page takes reports. A thank-you means your report arrived.
+If there is none, check the message.
 
 - **“It is kept and goes at the next start”** means the game queued your report
   after a temporary problem. Only then will it try again the next time you start the game.

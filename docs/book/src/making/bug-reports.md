@@ -115,7 +115,18 @@ git; else it is empty.
 
 ## In the workshop
 
-The [live workshop](live.md) adds a delivery function to the same form. **Send** goes over the game's existing connection.
+The [live workshop](live.md) takes reports only if it is started with `--reports`:
+
+```sh
+tools/live/nokomon-live start --reports
+```
+
+This is the one switch, and it is off unless you give it. Without it the form has no **Send** for the workshop, `replay`
+is refused, no folder for reports is made, and nothing that is checked for the sake of reports can stop the start. To
+change it, end the workshop and start it again with or without the word. Reports from before stay where they are
+while it is off. The rest of this section is about a workshop with the switch on.
+
+It adds a delivery function to the same form. **Send** goes over the game's existing connection.
 The room comes from that connection. No part of a report is chat, even a line beginning with a slash. The workshop
 checks the 2 MiB limit before starting Godot, then calls Godot directly with `replay.gd` and `--check-only` for the same
 `ReportFormat.check` as a replay. Only one check runs at a time, for up to 25 seconds. Only after the file and the
@@ -126,11 +137,17 @@ or no receipt within 30 seconds leaves the player a file option. Nothing goes in
 7 in `home` takes one command to replay, `tools/live/nokomon-live replay 7 --room home`. Another room cannot replay
 that number. The temporary closed room counts towards the room and game limits. It waits up to 20 seconds for a
 place and allows 100 seconds for the replay. The workshop uses its own replay code with fresh user data, so edits
-in the player's checkout do not run. The time limits include any first import. On Windows and Linux the workshop
+in the player's checkout do not run. On Windows and Linux the workshop
 checks that the engine and its children have exited before returning the place. If supervision is unavailable,
 save the report as a file. Keep the workshop home and the served build in separate trees. The results stay
 beside the report when the room closes. At most 200 reports can be outstanding.
 Files and results go away when the workshop forgets the corresponding completed wishes.
+
+A check and a replay need the project imported at the commit that it is at. The workshop does that in the background
+when it starts, for up to half an hour and apart from the limits above. It counts as done only when an import has come
+to its end without an error for exactly this commit, so one that was cut off is done again, and so is the one of another
+commit. Until then a report is not taken, the player can save it as a file, and `replay` says to ask again later. Either
+of them begins the import again if none is running.
 
 ## Where it goes outside the workshop
 

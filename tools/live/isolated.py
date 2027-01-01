@@ -19,6 +19,7 @@ import threading
 import time
 
 from checkout import Checkout, GitError
+import private_paths
 from private_paths import private
 import wishes
 import pixels
@@ -184,6 +185,8 @@ class Rooms:
             raise
 
     def do_replay(self, told, by):
+        if not private_paths.takes_reports:
+            raise self.refusal("this workshop takes no reports: it was started without --reports")
         if by:
             raise self.refusal("replay is for agents")
         source = self.house._room(told.get("room"))
@@ -226,6 +229,9 @@ class Rooms:
         except reports.engine_process.Uncertain:
             safe = False
             raise self.refusal("cannot confirm engine exit; replay place retained") from None
+        except reports.NotImported:
+            reports.prepare_soon(source.godot, queue.home)
+            raise self.refusal("this version of the project is still being imported for replays; ask again in a few minutes") from None
         except (OSError, subprocess.TimeoutExpired):
             raise self.refusal("the report could not be replayed") from None
         finally:
@@ -307,7 +313,7 @@ class Rooms:
         git = self.home.checkout.git
         if private(folder).parent != self.folder or not re.fullmatch(r"try-[1-9][0-9]*", folder.name):
             raise GitError("unexpected room folder")
-        path = private(folder / "checkout")
+        path = private(folder / "checkout").resolve()
         if checkout:
             branch, head = checkout.branch, checkout.head
             if checkout.folder != path or not self._branch_of(folder, branch):

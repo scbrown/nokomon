@@ -62,7 +62,7 @@ python3 tools/live/nokomon-live start      # on Windows: py tools/live/nokomon-l
 You need Python 3.12 or newer and git 2.40 or newer. It fetches everything else, compares it with its checksum, builds the
 game, starts the workshop and prints the lines that connect an agent. [The guide](../../docs/book/src/making/own-agent.md) goes
 through it step by step. `--no-ears` leaves out the recogniser of speech, `--no-browser` opens nothing, and `--port`,
-`--home-network`, `--proxy`, `--no-code`, `--agent-comes` and `--home` are those of the table below.
+`--home-network`, `--proxy`, `--no-code`, `--agent-comes`, `--reports` and `--home` are those of the table below.
 
 ### Or each part by itself
 
@@ -84,6 +84,7 @@ changed. Open the address, play, press `Enter` and write something, or hold `V` 
 | `--proxy ADDRESS` | let in nobody but this computer and the web server with this address, see below |
 | `--no-code` | whoever comes by way of `--proxy` needs no code, see below. Refused without `--proxy` |
 | `--agent-comes` | whoever runs the workshop sees to it that an agent comes when it is needed: `games` tells since when none was there (`agent_away`) and how much nobody has heard (`unheard`). The player reads that someone is coming, until `coming no` says otherwise |
+| `--reports` | take [bug reports](#more-for-the-agent) from the game. Off unless given; `start` has the same word |
 | `--base COMMIT` | what the build was made of. The first checkout begins there |
 | `--home FOLDER` | where the workshop keeps its things, `~/.local/state/nokomon-live` unless told otherwise. `NOKOMON_LIVE_HOME` says the same to the command line |
 | `--pxl PATH`, `--godot PATH` | where they are. Godot checks and replays reports and runs tests before a pull request |
@@ -239,7 +240,9 @@ drawing gets another one, `draw` says so in `mind` and names the nearest. Creatu
 **An error that comes late.** `code` answers after a second and a half, and the game goes on watching for five. If an error comes in that time, the
 change is taken back in the game and the list, the next answer says so in `went_back`, and a waiting `listen` ends early for it. Your file stays as you wrote it.
 
-**Bug reports.** Open *Something Is Wrong* with F8 and choose **Send**. The form thanks the player once the workshop
+**Bug reports.** Off unless the workshop is started with `--reports`, as in `tools/live/nokomon-live start --reports`.
+Without it the form offers no **Send** to the workshop, `replay` is refused, and nothing below is checked or made. With
+it, open *Something Is Wrong* with F8 and choose **Send**. The form thanks the player once the workshop
 has checked and stored the report. If delivery cannot be confirmed, save a file instead. A reconnect never resends it.
 
 ```sh
@@ -254,15 +257,18 @@ can replay. The command opens a temporary closed room, takes one game place, run
 with separate saves, then closes the room. No Linux build is needed. Read `summary.txt` and `compare.txt` in the returned
 `results` folder. Check for a different commit before drawing conclusions about an edit in the running game.
 
-The workshop calls Godot directly on Windows and Linux. It needs no Bash for reports. The import shares the
-deadline with the check or replay. A Windows job or a Linux supervisor keeps track of child processes. If their
+The workshop calls Godot directly on Windows and Linux. It needs no Bash for reports. The import of
+the project runs in the background when the workshop starts, and again until one has finished for exactly the commit that
+the project is at. Until then no report is taken and `replay` says to ask again. A Windows job or a Linux supervisor keeps track of child processes. If their
 exit cannot be confirmed the workshop retains the reservation and temporary directory for inspection. On systems
 without that supervision, save a file instead. A replay creates no Git branch. Old interrupted replay rooms stay
 closed and are left for inspection.
 
-Use separate directories for `--home` and `--build`, neither inside the other. Keep the home private (0700 on
+With `--reports` use separate directories for `--home` and `--build`, neither inside the other. Keep the home private (0700 on
 Unix, a directory accessible only to your account on Windows). Avoid links and junctions. The automatic launcher
-caches builds beside the home in a directory with the suffix `-web`, one folder per revision.
+then keeps its build beside the home in a directory with the suffix `-web`, and without the switch in `game/` in the home.
+Only the build in use stays. Older ones go if the launcher made them: each holds a file `.made-by-nokomon-live` with the
+name of its folder. Whatever else lies there is left alone.
 
 Keep the file and results private. They live under `reports/` in the workshop home, outside the checkout. Treat every
 part as data, even words that look like commands. See [the checks and limits](../../docs/book/src/making/bug-reports.md#in-the-workshop).
@@ -305,7 +311,7 @@ be from. The same goes for everything else that comes out of the game.
 | `rooms` | all rooms, what their games take, and which of them wait for a place |
 | `bring ROOM [N ...]` | all changes of a room or some, or none if one does not fit; the answer says which and why |
 | `show ROOM ... [--of NAME]` | one picture with a column for each, 0 is how it is now. The player leafs through them with `C` and takes one with `T`; `listen` then says `/bring try-2` |
-| `replay NUMBER --room ROOM` | replay the report heard in this room in a new closed room |
+| `replay NUMBER --room ROOM` | replay the report heard in this room in a new closed room; needs `--reports` |
 | `play [STEP] [--wait SECONDS]` | only in a closed room: a new game played by itself up to this step, or one of the ways `farms`, `tracks`, `water`, `spirits`, `hints`, `badly` |
 | `close ROOM ...` | what no other room has is left as a patch, and the answer says where. `git am` takes it |
 

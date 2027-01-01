@@ -27,6 +27,7 @@ from test_live_workshop import DOOR, PUDDLE, WorkshopCase  # noqa: E402
 import commands  # noqa: E402
 import isolated  # noqa: E402
 import pixels  # noqa: E402
+import private_paths  # noqa: E402
 import unseen  # noqa: E402
 import workshop  # noqa: E402
 
@@ -104,6 +105,7 @@ class RoomsCase(WorkshopCase):
 
 class ClosedToEachOther(RoomsCase):
     def test_reports_stay_in_the_room_that_sent_them(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", True))
         room = self.room
         game = workshop.Game(mock.Mock())
         game.room, game.number = room, 1

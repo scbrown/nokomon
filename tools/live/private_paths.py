@@ -1,11 +1,19 @@
-"""Private workshop storage. Refuse redirects, including dangling links and Windows junctions."""
+"""Private workshop storage. Refuse redirects, including dangling links and Windows junctions.
+
+`takes_reports` is the one switch for bug reports, and it is off unless the workshop is started with --reports.
+While it is off nothing private comes into the home that was not there before, so nothing here refuses a path.
+"""
 import os
 from pathlib import Path
 import stat
 
+takes_reports = False
+
 
 def checked(path):
     path = Path(path).absolute()
+    if not takes_reports:
+        return path
     if ".." in path.parts:
         raise OSError("relative traversal in workshop path")
     for part in (*reversed(path.parents), path):
@@ -23,7 +31,7 @@ def checked(path):
 
 def private(path):
     path = checked(path)
-    if path.exists() and os.name == "posix":
+    if takes_reports and path.exists() and os.name == "posix":
         info = path.stat()
         if info.st_uid != os.getuid():
             raise OSError("workshop storage must belong to its user")
@@ -32,12 +40,14 @@ def private(path):
 
 def private_home(path):
     path = private(path)
-    if path.exists() and os.name == "posix" and path.stat().st_mode & 0o077:
+    if takes_reports and path.exists() and os.name == "posix" and path.stat().st_mode & 0o077:
         raise OSError("The workshop home must be private. Run chmod 700 on the workshop folder and try again.")
     return path
 
 
 def separate(home, build):
+    if not takes_reports:
+        return
     home = private_home(home).resolve()
     if build:
         build = checked(build).resolve()

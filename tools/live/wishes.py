@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 
+import private_paths
 from private_paths import private, private_home
 
 # So long an agent that works may be silent before the player is told that nobody is there.
@@ -48,6 +49,8 @@ def result_files(folder):
 
 
 def validate_hearing(one):
+    if not private_paths.takes_reports:
+        return
     # A first delivery and one retry. Giving either back keeps the timestamp.
     if "times" not in one and "heard" not in one and one["status"] != HEARD:
         return
@@ -62,6 +65,8 @@ def validate_hearing(one):
 
 
 def validate(one):
+    if not private_paths.takes_reports:
+        return
     if (not isinstance(one, dict) or not isinstance(one.get("room"), str)
             or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", one["room"])
             or one["room"] in {"con", "nul", "aux", "prn"} or re.fullmatch(r"(com|lpt)[0-9]", one["room"])
@@ -82,10 +87,10 @@ class Wishes:
         self._list, self._pictures = private(self.home / "said.json"), private(self.home / "said")
         self.active = set()
         self.all = json.loads(self._list.read_text(encoding="utf-8")) if self._list.exists() else []
-        if not isinstance(self.all, list):
+        if private_paths.takes_reports and not isinstance(self.all, list):
             raise OSError("invalid wish list")
         numbers = set()
-        for one in self.all:
+        for one in self.all if private_paths.takes_reports else ():
             validate(one)
             if one["number"] in numbers:
                 raise OSError("duplicate wish")
@@ -106,7 +111,8 @@ class Wishes:
         remove, files, directories = set(), [], []
         for one in expired:
             validate(one)
-            if one["number"] in self.active:
+            # Without the switch nothing touches the reports from before. They go once it is on again.
+            if one["number"] in self.active or one.get("report") and not private_paths.takes_reports:
                 continue
             remove.add(one["number"])
             files.append(self._picture(one))

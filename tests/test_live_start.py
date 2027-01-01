@@ -21,6 +21,7 @@ import threading
 import tomllib
 import unittest
 from unittest import mock
+import urllib.request
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -30,6 +31,7 @@ from stand_ins import git, make_project, small_pxl  # noqa: E402
 from checkout import Checkout  # noqa: E402
 import commands  # noqa: E402
 import keeping  # noqa: E402
+import private_paths  # noqa: E402
 import start  # noqa: E402
 import workshop  # noqa: E402
 
@@ -50,6 +52,7 @@ if words[:2] == ["repo", "fork"]:
 if words[:2] == ["pr", "create"]:
     print("https://github.com/maker/game/pull/7")
 """
+PAGE = "const engine = new Engine(GODOT_CONFIG);\n"
 
 
 class WhatIsFetched(unittest.TestCase):
@@ -183,6 +186,7 @@ class SmallProject(unittest.TestCase):
         cls.shelf.cleanup()
 
     def setUp(self):
+        self.enterContext(mock.patch.object(private_paths, "takes_reports", False))
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.work, self.home = Path(work.name).resolve(), Path(work.name).resolve() / "home"
@@ -286,17 +290,17 @@ class WhereItBegins(SmallProject):
     def small_godot(self):
         godot = self.work / "godot"
         godot.write_text("#!/bin/sh\necho \"$@\" >> " + str(self.work / "asked") + "\ncase \"$*\" in\n"
-                         "*--export-release*) echo page > build/web/index.html; echo pack > build/web/index.pck;;\n"
+                         "*--export-release*) echo 'const engine = new Engine(GODOT_CONFIG);' > build/web/index.html; echo pack > build/web/index.pck;;\n"
                          "*) [ -d .godot/imported ] || echo 'ERROR: not ready'; mkdir -p .godot/imported;;\nesac\n")
         godot.chmod(0o755)
         return godot
 
-    def begin(self):
+    def begin(self, *more):
         """The real `start` in the small project, with a small Godot and a small Pixelsrc. Returns it once it is ready."""
         begun = subprocess.Popen(
             [sys.executable, "-c", f"import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools/live'); import start\n"
              f"start.get_drawer = lambda tools: {self.pxl!r}\nstart.get_editor = lambda tools: {str(self.work / 'godot')!r}\n"
-             "sys.exit(start.main(sys.argv[1:], None))", "--home", str(self.home), "--port", "0", "--no-ears", "--no-browser"],
+             "sys.exit(start.main(sys.argv[1:], None))", "--home", str(self.home), "--port", "0", "--no-ears", "--no-browser", *more],
             cwd=self.project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
             preexec_fn=lambda: signal.signal(signal.SIGINT, signal.default_int_handler))
         self.addCleanup(begun.stdout.close)
@@ -313,10 +317,91 @@ class WhereItBegins(SmallProject):
         self.home.mkdir()
         self.home.chmod(0o755)
         with contextlib.redirect_stderr(io.StringIO()) as error:
-            self.assertEqual(start.main(["--home", str(self.home)], None), 1)
+            self.assertEqual(start.main(["--reports", "--home", str(self.home)], None), 1)
         self.assertIn("chmod 700", error.getvalue())
+        # Without reports it is no reason to stop, and it comes to what is looked at next.
+        with contextlib.redirect_stderr(io.StringIO()) as error, mock.patch.object(start, "check_computer", side_effect=start.Trouble("no Godot")):
+            self.assertEqual(start.main(["--home", str(self.home)], None), 1)
+        self.assertEqual(error.getvalue(), "\nno Godot\n")
+
+    def supply(self, commit, text="supplied"):
+        """A whole build that whoever calls `start` has put there."""
+        folder = self.home / "game" / commit[:12]
+        folder.mkdir(parents=True)
+        for suffix in ("html", "js", "wasm", "pck"):
+            (folder / f"index.{suffix}").write_text(text)
+        return folder
+
+    def make(self, commit):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return start.build(Checkout(self.project), self.home, self.home / "tools", self.work / "godot", commit)
+
+    def test_four_commits_leave_one_build(self):
+        self.small_godot()
+        for reports, supplied in ((False, False), (True, False), (True, True)):
+            with self.subTest(reports=reports, supplied=supplied):
+                private_paths.takes_reports = reports
+                self.home = self.work / f"home-{reports}-{supplied}"
+                self.home.mkdir(mode=0o700)
+                given = []
+                for number in range(4):
+                    commit = self.news(f"news {reports} {supplied} {number}")
+                    if supplied:
+                        given.append(self.supply(commit))
+                    made = self.make(commit)
+                    self.assertTrue((made / "index.html").is_file())
+                    self.assertEqual([folder.name for folder in made.parent.iterdir()], [made.name])
+                self.assertEqual(made.is_relative_to(self.home), not reports)
+                for folder in given:
+                    self.assertTrue((folder / "index.pck").is_file(), "what was put there is not ours to remove")
+
+    def test_only_what_was_made_here_is_removed(self):
+        self.small_godot()
+        self.home.mkdir(mode=0o700)
+        elsewhere = self.work / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "save").write_text("mine")
+        for reports in (False, True):
+            with self.subTest(reports=reports):
+                private_paths.takes_reports = reports
+                old = self.make(self.news(f"first {reports}"))
+                shelf = old.parent
+                (shelf / "holiday").mkdir()
+                (shelf / "holiday/index.html").write_text("mine")
+                (shelf / "0123456789ab").mkdir()  # named as a build of ours, and it is none
+                shutil.copytree(old, shelf / "copy")  # with our note in it, and not ours any more
+                (shelf / "notes.txt").write_text("mine")
+                (shelf / "link").symlink_to(elsewhere, target_is_directory=True)
+                (old / "link").symlink_to(elsewhere, target_is_directory=True)
+                newest = self.news(f"second {reports}")
+                folder = shelf / newest[:12]  # lies where the next build is going to be, and is no build
+                folder.mkdir()
+                (folder / "mine").write_text("mine")
+                made = self.make(newest)
+                self.assertEqual(made, folder)
+                self.assertFalse(old.exists())
+                left = {one.name for one in shelf.iterdir()} - {"holiday", "0123456789ab", "copy", "notes.txt", "link", made.name}
+                self.assertEqual(len(left), 1, left)
+                self.assertEqual((shelf / left.pop() / "mine").read_text(), "mine", "put aside")
+                self.assertFalse((made / "mine").exists())
+                self.assertEqual((shelf / "holiday/index.html").read_text(), "mine")
+                self.assertEqual((elsewhere / "save").read_text(), "mine")
+
+    def test_a_removal_that_is_cut_off_goes_on_the_next_time(self):
+        self.small_godot()
+        first = self.news("first")
+        old = self.make(first)
+        (old / "more").mkdir()
+        with mock.patch.object(start.shutil, "rmtree", side_effect=OSError("cut off")):
+            start.only(old.with_name("another"))
+        self.assertTrue(start.is_ours(old))
+        self.assertFalse((old / "index.html").exists(), "nobody takes it for a build")
+        made = self.make(self.news("second"))
+        self.assertEqual(list(made.parent.iterdir()), [made])
+        self.assertEqual((self.make(first) / "index.html").read_text(), PAGE)
 
     def test_checked_build_replaced_for_the_same_commit(self):
+        private_paths.takes_reports = True
         self.home.mkdir(mode=0o700)
         commit = git(self.project, "rev-parse", "HEAD")
         source = self.home / "game" / commit[:12]
@@ -332,7 +417,7 @@ class WhereItBegins(SmallProject):
             (source / version).touch()
             made = start.build(Checkout(self.project), self.home, self.home / "tools", godot, commit)
             self.assertFalse(made.resolve().is_relative_to(self.home))
-            self.assertEqual(set(made.iterdir()), {made / f.name for f in source.iterdir()})
+            self.assertEqual(set(made.iterdir()), {made / f.name for f in source.iterdir()} | {made / start.OURS})
             self.assertEqual((made / "index.pck").read_text(), version)
             self.assertFalse((self.home / "keep/asked-engine").exists())
             source.rename(source.with_name(version))
@@ -345,6 +430,7 @@ class WhereItBegins(SmallProject):
         self.home.mkdir(mode=0o700)
         self.small_godot()
         shutil.copytree(ROOT / "tools/live", self.project / "tools/live", ignore=shutil.ignore_patterns("__pycache__", "voice.py"))
+        (self.project / "project.godot").write_text('config_version=5\n\n[autoload]\nReports="*res://reports.gd"\n')
         git(self.project, "add", "--all")
         git(self.project, "commit", "--quiet", "--message", "the workshop")
         begun, said = self.begin()
@@ -361,6 +447,20 @@ class WhereItBegins(SmallProject):
         self.assertEqual(second.wait(20), 0)
         self.assertIn("running already", said)
         self.assertIn(f"#code={code}", said)
+        self.assertFalse((self.home.with_name("home-web")).exists() or (self.home / "reports").exists() or (self.home / "import").exists())
+        page = f"http://127.0.0.1:{port}/"
+        for reports in (False, True):
+            if reports:
+                os.killpg(begun.pid, signal.SIGINT)
+                begun.stdout.read()
+                begun.wait(20)
+                begun, said = self.begin("--reports")
+                page = f"http://127.0.0.1:{(self.home / 'port').read_text().strip()}/"
+                self.assertEqual(len(list(self.home.with_name("home-web").iterdir())), 1, said)
+            with urllib.request.urlopen(page, timeout=20):
+                pass
+            with urllib.request.urlopen(page + "live/override.cfg", timeout=20) as settings_of_the_game:
+                self.assertEqual(b"\nreports=true\n" in settings_of_the_game.read(), reports)
 
         os.killpg(begun.pid, signal.SIGINT)  # Ctrl+C reaches both.
         self.assertIn("The workshop is closed", begun.stdout.read())
@@ -381,7 +481,7 @@ class WhereItBegins(SmallProject):
         with contextlib.redirect_stdout(io.StringIO()):
             made = start.build(Checkout(self.project), home, tools, godot, commit)
             self.assertEqual(start.build(Checkout(self.project), home, tools, godot, commit), made)
-            self.assertEqual((made / "index.html").read_text(), "page\n")
+            self.assertEqual((made / "index.html").read_text(), PAGE)
             self.assertEqual(len((self.work / "asked").read_text().splitlines()), 3, "two imports and one page, once")
             self.assertEqual(git(self.project, "status", "--porcelain"), "?? half_done.txt")
             godot.write_text("#!/bin/sh\necho 'ERROR: no paint'\n")

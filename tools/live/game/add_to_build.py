@@ -61,7 +61,7 @@ def autoloads(project=PROJECT):
     return re.findall(r'^(\w+)=(".*")$', section, re.M)
 
 
-def override(project=PROJECT, code="", address="", commit="", folder="/", player=1, room=""):
+def override(project=PROJECT, code="", address="", commit="", folder="/", player=1, room="", reports=False):
     """The settings that add the link. It has to come before the autoloads of the game, so those
     are taken away and added again after it. Each player has a save of their own."""
     save = USER_FOLDER + (f" {player}" if player != 1 else "")
@@ -73,6 +73,7 @@ def override(project=PROJECT, code="", address="", commit="", folder="/", player
     lines += [f"{name}={value}" for name, value in own]
     lines += [
         "[live]", *(f"{name}={json.dumps(value)}" for name, value in (("address", address), ("code", code), ("commit", commit), ("room", room))),
+        *(["reports=true"] if reports else []),
         "[application]", "config/use_custom_user_dir=true", f"config/custom_user_dir_name={json.dumps(save)}",
         "[audio]", "driver/enable_input=true",
         # So that an error says where in the game it came from.
@@ -81,13 +82,14 @@ def override(project=PROJECT, code="", address="", commit="", folder="/", player
     return "\n".join(lines) + "\n"
 
 
-def files(project=PROJECT, code="", address="", commit="", folder="/", player=1, room=""):
+def files(project=PROJECT, code="", address="", commit="", folder="/", player=1, room="", reports=False):
     """All that the game gets. `address` is that of the WebSocket; on a page nothing means the
     page's own server, with the path /live. `folder` is where the files will be, `player` the number of
-    the player, and `room` what the workshop calls the room of whom the page is made for."""
+    the player, and `room` what the workshop calls the room of whom the page is made for. With `reports` the form for
+    bug reports sends to the workshop."""
     added = {path.name: path.read_bytes() for path in sorted(HERE.glob("*.gd"))}
     added[SOURCES] = sources(project)
-    added[OVERRIDE] = override(project, code, address, commit, folder, player, room).encode()
+    added[OVERRIDE] = override(project, code, address, commit, folder, player, room, reports).encode()
     return added
 
 
