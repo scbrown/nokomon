@@ -97,11 +97,15 @@ func _test_theme() -> void:
 
 func _test_portraits() -> void:
 	var box := _main.dialogue
-	for speaker: String in ["Doctor", "Mill keeper", "Milliner", "Corin Vale", LONGEST_NAME]:
-		box.say(speaker, ["Hello."])
+	for window in [Vector2i(1280, 720), Vector2i(640, 360)]:
+		root.size = window
 		await _settle()
-		_expect(box._portrait_frame.visible and box._portrait.size == Vector2(144, 144), "%s has a portrait, at three times its size" % speaker)
-		_answer()
+		var side := 144 if window.x == 1280 else 96
+		for speaker: String in ["Doctor", "Mill keeper", "Milliner", "Corin Vale", LONGEST_NAME]:
+			box.say(speaker, ["Hello."])
+			await _settle()
+			_expect(box._portrait_frame.visible and box._portrait.size == Vector2.ONE * side, "%s has a portrait of %d pixels" % [speaker, side])
+			_answer()
 	var plain := box.portrait_of(LONGEST_NAME)
 	_main.session.world_state.set_fact(&"adaptation_glow", true)
 	_expect(box.portrait_of(LONGEST_NAME) != plain, "the familiar glows in its portrait, too")

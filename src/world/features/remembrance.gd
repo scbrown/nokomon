@@ -218,7 +218,7 @@ func _proposed(id: StringName) -> PackedStringArray:
 	var words := Proposals.words_of(id, facts, is_after_due)
 	if words.is_empty():
 		return words
-	if is_after_due:
+	if is_after_due and words.size() > Proposals.words_of(id, facts, false).size():
 		facts.set_fact(Proposals.after_said(id), session.clock.day)
 	if not Proposals.has_heard_any(facts) and Proposals.has_new(id, facts):
 		session.journal.noted.emit("New in your Field Journal: what the neighbors propose.")

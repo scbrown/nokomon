@@ -50,6 +50,10 @@ func _run() -> void:
 	await _test_quiet_only_after_own_talk()
 	main.free()
 	DirAccess.remove_absolute(_path)
+	await _start()
+	await _test_arrival()
+	main.free()
+	DirAccess.remove_absolute(_path)
 	await _start(0, PathDecision.THROUGH)
 	await _test_silent_first()
 	main.free()
@@ -216,6 +220,20 @@ func _test_quiet_only_after_own_talk() -> void:
 	await _talk()
 	await _press(KEY_F)
 	_expect(not main.dialogue.visible, "when nothing has changed, the press after the last line still begins nothing")
+
+
+func _test_arrival() -> void:
+	world.place_player(IcehouseInside.DOOR)
+	world.player.face("up")
+	await _frames(3)
+	await _press(KEY_F)
+	await _frames(24)
+	_expect(main.dialogue.visible, "the arrival talk starts after the door fades")
+	await _talk()
+	_expect(IcehouseInside.has_place(world.player.position), "the player is inside")
+	_expect(world.mark_place() == WorldFeature.NOBODY, "the door stays quiet after the last line")
+	await _frames(ceili(ExplorationWorld.TALKED_SECONDS * 60) + 2)
+	_expect(world.mark_place() != WorldFeature.NOBODY, "then the door answers again")
 
 
 ## Somebody who keeps silent at first talks the next time: the next press is for them at once,

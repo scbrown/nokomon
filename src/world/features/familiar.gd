@@ -354,9 +354,13 @@ func _line_at_farms(place: Vector2) -> String:
 	return "{name} rolls in the grass until its ears are green. Somewhere in the hedge something crackles."
 
 
-static func is_among_ferns(place: Vector2) -> bool:
+static func fern_area() -> Rect2:
 	# Below them is the pool.
-	return FERNS.grow_individual(STEP, STEP, STEP, 0.0).has_point(place)
+	return FERNS.grow_individual(STEP, STEP, STEP, 0.0)
+
+
+static func is_among_ferns(place: Vector2) -> bool:
+	return fern_area().has_point(place)
 
 
 static func with_you(friend_name: String) -> String:

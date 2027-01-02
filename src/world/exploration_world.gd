@@ -337,6 +337,10 @@ func _end_talk() -> void:
 
 
 func _process(delta: float) -> void:
+	# A door can take the press and finish fading before its first line opens.
+	var now := Engine.get_process_frames()
+	if now - _pressed_frame <= 1 and not _talk_open and _talked_with is WorldFeature and _talked_with.is_busy():
+		_pressed_frame = now
 	_talked_left = maxf(0.0, _talked_left - delta)
 
 

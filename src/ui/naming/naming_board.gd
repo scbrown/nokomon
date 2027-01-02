@@ -22,6 +22,7 @@ var entry: LineEdit:
 	set(value):
 		entry = value
 		entry.text_changed.connect(_begin_word.unbind(1))
+var compact := false
 var _erase: Button
 var _suggestion := ""
 var _hint: PromptLabel
@@ -95,9 +96,15 @@ func open() -> void:
 
 ## As narrow as ten in a row have to be on a phone, but high enough for a finger.
 func fit_keys() -> void:
+	add_theme_constant_override("separation", 3 if compact else 6)
 	for row in _rows:
 		for key: Button in row:
-			key.custom_minimum_size.y = FingerSize.least(self, KEY_HEIGHT)
+			if compact:
+				key.theme_type_variation = &"CompactKey"
+				key.custom_minimum_size.y = FingerSize.POINTS
+			else:
+				key.theme_type_variation = &"KeyButton" if key.text.length() == 1 else &"ChoiceButton"
+				key.custom_minimum_size.y = FingerSize.least(self, KEY_HEIGHT)
 
 
 ## Handles the gamepad and protects a suggested name until editing starts.
